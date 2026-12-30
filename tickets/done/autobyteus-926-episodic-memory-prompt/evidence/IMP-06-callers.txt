@@ -1,0 +1,16 @@
+IMP-06-callers | e7b3b1df727845eac5e3cb588357f359cd84379c | 2026-12-30 07:13:25 UTC | Darwin arm64 | Node v22.23.1, pnpm 10.28.2
+nice -n 15 pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/unit/agent-execution/backends/{claude/session/claude-session-tool-gating,claude/backend/claude-agent-run-backend-factory-restore-check,skills/workspace-skill-link-regression,running-agent-updates/mid-run-workspace-skills}.test.ts tests/unit/agent-team-execution/teams/member-collaboration-instruction-provider-parity.test.ts
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+[Prisma test database migration list omitted]
+
+ Test Files  5 passed (5)
+      Tests  40 passed (40)
+   Start at  08:13:25
+   Duration  9.02s (transform 3.75s, setup 429ms, import 6.97s, tests 664ms, environment 0ms)
+
+exit 0

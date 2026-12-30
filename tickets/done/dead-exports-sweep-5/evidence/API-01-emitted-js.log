@@ -1,0 +1,58 @@
+# Case: API-01
+# Command: pnpm -C autobyteus-server-ts build (head); base src compiled into a copy of dist; diff -rq of the .js files
+# Commit: 272d0f9ca7 (built dist); base = f32d3d37a1 src compiled into a copy of dist, bind-mounted over dist
+# Environment: Linux aarch64, Node v22.23.5, uid 0, env -i with scratch HOME and TMPDIR under /var/tmp/api159
+# Date: 2026-12-29T23:10Z (file written)
+
+emitted .js files that differ (22):
+agent-org-definition/services/agent-org-definition-service.js
+agent-package-definitions/providers/agent-folder-reader.js
+agent-packages/installers/github-agent-package-installer.js
+agent-packages/services/agent-package-mappers.js
+agent-packages/services/agent-package-service.js
+agent-packages/services/package-edit-capture.js
+agent-packages/stores/agent-package-registry-store.js
+agent-packages/stores/agent-package-root-settings-store.js
+agent-packages/types.js
+agent-team-definition/services/agent-team-definition-service.js
+api/graphql/types/definition-problems.js
+collaboration-definition-admission/domain/definition-source-descriptor.js
+collaboration-definition-admission/providers/definition-package-transaction.js
+collaboration-definition-admission/providers/definition-source-registry.js
+collaboration-definition-admission/services/definition-admission-service.js
+personal-settings/domain/personal-setting-record.js
+personal-settings/stores/personal-settings-store.js
+skill-update-notices/monitor/skill-folder-watcher.js
+skill-update-notices/providers/seen-skill-versions-store.js
+skill-update-notices/services/run-skill-tracker.js
+skill-update-notices/services/skill-update-notice-builder.js
+skill-update-notices/skill-update-notices.js
+
+touched source files (24):
+agent-org-definition/services/agent-org-definition-service.js
+agent-package-definitions/providers/agent-folder-reader.js
+agent-packages/installers/github-agent-package-installer.js
+agent-packages/services/agent-package-mappers.js
+agent-packages/services/agent-package-service.js
+agent-packages/services/package-edit-capture.js
+agent-packages/stores/agent-package-registry-store.js
+agent-packages/stores/agent-package-root-settings-store.js
+agent-packages/types.js
+agent-team-definition/services/agent-team-definition-service.js
+api/graphql/types/definition-problems.js
+collaboration-definition-admission/domain/definition-admission-result.js
+collaboration-definition-admission/domain/definition-source-descriptor.js
+collaboration-definition-admission/providers/definition-package-transaction.js
+collaboration-definition-admission/providers/definition-source-registry.js
+collaboration-definition-admission/services/definition-admission-service.js
+personal-settings/domain/personal-setting-record.js
+personal-settings/stores/personal-settings-store.js
+skill-update-notices/domain/skill-update-notice-types.js
+skill-update-notices/monitor/skill-folder-watcher.js
+skill-update-notices/providers/seen-skill-versions-store.js
+skill-update-notices/services/run-skill-tracker.js
+skill-update-notices/services/skill-update-notice-builder.js
+skill-update-notices/skill-update-notices.js
+
+touched but emitting the same JavaScript (type-only): definition-admission-result.js, skill-update-notice-types.js
+removed name `buildTarExtractionCommandSpecs` in the installer's JavaScript: head 0 occurrences, base 2

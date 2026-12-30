@@ -1,0 +1,7 @@
+API-09 | e02b9f2ffa | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:37:55 UTC 2026 | AGY
+env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/e2e/projects/teams/team-tab-subtree-messages.e2e.test.ts
+ 8:37  up 4 days, 14:21, 8 users, load averages: 46.93 37.96 36.17
+ ✓ tests/e2e/projects/teams/team-tab-subtree-messages.e2e.test.ts (1 test) 4933ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit 0

@@ -1,0 +1,6 @@
+API-09stop | 97d1d9d39f | Wed Dec 30 05:45:34 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+pnpm --silent isolated-app stop iso-56584-a77e && pnpm --silent isolated-app list
+ 6:45  up 4 days, 12:29, 8 users, load averages: 35.51 46.28 52.18
+exit 0
+{'instanceId': 'iso-56584-a77e', 'wasRunning': True, 'forced': True, 'dataRoot': '/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-root-FCfcU4', 'dataRootRemoved': True, 'controlPortReleased': True, 'serverPortReleased': True, 'logPath': None}
+No longer listed: iso-56584-a77e

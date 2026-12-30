@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { useLocalization } from '~/composables/useLocalization'
 import RunMembersLine from '../RunMembersLine.vue'
 import type { RunMemberNode } from '~/utils/runSettings/runMemberTree'
 
@@ -17,7 +18,7 @@ const mountLine = (nodes: RunMemberNode[]) => {
     attachTo: document.body,
     global: {
       stubs: { RunMembersSection: { template: '<div data-test="members-section" />' }, Icon: true },
-      mocks: { $t: (key: string, params?: Record<string, unknown>) => (params ? `${key} ${JSON.stringify(params)}` : key) },
+      mocks: { $t: useLocalization().t },
     },
   })
   return wrapper
@@ -36,14 +37,18 @@ afterEach(() => {
 })
 
 describe('RunMembersLine + Member settings drawer (REQ-002, QR-001)', () => {
-  it('reads "All N members use these settings" until someone is customized, then "n of N customized · Edit · Reset"', async () => {
+  it('offers Edit and Reset without a count when one or all members have their own settings', async () => {
     const line = mountLine([node('/lead'), node('/writer')])
-    expect(line.text()).toContain('runSettings.chat.allMembers {"count":2}')
-    expect(line.get('[data-test="run-members-open"]').text()).toBe('runSettings.chat.customize')
+    expect(line.text()).toContain('All 2 members use these settings')
+    expect(line.get('[data-test="run-members-open"]').text()).toBe('Customize members')
+    expect(line.find('[data-test="run-members-reset"]').exists()).toBe(false)
 
-    await line.setProps({ nodes: [node('/lead'), node('/writer', true)] })
-    expect(line.text()).toContain('runSettings.chat.customizedMembers {"count":1,"total":2}')
-    expect(line.get('[data-test="run-members-open"]').text()).toBe('runSettings.chat.edit')
+    for (const lead of [node('/lead'), node('/lead', true)]) {
+      await line.setProps({ nodes: [lead, node('/writer', true)] })
+      expect(line.text()).toContain('Not all members use these settings')
+      expect(line.get('[data-test="run-members-open"]').text()).toBe('Edit')
+      expect(line.get('[data-test="run-members-reset"]').text()).toBe('Reset')
+    }
     await line.get('[data-test="run-members-reset"]').trigger('click')
     expect(line.emitted('reset-all')).toHaveLength(1)
   })

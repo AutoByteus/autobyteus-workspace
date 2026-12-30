@@ -1,0 +1,8 @@
+API-02/03–09 | 30fefe22f8 | macOS arm64 | Wed Dec 30 05:19:08 UTC 2026
+sysctl -n hw.ncpu; uptime (initial discovery and narrow checks)
+10
+06:14 CET load averages: 40.35 34.94 33.87
+06:16 CET load averages: 29.81 33.27 33.39
+06:17 CET load averages: 27.29 31.86 32.85
+06:18 CET load averages: 52.32 36.96 34.61
+ 6:19  up 4 days, 12:02, 8 users, load averages: 57.23 39.11 35.43

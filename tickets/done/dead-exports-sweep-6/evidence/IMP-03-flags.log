@@ -1,0 +1,15 @@
+# IMP-03 | b5aeda62b1 | 2026-12-30T02:51:31Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) bash <scratch>/flags.sh
+flags in src: 1582
+in the three folders:
+TEST-ONLY src/application-packages/listing/application-listing-entry.ts APPLICATION_LISTING_ICON_MAX_LENGTH
+TEST-ONLY src/application-packages/listing/application-listing-entry.ts ApplicationListingEntryError
+TEST-ONLY src/application-packages/listing/application-listing-source.ts APPLICATIONS_LISTING_PUBLIC_KEY_PEM
+TEST-ONLY src/application-packages/listing/application-listing-source.ts APPLICATIONS_LISTING_URL
+TEST-ONLY src/tool-list-updates/providers/seen-tool-names-store.ts SEEN_TOOL_NAMES_FILE_NAME
+TEST-ONLY src/tool-list-updates/services/tool-list-update-notice-builder.ts TOOL_LIST_UPDATE_NOTICE_HEADER
+TEST-ONLY src/update-notifications/changes/update-notification-change-messages.ts UpdateNotificationChangeMessageSchema
+TEST-ONLY src/update-notifications/changes/update-notification-change-messages.ts resetUpdateNotificationChangeHubForTests
+TEST-ONLY src/update-notifications/services/update-check-scheduler.ts FIRST_TICK_DELAY_MS
+TEST-ONLY src/update-notifications/services/update-check-scheduler.ts TICK_INTERVAL_MS
+# exit 0

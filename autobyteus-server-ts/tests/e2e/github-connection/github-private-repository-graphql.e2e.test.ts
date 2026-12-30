@@ -103,7 +103,7 @@ describe("Private GitHub repositories through GraphQL (in process, faked GitHub)
     resetProcessAgentPackageDefinitionsForTests();
     setGitHubRateLimitGateForTests(new GitHubRateLimitGate(() => path.join(suiteRoot, "github", "rate-limit.json")));
     const agents = AgentDefinitionService.getInstance();
-    const teams = AgentTeamDefinitionService.getInstance({ agentDefinitionService: agents });
+    const teams = AgentTeamDefinitionService.getInstance();
     const orgs = new AgentOrgDefinitionService(undefined, agents, teams);
     closeStudioServices = configureE2eStudioApplicationApiServices({
       agentDefinitionService: agents, agentTeamDefinitionService: teams, agentOrgDefinitionService: orgs,
@@ -113,15 +113,14 @@ describe("Private GitHub repositories through GraphQL (in process, faked GitHub)
     }).close;
 
     // The package service as production composes it, over stores in this suite's data dir.
-    AgentPackageService.resetInstance();
-    AgentPackageService.getInstance({
+    vi.spyOn(AgentPackageService, "getInstance").mockReturnValue(new AgentPackageService({
       rootSettingsStore: new AgentPackageRootSettingsStore(
-        { getAppDataDir: () => suiteRoot, getRegisteredAgentPackageRoots: () => (process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS ?? "")
+        { getAppDataDir: () => suiteRoot, getAppRootDir: () => path.join(suiteRoot, "app-root"), getRegisteredAgentPackageRoots: () => (process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS ?? "")
           .split(",").map((entry) => entry.trim()).filter(Boolean), get: (key: string, fallback?: string) => process.env[key] ?? fallback },
         { updateSetting: (key: string, value: string) => { process.env[key] = value; return [true, "updated"]; } },
       ),
       registryStore: new AgentPackageRegistryStore({ getAppDataDir: () => suiteRoot }),
-    });
+    }));
 
     // The repository's archive: GitHub's layout (one top folder) with one shared agent.
     const archiveRoot = fs.mkdtempSync(path.join(os.tmpdir(), "github-private-archive-"));
@@ -154,7 +153,6 @@ describe("Private GitHub repositories through GraphQL (in process, faked GitHub)
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     closeStudioServices?.();
-    AgentPackageService.resetInstance();
     setGitHubRateLimitGateForTests(null);
     await closeVault?.();
     appConfigProvider.resetForTests();

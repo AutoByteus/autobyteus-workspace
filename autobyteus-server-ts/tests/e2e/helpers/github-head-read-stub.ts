@@ -1,6 +1,11 @@
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { create } from "tar";
+
 /**
  * GitHub answers for server E2E stubs of the quota-free requests (update-checks-and-auto-updates, SR-005), and the
- * archive download's URL (autobyteus-627):
+ * archive download's URL and body (autobyteus-627):
  * - the head read: `POST https://github.com/<owner>/<repo>.git/git-upload-pack` (git protocol v2 `ls-refs`), which
  *   package and skill-source checks and updates use instead of the REST metadata;
  * - the Codex latest-release redirect: `GET https://github.com/openai/codex/releases/latest` → 302 to the tag.
@@ -31,6 +36,19 @@ const ARCHIVE_READ = /^https:\/\/codeload\.github\.com\/([^/]+)\/([^/]+)\/tar\.g
 export const archiveReadRevision = (url: string): string | null => {
   const match = ARCHIVE_READ.exec(url);
   return match ? decodeURIComponent(match[3]!) : null;
+};
+
+/** GitHub's archive of a repository whose files are those of `packageRoot`: a `.tar.gz` with the one top folder `topFolder`. */
+export const githubArchiveResponse = async (packageRoot: string, topFolder: string): Promise<Response> => {
+  const work = await fs.mkdtemp(path.join(os.tmpdir(), "github-archive-"));
+  try {
+    await fs.cp(packageRoot, path.join(work, topFolder), { recursive: true });
+    const file = path.join(work, "archive.tar.gz");
+    await create({ gzip: true, file, cwd: work, portable: true }, [topFolder]);
+    return new Response(new Uint8Array(await fs.readFile(file)));
+  } finally {
+    await fs.rm(work, { recursive: true, force: true });
+  }
 };
 
 export const CODEX_LATEST_RELEASE_URL = "https://github.com/openai/codex/releases/latest";

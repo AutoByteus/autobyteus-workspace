@@ -1,6 +1,6 @@
 import { createHash, createPublicKey } from "node:crypto";
-import { describe, expect, it } from "vitest";
-import { APPLICATION_LISTING_ICON_MAX_LENGTH, ApplicationListingEntryError, applicationIdOf, isRunnableHere, readApplicationListingEntry, runnabilityHere } from "../../../src/application-packages/listing/application-listing-entry.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { APPLICATION_LISTING_ICON_MAX_LENGTH, ApplicationListingEntryError, applicationIdOf, readApplicationListingEntry, runnabilityHere } from "../../../src/application-packages/listing/application-listing-entry.js";
 import { readApplicationListingSource, APPLICATIONS_LISTING_URL, APPLICATIONS_LISTING_PUBLIC_KEY_PEM } from "../../../src/application-packages/listing/application-listing-source.js";
 import { EXTENSIONS_CATALOG_PUBLIC_KEY_PEM } from "../../../src/extensions/catalog/extension-catalog-source.js";
 import { TEST_ICON } from "../../helpers/application-listing-publisher.js";
@@ -28,7 +28,7 @@ describe("readApplicationListingEntry (design-spec C-1)", () => {
     for (const minimumAutoByteus of ["9.9.9", "1.5.16-beta.9"]) {
       const read = readApplicationListingEntry(entry({ minimumAutoByteus }));
       expect(read.minimumAutoByteus).toBe(minimumAutoByteus);
-      expect(isRunnableHere(read)).toBe(true);
+      expect(runnabilityHere(read)).toBe("RUNNABLE");
     }
     for (const minimumAutoByteus of [undefined, null, 1, {}, "9.9", " 9.9.9", "9.9.9-", "9.9.9+1"]) {
       expect(readApplicationListingEntry(entry({ minimumAutoByteus })).minimumAutoByteus).toBeNull();
@@ -77,32 +77,36 @@ describe("runnabilityHere (AC-020)", () => {
     [{ manifestVersion: "4", backendDefinitionContractVersion: "x" }, "NEEDS_NEWER_AUTOBYTEUS"],
     [{ manifestVersion: "05" }, "NEEDS_NEWER_AUTOBYTEUS"],
   ] as const)("classifies %o", (requires, expected) => {
-    const read = readApplicationListingEntry(entry({ requires }));
-    expect(runnabilityHere(read)).toBe(expected);
-    expect(isRunnableHere(read)).toBe(expected === "RUNNABLE");
+    expect(runnabilityHere(readApplicationListingEntry(entry({ requires })))).toBe(expected);
   });
-});
 
-describe("isRunnableHere (REQ-003, REQ-009)", () => {
-  it("runs an entry whose every requirement is a supported one, including one that requires nothing", () => {
-    expect(isRunnableHere(readApplicationListingEntry(entry()))).toBe(true);
-    expect(isRunnableHere(readApplicationListingEntry(entry({ requires: {} })))).toBe(true);
+  it("runs an entry whose every requirement is a supported one (REQ-003, REQ-009), including one that requires nothing", () => {
+    expect(runnabilityHere(readApplicationListingEntry(entry()))).toBe("RUNNABLE");
+    expect(runnabilityHere(readApplicationListingEntry(entry({ requires: {} })))).toBe("RUNNABLE");
   });
 
   it("needs a newer AutoByteus for an unsupported value or for a key it does not know", () => {
-    expect(isRunnableHere(readApplicationListingEntry(entry({ requires: { manifestVersion: "6", frontendSdkContractVersion: "7", backendDefinitionContractVersion: "7" } })))).toBe(false);
-    expect(isRunnableHere(readApplicationListingEntry(entry({ requires: { manifestVersion: "5", license: "1" } })))).toBe(false);
-    expect(isRunnableHere(readApplicationListingEntry(entry({ requires: { constructor: "x" } })))).toBe(false);
+    expect(runnabilityHere(readApplicationListingEntry(entry({ requires: { manifestVersion: "6", frontendSdkContractVersion: "7", backendDefinitionContractVersion: "7" } })))).toBe("NEEDS_NEWER_AUTOBYTEUS");
+    expect(runnabilityHere(readApplicationListingEntry(entry({ requires: { manifestVersion: "5", license: "1" } })))).toBe("NEEDS_NEWER_AUTOBYTEUS");
+    expect(runnabilityHere(readApplicationListingEntry(entry({ requires: { constructor: "x" } })))).toBe("NEEDS_NEWER_AUTOBYTEUS");
   });
 });
 
 describe("the listing's source (REQ-002, REQ-013, AC-012)", () => {
+  const setDeveloperListing = (url: string | undefined, publicKey: string | undefined) => {
+    vi.stubEnv("AUTOBYTEUS_APPLICATIONS_LISTING_URL", url);
+    vi.stubEnv("AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY", publicKey);
+  };
+  afterEach(() => { vi.unstubAllEnvs(); });
+
   it("is the fixed release of AutoByteus/autobyteus-applications with the built-in key, unless a developer's listing is set", () => {
     expect(APPLICATIONS_LISTING_URL).toBe("https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json");
-    expect(readApplicationListingSource({})).toEqual({ url: APPLICATIONS_LISTING_URL, publicKeyPem: APPLICATIONS_LISTING_PUBLIC_KEY_PEM });
-    expect(readApplicationListingSource({ AUTOBYTEUS_APPLICATIONS_LISTING_URL: " https://dev/l.json ", AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY: "PEM" }))
-      .toEqual({ url: "https://dev/l.json", publicKeyPem: "PEM" });
-    expect(readApplicationListingSource({ AUTOBYTEUS_APPLICATIONS_LISTING_URL: "https://dev/l.json" }).publicKeyPem).toBe(APPLICATIONS_LISTING_PUBLIC_KEY_PEM);
+    setDeveloperListing(undefined, undefined);
+    expect(readApplicationListingSource()).toEqual({ url: APPLICATIONS_LISTING_URL, publicKeyPem: APPLICATIONS_LISTING_PUBLIC_KEY_PEM });
+    setDeveloperListing(" https://dev/l.json ", "PEM");
+    expect(readApplicationListingSource()).toEqual({ url: "https://dev/l.json", publicKeyPem: "PEM" });
+    setDeveloperListing("https://dev/l.json", undefined);
+    expect(readApplicationListingSource().publicKeyPem).toBe(APPLICATIONS_LISTING_PUBLIC_KEY_PEM);
   });
 
   it("has the listing's public key built in: Ed25519, the key of AutoByteus/autobyteus-applications, not the Extensions' one", () => {

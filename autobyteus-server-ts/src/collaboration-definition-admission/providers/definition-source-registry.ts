@@ -3,14 +3,11 @@ import path from "node:path";
 import { createDefinitionSourceDescriptor, type DefinitionSourceDescriptor } from "../domain/definition-source-descriptor.js";
 
 export type RegisteredDefinitionSource = Readonly<{
-  subjectKind: "agent_team";
   definitionId: string;
   descriptor: DefinitionSourceDescriptor;
-  markdownPath: string;
-  configPath: string;
 }>;
 
-export type ImplementationOwnedTeamSource = Readonly<{
+type ImplementationOwnedTeamSource = Readonly<{
   definitionId: string;
   localDefinitionId: string;
   applicationRootPath: string;
@@ -37,15 +34,12 @@ export class DefinitionSourceRegistry {
       const configPath = path.join(packagePath, "team-config.json");
       if (!await exists(markdownPath) && !await exists(configPath)) continue;
       output.push(Object.freeze({
-        subjectKind: "agent_team",
         definitionId: source.definitionId,
         descriptor: createDefinitionSourceDescriptor({
           sourceClass: "implementation_repository",
           packageRoot: source.packageRootPath,
           definitionPath: packagePath,
         }),
-        markdownPath,
-        configPath,
       }));
       seenPaths.add(sourcePathKey);
     }

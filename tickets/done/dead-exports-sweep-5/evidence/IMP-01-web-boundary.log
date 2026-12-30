@@ -1,0 +1,8 @@
+# IMP-01 | 376637b09b | 2026-12-29T21:55:37Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) pnpm -C autobyteus-web guard:web-boundary
+
+> autobyteus@1.5.22-beta.7 guard:web-boundary autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+# exit 0

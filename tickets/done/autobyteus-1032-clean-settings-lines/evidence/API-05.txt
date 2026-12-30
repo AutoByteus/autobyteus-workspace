@@ -1,0 +1,8 @@
+API-05 | 97d1d9d39f | Wed Dec 30 05:26:52 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+pnpm -C autobyteus-web test:e2e:settings-model-drill-in  --output-dir /private/tmp/ab1032-api.znB2r2AE/p05
+ 6:26  up 4 days, 12:10, 8 users, load averages: 38.75 44.36 41.01
+exit 0
+MENU-863 Pass
+wide 1440 900 [('GPT-4.1', 'GPT-4.1'), ('GPT-4.1-MINI', 'GPT-4.1-MINI'), ('GPT-5', 'GPT-5'), ('GPT-5-MINI', 'GPT-5-MINI'), ('GPT-5.1-CODEX', 'GPT-5.1-CODEX'), ('GPT-5.1-MINI', 'GPT-5.1-MINI'), ('GPT-5.2-CODEX', 'GPT-5.2-CODEX'), ('GPT-5.3-CODEX', 'GPT-5.3-CODEX'), ('GPT-5.4', 'GPT-5.4'), ('GPT-5.4-MINI', 'GPT-5.4-MINI'), ('GPT-5.5', 'GPT-5.5'), ('GPT-5.6-INSTANT', 'GPT-5.6-INSTANT'), ('GPT-5.6-LUNA', 'GPT-5.6-LUNA'), ('GPT-5.6-MINI', 'GPT-5.6-MINI')]
+compact 1024 768 [('GPT-4.1', 'GPT-4.1'), ('GPT-4.1-MINI', 'GPT-4.1-MINI'), ('GPT-5', 'GPT-5'), ('GPT-5-MINI', 'GPT-5-MINI'), ('GPT-5.1-CODEX', 'GPT-5.1-CODEX'), ('GPT-5.1-MINI', 'GPT-5.1-MINI'), ('GPT-5.2-CODEX', 'GPT-5.2-CODEX'), ('GPT-5.3-CODEX', 'GPT-5.3-CODEX'), ('GPT-5.4', 'GPT-5.4'), ('GPT-5.4-MINI', 'GPT-5.4-MINI'), ('GPT-5.5', 'GPT-5.5'), ('GPT-5.6-INSTANT', 'GPT-5.6-INSTANT'), ('GPT-5.6-LUNA', 'GPT-5.6-LUNA'), ('GPT-5.6-MINI', 'GPT-5.6-MINI')]
+errors [] cleanup [{'pid': 22801, 'stop': 'SIGTERM'}, {'pid': 22374, 'stop': 'SIGTERM'}, {'removed': '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-JcXbcM'}]

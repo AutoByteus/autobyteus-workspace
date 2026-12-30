@@ -1,0 +1,69 @@
+# Case: API-07
+# Command: ./run-probe.sh notice-probe.mjs native   (head and base side by side, outputs compared after line 1); then trace ids rt_<ms>_ replaced by rt_T_ and compared again
+# Commit: 272d0f9ca7 (built dist); base = f32d3d37a1 src compiled into a copy of dist, bind-mounted over dist
+# Environment: Linux aarch64, Node v22.23.5, uid 0, env -i with scratch HOME and TMPDIR under /var/tmp/api159
+# Date: 2026-12-29T23:10Z (file written)
+
+compared lines: head 61, base 61, differing 0
+base line 1: {"label":"which code","value":{"setsRemovedMetadataKey":true}}
+`"skill_update_notice"` as a key or value anywhere in the output: head 0, base 0
+
+== S1 first message
+  model request 1, last message [user]: hello one
+  notices the model has read: 0
+  live frames naming the notice: []
+  stored: [('user', None, 'turn_0001', 'hello one'), ('assistant', None, 'turn_0001', 'OK')]
+  seen versions: {'extra.md': 'b5b2c0eb', 'old.md': '3ea75077', 'SKILL.md': '6e868122'}
+S2 before sending: model requests since S1: 0
+== S2 skill edited while idle, next message
+  model request 1, last message [user]: [Platform notice — skill updated] /  / Your skill package `p159-notice` has been updated (`<data>/skills/p159-notice`). /  / Changed files: / - `SKILL.md` (changed) /  / Re-read the updated files before continuing work that relies on this skill. /  / hello two
+  notices the model has read: 1
+  live frames naming the notice: ['SYSTEM_TASK_NOTIFICATION']
+  stored: [('system_task_notification', 'system.skill_update_notifier', 'turn_0002', '[Platform notice — skill updated] '), ('user', None, 'turn_0002', 'hello two'), ('assistant', None, 'turn_0002', 'OK')]
+  seen versions: {'extra.md': 'b5b2c0eb', 'old.md': '3ea75077', 'SKILL.md': 'a78862ae'}
+== S3 nothing changed
+  model request 1, last message [user]: hello three
+  notices the model has read: 1
+  live frames naming the notice: []
+  stored: [('user', None, 'turn_0003', 'hello three'), ('assistant', None, 'turn_0003', 'OK')]
+  seen versions: {'extra.md': 'b5b2c0eb', 'old.md': '3ea75077', 'SKILL.md': 'a78862ae'}
+== S4 a burst of edits, next message
+  model request 1, last message [user]: [Platform notice — skill updated] /  / Your skill package `p159-notice` has been updated (`<data>/skills/p159-notice`). /  / Changed files: / - `SKILL.md` (changed) / - `extra.md` (changed) / - `new.md` (added) / - `old.md` (removed) /  / Re-read the updated files before continuing work that relies on this skill. / Removed files are no longer available. /  / hello four
+  notices the model has read: 2
+  live frames naming the notice: ['SYSTEM_TASK_NOTIFICATION']
+  stored: [('system_task_notification', 'system.skill_update_notifier', 'turn_0004', '[Platform notice — skill updated] '), ('user', None, 'turn_0004', 'hello four'), ('assistant', None, 'turn_0004', 'OK')]
+  seen versions: {'extra.md': '360e00bf', 'new.md': '533dd279', 'SKILL.md': '6b657cfa'}
+== S5 saved again unchanged
+  model request 1, last message [user]: hello five
+  notices the model has read: 2
+  live frames naming the notice: []
+  stored: [('user', None, 'turn_0005', 'hello five'), ('assistant', None, 'turn_0005', 'OK')]
+  seen versions: {'extra.md': '360e00bf', 'new.md': '533dd279', 'SKILL.md': '6b657cfa'}
+== S6 skill edited while the agent works
+  model request 1, last message [user]: HOLD six
+  model request 2, last message [user]: [Platform notice — skill updated] /  / Your skill package `p159-notice` has been updated (`<data>/skills/p159-notice`). /  / Changed files: / - `SKILL.md` (changed) /  / Re-read the updated files before continuing work that relies on this skill.
+  notices the model has read: 3
+  live frames naming the notice: ['AGENT_INPUT_STATE', 'AGENT_INPUT_STATE', 'AGENT_INPUT_STATE', 'AGENT_INPUT_STATE', 'SYSTEM_TASK_NOTIFICATION', 'AGENT_INPUT_STATE']
+  stored: [('user', None, 'turn_0006', 'HOLD six'), ('assistant', None, 'turn_0006', 'OK'), ('system_task_notification', 'system.skill_update_notifier', 'turn_0007', '[Platform notice — skill updated] '), ('assistant', None, 'turn_0007', 'OK')]
+  seen versions: {'extra.md': '360e00bf', 'new.md': '533dd279', 'SKILL.md': '7e9c7fca'}
+== S7 after the busy notice
+  model request 1, last message [user]: hello seven
+  notices the model has read: 3
+  live frames naming the notice: []
+  stored: [('user', None, 'turn_0008', 'hello seven'), ('assistant', None, 'turn_0008', 'OK')]
+  seen versions: {'extra.md': '360e00bf', 'new.md': '533dd279', 'SKILL.md': '7e9c7fca'}
+S8 terminate: {"success": true}
+== S8 continued after stop, edit
+  model request 1, last message [user]: [Platform notice — skill updated] /  / Your skill package `p159-notice` has been updated (`<data>/skills/p159-notice`). /  / Changed files: / - `SKILL.md` (changed) /  / Re-read the updated files before continuing work that relies on this skill. /  / hello eight
+  notices the model has read: 4
+  live frames naming the notice: ['AGENT_STREAM_SNAPSHOT', 'AGENT_STREAM_SNAPSHOT', 'SYSTEM_TASK_NOTIFICATION']
+  stored: [('system_task_notification', 'system.skill_update_notifier', 'turn_0009', '[Platform notice — skill updated] '), ('user', None, 'turn_0009', 'hello eight'), ('assistant', None, 'turn_0009', 'OK')]
+  seen versions: {'extra.md': '360e00bf', 'new.md': '533dd279', 'SKILL.md': '0d69a140'}
+== S9 nothing changed
+  model request 1, last message [user]: hello nine
+  notices the model has read: 4
+  live frames naming the notice: []
+  stored: [('user', None, 'turn_0010', 'hello nine'), ('assistant', None, 'turn_0010', 'OK')]
+  seen versions: {'extra.md': '360e00bf', 'new.md': '533dd279', 'SKILL.md': '0d69a140'}
+server log: skill warnings: []
+done: true

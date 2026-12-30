@@ -4,7 +4,7 @@
     <p class="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-center text-xs text-gray-400 [&>*]:whitespace-nowrap" data-test="run-members-line-text">
       <template v-if="customizedCount">
         <span class="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-blue-600" aria-hidden="true"></span>
-        <span class="text-gray-600">{{ $t('runSettings.chat.customizedMembers', { count: customizedCount, total: memberCount }) }}</span>
+        <span class="text-gray-600">{{ $t('runSettings.chat.notAllMembers') }}</span>
         <span aria-hidden="true">·</span>
         <button ref="triggerRef" type="button" class="font-medium text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40" aria-haspopup="dialog" :aria-expanded="open ? 'true' : 'false'" data-test="run-members-open" @click="toggle">
           {{ $t('runSettings.chat.edit') }}

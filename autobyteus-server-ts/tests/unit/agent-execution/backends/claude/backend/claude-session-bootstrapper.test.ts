@@ -12,7 +12,7 @@ import { Skill } from "../../../../../../src/skills/domain/models.js";
 import type { ConfiguredAgentSkillBinding } from "../../../../../../src/skills/domain/configured-agent-skill-binding.js";
 import { testMemberExecutionContext } from "../../../../../fixtures/current-team-run-fixtures.js";
 import { testPreparationGuard } from "../../../../../fixtures/run-workspace-skills-fixtures.js";
-import { applicationSemanticSections } from "../../../../../helpers/application-memory-prompt.js";
+import { applicationSemanticSections, prepareApplicationMemory } from "../../../../../helpers/application-memory-prompt.js";
 
 // A test-owned workspace: preparation creates its `.claude/skills` folder (SR-004).
 const WORKING_DIRECTORY = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "claude-bootstrapper-workspace-")));
@@ -153,13 +153,14 @@ describe("ClaudeSessionBootstrapper", () => {
     }
   });
 
-  it("tells a run in an application's memory home that application's folders (autobyteus-978 REQ-002, AC-004)", async () => {
+  it.each([false, true])("uses only the application's memory folders and catalog (catalog present: %s)", async (withCatalog) => {
     const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "claude-application-memory-"));
     try {
-      const appMemory = path.join(dataDir, "applications", "brief-studio", "memory");
+      const { appMemory, expectCatalogIn } = await prepareApplicationMemory(dataDir, "agent-def-claude", withCatalog);
       const { bootstrapper } = createBootstrapper([], "CONFIGURED", WORKING_DIRECTORY, undefined, new AgentSemanticMemory({ memoryDir: path.join(dataDir, "memory") }));
       const runContext = await bootstrapper.bootstrapForCreate(createRunContext({ autoExecuteTools: false, memoryDir: appMemory }), testPreparationGuard(bootstrapper));
       const folders = [path.join(appMemory, "semantic", "agent-def-claude"), path.join(appMemory, "semantic-global")] as const;
+      expectCatalogIn(runContext.runtimeContext.carpenterSystemPrompt);
       expect(runContext.runtimeContext.carpenterSystemPrompt).toContain(applicationSemanticSections(...folders));
       expect(runContext.runtimeContext.sessionConfig.additionalDirectories).toEqual([...folders]);
     } finally {

@@ -1,0 +1,30 @@
+IMP-01 | a8daa911f2a0c347709e050a7bcd58609e4cb095 | macOS 26.7.5, arm64, Node v22.23.1, pnpm 10.28.2 | 2026-12-30 04:59:32 UTC
+pnpm -C autobyteus-web test:nuxt components/run-settings/__tests__ components/mobile/views/__tests__/MobileRunSettings components/chat/__tests__/run-settings composables/chat/__tests__/run-settings/useChatModelCatalog localization/messages/__tests__/runSettingsCatalog.spec.ts components/applications/setup/__tests__/ApplicationTeamLaunchProfileEditor.spec.ts utils/__tests__/llm-providers/modelSelectionLabel.spec.ts utils/runSettings/__tests__/runMemberTree.spec.ts utils/runSettings/__tests__/modelOptions.spec.ts utils/runSettings/__tests__/treeDelegatedLaunchNodes.spec.ts --run --maxWorkers=1
+Output excerpt:
+ ✓ components/mobile/views/__tests__/MobileRunSettings.spec.ts (15 tests) 95ms
+ ✓ components/applications/setup/__tests__/ApplicationTeamLaunchProfileEditor.spec.ts (13 tests) 50ms
+ ✓ components/run-settings/__tests__/ExistingRunSettings.copies.spec.ts (13 tests) 108ms
+ ✓ components/chat/__tests__/run-settings/ChatModelMenu.spec.ts (18 tests) 109ms
+ ✓ components/mobile/views/__tests__/MobileRunSettings.teamMember.spec.ts (6 tests) 99ms
+ ✓ components/chat/__tests__/run-settings/chatThinkingMenu.spec.ts (11 tests) 6ms
+ ✓ components/chat/__tests__/run-settings/ChatModelMenu.refresh.spec.ts (10 tests) 95ms
+ ✓ components/chat/__tests__/run-settings/ChatThinkingControl.spec.ts (9 tests) 58ms
+ ✓ composables/chat/__tests__/run-settings/useChatModelCatalog.spec.ts (9 tests) 29ms
+ ✓ utils/runSettings/__tests__/treeDelegatedLaunchNodes.spec.ts (6 tests) 6ms
+ ✓ components/run-settings/__tests__/RunMemberRow.runtime.spec.ts (10 tests) 53ms
+ ✓ components/run-settings/__tests__/OrgLaunchPage.spec.ts (3 tests) 34ms
+ ✓ components/run-settings/__tests__/ExistingRunSettings.runtime.spec.ts (8 tests) 47ms
+ ✓ components/run-settings/__tests__/RunSettingsCard.workspace.spec.ts (8 tests) 86ms
+ ✓ utils/__tests__/llm-providers/modelSelectionLabel.spec.ts (7 tests) 3ms
+ ✓ utils/runSettings/__tests__/runMemberTree.spec.ts (5 tests) 12ms
+ ✓ components/run-settings/__tests__/RunMembersLine.spec.ts (4 tests) 43ms
+ ✓ components/run-settings/__tests__/RunSettingsCard.modelMenu.spec.ts (2 tests) 57ms
+ ✓ components/run-settings/__tests__/TeamChangeConfirmDialog.spec.ts (3 tests) 22ms
+ ✓ components/run-settings/__tests__/RunMemberRowModelRouting.spec.ts (4 tests) 21ms
+ ✓ composables/chat/__tests__/run-settings/useChatModelCatalog.refresh.spec.ts (3 tests) 7ms
+ ✓ utils/runSettings/__tests__/modelOptions.spec.ts (5 tests) 4ms
+ ✓ localization/messages/__tests__/runSettingsCatalog.spec.ts (3 tests) 5ms
+ Test Files  23 passed (23)
+      Tests  175 passed (175)
+   Duration  64.95s (transform 5.89s, setup 50.96s, collect 4.05s, tests 1.05s, environment 3.55s, prepare 2.18s)
+exit 0

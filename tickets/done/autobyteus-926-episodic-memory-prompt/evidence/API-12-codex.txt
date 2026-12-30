@@ -1,0 +1,13 @@
+API-12 | e02b9f2ffa | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:45:54 UTC 2026 | Codex
+env -i HOME="$D/codex-user" PATH="$PATH" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" RUN_CODEX_E2E=1 SEMANTIC_MEMORY_LIVE_E2E_ROOT="$L" SEMANTIC_MEMORY_LIVE_E2E_EVIDENCE_DIR="$D/keeper" pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts
+ 8:45  up 4 days, 14:29, 8 users, load averages: 37.90 40.24 38.23
+ ❯ tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts (6 tests | 6 skipped) 2715ms
+ ❯ tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts:355:54
+ Test Files  1 failed (1)
+      Tests  6 skipped (6)
+exit 1
+ FAIL  tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts > agent semantic memory with real runtimes > codex
+AssertionError: codex: expected { enabled: false, …(1) } to match object { enabled: true }
+Recorder first CommonJS require /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts/tests/.tmp/isolated-live.ikxvhE: exit 1
+ReferenceError: require is not defined in ES module scope, you can use import instead
+Recorder first CommonJS require /Users/normy/.isolated-926-live.QaQ3ji: exit 0

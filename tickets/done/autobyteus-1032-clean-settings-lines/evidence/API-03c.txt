@@ -1,0 +1,8 @@
+API-03c | 30fefe22f8 | Wed Dec 30 05:17:48 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+pnpm -C autobyteus-application-sdk-contracts build && pnpm -C autobyteus-web test:nuxt scripts/__tests__/others tests/integration/others --run --maxWorkers=1
+exit 0
+
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
+   Start at  06:17:51
+   Duration  16.96s (transform 4.26s, setup 13.90s, collect 71ms, tests 945ms, environment 759ms, prepare 509ms)

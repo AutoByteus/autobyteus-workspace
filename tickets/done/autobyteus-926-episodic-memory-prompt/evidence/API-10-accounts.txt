@@ -1,0 +1,6 @@
+API-10 | 6ef7491a61 | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:26:23 UTC 2026 | V
+env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR"  pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/e2e/runtime/runtime-accounts/runtime-accounts-graphql.e2e.test.ts
+ ✓ tests/e2e/runtime/runtime-accounts/runtime-accounts-graphql.e2e.test.ts (8 tests) 13923ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+exit 0

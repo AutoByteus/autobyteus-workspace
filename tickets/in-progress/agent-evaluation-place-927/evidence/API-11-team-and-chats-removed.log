@@ -1,0 +1,49 @@
+Case: API-11
+Command: env -i ... node probes/api-e2e/team-and-chats.mjs
+Commit: bc1bc37d51 (source as 6d5ade92b9; uncommitted: this round's tests and ticket files)
+Environment: macOS 25.6.0 arm64, Node v22.23.1, claude 2.1.358, agy 1.6.5, grok 2.0.31 (real sign-ins), codex-cli 0.180.0 (scripted model, test CODEX_HOME)
+Date: 2026-12-29 23:43:41 CET
+---
+  14.6s models: {"claude_agent_sdk":"claude-haiku-4-5-20251001","antigravity_cli":"gemini-4-carbon-high","grok_build":"grok-4.5","codex_app_server":"gpt-5.6-terra"}
+  29.2s lead turn: ended 
+  29.2s PASS team member on Claude does its file work 
+  93.9s agy turn: ended 
+  93.9s PASS team member on Antigravity does its file work 
+ 114.0s grok turn: ended 
+ 114.0s PASS team member on Grok does its file work 
+ 120.0s codex turn: ended 
+ 120.0s PASS team member on Codex answers 
+ 128.5s lead turn: ended 
+ 128.5s PASS the lead delegates a task 
+ 164.2s new grok turn: TURN_COMPLETED 
+ 164.2s PASS new version at the same time, same workspace: Grok does its file work 
+ 174.1s new lead turn: TURN_COMPLETED 
+ 174.1s PASS new version at the same time, same workspace: Claude does its file work 
+ 174.1s vendor chats recorded: old 5 new 2
+ 174.1s PASS the members' own tools wrote files in the workspace {"files":5}
+ 234.3s before the stops, lead is in 3 files: ["~/.claude/projects/-private-tmp-api927-team-gDbrmq-ws-qhfg6K/<id>.jsonl","<run>/tmp/autobyteus-evaluation-srv_yzSXVJTyr5osz2MvCnndO99wjEzjqfTl-ei_e92557cd60/server-data/memory/agent_teams/tested_team_299bdf152dc44f91af4035c17d4e4505/lead_c4219abc094f4cd787d48f1d97a06c8d/raw_traces_active.jsonl","<run>/tmp/autobyteus-evaluation-srv_yzSXVJTyr5osz2MvCnndO99wjEzjqfTl-ei_e92557cd60/server-data/memory/agent_teams/tested_team_299bdf152dc44f91af4035c17d4e4505/lead_c4219abc094f4cd787d48f1d97a06c8d/work_journal/work_journal_active.md"]
+ 234.3s before the stops, task is in 9 files: ["~/.claude/projects/-private-tmp-api927-team-gDbrmq-ws-qhfg6K/<id>.jsonl","<run>/tmp/autobyteus-evaluation-srv_yzSXVJTyr5osz2MvCnndO99wjEzjqfTl-ei_e92557cd60/server-data/ad-hoc-tasks/ad_hoc_task_<id>/task.json","<run>/tmp/autobyteus-evaluation-srv_yzSXVJTyr5osz2MvCnndO99wjEzjqfTl-ei_e92557cd60/server-data/memory/agents/worker_2eedda8b20ee4b50b26022136e0da0d9/raw_traces_active.jsonl","<run>/tmp/autobyteus-evaluation-srv_yzSXVJTyr5osz2MvCnndO99wjEzjqfTl-ei_e92557cd60/server-data/memory/agents/worker_2eedda8b20ee4b50b26022136e0da0d9/communication_messages_active.jsonl","<run>/tmp/autobyteus-evaluation-srv_yzSXVJTyr5osz2MvCnndO99wjEzjqfTl-ei_e92557cd60/server-data/memory/agents/worker_2eedda8b20ee4b50b26022136e0da0d9/work_journal/work_journal_active.md","<run>/tmp/autobyteus-evaluation-srv_yzSXVJTyr5osz2MvCnndO99wjEzjqfTl-ei_e92557cd60/server-data/memory/agent_teams/tested_team_299bdf152dc4
+ 234.3s before the stops, agy is in 9 files: ["~/.gemini/antigravity-cli/conversation_summaries.db","~/.gemini/antigravity-cli/conversations/<id>.db","~/.gemini/antigravity-cli/brain/<id>/.system_generated/logs/transcript.jsonl","~/.gemini/antigravity-cli/brain/<id>/.system_generated/logs/chunks/transcript/00000000.jsonl","~/.gemini/antigravity-cli/brain/<id>/.system_generated/logs/chunks/transcript_full/00000000.jsonl","~/.gemini/antigravity-cli/brain/<id>/.system_generated/logs/transcript_full.jsonl","~/.gemini/antigravity-cli/brain/<id>/.system_generated/steps/6/output.txt","<run>/tmp/autobyteus-evaluation-srv_yzSXVJTyr5osz2MvCnndO99wjEzjqfTl-ei_e92557cd60/server-data/memory/agent_teams/tested_team_299bdf152dc44f91af4035c17d4e4505/agy_34f5b730cc8e4b81aa37deadfceb5c6b/raw_traces_active.jsonl","<run>/tmp/autobyteus-evaluation-srv_yzSXVJTyr5osz2MvCnndO99wjEzjqfTl-ei_e92557cd60/server-data/memory/agent_teams/tested_team_299bdf152dc4
+ 234.3s before the stops, grok is in 5 files: ["~/.grok/sessions/%2Fprivate%2Ftmp%2Fapi927%2Fteam-gDbrmq%2Fws-qhfg6K/prompt_history.jsonl","~/.grok/agent-host/projects/private-tmp-api927-team-gDbrmq-ws-qhfg6K/agent-transcripts/<id>/<id>.jsonl","~/.grok/agent-host/sessions/<id>/session.sqlite-wal","<run>/tmp/autobyteus-evaluation-srv_yzSXVJTyr5osz2MvCnndO99wjEzjqfTl-ei_e92557cd60/server-data/memory/agent_teams/tested_team_299bdf152dc44f91af4035c17d4e4505/grok_d4150920c1b34932aece1f9702ee10fe/raw_traces_active.jsonl","<run>/tmp/autobyteus-evaluation-srv_yzSXVJTyr5osz2MvCnndO99wjEzjqfTl-ei_e92557cd60/server-data/memory/agent_teams/tested_team_299bdf152dc44f91af4035c17d4e4505/grok_d4150920c1b34932aece1f9702ee10fe/work_journal/work_journal_active.md"]
+ 234.3s before the stops, codex is in 5 files: ["<run>/codex/thread_history_1.sqlite-wal","<run>/codex/sessions/2026/12/29/rollout-2026-12-29T23-37-51-<id>.jsonl","<run>/codex/state_5.sqlite-wal","<run>/tmp/autobyteus-evaluation-srv_yzSXVJTyr5osz2MvCnndO99wjEzjqfTl-ei_e92557cd60/server-data/memory/agent_teams/tested_team_299bdf152dc44f91af4035c17d4e4505/codex_e88a7ac42d784798861057d332f6aaf5/raw_traces_active.jsonl","<run>/tmp/autobyteus-evaluation-srv_yzSXVJTyr5osz2MvCnndO99wjEzjqfTl-ei_e92557cd60/server-data/memory/agent_teams/tested_team_299bdf152dc44f91af4035c17d4e4505/codex_e88a7ac42d784798861057d332f6aaf5/work_journal/work_journal_active.md"]
+ 234.3s before the stops, newgrok is in 5 files: ["~/.grok/sessions/%2Fprivate%2Ftmp%2Fapi927%2Fteam-gDbrmq%2Fws-qhfg6K/prompt_history.jsonl","~/.grok/agent-host/projects/private-tmp-api927-team-gDbrmq-ws-qhfg6K/agent-transcripts/<id>/<id>.jsonl","~/.grok/agent-host/sessions/<id>/session.sqlite-wal","<run>/tmp/autobyteus-evaluation-srv_yzSXVJTyr5osz2MvCnndO99wjEzjqfTl-ei_be699370fd/server-data/memory/agents/grok_faf20d6dafe74e2299e77385d77f6235/raw_traces_active.jsonl","<run>/tmp/autobyteus-evaluation-srv_yzSXVJTyr5osz2MvCnndO99wjEzjqfTl-ei_be699370fd/server-data/memory/agents/grok_faf20d6dafe74e2299e77385d77f6235/work_journal/work_journal_active.md"]
+ 234.3s before the stops, newclaude is in 3 files: ["~/.claude/projects/-private-tmp-api927-team-gDbrmq-ws-qhfg6K/<id>.jsonl","<run>/tmp/autobyteus-evaluation-srv_yzSXVJTyr5osz2MvCnndO99wjEzjqfTl-ei_be699370fd/server-data/memory/agents/lead_feb79e3636864a2c9698d4ac931f0c4d/raw_traces_active.jsonl","<run>/tmp/autobyteus-evaluation-srv_yzSXVJTyr5osz2MvCnndO99wjEzjqfTl-ei_be699370fd/server-data/memory/agents/lead_feb79e3636864a2c9698d4ac931f0c4d/work_journal/work_journal_active.md"]
+ 234.3s PASS every chat is findable before the stops 
+ 279.4s PASS every recorded chat ID names files before the stops [2,3,5,3,2,5,2]
+ 282.4s PASS the old instance stops 
+ 314.5s PASS after the old one's stop no file or folder of the vendor homes is named after its chats []
+ 379.0s Claude temporary folders of the old chats: 2 | files in them: 0
+ 387.3s PASS after the old one's stop no file and no database row holds what lead was told {"files":[],"rows":[],"left":0}
+ 394.9s PASS after the old one's stop no file and no database row holds what task was told {"files":[],"rows":[],"left":0}
+ 401.9s PASS after the old one's stop no file and no database row holds what agy was told {"files":[],"rows":[{"file":"~/.gemini/antigravity-cli/conversation_summaries.db","rows":2,"known":true}],"left":0}
+ 406.1s PASS after the old one's stop no file and no database row holds what grok was told {"files":[],"rows":[],"left":0}
+ 412.3s PASS after the old one's stop no file and no database row holds what codex was told {"files":[],"rows":[{"file":"<run>/codex/thread_history_1.sqlite","rows":0,"known":false},{"file":"<run>/codex/state_5.sqlite","rows":0,"known":false}],"left":0}
+ 427.2s PASS the new instance's chats are untouched 
+ 429.2s PASS the new instance stops 
+ 435.0s PASS after the new one's stop no file or folder of the vendor homes is named after its chats []
+ 446.2s Claude temporary folders of the new chats: 1 | files in them: 0
+ 450.9s PASS after the new one's stop no file and no database row holds what newgrok was told {"files":[],"rows":[],"left":0}
+ 455.9s PASS after the new one's stop no file and no database row holds what newclaude was told {"files":[],"rows":[],"left":0}
+ 456.0s PASS the app's own data folder holds nothing of the instances []
+ 456.0s PASS no instance folder is left 
+ 456.1s all 24 checks passed | test folder /private/tmp/api927/team-gDbrmq

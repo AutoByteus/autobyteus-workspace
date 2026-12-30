@@ -22,6 +22,7 @@ import {
 } from "../../../../agent-memory/services/system-instruction-capture-service.js";
 import { resolveRuntimeAgentToolExposure, type RuntimeAgentToolExposure } from "../../../shared/runtime-agent-tool-exposure.js";
 import { composeSharedCarpenterPrompt } from "../../../prompt/carpenter-prompt-composer.js";
+import { episodicCatalogOfRun } from "../../../../agent-episodic-catalog/services/run-episodic-catalog.js";
 import { getAgentSemanticMemory, type AgentSemanticMemory, type RunSemanticMemoryFolders } from "../../../../agent-memory/services/agent-semantic-memory.js";
 import { buildAgentRunMessageSenderContext } from "../../../../agent-communication/domain/agent-run-message-sender.js";
 import { getAgentTeamAddressBasename } from "../../../../agent-collaboration/domain/agent-team-address.js";
@@ -71,6 +72,7 @@ type AcpRunHolders = Readonly<{ owner: AcpPreparationOwner; workspaceSkills: Run
 type PreparedRun = Readonly<{
   workingDirectory: string;
   definition: AgentDefinition;
+  episodicCatalog: string | null;
   semanticMemory: RunSemanticMemoryFolders;
   descriptor: AgentToolMcpDescriptor;
 }>;
@@ -156,6 +158,7 @@ export class AcpAgentRunBackendFactory implements AgentRunBackendFactory {
   private composeInstructions(prepared: PreparedRun, config: AgentRunConfig): string {
     return composeSharedCarpenterPrompt({
       agentDefinition: prepared.definition, memberExecutionContext: config.memberExecutionContext, project: config.project,
+      episodicCatalog: prepared.episodicCatalog,
       semanticMemory: prepared.semanticMemory,
     });
   }
@@ -173,9 +176,10 @@ export class AcpAgentRunBackendFactory implements AgentRunBackendFactory {
       assertPreparing: assertAccepting,
     });
     const exposure = await resolveRuntimeAgentToolExposure(definition, config.memberExecutionContext);
+    const episodicCatalog = await episodicCatalogOfRun(config);
     assertAccepting();
     const descriptor = this.activateMcp(runId, config, workingDirectory, exposure);
-    return { workingDirectory, definition, semanticMemory, descriptor };
+    return { workingDirectory, definition, episodicCatalog, semanticMemory, descriptor };
   }
 
   /** The run's backend over what the owner holds; the session's output goes to it from now on. */

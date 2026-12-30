@@ -1,0 +1,26 @@
+Case: DUR-01, API-19
+Command: env -i ... vitest run tests/e2e/evaluation-instances --no-watch (from autobyteus-server-ts)
+Commit: bc1bc37d51 (source as 6d5ade92b9; uncommitted: this round's tests and ticket files)
+Environment: macOS 25.6.0 arm64, Node v22.23.1, load 34-40 on 10 cores
+Date: 2026-12-29 23:05:15 CET
+---
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-server-ts
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts (4 tests) 139993ms
+     ✓ EVI-1 gives the instance every key in use, runs a tested agent with it, and removes it at the stop  3657ms
+     ✓ EVI-2 removes the instance of a conversation that was stopped  116229ms
+     ✓ EVI-3 leaves no instance running after the node is killed, deletes its folder at the next start and goes on  6954ms
+     ✓ EVI-4 hands the instance the keys of the node that shares them, and names them when that node is off  10877ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  23:00:30
+   Duration  140.66s (transform 188ms, setup 197ms, import 62ms, tests 139.99s, environment 0ms)
+
+--- first run, before the stand-in was fixed ---
+     ✓ EVI-1 gives the instance every key in use, runs a tested agent with it, and removes it at the stop  3610ms
+     ✓ EVI-2 removes the instance of a conversation that was stopped  116285ms
+     × EVI-3 leaves no instance running after the node is killed, deletes its folder at the next start and goes on 95362ms
+     ✓ EVI-4 hands the instance the keys of the node that shares them, and names them when that node is off  25715ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Duration  245.37s (transform 189ms, setup 195ms, import 65ms, tests 244.62s, environment 0ms)

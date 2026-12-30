@@ -3,11 +3,11 @@ import type fs from "node:fs";
 import chokidar from "chokidar";
 import { SkillFolderIgnore } from "../providers/skill-folder-ignore.js";
 
-export const DEFAULT_SKILL_SETTLE_QUIET_MS = 1000;
-export const DEFAULT_SKILL_SETTLE_CAP_MS = 3000;
+const SETTLE_QUIET_MS = 1000;
+const SETTLE_CAP_MS = 3000;
 
 /** The watch of one skill folder. Closing it releases all of that folder's OS handles. */
-export type SkillFolderWatch = {
+type SkillFolderWatch = {
   on(event: "all", listener: (eventName: string, filePath: string) => void): unknown;
   on(event: "error", listener: (error: unknown) => void): unknown;
   close(): Promise<void>;
@@ -37,10 +37,7 @@ type WatchedFolder = { readonly ignore: SkillFolderIgnore; readonly watch: Skill
  * Folders still in use keep their watch, so they never miss a write.
  */
 export class SkillFolderWatcher {
-  private readonly quietMs: number;
-  private readonly capMs: number;
   private readonly createWatch: SkillFolderWatchFactory;
-  private readonly logger: Pick<Console, "warn">;
   private readonly watched = new Map<string, WatchedFolder>();
   private readonly closing = new Set<Promise<void>>();
   private readonly pending = new Set<string>();
@@ -49,26 +46,13 @@ export class SkillFolderWatcher {
   private firstPendingAt: number | null = null;
   private closed = false;
 
-  constructor(options: Readonly<{
-    settleQuietMs?: number;
-    settleCapMs?: number;
-    createWatch?: SkillFolderWatchFactory;
-    logger?: Pick<Console, "warn">;
-  }> = {}) {
-    this.quietMs = options.settleQuietMs ?? DEFAULT_SKILL_SETTLE_QUIET_MS;
-    this.capMs = Math.max(options.settleCapMs ?? DEFAULT_SKILL_SETTLE_CAP_MS, this.quietMs);
+  constructor(options: Readonly<{ createWatch?: SkillFolderWatchFactory }>) {
     this.createWatch = options.createWatch ?? defaultWatchFactory;
-    this.logger = options.logger ?? console;
   }
 
   onSettledChange(listener: SettledListener): () => void {
     this.listeners.add(listener);
     return () => { this.listeners.delete(listener); };
-  }
-
-  /** The skill folders currently watched. */
-  watchedFolders(): string[] {
-    return [...this.watched.keys()].sort();
   }
 
   /** Watches exactly these skill folders: starts new ones, closes the ones no longer listed. */
@@ -122,10 +106,10 @@ export class SkillFolderWatcher {
         },
       });
       watch.on("all", (_eventName, filePath) => this.noteChange(filePath));
-      watch.on("error", (error) => this.logger.warn("SKILL_FOLDER_WATCH_ERROR", error));
+      watch.on("error", (error) => console.warn("SKILL_FOLDER_WATCH_ERROR", error));
       return { ignore, watch };
     } catch (error) {
-      this.logger.warn("SKILL_FOLDER_WATCH_FAILED", error);
+      console.warn("SKILL_FOLDER_WATCH_FAILED", error);
       return { ignore, watch: null };
     }
   }
@@ -133,7 +117,7 @@ export class SkillFolderWatcher {
   private closeWatch(watch: SkillFolderWatch | null): void {
     if (!watch) return;
     const closing = watch.close()
-      .catch((error) => { this.logger.warn("SKILL_FOLDER_WATCH_CLOSE_FAILED", error); })
+      .catch((error) => { console.warn("SKILL_FOLDER_WATCH_CLOSE_FAILED", error); })
       .finally(() => { this.closing.delete(closing); });
     this.closing.add(closing);
   }
@@ -158,7 +142,7 @@ export class SkillFolderWatcher {
     const now = Date.now();
     this.firstPendingAt ??= now;
     if (this.timer) clearTimeout(this.timer);
-    const delay = Math.max(0, Math.min(this.quietMs, this.firstPendingAt + this.capMs - now));
+    const delay = Math.max(0, Math.min(SETTLE_QUIET_MS, this.firstPendingAt + SETTLE_CAP_MS - now));
     this.timer = setTimeout(() => this.flush(), delay);
     this.timer.unref?.();
   }
@@ -173,7 +157,7 @@ export class SkillFolderWatcher {
       try {
         listener(dirs);
       } catch (error) {
-        this.logger.warn("SKILL_FOLDER_CHANGE_LISTENER_FAILED", error);
+        console.warn("SKILL_FOLDER_CHANGE_LISTENER_FAILED", error);
       }
     }
   }

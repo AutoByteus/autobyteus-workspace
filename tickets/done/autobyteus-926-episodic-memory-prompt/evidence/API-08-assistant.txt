@@ -1,0 +1,6 @@
+API-08 | ddcfeab638 | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:27:23 UTC 2026 | AGY
+env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/e2e/projects/collaboration/daily-assistant-collaborator.e2e.test.ts
+ ✓ tests/e2e/projects/collaboration/daily-assistant-collaborator.e2e.test.ts (6 tests) 6835ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit 0

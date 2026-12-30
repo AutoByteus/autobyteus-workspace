@@ -3,18 +3,17 @@ import type { SkillSourceService } from "../../skills/services/skill-source-serv
 import type { AgentRuntimeStatusService } from "../../runtime-management/agent-runtimes/agent-runtime-status-service.js";
 import type { AgentRuntimeKind } from "../../runtime-management/agent-runtimes/agent-runtime-types.js";
 import type { GitHubRateLimitGate } from "../../integrations/github/github-rate-limit-gate.js";
-import { GITHUB_UPDATE_NOTIFICATION_KINDS, type UpdateNotificationKind } from "../domain/update-notification.js";
+import { GITHUB_UPDATE_NOTIFICATION_KINDS, UPDATE_NOTIFICATION_KINDS, type UpdateNotificationKind } from "../domain/update-notification.js";
 import type { OutcomeReport } from "./update-notification-records.js";
 import type { AutomationCandidate, UpdateNotificationService } from "./update-notification-service.js";
 import type { UpdateAutomationSettingsService } from "./update-automation-settings-service.js";
 import type { UpdateChecksCapabilityService } from "./update-checks-capability-service.js";
 
-const KIND_ORDER: readonly UpdateNotificationKind[] = ["AGENT_PACKAGE", "SKILL_SOURCE", "AGENT_RUNTIME"];
 const MINUTE_MS = 60_000;
 /** A kind's spreading delay is at most a fifth of its interval and never more than this. */
 const MAX_JITTER_MS = 5 * MINUTE_MS;
 
-export type UpdatePassDependencies = Readonly<{
+type UpdatePassDependencies = Readonly<{
   packages: Pick<AgentPackageService, "listGitHubSourceUpdateStates" | "checkAgentPackageUpdates" | "updateAgentPackage">;
   skillSources: Pick<SkillSourceService, "listGitHubSourceUpdateStates" | "checkGitHubSkillSourceUpdates" | "updateGitHubSkillSource">;
   /** Null where this node does not check agent runtimes (not the desktop's embedded node, AR-005). */
@@ -23,9 +22,6 @@ export type UpdatePassDependencies = Readonly<{
   settings: Pick<UpdateAutomationSettingsService, "intervalMinutes" | "isAutomatic">;
   checks: Pick<UpdateChecksCapabilityService, "isEnabled">;
   gate: Pick<GitHubRateLimitGate, "isBlocked">;
-  now?: () => Date;
-  /** In [0, 1); chooses each kind's spreading delay once per process (REQ-003). */
-  random?: () => number;
 }>;
 
 type CheckState = Readonly<{ sourceId: string; lastCheckedAt: string | null }>;
@@ -48,12 +44,12 @@ const errorMessage = (error: unknown): string => error instanceof Error ? error.
  * whether it was closed, whether Update checks is on and, for GitHub kinds, GitHub's `web` gate.
  */
 export class UpdatePass {
+  /** In [0, 1): each kind's share of its longest spreading delay, chosen once per process (REQ-003). */
   private readonly jitterFraction: Readonly<Record<UpdateNotificationKind, number>>;
   private closed = false;
 
   constructor(private readonly deps: UpdatePassDependencies) {
-    const random = deps.random ?? Math.random;
-    this.jitterFraction = { AGENT_PACKAGE: random(), SKILL_SOURCE: random(), AGENT_RUNTIME: random() };
+    this.jitterFraction = { AGENT_PACKAGE: Math.random(), SKILL_SOURCE: Math.random(), AGENT_RUNTIME: Math.random() };
   }
 
   /** No further source or update starts; one in flight finishes. */
@@ -70,7 +66,7 @@ export class UpdatePass {
   }
 
   private kinds(): UpdateNotificationKind[] {
-    return KIND_ORDER.filter((kind) => kind !== "AGENT_RUNTIME" || this.deps.runtimes !== null);
+    return UPDATE_NOTIFICATION_KINDS.filter((kind) => kind !== "AGENT_RUNTIME" || this.deps.runtimes !== null);
   }
 
   /** Closed, Update checks off, or (GitHub kinds) GitHub asked this node to wait: the kind's step stops. */
@@ -115,7 +111,7 @@ export class UpdatePass {
   }
 
   private async dueSourceIds(kind: UpdateNotificationKind): Promise<string[]> {
-    const now = this.now().getTime();
+    const now = Date.now();
     const intervalMs = this.deps.settings.intervalMinutes(kind) * MINUTE_MS;
     const delayMs = this.jitterFraction[kind] * Math.min(intervalMs / 5, MAX_JITTER_MS);
     const checkedTime = (state: CheckState): number => {
@@ -174,9 +170,5 @@ export class UpdatePass {
       case "waiting": return { outcome: "AUTO_WAITING", candidateLatest: candidate.latestRevision, reason: outcome.reason };
       case "skipped": return null;
     }
-  }
-
-  private now(): Date {
-    return this.deps.now?.() ?? new Date();
   }
 }

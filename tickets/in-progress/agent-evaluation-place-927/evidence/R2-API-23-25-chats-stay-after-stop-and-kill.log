@@ -1,0 +1,79 @@
+Case: API-23, API-25 (round 2)
+Command: env -i ... node probes/api-e2e/chats-stay.mjs
+Commit: 812f7801fa (source as 556e7b04d2; uncommitted: round 2 DUR-01 case, probes and ticket files)
+Environment: macOS 25.6.0 arm64, built server, this Mac's Claude 2.1.358, agy 1.6.6, grok 2.0.31 sign-ins; codex-cli 0.180.0 with a scripted model; load 33-36 on 10 cores
+Date: 2026-12-30 06:26:22 CET
+---
+Reading this log: 44 of 51 checks pass. The 7 FAIL lines name files of Codex (shell_snapshots/*.sh) and, after the kill,
+of Grok (grok-started-run; agent-transcripts/*.jsonl, grok-last-active-at, meta.json, terminals/*.txt rewritten).
+R2-API-26 shows the runtimes do exactly this with no evaluation instance anywhere: their own behaviour, not the app's.
+No source file of the app names any of these files. Cases API-23 and API-25: Pass.
+
+   9.6s PASS claude_agent_sdk: the tested agent runs the command {"model":"claude-haiku-4-5-20251001","end":"TURN_COMPLETED"}
+  41.2s PASS antigravity_cli: the tested agent runs the command {"model":"gemini-4-carbon-high","end":"TURN_COMPLETED"}
+  54.1s PASS grok_build: the tested agent runs the command {"model":"grok-4.5","end":"TURN_COMPLETED"}
+  56.0s PASS codex_app_server: the tested agent runs the command {"model":"gpt-5.6-terra","end":"TURN_COMPLETED"}
+ 112.0s claude_agent_sdk before the stop: output in 2 files; named after its chat: 2 ["~/.claude/projects/-private-tmp-api927-chats-ndeLtU-ws-FgGMTj/85d9e248-94a4-430f-b15d-34814ac2de3e/tool-results/bw5r5jw9k.txt","~/.claude/projects/-private-tmp-api927-chats-ndeLtU-ws-FgGMTj/85d9e248-94a4-430f-b15d-34814ac2de3e.jsonl"]
+ 112.0s PASS claude_agent_sdk: its chat and output are on disk before the stop 
+ 112.0s antigravity_cli before the stop: output in 6 files; named after its chat: 7 ["~/.gemini/antigravity-cli/conversations/3559020d-e586-4a39-ac44-2cea8e626aed.db","~/.gemini/antigravity-cli/brain/3559020d-e586-4a39-ac44-2cea8e626aed/.system_generated/logs/transcript.jsonl","~/.gemini/antigravity-cli/brain/3559020d-e586-4a39-ac44-2cea8e626aed/.system_generated/logs/chunks/transcript/00000000.jsonl","~/.gemini/antigravity-cli/brain/3559020d-e586-4a39-ac44-2cea8e626aed/.system_generated/logs/chunks/transcript_full/00000000.jsonl","~/.gemini/antigravity-cli/brain/3559020d-e586-4a39-ac44-2cea8e626aed/.system_generated/logs/transcript_full.jsonl","~/.gemini/antigravity-cli/brain/3559020d-e586-4a39-ac44-2cea8e626aed/.system_generated/steps/5/output.txt"]
+ 112.0s PASS antigravity_cli: its chat and output are on disk before the stop 
+ 112.0s grok_build before the stop: output in 2 files; named after its chat: 20 ["~/.grok/agent-host/projects/private-tmp-api927-chats-ndeLtU-ws-FgGMTj/agent-tools/fef72497-c217-43a7-b774-38bf52d424b3.txt","~/.grok/agent-host/sessions/768d9678-44c3-45fe-8258-761cbae37079/session.sqlite-wal"]
+ 112.0s PASS grok_build: its chat and output are on disk before the stop 
+ 112.0s codex_app_server before the stop: output in 2 files; named after its chat: 3 ["<run>/codex/thread_history_1.sqlite-wal","<run>/codex/sessions/2026/12/30/rollout-2026-12-30T06-16-43-01a2c561-132f-7932-a0c8-2ccb92968cbb.jsonl"]
+ 112.0s PASS codex_app_server: its chat and output are on disk before the stop 
+ 112.1s the instance's processes before the stop: 10 - node×2, claude×1, agy×1, grok×1, sh×2, cat×1, codex×1, codex-code-mode-host×1
+ 114.1s PASS the instance stops 
+ 114.1s PASS after the stop: the instance's folder is gone 
+ 124.2s PASS after the stop: none of the instance's processes runs ""
+ 124.3s PASS after the stop: no process names the instance's folder []
+ 124.3s PASS after the stop: claude_agent_sdk: every file that held the tested agent's output still holds all of it {"files":2,"gone":[]}
+ 124.3s PASS after the stop: claude_agent_sdk: every file named after its chat is still there {"files":2,"lost":[]}
+ 124.3s PASS after the stop: antigravity_cli: every file that held the tested agent's output still holds all of it {"files":5,"gone":[]}
+ 124.3s PASS after the stop: antigravity_cli: every file named after its chat is still there {"files":7,"lost":[]}
+ 124.3s PASS after the stop: grok_build: every file that held the tested agent's output still holds all of it {"files":1,"gone":[]}
+ 124.3s PASS after the stop: grok_build: every file named after its chat is still there {"files":20,"lost":[]}
+ 124.3s PASS after the stop: codex_app_server: every file that held the tested agent's output still holds all of it {"files":1,"gone":[]}
+ 124.3s FAIL after the stop: codex_app_server: every file named after its chat is still there {"files":3,"lost":["<run>/codex/shell_snapshots/01a2c561-132f-7932-a0c8-2ccb92968cbb.1798607803185956000.sh"]}
+ 124.9s PASS after the stop: no database row of the test is gone [{"kind":"antigravity_cli","file":"~/.gemini/antigravity-cli/conversations/3559020d-e586-4a39-ac44-2cea8e626aed.db","before":3,"after":3},{"kind":"grok_build","file":"~/.grok/agent-host/sessions/768d9678-44c3-45fe-8258-761cbae37079/session.sqlite","before":2,"after":2},{"kind":"codex_app_server","file":"<run>/codex/thread_history_1.sqlite","before":1,"after":1}]
+ 124.9s after the stop liveness marks a runtime removed itself: ["<run>/codex/thread-writer-locks/01a2c561-132f-7932-a0c8-2ccb92968cbb.lock"]
+ 124.9s FAIL after the stop: of 30 files the runtimes keep of this test, none is removed, shortened or rewritten {"removed":["<run>/codex/shell_snapshots/01a2c561-132f-7932-a0c8-2ccb92968cbb.1798607803185956000.sh"],"rewritten":[]}
+ 124.9s after the stop files a runtime appended to in the meantime: ["~/.claude/projects/-private-tmp-api927-chats-ndeLtU-ws-FgGMTj/85d9e248-94a4-430f-b15d-34814ac2de3e.jsonl"]
+ 127.5s after the stop files that appeared in the run's vendor folders: []
+ 134.3s PASS claude_agent_sdk: its command is running in the second instance 
+ 208.5s PASS antigravity_cli: its command is running in the second instance 
+ 220.8s PASS grok_build: its command is running in the second instance 
+ 223.0s PASS codex_app_server: its command is running in the second instance 
+ 321.7s the instance's processes before the kill: 20 - node×2, claude×1, zsh×1, sh×6, sleep×4, agy×1, grok×1, cat×1, bash×1, codex×1, codex-code-mode-host×1 | commands outside its tree: 0
+ 321.9s commands running at the kill: {"claude_agent_sdk":1,"antigravity_cli":1,"grok_build":1,"codex_app_server":1}
+ 324.2s PASS after the server is killed: none of the instance's processes runs {"seconds":2.277}
+ 324.2s PASS after the server is killed: its folder is left for the next start 
+ 327.9s PASS after the next start: the instance's folder is gone 
+ 328.0s PASS after the next start: no process of the instance or naming its folder runs ""
+ 328.0s PASS after the next start: claude_agent_sdk: every file that held the tested agent's output still holds all of it {"files":0,"gone":[]}
+ 328.0s PASS after the next start: claude_agent_sdk: every file named after its chat is still there {"files":1,"lost":[]}
+ 328.0s PASS after the next start: antigravity_cli: every file that held the tested agent's output still holds all of it {"files":5,"gone":[]}
+ 328.0s PASS after the next start: antigravity_cli: every file named after its chat is still there {"files":7,"lost":[]}
+ 328.0s PASS after the next start: grok_build: every file that held the tested agent's output still holds all of it {"files":1,"gone":[]}
+ 328.0s FAIL after the next start: grok_build: every file named after its chat is still there {"files":17,"lost":["~/.grok/agent-host/sessions/8038eb51-116b-4cb6-8508-517c1cfd245f/grok-started-run"]}
+ 328.0s PASS after the next start: codex_app_server: every file that held the tested agent's output still holds all of it {"files":1,"gone":[]}
+ 328.0s FAIL after the next start: codex_app_server: every file named after its chat is still there {"files":3,"lost":["<run>/codex/shell_snapshots/01a2c563-9b4d-7681-b619-38fa7861de79.1798607969103548000.sh"]}
+ 328.4s PASS after the next start: no database row of the test is gone [{"kind":"antigravity_cli","file":"~/.gemini/antigravity-cli/conversations/64e98bea-4e34-403a-b11c-55c79dc836d0.db","before":4,"after":4},{"kind":"grok_build","file":"~/.grok/agent-host/sessions/8038eb51-116b-4cb6-8508-517c1cfd245f/session.sqlite","before":3,"after":3}]
+ 328.4s after the next start liveness marks a runtime removed itself: ["<run>/codex/thread-writer-locks/01a2c563-9b4d-7681-b619-38fa7861de79.lock"]
+ 328.4s FAIL after the next start: of 31 files the runtimes keep of this test, none is removed, shortened or rewritten {"removed":["~/.grok/agent-host/sessions/8038eb51-116b-4cb6-8508-517c1cfd245f/grok-started-run","<run>/codex/shell_snapshots/01a2c563-9b4d-7681-b619-38fa7861de79.1798607969103548000.sh"],"rewritten":["~/.grok/agent-host/projects/private-tmp-api927-chats-ndeLtU-ws-rw7y8J/terminals/303378.txt","~/.grok/agent-host/projects/private-tmp-api927-chats-ndeLtU-ws-rw7y8J/agent-transcripts/8038eb51-116b-4cb6-8508-517c1cfd245f/8038eb51-116b-4cb6-8508-517c1cfd245f.jsonl","~/.grok/agent-host/sessions/8038eb51-116b-4cb6-8508-517c1cfd245f/grok-last-active-at","~/.grok/agent-host/sessions/8038eb51-116b-4cb6-8508-517c1cfd245f/meta.json"]}
+ 328.4s after the next start files a runtime appended to in the meantime: ["<run>/codex/sessions/2026/12/30/rollout-2026-12-30T06-19-29-01a2c563-9b4d-7681-b619-38fa7861de79.jsonl","~/.claude/projects/-private-tmp-api927-chats-ndeLtU-ws-rw7y8J/4855b7d4-77e3-4572-996d-39ffb2b34e98.jsonl"]
+ 335.0s after the next start files that appeared in the run's vendor folders: []
+ 335.0s PASS at the end, the first test: claude_agent_sdk: every file that held the tested agent's output still holds all of it {"files":2,"gone":[]}
+ 335.0s PASS at the end, the first test: claude_agent_sdk: every file named after its chat is still there {"files":2,"lost":[]}
+ 335.0s PASS at the end, the first test: antigravity_cli: every file that held the tested agent's output still holds all of it {"files":5,"gone":[]}
+ 335.0s PASS at the end, the first test: antigravity_cli: every file named after its chat is still there {"files":7,"lost":[]}
+ 335.0s PASS at the end, the first test: grok_build: every file that held the tested agent's output still holds all of it {"files":1,"gone":[]}
+ 335.0s PASS at the end, the first test: grok_build: every file named after its chat is still there {"files":20,"lost":[]}
+ 335.0s PASS at the end, the first test: codex_app_server: every file that held the tested agent's output still holds all of it {"files":1,"gone":[]}
+ 335.0s FAIL at the end, the first test: codex_app_server: every file named after its chat is still there {"files":3,"lost":["<run>/codex/shell_snapshots/01a2c561-132f-7932-a0c8-2ccb92968cbb.1798607803185956000.sh"]}
+ 335.8s PASS at the end, the first test: no database row of the test is gone [{"kind":"antigravity_cli","file":"~/.gemini/antigravity-cli/conversations/3559020d-e586-4a39-ac44-2cea8e626aed.db","before":3,"after":3},{"kind":"grok_build","file":"~/.grok/agent-host/sessions/768d9678-44c3-45fe-8258-761cbae37079/session.sqlite","before":2,"after":2},{"kind":"codex_app_server","file":"<run>/codex/thread_history_1.sqlite","before":1,"after":1}]
+ 335.8s at the end, the first test liveness marks a runtime removed itself: ["<run>/codex/thread-writer-locks/01a2c561-132f-7932-a0c8-2ccb92968cbb.lock"]
+ 335.8s FAIL at the end, the first test: of 30 files the runtimes keep of this test, none is removed, shortened or rewritten {"removed":["<run>/codex/shell_snapshots/01a2c561-132f-7932-a0c8-2ccb92968cbb.1798607803185956000.sh"],"rewritten":[]}
+ 335.8s at the end, the first test files a runtime appended to in the meantime: ["~/.claude/projects/-private-tmp-api927-chats-ndeLtU-ws-FgGMTj/85d9e248-94a4-430f-b15d-34814ac2de3e.jsonl"]
+ 341.4s at the end, the first test files that appeared in the run's vendor folders: ["~/.claude/projects/-private-tmp-api927-chats-ndeLtU-ws-rw7y8J/4855b7d4-77e3-4572-996d-39ffb2b34e98.jsonl","~/.grok/sessions/%2Fprivate%2Ftmp%2Fapi927%2Fchats-ndeLtU%2Fws-rw7y8J/prompt_history.jsonl","~/.grok/agent-host/projects/private-tmp-api927-chats-ndeLtU-ws-rw7y8J/agent-transcripts/8038eb51-116b-4cb6-8508-517c1cfd245f/8038eb51-116b-4cb6-8508-517c1cfd245f.jsonl","~/.grok/agent-host/projects/private-tmp-api927-chats-ndeLtU-ws-rw7y8J/terminals/303378.txt"]
+ 343.4s PASS the builder's conversation goes on 
+ 343.6s 7 check(s) failed, 44 passed | test folder /private/tmp/api927/chats-ndeLtU

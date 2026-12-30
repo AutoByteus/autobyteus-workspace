@@ -897,6 +897,15 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/tests/integration/computers/`
   - `autobyteus-web/utils/__tests__/computers/`
 
+### `evaluation-instances`: Evaluation instances
+- Proves: A temporary second server for testing agents: the two tools, who may start and stop one, its folder, environment and keys, and every way it is removed.
+- Needed when: Changes to evaluation instances, or to what an instance gets from the node: the environment rules, runtime accounts, keys, the run records or the run history it reads.
+- Code: `autobyteus-server-ts/src/evaluation-instances`; `autobyteus-server-ts/src/agent-tools/evaluation-instances`
+- Folders:
+  - `autobyteus-server-ts/tests/e2e/evaluation-instances/`
+  - `autobyteus-server-ts/tests/unit/agent-tools/evaluation-instances/`
+  - `autobyteus-server-ts/tests/unit/evaluation-instances/`
+
 ### `node-access`: Node access
 - Proves: Who may do what on a node: access rules, route permissions, access codes, owner credentials, reachable addresses.
 - Needed when: Changes to who may do what on a node. Any new route.

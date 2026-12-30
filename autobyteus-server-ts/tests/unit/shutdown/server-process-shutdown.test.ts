@@ -128,3 +128,30 @@ it('on win32 the sweep is not applicable: a clean close exits 0 with complete an
   expect(readTable).not.toHaveBeenCalled(); expect(kill).not.toHaveBeenCalled();
   expect(proc.send).toHaveBeenLastCalledWith(SHUTDOWN_WIRE.complete, expect.any(Function)); expect(proc.exit).toHaveBeenCalledWith(0);
 });
+
+// autobyteus-927: an evaluation instance ends itself when the server that started it is gone.
+it('stops when the parent channel breaks: cleanup and sweep once, no result sent, exit 0', async () => {
+  const proc = runtime(), sweep = clean(), owner = new ServerProcessShutdown(proc, { sweep });
+  const cleanup = vi.fn(async () => {}); owner.setCleanup(cleanup); owner.settleStartup();
+  proc.emit('disconnect'); await owner.request();
+  expect(cleanup).toHaveBeenCalledOnce(); expect(sweep).toHaveBeenCalledOnce();
+  expect(proc.send).toHaveBeenCalledExactlyOnceWith(SHUTDOWN_WIRE.ready, expect.any(Function));
+  expect(proc.exit).toHaveBeenCalledExactlyOnceWith(0);
+});
+it('cancels start-up when the parent channel breaks while starting', async () => {
+  const proc = runtime(), owner = new ServerProcessShutdown(proc, { sweep: clean() });
+  const app = vi.fn(async () => {});
+  proc.emit('disconnect');
+  expect(() => owner.checkpoint()).toThrow(StartupCancelled); expect(proc.exit).not.toHaveBeenCalled();
+  owner.setCleanup(app); owner.settleStartup(); await owner.request();
+  expect(app).toHaveBeenCalledOnce(); expect(proc.exit).toHaveBeenCalledExactlyOnceWith(0);
+});
+it('sends no result when the parent goes while its stop request is being served', async () => {
+  const proc = runtime(), owner = new ServerProcessShutdown(proc, { sweep: clean() });
+  let closed!: () => void; owner.setCleanup(() => new Promise<void>(resolve => { closed = resolve; }));
+  owner.settleStartup(); proc.emit('message', SHUTDOWN_WIRE.request);
+  await vi.waitFor(() => expect(closed).toBeTypeOf('function'));
+  proc.emit('disconnect'); closed(); await owner.request();
+  expect(proc.send).toHaveBeenCalledExactlyOnceWith(SHUTDOWN_WIRE.ready, expect.any(Function));
+  expect(proc.exit).toHaveBeenCalledExactlyOnceWith(0);
+});

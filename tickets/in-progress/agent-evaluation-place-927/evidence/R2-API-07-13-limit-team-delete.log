@@ -1,0 +1,27 @@
+Case: API-07, API-13 (round 2)
+Command: env -i ... node probes/api-e2e/lifecycle.mjs
+Commit: 812f7801fa (source as 556e7b04d2; uncommitted: round 2 DUR-01 case, probes and ticket files)
+Environment: macOS 25.6.0 arm64, built server, local stand-in model, invented key, load 35-36 on 10 cores
+Date: 2026-12-30 06:15:44 CET
+---
+   8.2s conversation 1 old start took 3.6 s; load 35
+  11.3s conversation 1 new start took 3.0 s; load 36
+  14.3s conversation 2 old start took 3.0 s; load 36
+  16.6s conversation 2 new start took 2.2 s; load 36
+  18.6s conversation 3 old start took 2.0 s; load 36
+  20.7s conversation 3 new start took 2.0 s; load 36
+  20.7s PASS six instances run at once, each its own process and folder {"folders":6,"rssMB":[295,291,293,295,294,295]}
+  22.7s PASS the seventh is refused with the limit and leaves nothing "Error: Error executing tool 'start_evaluation_instance' (ID: c1798607633249): Error: EVALUATION_INSTANCE_LIMIT_REACHED: This node already has 6 evaluation instances. Stop one first."
+  24.7s PASS another conversation cannot stop an instance it did not start 
+  26.7s PASS after one stop there is room again 
+  29.0s PASS the freed place is used 
+  41.0s PASS all stopped: no instance process or folder is left []
+  44.0s PASS a builder that is a team member starts an instance 
+  48.6s PASS the user stops the team, and stops and deletes the single conversation {"terminatedTeam":{"success":true,"message":"Agent team run terminated successfully."},"terminatedRun":{"success":true,"message":"Agent run terminated successfully."},"deleted":{"success":true,"message":"Run 'builder_8caa2d2f12f64c1dbb7ef584bb8310f0' deleted permanently."}}
+ 124.4s PASS the stopped team's instance is removed {"seconds":"75.7"}
+ 124.4s PASS the deleted conversation's instance is removed {"seconds":"75.7"}
+ 124.4s PASS the instance of a conversation that goes on stays 
+ 125.0s PASS of all the instances started, no process runs and none names an instance folder {"instances":10,"seen":"node×10","left":""}
+ 125.0s PASS the node closes and takes the remaining instance with it []
+ 125.0s node log lines of the area: ["App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-server-ts","Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-server-ts/logging_config.ini","APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-server-ts","Using Prisma engine overrides from bundled: /Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=li","Successfully registered tool definition: 'start_evaluation_instance'","Successfully registered tool definition: 'stop_evaluation_instance'","Registered required tool unit: Evaluation Instance Tools"]
+ 125.0s all 13 checks passed | test folder /private/tmp/api927/lifecycle-eSdAid

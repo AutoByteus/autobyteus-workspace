@@ -1,0 +1,28 @@
+Case: DUR-01, API-24 (round 2)
+Command: pnpm -C autobyteus-server-ts build; then, from autobyteus-server-ts under env -i (PATH HOME TMPDIR USER LOGNAME LANG): pnpm exec vitest run tests/e2e/evaluation-instances --no-watch
+Commit: a8dbb473e0 (source as 556e7b04d2; uncommitted: round 2 DUR-01 case, probes and ticket files)
+Environment: macOS 25.6.0 arm64, built server, scripted model, invented keys, load 30-36 on 10 cores
+Date: 2026-12-30 06:11:06 CET
+---
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+
+Database reset successful
+
+
+
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts (5 tests) 172823ms
+     ✓ EVI-1 gives the instance every key in use, runs a tested agent with it, and removes it at the stop  3775ms
+     ✓ EVI-2 removes the instance of a conversation that was stopped  116057ms
+     ✓ EVI-3 leaves no instance running after the node is killed, deletes its folder at the next start and goes on  30695ms
+     ✓ EVI-4 hands the instance the keys of the node that shares them, and names them when that node is off  15478ms
+     ✓ EVI-5 refuses an instance on a node that takes its models from another node's relay, naming that reason  3691ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  06:07:32
+   Duration  173.62s (transform 209ms, setup 218ms, import 66ms, tests 172.82s, environment 0ms)
+

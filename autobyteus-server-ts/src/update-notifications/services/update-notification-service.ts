@@ -44,10 +44,6 @@ export class UpdateNotificationService {
     });
   }
 
-  static resetInstance(): void {
-    UpdateNotificationService.instance = null;
-  }
-
   private queue: Promise<unknown> = Promise.resolve();
   /** The agent runtimes, on the desktop's embedded node only (set by the composition). */
   private runtimeSource: UpdateNotificationSource | null = null;
@@ -56,7 +52,6 @@ export class UpdateNotificationService {
     sources: readonly UpdateNotificationSource[];
     store: Store;
     publish: () => void;
-    now?: () => Date;
   }) {}
 
   /** The agent runtime kind's source; null where this node does not check runtimes (AR-005). */
@@ -105,7 +100,7 @@ export class UpdateNotificationService {
   async listAutomationCandidates(kind: UpdateNotificationKind, failedRetryMs: number): Promise<AutomationCandidate[]> {
     let candidates: AutomationCandidate[] = [];
     await this.run((records, isListed) => {
-      const now = this.now().getTime();
+      const now = Date.now();
       candidates = records
         .filter((record) => record.kind === kind && isListed(record) && isWaiting(record))
         .filter((record) => record.outcome !== "AUTO_FAILED" || Date.parse(record.outcomeAt ?? "") + failedRetryMs <= now)
@@ -116,18 +111,17 @@ export class UpdateNotificationService {
   }
 
   /**
-   * Records an automatic update's outcome on the record it was tried for (DS-008). `not_applied`
-   * when that record is gone or was replaced meanwhile; nothing is changed then.
+   * Records an automatic update's outcome on the record it was tried for (DS-008). When that
+   * record is gone or was replaced meanwhile, nothing is changed and the log says so.
    */
-  async recordOutcome(kind: UpdateNotificationKind, sourceId: string, report: OutcomeReport): Promise<"applied" | "not_applied"> {
+  async recordOutcome(kind: UpdateNotificationKind, sourceId: string, report: OutcomeReport): Promise<void> {
     let result: ReturnType<typeof applyOutcome> = "not_applied";
     await this.run((records, isListed) => {
       const record = records.find((entry) => entry.kind === kind && entry.sourceId === sourceId && isListed(entry));
-      result = record ? applyOutcome(record, report, this.now().toISOString()) : "not_applied";
+      result = record ? applyOutcome(record, report, new Date().toISOString()) : "not_applied";
       return result === "changed";
     });
     if (result === "not_applied") console.info(`UPDATE_NOTIFICATIONS_OUTCOME_NOT_APPLIED:${kind}:${sourceId}:${report.outcome}`);
-    return result === "not_applied" ? "not_applied" : "applied";
   }
 
   /**
@@ -138,7 +132,7 @@ export class UpdateNotificationService {
     const next = this.queue.catch(() => undefined).then(async () => {
       const { states, unavailableKinds } = await this.readSourceStates();
       const stored = await this.deps.store.read();
-      const { records, changed } = reconcileRecords(stored, states, unavailableKinds, this.now().toISOString());
+      const { records, changed } = reconcileRecords(stored, states, unavailableKinds, new Date().toISOString());
       const isListed: IsListed = (record) => states.has(notificationKey(record.kind, record.sourceId));
       const commandChanged = command(records, isListed);
       if (changed || commandChanged) {
@@ -173,9 +167,5 @@ export class UpdateNotificationService {
       }
     }
     return { states, unavailableKinds };
-  }
-
-  private now(): Date {
-    return this.deps.now?.() ?? new Date();
   }
 }

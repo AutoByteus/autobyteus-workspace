@@ -1,0 +1,14 @@
+Case: API-21 (round 2)
+Command: env -i ... node probes/api-e2e/instance-ends.mjs
+Commit: a8dbb473e0 (source as 556e7b04d2; uncommitted: round 2 DUR-01 case, probes and ticket files)
+Environment: macOS 25.6.0 arm64, built server, local stand-in model, invented key, load 34-43 on 10 cores
+Date: 2026-12-30 06:12:08 CET
+---
+   6.2s PASS an instance runs 
+   6.4s PASS its folder is removed once its server has ended by itself []
+   8.4s stop of the ended instance answers: Error: Error executing tool 'stop_evaluation_instance' (ID: c1798607515723): Error: EVALUATION_INSTANCE_NOT_FOUND: There is no evaluation instance 'ei_ba5e790155' that you started. It may already be removed.
+   8.4s PASS a stop of it says there is no such instance "Error: Error executing tool 'stop_evaluation_instance' (ID: c1798607515723): Error: EVALUATION_INSTANCE_NOT_FOUND: There is no evaluation instance 'ei_ba5e790155' that you started. It may already be r"
+  12.1s PASS the same conversation starts another one 
+  14.2s PASS and stops it 
+  14.3s PASS nothing is left: no folder, no process of either instance, none naming a folder {"folders":[],"seen":"node×2","left":""}
+  14.4s all 6 checks passed | test folder /private/tmp/api927/ends-gJnPqP

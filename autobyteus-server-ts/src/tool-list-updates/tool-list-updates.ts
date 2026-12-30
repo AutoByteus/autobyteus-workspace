@@ -6,7 +6,7 @@ import { SeenToolNamesStore } from "./providers/seen-tool-names-store.js";
 import { ToolListUpdateService } from "./services/tool-list-update-service.js";
 
 /** The tool list update subsystem of one `AgentRunManager`. */
-export type ToolListUpdates = Readonly<{
+type ToolListUpdates = Readonly<{
   /** The input-preface port and the run lifecycle observer for the run manager. */
   service: ToolListUpdateService;
   close(): Promise<void>;
@@ -24,13 +24,11 @@ export const createToolListUpdates = (input: Readonly<{
   configuredMcpTools: Pick<ConfiguredMcpToolChangeSignal, "isSettled" | "subscribe">;
   /** The host's extension Agent Kits: what a ticked extension gives changes with them. */
   extensionAgentKits: Pick<ExtensionAgentKitSource, "subscribe">;
-  seenToolNamesRetryDelaysMs?: readonly number[];
 }>): ToolListUpdates => {
   const service = new ToolListUpdateService({
     agentDefinitionService: input.agentDefinitionService,
     store: new SeenToolNamesStore(),
     configuredMcpTools: input.configuredMcpTools,
-    seenToolNamesRetryDelaysMs: input.seenToolNamesRetryDelaysMs,
   });
   const unsubscribeDefinitions = input.definitionChanges.subscribe(() => { void service.onDefinitionsChanged(); });
   const unsubscribeConfiguredTools = input.configuredMcpTools.subscribe(() => { void service.onAvailableToolsChanged(); });

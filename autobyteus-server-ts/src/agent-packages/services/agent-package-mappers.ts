@@ -3,7 +3,6 @@ import type { GitHubRepositoryRevisionMetadata } from "../../integrations/github
 import type { GitHubSourceUpdateState } from "../../integrations/github/github-source-update-state.js";
 import type { AgentPackage, AgentPackageAutoRefresh, AgentPackageGitHubSourceMetadata, AgentPackageRecord, AgentPackageSourceMetadata, AgentPackageUpdateInfo } from "../types.js";
 import {
-  buildGitHubPackageId,
   buildLocalPackageId,
   buildPackageSummary,
   BUILT_IN_AGENT_PACKAGE_ID,
@@ -128,7 +127,7 @@ const buildGitHubUpdateInfo = (record: AgentPackageRecord): AgentPackageUpdateIn
   };
 };
 
-export const mapBuiltInPackage = (rootPath: string, autoRefresh: AgentPackageAutoRefresh | null = null): AgentPackage => ({
+export const mapBuiltInPackage = (rootPath: string, autoRefresh: AgentPackageAutoRefresh | null): AgentPackage => ({
   packageId: BUILT_IN_AGENT_PACKAGE_ID,
   displayName: "Built-in Storage",
   path: rootPath,
@@ -144,8 +143,8 @@ export const mapBuiltInPackage = (rootPath: string, autoRefresh: AgentPackageAut
 
 export const mapLocalPackage = (
   rootPath: string,
-  record?: AgentPackageRecord | null,
-  autoRefresh: AgentPackageAutoRefresh | null = null,
+  record: AgentPackageRecord | undefined,
+  autoRefresh: AgentPackageAutoRefresh | null,
 ): AgentPackage => ({
   packageId: record?.packageId ?? buildLocalPackageId(rootPath),
   displayName: getLocalPackageDisplayName(rootPath),
@@ -162,7 +161,7 @@ export const mapLocalPackage = (
 
 export const mapGitHubPackage = (
   record: AgentPackageRecord,
-  autoRefresh: AgentPackageAutoRefresh | null = null,
+  autoRefresh: AgentPackageAutoRefresh | null,
 ): AgentPackage => ({
   packageId: record.packageId,
   displayName: getGitHubPackageDisplayName(record),

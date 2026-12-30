@@ -34,6 +34,7 @@ import { NO_APPLICATION_RUN_VISIBILITY, NO_CONTINUE_TURN } from "../../../helper
 import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
 
 import { historyEntriesOfFrames, type HistoryFrame } from "../../../helpers/history-entries.js";
+import { forgetProcessInstance } from "../../../helpers/forget-process-instance.js";
 const DEFAULT_LMSTUDIO_TEXT_MODEL = "qwen3.6-35b-a3b";
 const lmStudioRuntimeEnabled = process.env.RUN_LMSTUDIO_E2E === "1";
 const codexBinaryReady = spawnSync("codex", ["--version"], { stdio: "ignore" }).status === 0;
@@ -70,11 +71,11 @@ const buildStableSkillResponse = (seed: string): string => {
 
 const escapeForSingleQuotedShell = (value: string): string => value.replace(/'/g, `'\\''`);
 
-const waitForSocketOpen = (socket: WebSocket, timeoutMs = 10_000): Promise<void> =>
+const waitForSocketOpen = (socket: WebSocket): Promise<void> =>
   new Promise((resolve, reject) => {
     const timer = setTimeout(
       () => reject(new Error("Timed out waiting for websocket open")),
-      timeoutMs,
+      10_000,
     );
     socket.once("open", () => {
       clearTimeout(timer);
@@ -391,7 +392,7 @@ const defineRuntimeSuite = (input: {
         "utf-8",
       );
       appConfigProvider.config.setCustomAppDataDir(testDataDir);
-      SkillService.resetInstance();
+      forgetProcessInstance(SkillService);
       if (input.runtimeKind === "autobyteus") {
         await initializeLiveServerVault();
       }
@@ -416,7 +417,7 @@ const defineRuntimeSuite = (input: {
         await rm(testDataDir, { recursive: true, force: true });
         testDataDir = null;
       }
-      SkillService.resetInstance();
+      forgetProcessInstance(SkillService);
     });
 
     afterEach(async () => {
@@ -611,25 +612,10 @@ const defineRuntimeSuite = (input: {
       throw new Error(`Timed out waiting for ${input.runtimeKind} runtime bootstrap for ${runId}.`);
     };
 
-    const waitForPathToExist = async (targetPath: string, timeoutMs = 90_000): Promise<void> => {
-      const deadline = Date.now() + timeoutMs;
-      while (Date.now() < deadline) {
-        try {
-          await lstat(targetPath);
-          return;
-        } catch {
-          await wait(500);
-        }
-      }
-
-      throw new Error(`Timed out waiting for path to exist: ${targetPath}`);
-    };
-
     const waitForOptionalPathStats = async (
       targetPath: string,
-      timeoutMs = 5_000,
     ): Promise<Awaited<ReturnType<typeof lstat>> | null> => {
-      const deadline = Date.now() + timeoutMs;
+      const deadline = Date.now() + 5_000;
       while (Date.now() < deadline) {
         try {
           return await lstat(targetPath);
@@ -1564,9 +1550,8 @@ const defineRuntimeSuite = (input: {
           const waitForAutoApprovedToolStart = async (
             startIndex: number,
             label: string,
-            timeoutMs = 120_000,
           ): Promise<WsMessage> => {
-            const deadline = Date.now() + timeoutMs;
+            const deadline = Date.now() + 120_000;
             while (Date.now() < deadline) {
               failIfApprovalOrError(startIndex, label);
               const started = messages

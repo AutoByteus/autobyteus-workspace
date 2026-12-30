@@ -13,7 +13,7 @@ import {
 } from "../studio-application-api-services.js";
 
 /** The kind of a definition: agent, agent team or agent org. */
-export enum DefinitionKind {
+enum DefinitionKind {
   AGENT = "AGENT",
   AGENT_TEAM = "AGENT_TEAM",
   AGENT_ORG = "AGENT_ORG",
@@ -75,7 +75,7 @@ export const toGraphqlDefinitionLoadIssueEntries = (
 
 /** Why a definition cannot be used, or uses its last working version: a load issue or a Team/Org reference problem. */
 @ObjectType()
-export class DefinitionProblem {
+class DefinitionProblem {
   @Field(() => DefinitionKind) kind!: DefinitionKind;
   @Field(() => String) definitionId!: string;
   @Field(() => String) code!: string;
@@ -117,7 +117,7 @@ export class DefinitionProblemsResolver {
       result.status === "unavailable" && result.subjectKind === subjectKind
         ? [{
             kind,
-            definitionId: result.definitionId ?? "",
+            definitionId: result.definitionId,
             code: result.code,
             reason: result.reason,
             definitionPath: result.definitionPath,

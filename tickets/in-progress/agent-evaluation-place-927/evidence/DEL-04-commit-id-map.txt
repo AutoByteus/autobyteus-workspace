@@ -1,0 +1,128 @@
+f2b74399e9 2f9f4f54e0 docs(927): requirements draft and design brief for the Evaluations place
+5823455a63 3334fb4b2c docs(927): check the first design round and extend the requirements (SR-002)
+37ebf94ea1 4654fdd2cf docs(tickets): record the second design round of the evaluations place
+ecf9470dd6 631ea81161 docs(tickets): one conversation that creates and evaluates agents
+a6227c13e2 a354d74c22 docs(tickets): fix a decision reference
+610e2845e0 d0ea5036c4 docs(tickets): record the early version of the third design round
+ffb3b99f25 9322214176 docs(tickets): the place is named Agent Builder
+e37fae970d 94e99addfd docs(tickets): the Agent Builder is one fixed agent
+c3cc9fbe1a 8761958be8 docs(tickets): tests run in two kept, signed-in computers
+0fea949d37 722c1888b8 docs(tickets): the builder guides the preparation of the two computers
+f88ce8a697 59b4b5dc36 docs(tickets): the setup has a fixed place on the Agent Builder page
+03bc89eb7c 187c944fbe docs(tickets): record the design of the two computers
+aec44b07d6 776a3c9b19 docs(tickets): the Agent Builder design is complete and ready for approval
+20ca60e05a 1dc4feaeb9 docs(tickets): the Agent Builder creates its two computers itself
+e1111e8a4c 7ea9aed15c docs(tickets): record the state of the two prerequisites
+ec237999e9 051c09579b docs(tickets): use the request form of autobyteus-54
+e58a48bbe2 059d208e44 docs(agent-evaluation-place-927): the design in which the builder creates its computers
+0f485b3a68 91451547ea docs(agent-evaluation-place-927): the builder is the Agent Package Creator from its package
+1a06dd503a 5ee3b68e12 docs(agent-evaluation-place-927): own copy for package agents, thin page recommended
+16f75bc1dd 8157f42e19 docs(agent-evaluation-place-927): correct the number of pictures
+ec32588ee5 6198726109 docs(agent-evaluation-place-927): thin page, and the package names the builder
+301a766151 c10e6dcf3d docs(agent-evaluation-place-927): the builder is found by a mark on the agent or team
+9882ac62da b2a63f9b8e docs(agent-evaluation-place-927): where the builder's mark is written
+5d1f10a978 b015a87e47 docs(agent-evaluation-place-927): find the builder by its category, choose when there are several
+1d51afe094 8c9538e678 docs(agent-evaluation-place-927): start from the list of agents, not from a chat
+d0f3295a63 25b08a6ced docs(agent-evaluation-place-927): select to evaluate, write to create
+472fddf07f bac166a29b docs(agent-evaluation-place-927): runtime and model for both ways to start
+fff5b21c92 da61d718ce docs(agent-evaluation-place-927): early look at the new main page
+78adf0afdb 316facfd5f docs(agent-evaluation-place-927): two tabs in the list of agents and teams
+40949ef128 766d9b9496 docs(agent-evaluation-place-927): the list with two tabs is checked
+6dd8e7391f e6db0fefcf docs(agent-evaluation-place-927): remove redundant text from the page
+da64294c15 ba627144b5 docs(agent-evaluation-place-927): the page without redundant text is checked
+6758ec4cb7 5770498958 docs(agent-evaluation-place-927): one right panel, computers beside the sign-in question
+2b9cd87d88 100a69c264 docs(agent-evaluation-place-927): how a test runs in a computer, and the size of its screen
+938784c9e1 9c33f7c939 docs(agent-evaluation-place-927): evaluating has to work with only the downloaded app
+c49405de25 290523ca21 docs(agent-evaluation-place-927): one chat page, the agents beside it
+2935a13af0 02b4d6b1b8 docs(agent-evaluation-place-927): a kept computer opens in its own window
+5b4ad57675 007f03298d docs(agent-evaluation-place-927): a computer's window has no sign-in today
+b70e616bb2 ce551c7672 docs(agent-evaluation-place-927): test copies on the user's own computer recommended
+eb478bb0bb 35c328cfef docs(tickets): 927 run evaluation tests in two test copies of the app's server
+0d5f0eac64 ffc6708b71 docs(tickets): 927 test copies confirmed after the relay comparison
+5a57805ee5 d9ba806903 docs(tickets): 927 the page is New chat with the Agent Builder
+232550e547 cfdac9a83b docs(tickets): 927 a sentence instead of an install button
+da09336da5 3d36d0c479 docs(tickets): 927 first idea for the test copy tools
+d9c43386d1 0758d99a9d docs(tickets): 927 the evaluator starts the server and calls its API, as today
+6c9de00119 31f6e09487 docs(tickets): 927 where the server is on each system
+e828e300ab 16a44b0921 docs(tickets): 927 trial of a whole evaluation with only the installed app
+7018103bd7 02130a259e docs(tickets): 927 the builder is the Agent Package Creator Team
+818df3d7ed 6e40b01d4e docs(tickets): 927 correct the commit of the category change
+6698503604 79dae9e159 docs(tickets): 927 one button for the agents panel
+0610da57e8 bcb6c9bdcc docs(tickets): 927 a team as builder is set up like a team in New chat
+775f1f8cb0 9cd48c6928 docs(tickets): 927 the page names its builder below the title
+c2fc4eea96 70f6e38a0b Agent Builder: the last chosen builder is kept too
+7bc7bcc945 61eaab987a Agent Builder: a short instruction on the page
+641363c380 737f72163f Agent Builder: explain the page to people who do not know agents
+79aee30856 b8f5b99189 Agent Builder: the text on the page is checked
+cfbdbc8a9c 9436d97ed2 Agent Builder: two cards with one short sentence each
+02ef988e85 2208d33cd2 Agent Builder: plain text at the top instead of cards
+b4e7a095db 85605a5db1 Agent Builder: text at the top with an info button, title in the middle
+5e326846b5 9559d88f5b Agent Builder: Create and Improve as two small diagrams
+5cf0b410d0 7f046f70d8 Agent Builder: the diagrams are always there
+b7bc5be5fc f1a5c2b49a Agent Builder: what the app has for progress, results and an environment tool
+cd8fd3dc90 0246bcbd31 Agent Builder: examples to click, a Progress tab, a tool for the test copies
+06ea18de55 cdb14425c7 Agent Builder: examples and Progress tab checked
+8a1a5be72f 19939d9820 Merge remote-tracking branch 'origin/personal' into codex/autobyteus-927-agent-evaluation-place
+23f748a741 765ba5ad6e Agent Builder: both branches on the latest personal
+0cf5bfa3b0 708fb16e1d Agent Builder: correct the note on the workspace menu
+ed23696fde c9da792415 Agent Builder: follow-up, a VPN address for a local page
+fd3b5196aa f4a3493112 Agent Builder: note the design page on the home network
+ff2da5096c 440dc4a1ae Agent Builder: one additional tab in the right side, with ideas
+03550c847d 4c793ef5d1 Agent Builder: feedback first among the ideas for improving
+d1b3fdbf96 e36c73eba2 Agent Builder: tab Builder checked
+31cfad4819 054d6cbdec Agent Builder: sample questions instead of buttons
+480f6577cb 4dca2814bc Agent Builder: sample questions as plain sentences chosen
+3d35ead53a 27bb437522 Agent Builder: sample questions checked on the page
+99bb1c85ec 5a41efa6fc Agent Builder: reference starts with its examples
+85a090a29f 19175cbcdb Agent Builder: sample questions below the message field
+2bdc031ee2 6e84a9b496 Agent Builder: sample questions below the field checked
+a9417b5e7f 24f8136749 Agent Builder: no question above the list
+3d3e3d9f99 ffbb5e55f1 Agent Builder: list without the question checked
+c287c065cf b5046081af Agent Builder: tests work with every runtime
+b18ba9d731 3d365da5a1 Agent Builder: all six runtimes tried in a test copy
+dddf219589 4a5e3af94f Merge remote-tracking branch 'origin/personal' into codex/autobyteus-927-agent-evaluation-place
+f05d6ce4e9 a3f1fe75ed docs(ticket): design the test tools of the Agent Builder (part 1)
+1dc250a2a6 3a0f6514ac docs(ticket): evaluation instance keeps its data in a temporary folder
+91bf483a4e be2e63f00b docs(ticket): evidence from the evaluator's journals on where test data lives
+deef7374ec f825d19a00 docs(ticket): bring the requirements into line with the evaluation instance design
+f843ffc085 798e2af04e docs(ticket): record why API keys are not passed through the relay
+5d9d1cb2eb ffe3593300 docs(ticket): the user decided to copy the keys into the instance
+0ea0995a67 fb7545064b docs(ticket): check the returned fields against the evaluator's work, rename one
+cfcefaadd0 7be1f92233 docs(ticket): drop the runtime list from the answer, from the evaluator's own runs
+2c24c63cb2 7e0fdbb605 docs(ticket): part 1 approved by the user, handed to architecture review
+641a3ff653 2a66c320be docs(927): revise the evaluation instance design after architecture review
+4ca65a35a2 c6399a4e98 docs(927): revise the evaluation instance design after review round 2
+91535cd232 c920995618 docs(927): record the passed architecture review and correct AR-013
+8c5c6bb348 9513f13393 feat(927): a server stops when its parent channel breaks
+4e177439b4 c24082ffe3 feat(927): evaluation instances, a temporary second server for testing agents
+836d2f4a99 17f6a7919e feat(927): start_evaluation_instance and stop_evaluation_instance
+c0e06bde45 72e1cb0af5 refactor(927): what a new instance is given has its own file
+f1a080e2b8 07b6ded4ca docs(927): evaluation instances
+ccc818a459 94098d5513 refactor(927): export only what another file imports
+cd154c1d00 2a049985e6 docs(927): follow-up FU-002, the web type gate runs out of memory
+7d6ee52616 6f8887ea6e docs(927): record the cause of the web type check's memory failure (FU-002)
+6d5ade92b9 5cf055824c fix(927): a test chat's prompts leave Grok's per-folder prompt history
+246bf5c3e4 f96704b619 docs(927): implementation handoff, revision record, evidence and probes (IR-001)
+bdc0543e76 064002661c docs(927): source review of part 1, pass with three Lows (CRR-001)
+bc1bc37d51 824c525f6e docs(927): evidence decisions on a real key and on Windows (DEC-037, DEC-038)
+f737505770 a23dff2fb8 test(autobyteus-927): API/E2E round 1 of the evaluation instance tools
+6197040f21 66921f8f4e docs(927): failure origin of API-22, Design Impact (CRR-002)
+9c29b7a710 a470ceab7e docs(autobyteus-927): revise the rule for test chats (SR-051, CR-004)
+d2d8018c8d afe53c1e06 docs(autobyteus-927): correct the rule for test chats after ARCH-REV-004 (SR-052)
+f707d33dde 7c86b845d8 docs(autobyteus-927): leave what the runtimes save beside a test chat (SR-053, DEC-040)
+4556f7bcd2 3bed716b4a docs(autobyteus-927): record the review pass and correct one limit (AR-017)
+6a9c931d61 d9d5b85d91 fix(927): delete a test's chats only, and say why instances are unavailable (SR-053)
+562f897c63 d108faf559 test(927): type the lifecycle E2E's node list so the server typecheck passes
+4beefcb3d0 13b2b96f51 docs(autobyteus-927): delete nothing in the runtimes' folders (SR-054, DEC-039, DEC-040)
+c3bb9933ed 48b5dca180 docs(927): implementation handoff, revision record and evidence (IR-002)
+026dfa0f4b fba070b15e docs(927): record the repository checks on the IR-002 tree
+c4ebec2581 368f19ee76 docs(927): hold IR-002 before source review, SR-054 takes the chat removal out
+096cb39bbf 6b5f061a6b docs(autobyteus-927): record the review pass of SR-054 (AR-018)
+556e7b04d2 2c9cc776dd refactor(927): delete nothing in the runtimes' folders (SR-054)
+e580780392 4f14c3a42d docs(927): implementation handoff, revision record and evidence (IR-003)
+976533fa2d 7592ae2537 docs(927): source review of IR-002 and IR-003, pass (CRR-003)
+83aa105d87 0fea79bae8 docs(927): record the source review pass of IR-002 and IR-003 (CRR-003)
+a8dbb473e0 17dc1bff58 docs(autobyteus-927): note evaluating on another machine as a follow-up (FU-006)
+812f7801fa 086df0238d docs(autobyteus-927): add how results come back from another machine (FU-006)
+d64b6d8f88 a92ee2764f test(927): validate the removal that leaves the runtimes' folders alone (API-REV-002, Pass)
+43a6ebb553 8d32777637 docs(927): test-code review of the lifecycle E2E tests, pass (CRR-004)

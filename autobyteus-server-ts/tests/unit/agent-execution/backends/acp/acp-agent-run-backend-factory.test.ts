@@ -38,7 +38,7 @@ import {
   type FixtureRow,
 } from "./acp-fake-agent-harness.js";
 import { testMemberExecutionContext } from "../../../../fixtures/current-team-run-fixtures.js";
-import { applicationSemanticSections } from "../../../../helpers/application-memory-prompt.js";
+import { applicationSemanticSections, prepareApplicationMemory } from "../../../../helpers/application-memory-prompt.js";
 
 const DESCRIPTOR = {
   name: "autobyteus_agent_tools" as const, transport: "streamable_http" as const,
@@ -160,12 +160,13 @@ describe("AcpAgentRunBackendFactory", () => {
     expect(fs.statSync(globalFolder).isDirectory()).toBe(true);
   });
 
-  it("tells a run in an application's memory home that application's folders (autobyteus-978 REQ-002, AC-004)", async () => {
+  it.each([false, true])("uses only the application's memory folders and catalog (catalog present: %s)", async (withCatalog) => {
     const dataDir = tempDir("acp-application-memory-");
-    const appMemory = path.join(dataDir, "applications", "brief-studio", "memory");
+    const { appMemory, expectCatalogIn } = await prepareApplicationMemory(dataDir, "def-1", withCatalog);
     const created = createFactory(fixturePath("prompt"), { semanticMemory: { memoryDir: path.join(dataDir, "memory") } });
     backends.push(await created.factory.beginPreparation({ kind: "new", config: config({ memoryDir: runFolder(appMemory) }), runId: "run-1" }).prepare() as AcpAgentRunBackend);
     const rules = created.recorded().find((message) => message.method === "session/new").params._meta.rules as string;
+    expectCatalogIn(rules);
     expect(rules).toContain(applicationSemanticSections(path.join(appMemory, "semantic", "def-1"), path.join(appMemory, "semantic-global")));
   });
 

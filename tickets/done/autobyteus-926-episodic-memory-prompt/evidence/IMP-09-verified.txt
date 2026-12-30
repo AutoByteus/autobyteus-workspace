@@ -1,0 +1,48 @@
+IMP-09-verified | e7b3b1df727845eac5e3cb588357f359cd84379c | 2026-12-30 07:14:31 UTC | Darwin arm64 | Node v22.23.1, pnpm 10.28.2
+git diff --check origin/personal...HEAD -- autobyteus-server-ts
+python3 - <<'PY'
+from pathlib import Path
+import subprocess
+ticket = Path("tickets/in-progress/autobyteus-926-episodic-memory-prompt")
+server = Path("autobyteus-server-ts")
+approved = (ticket/"requirements-doc.md").read_text().split("```text\n")[1].split("\n```")[0]
+template = (ticket/"design-spec.md").read_text().split("## The Text\n")[1].split("```ts\n")[1].split("\n```")[0]
+assert template in (server/"src/agent-execution/prompt/carpenter-prompt-sections.ts").read_text()
+assert approved in (server/"docs/modules/prompt_engineering.md").read_text()
+print("Approved template and documented wording match")
+def git(*args):
+    return subprocess.check_output(["git",*args],text=True).splitlines()
+for line in git("diff","--numstat","origin/personal...HEAD","--",str(server/"src")):
+    plus,minus,file = line.split()
+    count = sum(bool(l.strip()) for l in Path(file).read_text().splitlines())
+    print(count, "+"+plus, "-"+minus, file)
+    assert count <= 500 and int(plus)+int(minus) <= 220
+for f in git("grep","-l","carpenter-prompt-composer.js","--","*.ts",":!tickets/**",":!**/tickets/**"):
+    s = Path(f).read_text()
+    print(f, "episodicCatalog:", s.count("episodicCatalog"), "semanticMemory:", s.count("semanticMemory"))
+    assert "episodicCatalog" in s
+PY
+Approved template and documented wording match
+26 +27 -0 autobyteus-server-ts/src/agent-episodic-catalog/services/run-episodic-catalog.ts
+66 +4 -1 autobyteus-server-ts/src/agent-episodic-catalog/store/episodic-catalog-store.ts
+224 +5 -1 autobyteus-server-ts/src/agent-execution/backends/acp/backend/acp-agent-run-backend-factory.ts
+237 +5 -2 autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.ts
+493 +2 -0 autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.ts
+144 +2 -9 autobyteus-server-ts/src/agent-execution/backends/claude/backend/claude-session-bootstrapper.ts
+313 +2 -0 autobyteus-server-ts/src/agent-execution/backends/codex/backend/codex-thread-bootstrapper.ts
+89 +12 -7 autobyteus-server-ts/src/agent-execution/prompt/carpenter-prompt-composer.ts
+82 +4 -0 autobyteus-server-ts/src/agent-execution/prompt/carpenter-prompt-sections.ts
+autobyteus-server-ts/src/agent-execution/backends/acp/backend/acp-agent-run-backend-factory.ts episodicCatalog: 7 semanticMemory: 7
+autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.ts episodicCatalog: 3 semanticMemory: 4
+autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.ts episodicCatalog: 3 semanticMemory: 4
+autobyteus-server-ts/src/agent-execution/backends/claude/backend/claude-session-bootstrapper.ts episodicCatalog: 3 semanticMemory: 5
+autobyteus-server-ts/src/agent-execution/backends/codex/backend/codex-thread-bootstrapper.ts episodicCatalog: 3 semanticMemory: 5
+autobyteus-server-ts/tests/e2e/helpers/claude-live-agent-harness.ts episodicCatalog: 1 semanticMemory: 1
+autobyteus-server-ts/tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts episodicCatalog: 1 semanticMemory: 1
+autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts episodicCatalog: 1 semanticMemory: 1
+autobyteus-server-ts/tests/unit/agent-execution/prompt/agent-runs/carpenter-prompt-composer.test.ts episodicCatalog: 11 semanticMemory: 11
+autobyteus-server-ts/tests/unit/agent-execution/prompt/collaboration/collaboration-prompt-sections.test.ts episodicCatalog: 3 semanticMemory: 3
+autobyteus-server-ts/tests/unit/agent-execution/prompt/memory/episodic-memory-prompt-section.test.ts episodicCatalog: 3 semanticMemory: 1
+autobyteus-server-ts/tests/unit/agent-execution/prompt/memory/semantic-memory-prompt-section.test.ts episodicCatalog: 6 semanticMemory: 6
+autobyteus-server-ts/tests/unit/agent-team-execution/teams/member-collaboration-instruction-provider-parity.test.ts episodicCatalog: 4 semanticMemory: 4
+exit 0

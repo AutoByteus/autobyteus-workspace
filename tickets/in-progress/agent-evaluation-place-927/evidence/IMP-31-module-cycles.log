@@ -1,0 +1,18 @@
+Check: IMP-31
+Command: pnpm check:module-cycles --ticket
+Commit: 556e7b04d2 (dirty: 0 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-30 05:57:25 CET
+Full log: /private/tmp/927-ir3.Y3K0cD/cycles-055339.log
+---
+target:    origin/personal = 952947ea34cac57b4fef7d3ae1bf2dc4ca3bf0bd
+candidate: 556e7b04d232c8df9cad6da052c57803009a4b79 (HEAD)
+  autobyteus-server-ts/src: files 2274 -> 2289; depth 1 87/709/61 -> 88/719/61; depth 2 318/2090/105 -> 320/2103/105; depth 3 374/2518/122 -> 376/2532/122
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-server-ts/src: enlarged or merged, 81 members; prior groups [80]; members that were in no cyclic group: evaluation-instances
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 249 members; prior groups [247]; members that were in no cyclic group: agent-tools/evaluation-instances, evaluation-instances
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 281 members; prior groups [279]; members that were in no cyclic group: agent-tools/evaluation-instances, evaluation-instances
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status

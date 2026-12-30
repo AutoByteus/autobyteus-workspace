@@ -90,6 +90,7 @@ const createSession = (requestedToolNames: string[] = [], input: {
     }),
     runtimeContext: new ClaudeAgentRunContext({ workspaceSkills: createTestRunWorkspaceSkills(),
       carpenterSystemPrompt: composeSharedCarpenterPrompt({
+        episodicCatalog: null,
         semanticMemory: { agentFolder: "/memory/semantic/agent-1", globalFolder: "/memory/semantic-global", sharedIn: "node" },
         agentDefinition: new AgentDefinition({
           name: "Test agent",

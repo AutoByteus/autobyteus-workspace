@@ -5,6 +5,7 @@ import { McpTransportType } from "autobyteus-ts/tools/mcp/types.js";
 import { McpConfigService } from "../../../../src/mcp-server-management/services/mcp-config-service.js";
 import type { McpServerSecretFields } from "../../../../src/mcp-server-management/services/mcp-server-secret-fields.js";
 import type { McpServerDraft } from "../../../../src/mcp-server-management/domain/mcp-server-draft.js";
+import { forgetProcessInstance } from "../../../helpers/forget-process-instance.js";
 
 // autobyteus-741 (DS-004): McpConfigService signals every change of configured MCP tools in the
 // registry, and says whether they are settled (no declared startup load pending, no replacement running).
@@ -40,9 +41,8 @@ const draft = (serverId: string, enabled: boolean): McpServerDraft => ({
 /** A deferred step of a fake registrar: the test decides when it ends. */
 const deferred = <T = void>() => {
   let resolve!: (value: T) => void;
-  let reject!: (error: unknown) => void;
-  const promise = new Promise<T>((res, rej) => { resolve = res; reject = rej; });
-  return { promise, resolve, reject };
+  const promise = new Promise<T>((res) => { resolve = res; });
+  return { promise, resolve };
 };
 
 let registrar: {
@@ -53,7 +53,7 @@ let registrar: {
 };
 
 beforeEach(() => {
-  McpConfigService.resetInstance();
+  forgetProcessInstance(McpConfigService);
   for (const fn of Object.values(provider)) fn.mockReset();
   provider.getAll.mockResolvedValue([]);
   provider.getByServerId.mockResolvedValue(null);

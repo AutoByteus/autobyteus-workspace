@@ -1,0 +1,45 @@
+v1.5.22-beta.9: release runs and published-file check, 2026-12-30.
+Tag v1.5.22-beta.9 on 9ed7d842ee. https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.22-beta.9
+
+Desktop Release 52696400988: attempt 2 success. Attempt 1: 'Build macOS ARM64' cancelled, 0 steps, 'The job was not acquired by Runner of type hosted even after multiple attempts'
+iOS App Store Connect Release 52696401146: attempt 2 success. Attempt 1: 'Archive And Upload To App Store Connect' cancelled, 0 steps, the same annotation
+Android APK Release 52696401016: attempt 1 success
+Server Docker Release 52696400984: attempt 1 success
+Application SDK Release 52694534926 (ticket-branch push): success, 'Publish to npm' skipped
+
+publication-check-beta.py 1.5.22-beta.9 against v1.5.22-beta.8 and stable v1.5.21:
+== release
+draft=False prerelease=True assets=30
+ok   pre-release, not a draft
+ok   30 assets, all uploaded
+ok   same set of names as v1.5.22-beta.8 | missing [] extra []
+ok   GitHub 'Latest' is still v1.5.21 | v1.5.21
+== assets (created, name, bytes)
+ok   6 server package files, 4 updater files, every latest*.yml newer than all server files
+== server packages and APK
+ok   autobyteus-server-1.5.22-beta.9-linux-x64 signature verifies, version and level | version 1.5.22-beta.9 level 4
+ok   autobyteus-server-1.5.22-beta.9-linux-x64 archive digest and size match GitHub
+ok   autobyteus-server-1.5.22-beta.9-linux-arm64 signature verifies, version and level | version 1.5.22-beta.9 level 4
+ok   autobyteus-server-1.5.22-beta.9-linux-arm64 archive digest and size match GitHub
+ok   apk .sha256 matches GitHub digest
+== updater manifests and Windows Linux archive
+ok   latest-linux-arm64.yml version 1.5.22-beta.9, 1 files present, 1 stated sizes match
+ok   latest-linux.yml version 1.5.22-beta.9, 1 files present, 1 stated sizes match
+ok   latest-mac.yml version 1.5.22-beta.9, 4 files present, 4 stated sizes match
+ok   latest.yml version 1.5.22-beta.9, 1 files present, 0 stated sizes match
+ok   autobyteus-wsl-1.5.22-beta.9-x64.tar.gz.001 bytes and sha256 match GitHub
+ok   autobyteus-wsl-1.5.22-beta.9-x64.tar.gz.002 bytes and sha256 match GitHub
+ok   WSL parts add up to the total | 2 parts
+== Docker Hub index digests (autobyteus/autobyteus-server)
+1.5.22-beta.9 sha256:b4f8fb818c335c7e8eedb2404a9c59922ab0d8138fd3930172fd475e692ade72 linux/amd64,linux/arm64 2026-12-30T06:48:27.984557Z
+beta sha256:b4f8fb818c335c7e8eedb2404a9c59922ab0d8138fd3930172fd475e692ade72 linux/amd64,linux/arm64 2026-12-30T06:48:34.309446Z
+latest sha256:ac3a7793daab99d00133ce609f24fe94beda73e7fe9dab6262039e5c13b26f00 linux/amd64,linux/arm64 2026-12-27T06:55:57.076711Z
+latest-zh sha256:dc3efc572f201984cb34779671c69d8c137e475b1b509bedbddd4645d739aa01 linux/amd64,linux/arm64 2026-09-25T08:33:51.29669Z
+1.5.22-beta.8 sha256:90389353e57e1bebacfca889c11558e98e189699476103d71a0ff5e5521bbcc0 linux/amd64,linux/arm64 2026-12-29T20:39:39.77469Z
+1.5.21 sha256:ac3a7793daab99d00133ce609f24fe94beda73e7fe9dab6262039e5c13b26f00 linux/amd64,linux/arm64 2026-12-27T06:55:55.650975Z
+ok   :beta is the new image, amd64 and arm64
+ok   :latest is still 1.5.21
+== result: PASS
+
+Release notes: release-notes.md put above the generated notes; the repeated changelog link removed.
+No 'evaluation_instance' in any application, built-in agent or agent config of this repository at the tag, nor in AutoByteus/autobyteus-agents (GitHub code search).

@@ -50,9 +50,9 @@ export class DefinitionPackageTransaction {
   async commit(input: {
     packagePath: string;
     files: Readonly<Record<string, string>>;
-    expectedRevision?: string | null;
+    expectedRevision: string | null;
     validatePackage(packagePath: string): Promise<void>;
-  }): Promise<string> {
+  }): Promise<void> {
     const canonicalPath = path.resolve(input.packagePath);
     return withFilePathLock(this.lockPath(canonicalPath), async () => {
       await this.recover(canonicalPath, input.validatePackage);
@@ -60,7 +60,7 @@ export class DefinitionPackageTransaction {
       const actualRevision = currentExists
         ? await this.currentRevision(canonicalPath, Object.keys(input.files))
         : null;
-      if (input.expectedRevision !== undefined && input.expectedRevision !== actualRevision) {
+      if (input.expectedRevision !== actualRevision) {
         throw new DefinitionRevisionConflictError();
       }
 
@@ -102,7 +102,6 @@ export class DefinitionPackageTransaction {
         await this.recover(canonicalPath, input.validatePackage).catch(() => undefined);
         throw error;
       }
-      return this.currentRevision(canonicalPath, Object.keys(input.files));
     });
   }
 

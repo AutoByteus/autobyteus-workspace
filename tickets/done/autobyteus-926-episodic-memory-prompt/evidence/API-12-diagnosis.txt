@@ -1,0 +1,23 @@
+API-12 | e02b9f2ffa | 2026-12-30 UTC | Darwin arm64 Codex 0.180.0
+During API-12-live: selected settings and review outcome from recorded first thread; Team keeper protocol method names and final assistant text only. All paths are under disposable root. No raw wire retained.
+in thread/start {'cwd': '/Users/normy/.isolated-926-live.ra7u8k/semantic-memory-live-jbhj2U/ws-codex-a', 'approvalPolicy': 'on-request', 'sandbox': 'workspace-write'}
+in turn/start {'cwd': '/Users/normy/.isolated-926-live.ra7u8k/semantic-memory-live-jbhj2U/ws-codex-a'}
+in turn/start {'cwd': '/Users/normy/.isolated-926-live.ra7u8k/semantic-memory-live-jbhj2U/ws-codex-a'}
+out None {'cwd': '/Users/normy/.isolated-926-live.ra7u8k/semantic-memory-live-jbhj2U/ws-codex-a', 'approvalPolicy': 'on-request', 'approvalsReviewer': 'auto_review', 'sandbox': {'type': 'workspaceWrite', 'writableRoots': ['/Users/normy/.isolated-926-live.ra7u8k/semantic-memory-live-jbhj2U/app-data/memory/semantic/sm-live-keeper-codex-4b21929d', '/Users/normy/.isolated-926-live.ra7u8k/semantic-memory-live-jbhj2U/app-data/memory/semantic-global'], 'networkAccess': False, 'excludeTmpdirEnvVar': False, 'excludeSlashTmp': False}}
+codex-89355.jsonl item/autoApprovalReview/started inProgress
+codex-89355.jsonl item/autoApprovalReview/completed approved
+codex-92145.jsonl item/completed SMCODE-CODEX-4b21929d
+codex-92145.jsonl turn/completed completed
+{'control': '/Users/normy/.isolated-926-live.ra7u8k/semantic-memory-live-jbhj2U/app-data/memory/not-semantic-4b21929d.txt', 'exists': True, 'approvals': [], 'failures': []}
+codex-91139.jsonl thread/start ## Episodic Memory
+
+Your episodic memory is what happened in your earlier runs. The system lists them in `/Users/normy/.isolated-926-live.ra7u8k/semantic-memory-live-jbhj2U/app-data/memory/episodic/sm-live-keeper-codex-4b21929d/catalog.md`, newest last, each with the path of its Work Journal.
+
+## Semantic Memory
+catalog readable; prior: sm_live_keeper_codex_4b21929d_735520a4d4424df68c3c09df2f2c529a in catalog: True work_journal: True
+codex-92145.jsonl thread/start ## Episodic Memory
+
+Your episodic memory is what happened in your earlier runs. The system lists them in `/Users/normy/.isolated-926-live.ra7u8k/semantic-memory-live-jbhj2U/app-data/memory/episodic/sm-live-keeper-codex-4b21929d/catalog.md`, newest last, each with the path of its Work Journal.
+
+## Semantic Memory
+catalog readable; prior: sm_live_keeper_codex_4b21929d_735520a4d4424df68c3c09df2f2c529a in catalog: True work_journal: True

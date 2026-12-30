@@ -27,6 +27,7 @@ import {
 import { ClaudeAgentRunContext, type ClaudeRunContext } from "./claude-agent-run-context.js";
 import { resolveRuntimeAgentToolExposure } from "../../../shared/runtime-agent-tool-exposure.js";
 import { composeSharedCarpenterPrompt } from "../../../prompt/carpenter-prompt-composer.js";
+import { episodicCatalogOfRun } from "../../../../agent-episodic-catalog/services/run-episodic-catalog.js";
 import { getAgentSemanticMemory, preparedSemanticMemoryFolders, type AgentSemanticMemory } from "../../../../agent-memory/services/agent-semantic-memory.js";
 
 export class ClaudeSessionBootstrapper {
@@ -106,6 +107,7 @@ export class ClaudeSessionBootstrapper {
       agentDefinition,
       memberExecutionContext: runContext.config.memberExecutionContext,
       project: runContext.config.project,
+      episodicCatalog: await episodicCatalogOfRun(runContext.config),
       semanticMemory,
     });
     const sessionConfig = buildClaudeSessionConfig({
@@ -147,13 +149,4 @@ const ensureWorkspaceSkillsFolder = async (runId: string, workingDirectory: stri
   } catch (error) {
     console.warn(`CLAUDE_WORKSPACE_SKILLS_FOLDER_FAILED: run=${runId}, folder=${folder}: ${String(error)}`);
   }
-};
-
-let cachedClaudeSessionBootstrapper: ClaudeSessionBootstrapper | null = null;
-
-export const getClaudeSessionBootstrapper = (): ClaudeSessionBootstrapper => {
-  if (!cachedClaudeSessionBootstrapper) {
-    cachedClaudeSessionBootstrapper = new ClaudeSessionBootstrapper();
-  }
-  return cachedClaudeSessionBootstrapper;
 };

@@ -30,6 +30,7 @@ import type { AgentToolMcpRunSessionActivator } from "../../../../src/agent-tool
 import { createAgentToolMcpRunSessionsStub } from "../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { testPreparationGuard } from "../../../fixtures/run-workspace-skills-fixtures.js";
 import { processFileShares } from "../../../../src/file-shares/file-shares.js";
+import { forgetProcessInstance } from "../../../helpers/forget-process-instance.js";
 
 const createAgentMd = (name: string, description: string, instructions: string): string =>
   ["---", `name: ${name}`, `description: ${description}`, "---", "", instructions].join("\n");
@@ -65,6 +66,7 @@ const createTestRootSettingsStore = (defaultRoot: string): AgentPackageRootSetti
   new AgentPackageRootSettingsStore(
     {
       getAppDataDir: () => defaultRoot,
+      getAppRootDir: () => path.join(defaultRoot, "app-root"),
       getRegisteredAgentPackageRoots: () => parseAdditionalRoots(),
       get: (key: string, defaultValue?: string) => process.env[key] ?? defaultValue,
     },
@@ -400,8 +402,7 @@ describe("Agent package private skills GraphQL e2e", () => {
 
     delete process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS;
     delete process.env.AUTOBYTEUS_SKILLS_PATHS;
-    AgentPackageService.resetInstance();
-    SkillService.resetInstance();
+    forgetProcessInstance(SkillService);
     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
   });
 
@@ -429,10 +430,10 @@ describe("Agent package private skills GraphQL e2e", () => {
     cleanupPaths.add(registryRoot);
     cleanupPaths.add(externalRoot);
 
-    AgentPackageService.getInstance({
+    vi.spyOn(AgentPackageService, "getInstance").mockReturnValue(new AgentPackageService({
       rootSettingsStore: createTestRootSettingsStore(dataRoot),
       registryStore: createTestRegistryStore(registryRoot),
-    });
+    }));
 
     return { registryRoot, externalRoot };
   };
@@ -492,7 +493,7 @@ describe("Agent package private skills GraphQL e2e", () => {
     const imported = await importLocalPackage(execGraphql, externalRoot);
     expect(imported.sharedAgentCount).toBe(2);
     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
-    SkillService.resetInstance();
+    forgetProcessInstance(SkillService);
 
     const bootstrapper = createCodexBootstrapper(workspaceRoot);
     const singleRunContext = await bootstrapper.bootstrapForCreate(
@@ -559,7 +560,7 @@ describe("Agent package private skills GraphQL e2e", () => {
       }
       await importLocalPackage(execGraphql, externalRoot);
       await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
-      SkillService.resetInstance();
+      forgetProcessInstance(SkillService);
       vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
       const claudeMaterializer = new WorkspaceSkillMaterializer(CLAUDE_WORKSPACE_SKILL_MATERIALIZATION_PROFILE, { fileShares: processFileShares });
@@ -636,7 +637,7 @@ describe("Agent package private skills GraphQL e2e", () => {
     const imported = await importLocalPackage(execGraphql, externalRoot);
     expect(imported.sharedAgentCount).toBe(2);
     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
-    SkillService.resetInstance();
+    forgetProcessInstance(SkillService);
 
     const { factory, capturedConfigs } = createAutoByteusRuntimeProbe(workspaceRoot);
     const workspaceId = "runtime_ws_private_skills";
@@ -735,7 +736,7 @@ describe("Agent package private skills GraphQL e2e", () => {
     const imported = await importLocalPackage(execGraphql, externalRoot);
     expect(imported.sharedAgentCount).toBe(3);
     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
-    SkillService.resetInstance();
+    forgetProcessInstance(SkillService);
 
     await expect(resolveAgentSkillDescriptions(singleAgentId)).resolves.toEqual([
       "Shared single private skill",
@@ -946,7 +947,7 @@ describe("Agent package private skills GraphQL e2e", () => {
     expect(imported.agentTeamCount).toBe(1);
     expect(imported.teamLocalAgentCount).toBe(5);
     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
-    SkillService.resetInstance();
+    forgetProcessInstance(SkillService);
 
     const singleDefinitionId = buildTeamLocalAgentDefinitionId(teamId, singleLocalAgentId);
     const multiDefinitionId = buildTeamLocalAgentDefinitionId(teamId, multiLocalAgentId);

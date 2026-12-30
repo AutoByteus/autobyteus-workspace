@@ -23,8 +23,6 @@ const buildRegistrySnapshot = (
     managedInstallPath: null,
     bundledSourceRootPath: null,
   }],
-  diagnostics: [],
-  refreshedAt: new Date().toISOString(),
 });
 
 class SelectedApplicationBundleProvider extends FileApplicationBundleProvider {

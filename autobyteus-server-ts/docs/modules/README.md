@@ -23,6 +23,7 @@ This directory mirrors the module documentation layout used in `autobyteus-serve
 | Agent Team Execution | [agent_team_execution.md](./agent_team_execution.md) |
 | Agent Tools | [agent_tools.md](./agent_tools.md) |
 | Agent Tools MCP Server | [agent_tools_mcp_server.md](./agent_tools_mcp_server.md) |
+| Evaluation instances (a temporary second server an agent starts to test agents) | [evaluation_instances.md](./evaluation_instances.md) |
 | Application Backend API Gateway | [application_backend_api_gateway.md](./application_backend_api_gateway.md) |
 | Application Communication Model | [application_communication_model.md](./application_communication_model.md) |
 | Application Engine | [application_engine.md](./application_engine.md) |

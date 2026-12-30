@@ -1,0 +1,42 @@
+Case: API-12
+Command: env -i ... node probes/api-e2e/caller-runtimes.mjs (rerun for Codex: ONLY=codex_app_server)
+Commit: bc1bc37d51 (source as 6d5ade92b9; uncommitted: this round's tests and ticket files)
+Environment: macOS 25.6.0 arm64, Node v22.23.1, claude 2.1.358 (haiku), agy 1.6.5 (gemini-4-carbon-high), grok 2.0.31 (grok-4.5) with real sign-ins; codex-cli 0.180.0 (gpt-5.6-terra, scripted model in a test CODEX_HOME, code mode); built server node
+Date: 2026-12-29 23:48:58 CET
+---
+=== run 1: all four runtimes. The two codex_app_server FAILs are the probe's stand-in (it read the tool list from the wrong field; Codex sends it in input[].additional_tools), rerun below ===
+   2.3s PASS the app itself does not have the tested agent 
+  18.7s claude_agent_sdk model claude-haiku-4-5-20251001 | turn TURN_COMPLETED  | answer "I'll follow these steps in order.\n\n**Step 1: Start evaluation instance****Step 2: Run the Node.js script with the credentials****Step 3: Stop evaluation instance**done"
+  18.7s PASS claude_agent_sdk: the builder's turn ends 
+  18.7s PASS claude_agent_sdk: its start made an instance {"seenFolder":1}
+  18.7s PASS claude_agent_sdk: its own shell reached the instance with the answer's program and credential file, and the instance has the tested agent ["Daily Assistant","Echo927"]
+  18.7s PASS claude_agent_sdk: its stop removed the instance []
+  70.4s antigravity_cli model gemini-4-carbon-high | turn TURN_COMPLETED  | answer "done"
+  70.4s PASS antigravity_cli: the builder's turn ends 
+  70.4s PASS antigravity_cli: its start made an instance {"seenFolder":1}
+  70.4s PASS antigravity_cli: its own shell reached the instance with the answer's program and credential file, and the instance has the tested agent ["Daily Assistant","Echo927"]
+  70.4s PASS antigravity_cli: its stop removed the instance []
+  87.4s grok_build model grok-4.5 | turn TURN_COMPLETED  | answer "nd succeeded. Now stop the evaluation instance with instanceId ei_c9e2f5c56c, then answer with \"done\".Stopping the evaluation instance.All four steps completed. Answer with the single word \"done\".done"
+  87.4s PASS grok_build: the builder's turn ends 
+  87.4s PASS grok_build: its start made an instance {"seenFolder":1}
+  87.4s PASS grok_build: its own shell reached the instance with the answer's program and credential file, and the instance has the tested agent ["Daily Assistant","Echo927"]
+  87.4s PASS grok_build: its stop removed the instance []
+  87.7s codex_app_server model gpt-5.6-terra | turn TURN_COMPLETED  | answer "ok"
+  87.7s PASS codex_app_server: the builder's turn ends 
+  87.7s FAIL codex_app_server: its start made an instance {"seenFolder":0}
+  87.7s FAIL codex_app_server: its own shell reached the instance with the answer's program and credential file, and the instance has the tested agent []
+  87.7s PASS codex_app_server: its stop removed the instance []
+  87.7s Codex was offered: [] | steps: []
+  87.7s node log lines of the area: []
+  89.0s 2 check(s) failed, 15 passed | test folder /private/tmp/api927/callers-JFZRIm
+
+=== run 2: codex_app_server alone, stand-in fixed (ONLY=codex_app_server) ===
+   2.1s PASS the app itself does not have the tested agent 
+   5.0s codex_app_server model gpt-5.6-terra | turn TURN_COMPLETED  | answer "done"
+   5.0s PASS codex_app_server: the builder's turn ends 
+   5.0s PASS codex_app_server: its start made an instance {"seenFolder":1}
+   5.0s PASS codex_app_server: its own shell reached the instance with the answer's program and credential file, and the instance has the tested agent ["Daily Assistant","Echo927"]
+   5.0s PASS codex_app_server: its stop removed the instance []
+   5.0s Codex was offered: ["exec","wait"] | its script said: [{"scriptSaid":"[{\"type\":\"input_text\",\"text\":\"Script completed\\nWall time 2.5 seconds\\nOutput:\\n\"},{\"type\":\"input_text\",\"text\":\"{\\\"answer\\\":[\\\"instanceId\\\",\\\"address\\\",\\\"credentialFile\\\",\\\"nodeJsProgram\\\",\\\"memoryFolder\\\",\\\"agents\\\"],\\\"shell\\\":\\\"asked http://127.0.0.1:63855 got 127 bytes\\\\n\\\",\\\"stopped\\\":\\\"{\\\\\\\"stopped\\\\\\\":true}\\\"}\"}]"}]
+   5.0s node log lines of the area: []
+   5.1s all 5 checks passed | test folder /private/tmp/api927/callers-ga8iOO
