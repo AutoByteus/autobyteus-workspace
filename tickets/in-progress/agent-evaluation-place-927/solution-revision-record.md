@@ -591,3 +591,8 @@
 ### SR-076: a sample sentence does not look like a link
 
 - The user finds the underline under the mouse misleading. The sentences get a small arrow at rest and a grey ground under the mouse, no underline and no blue (DEC-055).
+
+### SR-077: plain sentences, highlighted under the mouse
+
+- The user saw the arrow on the page and had the designer remove it (DEC-056). REQ-026 aligned with DEC-053 to DEC-056.
+- Design `087b2228` holds this state; the two short texts at the top are in the app's normal font too. Pictures checked. Shown to the user; the design is not merged yet.
