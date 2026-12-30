@@ -1,0 +1,10 @@
+IMP-09 | 77d11ff474edfbfb7de7895a6574f3a65f7918fe | macOS 26.7.5, arm64, Node v22.23.1, pnpm 10.28.2 | 2026-12-30 05:09:00 UTC
+nice -n 19 git worktree add -q --detach "$D/standalone" HEAD && cd "$D/standalone" && git rev-parse HEAD && nice -n 19 pnpm install --frozen-lockfile --offline --child-concurrency=1 --network-concurrency=1 && npm_config_workspace_concurrency=1 GOMAXPROCS=1 nice -n 19 pnpm -C autobyteus-web typecheck
+Output excerpt:
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 59.1s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.8s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 34.1s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+exit 0

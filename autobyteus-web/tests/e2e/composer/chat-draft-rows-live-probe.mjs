@@ -357,7 +357,7 @@ defineCase('D02', 'SCN-001 Team (AC-001/002, VIS-002/004): row at the first char
   const customized = await page.locator(`[data-test="run-member-/writer"] [data-test="run-member-summary"]`).innerText()
   await page.locator(sel('run-member-settings-done')).click()
   await page.locator(sel('run-member-settings-drawer')).waitFor({ state: 'detached', timeout: 10000 }).catch(() => {})
-  assert(/Customized/.test(customized) && /Auto-approve/.test(customized), 'Member customization not applied', customized)
+  assert(!/customized|default reasoning/i.test(customized) && /Thinking: High/.test(customized) && /Auto-approve/.test(customized), 'Member customization not applied', customized)
   await attach(page, state.image)
   assert((await readRows(page)).length === 0, 'Row before typing')
   await watchRowMotion(page)

@@ -1,0 +1,15 @@
+API-03a | 30fefe22f8 | Wed Dec 30 05:16:56 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+pnpm check:test-catalog && python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py && node --test --test-concurrency=1 scripts/module-cycles/*.test.mjs scripts/test-catalog/*.test.mjs
+exit 0
+check:test-catalog: 3783 test files in 80 groups, 762 folder lines; OK
+Licensing is consistent.
+Tracked files scanned: 10205
+Repository artifact hygiene check passed.
+# tests 116
+# suites 0
+# pass 116
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20467.459625

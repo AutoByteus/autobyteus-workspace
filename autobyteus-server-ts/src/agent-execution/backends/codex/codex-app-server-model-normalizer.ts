@@ -82,9 +82,6 @@ const toCodexConfigSchema = (
   return parameters.length > 0 ? { parameters } : undefined;
 };
 
-const toReasoningDisplayLabel = (displayName: string, defaultReasoningEffort: string | null): string =>
-  defaultReasoningEffort ? `${displayName} (default reasoning: ${defaultReasoningEffort})` : displayName;
-
 const toSupportedReasoningEfforts = (row: JsonObject): string[] => {
   const source = row.supportedReasoningEfforts ?? row.supported_reasoning_efforts;
   if (!Array.isArray(source)) {
@@ -136,7 +133,7 @@ export const mapCodexModelListRowToModelInfo = (row: unknown): ModelInfo | null 
 
   return {
     model_identifier: modelName,
-    display_name: toReasoningDisplayLabel(displayName, defaultReasoningEffort),
+    display_name: displayName,
     value: modelName,
     canonical_name: modelName,
     provider_id: LLMProvider.OPENAI,

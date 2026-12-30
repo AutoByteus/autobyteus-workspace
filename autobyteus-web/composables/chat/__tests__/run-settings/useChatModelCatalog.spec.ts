@@ -45,7 +45,7 @@ describe('useChatModelCatalog labels (D-16)', () => {
         claude('opus', 'Opus 5.5', 'claude-opus-5-5', true),
       ] }],
       codex_app_server: [{ provider: { name: 'OpenAI' }, models: [
-        { modelIdentifier: 'gpt-6-astra', name: 'GPT-6-Astra (default reasoning: medium)', canonicalName: 'gpt-6-astra', description: null, providerType: 'OPENAI' },
+        { modelIdentifier: 'gpt-6-astra', name: 'GPT-6-Astra', canonicalName: 'gpt-6-astra', description: null, providerType: 'OPENAI' },
       ] }],
       autobyteus: [{ provider: { name: 'OpenAI' }, models: [
         { modelIdentifier: 'gpt-5.5-rpa', name: 'GPT 5.5', canonicalName: 'gpt-5.5', description: null, providerType: 'OPENAI' },
@@ -62,7 +62,7 @@ describe('useChatModelCatalog labels (D-16)', () => {
 
   it('V-L3: Codex rows show display names; V-L4: AutoByteus rows show identifiers', () => {
     const api = withCatalog()
-    expect(api.modelGroups('codex_app_server')[0]!.models[0]!.label).toBe('GPT-6-Astra (default reasoning: medium)')
+    expect(api.modelGroups('codex_app_server')[0]!.models[0]!.label).toBe('GPT-6-Astra')
     expect(api.modelGroups('autobyteus')[0]!.models[0]!.label).toBe('gpt-5.5-rpa')
   })
 

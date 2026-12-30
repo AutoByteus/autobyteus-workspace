@@ -1,0 +1,26 @@
+API-12 | d8557e2087 | Wed Dec 30 05:50:33 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+pnpm -C autobyteus-application-sdk-contracts build && pnpm -C autobyteus-web test:nuxt components/run-settings/__tests__/RunMemberRow.1032-off.spec.ts --run --maxWorkers=1
+ 6:50  up 4 days, 12:34, 8 users, load averages: 35.01 38.45 46.58
+exit 0
+false claude-opus-5-6 · Claude Agent SDK · Auto-approve
+true claude-opus-5-6 · Claude Agent SDK · Thinking: High · Auto-approve
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+Probe: first 24 lines of RunMemberRow.runtime.spec.ts, with schemaFor also returning thinking_enabled: { type: "boolean", default: false }. Append:
+it('omits a disabled effort and shows the same stored level when enabled', () => {
+  for (const enabled of [false,true]) {
+    const member = node({ fields: ['model','thinking','approval'], values: {
+      ...values, runtimeKind:'claude_agent_sdk', llmModelIdentifier:'claude-opus-5-6', llmConfig:{thinking_enabled:enabled,reasoning_effort:'high'} } })
+    const row = mount(RunMemberRow,{props:{expandedKeys:new Set<string>(),node:member}})
+    const text = row.get('[data-test="run-member-summary"]').text()
+    console.log(enabled,text)
+    expect(text.includes('Thinking: High')).toBe(enabled)
+    if(!enabled) expect(text).not.toContain('Thinking')
+    row.unmount()
+  }
+})
+Earlier setup (superseded, mount green but Nuxt logged missing contracts; rebuilt above):
+API-12 | d8557e2087 | Wed Dec 30 05:50:10 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+pnpm -C autobyteus-web test:nuxt components/run-settings/__tests__/RunMemberRow.1032-off.spec.ts --run --maxWorkers=1
+ 6:50  up 4 days, 12:33, 8 users, load averages: 36.86 38.98 46.96
+exit 0

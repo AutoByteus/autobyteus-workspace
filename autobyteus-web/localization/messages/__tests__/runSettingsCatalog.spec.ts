@@ -15,6 +15,8 @@ describe('run settings localization', () => {
       expect(enMessages[key], key).toBeTruthy()
       expect(zhCnMessages[key], key).toBeTruthy()
     }
+    expect(enRunSettings['runSettings.chat.notAllMembers']).toBe('Not all members use these settings')
+    expect(zhCnRunSettings['runSettings.chat.notAllMembers']).toBe('并非所有成员都使用这些设置')
     expect(enRunSettings['runSettings.orgLaunch.failed']).toBe("Couldn't start this Agent Org. Try again.")
     expect(enMessages['chat.switch.search']).toBe('Search agents, teams and orgs')
   })

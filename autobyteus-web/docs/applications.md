@@ -277,7 +277,8 @@ The agent or team is the one the app's package names (`slot.defaultExecutionReso
 - `ApplicationAgentLaunchProfileEditor.vue`: the run settings card (`RunSettingsCard`, Model and Thinking with the
   model's other settings; no Tool approval) and the folder row (`ApplicationFolderRow.vue`).
 - `ApplicationTeamLaunchProfileEditor.vue`: the team's card, the folder row, and the members (`RunMembersSection`), each
-  member on the same card, with the run settings' "customized" marks and Reset.
+  member on the same card. Its row shows the model, runtime, Thinking level (when on) and other active model settings.
+  Reset is available for members with their own settings.
 - `ApplicationWorkspaceRootSelector.vue` is the folder choice of both editors: "Default folder" (the application
   workspace folder, `applications/<app>/workspace`, taken from the slot's effective configuration where it is not set to a
   custom folder) or "Custom folder" (must exist on the node; "Use the default folder" goes back).
