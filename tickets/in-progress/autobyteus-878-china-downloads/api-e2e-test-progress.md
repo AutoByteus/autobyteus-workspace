@@ -19,3 +19,6 @@ Times are UTC. Only rows are added.
 | 2026-12-30 12:28:10 | BLD-01 | Completed | Pass | Windows x64, Linux x64, Linux arm64, WSL archive passed; both macOS jobs got no GitHub runner in two attempts (not built here) |
 | 2026-12-30 12:28:10 | WIN-02 | Checkpoint |  | run 52735181752: app failed its first PowerShell check after 31 s (unchanged code), driver hung to the job limit; fixed (10e6b29941), rerun 52749858581, background wait bnvtw0jop |
 | 2026-12-30 12:43:59 | WIN-02 | Completed | Pass | run 52749858581: 8 checks ok, setup finished; evidence/WIN-02-* |
+| 2026-12-30 12:51:17 | PROBE-01 | Completed | Pass | (ran 12:28 in run 52749858581; row added late) the app's PowerShell call: 24.7/17.3/17.3 s with its reduced environment, 0.2 s with the full one; evidence/WIN-02-powershell-timing.log |
+| 2026-12-30 12:51:17 | BLD-02 | Completed | Not Tested | both macOS jobs got no GitHub runner in two attempts; evidence/BLD-01-build-run.log |
+| 2026-12-30 12:51:17 | WIN-02 | Checkpoint | Pass | evidence saved and committed; throwaway branch, its two runs, its worktree and its one cache deleted; scratch folders removed |

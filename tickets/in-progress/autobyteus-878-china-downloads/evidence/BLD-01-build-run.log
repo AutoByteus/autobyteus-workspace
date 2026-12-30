@@ -1,0 +1,22 @@
+Case: BLD-01, BLD-02 (build-only Desktop Release: publishes nothing)
+Commit: 11b3663f9b (branch codex/autobyteus-878-china-downloads)
+Environment: GitHub hosted runners
+Date: 2026-12-30T12:51:01Z (saved; the job times are below)
+Command: pnpm release:test --ref codex/autobyteus-878-china-downloads; gh run view 52733338964
+
+run 52733338964  commit 11b3663f9bf67ce2cc519ca1c7bfc5e869550406  created 2026-12-30T10:43:24Z  attempt 2  conclusion failure
+  job Build macOS ARM64: cancelled  2026-12-30T11:01:16Z .. 2026-12-30T11:16:17Z
+  job Build macOS Intel x64: cancelled  2026-12-30T11:01:16Z .. 2026-12-30T11:16:17Z
+  job Build Linux x64: success  2026-12-30T10:45:16Z .. 2026-12-30T10:52:26Z
+  job Build Linux ARM64: success  2026-12-30T10:45:15Z .. 2026-12-30T10:54:14Z
+  job Sign authenticated Linux desktop releases: skipped  2026-12-30T11:01:17Z .. 2026-12-30T10:54:14Z
+  job Build and verify Windows Linux archive: success  2026-12-30T10:45:16Z .. 2026-12-30T10:57:33Z
+  job Build Windows x64: success  2026-12-30T10:45:13Z .. 2026-12-30T10:54:52Z
+  job Resolve Release Metadata: success  2026-12-30T10:43:31Z .. 2026-12-30T10:45:10Z
+  job Publish GitHub Release: skipped  2026-12-30T11:16:18Z .. 2026-12-30T11:16:18Z
+
+--- annotations of the jobs that did not run
+  failure: The job was not acquired by Runner of type hosted even after multiple attempts
+  notice: Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+  failure: The job was not acquired by Runner of type hosted even after multiple attempts
+  notice: Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.

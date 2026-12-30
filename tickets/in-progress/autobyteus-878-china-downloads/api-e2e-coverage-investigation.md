@@ -16,7 +16,7 @@
 - Delivery Revision Record (delivery re-entry only): N/A
 - Relevant Delivery Revision IDs: N/A
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: N/A
+- Current API/E2E Revision ID: `API-REV-001`
 - Current Investigation Round: 1
 - Trigger: code review Pass (CRR-001); task_size `Medium`, architectural_risk `High`
 - Prior Investigation Reviewed: none (first round)
@@ -141,7 +141,15 @@ Union, after reading the Test Impact Plan:
 
 ### Group Evaluation
 
-To be filled after the cases ran.
+Judged from each group's folder, catalog entry and files after the cases ran. The plan's answers (implementation handoff, "Group Evaluation") are the same, so nothing is to settle and no group is changed.
+
+| Group | Tests This Ticket Adds Or Changes | Still One Feature? | Reason | Plan's Answer |
+| --- | --- | --- | --- | --- |
+| `desktop-shell` | `releaseFiles.spec.ts` (new), `windowsSetup.spec.ts`, `windowsStorage.spec.ts` | Yes | The group is the desktop app's shell; its Windows folder is the app's own AutoByteus in WSL, and the new file is the download step of that first start. Its "Proves" line says so | Still one feature |
+| `build-release` | `scripts/tests/test_download_mirror.py` (new) | Yes | It tests a release script under `scripts/`, this group's code; the "Proves" line names the mirror | Still one feature |
+| website `downloads` | `download-mirror.test.ts` (new), `download-service.test.ts`, `downloads.test.ts` | Yes | All three are about where a download is sent or told to come from | Still one feature |
+
+No test was moved. The moved-test run and the catalog check are therefore not owed; the catalog check itself is in IMP-08.
 
 ## Existing Durable Coverage Inventory
 
@@ -153,6 +161,7 @@ To be filled after the cases ran.
 | `scripts/tests/test_download_mirror.py` (new) | complete releases, newest three, replaced files, failures | AC-004 to 006, 014 | Still Valid | case list read | reused |
 | website `tests/server/downloads/download-mirror.test.ts` (new) | the `HEAD` check, limit, memory | AC-001, 002 | Still Valid | case list read | reused |
 | website `tests/built/downloads/downloads.test.ts` (updated) | redirects and the C-2 answers on the built site | AC-001 to 003 | Still Valid | diff read | reused |
+| website `tests/server/downloads/download-service.test.ts` (updated) | the redirect's choice between GitHub and the mirror | AC-001 to 003 | Still Valid | changed file of the branch, part of IMP-03 | reused |
 
 No stale test found: the removed behaviors' assertions were rewritten in `windowsStorage.spec.ts` and `windowsSetup.spec.ts`.
 
@@ -164,12 +173,16 @@ No stale test found: the removed behaviors' assertions were rewritten in `window
 | REU-02 | UC-001, UC-002; AC-001 to 003 | No user sequence | website tests | Reused | IMP-03 (345 unit, 151 built) | same commit `80c9c444ff` |
 | REU-03 | UC-005; AC-004 to 006, 014 | No user sequence | script tests, Python 3.9 and 3.12 | Reused | IMP-05 | script unchanged since |
 | REU-04 | UC-005; AC-015 rehearsal, REQ-008 rehearsal | No user sequence | install guide in a container | Reused | IMP-06 | guide unchanged since `d90d7f3fdd` except as the handoff records; real server is delivery's (DEC-006) |
-| BLD-01 | REQ-001, 002 | No user sequence | five desktop targets on fresh runners | Existing Test | build-only Desktop Release, run 52733338964 | DEC-007 |
+| BLD-01 | UC-003 | No user sequence | Windows, Linux x64 and arm64, and the Linux system archive on fresh runners | Existing Test | build-only Desktop Release, run 52733338964 | DEC-007 |
+| BLD-02 | UC-003 | No user sequence | the two macOS targets on fresh runners | Existing Test | the same run | DEC-007; split from BLD-01 when GitHub gave the macOS jobs no runner |
 | SCAN-01 | UC-002; AC-016 | No user sequence | the shipped code | Temporary Probe | search the Windows installer's `app.asar` and the website's client bundle for the mirror's address | a one-time scan; the behavior has durable tests |
 | WIN-01 | UC-003, UC-004; AC-008 to 010, 013, 016 to 018 | No user sequence | `electron/windows` tests on Windows | Existing Test | `pnpm test:electron --run windows/__tests__` on `windows-2025` | Windows file handles differ |
 | WIN-02 | UC-003, UC-004; AC-008, 009, 010, 016, 017 | Passed | installed app on Windows with a network and name-lookup record | Journey | install the build-only installer; first start; app's network away 45 s; away over 2 min; close; damage one byte; start; Try again; import | temporary: needs a Windows runner and GitHub's release files |
 | CHN-01 | UC-001, UC-002, UC-003, UC-005; AC-001, 002, 003, 004, 007, 016, 018 | Passed | script → nginx (shipped site file) → website image (default address) → browser and app download code | Journey | Docker network in which `download.niuzhirui.tech` is my nginx; browser with a network log | the only case that joins the three parts; too heavy to keep as a test |
 
+| PROBE-01 | UC-003 | No user sequence | the app's reduced environment for PowerShell | Temporary Probe | on a fresh runner, time the app's kind of call three times, and once with the full environment | added during WIN-02: its first check failed after 31 s, before any download; tells whether this change causes it |
+
+- Changed during execution: WIN-02 presses "Try again" when the first check fails, as a user would, and records it (PROBE-01 explains why it failed). Everything else ran as planned
 - Test progress log needed: Yes
 
 ### Reality Checks
@@ -218,7 +231,7 @@ None.
 | --- | --- | --- | --- | --- |
 | AC-011, AC-012, AC-015, real-server part of AC-004, `HEAD` time from the website's host | need the installed server; DNS record missing | the mirror is slow or the server changes | No | delivery, before the merge (DEC-006) |
 | Speed at a home connection in China (ASM-001) | no client there | the mirror does not help some users | Yes | the result says it is unproven (DEC-006) |
-| Real sleep (AC-013); import into WSL if the runner cannot | not possible on a hosted runner | the user presses Try again | No | accepted unverified (DEC-007); FU-878-03 checks both on a real PC before the app's release |
+| Real sleep (AC-013) | not possible on a hosted runner | the user presses Try again | No | accepted unverified (DEC-007); FU-878-03 (the DEC-007 row) checks it on a real PC before the app's release. The import into WSL, also accepted there if the runner could not do it, was done on the runner |
 
 ## Ambiguities Or Reroute Triggers
 
