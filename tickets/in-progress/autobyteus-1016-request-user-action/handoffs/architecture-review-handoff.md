@@ -1,7 +1,7 @@
 # Handoff to architecture review: autobyteus-1016
 
 - Package: `autobyteus-1016-request-user-action`; Task autobyteus-1016 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
-- Result: `Architecture Design Complete`; solution revision SR-012 (adds D-12 and UC-015: `get_agent_status` says that an agent waits for the user)
+- Result: `Architecture Design Complete`; solution revision SR-013: the answer to ARCH-REV-001 (AR-001 to AR-007), and `get_agent_status` now says what the agent waits for (the user's wish)
 - Task size: **Large**. Architectural risk: **High**. Reasons and escalation trigger in `design-spec.md`
 - Route: independent architecture review (`/architecture_reviewer`); a pass goes on to implementation
 - Workspace: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1016-request-user-action`, branch
@@ -26,6 +26,21 @@ In `tickets/in-progress/autobyteus-1016-request-user-action/`: `requirements-doc
 `design-spec.md`, `follow-ups.md`, `evidence/`. The UI specification:
 `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/request-user-action-1016/ui-ux-spec.md`
 (commit e7851bae there; screens beside it in `visual-references/`).
+
+## What changed since SR-012
+
+| Finding | Where |
+| --- | --- |
+| AR-001 a refused answer | D-9: the table of the four senders; DS-003's way back; `refusalFor: 'sender'` in the stream service |
+| AR-002 did it arrive | `send` answers `'delivered'` or `'not_delivered'`; D-9, Interface Boundary Mapping |
+| AR-003 an agent on another node | D-13; `requestOpenInChat` counts waiting messages |
+| AR-004 the platform's tool | D-1: `requestUserActionEnabled`, asked by the adapter, D-3, D-4 and D-5 |
+| AR-005 the cycle | `types/workspace/outgoingUserMessage.ts` |
+| AR-006 the card further back | D-14: the feed reads up to it and opens there |
+| AR-007 missing files | Target Mapping |
+| Suggestion 1 | Kept and said: the text has his words first, the chat shows the answers first (rules of E) |
+| Suggestion 2 | Not taken: it needs his answer waiting and the node restarting; a reload and other devices show the request |
+| New, by the user | Contract C has `request`, F, D-12; REQ-017, AC-018, DEC-018 |
 
 ## Worth a hard look
 

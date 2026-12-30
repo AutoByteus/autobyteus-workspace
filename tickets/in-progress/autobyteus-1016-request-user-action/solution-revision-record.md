@@ -171,3 +171,19 @@
 - Approval: the user raised it; Solution Designer within the direction, the user told
 - Classification of the solution: unchanged, Large, High risk
 - Next action: the architecture review continues on SR-012
+
+### SR-013 — The way back of an answer, the card further back, and what an agent waits for
+
+- Classification: Design Impact (ARCH-REV-001, AR-001 to AR-007); and a change of the user to REQ-017
+- Trigger: the architecture review's Fail on SR-012; the user, 2026-12-30, on `waiting_for_user: true`: "if you already put waiting for user, why don't you
+  give it more details? ... normally the data agent status is used by project task manager"
+- Reality check: AR-001 a node that can't start the agent refuses, one act of his. AR-002 the same for a message in the box. AR-003 two agents ask in the same
+  hour, one here and one on another node. AR-006 agents he waits for keep writing to the one that asked. Each has a reason and at most one
+  coincidence. AR-004, AR-005 and AR-007 are about the structure. All seven read in the code and accepted
+- Changed: design D-1, D-3 to D-5, D-9, D-11, D-12, new D-13 and D-14, contract C (`request`) and F, DS-003's way back, mapping, tests, walk; UC-015, REQ-017,
+  AC-018, DEC-016 (known limits), DEC-018; `docs/design-cases.md` Case 98
+- Not taken: Suggestion 2 (an answer that waits and is lost with a restart stays hidden on that device until a reload): two coincidences
+- Intended behavior changed: only REQ-017, as the user asked
+- Approval: the user's word for REQ-017; the rest is technical
+- Classification of the solution: unchanged, Large, High risk
+- Next action: architecture review, round 2

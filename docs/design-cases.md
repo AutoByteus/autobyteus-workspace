@@ -1183,3 +1183,13 @@ A premise that was tried, but too narrowly. Principle 19 (walk the use case as i
 - **The first two corrections made it worse:** a private home for one vendor's program with 20 copied or linked settings, then longer lists of folders. Each review found the next gap, because the design tried to control what four other programs save.
 - **The fix adopted:** the user asked for clean code and no logic for what we do not control. Asked once more, he let the deleting of the chats go too: the app never deletes a runtime's chat elsewhere, so tests had been the only special case. In the end the app deletes nothing in those folders and says so.
 - **How to notice it:** "all files of X are named Y", or "nothing stays", about a program that is not ours. Make it do the largest normal thing and search the whole computer area for its text before promising anything. If something stays, first ask what harm it does and whether the promise is needed, and only then how to remove it.
+
+### Case 98: Three Of Four Senders Threw (autobyteus-1016, ARCH-REV-001 AR-001, AR-002)
+
+Principles 3 (one meaning per answer) and 19 (walk every way back, for each owner on the way).
+
+- **The design said:** a new card in the chat sends his answer through the existing senders; when the node refuses it, the error is thrown to the card, which keeps his answers and says why.
+- **What it missed:** there are four senders, one per kind of run. Three reject a refused message. The one for a single agent, the most used, resolves, because its refusal is shown elsewhere: another file turns the message into a failed row. The card would have taken "resolved" for "delivered" and closed, with the request still open on the node.
+- **Why it looked right:** the design had read the function that handles failures and all four callers, but only the failures that reach that function. The way back stood in one sentence for "the sender", not in a row per sender.
+- **The fix adopted:** the way back is a table with one row per sender: taken, refused, and the same from the card. `send` answers "delivered" or "not delivered" for every message, and who shows a failure follows from where the message came from.
+- **How to notice it:** "the error is thrown to the caller" about more than one implementation of an interface. Open each and look for the case where a failure resolves, and search who else reads the same answer of the server.

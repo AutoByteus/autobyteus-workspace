@@ -7,7 +7,7 @@
 - Task worktree / branch: that folder, `codex/autobyteus-1016-request-user-action`
 - Base and finalization target: `origin/personal`, created at 554a1c0a34
 - Bootstrap result: complete, no blocker
-- Current solution revision: SR-012
+- Current solution revision: SR-013
 - Authorities read: `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `project-documents.md`, `handoff.md`, the project's `DESIGN.md` (2026-12-29); `design-principles.md` (2026-12-30)
 - Status: requirements and architecture evidence complete
 
@@ -113,12 +113,15 @@ has to use the final form.
 | `agy-stream-event-converter.ts`, `agy-transcript-step.ts` | Six comparisons with `call_mcp_tool` |
 | `agent-run-input-rows.ts:70`, `getInputStateSnapshot()` | Every message of a person has a `message_id`, in the queue and in `USER_MESSAGE` |
 | `DelegationIndex` (`chainOf`, `parentOf().delegatorAgentRunId`, `currentTaskOf`, `standingOf`) | Everything the feed needs to find the rows above, the delegating agent included |
-| `delegated-agent-status.ts`, `agent-status-contract.ts`; `running-agent-entry.ts` | `get_agent_status` gives running, idle, error or stopped per agent and member, with an optional `reason`; an asking agent would read "idle". `RUNNING_AGENT_ENTRY_FIELDS` makes `list_running_agents` refuse unknown fields from another node |
+| `delegated-agent-status.ts`, `agent-status-contract.ts`; `running-agent-entry.ts` | `get_agent_status` gives running, idle, error or stopped per agent and member, with an optional `reason`; an asking agent would read "idle". Nothing on the server holds what an agent asked except its history; a stopped agent's would have to be searched. `RUNNING_AGENT_ENTRY_FIELDS` makes `list_running_agents` refuse unknown fields from another node |
 | `AgentRunPlatformNoticeSource`, `build-studio-server.ts` (`platformInputNotices`, `deletedRuns`) | The places where the owner follows runs and hears deletes, as in the source commit |
 | `computer-manager.ts:230` | `listUsable({ runId })`: own temporary computers, and kept ones |
 | web `localUserSubmission.ts`, `activeContextStore.ts`, `agentRunStore.ts`, `agentTeamRunStore.ts`, `agentOrgContextsStore.ts`, `delegatedRunsStore.ts` | Four senders; the standalone one ignores the port's arguments and reads the box; Team and Org put a failed draft back themselves |
 | web `collaboratorMentionText.ts`, `runTreeSummary.ts` | The same wrapper texts are taken off in two places |
 | web `delegatedRunsStore.ts` (`peerInteractionOf`), `pendingTray.ts` | A run of another node shows the same calls and results; its requests are not in this node's list (UC-014) |
+| web `agentStreamSendAdmissions.ts` `acknowledge`, `AgentStreamingService.ts` `receive`, `agentStreamMessageProjector.ts:131-155`, `pendingTray.ts` `showFailedSend` | One agent's refused send resolves; the projector turns it into a failed row, also for a send that rejects. `teamSendAdmission.ts` and `agentOrgPendingCommands.ts` reject, and nothing else shows it (SR-013) |
+| web `AgentConversationFeed.vue`, `earlierHistory.ts`, `historyWindow.ts`; server `history-window.ts:13` | A chat holds its newest whole turns with 100 rows; the live window drops older ones too. Only the feed moves the chat and asks for pages, and it stops at the first failure. Another node's run has no earlier pages (SR-013) |
+| `agy-agent-run-backend-factory.ts:105,132`, `agy-run-capsule.ts:65,165`; `agent-tool-mcp-session.ts` | The factory has the exposure at start and restore; the capsule gets only the descriptor. An MCP session holds its `runtimeExposure` (SR-013) |
 | `git show 3569cbb876` | Owner, feed, route, run history, web feed, store, polling and marks can be taken over; `onAsked`, the relay and the SDK parts not |
 
 No ref holds commit `3569cbb876`; its objects are in this repository today, and in `autobyteus-54-dropped.bundle`, which the Task's context names.
