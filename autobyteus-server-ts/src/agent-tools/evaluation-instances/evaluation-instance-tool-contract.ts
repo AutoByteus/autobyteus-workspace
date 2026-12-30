@@ -33,7 +33,8 @@ export const buildStopEvaluationInstanceParameterSchema = (): ParameterSchema =>
     description: "The instanceId that start_evaluation_instance answered." }),
 ]);
 
-const UNAVAILABLE = "EVALUATION_INSTANCE_UNAVAILABLE: Evaluation instances are not available here.";
+const UNAVAILABLE = "EVALUATION_INSTANCE_UNAVAILABLE: Evaluation instances are not available here: "
+  + "the Studio, which starts them, does not run on this server.";
 
 /** A refusal as the text the agent reads; any other error is logged and said to have failed. */
 const refusalOf = (tool: string, error: unknown): string => {

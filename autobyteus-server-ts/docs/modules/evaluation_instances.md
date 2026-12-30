@@ -41,7 +41,7 @@ Refusals, as `CODE: message`:
 
 | Code | When |
 | --- | --- |
-| `EVALUATION_INSTANCE_UNAVAILABLE` | This node takes its models from another node's relay; it runs without the Studio; an application's agent asks; or no live root of this node runs the calling agent |
+| `EVALUATION_INSTANCE_UNAVAILABLE` | The message names the reason: this node takes its models from another node's relay; it runs without the Studio; the calling run has no conversation to stop or delete (an application's agent, or no live root of this node runs it); or the app is closing |
 | `EVALUATION_INSTANCE_LIMIT_REACHED` | The node has 6 instances |
 | `EVALUATION_INSTANCE_PACKAGE_INVALID` | A folder is missing, is no agent package, or the instance can't load it |
 | `EVALUATION_INSTANCE_START_FAILED` | The start failed or took over 50 s; with the last lines of the instance's log |
@@ -90,12 +90,22 @@ command line, an environment variable or a log.
 
 ## Test Chats
 
-Claude, Codex, Antigravity and Grok also keep a chat in the user's home. When an instance's process has ended, the chat IDs are read
-from its run records (every agent run, and every team member, former ones included). Codex deletes its own (`thread/delete`); for the
-others, every entry with a complete ID in its name goes, in that runtime's known chat folders only. Grok also lists the prompts of a
-working folder's chats in one `prompt_history.jsonl`: only the lines of the test chats are taken out, and the file goes when nothing
-else is in it. A chat that can't be removed is logged and left. The other runtimes keep their chats in the instance's folder. A
-vendor's own logs and databases are not edited, and an empty project folder may stay.
+Claude, Codex, Antigravity and Grok also keep a chat in the user's home; the other runtimes keep their chats in the instance's folder.
+The rule: **the app deletes the chat, found by its complete ID in the runtime's chat folders. Everything else a runtime saves stays
+as it is.** We do not control what these programs save and where.
+
+When an instance's process has ended, the chat IDs are read from its run records (every agent run, and every team member, former ones
+included). Codex deletes its own (`thread/delete`); for the others, every entry with a complete ID in its name goes, in that
+runtime's known chat folders only. A chat that can't be removed is logged and left.
+
+What stays, as after every normal chat, and can hold content of the test:
+
+- long command output (Grok, Claude), generated images (Codex), copies of changed files (Claude);
+- the beginning of the first message and the working folder, in Antigravity's own list of chats (`conversation_summaries.db`);
+- every message sent in the test, in Grok's own list (`prompt_history.jsonl`);
+- folder names in the runtimes' logs, and empty project folders.
+
+The app does not use these files and does not edit them.
 
 ## Lifecycle
 

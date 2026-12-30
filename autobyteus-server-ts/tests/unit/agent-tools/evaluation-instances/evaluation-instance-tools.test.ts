@@ -101,6 +101,7 @@ describe("the evaluation instance tools", () => {
       const answer = await mcp(name, args);
       expect(answer).toMatchObject({ isError: true });
       expect(answer.content[0]!.text).toContain("EVALUATION_INSTANCE_UNAVAILABLE");
+      expect(answer.content[0]!.text).toContain("the Studio, which starts them, does not run on this server");
     }
   });
 });

@@ -77,6 +77,8 @@ const build = (overrides: Partial<EvaluationInstancesDependencies> = {}) => new 
 
 const folders = () => EvaluationInstanceFolder.leftBy(NODE_ID, temporary);
 const code = (value: string) => expect.objectContaining({ code: value });
+const unavailable = (reason: string) => expect.objectContaining(
+  { code: "EVALUATION_INSTANCE_UNAVAILABLE", message: expect.stringContaining(reason) });
 
 beforeEach(() => {
   temporary = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "evaluation-instances-test-")));
@@ -140,10 +142,11 @@ describe("starting an evaluation instance", () => {
   });
 
   it.each([
-    ["this node takes its models from another node's relay", { isRelayed: () => true }],
-    ["the agent has no conversation here", { caller: { rootOf: async () => null, hasEnded: async () => false } }],
-  ])("refuses as not available when %s", async (_why, overrides) => {
-    await expect(build(overrides).start(RUN, [packageFolder])).rejects.toEqual(code("EVALUATION_INSTANCE_UNAVAILABLE"));
+    ["this node takes its models from another node's relay", { isRelayed: () => true }, "from another node's relay"],
+    ["the agent has no conversation here", { caller: { rootOf: async () => null, hasEnded: async () => false } },
+      "no conversation that could be stopped or deleted"],
+  ])("refuses as not available, and says why, when %s", async (_why, overrides, reason) => {
+    await expect(build(overrides).start(RUN, [packageFolder])).rejects.toEqual(unavailable(reason));
     expect(calls).toEqual([]);
     expect(folders()).toEqual([]);
   });
@@ -359,7 +362,7 @@ describe("removing an instance", () => {
     await instances.close();
     expect(servers.map((server) => server.stopped)).toEqual([true, true]);
     expect(folders()).toEqual([]);
-    await expect(instances.start(RUN, [packageFolder])).rejects.toEqual(code("EVALUATION_INSTANCE_UNAVAILABLE"));
+    await expect(instances.start(RUN, [packageFolder])).rejects.toEqual(unavailable("this AutoByteus is closing"));
   });
 
   it("does not hold up a closing app for an instance that will not end", async () => {

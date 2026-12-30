@@ -64,25 +64,16 @@ describe("removing the chats of test runs", () => {
     expect(left([settings])).toEqual([settings]);
   });
 
-  const history = (folder: string) => path.join(home, ".grok/sessions", folder, "prompt_history.jsonl");
-  const prompt = (sessionId: string, text: string) => JSON.stringify({ session_id: sessionId, prompt: text, is_bash: false });
-
-  it("takes the test chats' prompts out of Grok's per-folder history and keeps every other line", async () => {
-    const shared = file(".grok/sessions/work/prompt_history.jsonl");
-    const testOnly = file(`.grok/sessions/test-folder/${TEST_CHAT}/chat.jsonl`);
-    file(".grok/sessions/test-folder/prompt_history.jsonl");
-    const users = `${prompt(USER_CHAT, "mine")}\nnot json\n${prompt(USER_CHAT, `about ${TEST_CHAT}`)}\n`;
-    fs.writeFileSync(path.join(home, shared), `${prompt(TEST_CHAT, "a test order")}\n${users}`, { mode: 0o600 });
-    fs.chmodSync(path.join(home, shared), 0o600);
-    fs.writeFileSync(history("test-folder"), `${prompt(TEST_CHAT, "a test order")}\n`);
+  it("leaves what else a runtime saved as it is, also where it names the test chat", async () => {
+    const list = file(".grok/sessions/%2Fwork%2Fproject/prompt_history.jsonl");
+    const lines = `${JSON.stringify({ session_id: TEST_CHAT, prompt: "a test order" })}\n`;
+    fs.writeFileSync(path.join(home, list), lines);
+    const image = file(".codex/generated_images/another-folder/picture.png");
 
     await new VendorChatRemoval(noCodex).remove("ei_1", chats(TEST_CHAT), folders());
 
-    expect(fs.readFileSync(history("work"), "utf8")).toBe(users);
-    expect(fs.statSync(history("work")).mode & 0o777).toBe(0o600);
-    expect(fs.readdirSync(path.join(home, ".grok/sessions/work"))).toEqual(["prompt_history.jsonl"]);
-    expect(fs.existsSync(path.join(home, ".grok/sessions/test-folder"))).toBe(false);
-    expect(left([testOnly])).toEqual([]);
+    expect(fs.readFileSync(path.join(home, list), "utf8")).toBe(lines);
+    expect(left([image])).toEqual([image]);
   });
 
   it("removes a chat only at its own runtime", async () => {

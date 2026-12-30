@@ -55,8 +55,8 @@ type Instance = {
   removal?: Promise<void>;
 };
 
-const unavailable = () => new EvaluationInstanceRefusal("EVALUATION_INSTANCE_UNAVAILABLE",
-  "Evaluation instances are not available here.");
+const unavailable = (reason: string) => new EvaluationInstanceRefusal("EVALUATION_INSTANCE_UNAVAILABLE",
+  `Evaluation instances are not available here: ${reason}.`);
 const notFound = (instanceId: string) => new EvaluationInstanceRefusal("EVALUATION_INSTANCE_NOT_FOUND",
   `There is no evaluation instance '${instanceId}' that you started. It may already be removed.`);
 const startFailed = (reason: string) => new EvaluationInstanceRefusal("EVALUATION_INSTANCE_START_FAILED", reason);
@@ -80,9 +80,14 @@ export class EvaluationInstances {
   }
 
   async start(runId: string, agentPackages: readonly string[]): Promise<StartedEvaluationInstance> {
-    if (this.closed || this.dependencies.isRelayed()) throw unavailable();
+    if (this.closed) throw unavailable("this AutoByteus is closing");
+    if (this.dependencies.isRelayed()) {
+      throw unavailable("this AutoByteus takes its models from another node's relay, as one inside a computer does");
+    }
     const root = await this.dependencies.caller.rootOf(runId);
-    if (!root) throw unavailable();
+    if (!root) {
+      throw unavailable("your run has no conversation that could be stopped or deleted, as an application's agent has none");
+    }
     const packages = checkedPackages(agentPackages);
     const nodeId = await this.dependencies.nodeId();
     // Checked and registered in one step, so calls at the same time can't pass the limit.
