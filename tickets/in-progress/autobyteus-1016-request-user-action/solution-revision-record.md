@@ -228,3 +228,13 @@
 - Classification of the solution: unchanged, Large, High risk
 - Remaining gaps: DEC-019 waits for the user
 - Next action: architecture review, round 4
+
+### SR-017 — The final test with real models may use his sign-ins
+
+- Classification: Evidence Decision; neither the requirements nor the design change
+- Trigger: the user's answer to DEC-019, 2026-12-30: "Yeah, of course the tester will use my signed ones."
+- DEC-019: decided. The gated measurement runs with his Codex, Claude and Antigravity sign-ins on this Mac, on the finished build, for this ticket only
+- Also: architecture review round 4 passed SR-016 (ARCH-REV-004)
+- Intended behavior changed: No
+- Remaining gaps: none for the user
+- Next action: API/E2E runs it in its next round (`handoffs/evidence-decision-019.md`)
