@@ -1,0 +1,47 @@
+Pre-tag checks of v1.5.22-beta.9 (RELEASE.md), on the pushed merge commit 1d6604be06.
+
+  commit 1d6604be06; load averages: 41.20 39.00 55.54
+  install exit=0 2s
+  licensing exit=0 2s
+  hygiene exit=0 2s
+  secret-gate-since-beta8 exit=0 1s
+  catalog-keys exit=0 2s
+  prebuild exit=0 7s
+  server-build exit=0 22s
+  listing-verify exit=0 0s
+  release-smoke exit=0 586s
+  done; load averages: 15.36 19.61 35.84
+  (the '??' lines of git status were generated dist/ folders of builds in that checkout)
+
+extensions catalog: key equal, catalog and signature present, voice-input listed
+applications listing: key equal, listing and signature present
+status: verified entries: 2
+  autobyteus/proofline 0.3.1
+  autobyteus/lead-radar 1.4.0
+PASS: a built node verifies the released listing
+
+Release smoke check
+runtime     scenario                                      result  reason
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.31)  PASS
+grok        brand-new team member (2.0.31)                PASS
+grok        different same-named skill (2.0.31)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.122)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.31)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    1d6604be064c9b063a42f7341dad0673070497d1
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 108s, antigravity 21s, autobyteus 10s, grok-versions 445s
+result    PASS
+
+Separate signed-in Grok check: grok 2.0.31, exit 0, 1 passed (the one selected) | instruction marker present, list_available_agents passed, turn completed, recorded tokens equal to Grok's turn total.
+Grok plan before the smoke and after the Grok check: complete answer, no partial failure, at most 80% used; on-demand use unchanged.
