@@ -1,0 +1,10 @@
+API-05 | e02b9f2ffa | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:39:45 UTC 2026 | host
+NODE_OPTIONS=--max-semi-space-size=192 pnpm -C autobyteus-web typecheck
+ 8:39  up 4 days, 14:23, 8 users, load averages: 34.19 37.97 36.54
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 53.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.5s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.1s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+exit 0

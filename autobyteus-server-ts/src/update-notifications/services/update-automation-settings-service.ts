@@ -47,10 +47,6 @@ export class UpdateAutomationSettingsService {
     return UpdateAutomationSettingsService.instance ??= new UpdateAutomationSettingsService();
   }
 
-  static resetInstance(): void {
-    UpdateAutomationSettingsService.instance = null;
-  }
-
   /** Stored values already reported as invalid (each is reported once, not at every pass). */
   private readonly reported = new Set<string>();
 
@@ -58,8 +54,6 @@ export class UpdateAutomationSettingsService {
     settings?: SettingsAccess;
     gate?: () => Pick<GitHubRateLimitGate, "blockedUntil">;
     publish?: () => void;
-    checksAgentRuntimes?: () => boolean;
-    installsAgentRuntimesByDefault?: () => boolean;
   } = {}) {}
 
   /** The kind's interval; a stored value that is not a whole number from 15 to 1440 reads as the default. */
@@ -80,7 +74,7 @@ export class UpdateAutomationSettingsService {
   isAutomatic(kind: UpdateNotificationKind): boolean {
     const key = AUTO_UPDATE_SETTING_KEYS[kind];
     const stored = this.settings.getSettingValue(key)?.toLowerCase() ?? null;
-    if (stored === null) return kind === "AGENT_RUNTIME" && (this.deps.installsAgentRuntimesByDefault ?? installsAgentRuntimesByDefault)();
+    if (stored === null) return kind === "AGENT_RUNTIME" && installsAgentRuntimesByDefault();
     if (stored === "false") return false;
     if (stored === "true") return true;
     this.reportInvalid(key, stored);
@@ -94,7 +88,7 @@ export class UpdateAutomationSettingsService {
       intervals: recordOf((kind) => this.intervalMinutes(kind)),
       automaticUpdates: recordOf((kind) => this.isAutomatic(kind)),
       githubWaitUntil: waits.length ? new Date(Math.max(...waits.map((time) => time.getTime()))) : null,
-      checksAgentRuntimes: (this.deps.checksAgentRuntimes ?? checksAgentRuntimes)(),
+      checksAgentRuntimes: checksAgentRuntimes(),
     };
   }
 

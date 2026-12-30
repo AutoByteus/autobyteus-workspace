@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAuthorizedObjectUrl, useAuthorizedObjectUrlMap } from '~/composables/useAuthorizedObjectUrl'
 import { useMobileNodeSessionStore } from '~/stores/mobileNodeSessionStore'
@@ -125,6 +125,124 @@ describe('useAuthorizedObjectUrlMap credential generations', () => {
     expect(createObjectUrl).not.toHaveBeenCalled()
 
     wrapper.unmount()
+  })
+})
+
+// autobyteus-1002 REQ-003, REQ-005: several pictures of one message on a slow link.
+describe('useAuthorizedObjectUrlMap reads its protected sources one after another', () => {
+  const [A, B, C] = ['a', 'b', 'c'].map((name) => `/rest/node-files/content?path=%2F${name}.png`) as [string, string, string]
+  let answers: Map<string, ReturnType<typeof deferred<Response>>>
+  let requested: string[]
+  let revoked: ReturnType<typeof vi.spyOn>
+
+  beforeEach(() => {
+    vi.restoreAllMocks()
+    answers = new Map()
+    requested = []
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = String(input)
+      requested.push(url)
+      answers.set(url, deferred<Response>())
+      return answers.get(url)!.promise
+    })
+    let objectUrls = 0
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(() => `blob:${++objectUrls}`)
+    revoked = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
+  })
+
+  const mountMap = (initial: string[], credential: string | null = 'credential-a') => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const sessionStore = useMobileNodeSessionStore()
+    if (credential) sessionStore.$patch({ session: sessionWithCredential(credential) })
+    const sources = ref(initial)
+    let map!: ReturnType<typeof useAuthorizedObjectUrlMap>
+    const wrapper = mount(defineComponent({
+      setup() {
+        map = useAuthorizedObjectUrlMap(() => sources.value)
+        return () => h('div')
+      },
+    }), { global: { plugins: [pinia] } })
+    const answer = async (url: string, response: Response = blobResponse(url)) => {
+      answers.get(url)!.resolve(response)
+      await flushPromises()
+    }
+    return { map, sources, sessionStore, wrapper, answer }
+  }
+
+  it('publishes each as it arrives, in listed order, with a failed one among them', async () => {
+    const { map, answer } = mountMap([A, B, C])
+    expect(requested).toEqual([A])
+    await answer(A)
+    expect(map.resolvedUrlsBySource.value).toEqual({ [A]: 'blob:1' })
+    expect(requested).toEqual([A, B])
+
+    await answer(B, new Response('gone', { status: 404, statusText: 'Not Found' }))
+    expect(map.errorsBySource.value).toEqual({ [B]: expect.stringContaining('404') })
+    expect(requested).toEqual([A, B, C])
+    await answer(C)
+    expect(map.resolvedUrlsBySource.value).toEqual({ [A]: 'blob:1', [C]: 'blob:2' })
+  })
+
+  it('a list that grows keeps what is shown and reads only the new source', async () => {
+    const { map, sources, answer } = mountMap([A])
+    await answer(A)
+    sources.value = [A, B]
+    expect(map.resolvedUrlsBySource.value).toEqual({ [A]: 'blob:1' })
+    await answer(B)
+    expect(map.resolvedUrlsBySource.value).toEqual({ [A]: 'blob:1', [B]: 'blob:2' })
+    expect(requested).toEqual([A, B])
+    expect(revoked).not.toHaveBeenCalled()
+  })
+
+  it('a source that is no longer listed is dropped and revoked; the others stay', async () => {
+    const { map, sources, answer } = mountMap([A, B])
+    await answer(A)
+    await answer(B)
+    sources.value = [B]
+    expect(map.resolvedUrlsBySource.value).toEqual({ [B]: 'blob:2' })
+    expect(revoked.mock.calls).toEqual([['blob:1']])
+    expect(requested).toEqual([A, B])
+  })
+
+  it('a source dropped while it is read does not hold up the next one, and its answer is ignored', async () => {
+    const { map, sources, answer } = mountMap([A, B])
+    sources.value = [B]
+    expect(requested).toEqual([A, B])
+    await answer(A)
+    expect(URL.createObjectURL).not.toHaveBeenCalled()
+    await answer(B)
+    expect(map.resolvedUrlsBySource.value).toEqual({ [B]: 'blob:1' })
+  })
+
+  it('a changed key drops and reads everything again, a failed source too', async () => {
+    const { map, sessionStore, answer } = mountMap([A, B])
+    await answer(A)
+    await answer(B, new Response('gone', { status: 404, statusText: 'Not Found' }))
+    sessionStore.$patch({ session: sessionWithCredential('credential-b') })
+    expect(map.resolvedUrlsBySource.value).toEqual({})
+    expect(map.errorsBySource.value).toEqual({})
+    expect(revoked.mock.calls).toEqual([['blob:1']])
+    await answer(A)
+    await answer(B)
+    expect(map.resolvedUrlsBySource.value).toEqual({ [A]: 'blob:2', [B]: 'blob:3' })
+    expect(requested).toEqual([A, B, A, B])
+  })
+
+  it('reads nothing more after unmount and revokes what it made', async () => {
+    const { wrapper, answer } = mountMap([A, B, C])
+    await answer(A)
+    wrapper.unmount()
+    expect(revoked.mock.calls).toEqual([['blob:1']])
+    await answer(B)
+    expect(requested).toEqual([A, B])
+    expect(URL.createObjectURL).toHaveBeenCalledTimes(1)
+  })
+
+  it('without a phone key every source is its own URL at once, and nothing is read', () => {
+    const { map } = mountMap([A, B], null)
+    expect(map.resolvedUrlsBySource.value).toEqual({ [A]: A, [B]: B })
+    expect(requested).toEqual([])
   })
 })
 

@@ -48,15 +48,16 @@ describe("AgentPackageService GitHub update state", () => {
     await fs.writeFile(path.join(installDir, "agents", "github-agent", "agent.md"), "agent");
     process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = installDir;
     const registryStore = new AgentPackageRegistryStore({ getAppDataDir: () => path.join(root, "registry") });
-    const record = await registryStore.upsertManagedGitHubPackageRecord({
+    await registryStore.upsertManagedGitHubPackageRecord({
       normalizedSource: "autobyteus/autobyteus-agents",
       source: "https://github.com/AutoByteus/autobyteus-agents",
       rootPath: installDir,
       managedInstallPath: installDir,
       sourceMetadata: { github: { defaultBranch: "main", latestCheckedAt: "2026-10-20T00:00:00.000Z", lastError: null, ...github } },
     });
+    const record = (await registryStore.findGitHubPackageBySource("autobyteus/autobyteus-agents"))!;
     const rootSettingsStore = new AgentPackageRootSettingsStore(
-      { getAppDataDir: () => defaultRoot, getRegisteredAgentPackageRoots: () => [installDir], get: (key: string, fallback?: string) => process.env[key] ?? fallback },
+      { getAppDataDir: () => defaultRoot, getAppRootDir: () => path.join(root, "app-root"), getRegisteredAgentPackageRoots: () => [installDir], get: (key: string, fallback?: string) => process.env[key] ?? fallback },
       { updateSetting: () => [true, "updated"] },
     );
     return { registryStore, record, rootSettingsStore };
@@ -64,11 +65,10 @@ describe("AgentPackageService GitHub update state", () => {
 
   class StagingInstaller extends GitHubAgentPackageInstaller {
     override async stagePackageReplacement(
-      source: GitHubRepositorySource, revision: GitHubRepositoryRevisionMetadata, targetInstallDir: string,
+      source: GitHubRepositorySource, _revision: GitHubRepositoryRevisionMetadata, targetInstallDir: string,
     ): Promise<ManagedGitHubPackageReplacement> {
       return {
         rootPath: targetInstallDir, managedInstallPath: targetInstallDir, canonicalSourceUrl: source.canonicalUrl,
-        defaultBranch: revision.defaultBranch, installedRevision: revision.latestRevision,
         commit: async () => undefined, rollback: async () => undefined,
       };
     }

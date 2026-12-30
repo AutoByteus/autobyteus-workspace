@@ -1,0 +1,39 @@
+Case: API-02, API-04 static checks rerun on the commit under test (feature source changed after IMP-04/IMP-09/IMP-10 ran)
+Command: pnpm check:module-cycles --ticket; pnpm check:test-catalog; vitest run tests/architecture
+Commit: bc1bc37d51 (source as 6d5ade92b9; uncommitted: this round's tests and ticket files)
+Environment: macOS 25.6.0 arm64, Node v22.23.1, load 34-40 on 10 cores
+Date: 2026-12-30 00:51:49 CET
+---
+== pnpm check:module-cycles --ticket (exit 0)
+target:    origin/personal = 6d2bf0d5a16bf12e82330076afea9d2cfebf1245
+base:      1afe212b1853626fe14758f8b81e1f20de519677
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+
+== pnpm check:test-catalog
+check:test-catalog: 3787 test files in 81 groups, 765 folder lines; OK
+
+== vitest run tests/architecture
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 7265ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 4121ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 4007ms
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 2804ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts (5 tests) 680ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1054ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 824ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts (2 tests) 165ms
+ ✓ tests/architecture/others/phone-permissions-match-phone-page.test.ts (1 test) 94ms
+ ✓ tests/architecture/others/application-database-opens.test.ts (2 tests) 88ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 127ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts (4 tests) 45ms
+ ✓ tests/architecture/others/user-file-replies.test.ts (3 tests) 81ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 72ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts (5 tests) 25ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 19ms
+ ✓ tests/architecture/build-release/server-package-contents.test.ts (5 tests) 6183ms
+ ✓ tests/architecture/build-release/server-runtime-dependencies.test.ts (1 test) 4592ms
+ ✓ tests/architecture/others/application-required-extensions-dependency-rules.test.ts (2 tests) 33ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts (2 tests) 3ms
+ Test Files  20 passed (20)
+      Tests  91 passed (91)

@@ -1,0 +1,14 @@
+Check: IMP-07
+Command: pnpm -C autobyteus-server-ts build; vitest run tests/e2e/applications/app-runtime/application-model-no-longer-offered-built-server.e2e.test.ts
+Commit: 947848aa33 plus the uncommitted change, committed as eca3f6b7fe with the same source and tests
+Environment: Linux, Node 22.23, env -i with a scratch HOME and TMPDIR; no provider keys
+Date: 2026-12-29
+
+--- e2e-model-gone.log
+ ✓ tests/e2e/applications/app-runtime/application-model-no-longer-offered-built-server.e2e.test.ts (2 tests) 57210ms
+     ✓ a single agent's first start goes through, and its first message fails with the provider's words naming the model (AC-007)  4364ms
+     ✓ a team member's start is refused with RUN_MODEL_NOT_OFFERED naming the saved model, and no turn is sent (AC-007)  2992ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  08:32:31
+   Duration  95.28s (transform 294ms, setup 367ms, import 26ms, tests 57.21s, environment 0ms)

@@ -1,0 +1,113 @@
+API-09 2026-12-29 6f53ebd4ee macOS arm64 Node v22.23.1 pnpm 10.28.2
+Temporary driver as executed (source excerpt follows each name; run from worktree: clean bash $D/run-desktop $D earlier, then current).
+# run-desktop
+set -eu
+D=$1
+ROOT=$PWD
+mkdir -p "$D/bin"
+ln -sf "$ROOT/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" "$D/bin/agy"
+export PATH="$D/bin:$PATH"
+cd "$D/mac"
+stop(){
+  pnpm --silent isolated-app stop "$id"
+  pnpm --silent isolated-app list >"$D/list.json"
+  if grep -F "$id" "$D/list.json"; then exit 2; fi
+  echo "checked list after stop of $id: absent"
+}
+pnpm --silent isolated-app start --from-worktree >"$D/iso.json"
+id=$(node -p "require('$D/iso.json').result.instanceId")
+trap stop EXIT
+node "$D/desktop.mjs" "$ROOT" "$D" "$2"
+// desktop.mjs
+import fs from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+const [root, D, which] = process.argv.slice(2);
+const { chromium } = createRequire(root+'/autobyteus-web/package.json')('playwright-core');
+const esbuild = createRequire(root+'/autobyteus-application-devkit/package.json')('esbuild');
+const { buildConfigurationProbePackage } = await import(root+'/autobyteus-server-ts/tests/fixtures/application-configuration/build-package.mjs');
+const previous = which === 'earlier';
+const sdk = previous ? D+'/old/node_modules/@autobyteus/application-frontend-sdk' : root+'/autobyteus-application-frontend-sdk';
+const version = JSON.parse(await fs.readFile(sdk+'/package.json','utf8')).version;
+if (previous) assert.equal(version,'0.9.1');
+const pkg=buildConfigurationProbePackage({destination:D+'/'+which,applicationId:'garden-'+which,fields:[]});
+const manifest = JSON.parse(await fs.readFile(pkg.manifestPath,'utf8'));
+manifest.name='Garden Planner'; manifest.translations={'zh-CN':{name:'花园规划'}};
+await fs.writeFile(pkg.manifestPath,JSON.stringify(manifest));
+const legacy=D+'/previous.mjs';
+if(previous) await fs.writeFile(legacy,`import {startApplication} from '@autobyteus/application-frontend-sdk';
+startApplication({rootElement:document.querySelector('#app'),onBootstrapped:({rootElement,runtimeBootstrap})=>{
+rootElement.innerHTML='<span id="own-name"></span><h1 id="beds">My notebook</h1><input id="note">';
+rootElement.querySelector('#own-name').textContent=runtimeBootstrap.application.name;
+window.__loadId=Math.random().toString(36);
+}});`);
+await esbuild.build({entryPoints:[previous ? legacy : root+'/autobyteus-web/tests/e2e/helpers/bilingual-application-page.mjs'],bundle:true,format:'esm',outfile:pkg.applicationRoot+'/ui/app.js',alias:{'@autobyteus/application-frontend-sdk':sdk+'/dist/index.js'}});
+await fs.writeFile(pkg.applicationRoot+'/ui/index.html','<!doctype html><meta charset="utf-8"><main id="app"></main><script type="module" src="./app.js"></script>');
+const iso=JSON.parse(await fs.readFile(D+'/iso.json','utf8')).result;
+assert(iso.executablePath.startsWith(D+'/mac/')); assert(iso.ownsDataRoot);
+const browser=await chromium.connectOverCDP(iso.controlEndpoint);
+const page=browser.contexts()[0].pages().find(p=>p.url().includes('index.html')) ?? browser.contexts()[0].pages()[0];
+const errors=[]; let reads=0;
+page.setDefaultTimeout(45000);
+page.on('pageerror',err=>errors.push(err.name));
+page.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(0,100).split('?')[0])});
+page.on('request',req=>{if(new URL(req.url()).pathname.includes('/application-pages/'))reads++});
+const title = page.getByTestId('application-page-header');
+const change=async tag=>{
+  await page.locator('[data-test="app-left-panel-shell"] footer button').first().click();
+  await page.getByTestId('settings-nav-language').click();
+  const select=page.getByTestId('settings-language-select');
+  await select.selectOption(tag);
+  assert.equal(await select.inputValue(),tag);
+};
+const back=()=>page.getByTestId('settings-nav-back').click();
+const gql=async(query,variables={})=>{
+  const result=await page.evaluate(async({url,query,variables})=>{
+    const response=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query,variables})});
+    return await response.json();
+  },{url:iso.graphqlUrl,query,variables});
+  if(result.errors?.length) throw Error('node refused operation '+result.errors[0].message.slice(0,160));
+  return result.data;
+};
+console.log('SDK',which,version,'Electron',await page.evaluate(()=>navigator.userAgent),'instance',iso.instanceId,iso.serverPort,iso.controlPort);
+try{
+  await page.locator('[data-test="app-left-panel-primary-nav"]').waitFor();
+  await gql('mutation($input:ImportApplicationPackageInput!){importApplicationPackage(input:$input){packageId}}',{input:{sourceKind:'LOCAL_PATH',source:pkg.packageRoot}});
+  const id=(await gql('{listApplications{id localApplicationId}}')).listApplications.find(a=>a.localApplicationId===manifest.id).id;
+  console.log('installed on embedded node',manifest.id);
+  await change('zh-CN'); await back();
+  await page.getByTestId('settings-language-select').waitFor({state:'hidden'});
+  await page.evaluate(id=>{location.hash='#/applications/'+encodeURIComponent(id)},id);
+  await title.getByText('花园规划',{exact:true}).first().waitFor();
+  await page.getByTestId('application-page-enter').click();
+  const f=page.frameLocator('iframe').first(), input=f.locator('#note');
+  await input.waitFor();
+  const read=()=>input.evaluate(el=>({name:document.querySelector('#own-name').textContent,heading:document.querySelector('#beds').textContent,lang:document.documentElement.lang,history:window.__renders,note:el.value,loadId:window.__loadId}));
+  const first=await read();
+  console.log('first',JSON.stringify(first),'page file requests',reads);
+  assert.equal(first.name,'Garden Planner'); assert(first.loadId);
+  assert.equal(first.heading, previous?'My notebook':'你的花圃');
+  if(!previous)assert.deepEqual(first.history,[{tag:'zh-CN',heading:'你的花圃'}]);
+  await input.fill('water the roses');
+  await page.screenshot({path:D+'/first-'+which+'.png'});
+  const before=reads; assert(before>0);
+  await change('en');
+  const row=page.locator('[data-test="running-application-row"]').filter({hasText:'Garden Planner'}).first();
+  if(!previous) await f.locator('html[lang=en]').waitFor({state:'attached'});
+  console.log('in Settings',JSON.stringify(await read()));
+  await back(); await row.click();
+  await page.locator('[data-testid="application-full-mode"]:not([aria-hidden]) [data-testid^="application-kept-page-"]:not([aria-hidden])').waitFor();
+  const after=await read();
+  console.log('after',JSON.stringify(after),'additional page requests',reads-before);
+  assert.equal(after.loadId,first.loadId);assert.equal(after.note,'water the roses');assert.equal(reads,before);
+  assert.equal(after.heading, previous?'My notebook':'Your beds');
+  if(!previous)assert.deepEqual(after.history,[...first.history,{tag:'en',heading:'Your beds'}]);
+  await input.fill('water the lilies');assert.equal(await input.inputValue(),'water the lilies');
+  await page.screenshot({path:D+'/after-'+which+'.png'});
+  console.log('edit after return ok; browser errors',errors.length);
+  assert.deepEqual(errors,[]);
+} catch(err) {
+  console.error('setup or assertion:',err.message.slice(0,500),errors);
+  await page.screenshot({path:D+'/failure-'+which+'.png'}).catch(()=>{});
+  process.exitCode=1;
+} finally { await browser.close(); }

@@ -1,5 +1,4 @@
 import {
-  ApplicationAgentConnectionError,
   getApplicationAgentTargetUrlSegments,
   type ApplicationNotificationMessage,
   type ApplicationRequestContext,
@@ -13,7 +12,7 @@ import {
   createApplicationBackendWebSocketTransport,
   type ApplicationBackendBrowserWebSocketFactory,
 } from "./application-backend-websocket-transport.js";
-import { createApplicationAgentConnection } from "./application-agent-connection.js";
+import { createApplicationAgentConnection, failedAgentTransport } from "./application-agent-connection.js";
 import { createApplicationAgentConnectionTransport } from "./application-agent-connection-transport.js";
 import type { ApplicationAgentBrowserWebSocketFactory } from "./application-agent-connection-transport.js";
 import {
@@ -307,11 +306,7 @@ export const createApplicationBackendMountTransport = (
     connectAgentCommunication: (address, connectOptions) => {
       const baseUrl = options.agentCommunicationWebSocketBaseUrl?.trim();
       if (!baseUrl) {
-        throw new ApplicationAgentConnectionError({
-          code: "TRANSPORT_FAILED",
-          message: "The application agent connection transport failed.",
-          recoverable: true,
-        });
+        throw failedAgentTransport();
       }
       let url: string;
       try {
@@ -320,11 +315,7 @@ export const createApplicationBackendMountTransport = (
           pathSegments: getApplicationAgentTargetUrlSegments(address),
         });
       } catch {
-        throw new ApplicationAgentConnectionError({
-          code: "TRANSPORT_FAILED",
-          message: "The application agent connection transport failed.",
-          recoverable: true,
-        });
+        throw failedAgentTransport();
       }
       return createApplicationAgentConnection({
         address,

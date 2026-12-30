@@ -121,7 +121,7 @@ export interface RunMemberTreeDeps {
 export const isRunMemberCustomized = (node: RunMemberNode): boolean =>
   Object.values(node.customized).some(Boolean) || node.customizedOptionKeys.length > 0
 
-/** Members and placed teams that set something themselves ("n" in "n of N customized"). */
+/** Members and placed teams with their own settings. */
 export const countCustomizedMembers = (nodes: readonly RunMemberNode[]): number =>
   nodes.reduce((total, node) => total + (isRunMemberCustomized(node) ? 1 : 0) + countCustomizedMembers(node.children), 0)
 

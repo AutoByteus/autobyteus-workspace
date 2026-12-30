@@ -1,0 +1,3 @@
+Evaluate my agent "Minutes Writer" (its folder is /private/tmp/e927/c/server-data/agents/minutes-writer) and improve it where you find a reason. What should be better: nobody reads its minutes, they are far too long, and afterwards people still don't know who has to do what.
+
+Compare the old version with the new one in real runs and tell me the result. Work through to the end without asking me, but don't change my agent: ask me at the end whether to keep the new version. My agent isn't in a Git repository, and I don't need a pull request.

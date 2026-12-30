@@ -97,8 +97,9 @@ The central Event Monitor can opt into a scoped filesystem-path action capabilit
 through `MarkdownRenderer.vue`. This capability is intentionally not enabled for
 generic conversation, file-preview, task, team-reference, or other Markdown
 consumers. The Event Monitor feed passes typed action events through the segment
-chain to `useEventMonitorFilePreview`; rendering a message never opens a panel,
-checks filesystem state, or fetches bytes.
+chain to `useEventMonitorFilePreview`; rendering a message never opens a panel or
+checks filesystem state, and of the files a message names it reads only its
+pictures ([Pictures In A Conversation](#pictures-in-a-conversation)).
 
 The action policy recognizes POSIX and Windows drive-absolute paths in prose,
 raw Markdown link destinations, inline code, and fenced code. Sentence
@@ -368,9 +369,10 @@ route is built.
 Resolution is intentionally opt-in:
 
 - `MarkdownRenderer.vue` remains generic and never guesses the active
-  workspace. Conversation, task, team-reference, and other Markdown surfaces
-  without an explicit file resource context retain browser/sanitizer-owned
-  behavior.
+  workspace. Task, team-reference, and other Markdown surfaces without an
+  explicit file resource context retain browser/sanitizer-owned behavior. A
+  conversation has its own rule
+  ([Pictures In A Conversation](#pictures-in-a-conversation)).
 - HTTP(S), protocol-relative, root-relative, `data:`, `blob:`, `file:`, and
   other scheme-bearing image sources are not rewritten as workspace files.
 - Malformed relative paths, encoded path separators, and relative paths that
@@ -380,15 +382,51 @@ Resolution is intentionally opt-in:
 Workspace image tokens are rendered without an initial `src`, sanitized, and
 then bound to their managed resource URL. Desktop previews can use the protected
 workspace content URL directly. With an active Phone Access credential, the
-authorized-resource helper fetches the image with the captured bearer
-credential and publishes an object URL. Changes to Markdown content, document
-path, workspace, bound node, or credential invalidate old bindings; stale
-requests cannot rebind an image, and obsolete object URLs are revoked.
+authorized-resource helper (`useAuthorizedObjectUrlMap`) fetches the images with
+the captured bearer credential, one after another in document order, and
+publishes each as an object URL as soon as it is there. A change to the Markdown
+content, document path, workspace, or bound node reads only the resource URLs it
+adds: an image whose resource URL is unchanged stays shown and is not read
+again. A changed credential reads them all again. Stale requests cannot rebind
+an image, and obsolete object URLs are revoked. An image is loaded off the page
+first (`useLoadedImages`) and put in when it is complete, so it has its full
+height in the step that puts it in.
 
 The server remains authoritative for containment. Workspace content paths are
 resolved lexically below the selected workspace root, and absolute or sibling
 prefix traversal candidates are rejected even if a client bypasses frontend
 normalization. Existing symlink semantics are unchanged.
+
+### Pictures In A Conversation
+
+A message in a run's conversation can name a picture by its file path, as an
+absolute path or a `file:` address (autobyteus-1002). That file is on the node
+that runs the run, so `AgentEventMonitor` provides the rule for every message it
+shows (`imageResourceResolver` of `RUN_VIEW_FILES_KEY`,
+`resolveConversationImage`), on the desktop, in a browser and on the phone:
+
+- **This window's node runs the run:** the picture is read through
+  `GET /rest/node-files/content?path=`, the route file links use. On the phone the
+  key goes in the request header, never in the address.
+- **Another node runs the run:** nothing is read, because this node may hold a
+  different file at that path. The message shows the browser's icon for a missing
+  picture and the picture's name.
+- **Every other address** (web, `data:`, `//host/…`, relative) stays as written.
+
+On the phone the pictures of one message are read one after another in the
+message's order, and each shows when it is complete. While an answer is still
+being written, a picture that is already shown stays and is not read again. A
+file that is missing or cannot be read shows the icon and the name, and the
+pictures after it still load.
+
+What a person sees does not move when a picture arrives. The feed gives its
+messages `useKeepPlace`, which measures, puts the picture in and corrects the
+feed's place in one step: at its latest message the feed stays there, and a
+picture above the reader leaves their line where it is on the screen. A picture
+on the screen or below it opens in place. iOS drops a correction made under a
+finger and ends a glide at one, so a picture above the reader waits, showing its
+name, until the page has been still for 150 ms, and one that arrives at the
+latest message until the finger is up.
 
 ### HTML Preview Source Selection
 

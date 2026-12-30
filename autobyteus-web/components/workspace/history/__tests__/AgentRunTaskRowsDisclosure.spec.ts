@@ -15,9 +15,6 @@ vi.mock('~/services/agentCollaboration/agentRunCollaborationHydration', () => ({
   readAgentRunCollaboration: vi.fn(async () => multiTeamView()),
   buildAgentRunCollaborationContext: vi.fn(async ({ view }) => shallowReactive(buildMultiTeamContext(view))),
 }))
-vi.mock('~/services/agentCollaboration/agentRunCollaborationChildHydration', () => ({
-  hydrateAgentRunCollaborationChild: vi.fn(async () => 'hydrated'),
-}))
 vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => ({ getTeamMemberInspectionAttempt: () => null }) }))
 // Summary lookup/Projects feed is a separate boundary, not the disclosure owner under test.
 vi.mock('~/composables/projects/useTaskWorkerTasks', () => ({ useTaskWorkerTasks: () => ({ taskOf: () => null, locate: vi.fn() }) }))

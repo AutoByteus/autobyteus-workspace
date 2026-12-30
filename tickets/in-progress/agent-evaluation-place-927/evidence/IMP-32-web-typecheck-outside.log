@@ -1,0 +1,16 @@
+Check: IMP-32
+Command: git worktree add --detach <under /private/tmp> 556e7b04d2; pnpm install --frozen-lockfile --prefer-offline; pnpm -C autobyteus-web typecheck
+Commit: 556e7b04d2 (dirty: 0 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-30 05:57:26 CET
+Full log: /private/tmp/927-ir3.Y3K0cD/web-typecheck-055350.log
+---
+checkout of 556e7b04d2 outside /Users/normy/autobyteus_org
+install exit 0
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 57.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.5s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 31.4s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+typecheck exit 0

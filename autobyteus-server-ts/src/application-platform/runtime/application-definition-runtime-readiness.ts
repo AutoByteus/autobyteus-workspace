@@ -2,6 +2,7 @@ import type { AgentDefinitionService } from "../../agent-definition/services/age
 import type { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
 import type { ApplicationLaunchConfigurationService } from "../launch-configuration/application-launch-configuration-service.js";
+import type { ApplicationLaunchHostCapabilityValidator } from "../launch-configuration/application-launch-host-capability-validator.js";
 import type { ApplicationExecutionResourceResolver } from "../../application-orchestration/services/application-execution-resource-resolver.js";
 import type { SkillService } from "../../skills/services/skill-service.js";
 import { ApplicationRuntimeDefinitionValidator } from "./application-runtime-definition-validator.js";
@@ -22,21 +23,20 @@ export class ApplicationSetupRequiredError extends Error {
 
 /**
  * What makes an application not ready: a definition error only (a package-scope launch issue, or a failed definition
- * check). A host issue (`HOST_OVERRIDE` or `HOST_CAPABILITY`: this computer or the saved choice lacks something) never does:
- * the application stays available so its setup can be read and saved, and its launches are refused by the launch
- * configuration (`APPLICATION_SETUP_REQUIRED`). The standalone host has no setup page, so there (selected mode) a host
- * issue still fails startup.
+ * check). An invalid saved choice (`HOST_OVERRIDE`) never does: the application stays available so its setup can be read
+ * and saved, and its launches are refused by the launch configuration (`APPLICATION_SETUP_REQUIRED`). The standalone
+ * host has no setup page, so there (selected mode) an invalid saved choice still fails startup, and so does a runtime
+ * that cannot run an agent (`HOST_CAPABILITY`). This is the one place that asks the runtimes before an agent starts.
  */
 export class ApplicationDefinitionRuntimeReadiness {
   private readonly diagnosticsByApplicationId = new Map<string, string[]>();
-  /** Host issues per application, kept for the selected mode's startup error; never a reason to quarantine. */
-  private readonly hostIssuesByApplicationId = new Map<string, string[]>();
 
   constructor(private readonly dependencies: {
     bundleService: ApplicationBundleService;
     agentDefinitionService: AgentDefinitionService;
     agentTeamDefinitionService: AgentTeamDefinitionService;
     configurationService: ApplicationLaunchConfigurationService;
+    hostCapabilityValidator: Pick<ApplicationLaunchHostCapabilityValidator, "validate">;
     executionResourceResolver: ApplicationExecutionResourceResolver;
     skillService: Pick<SkillService, "resolveConfiguredSkillsForAgent">;
     activeApplicationIds?: ReadonlySet<string> | null;
@@ -52,11 +52,14 @@ export class ApplicationDefinitionRuntimeReadiness {
       : applications;
     const validator = new ApplicationRuntimeDefinitionValidator(this.dependencies);
     this.diagnosticsByApplicationId.clear();
-    this.hostIssuesByApplicationId.clear();
+    const selectedMode = Boolean(this.dependencies.activeApplicationIds);
+    // Selected mode's startup error only; never a reason to quarantine.
+    const hostIssues: string[] = [];
 
     for (const application of activeApplications) {
       const diagnostics: string[] = [];
-      const hostIssues: string[] = [];
+      const slotText = (slotKey: string, message: string): string =>
+        `${application.localApplicationId}/slot:${slotKey}: ${message}`;
       for (const toolName of this.dependencies.applicationAgentToolCatalog
         .listToolNames(application.id)) {
         if (this.dependencies.staticAdapterToolNames.has(toolName)) {
@@ -79,8 +82,9 @@ export class ApplicationDefinitionRuntimeReadiness {
         const launchView = await this.dependencies.configurationService
           .getApplicationLaunchConfigurationView(application.id);
         for (const entry of launchView.readiness.issues) {
-          const text = `${application.localApplicationId}/slot:${entry.slotKey}: ${entry.message}`;
-          (entry.scope === "PACKAGE" ? diagnostics : hostIssues).push(text);
+          const text = slotText(entry.slotKey, entry.message);
+          if (entry.scope === "PACKAGE") diagnostics.push(text);
+          else if (selectedMode) hostIssues.push(text);
         }
         for (const view of launchView.slots) {
           if (!view.effectiveConfiguration) continue;
@@ -101,6 +105,10 @@ export class ApplicationDefinitionRuntimeReadiness {
             `${application.localApplicationId}/slot:${view.slot.slotKey}`,
             diagnostics,
           );
+          if (selectedMode && view.issues.length === 0) {
+            const issues = await this.dependencies.hostCapabilityValidator.validate(view.effectiveConfiguration);
+            hostIssues.push(...issues.map((entry) => slotText(entry.slotKey, entry.message)));
+          }
         }
       } catch (error) {
         diagnostics.push(
@@ -111,15 +119,12 @@ export class ApplicationDefinitionRuntimeReadiness {
       if (diagnostics.length > 0) {
         this.diagnosticsByApplicationId.set(application.id, diagnostics);
       }
-      if (hostIssues.length > 0) {
-        this.hostIssuesByApplicationId.set(application.id, hostIssues);
-      }
     }
 
-    if (this.dependencies.activeApplicationIds) {
+    if (selectedMode) {
       const startupErrors = [
         ...Array.from(this.diagnosticsByApplicationId.values()).flat(),
-        ...Array.from(this.hostIssuesByApplicationId.values()).flat(),
+        ...hostIssues,
       ];
       if (startupErrors.length > 0) throw new ApplicationSetupRequiredError(startupErrors);
     }

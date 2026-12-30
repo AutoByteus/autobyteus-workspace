@@ -5,6 +5,7 @@ import {
   createApplicationComputerViewerRequestEnvelope,
   createApplicationComputerViewerUpdateEnvelope,
   createApplicationHostBootstrapEnvelope,
+  createApplicationLanguageEnvelope,
   createApplicationOpenLinkEnvelope,
   createApplicationUiReadyEnvelope,
   createApplicationVoiceInputRequestEnvelope,
@@ -12,23 +13,7 @@ import {
 } from '@autobyteus/application-sdk-contracts'
 import ApplicationIframeHost from '../ApplicationIframeHost.vue'
 import type { ApplicationIframeLaunchDescriptor } from '~/utils/application/applicationLaunchDescriptor'
-
-vi.mock('~/composables/useLocalization', () => ({
-  useLocalization: () => ({
-    t: (key: string, params?: Record<string, string | number>) => {
-      if (key === 'applications.components.applications.ApplicationIframeHost.unsupportedContractVersion') {
-        return `Unsupported application iframe contract version "${params?.actual}". Expected "${params?.expected}".`
-      }
-      if (key === 'applications.components.applications.ApplicationIframeHost.iframeWindowUnavailable') {
-        return 'Application iframe window is not available for bootstrap.'
-      }
-      if (key === 'applications.components.applications.ApplicationIframeHost.iframeTitle') {
-        return 'Application iframe host'
-      }
-      return key
-    },
-  }),
-}))
+import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
 
 const PAGE_TOKEN = 'Xc1dummyPageToken0123456789abcdefghijklmnop'
 /** A sandboxed application page has an opaque origin. */
@@ -45,7 +30,36 @@ describe('ApplicationIframeHost', () => {
     iframeLaunchId: 'bundle-app__pkg__sample-app::iframe-launch-1',
   }
 
-  beforeEach(() => {
+  const buildBootstrap = () => createApplicationHostBootstrapEnvelope({
+    host: {
+      origin: descriptor.normalizedHostOrigin,
+    },
+    application: {
+      applicationId: descriptor.applicationId,
+      localApplicationId: 'sample-app',
+      packageId: 'pkg',
+      name: 'Sample App',
+    },
+    iframeLaunchId: descriptor.iframeLaunchId,
+    requestContext: {
+      applicationId: descriptor.applicationId,
+    },
+    transport: {
+      backendBaseUrl: `http://127.0.0.1:43123/rest/application-pages/bundle-app__pkg__sample-app/${PAGE_TOKEN}/backend`,
+      backendNotificationsUrl: `ws://127.0.0.1:43123/ws/application-pages/bundle-app__pkg__sample-app/${PAGE_TOKEN}/backend/notifications`,
+      backendWebSocketBaseUrl: `ws://127.0.0.1:43123/ws/application-pages/bundle-app__pkg__sample-app/${PAGE_TOKEN}/backend/routes`,
+      agentCommunicationWebSocketBaseUrl: `ws://127.0.0.1:43123/ws/application-pages/bundle-app__pkg__sample-app/${PAGE_TOKEN}/agent-communication`,
+    },
+  })
+
+  const messageFor = (language: string) => createApplicationLanguageEnvelope({
+    applicationId: descriptor.applicationId,
+    iframeLaunchId: descriptor.iframeLaunchId,
+    language,
+  })
+
+  beforeEach(async () => {
+    await localizationRuntime.setPreference('en')
     vi.clearAllMocks()
   })
 
@@ -135,38 +149,17 @@ describe('ApplicationIframeHost', () => {
     ]])
     expect(contentWindowMock.postMessage).not.toHaveBeenCalled()
 
-    const bootstrapEnvelope = createApplicationHostBootstrapEnvelope({
-      host: {
-        origin: descriptor.normalizedHostOrigin,
-      },
-      application: {
-        applicationId: descriptor.applicationId,
-        localApplicationId: 'sample-app',
-        packageId: 'pkg',
-        name: 'Sample App',
-      },
-      iframeLaunchId: descriptor.iframeLaunchId,
-      requestContext: {
-        applicationId: descriptor.applicationId,
-      },
-      transport: {
-        backendBaseUrl: `http://127.0.0.1:43123/rest/application-pages/bundle-app__pkg__sample-app/${PAGE_TOKEN}/backend`,
-        backendNotificationsUrl: `ws://127.0.0.1:43123/ws/application-pages/bundle-app__pkg__sample-app/${PAGE_TOKEN}/backend/notifications`,
-        backendWebSocketBaseUrl: `ws://127.0.0.1:43123/ws/application-pages/bundle-app__pkg__sample-app/${PAGE_TOKEN}/backend/routes`,
-        agentCommunicationWebSocketBaseUrl: `ws://127.0.0.1:43123/ws/application-pages/bundle-app__pkg__sample-app/${PAGE_TOKEN}/agent-communication`,
-      },
-    })
+    const bootstrapEnvelope = buildBootstrap()
 
     await wrapper.setProps({
       bootstrapEnvelope,
     })
     await nextTick()
 
-    expect(contentWindowMock.postMessage).toHaveBeenCalledTimes(1)
-    expect(contentWindowMock.postMessage).toHaveBeenCalledWith(
-      bootstrapEnvelope,
-      '*',
-    )
+    expect(contentWindowMock.postMessage.mock.calls).toEqual([
+      [messageFor('en'), '*'],
+      [bootstrapEnvelope, '*'],
+    ])
     expect(wrapper.emitted('bootstrapDelivered')).toEqual([[
       {
         applicationId: descriptor.applicationId,
@@ -175,6 +168,36 @@ describe('ApplicationIframeHost', () => {
     ]])
 
     wrapper.unmount()
+  })
+
+  it('sends the latest language at startup and only changes afterwards, until the frame is unmounted', async () => {
+    const wrapper = mount(ApplicationIframeHost, { props: { descriptor, bootstrapEnvelope: null } })
+    const frame = { postMessage: vi.fn() }
+    Object.defineProperty(wrapper.get('iframe').element, 'contentWindow', { value: frame, configurable: true })
+
+    await localizationRuntime.setPreference('zh-CN')
+    expect(frame.postMessage).not.toHaveBeenCalled()
+    const bootstrapEnvelope = buildBootstrap()
+    await wrapper.setProps({ bootstrapEnvelope })
+    await wrapper.setProps({ bootstrapEnvelope: null })
+    expect(frame.postMessage.mock.calls).toEqual([
+      [messageFor('zh-CN'), '*'],
+      [bootstrapEnvelope, '*'],
+    ])
+
+    frame.postMessage.mockClear()
+    await localizationRuntime.setPreference('en')
+    await localizationRuntime.setPreference('en')
+    await localizationRuntime.setPreference('zh-CN')
+    expect(frame.postMessage.mock.calls).toEqual([
+      [messageFor('en'), '*'],
+      [messageFor('zh-CN'), '*'],
+    ])
+    expect(wrapper.emitted('bootstrapDelivered')).toHaveLength(1)
+
+    wrapper.unmount()
+    await localizationRuntime.setPreference('en')
+    expect(frame.postMessage).toHaveBeenCalledTimes(2)
   })
 
   it('emits a bridge error when the bootstrap payload cannot be cloned into postMessage', async () => {
@@ -187,7 +210,7 @@ describe('ApplicationIframeHost', () => {
 
     const iframe = wrapper.get('iframe')
     const contentWindowMock = {
-      postMessage: vi.fn(() => {
+      postMessage: vi.fn().mockImplementationOnce(() => undefined).mockImplementationOnce(() => {
         throw new Error("Failed to execute 'postMessage' on 'Window': #<Object> could not be cloned.")
       }),
     }
@@ -197,30 +220,13 @@ describe('ApplicationIframeHost', () => {
     })
 
     await wrapper.setProps({
-      bootstrapEnvelope: createApplicationHostBootstrapEnvelope({
-        host: {
-          origin: descriptor.normalizedHostOrigin,
-        },
-        application: {
-          applicationId: descriptor.applicationId,
-          localApplicationId: 'sample-app',
-          packageId: 'pkg',
-          name: 'Sample App',
-        },
-        iframeLaunchId: descriptor.iframeLaunchId,
-        requestContext: {
-          applicationId: descriptor.applicationId,
-        },
-        transport: {
-          backendBaseUrl: null,
-          backendNotificationsUrl: null,
-          backendWebSocketBaseUrl: null,
-          agentCommunicationWebSocketBaseUrl: null,
-        },
-      }),
+      bootstrapEnvelope: buildBootstrap(),
     })
     await nextTick()
 
+    expect(wrapper.emitted('bootstrapDelivered')).toBeUndefined()
+    await localizationRuntime.setPreference('zh-CN')
+    expect(contentWindowMock.postMessage).toHaveBeenCalledTimes(2)
     expect(wrapper.emitted('bridgeError')).toEqual([[
       "Failed to execute 'postMessage' on 'Window': #<Object> could not be cloned.",
     ]])
@@ -290,8 +296,8 @@ describe('ApplicationIframeHost', () => {
     expect(contentWindowMock.postMessage).toHaveBeenCalledWith(createApplicationVoiceInputUpdateEnvelope({ ...ids, update }), '*')
     expect(info.mock.calls.flat().join(' ')).toContain('received voice-input request kind=start')
     expect(info.mock.calls.flat().join(' ')).not.toContain('private words')
+    wrapper.unmount()
   })
-
 
   it('autobyteus-986: takes computer-viewer requests only from this frame\'s page, and its reply reaches that launch only', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
@@ -331,4 +337,5 @@ describe('ApplicationIframeHost', () => {
     reply({ kind: 'available' })
     expect(contentWindowMock.postMessage).not.toHaveBeenCalled()
     wrapper.unmount()
-  })})
+  })
+})

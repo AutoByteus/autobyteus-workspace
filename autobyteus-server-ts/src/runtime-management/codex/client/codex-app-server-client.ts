@@ -1,5 +1,4 @@
 import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
-import { readdirSync } from "node:fs";
 import { processGroupsInactive, signalProcessGroups } from "../../../utils/process-tree.js";
 import type {
   CodexAppServerClientOptions,
@@ -8,6 +7,11 @@ import type {
   JsonRpcId,
 } from "./codex-app-server-client-types.js";
 import { DEFAULT_REQUEST_TIMEOUT_MS } from "./codex-app-server-launch-config.js";
+import {
+  codexAppServerExitError,
+  codexAppServerStartError,
+  describeCodexAppServerSpawnFailure,
+} from "./codex-app-server-process-failure.js";
 
 type JsonRpcResponseError = {
   code?: number;
@@ -56,6 +60,9 @@ export class CodexAppServerClient {
   private closed = false;
   private closeAttempt: Promise<void> | null = null;
   private launchContext: CodexAppServerClientOptions | null = null;
+  /** Why the process could not start or ended on its own; every later request fails with it. */
+  private endedWith: Error | null = null;
+  private answered = false;
 
   constructor(options: CodexAppServerClientOptions) {
     this.options = options;
@@ -115,6 +122,10 @@ export class CodexAppServerClient {
     this.spawned = spawned;
     this.process = child;
 
+    // A write to a process that has ended raises EPIPE here; unheard it would end the server. `close` reports the end.
+    child.stdin.on("error", (error) => {
+      console.warn(`[CodexAppServerClient] stdin: ${String(error)}`);
+    });
     child.stdout.on("data", (chunk: Buffer) => {
       this.onStdout(chunk.toString("utf-8"));
     });
@@ -123,8 +134,9 @@ export class CodexAppServerClient {
     });
     child.on("error", (error) => {
       const diagnostic = describeCodexAppServerSpawnFailure(this.options, error);
-      const processError = new Error(`Codex app server process error: ${String(error)}. ${diagnostic}`);
+      const processError = codexAppServerStartError(this.options.cwd, error, diagnostic);
       console.error(diagnostic);
+      this.endedWith = processError;
       this.failAllPending(processError);
       this.emitClose(processError);
       this.closed = true;
@@ -135,9 +147,12 @@ export class CodexAppServerClient {
     child.on("close", (code, signal) => {
       spawned.stdioClosed = true;
       this.process = null;
-      const error = this.closed ? null : new Error(`Codex app server process closed unexpectedly (${code ?? signal}).`);
+      const error = this.closed ? null : codexAppServerExitError(code, signal, this.answered);
       this.closed = true;
-      if (error) this.failAllPending(error);
+      if (error) {
+        this.endedWith = error;
+        this.failAllPending(error);
+      }
       this.emitClose(error);
     });
   }
@@ -308,17 +323,15 @@ export class CodexAppServerClient {
     this.pendingRequests.clear();
   }
 
-  private ensureStarted(): void {
-    if (!this.process) {
-      throw new Error("Codex app server client is not started.");
-    }
+  /** The process that takes requests. The remembered end comes first: it can be known while `process` is still set. */
+  private ensureStarted(): ChildProcessWithoutNullStreams {
+    if (this.endedWith) throw this.endedWith;
+    if (!this.process) throw new Error("Codex app server client is not started.");
+    return this.process;
   }
 
   private writeFrame(frame: Record<string, unknown>): void {
-    if (!this.process) {
-      throw new Error("Codex app server client is not started.");
-    }
-    this.process.stdin.write(`${JSON.stringify(frame)}\n`);
+    this.ensureStarted().stdin.write(`${JSON.stringify(frame)}\n`);
   }
 
   private onStdout(chunk: string): void {
@@ -385,6 +398,7 @@ export class CodexAppServerClient {
     }
 
     if (id !== null && (hasResult || error)) {
+      this.answered = true;
       const pending = this.pendingRequests.get(id);
       if (!pending) {
         return;
@@ -419,60 +433,6 @@ export class CodexAppServerClient {
     }
     return value as Record<string, unknown>;
   }
-}
-
-const DESCRIPTOR_PRESSURE_CODES = new Set(["EBADF", "EMFILE", "ENFILE"]);
-
-export function describeCodexAppServerSpawnFailure(
-  options: Pick<CodexAppServerClientOptions, "command" | "args" | "cwd">,
-  error: unknown,
-): string {
-  const code = getErrorCode(error);
-  const fdCount = getOpenFileDescriptorCount();
-  const resourceUsage = process.resourceUsage();
-  const descriptorHint = code && DESCRIPTOR_PRESSURE_CODES.has(code)
-    ? " Descriptor pressure is likely; inspect active file watchers and leaked descriptors."
-    : "";
-
-  return [
-    `[CodexAppServerClient] Failed to spawn '${options.command}' (${String(error)}).`,
-    "runtime=codex_app_server",
-    `cwd=${formatDiagnosticValue(options.cwd)}`,
-    `command=${formatDiagnosticValue(options.command)}`,
-    `args=${formatDiagnosticArgs(options.args)}`,
-    `code=${code ?? "unknown"}`,
-    `open_fds=${fdCount ?? "unavailable"}`,
-    `fs_read=${resourceUsage.fsRead}`,
-    `fs_write=${resourceUsage.fsWrite}`,
-    descriptorHint.trim(),
-  ].filter(Boolean).join(" ");
-}
-
-function formatDiagnosticValue(value: string): string {
-  return JSON.stringify(value);
-}
-
-function formatDiagnosticArgs(args: readonly string[]): string {
-  return JSON.stringify(args);
-}
-
-function getErrorCode(error: unknown): string | null {
-  if (error && typeof error === "object" && "code" in error) {
-    const code = (error as { code?: unknown }).code;
-    return typeof code === "string" ? code : null;
-  }
-  return null;
-}
-
-function getOpenFileDescriptorCount(): number | null {
-  for (const fdDir of ["/proc/self/fd", "/dev/fd"]) {
-    try {
-      return readdirSync(fdDir).length;
-    } catch {
-      // try next platform-specific fd directory
-    }
-  }
-  return null;
 }
 
 /** Explicit provider RPC rejection, distinct from transport/acceptance uncertainty; keeps the provider's own message. */

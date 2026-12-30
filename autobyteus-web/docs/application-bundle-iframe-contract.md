@@ -9,9 +9,9 @@ The authoritative runtime contract lives in:
 ## Key contract points
 
 - the browser host owns launch readiness and iframe bootstrap
-- each page the host starts gets one ephemeral `iframeLaunchId` for iframe bootstrap correlation only: Enter on an application with no kept page, attaching to an application the node already runs, and Reload page each start a new page. Leaving an application keeps its page, so entering it again shows the same page with the same `iframeLaunchId` and sends no new bootstrap
+- each page the host starts gets one ephemeral `iframeLaunchId` to identify the launch in messages: Enter on an application with no kept page, attaching to an application the node already runs, and Reload page each start a new page. Leaving an application keeps its page, so entering it again shows the same page with the same `iframeLaunchId` and sends no new bootstrap
 - the iframe app sends `autobyteus.application.ui.ready`
-- the host replies with `autobyteus.application.host.bootstrap`; the page has an opaque origin, so the host accepts the ready message by the iframe's window (origin `"null"`) only while it waits for that launch, and posts the bootstrap once per launch with target origin `*` (the bootstrap carries no secret beyond the page's own URLs)
+- the host replies with the [language message](#language-message), then `autobyteus.application.host.bootstrap`; the page has an opaque origin, so the host accepts the ready message by the iframe's window (origin `"null"`) only while it waits for that launch, and posts the bootstrap once per launch with target origin `*` (the bootstrap carries no secret beyond the page's own URLs)
 - bundle-side startup ownership belongs to `startApplication(...)` in `@autobyteus/application-frontend-sdk`
 - the bootstrap payload carries exact fixed desktop bases for backend request/response, notifications, optional custom backend WebSockets, and standard agent communication
 - app business APIs derive GraphQL, route, query, and command endpoints from `backendBaseUrl`
@@ -33,6 +33,29 @@ through the SDK's transport, a page path that changes when the node restarts) is
 
 The wire contract (v4 hints, ready/bootstrap, payload shape) is unchanged by the isolation, so already-built
 applications need no change.
+
+## Language message
+
+`ApplicationIframeHost.vue` posts this to the frame immediately before the bootstrap, then whenever the window's
+resolved language changes, including while the page is hidden. It sends nothing before the launch is ready.
+There is no request or reply.
+
+```ts
+{
+  channel: 'autobyteus.application.host',
+  contractVersion: '4',
+  eventName: 'autobyteus.application.host.language',
+  payload: { applicationId: string, iframeLaunchId: string, language: string }  // exactly these keys
+}
+```
+
+The three fields are non-empty strings. `language` is a language tag, currently `en` or `zh-CN`. The SDK listens
+before sending ready and accepts the message only from its parent window at the expected host origin for this
+application and launch. Earlier SDKs ignore this event. The bootstrap payload stays unchanged: a new key there
+would cause already-built pages to reject it.
+
+See [Your page in the user's language](../../docs/custom-application-development.md#your-page-in-the-users-language)
+for the SDK interface and standalone behavior.
 
 ## Open-link request
 

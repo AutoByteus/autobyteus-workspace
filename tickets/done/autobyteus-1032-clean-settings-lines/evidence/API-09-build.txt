@@ -1,0 +1,13 @@
+API-09 | 97d1d9d39f | macOS arm64 Node 22 | 2026-12-30 05:33:57 UTC | isolated standalone worktree
+ 6:33  up 4 days, 12:17, 8 users, load averages: 107.71 75.93 56.42
+git worktree add --detach "$D/app" HEAD
+nice -n 19 pnpm install --frozen-lockfile --offline --child-concurrency=1 --network-concurrency=1 >$D/install.log 2>&1
+env -i HOME=$D/home USER="$USER" LOGNAME="$USER" PATH="$PATH" TMPDIR="$TMPDIR" SHELL=/bin/bash GOMAXPROCS=1 npm_config_workspace_concurrency=1 npm_config_store_dir="$(pnpm store path |sed 's,/v[0-9]*$,,')" ELECTRON_CACHE="$HOME/Library/Caches/electron" ELECTRON_BUILDER_CACHE="$HOME/Library/Caches/electron-builder" npm_config_devdir="$HOME/Library/Caches/node-gyp" CSC_IDENTITY_AUTO_DISCOVERY=false NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace nice -n 19 pnpm --silent isolated-app start --build >$D/iso.json 2>$D/iso.log
+Done in 11.2s using pnpm v10.28.2
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 77.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 32.7s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+isolated-app start: True {'instanceId': 'iso-56584-a77e', 'controlEndpoint': 'http://127.0.0.1:56584', 'backendUrl': 'http://127.0.0.1:56585', 'executablePath': '/private/tmp/ab1032-api.znB2r2AE/app/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus', 'ownsDataRoot': True}

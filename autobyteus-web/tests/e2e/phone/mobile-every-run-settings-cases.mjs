@@ -552,6 +552,10 @@ export const runEveryRunSettingsCases = async (probe) => {
     const reopened = { row: (await button(1).innerText()).replace(/\s+/g, ' '), runtime: await control(run.mate, 'runtime-select-value').innerText(),
       model: await control(run.mate, 'model-select-value').innerText(), effort: await control(run.mate, 'model-setting-reasoning_effort-value').innerText() };
     await shot(page, 'MSP-896-1-reopened');
+    for (const summary of [changed, reopened.row]) {
+      assert(!/customized/i.test(summary) && summary.includes('Grok Build · Thinking: Medium'),
+        'A changed member shows its effective effort, not an override label', summary);
+    }
     assert(/Grok Build/.test(reopened.row) && /medium/i.test(reopened.row) && /Grok Build/.test(reopened.runtime)
       && /grok/i.test(reopened.model) && /medium/i.test(reopened.effort), 'AC-002 the row and the opened member show the saved choice', reopened);
     await page.goBack();

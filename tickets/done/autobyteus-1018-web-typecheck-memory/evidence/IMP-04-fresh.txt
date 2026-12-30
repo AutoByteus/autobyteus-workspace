@@ -1,0 +1,40 @@
+IMP-04 | 2026-12-30 | ad1c48d7bba67f77e53a88fb3fec2af8e7b7693f | macOS arm64, Node 22.23.1, pnpm 10.28.2
+git -c pack.threads=1 clone -q --no-local --depth 1 <ticket worktree> <fresh sibling>; cd <fresh sibling>
+/Users/normy/autobyteus_org/autobyteus-worktrees/ab1018-imp.uaSSnaro
+ad1c48d7bba67f77e53a88fb3fec2af8e7b7693f
+Outer workspace marker:
+../../pnpm-workspace.yaml
+## codex/autobyteus-1018-web-typecheck-memory...origin/codex/autobyteus-1018-web-typecheck-memory
+dist before install:
+autobyteus-agent-presentation-contracts/dist
+autobyteus-collaboration-stream-contracts/dist
+autobyteus-team-stream-contracts/dist
+dist after install:
+autobyteus-agent-presentation-contracts/dist
+autobyteus-collaboration-stream-contracts/dist
+autobyteus-team-stream-contracts/dist
+## codex/autobyteus-1018-web-typecheck-memory...origin/codex/autobyteus-1018-web-typecheck-memory
+pnpm install --frozen-lockfile (excerpt)
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Done in 8.9s using pnpm v10.28.2
+exit=0
+pnpm -C autobyteus-web typecheck (excerpt)
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+> pnpm -C ../autobyteus-server-ts prepare:source
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build: Done
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 179ms
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 48.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 27.3s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+exit=0
+Resolved each exclude against autobyteus-web/.nuxt/; matched the repository node_modules:
+Generated exclude: ../../node_modules => /Users/normy/autobyteus_org/autobyteus-worktrees/ab1018-imp.uaSSnaro/node_modules

@@ -24,10 +24,12 @@ const defaultTimers: ShutdownTimers = {
 /**
  * One owner for signals/IPC, startup barrier, the current cleanup authority and the bounded exit:
  * cleanup (at most `cleanupTimeoutMs` after startup settles) → process-tree sweep → result → exit.
+ * A parent channel that breaks is a stop too (the parent is gone); nobody is left to read a result.
  */
 export class ServerProcessShutdown {
   requested = false;
   private transportFailed = false;
+  private parentGone = false;
   private transportReady: Promise<void> = Promise.resolve();
   private cleanup: () => Promise<void> = async () => {};
   private cleanupPromise?: Promise<void>;
@@ -36,6 +38,7 @@ export class ServerProcessShutdown {
   private readonly startupSettled = new Promise<void>(resolve => { this.settle = resolve; });
   private readonly signal = () => { void this.request(); };
   private readonly message = (value: unknown) => { if (value === SHUTDOWN_WIRE.request) void this.request(); };
+  private readonly disconnect = () => { this.parentGone = true; void this.request(); };
   private readonly cleanupTimeoutMs: number;
   private readonly sweep: () => Promise<ProcessTreeSweepResult>;
   private readonly timers: ShutdownTimers;
@@ -44,6 +47,7 @@ export class ServerProcessShutdown {
     this.sweep = options.sweep ?? (() => terminateServerProcessTree());
     this.timers = options.timers ?? defaultTimers;
     runtime.on('SIGINT', this.signal); runtime.on('SIGTERM', this.signal); runtime.on('message', this.message);
+    runtime.on('disconnect', this.disconnect);
     // No time limit here: start-up blocks synchronously next (migrations), so a timer armed now is overdue at the first
     // event-loop turn and, on Windows, fires before the pipe's confirmation. Only a send error fails the transport.
     if (runtime.send) this.transportReady = this.deliver(SHUTDOWN_WIRE.ready).catch((error: unknown) => {
@@ -78,7 +82,7 @@ export class ServerProcessShutdown {
         code = 1; console.error(`Shutdown IPC readiness unconfirmed after ${IPC_FLUSH_MS}ms`);
       }
       if (this.transportFailed) code = 1;
-      if (this.runtime.send) {
+      if (this.runtime.send && !this.parentGone) {
         try { await this.send(code ? SHUTDOWN_WIRE.failed : SHUTDOWN_WIRE.complete); }
         catch (error) { code = 1; console.error('Backend shutdown result unconfirmed', error); }
       }
@@ -102,5 +106,6 @@ export class ServerProcessShutdown {
   }
   dispose(): void {
     this.runtime.off('SIGINT', this.signal); this.runtime.off('SIGTERM', this.signal); this.runtime.off('message', this.message);
+    this.runtime.off('disconnect', this.disconnect);
   }
 }

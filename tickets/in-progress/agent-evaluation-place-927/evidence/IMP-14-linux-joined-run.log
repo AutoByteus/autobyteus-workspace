@@ -1,0 +1,40 @@
+Check: IMP-14
+Command: docker run --rm autobyteus/autobyteus-server:beta: git archive of HEAD, pnpm install --frozen-lockfile, server build, probes/implementation/joined-run.mjs
+Commit: 6d5ade92b9 (dirty: 2 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-29 22:18:02 CET
+Full log: /private/tmp/927-linux.4fVXdG/linux.log
+---
+ENV Ubuntu 24.04.5 LTS aarch64 node v22.23.5
+ENV install done
+ENV build done
+   2.8s PASS a keyring key is added to the node 201
+   5.8s PASS instance ID, address, only the tested package's agent, no empty list 
+   5.8s PASS the refused provider key is named, without the key [{"key":"Fake B","reason":"Model discovery failed with status 401."}]
+   5.8s PASS folder owner-only, credential file 0600 
+   5.8s PASS the answer carries no credential 
+   5.9s PASS nodeJsProgram runs a script 
+   5.9s PASS instance runs on 127.0.0.1 with its own data folder 
+   5.9s PASS the node's environment went along 
+   5.9s PASS of the app's own names only the two it sets ["AUTOBYTEUS_SERVER_HOST","AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL"]
+   5.9s PASS visibility and update switches are off 
+   5.9s PASS no model key in the instance's command or environment 
+   5.9s instance log, socket lines: ["Node access: local control socket not opened. The node's local control socket path is 136 bytes, longer than the 103 byt","Private network: caller socket not opened. The private network's caller socket path is 133 bytes, longer than the 103 by"]
+   5.9s PASS the instance's Key Vault has the node's keyring key in use [["provider.deepseek.api-key",true]]
+   5.9s PASS the instance has the tested agent and not the builder ["autobyteus-daily-assistant","echo"]
+   7.9s PASS a run in the instance reaches the model with the copied key {"url":"/v1/chat/completions","key":"fake-a"}
+   7.9s PASS its records are in memoryFolder 
+   7.9s PASS nothing of the instance is in the node's data folder 
+   9.9s PASS stop answers {stopped:true} "{\"stopped\":true}"
+   9.9s PASS process and folder are gone when stop answers {"seconds":2.002,"folders":[]}
+  11.9s PASS a second stop says not found "Error: Error executing tool 'stop_evaluation_instance' (ID: c1798578879157): Error: EVALUATION_INSTANCE_NOT_FOUND: There is no evaluation instance 'ei_3fc18f3e6e' that you started. It may already be removed."
+  13.9s PASS a wrong package folder is refused and leaves nothing "Error: Error executing tool 'start_evaluation_instance' (ID: c1798578881152): Error: EVALUATION_INSTANCE_PACKAGE_INVALID: '/tmp/927j-W1Si32/nothing-here' is not a folder."
+  16.6s PASS the builder's run is stopped {"success":true,"message":"Agent run terminated successfully."}
+ 122.6s PASS its instance goes within the sweeps {"seconds":105.987}
+ 125.8s PASS the instance's server ends by itself when the node is killed {"seconds":0.2}
+ 125.8s PASS its folder is left 
+ 127.8s PASS the next start deletes the left folder 
+ 134.4s PASS the node closes cleanly {"code":0,"seconds":0.086}
+ 134.4s PASS both instances are gone with it []
+ 134.4s PASS the node's log carries no model key or instance credential 
+ 134.4s all checks passed | test folder /tmp/927j-W1Si32

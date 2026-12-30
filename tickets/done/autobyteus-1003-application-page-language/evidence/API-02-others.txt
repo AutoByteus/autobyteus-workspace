@@ -1,0 +1,51 @@
+API-02 2026-12-29 0a64bba599 macOS arm64 Node v22.23.1 pnpm 10.28.2
+Selected tests at f95e8ea288 (scripts), b35e6d456e (preparation), 249764f159 (static gates + server) and 0a64bba599 (harnesses); excerpts only
+env -i HOME=$D/home PATH="$PATH" TMPDIR="$TMPDIR" nice -n 19; server prepare with normal pnpm caches
+set -ex
+node --test --test-concurrency=2 scripts/module-cycles/*.test.mjs scripts/test-catalog/*.test.mjs
+pnpm -C autobyteus-ts exec vitest run tests/unit/others --maxWorkers=2
+# tests 116
+# pass 116
+# fail 0
+# skipped 0
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+pnpm -C autobyteus-web test:nuxt scripts/__tests__/others tests/integration/others --run --maxWorkers=1
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
+   Start at  18:03:52
+   Duration  8.62s (transform 2.65s, setup 5.91s, collect 45ms, tests 761ms, environment 716ms, prepare 467ms)
+
+set -ex
+pnpm -C autobyteus-server-ts test:integration:prepare
+Integration test prerequisites are present.
++ pnpm check:test-catalog
+check:test-catalog: 3780 test files in 80 groups, 762 folder lines; OK
++ python3 scripts/check_licensing.py
+Licensing is consistent.
++ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
++ pnpm check:module-cycles --ticket
+target:    origin/personal = 4e280e8809d71b73d2f61373f6e00a2330bf07d6
+base:      4e280e8809d71b73d2f61373f6e00a2330bf07d6
+candidate: 249764f1590704ad328b9bd83daf4169b3850d87 (HEAD)
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+set -ex
+pnpm -C autobyteus-server-ts exec vitest run tests/integration/others/prompt-engineering-removal.integration.test.ts tests/architecture/others/agent-provider-composition-boundaries.test.ts tests/architecture/others/agent-tool-result-boundaries.test.ts tests/architecture/others/app-data-migration-boundaries.test.ts tests/architecture/others/application-database-opens.test.ts tests/architecture/others/e2e-node-credential-paths.test.ts tests/architecture/others/node-access-boundaries.test.ts tests/architecture/others/person-profile-boundaries.test.ts tests/architecture/others/phone-permissions-match-phone-page.test.ts tests/architecture/others/projects-boundaries.test.ts tests/architecture/others/runtime-labels-source-check.test.ts tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts tests/architecture/others/tracked-imports.test.ts tests/architecture/others/user-file-replies.test.ts tests/architecture/others/web-generated-graphql-current.test.ts tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts tests/unit/e2e-helpers/agy-live-model.test.ts tests/unit/e2e-helpers/built-test-server-live-data.test.ts tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts tests/unit/e2e-helpers/live-model-choice.test.ts tests/unit/e2e-helpers/os-file-event-probe.test.ts tests/unit/e2e-helpers/probe-timeout-evidence.test.ts tests/unit/e2e-helpers/process-liveness.test.ts tests/unit/e2e-helpers/released-build-gate.test.ts tests/unit/e2e-helpers/restore-by-member-message.test.ts tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts tests/unit/secret-management/others/live-e2e-audio-assertions.test.ts tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts tests/unit/secret-management/others/live-e2e-harness.test.ts tests/unit/setup/outside-request-guard.test.ts tests/unit/setup/test-environment-isolation.test.ts tests/unit/test-setup/test-environment-isolation.test.ts  --no-watch
+ Test Files  34 passed (34)
+      Tests  149 passed (149)
+   Start at  18:06:29
+   Duration  39.05s (transform 6.74s, setup 1.49s, import 14.12s, tests 19.78s, environment 2ms)
+
+pnpm test:native-input-history --maxWorkers=1
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  18:12:09
+   Duration  26.21s (transform 7.79s, setup 7.37s, collect 5.49s, tests 12.88s, environment 208ms, prepare 120ms)
+
+pnpm test:conversation-order --maxWorkers=1
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Start at  18:12:38
+   Duration  165.89s (transform 7.74s, setup 10.74s, collect 7.32s, tests 146.39s, environment 601ms, prepare 354ms)

@@ -1,0 +1,63 @@
+# IMP-27 | 4ab3ead70d | 2026-12-30T04:12:58Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) env NODE_PATH=autobyteus-server-ts/node_modules node /home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Asolution-designer/tools/emit-cmp.cjs 7dfe68b279 HEAD autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts autobyteus-server-ts/src/api/graphql/types/application-packages.ts
+=== autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts
+@@ -34,7 +34,6 @@
+                 if (target.isPlatformOwned) {
+                     await this.dependencies.registry.ensureBuiltInMaterialized();
+                 }
+-                return undefined;
+             },
+             rollbackSource: async (_value, cause) => {
+                 throw new Error(`Package '${target.packageId}' source cannot be restored automatically after reload failure: ${cause instanceof Error ? cause.message : String(cause)}`);
+@@ -61,7 +60,6 @@
+                     this.dependencies.registry.removeAdditionalRootPath(target.packageRootPath);
+                 if (existingRecord)
+                     await this.dependencies.registry.removePackageRecord(normalizedPackageId);
+-                return { rootPresent, existingRecord };
+             },
+             finalizeAfterCommit: async () => {
+                 if (target.managedInstallPath && !target.isPlatformOwned) {
+@@ -159,7 +157,6 @@
+                         rootAdded = true;
+                     }
+                     await input.writeRecord();
+-                    return undefined;
+                 },
+                 finalizeAfterCommit: () => installer.finalizeSwap(root),
+                 rollbackSource: async () => {
+@@ -210,7 +207,6 @@
+             applyBeforeStage: async () => {
+                 this.dependencies.registry.addAdditionalRootPath(resolvedPath);
+                 await this.dependencies.registry.upsertLinkedLocalPackage(resolvedPath);
+-                return undefined;
+             },
+             rollbackSource: async () => {
+                 this.safeRemoveRoot(resolvedPath);
+
+=== autobyteus-server-ts/src/api/graphql/types/application-packages.ts
+@@ -120,7 +120,6 @@
+     };
+     return ApplicationPackage = _classThis;
+ })();
+-export { ApplicationPackage };
+ let ApplicationPackageDetails = (() => {
+     let _classDecorators = [ObjectType()];
+     let _classDescriptor;
+@@ -207,7 +206,6 @@
+     };
+     return ApplicationPackageDetails = _classThis;
+ })();
+-export { ApplicationPackageDetails };
+ let ImportApplicationPackageInput = (() => {
+     let _classDecorators = [InputType()];
+     let _classDescriptor;
+@@ -252,7 +250,6 @@
+     };
+     return ImportApplicationPackageInput = _classThis;
+ })();
+-export { ImportApplicationPackageInput };
+ const mapApplicationPackage = (pkg) => ({
+     packageId: pkg.packageId,
+     displayName: pkg.displayName,
+
+# exit 0

@@ -1,0 +1,31 @@
+Check: API-08-story
+Command: (cd autobyteus-server-ts) RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs CONTRACT_STORIES_EVIDENCE_DIR=/tmp/api827.s4WEd8/story08 pnpm exec vitest run --no-watch --maxWorkers=1 tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts -t §5.1
+Commit: 0987062123
+Node: v22.23.1  Load: 42.43 39.42 59.50
+Tue Dec 29 11:02:33 CET 2026
+Through S16; raw Vitest under /tmp/api827.s4WEd8/API-08-first.log; node A excerpt below
+AssertionError: S16 (T-3, R-9) T1 is deleted: expected [ Array(1) ] to deeply equal []
++   "A:memory/run_history_index.json[image_maker_88e8].terminatedAt: expected a string like \"2026-11-10T17:00:00.000Z\", got null",
+exit 1
+Overwriting existing tool definition for name: 'search_web'
+AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps did not answer within 2 s.
+    at AgyStreamProcess.stopExact (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/dist/agent-execution/backends/antigravity/stream/agy-stream-process.js:171:27) {
+  [errors]: [
+    Error: ps did not answer within 2 s
+        at readProcessTable (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/dist/utils/process-tree.js:28:15)
+        at readProcessTableOnceMoreOnTimeout (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/dist/agent-execution/backends/antigravity/stream/agy-stream-process.js:34:16)
+        ... 5 lines matching cause stack trace ...
+        at AgentRunTermination.finishCommittedTermination (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/dist/agent-execution/domain/agent-run-termination.js:156:34)
+        at Object.finishCommitted [as finish] (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/dist/agent-execution/domain/agent-run-termination.js:142:41)
+        at AgentRunManager.finishPublishedAgentRunTermination (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/dist/agent-execution/services/agent-run-manager.js:348:45) {
+      [cause]: [Error]
+    }
+  ]
+}
+Failed to terminate agent run 'image_maker_9d4f47188704412ebe92315df7fbcc69': AggregateError: AGY exact background ownership discovery remains unconfirmed: ps did not answer within 2 s.
+TASK_AGENT_RESOURCE_STOP_FAILED {
+  taskId: 'project_task_162d41f2-1222-4b7f-8b40-4c77d6b450b4',
+  execution: { agentRunId: 'image_maker_9d4f47188704412ebe92315df7fbcc69' },
+  error: 'AggregateError: AGY exact background ownership discovery remains unconfirmed: ps did not answer within 2 s.'
+}
+11:15  up 3 days, 16:58, 8 users, load averages: 284.03 204.38 142.97

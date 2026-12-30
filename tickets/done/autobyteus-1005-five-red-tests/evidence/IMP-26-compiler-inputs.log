@@ -1,0 +1,17 @@
+IMP-26 project inputs | 2026-12-29 13:45:34 CET | 8e95a57274 | Darwin arm64 Node v22.23.1
+Both web roots: env -i PATH=$PATH HOME=<isolated> TMPDIR=$TMPDIR nice -n 15 node node_modules/vue-tsc/bin/vue-tsc.js -p tsconfig.json --listFilesOnly --pretty false
+nested 8e95a57274:
+node_modules excludes: ['../../../../node_modules']
+Compiler inputs: 5388 Nuxt dist/app JS: 82
+includes /autobyteus-web/localization/messages/en/serverSettingDescriptions.ts
+includes /autobyteus-web/localization/messages/zh-CN/serverSettingDescriptions.ts
+includes /autobyteus-web/pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts
+standalone 8e95a57274:
+node_modules excludes: ['../../node_modules']
+Compiler inputs: 5228 Nuxt dist/app JS: 0
+includes /autobyteus-web/localization/messages/en/serverSettingDescriptions.ts
+includes /autobyteus-web/localization/messages/zh-CN/serverSettingDescriptions.ts
+includes /autobyteus-web/pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts
+Exit: 0
+Compared unique paths with each checkout root stripped: all 5228 standalone inputs in nested.
+Nested-only inputs: node_modules 145; autobyteus-server-ts/dist 7; autobyteus-ts/dist 6; autobyteus-web/.nuxt 2.

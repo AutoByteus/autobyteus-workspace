@@ -80,11 +80,11 @@ so every composition includes the exact selected Team instruction
 and the collaboration sections for the member's role. No
 flat communication or delegation roster is injected.
 
-The shared semantic order is Agent Identity, optional Team Instruction, the
-collaboration sections for the agent's role, the optional Project section and
-the Semantic Memory and Global Semantic Memory sections (every agent; see
-[Agent Memory](./agent_memory.md#semantic-memory)).
-Codex also adds both folders to its `workspace-write` sandbox's
+The shared order is Agent Identity, optional Team Instruction, the
+collaboration sections for the agent's role, optional Project, Episodic Memory
+(only when the agent's catalog exists in the run's memory home), Semantic Memory
+and Global Semantic Memory (see [Agent Memory](./agent_memory.md#episodic-memory)).
+Codex adds both semantic folders to its `workspace-write` sandbox's
 `writable_roots`, and Claude gets both as additional directories, so the run can
 write there. A run's workspace ID is resolved through
 `WorkspaceManager.getOrCreateRunWorkspace`, which refuses the Memory page's
@@ -393,6 +393,11 @@ busy shutdown normally exits in about a second once its turns are interrupted;
 the worst case is about 14.5 s (the 10 s bound, one `ps` read of up to 2 s,
 the 1.5 s grace, the 0.5 s kill confirmation, the readiness wait and the IPC
 flush), inside the desktop's 20 s wait.
+A parent channel that breaks is a stop too (autobyteus-927): the parent is
+gone, so no result is sent. No production parent of the server opens such a
+channel; an [evaluation instance](./evaluation_instances.md) has one, so it
+ends itself when its node is gone. The same process-tree sweep, pointed at an
+instance's process ID, ends an instance that does not stop when asked.
 
 **Closing never waits on a client beyond a short grace.** Fastify runs
 `onClose`, where the studio's run cleanup lives, only after the HTTP server has

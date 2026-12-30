@@ -10,7 +10,10 @@ import { createPinia, setActivePinia } from 'pinia';
 const node = vi.hoisted(() => ({ read: vi.fn(), options: vi.fn(), save: vi.fn() }));
 
 vi.mock('~/composables/chat/useChatModelCatalog', () => ({ useChatModelCatalog: () => ({
-  ensureCatalog: vi.fn(), schemaFor: () => null, modelLabel: (_: string, id: string) => id,
+  ensureCatalog: vi.fn(),
+  schemaFor: (runtime: string) => runtime === 'codex_app_server'
+    ? { reasoning_effort: { type: 'string', enum: ['medium', 'high'], default: 'medium' } } : null,
+  modelLabel: (_: string, id: string) => id,
 }) }));
 vi.mock('~/composables/runSettings/useRunStopAction', () => ({
   useRunStopAction: () => ({ pending: ref(false), error: ref(null), label: { value: 'Terminate run' }, stop: vi.fn() }),
@@ -101,6 +104,16 @@ beforeEach(() => {
 });
 
 describe('the phone Team settings: a member\'s own settings (autobyteus-896)', () => {
+  it('shows only the effective settings on both a changed member and a member following the Team', async () => {
+    const view = await openTeamSettings();
+    await view.openMember('mate');
+    view.rowsOf('mate').vm.$emit('update:llmConfig', { reasoning_effort: 'high' });
+    await flushPromises();
+    await view.member('mate').get('button').trigger('click');
+    expect(view.member('mate').get('button').text()).toMatch(/mate\s*model-a · Codex App Server · Thinking: High$/);
+    expect(view.member('lead').get('button').text()).toMatch(/lead\s*model-a · Codex App Server · Thinking: Medium$/);
+  });
+
   it('AC-003 while the Team runs, a running member opens locked with the sentence; a stopped member is changed and saved', async () => {
     const view = await openTeamSettings({ teamRunning: true, running: ['lead-1'] });
     expect(view.topRows().props('disabled')).toBe(true);

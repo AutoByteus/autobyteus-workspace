@@ -1,0 +1,12 @@
+API-08 | 97d1d9d39f | Wed Dec 30 05:32:52 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-896-1 --output-dir=/private/tmp/ab1032-api.znB2r2AE/p08
+ 6:32  up 4 days, 12:16, 8 users, load averages: 101.02 66.91 51.91
+exit 0
+[mobile-shell] MSP-896-1 Pass
+mobile-shell probe: Pass
+closed ['StoppedleadGemini test · Antigravity CLI', 'StoppedmateGemini test · Antigravity CLI']
+changed Stopped mate Grok 4.7 · Grok Build · Thinking: Medium
+after {'/': {'runtimeKind': 'antigravity_cli', 'model': 'gemini-3.8-flash-low', 'llmConfig': None}, '/lead': {'runtimeKind': 'antigravity_cli', 'model': 'gemini-3.8-flash-low', 'llmConfig': None}, '/mate': {'runtimeKind': 'grok_build', 'model': 'grok-4.7', 'llmConfig': {'reasoning_effort': 'medium'}}}
+reopened {'row': 'Stopped mate Grok 4.7 · Grok Build · Thinking: Medium', 'runtime': 'Grok Build', 'model': 'Grok 4.7', 'effort': 'medium'}
+stillActive True
+errors [] cleanup {'frontendExited': True, 'serversLeft': 0, 'rootRemoved': True}

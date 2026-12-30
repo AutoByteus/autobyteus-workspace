@@ -609,7 +609,7 @@ Principle 1 (several kinds or forms).
 - **Why it mattered:** one control looked the same on every row and behaved three ways, for a month, under a test that pinned the broken kind.
 - **Notice it by:** a control shared by several row or subject kinds that is wired per kind (`v-if="kind === 'agent'"` for the working one, `v-else` for a picture); trace and test the control for each kind the spec names.
 
-### Case 44: A New Dependency Placed Without The Repository's Boundary Tests And Without The Owner That Already Does The Same Work (autobyteus-749 SR-007 → SR-010, CRR-005 CR-004; autobyteus-965 ARCH-REV-001 AR-001, AR-002; autobyteus-978 ARCH-REV-001 AR-005, AR-006)
+### Case 44: A New Dependency Placed Without The Repository's Boundary Tests And Without The Owner That Already Does The Same Work (autobyteus-749 SR-007 → SR-010, CRR-005 CR-004; autobyteus-965 ARCH-REV-001 AR-001, AR-002; autobyteus-978 ARCH-REV-001 AR-005, AR-006; autobyteus-1005 IR-001 IMP-F01)
 
 Cited as Case 42 in autobyteus-749's records.
 
@@ -625,6 +625,7 @@ Principles 4 (capability-area reuse) and 9 (dependency direction).
 - **Again in autobyteus-978 (AR-005, AR-006):** the design let Memory Sync ask the memory layout for its folders and wrote "no cycle" after reading its own list of edges. `agent-memory` already imported `memory-sync`, so the two would have imported each other; and the new placing rule would have reached back to itself through `application-storage`. Fix: the composition gives each a small function. A claim about cycles is checked on the import graph of the code, not on the design's list.
 - **Notice it by:** a new import across subsystems. Before placing it, run or read the repository's architecture boundary tests, and search for the owner that already reacts to the same event (here "applications leave the catalog").
 - **Again in autobyteus-965 (AR-001, AR-002):** a tool picker shared by the agent and the Team form was placed in `components/definitions` while the tag input it needs stayed in `components/agents`, which already imports `components/definitions`: a new import cycle that `pnpm check:module-cycles` refuses. The same design moved the Team form's avatar block into a new `AgentTeamAvatarField.vue` without finding `AgentAvatarField.vue`. Fix: the tag input moves with the picker; the avatar is left alone and another part is extracted for room. Lesson: when a part becomes shared, what it imports becomes shared too. Stub the planned files in a throwaway clone and run the cycle check before handing the design on.
+- **Again in autobyteus-1005 (IMP-F01):** the live test harness in `test-support/` was to bind its database by importing `repository_prisma` itself. Only the server package depends on it, so the import ran in Vitest but failed the server type gate. The test helper `useMigratedTestDatabase` already did the binding; the design had set it aside after misreading when it copies. Fix: the harness calls the helper. Run the type gate on a prototype too, not only its tests.
 
 ### Case 45: An Interface Declared Beside Its Implementer, So The Asker's Module Depends Back (autobyteus-752, SR-006)
 
@@ -1132,3 +1133,53 @@ Principle 19 (walk every use case, those that only pass through too).
 - **The first fix missed the failure:** one watch read an unfetched list and another a fetched one. After a failed read neither fired again, while the old one had tried again with every application that ran.
 - **The fix adopted:** the list is read early, and at each change of the running or shown applications it does not hold, whether or not it was ever read.
 - **How to notice it:** when a read moves to an earlier moment, ask what its old moment guaranteed, and who tells the window about anything that comes afterwards, and what tries again when the read fails.
+
+### Case 94: Opening Asked What Only A Start Needs (autobyteus-68)
+
+Cited as Case 92 in autobyteus-68's records.
+
+Principle 3 (one meaning per field), `DESIGN.md`: remove unnecessary work before adding caches.
+
+- **The design said:** an application's `readiness` says whether it can run: its package is valid, the saved choice is valid, and this computer's agent runtimes are there, signed in and offer the models. Everything that needed one of the three read the one field.
+- **What it missed:** opening an application needs only the first two. The third asked the runtime again for every agent, at every opening, for every row of the phone's list, and at every start of AutoByteus, where nobody used the answer. With a runtime that did not answer, the application was replaced by "isn't set up yet" and what it had saved could not be read.
+- **How it was found:** the user asked why the sign-in is checked every time.
+- **The first repair, and why it was dropped:** two fields, with each runtime's answer kept on the node, renewed, shared and marked outdated. Three design rounds went into who asks, who ends a question and when an answer is too old. Then the user asked why it has to be checked at all: the agent says it is not signed in, in the chat and in the agents area.
+- **The fix adopted:** no check. `readiness` is what is saved. Whether a runtime can run the agent, the agent's start and its turn say, as for every other agent. This was measured with the check taken out before it was decided.
+- **How to notice it:** a yes/no field that is computed from a file and from another program. List its readers and write beside each which part it needs. Then ask for each reader what the person sees when the other program does not answer. And before keeping a slow check's answer, take the check out and look at what happens without it.
+
+### Case 95: The Cause Was Guessed From Its Effects (autobyteus-1002, CRR-001 CR-1 and CR-2)
+
+Cited as Case 92 in autobyteus-1002's records.
+
+Principle 8 (behavior by absence), and a check that could not see the failure.
+
+- **The design said:** a picture that arrives late makes the chat's content taller, so whenever the content grows and the chat was at its latest message, scroll to the bottom; and only a scroll upward means that the reader left.
+- **What it missed:** a section that a person opens makes the content taller too. Tapping "Thinking" threw them to the bottom. And on the iPhone, a picture above the reader pushed their line 660 px off the screen, because nobody held it.
+- **Why the check passed:** it ran in both browsers, but its pictures were below the reader, and it measured `scrollTop`, which does not change when the text moves.
+- **How it was found:** API/E2E tapped what a person taps, and measured where the line stood on the screen.
+- **The fix adopted:** our own code puts the picture in, so it knows. The picture is loaded first; then measuring, putting in and correcting are one step. The old follow rule came back unchanged. A real finger on an iOS simulator then showed that iOS drops a correction made under a finger, so such a picture waits until the page is still.
+- **Then once more (CR-3):** the waiting relied on the chat's old "a finger is on it" flag. A touch reports its end to the element it began on. While the agent writes, that element is replaced, so the chat never heard the finger lift, and the picture stayed away until the next touch. The flag had always been able to stick; nothing had waited for it before. The chat now listens at the touched element itself. Before you wait for an existing fact, ask when it is wrong, and what that will cost now.
+- **How to notice it:** a rule that watches a general signal (height, scroll, focus) to learn about one event of our own. Ask what else causes that signal, and whether the code that causes the event can say so. For a display, measure what the person sees, not the number the code writes.
+
+### Case 96: Asleep Was Read As Ended (autobyteus-927, ARCH-REV-001 AR-006, ARCH-REV-002 AR-010)
+
+Principles 3 (one meaning per field) and 19 (walk every use case, those that only pass through too).
+
+- **The design said:** a temporary test server goes when "the run that started it has ended", checked every minute, twice in a row, because a change of account restarts a run.
+- **What it missed:** nothing said which fact means "ended". The nearest one, "no live run", is also true for a delegated agent that sleeps after 10 quiet minutes and wakes with the next message. Its test server would have been deleted with the results in it. Checking twice helps against a restart of seconds, not against a sleep.
+- **How it was found:** the architecture review asked for the exact field and walked a delegated builder.
+- **The fix adopted:** "ended" is what the run history records (`terminatedAt`, `archivedAt`, or the record is gone) for the root that the calling agent runs in. Stop, delete and archive write it; an idle shutdown and a change of account do not. A sleeping owner falls under the rule for unused servers.
+- **The first fix made a second owner:** it read the three history catalogs itself. `RootHistory.stateOf` already gave this answer, for restarts and for changes of account. After you find which fact decides, search for who already reads it.
+- **How to notice it:** "when the run has ended" in a design. Name the stored field, list who writes it, and walk each reason why a run is not live: idle shutdown, change of account, change of model, one member of a Team stopped, restart of the app. "Not live" is a state of the process; "ended" is a decision of the user.
+
+### Case 97: One Short Trial Became A Rule For Every File (autobyteus-927, API-22, CR-004, AR-015)
+
+A premise that was tried, but too narrowly. Principle 19 (walk the use case as it really happens).
+
+- **The design said:** every file of a test chat has the chat's ID in its name, so deleting by that ID removes all of it.
+- **What it missed:** the trial was one short answer per runtime. An agent that prints a long log or starts a server makes Grok and Claude save that output too, partly under a name without the ID, and Claude not even in the home. Both stayed on the user's computer after the test.
+- **Why the checks passed:** the probe looked in the folders the design already knew. The first exception (Grok's list of prompts) was handled as one more file instead of a doubt about the rule.
+- **How it was found:** API/E2E let the tested agent do what real ones do, then searched for the text itself, not for file names.
+- **The first two corrections made it worse:** a private home for one vendor's program with 20 copied or linked settings, then longer lists of folders. Each review found the next gap, because the design tried to control what four other programs save.
+- **The fix adopted:** the user asked for clean code and no logic for what we do not control. Asked once more, he let the deleting of the chats go too: the app never deletes a runtime's chat elsewhere, so tests had been the only special case. In the end the app deletes nothing in those folders and says so.
+- **How to notice it:** "all files of X are named Y", or "nothing stays", about a program that is not ours. Make it do the largest normal thing and search the whole computer area for its text before promising anything. If something stays, first ask what harm it does and whether the promise is needed, and only then how to remove it.

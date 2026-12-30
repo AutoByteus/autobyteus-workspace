@@ -1,0 +1,11 @@
+Check: IMP-07
+Command: env -i ... pnpm test:conversation-order (after nuxt prepare and the server build)
+Commit: f1a080e2b8 (dirty: 2 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-29 21:39:16 CET
+Full log: /private/tmp/927-groups.FzGZwk/order-clean.log
+---
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Start at  21:30:48
+   Duration  166.25s (transform 10.87s, setup 28.17s, collect 17.29s, tests 163.06s, environment 828ms, prepare 487ms)

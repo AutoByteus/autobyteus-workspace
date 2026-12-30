@@ -1,0 +1,8 @@
+IMP-09-source | e7b3b1df727845eac5e3cb588357f359cd84379c | 2026-12-30 07:14:23 UTC | Darwin arm64 | Node v22.23.1, pnpm 10.28.2
+git diff --check origin/personal...HEAD -- autobyteus-server-ts
+[Check draft, see IMP-09-verified.txt for final script; excerpt]
+tickets/done/project-task-manager-linked-delegation/delivery-evidence/dr-001/accepted-candidate/autobyteus-server-ts/src/agent-execution/backends/acp/backend/acp-agent-run-backend-factory.ts episodicCatalog: 0 semanticMemory: 0
+Traceback (most recent call last):
+  File "<stdin>", line 20, in <module>
+AssertionError
+exit 1

@@ -2,13 +2,13 @@
 // Configure on the run settings card (autobyteus-774; AC-013, AC-014, AC-015, AC-017, AC-018), in a real browser against a
 // real node. A probe-owned built node runs Codex App Server through the scripted Codex CLI
 // (`autobyteus-server-ts/tests/fixtures/agent-runtimes-fake-cli.mjs` linked as `codex`; models M1, M2, M3, each with
-// Thinking "medium"); the same script linked as `agy` and `grok` answers Antigravity's and Grok's sign-in reads. It imports one application from a folder: a team slot (members writer and reviewer, team model M1)
+// Thinking "medium"); the same script is linked as `agy` and `grok` for Antigravity and Grok. It imports one application from a folder: a team slot (members writer and reviewer, team model M1)
 // whose `application.json` entry still carries every retired key and a `supportedLaunchConfig` that allows nothing, and an
 // agent slot. A Nuxt dev server serves Studio; headless Chrome opens the application's page as the owner. The application's
 // next run is started through its own backend query (`launchProbeRun`) and read back from the node's team run record.
 //
-//   S01 (AC-018, AC-014, AC-015) Codex signed out: one name per agent or team, no tag, chooser or switch; the readiness
-//       notice names what cannot run; the Model row is not locked. Signed in + "Check again": the notice goes.
+//   S01 (AC-018, AC-014, AC-015; autobyteus-68) Codex signed out: one name per agent or team, no tag, chooser or switch;
+//       no readiness notice and Enter on (a runtime is asked only when an agent starts); the Model row is not locked.
 //   S02 (AC-013, design walk a) member /writer Thinking, then the team's Model M2, Save: the stored row is the team's
 //       model alone (writer followed it); the next run: every member on M2 with the model's defaults.
 //   S03 (AC-013, design walk c; Reset) /writer saved with its own Thinking on M1; the app's team model becomes M3: the
@@ -16,10 +16,13 @@
 //       Thinking. Model Reset on /writer, Save: /writer follows M3 in the stored row and in the next run.
 //   S04 (AC-017) saved writer M2 and reviewer M2 + Thinking; the team becomes writer + editor: the panel shows writer
 //       with its own model, editor following the team, no reviewer, no warning; the next run starts that way.
-//   S05 (CR-005, SR-008/SR-009) the team set to Antigravity, then to Grok, each signed out on this node: the readiness
-//       notice offers that runtime's sign-in (`agy`; Grok: the sign-in button or `grok login --oauth`), never says the
-//       runtime is unavailable, unsupported or not installed; the entry gate under Enter says it isn't signed in and Enter
-//       is off. Grok signed in + "Check again": the notice goes and Enter is on. The sign-in button is never pressed.
+//   S05 (CR-005; autobyteus-68) the team set to Antigravity, then to Grok, each signed out on this node: no readiness
+//       notice and no reason under Enter, which is on.
+//   S06 (autobyteus-68 AC-004, AC-010) a saved choice the node can no longer read: the notice names the team, offers
+//       Reset to defaults / Save and nothing else (no button or link in it), in English and in Chinese; Enter is off.
+//       Reset to defaults: the notice goes and Enter is on.
+//   S07 (autobyteus-68 AC-002) `codex` never answers: Enter is on within 1 s of the setup being shown, Enter opens the
+//       application. (The page's run-settings pickers do read the runtime's model list; Enter does not wait for them.)
 // "Not available for this model" (a model without Thinking): every scripted Codex model has Thinking, so
 // RunSettingsCard.spec covers that row.
 //
@@ -33,6 +36,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
+import { DatabaseSync } from 'node:sqlite';
 import { randomBytes } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -331,7 +335,7 @@ try {
   };
   await warmUp();
 
-  await kase('S01', 'Codex signed out: one name per agent or team, no chooser; the notice names what cannot run; signed in + Check again (AC-018, AC-014, AC-015)', async () => {
+  await kase('S01', 'Codex signed out: one name per agent or team, no chooser, no notice and Enter on (AC-018, AC-014, AC-015; autobyteus-68)', async () => {
     await openConfigure();
     const names = await page.locator(tid('application-slot-resource')).allInnerTexts();
     assert(names.length === 2, 'one heading per agent or team', names);
@@ -345,18 +349,12 @@ try {
     assert(choosers.length === 0, 'no chooser or switch for the agent or team', choosers);
     assert(await teamCard().locator(sel('run-setting-locked')).count() === 0, 'nothing locked although supportedLaunchConfig allowed nothing (AC-015)');
     assert(await page.locator(tid('application-folder-row')).count() >= 1, 'the Folder row is offered (AC-015)');
-    const notice = page.locator(tid('application-launch-readiness-notice'));
-    await notice.waitFor({ timeout: timeoutMs });
-    const noticeText = await text(notice);
-    const namedSubjects = names.map(name => name.replace(/^\S{1,2}\s+/, '').replace(/^(Team|Agent):\s*/, '').trim()).filter(name => noticeText.includes(name));
-    assert(namedSubjects.length > 0, 'the notice names the agent or team', { noticeText, names });
-    assert(!/codex_app_server|SIGN_IN_REQUIRED|HOST_/.test(noticeText), 'no identifier or code in the notice', noticeText);
+    await waitFor('Enter on', async () => page.locator(tid('application-page-enter')).isEnabled());
+    assert(await page.locator(tid('application-launch-readiness-notice')).count() === 0, 'no readiness notice with Codex signed out');
+    assert(await page.locator(tid('application-page-entry-reason')).count() === 0, 'no reason under Enter');
     await shot('S01-signed-out');
     await fakeStateFile('codex-account', 'signedIn');
-    await page.locator(tid('application-launch-readiness-check-again')).click();
-    await notice.waitFor({ state: 'detached', timeout: timeoutMs });
-    await shot('S01-signed-in');
-    return { names, noticeText, namedSubjects, choosers };
+    return { names, choosers };
   });
 
   await kase('S02', 'Walk (a): /writer Thinking, then the team Model M2, Save: writer follows; the next run on M2 (AC-013)', async () => {
@@ -435,60 +433,136 @@ try {
     return { rows, writerModel, launched };
   });
 
-  /** The page as the owner sees it with the team on `runtimeKind`, signed out: the notice, its sign-in fix, the entry gate. */
+  /** A running application is entered as it is (REQ-006): the owner stops it first, as they would to change how it runs. */
+  const stopIfRunning = async () => {
+    const stopButton = page.locator(tid('application-page-stop'));
+    if (!await stopButton.isVisible().catch(() => false)) return;
+    await stopButton.click();
+    // Stop asks once (ApplicationStopDialog): its confirm is the dialog's last button (as application-full-mode-probe).
+    await page.locator(tid('application-stop-body')).waitFor({ timeout: timeoutMs });
+    await page.locator('[role="dialog"]').filter({ has: page.locator(tid('application-stop-body')) }).locator('button').last().click();
+    await stopButton.waitFor({ state: 'detached', timeout: timeoutMs });
+  };
+  /** The page with the team on `runtimeKind`, signed out: nothing about the runtime, Enter on. */
   const signedOutPage = async (runtimeKind, label) => {
     await openConfigure();
-    // A running application is entered as it is (REQ-006); the earlier cases started its backend, so the owner stops
-    // it first, as they would to change how it runs.
-    const stopButton = page.locator(tid('application-page-stop'));
-    if (await stopButton.isVisible().catch(() => false)) {
-      await stopButton.click();
-      // Stop asks once (ApplicationStopDialog): its confirm is the dialog's last button (as application-full-mode-probe).
-      await page.locator(tid('application-stop-body')).waitFor({ timeout: timeoutMs });
-      await page.locator('[role="dialog"]').filter({ has: page.locator(tid('application-stop-body')) }).locator('button').last().click();
-      await stopButton.waitFor({ state: 'detached', timeout: timeoutMs });
-    }
-    const notice = page.locator(tid('application-launch-readiness-notice'));
-    await notice.waitFor({ timeout: timeoutMs });
-    const fix = notice.locator(`${tid('application-runtime-sign-in-fix')}[data-runtime-kind="${runtimeKind}"]`);
-    await fix.waitFor({ timeout: timeoutMs });
-    await waitFor(`${label}: the sign-in fix settled`, async () => (await fix.locator(`${tid('application-sign-in-button')}, ${tid('application-sign-in-command')}`).count()) > 0, 60000);
-    const noticeText = await text(notice);
-    const fixText = await text(fix);
-    const command = await fix.locator(tid('application-sign-in-command')).count() ? await text(fix.locator(tid('application-sign-in-command'))) : null;
-    const button = await fix.locator(tid('application-sign-in-button')).count();
-    const fixKinds = await notice.locator('[data-fix]').evaluateAll(els => els.map(el => el.getAttribute('data-fix')));
-    const reason = page.locator(tid('application-page-entry-reason'));
-    await reason.waitFor({ timeout: timeoutMs });
-    const entryReason = await text(reason);
-    const enterDisabled = await page.locator(tid('application-page-enter')).isDisabled();
-    assert(fixKinds.includes('SIGN_IN') && !fixKinds.includes('INSTALL'), 'the fix is the sign-in, not an install', fixKinds);
-    assert(!/unavailable|unsupported|not installed|isn't installed/i.test(noticeText), 'the notice does not call the runtime unavailable', noticeText);
-    assert(/isn.t signed in/i.test(entryReason) && !/unavailable|unsupported|installed/i.test(entryReason), 'the entry gate says it is not signed in', entryReason);
-    assert(enterDisabled, 'Enter is off while signed out');
-    assert(!/antigravity_cli|grok_build|SIGN_IN_REQUIRED|HOST_|RUNTIME_AUTHENTICATION/.test(`${noticeText} ${entryReason}`), 'no identifier or code shown', { noticeText, entryReason });
+    await stopIfRunning();
+    await waitFor(`${label}: Enter on`, async () => page.locator(tid('application-page-enter')).isEnabled());
+    const notices = await page.locator(tid('application-launch-readiness-notice')).count();
+    const reasons = await page.locator(tid('application-page-entry-reason')).count();
+    assert(notices === 0 && reasons === 0, `${label}: no notice and no reason under Enter while signed out`, { runtimeKind, notices, reasons });
     await shot(`S05-${label}-signed-out`);
-    return { notice, noticeText, fixText, command, button, fixKinds, entryReason, enterDisabled };
+    return { notices, reasons };
   };
 
-  await kase('S05', 'The team on Antigravity, then on Grok, signed out: the notice offers the sign-in, the entry gate says not signed in, never "unavailable"; Grok signed in + Check again: Enter on (CR-005)', async () => {
+  await kase('S05', 'The team on Antigravity, then on Grok, signed out: no notice, Enter on (CR-005; autobyteus-68)', async () => {
     await resetSaved();
     await save({ kind: 'AGENT_TEAM', defaults: { runtimeKind: AGY, llmModelIdentifier: AGY_MODEL }, memberProfiles: [] });
     const agy = await signedOutPage(AGY, 'antigravity');
-    assert(agy.command === 'agy', 'Antigravity: the command `agy`', agy);
     await save({ kind: 'AGENT_TEAM', defaults: { runtimeKind: GROK, llmModelIdentifier: GROK_MODEL }, memberProfiles: [] });
     const grok = await signedOutPage(GROK, 'grok');
-    assert(grok.button > 0 || grok.command === 'grok login --oauth', 'Grok: the sign-in button or `grok login --oauth`', grok);
-    await fakeStateFile('grok-account', 'signedIn');
-    await page.locator(tid('application-launch-readiness-check-again')).click();
-    await grok.notice.waitFor({ state: 'detached', timeout: timeoutMs });
-    await waitFor('Enter on', async () => page.locator(tid('application-page-enter')).isEnabled());
-    const reasonLeft = await page.locator(tid('application-page-entry-reason')).count();
-    assert(reasonLeft === 0, 'no entry reason once signed in', reasonLeft);
-    await shot('S05-grok-signed-in');
     await resetSaved();
-    const strip = ({ notice, ...rest }) => rest;
-    return { antigravity: strip(agy), grok: strip(grok) };
+    return { antigravity: agy, grok };
+  });
+
+  await kase('S06', 'A saved choice the node can no longer read: the notice and its fix, English and Chinese; Reset opens Enter (autobyteus-68 AC-004, AC-010)', async () => {
+    await resetSaved();
+    await save({ kind: 'AGENT_TEAM', defaults: { runtimeKind: CODEX, llmModelIdentifier: M2 }, memberProfiles: [] });
+    // As a row an unsupported writer left: a team slot whose saved profile is not a team's.
+    const applications = path.join(dataRoot, 'applications');
+    let changed = 0;
+    for (const name of await fs.readdir(applications)) {
+      const file = path.join(applications, name, 'db', 'platform.sqlite');
+      if (!existsSync(file)) continue;
+      const db = new DatabaseSync(file);
+      db.exec('PRAGMA busy_timeout = 5000');
+      if (db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE name = '__autobyteus_resource_configurations'").get().n === 1) {
+        changed += Number(db.prepare('UPDATE __autobyteus_resource_configurations SET launch_profile_json = ? WHERE slot_key = ?')
+          .run(JSON.stringify({ kind: 'AGENT' }), TEAM_SLOT).changes);
+      }
+      db.close();
+    }
+    assert(changed === 1, 'one saved row was changed', changed);
+    const current = await view();
+    assert(current.readiness.status !== 'RUNNABLE' && current.readiness.issues.some(entry => entry.code === 'SAVED_OVERRIDE_MALFORMED'),
+      'the node reads the saved row as malformed', current.readiness);
+
+    const notice = page.locator(tid('application-launch-readiness-notice'));
+    const read = async (target) => {
+      const box = target.locator(tid('application-launch-readiness-notice'));
+      await box.waitFor({ timeout: timeoutMs });
+      return {
+        text: await text(box),
+        controls: await box.locator('a, button').count(),
+        fixes: await box.locator('[data-fix]').evaluateAll(els => els.map(el => el.getAttribute('data-fix'))),
+        enterDisabled: await target.locator(tid('application-page-enter')).isDisabled(),
+        entryReason: await text(target.locator(tid('application-page-entry-reason'))),
+      };
+    };
+    await page.goto(`${frontendUrl}/applications/${encodedId}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    await notice.waitFor({ timeout: timeoutMs });
+    await stopIfRunning();
+    const english = await read(page);
+    await shot('S06-saved-choice-en');
+
+    const chinese = await (async () => {
+      const zhContext = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'zh-CN', timezoneId: 'UTC' });
+      await attachToBrowserContext(zhContext);
+      await zhContext.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN'); });
+      const zhPage = await zhContext.newPage();
+      zhPage.on('pageerror', error => evidence.browserErrors.push(`pageerror[${phase} zh]: ${error.message}`));
+      await zhPage.goto(`${frontendUrl}/applications/${encodedId}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+      const result = await read(zhPage);
+      await zhPage.screenshot({ path: path.join(outputDir, 'S06-saved-choice-zh.png'), fullPage: true });
+      await zhContext.close();
+      return result;
+    })();
+
+    for (const [language, seen] of Object.entries({ english, chinese })) {
+      assert(seen.controls === 0 && same(seen.fixes, ['SAVED']), `${language}: the Reset fix, no button or link`, seen);
+      assert(seen.enterDisabled, `${language}: Enter is off`, seen);
+      assert(!/SAVED_OVERRIDE|HOST_|codex_app_server/.test(`${seen.text} ${seen.entryReason}`), `${language}: no identifier or code`, seen);
+    }
+    assert(/Your saved choice for .+ no longer works/.test(english.text), 'English says which saved choice no longer works', english);
+    assert(/保存的选择已不适用/.test(chinese.text), 'Chinese says the saved choice no longer applies', chinese);
+
+    await page.locator(tid(`application-launch-setup-package-reset-${TEAM_SLOT}`)).click();
+    await notice.waitFor({ state: 'detached', timeout: timeoutMs });
+    await waitFor('Enter on', async () => page.locator(tid('application-page-enter')).isEnabled());
+    await shot('S06-after-reset');
+    return { english, chinese };
+  });
+
+  await kase('S07', 'Codex never answers: Enter on within 1 s of the setup, Enter opens the application (autobyteus-68 AC-002)', async () => {
+    // From here `codex` is a program that records its start and never answers.
+    const silentStarts = path.join(ownedRoot, 'silent-starts.log');
+    const silent = path.join(fakeBin, 'silent');
+    await fs.writeFile(silent, `#!/bin/sh\necho "$$ $*" >> '${silentStarts}'\nexec sleep 600\n`, { mode: 0o755 });
+    await fs.rm(path.join(fakeBin, 'codex'));
+    await fs.symlink(silent, path.join(fakeBin, 'codex'));
+    // The fixture first: the `codex` on the node's path now answers nothing.
+    let answered = true;
+    try { execFileSync(path.join(fakeBin, 'codex'), ['--version'], { timeout: 1_500, stdio: 'ignore' }); } catch (error) { answered = error.code !== 'ETIMEDOUT'; }
+    assert(!answered, 'the stand-in codex never answers');
+    await fs.rm(silentStarts, { force: true });
+    await resetSaved();
+    const shownAt = async (find) => (await page.waitForFunction(find, null, { polling: 'raf', timeout: timeoutMs })).jsonValue();
+    await page.goto(`${frontendUrl}/applications/${encodedId}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    const setupShown = await shownAt(() => (document.querySelector('[data-testid="application-team-run-settings"]') ? performance.now() : null));
+    const enterOn = await shownAt(() => {
+      const button = document.querySelector('[data-testid="application-page-enter"]');
+      return button && !button.disabled ? performance.now() : null;
+    });
+    const enterOnAfterSetupMs = Math.round(enterOn - setupShown);
+    assert(enterOnAfterSetupMs <= 1000, 'Enter is on within 1 s of the setup being shown', { enterOnAfterSetupMs });
+    await shot('S07-silent-codex-enter-on');
+    await page.locator(tid('application-page-enter')).click();
+    await page.locator(tid('application-full-mode')).waitFor({ timeout: timeoutMs });
+    await shot('S07-silent-codex-entered');
+    // The page's run-settings pickers read the runtime's model list (outside this requirement): recorded, not asserted.
+    // Enter did not wait for those reads, which this `codex` never answers.
+    const pickerStarts = (await fs.readFile(silentStarts, 'utf8').catch(() => '')).split('\n').filter(Boolean).map(line => line.replace(/^\d+ /, ''));
+    return { enterOnAfterSetupMs, silentCodexStartedByThePickers: pickerStarts };
   });
 
   phase = 'finish';
@@ -520,6 +594,12 @@ try {
       if (!command.includes(ownedRoot) && !command.includes(FAKE_CLI)) continue;
       evidence.cleanup.fakeAppServers.leftRunning.push(Number(pid));
       try { process.kill(Number(pid), 'SIGKILL'); } catch { /* gone meanwhile */ }
+    }
+    // A silent `codex` (S07) still waiting is the probe's own: its recorded pid is stopped.
+    for (const line of (await fs.readFile(path.join(ownedRoot, 'silent-starts.log'), 'utf8').catch(() => '')).split('\n').filter(Boolean)) {
+      const pid = Number(line.split(' ')[0]);
+      const command = await fs.readFile(`/proc/${pid}/cmdline`, 'utf8').catch(() => '');
+      if (command.startsWith('sleep\u0000600')) try { process.kill(pid, 'SIGKILL'); } catch { /* gone meanwhile */ }
     }
     try { await fs.rm(ownedRoot, { recursive: true, force: true }); evidence.cleanup.tempRoot = 'removed'; }
     catch (error) { evidence.cleanup.tempRootError = error.message; }

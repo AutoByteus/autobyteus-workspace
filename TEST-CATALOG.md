@@ -56,7 +56,7 @@ groups listed, because tests there build, assert or read the changed thing:
    `app-runtime`; tests assert exact tool lists.
 3. **A behavior removed or replaced** (a limit, refusal, status, error code, default, route,
    or the shape of a field): every group with a test that asserts the old behavior. For a
-   Settings section rename include `app-pages`: launch-readiness notices link to the section.
+   Settings section rename include `app-pages`: an application's required-extensions notice links to Settings.
 4. **Run status, turn ends, stop or failure** (what a run reports when it ends, fails or is
    stopped): `agent-runs`, `streaming`, `run-history`, `run-list`, `teams`, `orgs`, `collaboration`,
    `app-runtime` (application run status, host sessions), `phone`, `conversation-view`.
@@ -896,6 +896,15 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/tests/e2e/computers/`
   - `autobyteus-web/tests/integration/computers/`
   - `autobyteus-web/utils/__tests__/computers/`
+
+### `evaluation-instances`: Evaluation instances
+- Proves: A temporary second server for testing agents: the two tools, who may start and stop one, its folder, environment and keys, and every way it is removed.
+- Needed when: Changes to evaluation instances, or to what an instance gets from the node: the environment rules, runtime accounts, keys, the run records or the run history it reads.
+- Code: `autobyteus-server-ts/src/evaluation-instances`; `autobyteus-server-ts/src/agent-tools/evaluation-instances`
+- Folders:
+  - `autobyteus-server-ts/tests/e2e/evaluation-instances/`
+  - `autobyteus-server-ts/tests/unit/agent-tools/evaluation-instances/`
+  - `autobyteus-server-ts/tests/unit/evaluation-instances/`
 
 ### `node-access`: Node access
 - Proves: Who may do what on a node: access rules, route permissions, access codes, owner credentials, reachable addresses.

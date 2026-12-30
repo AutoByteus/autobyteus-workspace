@@ -1,0 +1,2 @@
+#!/bin/bash
+pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-39-1,MSP-72-1,MSP-781-1,MSP-781-2,MSP-781-3,MSP-781-4,MSP-781-5,MSP-781-6,MSP-781-7,MSP-781-8,MSP-789-1,MSP-789-2,MSP-86-1,MSP-816-1,MSP-816-2,MSP-986-1,MSP-986-2,MSP-986-3,MSP-986-4,MSP-986-5,MSP-986-6,MSP-986-7,MSP-986-8,MSP-986-9,MSP-986-10,MSP-986-11,MSP-98-1 --output-dir=/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/phone-apps 2>&1 | grep -v "^\s*$" | tail -150; exit ${PIPESTATUS[0]}

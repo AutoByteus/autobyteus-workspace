@@ -1,3 +1,4 @@
+import { SDK_FAILURE_MESSAGES, sdkFailure } from "./sdk-failure.js";
 import {
   ApplicationAgentTargetError,
   isApplicationAgentTargetErrorCode,
@@ -36,8 +37,9 @@ export class ApplicationAgentConversationError extends Error {
   }
 }
 
-const unavailable = (): ApplicationAgentConversationError => new ApplicationAgentConversationError(null,
-  "This AutoByteus has no conversation service, or it could not be reached.");
+const unavailable = (): ApplicationAgentConversationError => sdkFailure(
+  new ApplicationAgentConversationError(null, SDK_FAILURE_MESSAGES.service_unavailable), "service_unavailable",
+);
 
 const entryBase = { entryId: isNonEmptyString, turnId: isNonEmptyString, at: isNullableString };
 const isEntry: ValueValidator = (value) => {

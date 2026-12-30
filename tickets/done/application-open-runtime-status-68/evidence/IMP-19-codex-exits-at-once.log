@@ -1,0 +1,15 @@
+Check: IMP-19
+Command: pnpm -C autobyteus-server-ts build; (in autobyteus-server-ts) node ../tickets/in-progress/application-open-runtime-status-68/probes/codex-exits-at-once.mjs
+Commit: e1d5853cd0 (server built from 1c83ab3471, same source)
+Environment: Linux, Node 22.23, env -i with a scratch HOME and TMPDIR; no provider keys
+Date: 2026-12-29
+
+--- output, exit status 0
+[CodexAppServerClient] stdin: Error: write EPIPE
+[CodexAppServerClient] stderr: codex is not installed on this node yet.
+0 refused: Codex App Server isn't installed on this node. Install it in Settings → Agent Runtimes.
+[CodexAppServerClient] stderr: codex is not installed on this node yet.
+50 refused: Codex App Server isn't installed on this node. Install it in Settings → Agent Runtimes.
+[CodexAppServerClient] stderr: codex is not installed on this node yet.
+300 refused: Codex App Server isn't installed on this node. Install it in Settings → Agent Runtimes.
+exit code 0

@@ -1,0 +1,38 @@
+Case: API-68-14
+Command: bash -c pnpm -C autobyteus-web build:mobile-web 2>&1 | tail -30; exit ${PIPESTATUS[0]}
+Commit: 3d3afbd332 (5 tracked files modified)
+Environment: Linux x64, Node v22.23.2, env -i with a temporary HOME; no provider keys
+Date: 2026-12-29 12:17
+
+[nitro]   ├─ /tools (146ms)
+[nitro]   ├─ /nodes (146ms)
+[nitro]   ├─ /skills (147ms)
+[nitro]   ├─ /agents (145ms)
+[nitro]   ├─ /memory (146ms)
+[nitro]   ├─ /workspace (148ms)
+[nitro]   ├─ /integrations (149ms)
+[nitro]   ├─ /agent-teams (149ms)
+[nitro]   ├─ /settings (148ms)
+[nitro]   ├─ /agent-orgs (149ms)
+[nitro]   ├─ /projects (150ms)
+[nitro]   ├─ /projects/temp-tasks (150ms)
+[nitro]   ├─ /applications (150ms)
+[nitro]   ├─ / (145ms)
+[nitro]   ├─ /mobile (146ms)
+[nitro]   ├─ /200.html (150ms)
+[nitro]   ├─ /404.html (151ms)
+[nitro]   ├─ /index.html (151ms)
+[nitro]   ├─ /projects/new (149ms)
+[nitro] ℹ Prerendered 21 routes in 1.645 seconds
+[nitro] ✔ Generated public dist/public
+[nitro] ✔ You can preview this build using npx serve dist/public
+│
+▲  HTML content not prerendered because ssr: false was set.
+│
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+│
+└  ✨ You can now deploy dist/public to any static hosting!
+The /mobile build holds no demo code.
+Mobile web assets written to /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/dist-mobile/public
+
+exit: 0  finished: 2026-12-29 12:18

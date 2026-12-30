@@ -1,0 +1,37 @@
+# IMP-01 | f6f5405ba5 | 2026-12-29T16:42:21Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (repository root) node /home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Aimplementation-engineer/scripts/unused-scan.cjs autobyteus-server-ts tsconfig.build.json  /home/autobyteus/.cache/imp152/changed-src.txt
+changed TS files: 20; files read for uses: 888; leads: 33
+export   autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definitions.ts:47 resetProcessAgentPackageDefinitionsForTests
+export-local autobyteus-server-ts/src/agent-package-definitions/domain/definition-avatar-address.ts:18 definitionAvatarAddress
+export-local autobyteus-server-ts/src/agent-package-definitions/domain/definition-avatar-address.ts:25 isDefinitionAvatarAddress
+export-local autobyteus-server-ts/src/agent-package-definitions/domain/definition-avatar-file.ts:8 DEFINITION_AVATAR_MAX_BYTES
+export-local autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:13 PackageFolderChangeSink
+export-local autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:25 PACKAGE_CATCH_UP_DELAY_MS
+export-local autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:27 PackageFolderWatch
+export-local autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:40 ParentFolderWatchFactory
+member   autobyteus-server-ts/src/agent-org-definition/providers/agent-org-definition-config.ts:27 code
+member   autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts:152 code
+member   autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts:27 definitionId
+member   autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts:30 definitionPath
+member   autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts:31 packageRoot
+member   autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts:32 sourceClass
+member   autobyteus-server-ts/src/agent-org-definition/utils/org-md-parser.ts:3 code
+member   autobyteus-server-ts/src/agent-package-definitions/domain/agent-package-definition-types.ts:44 agent
+member   autobyteus-server-ts/src/agent-package-definitions/domain/agent-package-definition-types.ts:45 agent_team
+member   autobyteus-server-ts/src/agent-package-definitions/domain/agent-package-definition-types.ts:46 agent_org
+member   autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:10 message
+member   autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:10 state
+member   autobyteus-server-ts/src/agent-package-definitions/providers/agent-folder-reader.ts:20 listFolderIds
+member   autobyteus-server-ts/src/agent-package-definitions/providers/agent-folder-reader.ts:29 readFolder
+member   autobyteus-server-ts/src/agent-package-definitions/providers/agent-org-folder-reader.ts:35 listFolderIds
+member   autobyteus-server-ts/src/agent-package-definitions/providers/agent-org-folder-reader.ts:39 readFolder
+member   autobyteus-server-ts/src/agent-package-definitions/providers/agent-team-folder-reader.ts:77 listFolderIds
+member   autobyteus-server-ts/src/agent-package-definitions/providers/agent-team-folder-reader.ts:81 readFolder
+member   autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts:114 markFolderChanged
+member   autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts:121 markPackageFolderChanged
+member   autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts:132 reconcilePackageFolder
+supplied autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:109 createParentFolderWatch
+supplied autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:110 logger
+supplied autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts:24 logger
+supplied autobyteus-server-ts/src/compositions/agent-package-definition-feed-composition.ts:29 createWatcher
+# exit 0

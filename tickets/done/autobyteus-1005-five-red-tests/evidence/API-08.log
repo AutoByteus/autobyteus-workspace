@@ -1,0 +1,8 @@
+API-08 | Tue Dec 29 13:51:39 CET 2026 | 096d01cdf5 | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | E1
+node --test --test-concurrency=1 scripts/module-cycles/*.test.mjs scripts/test-catalog/*.test.mjs
+# tests 116
+# pass 116
+# fail 0
+# skipped 0
+# duration_ms 19340.389541
+Exit: 0

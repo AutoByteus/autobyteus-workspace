@@ -43,20 +43,14 @@
           </span>
           <span class="mt-0.5 flex min-w-0 items-center gap-1 text-xs" data-test="run-member-summary">
             <span v-if="node.modelRequired" class="truncate font-medium text-amber-700">{{ $t('chat.model.chooseModel') }}</span>
-            <span v-else-if="node.teamScope" class="min-w-0 break-words text-gray-600">
+            <span v-else-if="node.teamScope" class="min-w-0 text-pretty break-words break-keep text-gray-600">
               <span v-if="node.teamScope.stopping || node.delegated?.stopping">{{ t('runSettings.existing.stopping') }}</span>
               <template v-else>
-                <span v-if="customized" class="font-medium">{{ t('runSettings.members.customizedLabel') }} · </span>
                 <span :class="{ 'font-medium text-blue-700': node.teamScope.preview }">{{ presentation.settingSummary(node.values) }}</span>
                 <span v-if="node.fields.includes('approval')"> · {{ presentation.approvalLabel(node.values) }}</span>
               </template>
             </span>
-            <template v-else>
-              <span v-if="customized" class="flex-shrink-0 font-medium text-blue-700">{{ $t('runSettings.members.customizedLabel') }}</span>
-              <span v-else-if="childCustomizedCount" class="flex-shrink-0 font-medium text-blue-700">{{ $t('runSettings.members.customizedCount', { count: childCustomizedCount }) }}</span>
-              <span v-if="customized || childCustomizedCount" class="flex-shrink-0 text-gray-300" aria-hidden="true">·</span>
-              <span class="truncate text-gray-600">{{ summary }}</span>
-            </template>
+            <span v-else class="min-w-0 text-pretty break-words break-keep text-gray-600">{{ summary }}</span>
           </span>
           <span v-if="node.routing?.reason" class="mt-0.5 block text-xs text-gray-500" data-test="run-member-routing-reason">
             {{ node.routing.reason }}
@@ -191,11 +185,9 @@ import { computed, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { initialsFor } from '~/utils/chat/chatComposerMenus'
-import { setModelOptionLabels } from '~/utils/runSettings/modelOptions'
 import type { ChatModelOption } from '~/composables/chat/useChatModelCatalog'
 import type { RunMemberSettingChange, RunMemberSettingReset, RunSettingFlags } from '~/types/runSettings/RunSettings'
 import {
-  countCustomizedMembers,
   countRunMemberNotes,
   isRunMemberCustomized,
   type RunMemberNode,
@@ -231,7 +223,7 @@ const emit = defineEmits<{
 }>()
 
 const presentation = useRunSettingsPresentation()
-watch(() => props.node.teamScope && props.node.values.runtimeKind,
+watch(() => props.node.values.runtimeKind,
   runtime => presentation.ensureCatalog(runtime), { immediate: true })
 const { t } = useLocalization()
 const badge = computed(() => props.node.teamScope ? settingsBadge(props.node.teamScope.activity,
@@ -249,17 +241,12 @@ const stopVisible = computed(() => Boolean(!props.node.teamScope && props.node.d
 const STOP_LABEL_KEY = { idle: 'runSettings.delegated.stop', stopping: 'runSettings.delegated.stopping' } as const
 const stopLabel = computed(() => t(STOP_LABEL_KEY[props.node.delegated?.stopping ? 'stopping' : 'idle'], { name: props.node.name }))
 const customized = computed(() => isRunMemberCustomized(props.node))
-const childCustomizedCount = computed(() => countCustomizedMembers(props.node.children))
-/**
- * What this member runs with, in one line: workspace (teams), model · runtime, other settings on, approval;
- * a copy then says where its launch came from.
- */
+/** A placed team starts with its workspace; a copy ends with where its launch came from. */
 const summary = computed(() => {
   const values = props.node.values
   const parts: string[] = []
   if (props.node.fields.includes('workspace')) parts.push(presentation.workspaceName(values.workspace))
-  if (values.llmModelIdentifier) parts.push(`${presentation.modelLabel(values)} · ${presentation.runtimeLabel(values.runtimeKind)}`)
-  parts.push(...setModelOptionLabels(presentation.modelOptions(values)))
+  if (values.llmModelIdentifier) parts.push(presentation.settingSummary(values))
   // autobyteus-774: a member without a Tool approval row (an application's member) leaves it out of its summary.
   if (props.node.fields.includes('approval')) parts.push(presentation.approvalLabel(values))
   if (sourceLabel.value) parts.push(sourceLabel.value)

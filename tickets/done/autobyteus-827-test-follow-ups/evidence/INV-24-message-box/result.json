@@ -1,0 +1,12 @@
+{
+  "startedAt": "2026-12-29T09:31:32.462Z",
+  "result": "Fail",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "browserExecutable": "playwright-default",
+  "browserVersion": null,
+  "cases": {},
+  "browserErrors": [],
+  "error": "browserType.launch: Executable doesn't exist at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.LYGcjFLJ2v/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell\n╔═════════════════════════════════════════════════════════════════════════╗\n║ Looks like Playwright Test or Playwright was just installed or updated. ║\n║ Please run the following command to download new browsers:              ║\n║                                                                         ║\n║     pnpm exec playwright install                                        ║\n║                                                                         ║\n║ <3 Playwright Team                                                      ║\n╚═════════════════════════════════════════════════════════════════════════╝\n    at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/tests/e2e/app-pages/application-chat-message-box-probe.mjs:148:28",
+  "finishedAt": "2026-12-29T09:31:32.809Z"
+}

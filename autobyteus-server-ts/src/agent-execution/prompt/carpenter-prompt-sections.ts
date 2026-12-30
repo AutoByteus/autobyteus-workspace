@@ -44,6 +44,10 @@ export const renderProjectSection = (project: RunProjectContext): string => `## 
 
 You work in the Project ${requirePromptScalar(project.name, "Project name")} (Project ID ${requirePromptScalar(project.projectId, "Project ID")}). Use this Project ID with the Project tools; ask the user before working on another Project.`;
 
+export const renderEpisodicMemorySection = (catalogPath: string): string => `## Episodic Memory
+
+Your episodic memory is what happened in your earlier runs. The system lists them in \`${catalogPath}\`, newest last, each with the path of its Work Journal.`;
+
 /** Whose memory a run's semantic folders are: each text names who they are shared by. */
 const SEMANTIC_MEMORY_WORDS = Object.freeze({
   node: {

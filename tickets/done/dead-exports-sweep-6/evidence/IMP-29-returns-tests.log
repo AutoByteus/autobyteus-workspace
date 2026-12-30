@@ -1,0 +1,9 @@
+# IMP-29 | 4ab3ead70d | 2026-12-30T04:13:41Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) bash -c node '/home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Aimplementation-engineer/scripts/unused-scan.cjs' autobyteus-server-ts tsconfig.tests.json . <scratch>/scan-tests.txt | grep -E '^(return|changed)'
+changed TS files: 39; files read for uses: 39; leads: 284
+return   autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:120 every call drops it: settle calls: 13
+return   autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts:98 every call drops it: setAutomatic calls: 8
+return   autobyteus-server-ts/tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts:215 every call drops it: settle calls: 26
+return   autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:74 dropped: argument of vi.fn -> value
+return   autobyteus-server-ts/tests/unit/application-packages/application-package-command-service.test.ts:101 dropped: argument of vi.fn -> value
+# exit 0

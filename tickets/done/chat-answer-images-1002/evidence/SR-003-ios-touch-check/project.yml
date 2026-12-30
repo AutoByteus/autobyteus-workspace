@@ -1,0 +1,19 @@
+name: Touch1002
+options: { bundleIdPrefix: org.example.touch1002 }
+settings: { base: { CODE_SIGNING_ALLOWED: "NO", SWIFT_VERSION: "5.0", GENERATE_INFOPLIST_FILE: "NO" } }
+targets:
+  Touch:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [App]
+    info: { path: App/Info.plist, properties: { UILaunchScreen: {}, NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } } }
+  TouchUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [UITests]
+    info: { path: UITests/Info.plist }
+    dependencies: [ { target: Touch } ]
+schemes:
+  Touch: { build: { targets: { Touch: all, TouchUITests: [test] } }, test: { targets: [TouchUITests] } }

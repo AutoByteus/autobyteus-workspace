@@ -11,7 +11,7 @@ describe("AgentRuntimeStatusService background check (DS-001, REQ-021)", () => {
   it("shows another channel on the row but creates neither a notification nor an automatic update candidate", async () => {
     const h = build({ strategies: { [GROK]: { readLatestVersion: async () => withNewerChannel } } });
     const notifications = new UpdateNotificationService({
-      sources: [], store: { read: async () => [], write: vi.fn() }, publish: vi.fn(), now: () => new Date(),
+      sources: [], store: { read: async () => [], write: vi.fn() }, publish: vi.fn(),
     });
     notifications.setRuntimeSource(runtimeUpdateSource(h.service));
     const pass = new UpdatePass({
@@ -20,7 +20,6 @@ describe("AgentRuntimeStatusService background check (DS-001, REQ-021)", () => {
       runtimes: h.service, notifications,
       settings: { intervalMinutes: () => 60, isAutomatic: (kind) => kind === "AGENT_RUNTIME" },
       checks: { isEnabled: () => true }, gate: { isBlocked: () => false },
-      now: () => new Date(), random: () => 0,
     });
     await pass.run();
     expect(h.row(GROK)).toMatchObject({

@@ -7,6 +7,7 @@ import {
   normalizeStandaloneBootstrap,
   StandaloneSameOriginBootstrapProvider,
 } from '../dist/application-startup/standalone-same-origin-bootstrap-provider.js';
+import { createStandaloneLanguage, languageFor } from '../dist/application-language.js';
 import { voiceInputOf } from '../dist/application-voice-input.js';
 import { hostComputerViewerOf } from '../dist/host-computer-viewer.js';
 
@@ -29,9 +30,13 @@ const runtimeBootstrap = {
 };
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
-const noLinks = () => ({ openExternalLink: () => undefined, dispose: () => undefined });
-const noVoice = () => null;
-const noViewer = () => null;
+const testProvider = {
+  acquire: async () => structuredClone(runtimeBootstrap),
+  createLanguage: () => createStandaloneLanguage({ navigator: { language: 'en-US' } }),
+  createExternalLinks: () => ({ openExternalLink: () => undefined, dispose: () => undefined }),
+  createVoiceInput: () => null,
+  createHostComputerViewer: () => null,
+};
 
 test('startup coordinator acquires one runtime bootstrap and hands off once', async () => {
   const states = [];
@@ -44,13 +49,15 @@ test('startup coordinator acquires one runtime bootstrap and hands off once', as
       value.rootElement.innerHTML = '<main>mounted</main>';
     },
   }, {
-    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: noVoice, createHostComputerViewer: noViewer },
+    provider: testProvider,
     render: ({ state }) => states.push(state),
   });
   await flush();
   assert.equal(handle.getState(), 'handoff_complete');
   assert.deepEqual(states, ['resolving_provider', 'acquiring_bootstrap', 'starting_application']);
   assert.equal(context.runtimeBootstrap.application.applicationId, APPLICATION_ID);
+  assert.equal(context.language.current(), 'en-US');
+  assert.equal('dispose' in context.language, false);
   assert.deepEqual(context.applicationClient.getApplicationInfo(), {
     applicationId: APPLICATION_ID,
     requestContext: { applicationId: APPLICATION_ID },
@@ -67,10 +74,8 @@ test('startup coordinator hands the provider\'s openExternalLink to the app and 
     onBootstrapped: (value) => { context = value; },
   }, {
     provider: {
-      acquire: async () => structuredClone(runtimeBootstrap),
+      ...testProvider,
       createExternalLinks: () => ({ openExternalLink: (url) => opened.push(url), dispose: () => { disposedLinks += 1; } }),
-      createVoiceInput: noVoice,
-      createHostComputerViewer: noViewer,
     },
     render: () => undefined,
   });
@@ -89,7 +94,7 @@ test('startup puts the provider\'s voice service beside the client before onBoot
     rootElement: { innerHTML: '' },
     onBootstrapped: ({ applicationClient }) => { found = voiceInputOf(applicationClient); },
   }, {
-    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: () => voiceInput, createHostComputerViewer: noViewer },
+    provider: { ...testProvider, createVoiceInput: () => voiceInput },
     render: () => undefined,
   });
   await flush();
@@ -107,7 +112,7 @@ test('startup puts the provider\'s viewer line beside the client before onBootst
     rootElement: { innerHTML: '' },
     onBootstrapped: ({ applicationClient }) => { found = hostComputerViewerOf(applicationClient); },
   }, {
-    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: noVoice, createHostComputerViewer: () => viewer },
+    provider: { ...testProvider, createHostComputerViewer: () => viewer },
     render: () => undefined,
   });
   await flush();
@@ -125,7 +130,7 @@ test('a standalone page has no voice service (autobyteus-39 app chat voice)', as
     rootElement: { innerHTML: '' },
     onBootstrapped: ({ applicationClient }) => { found = voiceInputOf(applicationClient); },
   }, {
-    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: noVoice, createHostComputerViewer: noViewer },
+    provider: testProvider,
     render: () => undefined,
   });
   await flush();
@@ -134,18 +139,25 @@ test('a standalone page has no voice service (autobyteus-39 app chat voice)', as
 
 test('startup coordinator contains business mount failures', async () => {
   const rendered = [];
+  let languageDisposals = 0;
   const handle = startApplicationWithDependencies({
     rootElement: { innerHTML: '' },
     onBootstrapped: () => {
       throw new Error('Mount failed');
     },
   }, {
-    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: noVoice, createHostComputerViewer: noViewer },
+    provider: {
+      ...testProvider,
+      createLanguage: () => ({ ...testProvider.createLanguage(), dispose: () => { languageDisposals += 1; } }),
+    },
     render: (input) => rendered.push(input),
   });
   await flush();
   assert.equal(handle.getState(), 'startup_failed');
   assert.equal(rendered.at(-1).errorMessage, 'Mount failed');
+  assert.equal(languageDisposals, 1);
+  handle.dispose();
+  assert.equal(languageDisposals, 1);
 });
 
 test('startup disposal aborts provider work and is idempotent', async () => {
@@ -155,13 +167,11 @@ test('startup disposal aborts provider work and is idempotent', async () => {
     onBootstrapped: () => assert.fail('disposed startup must not hand off'),
   }, {
     provider: {
+      ...testProvider,
       acquire: (signal) => {
         observedSignal = signal;
         return new Promise(() => undefined);
       },
-      createExternalLinks: noLinks,
-      createVoiceInput: noVoice,
-      createHostComputerViewer: noViewer,
     },
     render: () => undefined,
   });
@@ -190,4 +200,61 @@ test('standalone bootstrap normalization resolves visible same-origin HTTP and W
     backendWebSocketBaseUrl: 'wss://apps.example.test/_autobyteus/backend/ws',
     agentCommunicationWebSocketBaseUrl: 'wss://apps.example.test/_autobyteus/agent',
   });
+});
+
+test('startup draws in the browser language first and the host language through failure, before disposal', async () => {
+  const screens = [];
+  let tag = 'en-GB';
+  let disposed = false;
+  let found;
+  const rootElement = { set innerHTML(html) { screens.push({ html, disposed }); } };
+  const handle = startApplicationWithDependencies({
+    rootElement,
+    onBootstrapped: ({ applicationClient }) => {
+      found = languageFor(applicationClient).current();
+      throw new Error('Failed <sample>');
+    },
+  }, {
+    startupWindow: { navigator: { language: 'zh' } },
+    provider: {
+      ...testProvider,
+      createLanguage: () => ({ current: () => tag, onChange: () => () => {}, dispose: () => { disposed = true; } }),
+      acquire: async () => { tag = 'zh-CN'; return runtimeBootstrap; },
+    },
+  });
+  await flush();
+  assert.equal(found, 'zh-CN');
+  assert.equal(screens.length, 4);
+  assert.match(screens[0].html, /正在查找应用宿主/);
+  assert.match(screens[1].html, /Preparing application/);
+  assert.match(screens[2].html, /正在启动应用/);
+  assert.match(screens[3].html, /应用启动失败/);
+  assert.match(screens[3].html, /Failed &lt;sample&gt;/);
+  assert.equal(screens[3].disposed, false);
+  assert.equal(disposed, true);
+  handle.dispose();
+});
+
+test('the browser language holds when the provider fails, and a standalone page can start in Chinese', async () => {
+  for (const fail of [true, false]) {
+    const screens = [];
+    const handle = startApplicationWithDependencies({
+      rootElement: { set innerHTML(html) { screens.push(html); } },
+      onBootstrapped() {},
+    }, {
+      startupWindow: { navigator: { language: 'zh-SG' } },
+      provider: {
+        ...testProvider,
+        createLanguage: () => {
+          if (fail) throw new Error('No host');
+          return createStandaloneLanguage({ navigator: { language: 'zh-SG' } });
+        },
+      },
+    });
+    await flush();
+    for (const html of screens) assert.match(html, /lang="zh-CN"/);
+    if (!fail) assert.match(screens[1], /正在准备应用/);
+    assert.match(screens.at(-1), fail ? /应用启动失败/ : /正在启动应用/);
+    handle.dispose();
+  }
 });

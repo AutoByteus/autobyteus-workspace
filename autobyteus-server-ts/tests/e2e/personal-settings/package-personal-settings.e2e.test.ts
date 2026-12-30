@@ -19,6 +19,7 @@ import { FIRST_TICK_DELAY_MS, TICK_INTERVAL_MS } from "../../../src/update-notif
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { headReadRepository, headReadResponse } from "../helpers/github-head-read-stub.js";
 import { IN_PROCESS_SERVER_HOOK_TIMEOUT_MS } from "../../helpers/os-latency-under-load.js";
+import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
 
 // Personal settings of package definitions at the real server boundary (autobyteus-95 stage 1): the Studio
 // HTTP/GraphQL server with the renderer's own GraphQL documents, the three definition services' effective reads
@@ -113,8 +114,8 @@ describe("Personal settings of package definitions at the real server boundary (
   const packageRow = async () => (await gql(docs.GET_AGENT_PACKAGES!)).agentPackages.find((row: Rec) => row.packageId === packageId);
   const notification = async () => (await gql(docs.GET_UPDATE_NOTIFICATIONS!)).updateNotifications.find((row: Rec) => row.kind === "AGENT_PACKAGE");
   const since = (mark: number) => requests.slice(mark).map((entry) => `${entry.method} ${entry.url} → ${entry.answered}`);
-  const until = async (check: () => Promise<boolean> | boolean, label: string, timeoutMs = 20_000) => {
-    const started = Date.now();
+  const until = async (check: () => Promise<boolean> | boolean, label: string) => {
+    const started = Date.now(), timeoutMs = 20_000;
     while (!(await check())) {
       if (Date.now() - started > timeoutMs) throw new Error(`${label}: not met within ${timeoutMs} ms`);
       await new Promise((resolve) => setTimeout(resolve, 25));
@@ -159,13 +160,14 @@ describe("Personal settings of package definitions at the real server boundary (
   const startServer = async () => {
     appConfigProvider.resetForTests();
     appConfigProvider.config.setCustomAppDataDir(dataDir);
+    vi.spyOn(AgentPackageService, "getInstance").mockReturnValue(new AgentPackageService()); // a new process has its own
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify; url = started.mainUrl;
   };
   const restart = async () => {
     await app?.close();
     app = undefined;
-    for (const owner of [AgentPackageService, SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) owner.resetInstance();
+    forgetProcessInstance(SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService);
     setGitHubRateLimitGateForTests(null);
     for (const key of SETTING_KEYS) delete process.env[key];
     await startServer();
@@ -221,7 +223,7 @@ describe("Personal settings of package definitions at the real server boundary (
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     setGitHubRateLimitGateForTests(null);
-    for (const owner of [AgentPackageService, SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) owner.resetInstance();
+    forgetProcessInstance(SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService);
     appConfigProvider.resetForTests();
     for (const [key, value] of savedEnv) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
     const dir = process.env.PERSONAL_SETTINGS_E2E_EVIDENCE_DIR;

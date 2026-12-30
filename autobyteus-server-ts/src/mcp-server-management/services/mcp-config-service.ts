@@ -34,8 +34,8 @@ const logger = {
   debug: (...args: unknown[]) => console.debug(...args),
 };
 
-export type McpConfigImportFailure = { server_id: string; reason: string };
-export type McpConfigImportResult = {
+type McpConfigImportFailure = { server_id: string; reason: string };
+type McpConfigImportResult = {
   imported_count: number;
   failed_count: number;
   failures: McpConfigImportFailure[];
@@ -141,10 +141,6 @@ export class McpConfigService {
       McpConfigService.instance = new McpConfigService();
     }
     return McpConfigService.instance;
-  }
-
-  static resetInstance(): void {
-    McpConfigService.instance = null;
   }
 
   private provider: CachedMcpServerConfigProvider;

@@ -1,0 +1,15 @@
+API-14 | Tue Dec 29 13:58:24 CET 2026 | 096d01cdf5 | Darwin arm64 Node v22.23.1 | E1
+cd autobyteus-web; env -i PATH=$PATH HOME=<isolated> TMPDIR=$TMPDIR node --input-type=module < ../tickets/in-progress/autobyteus-1005-five-red-tests/probes/settings-browser.mjs.txt
+Chrome 159.0.8154.113
+en OWNER_RUN_NETWORK_VISIBLE Visible on my private network, for a network you run yourself (AutoByteus VPN): only devices you added are on it. Defaults to on.
+en AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES Time the Model Router may take per request, in whole minutes (1–30). Default: 10. Set on Settings → Model Routing.
+zh-CN OWNER_RUN_NETWORK_VISIBLE 在我的私有网络中可见，适用于你自己运行的网络（AutoByteus VPN）：其中只有你添加的设备。默认开启。
+zh-CN AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES 模型路由器每个请求最多可用的时间，以整分钟计（1–30）。默认：10。在“设置 → 模型路由”中设置。
+4/4 visible, exact and in own row; no browser errors
+Browser closed
+Exit: 0
+Setup diagnostic from same command before setting production mode in Vite library build:
+Chrome 159.0.8154.113
+ReferenceError: process is not defined
+    at <anonymous>:9:21
+locator.waitFor: Timeout 8000ms exceeded.

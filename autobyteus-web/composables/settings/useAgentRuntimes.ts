@@ -216,11 +216,6 @@ export const useAgentRuntimes = (options: UseAgentRuntimesOptions = {}) => {
     update: (runtimeKind: string) => act(UpdateAgentRuntime, runtimeKind),
     switchChannel: (runtimeKind: string) => act(SwitchAgentRuntimeChannel, runtimeKind),
     accountActions,
-    signIn: async (runtimeKind: string) => {
-      const current = runtimes.value?.find(row => row.runtimeKind === runtimeKind)?.accounts.find(a => a.active)
-      return !!current && (await accountActions.signIn(runtimeKind, current.id)) === null
-    },
-    cancelSignIn: async (runtimeKind: string) => (await accountActions.end(runtimeKind)) === null,
   }
 }
 

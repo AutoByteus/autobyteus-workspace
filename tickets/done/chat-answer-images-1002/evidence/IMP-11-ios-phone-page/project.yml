@@ -1,0 +1,19 @@
+name: Phone1002
+options: { bundleIdPrefix: org.example.phone1002 }
+settings: { base: { CODE_SIGNING_ALLOWED: "NO", SWIFT_VERSION: "5.0", GENERATE_INFOPLIST_FILE: "NO" } }
+targets:
+  Phone:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [App.swift]
+    info: { path: App-Info.plist, properties: { UILaunchScreen: {}, NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } } }
+  PhoneUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [T.swift]
+    info: { path: Tests-Info.plist }
+    dependencies: [ { target: Phone } ]
+schemes:
+  Phone: { build: { targets: { Phone: all, PhoneUITests: [test] } }, test: { targets: [PhoneUITests] } }

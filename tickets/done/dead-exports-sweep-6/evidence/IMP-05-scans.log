@@ -1,0 +1,222 @@
+# IMP-05 | 66f697117b | 2026-12-30T03:38:05Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) bash <scratch>/scans.sh
+scanned: 40 source files (the touched ones and every file of the three folders)
+### scan-options
+files 40
+TESTS-ONLY PROP src/agent-definition/services/agent-definition-service.ts:100 registries | tests 1: tests/unit/agent-definition/agent-definition-service-processors.test.ts:54
+TESTS-ONLY PROP src/agent-definition/services/agent-definition-service.ts:102 visibility | tests 1: tests/unit/agent-definition/internal-agents.test.ts:91
+TESTS-ONLY PROP src/agent-packages/services/package-edit-capture.ts:92 appDataDir | tests 1: tests/unit/agent-packages/package-edit-capture.test.ts:56
+TESTS-ONLY PROP src/agent-packages/services/package-edit-capture.ts:93 logger | tests 1: tests/unit/agent-packages/package-edit-capture.test.ts:56
+NOBODY PROP src/application-packages/installers/application-package-archive-installer.ts:166 name | tests 0:
+TESTS-ONLY PROP src/skills/services/skill-service.ts:57 sourceStore | tests 3: tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts:182 tests/unit/skills/github/fixtures.ts:28 tests/unit/skills/github/source-lifecycle.test.ts:26
+TESTS-ONLY PROP src/skills/services/skill-service.ts:59 isRuntimeDefaultSkillFolder | tests 5: tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts:182 tests/unit/skills/github/fixtures.ts:29 tests/unit/agent-packages/agent-package-skill-name-validation.test.ts:85 tests/unit/skills/services/skill-catalog-agent-orgs.test.ts:33
+TESTS-ONLY PROP src/skills/services/skill-source-service.ts:20 config | tests 5: tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts:183 tests/unit/skills/github/fixtures.ts:46 tests/unit/skills/github/source-lifecycle.test.ts:147 tests/unit/skills/services/skill-catalog-one-per-name.test.ts:181
+TESTS-ONLY PROP src/skills/services/skill-source-service.ts:20 catalog | tests 5: tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts:183 tests/unit/skills/github/fixtures.ts:46 tests/unit/skills/github/source-lifecycle.test.ts:147 tests/unit/skills/services/skill-catalog-one-per-name.test.ts:181
+TESTS-ONLY PROP src/skills/services/skill-source-service.ts:20 store | tests 3: tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts:183 tests/unit/skills/github/fixtures.ts:46 tests/unit/skills/github/source-lifecycle.test.ts:147
+TESTS-ONLY PROP src/skills/services/skill-source-service.ts:21 client | tests 2: tests/unit/skills/github/fixtures.ts:46 tests/unit/skills/github/source-lifecycle.test.ts:148
+TESTS-ONLY PROP src/skills/services/skill-source-service.ts:22 repository | tests 2: tests/unit/skills/github/fixtures.ts:46 tests/unit/skills/github/source-lifecycle.test.ts:148
+TESTS-ONLY PROP src/skills/services/skill-source-service.ts:23 invalidateWorkspaces | tests 3: tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts:183 tests/unit/skills/github/fixtures.ts:46 tests/unit/skills/github/source-lifecycle.test.ts:148
+TESTS-ONLY PROP src/skills/services/skill-source-service.ts:24 updateSetting | tests 2: tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts:184 tests/unit/skills/github/fixtures.ts:47
+NOBODY PROP src/tool-list-updates/providers/seen-tool-names-store.ts:95 version | tests 0:
+NOBODY PROP src/tool-list-updates/providers/seen-tool-names-store.ts:95 toolNames | tests 0:
+TESTS-ONLY PROP src/update-notifications/services/update-automation-settings-service.ts:54 settings | tests 2: tests/unit/update-notifications/update-automation-settings-service.test.ts:22 tests/unit/update-notifications/update-automation-settings-service.test.ts:105
+TESTS-ONLY PROP src/update-notifications/services/update-automation-settings-service.ts:55 gate | tests 2: tests/unit/update-notifications/update-automation-settings-service.test.ts:23 tests/unit/update-notifications/update-automation-settings-service.test.ts:106
+TESTS-ONLY PROP src/update-notifications/services/update-automation-settings-service.ts:56 publish | tests 2: tests/unit/update-notifications/update-automation-settings-service.test.ts:24 tests/unit/update-notifications/update-automation-settings-service.test.ts:106
+TESTS-ONLY PROP src/update-notifications/services/update-checks-capability-service.ts:21 serverSettingsService | tests 2: tests/unit/update-notifications/update-checks-capability-service.test.ts:16 tests/unit/update-notifications/update-checks-capability-service.test.ts:23
+TESTS-ONLY PARAM src/application-packages/stores/application-package-root-settings-store.ts:45 serverSettingsService | tests 4: tests/unit/application-packages/application-package-root-settings-store.test.ts:32 tests/unit/application-packages/application-package-root-settings-store.test.ts:52 tests/unit/application-packages/application-package-root-settings-store.test.ts:74 tests/unit/application-packages/application-package-root-settings-store.test.ts:96
+TESTS-ONLY PARAM src/mcp-server-management/services/mcp-config-service.ts:157 secretFields | tests 5: tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts:150 tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts:325 tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts:341 tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts:876
+TESTS-ONLY PARAM src/services/media-storage-service.ts:58 config | tests 2: tests/integration/services/user-files/media-storage-service.integration.test.ts:28 tests/unit/services/user-files/media-storage-service.test.ts:22
+TESTS-ONLY PARAM src/skills/services/skill-source-service.ts:42 options | tests 5: tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts:183 tests/unit/skills/github/fixtures.ts:46 tests/unit/skills/github/source-lifecycle.test.ts:147 tests/unit/skills/services/skill-catalog-one-per-name.test.ts:181
+TESTS-ONLY PARAM src/update-notifications/services/update-automation-settings-service.ts:53 deps | tests 2: tests/unit/update-notifications/update-automation-settings-service.test.ts:21 tests/unit/update-notifications/update-automation-settings-service.test.ts:104
+TESTS-ONLY PARAM src/update-notifications/services/update-checks-capability-service.ts:21 deps | tests 2: tests/unit/update-notifications/update-checks-capability-service.test.ts:16 tests/unit/update-notifications/update-checks-capability-service.test.ts:23
+### scan-dead-members
+src/agent-definition/services/agent-definition-service.ts:39 name | name-level readers in src: 361 | writes:
+src/agent-definition/services/agent-definition-service.ts:39 isMandatory | name-level readers in src: 2 | writes:
+src/agent-definition/services/agent-definition-service.ts:41 getOrderedProcessorOptions | name-level readers in src: 2 | writes:
+src/agent-definition/services/agent-definition-service.ts:69 usingLastGood | name-level readers in src: 1 | writes:
+src/api/graphql/types/application-packages.ts:43 packageId | name-level readers in src: 23 | writes: src/api/graphql/types/application-packages.ts:121
+src/api/graphql/types/application-packages.ts:46 displayName | name-level readers in src: 60 | writes: src/api/graphql/types/application-packages.ts:122
+src/api/graphql/types/application-packages.ts:49 sourceKind | name-level readers in src: 14 | writes: src/api/graphql/types/application-packages.ts:123
+src/api/graphql/types/application-packages.ts:52 sourceSummary | name-level readers in src: 1 | writes: src/api/graphql/types/application-packages.ts:124
+src/api/graphql/types/application-packages.ts:56 fileName | name-level readers in src: 15 | writes: src/api/graphql/types/application-packages.ts:125
+src/api/graphql/types/application-packages.ts:59 applicationCount | name-level readers in src: 4 | writes: src/api/graphql/types/application-packages.ts:126
+src/api/graphql/types/application-packages.ts:62 isPlatformOwned | name-level readers in src: 4 | writes: src/api/graphql/types/application-packages.ts:127
+src/api/graphql/types/application-packages.ts:65 isRemovable | name-level readers in src: 6 | writes: src/api/graphql/types/application-packages.ts:128
+src/api/graphql/types/application-packages.ts:71 packageId | name-level readers in src: 23 | writes: src/api/graphql/types/application-packages.ts:134
+src/api/graphql/types/application-packages.ts:74 displayName | name-level readers in src: 60 | writes: src/api/graphql/types/application-packages.ts:135
+src/api/graphql/types/application-packages.ts:77 sourceKind | name-level readers in src: 14 | writes: src/api/graphql/types/application-packages.ts:136
+src/api/graphql/types/application-packages.ts:80 sourceSummary | name-level readers in src: 1 | writes: src/api/graphql/types/application-packages.ts:137
+src/api/graphql/types/application-packages.ts:83 rootPath | name-level readers in src: 49 | writes: src/api/graphql/types/application-packages.ts:138
+src/api/graphql/types/application-packages.ts:86 source | name-level readers in src: 91 | writes: src/api/graphql/types/application-packages.ts:139
+src/api/graphql/types/application-packages.ts:89 managedInstallPath | name-level readers in src: 8 | writes: src/api/graphql/types/application-packages.ts:140
+src/api/graphql/types/application-packages.ts:92 bundledSourceRootPath | name-level readers in src: 2 | writes: src/api/graphql/types/application-packages.ts:141
+src/api/graphql/types/application-packages.ts:95 applicationCount | name-level readers in src: 4 | writes: src/api/graphql/types/application-packages.ts:142
+src/api/graphql/types/application-packages.ts:98 isPlatformOwned | name-level readers in src: 4 | writes: src/api/graphql/types/application-packages.ts:143
+src/api/graphql/types/application-packages.ts:101 isRemovable | name-level readers in src: 6 | writes: src/api/graphql/types/application-packages.ts:144
+src/api/graphql/types/application-packages.ts:107 sourceKind | name-level readers in src: 14 | writes:
+src/api/graphql/types/application-packages.ts:159 applicationPackages | name-level readers in src: 0 | writes:
+src/api/graphql/types/application-packages.ts:166 applicationPackageDetails | name-level readers in src: 0 | writes:
+src/api/graphql/types/application-packages.ts:175 importApplicationPackage | name-level readers in src: 1 | writes:
+src/api/graphql/types/application-packages.ts:185 reloadApplicationPackage | name-level readers in src: 1 | writes:
+src/api/graphql/types/application-packages.ts:194 removeApplicationPackage | name-level readers in src: 1 | writes:
+src/application-packages/application-package-error.ts:17 packageId | name-level readers in src: 23 | writes: src/application-packages/services/application-package-command-service.ts:187
+src/application-packages/application-package-error.ts:17 name | name-level readers in src: 361 | writes: src/application-packages/services/application-package-command-service.ts:187
+src/application-packages/installers/application-package-archive-installer.ts:97 hadPrevious | name-level readers in src: 1 | writes: src/application-packages/installers/application-package-archive-installer.ts:110
+src/application-packages/listing/application-listing-entry.ts:14 name | name-level readers in src: 361 | writes: src/application-packages/listing/application-listing-entry.ts:68
+src/application-packages/listing/application-listing-entry.ts:14 description | name-level readers in src: 131 | writes: src/application-packages/listing/application-listing-entry.ts:68
+src/application-packages/listing/application-listing-service.ts:11 listingId | name-level readers in src: 4 | writes: src/application-packages/listing/application-listing-service.ts:144 src/application-packages/listing/application-listing-service.ts:163
+src/application-packages/listing/application-listing-service.ts:12 name | name-level readers in src: 361 | writes: src/application-packages/listing/application-listing-service.ts:145 src/application-packages/listing/application-listing-service.ts:164
+src/application-packages/listing/application-listing-service.ts:13 description | name-level readers in src: 131 | writes: src/application-packages/listing/application-listing-service.ts:146 src/application-packages/listing/application-listing-service.ts:165
+src/application-packages/listing/application-listing-service.ts:15 publisher | name-level readers in src: 11 | writes: src/application-packages/listing/application-listing-service.ts:147 src/application-packages/listing/application-listing-service.ts:166
+src/application-packages/listing/application-listing-service.ts:16 version | name-level readers in src: 39 | writes: src/application-packages/listing/application-listing-service.ts:148 src/application-packages/listing/application-listing-service.ts:167
+src/application-packages/listing/application-listing-service.ts:18 icon | name-level readers in src: 4 | writes: src/application-packages/listing/application-listing-service.ts:149 src/application-packages/listing/application-listing-service.ts:168
+src/application-packages/listing/application-listing-service.ts:20 needsNewerAutoByteus | name-level readers in src: 3 | writes: src/application-packages/listing/application-listing-service.ts:151 src/application-packages/listing/application-listing-service.ts:170
+src/application-packages/listing/application-listing-service.ts:21 madeForOlderAutoByteus | name-level readers in src: 0 | writes: src/application-packages/listing/application-listing-service.ts:152 src/application-packages/listing/application-listing-service.ts:171
+src/application-packages/listing/application-listing-service.ts:22 minimumAutoByteus | name-level readers in src: 2 | writes: src/application-packages/listing/application-listing-service.ts:153 src/application-packages/listing/application-listing-service.ts:172
+src/application-packages/listing/application-listing-service.ts:23 installedPackageId | name-level readers in src: 0 | writes: src/application-packages/listing/application-listing-service.ts:154 src/application-packages/listing/application-listing-service.ts:173
+src/application-packages/listing/application-listing-service.ts:24 installedVersion | name-level readers in src: 3 | writes: src/application-packages/listing/application-listing-service.ts:155 src/application-packages/listing/application-listing-service.ts:174
+src/application-packages/listing/application-listing-service.ts:25 updateAvailable | name-level readers in src: 2 | writes: src/application-packages/listing/application-listing-service.ts:156 src/application-packages/listing/application-listing-service.ts:175
+src/application-packages/listing/application-listing-service.ts:26 busy | name-level readers in src: 4 | writes: src/application-packages/listing/application-listing-service.ts:157 src/application-packages/listing/application-listing-service.ts:176
+src/application-packages/services/application-package-registry-service.ts:131 listingId | name-level readers in src: 4 | writes: src/application-packages/services/application-package-command-service.ts:212
+src/application-packages/services/application-package-registry-service.ts:132 rootPath | name-level readers in src: 49 | writes: src/application-packages/services/application-package-command-service.ts:212
+src/application-packages/services/application-package-registry-service.ts:133 name | name-level readers in src: 361 | writes: src/application-packages/services/application-package-command-service.ts:212
+src/application-packages/services/application-package-registry-service.ts:134 version | name-level readers in src: 39 | writes: src/application-packages/services/application-package-command-service.ts:212
+src/application-packages/services/application-package-registry-service.ts:140 applicationId | name-level readers in src: 86 | writes: src/application-packages/services/application-package-command-service.ts:192
+src/application-packages/services/application-package-registry-service.ts:141 rootPath | name-level readers in src: 49 | writes: src/application-packages/services/application-package-command-service.ts:192
+src/application-packages/services/application-package-registry-service.ts:142 fileName | name-level readers in src: 15 | writes: src/application-packages/services/application-package-command-service.ts:192
+src/application-packages/types.ts:49 updatedAt | name-level readers in src: 31 | writes: src/application-packages/stores/application-package-registry-store.ts:92 src/application-packages/stores/application-package-registry-store.ts:115 src/application-packages/stores/application-package-registry-store.ts:135 src/application-packages/stores/application-package-registry-store.ts:168
+src/mcp-server-management/services/mcp-config-service.ts:394 serverId | name-level readers in src: 6 | writes: src/mcp-server-management/services/mcp-config-service.ts:402
+src/mcp-server-management/services/mcp-config-service.ts:394 reason | name-level readers in src: 158 | writes: src/mcp-server-management/services/mcp-config-service.ts:402
+src/services/media-storage-service.ts:94 files | name-level readers in src: 47 | writes: src/services/media-storage-service.ts:139
+src/services/media-storage-service.ts:95 filename | name-level readers in src: 6 | writes:
+src/services/media-storage-service.ts:95 category | name-level readers in src: 24 | writes:
+src/services/media-storage-service.ts:95 url | name-level readers in src: 65 | writes:
+src/services/media-storage-service.ts:95 createdAt | name-level readers in src: 87 | writes:
+src/services/media-storage-service.ts:95 pagination | name-level readers in src: 0 | writes: src/services/media-storage-service.ts:140
+src/services/media-storage-service.ts:96 currentPage | name-level readers in src: 0 | writes: src/services/media-storage-service.ts:141
+src/services/media-storage-service.ts:96 totalPages | name-level readers in src: 0 | writes: src/services/media-storage-service.ts:142
+src/services/media-storage-service.ts:96 totalFiles | name-level readers in src: 0 | writes: src/services/media-storage-service.ts:143
+src/services/media-storage-service.ts:96 limit | name-level readers in src: 16 | writes: src/services/media-storage-service.ts:144
+src/services/media-storage-service.ts:99 filename | name-level readers in src: 6 | writes: src/services/media-storage-service.ts:119
+src/services/media-storage-service.ts:99 category | name-level readers in src: 24 | writes: src/services/media-storage-service.ts:120
+src/services/media-storage-service.ts:99 url | name-level readers in src: 65 | writes: src/services/media-storage-service.ts:121
+src/skills/services/skill-service.ts:48 getAdditionalAgentPackageRoots | name-level readers in src: 4 | writes:
+src/skills/services/skill-service.ts:50 getAgentOrgsDir | name-level readers in src: 7 | writes:
+src/update-notifications/domain/update-notification.ts:42 sourceId | name-level readers in src: 11 | writes:
+src/update-notifications/domain/update-notification.ts:43 name | name-level readers in src: 361 | writes:
+src/update-notifications/domain/update-notification.ts:45 repositoryUrl | name-level readers in src: 4 | writes:
+src/update-notifications/domain/update-notification.ts:47 defaultBranch | name-level readers in src: 9 | writes:
+src/update-notifications/domain/update-notification.ts:48 installedRevision | name-level readers in src: 8 | writes:
+src/update-notifications/domain/update-notification.ts:49 latestRevision | name-level readers in src: 12 | writes:
+src/update-notifications/domain/update-notification.ts:50 foundAt | name-level readers in src: 2 | writes:
+src/update-notifications/domain/update-notification.ts:51 read | name-level readers in src: 127 | writes:
+src/update-notifications/domain/update-notification.ts:53 handledRevision | name-level readers in src: 3 | writes:
+src/update-notifications/domain/update-notification.ts:54 handledAt | name-level readers in src: 2 | writes:
+src/update-notifications/domain/update-notification.ts:56 outcomeReason | name-level readers in src: 5 | writes:
+src/update-notifications/domain/update-notification.ts:57 outcomeAt | name-level readers in src: 3 | writes:
+src/update-notifications/domain/update-notification.ts:70 lastCheckedAt | name-level readers in src: 2 | writes: src/update-notifications/services/runtime-update-source.ts:21
+src/update-notifications/services/update-checks-capability-service.ts:7 settingKey | name-level readers in src: 2 | writes: src/update-notifications/services/update-checks-capability-service.ts:30 src/update-notifications/services/update-checks-capability-service.ts:31 src/update-notifications/services/update-checks-capability-service.ts:36
+### scan-one-value-args
+files 2275 touched 40 called signatures 408
+ARG src/mcp-server-management/services/mcp-config-service.ts:157 McpConfigService secretFields OMIT calls 1
+OPT src/skills/services/skill-service.ts:87 SkillService options.sourceStore OMIT calls 2
+OPT src/skills/services/skill-service.ts:87 SkillService options.isRuntimeDefaultSkillFolder OMIT calls 2
+ARG src/application-packages/stores/application-package-root-settings-store.ts:9 get key "AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS" calls 2
+ARG src/application-packages/stores/application-package-root-settings-store.ts:9 get defaultValue "" calls 2
+ALWAYS src/application-packages/stores/application-package-root-settings-store.ts:9 get defaultValue optional, every call supplies it; calls 2
+ARG src/application-packages/stores/application-package-root-settings-store.ts:13 updateSetting key "AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS" calls 1
+ARG src/application-packages/stores/application-package-root-settings-store.ts:45 ApplicationPackageRootSettingsStore serverSettingsService OMIT calls 2
+OPT src/agent-definition/services/agent-definition-service.ts:142 AgentDefinitionService options.registries OMIT calls 2
+OPT src/agent-definition/services/agent-definition-service.ts:142 AgentDefinitionService options.visibility OMIT calls 2
+ARG src/skills/services/skill-source-service.ts:42 SkillSourceService options OMIT calls 1
+ARG src/skills/services/skill-service.ts:52 get key "AUTOBYTEUS_SKILLS_PATHS" calls 1
+ARG src/skills/services/skill-service.ts:52 get defaultValue "" calls 1
+ALWAYS src/skills/services/skill-service.ts:52 get defaultValue optional, every call supplies it; calls 1
+ALWAYS src/skills/services/skill-source-service.ts:184 checkSources sourceIds optional, every call supplies it; calls 1
+ARG src/skills/services/skill-source-service.ts:24 updateSetting key "AUTOBYTEUS_SKILLS_PATHS" calls 1
+ARG src/services/media-storage-service.ts:58 MediaStorageService config OMIT calls 2
+ALWAYS src/skills/services/skill-service.ts:345 updateSkill description optional, every call supplies it; calls 1
+ALWAYS src/skills/services/skill-service.ts:345 updateSkill content optional, every call supplies it; calls 1
+ALWAYS src/skills/services/skill-source-service.ts:180 checkGitHubSkillSourceUpdates sourceIds optional, every call supplies it; calls 2
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.role optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.category optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.avatarUrl optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.toolNames optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.inputProcessorNames optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.llmResponseProcessorNames optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.toolExecutionResultProcessorNames optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.toolInvocationPreprocessorNames optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.lifecycleProcessorNames optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.skillNames optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.skillScope optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.extensionIds optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.defaultLaunchConfig optional, every call supplies it; calls 1
+OPT src/agent-packages/services/package-edit-capture.ts:89 PackageEditCapture deps.appDataDir OMIT calls 1
+OPT src/agent-packages/services/package-edit-capture.ts:89 PackageEditCapture deps.logger OMIT calls 1
+ARG src/update-notifications/services/update-checks-capability-service.ts:21 UpdateChecksCapabilityService deps OMIT calls 1
+ARG src/update-notifications/services/update-automation-settings-service.ts:53 UpdateAutomationSettingsService deps OMIT calls 1
+ARG src/tool-list-updates/services/tool-list-update-service.ts:97 settleTracking tracked null calls 1
+### scan-impossible-conditions
+strict true uncheckedIndexed true
+ONEVAL src/application-packages/listing/application-listing-service.ts:108 action !== "reinstall"
+TRUTHY src/application-packages/stores/application-package-registry-store.ts:65 row
+OPTCHAIN src/application-packages/stores/application-package-registry-store.ts:70 row?.packageId
+OPTCHAIN src/application-packages/stores/application-package-registry-store.ts:70 row?.sourceKind
+OPTCHAIN src/mcp-server-management/services/mcp-config-service.ts:428 data?.mcpServers
+ONEVAL src/update-notifications/services/update-notification-service.ts:124 result === "not_applied"
+### scan-unread-literals (LIT and RET lines)
+files 2275 touched 40
+LIT src/agent-packages/services/package-edit-capture.ts:58 toolNames ConditionalExpression
+LIT src/application-packages/listing/application-listing-entry.ts:48 manifestVersion VariableDeclaration
+LIT src/application-packages/listing/application-listing-entry.ts:49 frontendSdkContractVersion VariableDeclaration
+LIT src/application-packages/listing/application-listing-entry.ts:50 backendDefinitionContractVersion VariableDeclaration
+LIT src/application-packages/stores/application-package-registry-store.ts:31 packageId VariableDeclaration
+LIT src/application-packages/stores/application-package-registry-store.ts:32 rootPath VariableDeclaration
+LIT src/application-packages/stores/application-package-registry-store.ts:33 createdAt VariableDeclaration
+LIT src/application-packages/stores/application-package-registry-store.ts:34 updatedAt VariableDeclaration
+LIT src/mcp-server-management/services/mcp-config-service.ts:69 serverId VariableDeclaration
+LIT src/mcp-server-management/services/mcp-config-service.ts:69 enabled VariableDeclaration
+LIT src/mcp-server-management/services/mcp-config-service.ts:69 toolNamePrefix VariableDeclaration
+LIT src/mcp-server-management/services/mcp-config-service.ts:102 field ArrayLiteralExpression
+LIT src/mcp-server-management/services/mcp-config-service.ts:102 value ArrayLiteralExpression
+LIT src/mcp-server-management/services/mcp-config-service.ts:120 serverId VariableDeclaration
+LIT src/mcp-server-management/services/mcp-config-service.ts:120 enabled VariableDeclaration
+LIT src/mcp-server-management/services/mcp-config-service.ts:120 toolNamePrefix VariableDeclaration
+LIT src/mcp-server-management/services/mcp-config-service.ts:442 server_id ConditionalExpression
+LIT src/services/media-storage-service.ts:68 images BinaryExpression
+LIT src/services/media-storage-service.ts:69 audio BinaryExpression
+LIT src/services/media-storage-service.ts:70 video BinaryExpression
+LIT src/services/media-storage-service.ts:71 documents BinaryExpression
+LIT src/services/media-storage-service.ts:72 others BinaryExpression
+LIT src/services/media-storage-service.ts:89 texts VariableDeclaration
+LIT src/services/media-storage-service.ts:154 ingested_context VariableDeclaration
+LIT src/skills/services/skill-service.ts:465 loader ReturnStatement
+LIT src/skills/services/skill-service.ts:466 isReadonlyPath ReturnStatement
+LIT src/skills/services/skill-service.ts:467 logger ReturnStatement
+LIT src/standalone-application-host/services/standalone-application-selection-service.ts:37 applications ReturnStatement
+LIT src/standalone-application-host/services/standalone-application-selection-service.ts:40 diagnostics ReturnStatement
+LIT src/tool-list-updates/providers/seen-tool-names-store.ts:72 version CallExpression
+LIT src/tool-list-updates/providers/seen-tool-names-store.ts:72 toolNames CallExpression
+LIT src/tool-list-updates/services/tool-list-update-notice-builder.ts:29 sender_id NewExpression
+LIT src/tool-list-updates/services/tool-list-update-service.ts:312 runId VariableDeclaration
+LIT src/tool-list-updates/services/tool-list-update-service.ts:312 memoryDir VariableDeclaration
+LIT src/update-notifications/services/update-notification-records.ts:23 outcome AsExpression
+LIT src/update-notifications/services/update-notification-records.ts:23 outcomeReason AsExpression
+LIT src/update-notifications/services/update-notification-records.ts:23 outcomeAt AsExpression
+### scan-exports (imports-only references)
+src/agent-packages/services/package-edit-capture.ts KEPT_BACKUPS | imports only: none
+src/api/graphql/types/application-packages.ts ApplicationPackage | imports only: none
+src/api/graphql/types/application-packages.ts ApplicationPackageDetails | imports only: none
+src/api/graphql/types/application-packages.ts ImportApplicationPackageInput | imports only: none
+src/application-packages/listing/application-listing-entry.ts ApplicationListingEntryError | imports only: none
+src/application-packages/listing/application-listing-entry.ts APPLICATION_LISTING_ICON_MAX_LENGTH | imports only: none
+src/application-packages/listing/application-listing-source.ts APPLICATIONS_LISTING_URL | imports only: none
+src/application-packages/listing/application-listing-source.ts APPLICATIONS_LISTING_PUBLIC_KEY_PEM | imports only: none
+src/tool-list-updates/providers/seen-tool-names-store.ts SEEN_TOOL_NAMES_FILE_NAME | imports only: none
+src/tool-list-updates/services/tool-list-update-notice-builder.ts TOOL_LIST_UPDATE_NOTICE_HEADER | imports only: none
+src/update-notifications/changes/update-notification-change-messages.ts UpdateNotificationChangeMessageSchema | imports only: none
+src/update-notifications/changes/update-notification-change-messages.ts resetUpdateNotificationChangeHubForTests | imports only: none
+src/update-notifications/services/update-check-scheduler.ts FIRST_TICK_DELAY_MS | imports only: none
+src/update-notifications/services/update-check-scheduler.ts TICK_INTERVAL_MS | imports only: none
+exports checked: 107
+# exit 0

@@ -1,0 +1,7 @@
+API-03b | 30fefe22f8 | Wed Dec 30 05:17:30 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+pnpm -C autobyteus-ts exec vitest run tests/unit/others --maxWorkers=1 && pnpm test:native-input-history
+exit 1
+ Test Files  2 passed (2)
+Error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+ Test Files  1 failed (1)
+      Tests  4 passed (4)

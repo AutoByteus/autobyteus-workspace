@@ -1,0 +1,15 @@
+Trial of evidence/SD-02-trial.patch on 1afe212b18, 2026-12-29
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 19.5s
+[typecheck] server tests (tsconfig.tests.json): 712 errors, exit 2, 63.5s
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS
+
+ Test Files  30 passed (30)
+      Tests  404 passed | 3 skipped (407)
+   Start at  17:54:07
+   Duration  48.86s (transform 5.51s, setup 2.43s, import 29.15s, tests 12.10s, environment 2ms)
+
+module cycles:
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding

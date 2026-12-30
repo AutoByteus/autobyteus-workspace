@@ -1,0 +1,37 @@
+# Case: API-08
+# Command: 25 further paired runs; before them 3 solo runs per side and 6 paired runs
+# Commit: 272d0f9ca7 (built dist); base = f32d3d37a1 src compiled into a copy of dist, bind-mounted over dist
+# Environment: Linux aarch64, Node v22.23.5, uid 0, env -i with scratch HOME and TMPDIR under /var/tmp/api159
+# Date: 2026-12-29T23:10Z (file written)
+
+One base-side run crashed once, in the probe's own read of the install folder (case 6, win32 | tar.exe absent | replace and commit):
+  Error: ENOENT: no such file or directory, scandir '.../tests/.tmp/api159-tar-base-tar/case-6/agent-packages/github/p159-owner__p159-repo'
+      at Object.readdirSync (node:fs)  at walk (tar-probe.mjs)  at contents (tar-probe.mjs)
+The read followed an existsSync that had just returned true. The folder is on the host-shared mount (df: fakeowner).
+Cause not established. Not seen again in 34 further base runs (3 solo, 6 paired, 25 paired) or in any head run.
+
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 2s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical
+== tar-probe tar: head exit=0 base exit=0 1s; lines head=42 base=42; diff=identical

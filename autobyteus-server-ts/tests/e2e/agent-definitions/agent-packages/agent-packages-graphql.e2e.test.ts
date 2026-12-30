@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import { archiveReadRevision, headReadRepository, headReadResponse } from "../../helpers/github-head-read-stub.js";
+import { archiveReadRevision, githubArchiveResponse, headReadRepository, headReadResponse } from "../../helpers/github-head-read-stub.js";
 import { UNUSED_GITHUB_CLIENT } from "../../../helpers/unused-github-client.js";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -19,6 +19,7 @@ import { GitHubRepositoryClient } from "../../../../src/integrations/github/gith
 import { AgentPackageService } from "../../../../src/agent-packages/services/agent-package-service.js";
 import { AgentPackageRegistryStore } from "../../../../src/agent-packages/stores/agent-package-registry-store.js";
 import { AgentPackageRootSettingsStore } from "../../../../src/agent-packages/stores/agent-package-root-settings-store.js";
+import type { ManagedGitHubInstallResult } from "../../../../src/agent-packages/types.js";
 import type { GitHubRepositorySource } from "../../../../src/integrations/github/types.js";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
 import { buildGitHubPackageId } from "../../../../src/agent-packages/utils/package-root-summary.js";
@@ -139,6 +140,7 @@ const createTestRootSettingsStore = (defaultRoot: string): AgentPackageRootSetti
   new AgentPackageRootSettingsStore(
     {
       getAppDataDir: () => defaultRoot,
+      getAppRootDir: () => path.join(defaultRoot, "app-root"),
       getRegisteredAgentPackageRoots: () => parseAdditionalRoots(),
       get: (key: string, defaultValue?: string) =>
         process.env[key] ?? defaultValue,
@@ -160,6 +162,11 @@ const createTestRegistryStore = (registryRoot: string): AgentPackageRegistryStor
     getAppDataDir: () => registryRoot,
   });
 
+/** The package service the resolvers use, over this test's stores and GitHub. */
+const usePackageService = (dependencies: ConstructorParameters<typeof AgentPackageService>[0]): void => {
+  vi.spyOn(AgentPackageService, "getInstance").mockReturnValue(new AgentPackageService(dependencies));
+};
+
 type RevisionBackedGitHubInput = {
   dataRoot: string;
   owner: string;
@@ -171,8 +178,8 @@ type RevisionBackedGitHubInput = {
 
 /**
  * The controlled GitHub answers (repository metadata and branch head for imports; the git head read for checks and
- * updates; the archive download, whose body is the revision the extraction fake reads) behind the one GitHub client
- * the installer and the service share.
+ * updates; the archive download of the revision's fixture package) behind the one GitHub client the installer and the
+ * service share.
  */
 const createRevisionBackedGitHubFetch = (input: RevisionBackedGitHubInput): typeof fetch => {
   const defaultBranch = input.defaultBranch ?? "main";
@@ -189,7 +196,9 @@ const createRevisionBackedGitHubFetch = (input: RevisionBackedGitHubInput): type
 
     const archiveRevision = archiveReadRevision(requestUrl);
     if (archiveRevision) {
-      return new Response(archiveRevision, { status: 200 });
+      const fixtureRoot = input.fixtureRootsByRevision[archiveRevision];
+      if (!fixtureRoot) throw new Error(`No test fixture package exists for revision ${archiveRevision}.`);
+      return githubArchiveResponse(fixtureRoot, `${input.repo}-${archiveRevision}`);
     }
 
     if (requestUrl.includes("/branches/")) {
@@ -231,18 +240,6 @@ const createRevisionBackedGitHubInstaller = (
     config: {
       getAppDataDir: () => input.dataRoot,
     },
-    extractArchiveImpl: async (archivePath, outputDir) => {
-      const revision = (await fs.readFile(archivePath, "utf-8")).trim();
-      const fixtureRoot = input.fixtureRootsByRevision[revision];
-      if (!fixtureRoot) {
-        throw new Error(`No test fixture package exists for revision ${revision}.`);
-      }
-
-      await fs.mkdir(outputDir, { recursive: true });
-      await fs.cp(fixtureRoot, path.join(outputDir, `${input.repo}-${revision}`), {
-        recursive: true,
-      });
-    },
   });
 
 /**
@@ -271,7 +268,7 @@ describe("Agent packages GraphQL e2e", () => {
     appConfigProvider.initialize({ appDataDir: suiteRoot });
     resetProcessAgentPackageDefinitionsForTests();
     const agents = AgentDefinitionService.getInstance();
-    const teams = AgentTeamDefinitionService.getInstance({ agentDefinitionService: agents });
+    const teams = AgentTeamDefinitionService.getInstance();
     const orgs = new AgentOrgDefinitionService(undefined, agents, teams);
     // Exercise the same concrete source/admission authorities as the host composition,
     // scoped to this owned root and the package roots changed by these transactions.
@@ -307,7 +304,6 @@ describe("Agent packages GraphQL e2e", () => {
     cleanupPaths.clear();
 
     process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = "";
-    AgentPackageService.resetInstance();
     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
   });
 
@@ -342,7 +338,7 @@ describe("Agent packages GraphQL e2e", () => {
     cleanupPaths.add(registryRoot);
     cleanupPaths.add(externalRoot);
 
-    AgentPackageService.getInstance({
+    usePackageService({
       rootSettingsStore: createTestRootSettingsStore(defaultRoot),
       registryStore: createTestRegistryStore(registryRoot),
     });
@@ -542,7 +538,7 @@ describe("Agent packages GraphQL e2e", () => {
     cleanupPaths.add(registryRoot);
     cleanupPaths.add(externalRoot);
 
-    AgentPackageService.getInstance({
+    usePackageService({
       rootSettingsStore: createTestRootSettingsStore(defaultRoot),
       registryStore: createTestRegistryStore(registryRoot),
     });
@@ -675,11 +671,7 @@ describe("Agent packages GraphQL e2e", () => {
         return path.join(managedBase, "agent-packages", "github", installKey);
       }
 
-      override async installPackage(source: GitHubRepositorySource): Promise<{
-        rootPath: string;
-        managedInstallPath: string;
-        canonicalSourceUrl: string;
-      }> {
+      override async installPackage(source: GitHubRepositorySource): Promise<ManagedGitHubInstallResult> {
         const installDir = this.getManagedInstallDir(source.installKey);
         await writeAgentDefinition(installDir, `github-agent-${unique}`, {
           name: "GitHub Agent",
@@ -698,11 +690,13 @@ describe("Agent packages GraphQL e2e", () => {
           rootPath: installDir,
           managedInstallPath: installDir,
           canonicalSourceUrl: source.canonicalUrl,
+          defaultBranch: "main",
+          installedRevision: "installed-sha",
         };
       }
     }
 
-    AgentPackageService.getInstance({
+    usePackageService({
       rootSettingsStore: createTestRootSettingsStore(defaultRoot),
       registryStore: createTestRegistryStore(registryRoot),
       installer: new MockGitHubInstaller({ githubClient: UNUSED_GITHUB_CLIENT }),
@@ -760,12 +754,11 @@ describe("Agent packages GraphQL e2e", () => {
       path.join("agent-packages", "github", `autobyteus__mock-agent-package-${unique}`),
     );
     expect(managedPackage?.updateInfo).toMatchObject({
-      status: "UNKNOWN",
+      status: "UP_TO_DATE",
       canCheck: true,
-      canUpdate: true,
+      canUpdate: false,
       canReload: false,
     });
-    expect(managedPackage?.updateInfo.message).toContain("Update to latest");
 
     const duplicateImport = await runGraphql(
       `
@@ -853,7 +846,7 @@ describe("Agent packages GraphQL e2e", () => {
       memberRef: newAgentId,
     });
 
-    AgentPackageService.getInstance({
+    usePackageService({
       rootSettingsStore: createTestRootSettingsStore(defaultRoot),
       registryStore: createTestRegistryStore(registryRoot),
       ...createRevisionBackedGitHubDependencies({
@@ -1083,7 +1076,7 @@ describe("Agent packages GraphQL e2e", () => {
     );
     process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = legacyInstallDir;
 
-    AgentPackageService.getInstance({
+    usePackageService({
       rootSettingsStore: createTestRootSettingsStore(defaultRoot),
       registryStore,
       ...createRevisionBackedGitHubDependencies({
@@ -1206,7 +1199,7 @@ describe("Agent packages GraphQL e2e", () => {
       instructions: "new rollback instructions",
     });
 
-    AgentPackageService.getInstance({
+    usePackageService({
       rootSettingsStore: createTestRootSettingsStore(defaultRoot),
       registryStore: createTestRegistryStore(registryRoot),
       ...createRevisionBackedGitHubDependencies({
@@ -1329,7 +1322,7 @@ describe("Agent packages GraphQL e2e", () => {
     cleanupPaths.add(registryRoot);
     cleanupPaths.add(dataRoot);
 
-    AgentPackageService.getInstance({
+    usePackageService({
       rootSettingsStore: createTestRootSettingsStore(defaultRoot),
       registryStore: createTestRegistryStore(registryRoot),
       installer: new GitHubAgentPackageInstaller({
@@ -1384,11 +1377,7 @@ describe("Agent packages GraphQL e2e", () => {
         return path.join(invalidManagedBase, "agent-packages", "github", installKey);
       }
 
-      override async installPackage(source: GitHubRepositorySource): Promise<{
-        rootPath: string;
-        managedInstallPath: string;
-        canonicalSourceUrl: string;
-      }> {
+      override async installPackage(source: GitHubRepositorySource): Promise<ManagedGitHubInstallResult> {
         const installDir = this.getManagedInstallDir(source.installKey);
         await fs.mkdir(installDir, { recursive: true });
         await fs.writeFile(path.join(installDir, "README.md"), "not a package", "utf-8");
@@ -1396,11 +1385,13 @@ describe("Agent packages GraphQL e2e", () => {
           rootPath: installDir,
           managedInstallPath: installDir,
           canonicalSourceUrl: source.canonicalUrl,
+          defaultBranch: "main",
+          installedRevision: "installed-sha",
         };
       }
     }
 
-    AgentPackageService.getInstance({
+    usePackageService({
       rootSettingsStore: createTestRootSettingsStore(defaultRoot),
       registryStore: createTestRegistryStore(registryRoot),
       installer: new InvalidGitHubInstaller({ githubClient: UNUSED_GITHUB_CLIENT }),

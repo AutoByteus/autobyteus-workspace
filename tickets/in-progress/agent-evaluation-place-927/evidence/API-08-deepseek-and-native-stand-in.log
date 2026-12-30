@@ -1,0 +1,19 @@
+Case: API-08
+Command: env -i ... node probes/api-e2e/deepseek.mjs (preload redirect-deepseek.mjs; invented key)
+Commit: bc1bc37d51 (source as 6d5ade92b9; uncommitted: this round's tests and ticket files)
+Environment: macOS 25.6.0 arm64, Node v22.23.1, dsh 0.4.0-rc.2
+Date: 2026-12-29 23:05:49 CET
+---
+   2.3s PASS an invented DeepSeek key is added to the node 201
+   4.4s PASS the instance starts with no key refused 
+   4.4s PASS autobyteus is ready in the instance null
+   4.5s autobyteus models in the instance: deepseek-v4-flash deepseek-v4-pro | chosen deepseek-v4-flash
+   4.6s PASS autobyteus: a run in the instance reaches the stand-in with exactly the copied key [{"path":"/chat/completions","key":"the copied key"}]
+   4.6s PASS autobyteus: the turn completes with the stand-in's answer {"end":"TURN_COMPLETED","text":"ok","error":null}
+   4.7s PASS deepseek_harness is ready in the instance null
+   6.3s deepseek_harness models in the instance: deepseek-v4-flash deepseek-v4-pro deepseek-flash | chosen deepseek-v4-flash
+   7.3s PASS deepseek_harness: a run in the instance reaches the stand-in with exactly the copied key [{"path":"/anthropic/v1/messages","key":"the copied key"}]
+   7.3s PASS deepseek_harness: the turn completes with the stand-in's answer {"end":"TURN_COMPLETED","text":"ok","error":null}
+   7.3s PASS nothing reached the stand-in that the script does not cover []
+   9.3s PASS the instance stops 
+   9.4s all 10 checks passed | test folder /private/tmp/api927/deepseek-II20gx

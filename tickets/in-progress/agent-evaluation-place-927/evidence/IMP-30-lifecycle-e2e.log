@@ -1,0 +1,14 @@
+Check: IMP-30
+Command: vitest run tests/e2e/evaluation-instances on the built server (env -i, 1 worker)
+Commit: 556e7b04d2 (dirty: 0 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-30 05:57:24 CET
+Full log: /private/tmp/927-ir3.Y3K0cD/e2e-055043.log
+---
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts (4 tests) 140129ms
+     ✓ EVI-1 gives the instance every key in use, runs a tested agent with it, and removes it at the stop  3604ms
+     ✓ EVI-2 removes the instance of a conversation that was stopped  116287ms
+     ✓ EVI-3 leaves no instance running after the node is killed, deletes its folder at the next start and goes on  6979ms
+     ✓ EVI-4 hands the instance the keys of the node that shares them, and names them when that node is off  10997ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)

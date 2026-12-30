@@ -1,0 +1,68 @@
+API-08 2026-12-29 2e7cb2be98 macOS arm64 Node v22.23.1 pnpm 10.28.2
+isolated pnpm -C autobyteus-web test:e2e:mobile-shell --browser-executable=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --output-dir=$D/phone --cases=MSP-1029-1,MSP-1003-1,MSP-39-1
+20:27  up 4 days,  2:10, 8 users, load averages: 35.26 40.01 40.74
+2026-12-29T19:27:17.445Z Chrome (same executable as 07) Pass 3 cases 2026-12-29T19:28:18.152Z
+Passed: MSP-39-1, MSP-1003-1, MSP-1029-1
+Counts {"errors":2,"cleanup":{"frontendExited":true,"serversLeft":0,"rootRemoved":true},"summary":{"cases":{"MSP-39-1":"Pass","MSP-1003-1":"Pass","MSP-1029-1":"Pass"},"unknownBrowserErrors":0}}
+MSP-1003-1 {
+  "result": "Pass",
+  "seconds": 5.3,
+  "browser": "en-US",
+  "lang": "zh-CN",
+  "text": "你的花圃",
+  "history": [
+    {
+      "tag": "zh-CN",
+      "heading": "你的花圃"
+    }
+  ]
+}
+MSP-1029-1 {
+  "result": "Pass",
+  "seconds": 5.4,
+  "browser": "en-US",
+  "lang": "zh-CN",
+  "text": "你的花圃",
+  "history": [
+    {
+      "tag": "zh-CN",
+      "heading": "你的花圃"
+    }
+  ],
+  "placeholder": "给智能体发消息",
+  "panel": "与 Fern 对话"
+}
+API-08 2026-12-29 5356e222f5 macOS arm64 Node v22.23.1 pnpm 10.28.2
+isolated pnpm -C autobyteus-web test:e2e:mobile-shell --browser-executable=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --output-dir=$D/phone2 --cases=MSP-1029-1,MSP-1003-1
+20:34  up 4 days,  2:17, 8 users, load averages: 19.25 26.69 34.08
+2026-12-29T19:34:28.045Z Chrome (same executable as 07) Pass 2 cases 2026-12-29T19:35:26.408Z
+Passed: MSP-1003-1, MSP-1029-1
+Counts {"errors":0,"cleanup":{"frontendExited":true,"serversLeft":0,"rootRemoved":true},"summary":{"cases":{"MSP-1003-1":"Pass","MSP-1029-1":"Pass"},"unknownBrowserErrors":0}}
+MSP-1003-1 {
+  "result": "Pass",
+  "seconds": 10.5,
+  "browser": "en-US",
+  "lang": "zh-CN",
+  "text": "你的花圃",
+  "history": [
+    {
+      "tag": "zh-CN",
+      "heading": "你的花圃"
+    }
+  ]
+}
+MSP-1029-1 {
+  "result": "Pass",
+  "seconds": 6.6,
+  "browser": "en-US",
+  "lang": "zh-CN",
+  "text": "你的花圃",
+  "history": [
+    {
+      "tag": "zh-CN",
+      "heading": "你的花圃"
+    }
+  ],
+  "placeholder": "给智能体发消息",
+  "panel": "与 Fern 对话"
+}

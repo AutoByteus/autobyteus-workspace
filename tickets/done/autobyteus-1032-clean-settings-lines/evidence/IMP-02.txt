@@ -1,0 +1,7 @@
+IMP-02 | a8daa911f2a0c347709e050a7bcd58609e4cb095 | macOS 26.7.5, arm64, Node v22.23.1, pnpm 10.28.2 | 2026-12-30 05:00:43 UTC
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-execution/backends/codex/codex-app-server-model-normalizer.test.ts tests/unit/agent-tools/agent-runtimes/runtime-availability/list-available-agent-runtimes-tool.test.ts tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts tests/unit/llm-management/model-metadata-provisioning-service.test.ts tests/unit/llm-management/run-model-selection-service.test.ts --no-watch
+Output excerpt:
+ Test Files  5 passed (5)
+      Tests  90 passed (90)
+   Duration  15.77s (transform 5.16s, setup 488ms, import 10.60s, tests 2.17s, environment 0ms)
+exit 0

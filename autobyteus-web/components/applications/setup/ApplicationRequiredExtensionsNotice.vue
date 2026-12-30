@@ -34,7 +34,7 @@ import { useLocalization } from '~/composables/useLocalization'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { buildRequiredExtensionsNotice } from '~/utils/application/applicationRequiredExtensionsNotice'
 
-/** The words of "Check again", as the readiness notice says them. */
+/** The setup panel's words, "Check again" among them. */
 const KEY = 'applications.components.applications.ApplicationSetup'
 
 /**

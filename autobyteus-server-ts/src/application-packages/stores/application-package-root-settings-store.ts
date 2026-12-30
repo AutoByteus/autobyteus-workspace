@@ -1,12 +1,11 @@
 import path from "node:path";
-import { appConfigProvider } from "../../config/app-config-provider.js";
 import { resolveBundledApplicationResourceRoot } from "../../application-bundles/utils/bundled-application-resource-root.js";
 import { getServerSettingsService } from "../../services/server-settings-service.js";
 import { getManagedBuiltInApplicationPackageRoot } from "../utils/managed-built-in-application-package-root.js";
 
 type AppConfigLike = {
   getAppDataDir(): string;
-  getAppRootDir?: () => string;
+  getAppRootDir(): string;
   get(key: string, defaultValue?: string): string | undefined;
 };
 
@@ -42,7 +41,7 @@ const normalizePathList = (raw: string | undefined): string[] => {
 
 export class ApplicationPackageRootSettingsStore {
   constructor(
-    private readonly config: AppConfigLike = appConfigProvider.config,
+    private readonly config: AppConfigLike,
     private readonly serverSettingsService: ServerSettingsServiceLike = getServerSettingsService(),
   ) {}
 
@@ -54,11 +53,7 @@ export class ApplicationPackageRootSettingsStore {
     return normalizePathList(this.config.get(APPLICATION_PACKAGE_ROOTS_ENV_KEY, ""));
   }
 
-  private getBundledSourceRootPath(): string | null {
-    if (typeof this.config.getAppRootDir !== "function") {
-      return null;
-    }
-
+  private getBundledSourceRootPath(): string {
     return resolveBundledApplicationResourceRoot(this.config.getAppRootDir());
   }
 

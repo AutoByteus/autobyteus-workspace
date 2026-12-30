@@ -1,0 +1,26 @@
+API-12 | 15c3351fef | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:53:47 UTC 2026 | Codex
+env -i HOME="$D/codex-user" PATH="$PATH" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" RUN_CODEX_E2E=1 SEMANTIC_MEMORY_LIVE_E2E_ROOT="$L" SEMANTIC_MEMORY_LIVE_E2E_EVIDENCE_DIR="$D/final-keeper" pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts
+ 8:53  up 4 days, 14:37, 8 users, load averages: 26.75 36.86 37.99
+ ✓ tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts (6 tests | 1 skipped) 55245ms
+ Test Files  1 passed (1)
+      Tests  5 passed | 1 skipped (6)
+exit 0
+       ✓ SML-WRITE (AC-001, AC-002): a run under Project A writes its codeword into its semantic memory, told only by its instructions  14855ms
+       ✓ SML-READ (AC-003): a new run under Project B reads the codeword from its semantic memory  6293ms
+       ✓ SML-CODEX-TEAM (AC-004): the agent as a shared team member reads the codeword  7884ms
+       ✓ SML-CODEX-INTEGRATION (AC-002): with integration variables the shell reaches the proxy and the memory is written in one run  8293ms
+       ✓ SML-GLOBAL (AC-009): another agent writes a fact into the global folder; the keeper's new run reads it  13790ms
+SML-CODEX-INTEGRATION.json {'reply': '403'} []
+SML-CODEX-TEAM.json {'keeperRunId': 'sm_live_keeper_codex_6c90e441_0c47ed73663740afb83bd1f93bf87b57', 'reply': 'SMCODE-CODEX-6c90e441'} []
+SML-GLOBAL-codex.json {'written': 'SAVED', 'read': 'SMGLOBAL-CODEX-6c90e441'} []
+SML-READ-codex.json {'reply': 'SMCODE-CODEX-6c90e441'} []
+SML-WRITE-codex-control.json {'reply': 'The command was not run because permission was denied.', 'exists': 'False'} ['denied']
+SML-WRITE-codex-restore.json ['thread/resume']
+SML-WRITE-codex.json {'model': 'gpt-6.1-terra', 'reply': 'SAVED', 'instructionsHaveSection': '[True]'} []
+Live Team thread/start: extracted from test recorder input; opened catalog during run and checked the earlier SML-WRITE run ID and journal reference.
+codex-20635.jsonl thread/start ## Episodic Memory
+
+Your episodic memory is what happened in your earlier runs. The system lists them in `/Users/normy/.isolated-926-live.65yoq1/semantic-memory-live-UuHUqK/app-data/memory/episodic/sm-live-keeper-codex-6c90e441/catalog.md`, newest last, each with the path of its Work Journal.
+
+## Semantic Memory
+catalog readable; prior: sm_live_keeper_codex_6c90e441_fe83f3efcdcc436c9d44e57b367f8b30 in catalog: True work_journal: True

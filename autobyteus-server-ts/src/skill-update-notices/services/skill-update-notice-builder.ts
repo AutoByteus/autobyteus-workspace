@@ -5,8 +5,7 @@ import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { SKILL_UPDATE_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
 import type { SkillChange } from "../domain/skill-update-notice-types.js";
 
-export const SKILL_UPDATE_NOTICE_HEADER = "[Platform notice — skill updated]";
-export const SKILL_UPDATE_NOTICE_METADATA_KEY = "skill_update_notice";
+const SKILL_UPDATE_NOTICE_HEADER = "[Platform notice — skill updated]";
 const MAX_FILES_PER_SKILL = 10;
 
 /**
@@ -85,7 +84,6 @@ export const buildSkillUpdateNoticeText = (changes: readonly SkillChange[]): str
  */
 export const buildSkillUpdateNoticeMessage = (text: string, noticeId: string): AgentInputUserMessage =>
   new AgentInputUserMessage(text, SenderType.SYSTEM, null, {
-    [SKILL_UPDATE_NOTICE_METADATA_KEY]: true,
     sender_id: SKILL_UPDATE_NOTICE_SENDER_ID,
     [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
     ...platformInputPrefaceMetadata({ content: text, senderId: SKILL_UPDATE_NOTICE_SENDER_ID, originalContent: null, noticeId }),

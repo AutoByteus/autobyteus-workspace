@@ -10,7 +10,7 @@ import { applicationIdOf, type ApplicationListingEntry } from "../listing/applic
 export const APPLICATION_PACKAGE_MAX_BYTES = 100 * 1024 * 1024;
 
 /** A package download is refused when it takes longer than this. */
-export const APPLICATION_PACKAGE_DOWNLOAD_TIMEOUT_MS = 5 * 60_000;
+const APPLICATION_PACKAGE_DOWNLOAD_TIMEOUT_MS = 5 * 60_000;
 
 const APPLICATION_ID = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -73,12 +73,11 @@ export class ApplicationPackageArchiveInstaller {
   }
 
   /** Moves a staged package next to its destination as `<root>.new`, replacing a leftover one. */
-  async moveToPending(staged: StagedApplicationPackage, root: string): Promise<string> {
+  async moveToPending(staged: StagedApplicationPackage, root: string): Promise<void> {
     const pending = `${root}.new`;
     await fs.rm(pending, { recursive: true, force: true });
     await fs.mkdir(path.dirname(root), { recursive: true });
     await fs.rename(staged.stagedRoot, pending);
-    return pending;
   }
 
   /** Removes `<root>.new`. */

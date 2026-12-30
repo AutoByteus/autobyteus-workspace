@@ -1,0 +1,53 @@
+Architecture review round 1, autobyteus-1029, source of commit ec41497703. Invented data.
+
+== 1. Module graph of the frontend SDK's src (TypeScript parser, type imports included): file cycles today, and with the design's planned imports
+files 46 edges 102
+today: []
+planned: []
+agent-chat/agent-chat-switch.ts -> [
+  'agent-chat/model-picker.ts',
+  'agent-chat/switch-controls.ts',
+  'agent-chat/agent-chat-model.ts',
+  'agent-chat/agent-chat-texts.ts',
+  'shown-language.ts'
+]
+agent-chat/conversation-actions.ts -> [ 'agent-chat/agent-chat-model.ts', 'agent-chat/agent-chat-switch.ts' ]
+agent-chat/agent-chat-model.ts -> []
+application-client.ts -> [
+  'application-client-transport.ts',
+  'application-computers-client.ts',
+  'application-required-extensions-client.ts',
+  'application-agent-conversation-client.ts',
+  'application-backend-websocket-connection.ts',
+  'application-agent-connection.ts'
+]
+application-voice-input.ts -> []
+
+== 2. What the chat shows when the SDK's own clients fail (today's source, real browser, the SDK's own conversation and connection clients; A-D). No text here comes from a node.
+== 3. Reading position (E): a redraw with follow=false that keeps scrollTop, as the design plans, after the words change to Chinese. Step words long enough to take several lines in English and one in Chinese. shift = how far the first visible item moved, in px.
+A. node unreachable, conversation read: "The conversation couldn't be loaded\n\nThis AutoByteus has no conversation service, or it could not be reached.\n\nTry again"
+B. picker, node unreachable: "This AutoByteus has no conversation service, or it could not be reached.\n\nCancel"
+C. send, node unreachable: "hi\nToday\nThe agent couldn't start\n\nThis AutoByteus has no conversation service, or it could not be reached.\n\nTry again"
+D. send, connection fails: "hi\nToday\nThe agent couldn't start\n\nThe application agent connection transport failed.\n\nTry again"
+E. 1280 px, open step lists above: 0 {"scrollTop":[3663,3663],"height":[7325,7325],"firstVisible":{"i":50,"off":-13},"sameItemAfter":-13,"shift":0,"draft":"unsent words"}
+E. 1280 px, open step lists above: 1 {"scrollTop":[3724,3722],"height":[7448,7392],"firstVisible":{"i":49,"off":-79},"sameItemAfter":-133,"shift":-54,"draft":"unsent words"}
+E. 1280 px, open step lists above: 5 {"scrollTop":[3970,3970],"height":[7940,7660],"firstVisible":{"i":46,"off":-46},"sameItemAfter":-326,"shift":-280,"draft":"unsent words"}
+E. 390 px, open step lists above: 0 {"scrollTop":[3663,3663],"height":[7325,7325],"firstVisible":{"i":50,"off":-13},"sameItemAfter":-13,"shift":0,"draft":"unsent words"}
+E. 390 px, open step lists above: 1 {"scrollTop":[3724,3722],"height":[7448,7392],"firstVisible":{"i":49,"off":-79},"sameItemAfter":-133,"shift":-54,"draft":"unsent words"}
+E. 390 px, open step lists above: 5 {"scrollTop":[3970,3970],"height":[7940,7660],"firstVisible":{"i":46,"off":-46},"sameItemAfter":-326,"shift":-280,"draft":"unsent words"}
+E. 320 px, open step lists above: 0 {"scrollTop":[4012,4012],"height":[8023,8023],"firstVisible":{"i":50,"off":-13},"sameItemAfter":-13,"shift":0,"draft":"unsent words"}
+E. 320 px, open step lists above: 1 {"scrollTop":[4073,4071],"height":[8146,8090],"firstVisible":{"i":49,"off":-103},"sameItemAfter":-157,"shift":-54,"draft":"unsent words"}
+E. 320 px, open step lists above: 5 {"scrollTop":[4319,4319],"height":[8638,8358],"firstVisible":{"i":46,"off":-69},"sameItemAfter":-350,"shift":-281,"draft":"unsent words"}
+page errors []
+
+== 4. The same with ordinary step words ('Looked up the company in the public register') and failed-turn cards
+E. 1280 px, open step lists above: 0 {"scrollTop":[3699,3697],"height":[7398,7394],"firstVisible":{"i":50,"off":-13},"sameItemAfter":-13,"shift":0,"draft":"unsent words"}
+E. 1280 px, open step lists above: 1 {"scrollTop":[3733,3729],"height":[7465,7461],"firstVisible":{"i":49,"off":-108},"sameItemAfter":-106,"shift":2,"draft":"unsent words"}
+E. 1280 px, open step lists above: 5 {"scrollTop":[3867,3865],"height":[7733,7729],"firstVisible":{"i":48,"off":-14},"sameItemAfter":-14,"shift":0,"draft":"unsent words"}
+E. 390 px, open step lists above: 0 {"scrollTop":[3699,3697],"height":[7398,7394],"firstVisible":{"i":50,"off":-13},"sameItemAfter":-13,"shift":0,"draft":"unsent words"}
+E. 390 px, open step lists above: 1 {"scrollTop":[3733,3729],"height":[7465,7461],"firstVisible":{"i":49,"off":-108},"sameItemAfter":-106,"shift":2,"draft":"unsent words"}
+E. 390 px, open step lists above: 5 {"scrollTop":[3867,3865],"height":[7733,7729],"firstVisible":{"i":48,"off":-14},"sameItemAfter":-14,"shift":0,"draft":"unsent words"}
+E. 320 px, open step lists above: 0 {"scrollTop":[4131,4129],"height":[8262,8171],"firstVisible":{"i":50,"off":-13},"sameItemAfter":-56,"shift":-43,"draft":"unsent words"}
+E. 320 px, open step lists above: 1 {"scrollTop":[4193,4189],"height":[8385,8238],"firstVisible":{"i":49,"off":-103},"sameItemAfter":-200,"shift":-97,"draft":"unsent words"}
+E. 320 px, open step lists above: 5 {"scrollTop":[4439,4438],"height":[8877,8506],"firstVisible":{"i":46,"off":-129},"sameItemAfter":-431,"shift":-302,"draft":"unsent words"}
+page errors []

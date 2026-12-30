@@ -23,6 +23,7 @@ const serverSettingDescriptionMessages = {
   "settings.server.description.AUTOBYTEUS_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS": "委派的智能体或团队可以保持空闲多少毫秒后被关闭。发送到其运行 ID 的消息会连同其对话一起恢复它。默认：600000（10 分钟）；允许范围 60000 到 86400000。",
   "settings.server.description.AUTOBYTEUS_RECEIVED_FILE_MAX_MB": "此节点随消息或委派从另一个节点接收的最大文件，以 MiB 计。从下一个文件开始生效。默认：2048（2 GiB）；允许范围 1 到 4096。",
   "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_ENABLED": "模型路由：节点的模型路由器为没有可用默认设置的委派智能体，以及运行时达到用量上限的运行，建议运行时、模型和设置（true/false）。默认关闭，需手动开启；已选择路由器模型的节点默认开启。在“设置 → 模型路由”中设置。",
+  "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES": "模型路由器每个请求最多可用的时间，以整分钟计（1–30）。默认：10。在“设置 → 模型路由”中设置。",
   "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE": "模型路由自动批准：运行时达到用量上限的运行会自动切换到模型路由器的建议，而不是等待你点按（true/false；应用的运行始终等待）。默认：关闭。在“设置 → 模型路由”中设置。",
   "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_RUNTIME": "模型路由器智能体的运行时（例如 codex_app_server）。在“设置 → 模型路由”中设置。",
   "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_MODEL": "模型路由器智能体在其运行时上的模型。在“设置 → 模型路由”中设置。",
@@ -41,7 +42,9 @@ const serverSettingDescriptionMessages = {
   "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS": "在中继节点上：为 true 时，被中继的调用使用此节点的登录令牌（Claude、Codex、Grok）而不是 API 密钥。默认关闭。",
   "settings.server.description.AUTOBYTEUS_COMPUTER_NODE_IMAGE": "带 AutoByteus 的电脑启动所用的服务器镜像；默认：此节点自身的版本（autobyteus/autobyteus-server:<version>）。",
   // autobyteus-661：Manage Nodes → 此节点的两个可见性开关（措辞同 nodes.privateNetwork.findable.label、nodes.localNetwork.label）。
+  // autobyteus-945：自己运行网络时，私有网络的可见性开关是 OWNER_RUN_NETWORK_VISIBLE。
   "settings.server.description.PRIVATE_NETWORK_VISIBLE": "在我的私有网络中可见：私有网络中的其他 AutoByteus 节点可以看到此节点的名称并请求配对。默认关闭。",
+  "settings.server.description.OWNER_RUN_NETWORK_VISIBLE": "在我的私有网络中可见，适用于你自己运行的网络（AutoByteus VPN）：其中只有你添加的设备。默认开启。",
   "settings.server.description.LOCAL_NETWORK_VISIBLE": "在我的局域网中可见：此节点在其局域网中公布自己的名称和地址。需要允许局域网连接。默认关闭。",
   "settings.server.description.AUTOBYTEUS_VAULT_TEST_KEYS": "设为 true 时，密钥库会显示 AutoByteus 自身的在线测试密钥（GitHub、Tavily）。只要其中一个已保存密钥，也会显示这两项。",
 } satisfies TranslationCatalog;

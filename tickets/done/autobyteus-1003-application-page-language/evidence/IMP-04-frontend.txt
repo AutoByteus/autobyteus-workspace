@@ -1,0 +1,132 @@
+IMP-04-frontend | commit 83abd264ac | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+pnpm -C autobyteus-application-frontend-sdk test
+TAP excerpt: commands, test names, totals and exit status; per-test durations omitted.
+> @autobyteus/application-frontend-sdk@0.10.0 test /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1003-application-page-language/autobyteus-application-frontend-sdk
+> pnpm --filter "@autobyteus/application-frontend-sdk..." run build && node --test tests/application-startup.test.mjs tests/application-language.test.mjs tests/application-connections.test.mjs tests/application-external-links.test.mjs tests/application-computers.test.mjs tests/application-required-extensions.test.mjs tests/computer-screen-session.test.mjs tests/application-agent-conversations.test.mjs tests/agent-chat-controller.test.mjs tests/application-voice-input.test.mjs tests/agent-chat-voice.test.mjs tests/host-computer-viewer.test.mjs tests/hosted-computer-screen.test.mjs tests/computer-tap-layer.test.mjs && tsc -p tsconfig.type-tests.json --noEmit
+ok 1 - a custom send whose attach is refused (ESTABLISHMENT_FAILED) settles from the stored turn failure
+ok 2 - a connection that closes after READY with TRANSPORT_FAILED settles from the stored page
+ok 3 - the default send: a refused attach is still the send's error, with the message back in the box
+ok 4 - the icon-only launcher shows working, then an unseen reply until opened
+ok 5 - a custom launcher label names the button without visible text, and a long hint cannot wrap
+ok 6 - old node and custom send without a continue handler retain Try again; neither bypasses the app
+ok 7 - app-owned continue gets the suggested model and new level; switch refusal keeps the picker and choice
+ok 8 - the default switch reopens and connects before continuing; the stored notices replace the actions
+ok 9 - a live failure settles to an ordinary error; no alternative keeps Continue available; stale claim closes actions
+ok 10 - empty conversation hides model; header switches Thinking only and preserves other config, sending nothing
+ok 11 - after a pick on a conversation that has not ended the chat connects again and shows what comes live
+ok 12 - after a pick on a node that ends the run the page reads ended and the chat does not connect
+ok 13 - after a Continue that is refused behind a switch the chat connects again
+ok 14 - each conversation keeps its own unsent text; a sent message leaves none
+ok 15 - text written while no conversation is shown goes to the next one, unless that one has its own
+ok 16 - showing another conversation cancels the dictation, and its words reach neither box
+ok 17 - setting the same conversation again keeps the box and the dictation
+ok 18 - a dictation begun before any conversation goes on into the first one, with the box's text
+ok 19 - a dictation begun with no conversation is cancelled when the next one shown has its own text
+ok 20 - without a voice service there is no microphone
+ok 21 - the panel asks at mount and at each opening, and shows the button only while dictation is available
+ok 22 - while another dictation runs in the window the button is off, and a click does nothing
+ok 23 - one dictation: starting, recording with its time, transcribing with the slow note, then the words in the box, unsent
+ok 24 - a dictation that ends without words leaves the box as it was, and the next one works
+ok 25 - the button stays while the panel owns a dictation, even when availability turns false
+ok 26 - words and phases of a dictation the panel does not hold are dropped
+ok 27 - closing the chat cancels the dictation, and its late words go nowhere
+ok 28 - disposing the panel cancels the dictation, and its late words go nowhere
+ok 29 - a phone's sheet reduced to its bar cancels the dictation
+ok 30 - dictated words join a draft as in AutoByteus's own box
+ok 31 - readConversation, reopen and interrupt use the page routes beside the page base (autobyteus-789)
+ok 32 - a refusal keeps its code and the node reason; an answer outside the contract is refused
+ok 33 - history becomes chat items: the first message presented, one folded activity per turn, a failed turn with Try again
+ok 34 - a live turn streams, shows steps, and the settle replaces it with the stored turn, keeping notes and later turns
+ok 35 - a note that arrives while the reply streams does not cut the reply in two
+ok 36 - a message sent while the agent works waits, and a stop ends running steps with the Stopped line
+ok 37 - a live error is the turn's end and shows in the turn until the stored TURN_FAILURE replaces it
+ok 38 - the panel brings its own neutral stylesheet with the --agent-chat-* properties
+ok 39 - tool events pass the stream validator only in their exact contract shape
+ok 40 - switching pages, option reads and mutations use the addressed member and validate their answers
+ok 41 - the page base URLs come from the transport bases in Studio and on a standalone host (C3)
+ok 42 - computers.list asks the page route and returns the computers
+ok 43 - a standalone host answers COMPUTERS_NEED_STUDIO
+ok 44 - an older AutoByteus, a network failure, a refusal or a body out of contract is COMPUTERS_UNAVAILABLE
+ok 45 - a transport without computers gives COMPUTERS_UNAVAILABLE and no desktop URL
+ok 46 - the client gives the computer-screen entry its desktop stream URL
+ok 47 - application client exposes the exact capability groups and notification sibling
+ok 48 - canonical WebSocket URL composition appends ordered business query values
+ok 49 - standard agent connection derives the fixed target URL, opens on exact READY, and correlates input
+ok 50 - standard establishment failure settles ready, error, and close once
+ok 51 - standard connection accepts exact events and rejects malformed nested payloads
+ok 52 - standard connection rejects removed event shapes, nullable producers, and extra fields
+ok 53 - standard connection rejects unsupported frames and unserializable or oversized input safely
+ok 54 - custom backend WebSocket hides readiness
+ok 55 - a new-tab link and a plain link to an outside address become one request each, and the page stays
+ok 56 - links within the app, download links, other schemes and links an app handles itself are left alone
+ok 57 - a middle click, a link in a shadow root and an SVG link are routed too
+ok 58 - openExternalLink asks AutoByteus for web addresses only; the packaged desktop host is reached with "*"
+ok 59 - dispose stops routing clicks
+ok 60 - a standalone page keeps its own link clicks; openExternalLink opens a new tab without opener
+ok 61 - the first screen uses the desktop language; each listener can stop and disposing startup stops all
+ok 62 - only well-formed messages from the parent host for this application and launch count
+ok 63 - a host that sends no language does not delay startup: the page gets the browser tag
+ok 64 - standalone uses the browser language at launch and has no switch notifications
+ok 65 - the required extensions route lives under the page base in Studio and on a standalone host
+ok 66 - requiredExtensions.list asks the page route and returns the extensions in order
+ok 67 - an application that declares none gets an empty list
+ok 68 - a network failure, a refusal or a body out of contract rejects, never an empty list
+ok 69 - a client over a transport without the call rejects the same way
+ok 70 - startup coordinator acquires one runtime bootstrap and hands off once
+ok 71 - startup coordinator hands the provider's openExternalLink to the app and disposes its links with the startup (autobyteus-749)
+ok 72 - startup puts the provider's voice service beside the client before onBootstrapped, and disposes it once (autobyteus-39 app chat voice)
+ok 73 - startup puts the provider's viewer line beside the client before onBootstrapped, and disposes it once; a standalone page has none (autobyteus-986)
+ok 74 - a standalone page has no voice service (autobyteus-39 app chat voice)
+ok 75 - startup coordinator contains business mount failures
+ok 76 - startup disposal aborts provider work and is idempotent
+ok 77 - standalone bootstrap normalization resolves visible same-origin HTTP and WebSocket URLs
+ok 78 - each request goes to the parent window as the voice-input event, to the host's origin only
+ok 79 - the packaged desktop app (a file: host) is reached with "*" and believed from a "null" origin
+ok 80 - only the parent window's well-formed updates for this launch reach the listeners
+ok 81 - dispose stops listening
+ok 82 - the voice service is found by the very client it was offered to
+ok 83 - the screen opens one stream in its mode, scaled to the element
+ok 84 - the stream close codes give the end reasons
+ok 85 - the screen ends once, and an unsubscribed listener is not called
+ok 86 - no stream URL ends the screen with connection-failed after it is returned
+ok 87 - the page's own close does not call onEnded
+ok 88 - a mode switch reopens once the old stream closed, without ending the screen
+ok 89 - a mode switch reopens after its wait when the old stream does not close
+ok 90 - closing during a mode switch opens nothing
+ok 91 - a second switch during the wait opens only the last mode
+ok 92 - a mode listener hears each change once, at once, and none for the same mode or after close (autobyteus-986)
+ok 93 - a picture listener hears the arrival and each new stream, only of the current one (autobyteus-995)
+ok 94 - focus() gives the current picture the keyboard without scrolling the page (autobyteus-995)
+ok 95 - the layer over the picture reports a tap and goes when it is removed
+ok 96 - the document hears touches while the layer is shown, so an iPhone does not take the next tap for a hover
+ok 97 - it asks at once whether the host has a viewer, to the host's origin only, and is not available until told
+ok 98 - each view has its own id; its end calls its own listener once, and closing it again asks nothing
+ok 99 - only the parent window's well-formed updates for this launch are believed
+ok 100 - a client has a viewer line only when one was offered to it
+ok 101 - Take over hands the computer to the viewer: the picture closes first, and the page is told the mode
+ok 102 - a tap on the picture opens the viewer in View only, and its end changes no mode
+ok 103 - setMode("view") asks the viewer to close; the picture is back when it has
+ok 104 - a host without a viewer keeps the picture in the page, in both modes and with no layer
+ok 105 - a hidden page closes its picture without ending the screen, and opens it in View only when visible
+ok 106 - a viewer that closes while the page is hidden leaves the picture for the next visible moment
+ok 107 - a picture that ends by itself ends the screen once and releases what was put into the page
+ok 108 - the page's own close ends quietly, in the page and in the viewer
+ok 109 - a viewer that the host has only just announced is used from the next opening or setMode
+ok 110 - the current picture's arrival and keyboard are passed on, starting over with each new picture (autobyteus-995)
+ok 111 - openHostViewer() opens the viewer in View only when the host has one, and says whether it did (autobyteus-995)
+ok 112 - a computer that was shown and is refused was removed: the picture came into the page (autobyteus-996)
+ok 113 - a computer that was shown and is refused was removed: the picture came, the page was hidden and visible again (autobyteus-996)
+ok 114 - a computer that was shown and is refused was removed: Take over before the picture came (autobyteus-996)
+ok 115 - a computer that was shown and is refused was removed: a tap on the picture before it came (autobyteus-996)
+ok 116 - a computer that was shown and is refused was removed: Maximize before the picture came (autobyteus-996)
+ok 117 - a computer that was shown and is refused was removed: a page that opens it in control on a phone (autobyteus-996)
+ok 118 - a computer that was shown and is refused was removed: the host's viewer closed while the page was hidden (autobyteus-996)
+ok 119 - a computer never shown stays not-available: refused at once, or after the page was hidden (autobyteus-996)
+ok 120 - after it was shown, the other reasons keep their own words (autobyteus-996)
+# tests 120
+# pass 120
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 461.351917
+Exit: 0

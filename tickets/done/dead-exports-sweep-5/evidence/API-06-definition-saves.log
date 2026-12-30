@@ -1,0 +1,213 @@
+# Case: API-06
+# Command: ./run-probe.sh defs-probe.mjs passthrough|broken|leftovers   (head and base side by side, outputs compared after line 1); leftovers run three times
+# Commit: 272d0f9ca7 (built dist); base = f32d3d37a1 src compiled into a copy of dist, bind-mounted over dist
+# Environment: Linux aarch64, Node v22.23.5, uid 0, env -i with scratch HOME and TMPDIR under /var/tmp/api159
+# Date: 2026-12-29T23:10Z (file written)
+
+passthrough head: 14 held, 0 not
+passthrough base: 14 held, 0 not
+passthrough head/base difference:
+(no diff file content)
+broken head: 118 held, 0 not
+broken base: 118 held, 0 not
+broken head/base difference:
+43c43
+< {"label":"org, missing md, saved after the app reported it: reported by the watcher","value":{"ms":211,"reason":"org.md is missing."}}
+---
+> {"label":"org, missing md, saved after the app reported it: reported by the watcher","value":{"ms":210,"reason":"org.md is missing."}}
+79c79
+< {"label":"team, broken md, saved after the app reported it: reported by the watcher","value":{"ms":7,"reason":"team.md frontmatter missing required 'name' field (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-5/autobyteus-server-ts/tests/.tmp/api159-defs-X-broken/data/agent-teams/k11/team.md)"}}
+---
+> {"label":"team, broken md, saved after the app reported it: reported by the watcher","value":{"ms":6,"reason":"team.md frontmatter missing required 'name' field (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-5/autobyteus-server-ts/tests/.tmp/api159-defs-X-broken/data/agent-teams/k11/team.md)"}}
+
+leftovers head: 30 held, 0 not
+leftovers base: 30 held, 0 not
+leftovers head/base difference:
+(no diff file content)
+
+leftovers, the timing-dependent counts, three runs on each side:
+run 1: head org announced 2 / re-reads 12, staging folders seen 0, team 2/12; base org 4/14, staging 1, team 10/20 (copied from the run output before it was overwritten)
+run 2 head: 30 held, 0 not
+{"label":"org: change-feed messages and re-reads during them","value":{"announced":4,"reads":14}}
+{"label":"org: staging folders ever seen in a list during them","value":2}
+{"label":"team: change-feed messages and re-reads during them","value":{"announced":6,"reads":16}}
+{"label":"team: staging folders ever seen in a list during them","value":0}
+run 2 base: 30 held, 0 not
+{"label":"org: change-feed messages and re-reads during them","value":{"announced":2,"reads":12}}
+{"label":"org: staging folders ever seen in a list during them","value":0}
+{"label":"team: change-feed messages and re-reads during them","value":{"announced":6,"reads":16}}
+{"label":"team: staging folders ever seen in a list during them","value":0}
+run 3 head: 30 held, 0 not
+{"label":"org: change-feed messages and re-reads during them","value":{"announced":4,"reads":14}}
+{"label":"org: staging folders ever seen in a list during them","value":1}
+{"label":"team: change-feed messages and re-reads during them","value":{"announced":0,"reads":10}}
+{"label":"team: staging folders ever seen in a list during them","value":0}
+run 3 base: 30 held, 0 not
+{"label":"org: change-feed messages and re-reads during them","value":{"announced":4,"reads":14}}
+{"label":"org: staging folders ever seen in a list during them","value":1}
+{"label":"team: change-feed messages and re-reads during them","value":{"announced":0,"reads":10}}
+{"label":"team: staging folders ever seen in a list during them","value":0}
+
+head checks:
+ok   org: a valid change saves
+ok   org: a stale revision is a conflict
+ok   org: an old draft over readable changed files, saved at once, is a conflict
+ok   org: and after the app has read them
+ok   org: the changed file is not overwritten
+ok   team: a valid change saves
+ok   team: a stale revision is a conflict
+ok   team: an old draft over readable changed files, saved at once, is a conflict
+ok   team: and after the app has read them
+ok   team: the changed file is not overwritten
+ok   package org: a valid change is saved into the package folder
+ok   package org: a runtime and model change while its file is broken is kept as a personal setting
+ok   package team: a valid change is saved into the package folder
+ok   package team: a runtime and model change while its file is broken is kept as a personal setting
+ok   org, broken md, saved at once: refused with DEFINITION_CONTRACT_INVALID
+ok   org, broken md, saved at once: the message has the file's path and the reason the app shows
+ok   org, broken md, saved at once: nothing was written over the damaged files
+ok   org, broken md, saved at once: no folder of the refused save stays
+ok   org, broken md, saved at once: the definition stays listed with its last working version
+ok   org, broken md, saved at once: once the file is repaired the same draft saves
+ok   org, broken md, saved at once: after the save the problem is gone
+ok   org, broken md, saved after the app reported it: refused with DEFINITION_CONTRACT_INVALID
+ok   org, broken md, saved after the app reported it: the message has the file's path and the reason the app shows
+ok   org, broken md, saved after the app reported it: nothing was written over the damaged files
+ok   org, broken md, saved after the app reported it: no folder of the refused save stays
+ok   org, broken md, saved after the app reported it: the definition stays listed with its last working version
+ok   org, broken md, saved after the app reported it: once the file is repaired the same draft saves
+ok   org, broken md, saved after the app reported it: after the save the problem is gone
+ok   org, broken config, saved at once: refused with DEFINITION_CONTRACT_INVALID
+ok   org, broken config, saved at once: the message has the file's path and the reason the app shows
+ok   org, broken config, saved at once: nothing was written over the damaged files
+ok   org, broken config, saved at once: no folder of the refused save stays
+ok   org, broken config, saved at once: the definition stays listed with its last working version
+ok   org, broken config, saved at once: once the file is repaired the same draft saves
+ok   org, broken config, saved at once: after the save the problem is gone
+ok   org, broken config, saved after the app reported it: refused with DEFINITION_CONTRACT_INVALID
+ok   org, broken config, saved after the app reported it: the message has the file's path and the reason the app shows
+ok   org, broken config, saved after the app reported it: nothing was written over the damaged files
+ok   org, broken config, saved after the app reported it: no folder of the refused save stays
+ok   org, broken config, saved after the app reported it: the definition stays listed with its last working version
+ok   org, broken config, saved after the app reported it: once the file is repaired the same draft saves
+ok   org, broken config, saved after the app reported it: after the save the problem is gone
+ok   org, missing md, saved at once: refused with DEFINITION_CONTRACT_INVALID
+ok   org, missing md, saved at once: the message has the file's path and the reason the app shows
+ok   org, missing md, saved at once: nothing was written over the damaged files
+ok   org, missing md, saved at once: no folder of the refused save stays
+ok   org, missing md, saved at once: the definition stays listed with its last working version
+ok   org, missing md, saved at once: once the file is repaired the same draft saves
+ok   org, missing md, saved at once: after the save the problem is gone
+ok   org, missing md, saved after the app reported it: refused with DEFINITION_CONTRACT_INVALID
+ok   org, missing md, saved after the app reported it: the message has the file's path and the reason the app shows
+ok   org, missing md, saved after the app reported it: nothing was written over the damaged files
+ok   org, missing md, saved after the app reported it: no folder of the refused save stays
+ok   org, missing md, saved after the app reported it: the definition stays listed with its last working version
+ok   org, missing md, saved after the app reported it: once the file is repaired the same draft saves
+ok   org, missing md, saved after the app reported it: after the save the problem is gone
+ok   org, missing config, saved at once: refused with DEFINITION_CONTRACT_INVALID
+ok   org, missing config, saved at once: the message has the file's path and the reason the app shows
+ok   org, missing config, saved at once: nothing was written over the damaged files
+ok   org, missing config, saved at once: no folder of the refused save stays
+ok   org, missing config, saved at once: the definition stays listed with its last working version
+ok   org, missing config, saved at once: once the file is repaired the same draft saves
+ok   org, missing config, saved at once: after the save the problem is gone
+ok   org, missing config, saved after the app reported it: refused with DEFINITION_CONTRACT_INVALID
+ok   org, missing config, saved after the app reported it: the message has the file's path and the reason the app shows
+ok   org, missing config, saved after the app reported it: nothing was written over the damaged files
+ok   org, missing config, saved after the app reported it: no folder of the refused save stays
+ok   org, missing config, saved after the app reported it: the definition stays listed with its last working version
+ok   org, missing config, saved after the app reported it: once the file is repaired the same draft saves
+ok   org, missing config, saved after the app reported it: after the save the problem is gone
+ok   org: a file repaired with other content is a revision conflict, and is not overwritten
+ok   team, broken md, saved at once: refused with DEFINITION_CONTRACT_INVALID
+ok   team, broken md, saved at once: the message has the file's path and the reason the app shows
+ok   team, broken md, saved at once: nothing was written over the damaged files
+ok   team, broken md, saved at once: no folder of the refused save stays
+ok   team, broken md, saved at once: the definition stays listed with its last working version
+ok   team, broken md, saved at once: once the file is repaired the same draft saves
+ok   team, broken md, saved at once: after the save the problem is gone
+ok   team, broken md, saved after the app reported it: refused with DEFINITION_CONTRACT_INVALID
+ok   team, broken md, saved after the app reported it: the message has the file's path and the reason the app shows
+ok   team, broken md, saved after the app reported it: nothing was written over the damaged files
+ok   team, broken md, saved after the app reported it: no folder of the refused save stays
+ok   team, broken md, saved after the app reported it: the definition stays listed with its last working version
+ok   team, broken md, saved after the app reported it: once the file is repaired the same draft saves
+ok   team, broken md, saved after the app reported it: after the save the problem is gone
+ok   team, broken config, saved at once: refused with DEFINITION_CONTRACT_INVALID
+ok   team, broken config, saved at once: the message has the file's path and the reason the app shows
+ok   team, broken config, saved at once: nothing was written over the damaged files
+ok   team, broken config, saved at once: no folder of the refused save stays
+ok   team, broken config, saved at once: the definition stays listed with its last working version
+ok   team, broken config, saved at once: once the file is repaired the same draft saves
+ok   team, broken config, saved at once: after the save the problem is gone
+ok   team, broken config, saved after the app reported it: refused with DEFINITION_CONTRACT_INVALID
+ok   team, broken config, saved after the app reported it: the message has the file's path and the reason the app shows
+ok   team, broken config, saved after the app reported it: nothing was written over the damaged files
+ok   team, broken config, saved after the app reported it: no folder of the refused save stays
+ok   team, broken config, saved after the app reported it: the definition stays listed with its last working version
+ok   team, broken config, saved after the app reported it: once the file is repaired the same draft saves
+ok   team, broken config, saved after the app reported it: after the save the problem is gone
+ok   team, missing md, saved at once: refused with DEFINITION_CONTRACT_INVALID
+ok   team, missing md, saved at once: the message has the file's path and the reason the app shows
+ok   team, missing md, saved at once: nothing was written over the damaged files
+ok   team, missing md, saved at once: no folder of the refused save stays
+ok   team, missing md, saved at once: the definition stays listed with its last working version
+ok   team, missing md, saved at once: once the file is repaired the same draft saves
+ok   team, missing md, saved at once: after the save the problem is gone
+ok   team, missing md, saved after the app reported it: refused with DEFINITION_CONTRACT_INVALID
+ok   team, missing md, saved after the app reported it: the message has the file's path and the reason the app shows
+ok   team, missing md, saved after the app reported it: nothing was written over the damaged files
+ok   team, missing md, saved after the app reported it: no folder of the refused save stays
+ok   team, missing md, saved after the app reported it: the definition stays listed with its last working version
+ok   team, missing md, saved after the app reported it: once the file is repaired the same draft saves
+ok   team, missing md, saved after the app reported it: after the save the problem is gone
+ok   team, missing config, saved at once: refused with DEFINITION_CONTRACT_INVALID
+ok   team, missing config, saved at once: the message has the file's path and the reason the app shows
+ok   team, missing config, saved at once: nothing was written over the damaged files
+ok   team, missing config, saved at once: no folder of the refused save stays
+ok   team, missing config, saved at once: the definition stays listed with its last working version
+ok   team, missing config, saved at once: once the file is repaired the same draft saves
+ok   team, missing config, saved at once: after the save the problem is gone
+ok   team, missing config, saved after the app reported it: refused with DEFINITION_CONTRACT_INVALID
+ok   team, missing config, saved after the app reported it: the message has the file's path and the reason the app shows
+ok   team, missing config, saved after the app reported it: nothing was written over the damaged files
+ok   team, missing config, saved after the app reported it: no folder of the refused save stays
+ok   team, missing config, saved after the app reported it: the definition stays listed with its last working version
+ok   team, missing config, saved after the app reported it: once the file is repaired the same draft saves
+ok   team, missing config, saved after the app reported it: after the save the problem is gone
+ok   team: a file repaired with other content is a revision conflict, and is not overwritten
+ok   package org: refused with DEFINITION_CONTRACT_INVALID, naming the package file
+ok   package org: the broken file is unchanged and no folder stays
+ok   package team: refused with DEFINITION_CONTRACT_INVALID, naming the package file
+ok   package team: the broken file is unchanged and no folder stays
+ok   org: create with a name of only spaces is refused
+ok   org: after the refused create: the folder holds exactly []
+ok   org: after the refused create: definitionProblems lists no leftover
+ok   org: update to a name of only spaces is refused
+ok   org: after the refused update: the folder holds exactly ["kept"]
+ok   org: after the refused update: definitionProblems lists no leftover
+ok   org: after the refused update the saved files are byte-identical
+ok   org: update of a registered package's definition to a blank name is refused
+ok   org: after it the package folder is byte-identical, with no added entry
+ok   org: after it definitionProblems lists no leftover
+ok   org: 20 refused saves while a client re-reads are all refused
+ok   org: after 20 refused saves with a re-reading client: the folder holds exactly ["kept","second"]
+ok   org: after 20 refused saves with a re-reading client: definitionProblems lists no leftover
+ok   org: after deleting the definitions: the folder holds exactly []
+ok   org: after deleting the definitions: definitionProblems lists no leftover
+ok   team: create with a name of only spaces is refused
+ok   team: after the refused create: the folder holds exactly []
+ok   team: after the refused create: definitionProblems lists no leftover
+ok   team: update to a name of only spaces is refused
+ok   team: after the refused update: the folder holds exactly ["kept"]
+ok   team: after the refused update: definitionProblems lists no leftover
+ok   team: after the refused update the saved files are byte-identical
+ok   team: update of a registered package's definition to a blank name is refused
+ok   team: after it the package folder is byte-identical, with no added entry
+ok   team: after it definitionProblems lists no leftover
+ok   team: 20 refused saves while a client re-reads are all refused
+ok   team: after 20 refused saves with a re-reading client: the folder holds exactly ["kept","second"]
+ok   team: after 20 refused saves with a re-reading client: definitionProblems lists no leftover
+ok   team: after deleting the definitions: the folder holds exactly []
+ok   team: after deleting the definitions: definitionProblems lists no leftover

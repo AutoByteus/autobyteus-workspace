@@ -1,0 +1,344 @@
+diff --git a/autobyteus-web/components/conversation/segments/renderer/MarkdownRenderer.vue b/autobyteus-web/components/conversation/segments/renderer/MarkdownRenderer.vue
+index 94919dea66..837608d737 100644
+--- a/autobyteus-web/components/conversation/segments/renderer/MarkdownRenderer.vue
++++ b/autobyteus-web/components/conversation/segments/renderer/MarkdownRenderer.vue
+@@ -26,6 +26,7 @@ import { useAuthorizedObjectUrlMap } from '~/composables/useAuthorizedObjectUrl'
+ import { useLocalization } from '~/composables/useLocalization';
+ import type { MarkdownImageResourceResolver } from '~/utils/markdownImageResource';
+ import type { AbsoluteFilePathAction, ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
++import { useRunViewFiles } from '~/composables/remoteRuns/remoteRunFile';
+ import MermaidDiagram from './MermaidDiagram.vue'; 
+ import { readAnchorHref, resolveExternalHttpUrl } from './externalHttpLink';
+ import { HEADING_ANCHOR_ID_PREFIX } from '~/utils/markdownHeadingAnchors';
+@@ -47,7 +48,8 @@ const emit = defineEmits<{
+ 
+ const { t } = useLocalization();
+ const contentRef = computed(() => props.content);
+-const imageResourceResolverRef = computed(() => props.imageResourceResolver);
++const runViewFiles = useRunViewFiles();
++const imageResourceResolverRef = computed(() => props.imageResourceResolver ?? runViewFiles?.pictureResolver);
+ const { parsedSegments, managedImageSources, fileActions } = useMarkdownSegments(
+   contentRef,
+   imageResourceResolverRef,
+@@ -73,16 +75,13 @@ const applyManagedImageBindings = () => {
+   );
+   for (const image of managedImages) {
+     const source = image.dataset.markdownImageSource;
+-    image.removeAttribute('src');
+-    image.removeAttribute('data-markdown-image-error');
+-    if (!source) continue;
+-
+-    const resolvedUrl = resolvedUrlsBySource.value[source];
+-    if (resolvedUrl) {
+-      image.src = `${resolvedUrl}${image.dataset.markdownImageFragment ?? ''}`;
+-    } else if (errorsBySource.value[source]) {
+-      image.dataset.markdownImageError = 'load-failed';
+-    }
++    const resolvedUrl = source ? resolvedUrlsBySource.value[source] : undefined;
++    const src = resolvedUrl ? `${resolvedUrl}${image.dataset.markdownImageFragment ?? ''}` : null;
++    // A picture already shown is left alone when another one arrives.
++    if (src === null) image.removeAttribute('src');
++    else if (image.getAttribute('src') !== src) image.src = src;
++    if (source && !src && errorsBySource.value[source]) image.dataset.markdownImageError = 'load-failed';
++    else image.removeAttribute('data-markdown-image-error');
+   }
+ };
+ 
+diff --git a/autobyteus-web/components/workspace/agent/AgentConversationFeed.vue b/autobyteus-web/components/workspace/agent/AgentConversationFeed.vue
+index 44ffbbd831..db49ead5ff 100644
+--- a/autobyteus-web/components/workspace/agent/AgentConversationFeed.vue
++++ b/autobyteus-web/components/workspace/agent/AgentConversationFeed.vue
+@@ -7,7 +7,7 @@
+       @touchend="handleTouchEnd" @touchcancel="handleTouchCancel"
+       @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp"
+       @pointercancel="handlePointerCancel" @lostpointercapture="handlePointerCancel">
+-      <div class="rounded-xl bg-white">
++      <div ref="conversationContent" class="rounded-xl bg-white">
+         <div v-for="item in feedItems" :key="item.key" class="conv-row break-words px-2 py-3"
+           :data-speaker="item.kind === 'message' ? (item.message.type === 'user' ? 'user' : 'agent') : 'system'"
+           :data-event-monitor-visual-key="item.key">
+@@ -255,11 +255,18 @@ const writeScrollTop = (write: (el: HTMLElement) => void): void => {
+ 
+ const getDistanceFromBottom = (el: HTMLElement): number => el.scrollHeight - el.scrollTop - el.clientHeight;
+ const isNearBottom = (el: HTMLElement): boolean => getDistanceFromBottom(el) <= NEAR_BOTTOM_THRESHOLD_PX;
++/** Where the feed last stood at its latest edge. Content that grows below it moves the edge away; only the reader moves up. */
++let latestEdgeTop = 0;
+ const updatePinnedStateFromScrollPosition = (el?: HTMLElement | null): void => {
+   const target = el ?? getConversationScrollContainer();
+   if (!target) return;
+-  shouldStickToBottom.value = isNearBottom(target);
+-  if (shouldStickToBottom.value) hasUnseenActivity.value = false;
++  if (isNearBottom(target)) {
++    shouldStickToBottom.value = true;
++    hasUnseenActivity.value = false;
++    latestEdgeTop = target.scrollTop;
++  } else if (target.scrollTop < latestEdgeTop) {
++    shouldStickToBottom.value = false;
++  }
+ };
+ const scrollToBottom = (): void => { writeScrollTop(el => { el.scrollTop = el.scrollHeight; }); };
+ const followLatest = (): void => { shouldStickToBottom.value = true; hasUnseenActivity.value = false; void nextTick(scrollToBottom); };
+@@ -425,10 +432,21 @@ const handlePointerCancel = (event: PointerEvent): void => {
+ 
+ const syncAutoScrollIfPinned = (): void => {
+   const el = getConversationScrollContainer();
+-  if (!el || !shouldStickToBottom.value || isNearBottom(el)) return;
+-  scrollToBottom();
++  if (!el || !shouldStickToBottom.value) return;
++  if (isNearBottom(el)) latestEdgeTop = el.scrollTop;
++  else scrollToBottom();
+ };
+ const scheduleAutoScrollCheck = useOncePerFrame(syncAutoScrollIfPinned); // a layout read: once per frame (autobyteus-358)
++// A picture that arrives after the text makes the content taller without a component update. Read in the frame it grew,
++// before the browser's own scroll anchoring reports a scroll that would look like the reader leaving the latest edge.
++const conversationContent = ref<HTMLElement | null>(null);
++let contentObserver: ResizeObserver | null = null;
++onMounted(() => {
++  if (typeof ResizeObserver === 'undefined' || !conversationContent.value) return;
++  contentObserver = new ResizeObserver(syncAutoScrollIfPinned);
++  contentObserver.observe(conversationContent.value);
++});
++onBeforeUnmount(() => contentObserver?.disconnect());
+ const resetForSubject = (): void => {
+   beginScrollWork();
+   pendingAnchor.value = null;
+diff --git a/autobyteus-web/components/workspace/agent/AgentEventMonitor.vue b/autobyteus-web/components/workspace/agent/AgentEventMonitor.vue
+index 34761de3cf..1e3bbdd813 100644
+--- a/autobyteus-web/components/workspace/agent/AgentEventMonitor.vue
++++ b/autobyteus-web/components/workspace/agent/AgentEventMonitor.vue
+@@ -73,6 +73,8 @@ import { useEarlierHistory } from '~/services/agentStreaming/earlierHistory';
+ import type { AgentContext } from '~/types/agent/AgentContext';
+ import type { AgentRunReadSubject } from '~/types/agent/agentRunReadSubject';
+ import { FILE_ON_OTHER_NODE_MESSAGE_KEY, RUN_VIEW_FILES_KEY, remoteRunFileNode } from '~/composables/remoteRuns/remoteRunFile';
++import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
++import { resolveConversationPicture } from '~/utils/eventMonitorFilePaths/conversationPicture';
+ import { useLocalization } from '~/composables/useLocalization';
+ import { usePersonProfileStore } from '~/stores/personProfileStore';
+ 
+@@ -96,6 +98,7 @@ const props = defineProps<{
+   owningApplication?: RunOwnerApplication | null;
+ }>();
+ 
++const windowNodeContextStore = useWindowNodeContextStore();
+ const activityStore = useAgentActivityStore();
+ const effectiveRunId = computed(() => props.runId || props.conversation.id);
+ // The person's picture beside their messages (autobyteus-674 W-3), read once per page. `UserMessage` shows it only on a
+@@ -123,6 +126,7 @@ const { t } = useLocalization();
+ // A path attachment of a message in a remote run is on that run's node: this status line says so and nothing is read
+ // (autobyteus-471 REQ-003). File links decide the same in `useEventMonitorFilePreview`.
+ provide(RUN_VIEW_FILES_KEY, {
++  pictureResolver: (source) => resolveConversationPicture(source, { restBaseUrl: windowNodeContextStore.boundEndpoints.rest, onOtherNode: peerRunNode.value !== null }),
+   refuseRemoteRunPath: () => {
+     const node = remoteRunFileNode(effectiveRunId.value);
+     if (node) filePreviewStatus.value = t(FILE_ON_OTHER_NODE_MESSAGE_KEY, { node });
+diff --git a/autobyteus-web/composables/remoteRuns/remoteRunFile.ts b/autobyteus-web/composables/remoteRuns/remoteRunFile.ts
+index 9ca3dc83cf..48526c526a 100644
+--- a/autobyteus-web/composables/remoteRuns/remoteRunFile.ts
++++ b/autobyteus-web/composables/remoteRuns/remoteRunFile.ts
+@@ -18,7 +18,7 @@ export const remoteRunFileNode = (agentRunId: string | null | undefined): string
+  * the other-node message on the view's file status line and answers true when the view's run is a remote run (its
+  * paths are not this window's node's), false otherwise.
+  */
+-export type RunViewFiles = Readonly<{ refuseRemoteRunPath: () => boolean }>
++export type RunViewFiles = Readonly<{ refuseRemoteRunPath: () => boolean; pictureResolver: import('~/utils/markdownImageResource').MarkdownImageResourceResolver }>
+ 
+ export const RUN_VIEW_FILES_KEY: InjectionKey<RunViewFiles> = Symbol('runViewFiles')
+ 
+diff --git a/autobyteus-web/composables/useAuthorizedObjectUrl.ts b/autobyteus-web/composables/useAuthorizedObjectUrl.ts
+index 08abc05ac9..b3cc6d367d 100644
+--- a/autobyteus-web/composables/useAuthorizedObjectUrl.ts
++++ b/autobyteus-web/composables/useAuthorizedObjectUrl.ts
+@@ -115,89 +115,74 @@ export function useAuthorizedObjectUrlMap(sourceUrls: () => string[]): {
+   resolvedUrlsBySource: Ref<Record<string, string>>;
+   errorsBySource: Ref<Record<string, string>>;
+   resolveUrl: (sourceUrl: string) => string | null;
+-  refresh: () => Promise<void>;
+ } {
+   const resolvedUrlsBySource = ref<Record<string, string>>({});
+   const errorsBySource = ref<Record<string, string>>({});
+-  let objectUrls: string[] = [];
+-  let loadToken = 0;
++  /** One read per listed source; an answer counts only while its read is still the source's current one. */
++  const reads = new Map<string, { objectUrl: string | null }>();
++  let readCredential: string | null = null;
+   const { activeCredential } = storeToRefs(useMobileNodeSessionStore());
+ 
+-  const clearObjectUrls = (): void => {
+-    for (const objectUrl of objectUrls) {
+-      revokeObjectUrl(objectUrl);
++  const without = (record: Record<string, string>, source: string): Record<string, string> => {
++    const { [source]: _dropped, ...rest } = record;
++    return rest;
++  };
++  const drop = (source: string): void => {
++    resolvedUrlsBySource.value = without(resolvedUrlsBySource.value, source);
++    errorsBySource.value = without(errorsBySource.value, source);
++    revokeObjectUrl(reads.get(source)?.objectUrl ?? null);
++    reads.delete(source);
++  };
++  const read = async (source: string, credential: string | null): Promise<void> => {
++    const current: { objectUrl: string | null } = { objectUrl: null };
++    reads.set(source, current);
++    if (!shouldLoadResourceThroughAuthorizedFetchWithCredential(source, credential)) {
++      resolvedUrlsBySource.value = { ...resolvedUrlsBySource.value, [source]: source };
++      return;
++    }
++    try {
++      const blob = await fetchAuthorizedResourceBlob(source, {}, credential);
++      if (reads.get(source) !== current) return;
++      current.objectUrl = URL.createObjectURL(blob);
++      resolvedUrlsBySource.value = { ...resolvedUrlsBySource.value, [source]: current.objectUrl };
++    } catch (fetchError) {
++      if (reads.get(source) !== current) return;
++      errorsBySource.value = { ...errorsBySource.value, [source]: fetchError instanceof Error ? fetchError.message : String(fetchError) };
+     }
+-    objectUrls = [];
+   };
+-
+-  const refresh = async (): Promise<void> => {
+-    const currentToken = ++loadToken;
+-    const uniqueSources = normalizedSources(sourceUrls());
+-    const credentialSnapshot = activeCredential.value;
+-    resolvedUrlsBySource.value = {};
+-    errorsBySource.value = {};
+-    clearObjectUrls();
+-
+-    const nextResolved: Record<string, string> = {};
+-    const nextErrors: Record<string, string> = {};
+-    const generationObjectUrls: string[] = [];
+-    const cleanStaleGeneration = (): void => {
+-      for (const objectUrl of generationObjectUrls) {
+-        revokeObjectUrl(objectUrl);
+-      }
+-    };
+-    for (const sourceUrl of uniqueSources) {
+-      if (!shouldLoadResourceThroughAuthorizedFetchWithCredential(sourceUrl, credentialSnapshot)) {
+-        nextResolved[sourceUrl] = sourceUrl;
+-        continue;
+-      }
+-
+-      try {
+-        const blob = await fetchAuthorizedResourceBlob(sourceUrl, {}, credentialSnapshot);
+-        if (currentToken !== loadToken) {
+-          cleanStaleGeneration();
+-          return;
+-        }
+-        const objectUrl = URL.createObjectURL(blob);
+-        generationObjectUrls.push(objectUrl);
+-        nextResolved[sourceUrl] = objectUrl;
+-      } catch (fetchError) {
+-        if (currentToken !== loadToken) {
+-          cleanStaleGeneration();
+-          return;
+-        }
+-        nextErrors[sourceUrl] = fetchError instanceof Error ? fetchError.message : String(fetchError);
+-      }
++  let listed: string[] = [];
++  let reader = 0;
++  let readerActive = false;
++  /** One protected resource after another, in order, so the first picture shows first on a slow link. */
++  const readRest = async (id: number, credential: string | null): Promise<void> => {
++    readerActive = true;
++    for (;;) {
++      const next = listed.find((source) => !reads.has(source));
++      if (!next) break;
++      await read(next, credential);
++      if (id !== reader) return;
+     }
+-
+-    if (currentToken === loadToken) {
+-      objectUrls = generationObjectUrls;
+-      resolvedUrlsBySource.value = nextResolved;
+-      errorsBySource.value = nextErrors;
+-    } else {
+-      cleanStaleGeneration();
++    readerActive = false;
++  };
++  const sync = (): void => {
++    listed = normalizedSources(sourceUrls());
++    const credential = activeCredential.value;
++    const changed = credential !== readCredential;
++    for (const source of [...reads.keys()]) if (changed || !listed.includes(source)) drop(source);
++    readCredential = credential;
++    for (const source of listed) {
++      if (!reads.has(source) && !shouldLoadResourceThroughAuthorizedFetchWithCredential(source, credential)) void read(source, credential);
+     }
++    if (changed) { reader += 1; readerActive = false; }
++    if (!readerActive) void readRest(reader, credential);
+   };
+ 
+-  watch(
+-    [() => JSON.stringify(normalizedSources(sourceUrls())), activeCredential],
+-    () => {
+-      void refresh();
+-    },
+-    { immediate: true, flush: 'sync' },
+-  );
+-
+-  onBeforeUnmount(() => {
+-    loadToken += 1;
+-    resolvedUrlsBySource.value = {};
+-    errorsBySource.value = {};
+-    clearObjectUrls();
+-  });
++  watch([() => JSON.stringify(normalizedSources(sourceUrls())), activeCredential], sync, { immediate: true, flush: 'sync' });
++  onBeforeUnmount(() => { listed = []; reader += 1; for (const source of [...reads.keys()]) drop(source); });
+ 
+   return {
+     resolvedUrlsBySource,
+     errorsBySource,
+     resolveUrl: (sourceUrl: string) => resolvedUrlsBySource.value[sourceUrl] ?? null,
+-    refresh,
+   };
+ }
+diff --git a/autobyteus-web/utils/eventMonitorFilePaths/absoluteFilePathAction.ts b/autobyteus-web/utils/eventMonitorFilePaths/absoluteFilePathAction.ts
+index 29c5f6363c..e728635a01 100644
+--- a/autobyteus-web/utils/eventMonitorFilePaths/absoluteFilePathAction.ts
++++ b/autobyteus-web/utils/eventMonitorFilePaths/absoluteFilePathAction.ts
+@@ -165,6 +165,15 @@ const decodeFileUriPath = (rawDestination: string): string | null => {
+   return decodedPath;
+ };
+ 
++export function absolutePathOfMarkdownDestination(rawDestination: string): string | null {
++  const candidate = rawDestination.trim();
++  if (FILE_URI_SCHEME.test(candidate)) {
++    const decodedPath = decodeFileUriPath(candidate);
++    return decodedPath ? normalizeAbsoluteFilePath(decodedPath) : null;
++  }
++  try { return normalizeAbsoluteFilePath(decodeURIComponent(candidate)); } catch { return null; }
++}
++
+ /**
+  * Resolves a raw Markdown link destination without consulting browser URL
+  * resolution or any runtime/file-access owner. File URI failures are distinct
+diff --git a/autobyteus-web/utils/eventMonitorFilePaths/conversationPicture.ts b/autobyteus-web/utils/eventMonitorFilePaths/conversationPicture.ts
+new file mode 100644
+index 0000000000..c781d3d916
+--- /dev/null
++++ b/autobyteus-web/utils/eventMonitorFilePaths/conversationPicture.ts
+@@ -0,0 +1,12 @@
++import type { MarkdownImageResourceResolution } from '~/utils/markdownImageResource';
++import { nodeFileContentUrl } from '~/utils/fileExplorer/nodeFileContent';
++import { absolutePathOfMarkdownDestination } from './absoluteFilePathAction';
++
++export const resolveConversationPicture = (
++  source: string, run: Readonly<{ restBaseUrl: string; onOtherNode: boolean }>,
++): MarkdownImageResourceResolution => {
++  const path = source.trim().startsWith('//') ? null : absolutePathOfMarkdownDestination(source);
++  if (path === null) return { kind: 'direct', url: source };
++  if (run.onOtherNode) return { kind: 'blocked', reason: 'other-node' };
++  return { kind: 'managed', fetchUrl: nodeFileContentUrl(run.restBaseUrl, path), fragment: null };
++};
+diff --git a/autobyteus-web/utils/markdownImageResource.ts b/autobyteus-web/utils/markdownImageResource.ts
+index 6d80b576b0..14e2b3ee13 100644
+--- a/autobyteus-web/utils/markdownImageResource.ts
++++ b/autobyteus-web/utils/markdownImageResource.ts
+@@ -1,7 +1,7 @@
+ export type MarkdownImageResourceResolution =
+   | { kind: 'direct'; url: string }
+   | { kind: 'managed'; fetchUrl: string; fragment: string | null }
+-  | { kind: 'blocked'; reason: 'invalid-path' | 'outside-workspace' }
++  | { kind: 'blocked'; reason: 'invalid-path' | 'outside-workspace' | 'other-node' }
+ 
+ export type MarkdownImageResourceResolver = (
+   source: string,

@@ -1,0 +1,15 @@
+API-15 | e02b9f2ffa | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:44:47 UTC 2026 | CLI
+env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR" PROBE_OUT="$D/programs.json" pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/tmp-926/programs.e2e.test.ts
+ 8:44  up 4 days, 14:28, 8 users, load averages: 45.65 41.06 38.30
+ ❯ tests/tmp-926/programs.e2e.test.ts (5 tests | 1 failed) 56632ms
+ ❯ newRun tests/tmp-926/programs.e2e.test.ts:136:54
+ ❯ tests/tmp-926/programs.e2e.test.ts:196:19
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+exit 1
+     ✓ claude: second task opens application catalog through MCP and answers  7392ms
+     ✓ codex: second task opens application catalog through MCP and answers  6675ms
+     × grok: second task opens application catalog through MCP and answers 24770ms
+     ✓ antigravity: second task opens application catalog through MCP and answers  8026ms
+     ✓ native: second task opens application catalog through MCP and answers  6061ms
+AssertionError: AgentCreationError: Grok Build: could not read the service's capabilities: the get_daemon_info request to Grok's background service timed out after 15s: expected false to be true // Object.is equality

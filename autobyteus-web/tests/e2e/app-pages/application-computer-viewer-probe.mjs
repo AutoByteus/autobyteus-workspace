@@ -23,6 +23,7 @@
 //   CV-15 a phone with AutoByteus's viewer: Take over and Maximize open it, one stream; giveBack only with control
 //   CV-16 a phone whose AutoByteus has no viewer: the viewer works in the page, with larger buttons
 //
+//   CV-17/18 autobyteus-1029: Chinese, switches with control and after an end, independent language and disposal
 // Prerequisites: `pnpm install` (no build); Playwright's Chromium (or --browser-executable), and its WebKit for
 // --browser=webkit.
 // Run: `pnpm -C autobyteus-web test:e2e:application-computer-viewer [--browser=chromium|webkit]
@@ -74,6 +75,16 @@ const until = async (read, message, timeoutMs = 8000) => {
 const PAGE_SCRIPT = `
   import { mountComputerViewer } from './computer-viewer/index.js';
   import { createApplicationClient } from './application-client.js';
+  import { offerLanguage } from './application-language.js';
+  const preference = tag => {
+    const listeners = new Set();
+    return {
+      current: () => tag,
+      onChange(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+      change(next) { tag = next; for (const listener of listeners) listener(next); },
+      size: () => listeners.size,
+    };
+  };
   import { offerHostComputerViewer } from './host-computer-viewer.js';
   const client = createApplicationClient({ applicationId: 'probe', transport: {
     computerDesktopUrl: (computerId, mode) => 'ws://' + location.host + '/computers/' + computerId + '?mode=' + mode,
@@ -93,8 +104,13 @@ const PAGE_SCRIPT = `
         dispose() {},
       });
     },
-    mount(computerId) {
-      window.viewer = mountComputerViewer({ client, element: document.getElementById('where'), computerId });
+    languages() {
+      window.hostLanguage = preference('zh-CN');
+      window.ownLanguage = preference('en');
+      offerLanguage(client, window.hostLanguage);
+    },
+    mount(computerId, language) {
+      window.viewer = mountComputerViewer({ client, language, element: document.getElementById('where'), computerId });
     },
   };
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') window.probe.appEscapes += 1; });
@@ -526,6 +542,7 @@ try {
   });
 
   await runCase('CV-08', async ({ page, frame, computerId, mount, measured, server }) => {
+    await frame.evaluate(() => { window.probe.languages(); window.hostLanguage.change('en'); });
     const texts = {
       removed: ['This computer was removed', false, 4502],
       full: ['Too many screens are open. Close one first.', true, 4429],
@@ -543,6 +560,12 @@ try {
       const state = await look(frame);
       measured[name] = state;
       equal([state.bar, state.retry], [false, retry], `the ${name} panel`);
+      await frame.evaluate(() => window.hostLanguage.change('zh-CN'));
+      const zh = measured[name + 'Chinese'] = await look(frame);
+      equal(zh.says, name === 'removed' ? '这台电脑已被移除' : name === 'full' ? '打开的屏幕过多，请先关闭一个。' : '无法显示这台电脑', name);
+      equal(zh.retry, retry, 'retry availability');
+      if (retry) equal(await frame.locator('.acv-again').innerText(), '重试', 'retry');
+      await frame.evaluate(() => window.hostLanguage.change('en'));
       await shot(page, `CV-08-${name}`);
       if (!retry) continue;
       server.behaviour.delete(id);
@@ -729,6 +752,80 @@ try {
     measured.state = await look(frame);
     equal([measured.state.state, await frame.evaluate(() => window.hostViewer.asked)], ['You have control', []], 'in the page');
   }, { context: PHONE, layout: 'window' });
+
+  // CV-17: real RFB. A mode change can reopen the stream; changing words must not.
+  for (const width of [1280, 320]) {
+    await runCase('CV-17-' + width, async ({ page, frame, computerId, server, mount, measured }) => {
+      await frame.evaluate(() => window.probe.languages());
+      server.behaviour.set(computerId, { hold: true });
+      await mount();
+      await says(frame, 'says', '正在连接…');
+      await until(() => server.open(computerId).length === 1, 'held stream');
+      measured.connecting = await look(frame);
+      const { label, state, take, maximize, tooltip } = measured.connecting;
+      equal([label, state, take, maximize, tooltip], ['智能体的电脑', '仅查看', '接管', '最大化', '最大化'], 'Chinese controls');
+      server.behaviour.delete(computerId);
+      server.release(computerId);
+      await shown(frame);
+      await press(frame, '最大化');
+      await says(frame, 'tooltip', '还原（Esc）');
+      await press(frame, '接管');
+      await says(frame, 'focus', 'picture');
+      await page.keyboard.type('a');
+      await until(() => server.typed(computerId) === 'a', 'typing before the switch');
+      const streams = server.all(computerId);
+      const control = streams.at(-1);
+      for (const [tag, words] of [
+        ['en', ['You have control', 'Give back', 'Restore']],
+        ['zh-CN', ['你正在控制', '交还', '还原']],
+      ]) {
+        await frame.evaluate(tag => window.hostLanguage.change(tag), tag);
+        const now = measured[tag] = await look(frame);
+        equal([now.state, now.take, now.maximize, now.tooltip, now.maximized, now.focus],
+          [...words, words[2], true, 'picture'], tag);
+        await frame.locator('.acv-bar').evaluate(bar => {
+          for (const el of [bar, ...bar.children]) {
+            if (el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > innerWidth + 1)
+              throw new Error('overflow ' + el.className);
+          }
+        });
+        await shot(page, 'CV-17-' + width + '-' + tag);
+      }
+      await page.keyboard.type('b');
+      await until(() => server.typed(computerId) === 'ab', 'typing after the switch');
+      measured.typed = server.typed(computerId);
+      measured.streamCounts = [streams.length, server.all(computerId).length];
+      assert(control.open && control.mode === 'control' && server.all(computerId).at(-1) === control, 'same control socket');
+      server.end(computerId, 1011);
+      await says(frame, 'says', '无法显示这台电脑');
+      await frame.evaluate(() => window.hostLanguage.change('en'));
+      await says(frame, 'says', "This computer can't be shown");
+      measured.afterEnd = await look(frame);
+      await frame.evaluate(() => window.viewer.dispose());
+      equal(await frame.evaluate(() => window.hostLanguage.size()), 0, 'unsubscribed');
+    }, { layout: 'window', context: { viewport: { ...DESKTOP, width }, locale: 'en-US' }, expectedErrors: REFUSED });
+  }
+
+  await runCase('CV-18', async ({ frame, computerId, server, measured }) => {
+    await frame.evaluate(id => {
+      window.probe.languages();
+      window.probe.mount(id, window.ownLanguage);
+    }, computerId);
+    await shown(frame);
+    await says(frame, 'state', 'View only');
+    measured.listeners = await frame.evaluate(() => {
+      window.hostLanguage.change('zh-SG');
+      return [window.hostLanguage.size(), window.ownLanguage.size()];
+    });
+    equal(measured.listeners, [0, 1], 'only the application preference');
+    await says(frame, 'state', 'View only');
+    await frame.evaluate(() => window.ownLanguage.change('zh-CN'));
+    await says(frame, 'state', '仅查看');
+    measured.override = await look(frame);
+    await frame.evaluate(() => window.viewer.dispose());
+    equal(await frame.evaluate(() => window.ownLanguage.size()), 0, 'disposed override');
+    await until(() => !server.open(computerId).length, 'the override screen closed');
+  });
 
   assert(computer.server.problems.length === 0, `the computers: ${computer.server.problems.join('; ')}`);
   const failed = Object.entries(evidence.cases).filter(([, one]) => one.status !== 'Pass').map(([id]) => id);

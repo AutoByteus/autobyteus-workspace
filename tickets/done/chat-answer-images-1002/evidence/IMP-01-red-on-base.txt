@@ -1,0 +1,14 @@
+==== excerpt of /tmp/1002-checks/IMP-01-red-on-base.log
+# check: IMP-01
+# command: (cd <repository root>; pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1002-1,MSP-1002-2 --output-dir=/tmp/1002-checks/red-base)
+# commit: ca1fe338ce
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 07:37 CET, load 24.82 21.81 27.25
+> autobyteus@1.5.22-beta.4 test:e2e:mobile-shell <worktree>/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-1002-1,MSP-1002-2 --output-dir=/tmp/1002-checks/red-base
+[mobile-shell] MSP-1002-1 …
+[mobile-shell] MSP-1002-1 Fail: the pictures of an answer show on the phone
+[mobile-shell] MSP-1002-2 …
+[mobile-shell] MSP-1002-2 Fail: the picture shows in a desktop window that does not share the node's files
+mobile-shell probe: Fail
+exit 1

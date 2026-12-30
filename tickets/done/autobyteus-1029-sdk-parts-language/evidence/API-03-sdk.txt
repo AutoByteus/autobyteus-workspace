@@ -1,0 +1,83 @@
+API-03 2026-12-29 2e7cb2be98 macOS arm64 Node v22.23.1 pnpm 10.28.2
+Fresh clone, local verify dry run
+20:11  up 4 days,  1:54, 8 users, load averages: 45.86 43.33 38.34
+set -ex
+D=$1
+export RUNNER_TEMP="$D/sdk-temp"
+git clone -q --no-local --depth=1 --single-branch "$PWD" "$D/sdk"
+cd "$D/sdk"
+git rev-parse HEAD
+node -v
+pnpm -v
+(
+echo "runner's npm: $(npm --version)"
+python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v
+mkdir -p "${RUNNER_TEMP}/publish-job-npm"
+npm install --prefix "${RUNNER_TEMP}/publish-job-npm" --no-audit --no-fund npm@^11.5.1
+export PATH="${RUNNER_TEMP}/publish-job-npm/node_modules/.bin:${PATH}"
+test "$(command -v npm)" = "${RUNNER_TEMP}/publish-job-npm/node_modules/.bin/npm"
+echo "the publish job's npm: $(npm --version)"
+python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v
+)
+pnpm install --frozen-lockfile
+pnpm -C autobyteus-application-sdk-contracts build
+pnpm -C autobyteus-application-frontend-sdk build
+pnpm -C autobyteus-application-backend-sdk build
+pnpm -C autobyteus-application-devkit build
+pnpm -C autobyteus-application-sdk-contracts test
+pnpm -C autobyteus-application-frontend-sdk test
+pnpm -C autobyteus-application-backend-sdk test
+pnpm -C autobyteus-application-devkit test
+node --test scripts/application-sdk/application-sdk-release.test.mjs
+pnpm application-sdk:verify
+pnpm application-sdk:verify-packed --keep "${RUNNER_TEMP}/application-sdk-tarballs"
+for tarball in "${RUNNER_TEMP}"/application-sdk-tarballs/*.tgz; do
+  npm publish "${tarball}" --access public --dry-run
+done
+echo 'Finished local branch verification'
+2e7cb2be9879e4bffe1689669492b110e83cf87b
++ echo 'runner'\''s npm: 10.9.8'
+runner's npm: 10.9.8
+Ran 11 tests in 6.390s
+OK
++ echo 'the publish job'\''s npm: 11.21.3'
+the publish job's npm: 11.21.3
+Ran 11 tests in 7.013s
+OK
+Done in 8.5s using pnpm v10.28.2
+# pass 34
+# fail 0
+# skipped 0
+ok 20 - setTexts changes only named texts, resets defaults and leaves the box and subtitle alone
+ok 21 - setTexts asks the current conversation again for step and error words, not stored user messages
+ok 22 - the client language supplies even the closed launcher; an override replaces its subscription
+ok 23 - phone sizes, earlier page, notices, steps, ongoing work, queued text, stop and new reply redraw in place
+ok 24 - dates and reset times follow the shown language, preserving English regional time and open picker choices
+ok 33 - a failed fetch is localized at load, in the picker and at switch, send and stop
+ok 51 - a language switch redraws each dictation phase without restarting or sending it
+ok 99 - startup draws in the browser language first and the host language through failure, before disposal
+ok 100 - the browser language holds when the provider fails, and a standalone page can start in Chinese
+ok 144 - only Simplified Chinese and unqualified Chinese tags select Chinese
+ok 145 - without a host the browser decides; a date only keeps a matching regional preference
+# pass 145
+# fail 0
+# skipped 0
+      Tests  14 passed (14)
+# pass 129
+# fail 0
+# skipped 0
+# pass 13
+# fail 0
+# skipped 0
+[verify-packed] packing the four packages at 0.10.0
+[verify-packed] npm: release
+[verify-packed] pnpm 10.28.2: release
+[verify-packed] pnpm 11.29.1: release
+[verify-packed] pnpm 12.31.0: release
+[verify-packed] the packed packages at 0.10.0 install, create a starter, typecheck, test, pack, validate and release
++ @autobyteus/application-backend-sdk@0.10.0
++ @autobyteus/application-devkit@0.10.0
++ @autobyteus/application-frontend-sdk@0.10.0
++ @autobyteus/application-sdk-contracts@0.10.0
+Finished local branch verification
+20:15  up 4 days,  1:58, 8 users, load averages: 59.84 49.97 42.13

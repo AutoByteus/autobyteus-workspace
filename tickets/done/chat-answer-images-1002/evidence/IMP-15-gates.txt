@@ -1,0 +1,44 @@
+==== excerpt of /tmp/1002-checks/IMP-15-gates-r2.log
+# check: IMP-15
+# command: (cd <repository root>; bash /tmp/1002-checks/gates.sh)
+# commit: 6c59e01de6
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 11:40 CET, load 19.10 28.75 61.08
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 53.4s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.9s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+result web-typecheck 0
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.6s
+[typecheck] server tests (tsconfig.tests.json): 712 errors, exit 2, 36.3s
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS
+result server-typecheck 0
+result guard:web-boundary 0
+result guard:localization-boundary 0
+result audit:localization-literals 0
+result icons:check 0
+check:test-catalog: 3763 test files in 80 groups, 763 folder lines; OK
+result test-catalog 0
+Licensing is consistent.
+Tracked files scanned: 10165
+result licensing 0
+Tracked files scanned: 134399
+result hygiene 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+  folders at depth 2 of autobyteus-web: unchanged, 95 members; prior groups [95]; members that were in no cyclic group: none
+    new edge inside the group: components/conversation -> composables/workspace  T/V/D 0/1/0  autobyteus-web/components/conversation/segments/renderer/MarkdownRenderer.vue:27 -> autobyteus-web/composables/workspace/useKe
+    new edge inside the group: composables/remoteRuns -> utils  T/V/D 1/0/0  autobyteus-web/composables/remoteRuns/remoteRunFile.ts:3 -> autobyteus-web/utils/markdownImageResource.ts (T)
+    new edge inside the group: utils/eventMonitorFilePaths -> utils  T/V/D 1/0/0  autobyteus-web/utils/eventMonitorFilePaths/conversationImage.ts:1 -> autobyteus-web/utils/markdownImageResource.ts (T)
+  folders at depth 3 of autobyteus-web: unchanged, 111 members; prior groups [111]; members that were in no cyclic group: none
+    new edge inside the group: components/conversation/segments -> composables/remoteRuns  T/V/D 0/1/0  autobyteus-web/components/conversation/segments/renderer/MarkdownRenderer.vue:29 -> autobyteus-web/composables/remot
+    new edge inside the group: components/conversation/segments -> composables/workspace  T/V/D 0/1/0  autobyteus-web/components/conversation/segments/renderer/MarkdownRenderer.vue:27 -> autobyteus-web/composables/worksp
+    new edge inside the group: composables/remoteRuns -> utils  T/V/D 1/0/0  autobyteus-web/composables/remoteRuns/remoteRunFile.ts:3 -> autobyteus-web/utils/markdownImageResource.ts (T)
+    new edge inside the group: utils/eventMonitorFilePaths -> utils  T/V/D 1/0/0  autobyteus-web/utils/eventMonitorFilePaths/conversationImage.ts:1 -> autobyteus-web/utils/markdownImageResource.ts (T)
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+result module-cycles 0
+       0
+exit 0

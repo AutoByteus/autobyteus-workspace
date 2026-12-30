@@ -310,10 +310,15 @@ describe("Semantic memory for every agent at the real server boundary", () => {
       ids.manager = await h.agentDefinition(names.manager);
     }, 60_000);
 
+    // A real first turn produces the catalog that later launches should name (autobyteus-926).
+    let firstRunId: string;
+    const scoutCatalog = () => path.join(memoryDir, "episodic", encodeURIComponent(ids.scout!), "catalog.md");
+
     it("SM-04 (AC-001, AC-009): a run under Project A is told both folders after the Project section; both exist outside the workspace and the package", async () => {
       const folder = folderOf(ids.scout);
       const root = await h.startRoot("agent", { manager: ids.scout }, { projectId: project.A.id });
       const prompt = await composedOf(root.managerRunId);
+      expect(prompt).not.toContain("## Episodic Memory");
       await keep("SM-04-prompt-project-a.md", prompt);
       expect(prompt.endsWith(`${projectSection(project.A.name, project.A.id)}\n\n${semanticSections(folder, globalFolder())}`)).toBe(true);
       expect(prompt.split("## Semantic Memory").length).toBe(2);
@@ -325,6 +330,13 @@ describe("Semantic memory for every agent at the real server boundary", () => {
         expect(isInside(dir, path.join(memoryDir, "agents"))).toBe(false);
       }
       expect((await definition(ids.scout)).semanticMemoryPath).toBe(folder);
+      firstRunId = root.managerRunId;
+      await root.sendTo(firstRunId, "Reply OK.");
+      await until(async () => {
+        if (!existsSync(scoutCatalog())) return false;
+        const text = await fs.readFile(scoutCatalog(), "utf8");
+        return text.includes(firstRunId) && text.includes("work_journal");
+      }, `catalog lists the journal of ${firstRunId}`, 60_000);
       root.close();
       await h.terminate("agent", root.rootId);
     }, 120_000);
@@ -333,7 +345,16 @@ describe("Semantic memory for every agent at the real server boundary", () => {
       const folder = folderOf(ids.scout);
       const inB = await h.startRoot("agent", { manager: ids.scout }, { projectId: project.B.id });
       const promptB = await composedOf(inB.managerRunId);
-      expect(promptB.endsWith(`${projectSection(project.B.name, project.B.id)}\n\n${semanticSections(folder, globalFolder())}`)).toBe(true);
+      const episodic = `## Episodic Memory\n\nYour episodic memory is what happened in your earlier runs. The system lists them in \`${scoutCatalog()}\`, newest last, each with the path of its Work Journal.`;
+      const memory = `${episodic}\n\n${semanticSections(folder, globalFolder())}`;
+      expect(promptB.endsWith(`${projectSection(project.B.name, project.B.id)}\n\n${memory}`)).toBe(true);
+      expect(promptB.match(/^## Episodic Memory$/gm)).toHaveLength(1);
+      const named = /The system lists them in `([^`]+)`/.exec(promptB)?.[1];
+      expect(named).toBe(scoutCatalog());
+      const catalog = await fs.readFile(named!, "utf8");
+      expect(catalog).toContain(firstRunId);
+      expect(catalog).toContain("work_journal");
+      await keep("SM-05-catalog.md", catalog);
       inB.close();
       await h.terminate("agent", inB.rootId);
 
@@ -343,7 +364,7 @@ describe("Semantic memory for every agent at the real server boundary", () => {
       await wake(team, team.members["/manager"]!);
       const member = await composedOf(team.members["/mate"]!);
       const coordinator = await composedOf(team.members["/manager"]!);
-      expect(member.endsWith(`\n\n${semanticSections(folder, globalFolder())}`)).toBe(true);
+      expect(member.endsWith(`\n\n${memory}`)).toBe(true);
       expect(member.indexOf("## Working With Other Agents")).toBeLessThan(member.indexOf("## Semantic Memory"));
       expect(coordinator.endsWith(`\n\n${semanticSections(folderOf(ids.manager), globalFolder())}`)).toBe(true);
       team.close();
@@ -357,7 +378,7 @@ describe("Semantic memory for every agent at the real server boundary", () => {
       await host.waitForTaskAgent(copyRunId);
       await until(async () => h.promptOf(copyRunId).then(() => true, () => false), `delegated copy ${copyRunId} started`, 60_000);
       const copy = await composedOf(copyRunId);
-      expect(copy.endsWith(`\n\n${semanticSections(folder, globalFolder())}`)).toBe(true);
+      expect(copy.endsWith(`\n\n${memory}`)).toBe(true);
       expect((await composedOf(host.managerRunId)).endsWith(`\n\n${semanticSections(folderOf(ids.manager), globalFolder())}`)).toBe(true);
       await keep("SM-05-prompts.json", { projectB: promptB, teamMember: member, coordinator, delegatedCopy: copy });
       host.close();

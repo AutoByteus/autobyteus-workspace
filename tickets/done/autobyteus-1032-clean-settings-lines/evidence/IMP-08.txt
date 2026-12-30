@@ -1,0 +1,7 @@
+IMP-08 | 77d11ff474edfbfb7de7895a6574f3a65f7918fe | macOS 26.7.5, arm64, Node v22.23.1, pnpm 10.28.2 | 2026-12-30 05:06:59 UTC
+npm_config_workspace_concurrency=1 GOMAXPROCS=1 nice -n 19 pnpm -C autobyteus-web typecheck
+Output excerpt:
+[typecheck] FAIL: Nuxt app (tsconfig.json): the compiler ended by signal SIGABRT (FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory)
+[typecheck] production errors: 0; test-file errors: 26 in 7 files (baseline 84 in 34 files)
+[typecheck] FAIL
+exit 1

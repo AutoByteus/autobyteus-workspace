@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import chokidar from "chokidar";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
@@ -11,7 +12,6 @@ import { AgentRunContext } from "../../../src/agent-execution/domain/agent-run-c
 import { AgentRun } from "../../../src/agent-execution/domain/agent-run.js";
 import { AgentRunEventType, type AgentRunEvent } from "../../../src/agent-execution/domain/agent-run-event.js";
 import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
-import type { AgentRunActivationKind } from "../../../src/agent-execution/domain/agent-run-lifecycle-observer.js";
 import type { AgentRunInputPreface } from "../../../src/agent-execution/domain/agent-run-input-preface.js";
 import type { AgentRunBackendInputDispatch, AgentRunInputLifecycle } from "../../../src/agent-execution/input/agent-run-input-contract.js";
 import { SKILL_UPDATE_NOTICE_SENDER_ID } from "../../../src/agent-execution/domain/system-task-notification-senders.js";
@@ -25,6 +25,8 @@ import {
   NO_EXTENSION_AGENT_KITS,
   type ExtensionAgentKitChange,
 } from "../../../src/extensions/agent-kits/extension-agent-kits.js";
+import { runTracked } from "../../helpers/tracked-skill-run.js";
+import { FILE_EVENT_TEST_TIMEOUT_MS, OS_FILE_EVENT_WAIT_MS } from "../../helpers/os-latency-under-load.js";
 import { createStoppableAgentRun } from "../../helpers/stoppable-agent-run.js";
 
 // DS-002 / DS-003 with real skill folders, the real snapshotter, tracker and seen-versions store,
@@ -36,6 +38,7 @@ type PostBehavior = "forwarded" | "failed" | "rejected";
 const tempDirs: string[] = [];
 const subsystems: SkillUpdateNotices[] = [];
 afterEach(async () => {
+  vi.useRealTimers();
   await Promise.all(subsystems.splice(0).map((subsystem) => subsystem.close()));
   await Promise.all(tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })));
 });
@@ -120,7 +123,7 @@ const createWorld = async () => {
     await subsystem.service.onDefinitionsChanged();
   };
   return {
-    root, skillsRoot, createSkill, useSkills, install, uninstall, defineAgent, deleteAgent, saveAgent,
+    root, skillsRoot, createSkill, useSkills, install, uninstall, defineAgent, saveAgent,
     subsystem, service: subsystem.service, watches, integrationRunAccess, integrationsBySkill, definitionReads,
     signalListenerCount: () => definitionListeners.size,
     /** An extension's Agent Kit changed, with the skill folders it had before and has now. */
@@ -220,12 +223,13 @@ const createAgentRun = (input: { runId: string; agentDefinitionId: string; memor
 const publish = async (
   world: Awaited<ReturnType<typeof createWorld>>,
   fake: ReturnType<typeof createRun>,
-  kind: AgentRunActivationKind = "new",
 ) => {
-  world.service.runPublished(fake.run, kind);
-  await world.subsystem.tracker.whenTracked(fake.run.runId);
+  await runTracked(() => world.service.runPublished(fake.run, "new"));
   await settle();
 };
+
+/** The skill folders watched now. */
+const openFolders = (world: Awaited<ReturnType<typeof createWorld>>) => [...world.watches.open].sort();
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 
@@ -404,7 +408,7 @@ describe("SkillUpdateNoticeService (integration)", () => {
     const runB = createRun(world, { runId: "run-b", definitionId: "def-b" });
     await publish(world, runA);
     await publish(world, runB);
-    await vi.waitFor(() => expect(world.subsystem.watcher.watchedFolders()).toEqual([review, research].sort()));
+    await vi.waitFor(() => expect(openFolders(world)).toEqual([review, research].sort()));
     runA.state.status = "running";
     runB.state.status = "running";
 
@@ -430,7 +434,7 @@ describe("SkillUpdateNoticeService (integration)", () => {
     await world.service.onSkillFoldersChanged([generation1]);
     await settle();
     expect(fake.posted).toHaveLength(0);
-    expect(world.subsystem.watcher.watchedFolders()).toEqual([generation2]);
+    expect(openFolders(world)).toEqual([generation2]);
 
     // The next generation changes SKILL.md: an update at the new path.
     await write(path.join(generation2, "SKILL.md"), "v2");
@@ -445,7 +449,7 @@ describe("SkillUpdateNoticeService (integration)", () => {
     await vi.waitFor(() => expect(fake.published).toHaveLength(2));
     expect(fake.posted[1]!.content).toContain("Your skill package `code-review` is no longer available.");
     expect(fake.posted[1]!.content).not.toContain("Re-read");
-    await vi.waitFor(() => expect(world.subsystem.watcher.watchedFolders()).toEqual([]));
+    await vi.waitFor(() => expect(openFolders(world)).toEqual([]));
   });
 
   it("CR-002: a folder change re-resolves through the run's current definition; a deleted definition never reports a still-installed skill as removed", async () => {
@@ -464,7 +468,7 @@ describe("SkillUpdateNoticeService (integration)", () => {
     await vi.waitFor(() => expect(fake.published).toHaveLength(1));
     expect(fake.posted[0]!.content).toContain(`Your skill package \`code-review\` has been updated (\`${review}\`).\n\nChanged files:\n- \`SKILL.md\` (changed)\n`);
     expect(fake.posted[0]!.content).not.toContain("no longer available");
-    expect(world.subsystem.watcher.watchedFolders()).toEqual([review, research].sort());
+    expect(openFolders(world)).toEqual([review, research].sort());
   });
 
   it("AC-006: noise inside a skill folder never produces a notice", async () => {
@@ -492,14 +496,12 @@ describe("SkillUpdateNoticeService (integration)", () => {
     const second = createRun(world, { runId: "run-b", definitionId: "def-a" });
     await publish(world, first);
     await publish(world, second);
-    expect(world.subsystem.watcher.watchedFolders()).toEqual([skillDir]);
+    expect(openFolders(world)).toEqual([skillDir]);
 
     world.service.runReleased(first.run);
-    expect(world.subsystem.watcher.watchedFolders()).toEqual([skillDir]);
-    expect([...world.watches.open]).toEqual([skillDir]);
+    expect(openFolders(world)).toEqual([skillDir]);
     world.service.runReleased(second.run);
-    expect(world.subsystem.watcher.watchedFolders()).toEqual([]);
-    expect([...world.watches.open]).toEqual([]); // its watch is closed: handles released (CR-005)
+    expect(openFolders(world)).toEqual([]); // its watch is closed: handles released (CR-005)
     expect(world.watches.created).toEqual([skillDir]);
   });
 
@@ -554,7 +556,7 @@ describe("SkillUpdateNoticeService (integration)", () => {
     world.useSkills("all-installed", installed);
     const runs = ["run-1", "run-2", "run-3"].map((runId) => createRun(world, { runId, definitionId: "all-installed" }));
     for (const fake of runs) await publish(world, fake);
-    await vi.waitFor(() => expect(world.subsystem.watcher.watchedFolders()).toHaveLength(60));
+    await vi.waitFor(() => expect(openFolders(world)).toHaveLength(60));
     expect(world.watches.created).toHaveLength(60); // three runs, one watch per folder
     expect(world.watches.open.size).toBe(60);
     for (const fake of runs) world.service.runReleased(fake.run);
@@ -569,7 +571,7 @@ describe("SkillUpdateNoticeService (integration)", () => {
       runId: "run-real", agentDefinitionId: "def-a", memoryDir: path.join(world.root, "memory", "run-real"), inputPreface: world.service,
     });
     world.service.runPublished(run, "new");
-    await vi.waitFor(() => expect(world.subsystem.watcher.watchedFolders()).toEqual([skillDir]));
+    await vi.waitFor(() => expect(openFolders(world)).toEqual([skillDir]));
 
     await write(path.join(skillDir, "SKILL.md"), "v2");
     await world.service.onSkillFoldersChanged([skillDir]);
@@ -598,7 +600,7 @@ describe("SkillUpdateNoticeService (integration)", () => {
       runId: "run-stop", agentDefinitionId: "def-a", memoryDir: path.join(world.root, "memory", "run-stop"), inputPreface: world.service,
     });
     world.service.runPublished(agent.run, "new");
-    await vi.waitFor(() => expect(world.subsystem.watcher.watchedFolders()).toEqual([skillDir]));
+    await vi.waitFor(() => expect(openFolders(world)).toEqual([skillDir]));
     await agent.say("Review PR 12.");
     await vi.waitFor(() => expect(agent.written).toHaveLength(1));
 
@@ -654,7 +656,7 @@ describe("SkillUpdateNoticeService: skills added to or removed from a running ag
     expect(fake.applyDefinitionSkills).toHaveBeenCalledOnce();
     expect(fake.applyDefinitionSkills).toHaveBeenCalledWith(expect.objectContaining({ id: "def-a", skillNames: ["code-review", "deep-research"] }));
     expect(fake.posted).toHaveLength(0); // an idle run is never woken
-    expect(world.subsystem.watcher.watchedFolders()).toContain(research);
+    expect(openFolders(world)).toContain(research);
     const preface = await world.service.takePreface(fake.run);
     expect(preface?.text).toBe([
       "[Platform notice — skill updated]",
@@ -721,7 +723,7 @@ describe("SkillUpdateNoticeService: skills added to or removed from a running ag
       "Do not rely on a skill that is no longer available.",
     ].join("\n"));
     expect(fake.applyDefinitionSkills).not.toHaveBeenCalled(); // removal is a message only (DEC-007)
-    await vi.waitFor(() => expect(world.subsystem.watcher.watchedFolders()).toEqual([]));
+    await vi.waitFor(() => expect(openFolders(world)).toEqual([]));
 
     await write(path.join(review, "SKILL.md"), "v2");
     await world.service.onSkillFoldersChanged([review]);
@@ -820,7 +822,7 @@ describe("SkillUpdateNoticeService: skills added to or removed from a running ag
     await world.saveAgent("def-a", null);
 
     expect(await world.service.takePreface(fake.run)).toBeNull();
-    expect(world.subsystem.watcher.watchedFolders()).toEqual([review]);
+    expect(openFolders(world)).toEqual([review]);
   });
 
   it("QR-001: a burst of saves reads each run's definition at most twice (one pass, then exactly one more)", async () => {
@@ -856,8 +858,6 @@ describe("SkillUpdateNoticeService with the real folder watcher", () => {
       integrationRunAccess: null,
       extensionAgentKits: NO_EXTENSION_AGENT_KITS,
       skillService: { resolveConfiguredSkillsForAgent: () => [{ name: "code-review", rootPath: skillDir, description: "" }] as never },
-      settleQuietMs: 150,
-      settleCapMs: 600,
     });
     subsystems.push(subsystem);
     const posted: string[] = [];
@@ -872,20 +872,28 @@ describe("SkillUpdateNoticeService with the real folder watcher", () => {
         return { accepted: true };
       },
     } as unknown as AgentRun;
-    subsystem.service.runPublished(run, "new");
-    await vi.waitFor(() => expect(subsystem.watcher.watchedFolders()).toEqual([skillDir]));
-    await new Promise((resolve) => setTimeout(resolve, 700)); // watcher ready, pre-watch events drained
+    const openWatch = chokidar.watch;
+    const ready: Array<Promise<void>> = [];
+    const watchSpy = vi.spyOn(chokidar, "watch").mockImplementation((...args) => {
+      const watch = openWatch(...args);
+      ready.push(new Promise((resolve) => { watch.once("ready", () => resolve()); }));
+      return watch;
+    });
+    await runTracked(() => subsystem.service.runPublished(run, "new"));
+    await vi.waitFor(() => expect(ready).toHaveLength(1));
+    watchSpy.mockRestore();
+    await Promise.all(ready);
 
     await write(path.join(skillDir, "SKILL.md"), "v2");
 
-    await vi.waitFor(() => expect(posted).toHaveLength(1), { timeout: 5000 });
+    await vi.waitFor(() => expect(posted).toHaveLength(1), { timeout: OS_FILE_EVENT_WAIT_MS });
     expect(posted[0]).toContain(`Your skill package \`code-review\` has been updated (\`${skillDir}\`).\n\nChanged files:\n- \`SKILL.md\` (changed)\n`);
-  });
+  }, FILE_EVENT_TEST_TIMEOUT_MS);
 });
 
 describe("SkillUpdateNoticeService tracking off the input path (CR-001)", () => {
   /** A service whose tracking snapshots wait for `open()` (a slow first scan of many skill files). */
-  const createGatedService = async (options: { seenVersionsRetryDelaysMs?: readonly number[] } = {}) => {
+  const createGatedService = async () => {
     const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "skill-notice-gated-")));
     tempDirs.push(root);
     const skillDir = path.join(root, "skills", "code-review");
@@ -900,7 +908,6 @@ describe("SkillUpdateNoticeService tracking off the input path (CR-001)", () => 
       },
       snapshotter: { snapshot: async (skill) => { await gate; return real.snapshot(skill); } },
       store: new SeenSkillVersionsStore(),
-      seenVersionsRetryDelaysMs: options.seenVersionsRetryDelaysMs,
     });
     const watcher = new SkillFolderWatcher({
       createWatch: () => ({ on: () => undefined, add: () => undefined, unwatch: () => undefined, close: async () => undefined }),
@@ -939,7 +946,7 @@ describe("SkillUpdateNoticeService tracking off the input path (CR-001)", () => 
     await fs.mkdir(memoryDir, { recursive: true });
     await new SeenSkillVersionsStore().write({ runId: "run-restored", memoryDir }, new Map([["code-review", {
       skillName: "code-review", skillDir, skillMdPath: path.join(skillDir, "SKILL.md"), files: { "SKILL.md": "digest-of-v0" },
-    }]]));
+    }]]), () => true);
     const { run, dispatchUserInput, dispatched } = createAgentRun({
       runId: "run-restored", agentDefinitionId: "def-a", memoryDir, inputPreface: service,
     });
@@ -984,17 +991,34 @@ describe("SkillUpdateNoticeService tracking off the input path (CR-001)", () => 
   });
 
   it("DR-001: a record waits for the runtime to create the memory folder, and stops for good once the run is released", async () => {
-    const { root, service, tracker, watcher, open } = await createGatedService({ seenVersionsRetryDelaysMs: [20] });
+    const { root, service, tracker, watcher, open } = await createGatedService();
     open();
     const memoryDir = path.join(root, "memory", "run-late-folder");
     const run = fakeRun("run-late-folder", memoryDir);
+    /** Lets the real file system finish while the clock stands still (`vi.waitFor` would move it). */
+    const until = async (done: () => boolean) => {
+      for (let reads = 0; reads < 2_000 && !done(); reads += 1) await fs.stat(root);
+      expect(done()).toBe(true);
+    };
+    const retryIsSet = () => until(() => vi.getTimerCount() === 1);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     service.runPublished(run, "new");
     await tracker.whenTracked("run-late-folder");
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    // Each attempt finds no folder and sets the next one: after 1, 5, 15 and 60 s, then every 60 s.
+    for (const delayMs of [1_000, 5_000, 15_000, 60_000]) {
+      await retryIsSet();
+      vi.advanceTimersByTime(delayMs - 1);
+      expect(vi.getTimerCount()).toBe(1);
+      vi.advanceTimersByTime(1);
+      expect(vi.getTimerCount()).toBe(0);
+    }
+    await retryIsSet();
     expect(existsSync(memoryDir)).toBe(false); // never created by the subsystem
 
     await fs.mkdir(memoryDir, { recursive: true }); // the runtime writes its first trace
-    await vi.waitFor(() => expect(existsSync(path.join(memoryDir, SEEN_SKILL_VERSIONS_FILE_NAME))).toBe(true));
+    vi.advanceTimersByTime(60_000);
+    await until(() => existsSync(path.join(memoryDir, SEEN_SKILL_VERSIONS_FILE_NAME)));
+    vi.useRealTimers();
 
     service.runReleased(run);
     await fs.rm(memoryDir, { recursive: true, force: true }); // the run is deleted

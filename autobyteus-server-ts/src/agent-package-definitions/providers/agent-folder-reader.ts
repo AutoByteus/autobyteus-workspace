@@ -6,10 +6,7 @@ import type {
   DefinitionFolderReadResult,
   RegisteredPackageRoot,
 } from "../domain/agent-package-definition-types.js";
-import { listChildDirNames } from "../domain/definition-files.js";
-
-/** True when an agent folder name can be a definition folder (templates start with `_`). */
-export const isAgentFolderName = (name: string): boolean => name.length > 0 && !name.startsWith("_");
+import { isDefinitionFolderName, listDefinitionFolderNames } from "./definition-folder-presence.js";
 
 /**
  * Shared agent folders: the first registered agent package where the ID is present wins
@@ -17,19 +14,12 @@ export const isAgentFolderName = (name: string): boolean => name.length > 0 && !
  * the agent service reads them on demand.
  */
 export class AgentFolderReader implements DefinitionFolderReader<"agent"> {
-  readonly kind = "agent" as const;
-
   async listFolderIds(roots: readonly RegisteredPackageRoot[]): Promise<readonly string[]> {
-    const ids = new Set<string>();
-    for (const root of roots) {
-      const names = (await listChildDirNames(root.kindDirs.agents)).filter(isAgentFolderName).sort();
-      for (const name of names) ids.add(name);
-    }
-    return [...ids];
+    return listDefinitionFolderNames(roots, "agents");
   }
 
   async readFolder(folderId: string, context: DefinitionFolderReadContext<"agent">): Promise<DefinitionFolderReadResult> {
-    if (!isAgentFolderName(folderId)) return { status: "absent" };
+    if (!isDefinitionFolderName(folderId)) return { status: "absent" };
     for (const root of context.roots) {
       const agentDir = path.join(root.kindDirs.agents, folderId);
       const result = await readAgentDefinitionNode({

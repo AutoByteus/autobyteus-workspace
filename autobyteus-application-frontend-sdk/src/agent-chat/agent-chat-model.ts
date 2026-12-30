@@ -1,15 +1,25 @@
 import type {
+  ApplicationAgentConversationNotice,
   ApplicationAgentConversationEntry,
   ApplicationAgentConversationEntryV2,
   ApplicationAgentStreamEvent,
   ApplicationAgentTurnFailureFacts,
 } from "@autobyteus/application-sdk-contracts";
+import { sdkFailureOf, type SdkFailure } from "../sdk-failure.js";
+
+export type ChatReason = { sent: string } | { failure: SdkFailure };
+export type ChatError = { reason: ChatReason; during: "send" | "turn" | "stop" };
+
+export const chatReasonOf = (error: unknown): ChatReason => {
+  const failure = sdkFailureOf(error);
+  return failure ? { failure } : { sent: error instanceof Error ? error.message : String(error) };
+};
 
 type Entry = ApplicationAgentConversationEntry | ApplicationAgentConversationEntryV2;
 export type TurnFailure = ApplicationAgentTurnFailureFacts & { turnId: string; message: string };
 
 /** One step of the agent's activity: a tool call, named by the app (`describeStep`). */
-export type ActivityStep = { id: string; label: string; state: "running" | "done" | "failed" };
+export type ActivityStep = AgentChatStep & { id: string; state: "running" | "done" | "failed" };
 
 /**
  * Where an item comes from. `history`: the stored conversation (replaced at every settle). `live`: the current turn as
@@ -26,25 +36,16 @@ export type ChatItemOrigin =
 export type ChatItem = ChatItemOrigin & { id: string; at: string | null } & (
   | { kind: "user"; text: string; queued: boolean }
   | { kind: "agent"; text: string; streaming: boolean }
-  | { kind: "activity"; turnId: string | null; steps: ActivityStep[]; open: boolean }
+  | { kind: "activity"; turnId: string | null; steps: ActivityStep[] }
   | { kind: "note"; text: string; action: { label: string; run: () => void } | null }
-  | { kind: "notice"; label: string; text: string }
-  | { kind: "error"; title: string; reason: string; retry: string | null; failure?: TurnFailure }
+  | { kind: "notice"; notice: ApplicationAgentConversationNotice; text: string }
+  | { kind: "error"; error: ChatError; retry: string | null; failure?: TurnFailure }
   | { kind: "stopped" }
 );
 
 export type AgentChatStep = { toolName: string; arguments: Record<string, unknown> | null };
 export type AgentChatErrorDescription = { title: string; reason: string };
-export type AgentChatPresenters = {
-  describeStep: (step: AgentChatStep) => string;
-  presentUserMessage: (message: { text: string; isFirst: boolean }) => string;
-  describeError: (error: { message: string; during: "send" | "turn" }) => AgentChatErrorDescription;
-};
-
-export const defaultErrorDescription = (error: { message: string; during: "send" | "turn" }): AgentChatErrorDescription => ({
-  title: error.during === "send" ? "The agent couldn't start" : "The agent couldn't finish",
-  reason: error.message,
-});
+type PresentUserMessage = (message: { text: string; isFirst: boolean }) => string;
 
 let sequence = 0;
 export const nextChatItemId = (): string => `abc-${++sequence}`;
@@ -60,7 +61,7 @@ const stepState = (outcome: string): ActivityStep["state"] =>
  */
 export const historyToItems = (
   entries: readonly Entry[],
-  presenters: AgentChatPresenters,
+  presentUserMessage: PresentUserMessage,
   firstPage: boolean,
 ): ChatItem[] => {
   const items: ChatItem[] = [];
@@ -69,25 +70,23 @@ export const historyToItems = (
   for (const entry of entries) {
     const base = { from: "history" as const, id: entry.entryId, at: entry.at };
     if (entry.kind === "USER_MESSAGE") {
-      const text = presenters.presentUserMessage({ text: entry.text, isFirst: firstPage && !seenUser });
+      const text = presentUserMessage({ text: entry.text, isFirst: firstPage && !seenUser });
       seenUser = true;
       lastUserText = text;
       items.push({ ...base, kind: "user", text, queued: false });
     } else if (entry.kind === "AGENT_TEXT") {
       items.push({ ...base, kind: "agent", text: entry.text, streaming: false });
     } else if (entry.kind === "TOOL_CALL") {
-      const step = { id: entry.invocationId, label: presenters.describeStep(entry), state: stepState(entry.outcome) };
+      const step = { id: entry.invocationId, toolName: entry.toolName, arguments: entry.arguments, state: stepState(entry.outcome) };
       const last = items[items.length - 1];
       if (last?.kind === "activity" && last.turnId === entry.turnId) last.steps.push(step);
-      else items.push({ ...base, kind: "activity", turnId: entry.turnId, steps: [step], open: false });
+      else items.push({ ...base, kind: "activity", turnId: entry.turnId, steps: [step] });
     } else if (entry.kind === "NOTICE") {
-      const changed = entry.notice === "MODEL_CHANGED";
-      items.push({ ...base, kind: "notice", label: changed ? "Agent runtime changed" : "Continued after an error",
-        text: changed ? entry.text : "" });
+      items.push({ ...base, kind: "notice", notice: entry.notice, text: entry.notice === "MODEL_CHANGED" ? entry.text : "" });
     } else {
-      const description = presenters.describeError({ message: entry.message, during: "turn" });
+      const error: ChatError = { reason: { sent: entry.message }, during: "turn" };
       const failure = "failure" in entry ? { ...entry.failure, turnId: entry.turnId, message: entry.message } : undefined;
-      items.push({ ...base, kind: "error", ...description, retry: lastUserText, failure });
+      items.push({ ...base, kind: "error", error, retry: lastUserText, failure });
     }
   }
   return items;
@@ -104,11 +103,11 @@ export class AgentChatModel {
   /** The live turn's number: a settle replaces the live items of the turns up to the one it read. */
   turn = 0;
 
-  constructor(private readonly presenters: AgentChatPresenters) {}
+  constructor(private readonly presentUserMessage: PresentUserMessage) {}
 
   /** Replaces the stored part with the newest page; keeps live items of a later turn, local items and pending messages. */
   settle(entries: readonly Entry[], firstPage: boolean, settledTurn: number, earlier: ChatItem[] = []): void {
-    const history = [...earlier, ...historyToItems(entries, this.presenters, firstPage)];
+    const history = [...earlier, ...historyToItems(entries, this.presentUserMessage, firstPage)];
     const storedUsers = history.filter((item) => item.kind === "user").map((item) => item.kind === "user" ? item.text : "");
     const kept = this.items.filter((item) => {
       if (item.from === "local") return true;
@@ -148,7 +147,7 @@ export class AgentChatModel {
   remove(item: ChatItem): void { this.items = this.items.filter((candidate) => candidate !== item); }
 
   addLocal(item: { kind: "note"; text: string; action: { label: string; run: () => void } | null }
-    | { kind: "error"; title: string; reason: string; retry: string | null } | { kind: "stopped" }): void {
+    | { kind: "error"; error: ChatError; retry: string | null } | { kind: "stopped" }): void {
     this.items.push({ from: "local", id: nextChatItemId(), at: now(), ...item } as ChatItem);
   }
 
@@ -175,20 +174,21 @@ export class AgentChatModel {
         const existing = this.items.flatMap((item) => (item.kind === "activity" ? item.steps : []))
           .find((step) => step.id === event.invocationId);
         if (existing) { existing.state = state; return null; }
-        const label = this.presenters.describeStep({
-          toolName: event.toolName, arguments: event.type === "TOOL_STARTED" ? event.arguments : null,
-        });
+        const step: ActivityStep = {
+          id: event.invocationId, state, toolName: event.toolName,
+          arguments: event.type === "TOOL_STARTED" ? event.arguments : null,
+        };
         const last = this.items[this.items.length - 1];
         const group = last?.kind === "activity" && last.from === "live" ? last : null;
-        if (group) group.steps.push({ id: event.invocationId, label, state });
-        else this.items.push({ ...live, kind: "activity", turnId: null, steps: [{ id: event.invocationId, label, state }], open: false });
+        if (group) group.steps.push(step);
+        else this.items.push({ ...live, kind: "activity", turnId: null, steps: [step] });
         return null;
       }
       case "ERROR": {
         // The failed turn's end (contract A, "Turn ends"): the history's TURN_FAILURE entry replaces this line at the settle.
         this.endTurn();
         const retry = [...this.items].reverse().find((item) => item.kind === "user");
-        this.items.push({ ...live, kind: "error", ...this.presenters.describeError({ message: event.message, during: "turn" }),
+        this.items.push({ ...live, kind: "error", error: { reason: { sent: event.message }, during: "turn" },
           retry: !this.switching && retry?.kind === "user" ? retry.text : null });
         return "turn_ended";
       }
@@ -216,11 +216,11 @@ export class AgentChatModel {
   }
 
   /** What the agent does now: its running step, "Writing…" while it streams, or null. */
-  currentStep(): string | null {
+  currentStep(): ActivityStep | "writing" | null {
     for (let index = this.items.length - 1; index >= 0; index -= 1) {
       const item = this.items[index]!;
-      if (item.kind === "activity") return item.steps.find((step) => step.state === "running")?.label ?? null;
-      if (item.kind === "agent" && item.streaming) return "Writing…";
+      if (item.kind === "activity") return item.steps.find((step) => step.state === "running") ?? null;
+      if (item.kind === "agent" && item.streaming) return "writing";
     }
     return null;
   }

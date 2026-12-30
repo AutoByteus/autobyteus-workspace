@@ -1,0 +1,6 @@
+API-15 | e02b9f2ffa | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:43:25 UTC 2026 | CLI
+env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR" PROBE_OUT="$D/programs.json" pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/tmp-926/programs.e2e.test.ts
+ 8:43  up 4 days, 14:26, 8 users, load averages: 32.11 38.15 37.10
+exit 130
+Unshortened ID lookup interrupted after initial reply; fixture expected a folder component over 255 bytes. Observed:
+autobyteus-server-ts/tests/.tmp/app-memory-cli-oHiSCO/data/applications/configuration-probe/memory/episodic/bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532#376d2ca009119017/catalog.md

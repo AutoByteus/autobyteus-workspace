@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -22,7 +22,7 @@ import {
   TOOL_LIST_UPDATE_NOTICE_SENDER_ID,
 } from "../../../src/agent-execution/domain/system-task-notification-senders.js";
 import { SEEN_TOOL_NAMES_FILE_NAME } from "../../../src/tool-list-updates/providers/seen-tool-names-store.js";
-import { createToolListUpdates, type ToolListUpdates } from "../../../src/tool-list-updates/tool-list-updates.js";
+import { createToolListUpdates } from "../../../src/tool-list-updates/tool-list-updates.js";
 import { TOOL_LIST_UPDATE_NOTICE_HEADER } from "../../../src/tool-list-updates/services/tool-list-update-notice-builder.js";
 import { createSkillUpdateNotices, type SkillUpdateNotices } from "../../../src/skill-update-notices/skill-update-notices.js";
 import {
@@ -34,6 +34,8 @@ import { McpTransportType } from "autobyteus-ts/tools/mcp/types.js";
 import { McpConfigService } from "../../../src/mcp-server-management/services/mcp-config-service.js";
 import type { McpServerSecretFields } from "../../../src/mcp-server-management/services/mcp-server-secret-fields.js";
 import { createStoppableAgentRun } from "../../helpers/stoppable-agent-run.js";
+import { runTracked } from "../../helpers/tracked-skill-run.js";
+import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
 
 /** The MCP config file, in memory: only the McpConfigService cases below use it (AC-006). */
 const mcpConfigs = vi.hoisted(() => ({
@@ -85,7 +87,6 @@ const createWorld = async (options: Readonly<{
     definitionChanges: signal,
     configuredMcpTools: options.configuredMcpTools ?? NO_CONFIGURED_MCP_TOOL_CHANGES,
     extensionAgentKits: options.extensionAgentKits ?? NO_EXTENSION_AGENT_KITS,
-    seenToolNamesRetryDelaysMs: [20],
   });
   closers.push(() => updates.close());
   const save = async (definitionId: string, toolNames: string[]) => {
@@ -205,7 +206,7 @@ const createAgentRun = (input: {
     await vi.waitFor(() => expect(run.getStatusSnapshot().status).not.toBe("running"));
   };
   const notices = () => published.filter((value) => value.eventType === AgentRunEventType.SYSTEM_TASK_NOTIFICATION);
-  return { run, dispatchUserInput, published, sent, send, endTurn, notices };
+  return { run, send, endTurn, notices };
 };
 
 const readRecord = async (memoryDir: string) =>
@@ -479,6 +480,49 @@ describe("ToolListUpdateService", () => {
     await world.save("def", ["alpha", "beta"]);
     expect(runtime.applyCalls).toBe(1);
   });
+
+  it("tries a record again while its memory folder is missing, after 1, 5, 15 and 60 s, and stops once the run is released", async () => {
+    const world = await createWorld();
+    world.definitions.set("def", ["alpha"]);
+    const memoryDir = path.join(world.root, "memory", "run-late-folder");
+    const agent = createAgentRun({
+      runId: "run-late-folder", definitionId: "def", memoryDir, inputPreface: world.service,
+      runtime: createRuntime(["alpha"], "immediate"),
+    });
+    await fs.rm(memoryDir, { recursive: true }); // the runtime creates it with its first trace
+    /** Lets the real file system finish while the clock stands still (`vi.waitFor` would move it). */
+    const until = async (done: () => boolean) => {
+      for (let reads = 0; reads < 2_000 && !done(); reads += 1) await fs.stat(world.root);
+      expect(done()).toBe(true);
+    };
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      world.service.runPublished(agent.run, "new");
+      for (const delayMs of [1_000, 5_000, 15_000, 60_000]) {
+        await until(() => vi.getTimerCount() === 1);
+        vi.advanceTimersByTime(delayMs - 1);
+        expect(vi.getTimerCount()).toBe(1);
+        vi.advanceTimersByTime(1);
+        expect(vi.getTimerCount()).toBe(0);
+      }
+      await until(() => vi.getTimerCount() === 1);
+      expect(existsSync(memoryDir)).toBe(false); // never created by the subsystem
+
+      mkdirSync(memoryDir);
+      vi.advanceTimersByTime(60_000); // the last delay repeats
+      await until(() => existsSync(path.join(memoryDir, SEEN_TOOL_NAMES_FILE_NAME)));
+      expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha"]);
+
+      await fs.rm(memoryDir, { recursive: true });
+      await world.save("def", ["alpha", "beta"]);
+      await agent.send("Use beta now."); // delivered with a notice: a new record, and no folder for it
+      await until(() => vi.getTimerCount() === 1);
+      world.service.runReleased(agent.run);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("AgentRunPlatformNotices: tool list and skill notices behind one slot", () => {
@@ -507,8 +551,7 @@ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot",
     const agent = createAgentRun({
       runId: "run-skill", definitionId: "def", memoryDir, inputPreface: notices, runtime: createRuntime(["alpha"], "immediate"),
     });
-    notices.runPublished(agent.run, "new");
-    await skills.tracker.whenTracked("run-skill");
+    await runTracked(() => notices.runPublished(agent.run, "new"));
     await settle();
 
     await fs.writeFile(path.join(skillDir, "SKILL.md"), "v2");
@@ -529,8 +572,7 @@ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot",
       runId: "run-both", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-both"),
       inputPreface: notices, runtime: createRuntime(["alpha"], "immediate"),
     });
-    notices.runPublished(agent.run, "new");
-    await skills.tracker.whenTracked("run-both");
+    await runTracked(() => notices.runPublished(agent.run, "new"));
     await settle();
 
     await fs.writeFile(path.join(skillDir, "SKILL.md"), "v2");
@@ -571,8 +613,7 @@ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot",
       runId: "run-save", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-save"),
       inputPreface: notices, runtime: createRuntime(["alpha"], "immediate"),
     });
-    notices.runPublished(agent.run, "new");
-    await skills.tracker.whenTracked("run-save");
+    await runTracked(() => notices.runPublished(agent.run, "new"));
     await settle();
 
     // One save of the definition: a tool and a skill added.
@@ -637,7 +678,7 @@ describe("ToolListUpdateService and configured MCP tool changes (autobyteus-741)
       world.gates.set(definitionId, new Promise<void>((resolve) => { release = resolve; }));
       return () => { world.gates.delete(definitionId); release(); };
     };
-    return { ...world, configuredMcpTools, isAvailable, finishStartupLoad, holdReads };
+    return { ...world, isAvailable, finishStartupLoad, holdReads };
   };
 
   const writeRecord = async (memoryDir: string, toolNames: string[]) => {
@@ -831,7 +872,7 @@ describe("McpConfigService to running agents: a server disabled or deleted (auto
       statesOf: async () => new Map(),
       referencesOf: () => [],
     } as unknown as McpServerSecretFields;
-    McpConfigService.resetInstance();
+    forgetProcessInstance(McpConfigService);
     const mcp = new McpConfigService(secretFields);
     const world = await createWorld({ configuredMcpTools: mcp.toolChanges });
     world.definitions.set("def", ["alpha", DROPLET]);
@@ -841,7 +882,7 @@ describe("McpConfigService to running agents: a server disabled or deleted (auto
     });
     world.service.runPublished(agent.run, "new");
     await settle();
-    return { mcp, world, runtime, agent };
+    return { mcp, runtime, agent };
   };
 
   afterEach(() => {

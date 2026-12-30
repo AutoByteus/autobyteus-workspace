@@ -1,5 +1,4 @@
 import path from "node:path";
-import { appConfigProvider } from "../../config/app-config-provider.js";
 import {
   readJsonArrayFile,
   writeJsonArrayFile,
@@ -14,9 +13,6 @@ import {
 type AppConfigLike = {
   getAppDataDir(): string;
 };
-
-type ReadJsonArrayFileLike = <T>(filePath: string) => Promise<T[]>;
-type WriteJsonArrayFileLike = <T>(filePath: string, rows: T[]) => Promise<void>;
 
 type Row = Record<string, unknown>;
 
@@ -52,11 +48,7 @@ const readRecord = (row: Row): ApplicationPackageRecord | null => {
 };
 
 export class ApplicationPackageRegistryStore {
-  constructor(
-    private readonly config: AppConfigLike = appConfigProvider.config,
-    private readonly readJsonArrayFileImpl: ReadJsonArrayFileLike = readJsonArrayFile,
-    private readonly writeJsonArrayFileImpl: WriteJsonArrayFileLike = writeJsonArrayFile,
-  ) {}
+  constructor(private readonly config: AppConfigLike) {}
 
   getRegistryPath(): string {
     return path.join(
@@ -67,7 +59,7 @@ export class ApplicationPackageRegistryStore {
   }
 
   async listPackageRecords(): Promise<ApplicationPackageRecord[]> {
-    const rows = await this.readJsonArrayFileImpl<Row>(this.getRegistryPath());
+    const rows = await readJsonArrayFile<Row>(this.getRegistryPath());
     const records: ApplicationPackageRecord[] = [];
     for (const row of rows) {
       const record = row ? readRecord(row) : null;
@@ -88,10 +80,10 @@ export class ApplicationPackageRegistryStore {
 
   async upsertLinkedLocalPackageRecord(
     rootPath: string,
-  ): Promise<ApplicationPackageRecord> {
+  ): Promise<void> {
     const resolved = path.resolve(rootPath);
     const now = new Date().toISOString();
-    return this.upsertRecord(
+    await this.upsertRecord(
       {
         packageId: buildLocalApplicationPackageId(resolved),
         rootPath: resolved,
@@ -108,10 +100,10 @@ export class ApplicationPackageRegistryStore {
     rootPath: string;
     name: string;
     version: string;
-  }): Promise<ApplicationPackageRecord> {
+  }): Promise<void> {
     const now = new Date().toISOString();
     const packageId = buildListingApplicationPackageId(input.listingId);
-    return this.upsertRecord(
+    await this.upsertRecord(
       {
         packageId,
         rootPath: path.resolve(input.rootPath),
@@ -130,10 +122,10 @@ export class ApplicationPackageRegistryStore {
     applicationId: string;
     rootPath: string;
     fileName: string;
-  }): Promise<ApplicationPackageRecord> {
+  }): Promise<void> {
     const now = new Date().toISOString();
     const packageId = buildFileApplicationPackageId(input.applicationId);
-    return this.upsertRecord(
+    await this.upsertRecord(
       {
         packageId,
         rootPath: path.resolve(input.rootPath),
@@ -151,7 +143,7 @@ export class ApplicationPackageRegistryStore {
     const rows = await this.listPackageRecords();
     const nextRows = rows.filter((row) => row.packageId !== record.packageId);
     nextRows.push(record);
-    await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
+    await writeJsonArrayFile(this.getRegistryPath(), nextRows);
   }
 
   async removePackageRecord(packageId: string): Promise<void> {
@@ -162,13 +154,13 @@ export class ApplicationPackageRegistryStore {
       return;
     }
 
-    await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
+    await writeJsonArrayFile(this.getRegistryPath(), nextRows);
   }
 
   private async upsertRecord(
     nextRecord: ApplicationPackageRecord,
     matcher: (record: ApplicationPackageRecord) => boolean,
-  ): Promise<ApplicationPackageRecord> {
+  ): Promise<void> {
     const rows = await this.listPackageRecords();
     const existing = rows.find(matcher);
 
@@ -179,7 +171,6 @@ export class ApplicationPackageRegistryStore {
     const nextRows = rows.filter((row) => !matcher(row));
     nextRows.push(mergedRecord);
 
-    await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
-    return mergedRecord;
+    await writeJsonArrayFile(this.getRegistryPath(), nextRows);
   }
 }

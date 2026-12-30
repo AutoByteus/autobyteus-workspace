@@ -1,0 +1,14 @@
+# IMP-08 | 38832d2c55 | 2026-12-29T18:31:28Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (repository root) pnpm test:native-input-history --maxWorkers=2
+# excerpt of 1125 lines (full log outside the repository: /home/autobyteus/.cache/imp158/run/IMP-08-native-input-history.log)
+[guard:web-boundary] Passed.
+ ✓ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts (2 tests) 12646ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+# last lines:
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  18:31:33
+   Duration  32.83s (transform 12.99s, setup 10.46s, collect 8.91s, tests 12.65s, environment 386ms, prepare 217ms)
+
+# exit 0

@@ -300,6 +300,8 @@ one canonical AutoByteus tool name. The default adapter set
   `create_task`, `update_task` from
   `src/agent-tools/project-tasks`
 - `search_memory` from `src/agent-tools/memory` (see [memory_search.md](./memory_search.md))
+- `start_evaluation_instance` and `stop_evaluation_instance` from `src/agent-tools/evaluation-instances` (see
+  [evaluation_instances.md](./evaluation_instances.md))
 
 The catalog filters by the session's resolved effective tool names. That set is
 the configured Agent tool set, plus the automatic Team collaboration trio when a

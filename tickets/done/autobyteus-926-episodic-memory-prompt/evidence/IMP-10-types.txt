@@ -1,0 +1,54 @@
+IMP-10-types | e7b3b1df727845eac5e3cb588357f359cd84379c | 2026-12-30 07:14:56 UTC | Darwin arm64 | Node v22.23.1, pnpm 10.28.2
+cd autobyteus-server-ts
+nice -n 15 node --input-type=module <<'JS'
+import ts from "typescript";
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+const files = execFileSync("git", ["diff","--relative","--name-only","9ed7d842ee...HEAD","--","src","tests"], {encoding:"utf8"}).trim().split("\n").filter(f=>f.endsWith(".ts"));
+const baseline = JSON.parse(fs.readFileSync("typecheck-baseline.json", "utf8"));
+const read = f=>ts.parseJsonConfigFileContent(ts.readConfigFile(f,ts.sys.readFile).config,ts.sys,process.cwd()).options;
+const options=read("tsconfig.tests.json");
+const paths = {...options.paths, ...read("tsconfig.json").paths};
+const program = ts.createProgram(files.map(f=>path.resolve(f)), {...options,paths});
+let changed=0;
+for (const file of files) {
+  const src = program.getSourceFile(path.resolve(file));
+  if (!src) throw new Error(file);
+  const items = [...program.getSyntacticDiagnostics(src), ...program.getSemanticDiagnostics(src)];
+  const count = baseline[file] ?? 0;
+  console.log(file, "diagnostics", items.length, "baseline", count);
+  if (count !== items.length) {
+    for (const d of items) console.error("TS"+d.code, src.getLineAndCharacterOfPosition(d.start).line+1,ts.flattenDiagnosticMessageText(d.messageText," "));
+    changed++;
+  }
+}
+console.log("Checked files:",files.length,"files outside baseline:",changed);
+process.exitCode = changed ? 1:0;
+JS
+src/agent-episodic-catalog/services/run-episodic-catalog.ts diagnostics 0 baseline 0
+src/agent-episodic-catalog/store/episodic-catalog-store.ts diagnostics 0 baseline 0
+src/agent-execution/backends/acp/backend/acp-agent-run-backend-factory.ts diagnostics 0 baseline 0
+src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.ts diagnostics 0 baseline 0
+src/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.ts diagnostics 0 baseline 0
+src/agent-execution/backends/claude/backend/claude-session-bootstrapper.ts diagnostics 0 baseline 0
+src/agent-execution/backends/codex/backend/codex-thread-bootstrapper.ts diagnostics 0 baseline 0
+src/agent-execution/prompt/carpenter-prompt-composer.ts diagnostics 0 baseline 0
+src/agent-execution/prompt/carpenter-prompt-sections.ts diagnostics 0 baseline 0
+tests/e2e/helpers/claude-live-agent-harness.ts diagnostics 3 baseline 3
+tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts diagnostics 0 baseline 0
+tests/helpers/application-memory-prompt.ts diagnostics 0 baseline 0
+tests/unit/agent-episodic-catalog/run-episodic-catalog.test.ts diagnostics 0 baseline 0
+tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts diagnostics 6 baseline 6
+tests/unit/agent-execution/backends/antigravity/agy-agent-run-backend-factory.test.ts diagnostics 1 baseline 1
+tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.test.ts diagnostics 11 baseline 11
+tests/unit/agent-execution/backends/claude/backend/claude-session-bootstrapper.test.ts diagnostics 2 baseline 2
+tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts diagnostics 1 baseline 1
+tests/unit/agent-execution/backends/codex/backend/codex-thread-bootstrapper.test.ts diagnostics 4 baseline 4
+tests/unit/agent-execution/prompt/agent-runs/carpenter-prompt-composer.test.ts diagnostics 1 baseline 1
+tests/unit/agent-execution/prompt/collaboration/collaboration-prompt-sections.test.ts diagnostics 0 baseline 0
+tests/unit/agent-execution/prompt/memory/episodic-memory-prompt-section.test.ts diagnostics 0 baseline 0
+tests/unit/agent-execution/prompt/memory/semantic-memory-prompt-section.test.ts diagnostics 0 baseline 0
+tests/unit/agent-team-execution/teams/member-collaboration-instruction-provider-parity.test.ts diagnostics 1 baseline 1
+Checked files: 24 files outside baseline: 0
+exit 0

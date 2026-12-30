@@ -1,0 +1,21 @@
+Check: IMP-20
+Command: pnpm -C autobyteus-server-ts typecheck (env -i), before and after 562f897c63
+Commit: 562f897c63 (dirty: 0 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-30 05:40:58 CET
+Full log: /private/tmp/927-ir2.UWfs7z/typecheck-both.log
+---
+before the type-only fix (commit 6a9c931d61's tree):
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.7s
+[typecheck] server tests (tsconfig.tests.json): 714 errors, exit 2, 41.6s
+tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts(157,7): error TS2502: 'nodes' is referenced directly or indirectly in its own type annotation.
+tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts(160,7): error TS7023: 'node' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
+[typecheck] new test file with errors: tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts (2)
+[typecheck] production errors: 0; test-file errors: 714 in 243 files (baseline 712 in 242 files)
+[typecheck] FAIL: fix the new type errors in the test files above
+
+after it:
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 16.7s
+[typecheck] server tests (tsconfig.tests.json): 712 errors, exit 2, 45.3s
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS

@@ -12,7 +12,7 @@ import type { PackageAvatar } from "./definition-avatar-file.js";
  */
 
 /** The route that serves a definition's package picture; a kind is one of `AgentPackageDefinitionKind`. */
-export const DEFINITION_AVATAR_ROUTE_PREFIX = "/rest/definition-avatars/";
+const DEFINITION_AVATAR_ROUTE_PREFIX = "/rest/definition-avatars/";
 
 /** `/rest/definition-avatars/<kind>/<id>?v=<version>`: node-relative, resolved by each client against its node. */
 export const definitionAvatarAddress = (kind: AgentPackageDefinitionKind, definitionId: string, avatar: PackageAvatar): string =>

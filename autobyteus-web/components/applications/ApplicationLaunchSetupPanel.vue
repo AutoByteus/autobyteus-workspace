@@ -51,7 +51,7 @@
         <!-- autobyteus-774 (UI spec): no "Agents" title; each agent or team is named once, as its entry's heading. -->
 
         <!-- autobyteus-55: when the application cannot run, one plain account of why and how to fix it, in place of the server's sentences. -->
-        <ApplicationLaunchReadinessNotice v-if="notice" :notice="notice" :checking="checking" :check-failed="checkFailed" @check-again="checkAgain" />
+        <ApplicationLaunchReadinessNotice v-if="notice" :notice="notice" />
 
         <!-- autobyteus-86, autobyteus-98: always here, once: which conversations saved settings reach. -->
         <p data-testid="application-new-conversations-note" class="text-sm text-slate-500">
@@ -189,10 +189,9 @@ const sectionClasses = computed(() => isPanel.value
 const setup = useApplicationLaunchSetup({ applicationId: computed(() => props.applicationId), appName: applicationName })
 const {
   configuration, loading, loadError, configurationViews, defaultWorkspaceRootPath, drafts, slotReadinessByKey,
-  saveMessages, saveErrors, notice, gateState, checking, checkFailed,
+  saveMessages, saveErrors, notice, gateState,
 } = toRefs(setup)
 const loadSetup = (): Promise<void> => setup.load()
-const checkAgain = (): Promise<void> => setup.checkAgain()
 const updateDraft = setup.updateDraft
 const updateSlotReadiness = setup.updateSlotReadiness
 const resetDraft = setup.resetDraft

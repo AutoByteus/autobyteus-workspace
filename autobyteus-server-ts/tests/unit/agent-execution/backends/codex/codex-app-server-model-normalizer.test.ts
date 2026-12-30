@@ -47,6 +47,7 @@ describe("codex app-server model normalizer", () => {
       ],
     });
 
+    expect(modelInfo?.display_name).toBe("GPT Reasoning");
     expect(parameterByName(modelInfo?.config_schema, "reasoning_effort")).toMatchObject({
       enum_values: ["low", "medium", "high", "xhigh", "max", "ultra", "Future-Custom"],
       default_value: "low",
@@ -60,6 +61,7 @@ describe("codex app-server model normalizer", () => {
       supportedReasoningEfforts: ["low", "max"],
     });
 
+    expect(modelInfo?.display_name).toBe("gpt-default");
     expect(parameterByName(modelInfo?.config_schema, "reasoning_effort")).toMatchObject({
       enum_values: ["low", "max", "ultra"],
       default_value: "ultra",

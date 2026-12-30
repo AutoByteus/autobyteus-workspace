@@ -19,11 +19,7 @@ describe("MediaStorageService", () => {
   beforeEach(() => {
     tempRoot = createTempRoot();
     downloadFileFromUrlMock.mockReset();
-    const config = {
-      getAppDataDir: () => tempRoot,
-      getBaseUrl: () => "http://unittest.server:8000",
-    };
-    service = new MediaStorageService(config);
+    service = new MediaStorageService({ getAppDataDir: () => tempRoot });
   });
 
   afterEach(() => {

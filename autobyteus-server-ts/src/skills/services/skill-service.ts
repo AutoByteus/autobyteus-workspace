@@ -54,8 +54,6 @@ type AppConfigLike = {
 
 type SkillServiceOptions = {
   config?: AppConfigLike;
-  loader?: SkillLoader;
-  disabledStore?: DisabledSkillsStore;
   sourceStore?: GitHubSkillSourceStore;
   /** Realpath matcher for runtime default skill folders (tier 4); defaults to the real folders. */
   isRuntimeDefaultSkillFolder?: (directory: string) => boolean;
@@ -71,22 +69,18 @@ type IncomingSkillSource = Pick<SkillCatalogSource, "path" | "layout"> & {
 export class SkillService {
   private static instance: SkillService | null = null;
 
-  static getInstance(options: SkillServiceOptions = {}): SkillService {
+  static getInstance(): SkillService {
     if (!SkillService.instance) {
-      SkillService.instance = new SkillService(options);
+      SkillService.instance = new SkillService();
     }
     return SkillService.instance;
-  }
-
-  static resetInstance(): void {
-    SkillService.instance = null;
   }
 
   readonly config: AppConfigLike;
   readonly skillsDir: string;
   private readonly sourceStore: GitHubSkillSourceStore;
-  private loader: SkillLoader;
-  private disabledStore: DisabledSkillsStore;
+  private readonly loader = new SkillLoader();
+  private readonly disabledStore: DisabledSkillsStore;
   private readonly isRuntimeDefaultSkillFolder: (directory: string) => boolean;
   private loggedIssueSignature = "";
 
@@ -94,10 +88,7 @@ export class SkillService {
     this.config = options.config ?? appConfigProvider.config;
     this.skillsDir = this.config.getSkillsDir();
     this.sourceStore = options.sourceStore ?? new GitHubSkillSourceStore(this.config.getAppDataDir());
-    this.loader = options.loader ?? new SkillLoader();
-
-    const disabledSkillsPath = path.join(this.config.getAppDataDir(), "disabled_skills.json");
-    this.disabledStore = options.disabledStore ?? new DisabledSkillsStore(disabledSkillsPath);
+    this.disabledStore = new DisabledSkillsStore(path.join(this.config.getAppDataDir(), "disabled_skills.json"));
     this.isRuntimeDefaultSkillFolder = options.isRuntimeDefaultSkillFolder
       ?? createRuntimeDefaultSkillFolderMatcher();
   }
@@ -313,7 +304,7 @@ export class SkillService {
     }
     const hasOwn = this.resolveSkillScope(agentDefinition) === "ALL_INSTALLED"
       ? this.listInstalledSkillRecords().some((record) => !record.skill.isDisabled)
-      : (agentDefinition.skillNames ?? []).some((name) => typeof name === "string" && name.trim().length > 0);
+      : agentDefinition.skillNames.some((name) => typeof name === "string" && name.trim().length > 0);
     return hasOwn || this.resolveExtensionSkillsForAgent(agentDefinition, run).length > 0;
   }
 

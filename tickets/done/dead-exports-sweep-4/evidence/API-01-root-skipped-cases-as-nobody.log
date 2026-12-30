@@ -1,0 +1,506 @@
+# API-01
+# command: unshare -U --map-user=65534 --map-group=65534, RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=tests/fixtures/agy-failure-cli.mjs, vitest run <watcher unit, registered-package writes unit, auto-refresh integration, registered-package edit e2e>
+# commit: c40c68caa1 (no file outside tickets/ changed since d90c7f040b); base: 7c1708ef9f
+# environment: Linux 6.12.54-linuxkit, node v22.23.5, scratch HOME under env -i; worktree dead-exports-sweep-4
+# date: 2026-12-29 (UTC)
+# look for: 'uid=65534(nobody)' with CapEff 0, 'Test Files  4 passed (4)', 'Tests  53 passed (53)', no skipped
+
+# ran as: uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup); CapEff 0000000000000000
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+stdout | tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > autobyteus-324: a tool list edit on disk and an in-app save each signal an agent definition change
+Agent Definition with ID planner updated successfully.
+
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-001/AC-015(a): a new agent and a new Team written on disk are listed and delegable without Reload 27ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > autobyteus-324: a tool list edit on disk and an in-app save each signal an agent definition change 13ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-016: a lookup inside the settle window applies the detected change first 618ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-002/AC-015(b)/QR-004: edits reach every reader; other agents never disappear during the refresh 50ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-003/AC-015(c): a deleted agent or Team is gone and delegation gets the existing not-found result 72ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-004: a broken edit keeps the last good agent usable with an issue; fixing it clears the issue 326ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-005: a new invalid Team is unavailable with a diagnostic and other Teams are unaffected 16ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-006: a 50-file burst is coalesced into a bounded number of publications 3034ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-007: skill edits inside a package produce no reload and no notification 2026ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-011: an imported root is watched; a removed root is released and its later edits are ignored 1891ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-012: a root renamed away keeps its definitions and reports FOLDER_MISSING; restoring it resumes watching 143ms
+stderr | tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > CR-001/REQ-015: an unreadable package folder at startup does not block startup or other packages
+AGENT_PACKAGE_DEFINITIONS_PACKAGE_FOLDER_UNREADABLE:/var/tmp/api152/tmp/apar-integration-3k04bw/locked-package: EACCES: permission denied, scandir '/var/tmp/api152/tmp/apar-integration-3k04bw/locked-package/agents'
+
+stderr | tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > CR-001/REQ-015: an unreadable package folder at startup does not block startup or other packages
+AGENT_PACKAGE_DEFINITIONS_PACKAGE_FOLDER_UNREADABLE:/var/tmp/api152/tmp/apar-integration-3k04bw/locked-package: EACCES: permission denied, scandir '/var/tmp/api152/tmp/apar-integration-3k04bw/locked-package/agents'
+
+stderr | tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > CR-001/REQ-015: an unreadable package folder at startup does not block startup or other packages
+AGENT_PACKAGE_DEFINITIONS_PACKAGE_FOLDER_UNREADABLE:/var/tmp/api152/tmp/apar-integration-3k04bw/locked-package: EACCES: permission denied, scandir '/var/tmp/api152/tmp/apar-integration-3k04bw/locked-package/agents'
+
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-012: a watcher that cannot be set up reports UNAVAILABLE and manual Reload still works 1531ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > CR-001/REQ-015: an unreadable package folder at startup does not block startup or other packages 17ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AR-001: a Team created before its agent becomes available once the agent appears, and its list is told to reload 16ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > DSN-003: a broken team-local agent keeps its last good version and its Team stays launchable 15ms
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:19262) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/tmp/api152/tmp/rpe-e2e-4xFFUw
+Updated config file path to /var/tmp/api152/tmp/rpe-e2e-4xFFUw/.env
+Loading environment from: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/.env
+◇ injected env (2) from ../../../../../../../var/tmp/api152/tmp/rpe-e2e-4xFFUw/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts
+APP DATA DIRECTORY: /var/tmp/api152/tmp/rpe-e2e-4xFFUw
+DB DIRECTORY: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/db
+LOGS DIRECTORY: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/logs
+DOWNLOAD DIRECTORY: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/download
+MEMORY DIRECTORY: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory
+============================================================
+Initialized server settings service with 43 predefined settings
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Creating temp workspace at: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/tmp/api152/tmp/rpe-e2e-4xFFUw/temp_workspace.
+Initialized TempWorkspace at /var/tmp/api152/tmp/rpe-e2e-4xFFUw/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'switch_agent_runtime_account'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Registered required tool unit: Browser Tools
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Successfully registered tool definition: 'search_web'
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Added new custom server setting: AUTOBYTEUS_AGENT_PACKAGE_ROOTS
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Agent Definition created successfully with ID: rpe-manager-b1cb1b
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Agent Definition created successfully with ID: rpe-worker-b3b348
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Agent Team Definition created successfully with ID: rpe-home-fa295d
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-001 (AC-001, REQ-001, REQ-003): the Team edit page's save writes the description into the package and the default runtime/model into the personal settings
+Agent Team Definition with ID software-engineering-team updated successfully.
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-001 (AC-001, REQ-001, REQ-003): the Team edit page's save writes the description into the package and the default runtime/model into the personal settings
+Agent Team Definition with ID software-engineering-team updated successfully.
+
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-001 (AC-001, REQ-001, REQ-003): the Team edit page's save writes the description into the package and the default runtime/model into the personal settings 1617ms
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-002 (AC-003): a stale revision conflicts and leaves the package unchanged
+Error updating agent team definition: Error: The Team definition changed after this draft was loaded. Refresh and apply the draft again.
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-004 (AC-004): an Org-owned Team of the package still changes only through its Org
+Error updating agent team definition: Error: AgentOrg-owned Team definitions can only be changed through their atomic parent AgentOrg save.
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-004 (AC-004): an Org-owned Team of the package still changes only through its Org
+Error deleting agent team definition with ID agent-org-owned-team:studio:squad: Error: Deleting application-owned team definitions is not supported.
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-005 (AC-006): a package folder the disk refuses gives the read-only filesystem error
+Error updating agent team definition: Error: Team definition 'software-engineering-team' is read-only at source path '/var/tmp/api152/tmp/rpe-package-a2bzkI/autobyteus-agents/agent-teams'.
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Creating new workspace for rootPath: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/workspace
+Created metadata-only FileSystemWorkspace at /var/tmp/api152/tmp/rpe-e2e-4xFFUw/workspace.
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Created and registered workspace ID: agent_ws_e9ca835613327d7f99b269f8995f0e4bdd24e869d0c8e2b6c64a948afd33d49b
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Agent team websocket attached for team run rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Created agent session 8161c224-d2f6-4923-befe-d5b35a7b5f07 for run rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Agent Team WebSocket connected: session=8161c224-d2f6-4923-befe-d5b35a7b5f07, run=rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Creating new workspace for rootPath: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/workspace
+Created metadata-only FileSystemWorkspace at /var/tmp/api152/tmp/rpe-e2e-4xFFUw/workspace.
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Reusing registered workspace ID: agent_ws_e9ca835613327d7f99b269f8995f0e4bdd24e869d0c8e2b6c64a948afd33d49b
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+AGY compaction detection off for run rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Creating new workspace for rootPath: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/workspace
+Created metadata-only FileSystemWorkspace at /var/tmp/api152/tmp/rpe-e2e-4xFFUw/workspace.
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Reusing registered workspace ID: agent_ws_e9ca835613327d7f99b269f8995f0e4bdd24e869d0c8e2b6c64a948afd33d49b
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Creating new workspace for rootPath: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/workspace
+Created metadata-only FileSystemWorkspace at /var/tmp/api152/tmp/rpe-e2e-4xFFUw/workspace.
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Reusing registered workspace ID: agent_ws_e9ca835613327d7f99b269f8995f0e4bdd24e869d0c8e2b6c64a948afd33d49b
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+AGY compaction detection off for run lead_fc5cdbf5f64e4cd487211066b2676699: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_software_engineering_team_9d93cf9ff67c4eb68a40891b832d1cd4/lead_fc5cdbf5f64e4cd487211066b2676699/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Agent Team Definition with ID software-engineering-team updated successfully.
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Creating new workspace for rootPath: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/workspace
+Created metadata-only FileSystemWorkspace at /var/tmp/api152/tmp/rpe-e2e-4xFFUw/workspace.
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Reusing registered workspace ID: agent_ws_e9ca835613327d7f99b269f8995f0e4bdd24e869d0c8e2b6c64a948afd33d49b
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Creating new workspace for rootPath: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/workspace
+Created metadata-only FileSystemWorkspace at /var/tmp/api152/tmp/rpe-e2e-4xFFUw/workspace.
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Reusing registered workspace ID: agent_ws_e9ca835613327d7f99b269f8995f0e4bdd24e869d0c8e2b6c64a948afd33d49b
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+AGY compaction detection off for run lead_af282b76f0fe4ad38454b8dbb29d1ec4: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_software_engineering_team_658c6a1397f547db963de78bab1695d5/lead_af282b76f0fe4ad38454b8dbb29d1ec4/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+stderr | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one
+Memory file missing: /var/tmp/api152/tmp/rpe-e2e-4xFFUw/memory/agent_teams/rpe_home_fa295d_a2cc98ca809242bab4d3a2806f86e486/rpe_manager_b1cb1b_4155499bdb0d46c687532e1531abf8ad/raw_traces_manifest.json
+
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-002 (AC-003): a stale revision conflicts and leaves the package unchanged 20ms
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-003 (AC-002): the Org edit page's save writes the description into the package and the Org default into the personal settings 43ms
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-004 (AC-004): an Org-owned Team of the package still changes only through its Org 8ms
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-005 (AC-006): a package folder the disk refuses gives the read-only filesystem error 9ms
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-006 (AC-005, REQ-002): a delegated copy of the package Team runs on its saved default, and on a newly saved one 1111ms
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-007 (UC-003): a package Team is deleted from its package folder
+Agent Team Definition with ID spare-team deleted successfully.
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-008 (AC-001, REQ-001): a save leaves the rest of the package folder as it was; relative links stay relative
+Agent Team Definition with ID software-engineering-team updated successfully.
+
+stdout | tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY)
+Closed agent session 8161c224-d2f6-4923-befe-d5b35a7b5f07
+
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-007 (UC-003): a package Team is deleted from its package folder 11ms
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-008 (AC-001, REQ-001): a save leaves the rest of the package folder as it was; relative links stay relative 35ms
+stderr | tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > reports UNAVAILABLE when a running watcher fails
+AGENT_PACKAGE_FOLDER_WATCH_UNAVAILABLE:/var/tmp/api152/tmp/apar-monitor-1VdMgz/pkg Error: too many open files
+    at /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:324:51
+    at file:///home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20 {
+  code: 'EMFILE'
+}
+
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > reports definition changes per folder and ignores skills and other files 10ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > moves a root to FOLDER_MISSING when it is renamed away and resumes watching when it returns 16ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > re-arms a root whose folder was replaced in place (GitHub update rename swap) 4ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > starts a registered root that is missing as FOLDER_MISSING and arms it when it appears 7ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > reports UNAVAILABLE when watching cannot be set up, and re-arms on the next sync 2ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > reports UNAVAILABLE for a root whose definition folder cannot be listed, and re-arms once it can 2ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > reports UNAVAILABLE when a running watcher fails 6ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > stops watching a removed root and releases it 3ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks once, after the delay, when a watch is armed (default 300 ms) 4ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks once per quiet period after added or removed folders, however many there are 4ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > keeps file events on their own folder report and asks for nothing 3ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks for nothing after close() 2ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > stops for a process exit without closing its OS watches, handles no event after it, and a later close() does nothing 3ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > closes its OS watches on close() without a process-exit stop 2ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks for nothing once the package folder is missing 2ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks for nothing once the watch is UNAVAILABLE 2ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready 6ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up 5ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > allows another repair after a folder is added or removed 4ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > does not re-arm when every definition folder on disk is watched, and ignores unwatched layouts 4ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > checks that the package folder is still there first: a folder renamed away is reported missing, with no coverage repair 3ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > drops the request of a watch that was re-armed and asks again for the new watch 4ms
+stdout | tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts > registered package definitions are writable (SR-003) > the app writes app data and registered packages, never its implementation repository 2ms
+ ✓ tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts > registered package definitions are writable (SR-003) > saves a registered Team's default runtime/model into its package folder; a stale revision conflicts (AC-001, AC-003) 27ms
+ ✓ tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts > registered package definitions are writable (SR-003) > saves and deletes a registered Org in its package folder (AC-002, UC-003) 17ms
+ ✓ tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts > registered package definitions are writable (SR-003) > deletes a registered Team from its package folder (UC-003) 7ms
+ ✓ tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts > registered package definitions are writable (SR-003) > still changes an Org-owned Team only through its Org (AC-004) 6ms
+ ✓ tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts > registered package definitions are writable (SR-003) > the package writer keeps relative links inside a saved folder exactly as authored (IMPL-F-001) 7ms
+ ✓ tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts > registered package definitions are writable (SR-003) > a registered Team save leaves the package's relative links unchanged (IMPL-F-001) 13ms
+ ✓ tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts > registered package definitions are writable (SR-003) > a package folder the disk refuses gives the existing read-only error (AC-006) 6ms
+
+ Test Files  4 passed (4)
+      Tests  53 passed (53)
+   Start at  17:01:31
+   Duration  31.14s (transform 9.75s, setup 460ms, import 15.25s, tests 14.43s, environment 0ms)
+

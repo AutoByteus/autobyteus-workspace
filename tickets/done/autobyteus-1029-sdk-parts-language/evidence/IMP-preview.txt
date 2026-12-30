@@ -1,0 +1,21 @@
+IMP-preview | commit de7120ec4f | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+uptime; env -i PATH="$PATH" HOME="/private/tmp/ab1029-impl-cGBLAs/home" TMPDIR="$TMPDIR" PLAYWRIGHT_BROWSERS_PATH="$HOME/Library/Caches/ms-playwright" node /private/tmp/ab1029-impl-cGBLAs/preview.cjs
+19:50  up 4 days,  1:33, 8 users, load averages: 25.58 30.38 29.99
+Chromium 145.0.7632.6 SDK dist, invented conversation and mock voice/screen session
+1280 reader {"first":{"entry":"花圃记录 8","offset":-5.875,"scroll":1139,"focus":true,"draft":"留着这段草稿","step":75,"lang":"en"},"after":{"entry":"花圃记录 8","offset":-5.75,"scroll":857,"focus":true,"draft":"留着这段草稿","step":19,"lang":"zh-CN"},"back":{"entry":"花圃记录 8","offset":-5.875,"scroll":1139,"focus":true,"draft":"留着这段草稿","step":75,"lang":"en"}}
+1280 en picker {"choice":"On","focus":"picker:turn:thinking","overflow":[]}
+1280 zh-CN picker {"choice":"开","focus":"picker:turn:thinking","overflow":[]}
+1280 too-many-screens ["打开的屏幕过多，请先关闭一个。\n重试","智能体的电脑"]
+1280 not-available ["无法显示这台电脑\n重试","智能体的电脑"]
+1280 connection-failed ["无法显示这台电脑\n重试","智能体的电脑"]
+1280 removed ["这台电脑已被移除","智能体的电脑"]
+1280 pinned end, draft, picker choice/focus, mic, viewer control (1 open), ends, override/dispose ok; page errors []
+320 reader {"first":{"entry":"花圃记录 8","offset":-5.65625,"scroll":1233,"focus":true,"draft":"留着这段草稿","step":94,"lang":"en"},"after":{"entry":"花圃记录 8","offset":-5.75,"scroll":857,"focus":true,"draft":"留着这段草稿","step":19,"lang":"zh-CN"},"back":{"entry":"花圃记录 8","offset":-5.65625,"scroll":1233,"focus":true,"draft":"留着这段草稿","step":94,"lang":"en"}}
+320 en picker {"choice":"On","focus":"picker:turn:thinking","overflow":[]}
+320 zh-CN picker {"choice":"开","focus":"picker:turn:thinking","overflow":[]}
+320 too-many-screens ["打开的屏幕过多，请先关闭一个。\n重试","智能体的电脑"]
+320 not-available ["无法显示这台电脑\n重试","智能体的电脑"]
+320 connection-failed ["无法显示这台电脑\n重试","智能体的电脑"]
+320 removed ["这台电脑已被移除","智能体的电脑"]
+320 pinned end, draft, picker choice/focus, mic, viewer control (1 open), ends, override/dispose ok; page errors []
+Exit: 0

@@ -115,7 +115,8 @@ describe("the folder it owns", () => {
     const root = installer.rootOfFile("todo");
     await writeTree(root, "old");
     const staged = await installer.stageFile((await packTestApplication("todo", { version: "2.0.0" })).bytes);
-    expect(await installer.moveToPending(staged, root)).toBe(`${root}.new`);
+    await installer.moveToPending(staged, root);
+    expect(await fs.readdir(path.dirname(root))).toEqual(["todo", "todo.new"]);
     const swapped = await installer.swapIn(root);
     expect(swapped).toEqual({ hadPrevious: true });
     expect(await fs.readFile(path.join(root, "applications", "todo", "version.txt"), "utf8")).toBe("2.0.0");

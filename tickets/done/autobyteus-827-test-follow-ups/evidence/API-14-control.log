@@ -1,0 +1,124 @@
+Check: API-14-control
+Command: (cd autobyteus-web)  node /tmp/api827.s4WEd8/14.mjs --output-dir=/tmp/api827.s4WEd8/output14
+Commit: 0987062123
+Node: v22.23.1  Load: 41.73 92.61 120.10
+Tue Dec 29 12:36:06 CET 2026
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 0
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 0
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 0
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 0
+iphone-440x956 Messages rows replaced 4
+iphone-440x956 Messages rows replaced 4
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 2
+iphone-440x956 Messages rows replaced 0
+iphone-440x956 Messages rows replaced 0
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 0
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 0
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 0
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 0
+ipad-portrait-820x1180 Messages rows replaced 4
+ipad-portrait-820x1180 Messages rows replaced 4
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 2
+ipad-portrait-820x1180 Messages rows replaced 0
+ipad-portrait-820x1180 Messages rows replaced 0
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 0
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 0
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 0
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 0
+ipad-landscape-1180x820 Messages rows replaced 4
+ipad-landscape-1180x820 Messages rows replaced 4
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 2
+ipad-landscape-1180x820 Messages rows replaced 0
+ipad-landscape-1180x820 Messages rows replaced 0
+mobile-demo-crawl iphone-440x956: 1 findings, 0 errors
+mobile-demo-crawl ipad-portrait-820x1180: 1 findings, 0 errors
+mobile-demo-crawl ipad-landscape-1180x820: 1 findings, 0 errors
+{
+ "size": "iphone-440x956",
+ "findings": [
+  {
+   "where": "Messages",
+   "expected": "at least one run with messages"
+  }
+ ],
+ "errors": []
+}
+{
+ "size": "ipad-portrait-820x1180",
+ "findings": [
+  {
+   "where": "Messages",
+   "expected": "at least one run with messages"
+  }
+ ],
+ "errors": []
+}
+{
+ "size": "ipad-landscape-1180x820",
+ "findings": [
+  {
+   "where": "Messages",
+   "expected": "at least one run with messages"
+  }
+ ],
+ "errors": []
+}
+exit 1
+Tue Dec 29 12:41:51 CET 2026
+mobile-demo-crawl iphone-440x956 records 56 findings 1
+mobile-demo-crawl ipad-portrait-820x1180 records 56 findings 1
+mobile-demo-crawl ipad-landscape-1180x820 records 56 findings 1
+iphone-440x956 {'where': 'Messages', 'runsWithMessages': 0}
+ipad-portrait-820x1180 {'where': 'Messages', 'runsWithMessages': 0}
+ipad-landscape-1180x820 {'where': 'Messages', 'runsWithMessages': 0}

@@ -7,8 +7,7 @@
 // Headless Chrome hides scrollbars by default; a box that scrolls by mistake then takes no width and the fault is not
 // seen, so the probe drops `--hide-scrollbars`. The phone sizes run without touch emulation for the same reason.
 //
-// Every case runs on a page that styles `* { box-sizing: border-box }` and on one that does not, at 1280x850, 390x720 and
-// 320x575:
+// The following sizing cases run at 1280x850, 390x720 and 320x575, both with and without `* { box-sizing: border-box }`:
 //   MB-01 empty, 1, 2, 3 and 5 lines and a long wrapping line: the box holds its text and no scrollbar takes width
 //   MB-02 one line is 44 px high at 1280 and 45 px on a narrow page; each text is as high on both kinds of page
 //   MB-03 12 lines: 168 px, a scrollbar, and the last line can be reached
@@ -21,9 +20,15 @@
 // the layout the same way and misses faults), with the panel in a frame of each of the three sizes, on both kinds of page:
 //   MB-06 empty, 1 to 6 lines and a long wrapping text: the box holds its text and no scrollbar takes width
 //
-// Prerequisites: `pnpm install` (no build); a Chromium (see --browser-executable).
+// Language switches on a plain page at 1280 and 320 px wide (autobyteus-1029 AC-001, AC-004):
+//   MB-picker-<width> the picker and its choice follow English → Chinese → English without losing the draft
+//   MB-voice-<width> switching to Chinese keeps the same recording and adds its words to the draft
+//
+// Prerequisites: `pnpm install` (no build); Chromium 147 or newer. Uses --browser-executable, then
+// PLAYWRIGHT_CHROME_EXECUTABLE_PATH, then installed Chrome/Chromium, then Playwright's browser.
 // Run: `pnpm -C autobyteus-web test:e2e:application-chat-message-box [--output-dir=<new folder>]
 //   [--browser-executable=<path>]`
+import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
@@ -34,7 +39,8 @@ const arg = (name, fallback) => process.argv.find(item => item.startsWith(`--${n
 const root = path.resolve(arg('root', path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')));
 const webDir = path.join(root, 'autobyteus-web');
 const sdkSource = path.join(root, 'autobyteus-application-frontend-sdk/src');
-const executablePath = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH) || undefined;
+const chromeCandidates = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'];
+const executablePath = arg('browser-executable') || process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH || chromeCandidates.find(existsSync);
 const { probeOutputDir, prepareOutputDir } = await import(pathToFileURL(path.join(webDir, 'tests/e2e/fixtures/probe-output-dir.mjs')).href);
 const outputDir = prepareOutputDir(probeOutputDir(webDir, 'application-chat-message-box', arg('output-dir')));
 const { chromium } = createRequire(path.join(webDir, 'package.json'))('playwright-core');
@@ -86,18 +92,48 @@ const pageScript = async () => {
       contents: `
         import { mountAgentChat } from './agent-chat/index.js';
         import { offerVoiceInput } from './application-voice-input.js';
+        import { offerLanguage } from './application-language.js';
         let heard = () => {};
         const client = { agentCommunication: {
           readConversation: async () => ({ entries: [], earlier: null, working: false, ended: true }),
           connect() { throw new Error('This probe has no live connection.'); },
         } };
+        const conversation = { address: { bindingId: 'probe', memberAddress: null } };
+        if (window.languageCase) {
+          let current = 'en-GB';
+          const listeners = new Set();
+          offerLanguage(client, {
+            current: () => current,
+            onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+          });
+          window.change = tag => { current = tag; for (const fn of listeners) fn(tag); };
+          window.requests = [];
+          const model = { runtimeKind: 'one', runtimeName: 'River', llmModelIdentifier: 'oak', modelName: 'Oak', llmConfig: null };
+          client.agentCommunication.readConversation = async () => ({
+            version: 2, model, earlier: null, working: false, ended: true, entries: [{
+              kind: 'TURN_FAILURE', entryId: 'f', turnId: 'turn', message: 'Limit',
+              failure: { ...model, usageLimit: true, resetsAt: null, continuable: true },
+            }],
+          });
+          const other = { ...model, llmModelIdentifier: 'pine', modelName: 'Pine' };
+          client.agentCommunication.switchOptions = async () => ({
+            models: [{ ...other, settings: [{ name: 'thinking_enabled', type: 'boolean' }] }], suggested: other,
+          });
+        } else conversation.send = async () => {};
         offerVoiceInput(client, {
-          request: (request) => { if (request.kind === 'watch') heard({ kind: 'status', available: true, busy: false }); },
+          request: request => {
+            if (request.kind === 'watch') return heard({ kind: 'status', available: true, busy: false });
+            if (!window.languageCase) return;
+            window.requests.push(request);
+            const { dictationId } = request;
+            if (request.kind === 'start') heard({ kind: 'phase', dictationId, phase: 'recording' });
+            if (request.kind === 'stop') heard({ kind: 'ended', dictationId, text: 'water' });
+          },
           subscribe: (listener) => { heard = listener; return () => {}; },
           dispose() {},
         });
         mountAgentChat({ client, agentName: 'Helper', placeholder: 'Write a message',
-          conversation: { address: { bindingId: 'probe', memberAddress: null }, send: async () => {} } }).open();`,
+          conversation }).open();`,
       resolveDir: sdkSource,
       loader: 'ts',
     },
@@ -148,6 +184,8 @@ try {
   browser = await chromium.launch({ headless: true, executablePath, args: ['--disable-dev-shm-usage'],
     ignoreDefaultArgs: ['--hide-scrollbars'] });
   evidence.browserVersion = browser.version();
+  assert(Number(evidence.browserVersion.split('.')[0]) >= 147,
+    `This check needs Chromium 147 or newer (found ${evidence.browserVersion}): older ones draw the box one device pixel too low at 0.91; the desktop app ships 148.`);
   const heights = {}; // `${width} ${text}` -> the height on each kind of page
 
   for (const size of SIZES) {
@@ -256,6 +294,55 @@ try {
 
       await context.close();
     }
+  }
+
+  // 1029 AC-001/004: at each size choose a non-default setting and keep it through
+  // both switches. The voice fixture only answers the panel's own requests.
+  for (const width of [1280, 320]) {
+    const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce', locale: 'en-GB' });
+    page.on('pageerror', error => evidence.browserErrors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') evidence.browserErrors.push(message.text()); });
+    await page.setContent('<!doctype html><meta name="viewport" content="width=device-width"><body></body>');
+    await page.evaluate(() => { window.languageCase = true; });
+    await page.addScriptTag({ content: script });
+    const input = page.getByTestId('agent-chat-input');
+    const change = tag => page.evaluate(tag => window.change(tag), tag);
+    await runCase('MB-picker-' + width, async measured => {
+      await input.fill('My question');
+      await page.getByTestId('agent-chat-switch-model').click();
+      await page.locator('.abc-select-compact').click();
+      await page.getByRole('option', { name: 'On', exact: true }).click();
+      for (const tag of ['en', 'zh-CN', 'en-GB']) {
+        await change(tag);
+        const zh = tag === 'zh-CN';
+        const choice = await page.locator('.abc-select-compact .abc-select-name').innerText();
+        const submit = await page.getByTestId('agent-chat-picker-submit').innerText();
+        const title = await page.locator('.abc-failure-title').innerText();
+        const overflow = await page.locator('.abc-head, .abc-log, .abc-picker, .abc-panel button').evaluateAll(nodes =>
+          nodes.filter(node => node.clientWidth && node.scrollWidth > node.clientWidth + 1).map(node => node.className));
+        measured[tag] = { title, choice, submit, overflow, draft: await input.inputValue() };
+        assert(choice === (zh ? '开' : 'On') && submit === (zh ? '切换并继续' : 'Switch and continue')
+          && title.includes(zh ? '用量已达上限' : 'River') && measured[tag].draft === 'My question' && !overflow.length,
+          JSON.stringify(measured[tag]));
+        await page.screenshot({ path: path.join(outputDir, 'picker-' + width + '-' + tag + '.png') });
+      }
+      await page.getByTestId('agent-chat-picker-cancel').click();
+    });
+    await runCase('MB-voice-' + width, async measured => {
+      await input.fill('Please');
+      await page.getByRole('button', { name: 'Start voice input' }).click();
+      await page.getByRole('button', { name: 'Stop recording' }).waitFor();
+      await change('zh-CN');
+      measured.recording = await page.locator('.abc-voice-text').innerText();
+      assert(measured.recording === '正在录音…完成后点击停止。', measured.recording);
+      await page.getByRole('button', { name: '停止录音' }).click();
+      measured.draft = await input.inputValue();
+      measured.requests = await page.evaluate(() => window.requests);
+      const [start, stop] = measured.requests;
+      assert(start.kind === 'start' && stop.kind === 'stop' && start.dictationId === stop.dictationId
+        && measured.requests.length === 2 && measured.draft === 'Please water', JSON.stringify(measured));
+    });
+    await page.close();
   }
 
   for (const scale of SCALES) {

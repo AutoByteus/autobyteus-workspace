@@ -2,9 +2,9 @@
 // service the test drives as AutoByteus would.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { installFakeDocument } from './agent-chat-fake-dom.mjs';
+import { installFakeDocument, languageSource, panelWords } from './agent-chat-fake-dom.mjs';
 
-const doc = installFakeDocument();
+const doc = installFakeDocument('en-US');
 const { mountAgentChat } = await import('../dist/agent-chat/index.js');
 const { offerVoiceInput } = await import('../dist/application-voice-input.js');
 const { joinDictatedWords } = await import('../dist/agent-chat/agent-chat-voice.js');
@@ -38,13 +38,13 @@ const agent = new Proxy({}, {
   },
 });
 
-const mount = async (t, { voice = fakeVoiceInput(), wide = true, open = true } = {}) => {
+const mount = async (t, { voice = fakeVoiceInput(), wide = true, open = true, language } = {}) => {
   doc.body.replaceChildren();
   doc.defaultView.matchMedia().matches = wide;
   agentCalls.length = 0;
   const client = { agentCommunication: agent };
   if (voice) offerVoiceInput(client, voice);
-  const handle = mountAgentChat({ client, agentName: 'Lead Finder', conversation: { address: { bindingId: 'b1', memberAddress: null } } });
+  const handle = mountAgentChat({ client, language, agentName: 'Lead Finder', conversation: { address: { bindingId: 'b1', memberAddress: null } } });
   t.after(() => { handle.dispose(); doc.defaultView.matchMedia().matches = true; });
   if (open) handle.open();
   await flush();
@@ -222,4 +222,38 @@ test('dictated words join a draft as in AutoByteus\'s own box', () => {
   assert.equal(joinDictatedWords('Please ', 'hello'), 'Please hello');
   assert.equal(joinDictatedWords('Please\n', 'hello'), 'Please\nhello');
   assert.equal(joinDictatedWords('Please', '   '), 'Please');
+});
+
+test('a language switch redraws each dictation phase without restarting or sending it', async (t) => {
+  const language = languageSource('zh-CN');
+  const { voice, mic, status, input } = await mount(t, { language });
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
+  const chinese = (label) => {
+    assert.equal(name(mic), label);
+    assert.doesNotMatch(panelWords(mic) + panelWords(status), /[A-Za-z]/);
+  };
+  voice.status(true);
+  input.value = '保留';
+  chinese('开始语音输入');
+  click(mic);
+  chinese('正在启动麦克风…');
+  voice.phase('recording');
+  t.mock.timers.tick(1000);
+  chinese('停止录音');
+  language.change('en');
+  assert.equal(name(mic), 'Stop recording');
+  language.change('zh');
+  assert.equal(timeShown(status).textContent, '0:01');
+  click(mic);
+  voice.phase('transcribing');
+  t.mock.timers.tick(2000);
+  chinese('正在转写…');
+  assert.equal(slowNote(status).hidden, false);
+  assert.match(slowNote(status).textContent, /仍在转写/);
+  language.change('en');
+  assert.match(status.textContent, /Still transcribing/);
+  voice.ended('原文');
+  assert.equal(input.value, '保留 原文');
+  assert.deepEqual(voice.kinds(), ['watch', 'watch', 'start', 'stop']);
+  assert.deepEqual(agentCalls, []);
 });

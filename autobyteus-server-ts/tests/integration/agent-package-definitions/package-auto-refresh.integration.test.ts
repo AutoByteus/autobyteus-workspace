@@ -2,7 +2,8 @@ import fs from "node:fs/promises";
 import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import chokidar from "chokidar";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppConfig } from "../../../src/config/app-config.js";
 import type { ApplicationBundleService } from "../../../src/application-bundles/services/application-bundle-service.js";
 import { createHostDefinitionServices, type HostDefinitionServices } from "../../../src/compositions/host-definition-services.js";
@@ -36,6 +37,8 @@ let host: HostDefinitionServices | null = null;
 let feed: AgentPackageDefinitionFeed | null = null;
 let frames: Frame[];
 let definitionSignals: number;
+/** The real chokidar watches the server opened in this test, each with its `ready`. */
+let packageWatches: Array<{ watch: ReturnType<typeof chokidar.watch>; ready: Promise<void> }>;
 
 const write = async (filePath: string, content: string) => {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
@@ -58,16 +61,26 @@ const teamFiles = async (dir: string, name: string, members: Array<{ memberName:
  * Waits for a change on disk to reach the services. The latency is the OS file event's, so the limit is the shared
  * one, not the product's 5 s goal (DEC-002 of autobyteus-517: on a busy Mac the event alone can take longer).
  */
-const waitFor = async <T>(read: () => Promise<T>, accept: (value: T) => boolean, timeoutMs = OS_FILE_EVENT_WAIT_MS): Promise<{ value: T }> => {
+const waitFor = async <T>(read: () => Promise<T>, accept: (value: T) => boolean): Promise<{ value: T }> => {
   const started = Date.now();
   for (;;) {
     const value = await read();
     if (accept(value)) return { value };
     // At the limit, the shared probe labels the failure ENVIRONMENT or INCONCLUSIVE (TESTING.md "File watching on a busy
     // Mac"; autobyteus-546 A4): a timeout here is the OS's file-event latency, not a product verdict.
-    if (Date.now() - started > timeoutMs) throw await labelFileEventTimeout(`Condition not met within ${timeoutMs} ms; last value: ${JSON.stringify(value)}`);
+    if (Date.now() - started > OS_FILE_EVENT_WAIT_MS) throw await labelFileEventTimeout(`Condition not met within ${OS_FILE_EVENT_WAIT_MS} ms; last value: ${JSON.stringify(value)}`);
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
+};
+/**
+ * Resolves when every open package folder watch has finished its initial scan, so that the next change on disk reaches
+ * the server as an OS event. The server itself never waits for it: its catch-up re-read covers changes made before it.
+ */
+const watchesReady = async (): Promise<void> => {
+  const open = packageWatches.filter(({ watch }) => !watch.closed);
+  // Without a real watch this would wait for nothing, and the catch-up would hide it.
+  expect(open).not.toHaveLength(0);
+  await Promise.all(open.map(({ ready }) => ready));
 };
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 /**
@@ -97,6 +110,7 @@ const definitionFrames = () => frames.filter((frame) => frame.type === "agent_pa
 
 const appConfig = (): AppConfig => ({
   getAppDataDir: () => dataDir,
+  getAppRootDir: () => path.join(base, "app-root"),
   getAgentsDir: () => path.join(dataDir, "agents"),
   getAgentTeamsDir: () => path.join(dataDir, "agent-teams"),
   getAgentOrgsDir: () => path.join(dataDir, "agent-orgs"),
@@ -123,7 +137,7 @@ const start = async (options: { createWatcher?: PackageFolderWatchFactory } = {}
   host.agentDefinitionChanges.subscribe(() => { definitionSignals += 1; });
   feed.hub.connect({ send: (data) => frames.push(JSON.parse(data) as Frame), close: () => undefined });
   await host.definitionAdmissionService.scan();
-  await feed.watcher.whenReady();
+  if (!options.createWatcher) await watchesReady();
   frames.length = 0;
   definitionSignals = 0;
 };
@@ -135,6 +149,13 @@ beforeEach(async () => {
   registered = [packageRoot];
   frames = [];
   definitionSignals = 0;
+  packageWatches = [];
+  const openWatch = chokidar.watch;
+  vi.spyOn(chokidar, "watch").mockImplementation((...args) => {
+    const watch = openWatch(...args);
+    packageWatches.push({ watch, ready: new Promise((resolve) => { watch.once("ready", () => resolve()); }) });
+    return watch;
+  });
   await fs.mkdir(path.join(dataDir, "agents"), { recursive: true });
   await fs.mkdir(path.join(packageRoot, "agents"), { recursive: true });
   await fs.mkdir(path.join(packageRoot, "agent-teams"), { recursive: true });
@@ -147,6 +168,7 @@ afterEach(async () => {
   host?.close();
   feed = null;
   host = null;
+  vi.restoreAllMocks();
   await fs.rm(base, { recursive: true, force: true });
 }, IN_PROCESS_SERVER_HOOK_TIMEOUT_MS);
 
@@ -295,7 +317,7 @@ describe("package auto-refresh: the next delegation sees current definitions", {
     await services().agentDefinitionService.reloadAgentPackageDefinitions();
     expect(feed!.watcher.getPackageFolderWatchStatus(second)).toEqual({ state: "WATCHING", message: null });
     expect(await listAvailable()).toContain("agent:Secret");
-    await feed!.watcher.whenReady();
+    await watchesReady();
 
     await writeAgent(path.join(second, "agents", "another"), "Another");
     await waitFor(listAvailable, (names) => names.includes("agent:Another"));
@@ -333,7 +355,7 @@ describe("package auto-refresh: the next delegation sees current definitions", {
     await fs.rename(moved, packageRoot);
     await waitFor(async () => feed!.watcher.getPackageFolderWatchStatus(packageRoot)?.state, (state) => state === "WATCHING");
     await waitFor(() => services().agentDefinitionService.getLoadIssue("planner"), (issue) => issue === null);
-    await feed!.watcher.whenReady();
+    await watchesReady();
     await writeAgent(path.join(packageRoot, "agents", "planner"), "Planner", "Back again.");
     await waitFor(() => services().agentDefinitionService.getAgentDefinitionById("planner"), (definition) => definition?.instructions === "Back again.\n");
   });

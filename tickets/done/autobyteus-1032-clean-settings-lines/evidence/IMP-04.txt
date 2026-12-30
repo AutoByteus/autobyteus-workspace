@@ -1,0 +1,24 @@
+IMP-04 | 77d11ff474edfbfb7de7895a6574f3a65f7918fe | macOS 26.7.5, arm64, Node v22.23.1, pnpm 10.28.2 | 2026-12-30 05:03:02 UTC
+cd "$D/preview" && env -i HOME="$D/home" PATH="$PATH" TMPDIR="$TMPDIR" node look.mjs
+Built Vite fixture: production Vue SFCs, project Tailwind and icons with local catalog and in-memory state, then inspected at 1080x740 and 390x844.
+Local Vite fixture in headless Chrome 159.0.8154.113 ; production components and translations, in-memory catalog; no server or persistence
+en one override Not all members use these settings · Edit · Reset
+en saved Team [{"label":"GPT-6.3-Astra · Codex App Server · Thinking: Medium · Auto-approve","w":362,"content":362,"h":32},{"label":"GPT-6.3-Astra · Codex App Server · Thinking: High · Auto-approve","w":326,"content":326,"h":32}]
+en drawer [{"label":"GPT-6.3-Astra · Codex App Server · Thinking: Medium · Auto-approve","w":357,"content":357,"h":32},{"label":"GPT-6.3-Astra · Codex App Server · Thinking: High · Auto-approve","w":321,"content":321,"h":32}]
+en reset Thinking [{"label":"GPT-6.3-Astra · Codex App Server · Thinking: Medium · Auto-approve","w":357,"content":357,"h":32},{"label":"GPT-6.3-Astra · Codex App Server · Thinking: Medium · Auto-approve","w":357,"content":357,"h":32}]
+en choose High and close [{"label":"GPT-6.3-Astra · Codex App Server · Thinking: Medium · Auto-approve","w":357,"content":357,"h":32},{"label":"GPT-6.3-Astra · Codex App Server · Thinking: High · Auto-approve","w":321,"content":321,"h":32}]
+en reset row [{"label":"GPT-6.3-Astra · Codex App Server · Thinking: Medium · Auto-approve","w":357,"content":357,"h":32},{"label":"GPT-6.3-Astra · Codex App Server · Thinking: Medium · Auto-approve","w":357,"content":357,"h":32}]
+en reset all All 2 members use these settings · Customize members
+en 390 phone [{"label":"GPT-6.3-Astra · Codex App Server · Thinking: Medium","w":308,"content":308,"h":40},{"label":"GPT-6.3-Astra · Codex App Server · Thinking: High","w":308,"content":308,"h":40}]
+en opened phone writer Stopped Writer GPT-6.3-Astra · Codex App Server · Thinking: High Runtime Codex App Server Model GPT-6.3-Astra Thinking Use the model settings below to control thinking. Reasoning effort high
+zh-CN one override 并非所有成员都使用这些设置 · 编辑 · 重置
+zh-CN saved Team [{"label":"GPT-6.3-Astra · Codex App Server · 思考：Medium · 自动批准","w":362,"content":362,"h":16},{"label":"GPT-6.3-Astra · Codex App Server · 思考：High · 自动批准","w":326,"content":326,"h":32}]
+zh-CN drawer [{"label":"GPT-6.3-Astra · Codex App Server · 思考：Medium · 自动批准","w":357,"content":357,"h":16},{"label":"GPT-6.3-Astra · Codex App Server · 思考：High · 自动批准","w":321,"content":321,"h":32}]
+zh-CN reset Thinking [{"label":"GPT-6.3-Astra · Codex App Server · 思考：Medium · 自动批准","w":357,"content":357,"h":16},{"label":"GPT-6.3-Astra · Codex App Server · 思考：Medium · 自动批准","w":357,"content":357,"h":16}]
+zh-CN choose High and close [{"label":"GPT-6.3-Astra · Codex App Server · 思考：Medium · 自动批准","w":357,"content":357,"h":16},{"label":"GPT-6.3-Astra · Codex App Server · 思考：High · 自动批准","w":321,"content":321,"h":32}]
+zh-CN reset row [{"label":"GPT-6.3-Astra · Codex App Server · 思考：Medium · 自动批准","w":357,"content":357,"h":16},{"label":"GPT-6.3-Astra · Codex App Server · 思考：Medium · 自动批准","w":357,"content":357,"h":16}]
+zh-CN reset all 全部 2 名成员使用这些设置 · 自定义成员
+zh-CN 390 phone [{"label":"GPT-6.3-Astra · Codex App Server · 思考：Medium","w":308,"content":308,"h":40},{"label":"GPT-6.3-Astra · Codex App Server · 思考：High","w":308,"content":308,"h":20}]
+zh-CN opened phone writer 已停止 Writer GPT-6.3-Astra · Codex App Server · 思考：High Runtime Codex App Server Model GPT-6.3-Astra Thinking 请使用下方的模型设置来控制思考。 Reasoning effort high
+No overflow, page or console errors
+exit 0

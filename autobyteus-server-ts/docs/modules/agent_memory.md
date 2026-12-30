@@ -172,6 +172,12 @@ Files a person or another node gave (`context_files/`, `received_files/`, `publi
 
 A new field that stores a path into a run folder belongs in this table.
 
+## Episodic Memory
+
+When the agent's [episodic catalog](agent_episodic_catalog.md) exists in the run's memory home, the
+[system prompt](prompt_engineering.md#when-the-texts-are-read) names its absolute path just before Semantic Memory.
+A run in an application never gets the node's catalog instead. This section grants no additional file access.
+
 ## Semantic Memory
 
 Every agent definition has a semantic memory (autobyteus-554; there is no switch): one folder of documents with the

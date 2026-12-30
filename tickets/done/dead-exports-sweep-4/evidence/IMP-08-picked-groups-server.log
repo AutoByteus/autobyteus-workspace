@@ -1,0 +1,90 @@
+# IMP-08 | f6f5405ba5 | 2026-12-29T16:44:18Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd autobyteus-server-ts) env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=2 tests/architecture/others/agent-provider-composition-boundaries.test.ts tests/architecture/others/agent-tool-result-boundaries.test.ts tests/architecture/others/app-data-migration-boundaries.test.ts tests/architecture/others/application-agent-addressing-boundaries.test.ts tests/architecture/others/application-computers-dependency-rules.test.ts tests/architecture/others/application-database-opens.
+# excerpt of 2708 lines (full log outside the repository: /home/autobyteus/.cache/imp152/run/IMP-08-picked-groups-server.log)
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 9084ms
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts (6 tests) 263ms
+ ✓ tests/e2e/agent-definitions/agent-definitions/agent-semantic-memory.e2e.test.ts (10 tests) 2789ms
+ ✓ tests/e2e/agent-team-definitions/team-tools-in-runs.e2e.test.ts (10 tests) 25867ms
+ ✓ tests/e2e/personal-settings/package-personal-settings.e2e.test.ts (8 tests) 1130ms
+ ✓ tests/unit/agent-packages/agent-package-service.test.ts (11 tests) 99ms
+ ✓ tests/e2e/agent-definitions/agent-definitions/internal-agents.e2e.test.ts (5 tests) 6804ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 14668ms
+ ✓ tests/e2e/personal-settings/personal-tools-in-runs.e2e.test.ts (7 tests) 4219ms
+ ✓ tests/unit/secret-management/others/live-e2e-harness.test.ts (17 tests) 180ms
+ ✓ tests/e2e/agent-definitions/agent-definitions/agent-definitions-graphql.e2e.test.ts (7 tests) 199ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts (29 tests) 57ms
+ ✓ tests/e2e/agent-team-definitions/application-team-tools.e2e.test.ts (4 tests) 8173ms
+ ✓ tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts (10 tests) 191ms
+ ✓ tests/unit/agent-packages/package-edit-capture.test.ts (15 tests) 577ms
+ ✓ tests/e2e/agent-definitions/agent-definitions/definition-avatars-github.e2e.test.ts (2 tests) 515ms
+ ✓ tests/integration/agent-definition/agent-definitions/md-centric-provider.integration.test.ts (7 tests) 67ms
+ ✓ tests/unit/agent-packages/agent-package-skill-name-validation.test.ts (7 tests) 62ms
+ ✓ tests/unit/agent-team-definition/agent-team-definition-service.test.ts (13 tests) 20ms
+ ✓ tests/e2e/agent-definitions/agent-definitions/json-file-persistence-contract.e2e.test.ts (1 test) 148ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 2301ms
+ ✓ tests/unit/agent-packages/agent-package-github-update-state.test.ts (6 tests) 140ms
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts (10 tests) 30ms
+ ✓ tests/unit/agent-customization/processors/prompt/user-input-context-building-processor.test.ts (12 tests) 9ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 30ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts (5 tests) 2072ms
+ ✓ tests/unit/agent-definition/internal-agents.test.ts (7 tests) 10ms
+ ↓ tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts (1 test | 1 skipped)
+ ✓ tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts (4 tests) 150ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 219ms
+ ✓ tests/unit/agent-packages/github-agent-package-installer.test.ts (5 tests) 13ms
+ ✓ tests/architecture/others/phone-permissions-match-phone-page.test.ts (1 test) 326ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts (5 tests) 78ms
+ ✓ tests/unit/agent-team-definition/agent-team-definition-config.test.ts (44 tests) 10ms
+ ✓ tests/unit/agent-customization/processors/response-customization/media-url-transformer-processor.test.ts (4 tests) 5ms
+ ✓ tests/architecture/others/user-file-replies.test.ts (3 tests) 165ms
+ ✓ tests/unit/e2e-helpers/agy-live-model.test.ts (7 tests) 12ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts (4 tests) 165ms
+ ✓ tests/unit/agent-definition/agent-definition-service-skills.test.ts (3 tests) 6ms
+ ✓ tests/unit/personal-settings/personal-setting-record.test.ts (15 tests) 5ms
+ ✓ tests/integration/agent-definition/agent-definitions/agent-definition-service-batch-mapping.integration.test.ts (2 tests) 75ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 585ms
+ ✓ tests/unit/setup/test-environment-isolation.test.ts (6 tests) 6ms
+ ✓ tests/unit/agent-customization/processors/prompt/prompt-context-builder.test.ts (5 tests) 5ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 5639ms
+ ✓ tests/unit/e2e-helpers/restore-by-member-message.test.ts (3 tests) 1450ms
+ ✓ tests/architecture/others/application-database-opens.test.ts (2 tests) 456ms
+ ✓ tests/unit/agent-customization/processors/security-processor/workspace-path-sanitization-processor.test.ts (14 tests) 6ms
+ ✓ tests/unit/e2e-helpers/os-file-event-probe.test.ts (4 tests) 417ms
+ ✓ tests/unit/agent-packages/agent-package-registry-store.test.ts (2 tests) 14ms
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 2614ms
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts (2 tests) 13ms
+ ✓ tests/unit/e2e-helpers/built-test-server-live-data.test.ts (4 tests) 7ms
+ ✓ tests/unit/agent-packages/agent-package-root-settings-store.test.ts (3 tests) 11ms
+ ✓ tests/unit/setup/outside-request-guard.test.ts (19 tests) 9ms
+ ✓ tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts (2 tests) 68ms
+ ✓ tests/unit/api/graphql/types/agent-packages/reload-agent-package-definitions.test.ts (3 tests) 101ms
+ ✓ tests/unit/e2e-helpers/process-liveness.test.ts (5 tests) 212ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts (2 tests) 441ms
+ ✓ tests/unit/agent-packages/package-root-summary.test.ts (2 tests) 7ms
+ ✓ tests/architecture/others/application-required-extensions-dependency-rules.test.ts (2 tests) 84ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts (2 tests) 3ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1660ms
+ ✓ tests/unit/e2e-helpers/probe-timeout-evidence.test.ts (2 tests) 4ms
+ ✓ tests/unit/agent-team-definition/utils/team-local-definition-id.test.ts (4 tests) 4ms
+ ✓ tests/unit/agent-definition/agent-definition-config-semantic-memory.test.ts (5 tests) 4ms
+ ✓ tests/unit/e2e-helpers/live-model-choice.test.ts (5 tests) 4ms
+ ✓ tests/e2e/prompts/prompts-graphql.e2e.test.ts (1 test) 108ms
+ ✓ tests/unit/agent-definition/processor-defaults.test.ts (3 tests) 3ms
+ ✓ tests/unit/secret-management/others/live-e2e-audio-assertions.test.ts (3 tests) 3ms
+ ✓ tests/unit/e2e-helpers/released-build-gate.test.ts (3 tests) 3ms
+ ✓ tests/unit/agent-packages/github-repository-source.test.ts (3 tests) 3ms
+ ✓ tests/unit/built-in-agents/built-in-agent-templates.test.ts (2 tests) 4ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts (1 test) 2ms
+ ✓ tests/unit/test-setup/test-environment-isolation.test.ts (2 tests) 3ms
+ ✓ tests/unit/agent-definition/agent-definition-change-signal.test.ts (1 test) 4ms
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 2ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts (1 test) 2ms
+ Test Files  77 passed | 1 skipped (78)
+      Tests  484 passed | 1 skipped (485)
+# last lines:
+ Test Files  77 passed | 1 skipped (78)
+      Tests  484 passed | 1 skipped (485)
+   Start at  16:44:19
+   Duration  182.71s (transform 12.33s, setup 4.64s, import 72.28s, tests 94.89s, environment 5ms)
+
+# exit 0

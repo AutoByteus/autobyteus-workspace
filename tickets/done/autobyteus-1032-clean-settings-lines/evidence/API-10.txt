@@ -1,0 +1,6 @@
+API-10 | 97d1d9d39f | Wed Dec 30 05:31:05 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+node /private/tmp/ab1032-api.znB2r2AE/schema.mjs
+ 6:31  up 4 days, 12:14, 8 users, load averages: 47.38 50.74 45.09
+exit 0
+{"id":"gpt-e2e","name":"GPT E2E","settings":[{"name":"reasoning_effort","type":"string","values":["medium","high"],"default":"medium","description":"Controls reasoning depth for Codex turn/start. Higher effort may improve quality but increase latency."}]}
+{"id":"gpt-e2e","name":"gpt-e2e","settings":[{"name":"reasoning_effort","type":"string","values":["medium","high"],"default":"medium","description":"Controls reasoning depth for Codex turn/start. Higher effort may improve quality but increase latency."}]}

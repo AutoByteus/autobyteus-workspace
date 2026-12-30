@@ -1,0 +1,26 @@
+IMP-cycles | commit 503c1fd143 | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+uptime; pnpm check:module-cycles --ticket; pnpm check:module-cycles
+19:52  up 4 days,  1:35, 8 users, load averages: 41.67 33.37 31.12
+scope:     ticket (evidence before integration only)
+target:    origin/personal = f348a5a5498c34c11efe27651462d2d916b57e88
+base:      f348a5a5498c34c11efe27651462d2d916b57e88
+candidate: 503c1fd143852e86bb4ec95cf7fc86e205e6cc33 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4825 source files in 17 scopes (base), 4830 in 17 (candidate); the working tree and the index are not read
+  autobyteus-application-frontend-sdk/src: files 45 -> 50; depth 1 4/4/1; depth 2 4/4/1; depth 3 4/4/1
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+scope:     integrated (strict)
+target:    origin/personal = f348a5a5498c34c11efe27651462d2d916b57e88
+base:      f348a5a5498c34c11efe27651462d2d916b57e88
+candidate: 503c1fd143852e86bb4ec95cf7fc86e205e6cc33 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4825 source files in 17 scopes (base), 4830 in 17 (candidate); the working tree and the index are not read
+  autobyteus-application-frontend-sdk/src: files 45 -> 50; depth 1 4/4/1; depth 2 4/4/1; depth 3 4/4/1
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+Exit: 0

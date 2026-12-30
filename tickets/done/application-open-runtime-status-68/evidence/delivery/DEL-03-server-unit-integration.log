@@ -1,0 +1,255 @@
+# HEAD fabec34e9b717f10bdc11a38b5b1f1d73c31bb3a
+
+$ pnpm -C autobyteus-server-ts test:integration:prepare
+
+> @autobyteus/application-frontend-sdk@0.9.1 build /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+
+
+[integration prerequisites] application devkit
+
+> @autobyteus/application-devkit@0.9.1 build /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+
+
+[integration prerequisites] Brief Studio importable package
+Generated importable package at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/applications/brief-studio/dist/importable-package
+Generated application root at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/applications/brief-studio/dist/importable-package/applications/brief-studio
+Integration test prerequisites are present.
+exit: 0
+
+$ (env -i, temporary HOME) vitest run tests/unit/application-platform tests/unit/application-orchestration/application-picked-model-save.test.ts tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts tests/architecture/others/application-framework-boundaries.test.ts tests/architecture/others/web-generated-graphql-current.test.ts tests/integration/application-backend/brief-studio-imported-package.integration.test.ts --no-watch
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+ [32m✓[39m tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 57[2mms[22m[39m
+[90mstdout[2m | tests/architecture/others/web-generated-graphql-current.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:1886308) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/architecture/others/web-generated-graphql-current.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 7493[2mms[22m[39m
+     [33m[2m✓[22m[39m equals the web codegen output for the current server schema, and the check fails on a changed schema [33m 7489[2mms[22m[39m
+ [32m✓[39m tests/architecture/others/application-framework-boundaries.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 6107[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 [33m 1027[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps required tool registration behind the single lifecycle readiness owner [33m 2528[2mms[22m[39m
+     [33m[2m✓[22m[39m guards the exact SR-011 host definition and public/general run authority [33m 1431[2mms[22m[39m
+     [33m[2m✓[22m[39m autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration [33m 479[2mms[22m[39m
+(node:1886866) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/integration/application-backend/brief-studio-imported-package.integration.test.ts[2m > [22m[2mBrief Studio imported package integration[2m > [22m[2mdiscovers Brief Studio as an imported package, drives the app-owned GraphQL API, and projects live execution events through REST/WS
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-server-ts
+App data directory: /tmp/a68-delivery/tmp/autobyteus-brief-studio-jDA1rf/app-data
+
+[90mstdout[2m | tests/integration/application-backend/brief-studio-imported-package.integration.test.ts[2m > [22m[2mBrief Studio imported package integration[2m > [22m[2mpreserves same-binding early final projection when the packaged Brief Studio GraphQL client launches through the hosted backend mount
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-server-ts
+App data directory: /tmp/a68-delivery/tmp/autobyteus-brief-studio-Ba5UYA/app-data
+
+[90mstdout[2m | tests/integration/application-backend/brief-studio-imported-package.integration.test.ts[2m > [22m[2mBrief Studio imported package integration[2m > [22m[2mshows the draft of a writer that was replaced while it drafted: delivered live (autobyteus-87 AC-004)
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-server-ts
+App data directory: /tmp/a68-delivery/tmp/autobyteus-brief-studio-cTKwSr/app-data
+
+[90mstdout[2m | tests/integration/application-backend/brief-studio-imported-package.integration.test.ts[2m > [22m[2mBrief Studio imported package integration[2m > [22m[2mshows the draft of a writer that was replaced while it drafted: missed live and found by the catch-up (autobyteus-87 AC-004)
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-server-ts
+App data directory: /tmp/a68-delivery/tmp/autobyteus-brief-studio-LcyVv2/app-data
+
+[90mstdout[2m | tests/integration/application-backend/brief-studio-imported-package.integration.test.ts[2m > [22m[2mBrief Studio imported package integration[2m > [22m[2mrejects unexpected Brief Studio producers without committing projection state
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-server-ts
+App data directory: /tmp/a68-delivery/tmp/autobyteus-brief-studio-O41JOM/app-data
+
+ [32m✓[39m tests/integration/application-backend/brief-studio-imported-package.integration.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1224[2mms[22m[39m
+     [33m[2m✓[22m[39m discovers Brief Studio as an imported package, drives the app-owned GraphQL API, and projects live execution events through REST/WS [33m 326[2mms[22m[39m
+[90mstdout[2m | tests/unit/application-platform/application-required-extension-service.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstderr[2m | tests/unit/application-platform/application-required-extension-service.test.ts[2m > [22m[2mApplicationRequiredExtensionService on the real Extension Manager (autobyteus-72)[2m > [22m[2msays not ready for an install that failed and for a server part that cannot report ready
+[22m[39mEXTENSION_FAILED: hello: not now
+
+[90mstderr[2m | tests/unit/application-platform/application-required-extension-service.test.ts[2m > [22m[2mApplicationRequiredExtensionService on the real Extension Manager (autobyteus-72)[2m > [22m[2msays not installed, not unavailable, while no verified catalog can be read
+[22m[39mEXTENSIONS_CATALOG_UNREACHABLE: https://extensions.test/catalog/extensions-catalog.json: TypeError: fetch failed
+
+ [32m✓[39m tests/unit/application-platform/application-required-extension-service.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 293[2mms[22m[39m
+[90mstdout[2m | tests/unit/application-orchestration/application-picked-model-save.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:1887023) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m tests/unit/application-orchestration/application-picked-model-save.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 246[2mms[22m[39m
+[90mstdout[2m | tests/unit/application-platform/application-scope-session-renewal.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/application-platform/application-scope-session-renewal.test.ts[2m > [22m[2man application's run whose saved Claude session is lost[2m > [22m[2mcontinues in a fresh session whose first input begins with the hand-over notice (AC-008)
+[22m[39mAgentRunManager initialized.
+
+[90mstdout[2m | tests/unit/application-platform/application-scope-session-renewal.test.ts[2m > [22m[2man application's run whose saved Claude session is lost[2m > [22m[2ma run that already took an input still gets the notice after its later renewal (the profile's lifecycle observers)
+[22m[39mAgentRunManager initialized.
+
+ [32m✓[39m tests/unit/application-platform/application-scope-session-renewal.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 231[2mms[22m[39m
+(node:1887127) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/unit/application-platform/application-platform-runtime-isolation.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/application-platform/application-platform-runtime-isolation.test.ts[2m > [22m[2mapplication platform runtime isolation[2m > [22m[2mbuilds isolated services over the process's run access, attaching the Application profile, without starting a run (autobyteus-80)
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstderr[2m | tests/unit/application-platform/application-platform-runtime-isolation.test.ts[2m > [22m[2mapplication platform runtime isolation[2m > [22m[2mbuilds isolated services over the process's run access, attaching the Application profile, without starting a run (autobyteus-80)
+[22m[39mBuilt-in agent 'autobyteus-daily-assistant' was synced but did not resolve as a normal agent definition.
+
+[90mstderr[2m | tests/unit/application-platform/application-platform-runtime-isolation.test.ts[2m > [22m[2mapplication platform runtime isolation[2m > [22m[2mbuilds isolated services over the process's run access, attaching the Application profile, without starting a run (autobyteus-80)
+[22m[39mBuilt-in agent 'autobyteus-model-router' was synced but did not resolve as a normal agent definition.
+
+[90mstderr[2m | tests/unit/application-platform/application-platform-runtime-isolation.test.ts[2m > [22m[2mapplication platform runtime isolation[2m > [22m[2mbuilds isolated services over the process's run access, attaching the Application profile, without starting a run (autobyteus-80)
+[22m[39mBuilt-in agent 'autobyteus-daily-assistant' was synced but did not resolve as a normal agent definition.
+
+[90mstderr[2m | tests/unit/application-platform/application-platform-runtime-isolation.test.ts[2m > [22m[2mapplication platform runtime isolation[2m > [22m[2mbuilds isolated services over the process's run access, attaching the Application profile, without starting a run (autobyteus-80)
+[22m[39mBuilt-in agent 'autobyteus-model-router' was synced but did not resolve as a normal agent definition.
+
+ [32m✓[39m tests/unit/application-platform/application-platform-runtime-isolation.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 90[2mms[22m[39m
+(node:1887179) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/unit/application-platform/application-platform-lifecycle.test.ts[2m > [22m[2mApplicationPlatformLifecycle[2m > [22m[2mmaterializes a fresh selected application runtime cwd before definition/provider readiness
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/unit/application-platform/application-platform-lifecycle.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 78[2mms[22m[39m
+[90mstdout[2m | tests/unit/application-platform/application-execution-scope.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/unit/application-platform/application-execution-scope.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+[90mstdout[2m | tests/unit/application-platform/application-launch-configuration-service.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/unit/application-platform/application-launch-configuration-service.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+[90mstdout[2m | tests/unit/application-platform/application-launch-host-capability-validator.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/unit/application-platform/application-launch-host-capability-validator.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+[90mstdout[2m | tests/unit/application-platform/application-provider-credential-readiness-adapter.test.ts[2m > [22m[2mApplicationProviderCredentialReadinessAdapter[2m > [22m[2mnormalizes Codex workspace authority and reads its sign-in in that workspace
+[22m[39mPlatform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/unit/application-platform/application-provider-credential-readiness-adapter.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m tests/unit/application-platform/application-launch-team-scope-projection.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m tests/unit/application-platform/application-definition-runtime-readiness.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/unit/application-platform/application-portable-launch-config-policy.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/unit/application-platform/application-current-model-selection-policy.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/unit/application-platform/application-execution-shutdown-coordinator.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/application-platform/application-runtime-definition-validator.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+[90mstdout[2m | tests/unit/application-platform/application-current-model-selection-guard.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/unit/application-platform/application-current-model-selection-guard.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m20 passed[39m[22m[90m (20)[39m
+[2m      Tests [22m [1m[32m196 passed[39m[22m[90m (196)[39m
+[2m   Start at [22m 14:24:01
+[2m   Duration [22m 87.05s[2m (transform 12.82s, setup 1.63s, import 29.02s, tests 15.99s, environment 2ms)[22m
+
+exit: 0

@@ -298,6 +298,10 @@ export type ApplicationAgentResources = {
     source?: ApplicationExecutionResourceSource | null;
     kind?: ApplicationExecutionResourceKind | null;
   } | null) => Promise<ApplicationExecutionResourceSummary[]>;
+  /**
+   * The entry's saved configuration. Refused when the package or a saved choice is not valid. It asks no agent
+   * runtime: a runtime that cannot run it fails the start or the turn with its reason.
+   */
   requireRunnable: (slotKey: string) => Promise<ApplicationEffectiveLaunchConfiguration>;
 };
 

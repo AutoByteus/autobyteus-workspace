@@ -26,8 +26,8 @@ MCowBQYDK2VwAyEAgsaGQcwMzFpzWOcWRd12o5ok30B6OqTTtKazPD/Ltpk=
 -----END PUBLIC KEY-----
 `;
 
-export const readApplicationListingSource = (env: NodeJS.ProcessEnv = process.env): SignedListSource =>
-  readSignedListSource(env, {
+export const readApplicationListingSource = (): SignedListSource =>
+  readSignedListSource(process.env, {
     url: APPLICATIONS_LISTING_URL,
     publicKeyPem: APPLICATIONS_LISTING_PUBLIC_KEY_PEM,
     urlVariable: "AUTOBYTEUS_APPLICATIONS_LISTING_URL",

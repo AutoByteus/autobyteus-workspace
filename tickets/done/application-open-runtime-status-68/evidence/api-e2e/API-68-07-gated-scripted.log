@@ -1,0 +1,183 @@
+Case: API-68-07
+Command: bash -c env RUN_AGY_FAILURE_E2E=1 RUN_BUSY_STOP_NOW_E2E=1 RUN_NATIVE_STANDALONE_SHUTDOWN_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/model-routing-delegation.e2e.test.ts tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts tests/e2e/projects/projects/delegated-launch-config-defaults.e2e.test.ts tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts --no-watch
+Commit: 3d3afbd332 (5 tracked files modified)
+Environment: Linux x64, Node v22.23.2, env -i with a temporary HOME; no provider keys
+Date: 2026-12-29 11:43
+
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/model-routing/model-routing-delegation.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:1681774) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [31m❯[39m tests/e2e/model-routing/model-routing-delegation.e2e.test.ts [2m([22m[2m0 test[22m[2m)[22m
+[90mstdout[2m | tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts[2m > [22m[2mstop now with a busy run[2m > [22m[2mserver: Terminate and SIGTERM interrupt the busy turn, exit within the bound and leave nothing behind
+[22m[39m{"result":"Pass","error":null,"terminate":{"runId":"busy_stop_bq284_1681949_1798541076471_e086e297a90a40de8f440bd97e9404cb","result":{"success":true,"message":"Agent run terminated successfully."},"elapsedMs":61,"foregroundGone":true},"shutdown":{"exit":{"code":0,"signal":null,"at":1798541081751},"elapsedMs":746,"survivors":[],"markedLeft":[]},"history":{"terminatedRun":{"runId":"busy_stop_bq284_1681949_1798541076471_e086e297a90a40de8f440bd97e9404cb","terminatedAt":"2026-12-29T10:44:40.282Z","isActive":false},"shutdownRun":{"runId":"busy_stop_bq284_1681949_1798541076471_0832876a184846e2935f07ccd2acd2c1","terminatedAt":null,"isActive":false}},"rootRemoved":true}
+
+[90mstdout[2m | tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts[2m > [22m[2mstop now with a busy run[2m > [22m[2mapplication: an application terminating its busy run interrupts the turn
+[22m[39m{"result":"Pass","error":null,"applicationTerminate":{"bindingId":"a3b527b5-0dd8-40af-b9e3-dfe757b9fae5","result":{"binding":{"bindingId":"a3b527b5-0dd8-40af-b9e3-dfe757b9fae5","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"busy-1","status":"TERMINATED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-29T10:44:47.873Z","updatedAt":"2026-12-29T10:44:48.430Z","terminatedAt":"2026-12-29T10:44:48.430Z","lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_e35e60e2646b4377abe062b13dd9a72d","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}},"elapsedMs":56},"roundTripMs":71,"foregroundGone":true},"close":{"exitCode":0,"closed":true,"elapsedMs":602},"rootRemoved":true}
+
+ [32m✓[39m tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 12747[2mms[22m[39m
+     [33m[2m✓[22m[39m server: Terminate and SIGTERM interrupt the busy turn, exit within the bound and leave nothing behind [33m 8670[2mms[22m[39m
+     [33m[2m✓[22m[39m application: an application terminating its busy run interrupts the turn [33m 4075[2mms[22m[39m
+[90mstdout[2m | tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts[2m > [22m[2mfull standalone native command ownership[2m > [22m[2mstops an ended run's commands at run end and drains the active run's at host close, without touching unrelated resources
+[22m[39m{"case":"native-standalone-host-shutdown","date":"2026-12-29T10:44:49.430Z","own":"/tmp/native-standalone-shutdown-bSzJxQ","steps":[{"step":"host IPC","value":{"kind":"ready","url":"http://127.0.0.1:46681","model":"shutdown-fixture:lmstudio@127.0.0.1:41565"},"at":"2026-12-29T10:44:52.440Z"},{"step":"model","value":{"calls":1,"turn":1,"invoke":true,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"at":"2026-12-29T10:44:52.673Z"},{"step":"application start","value":{"result":{"bindingId":"eccfaf8a-4379-46aa-8d6f-ee5ae8172569","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-1","status":"ATTACHED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-29T10:44:52.604Z","updatedAt":"2026-12-29T10:44:52.604Z","terminatedAt":null,"lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_c34b2bc084da4beab6730b919cf39ca8","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}}},"at":"2026-12-29T10:44:52.706Z"},{"step":"model","value":{"calls":2,"turn":1,"invoke":false,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"at":"2026-12-29T10:44:52.893Z"},{"step":"application events","value":{"result":[{"sequence":1,"observedAt":"2026-12-29T10:44:52.648Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"eccfaf8a-4379-46aa-8d6f-ee5ae8172569","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c34b2bc084da4beab6730b919cf39ca8","displayName":null},"event":{"type":"TURN_STARTED"}},{"sequence":2,"observedAt":"2026-12-29T10:44:52.701Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"eccfaf8a-4379-46aa-8d6f-ee5ae8172569","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c34b2bc084da4beab6730b919cf39ca8","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-0","toolName":"run_bash","arguments":{"command":"'/home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-1-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-1-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'","cwd":"/tmp/native-standalone-shutdown-bSzJxQ/workspace","run_in_background":true}}},{"sequence":3,"observedAt":"2026-12-29T10:44:52.772Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"eccfaf8a-4379-46aa-8d6f-ee5ae8172569","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c34b2bc084da4beab6730b919cf39ca8","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-1","toolName":"run_bash","arguments":{"command":"'/home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-1-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-1-1.json.log' 2>&1 & while [ ! -s '/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-1-1.json' ]; do sleep 0.01; done","cwd":"/tmp/native-standalone-shutdown-bSzJxQ/workspace"}}},{"sequence":4,"observedAt":"2026-12-29T10:44:52.888Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"eccfaf8a-4379-46aa-8d6f-ee5ae8172569","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c34b2bc084da4beab6730b919cf39ca8","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-1-0","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":5,"observedAt":"2026-12-29T10:44:52.889Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"eccfaf8a-4379-46aa-8d6f-ee5ae8172569","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c34b2bc084da4beab6730b919cf39ca8","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-1-1","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":6,"observedAt":"2026-12-29T10:44:52.902Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"eccfaf8a-4379-46aa-8d6f-ee5ae8172569","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c34b2bc084da4beab6730b919cf39ca8","displayName":null},"event":{"type":"TEXT_DELTA","delta":"Owned work submitted."}},{"sequence":7,"observedAt":"2026-12-29T10:44:52.904Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"eccfaf8a-4379-46aa-8d6f-ee5ae8172569","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c34b2bc084da4beab6730b919cf39ca8","displayName":null},"event":{"type":"TURN_COMPLETED"}}]},"at":"2026-12-29T10:44:52.942Z"},{"step":"application end","value":{"result":{"bindingId":"eccfaf8a-4379-46aa-8d6f-ee5ae8172569","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-1","status":"TERMINATED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-29T10:44:52.604Z","updatedAt":"2026-12-29T10:44:53.691Z","terminatedAt":"2026-12-29T10:44:53.691Z","lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_c34b2bc084da4beab6730b919cf39ca8","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}}},"at":"2026-12-29T10:44:53.700Z"},{"step":"run end stopped its commands","value":{"elapsedMs":696},"at":"2026-12-29T10:44:53.702Z"},{"step":"live work","value":{"turn":1,"binding":{"bindingId":"eccfaf8a-4379-46aa-8d6f-ee5ae8172569","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-1","status":"ATTACHED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-29T10:44:52.604Z","updatedAt":"2026-12-29T10:44:52.604Z","terminatedAt":null,"lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_c34b2bc084da4beab6730b919cf39ca8","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}},"current":[{"pid":1682638,"port":44689,"receipt":"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-1-0.json","anchor":1682627},{"pid":1682654,"port":34343,"receipt":"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-1-1.json","anchor":1682644}]},"at":"2026-12-29T10:44:53.702Z"},{"step":"model","value":{"calls":3,"turn":2,"invoke":true,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"at":"2026-12-29T10:44:53.753Z"},{"step":"application start","value":{"result":{"bindingId":"f4d68f7f-383e-4500-8b9f-d5f015762995","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-2","status":"ATTACHED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-29T10:44:53.729Z","updatedAt":"2026-12-29T10:44:53.729Z","terminatedAt":null,"lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_76708b11efd4440eb016488d35e3ed83","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}}},"at":"2026-12-29T10:44:53.755Z"},{"step":"model","value":{"calls":4,"turn":2,"invoke":false,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]},"at":"2026-12-29T10:44:53.964Z"},{"step":"application events","value":{"result":[{"sequence":1,"observedAt":"2026-12-29T10:44:52.648Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"eccfaf8a-4379-46aa-8d6f-ee5ae8172569","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c34b2bc084da4beab6730b919cf39ca8","displayName":null},"event":{"type":"TURN_STARTED"}},{"sequence":2,"observedAt":"2026-12-29T10:44:52.701Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"eccfaf8a-4379-46aa-8d6f-ee5ae8172569","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c34b2bc084da4beab6730b919cf39ca8","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-0","toolName":"run_bash","arguments":{"command":"'/home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-1-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-1-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'","cwd":"/tmp/native-standalone-shutdown-bSzJxQ/workspace","run_in_background":true}}},{"sequence":3,"observedAt":"2026-12-29T10:44:52.772Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"eccfaf8a-4379-46aa-8d6f-ee5ae8172569","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c34b2bc084da4beab6730b919cf39ca8","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-1-1","toolName":"run_bash","arguments":{"command":"'/home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-1-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-1-1.json.log' 2>&1 & while [ ! -s '/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-1-1.json' ]; do sleep 0.01; done","cwd":"/tmp/native-standalone-shutdown-bSzJxQ/workspace"}}},{"sequence":4,"observedAt":"2026-12-29T10:44:52.888Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"eccfaf8a-4379-46aa-8d6f-ee5ae8172569","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c34b2bc084da4beab6730b919cf39ca8","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-1-0","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":5,"observedAt":"2026-12-29T10:44:52.889Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"eccfaf8a-4379-46aa-8d6f-ee5ae8172569","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c34b2bc084da4beab6730b919cf39ca8","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-1-1","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":6,"observedAt":"2026-12-29T10:44:52.902Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"eccfaf8a-4379-46aa-8d6f-ee5ae8172569","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c34b2bc084da4beab6730b919cf39ca8","displayName":null},"event":{"type":"TEXT_DELTA","delta":"Owned work submitted."}},{"sequence":7,"observedAt":"2026-12-29T10:44:52.904Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"eccfaf8a-4379-46aa-8d6f-ee5ae8172569","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_c34b2bc084da4beab6730b919cf39ca8","displayName":null},"event":{"type":"TURN_COMPLETED"}},{"sequence":1,"observedAt":"2026-12-29T10:44:53.749Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"f4d68f7f-383e-4500-8b9f-d5f015762995","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_76708b11efd4440eb016488d35e3ed83","displayName":null},"event":{"type":"TURN_STARTED"}},{"sequence":2,"observedAt":"2026-12-29T10:44:53.763Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"f4d68f7f-383e-4500-8b9f-d5f015762995","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_76708b11efd4440eb016488d35e3ed83","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-2-0","toolName":"run_bash","arguments":{"command":"'/home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-2-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-2-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'","cwd":"/tmp/native-standalone-shutdown-bSzJxQ/workspace","run_in_background":true}}},{"sequence":3,"observedAt":"2026-12-29T10:44:53.848Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"f4d68f7f-383e-4500-8b9f-d5f015762995","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_76708b11efd4440eb016488d35e3ed83","displayName":null},"event":{"type":"TOOL_STARTED","invocationId":"call-2-1","toolName":"run_bash","arguments":{"command":"'/home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-2-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-2-1.json.log' 2>&1 & while [ ! -s '/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-2-1.json' ]; do sleep 0.01; done","cwd":"/tmp/native-standalone-shutdown-bSzJxQ/workspace"}}},{"sequence":4,"observedAt":"2026-12-29T10:44:53.964Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"f4d68f7f-383e-4500-8b9f-d5f015762995","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_76708b11efd4440eb016488d35e3ed83","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-2-0","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":5,"observedAt":"2026-12-29T10:44:53.965Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"f4d68f7f-383e-4500-8b9f-d5f015762995","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_76708b11efd4440eb016488d35e3ed83","displayName":null},"event":{"type":"TOOL_FINISHED","invocationId":"call-2-1","toolName":"run_bash","outcome":"SUCCEEDED","error":null}},{"sequence":6,"observedAt":"2026-12-29T10:44:53.976Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"f4d68f7f-383e-4500-8b9f-d5f015762995","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_76708b11efd4440eb016488d35e3ed83","displayName":null},"event":{"type":"TEXT_DELTA","delta":"Owned work submitted."}},{"sequence":7,"observedAt":"2026-12-29T10:44:53.977Z","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","address":{"bindingId":"f4d68f7f-383e-4500-8b9f-d5f015762995","memberAddress":null},"runtimeSubject":"AGENT_RUN","producer":{"agentRunId":"worker_76708b11efd4440eb016488d35e3ed83","displayName":null},"event":{"type":"TURN_COMPLETED"}}]},"at":"2026-12-29T10:44:53.987Z"},{"step":"live work","value":{"turn":2,"binding":{"bindingId":"f4d68f7f-383e-4500-8b9f-d5f015762995","applicationId":"bundle-app__7374616e64616c6f6e65__66697874757265","launchRequestId":"owned-2","status":"ATTACHED","executionResourceRef":{"source":"bundle","kind":"AGENT","localId":"worker"},"createdAt":"2026-12-29T10:44:53.729Z","updatedAt":"2026-12-29T10:44:53.729Z","terminatedAt":null,"lastErrorMessage":null,"runtime":{"subject":"AGENT_RUN","agentRunId":"worker_76708b11efd4440eb016488d35e3ed83","definitionId":"bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572","members":[]}},"current":[{"pid":1682692,"port":34727,"receipt":"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-2-0.json","anchor":1682679},{"pid":1682708,"port":37717,"receipt":"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-2-1.json","anchor":1682698}]},"at":"2026-12-29T10:44:54.038Z"},{"step":"host IPC","value":{"kind":"closed"},"at":"2026-12-29T10:44:54.740Z"},{"step":"post close","value":[{"pid":1682638,"port":44689,"receipt":"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-1-0.json","anchor":1682627,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":1682654,"port":34343,"receipt":"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-1-1.json","anchor":1682644,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false},{"pid":1682692,"port":34727,"receipt":"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-2-0.json","anchor":1682679,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":1682708,"port":37717,"receipt":"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-2-1.json","anchor":1682698,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false}],"at":"2026-12-29T10:44:54.796Z"}],"hostPid":1682458,"elapsedMs":754,"observations":[{"pid":1682638,"port":44689,"receipt":"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-1-0.json","anchor":1682627,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":1682654,"port":34343,"receipt":"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-1-1.json","anchor":1682644,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false},{"pid":1682692,"port":34727,"receipt":"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-2-0.json","anchor":1682679,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":true},{"pid":1682708,"port":37717,"receipt":"/tmp/native-standalone-shutdown-bSzJxQ/workspace/listener-2-1.json","anchor":1682698,"absent":true,"anchorAbsent":true,"listenerStatus":null,"termObserved":false}],"sentinel":200,"data":"preserve owned data","result":"Pass","childrenAbsent":true,"rootRemoved":true}
+
+ [32m✓[39m tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 5454[2mms[22m[39m
+     [33m[2m✓[22m[39m stops an ended run's commands at run end and drains the active run's at host close, without touching unrelated resources [33m 5450[2mms[22m[39m
+[90mstdout[2m | tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:1682730) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [31m❯[39m tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts [2m([22m[2m0 test[22m[2m)[22m
+[90mstdout[2m | tests/e2e/projects/projects/delegated-launch-config-defaults.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:1682762) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [31m❯[39m tests/e2e/projects/projects/delegated-launch-config-defaults.e2e.test.ts [2m([22m[2m0 test[22m[2m)[22m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/model-routing/model-routing-delegation.e2e.test.ts[2m [ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts ][22m
+[31m[1mTypeError[22m: The argument 'file' cannot be empty. Received ''[39m
+[36m [2m❯[22m tests/e2e/model-routing/model-routing-delegation.e2e.test.ts:[2m63:60[22m[39m
+    [90m 61|[39m })[33m;[39m
+    [90m 62|[39m [35mconst[39m cli [33m=[39m process[33m.[39menv[33m.[39m[33mANTIGRAVITY_CLI_COMMAND[39m [33m??[39m [32m""[39m[33m;[39m
+    [90m 63|[39m const enabled = process.env.RUN_AGY_FAILURE_E2E === "1" && spawnSync(c…
+    [90m   |[39m                                                            [31m^[39m
+    [90m 64|[39m [35mconst[39m suite [33m=[39m enabled [33m?[39m describe [33m:[39m describe[33m.[39mskip[33m;[39m
+    [90m 65|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts[2m [ tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts ][22m
+[31m[1mTypeError[22m: The argument 'file' cannot be empty. Received ''[39m
+[36m [2m❯[22m tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts:[2m82:60[22m[39m
+    [90m 80|[39m })[33m;[39m
+    [90m 81|[39m [35mconst[39m cli [33m=[39m process[33m.[39menv[33m.[39m[33mANTIGRAVITY_CLI_COMMAND[39m [33m??[39m [32m""[39m[33m;[39m
+    [90m 82|[39m const enabled = process.env.RUN_AGY_FAILURE_E2E === "1" && spawnSync(c…
+    [90m   |[39m                                                            [31m^[39m
+    [90m 83|[39m [35mconst[39m suite [33m=[39m enabled [33m?[39m describe [33m:[39m describe[33m.[39mskip[33m;[39m
+    [90m 84|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/projects/projects/delegated-launch-config-defaults.e2e.test.ts[2m [ tests/e2e/projects/projects/delegated-launch-config-defaults.e2e.test.ts ][22m
+[31m[1mTypeError[22m: The argument 'file' cannot be empty. Received ''[39m
+[36m [2m❯[22m tests/e2e/projects/projects/delegated-launch-config-defaults.e2e.test.ts:[2m63:60[22m[39m
+    [90m 61|[39m })[33m;[39m
+    [90m 62|[39m [35mconst[39m cli [33m=[39m process[33m.[39menv[33m.[39m[33mANTIGRAVITY_CLI_COMMAND[39m [33m??[39m [32m""[39m[33m;[39m
+    [90m 63|[39m const enabled = process.env.RUN_AGY_FAILURE_E2E === "1" && spawnSync(c…
+    [90m   |[39m                                                            [31m^[39m
+    [90m 64|[39m [35mconst[39m suite [33m=[39m enabled [33m?[39m describe [33m:[39m describe[33m.[39mskip[33m;[39m
+    [90m 65|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 11:43:41
+[2m   Duration [22m 81.38s[2m (transform 13.77s, setup 642ms, import 12ms, tests 18.20s, environment 1ms)[22m
+
+
+exit: 1  finished: 2026-12-29 11:45

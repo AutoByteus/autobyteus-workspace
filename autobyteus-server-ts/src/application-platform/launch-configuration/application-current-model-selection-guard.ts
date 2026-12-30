@@ -40,7 +40,6 @@ export const requireApplicationCurrentModelSelections = async (
           ? "CURRENT_MODEL_SELECTION_REQUIRED"
           : "MODEL_UNAVAILABLE",
         error.message,
-        { kind: "MODEL_NOT_OFFERED", runtimeKind },
       ));
     }
   }

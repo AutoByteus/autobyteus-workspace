@@ -126,8 +126,6 @@ const messages = {
     "Configuration",
   "workspace.components.workspace.config.TeamRunConfigForm.member_overrides_count":
     "{{count}} overridden",
-  "workspace.components.workspace.config.TeamScopeConfigEditor.customized": "Customized",
-  "workspace.components.workspace.config.TeamScopeConfigEditor.inherited": "Inherited",
   "workspace.components.mobile.views.MobileActivityDetail.logs":
     "Logs ({{count}})",
   "workspace.components.mobile.views.MobileActivityDetail.status":

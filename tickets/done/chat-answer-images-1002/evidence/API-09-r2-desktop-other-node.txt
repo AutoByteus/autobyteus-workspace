@@ -1,0 +1,22 @@
+# check: API-09 and API-10 (round 2): packaged desktop app, a window bound to a second test node; live and reopened answer with pictures; open "Thinking" at the latest message
+# command: (cd <scratch>; env -i PATH HOME TMPDIR USER LANG node API-09-10-desktop-probe.mjs <root> <out dir>)  -- the probe as in round 1, unchanged
+# commit: f40b797d67 (app source 9e53dc45b7; app packaged at 6c59e01de6, no app source change since)
+# environment: Darwin 25.6.0 arm64; packaged AutoByteus.app of the worktree as an isolated instance with its own data root; second test-owned node on loopback; scripted model
+# date: 2026-12-29T11:32:12.665Z
+app {"executable":"autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus","dataRootIsOwn":true}; connected {"keys":["ok","states"],"ok":true}; stopped {"dataRootRemoved":true,"controlPortReleased":true,"serverPortReleased":true}; otherNodeStopped true; rootRemoved true
+ok   API-09 the window is bound to the other node {"entryIdMatches":true,"nodeSharesThisComputer":true}
+ok   API-09 live: every picture shows at its real size
+ok   API-09 live: every picture comes from the other node's file route
+ok   API-09 live: requests go to the other node with its credential in a header, nothing to the embedded node or the disk
+ok   API-09 live: a shown picture stays in every later frame {"png":0,"jpg":0,"gif":0,"webp":0,"svg":0,"spaced":0,"uri":0}
+ok   API-09 live: the first picture shows while the answer is still being written
+ok   API-09 live: each picture is asked for once {"shot.png":1,"photo.jpg":1,"loop.gif":1,"chart.webp":1,"diagram.svg":1,"with space 图.png":1,"uri.png":1,"gone.png":1}
+ok   API-09 live: the feed stays at its latest message {"farthest":0,"end":0}
+ok   API-09 live: the missing picture shows no picture and is marked failed or keeps its name {"alt":"gone","width":0,"height":0,"from":null,"route":null,"error":"load-failed"}
+ok   API-09 reopened: every picture shows from the other node
+ok   API-09 reopened: the feed stands at its latest message 0
+ok   API-10 opening Thinking at the latest message leaves its header where it was {"before":{"headerTop":475,"headerOnScreen":true,"fromBottom":0,"feedHeight":546},"after":{"headerTop":475,"headerOnScreen":true,"fromBottom":1944,"feedHeight":546},"headerMovedBy":0}
+live: frames 619, height changes 18, farthest from latest 0
+thinking {"before":{"headerTop":475,"headerOnScreen":true,"fromBottom":0,"feedHeight":546},"after":{"headerTop":475,"headerOnScreen":true,"fromBottom":1944,"feedHeight":546},"headerMovedBy":0}
+console errors (2): ["Failed to load resource: the server responded with a status of 404 (Not Found)"] -- the missing picture's two reads (live, reopened)
+errors []

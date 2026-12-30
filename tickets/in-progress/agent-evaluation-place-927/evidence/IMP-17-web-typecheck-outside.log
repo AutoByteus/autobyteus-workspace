@@ -1,0 +1,14 @@
+Check: IMP-17
+Command: git worktree add --detach <under /private/tmp>; pnpm install --frozen-lockfile; pnpm -C autobyteus-web typecheck
+Commit: 6d5ade92b9 (dirty: 2 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-29 22:20:32 CET
+Full log: /private/tmp/927-groups.FzGZwk/imp17full.log
+---
+checkout of 6d5ade92b9 outside /Users/normy/autobyteus_org
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 53.0s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.0s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 27.4s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS

@@ -1,0 +1,98 @@
+{
+  "startedAt": "2026-12-29T11:33:09.384Z",
+  "result": "Pass",
+  "node": "v22.23.2",
+  "servers": {
+    "beta": {
+      "port": 37575,
+      "nodeId": "srv_H5haxapgxeu1Zj67JBZQlCFyg41dJStr",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 42295,
+      "nodeId": "srv_7YYW-qrh6l7PcPs9rVfz9UiDeOS8EdEW",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "apps68": {
+      "port": 43521,
+      "nodeId": "srv_6g09Xtia1nxVDWCRsHQFnQTjB1yY7eTx",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_223d3f157e044e329b58f5c2f4f4f356",
+    "writerRun": "release_notes_writer_4791c1f85d4f4ec99daf8278fb51b3b1",
+    "squadRun": "docs_review_team_559e1ae43ecf48819bf7f4cc4a23c1d3",
+    "reviewer": "release_notes_writer_fadfb556003543c5947f31b9f4fcd8b1",
+    "memberDelegated": "fact_checker_53f6f506ec6b4437afe6ce64edae2c60",
+    "remoteAgentRun": "publisher_5af2b4a63810490fbb307c85b0495d51",
+    "remoteTeamRun": "studio_team_8d90f1187dbd4e5b8a80fb1949315783",
+    "plain": [
+      "fact_checker_9226c9f734854786b586c5c4cd6025be",
+      "fact_checker_99c1da28503948439cffa3cb4ff54123",
+      "fact_checker_f5ad33260c854688a35b902e3e9b69d0"
+    ],
+    "org": "delivery_org_46edb87c74cd45188d2de4cf2b5daa9a",
+    "orgPlanner": "release_notes_writer_8e109f96dfe747349c1b782cf5c36e40",
+    "reviewOrg": "review_org_36dc0ca385a24cfb91ef8cf96c0d4814",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_bde4f34ce2b34d3b89386308bad19cf1",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_3239c037dc234f3daba343733a6a6e76",
+    "deliveryLead": "fact_checker_d55eafa34d154086a477966b1d7307bc",
+    "deliveryMate": "release_notes_writer_6856cfa36af64ef7823fd295ee93a9d0",
+    "leadDelegated": "changelog_helper_194563770c7f456b85f864934eea8dcb",
+    "approver": "approver_eee824a51db84780bc84f6ff6ef94d3d",
+    "taskA": "launch-c1a782-1",
+    "taskB": "launch-c1a782-2"
+  },
+  "cases": {
+    "MSP-68-1": {
+      "result": "Pass",
+      "seconds": 0.8,
+      "openedAfterMs": 347,
+      "codexStarts": 0
+    },
+    "MSP-68-2": {
+      "result": "Pass",
+      "seconds": 4.3,
+      "openedAfterMs": 329,
+      "marks": {
+        "signedOut": 0,
+        "broken": 1
+      }
+    }
+  },
+  "browserErrors": [],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-68-1": "Pass",
+      "MSP-68-2": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-29T11:34:04.844Z"
+}

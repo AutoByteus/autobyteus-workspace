@@ -1,0 +1,27 @@
+IMP-11-wire | commit 83abd264ac | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import ts from './autobyteus-application-sdk-contracts/node_modules/typescript/lib/typescript.js';
+import * as current from './autobyteus-application-sdk-contracts/dist/application-iframe-contract.js';
+const source = execFileSync('git', ['show','4e280e8809:autobyteus-application-sdk-contracts/src/application-iframe-contract.ts'], { encoding: 'utf8' });
+const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+const original = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
+const makers = Object.keys(original).filter(name => /^createApplication.*Envelope$/.test(name));
+assert.equal(makers.length, 7);
+const payload = Object.freeze({ applicationId: 'garden', iframeLaunchId: 'garden-1' });
+for (const name of makers) {
+  const envelope = current[name](payload);
+  assert.equal(envelope.payload, payload);
+  assert.equal(JSON.stringify(envelope), JSON.stringify(original[name](payload)));
+  console.log(name, 'same serialized envelope, same payload reference');
+}
+JS
+createApplicationComputerViewerRequestEnvelope same serialized envelope, same payload reference
+createApplicationComputerViewerUpdateEnvelope same serialized envelope, same payload reference
+createApplicationHostBootstrapEnvelope same serialized envelope, same payload reference
+createApplicationOpenLinkEnvelope same serialized envelope, same payload reference
+createApplicationUiReadyEnvelope same serialized envelope, same payload reference
+createApplicationVoiceInputRequestEnvelope same serialized envelope, same payload reference
+createApplicationVoiceInputUpdateEnvelope same serialized envelope, same payload reference
+Exit: 0

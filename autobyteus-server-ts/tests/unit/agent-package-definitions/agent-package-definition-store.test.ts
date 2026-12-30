@@ -34,7 +34,7 @@ describe("AgentPackageDefinitionStore reconcile rules", () => {
     const store = new AgentPackageDefinitionStore();
     expect(store.apply("agent", "a", read(valid("a")))).toBe(true);
     expect(store.apply("agent", "a", read(valid("a")))).toBe(false);
-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
+    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
   });
 
   it("keeps the last good definition with an issue, then clears it when the file is fixed", () => {
@@ -42,7 +42,7 @@ describe("AgentPackageDefinitionStore reconcile rules", () => {
     store.apply("agent", "a", read(valid("a")));
 
     expect(store.apply("agent", "a", read(invalid()))).toBe(true);
-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
+    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
     expect(store.getEntry("agent", "a")?.issue).toMatchObject({
       code: "DEFINITION_CONTRACT_INVALID", reason: "bad json", packageRoot: "/pkg",
       definitionPath: "/pkg/agents/a/agent-config.json",
@@ -50,14 +50,14 @@ describe("AgentPackageDefinitionStore reconcile rules", () => {
     expect(store.apply("agent", "a", read(invalid()))).toBe(false);
 
     expect(store.apply("agent", "a", read(valid("a", "v2")))).toBe(true);
-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v2");
+    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v2");
     expect(store.getEntry("agent", "a")?.issue).toBeNull();
   });
 
   it("holds a first-seen invalid definition as issue-only (unavailable)", () => {
     const store = new AgentPackageDefinitionStore();
     expect(store.apply("agent", "a", read(invalid()))).toBe(true);
-    expect(store.getDefinition("agent", "a")).toBeNull();
+    expect(store.getEntry("agent", "a")?.definition).toBeNull();
     expect(store.listLoadIssueEntries("agent")).toHaveLength(1);
     expect(store.listFolderRoots("agent")[0]?.definition).toBeNull();
   });
@@ -66,7 +66,7 @@ describe("AgentPackageDefinitionStore reconcile rules", () => {
     const store = new AgentPackageDefinitionStore();
     store.apply("agent", "a", read(valid("a")));
     expect(store.apply("agent", "a", { status: "absent" })).toBe(true);
-    expect(store.getDefinition("agent", "a")).toBeNull();
+    expect(store.getEntry("agent", "a")).toBeNull();
     expect(store.folderIds("agent")).toEqual([]);
     expect(store.apply("agent", "a", { status: "absent" })).toBe(false);
   });
@@ -81,7 +81,7 @@ describe("AgentPackageDefinitionStore reconcile rules", () => {
       status: "read", location, nested: new Map(),
       root: { kind: "agent_team", result: { status: "invalid", code: "DEFINITION_IDENTITY_DUPLICATED", reason: "dup", definitionPath: "/p" } },
     });
-    expect(store.getDefinition("agent_team", "t")).toBeNull();
+    expect(store.getEntry("agent_team", "t")?.definition).toBeNull();
     expect(store.getEntry("agent_team", "t")?.issue?.code).toBe("DEFINITION_IDENTITY_DUPLICATED");
   });
 
@@ -90,7 +90,7 @@ describe("AgentPackageDefinitionStore reconcile rules", () => {
     store.apply("agent", "a", read(valid("a")));
     expect(store.markSourceUnavailable("agent", "a", null)).toBe(true);
     expect(store.markSourceUnavailable("agent", "a", null)).toBe(false);
-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
+    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
     expect(store.getEntry("agent", "a")?.issue?.code).toBe("DEFINITION_SOURCE_UNAVAILABLE");
     expect(store.apply("agent", "a", read(valid("a")))).toBe(true);
     expect(store.getEntry("agent", "a")?.issue).toBeNull();
@@ -100,7 +100,7 @@ describe("AgentPackageDefinitionStore reconcile rules", () => {
     const store = new AgentPackageDefinitionStore();
     store.apply("agent", "a", read(valid("a")));
     expect(store.markSourceUnavailable("agent", "a", "EACCES: permission denied")).toBe(true);
-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
+    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
     expect(store.getEntry("agent", "a")?.issue).toMatchObject({
       code: "DEFINITION_SOURCE_UNAVAILABLE",
       reason: expect.stringContaining("could not be read (EACCES: permission denied)"),
@@ -118,31 +118,31 @@ describe("AgentPackageDefinitionStore reconcile rules", () => {
 
     // A broken nested agent keeps its last good copy; the Team is unaffected.
     expect(store.apply("agent_team", "t", read(team("T"), new Map([["team-local-agent:t:a", invalid()]])))).toBe(true);
-    expect(store.getDefinition("agent", "team-local-agent:t:a")?.instructions).toBe("v1");
+    expect(store.getEntry("agent", "team-local-agent:t:a")?.definition?.instructions).toBe("v1");
     expect(store.getEntry("agent", "team-local-agent:t:a")?.issue?.code).toBe("DEFINITION_CONTRACT_INVALID");
     expect(store.getEntry("agent_team", "t")?.issue).toBeNull();
     expect(store.listNestedDefinitions("agent_team", "agent").map((entry) => entry.id)).toEqual(["team-local-agent:t:a"]);
 
     // An unknown nested structure keeps the previous nested definitions unchanged.
     store.apply("agent_team", "t", read(team("T"), null));
-    expect(store.getDefinition("agent", "team-local-agent:t:a")).not.toBeNull();
+    expect(store.getEntry("agent", "team-local-agent:t:a")?.definition).toBeTruthy();
 
     // A removed nested folder removes only that node.
     expect(store.apply("agent_team", "t", read(team("T"), new Map()))).toBe(true);
-    expect(store.getDefinition("agent", "team-local-agent:t:a")).toBeNull();
+    expect(store.getEntry("agent", "team-local-agent:t:a")).toBeNull();
     expect(store.folderOf("agent", "team-local-agent:t:a")).toBeNull();
-    expect(store.getDefinition("agent_team", "t")).not.toBeNull();
+    expect(store.getEntry("agent_team", "t")?.definition).toBeTruthy();
   });
 
   it("returns copies that callers cannot use to mutate the stored definition", () => {
     const store = new AgentPackageDefinitionStore();
     store.apply("agent", "a", read(valid("a")));
-    const copy = store.getDefinition("agent", "a")!;
+    const copy = store.getEntry("agent", "a")!.definition!;
     expect(copy).toBeInstanceOf(AgentDefinition);
     copy.instructions = "mutated";
     copy.toolNames.push("x");
-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
-    expect(store.getDefinition("agent", "a")?.toolNames).toEqual(["t"]);
+    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
+    expect(store.getEntry("agent", "a")?.definition?.toolNames).toEqual(["t"]);
   });
 
   it("lists a folder's issues root first, then nested definitions in reader (path) order, even when a node is added later", () => {

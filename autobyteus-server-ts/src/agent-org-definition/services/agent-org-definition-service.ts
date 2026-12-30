@@ -7,6 +7,7 @@ import {
   getProcessAgentPackageDefinitions,
   type AgentPackageDefinitions,
 } from "../../agent-package-definitions/services/agent-package-definitions.js";
+import { refuseDefinitionSave } from "../../agent-package-definitions/services/refused-definition-save.js";
 import type { DefinitionLoadIssue, DefinitionLoadIssueEntry } from "../../agent-package-definitions/domain/agent-package-definition-types.js";
 import { AgentOrgDefinition, AgentOrgDefinitionUpdate } from "../domain/agent-org-definition.js";
 import { FileAgentOrgDefinitionProvider } from "../providers/file-agent-org-definition-provider.js";
@@ -23,13 +24,12 @@ import type { PersonalSetting } from "../../personal-settings/domain/personal-se
 type AgentOrgDefinitionFileStore = Pick<FileAgentOrgDefinitionProvider, "create" | "update" | "rendersDifferently" | "delete">;
 
 /** One AgentOrg admission entry from the agent package definitions; `definition` is the last good version, if any. */
-export type AgentOrgAdmissionEntry = Readonly<{
+type AgentOrgAdmissionEntry = Readonly<{
   definitionId: string;
   definition: AgentOrgDefinition | null;
   issue: DefinitionLoadIssue | null;
   definitionPath: string;
   packageRoot: string;
-  sourceClass: "server_data" | "implementation_repository" | "registered_package";
 }>;
 
 export class AgentOrgDefinitionService {
@@ -85,7 +85,6 @@ export class AgentOrgDefinitionService {
       issue: entry.issue,
       definitionPath: entry.definition?.source?.definitionPath ?? entry.issue?.definitionPath ?? entry.location.folderDir,
       packageRoot: entry.location.packageRoot,
-      sourceClass: entry.location.sourceClass,
     }));
   }
 
@@ -107,11 +106,6 @@ export class AgentOrgDefinitionService {
   async getFolderLoadIssues(id: string): Promise<DefinitionLoadIssueEntry[]> {
     await this.packageDefinitions.reloader.applyPendingChanges();
     return this.packageDefinitions.store.getFolderLoadIssues("agent_org", id);
-  }
-
-  /** Full reload of every registered agent package (manual Reload). */
-  async reloadAgentPackageDefinitions(): Promise<void> {
-    await this.packageDefinitions.reloader.reloadAllPackages();
   }
 
   private async validate(definition: AgentOrgDefinition, fallbackId?: string): Promise<void> {
@@ -169,7 +163,8 @@ export class AgentOrgDefinitionService {
     });
     if (!personal || this.fileStore.rendersDifferently(existing, candidate)) {
       await this.validate(candidate);
-      const updated = await this.fileStore.update(candidate);
+      const updated = await this.fileStore.update(candidate)
+        .catch((error: unknown) => refuseDefinitionSave(this.packageDefinitions, "agent_org", id, error));
       await this.packageDefinitions.reloader.reloadFoldersNow("agent_org", [id]);
       if (!personal) return updated;
     }

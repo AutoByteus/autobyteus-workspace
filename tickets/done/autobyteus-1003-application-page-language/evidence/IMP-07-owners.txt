@@ -1,0 +1,12 @@
+IMP-07-owners | commit 83abd264ac | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/application-agent-addressing-boundaries.test.ts tests/architecture/others/application-framework-boundaries.test.ts tests/architecture/others/application-computers-dependency-rules.test.ts tests/architecture/others/application-required-extensions-dependency-rules.test.ts --no-watch
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1003-application-page-language/autobyteus-server-ts
+
+[test database migration list omitted]
+ Test Files  4 passed (4)
+      Tests  37 passed (37)
+   Start at  17:46:08
+   Duration  6.59s (transform 237ms, setup 333ms, import 807ms, tests 4.39s, environment 0ms)
+
+Exit: 0

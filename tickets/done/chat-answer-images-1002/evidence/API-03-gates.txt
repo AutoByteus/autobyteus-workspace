@@ -1,0 +1,63 @@
+# case: API-03
+# command: pnpm check:module-cycles --ticket; git diff --name-only 1b88350f44...HEAD -- autobyteus-server-ts autobyteus-ts
+# commit: 50e2038980
+# environment: Darwin 25.6.0 arm64, Node v22.23.1
+# date: 2026-12-29 09:08:36 CET, load averages: 22.05 22.96 19.91
+
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1002-chat-answer-images
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 1b88350f44f422f0144f04eeca8385db5e3304a2
+base:      1b88350f44f422f0144f04eeca8385db5e3304a2
+candidate: 50e2038980d7b11059b3f5e334648af08723e0e1 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4816 source files in 17 scopes (base), 4818 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 13; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 44; depth 1 4/4/1; depth 2 4/4/1; depth 3 4/4/1
+  autobyteus-application-sdk-contracts/src: files 19; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2273; depth 1 87/709/61; depth 2 318/2090/105; depth 3 374/2518/122
+  autobyteus-team-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 484; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1739 -> 1741; depth 1 21/73/11; depth 2 171/1006/70 -> 171/1009/70; depth 3 218/1277/79 -> 218/1281/79
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+  folders at depth 2 of autobyteus-web: unchanged, 95 members; prior groups [95]; members that were in no cyclic group: none
+    new edge inside the group: composables/remoteRuns -> utils  T/V/D 1/0/0  autobyteus-web/composables/remoteRuns/remoteRunFile.ts:3 -> autobyteus-web/utils/markdownImageResource.ts (T)
+    new edge inside the group: composables/workspace -> composables  T/V/D 0/1/0  autobyteus-web/composables/workspace/useLatestEdgeFollow.ts:2 -> autobyteus-web/composables/useOncePerFrame.ts (V)
+    new edge inside the group: utils/eventMonitorFilePaths -> utils  T/V/D 1/0/0  autobyteus-web/utils/eventMonitorFilePaths/conversationImage.ts:1 -> autobyteus-web/utils/markdownImageResource.ts (T)
+  folders at depth 3 of autobyteus-web: unchanged, 111 members; prior groups [111]; members that were in no cyclic group: none
+    new edge inside the group: components/conversation/segments -> composables/remoteRuns  T/V/D 0/1/0  autobyteus-web/components/conversation/segments/renderer/MarkdownRenderer.vue:27 -> autobyteus-web/composables/remoteRuns/remoteRunFile.ts (V)
+    new edge inside the group: composables/remoteRuns -> utils  T/V/D 1/0/0  autobyteus-web/composables/remoteRuns/remoteRunFile.ts:3 -> autobyteus-web/utils/markdownImageResource.ts (T)
+    new edge inside the group: composables/workspace -> composables  T/V/D 0/1/0  autobyteus-web/composables/workspace/useLatestEdgeFollow.ts:2 -> autobyteus-web/composables/useOncePerFrame.ts (V)
+    new edge inside the group: utils/eventMonitorFilePaths -> utils  T/V/D 1/0/0  autobyteus-web/utils/eventMonitorFilePaths/conversationImage.ts:1 -> autobyteus-web/utils/markdownImageResource.ts (T)
+
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+module-cycles exit 0
+files changed under autobyteus-server-ts and autobyteus-ts: 0
+
+# check: API-03 (catalog)
+# command: (cd <repository root>; pnpm check:test-catalog)
+# commit: 50e2038980
+# date: 2026-12-29
+check:test-catalog: 3762 test files in 80 groups, 763 folder lines; OK
+exit 0

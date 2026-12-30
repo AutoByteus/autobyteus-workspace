@@ -23,7 +23,7 @@ describe("SeenToolNamesStore", () => {
     const memoryDir = await tempRoot();
     const store = new SeenToolNamesStore();
     const owner = { runId: "run-1", memoryDir };
-    expect(await store.write(owner, ["beta", "alpha", "beta"])).toBe("written");
+    expect(await store.write(owner, ["beta", "alpha", "beta"], () => true)).toBe("written");
     expect(JSON.parse(await fs.readFile(path.join(memoryDir, SEEN_TOOL_NAMES_FILE_NAME), "utf8")))
       .toEqual({ version: 1, toolNames: ["alpha", "beta"] });
     expect(await store.read(owner)).toEqual(["alpha", "beta"]);
@@ -46,7 +46,7 @@ describe("SeenToolNamesStore", () => {
     const root = await tempRoot();
     const store = new SeenToolNamesStore();
     const missing = path.join(root, "deleted-run");
-    expect(await store.write({ runId: "run-1", memoryDir: missing }, ["alpha"])).toBe("folder_missing");
+    expect(await store.write({ runId: "run-1", memoryDir: missing }, ["alpha"], () => true)).toBe("folder_missing");
     expect(existsSync(missing)).toBe(false);
     expect(await store.write({ runId: "run-1", memoryDir: root }, ["alpha"], () => false)).toBe("aborted");
     expect(existsSync(path.join(root, SEEN_TOOL_NAMES_FILE_NAME))).toBe(false);
@@ -55,7 +55,7 @@ describe("SeenToolNamesStore", () => {
   it("keeps a run without a memory folder in memory until it is forgotten", async () => {
     const store = new SeenToolNamesStore();
     const owner = { runId: "run-mem", memoryDir: null };
-    await store.write(owner, ["alpha"]);
+    await store.write(owner, ["alpha"], () => true);
     expect(await store.read(owner)).toEqual(["alpha"]);
     store.forget(owner);
     expect(await store.read(owner)).toBeNull();
