@@ -572,3 +572,4 @@
 
 - Trigger: the user's look at `990fc206`, 2026-12-30 (DEC-051; REQ-026 changed). Sent to the Product Team's designer together with the effect of DEC-048 and the tools' real names.
 - Expected: two or three ways for the sentences on the real page, for him to choose. His final yes stays open.
+- Added the same day, from the user's picture of his window: the vertical spacing is not balanced ("at the bottom, there are a lot of empty space, and then the input area is moved a little bit to up … in the upper area … content has squeezed"). Sent to the designer for the same round: share out the free height, more air at the top, title and field lower. The order on the page stays (DEC-027).
