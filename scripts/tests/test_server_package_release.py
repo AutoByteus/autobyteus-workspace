@@ -78,7 +78,7 @@ class DescribeServerPackageTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.package = make_package(self.tmp)
         self.level_file = self.tmp / "system-level.json"
-        self.level_file.write_text('{"level": 3}\n', encoding="utf-8")
+        self.level_file.write_text('{"level": 4, "serverPackage": {"needsLevel": 3}}\n', encoding="utf-8")
 
     def write_package_json(self, version: str) -> subprocess.CompletedProcess:
         return node("describe-server-package.mjs", "package-json", "--package-dir", str(self.package),
@@ -96,6 +96,13 @@ class DescribeServerPackageTest(unittest.TestCase):
             "dataMigrations": ["app-data/message-sender-marks", "prisma/20260203074245_init", "prisma/20260310153000_add_x"],
         }, written)
         self.assertEqual(list(written), ["version", "arch", "nodeModuleVersion", "systemLevel", "dataMigrations"])
+
+    def test_package_json_never_defaults_to_the_image_level(self) -> None:
+        self.level_file.write_text('{"level": 4}\n', encoding="utf-8")
+        result = self.write_package_json("1.5.12")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("serverPackage.needsLevel", result.stderr)
+        self.assertFalse((self.package / "server-package.json").exists())
 
     def test_package_json_refuses_versions_nodes_cannot_order(self) -> None:
         for version in ("1.5.12-rc1", "v1.5.12", "1.05.12", "1.5.12-beta.0", ""):
@@ -130,6 +137,7 @@ class DescribeServerPackageTest(unittest.TestCase):
         description = json.loads((self.tmp / "description.json").read_text(encoding="utf-8"))
         package_json = json.loads((self.package / "server-package.json").read_text(encoding="utf-8"))
         archive_info = description.pop("archive")
+        self.assertEqual(3, description["systemLevel"])
         self.assertEqual(package_json, description)
         self.assertEqual({
             "name": archive.name,
@@ -278,6 +286,37 @@ class CheckSystemLevelTest(unittest.TestCase):
     def test_repository_system_level_matches_its_inputs(self) -> None:
         result = node("check-system-level.mjs")
         self.assertEqual(0, result.returncode, result.stderr)
+        data = json.loads(self.level_file.read_text(encoding="utf-8"))
+        self.assertEqual(3, data["serverPackage"]["needsLevel"])
+        self.assertIn("require('/app/autobyteus-server-ts/docker/system-level.json').level\" > /out/system-level",
+                      self.dockerfile.read_text(encoding="utf-8"))
+
+    def test_needed_level_must_fit_the_image_and_every_installed_windows_linux(self) -> None:
+        data = json.loads(self.level_file.read_text(encoding="utf-8"))
+        for needed, reason in [(None, "whole number"), (0, "whole number"), (1.5, "whole number"),
+                               ("3", "whole number"), (5, "image provides"), (4, "Windows")]:
+            with self.subTest(needed=needed):
+                data["level"] = 4
+                package = data["serverPackage"]
+                if needed is None:
+                    del package["needsLevel"]
+                else:
+                    package["needsLevel"] = needed
+                self.level_file.write_text(json.dumps(data), encoding="utf-8")
+                result = self.check()
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn("serverPackage.needsLevel", result.stderr)
+                self.assertIn(reason, result.stderr)
+                if needed == 4:
+                    self.assertIn("replace", result.stderr)
+
+    def test_check_image_requires_a_digest(self) -> None:
+        data = json.loads(self.level_file.read_text(encoding="utf-8"))
+        data["serverPackage"]["checkedOn"] = "autobyteus/autobyteus-server:1.5.16"
+        self.level_file.write_text(json.dumps(data), encoding="utf-8")
+        result = self.check()
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("serverPackage.checkedOn", result.stderr)
 
     def test_a_system_part_change_needs_a_new_level(self) -> None:
         self.edit(self.dockerfile, "git ripgrep curl ca-certificates", "git ripgrep curl ca-certificates jq")
@@ -285,6 +324,7 @@ class CheckSystemLevelTest(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         level = json.loads(self.level_file.read_text(encoding="utf-8"))["level"]
         self.assertIn(f"to {level + 1}", result.stderr)
+        self.assertIn("Leave serverPackage.needsLevel", result.stderr)
         new_hash = re.search(r'"systemInputsSha256" to "([0-9a-f]{64})"', result.stderr).group(1)
         data = json.loads(self.level_file.read_text(encoding="utf-8"))
         data.update(level=level + 1, systemInputsSha256=new_hash)
@@ -367,6 +407,8 @@ class PackageJobTest(unittest.TestCase):
 
     JOB = "publish-server-package"
     DIGEST = "sha256:" + "a" * 64
+    CHECK = "Check the package on the needed system level"
+    IMAGE = "autobyteus/autobyteus-server:1.5.16@sha256:" + "c" * 64
 
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp(prefix="server-package-job-"))
@@ -375,7 +417,8 @@ class PackageJobTest(unittest.TestCase):
         # The image's package, as the fake docker cp hands it out.
         self.image_package = make_package(self.tmp / "image")
         level_file = self.tmp / "level.json"
-        level_file.write_text('{"level": 1}\n', encoding="utf-8")
+        level_file.write_text(json.dumps({"level": 4, "serverPackage": {"needsLevel": 3, "checkedOn": self.IMAGE}}),
+                              encoding="utf-8")
         subprocess.run([NODE, str(SCRIPTS / "describe-server-package.mjs"), "package-json", "--package-dir",
                         str(self.image_package), "--version", "1.5.12", "--system-level-file", str(level_file)], check=True,
                        capture_output=True)
@@ -383,6 +426,7 @@ class PackageJobTest(unittest.TestCase):
         self.checkout = self.tmp / "checkout"
         shutil.copytree(SCRIPTS, self.checkout / "scripts" / "server-package")
         (self.checkout / "autobyteus-server-ts" / "docker").mkdir(parents=True)
+        shutil.copy(level_file, self.checkout / "autobyteus-server-ts" / "docker" / "system-level.json")
         self.private_key, public_key = key_pair(self.tmp, "release")
         shutil.copy(public_key, self.checkout / "autobyteus-server-ts" / "docker" / "server-package-signing-key.pem")
         self.public_key = public_key
@@ -392,8 +436,39 @@ class PackageJobTest(unittest.TestCase):
         self.calls = self.tmp / "calls.txt"
         write_executable(bin_dir / "docker", f"""#!/usr/bin/env bash
 echo "docker $*" >> "{self.calls}"
-if [[ "$1" == cp ]]; then cp -R "{self.image_package}" "$3"; fi
+case "$1" in
+  cp) cp -R "{self.image_package}" "$3" ;;
+  run) if [[ "$CASE" == pull ]]; then echo "pull failed" >&2; exit 1; fi ;;
+  exec)
+    case "$3" in
+      cat) echo "${{LEVEL:-3}}" ;;
+      node)
+        if [[ "$CASE" == refused ]]; then echo '{{"state":"needsNewImage","message":"does not fit"}}'; exit; fi
+        if [[ ! -f "{self.tmp}/started" ]]; then touch "{self.tmp}/started"; exit 1; fi
+        pid=123
+        if [[ "$CASE" == restart && -f "{self.tmp}/answered" ]]; then pid=456; fi
+        printf '{{"state":"running","version":"%s","server":{{"pid":%s}}}}' "${{VERSION:-1.5.12}}" "$pid" ;;
+      curl)
+        if [[ "$CASE" == broken ]]; then exit 7; fi
+        if [[ "$CASE" == lost && -f "{self.tmp}/answered" ]]; then exit 7; fi
+        touch "{self.tmp}/answered" ;;
+      tail) echo 'last server log line' ;;
+      *) exit 2 ;;
+    esac ;;
+  rm) exit 0 ;;
+  *) exit 2 ;;
+esac
 """)
+        # Move the clock, not the release script's time limits, for the timeout and second probe.
+        self.clock = self.tmp / "clock.mjs"
+        self.clock.write_text("""
+import timers from 'node:timers/promises'
+import { syncBuiltinESMExports } from 'node:module'
+let now = 0
+Date.now = () => now
+timers.setTimeout = async ms => { now += ms; console.log('waited', now) }
+syncBuiltinESMExports()
+""", encoding="utf-8")
         self.uploads = self.tmp / "uploads"
         self.uploads.mkdir()
         write_executable(bin_dir / "gh", f"""#!/usr/bin/env bash
@@ -435,8 +510,11 @@ exec "{real_tar}" "${{args[@]}}"
         job = self.job_text()
         self.assertIn("if: ${{ needs.prepare-release.outputs.build_variant == '' }}", job)
         self.assertIn("needs: [prepare-release, publish-image]", job)
-        for platform, arch, package_arch in (("linux/amd64", "amd64", "x64"), ("linux/arm64", "arm64", "arm64")):
-            self.assertIn(f"- platform: {platform}\n            arch: {arch}\n            package_arch: {package_arch}\n", job)
+        self.assertIn("runs-on: ${{ matrix.runner }}", job)
+        self.assertIn("fail-fast: false", job)
+        for arch, package_arch, runner in (("amd64", "x64", "ubuntu-latest"), ("arm64", "arm64", "ubuntu-24.04-arm")):
+            self.assertIn(f"- platform: linux/{arch}\n            arch: {arch}\n            package_arch: {package_arch}\n"
+                          f"            runner: {runner}\n", job)
         self.assertRegex(self.workflow, r"(?m)^permissions:\n  contents: read$")
         self.assertEqual(1, self.workflow.count("contents: write"))
         self.assertIn("    permissions:\n      contents: write", job)
@@ -461,6 +539,57 @@ exec "{real_tar}" "${{args[@]}}"
         result = self.run_step("Extract the built-in server package",
                                {"IMAGE_NAME": "autobyteus/autobyteus-server", "DIGEST": self.DIGEST, "PLATFORM": "linux/arm64"})
         self.assertEqual(0, result.returncode, result.stderr)
+
+    def check_package(self, **env: str) -> subprocess.CompletedProcess:
+        return self.run_step(self.CHECK, {"NODE_OPTIONS": f"--import={self.clock}", **env})
+
+    def test_runs_the_extracted_package_before_signing_even_in_build_only(self) -> None:
+        job = self.job_text()
+        self.assertLess(job.index("Extract the built-in server package"), job.index(self.CHECK))
+        self.assertLess(job.index(self.CHECK), job.index("Archive, describe and sign"))
+        self.assertEqual("", extract_step(WORKFLOW, self.CHECK)["if"])
+        self.extract()
+        result = self.check_package()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        calls = self.calls.read_text(encoding="utf-8").splitlines()[3:]
+        name = calls[0].split()[4]
+        self.assertEqual(f"docker run -d --name {name} --mount type=bind,src={self.runner_temp}/server-package,"
+                         f"dst=/opt/autobyteus/server-package,readonly {self.IMAGE}", calls[0])
+        self.assertEqual(f"docker exec {name} cat /opt/autobyteus/system-level", calls[1])
+        self.assertEqual(3, calls.count(f"docker exec {name} node /opt/autobyteus/starter/cli.mjs status"))
+        self.assertEqual(2, sum("http://127.0.0.1:8000/rest/health" in call for call in calls))
+        self.assertIn("waited 12000", result.stdout)  # 2 s for the socket, then 10 s between health checks
+        self.assertEqual(f"docker rm -f -v {name}", calls[-1])
+
+    def test_a_mislabelled_package_fails_before_docker(self) -> None:
+        self.extract()
+        package = self.runner_temp / "server-package" / "server-package.json"
+        package.write_text('{"version":"1.5.12","systemLevel":4}', encoding="utf-8")
+        result = self.check_package()
+        self.assertEqual(1, result.returncode)
+        self.assertIn("serverPackage.needsLevel", result.stderr)
+        self.assertNotIn("docker run", self.calls.read_text(encoding="utf-8"))
+
+    def test_a_wrong_image_refusal_unhealthy_or_restarting_server_stops_the_job_and_cleans_up(self) -> None:
+        self.extract()
+        for env, reason in [
+                ({"CASE": "pull"}, "pull failed"), ({"LEVEL": "4"}, "expected exactly 3"),
+                ({"CASE": "refused"}, "needsNewImage: does not fit"), ({"VERSION": "1.5.11"}, "expected 1.5.12"),
+                ({"CASE": "broken"}, "within 180 s"), ({"CASE": "restart"}, "restarted"), ({"CASE": "lost"}, "lost health")]:
+            with self.subTest(env=env):
+                self.calls.write_text("", encoding="utf-8")
+                (self.tmp / "answered").unlink(missing_ok=True)
+                result = self.check_package(**env)
+                self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+                self.assertIn(reason, result.stderr)
+                calls = self.calls.read_text(encoding="utf-8").splitlines()
+                self.assertEqual(f"docker rm -f -v {calls[0].split()[4]}", calls[-1])
+                if env.get("CASE") != "pull":
+                    self.assertIn("last server log line", result.stderr)
+                if env.get("CASE") == "refused":
+                    self.assertNotIn("waited", result.stdout)
+                if env.get("CASE") == "broken":
+                    self.assertIn("waited 180000", result.stdout)
 
     def package(self, **env: str) -> subprocess.CompletedProcess:
         return self.run_step("Archive, describe and sign the server package",

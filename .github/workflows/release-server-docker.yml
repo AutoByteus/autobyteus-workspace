@@ -457,15 +457,13 @@ jobs:
             echo "${DECISION}"
           } >> "${GITHUB_STEP_SUMMARY}"
 
-  # Takes the built-in server package out of the architecture image whose digest Publish Server
-  # Image checked against the version tag's index, so the published package is the image's own,
-  # then describes, signs and uploads it to the release. A build-only run signs it and stops.
-  # The zh variant publishes no package: its nodes update from the default variant's packages.
+  # Test each checked digest's own package on its minimum image before signing, even in build-only.
+  # The zh variant uses the default packages.
   publish-server-package:
     name: Publish Server Package (${{ matrix.platform }})
     needs: [prepare-release, publish-image]
     if: ${{ needs.prepare-release.outputs.build_variant == '' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: write
     strategy:
@@ -475,9 +473,11 @@ jobs:
           - platform: linux/amd64
             arch: amd64
             package_arch: x64
+            runner: ubuntu-latest
           - platform: linux/arm64
             arch: arm64
             package_arch: arm64
+            runner: ubuntu-24.04-arm
     steps:
       - name: Checkout the package scripts
         uses: actions/checkout@v4
@@ -494,8 +494,6 @@ jobs:
         with:
           node-version: 22
 
-      # One image of about 2.4 GB needs far less than a runner's usual free disk; clean up
-      # only when a runner image comes with less than 30 GB free.
       - name: Free runner disk space when low
         run: |
           set -euo pipefail
@@ -524,6 +522,10 @@ jobs:
           docker create --platform "${PLATFORM}" --name server-package-source "${IMAGE_NAME}@${DIGEST}" >/dev/null
           docker cp server-package-source:/opt/autobyteus/server-package "${RUNNER_TEMP}/server-package"
           docker rm server-package-source >/dev/null
+
+      - name: Check the package on the needed system level
+        run: |
+          node scripts/server-package/check-package-on-needed-level.mjs --package-dir "${RUNNER_TEMP}/server-package"
 
       - name: Archive, describe and sign the server package
         id: package
@@ -562,9 +564,7 @@ jobs:
             --public-key autobyteus-server-ts/docker/server-package-signing-key.pem
           echo "asset_base=${ASSET_BASE}" >> "${GITHUB_OUTPUT}"
 
-      # The Desktop Release or the Android APK Release workflow creates the GitHub release,
-      # whichever gets there first; wait for it (up to 60 minutes, as long as the Desktop
-      # Release waits for these files).
+      # Desktop or Android creates the release first. Wait as long as Desktop waits for the packages.
       - name: Wait for the GitHub release
         if: ${{ needs.prepare-release.outputs.build_only != 'true' }}
         env:
