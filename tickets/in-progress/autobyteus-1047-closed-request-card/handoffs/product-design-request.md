@@ -15,6 +15,11 @@
    the agent side. And my answer will be basically show as my answer normally, just like normal, like others after I answer. Or if I didn't answer, I just return type in the agent
    input area, right? And then that special form will be shown as requested user action again. Just as a normal tool called instead of as a small gray stuff."
 
+4. **And again** (2026-12-30, passed on by message): "initially it was displayed as a form, right? After I select and I click send, then it should return to the original. It will just show
+   as original to call, just like how it was rendered normally. And the user's answer was rendered as a user's answer normally. Only initially ... was for user to easily see it. But after
+   user answer, you do return to the normal way how it was displayed, like any other ones, right?" This settles the finished call: the plain one-line card. My proposal below, with the
+   questions inside the card, is dropped; the question can stand in the short gray text that other cards have after the name.
+
 So his direction is: the finished call is a tool call card like the others; the question belongs to the agent; under "You" is only what he answered. The open form is not
 criticized and stays.
 

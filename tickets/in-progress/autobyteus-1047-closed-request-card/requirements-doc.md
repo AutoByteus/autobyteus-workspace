@@ -86,6 +86,7 @@ None.
 
 | ID | Question | Reasoning And Recommendation | Owner | Status |
 | --- | --- | --- | --- | --- |
+| DEC-006 | What is the finished call? | The plain one-line tool card, as every other. The user, 2026-12-30: "it should return to the original ... like any other ones". The form is only there while he has to answer. This replaces the part of DEC-001 and REQ-001 that lists the questions inside the card; both are rewritten with the Product Team's design. | User | Decided |
 | DEC-001 | Where does he read the question? Only behind a tap, or on the card? | On the card. His message no longer carries it, and "Yes, with its saved mix" means nothing without its question. A card that says only the tool's name would make him open every one. This replaces DEC-013 of autobyteus-1016. | User (a card, the question is the agent's); the text on the card: Solution Designer | Decided |
 | DEC-002 | How do several answers stay understandable? | The same numbers on both sides. Repeating the questions under "You" is what he refused; repeating the answers in the card would show them twice. | Solution Designer | Decided |
 | DEC-003 | A skipped question | "No answer" for it, in the words that an all-empty form already sends. Every question then has its line, the agent reads plainly what was left out, and no number has to be stored or guessed. | Solution Designer | Decided |
