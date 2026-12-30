@@ -34,3 +34,17 @@ It was his real PC, not a virtual machine: `ssh autobyteus-windows`, Windows 11 
 ## Expected
 
 The result per point with evidence in the ticket's `evidence/`, what stayed untested, and what was changed and cleaned up on the PC. Send it to the Solution Designer. No delivery follows from a Pass: part 1 is delivered, and the ticket stays open for the rest of part 2 and part 3.
+
+## Changed on 2026-12-30: a Windows machine of GitHub Actions instead of the PC (DEC-045, SR-061)
+
+The user's PC has a fault after an upgrade of the app. **Don't use the PC** until he says so. "What to show" and "Limits" above stay as they are, with these steps:
+
+1. **Trial first, a few minutes:** a workflow on a throwaway branch, as in ticket 790 (`windows-desktop-diagnosis-facts.md` in the Solution Designer's memory, your own notes on Windows runners). Does a small distribution start as WSL version 2 (`wsl --list --verbose`, `uname -r`) on `windows-2025`, and on `windows-2022`? Keep the output either way: it corrects our notes.
+2. **If it does, the best form that works:**
+   - a) the published installer on `windows-2025`: the app sets up and starts its Linux itself (the app wants the build number of Windows 11, which Server 2022 does not have);
+   - b) otherwise the published WSL archive of beta.9, imported and started with the commands the app uses.
+   Then points 1 to 4 of "What to show". Say in the report which form it was and what it leaves open.
+3. **If WSL 2 does not run there:** stop and tell me. No paid runner and no cloud machine.
+
+The throwaway branch holds the workflow and the test files only, is never merged and is deleted at the end with its runs' artifacts. The repository is public: no key, no private name, a stand-in model only.
+

@@ -496,3 +496,11 @@
 - The user pointed to the way Windows was tested before (2026-12-30). It is his real PC over SSH, with his standing permission of 2026-12-14; it answered at 11:25. So nobody has to switch it on.
 - Decided by me: `/api_e2e_engineer` does the check of DEC-038 now, since that role has the scripts for this PC ([handoff-windows-pc-check.md](handoff-windows-pc-check.md)). No sign-in or key goes to the PC.
 - Requirements' behavior and the design are unchanged.
+
+### SR-061: the Windows check moves to a Windows machine of GitHub Actions
+
+- Trigger: the user, 2026-12-30: his Windows PC has a fault after an upgrade of the app; test in a virtual machine if possible (DEC-045).
+- A Windows virtual machine on the developer's Mac: not usable, WSL 2 needs a virtual machine inside it and the M1 Max can't do that (finding of ticket 792).
+- GitHub's machines: ticket 792 took them as unable to run WSL 2 from documents, without a trial. The page of the action `Vampire/setup-wsl` says that WSL 2 is available on later `windows-2022` images; it does not name `windows-2025`. Older pages say the opposite. So a trial decides.
+- The fault on the PC is not part of this check. Nothing about it is known yet but that it came with an upgrade.
+- Requirements' behavior and the design are unchanged.
