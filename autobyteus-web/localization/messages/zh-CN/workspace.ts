@@ -126,8 +126,6 @@ const messages = {
     "配置",
   "workspace.components.workspace.config.TeamRunConfigForm.member_overrides_count":
     "{{count}} 个已覆盖",
-  "workspace.components.workspace.config.TeamScopeConfigEditor.customized": "已自定义",
-  "workspace.components.workspace.config.TeamScopeConfigEditor.inherited": "已继承",
   "workspace.components.mobile.views.MobileActivityDetail.logs":
     "日志（{{count}}）",
   "workspace.components.mobile.views.MobileActivityDetail.status":

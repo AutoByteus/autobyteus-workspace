@@ -14,7 +14,6 @@
       <span class="block min-w-0 flex-1">
         <span class="block truncate text-[0.9375rem] font-medium">{{ row.name }}</span>
         <span class="block break-words text-sm text-slate-500">
-          <span v-if="row.customized">{{ t('runSettings.members.customizedLabel') }} · </span>
           <span :class="{ 'font-medium text-blue-700': row.preview }">{{ settingSummary(row.selection) }}</span>
         </span>
       </span>
@@ -59,8 +58,6 @@ defineProps<{
     /** The draft's choice for this member, and the model the member has saved. */
     selection: ExistingAgentRunSelection;
     savedModelIdentifier: string;
-    /** The member differs from the Team's settings. */
-    customized: boolean;
     /** The member has an unsaved change. */
     preview: boolean;
     lock: TeamLock | null;

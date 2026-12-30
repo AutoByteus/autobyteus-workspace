@@ -3,8 +3,11 @@ import { mount } from '@vue/test-utils'
 import type { RunMemberNode } from '~/utils/runSettings/runMemberTree'
 
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }))
+const ensureCatalog = vi.hoisted(() => vi.fn())
 vi.mock('~/composables/chat/useChatModelCatalog', () => ({ useChatModelCatalog: () => ({
-  ensureCatalog: vi.fn(), schemaFor: () => null, modelLabel: (_runtimeKind: string, id: string) => id,
+  ensureCatalog,
+  schemaFor: () => ({ reasoning_effort: { type: 'string', enum: ['medium', 'high'], default: 'medium' } }),
+  modelLabel: (_runtimeKind: string, id: string) => id,
 }) }))
 
 import RunMemberRow from '../RunMemberRow.vue'
@@ -73,5 +76,41 @@ describe('RunMemberRow: the opened member\'s indent below 640 px (autobyteus-774
     const classes = detailClassOf({ narrowFullWidth: true })
     expect(classes).toEqual(expect.arrayContaining(['pl-3', 'sm:pl-[3.25rem]']))
     expect(classes).not.toContain('pl-[3.25rem]')
+  })
+})
+
+describe('closed member settings', () => {
+  const high = node({
+    fields: ['model', 'thinking', 'approval'], customized: { thinking: true },
+    values: { ...values, llmConfig: { reasoning_effort: 'high' } },
+  })
+  const closed = (member: RunMemberNode) => mount(RunMemberRow, {
+    props: { expandedKeys: new Set<string>(), node: member },
+  })
+
+  it('loads the catalog before opening and shows a thinking-only change with Reset', async () => {
+    ensureCatalog.mockClear()
+    const row = closed(high)
+    expect(ensureCatalog).toHaveBeenCalledWith('codex_app_server')
+    expect(row.get('[data-test="run-member-summary"]').text()).toBe('gpt-sol · Codex App Server · Thinking: High · Auto-approve')
+    await row.get('[data-test="run-member-reset"]').trigger('click')
+    expect(row.emitted('reset')).toEqual([[high.key, { field: 'all' }]])
+  })
+
+  it('keeps an unsaved Team change blue and the approval separate', () => {
+    const row = closed({ ...high, teamScope: { lock: null, preview: true, activity: { status: 'offline' } } })
+    const summary = row.get('[data-test="run-member-summary"]')
+    expect(summary.text()).toBe('gpt-sol · Codex App Server · Thinking: High · Auto-approve')
+    expect(summary.get('.text-blue-700').text()).toBe('gpt-sol · Codex App Server · Thinking: High')
+  })
+
+  it('shows a placed team’s workspace and default level, not its child’s override count', () => {
+    const row = closed(node({
+      kind: 'team', key: '/docs', name: 'Docs', isCoordinator: false, children: [high],
+      fields: ['workspace', 'model', 'thinking', 'approval'],
+      values: { ...values, workspace: { kind: 'folder', rootPath: '/work/docs' } },
+    }))
+    expect(row.get('[data-test="run-member-summary"]').text()).toBe('docs · gpt-sol · Codex App Server · Thinking: Medium · Auto-approve')
+    expect(row.find('[data-test="run-member-reset"]').exists()).toBe(false)
   })
 })

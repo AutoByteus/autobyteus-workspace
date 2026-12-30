@@ -238,7 +238,7 @@ offered.
 ### Member Settings
 
 The members line under the card reads "All {N} members use these settings ·
-Customize members", or "● {n} of {N} customized · Edit · Reset". It opens the
+Customize members", or "● Not all members use these settings · Edit · Reset". It opens the
 right-side **Member settings** drawer (`RunMemberSettingsDrawer`,
 `role="dialog"`), shared with Team New chat. The drawer is resizable between 400
 and 960 px (the page keeps at least 360 px), remembers its width in
@@ -248,9 +248,10 @@ The drawer lists placed teams, their members and direct agents. A row can
 override **model + runtime, thinking, other model settings and tool approval**;
 a placed team can also override its **workspace**. Only fields that differ from
 the parent are stored, so a field set back to the parent's value follows the
-parent again. A customized row shows "Customized" and supports per-field Reset,
-row reset and **Reset all**. Thinking counts as customized only when the
-thinking settings differ.
+parent again. Each row shows the model, runtime, Thinking level (when on),
+other active model settings and tool approval. A placed team shows its
+workspace first. Use Reset on a field or row with its own settings, or
+**Reset all** to return every member to the shared settings.
 
 ### Readiness
 
