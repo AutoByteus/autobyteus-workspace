@@ -129,6 +129,7 @@ leftover server.
 
 - **A package with only `agent-orgs/` is refused.** Seen in the code: `checkedPackages` in `evaluation-instance-contents.ts` wants `agents` or `agent-teams`. The app's normal import has the same older rule (`agent-packages/utils/package-root-summary.ts`), so both have to change together. Today the skill adds an empty `agents/` folder, and an Org ran that way.
 - **The start's answer has no list of Orgs.** The evaluator knows the Org's ID from its folder, so nothing is blocked.
+- **The answer is not in a file.** The skill's scripts need it as a file, so the evaluator copies its long paths by hand. It went right every time. Added after the note was sent (2026-12-30).
 - **The app's version is not in the answer.** The evaluation report asks for it: one run wrote "not recorded", another gave the server's package number.
 
 **Suggested Task:** accept a package with only Orgs in the import and in the tool, and add `orgs` and `appVersion` to the start's answer.

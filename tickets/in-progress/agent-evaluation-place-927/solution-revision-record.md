@@ -536,3 +536,9 @@
 - Trigger: the user, 2026-12-30 (DEC-047). Changed: REQ-023, AC-018. Approved by him with these words.
 - Effect: part 2 has no scripts to rewrite. It keeps: own agents without a Git repository, and improving from the user's earlier conversations. The evaluation scripts stay on `nodeJsProgram`. Told to the Agent Package Creator.
 - Parts 1 and 3 and the design are not touched.
+
+### SR-067: the evaluation works in the user's real app
+
+- Result of the Agent Package Creator, 2026-12-30: one small test agent evaluated with its own two tools and the merged skill in the installed v1.5.22-beta.9: right result, clean scan, `stopped: true`. This closes the gap named in SR-056 (the tools in the installed beta).
+- One convenience added to FU-008 (the answer as a file). `keysNotCopied` named the user's Qwen key as refused by Qwen: told to him, not a fault of the tools.
+- The rest of part 2 has started.
