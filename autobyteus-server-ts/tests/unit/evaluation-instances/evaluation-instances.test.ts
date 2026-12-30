@@ -39,7 +39,6 @@ let keys: ModelKeys;
 let rootAnswers: (runId: string) => ReturnType<EvaluationInstancesDependencies["caller"]["rootOf"]>;
 let ended: () => Promise<boolean>;
 let changedAt: number;
-let removedChats: Array<{ instanceId: string; chats: unknown; folders: unknown }>;
 let endedLeft: Array<{ pid: number; folder: string }>;
 
 const root = createAgentRootExecutionIdentity(RUN);
@@ -54,14 +53,10 @@ const build = (overrides: Partial<EvaluationInstancesDependencies> = {}) => new 
     keys: async () => keys,
     environment: ({ address, credential }) => ({
       env: { AUTOBYTEUS_SERVER_HOST: address, AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL: credential },
-      antigravityScript: null, antigravityHome: "/home/unit",
+      antigravityScript: null,
     }),
   },
-  runRecords: {
-    chats: async () => [{ runtimeKind: "claude_agent_sdk", chatId: "chat-of-the-test-run-000001" }],
-    newestChange: async () => changedAt,
-  },
-  vendorChats: { remove: async (instanceId, chats, folders) => { removedChats.push({ instanceId, chats, folders }); } },
+  runRecords: { newestChange: async () => changedAt },
   program: { execPath: process.execPath, serverFile: "/unused/dist/app.js", electron: false },
   launch: (input) => {
     calls.push("launch");
@@ -84,7 +79,7 @@ beforeEach(() => {
   temporary = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "evaluation-instances-test-")));
   packageFolder = path.join(temporary, "package");
   fs.mkdirSync(path.join(packageFolder, "agents"), { recursive: true });
-  calls = []; servers = []; removedChats = []; endedLeft = [];
+  calls = []; servers = []; endedLeft = [];
   healthy = async () => undefined;
   keys = { keys: [], providers: [], notCopied: [] };
   rootAnswers = async () => root;
@@ -125,7 +120,7 @@ describe("starting an evaluation instance", () => {
     expect(fs.statSync(folder!.credentialFile).mode & 0o777).toBe(0o600);
     expect(fs.readFileSync(folder!.credentialFile, "utf8")).toMatch(/^own_[A-Za-z0-9_-]{43}$/);
     expect(JSON.stringify(started)).not.toContain(fs.readFileSync(folder!.credentialFile, "utf8"));
-    expect(folder!.readRecord()).toEqual({ pid: PID, vendorFolders: expect.objectContaining({ claude_agent_sdk: expect.any(String) }) });
+    expect(folder!.readRecord()).toEqual({ pid: PID });
     await instances.close();
   });
 
@@ -213,7 +208,7 @@ describe("starting an evaluation instance", () => {
       limits: { startMs: 100 },
       modelAccess: {
         keys: () => slowKeys,
-        environment: () => ({ env: {}, antigravityScript: null, antigravityHome: "/home/unit" }),
+        environment: () => ({ env: {}, antigravityScript: null }),
       },
     });
     await expect(instances.start(RUN, [packageFolder])).rejects.toEqual(code("EVALUATION_INSTANCE_START_FAILED"));
@@ -233,7 +228,7 @@ describe("starting an evaluation instance", () => {
         keys: async () => keys,
         environment: () => {
           closing = instances.close();
-          return { env: {}, antigravityScript: null, antigravityHome: "/home/unit" };
+          return { env: {}, antigravityScript: null };
         },
       },
     });
@@ -285,7 +280,7 @@ describe("the keys of an instance", () => {
 describe("removing an instance", () => {
   const started = async (instances: EvaluationInstances) => (await instances.start(RUN, [packageFolder])).instanceId;
 
-  it("is stopped by the run that started it: process, test chats and folder go", async () => {
+  it("is stopped by the run that started it: process and folder go", async () => {
     const instances = build();
     const instanceId = await started(instances);
 
@@ -296,10 +291,6 @@ describe("removing an instance", () => {
 
     await instances.stop(RUN, instanceId);
     expect(servers[0]!.stopped).toBe(true);
-    expect(removedChats).toEqual([{
-      instanceId, chats: [{ runtimeKind: "claude_agent_sdk", chatId: "chat-of-the-test-run-000001" }],
-      folders: expect.objectContaining({ claude_agent_sdk: expect.any(String) }),
-    }]);
     expect(folders()).toEqual([]);
     await expect(instances.stop(RUN, instanceId)).rejects.toEqual(code("EVALUATION_INSTANCE_NOT_FOUND"));
   });
@@ -376,7 +367,7 @@ describe("removing an instance", () => {
 
   it("removes at the next start what an earlier run of this node left, and nothing of another node", async () => {
     const left = EvaluationInstanceFolder.create(NODE_ID, "ei_1111111111", temporary);
-    left.writeRecord({ pid: 123, vendorFolders: { claude_agent_sdk: "/home/unit/.claude" } });
+    left.writeRecord({ pid: 123 });
     const neverStarted = EvaluationInstanceFolder.create(NODE_ID, "ei_2222222222", temporary);
     const foreign = EvaluationInstanceFolder.create("srv_other", "ei_3333333333", temporary);
 
@@ -384,7 +375,6 @@ describe("removing an instance", () => {
     await instances.sweepAtStart();
 
     expect(endedLeft).toEqual([{ pid: 123, folder: left.root }]);
-    expect(removedChats.map((removal) => removal.instanceId)).toEqual(["ei_1111111111"]);
     expect(fs.existsSync(left.root)).toBe(false);
     expect(fs.existsSync(neverStarted.root)).toBe(false);
     expect(fs.existsSync(foreign.root)).toBe(true);

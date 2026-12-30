@@ -10,11 +10,9 @@ import { EvaluationInstanceRunRecords } from "../evaluation-instances/evaluation
 import {
   EvaluationInstances, findEvaluationInstances, setEvaluationInstances,
 } from "../evaluation-instances/evaluation-instances.js";
-import { VendorChatRemoval } from "../evaluation-instances/vendor-chat-removal.js";
 import { getCustomLlmProviderStore } from "../llm-management/llm-providers/stores/custom-llm-provider-store.js";
 import { getNodeIdentityService } from "../remote-access/services/node-identity-service.js";
 import type { RootHistory } from "../restart-resume/root-history.js";
-import { getCodexAppServerClientManager } from "../runtime-management/codex/client/codex-app-server-client-manager.js";
 import { getRuntimeAccounts } from "../runtime-management/runtime-accounts/runtime-accounts.js";
 import { getSecretVaultRuntime } from "../secret-management/secret-vault-runtime.js";
 
@@ -52,7 +50,6 @@ export const composeEvaluationInstances = async (input: Readonly<{
       environment: () => process.env,
     }),
     runRecords: new EvaluationInstanceRunRecords(),
-    vendorChats: new VendorChatRemoval(getCodexAppServerClientManager()),
     program: {
       execPath: process.execPath,
       serverFile: fileURLToPath(new URL("../app.js", import.meta.url)),

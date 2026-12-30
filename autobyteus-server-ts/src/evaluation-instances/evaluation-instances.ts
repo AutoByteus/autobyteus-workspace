@@ -13,7 +13,6 @@ import {
   endLeftInstanceProcess, EvaluationInstanceProcess, freeLocalPort, localAddress, type InstanceProgram,
 } from "./evaluation-instance-process.js";
 import type { EvaluationInstanceRunRecords } from "./evaluation-instance-run-records.js";
-import { vendorFoldersOf, type VendorChatRemoval } from "./vendor-chat-removal.js";
 
 /**
  * The evaluation instances of this node (autobyteus-927): whether one may start, who may stop it and when a forgotten
@@ -29,8 +28,7 @@ export type EvaluationInstancesDependencies = Readonly<{
   isRelayed: () => boolean;
   caller: Pick<EvaluationInstanceCaller, "rootOf" | "hasEnded">;
   modelAccess: Pick<EvaluationInstanceModelAccess, "environment" | "keys">;
-  runRecords: Pick<EvaluationInstanceRunRecords, "chats" | "newestChange">;
-  vendorChats: Pick<VendorChatRemoval, "remove">;
+  runRecords: Pick<EvaluationInstanceRunRecords, "newestChange">;
   /** What runs this node, and so also an instance. */
   program: InstanceProgram;
   launch?: (input: Parameters<typeof EvaluationInstanceProcess.start>[0]) => InstanceProcessHandle;
@@ -141,7 +139,7 @@ export class EvaluationInstances {
       try {
         const record = folder.readRecord();
         if (record) await (this.dependencies.endLeft ?? endLeftInstanceProcess)(record.pid, folder.root, this.limits.stopMs);
-        await this.clear(folder);
+        folder.remove();
       } catch (error) {
         console.warn("EVALUATION_INSTANCE_NOT_REMOVED", { instanceId: folder.instanceId, reason: String(error) });
       }
@@ -193,7 +191,7 @@ export class EvaluationInstances {
     keysRead.catch(() => undefined);
 
     const port = await freeLocalPort();
-    const { env, antigravityScript, antigravityHome } = dependencies.modelAccess.environment({
+    const { env, antigravityScript } = dependencies.modelAccess.environment({
       address: localAddress(port), credential, electron: dependencies.program.electron,
       antigravityProgramFile: folder.antigravityProgram,
     });
@@ -204,7 +202,7 @@ export class EvaluationInstances {
       program: dependencies.program, port, dataFolder: folder.dataFolder, logFile: folder.logFile, env, stopMs: limits.stopMs,
     });
     instance.process = server;
-    if (server.pid !== undefined) folder.writeRecord({ pid: server.pid, vendorFolders: vendorFoldersOf(env, antigravityHome) });
+    if (server.pid !== undefined) folder.writeRecord({ pid: server.pid });
     void server.ended.then(() => { if (instance.state === "ready") void this.remove(instance); });
     await server.healthy(deadline);
 
@@ -232,13 +230,13 @@ export class EvaluationInstances {
     if (instance.state !== "starting") throw startFailed("The instance was removed while it started.");
   }
 
-  /** The one way an instance goes: its process ends, then its test chats, then its folder. */
+  /** The one way an instance goes: its process ends, then its folder. */
   private remove(instance: Instance): Promise<void> {
     instance.state = "removing";
     instance.removal ??= (async () => {
       try {
         await instance.process?.stop();
-        if (instance.folder) await this.clear(instance.folder);
+        instance.folder?.remove();
       } catch (error) {
         console.warn("EVALUATION_INSTANCE_NOT_REMOVED", { instanceId: instance.id, reason: String(error) });
       } finally {
@@ -246,19 +244,6 @@ export class EvaluationInstances {
       }
     })();
     return instance.removal;
-  }
-
-  private async clear(folder: EvaluationInstanceFolder): Promise<void> {
-    const record = folder.readRecord();
-    if (record) {
-      try {
-        await this.dependencies.vendorChats.remove(
-          folder.instanceId, await this.dependencies.runRecords.chats(folder.memoryFolder), record.vendorFolders);
-      } catch (error) {
-        console.warn("EVALUATION_INSTANCE_CHATS_LEFT", { instanceId: folder.instanceId, reason: String(error) });
-      }
-    }
-    folder.remove();
   }
 }
 

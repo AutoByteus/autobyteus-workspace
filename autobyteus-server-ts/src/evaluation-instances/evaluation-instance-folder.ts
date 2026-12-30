@@ -1,15 +1,14 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { VendorFolders } from "./vendor-chat-removal.js";
 
 /**
  * The folder of one evaluation instance (autobyteus-927): new, for this user only, in the computer's temporary folder,
  * never inside this node's data folder. Its name carries this node's ID, so a node finds its own left ones and no other.
  */
 
-/** What a later start of the app needs to remove what is left: the process, and where its test chats are. */
-type EvaluationInstanceRecord = Readonly<{ pid: number; vendorFolders: VendorFolders }>;
+/** What a later start of the app needs to remove what is left: the process. */
+type EvaluationInstanceRecord = Readonly<{ pid: number }>;
 
 const LOG_TAIL_BYTES = 4_000;
 const LOG_TAIL_LINES = 15;

@@ -19,7 +19,7 @@ export const START_EVALUATION_INSTANCE_TOOL_DESCRIPTION = [
 ].join(" ");
 
 export const STOP_EVALUATION_INSTANCE_TOOL_DESCRIPTION = [
-  "Stop an evaluation instance you started and delete it: its server, its data and the chats its test runs made.",
+  "Stop an evaluation instance you started and delete it: its server and its data.",
   EVERYTHING_IS_DELETED,
 ].join(" ");
 

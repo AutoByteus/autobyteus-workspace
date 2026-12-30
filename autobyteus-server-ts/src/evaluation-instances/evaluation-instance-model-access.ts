@@ -1,4 +1,3 @@
-import os from "node:os";
 import { AUTOBYTEUS_COMPACTION_TRIGGER_RATIO } from "autobyteus-ts/memory/compaction/compaction-runtime-settings.js";
 import { keyProblemOfError, keyProblemText, keyringName } from "autobyteus-ts/secrets/key-problem.js";
 import type { SecretValue } from "autobyteus-ts/secrets/secret-value.js";
@@ -32,8 +31,6 @@ type ModelEnvironment = Readonly<{
   env: NodeJS.ProcessEnv;
   /** The `agy` program of an added Antigravity account; `null` with the default account. */
   antigravityScript: string | null;
-  /** The home Antigravity's program works in. */
-  antigravityHome: string;
 }>;
 
 export type ModelAccessDependencies = Readonly<{
@@ -94,11 +91,9 @@ export class EvaluationInstanceModelAccess {
     }
     const antigravity = accounts.launchFor(RuntimeKind.ANTIGRAVITY_CLI);
     let script: string | null = null;
-    let antigravityHome = env.HOME?.trim() || os.homedir();
     if (antigravity.accountId !== "default") {
       const built = antigravity.build(env);
       script = antigravityScript(env.ANTIGRAVITY_CLI_COMMAND?.trim() || "agy", env, built);
-      antigravityHome = built.HOME ?? antigravityHome;
       env.ANTIGRAVITY_CLI_COMMAND = input.antigravityProgramFile;
     }
 
@@ -109,7 +104,7 @@ export class EvaluationInstanceModelAccess {
     env.AUTOBYTEUS_SERVER_HOST = input.address;
     env.AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL = input.credential;
     if (input.electron) env.ELECTRON_RUN_AS_NODE = "1";
-    return { env, antigravityScript: script, antigravityHome };
+    return { env, antigravityScript: script };
   }
 
   /** The keys in use and the custom providers, read all at once within one limit; what can't be read is named. */

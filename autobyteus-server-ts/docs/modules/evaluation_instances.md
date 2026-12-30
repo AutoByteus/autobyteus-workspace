@@ -54,7 +54,7 @@ nothing behind.
 
 `<temporary folder>/autobyteus-evaluation-<node ID>-<instance ID>/`, new, owner-only (0700), never inside this node's data folder. It
 holds `credential` (0600), `node` (the JavaScript program file), `server-data/` (the instance's data folder, with an empty `.env`),
-`server.log`, `instance.json` (`{pid, vendorFolders}`) and, with an added Antigravity account, `agy`. Everything else (the calling
+`server.log`, `instance.json` (`{pid}`) and, with an added Antigravity account, `agy`. Everything else (the calling
 conversation, the port) is in memory only.
 
 The folder's path is longer than a Unix socket path may be, so on macOS and Linux an instance runs without its local control socket
@@ -90,27 +90,16 @@ command line, an environment variable or a log.
 
 ## Test Chats
 
-Claude, Codex, Antigravity and Grok also keep a chat in the user's home; the other runtimes keep their chats in the instance's folder.
-The rule: **the app deletes the chat, found by its complete ID in the runtime's chat folders. Everything else a runtime saves stays
-as it is.** We do not control what these programs save and where.
-
-When an instance's process has ended, the chat IDs are read from its run records (every agent run, and every team member, former ones
-included). Codex deletes its own (`thread/delete`); for the others, every entry with a complete ID in its name goes, in that
-runtime's known chat folders only. A chat that can't be removed is logged and left.
-
-What stays, as after every normal chat, and can hold content of the test:
-
-- long command output (Grok, Claude), generated images (Codex), copies of changed files (Claude);
-- the beginning of the first message and the working folder, in Antigravity's own list of chats (`conversation_summaries.db`);
-- every message sent in the test, in Grok's own list (`prompt_history.jsonl`);
-- folder names in the runtimes' logs, and empty project folders.
-
-The app does not use these files and does not edit them.
+Claude, Codex, Antigravity and Grok keep a chat, and other files, in the user's home. **The app deletes nothing there**: a test's
+chats stay as every AutoByteus chat stays, since the app deletes a runtime's chat nowhere, also not with its own conversation. So a
+test's chats and other files stay after the instance is removed, and can show in those runtimes' own lists. They can hold content of
+the test, such as the messages sent in it, command output and generated files. The app does not use them. The other runtimes keep
+their chats in the instance's folder, which goes with it.
 
 ## Lifecycle
 
 `starting → ready → removing → gone`. One removal: end the process (asked over the parent channel, 20 s, then everything it started
-and itself by force) → delete the test chats → delete the folder.
+and itself by force) → delete the folder.
 
 | Removed when | Seen by |
 | --- | --- |
@@ -119,7 +108,7 @@ and itself by force) → delete the test chats → delete the folder.
 | The conversation that started it was stopped, deleted or archived | the minute sweep, twice in a row |
 | Nothing was written in its run records for 60 minutes | the minute sweep |
 | The app closes | `close()`, all at once, at most 7 s; the rest at the next start |
-| The app was killed | the instance ends through the broken parent channel ([Bounded server shutdown](./agent_execution.md)); the next start deletes its chats and folder |
+| The app was killed | the instance ends through the broken parent channel ([Bounded server shutdown](./agent_execution.md)); the next start deletes its folder |
 
 "The conversation has ended" means that the run history of the calling run or Team, or of the Org around it, no longer reads as
 present (`RootHistory.stateOf`). A delegated agent that sleeps keeps its instance.

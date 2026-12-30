@@ -85,7 +85,6 @@ describe("the environment of an evaluation instance", () => {
     const answer = access({ environment: { ANTIGRAVITY_CLI_COMMAND: "/opt/agy", HOME: "/home/u" } }).environment(input);
     expect(answer.env.ANTIGRAVITY_CLI_COMMAND).toBe("/opt/agy");
     expect(answer.antigravityScript).toBeNull();
-    expect(answer.antigravityHome).toBe("/home/u");
   });
 
   it("gives an added Antigravity account to Antigravity's program alone, through a program file", () => {
@@ -104,7 +103,6 @@ describe("the environment of an evaluation instance", () => {
     expect(answer.env.ANTIGRAVITY_CLI_COMMAND).toBe("/instance/agy");
     expect(answer.env.HOME).toBe("/home/u");
     expect(answer.env.GEMINI_API_KEY).toBe("shell-key");
-    expect(answer.antigravityHome).toBe("/accounts/it's mine");
     const program = path.join(temporary, "program");
     fs.writeFileSync(program, answer.antigravityScript!, { mode: 0o700 });
     const ran = spawnSync(program, ["--print", "two words"], { encoding: "utf8", env: answer.env });
