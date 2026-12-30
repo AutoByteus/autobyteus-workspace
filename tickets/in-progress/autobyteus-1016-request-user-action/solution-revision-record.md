@@ -90,3 +90,19 @@
 - Follow-ups: FU-003
 - Remaining gaps: the user's word on the design; the UI specification; ASM-001
 - Next action: his word, then the specification and final screens; `design-spec.md`
+
+### SR-007 — The user's word on the design: the hand instead of words
+
+- Classification: Refinement
+- Trigger: the user, 2026-12-30, after trying the design, with two pictures: "I like your small hands to replace the [needs
+  you]. ... The small hands is really great. ... Let's do not use needs you. Also, the small hand on the workspace is not
+  needed. Please remove it."
+- Changed: REQ-010, UC-005, AC-008, DEC-011, DEC-012; new DEC-015. The hand after the name on every row; no words; none on the
+  list's heading; the chat's heading, the row's age and the row's buttons stay as today
+- Intended behavior changed: Yes, in how it is shown
+- Approval: the user, in his words above. He was asked whether he likes the design or something should change, and named these
+  two changes; the rest of the look is approved with them. The hand's place after the name, and that a closed folder and the
+  strip of the closed list keep theirs, are the Solution Designer's, told to him
+- Product design evidence: `handoffs/product-design-revision-3.md`
+- Remaining gaps: the revised screens and the UI specification; ASM-001
+- Next action: the design's revision and its specification; `design-spec.md`

@@ -2,15 +2,15 @@
 
 ## Document Status
 
-- Status: `Approved` for behavior; the look (UI section) is with the Product Team and gets its own approval
-- Current solution revision ID: SR-006
+- Status: `Approved` for behavior and look; the Product Team writes its specification
+- Current solution revision ID: SR-007
 - Package identifier: `autobyteus-1016-request-user-action`
 - Request / ticket: autobyteus-1016, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), carrying the user's words of 2026-12-29
 - Requirements owner: Solution Designer
 - Date: 2026-12-29
-- Approved by and reference: the user for the tool's input (Solution Designer's conversation, 2026-12-30: "this is actually quite nice", "you can send to the computer product designer"); the Solution Designer within the direction for the rest (user informed, 2026-12-29)
-- Exact approved requirements baseline: SR-003
+- Approved by and reference: the user for the tool's input (Solution Designer's conversation, 2026-12-30: "this is actually quite nice", "you can send to the computer product designer"); the Solution Designer within the direction for the rest (user informed, 2026-12-29); the user for the look, 2026-12-30, with the two changes of SR-007
+- Exact approved requirements baseline: SR-007
 - Behavior-defining supplements: none yet; the Product Team's UI specification will be one
 
 ## Problem And Desired Outcome
@@ -40,7 +40,7 @@
 | UC-013 | User | An agent wants files checked and calls the tool with `review_files` | The card, "Review 1 file", lists the files; he opens them from it, and says that they are fine or what to change; the agent goes on | A file is gone: he is told, as the file viewer does today, and can still answer | New | No current supported behavior: a path in the reply | As described | Supported Normal Scenario; the user, 2026-12-30: "If you want to ask a user to review certain stuff, then the argument will be the files" |
 | UC-003 | User | He writes in the chat instead of using the card | His message goes to the agent as always, with what he had already filled in; the card closes | As any message today | New | A message is the only way to answer | As described | Supported Normal Scenario: the chat box is under the card |
 | UC-004 | System | The agent asks something else | A new call replaces the open request; the earlier card closes | | New | None | As described | Supported Normal Scenario; the tools he uses today work this way (Task comment 2) |
-| UC-005 | User | He is in another chat, page or app section, or on the phone, while an agent waits | He sees "Needs you" on that agent's row, a hand on each row that is folded over it (its Team, the agent that delegated to it, their Project), and one on the way back to the list; he follows it to the card | | New | Only "idle" is shown, the same as for a finished agent | As described | Supported Normal Scenario; Task, "Done when" |
+| UC-005 | User | He is in another chat, page or app section, or on the phone, while an agent waits | He sees a hand on that agent's row, or on the folded row that hides it (its Team, the agent that delegated to it, their Project), and one on the way back to the list; he follows it to the card | | New | Only "idle" is shown, the same as for a finished agent | As described | Supported Normal Scenario; Task, "Done when" |
 | UC-006 | Operational | The server or the app restarts, the page is reloaded, a second device opens the chat | The request is still open, with its marks, on every device; answering on one closes it on all | A request whose agent no longer exists is gone | New | None | As described | Supported Normal Scenario; Task, "Done when" |
 | UC-007 | System | The agent calls the tool with something wrong (an argument of another action, one choice only, a missing file) | | The call fails with a reason the agent can act on; the user sees no card and no mark | New | None | As described | Supported Explicit Edge Scenario: the tool's contract |
 | UC-008 | System | An agent on Codex, Claude or Gemini needs the user, and its instructions do not name the tool | It calls the tool, and finishes its turn | | New | Codex and Gemini write the question as text (evidence/tool-use-measurement.md) | As described | Supported Normal Scenario; Task, "Done when" |
@@ -108,7 +108,7 @@ None.
 | REQ-007 | What he filled in stays while he is in other chats and pages, and when a message does not reach the node. | UC-001, UC-005 | Must | As the message box does | | DEC-005 |
 | REQ-008 | An agent has at most one open request. A new one replaces it. | UC-004 | Must | | | DEC-002 |
 | REQ-009 | A request that is no longer open keeps its place in the chat and says that it was asked, not that he should do it: no field, no Send, no Done. | UC-003, UC-004, UC-006 | Must | The history stays readable | | |
-| REQ-010 | While a request is open, the row of the agent that waits says "Needs you", in every list of runs on the computer and the phone and on a Task's page, and so does the heading of its chat. A row that is folded over it has a hand: its Team, the agent that delegated to it, their folder, group or Project. So has the list's heading, and, when the list is closed, the strip, and the phone's way back, while an agent other than the one on the screen waits. A run that waits is always in the list. | UC-005 | Must | "he sees which agent waits" | Built and shown in autobyteus-54 | DEC-006, DEC-011, DEC-012 |
+| REQ-010 | While a request is open, the row of the agent that waits has a small hand after its name, in every list of runs on the computer and the phone and on a Task's page. A row that is folded over it has the same hand instead: its Team, the agent that delegated to it, their folder, group or Project. No words stand beside a hand; its tooltip and its text for a screen reader say "Needs you". The list's heading has no hand. When the list is closed, the strip has one, and so has the phone's way back, while an agent other than the one on the screen waits. A run that waits is always in the list. Everything else on a row, the status, age and buttons, stays as it is today. | UC-005 | Must | "he sees which agent waits" | Built and shown in autobyteus-54 | DEC-006, DEC-011, DEC-012, DEC-015 |
 | REQ-011 | The mark goes, on every device and without a reload, when the request closes, and when its run is archived or deleted, its Task closed or its member removed. | UC-006, UC-010 | Must | A mark that is not true is worse than none | Built in autobyteus-54 | |
 | REQ-012 | Open requests survive a restart of the server and of the app. | UC-006 | Must | "Done when" | Built in autobyteus-54 | |
 | REQ-013 | On Codex, Claude and Gemini an agent whose instructions do not name the tool uses it in at least 9 of 10 cases that need the user, and in at most 1 of 10 that do not. | UC-008, UC-009 | Must | "Done when", and June's annoyance | Codex and Claude 21 of 21, Gemini 20 of 21; 0 of 9 on each (evidence, round 3) | DEC-007 |
@@ -127,7 +127,7 @@ None.
 | AC-005 | 006 | 003 | He filled in one of two answers and writes in the chat | One message reaches the agent, with the filled-in answer and his words; the card is closed | | Browser |
 | AC-006 | 007 | 001 | He filled in answers, opens another chat, comes back | The answers are there | The node cannot be reached at Send: the answers stay, and sending again works | Browser |
 | AC-007 | 008, 009 | 004 | The agent asks again | Only the newest card can be answered; the earlier one is closed | | Server test and browser |
-| AC-008 | 010 | 005 | Agent A delegated to agent B, a Team's member delegated to a Team; the one at the bottom waits | Its own row says "Needs you"; a row folded over it has the hand and loses it when unfolded; following them leads to the card | A run beyond the list's limit is listed while it waits | Browser, computer and phone |
+| AC-008 | 010 | 005 | Agent A delegated to agent B, a Team's member delegated to a Team; the one at the bottom waits | Its own row has the hand; a row folded over it has the hand and loses it when unfolded, unless its own agent waits too; the list's heading has none; following them leads to the card | A run beyond the list's limit is listed while it waits | Browser, computer and phone |
 | AC-009 | 011 | 006, 010 | Two devices are open; he answers on one. Then: archive, delete, close the Task, remove the member | The marks and the form go on both without a reload | | Server test and browser |
 | AC-010 | 012 | 006 | A request is open; the server is stopped and started; the app is reloaded | Card, form and marks are back; Send reaches the agent and it goes on | | Built server, restart |
 | AC-011 | 014 | 007 | Calls with: no or an unknown action, an action without its argument, an argument of another action, 61 characters, no or eleven questions, one choice, equal choices, `multiple` without choices, a relative or missing file, a computer that is not the agent's | Each is refused with a reason; no card, no mark; the request that was open stays | | Server test |
@@ -143,7 +143,7 @@ None.
   question; sending; not delivered; closed. The mark on each kind of row, the strip, a Task's page and the phone's way back.
   Computer and phone, light and dark where the chat has both, English and Chinese.
 - Taste already known: few words; no control he did not ask for; the simplest that works.
-- Product decisions that need the user: none now. He gets the design's address to try it.
+- Product decisions that need the user: none. He tried the design and gave his word, 2026-12-30.
 
 ## Quality And Non-Functional Requirements
 
@@ -193,10 +193,11 @@ None.
 | DEC-008 | When not to use it? | June: annoying | | In the tool's description: find out what you can, decide small things yourself, all questions in one call, never a password or a code. Measured 0 of 9 on each runtime. | Solution Designer | Decided |
 | DEC-009 | He presses Send with only optional questions and no answer | The agent waits for a reply | Do not send; send "no answer" | Send it: he has decided to leave them out, and the agent can go on. | Solution Designer | Decided |
 | DEC-010 | He stops a waiting agent | Is the request over? | Close it; keep it | Keep it: a stop ends the work of the moment, not the need, and any message starts a stopped agent again. | Solution Designer | Decided |
-| DEC-011 | A hand on every row above the waiting agent, or only on folded ones? | Several hands for one agent, against a mark that is easy to follow | Every row; only a row that hides it | Only a row that hides it. On the screen, a chat that waits showed up to six hands. Once a row is unfolded, the row below says "Needs you" itself. This replaces the earlier decision for every row, after the user asked for a cleaner look (2026-12-30). | Solution Designer | Decided; shown to the user with the design |
-| DEC-012 | Does the waiting agent's row say it in words? | He reads the list on the left, where a run shows only its status | A hand alone; words | The user, 2026-12-30: "on that agent itself, we might need to show, for example, needs user". The words are on that agent's own row; the rows above keep the hand, so that one row stands out. Wording and place are with the Product Team. | User | Decided; look to be shown to him |
+| DEC-011 | A hand on every row above the waiting agent, or only on folded ones? | Several hands for one agent, against a mark that is easy to follow | Every row; only a row that hides it | Only a row that hides it. On the screen, a chat that waits showed up to six hands. Once a row is unfolded, the row below has the hand itself. This replaces the earlier decision for every row, after the user asked for a cleaner look (2026-12-30). | Solution Designer | Decided; shown to the user with the design |
+| DEC-012 | Does the waiting agent's row say it in words? | He reads the list on the left, where a run shows only its status | Words; the hand | The hand. The user first asked for words, saw them in the design, and decided, 2026-12-30: "I like your small hands to replace the [needs you] ... Let's do not use needs you." The hand stands in the same place on every row, directly after the name, so there is one sign to learn; the row's age and buttons need no change. The words also go from the chat's heading, where the card says it, and from a Task's page. | User; place: Solution Designer | Decided |
 | DEC-013 | What does a click on a closed request open? | On the computer the activity shows the whole request; the phone's activity shows only a tool's name | Open it on both; unfold the line on the phone; no tap on the phone | On the computer it opens the activity. On the phone the line is plain text: his message under it already shows each answered question, and a tap that leads to a tool's name helps nobody. Details in the phone's activity are missing for every tool: FU-003. | Solution Designer | Decided |
 | DEC-014 | He opened "Ask for changes", typed, and went Back | Is his text sent with "Looks good" or with a chat message? | Send it; leave it out | Leave it out: going Back takes it away. It is still there when he opens the field again. | Solution Designer, proposed by the Product Team | Decided |
+| DEC-015 | Does the list's heading have a hand? | It stays in view while the list scrolls | Keep; remove | The user, 2026-12-30, of the heading "Workspaces": "the small hand on the workspace is not needed. Please remove it." So in all three views of the list. A closed folder keeps its hand, since it hides the agent; so does the strip of the closed list, the only sign there. | User | Decided |
 
 ## Traceability
 
@@ -230,7 +231,7 @@ None.
 - Requirements and criteria testable and traceable: Yes
 - Supported basis and rejected scenarios recorded: Yes
 - Product design integrated: not yet; does not change the behavior above
-- UI/UX approval recorded: not yet
+- UI/UX approval recorded: Yes, the user, 2026-12-30; the specification follows
 - Decisions visible with reasoning: Yes
 - Content ready for approval: Yes
 - Approval recorded: Yes, within the direction, user informed
