@@ -20,6 +20,12 @@ The sections below report round 1 (part 1), except where "Round 2" or a section 
   user keeps private is named in the ticket folder, in an added line or in a commit message. The new text holds paths
   of GitHub's own Windows machine and an SSH alias that `personal` already holds; neither is a private detail.
 - Release decision: `Not required` (documents only; the request says no release).
+- Finalization: ticket branch pushed (`d14280570f`); merged `--no-ff` into `personal` as `8f83fdd355` (second parent
+  `d14280570f`) and pushed, after hygiene, licensing, secret gate and privacy check passed on the merged state.
+- User's checkout: fast-forwarded from `e34ade4fb5` to `8f83fdd355` (`--ff-only --no-overwrite-ignore`); his
+  uncommitted files are byte-identical. The commit that holds this line follows the same way.
+- Cleanup: the local `finalize/` branch is deleted. The worktree and the ticket branch (local and remote) stay, level
+  with `personal`, because part 3 is open. The design worktree was not touched.
 
 ## Project Release Guide
 
