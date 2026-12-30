@@ -1,57 +1,49 @@
-# Handoff: Architecture Review, part 1 of autobyteus-927, round 4
+# Handoff: Architecture Review, part 1 of autobyteus-927, round 5
 
 - **Result:** `Architecture Design Complete`. Task size `Medium`, architectural risk `High`
-- **Package:** `agent-evaluation-place-927`, SR-051, 2026-12-30. Answers CR-004 (High, `Design Impact`), found by API-22
+- **Package:** `agent-evaluation-place-927`, SR-053, 2026-12-30. Answers ARCH-REV-004 (AR-014 to AR-016) and CR-004
 - **From:** Solution Designer. **Route:** `/architecture_reviewer` (risk is High)
 - **Worktree:** `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927`, branch `codex/autobyteus-927-agent-evaluation-place`, not pushed.
   Base and finalization target: `origin/personal`
 - **Ticket folder:** `tickets/in-progress/agent-evaluation-place-927/` in that worktree
 
-## Where The Ticket Is
+## What Happened
 
-The user wants a page where he creates, evaluates and improves agents by talking to a builder. Part 1 is the two tools that start and remove a temporary
-second AutoByteus for a test. You passed its design in round 3 (SR-049). It is built and passed source review. In API/E2E everything passed but one case:
-after a test, a Grok agent's long output stayed in the user's home. The review's reading: the code does what the design says, the design is wrong. I agree.
+Part 1 is the two tools that start and remove a temporary second AutoByteus for testing agents. You passed SR-049; it is built. API/E2E found that a Grok agent's
+long output stays in the user's home. I answered with more removal (SR-051, SR-052). The user then decided (DEC-040):
 
-**Only the rule for test chats is new.** Tools, start, keys, lifecycle and ownership of the rest are as you reviewed them.
+> "for the things we cannot really easily remove. We do not remove … we don't want to add any like a really weird logic … as long as it doesn't influence our product, then that's fine"
+> "I personally actually want to keep the code clean. For the stuff we cannot control then I don't think it's a good idea to do it."
 
-## The New Rule
+So SR-051 and SR-052 are withdrawn. **The design is the SR-049 you passed, with less code and an honest limit.**
 
-1. A runtime writes into the instance's folder wherever the vendor lets us name the place without touching the sign-in: Grok's whole home (`GROK_HOME`, with the
-   sign-in file still the user's through `GROK_AUTH_PATH`), and Claude's saved command output (`CLAUDE_CODE_TMPDIR`). It goes with the folder.
-2. The rest is deleted by complete chat ID, as before: Claude's chats, Codex through its own delete, Antigravity.
-3. What carries no ID is never deleted, only named as a limit.
+## What Differs From SR-049
 
-All deleting and rewriting in the user's Grok home leaves the code, `prompt_history.jsonl` included.
-
-| Read in `design-spec.md` | What changed |
+| Where in `design-spec.md` | Difference |
 | --- | --- |
-| Narratives, "The test chats" | the rule, per runtime with the reason, and the list of Grok settings that are linked |
-| "The instance's environment" | new steps 5 and 6; the later steps only moved |
-| Stored; Ownership Map; Dependencies; File Mapping | `grok/` and `claude-output/`; one new import (`linkSettings`); what leaves `vendor-chat-removal.ts` |
-| Refusals; File Mapping | CR-001 (the refusal names its reason), CR-002 (one document) |
-| Limits; Risks; Design Walk; Guidance 5 | CR-003, what stays; how to prove it |
+| Narratives, "The test chats" | The rule in one sentence: the chat goes by its complete ID, everything else a runtime saves stays |
+| File Mapping | `removeGrokPrompts` leaves the code (it edits a vendor's file); CR-002's document |
+| Refusals | The text names its reason (CR-001) |
+| Limits; Design Walk; Options Not Taken | What stays (CR-003, CR-004, AR-015); why the private home and the longer lists are not taken |
+| Guidance 5 | What API-22 checks now |
 
-## Where To Look Hardest
+| Finding | Answer |
+| --- | --- |
+| AR-014 | No longer applies: no private Grok home |
+| AR-015 | True, and the wrong sentence is gone. The images stay, under the user's decision |
+| AR-016 | Closed: his answer is in AC-012 and DEC-040 |
 
-1. **The sign-in.** Two Grok homes share one sign-in file. I rely on Grok's lock lying beside that file, so that both renew it in turn.
-2. **The list of linked Grok settings.** It is written by hand from Grok's guide. Left out on purpose: its memory, sign-ins of its MCP servers, trusted folders.
-3. **Claude, Codex, Antigravity** keep a rule that depends on the vendor's places. The reason why each can't be private is in the table.
+To compare: `git diff 9c29b7a710~1 HEAD -- tickets/in-progress/agent-evaluation-place-927/design-spec.md`
 
 ## Proven And Not Proven
 
-- **Tried** (E-53, E-54; `probes/revision/long-and-background.mjs`, the user's Mac): a long output and a background command on Claude, Codex, Antigravity and Grok, then a search of the vendors' folders,
-  caches and temporary folders for the text. With the private folders all 21 checks passed. It also showed a second gap that nobody had seen: Claude's background output stayed in the computer's temporary folder.
-- **How the trial differs from the product:** the folders were set for the whole node from outside. The product does not set them yet. Codex answered from a scripted model.
-- **Not a proof:** the comparison run without private folders broke off at the stop.
-- **Not tried:** the private Grok home on Linux, with an added account, with a real renewal of the sign-in, and when nobody is signed in; Grok 1.x. The full list of links was not tried either, only
-  `config.toml`, `hooks`, `skills`, `plugins`, `installed-plugins`, `agents`, `rules` and `sandbox.toml`, those that exist here. No test suite was run.
+- The removal by ID is built and was tested on all four runtimes; it is not changed. What stays was seen in trials and in the names of real files here (E-53 to E-57). The list of what stays may not be complete.
+- Not tried by me for this revision: the code without `removeGrokPrompts`. No test suite was run.
 
 ## Open For The User
 
-DEC-039 (a force quit of the desktop app, AC-013) and DEC-040 (what stays in Antigravity's list, AC-012) narrow the words of two approved criteria. I have asked him.
-The design does not depend on the answers; the delivery waits for them.
+DEC-039: whether a force quit of the desktop app, which leaves the app's own server running today too, may be a Task of its own (FU-004). It holds up the delivery, not this review.
 
 ## Expected Next
 
-Round 4 of the independent review, on the changed rule. A pass goes on to implementation (CR-001 to CR-004), then source review and API-22 again. Findings come back to the Solution Designer.
+Round 5. A pass goes on to implementation (small: one part out, refusal texts, documents), then source review and API-22 with its new expectation. Findings come back to the Solution Designer.

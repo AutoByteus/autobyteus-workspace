@@ -426,3 +426,20 @@
 | AR-016 | No change of the design. It waits for the user's answer to DEC-040. SR-051 said that the design does not depend on it; that is true for a yes only |
 
 - Status: `Ready for Approval`. Not sent to round 5 before the user has answered. Size `Medium`, risk `High`, unchanged.
+
+### SR-053: leave what we do not control
+
+- Trigger: the user's answer to DEC-040, 2026-12-30: leave what is not easy to remove, add no odd logic, keep the code clean.
+- **SR-051 and SR-052 are withdrawn.** The design is SR-049's again: a test's chat is deleted by its complete ID, as built. Even less than built: the rewriting of Grok's `prompt_history.jsonl` goes, because it edits a vendor's file.
+
+| Finding | Now |
+| --- | --- |
+| CR-004, API-22 | The saved output is a known limit, decided by the user (AC-012, DEC-040). What was wrong was the promise that nothing stays |
+| AR-014 | No longer applies: there is no private Grok home |
+| AR-015 | Codex's images stay, under the same decision; the wrong sentence "its own delete is complete" is gone |
+| AR-016 | Closed by the user's answer, recorded in AC-012 |
+| CR-001, CR-002, CR-003 | Refusal with its reason; one document; the limits named |
+
+- My mistake: I answered "a file stays" twice with more machinery, before asking whether it has to go.
+- Approval: AC-012's limit by the user. DEC-039 (AC-013, force quit) is still open and holds up the delivery only.
+- Size `Medium`, risk `High`, unchanged. Route: architecture review, round 5 ([handoff-architecture-review.md](handoff-architecture-review.md)).
