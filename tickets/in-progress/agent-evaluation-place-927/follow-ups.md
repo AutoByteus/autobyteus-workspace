@@ -9,6 +9,7 @@
 | FU-005 | `docs/modules/agent_tools_mcp_server.md`, "Supported Tool Families", leaves out `get_agent_runtime_model` and `update_agent_runtime_model` (`src/agent-tools/delegated-agents`), which the default adapter set has | Older than this ticket (the provider is on `origin/personal`); found while adding this ticket's two tools to the list (CR-002) | No | `/project_task_manager`, 2026-12-30 |
 | FU-006 | Evaluate agents on another machine that already runs AutoByteus and is signed in, for example a company's Docker node or a computer made in AutoByteus. The user's idea, 2026-12-30. Details below | A later step in his words ("write it as a follow up"); part 1 tests on the machine the builder runs on | No | `/project_task_manager`, 2026-12-30 |
 | FU-007 | An evaluation instance gets its API keys through the app's relay, switched on by the app itself, instead of copies of the keys. The user's idea, 2026-12-30. Details below | Part 1 is delivered and works with copied keys (DEC-033); the relay lacks the needed mix today (E-47) | No | `/project_task_manager`, 2026-12-30 |
+| FU-008 | Agent Orgs in the evaluation tools: a package with only `agent-orgs/` is refused, and the start's answer lists agents and teams but no Orgs. Also the app's version in that answer. Details below | Orgs are out of this ticket's scope (Scope Guardrail); the builder's skill has a way that works today | No | Not yet; with part 2's result |
 
 ## FU-001: a VPN address for a local page
 
@@ -120,3 +121,13 @@ leftover server.
 **Not part of it:** subscription sign-ins through the relay. They work without it on the same computer, and Anthropic does not allow offering that for Claude (DEC-024). That nobody else reaches the instance does not change this.
 
 **Suggested Task:** look at it together with FU-006 (tests on another machine), where copied keys would leave the computer and the relay gains most. Do it only if the relay can replace the copying completely.
+
+## FU-008: Orgs and the app's version in the evaluation tools
+
+**Found by:** the Agent Package Creator Team, 2026-12-30, while testing its new evaluation skill.
+
+- **A package with only `agent-orgs/` is refused.** Seen in the code: `checkedPackages` in `evaluation-instance-contents.ts` wants `agents` or `agent-teams`. The app's normal import has the same older rule (`agent-packages/utils/package-root-summary.ts`), so both have to change together. Today the skill adds an empty `agents/` folder, and an Org ran that way.
+- **The start's answer has no list of Orgs.** The evaluator knows the Org's ID from its folder, so nothing is blocked.
+- **The app's version is not in the answer.** The evaluation report asks for it: one run wrote "not recorded", another gave the server's package number.
+
+**Suggested Task:** accept a package with only Orgs in the import and in the tool, and add `orgs` and `appVersion` to the start's answer.

@@ -473,3 +473,13 @@
 - Trigger: the user, 2026-12-30, after the beta (DEC-043).
 - Delegated to `/agent_package_creator_team`: team run `agent_package_creator_team_a9b7412b442c4a489361764976054df3`, coordinator `agent_package_creator_6a9654365c274934b10c5cc83545d727`. Expected: a pull request in `autobyteus-agents` with proof, not merged.
 - Open: the check on a real Windows PC (DEC-038), for which the user has to switch the PC on.
+
+### SR-058: the evaluation skill is ready as a pull request
+
+- Trigger: result of the Agent Package Creator Team, 2026-12-30: https://github.com/AutoByteus/autobyteus-agents/pull/250, commit `5304cae`, open, not merged.
+- Checked by me: the pull request holds only the evaluation skill and the two tools in `agent-config.json`; `main` has not moved since its base; the journals of the four runs (N1 to N4) and of the old text's run (O1) show what the report says. The runs used a copy of v1.5.22-beta.9 with our source, `pnpm`, `node`, `python3` and `git` blocked by a sandbox on the developer's Mac.
+- Result: an agent, a Team and an Org were evaluated with the two tools, a missing sign-in was told to the user without a verdict, and no instance was left. The old text finished the one-agent request too, in 11.8 minutes instead of 2.9, with a start script it wrote itself.
+- Remarks on the tools: none is a fault. Orgs and the app's version are FU-008. The app's message about a missing sign-in names "the node this agent runs on"; the skill gives the user the right place, so it stays.
+- With v1.5.21 (stable) the two names are skipped, as any unknown tool; the skill then says that the evaluation could not run. The old way needed our source there.
+- Requirements and design are unchanged.
+- Open before the merge: the check on a real Windows PC (DEC-038). Still to do in part 2: creating and improving without `python3` and Git (REQ-023) and beginning with the user's earlier conversations (REQ-025). Not a follow-up: both are this ticket's requirements.
