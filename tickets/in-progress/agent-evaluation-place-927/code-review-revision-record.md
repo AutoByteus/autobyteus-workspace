@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, IR-001 | N/A | `Pass`, 9.9/10 | CR-001, CR-002, CR-003 |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-001 (API-22) | `Pass`, 9.9/10 | `Fail`, 9.7/10, `Design Impact` | CR-004 |
+| CRR-003 | `code-review-report.md` | Implementation Review, IR-002 and IR-003 | `Fail`, 9.7/10 | `Pass`, 10/10 | CR-001 to CR-004 closed |
 
 ## Revision Entries
 
@@ -66,3 +67,36 @@
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: Grok's `terminals/<number>.txt` may stay in the same way (C-11, not reproduced); AC-013 needs a decision
   on the force quit (FU-004)
+
+### CRR-003 — The chat removal is out; all findings closed
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: `Implementation Review`, round 3
+- Review scope: `Full Re-Audit`
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md`; CR-001 to CR-004
+- Relevant solution revision IDs: `SR-053`, `SR-054`
+- Relevant architecture-review revision IDs: `ARCH-REV-005`, `ARCH-REV-006`
+- Relevant implementation revision IDs: `IR-002`, `IR-003`
+- Relevant API/E2E revision IDs: `API-REV-001`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail` (CRR-002)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: the user decided that the app deletes nothing in the runtimes' folders (DEC-040), and the
+  code that did it is gone. The three Lows are fixed.
+- Supported product scenario / material-premise basis changes: AC-012 no longer promises that test chats go; AC-013 names the force quit as
+  a limit (DEC-039)
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open, `Low` | Resolved | `IR-002` | `evaluation-instances.ts:56-57`, `:81-88` and `evaluation-instance-tool-contract.ts:36-37` name the reason; the unit tests assert each |
+| CR-002 | Open, `Low` | Resolved | `IR-002` | `docs/modules/agent_tools_mcp_server.md`, "Supported Tool Families" |
+| CR-003 | Open, `Low` | Resolved | `IR-002`, `IR-003` | `docs/modules/evaluation_instances.md`, "Test Chats", says what stays and that it can hold content of the test |
+| CR-004 | Open, `High` | Obsolete | `SR-054`, `IR-003`, DEC-040 | AC-012 changed by the user; `vendor-chat-removal.ts` and all that served it are gone |
+
+- New or remaining finding IDs: `None`
+- Material score or classification changes: category 1 from 7 to 10, category 10 from 9.2 to 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: no vendor runtime or built desktop app has run on the changed code; the API/E2E probes still expect test
+  chats to go
