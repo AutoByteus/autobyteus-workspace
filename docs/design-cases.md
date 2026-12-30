@@ -1204,3 +1204,14 @@ Principle 10 (one owner per fact), Principle 19 (walk every use case); see also 
 - **What the fix missed:** the list in memory is not the list on screen. It is not read while it is hidden, and its older runs are folded away or not read at all. A waiting agent does nothing, so it is the first to go there.
 - **The second fix (SR-007):** a waiting run is always read and shown, and the list stays fresh while anything waits.
 - **Notice it by:** when something points to a row, ask who can take that row away, whether it is among the rows on screen, and how old the list may be. Derive the pointer from the list instead of repeating its rules. In the walk, take every noun of the requirement, not the design's own list.
+
+### Case 100: The Row Went, The Open Chat Stayed (autobyteus-1016, API-F-001, CR-005)
+
+Principle 19 (walk every use case to its end, on every screen that shows it); see also Case 99.
+
+- **The design said:** archiving a run keeps an agent's open request. "The row goes, and strip and way back look only at listed runs."
+- **What it missed:** the request is also shown in the chat itself, and a chat can be open on another device. There the form stayed, and sending it would have started a run that he had put away.
+- **Why it looked right:** Case 99 had taught to derive marks from the list. The walk asked only what happens to the marks, although the criterion said "the marks and the form".
+- **How it was found:** a test with two devices, the phone in the chat while the computer archived the run. Delete closed the form in 2 ms, archive not in 20 s.
+- **The fix adopted:** the act ends the request. Every archive and delete passes one guard, so that guard tells which runs were put away, the runs below an archived one included. The same question about each way out of the list found one more: a Task closed by another node.
+- **How to notice it:** for a thing shown in several places, list the places (row, badge, open chat, another device, another agent's tool) and walk each way it ends through every one of them. When two similar acts, such as archive and delete, take different paths, ask why.

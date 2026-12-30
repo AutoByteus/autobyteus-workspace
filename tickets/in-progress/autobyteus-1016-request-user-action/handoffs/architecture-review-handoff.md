@@ -1,7 +1,7 @@
 # Handoff to architecture review: autobyteus-1016
 
 - Package: `autobyteus-1016-request-user-action`; Task autobyteus-1016 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
-- Result: `Architecture Design Complete`; solution revision SR-013: the answer to ARCH-REV-001 (AR-001 to AR-007), and `get_agent_status` now says what the agent waits for (the user's wish)
+- Result: `Architecture Design Complete`; solution revision SR-015: the answer to CR-005 (CRR-003), found by API/E2E as API-F-001
 - Task size: **Large**. Architectural risk: **High**. Reasons and escalation trigger in `design-spec.md`
 - Route: independent architecture review (`/architecture_reviewer`); a pass goes on to implementation
 - Workspace: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1016-request-user-action`, branch
@@ -27,28 +27,31 @@ In `tickets/in-progress/autobyteus-1016-request-user-action/`: `requirements-doc
 `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/request-user-action-1016/ui-ux-spec.md`
 (commit e7851bae there; screens beside it in `visual-references/`).
 
-## What changed since SR-012
+## State of the ticket
 
-| Finding | Where |
+SR-013 passed your review (ARCH-REV-002), was implemented and passed source review (CRR-002). API/E2E failed on one case: an archive on the computer leaves the
+form open on the phone. The code reviewer placed it in the design (CRR-003, CR-005) and named five points to settle. All of them are answered in D-15.
+SR-014 held two decisions for validation and changed no design.
+
+## What changed since SR-013
+
+| Point of CR-005 | Answer, in D-15 |
 | --- | --- |
-| AR-001 a refused answer | D-9: the table of the four senders; DS-003's way back; `refusalFor: 'sender'` in the stream service |
-| AR-002 did it arrive | `send` answers `'delivered'` or `'not_delivered'`; D-9, Interface Boundary Mapping |
-| AR-003 an agent on another node | D-13; `requestOpenInChat` counts waiting messages |
-| AR-004 the platform's tool | D-1: `requestUserActionEnabled`, asked by the adapter, D-3, D-4 and D-5 |
-| AR-005 the cycle | `types/workspace/outgoingUserMessage.ts` |
-| AR-006 the card further back | D-14: the feed reads up to it and opens there |
-| AR-007 missing files | Target Mapping |
-| Suggestion 1 | Kept and said: the text has his words first, the chat shows the answers first (rules of E) |
-| Suggestion 2 | Not taken: it needs his answer waiting and the node restarting; a reload and other devices show the request |
-| New, by the user | Contract C has `request`, F, D-12; REQ-017, AC-018, DEC-018 |
+| All kinds of runs | The notice comes from `DelegatedWorkGuard`, which every archive and delete passes, also for each unit of an Org |
+| Runs below the archived one | They are put away with it; after a delete they get their own rows and keep their requests |
+| Stop is not archive | The notice follows the act; no stored state is read |
+| The row of an older run | The rule that needed the request is removed. The Runs view and the phone read every run; what stays in the other two views is as today for every older run |
+| Keep or end | End, as delete does (DEC-021) |
+
+Also new: a Task closed by the node that delegated a run here left the form open too (the feed asks `ClosedDelegations`). AR-008 and AR-009 are written in.
+Requirements: only UC-010 and REQ-011 name the form, as AC-009 did; DEC-021. `docs/design-cases.md` Case 100.
 
 ## Worth a hard look
 
-1. D-2: which adapter names an application may not use. A tool of the same name in an application must keep working (UC-011).
-2. D-7: what closes a request, and the messages that were queued before the agent asked.
-3. D-9: one way to send for four senders, and who gives a draft back after a failure.
-4. D-8 and the feed: a waiting run is always listed, one hand on the way to it.
-5. D-3 to D-5: how each runtime learns of the tool; no system prompt changes.
+1. The group archive of an agent now goes through the guard, so it refuses a run whose delegated agent works, as every other archive does. That is a change of
+   behavior outside the tool, made because an agent could otherwise ask under a run that has no row.
+2. `UserActionRequests` hears a delete from the guard now, and no longer from `deletedRuns`.
+3. The removal of `lackedRunIds`, and the row that stays in the Workspaces and Projects views.
 
 ## Limits
 
@@ -58,6 +61,8 @@ In `tickets/in-progress/autobyteus-1016-request-user-action/`: `requirements-doc
 
 ## Open risks
 
+- DEC-019: the measurement with real models on the finished build waits for the user's yes or no; it does not hold up this review.
+- Numbers of design cases: `origin/personal` has another Case 98 by now; Delivery renumbers ours when it merges.
 - ASM-001: the native runtime was not tried with a real model, because the test vault does not run.
 - The card was tried in a phone-size browser, not on a real phone with its keyboard.
 - `computer_id` was not part of the measurement of unprompted use.

@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-013`
-- Approved requirements baseline: `requirements-doc.md` SR-013, approved (its Document Status).
+- Current solution revision ID: `SR-015`
+- Approved requirements baseline: `requirements-doc.md` SR-015, approved (its Document Status).
 - Behavior-defining supplements: the Product Team's UI specification, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/request-user-action-1016/ui-ux-spec.md`.
 - User approval of the design: `Not required` for the technical design; the tool's input was settled with him (2026-12-30)
 - Design status: `Ready for review`
@@ -66,8 +66,7 @@ on the rows that lead to it. His answer is an ordinary message; when the agent r
 
 - In scope: UC-001 to UC-010, UC-013 to UC-015. Areas: the tool and its exposure on every runtime; the owner of open requests with file and feed;
   the run lists' "listed while it waits"; the card, the marks, the send path and the phone in the web; the documents
-- Derived consumers of the new record: the feed (marks, and whether a card is open); `get_agent_status`; the run history's limit; the web's older-runs fold and
-  its retired-runs rule. Of the new tool call: the work journal's line; the web's tool-call line. Of the answer text: the chat's message,
+- Derived consumers of the new record: the feed (marks, and whether a card is open); `get_agent_status`; the run history's limit; the web's older-runs fold. Of the new tool call: the work journal's line; the web's tool-call line. Of the answer text: the chat's message,
   the run's title in the lists
 - Deliberately left alone: how a message from the box is delivered, its failure notice in the box and the tray; `/ws/run-status` (per live run; a
   waiting agent may not be live); the application SDK and its hosts; system prompts; Approve/Deny; the runtimes' own question tools;
@@ -77,7 +76,9 @@ on the rows that lead to it. His answer is an ordinary message; when the agent r
 ## Terminology
 
 - **User action request**: what an agent asks of the user with `request_user_action`. **Open** until the agent reads a message from the user, a new
-  request replaces it, or its run is deleted.
+  request replaces it, or its run is put away.
+- **Put away**: he archives or deletes a run. An archive puts away the runs below it too: they stay under it and have no row of their own. After a delete
+  each of them has its own row, so it is not put away.
 - **Card**: the open request in the chat. **Mark**: the hand on a row.
 
 ## Use Cases And Production Paths (Mandatory)
@@ -91,7 +92,7 @@ on the rows that lead to it. His answer is an ordinary message; when the agent r
 | UC-006 | New | None | The owner loads its file at start (DS-005); each window gets the whole list on connect | 002, 005 |
 | UC-007 | New | None | DS-001 ends at the check with a reason | 001 |
 | UC-008, 009 | New | Text, or nothing | D-3 to D-5: the texts reach the model | 006 |
-| UC-010 | New | None | DS-002: the feed leaves it out, or the run's delete removes it | 002 |
+| UC-010 | New | None | Archive, delete: DS-008 ends the request. Task closed, member removed: DS-002, the feed leaves it out. Stop: nothing changes | 002, 008 |
 | UC-014 | New | Text over the peer's stream | The card decides from the chat; DS-003 over the peer's sender | 003 |
 | UC-015 | New | `get_agent_status` -> `DelegatedAgentStatus` -> live activity | Same, and it asks `UserActionRequests.openRequestOf` | 007 |
 | UC-011 | Passing through | The catalog's application route | Same, with D-2 | 006 |
@@ -149,7 +150,8 @@ Shown to the user: the tool's input, settled with him on 2026-12-30, and what `g
 - Identities: one agent has at most one open request; `requestId` joins B, C and D. The card reads the request from the call (A). C keeps
   a copy for F only: it is written once with the request, never changed, and goes with it, so the two can't differ.
 - Lifecycle of C: written by a successful call, in the place of the agent's earlier one; removed when the agent reads a message of the user (except one that was
-  waiting when it asked), or when the run is deleted. Archive, a closed Task and a removed member leave the record and take it out of D or its row out of the list.
+  waiting when it asked), or when its run is put away: archived or deleted, or archived above it (D-15). A closed Task, also one that another node closed, and a removed member
+  leave the record and take it out of D, since a Task can be opened again and a member put back. A stop changes neither.
 - The whole list is sent on connect and on every change. It is a handful of entries.
 
 ```jsonc
@@ -206,7 +208,8 @@ UI specification has it (UXJ-004, TR-010, VIS-018). `UserMessage.vue` arranges i
 | 005 | Find the row | D | - | Changed: `runIds` got the delegating agent of each step up (the source branch's open finding CR-001) |
 | 006 | Restart | C | D | Yes, live |
 | 007 | A wrong call | A | B2 only | Yes |
-| 010 | Archive, close, remove, delete | C, the run tree | D; C on delete | Yes by the source branch's tests; to be tested here |
+| 010 | Archive, delete | C, the run tree | C, then D | Changed: archive left C and D as they were, so an open chat on a second device kept the form (SR-015, CR-005) |
+| 010 | Close the Task, here or on the delegating node; remove the member | C, the run tree, the runs other nodes closed | D | Changed: a Task closed by another node was not looked at (SR-015) |
 | 001 | A message sent before the request, read after it | - | - | Changed: remembered in memory at ask time. No field: a waiting message does not outlive a restart |
 | 014 | Another node | A, B in the chat | E | Yes, without C and D |
 | 015 | `get_agent_status` | C | - | Changed: C had no content, so the reader could only say "waits"; now `request` (SR-013) |
@@ -232,6 +235,7 @@ UI specification has it (UXJ-004, TR-010, VIS-018). `UserMessage.vue` arranges i
 | DS-004 Keep listed | Return-Event | 005 | DS-002 at the feed | A waiting run is older than the list's limit | Its row is there | `AgentRunHistoryService`; web `runListStore` |
 | DS-005 Load | Bounded Local | 006 | Server start, at `UserActionRequests` | File | Set in memory, first list | `UserActionRequests` |
 | DS-006 Offer | Primary | 008, 009, 011 | - | A run starts | The model sees the tool, or the application's own | Exposure, catalog |
+| DS-008 Put away | Primary | 010 | - | He archives or deletes a run, or a group of them | Its request is gone, and DS-002 follows | `DelegatedWorkGuard` (which runs); `UserActionRequests` (the set) |
 | DS-007 Read the status | Primary | 015 | - | A delegating agent's `get_agent_status` | Status, and `waiting_for_user` | `DelegatedAgentStatus` |
 
 **Area:** the files of Target Mapping.
@@ -246,15 +250,18 @@ DS-003  Card | message box -> activeContextStore -> AgentInteractionPort.send(me
         not delivered: node's refusal, or a lost connection -> stream service rejects the send -> sender -> failLocalSubmission
                        box:  shown at the box or in the chat, as today -> 'not_delivered' -> nothing is marked
                        card: the message leaves the chat, the error goes on -> activeContextStore -> card (its notice; answers kept)
+DS-008  Archive | delete (Agent, group of Agent runs, Team, Org and each of its units) -> DelegatedWorkGuard.guard -> perform
+        success: archive -> [the run, every run below it] | delete -> [the run] -> UserActionRequests.runsPutAway -> file, onChange -> DS-002
+        refused or failed: nothing is told
 DS-006  Run config -> exposure (names) -> catalog (routes) -> session -> initialize.instructions + tools/list -> model
 ```
 
 ## Return Or Event Spine(s) (If Applicable)
 
 ```text
-DS-002  UserActionRequests.onChange | tree change -> UserActionRequestsFeed.recompute -> /ws/user-action-requests
+DS-002  UserActionRequests.onChange | tree change | a run closed or opened again by the node that delegated it -> UserActionRequestsFeed.recompute -> /ws/user-action-requests
         -> web feed client -> userActionRequestsStore -> card (open?) and useWaitingMarks -> rows, strip, phone's way back
-DS-004  feed.has(runId) -> AgentRunHistoryService (limit); store.isWaiting(runId) -> runListStore (fold), runHistoryRetiredRuns
+DS-004  feed.has(runId) -> AgentRunHistoryService (limit); store.isWaiting(runId) -> runListStore (fold)
 ```
 
 ## Bounded Local / Internal Spines (If Applicable)
@@ -269,10 +276,12 @@ DS-004  feed.has(runId) -> AgentRunHistoryService (limit); store.isWaiting(runId
   those this agent may use. The owner finds the live run, takes the run's root from its config, notes the user's messages that are already waiting,
   replaces the agent's request, writes the file, tells its listeners, and answers the ID. If the file can't be written, the old set stays and the call is refused.
 - **DS-002.** For each open request the feed walks up: the agent, its run, the agent that delegated it, that agent's run, and so on, and the Orgs that hold them.
-  A closed Task or a removed member on the way leaves the request out. The web holds the last list. A request he has just answered on this device is
+  A closed Task or a removed member on the way leaves the request out, and so does a run whose delegating node closed its Task. The web holds the last list. A request he has just answered on this device is
   hidden there at once (AC-017).
 - **DS-003.** The card, or the message box, makes one outgoing message. The run's one sender delivers it. From the card there is no draft, so the box is left alone
   and every failure, the node's refusal too, comes back to the card, where his answers still are (D-9 has the step for each of the four senders). When the agent reads the message, the owner closes the request.
+- **DS-008.** Every archive and delete passes the guard. After it succeeded, the guard names the runs that he can no longer find, and the owner drops their requests. The feed
+  sends the shorter list, and every window closes the card and takes the hands away, also in a chat that is open on another device.
 - **DS-006.** Names come from the run's config: a member context and no application context. The catalog gives the application's route where it has one.
 
 ## Spine Actors / Main-Line Nodes
@@ -294,7 +303,7 @@ requestUserAction (server: agent-tools/user-action/request-user-action.ts; plann
 - Does not own: requests (UserActionRequests), computers (ComputerManager)
 
 UserActionRequests (server: user-action-requests/user-action-requests.ts; planned, from the source commit)
-- Decides: when a request opens, is replaced, closes; that an application's run can't ask here
+- Decides: when a request opens, is replaced, closes; that an application's run can't ask here. It is told which runs were put away and does not work that out
 - Holds or writes: the open requests with what each asks, and their file; in memory, the messages that were waiting at ask time
 - Creates: request IDs. Publishes to: its listeners (the feed)
 - Used by: DS-001, DS-003, DS-005
@@ -315,6 +324,11 @@ Exposure (server: agent-execution/shared/runtime-agent-tool-exposure.ts; existin
 AgentToolMcpCatalog (server; existing, modified)
 - Now: refuses an application's tool with the name of a static adapter
 - After: only where the adapter reserves its name; answers the reserved names
+
+DelegatedWorkGuard (server: run-history/services/delegated-work-guard.ts; existing, modified)
+- Now: refuses an archive or delete while a run below works; tells the tree of a delete
+- After: also decides which runs an archive or delete puts away, and tells them once it succeeded (D-15)
+- Does not own: what follows from it (UserActionRequests)
 
 userActionRequestsStore (web: stores/userActionRequestsStore.ts; planned, from the source commit)
 - Decides: whether a request is open for this window (listed by the node, and not just answered here)
@@ -408,7 +422,8 @@ AgentConversationFeed (web: components/workspace/agent/; existing, modified)
 | 1 | Names applications can't use | Catalog; readiness | One owner | `catalog.listToolNamesReservedFromApplications()` |
 | 1 | "Is an MCP call" on Antigravity | Six comparisons | One owner | `isAgyMcpToolCall` |
 | 1 | Wrapper text of a sent message | `collaboratorMentionText`, `runTreeSummary` | One owner | `utils/conversation/sentUserMessage.ts` |
-| 1 | A run that waits is listed | Server limit; web fold; web retired runs | Separate owners | Each decides over its own list; all ask the one set |
+| 1 | Which runs were put away | The guard; the three run services, which told deletes themselves | One owner for the requests | The guard tells `runsPutAway`. The services go on telling deletes to the episodic catalogs and the closed runs, which hear no archive (D-15) |
+| 1 | A run that waits is listed | Server limit; web fold | Separate owners | Each decides over its own list; all ask the one set |
 | 2 | What the message box gets back on failure | `localUserSubmission.returnDraft`; the Team and Org senders put it back themselves on other failures | One owner | The draft is on the message, and `failLocalSubmission` gives it back in every case; the two copies go |
 | 2 | His filled-in answers after Send | Answers store; shown message | Separate owners | The store keeps them until the request leaves the list, for a failed send |
 | 3 | Nothing new | | | Settled |
@@ -423,7 +438,7 @@ AgentConversationFeed (web: components/workspace/agent/; existing, modified)
 
 | Boundary | Encapsulates | Callers | Forbidden | Fix if too thin |
 | --- | --- | --- | --- | --- |
-| `UserActionRequests` | File, run subscriptions, waiting messages | Tool, feed, composition | Reading the JSON file elsewhere | Add a query |
+| `UserActionRequests` | File, run subscriptions, waiting messages | Tool, feed, composition, and through it the guard | Reading the JSON file elsewhere | Add a query |
 | `UserActionRequestsFeed` | Tree walk | WebSocket, run history (`has`) | A row computing "above" itself | Add to D |
 | `AgentInteractionPort.send` | The run's sender | `activeContextStore` | A card calling a run store | Extend `OutgoingUserMessage` |
 | `answerMessage` | The marker and block form | Stores, `sentUserMessage` | Matching the marker elsewhere | - |
@@ -435,8 +450,8 @@ AgentConversationFeed (web: components/workspace/agent/; existing, modified)
 | server `agent-tools/user-action` | `user-action-requests`, `computers` (types), contracts package | DS-001 | Allowed |
 | server `agent-execution/shared/runtime-agent-tool-exposure` | `agent-tools/user-action/request-user-action-tool-contract.ts` only | DS-006 | Allowed, like the other tool contracts |
 | server `user-action-requests` | contracts package (the request and its parser, also for its file), `agent-execution/domain`, `agent-collaboration` (identity, tree), the `run-history/store` writer | DS-001, DS-002 | Allowed |
-| server `run-history` | `user-action-requests` | - | Forbidden: it takes `WaitingRuns` (`has`) from the composition |
-| server `user-action-requests` | `agent-tools`, `application-*` | - | Forbidden |
+| server `run-history` | `user-action-requests` | - | Forbidden: it takes `WaitingRuns` (`has`), and the guard `runsPutAway`, from the composition |
+| server `user-action-requests` | `agent-tools`, `application-*`, `run-history/services`, `remote-collaboration` | - | Forbidden: the feed takes `{ has(run), onChange(listener) }` of the runs other nodes closed from the composition |
 | server `agent-collaboration` | `user-action-requests` | - | Forbidden: `DelegatedAgentStatus` takes `{ openRequestOf(agentRunId) }` from the composition; the request's type comes from the contracts package |
 | web `components/conversation/userAction` | composables, `utils/userActionRequests` | DS-002, DS-003 | Allowed |
 | web card and marks | `stores/agent*RunStore`, `services/userActionRequests` | - | Forbidden |
@@ -447,7 +462,7 @@ AgentConversationFeed (web: components/workspace/agent/; existing, modified)
 | Contract | Owner | Files that import it | Step |
 | --- | --- | --- | --- |
 | Tool name, texts, schema | `request-user-action-tool-contract.ts` | Exposure, both tool forms, instructions, journal | 001, 006 |
-| `UserActionRequest` (A) | Contracts package | Tool, card | 001, 002 |
+| `UserActionRequest` (A) | Contracts package | Tool, card, `UserActionRequests`, `DelegatedAgentStatus` | 001, 002, 007 |
 | `OutgoingUserMessage`, `ReturnableDraft`, `SendOutcome` | `types/workspace/outgoingUserMessage.ts` | The port, the four senders, `localUserSubmission`, `activeContextStore`, `chatLaunchService` | 003 |
 | Feed message (D) | `user-action-requests-feed.ts`; web `types/userActionRequests.ts` | WebSocket route; web feed client | 002 |
 
@@ -461,7 +476,7 @@ Collaborators: `UserActionRequests` and the feed are built in `build-studio-serv
 | --- | --- | --- | --- |
 | `parseUserActionRequest(args)`: the request, or the reason of a refusal | A | Check and normalise | - |
 | `requestUserAction(args, agentRunId)` | A to B | Server checks, ask, result | Agent run ID |
-| `UserActionRequests.ask(agentRunId, request)`, `openRequestOf(agentRunId)`, `open()`, `onChange()`, `runDeleted(root)` | C | The set; `openRequestOf`: what this agent itself has open, or null | Agent run ID; root identity |
+| `UserActionRequests.ask(agentRunId, request)`, `openRequestOf(agentRunId)`, `open()`, `onChange()`, `runsPutAway(runs)` | C | The set; `runsPutAway`: the requests of the agents in these runs go; `openRequestOf`: what this agent itself has open, or null | Agent run ID; root identity |
 | `UserActionRequestsFeed.subscribe`, `has(runId)` | D | The list | Any run ID (unique over kinds) |
 | `AgentInteractionPort.send(message)` | A message | `'delivered'`: the node has it. `'not_delivered'`: it has not, or may not, and he has been shown that. Rejects: it is not delivered and nobody has shown it yet; always so without a draft | The port's run |
 | `userActionRequestsStore.markAnswered(id)`, `forgetPeerRequest(id)` | D and this window | D-13 | Request ID |
@@ -560,7 +575,7 @@ list or text counts as not given. A refusal leaves the open request as it is.
 `sender_type` `user`). That set lives in memory with the request. Messages between agents, notices and Continue are not a `USER_MESSAGE` and don't close.
 
 **D-8 A mark has a row.** Server: an agent's listed runs are the newest ones and each older one that `waitingRuns.has`. Web: `runListStore` never folds a waiting run;
-`runHistoryRetiredRuns` counts the window from the newest only; `projectRunsStore` reads again when another set waits; `useRunHistoryPolling` keeps the list fresh while something
+`runHistoryRetiredRuns` counts the window from the newest only, and has no other rule for waiting runs (D-15); `projectRunsStore` reads again when another set waits; `useRunHistoryPolling` keeps the list fresh while something
 waits and the list is not on screen. Strip and the phone's way back are lit only for a request that has a listed run and whose agent is not the one on screen.
 
 The mark's one rule: a row has a hand when its own agent asked, or when it is folded and one of its runs is in a request's `runIds`. Rows without an agent (folder, group, Team,
@@ -629,6 +644,26 @@ call of this tool still without a result. `AgentEventMonitor.vue` passes it to t
 A request that comes while he is in the chat is a new row like any other. When the beginning is reached without the call, the chat stays at its end. A run of another node has no earlier pages
 today: there only a card in the loaded part is shown. In both cases a message answers the request.
 
+**D-15 A run that is put away takes its request with it.** Archive ends a request as delete does. Nothing in the app brings an archived run back, and a form that he can still
+send would start a run that he has put away.
+
+- **One place.** `DelegatedWorkGuard.guard` is passed by every archive and delete, and has the tree. After `perform` succeeded it calls its new, required input
+  `runsPutAway(runs)`: for `deleted` the run; for `archived` the run and `tree.subtreeOf(run)`. An Org's guard already runs once for the Org and once for each unit, so units and the
+  runs below them need nothing of their own. `UserActionRequests.runDeleted` becomes `runsPutAway(runs)` and leaves the composition's `deletedRuns`: two notices for one event would
+  have to be kept alike.
+- **Why the runs below.** The guard refuses an archive while a run below works, but a stopped one may wait. After an archive it still has no row (`createTopLevelRunRule`: its
+  delegating run is stored), and its Task's page opens only a run whose top run is listed. After a delete it gets its own row, so its request stays and has one.
+- **The group archive** (`archiveStoredAgentRunGroup`) went past the guard, to the catalog. It now archives each run by `archiveStoredRun`. So a run whose delegated agent works is not archived
+  and counts as failed, as in the single archive and in a Team's or Org's group. Without that, an agent could go on under a run without a row and then ask where nobody sees it.
+- **Not on Stop, and not from the stored state.** The notice follows the act. `RootHistory.stateOf` says "terminated" before "archived" and is not used.
+- **Task closed by another node.** `ClosedDelegations` says which runs here were closed by the node that delegated them; the run list already leaves them out. The feed asks the same
+  record for each run on the way up, and hears its changes through a new `onChange`. The request is left out and not ended, as for a Task closed here: that node can open it again.
+- **The web's list.** The rule in `runHistoryRetiredRuns` for "lacked, but waits" (`lackedRunIds`) goes. It worked because an archived run went on waiting, which is no longer so; for a deleted
+  run it never did. The Runs view and the phone read every run, so the next read takes the row off. What is left is as for every older run today: in the Workspaces and Projects views, which read
+  the newest six, a window that has the chat of an older run open keeps that row, without a hand. The web can't tell there between "archived" and "answered, and older than six",
+  and hiding a run that he has just answered would be worse.
+- **An agent on another node** below the archived run keeps its request: it is that node's, where the run has its own row.
+
 ## Target Subsystem / Folder / File Mapping
 
 `S` = `autobyteus-server-ts/src`, `W` = `autobyteus-web`, `P` = `autobyteus-agent-presentation-contracts`. "From 54": start from commit `3569cbb876`, fit to this design.
@@ -647,13 +682,17 @@ today: there only a card in the loaded part is shown. In both cases a message an
 | S `agent-tools/mcp/agent-tools-mcp-instructions.ts` | Add | Text and when (D-4) | |
 | S `agent-tools/mcp/agent-tools-mcp-method-dispatcher.ts` | Modify | `initialize` | |
 | S `agent-tools/mcp/{agent-tool-mcp-adapter,agent-tool-mcp-catalog,agent-tools-mcp-host}.ts` | Modify | D-2 | |
+| S `agent-tools/mcp/agent-tool-mcp-session-registry.ts` | Modify | Copies `requestUserActionEnabled` into the session (D-1) | The field is required in the exposure's type |
 | S `application-platform/runtime/{application-definition-runtime-readiness,create-application-orchestration-services,build-application-platform-runtime}.ts`, `compositions/studio-application-services.ts`, `standalone-application-host/start-standalone-application-host.ts` | Modify | `reservedToolNames` | Rename only; the standalone host also composes the run history and passes `NO_WAITING_RUNS`, as it does `NO_CLOSED_DELEGATIONS` |
 | S `agent-execution/shared/runtime-agent-tool-exposure.ts` and its callers (Claude, Codex, native, Antigravity, ACP, `agent-run-restore-context-factory.ts`) | Modify | D-1, `requestUserActionEnabled` | Callers: one argument. `isSameRuntimeAgentToolExposure` compares the new field |
 | S `agent-execution/backends/autobyteus/{autobyteus-runtime-tool-exposure,autobyteus-agent-run-backend-factory}.ts` | Modify | D-3 | |
 | S `agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.ts`, `capsule/{agy-run-capsule,agy-mcp-config-materializer}.ts`, `stream/{agy-mcp-tool-call,agy-stream-event-converter,agy-transcript-step}.ts` | Modify | D-5 | |
 | S `api/websocket/user-action-requests.ts`, `api/websocket/index.ts`, `api/security/phone-permissions.ts` | Add (from 54), Modify, Modify | Route, phones | |
-| S `compositions/{build-studio-server,collaboration-composition}.ts` | Modify, as 54 | Build, notice slot, delete, `waitingRuns`, binding, feed start | |
-| S `run-history/services/agent-run-history-service.ts` | Modify, as 54 | D-8 | `waitingRuns` required; `NO_WAITING_RUNS` beside its type |
+| S `compositions/{build-studio-server,collaboration-composition}.ts` | Modify, as 54 | Build, notice slot, `waitingRuns`, binding, feed start; D-15: `runsPutAway` to the supervisor, `requests` out of `deletedRuns`, the closed runs to the feed | |
+| S `run-history/services/delegated-work-guard.ts` | Modify | D-15: tells the runs that were put away | `tree` also gives `subtreeOf` |
+| S `agent-execution/runtime/{process-run-supervisor-input,process-run-supervisor}.ts` | Modify | Hand `runsPutAway` to the guard | Required and checked like `receivedFiles`; the standalone application host passes a function that does nothing, since its runs can't ask |
+| S `remote-collaboration/inbound/closed-delegations.ts` | Modify | `onChange`, told after an entry comes or goes | |
+| S `run-history/services/agent-run-history-service.ts` | Modify, as 54 | D-8; D-15: the group archive uses `archiveStoredRun` | `waitingRuns` required; `NO_WAITING_RUNS` beside its type |
 | S `agent-collaboration/execution/task/delegated-agent-status.ts`, `agent-tools/delegated-agents/agent-status-contract.ts` | Modify | D-12 | The reader is a required argument, given in `build-studio-server.ts` |
 | S `agent-work-journal/rendering/platform/discovery-tool-converters.ts` | Modify | "Ask the user: ..." per action | |
 | W `types/userActionRequests.ts`, `types/node.ts`, `utils/nodeEndpoints.ts` | Add, Modify, Modify | Feed types, address | |
@@ -681,7 +720,7 @@ today: there only a card in the loaded part is shown. In both cases a message an
 | W `assets/icons/phone-icon-bundle.json` | Modify | `hand-raised-20-solid` | Written by `scripts/build-icon-bundle.mjs`; `buildIconBundle.spec.ts` compares it |
 | W `types/workspace/activeAgentWorkspaceTarget.ts`, `services/runSubmission/localUserSubmission.ts`, `stores/{activeContextStore,agentRunStore,agentTeamRunStore,agentOrgContextsStore,delegatedRunsStore}.ts`, `services/chat/chatLaunchService.ts` | Modify | D-9 | |
 | W `localization/messages/{en,zh-CN}/userActionRequest.ts` and their `index.ts` | Add, Modify | Words | |
-| `GLOSSARY.md`, `TEST-CATALOG.md`, `docs/design-cases.md`; server `docs/modules/{agent_tools,run_history,run_events,antigravity_cli_runtime}.md`, `docs/design/node_access_model.md`, `docs/features/remote_access.md`; web `docs/{agent_execution_architecture,workspace_layout,projects,remote_access}.md` | Modify | As in 54, for this design. `agent_tools.md` and `run_events.md:139` say what `get_agent_status` gives; `antigravity_cli_runtime.md:322` that a tool loaded up front does not come through `call_mcp_tool` | 54's Case 64 gets the next free number; Case 98 of this review is written |
+| `GLOSSARY.md`, `TEST-CATALOG.md`, `docs/design-cases.md`; server `docs/modules/{agent_tools,run_history,run_events,antigravity_cli_runtime}.md`, `docs/design/node_access_model.md`, `docs/features/remote_access.md`; web `docs/{agent_execution_architecture,workspace_layout,projects,remote_access}.md` | Modify | As in 54, for this design. `agent_tools.md` and `run_events.md:139` say what `get_agent_status` gives; `antigravity_cli_runtime.md:322` that a tool loaded up front does not come through `call_mcp_tool` | 54's Case 64 gets the next free number; Cases 98 and 100 of the reviews are written. `run_history.md`: Group Archive, Open user action requests. `agent_execution_architecture.md`: retired runs |
 | S `computers/computer-manager.ts`, `agent-collaboration/delegation/*`; W `services/nodeChangeFeed/nodeChangeFeed.ts`, `composables/{useComputerFocus,useEventMonitorFilePreview}.ts` | Keep | On the spines, unchanged | |
 | W `components/workspace/history/RunSectionHeader.vue`, `components/workspace/agent/AgentStatusDisplay.vue`, `components/runList/RunListRowActions.vue` | Keep | An earlier design changed them; the user's word took it back (DEC-012, DEC-015) | |
 
@@ -712,6 +751,8 @@ Server: contracts, owner, tool forms and WebSocket, composition. Web: utils, sto
 | `send(content, paths)`; the standalone sender's reading of the box | A message that is not the box's | `send(message)` |
 | Putting a draft back in `agentTeamRunStore` and `agentOrgContextsStore` | Further places of it | `failLocalSubmission` |
 | The poll timer in `useRunHistorySectionLoad` | Needed off screen too | `useRunHistoryPolling` |
+| `UserActionRequests.runDeleted`, and its call in `deletedRuns` | A second notice for one event | `runsPutAway`, told by the guard |
+| `lackedRunIds` and its rule in `runHistoryRetiredRuns` | An archived run no longer waits | Nothing (D-15) |
 
 ## Backward-Compatibility Rejection Log (Mandatory)
 
@@ -748,7 +789,9 @@ Steps 1 to 4 don't need the card's look.
   text form back, strictly, or shows it as text.
 - **A feed of its own.** One more socket per window for a handful of entries, against a second meaning in `/ws/run-status`.
 - **The whole list on each change.** Small, and never wrong after a lost frame.
-- **The request's content is not in C or D.** A mark shows no words, so nothing reads them there. The card has the call.
+- **The request's content is in C, for F, and not in D.** A mark shows no words, and the card has the call.
+- **Archive ends the request.** The other way, keeping the record and hiding it while the run is archived, needs the archive state of three catalogs in the feed and a new change notice from
+  each, for a return that the app does not offer. If archived runs can one day be brought back, the agent can ask again.
 
 ## Risks
 
@@ -761,10 +804,10 @@ Steps 1 to 4 don't need the card's look.
 | Where | Proves |
 | --- | --- |
 | P unit | Every refusal of AC-011 that is pure; lists as JSON text; the schema's examples |
-| Server unit | Owner: ask, replace, read, a message that waited, run released and back, delete, file not writable or unreadable (AC-007, 009, 010). Feed: Team, Org, nested delegation with a delegating member, closed Task, removed member. Exposure per kind of run; collision policy; the instructions' length; Antigravity's two forms and config; `get_agent_status` of an agent and a Team with each action, stopped too (AC-018); native listed names; an application's agent with its own tool of this name on the native runtime (searched, not listed), on Antigravity (not up front) and in `initialize` (no instructions); run history limit; phone permission |
+| Server unit | Owner: ask, replace, read, a message that waited, run released and back, put away, file not writable or unreadable (AC-007, 009, 010). Feed: Team, Org, nested delegation with a delegating member, closed Task, removed member, a Task closed and opened again by the delegating node. Guard: after a successful archive the run and all below it are told, after a delete the run alone, after a refusal or failure and on Stop nothing; with the real tree, owner and feed for an Agent, a group of Agent runs, a Team, and an Org with a unit that delegated to a stopped agent that waits. Exposure per kind of run; collision policy; the instructions' length; Antigravity's two forms and config; `get_agent_status` of an agent and a Team with each action, stopped too (AC-018); native listed names; an application's agent with its own tool of this name on the native runtime (searched, not listed), on Antigravity (not up front) and in `initialize` (no instructions); run history limit; phone permission |
 | Server live, gated | AC-012; ask, restart, answer on Codex, Claude and Gemini, from the cases in the evidence file |
 | Web unit | E both ways; names and missing answers; the mark's rule on each row; both stores; the four senders, with and without a draft: delivered, not sent, unknown, refused, each with what the chat shows; a refused or lost box message leaves the request open; a request asked while a message is on its way stays open; box with answers; titles; another node's run: a list of this node changes nothing, a waiting message closes it, its entries go; the feed: card in the loaded part, two pages back, a failed page, he scrolls first, the arrow |
-| Browser, built server | AC-001 to AC-010, AC-015 to AC-017, computer and paired phone size, two devices, restart; a refused answer; a chat with more than 100 rows after the request |
+| Browser, built server | AC-001 to AC-010, AC-015 to AC-017, computer and paired phone size, two devices, restart; `MSP-1016-10` unchanged, and the same archive for a Team with a waiting member and for a run whose stopped delegated agent waits, its chat open on the phone; a refused answer; a chat with more than 100 rows after the request |
 
 ## Design Walk (Mandatory)
 
@@ -783,7 +826,14 @@ Steps 1 to 4 don't need the card's look.
 | UC-005, he follows the hand; the agent went on for 150 rows after it asked | Fixed | The chat opened without the card: D-14 (AR-006) |
 | UC-005, the waiting run is the eighth of its agent; list closed; phone in a chat | Pass | D-8 |
 | UC-006, restart between ask and answer; a stopped agent answered | Pass | The answer starts the run; it is followed when published, before it reads |
-| UC-010, archive, delete, close Task, remove member, stop | Pass | Archived: the row goes, and strip and way back look only at listed runs |
+| UC-010, archive with the chat open on a second device: Agent, group, Team, Org, unit | Fixed | I had walked the row only. The request stayed in the feed, so the form stayed and could be sent: D-15 (CR-005) |
+| UC-010, archive while a stopped agent below waits, its chat open elsewhere | Fixed | It has no row afterwards, and its form stayed: the runs below are told too |
+| UC-010, delete of a run with a waiting agent below | Pass | That run gets its own row, with the hand |
+| UC-010, close the Task here, remove the member | Pass | The feed leaves it out; hands and form go |
+| UC-010, the delegating node closes the Task while the chat is open here | Fixed | The row went, the form stayed: the feed asks `ClosedDelegations` |
+| UC-010, stop; restart after a stop | Pass | The guard is not passed, the record stays |
+| UC-010, archive fails or is refused | Pass | Nothing is told |
+| UC-010, his answer and the archive at the same time | Pass | An answer makes the run live, and archive refuses a live run; the other way round the message arrives as any other |
 | UC-014 | Fixed | The card showed as closed there: DEC-016. A list of this node would have opened an answered card again, or emptied a half-filled one: D-13 (AR-003) |
 | UC-015, an agent, a Team's member, stopped, after a restart, answered | Fixed | The status said "idle" as for a finished agent, then only "waits"; the user asked for what it waits: D-12 |
 | UC-011, Studio, standalone host, native; an application's agent that lists the name without a tool | Fixed | The owner refuses an application's run. An application's own tool would have been listed or loaded up front: one fact in D-1 (AR-004) |

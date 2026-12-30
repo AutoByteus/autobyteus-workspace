@@ -197,3 +197,20 @@
 - DEC-019: the measurement with real models needs the user, since it uses his sign-ins; asked, not answered yet
 - Also: FU-001 names that a delegating agent can't read what an agent on another node asks
 - Next action: the user's answer to DEC-019
+
+### SR-015 — A run that is put away takes its request with it
+
+- Classification: Design Impact
+- Trigger: API-REV-001, API-F-001 (`MSP-1016-10`); CRR-003, CR-005, High: after an archive on the computer the row goes on both devices, and the form stays open on the phone
+- Reality check: one user puts a run away on one device while the other still shows its chat. A reason, no coincidence; AC-009 names it. Accepted
+- Cause: the design let only the row go, and its walk looked at rows. AC-009 says "the marks and the form"
+- Decided: archive ends the request, as delete does (DEC-021); one notice, from the guard that every archive and delete passes; the runs below an archived one too; the group
+  archive goes through that guard; the web's rule for "lacked, but waits" goes
+- Found in the walk by the same question: a Task closed by the node that delegated the run also left the form open here. The feed now asks that record
+- Changed: design D-15, DS-008, the lifecycle of C, UC-010's rows, boundaries, mapping, removals, tests, walk; UC-010 and REQ-011 say "form"; DEC-021; `docs/design-cases.md` Case 100.
+  AR-008 and AR-009 (Low, ARCH-REV-002) are written in
+- Intended behavior changed: No; UC-010 and REQ-011 now say what AC-009 said
+- Approval: Solution Designer within the direction; the user is told
+- Classification of the solution: unchanged, Large, High risk
+- Remaining gaps: DEC-019 waits for the user
+- Next action: architecture review of SR-015; then implementation, source review, and API/E2E with `MSP-1016-10` unchanged
