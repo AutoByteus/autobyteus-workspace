@@ -2,11 +2,17 @@
 
 ## Upstream Artifact Package
 
-Initial cycle IR-001 (`implementation-revision-record.md`). Requirements, investigation and decisions: `requirements-doc.md`, `investigation-notes.md`, `solution-revision-record.md` (SR-013). Implementation follows `design-spec.md` D-1–14, `evidence/tool-use-measurement.md` and the approved `ui-ux-spec.md` (request-user-action-1016, web-design e7851bae; reference revision d0e4c2ab). Independent architecture pass: `design-review-report.md`, `architecture-review-revision-record.md` ARCH-REV-002. No triggering rework, CRR, API-REV or DR.
+IR-002 after IR-001 (`implementation-revision-record.md`). Requirements, investigation and decisions: `requirements-doc.md`, `investigation-notes.md`, `solution-revision-record.md` (SR-013). Implementation follows `design-spec.md` D-1–14, `evidence/tool-use-measurement.md` and the approved `ui-ux-spec.md` (request-user-action-1016, web-design e7851bae; reference revision d0e4c2ab). Independent architecture pass: `design-review-report.md`, `architecture-review-revision-record.md` ARCH-REV-002. Trigger: Code Reviewer, implementation review round 1, `code-review-report.md` / `code-review-revision-record.md` CRR-001 (Fail, Local Fix, CR-001–004). API-REV and DR: N/A.
 
 ## Current Implementation Summary
 
 An automatically exposed platform tool asks for answers, a review or another action. Its result completes immediately. A shared parser defines what was asked. The node records it and publishes waiting IDs; the agent's chat holds the actual call. The user's reply is ordinary input. The node also reports the open request to a delegator. No new answer command, model prompt or application change. Source from 3569cbb876 was selected, not merged.
+
+**Local Fix IR-002.** No new requirement or design decision. Compare `4295d2fe09..e597300efe`:
+
+- CR-001 (UC-005 / REQ-010): `LeftSidebarStrip` excludes the selected agent only while `isWorkspacesActive` says a run is on screen. Selection and list membership stay separate.
+- CR-002 (D-9, D-14): filled two gaps in IR-001's coverage. It had not tested the four senders with `draft: null` or actual card placement. The new paging test exposed an additional defect: a scroll during the automatic read stopped card placement, but `restoreAnchor` still restored the position **before** the scroll. For an open request, `AgentConversationFeed` now measures the old rows after the read, before Vue inserts the page, then applies the same correction after rendering. No change to ordinary paging without a request.
+- CR-003: moved the `returnDraft` comment, documented the refusal owner and rejection behavior of `acknowledge`, and tidied the feed's import. CR-004: corrected `docs/modules/agent_tools_mcp_server.md` and `applications.md` in the server to describe automatic availability, conditional instructions and the application name exception.
 
 ## Routing Classification (Mandatory)
 
@@ -20,8 +26,8 @@ An automatically exposed platform tool asks for answers, a review or another act
 | 002 | Other action, Show, Done | request-user-action.ts checks listUsable; card → useComputerFocus / mobile navigation | Checked Show binding and peer exclusion; actual computer left to API |
 | 003 | Composer plus filled answers | userActionAnswersStore → filledIn / withAnswers → draftMessage / activeContextStore → existing agent, team, org and delegated senders | Partial answers tested, ReturnableDraft contains only original words and selections |
 | 004 | New request replaces prior one | UserActionRequests.ask serialized write → feed → userActionRequestsStore.applyMessage | Tested; failure to store does not replace |
-| 005 | Hand at own row or folded ancestor | UserActionRequestsFeed → waitingRunIds / useWaitingMarks → history, run list, projects, phone rows and buttons | Checked folding, older rows, exception for visible agent; full tree on devices pending |
-| 006 | Restart, reconnect, second window | atomic open-requests.json → load, feed.subscribe, NodeChangeFeed, useShownOpenRequest → AgentConversationFeed / useRequestInFeed | Reload and page seek tests; second node client and process restart pending |
+| 005 | Hand at own row or folded ancestor | UserActionRequestsFeed → waitingRunIds / useWaitingMarks → history, run list, projects, phone rows and buttons | Checked folding and older rows; IR-002 mounted strip exposes a waiting selection on Projects but omits it on its own chat. Full tree on devices pending |
+| 006 | Restart, reconnect, second window | atomic open-requests.json → load, feed.subscribe, NodeChangeFeed, useShownOpenRequest → AgentConversationFeed / useRequestInFeed | Reload, retry, two pages, top alignment, continued reading and latest arrow tested; second node client and process restart pending |
 | 007 | Invalid call refused, no card | parseUserActionRequest, requestUserAction, native and MCP result handlers, askedUserActionOf | Parser, file/computer rejection and successful-only rendering checked |
 | 008 | Writable agents get the platform tool | runtime-agent-tool-exposure, MCP registry + initialize, native listedToolNames, AGY capsule and converter | Checked availability and eager/wrapped shape, not live model behavior |
 | 009 | No unnecessary requests | measured tool description and 232-byte MCP instructions | Shipped texts; live use-rate test pending |
@@ -29,7 +35,7 @@ An automatically exposed platform tool asks for answers, a review or another act
 | 011 | Applications and system agents excluded | exposure boolean + adapter availability and applicationCollisionPolicy; readiness consumes reserved names | Same-name application routes to application; no change to applications |
 | 012 | Claude and Grok native questions off | existing backend gates untouched | Preserved; existing Claude/Grok unit suites passed |
 | 013 | Review files | reference validation → RequestCard file-path-action through ToolCallSegment and AIMessage; review field / Looks good | Event and change/back tested; viewer integration pending |
-| 014 | Peer chat | requestOpenInChat / pending tray, delegatedRunsStore; never a local feed entry | Tested inference, card shortcut omission and peer transport; two nodes pending |
+| 014 | Peer chat | requestOpenInChat / pending tray, delegatedRunsStore; never a local feed entry | Tested inference and card shortcut omission; IR-002 exercises the peer sender with a stubbed stream, including refusal; two nodes pending |
 | 015 | Status contains the request | DelegatedAgentStatus.withStatusDetails → openRequestOf, not ancestor membership | Checked for agent and Team members, independent of status |
 
 ## Key Files Or Areas
@@ -50,7 +56,7 @@ Feature; Duplicated Policy Or Coordination / Boundary Or Ownership Issue. **Refa
 
 ## Legacy / Compatibility Removal Check
 
-No compatibility branches or legacy old behavior retained in scope. Old static-name API and separate draft/mention send signatures removed. No new follow-ups. DESIGN.md revisited: no duplicate send or answer transport; wrappers read in one place; ID-only feed; card does not move the chat. Checked effective nonblank source lines (excluding tests and generated outputs): studio composition 500 → 499, feed 484 → 498, native factory 493 → 492, Org store 487 → 488, Team store 498 → 488. No growth above 500. The 221-line physical card controller is a single responsibility (control behavior); draft, presentation, answer protocol, keyboard viewport and scrolling live separately. No additional deviations.
+No compatibility branches or legacy old behavior retained in scope. Old static-name API and separate draft/mention send signatures removed. No new follow-ups. DESIGN.md revisited: no duplicate send or answer transport; wrappers read in one place; ID-only feed; card does not move the chat. Checked effective nonblank source lines (excluding tests and generated outputs): studio composition 500 → 499, feed 484 → 498 → 500, native factory 493 → 492, Org store 487 → 488, Team store 498 → 488. No growth above 500. The 221-line physical card controller is a single responsibility (control behavior); draft, presentation, answer protocol, keyboard viewport and scrolling live separately. No change to the design. IR-001 test omissions and the defect found by the new test are addressed above.
 
 ## Persisted Data Transition Check
 
@@ -61,6 +67,15 @@ Not Affected (new data only), as designed. New file only; no version or migratio
 Ticket worktree `codex/autobyteus-1016-request-user-action`. macOS 26.7.5, Node 22.23.1, pnpm 10.28.2, offline install and shared builds. Focused checks with isolated test data, no live provider calls, no user node. No base merge. Logs below use `B=autobyteus-server-ts`, `W=autobyteus-web`, `P=autobyteus-agent-presentation-contracts`.
 
 ## Test Impact Plan
+
+**IR-002 — before rework, 4295d2fe09.** CRR-001. Re-listed web-shell, agent-runs, teams, orgs, collaboration, remote-collaboration, streaming, conversation-view, run-list and user-action-requests. No renames or removals. Searched the strip/navigation and waiting owners, four sending stores, feed/positioning, submission/admissions and server feed across tests (111 spec/test code hits). Initial plan and cross-cutting groups still apply.
+
+| Group(s) | Disposition | Cases |
+|---|---|---|
+| web-shell | Add | Mount LeftSidebarStrip with a real selection retained across navigation. Reproduce CR-001 before correction. |
+| agent-runs, streaming, teams, orgs, collaboration | Needs Update | Actual sender specs (standalone through the bound-stream fixture): no draft, four outcomes, untouched box and pending state. Confirm request survives a failed box send. |
+| conversation-view | Needs Update | AgentConversationFeed: first placement, two earlier pages, reader input and latest arrow with a request open. While testing, reproduced a stale pending anchor during an automatic read: include its correction and neighboring history/touch checks; no changes to manual paging without a request. |
+| remote-collaboration, run-list, user-action-requests, all other initial groups and search hits | Still Valid | No change to interfaces, delivery policy, membership, server behavior, box, card or mobile. Keep existing retry, listing, strip navigation, stream, sender and box checks; recheck direct neighbors. |
 
 Before product changes, fedacb1883. Read both prototype probes: the first requires tools/list to offer request_user_action and the second opens /ws/user-action-requests. Neither name exists in production source (git grep request_user_action and route); no live/API probe in this role. The contract test failed on the missing export before implementation; it now passes.
 
@@ -93,9 +108,22 @@ Initial cross-package search: 176 candidate paths; direct send and fixture searc
 
 ### Group Evaluation
 
+IR-002: listed each selected group again after the test changes. Only the new strip spec changes a file count. No split, move or API changes needed.
+
+| Group | Files before → after | Still one feature? |
+|---|---|---|
+| web-shell | 62 → 63 | Yes. A mounted navigation strip and its accessible label belong next to the existing strip spec. |
+| agent-runs | 128 → 128 | Yes. The active target owns closing a request on a box send. |
+| streaming | 63 → 63 | Yes. The standalone agent spec drives the real send and its acknowledgement over a fake socket. |
+| teams | 84 → 84 | Yes. The working member sends through the Team root. |
+| orgs | 50 → 50 | Yes. The retained target sends through the Org stream. |
+| collaboration | 159 → 159 | Yes. The delegated peer target owns its distinct sender. |
+| conversation-view | 56 → 56 | Yes. The same scrolling surface owns positioning, paging and the arrow. |
+
+IR-001:
+
 | Group | Files before → after | Answer | Reason |
 |---|---|---|---|
-
 | autobyteus-runtime | 27 → 27 | Still one feature | Native list and fixture inputs stay with backend tests. |
 | claude-runtime | 62 → 62 | Still one feature | Same tool gate, new run exposure. |
 | antigravity-runtime | 63 → 63 | Still one feature | Capsule and transcript changes are AGY-specific. |
@@ -122,7 +150,9 @@ Initial cross-package search: 176 candidate paths; direct send and fixture searc
 
 ## Checks Run
 
-2026-12-30. M = macOS 26.7.5 arm64, Node 22.23.1, pnpm 10.28.2, worktree. WIP = fedacb1883 plus implementation as it was built before 8c1c3343e5. Each numbered file under `evidence/` has the command with exact test paths, counts and any failing case before correction. Full temporary console logs at `/tmp/ua1016.e1fh` on the implementation machine (b1–7, w1–8, bt/wt variants and the named gates); use committed excerpts after cleanup. Counts overlap on targeted reruns.
+2026-12-30. M = macOS 26.7.5 arm64, Node 22.23.1, pnpm 10.28.2, worktree. WIP = fedacb1883 plus implementation as it was built before 8c1c3343e5. Each numbered file under `evidence/` has the command with exact test paths, counts and any failing case before correction. Full temporary console logs at `/tmp/ua1016.e1fh` on the implementation machine (b1–7, w1–8, bt/wt variants and the named gates); use committed excerpts after cleanup. Counts overlap on targeted reruns. R2 = 4295d2fe09 with local changes committed as e597300efe. Full IR-002 logs under the same scratch path (`r2*`). No base refresh.
+
+IR-002 reuse: IR-001 checks of the contracts, runtime behavior, application route collision, request persistence/listing and delivery rules, card and phone presentation remain valid (only an import tidied on the server and comments changed in the sender implementation). Reran the affected strip, feed and send paths plus neighboring history, touch and stream checks. No change to GraphQL or shared packages. Rechecked whole-tree cheap gates and web guards. The new checks cover implementation boundaries, not all permutations with live transports.
 
 | ID | Command / steps | Commit | Env | Exercised | AC | Result | Evidence | Look for |
 |---|---|---|---|---|---|---|---|---|
@@ -141,6 +171,20 @@ Initial cross-package search: 176 candidate paths; direct send and fixture searc
 | IMP-13 | pnpm -C W typecheck and pnpm -C B typecheck | 1fba2a056c | M | production and fixture types | all | Pass | IMP-13.txt | zero production errors, baseline unchanged |
 | IMP-14 | B exec vitest run for native question gates, MCP session and scoped authority | 1fba2a056c | M | provider gating / immutable sessions | 13–14 | Pass | IMP-14.txt | 4 files / 47 tests passed |
 
+**IR-002 checks** (pre-commit sources as committed except where a failing baseline is noted):
+
+| ID | Command / steps | Commit | Env | Exercised | AC | Result | Evidence | Look for |
+|---|---|---|---|---|---|---|---|---|
+| IMP-15 | W test:nuxt strip, navigation and run list | 4295d2fe09 → R2 | M | CR-001, real strip and Pinia stores with simulated route | 8 | Fail → Pass | IMP-15.txt | “Workspaces” instead of “Workspaces · Needs you” before fix; 30 passed after |
+| IMP-16 | W test:nuxt agentStreamSendDelivery, activeContextStore, agentTeamRunStore, agentOrgRetainedRecovery, delegatedRunsStore | R2 | M | CR-002; real standalone stream with fake socket, three store senders with stubbed admissions | 5,6,16,17 | Pass | IMP-16.txt | 124 passed, including 16 no-draft outcomes and a failed box send leaving the answers open |
+| IMP-17 | W test:nuxt conversation feed, touch, monitor and earlier history | 4295d2fe09 → R2 | M | CR-002: seek, retry, placement once, wheel and arrow | 8 | Fail → Pass | IMP-17.txt | After correcting fixture identity, 900 instead of 710 on a late page; fixed, 56 passed |
+| IMP-18 | Vite + Chrome component actions, below | e597300efe | M | D-8 and D-14 | 8 | Pass | IMP-18.txt, IMP-18-badge.png, IMP-18-feed.png | 16px hand; card offset 0; row y=403 before and after prepend |
+| IMP-19 | W guard:web-boundary, guard:localization-boundary, audit:localization-literals and icons:check | R2 | M | Strip, feed, localization and icons | 8 | Pass | IMP-19.txt | zero unresolved findings; bundle current |
+| IMP-20 | W and B typecheck (one at a time, reduced thread pools and priority) | R2 / e597300efe | M | Production and test types | all | Pass | IMP-20.txt | zero production errors; test baselines unchanged, 84 and 711 |
+| IMP-21 | pnpm check:module-cycles --ticket, check:test-catalog, group listings, licensing, hygiene and scripts/check_secrets.sh | e597300efe | M | Clean ticket tree | all | Pass | IMP-21.txt | no new reciprocal pair, same six notes as IMP-10; 3800 files in 82 groups, no secrets found |
+
+CR-003/004 manual cross-check at e597300efe: `returnDraft` owns notice and restoration policy; `acknowledge` returns the refusal owner. Matched server references to `runtime-agent-tool-exposure.ts`, `agent-tools-mcp-instructions.ts` and `request-user-action-mcp-adapter-provider.ts`. See the commit diff; no behavior change in those sources. No design, API, permission or provider changes in IR-002.
+
 Earlier typecheck diagnostics fixed: the outgoing attachment array is readonly throughout submission; listUsable needs a run discriminant; AGY fixture now uses the wire name, web includes the extracted polling owner and migrated mobile, Team and mention-discovery fixtures. Test doubles updated, not production compatibility paths. No change to either baseline. The CI-like checks used an isolated HOME and a minimal environment; Nuxt warnings about duplicate imports are not new test failures.
 
 **Cycle dispositions (IMP-10).** First run caught the active store importing a composable that itself reads stores. Fixed: active owns the current open ID; only the monitor uses `useShownOpenRequest` to find that row. No reciprocal pair added at any depth. Six nonblocking scope changes reviewed:
@@ -153,6 +197,10 @@ Earlier typecheck diagnostics fixed: the outgoing attachment array is readonly t
 6. Web depth 3: adds the card components above those layers; the feed takes an open-request prop and does not import stores. Reviewed and retained.
 
 ## Frontend Rendered-Result Check
+
+IR-002 / IMP-18: revisited UXJ-005, UIS-007 and VIS-026. Isolated Vue/Vite and headless Chrome with the real strip, primary navigation composable, waiting marks, badge, request stores, conversation feed, user request segment and card. Real English catalog, icon bundle and Tailwind. A small harness supplies the route and selected target, list, workspace/shell boundaries and synthetic fixed-height history rows around the real card; no network to a node or external sites. Scope: component behavior, not a mounted application.
+
+Clicked Projects, delivered the request with the old selection retained, hovered Workspaces, returned to the agent, loaded two earlier pages and clicked the latest arrow. Repeated with real wheel input during page two. At 720×700 the 16px hand and white ring sit on the tree icon, the name and tooltip include “Needs you”, and the selected chat loses the badge. The card sits flush with the top of the feed, no cropped text or controls. The arrow reaches the bottom without dropping the card; the same line stayed at y=403 after the page arrived. Also checked keyboard focus and the badge at 720×540 (bottom at 432px). No further visual correction needed.
 
 Inspected the approved web-design specification and reference components alongside the composer, message rows, tool calls and side panels. IMP-08: local Vite build of the actual UserRequestSegment, RequestCard, notice, WaitingMark, card controller, stores, icon bundle, English messages and Tailwind stylesheet, rendered by headless Chrome via playwright-core. Fresh browser context at 640×620 and 375×620; temporary fixture supplies the active target / outcomes, localization lookup, phone detection and file, tab and computer boundaries. No desktop or node connections. Browser errors, overflow, incorrect emitted data and unexpected DOM states fail the fixture.
 
