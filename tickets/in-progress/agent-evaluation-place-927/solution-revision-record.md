@@ -567,3 +567,8 @@
 - State of the design: the main page and the tab Builder were accepted by him on single points (24 and 28 December); his final yes is missing. The design was shown to him again on 2026-12-30.
 - Impact of DEC-048 on the design: the sample questions stay, because the builder reads earlier conversations when asked. The look back on its own, with the page "What I found" in every improvement, does not come; the design's example conversations have to say so (Product Team, with the final approval).
 - Next: his yes, then the design's integration by the Product Team, then architecture for part 3.
+
+### SR-072: two changes to the page's design
+
+- Trigger: the user's look at `990fc206`, 2026-12-30 (DEC-051; REQ-026 changed). Sent to the Product Team's designer together with the effect of DEC-048 and the tools' real names.
+- Expected: two or three ways for the sentences on the real page, for him to choose. His final yes stays open.
