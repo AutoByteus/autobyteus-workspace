@@ -28,7 +28,7 @@ The server package says that it needs system level 4, because the image it was b
 
 - Does anything in the current server need level 4? I found nothing: the only difference is where Grok comes from (R-01).
 - The user's PC is for tests, with his standing permission, but his `AutoByteus` Linux stays stuck until the next release, and his files in `D:\AutoByteus` are not touched.
-- No release is part of this ticket. The effect comes with the next one.
+- One new beta is part of this ticket (REQ-009, REQ-010, the user's decision DEC-006), with the proof on his PC after it. No stable release.
 
 ## Next
 
@@ -37,3 +37,5 @@ Architecture review, then implementation. Route: see below.
 Route applied (2026-12-30): architectural risk High, so `/architecture_reviewer`.
 
 Second round (2026-12-30): SR-003 answers ARCH-REV-001 (AR-001 to AR-003 all accepted), again to `/architecture_reviewer`.
+
+SR-004 (2026-12-30): the user added the beta. Design and review stand; `/implementation_engineer`, who has the package now, was told.

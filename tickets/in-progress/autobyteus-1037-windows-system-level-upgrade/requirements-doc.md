@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-003`
+- Current solution revision ID: `SR-004`
 - Package identifier: `autobyteus-1037-windows-system-level-upgrade`
 - Request / ticket: autobyteus-1037 (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
 - Requirements owner: Solution Designer
 - Date: 2026-12-30
-- Approved by and reference: `Solution Designer within the direction (user informed)`: the user asked why the whole Linux must be replaced for a server update; the answer and the decision (no new Linux, no reinstall) were given to him in the conversation on 2026-12-30, with the measured proof
-- Exact approved baseline: this document at SR-001
+- Approved by and reference: `Solution Designer within the direction (user informed)`: the user asked why the whole Linux must be replaced for a server update; the answer and the decision (no new Linux, no reinstall) were given to him in the conversation on 2026-12-30, with the measured proof. `User` for the beta release (DEC-006), 2026-12-30
+- Exact approved baseline: this document at SR-004
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -32,6 +32,7 @@
 | UC-005 | Operational | A developer changes the image's system part, or makes the server need something new from it | The check and the release say what to do. A server package that existing Windows installations can't take is never published | The release stops before anything is offered to a desktop or a node | Changed | Any change of the system part raises the level for the image and for the package together | The image's level and the level the package needs are separate; the needed one can't go above what every Windows installation has | Supported Normal Scenario; Task |
 | UC-006 | User | A new Windows setup, a new container, or an installation already on level 4 | Runs and updates | As today | Passing through | Works | Same as current | - |
 | UC-007 | User, System | Any other failed or refused update on Windows (no network, no space, a new server that does not start) | The old version runs; the screen shows the reason | - | Passing through | `windowsServerManager.ts` `afterHealth`, `WindowsSetup.vue` | Same as current | - |
+| UC-008 | Operational | The change is validated and merged | One new beta with this change is released and checked -> the user's stuck PC updates its app and then its server | A failed release check: no tag until it is resolved. A refused or failed server update on the PC is a failure of this ticket, not of the PC | New | No release has the change | The user's PC runs the new app and the new server, with its data | Supported Normal Scenario; user, 2026-12-30 |
 
 ### Rejected Or Unclear Scenarios
 
@@ -45,14 +46,14 @@
 
 ### In Scope
 
-UC-001 to UC-005.
+UC-001 to UC-005 and UC-008.
 
 ### Out Of Scope
 
 - A way to replace the Linux of a Windows installation. It is needed when a server really needs a newer system part (FU-001 in [follow-ups.md](follow-ups.md)). Until it exists, UC-005 refuses such a release.
 - What the image contains, the Grok channels and the Switch (autobyteus-884).
 - The `autobyteus-docker upgrade` text on a Docker node's row and in the launcher: it is right for Docker.
-- A release. The change takes effect with the next one; when that is made is the user's decision.
+- A stable release, and any deployment.
 
 ### Non-Goals
 
@@ -82,6 +83,8 @@ A blocking finding cites a requirement, criterion or use case above. New product
 | REQ-006 | The level check fails when the package needs a level above the one every Windows installation has (3), and says that a way to replace the Linux on Windows must exist first | UC-005 | High | Wanted 3; FU-001 of autobyteus-845 | P-05 | Task |
 | REQ-007 | Before a release publishes a server package, that exact package has been started on a released image that provides only the needed level, for both architectures. If it does not run there, it is not published | UC-005 | High | Otherwise the needed level is only a claim, and a wrong one breaks nodes instead of refusing them | P-04 | Solution Designer |
 | REQ-008 | The documents say what each level means, when to raise which, and why | UC-005 | Medium | The earlier warning was written down and did not reach autobyteus-884 | - | Task |
+| REQ-009 | After the validation passed and the change is merged into `personal`, one new beta that contains it is released as `RELEASE.md` describes, and the published beta is checked. Its notes say that Windows installations and Docker nodes that were stuck on an older server update by themselves again | UC-008 | High | A stuck installation gets the fix only with a release | `RELEASE.md` | User |
+| REQ-010 | The published beta is proved on the user's own stuck PC, through the app's normal update | UC-008, UC-001, UC-002 | High | It is the installation the Task is about | P-01, P-02 | User |
 
 ## Acceptance Criteria
 
@@ -96,6 +99,8 @@ A blocking finding cites a requirement, criterion or use case above. New product
 | AC-007 | REQ-006 | UC-005 | The needed level is set to 4; or above the image's level; or is missing | The check fails and names the reason; for 4 it names Windows | - | Unit test |
 | AC-008 | REQ-007 | UC-005 | The package job of the server release, also build-only, for both architectures | The package runs on the released level 3 image and the job goes on | A package that needs more, or a server that does not start, fails the job before anything is signed or uploaded | The branch's build-only run; the script against a good, a refused and a broken package |
 | AC-009 | REQ-008 | UC-005 | Reading the server's Docker README, GLOSSARY, RELEASE and the Windows section of the packaging document | They say the same: what the image provides, what the package needs, when to raise which | No text still says that existing nodes need a new image for a level 4 release | Review |
+| AC-010 | REQ-009 | UC-008 | The change is merged and the release guide's checks pass | A new beta is published with all artifacts that `RELEASE.md` names; its server package descriptions say `systemLevel` 3 for both architectures; the run check passed for both in the release run | A failed check or job is handled as the guide says; the result names what is missing | Release report |
+| AC-011 | REQ-010, REQ-002, REQ-003 | UC-008 | The user's PC with its server still on 1.5.19-beta.2 and level 3; the app takes the published beta | After the app's start the server runs the beta too, in the same Linux (level still 3); its data folder, `/home/vncuser` and the agent runtimes' sign-ins are there as before; no failure screen | If the PC was reinstalled or already updated by then, AC-003 stands for it and the report says so | On the PC, once, with a listing of the folders before and after. Nothing on it is changed to help the update. If an app window has to be restarted, tell the user first |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -124,6 +129,7 @@ A blocking finding cites a requirement, criterion or use case above. New product
 | DEC-003 | Keep one number and lower it to 3 again? | No. The image did change, and a future server may really need it. One number can't say both, which is how this happened | Solution Designer | Decided |
 | DEC-004 | Does this change what the user decided for Grok (DEC-002 and DEC-012 of autobyteus-884)? | No. A node on an old image keeps Grok 1.x until the user presses Switch or takes a new image; updates don't change the channel. Only the refusal of the server update goes | Solution Designer | Decided |
 | DEC-005 | Build the replacement of the Linux now, for a later level? | No. No release needs it. The check refuses such a release until it exists, and the rehearsed way is recorded in FU-001 | Solution Designer | Decided |
+| DEC-006 | Release? | The Task asks for none. Without one, the user's PC stays on the old server, so I recommended a beta. The user: "Come on, of course, we need a new beta, very important." This approves one beta for this ticket. It approves no stable release | User | Decided |
 
 ## Traceability
 
@@ -136,6 +142,8 @@ A blocking finding cites a requirement, criterion or use case above. New product
 | REQ-005, REQ-006 | UC-005 | AC-006, AC-007 |
 | REQ-007 | UC-005 | AC-008 |
 | REQ-008 | UC-005 | AC-009 |
+| REQ-009 | UC-008 | AC-010 |
+| REQ-010 | UC-008 | AC-011 |
 
 ## Readiness Check
 
