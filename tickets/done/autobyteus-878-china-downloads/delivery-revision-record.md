@@ -47,3 +47,5 @@
 - Then (18:10 UTC): merged (`5760ed3e30`); website `v1.0.56` released and checked live; app beta `v1.5.22-beta.11`
   published (`DEL-03`). iOS failed in the runner's simulator; the user accepts a beta without an iOS build.
   Left: AC-004's file check, cleanup, `Delivery Completed`
+- 19:20 UTC: AC-004 passes on the real server (all 27 files equal to GitHub's) and the server's other services are as
+  right after the install (`DEL-02`). Left: cleanup, `Delivery Completed`

@@ -54,7 +54,7 @@ most commits on `personal` carry the same identity, so rewriting them would hide
 | --- | --- | --- | --- |
 | AC-001 to AC-003 | `CHN-02-*`, `CHN-03-*`, `WEB-01` | China: redirect to the mirror, same SHA-256; elsewhere and when the mirror is missing, off or removed: GitHub; website tests 345 and 151 pass | `Proven` |
 | AC-004 script, AC-005, AC-006, AC-014 | `IMP-05`, `CHN-02-new-release.log` | Script tests pass; new release published, oldest removed | `Proven` |
-| AC-004 real server | `DEL-02`; server listing | One 144 MB file whole over HTTPS, SHA-256 equal to GitHub's; the script publishes a file only after it matches | `Partly Proven`: all 27 files are checked when the copy is complete |
+| AC-004 real server | `DEL-02` | All 27 files of v1.5.19 to v1.5.21: SHA-256, size and name equal to GitHub's; all answer over HTTPS; one 144 MB file also downloaded whole | `Proven` |
 | AC-007 to AC-010, AC-013 | `WIN-02-installed-app.log`, `WIN-01` | 8 of 8 checks on Windows, 119 of 119 tests | `Proven` |
 | AC-013, sleep | `WIN-01` (jumping clock) | Not run on a PC | `Accepted Risk (DEC-007)` |
 | AC-011 | `DEL-02` | 0.68 MB/s with the first copy also running; SHA-256 equal; the user accepts the speed | `Proven` |
@@ -122,7 +122,8 @@ Recorded in "Final State".
 
 ## Final State
 
-State 2026-12-30 18:10 UTC. Both releases are out. Still open: the check of all 27 mirror files, then cleanup.
+State 2026-12-30 19:20 UTC. Both releases are out and all 27 mirror files are checked (`DEL-02`); the server's other
+services are as right after the install.
 
 **Merged.** `personal`: `5760ed3e30` (merge of the ticket); autobyteus-1016 landed after it (`00600a4839`). Secret gate
 pass on the outgoing commits.
@@ -153,5 +154,4 @@ the version's image; `:latest` and the latest stable release (`v1.5.21`) are unc
 - Speed from a home connection in mainland China (ASM-001).
 - The mirror path inside the packaged app: betas are not on the mirror, so it runs first with a stable release.
 - A PC that sleeps during a download (DEC-007).
-- All 27 mirror files on the real server (AC-004), until the copy is complete.
 - FU-878-03, a real Windows PC (the beta can be used), is due before the next stable release.

@@ -1,7 +1,7 @@
 # Handoff Summary: autobyteus-878
 
-State: **released** (2026-12-30): website `v1.0.56` and app beta `v1.5.22-beta.11`, without an iOS build. Mirror file
-check still open. Releases and runs: `release-deployment-report.md`, "Final State".
+State: **released** (2026-12-30): website `v1.0.56` and app beta `v1.5.22-beta.11`, without an iOS build. All 27
+mirror files checked. Releases and runs: `release-deployment-report.md`, "Final State".
 
 ## What this delivers
 
@@ -25,8 +25,6 @@ check still open. Releases and runs: `release-deployment-report.md`, "Final Stat
 
 ## Still open
 
-- The first copy finishes after the releases; then all 27 files are checked against GitHub's sizes and SHA-256.
-  A file that has not arrived comes from GitHub.
 - iOS: six UI tests failed in the runner's simulator, so this beta has no TestFlight build. No iOS file changed; the
   user accepts it.
 

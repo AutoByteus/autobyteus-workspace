@@ -80,3 +80,18 @@ His answer: "Of course, RELISA. There's no question about it. Release immediatel
 So the merge and the releases do not wait for DEC-006's "all files of the newest three releases"
 (AC-004, real server). That check is still done, when the copy is complete, before this ticket
 is reported as delivered.
+
+== AC-004  All files of the newest three releases on the real server: PASS, 2026-12-30 19:16 UTC
+The copy was complete at the 19:14 poll (27 files); the service ended with Result=success, no
+failure line since it started; the timer is active and enabled.
+Expected list made again from GitHub's releases with the script's own selection: v1.5.21, v1.5.20
+and v1.5.19, 9 files each, 27 files, 13,539,087,311 bytes (no beta, no draft).
+  SHA-256, size and name of every file in the published folder, computed on the server: all 27
+  equal to GitHub's; no other file there.
+  HEAD over HTTPS from the delivery Mac: all 27 answer 200 with GitHub's size.
+  Outside the published folder: only state.json, the script's record. No unfinished pieces.
+  Disk: 22 GB used, 54 GB free.
+
+== The comparison probe again after the copy: PASS
+Same output as right after the install. Against before the install, only the differences listed
+under AC-012 (with the process count counted by the one-line form).
