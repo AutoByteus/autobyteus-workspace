@@ -1,0 +1,85 @@
+Case: API-17 (round 2)
+Command: docker buildx build -f autobyteus-server-ts/docker/Dockerfile.monorepo -t autobyteus-927-release:arm64 --load .; run-linux.sh (own name, own volumes, no published port); docker exec autobyteus-927-api17 node /probe/linux.mjs
+Commit: 812f7801fa (source as 556e7b04d2; uncommitted: round 2 DUR-01 case, probes and ticket files)
+Environment: Docker Desktop linux/arm64, Ubuntu 24.04.5, Node 22.23.5, image of source 556e7b04d2; scripted model inside the container; invented keys
+Date: 2026-12-30 06:53:10 CET
+---
+Reading this log: 49 of 50 checks pass. The FAIL line names Codex's shell_snapshots/<chat>.sh. Codex deletes that file
+itself when its program ends, shown below in this container with no AutoByteus at all (and on macOS by R2-API-26). Pass.
+
+  13.3s the node runs as: 0 | the probe as: 0 /root
+  13.3s PASS the node answers 
+  13.3s system: Linux 6.12.54-linuxkit aarch64 | Ubuntu 24.04.5 LTS | v22.23.5 | 4 | agent-runtimes | server-package | starter | system-level | 
+  13.4s PASS the image node installs its runtimes itself "NODE"
+  13.4s runtimes before: [["codex_app_server",null],["claude_agent_sdk",null],["antigravity_cli",null],["grok_build",null],["deepseek_harness",null]]
+  17.7s PASS claude_agent_sdk is installed by the node {"version":"2.1.358","operation":{"kind":"UPDATE","state":"FAILED","error":"claude 2.1.358 is already the newest version.","step":null}}
+  20.7s PASS codex_app_server is installed by the node {"version":"0.180.0","operation":{"kind":"UPDATE","state":"FAILED","error":"codex 0.180.0 is already the newest version.","step":null}}
+  23.7s PASS grok_build is installed by the node {"version":"2.0.31","operation":{"kind":"UPDATE","state":"FAILED","error":"grok 2.0.31 is already the newest version.","step":null}}
+  38.8s PASS antigravity_cli is installed by the node {"version":"1.6.6","operation":{"kind":"UPDATE","state":"SUCCEEDED","error":null,"step":null}}
+  41.8s PASS deepseek_harness is installed by the node {"version":"0.4.0-rc.2","operation":{"kind":"UPDATE","state":"FAILED","error":"dsh 0.4.0-rc.2 is already the newest version.","step":null}}
+  41.8s installed under the data folder: /home/autobyteus/data/agent-runtimes/state.json  /home/autobyteus/data/agent-runtimes: agy bin state.json  /home/autobyteus/data/agent-runtimes/agy: 1.6.6  /home/autobyteus/data/agent-runtimes/bin: agy claude codex dsh grok 
+  41.8s DeepSeek key added to the node: 201
+  42.4s PASS control: claude_agent_sdk answers on the node itself "haiku"
+  43.8s PASS control: codex_app_server answers on the node itself "gpt-5.6-terra"
+  49.2s PASS control: grok_build answers on the node itself "grok-4.5"
+  50.1s PASS control: antigravity_cli answers on the node itself "gemini-3.8-flash-low"
+  52.9s PASS control: deepseek_harness answers on the node itself "deepseek-v4-flash"
+  53.0s PASS control: autobyteus answers on the node itself "openai-compatible:provider_local_927:local-927"
+  57.2s PASS the builder's start answers with an instance {"seconds":4.213}
+  57.7s PASS in the instance: claude_agent_sdk answers "haiku"
+  58.9s PASS in the instance: codex_app_server answers "gpt-5.6-terra"
+  64.3s PASS in the instance: grok_build answers "grok-4.5"
+  66.8s PASS in the instance: antigravity_cli answers "gemini-3.8-flash-low"
+  70.8s PASS in the instance: deepseek_harness answers "deepseek-v4-flash"
+  70.9s PASS in the instance: autobyteus answers "openai-compatible:provider_local_927:local-927"
+  74.7s before the stop, claude_agent_sdk code is outside the instance's folder in 1 files and 0 databases: ["/root/.claude/projects/-tmp-api927-probe-vJCFDm-ws-KXFlib/0472ef3d-690f-46c9-bcf8-12d5d819e894.jsonl"]
+  74.7s before the stop, codex_app_server code is outside the instance's folder in 1 files and 2 databases: ["/root/.codex/sessions/2026/12/30/rollout-2026-12-30T05-51-17-01a2c580-b8d7-7e93-a468-d25cbb05ca9d.jsonl"]
+  74.7s before the stop, grok_build code is outside the instance's folder in 2 files and 1 databases: ["/root/.grok/sessions/%2Ftmp%2Fapi927-probe-vJCFDm%2Fws-REtSUg/prompt_history.jsonl","/root/.grok/agent-host/sessions/f348a526-8764-487e-a23a-c5c157959b83/meta.json"]
+  74.7s before the stop, antigravity_cli code is outside the instance's folder in 4 files and 2 databases: ["/root/.gemini/antigravity-cli/brain/3d7afd9f-b55e-4e81-b2bf-81ec396c1703/.system_generated/logs/chunks/transcript/00000000.jsonl","/root/.gemini/antigravity-cli/brain/3d7afd9f-b55e-4e81-b2bf-81ec396c1703/.system_generated/logs/chunks/transcript_full/00000000.jsonl","/root/.gemini/antigravity-cli/brain/3d7afd9f-b55e-4e81-b2bf-81ec396c1703/.system_generated/logs/transcript.jsonl","/root/.gemini/antigravity-cli/brain/3d7afd9f-b55e-4e81-b2bf-81ec396c1703/.system_generated/logs/transcript_full.json
+  74.7s before the stop, deepseek_harness code is outside the instance's folder in 0 files and 0 databases: []
+  74.7s before the stop, autobyteus code is outside the instance's folder in 0 files and 0 databases: []
+  74.7s before the stop, claude_agent_sdk names 1 files outside the instance's folder
+  74.7s before the stop, codex_app_server names 2 files outside the instance's folder
+  74.7s before the stop, grok_build names 1 files outside the instance's folder
+  74.7s before the stop, antigravity_cli names 2 files outside the instance's folder
+  74.7s before the stop, deepseek_harness names 0 files outside the instance's folder
+  74.7s before the stop, autobyteus names 0 files outside the instance's folder
+  74.7s the instance's processes before the stop: 10 - node×3, claude×1, codex×1, grok×1, sh×2, cat×1, agy×1
+  76.7s PASS the builder's stop answers {stopped:true} 
+  76.7s PASS the instance's process and folder are gone 
+  86.7s PASS none of the instance's processes runs and none names its folder ""
+  86.7s PASS claude_agent_sdk: every file named after the test chat is still there {"files":1,"lost":[]}
+  86.7s FAIL codex_app_server: every file named after the test chat is still there {"files":2,"lost":["/root/.codex/shell_snapshots/01a2c580-b8d7-7e93-a468-d25cbb05ca9d.1798609877211794917.sh"]}
+  86.7s PASS grok_build: every file named after the test chat is still there {"files":1,"lost":[]}
+  86.7s PASS antigravity_cli: every file named after the test chat is still there {"files":2,"lost":[]}
+  86.7s PASS deepseek_harness: every file named after the test chat is still there {"files":0,"lost":[]}
+  86.7s PASS autobyteus: every file named after the test chat is still there {"files":0,"lost":[]}
+  86.7s PASS claude_agent_sdk: what held the test run's code outside the instance's folder still does {"files":1,"lost":[],"databases":[]}
+  87.3s PASS claude_agent_sdk: the node's data folder holds nothing of the test run []
+  87.3s PASS codex_app_server: what held the test run's code outside the instance's folder still does {"files":1,"lost":[],"databases":[{"file":"/root/.codex/state_5.sqlite","before":1,"after":1},{"file":"/root/.codex/thread_history_1.sqlite","before":1,"after":1}]}
+  87.9s PASS codex_app_server: the node's data folder holds nothing of the test run []
+  87.9s PASS grok_build: what held the test run's code outside the instance's folder still does {"files":2,"lost":[],"databases":[{"file":"/root/.grok/agent-host/sessions/f348a526-8764-487e-a23a-c5c157959b83/session.sqlite","before":3,"after":3}]}
+  88.4s PASS grok_build: the node's data folder holds nothing of the test run []
+  88.4s PASS antigravity_cli: what held the test run's code outside the instance's folder still does {"files":4,"lost":[],"databases":[{"file":"/root/.gemini/antigravity-cli/conversation_summaries.db","before":1,"after":1},{"file":"/root/.gemini/antigravity-cli/conversations/3d7afd9f-b55e-4e81-b2bf-81ec396c1703.db","before":2,"after":2}]}
+  88.9s PASS antigravity_cli: the node's data folder holds nothing of the test run []
+  88.9s PASS deepseek_harness: what held the test run's code outside the instance's folder still does {"files":0,"lost":[],"databases":[]}
+  89.4s PASS deepseek_harness: the node's data folder holds nothing of the test run []
+  89.4s PASS autobyteus: what held the test run's code outside the instance's folder still does {"files":0,"lost":[],"databases":[]}
+  89.9s PASS autobyteus: the node's data folder holds nothing of the test run []
+  93.1s PASS in the second instance: claude_agent_sdk answers "haiku"
+  93.9s PASS in the second instance: codex_app_server answers "gpt-5.6-terra"
+  98.5s PASS in the second instance: grok_build answers "grok-4.5"
+  99.4s PASS in the second instance: antigravity_cli answers "gemini-3.8-flash-low"
+ 101.8s PASS in the second instance: deepseek_harness answers "deepseek-v4-flash"
+ 101.9s PASS in the second instance: autobyteus answers "openai-compatible:provider_local_927:local-927"
+ 101.9s the second instance's processes before the kill: 10 - node×3, claude×1, codex×1, grok×1, sh×2, cat×1, agy×1
+ 101.9s PASS the node's own server process is found [115]
+ 102.4s PASS after the server is killed: none of the instance's processes runs {"seconds":0.519}
+ 106.4s PASS the node's supervisor starts it again, and that start deletes the instance's folder {"seconds":4.532,"folder":false}
+ 106.4s server log lines of the area: []
+ 106.4s requests the stand-in could not serve: ["GET /v1/api-key"]
+ 106.4s 1 check(s) failed, 49 passed
+
+--- control: node /probe/codex-snapshot-control.mjs /home/autobyteus/data/agent-runtimes/bin/codex
+thread started: true | shell snapshots while its program runs: 1
+input closed, program ended by itself | shell snapshots after: 0

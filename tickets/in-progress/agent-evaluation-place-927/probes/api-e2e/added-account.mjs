@@ -2,7 +2,8 @@
 // Accounts are added with the product's own RuntimeAccounts on the test node's data, then chosen through the node's API.
 // Codex: the default account is signed out; the added one has a link to this computer's sign-in. Antigravity: the added
 // account has a copy of the token (TESTING.md). Claude and Grok: the default stays signed in and the added account has
-// no sign-in, so only the added one can answer "not signed in". Chats must appear in the added folders and go at the stop.
+// no sign-in, so only the added one can answer "not signed in". Chats must appear in the added folders, and the removal of
+// the instance leaves them there (AC-012, DEC-040).
 //   node added-account.mjs
 import fs from "node:fs";
 import os from "node:os";
@@ -11,7 +12,7 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { startFakeModel } from "../implementation/fake-model.mjs";
-import { alive, BUILDER_TOOLS, check, instanceOf, makeRoot, say, SERVER_DIR, startNode, tally, until, writeAgent } from "./harness.mjs";
+import { alive, BUILDER_TOOLS, check, instanceOf, makeRoot, naming, programsOf, say, SERVER_DIR, sleep, startNode, stillRunning, tally, treeOf, until, writeAgent } from "./harness.mjs";
 
 const root = makeRoot("accounts");
 const HOME = os.homedir();
@@ -106,8 +107,16 @@ try {
   check("the chats are kept in the added accounts' folders", Boolean(codex.chatId && agy.chatId) && places.codex().length > 0 && places.agy().length > 0, { codex: places.codex().length, antigravity: places.agy().length });
   check("and not in the default accounts' folders", usual().length === 0, usual().map((f) => f.replace(HOME, "~")));
 
+  // The vendors' own marks of a running program go when it ends; they are no part of a chat.
+  const chatFiles = [...places.codex(), ...places.agy()].filter((f) => !/\/presence\/|\.lock$|-(wal|shm)$/.test(f));
+  const tree = treeOf(instance.pid);
+  say("the instance's processes before the stop:", tree.length, "-", programsOf(tree));
   check("the instance stops", (await order(`STOP ${instance.answer.instanceId}`)) === '{"stopped":true}' && !alive(instance.pid));
-  check("after the stop the chats are gone from the added accounts' folders", places.codex().length === 0 && places.agy().length === 0, { codex: places.codex(), antigravity: places.agy() });
+  await sleep(10_000);
+  check("after the stop no process of the instance runs, none names its folder, and the folder is gone",
+    stillRunning(tree).length === 0 && naming(instance.folder).length === 0 && !fs.existsSync(instance.folder), programsOf(stillRunning(tree)));
+  check("after the stop the chats are still in the added accounts' folders", chatFiles.length >= 2 && chatFiles.every((f) => fs.existsSync(f)),
+    { files: chatFiles.length, lost: chatFiles.filter((f) => !fs.existsSync(f)).map((f) => f.replace(root.T, "<run>")) });
   check("the sign-in in the added folders is still there", fs.existsSync(path.join(folderOf("codex_app_server"), "auth.json")) && fs.existsSync(path.join(agyOwn, "antigravity-oauth-token")));
   check("the user's CLI settings files are unchanged", JSON.stringify(configFiles.map(sha)) === JSON.stringify(before), configFiles.map((f, i) => [f.replace(HOME, "~"), before[i], sha(f)]));
 } catch (error) {

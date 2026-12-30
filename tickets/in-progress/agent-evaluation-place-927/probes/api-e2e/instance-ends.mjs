@@ -3,13 +3,14 @@
 //   node instance-ends.mjs
 import path from "node:path";
 import { startFakeModel } from "../implementation/fake-model.mjs";
-import { alive, BUILDER_TOOLS, check, instanceFolders, instanceOf, makeRoot, say, startNode, tally, until, writeAgent } from "./harness.mjs";
+import { alive, BUILDER_TOOLS, check, instanceFolders, instanceOf, makeRoot, naming, programsOf, say, startNode, stillRunning, tally, treeOf, until, writeAgent } from "./harness.mjs";
 
 const root = makeRoot("ends");
 const KEY = "invented-" + Math.random().toString(36).slice(2);
 const model = await startFakeModel(new Set([KEY]));
 let node;
 const started = [];
+const trees = [];
 try {
   node = await startNode(root);
   await node.gql("mutation($i:CustomProviderInputObject!){createCustomProvider(input:$i){__typename}}", { i: { name: "Stand-in", baseUrl: `http://127.0.0.1:${model.port}/v1`, apiKey: KEY } });
@@ -27,6 +28,7 @@ try {
   const start = async () => {
     const instance = instanceOf(JSON.parse(await order(`START ${tested}`)), root.T);
     started.push(instance);
+    trees.push(treeOf(instance.pid));
     return instance;
   };
 
@@ -41,7 +43,8 @@ try {
   const second = await start();
   check("the same conversation starts another one", alive(second.pid) && second.pid !== first.pid && instanceFolders(root.tmp).length === 1);
   check("and stops it", (await order(`STOP ${second.answer.instanceId}`)) === '{"stopped":true}');
-  check("nothing is left", started.every((i) => !alive(i.pid)) && instanceFolders(root.tmp).length === 0, instanceFolders(root.tmp));
+  const left = stillRunning(trees.flat());
+  check("nothing is left: no folder, no process of either instance, none naming a folder", left.length === 0 && instanceFolders(root.tmp).length === 0 && started.every((i) => !alive(i.pid) && naming(i.folder).length === 0), { folders: instanceFolders(root.tmp), seen: programsOf(trees.flat()), left: programsOf(left) });
 } catch (error) {
   check("probe ran to its end", false, String(error?.stack ?? error));
 } finally {

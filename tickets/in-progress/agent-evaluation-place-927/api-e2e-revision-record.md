@@ -36,3 +36,35 @@ None.
 - Remaining risks, blocked evidence, or untested scope: a real provider accepting a copied key (DEC-037); Windows app,
   WSL kernel, x64 (DEC-038); a second signed-in Grok or added Claude account (only the user can check); the pre-existing
   force-quit limit (FU-004); CR-001, CR-002, CR-003 open.
+
+### API-REV-002 — the removal that deletes nothing in the runtimes' folders
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md`, round 3 (CRR-003, Pass, 10/10).
+- Triggering finding or case IDs: AC-012 changed (DEC-040), AC-013 names a limit (DEC-039), CR-001; the reviewer's three
+  untested points.
+- Related upstream revision IDs: SR-054, ARCH-REV-006, IR-002, IR-003, CRR-002, CRR-003.
+- Why this was recorded: validation of the changed source (`556e7b04d2`).
+- Coverage decisions or durable test paths changed: `evaluation-instance-lifecycle.e2e.test.ts` gains EVI-5 (API-24; 5
+  tests now). Probes: `long-output.mjs` became `chats-stay.mjs`; `team-and-chats.mjs` removed; three probes expect the
+  chats to stay; removal checks look at the whole process tree; `codex-snapshot-control.mjs` added.
+- Cases added, changed, removed, or rechecked: added API-23 to API-26; removed API-22 (its expectation was dropped by
+  DEC-040); rerun API-04, API-07, API-10, API-13, API-14, API-15, API-17, API-21, DUR-01/API-19; the rest reused with the
+  reason in the report's Cases.
+- Commands, environment, fixture, or broader-validation delta: desktop app and Linux release image rebuilt from the new
+  source; kill of the app's server with real vendor runtimes, on macOS and in the Linux container, new.
+
+#### Prior Failure Resolution
+
+| Failure | Prior Result | Now | Evidence |
+| --- | --- | --- | --- |
+| API-22 (AC-012): Grok's long command output stayed in the user's home | Fail | No longer a failure: the requirement changed (DEC-040), the outputs and chats are meant to stay; API-23 passes | `evidence/R2-API-23-25-chats-stay-after-stop-and-kill.log` |
+
+- Canonical artifacts and sections updated: investigation (section "Round 2"), execution coverage report, test progress
+  log.
+- Prior result and confidence: `Fail`, 91%.
+- Current result and confidence: `Pass`, 96%.
+- New or remaining failure IDs: none.
+- Recommended owner: none; code reviewer for the test-code review.
+- Remaining risks, blocked evidence, or untested scope: a real provider accepting a copied key (DEC-037); Windows app,
+  WSL kernel, x64 (DEC-038); a second signed-in Grok or added Claude account (only the user can check); the pre-existing
+  force-quit limit (DEC-039, FU-004).

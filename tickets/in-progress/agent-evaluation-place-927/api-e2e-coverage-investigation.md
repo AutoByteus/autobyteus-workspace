@@ -271,3 +271,89 @@ file the vendor names itself. It needs the rule the fix chooses, so it is not wr
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: —
 - Notes: load on this Mac is 35 on 10 cores; one heavy run at a time, the load recorded with timing results.
+
+## Round 2 (source `556e7b04d2`, HEAD `976533fa2d`; trigger CRR-003)
+
+What changed for validation: the user decided the app deletes nothing in the runtimes' own folders (DEC-040, AC-012
+changed); a force quit is a named limit of AC-013 (DEC-039); the refusal `EVALUATION_INSTANCE_UNAVAILABLE` says why
+(CR-001). Source diff `6d5ade92b9..556e7b04d2`: the chat removal is deleted, `remove()` ends the process and deletes the
+folder, `instance.json` holds `{pid}`, the refusal and the stop tool's texts changed, one unused field left model access.
+
+### Independent group pick (made before opening the round 2 handoff)
+
+| Group | Reason |
+| --- | --- |
+| `evaluation-instances` | every changed behavior |
+| `server-lifecycle` | the composition lost a dependency; runs at every Studio start |
+| `agent-tools`, `mcp-and-tool-lists` | only texts of a tool description and a refusal changed |
+| `others` | always |
+
+
+The implementation handoff's Test Impact Plan, read after the pick, names the same groups. No group in only one pick.
+
+### Prior failure
+
+| Case | Round 1 | Now |
+| --- | --- | --- |
+| API-22 | Fail: Grok's long command output stayed in `~/.grok` after the removal | **Removed from the plan.** Its expectation (nothing of a test stays in the user's home) is no longer a requirement: DEC-040 and the changed AC-012 say the chats stay. Replaced by API-23, which expects the opposite |
+
+### Plan per case
+
+Reuse follows `reusing-test-results.md`: a result holds when the source changes since do not reach the code it exercises.
+
+| Case | Round 2 | Why |
+| --- | --- | --- |
+| API-01, API-02, API-03 | Reused (IMP-25, IMP-27) | run on `556e7b04d2`; shutdown source unchanged |
+| API-04 static (typecheck, module cycles, catalog, architecture) | Rerun | cheap; the reviewer asks for the project's typecheck after my test change |
+| API-05 Linux built server | Through API-17 | the joined run on the new code (IMP-29) was Mac only, and the removal changed |
+| API-06 ungated server e2e | Reused (round 1) | the diff removes one dependency from the composition and changes two texts; no other test names the tools (searched `tests/`); server start is exercised by IMP-29/30 and the reruns here |
+| API-07, API-13 (limit, team stop, delete) | Rerun | every case ends in a removal |
+| API-08, API-09 (keys copied, missing login) | Reused (round 1) | the model-access diff removes only the returned `antigravityHome`, which only the chat removal read; the instance's environment is built as before |
+| API-10 (added account) | Rerun | the changed branch is the added Antigravity account; chats in added folders must now stay |
+| API-11 (team, four vendors) | Reused for start, run and delegation; its removal part is replaced by API-23 | start and run source unchanged |
+| API-12 (builder on each runtime) | Reused (round 1) | only the text of a tool description and a refusal changed; API-14 runs a real Claude builder on the new texts |
+| API-14, API-15 (built app) | Rerun on a rebuilt app, force quit included | removal at stop, quit and next start changed |
+| API-16 (60 idle minutes) | Reused (round 1) | the idle trigger and `newestChange` are unchanged; what runs after the trigger is the removal API-07/13 rerun |
+| API-17 (Linux release image) | Rerun on a new image | removal changed; no Linux run of the new code exists |
+| API-18 (WSL image layer) | Reused (round 1) | the layer differs in how programs are launched, and that source is unchanged; the removed code was platform-independent |
+| API-19, DUR-01 | Reused (IMP-30: 4/4 on the built server) until DUR-01 changes; then run whole | |
+| API-20 | Reused (IMP-11) | start and run path unchanged |
+| API-21 (instance ends by itself) | Rerun | removal |
+
+### New cases
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| API-23 | UC-002, UC-014; AC-012, AC-023, DEC-040 | Passed | tested agents on Claude, Antigravity, Grok and Codex write a chat and a long output; after the stop it is all still there, the instance's folder is gone and none of its processes is left | Temporary Probe | built server, this Mac's sign-ins (Codex: real program, scripted model, test `CODEX_HOME`); snapshot of the run's own vendor files and of the instance's process tree before the stop; compare after | the new AC-012 against the real runtimes; no vendor program has run on the new code |
+| API-24 | UC-007; REQ-013, CR-001 | Passed | on a node that takes its models from another node's relay, the start is refused with that reason and nothing is left | Durable | DUR-01 case EVI-5: built server started with `AUTOBYTEUS_PROVIDER_RELAY_PEER`, builder on a custom provider (stays direct) calls the tool | the reason was seen with a faked `isRelayed` only; nothing covers that the composition passes the node's setting |
+| API-25 | UC-009; AC-013, AC-023, DEC-040 | Passed | the app's server is killed while vendor agents in an instance are in the middle of a command: no process of the instance goes on, the next start deletes the folder, the chats stay | Temporary Probe | same probe as API-23, second instance: each tested agent runs a long `sleep`; `kill -9` of the node's server; watch the instance's process tree; start the node again | since round 1 only a stand-in model has run when the server was killed; an instance's vendor programs were never counted |
+| API-26 | UC-002; AC-012 ("as after a normal chat") | Passed | what Codex and Grok do to their own files when their program ends, with no evaluation instance anywhere | Temporary Probe | `CONTROL=1 chats-stay.mjs grok_build,codex_app_server`: the same runs on the node itself, ended by the app's normal quit, then by a kill; in Linux, `codex-snapshot-control.mjs`: Codex's app-server alone | added when API-23 and API-25 found some of the two runtimes' own files gone or rewritten: it has to be known whether the app or the runtime does that |
+
+| Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts | Result | For `Drop` |
+| --- | --- | --- | --- | --- | --- | --- |
+| API-23 | the builder tests agents on the vendor runtimes; they work and write their chats; the builder stops the instance | the builder at the end of every test (UC-014) | none | builder scripted; Codex's model scripted | Passed | |
+| API-24 | an agent on a node inside a computer is asked to improve an agent and calls the start tool | a user who keeps agents in a computer With AutoByteus | none | the relay peer is a node ID nobody answers to: the refusal comes before anything reaches it; no pairing is made | Passed | |
+| API-25 | while the builder's tests run, the app's server dies (a crash, the system ending it, a forced stop), then the app is started again | any user during a test; AC-013 names it | none beyond the crash | `kill -9` of the node's server stands for the crash; the tested agents' command is `sleep` | Passed | |
+| API-26 | a user chats with a Codex or Grok agent, then quits the app, or the app dies; then starts it again | any user of these runtimes | none | the same scripted or prompted commands as API-23 and API-25 | Passed | |
+| API-22 | (round 1) | | | | Drop | expects a behaviour DEC-040 removed |
+
+Durable coverage this round: DUR-01 gains EVI-5 (API-24) and its file header names it; the catalog line needs no change.
+
+Probe changes for the new AC-012: `long-output.mjs` becomes `chats-stay.mjs` (API-23, API-25); `team-and-chats.mjs` is
+removed, because what it still asserted is that chats go (its start and delegation results, API-11, are in round 1's
+evidence at `f737505770`); `added-account.mjs`, `journey.mjs` and `linux.mjs` expect the chats to stay. Every probe that
+checks a removal looks at the instance's whole process tree, not only its server.
+No durable guard for "vendor folders untouched": the app has no code left that reaches them, and without a vendor
+runtime a test would plant files that no code names, so it could not fail.
+
+Sign-ins and leftovers: API-23, API-25 and API-10 use this Mac's vendor folders, and their test chats now stay by design. After
+the proof I remove the chats of my own runs by exact ID with the removal code of `6d5ade92b9`, saved outside the
+repository, and the project folders named after my run folders. Vendor databases and logs are not edited.
+
+### Group evaluation (round 2)
+
+| Group | Test Files Now | Answer | Reason | The Plan's Answer | Where They Differ |
+| --- | --- | --- | --- | --- | --- |
+| `evaluation-instances` | 6 unit, 1 e2e | One feature | the removal test of the chats went with that code; what is left is about an instance: its tools, who may start and stop it, its folder, process, keys and records, and on built servers the whole, now with the refusal on a relayed node | new group, still one feature | none |
+
+No other group gained, lost or moved a test file since round 1's evaluation.

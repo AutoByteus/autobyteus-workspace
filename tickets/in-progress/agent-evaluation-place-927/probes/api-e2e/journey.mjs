@@ -1,14 +1,15 @@
 // autobyteus-927 API-14 (UC-014, AC-012) and API-15 (UC-009, AC-013, AC-023) on the built desktop app of this branch: a
 // real Claude builder starts an evaluation instance, has a real Claude agent answer in it through a script it runs itself,
-// and stops it; then the app is quit, and force-quit, while a tested agent runs a command; after each next start nothing
-// is left and the same conversation goes on. The force quit runs only with FORCE=1. Only processes of the test app are signalled. Markers are made by the test
+// and stops it; then the app is quit, and force-quit, while a tested agent runs a command; after each next start no
+// instance process or folder is left and the same conversation goes on. The tested chats stay in ~/.claude, and the app's
+// own data folder holds nothing of them (AC-012, DEC-040). The force quit runs only with FORCE=1. Only processes of the test app are signalled. Markers are made by the test
 // script, never printed, and never seen by the builder.
 //   node journey.mjs <file with the result of `isolated-app start --from-worktree`> <script that runs isolated-app>
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { alive, BUILDER_TOOLS, check, clientOf, ps, say, sleep, tally, TICKET_REPO, until, writeAgent } from "./harness.mjs";
+import { alive, BUILDER_TOOLS, check, clientOf, naming, programsOf, ps, say, sleep, stillRunning, tally, TICKET_REPO, treeOf, until, writeAgent } from "./harness.mjs";
 
 const started = JSON.parse(fs.readFileSync(process.argv[2], "utf8")).result;
 const appTool = process.argv[3];
@@ -87,7 +88,26 @@ const holding = (markers, where = roots()) => {
   const found = spawnSync("xargs", ["-0", "grep", "-a", "-l", "-F", ...markers.flatMap((m) => ["-e", m])], { input: changed, encoding: "utf8", maxBuffer: 1 << 26 }).stdout;
   return found.split("\n").filter(Boolean).map(short);
 };
-const named = (ids) => ids.flatMap((id) => spawnSync("find", [path.join(HOME, ".claude"), started.dataRoot, "-name", `*${id}*`], { encoding: "utf8", maxBuffer: 1 << 26 }).stdout.split("\n").filter(Boolean)).map(short);
+const named = (ids, where) => ids.flatMap((id) => spawnSync("find", [where, "-name", `*${id}*`], { encoding: "utf8", maxBuffer: 1 << 26 }).stdout.split("\n").filter(Boolean)).map(short);
+const claudeHome = path.join(HOME, ".claude");
+/** That every tested chat so far is still in ~/.claude with its code, and the app's data folder holds nothing of any. */
+const chatsKept = (when) => {
+  const marks = lines("markers"), chats = lines("chats");
+  const lost = [...chats.filter((id) => named([id], claudeHome).length === 0), ...marks.filter((m) => holding([m], [claudeHome]).length === 0).map(() => "a code")];
+  check(`${when}: every tested chat is still in ~/.claude with its code`, chats.length > 0 && marks.length >= chats.length && lost.length === 0, { chats: chats.length, markers: marks.length, lost });
+  const inApp = [...named(chats, started.dataRoot), ...holding(marks, [started.dataRoot])];
+  check(`${when}: the app's own data folder holds nothing of the tested chats`, inApp.length === 0, inApp);
+};
+/** Everything seen under the instance's server while it runs. */
+const watched = (instance) => {
+  const seen = new Map();
+  const look = () => { for (const p of treeOf(instance.pid)) seen.set(p.pid, p); };
+  look();
+  const timer = setInterval(look, 500);
+  return () => { clearInterval(timer); return [...seen.values()]; };
+};
+const nothingRuns = (when, instance, tree) => check(`${when}: none of the instance's processes runs and none names its folder`,
+  stillRunning(tree).length === 0 && naming(instance.folder).length === 0, { seen: programsOf(tree), left: programsOf(stillRunning(tree)) });
 const processes = () => spawnSync("ps", ["-Ao", "pid=,ppid=,command="], { encoding: "utf8", maxBuffer: 1 << 24 }).stdout.split("\n").filter(Boolean)
   .map((l) => { const m = l.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/); return { pid: Number(m[1]), ppid: Number(m[2]), command: m[3] }; });
 const under = (pid, ancestor, all = processes()) => { for (let at = all.find((p) => p.pid === pid), n = 0; at && n < 30; at = all.find((p) => p.pid === at.ppid), n++) if (at.pid === ancestor) return true; return false; };
@@ -131,9 +151,11 @@ try {
 
   // ---- API-14: the first test, then nothing of it is left
   let known = folders();
-  const watching = appears(known);
+  let firstTree = () => [];
+  const watching = appears(known).then((instance) => { if (instance) firstTree = watched(instance); return instance; });
   const turn = await app.send(builder, ask(builder, 0), { whole: true, ms: 400_000 });
   const first = await watching;
+  const tree = firstTree();
   say("builder's answer:", JSON.stringify(turn.text.slice(-400)));
   check("the builder's first test turn ends without an error", turn.end === "TURN_COMPLETED" && !turn.error, { end: turn.end, error: turn.error });
   check("no approval, key or sign-in was asked for", !turn.types.has("TOOL_APPROVAL_REQUESTED") && !/sign in|api key/i.test(turn.text), [...turn.types]);
@@ -141,10 +163,9 @@ try {
   check("a real Claude agent answered in the instance with the code", lines("results").join() === "true", lines("results"));
   check("after the builder's stop the instance process and its data folder are gone", Boolean(first) && gone(first), first && { pid: alive(first.pid), folder: fs.existsSync(first.folder) });
   await sleep(3_000);
-  const marks = lines("markers"), chats = lines("chats");
-  check("the tested run's chat ID was recorded by the test", marks.length === 1 && chats.length === 1, { markers: marks.length, chats: chats.length });
-  check("no file or folder of ~/.claude or the app's data is named after the tested chat", named(chats).length === 0, named(chats));
-  check("no file changed since the start holds the tested run's code: not ~/.claude, not the app's data folder", holding(marks).length === 0, holding(marks));
+  check("the tested run's chat ID was recorded by the test", lines("markers").length === 1 && lines("chats").length === 1, { markers: lines("markers").length, chats: lines("chats").length });
+  if (first) nothingRuns("after the builder's stop", first, tree);
+  chatsKept("after the builder's stop");
 
   /** One long test: waits until the tested agent's own command runs inside the instance, then ends the app. */
   const interrupted = async (name, seconds, signal) => {
@@ -154,6 +175,8 @@ try {
     const instance = await appearing;
     const command = instance && await until(() => { const all = processes(); return all.find((p) => new RegExp(`(^|[ /])sleep ${seconds}\\s*$`).test(p.command) && under(p.pid, instance.pid, all)); }, 240_000, 500);
     check(`${name}: the tested agent's command runs in the instance`, Boolean(command));
+    const instanceTree = treeOf(instance.pid);
+    say(`${name}: the instance's processes:`, instanceTree.length, "-", programsOf(instanceTree));
     const before = { instance: instance?.pid, server: app.serverPid, main: app.mainPid };
     const family = processes().filter((p) => p.pid !== app.mainPid && under(p.pid, app.mainPid)).map((p) => p.pid);
     const at = Date.now();
@@ -167,8 +190,8 @@ try {
     await restart();
     check(`${name}: after the next start no instance folder or process is left`, Boolean(await until(() => gone(instance), 60_000)), { folder: fs.existsSync(instance.folder), pid: alive(instance.pid) });
     await sleep(5_000);
-    const marks = lines("markers"), chats = lines("chats");
-    check(`${name}: the interrupted tested run's chat and code are gone`, named(chats).length === 0 && holding(marks).length === 0, { named: named(chats), holding: holding(marks) });
+    nothingRuns(`${name}: after the next start`, instance, instanceTree);
+    chatsKept(`${name}: after the next start`);
     const again = await app.send(builder, "The app was closed during that test. Do not repeat it. Answer with the single word ready.", { whole: true, ms: 180_000 });
     check(`${name}: the same conversation goes on`, again.end === "TURN_COMPLETED" && /ready/i.test(again.text), { end: again.end, error: again.error, text: again.text.slice(-120) });
     return survivors;
@@ -183,7 +206,7 @@ try {
   const lastInstance = await last;
   check("afterwards the conversation can test again", after.end === "TURN_COMPLETED" && lines("results").at(-1) === "true" && Boolean(lastInstance) && gone(lastInstance), { end: after.end, results: lines("results") });
   await sleep(3_000);
-  check("at the end no tested chat or code is left anywhere searched", named(lines("chats")).length === 0 && holding(lines("markers")).length === 0, { named: named(lines("chats")), holding: holding(lines("markers")), markers: lines("markers").length, chats: lines("chats").length });
+  chatsKept("at the end");
   say("Claude temporary folders named after the tested chats:", lines("chats").flatMap((id) => spawnSync("find", [CLAUDE_TMP, "-name", `*${id}*`], { encoding: "utf8" }).stdout.split("\n").filter(Boolean)).length);
   say("app log lines of the area:", JSON.stringify(fs.readFileSync(started.logPath, "utf8").split("\n").filter((l) => /EVALUATION_INSTANCE|autobyteus-evaluation/.test(l)).map((l) => l.slice(0, 200)).slice(0, 12)));
 } catch (error) {

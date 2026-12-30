@@ -150,3 +150,32 @@ export const instanceOf = (answer, workspaces) => {
   const credential = fs.readFileSync(answer.credentialFile, "utf8").trim();
   return { answer, folder, record, pid: record.pid, ...clientOf(answer.address, credential, workspaces) };
 };
+
+const psLines = (args) => spawnSync("ps", args, { encoding: "utf8", maxBuffer: 1 << 26 }).stdout.split("\n").map((l) => l.trim()).filter(Boolean);
+/** Every process of this computer (or container) with its parent. */
+export const processList = () => psLines(["-A", "-ww", "-o", "pid=,ppid=,command="])
+  .map((line) => line.match(/^(\d+)\s+(\d+)\s+(.*)$/)).filter(Boolean)
+  .map(([, pid, ppid, command]) => ({ pid: Number(pid), ppid: Number(ppid), command }));
+/** A process and everything under it, as it runs now. */
+export const treeOf = (rootPid) => {
+  const all = processList();
+  const found = new Map(all.filter((p) => p.pid === rootPid).map((p) => [p.pid, p]));
+  for (let added = found.size > 0; added;) {
+    added = false;
+    for (const p of all) if (!found.has(p.pid) && found.has(p.ppid)) { found.set(p.pid, p); added = true; }
+  }
+  return [...found.values()];
+};
+/** Those of `tree` that still run: the same PID with the same command. */
+export const stillRunning = (tree) => {
+  const now = new Map(processList().map((p) => [p.pid, p.command]));
+  return tree.filter((p) => now.get(p.pid) === p.command);
+};
+/** PIDs whose command line or environment names `text`. Only PIDs: an environment holds keys and is never printed. */
+export const naming = (text) => psLines(process.platform === "darwin" ? ["-A", "-ww", "-E", "-o", "pid=,command="] : ["axeww", "-o", "pid=,command="])
+  .filter((line) => line.includes(text)).map((line) => Number(line.split(/\s+/)[0])).filter((pid) => pid !== process.pid);
+/** How a process list reads in a log: the program and how many of it. */
+export const programsOf = (tree) => Object.entries(tree.reduce((count, p) => {
+  const name = path.basename(p.command.split(" ")[0]);
+  return { ...count, [name]: (count[name] ?? 0) + 1 };
+}, {})).map(([name, n]) => `${name}×${n}`).join(", ");

@@ -3,7 +3,9 @@
 // the container. Every program is the one the node installed; only its model is scripted (the helper of the repository's
 // real-runtime tests), so no account, no key and no paid inference. Antigravity's account commands are answered by the
 // repository's scripted CLI, as in those tests. A builder calls the two tools; an agent runs on each runtime in the
-// instance; after the stop its chats are searched for in the container.
+// instance; after the stop what the runtimes keep of the test outside the instance's folder must still be there, the
+// node's data folder must hold nothing of it, and no process of the instance may run (AC-012, AC-023, DEC-040). Then a
+// second instance, with the node's server killed while the vendor programs run.
 //   docker exec <container> node /probe/linux.mjs
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -12,7 +14,7 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { startFakeModel } from "./fake-model.mjs";
-import { BUILDER_TOOLS, check, clientOf, instanceOf, say, sleep, tally, until, writeAgent } from "./harness.mjs";
+import { BUILDER_TOOLS, check, clientOf, instanceOf, naming, processList, programsOf, say, sleep, stillRunning, tally, treeOf, until, writeAgent } from "./harness.mjs";
 import { startScriptedTeamModel } from "./scripted-team-model.ts";
 
 const ADDRESS = "http://127.0.0.1:8000";
@@ -168,21 +170,50 @@ try {
     db.close();
     return count;
   };
-  for (const [kind, marker] of Object.entries(markers)) say("before the stop,", kind, "code is in", holding(marker).length, "files");
-  for (const chat of chats) say("before the stop,", chat.kind, "names", namedAfter(chat.id).length, "files");
+  const outside = (files) => files.filter((f) => !f.startsWith(instance.folder));
+  const isDatabase = (f) => /\.(db|sqlite)(-wal|-shm)?$/.test(f);
+  const marks = Object.entries(markers).map(([kind, marker]) => {
+    const all = outside(holding(marker));
+    return { kind, marker, files: all.filter((f) => !isDatabase(f)),
+      databases: [...new Set(all.filter(isDatabase).map((f) => f.replace(/-(wal|shm)$/, "")))].map((f) => ({ f, rows: rows(f, marker) })) };
+  });
+  // A vendor's own marks of a running program go when it ends; they are no part of a chat.
+  const liveness = (f) => /\/(presence|session-leases|session-writers)\/|\.(lock|pid)$|-(wal|shm)$/.test(f);
+  const named = chats.map((chat) => ({ ...chat, files: outside(namedAfter(chat.id)).filter((f) => !liveness(f)) }));
+  for (const m of marks) say("before the stop,", m.kind, "code is outside the instance's folder in", m.files.length, "files and", m.databases.length, "databases:", JSON.stringify(m.files.map(short)).slice(0, 500));
+  for (const chat of named) say("before the stop,", chat.kind, "names", chat.files.length, "files outside the instance's folder");
+  const tree = treeOf(instance.pid);
+  say("the instance's processes before the stop:", tree.length, "-", programsOf(tree));
 
   check("the builder's stop answers {stopped:true}", (await order(`STOP ${instance.answer.instanceId}`)) === '{"stopped":true}');
   check("the instance's process and folder are gone", !alive(instance.pid) && !fs.existsSync(instance.folder));
-  await sleep(5_000);
-  for (const chat of chats) check(`${chat.kind}: no file or folder is named after the test chat`, namedAfter(chat.id).length === 0, namedAfter(chat.id));
-  say("Grok lock slots in the temporary folder named after the test chats:", JSON.stringify(chats.flatMap((c) => allNamedAfter(c.id).filter(lockSlot)).map((f) => ({ file: f, holds: fs.readFileSync(f, "utf8").replace(/\n/g, " ").slice(0, 120) }))));
-  for (const [kind, marker] of Object.entries(markers)) {
-    const all = holding(marker);
-    const plain = all.filter((f) => !/\.(db|sqlite)(-wal|-shm)?$/.test(f));
-    const databases = [...new Set(all.filter((f) => !plain.includes(f)).map((f) => f.replace(/-(wal|shm)$/, "")))].map((f) => ({ file: short(f), rows: rows(f, marker), knownLimit: /conversation_summaries\.db/.test(f) }));
-    // The node's own control turns used other codes, so anything found is the instance's.
-    check(`${kind}: no file and no database row holds the test run's code`, plain.length === 0 && databases.every((d) => d.rows === 0 || d.knownLimit), { files: plain.map(short), databases });
+  await sleep(10_000);
+  check("none of the instance's processes runs and none names its folder", stillRunning(tree).length === 0 && naming(instance.folder).length === 0, programsOf(stillRunning(tree)));
+  for (const chat of named) check(`${chat.kind}: every file named after the test chat is still there`, chat.files.every((f) => fs.existsSync(f)), { files: chat.files.length, lost: chat.files.filter((f) => !fs.existsSync(f)) });
+  for (const { kind, marker, files, databases } of marks) {
+    const lost = files.filter((f) => !fs.existsSync(f) || !fs.readFileSync(f).includes(marker));
+    const rowsNow = databases.map(({ f, rows: was }) => ({ file: short(f), before: was, after: fs.existsSync(f) ? rows(f, marker) : -1 }));
+    check(`${kind}: what held the test run's code outside the instance's folder still does`, lost.length === 0 && rowsNow.every((d) => d.after >= d.before), { files: files.length, lost: lost.map(short), databases: rowsNow });
+    const inData = holding(marker).filter((f) => f.startsWith(DATA));
+    check(`${kind}: the node's data folder holds nothing of the test run`, inData.length === 0, inData.map(short));
   }
+
+  // ---- the node's server is killed while the vendor programs of an instance run
+  const second = instanceOf(JSON.parse(await order(`START ${tested}`)), T);
+  for (const [name, kind, wish] of RUNTIMES) {
+    try { const got = await turn(second, "kill", name, kind, wish); check(`in the second instance: ${kind} answers`, got.ok, got.ok ? got.model : got.why); }
+    catch (error) { check(`in the second instance: ${kind} answers`, false, String(error.message).slice(0, 400)); }
+  }
+  const tree2 = treeOf(second.pid);
+  say("the second instance's processes before the kill:", tree2.length, "-", programsOf(tree2));
+  const servers = processList().filter((p) => p.command.includes("dist/app.js") && p.command.includes(`--data-dir ${DATA}`));
+  check("the node's own server process is found", servers.length === 1, servers.map((p) => p.pid));
+  const at = Date.now();
+  process.kill(servers[0].pid, "SIGKILL");
+  const ended = await until(() => stillRunning(tree2).length === 0, 90_000, 500);
+  check("after the server is killed: none of the instance's processes runs", Boolean(ended), ended ? { seconds: (Date.now() - at) / 1000 } : { left: stillRunning(tree2).map((p) => p.command.slice(0, 120)) });
+  const back = await until(() => !fs.existsSync(second.folder), 240_000, 1000);
+  check("the node's supervisor starts it again, and that start deletes the instance's folder", Boolean(back) && naming(second.folder).length === 0, { seconds: (Date.now() - at) / 1000, folder: fs.existsSync(second.folder) });
   say("server log lines of the area:", JSON.stringify(spawnSync("sh", ["-c", `grep -h EVALUATION /var/log/supervisor/autobyteus_server*.log ${DATA}/logs/server.log 2>/dev/null | cut -c1-200 | head -12`], { encoding: "utf8" }).stdout.split("\n").filter(Boolean)));
   say("requests the stand-in could not serve:", JSON.stringify([...new Set(scripted.unhandled)].slice(0, 10)));
 } catch (error) {

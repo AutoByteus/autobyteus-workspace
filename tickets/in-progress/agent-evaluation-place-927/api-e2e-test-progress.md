@@ -37,3 +37,27 @@
 | 00:58 | API-22 | Started | | probes/api-e2e/grok-long-output.mjs: does a tested Grok agent's long command output stay after removal |
 | 01:13 | API-22 | Completed | Fail | Grok keeps a tested agent's long command output in ~/.grok/agent-host/projects/<workspace>/agent-tools/<own id>.txt after the instance is removed; Claude, Antigravity, Codex clean; evidence/API-22-grok-long-output-stays.log |
 | 01:19 | API-16 | Completed | Pass | 10 checks: removed 60.97 min after start when nothing happened; the used one 60.94 min after its last use; evidence/API-16-idle-60-minutes.log |
+| 06:07 | (round 2) | Started | | source `556e7b04d2`, HEAD `83aa105d87`; EVI-5 added to DUR-01; server rebuild then the whole file, logs /private/tmp/api927/logs/r2-build.log, r2-dur01.log |
+| 06:07 | API-24, DUR-01 | Started | | |
+| 06:11 | API-24, DUR-01 | Completed | Pass | 5/5 on the rebuilt server; EVI-5 is API-24; evidence/R2-DUR-01-API-24-durable-e2e.log |
+| 06:11 | API-04 | Started | | typecheck, module cycles, catalog, architecture |
+| 06:11 | API-21 (round 2) | Started | | instance-ends.mjs with process-tree check, log /private/tmp/api927/logs/r2-api21.log |
+| 06:12 | API-21 (round 2) | Completed | Pass | 6 checks; evidence/R2-API-21-instance-ends-by-itself.log |
+| 06:13 | API-04 (round 2) | Completed | Pass | typecheck 0 production errors, test errors at baseline 712; cycles, catalog OK; architecture 91; evidence/R2-API-04-static-checks.log |
+| 06:13 | API-07, API-13 (round 2) | Started | | lifecycle.mjs with process trees, log /private/tmp/api927/logs/r2-api07-13.log |
+| 06:15 | API-07, API-13 (round 2) | Completed | Pass | 13 checks; evidence/R2-API-07-13-limit-team-delete.log |
+| 06:15 | API-23, API-25 | Started | | chats-stay.mjs on real Claude, Antigravity, Grok; Codex scripted; log /private/tmp/api927/logs/r2-api23.log |
+| 06:22 | API-23, API-25 | Checkpoint | | 44 of 51 checks: no process or folder left after stop and kill; Claude and Antigravity keep every file; 7 fails name files of Codex and Grok only; log r2-api23.log |
+| 06:22 | API-26 | Started | | control without an instance, log /private/tmp/api927/logs/r2-api26.log |
+| 06:26 | API-26 | Completed | Pass | control: without any instance, quit removes Codex's shell snapshot; kill removes it and Grok's grok-started-run and rewrites four Grok files; evidence/R2-API-26-control-without-instance.log |
+| 06:26 | API-23, API-25 | Completed | Pass | chats and long outputs of four runtimes stay; no process or folder left after stop or kill (10 processes, gone 2.3 s after the kill); the 7 failing lines are the runtimes' own behaviour (API-26); evidence/R2-API-23-25-chats-stay-after-stop-and-kill.log |
+| 06:26 | API-10 (round 2) | Started | | added-account.mjs, log /private/tmp/api927/logs/r2-api10.log |
+| 06:27 | API-10 (round 2) | Completed | Pass | 17 checks; chats stay in the added folders; evidence/R2-API-10-added-accounts.log |
+| 06:27 | (setup) | Started | | desktop app rebuild from source 556e7b04d2 in background (all steps of build:electron:mac but the web typecheck, FU-002), log /private/tmp/api927/logs/r2-app-build.log |
+| 06:38 | (setup) | Completed | Pass | desktop app built from 556e7b04d2 and packaged as the personal flavor |
+| 06:38 | API-14, API-15 | Started | | journey.mjs then force-quit.mjs instance, isolated app, logs /private/tmp/api927/logs/r2-api14.log, r2-api15.log |
+| 06:41 | API-14, API-15 | Checkpoint | Pass | journey 19/19 (API-14 and the quit part of API-15); evidence/R2-API-14-built-app-journey.log |
+| 06:46 | API-15 | Completed | Pass | the known limit as AC-013 names it (DEC-039); after a start that works nothing of the instance is left; evidence/R2-API-15-force-quit-during-a-test.log |
+| 06:46 | API-17 | Started | | release image build from 556e7b04d2, then linux.mjs in a test-owned container, logs /private/tmp/api927/logs/r2-api17*.log |
+| 06:53 | API-17 | Completed | Pass | 49/50; the one line is Codex deleting its own shell snapshot (control in the container); evidence/R2-API-17-linux-release-image.log; container, volumes, image removed |
+| 06:56 | (round 2) | Completed | Pass | all planned cases run or reused; cleanup done; report and revision record written |

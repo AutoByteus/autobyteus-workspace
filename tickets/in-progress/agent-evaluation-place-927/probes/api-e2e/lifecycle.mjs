@@ -5,13 +5,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { startFakeModel } from "../implementation/fake-model.mjs";
-import { alive, BUILDER_TOOLS, check, instanceFolders, instanceOf, makeRoot, ps, say, startNode, tally, until, writeAgent } from "./harness.mjs";
+import { alive, BUILDER_TOOLS, check, instanceFolders, instanceOf, makeRoot, naming, programsOf, ps, say, startNode, stillRunning, tally, treeOf, until, writeAgent } from "./harness.mjs";
 
 const root = makeRoot("lifecycle");
 const KEY = "invented-" + Math.random().toString(36).slice(2);
 const model = await startFakeModel(new Set([KEY]));
 let node;
 const started = [];
+/** Every process seen under an instance, taken when it has started. */
+const trees = [];
 try {
   node = await startNode(root);
   await node.gql("mutation($i:CustomProviderInputObject!){createCustomProvider(input:$i){__typename}}", { i: { name: "Stand-in", baseUrl: `http://127.0.0.1:${model.port}/v1`, apiKey: KEY } });
@@ -36,6 +38,7 @@ try {
     let answer; try { answer = JSON.parse(result); } catch { return { refused: result, seconds }; }
     const instance = instanceOf(answer, root.T);
     started.push(instance);
+    trees.push(treeOf(instance.pid));
     return { ...instance, seconds };
   };
   const stop = async (b, instance) => (await order(b.say, `STOP ${instance.answer.instanceId}`)).result;
@@ -103,6 +106,8 @@ try {
   check("the instance of a conversation that goes on stays", alive(stays.pid) && fs.existsSync(stays.folder));
 
   await node.stop();
+  const left = stillRunning(trees.flat());
+  check("of all the instances started, no process runs and none names an instance folder", left.length === 0 && started.every((i) => naming(i.folder).length === 0), { instances: started.length, seen: programsOf(trees.flat()), left: programsOf(left) });
   check("the node closes and takes the remaining instance with it", !alive(stays.pid) && instanceFolders(root.tmp).length === 0, instanceFolders(root.tmp));
   say("node log lines of the area:", JSON.stringify(fs.readFileSync(node.logFile, "utf8").split("\n").filter((l) => /evaluation/i.test(l)).map((l) => l.slice(0, 200)).slice(0, 12)));
 } catch (error) {

@@ -11,6 +11,8 @@
  *   EVI-3  a killed node leaves no instance running; its next start deletes the folder, and the conversation goes on.
  *   EVI-4  a node that takes its keys from another node's shared Key Vault hands those to its instance; while that node
  *          is off, a fresh start of this one still starts instances and names what it could not copy.
+ *   EVI-5  a node that takes its models from another node's relay (as one inside a computer does) is refused an
+ *          instance with that reason, and nothing is left.
  *
  * Prerequisite: pnpm -C autobyteus-server-ts build. From autobyteus-server-ts under TESTING.md's clean environment:
  * pnpm exec vitest run tests/e2e/evaluation-instances --no-watch
@@ -157,7 +159,7 @@ const pids = new Set<number>();
 const nodes: { dispose: () => Promise<void> }[] = [];
 
 /** A test-owned node: its data folder, a private HOME and temporary folder, so its instances' folders are its own. */
-const node = async (label: string) => {
+const node = async (label: string, settings: Record<string, string> = {}) => {
   const runtimeRoot = path.join(testRuntimeRoot, `evaluation-instances-${label}-${randomUUID().slice(0, 8)}`);
   const home = path.join(root, `${label}-home`);
   const temporary = path.join(root, `${label}-tmp`);
@@ -166,7 +168,7 @@ const node = async (label: string) => {
   let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
   let client: ReturnType<typeof clientOf>;
   const start = async () => {
-    server = await startBuiltTestServer({ runtimeRoot, environment: { HOME: home, TMPDIR: temporary } });
+    server = await startBuiltTestServer({ runtimeRoot, environment: { ...settings, HOME: home, TMPDIR: temporary } });
     client = clientOf(server.serverUrl, server.ownerCredential);
   };
   await start();
@@ -406,4 +408,18 @@ describe("evaluation instances of a built server", () => {
       await sharing.close();
     }
   }, 400_000);
+
+  it("EVI-5 refuses an instance on a node that takes its models from another node's relay, naming that reason", async () => {
+    // The setting a computer's node has. Nobody answers to this node ID: the refusal comes before anything would reach
+    // it, and the builder's custom provider stays direct on such a node.
+    const relayed = await node("relayed", { AUTOBYTEUS_PROVIDER_RELAY_PEER: `srv_${randomUUID().replaceAll("-", "")}` });
+    await addProvider(relayed, "Stand-in A", "a", keyA);
+    await prepareBuilder(relayed);
+    const builder = await builderRun(relayed, "Stand-in A");
+
+    const result = await builder.order(`START ${testedPackage}`);
+    expect(result).toContain("EVALUATION_INSTANCE_UNAVAILABLE");
+    expect(result).toContain("takes its models from another node's relay");
+    expect(await relayed.folders()).toEqual([]);
+  }, 240_000);
 });
