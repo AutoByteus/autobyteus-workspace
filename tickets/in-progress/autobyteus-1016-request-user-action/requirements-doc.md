@@ -176,7 +176,7 @@ None.
 | Path | Purpose | IDs | Status | Approval |
 | --- | --- | --- | --- | --- |
 | evidence/tool-use-measurement.md | Whether models use the tool unprompted | REQ-013 | Complete | Evidence only |
-| /Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/request-user-action-1016/ui-ux-spec.md | How the card, the answer in the chat and the hands look and behave, with 45 screens in English and Chinese; reviewed at d0e4c2ab | REQ-002 to REQ-011, REQ-015, REQ-016 | Complete | Solution Designer's pass, by the user's word (SR-011); owned by the Product Team |
+| /Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/request-user-action-1016/ui-ux-spec.md | How the card, the answer in the chat and the hands look and behave, with 45 screens in English and Chinese; reviewed at d0e4c2ab, integrated in the design repository as e7851bae | REQ-002 to REQ-011, REQ-015, REQ-016 | Complete | Solution Designer's pass, by the user's word (SR-011); owned by the Product Team |
 
 ## Assumptions
 

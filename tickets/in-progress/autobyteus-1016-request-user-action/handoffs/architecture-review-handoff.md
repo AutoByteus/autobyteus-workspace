@@ -24,7 +24,8 @@ card, his answer is his ordinary message, a small hand in the lists shows who wa
 
 In `tickets/in-progress/autobyteus-1016-request-user-action/`: `requirements-doc.md`, `investigation-notes.md`, `solution-revision-record.md`,
 `design-spec.md`, `follow-ups.md`, `evidence/`. The UI specification:
-`/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/request-user-action-1016/ui-ux-spec.md`.
+`/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/request-user-action-1016/ui-ux-spec.md`
+(commit e7851bae there; screens beside it in `visual-references/`).
 
 ## Worth a hard look
 
