@@ -2,7 +2,7 @@
   <!-- autobyteus-940: "Install from file or folder", the Applications page's toolbar dialog (the same shell as the
        Skills page's Sources dialog). One field takes an absolute path on this window's node: a built application folder,
        or an application's .tar.gz file. Before the node installs a file it has not checked, and again before it replaces
-       an application installed from a file, it asks; the question takes the field's place and Cancel returns to the
+       an installed application, it asks; the question takes the field's place and Cancel returns to the
        field. On success the dialog closes and the new application's card on the page says "Installed" (or "Replaced")
        with Open. The node's reason for a refusal shows under the field, which keeps the path. -->
   <div class="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 p-4" data-testid="application-install-overlay" @click.self="close">
@@ -88,7 +88,7 @@
           </div>
         </div>
 
-        <!-- the same application is already installed from a file: replace only after a confirmation -->
+        <!-- the folder, or the application of the file, is already installed: replace only after a confirmation -->
         <div v-else class="rounded-lg border border-blue-200 bg-blue-50 p-4" role="alertdialog" aria-labelledby="application-file-replace-title" aria-describedby="application-file-replace-text" data-testid="application-file-replace">
           <p id="application-file-replace-title" class="break-words text-sm font-semibold text-blue-900">{{ t('applicationsPage.file.replaceTitle', { name: replacedName }) }}</p>
           <div id="application-file-replace-text" class="mt-1 break-words text-sm leading-6 text-blue-900">
@@ -131,10 +131,13 @@ const pathInput = ref<HTMLInputElement | null>(null)
 const path = ref('')
 /** What the node asked about the typed path; its answer takes the field's place. */
 const question = ref<ApplicationImportQuestion | null>(null)
-/** The application being replaced, as its card names it; the node's question carries the manifest's own name. */
-const replacedName = computed(() => question.value?.kind === 'replace'
-  ? page.namesOfInstall(question.value.application.packageId)[0] ?? question.value.application.name
-  : '')
+/** What is replaced: the application, as its card names it, or a folder that holds several, by the name the node sent. */
+const replacedName = computed(() => {
+  if (question.value?.kind !== 'replace') return ''
+  const { packageId, name } = question.value.application
+  const names = page.namesOfInstall(packageId)
+  return names.length === 1 ? names[0] : name
+})
 const problem = ref('')
 const working = ref(false)
 

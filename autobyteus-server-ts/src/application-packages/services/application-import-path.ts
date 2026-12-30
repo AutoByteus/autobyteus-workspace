@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { ApplicationPackageError, errorMessage } from "../application-package-error.js";
 import { APPLICATION_PACKAGE_MAX_BYTES } from "../installers/application-package-archive-installer.js";
+import { validateApplicationPackageRoot } from "../utils/application-package-root-summary.js";
 
 /** What lies at the path someone wants to install from: an application folder, or a package file. */
 type ApplicationImportPath = Readonly<{ kind: "folder" | "file"; path: string }>;
@@ -56,4 +57,15 @@ export const resolveApplicationImportPath = async (source: string): Promise<Appl
     throw cannotRead(resolved, error);
   }
   return { kind: isFolder ? "folder" : "file", path: resolved };
+};
+
+/**
+ * Refuses a folder AutoByteus cannot read an application package from: it is gone, may not be read, or has no readable
+ * `applications/`. The catalog scan reads such a folder as a package without applications, so whoever takes a package
+ * from its folder again asks this first.
+ */
+export const requireApplicationPackageFolder = async (packageRoot: string): Promise<void> => {
+  await resolveApplicationImportPath(packageRoot);
+  validateApplicationPackageRoot(packageRoot);
+  await resolveApplicationImportPath(path.join(packageRoot, "applications"));
 };

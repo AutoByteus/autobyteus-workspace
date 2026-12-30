@@ -24,6 +24,7 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -43,6 +44,8 @@ type Json = Record<string, any>;
 type RunningServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
 
 const AGY_CLI = path.resolve(import.meta.dirname, "../../fixtures/agy-failure-cli.mjs");
+/** AutoByteus offers the Computer Engine only outside a container; this suite's node is on a computer wherever it runs. */
+const OUTSIDE_CONTAINER = pathToFileURL(path.resolve(import.meta.dirname, "../../fixtures/outside-container-node.mjs")).href;
 const AGY_MODEL = "gemini-3.8-flash-low";
 const ENGINE = { id: "computer-engine", tool: "engine_probe", skill: "engine-guide" };
 const OTHER = { id: "kit-greeter", tool: "greet_from_kit", skill: "kit-greeting" };
@@ -171,6 +174,7 @@ describe("an application's agents and their ticked extensions (built server, aut
     port = await reserveLoopbackPort();
     environment = createSanitizedTestEnvironment({
       HOME: folder, OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: "http://127.0.0.1:9", ...catalog.nodeEnvironment(),
+      NODE_OPTIONS: `--import ${OUTSIDE_CONTAINER}`,
       ANTIGRAVITY_CLI_COMMAND: AGY_CLI, RUN_AGY_FAILURE_E2E: "1", AGY_FAKE_CASE: "linked_skills", AGY_FAKE_TOOL_LOG: toolLog,
     });
     await startNode();

@@ -183,6 +183,23 @@ describe('ApplicationInstallDialog', () => {
       wrapper.unmount()
     })
 
+    it('asks before it installs a folder again, by the folder\'s name when it holds several applications (autobyteus-162)', async () => {
+      const packageId = 'application-local:%2Fsrv%2Fmy-apps'
+      const folder = (names: string[]) => readApplicationCatalog(query, names.map((name) => nodeApplication({ id: `app-${name}`, packageId, name })))
+      const { install, markNewInstalls, wrapper } = render()
+      install.mockResolvedValueOnce({ kind: 'replace', application: { packageId, name: 'my-apps' } })
+      await folder(['Todo'])
+      await typeAndInstall(wrapper, '/srv/my-apps')
+      expect(byId(wrapper, 'application-file-replace').text()).toContain('Todo is already installed. Its data and settings are kept.')
+      await folder(['Todo', 'Notes'])
+      await flushPromises()
+      expect(byId(wrapper, 'application-file-replace').text()).toContain('Replace my-apps?')
+      await press(wrapper, 'application-file-replace-confirm')
+      expect(install).toHaveBeenLastCalledWith(expect.objectContaining({ source: '/srv/my-apps', replace: true }))
+      expect(markNewInstalls).toHaveBeenCalledWith(expect.any(Set), 'replaced', packageId)
+      wrapper.unmount()
+    })
+
     const askReplace = async (translations: Record<string, { name: string }> | null = null) => {
       await installProbeAndAnother(translations)
       const rendered = render()

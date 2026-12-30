@@ -13,7 +13,7 @@ export class ApplicationPackageError extends Error {
   constructor(
     readonly code: ApplicationPackageErrorCode,
     message: string,
-    /** For `APPLICATION_ALREADY_INSTALLED` from a package file: the application the file would replace. */
+    /** For `APPLICATION_ALREADY_INSTALLED` from a folder or a package file: the package it would replace. */
     readonly application: Readonly<{ packageId: string; name: string }> | null = null,
   ) {
     super(message);

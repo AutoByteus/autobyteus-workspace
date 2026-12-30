@@ -348,6 +348,7 @@ describe("application execution-event journal recovery", () => {
     const application = { id: APPLICATION_ID, packageId: "local-package", agentTools: [] };
     const service = new ApplicationCatalogTransitionService({
       bundleService: {
+        requirePackageFolder: vi.fn(async () => undefined),
         stageApplicationCatalog: vi.fn(async () => ({
           owner: {},
           scope: { kind: "application", applicationId: APPLICATION_ID, packageId: "local-package" },

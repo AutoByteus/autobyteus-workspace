@@ -38,7 +38,7 @@ export interface ApplicationPackageImportInput {
   source: string
   /** The owner agreed to install a package file AutoByteus has not checked. */
   acceptUncheckedFile?: boolean
-  /** The owner agreed to replace the application already installed from a file. */
+  /** The owner agreed to replace the application already installed from this folder or from a file. */
   replace?: boolean
 }
 

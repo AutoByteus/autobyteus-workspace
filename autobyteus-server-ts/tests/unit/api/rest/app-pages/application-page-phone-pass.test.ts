@@ -141,7 +141,7 @@ describe("phone page passes: a phone's page reaches its own application's page r
       await registerApplicationPageRestRoutes(rest, {
         pageTokens: tokens,
         assets: {
-          resolveUiAsset: async (_applicationId: string, relativePath: string) => ({ absolutePath: path.join(root, relativePath), relativePath }),
+          resolveUiAsset: async (_applicationId: string, relativePath: string) => ({ absolutePath: path.join(root, relativePath) }),
           getEntryHtmlRelativePath: async () => "ui/index.html",
         },
         gateway: gateway as never,

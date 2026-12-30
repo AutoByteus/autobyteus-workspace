@@ -26,6 +26,10 @@
  *   used as they are; a GitHub-era row is not read, named in the log, and dropped by the next write (persisted data:
  *   `Directly Usable — No Migration`).
  *
+ * - ALL-162-01 a folder installed again asks and changes nothing, also after a restart; Replace takes what the folder
+ *   holds now and keeps setting, secret and data; a broken folder is refused and the installed application stays;
+ * - ALL-162-02 Reload of a folder that was moved names it and changes nothing; Reload works again when it is back.
+ *
  * Boundary: the built server on test-owned roots, loopback only; no model, no account, no real key. Values are dummy.
  *
  * Prerequisites: `pnpm -C autobyteus-server-ts build` for the current worktree.
@@ -340,6 +344,88 @@ describe("application listing: owner gate, data, restart, busy, refusals, offlin
     expect(github.errors?.[0]?.message).toMatch(/GITHUB_REPOSITORY/);
     expect(studio.output).not.toContain("github.com/acme/app");
   }, 180_000);
+
+  /** A folder install with a saved text, a secret and a note; `kept` checks that it starts and still has all three. */
+  const installedFolder = async (label: string) => {
+    const studio = await start(label);
+    const folder = buildFixtureRoot(BASE_FIELDS, "folder-app", true);
+    expect((await studio.installPath(folder)).body.errors).toBeUndefined();
+    const applicationId = (await studio.applicationId("folder-app"))!;
+    expect((await studio.save(applicationId, [
+      { key: "greeting", action: "SET_VALUE", value: "hola" }, { key: "apiKey", action: "SET_SECRET", secret: SECRET },
+    ])).status).toBe(200);
+    expect((await studio.query(applicationId, "writeNote", { text: "a note" })).status).toBe(200);
+    const kept = async (fields: string[]) => {
+      expect(await studio.applicationId("folder-app")).toBe(applicationId);
+      const entries = (await studio.configuration(applicationId)).body.fields as Json[];
+      expect(entries.map((entry) => entry.field.key)).toEqual(fields);
+      expect(entries[0].state).toMatchObject({ source: "SAVED", value: "hola" });
+      expect(entries[1].state).toEqual({ kind: "SECRET", secretState: "SET" });
+      // Replacing a running application stops it; it starts when it is entered.
+      expect((await studio.rest("POST", `/applications/${encodeURIComponent(applicationId)}/backend/ensure-ready`)).status).toBe(200);
+      expect((await studio.query(applicationId, "readNotes")).body.result).toEqual({ notes: ["a note"] });
+    };
+    const manifestPath = path.join(folder, "applications", "folder-app", "application.json");
+    return { studio, folder, packageId: `application-local:${encodeURIComponent(folder)}`, manifestPath, kept };
+  };
+
+  it("ALL-162-01 asks before a folder installed again is replaced, keeps the installed application until then and after a restart, and never loses it to a broken folder", async () => {
+    const { studio, folder, packageId, manifestPath, kept } = await installedFolder("folder-again");
+    const again = await studio.installPath(folder);
+    expect(again.body.errors?.[0]).toMatchObject({
+      message: "package is already installed.",
+      extensions: { code: "APPLICATION_ALREADY_INSTALLED", application: { packageId, name: "package" } },
+    });
+    await kept(["greeting", "apiKey"]);
+    await studio.restart();
+    await kept(["greeting", "apiKey"]);
+
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    fs.writeFileSync(manifestPath, "{ broken");
+    expect((await studio.installPath(folder, { replace: true })).body.errors?.[0]?.extensions?.code).toBe("APPLICATION_PACKAGE_REFUSED");
+    await kept(["greeting", "apiKey"]);
+
+    fs.writeFileSync(manifestPath, JSON.stringify({ ...manifest, configurationFields: V11_FIELDS }));
+    const replaced = await studio.installPath(folder, { replace: true });
+    expect(replaced.body.errors).toBeUndefined();
+    expect((replaced.body.data.importApplicationPackage as Json[]).filter((entry) => entry.sourceKind === "LOCAL_PATH")).toHaveLength(1);
+    await kept(["greeting", "apiKey", "closing"]);
+    await studio.restart();
+    await kept(["greeting", "apiKey", "closing"]);
+  }, 300_000);
+
+  it("ALL-162-02 names the folder when Reload finds it gone, and keeps the application, its setting, secret and data", async () => {
+    const { studio, folder, packageId, kept } = await installedFolder("folder-moved");
+    const reload = () => studio.graphql("mutation($id: String!) { reloadApplicationPackage(packageId: $id) { packageId } }", { id: packageId });
+    fs.renameSync(folder, `${folder}-moved`);
+    const refused = await reload();
+    expect(refused.errors?.[0]).toMatchObject({
+      message: `There is no file or folder at ${folder} on this node.`, extensions: { code: "APPLICATION_PACKAGE_REFUSED" },
+    });
+    expect(studio.vaultEntryIds()).toHaveLength(1);
+    fs.renameSync(`${folder}-moved`, folder);
+    await kept(["greeting", "apiKey"]);
+    expect((await reload()).errors).toBeUndefined();
+    await kept(["greeting", "apiKey"]);
+
+    // Without `applications/`, the single-application reload answers as for a missing folder.
+    const applicationId = (await studio.applicationId("folder-app"))!;
+    const applications = path.join(folder, "applications");
+    fs.renameSync(applications, `${applications}-moved`);
+    expect(await studio.rest("POST", `/applications/${encodeURIComponent(applicationId)}/backend/reload`)).toMatchObject({
+      status: 409, body: { code: "APPLICATION_PACKAGE_REFUSED", detail: `${folder} is not an application package: it has no 'applications' folder.` },
+    });
+    fs.renameSync(`${applications}-moved`, applications);
+    await kept(["greeting", "apiKey"]);
+
+    // The node starts without the folder, so the application is not in its catalog; Remove still takes the secret.
+    fs.renameSync(folder, `${folder}-moved`);
+    await studio.restart();
+    expect((await reload()).errors?.[0]?.message).toBe(`There is no file or folder at ${folder} on this node.`);
+    expect(studio.vaultEntryIds()).toHaveLength(1);
+    expect((await studio.removePackage(packageId)).errors).toBeUndefined();
+    expect(studio.vaultEntryIds()).toEqual([]);
+  }, 300_000);
 
   it("API-46-16 shows and opens installed applications and installs from a folder and a file when the list cannot be reached or never answers (AC-006, QR-002, QR-003)", async () => {
     publisher.publishListing([publisher.publish(notes10, "1.0.0")]);

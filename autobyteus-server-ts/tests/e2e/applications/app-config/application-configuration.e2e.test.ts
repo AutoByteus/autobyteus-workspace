@@ -824,7 +824,7 @@ describe("secrets of gone applications (autobyteus-39 AC-010…AC-012)", () => {
     expect(filesHolding([runtime.runtimeRoot, path.dirname(runtime.database.databasePath), packageRoot], SECRET)).toEqual([]);
   }, 900_000);
 
-  it("API-31 a deleted application folder is gone (package reload and single-application reload), and a package folder that is gone takes the package's secrets (AC-010, MP-B01, MP-B02)", async () => {
+  it("API-31 a deleted application folder is gone (package reload and single-application reload), while a package folder that is gone refuses the reload and keeps the secrets until Remove (AC-010, MP-B01, MP-B02)", async () => {
     const packageRoot = path.join(tempFolder("gone-folders"), "package");
     for (const id of ["gone-c", "gone-d", "gone-e"]) buildConfigurationProbePackage({ destination: packageRoot, applicationId: id });
     const studio = await startStudio(runtime);
@@ -859,11 +859,16 @@ describe("secrets of gone applications (autobyteus-39 AC-010…AC-012)", () => {
     expect(studio.vaultEntryIds(), `a single-application reload of a deleted application: ${single.status} ${json(single.body)}`).toHaveLength(1);
     expect((await studio.query(e, "resolveOutcome", { key: "apiKey" })).body.result).toEqual({ resolved: true, length: `${SECRET}-e`.length });
 
-    // The package folder itself is gone (the approved rule MP-B01: a deleted root is gone, an unmounted drive is out of scope).
+    // The package folder itself is gone: Reload names it and changes nothing (autobyteus-162); Remove takes the secrets.
     fs.rmSync(packageRoot, { recursive: true, force: true });
     const rootGone = await reloadPackage();
-    note("API-31b", { reloadOfADeletedPackageRoot: rootGone.errors ? rootGone.errors.map((entry) => entry.message).join(" | ").slice(0, 200) : "reloaded" });
-    expect(studio.vaultEntryIds(), `a reload of a deleted package root: ${json(rootGone.errors)}`).toEqual([]);
+    expect(rootGone.errors?.map((entry) => entry.message)).toEqual([`There is no file or folder at ${packageRoot} on this node.`]);
+    const singleRootGone = await studio.rest("POST", `/applications/${encodeURIComponent(e)}/backend/reload`);
+    expect(singleRootGone).toMatchObject({ status: 409, body: { detail: `There is no file or folder at ${packageRoot} on this node.` } });
+    expect(studio.vaultEntryIds(), "E's entry stays").toHaveLength(1);
+    const removed = await studio.graphql("mutation($id: String!) { removeApplicationPackage(packageId: $id) { packageId } }", { id: packageId });
+    expect(removed.errors, json(removed.errors)).toBeUndefined();
+    expect(studio.vaultEntryIds()).toEqual([]);
 
     const output = studio.server.output();
     for (const value of [SECRET, SECRET_2, `${SECRET}-e`]) expect(occurrences(output, value)).toBe(0);

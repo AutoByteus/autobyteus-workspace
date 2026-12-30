@@ -93,7 +93,7 @@ describe("application pages: the node admits Origin null only on an application'
         assets: {
           resolveUiAsset: async (applicationId: string, relativePath: string) => {
             if (applicationId !== APP_A && applicationId !== APP_B) throw new Error(`Application bundle not found: ${applicationId}`);
-            return { absolutePath: path.join(root, relativePath), relativePath };
+            return { absolutePath: path.join(root, relativePath) };
           },
           getEntryHtmlRelativePath: async (applicationId: string) =>
             (applicationId === APP_A || applicationId === APP_B ? "ui/index.html" : null),

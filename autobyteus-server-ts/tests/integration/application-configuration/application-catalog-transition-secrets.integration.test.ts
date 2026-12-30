@@ -31,7 +31,6 @@ import { SecretVaultBootstrap } from "../../../src/secret-management/bootstrap/s
 import { SecretVaultRepository } from "../../../src/secret-management/persistence/secret-vault-repository.js";
 import { createVaultOwners, type VaultOwners } from "../../../src/secret-management/vault-owners.js";
 import type { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
-import type { ApplicationStorageLifecycleService } from "../../../src/application-storage/services/application-storage-lifecycle-service.js";
 import { ApplicationConfigurationService } from "../../../src/application-platform/configuration/application-configuration-service.js";
 import { ApplicationConfigurationSecrets } from "../../../src/application-platform/configuration/application-configuration-secrets.js";
 import { ApplicationConfigurationValueStore } from "../../../src/application-platform/configuration/application-configuration-value-store.js";
@@ -63,7 +62,6 @@ describe("catalog transitions remove the secrets of gone applications only (real
   let dir = "";
   let owners: VaultOwners;
   let vault: SecretManagementService;
-  let lifecycle: ApplicationStorageLifecycleService;
   let storage: TestApplicationStorage;
   let configuration: ApplicationConfigurationService;
   /** The live catalog (what the server serves) and the package source (what the next staging reads). */
@@ -106,6 +104,7 @@ describe("catalog transitions remove the secrets of gone applications only (real
     configuration,
     bundleService: {
       getCatalogSnapshot: async () => ({ ...live, refreshedAt: "now" }),
+      requirePackageFolder: async () => undefined,
       stagePackageCatalog: async () => {
         if (failure.stage) { const error = failure.stage; failure.stage = undefined; throw error; }
         return candidateOf({ kind: "package" });
@@ -136,7 +135,7 @@ describe("catalog transitions remove the secrets of gone applications only (real
       getSetupRequiredDetail: () => null,
     },
     availabilityService: { getAvailability: async (applicationId: string) => ({ applicationId, state: "ACTIVE", detail: null, updatedAt: "now" }) },
-    storageLifecycleService: { ensureWorkingDirectoriesPrepared: async () => ({}) },
+    storageLifecycleService: { ensureWorkingDirectoriesPrepared: async () => ({}), listApplicationIds: () => [] },
     linkTrust: { forgetApplications: () => undefined },
     computers: { removeAll: async () => [] },
   } as never);
@@ -183,7 +182,6 @@ describe("catalog transitions remove the secrets of gone applications only (real
       appConfig: { getAppDataDir: () => dir },
       applicationBundleService: { getApplicationById: applicationById } as never,
     });
-    lifecycle = storage.storageLifecycleService;
     configuration = new ApplicationConfigurationService({
       bundleService: { getApplicationById: applicationById } as never,
       store: new ApplicationConfigurationValueStore({

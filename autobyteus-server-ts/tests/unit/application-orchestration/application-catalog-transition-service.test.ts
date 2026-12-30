@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { buildCanonicalApplicationId } from "../../../src/application-bundles/utils/application-bundle-identity.js";
 import { ApplicationCatalogTransitionService } from "../../../src/application-orchestration/services/application-catalog-transition-service.js";
 
 const deferred = <T>() => {
@@ -63,6 +64,7 @@ const buildHarness = (input: {
       order.push(snapshotCount === 1 ? "snapshot.live" : "snapshot.committed");
       return { applications: oldApplications, diagnostics: input.oldDiagnostics ?? [], refreshedAt: "now" };
     }),
+    requirePackageFolder: vi.fn(async (_packageId: string) => undefined),
     stagePackageCatalog: vi.fn(input.stagePackage ?? (async () => {
       order.push("stage.package");
       return input.packageCandidate ?? candidate([]);
@@ -89,6 +91,7 @@ const buildHarness = (input: {
     getSetupRequiredDetail: vi.fn((_applicationId: string): string | null => null),
   };
   const storageLifecycleService = {
+    listApplicationIds: vi.fn((): string[] => []),
     ensureWorkingDirectoriesPrepared: vi.fn(async (applicationId: string) => {
       order.push(`runtime:${applicationId}`);
       return {} as never;
@@ -235,6 +238,28 @@ describe("ApplicationCatalogTransitionService", () => {
     expect(apply).not.toHaveBeenCalled();
     expect(rollback).not.toHaveBeenCalled();
     expect(harness.reentryService.quarantineParticipants).not.toHaveBeenCalled();
+  });
+
+  it("refuses a reload whose package folder cannot be read before anything is stopped, prepared or forgotten", async () => {
+    const harness = buildHarness();
+    harness.bundleService.requirePackageFolder.mockRejectedValue(new Error("There is no file or folder at /pkg-a on this node."));
+    const applyBeforeStage = vi.fn(async () => undefined);
+    await expect(harness.service.runPackageTransition({
+      kind: "reload", packageId: "pkg-a", applyBeforeStage, rollbackSource: async () => undefined,
+    })).rejects.toThrow("There is no file or folder at /pkg-a on this node.");
+    await expect(harness.service.reloadAndReenter("app-a")).rejects.toThrow("There is no file or folder at /pkg-a on this node.");
+    expect(harness.bundleService.requirePackageFolder.mock.calls).toEqual([["pkg-a"], ["pkg-a"]]);
+    expect(applyBeforeStage).not.toHaveBeenCalled();
+    expect(harness.order).toEqual(["snapshot.live"]);
+  });
+
+  it("does not ask for the package folder of a removal: a package whose folder is gone can be removed", async () => {
+    const harness = buildHarness();
+    harness.bundleService.requirePackageFolder.mockRejectedValue(new Error("gone"));
+    await harness.service.runPackageTransition({
+      kind: "remove", packageId: "pkg-a", applyBeforeStage: async () => undefined, rollbackSource: async () => undefined,
+    });
+    expect(harness.order).toContain("secrets:app-a,app-b");
   });
 
   it("serializes concurrent package transitions while ordinary work remains outside its mutex", async () => {
@@ -467,6 +492,24 @@ describe("ApplicationCatalogTransitionService", () => {
     });
 
     expect(harness.configuration.removeSecretsOfGoneApplications).toHaveBeenCalledExactlyOnceWith(["app-a", "app-b"]);
+  });
+
+  it("a removal also forgets the package's stored applications the live catalog does not list; a reload keeps them", async () => {
+    const storedOf = (packageId: string) => buildCanonicalApplicationId(packageId, "app-a");
+    const harness = buildHarness({ oldApplications: [], packageCandidate: candidate([]) });
+    harness.storageLifecycleService.listApplicationIds.mockReturnValue([storedOf("pkg-a"), storedOf("pkg-other")]);
+    const run = (kind: "reload" | "remove") => harness.service.runPackageTransition({
+      kind,
+      packageId: "pkg-a",
+      applyBeforeStage: async () => undefined,
+      rollbackSource: async () => undefined,
+    });
+
+    await run("reload");
+    expect(harness.configuration.removeSecretsOfGoneApplications).toHaveBeenLastCalledWith([]);
+    await run("remove");
+    expect(harness.configuration.removeSecretsOfGoneApplications).toHaveBeenLastCalledWith([storedOf("pkg-a")]);
+    expect(harness.linkTrust.forgetApplications).toHaveBeenLastCalledWith([storedOf("pkg-a")]);
   });
 
   it("keeps the secrets when a removal is rolled back after a readiness failure (after the commit)", async () => {

@@ -82,7 +82,7 @@ const applicationsPageMessages = {
   'applicationsPage.file.warning': '{{fileName}} is not from the list. Install it only if you trust who sent it.',
   'applicationsPage.file.install': 'Install',
   'applicationsPage.file.replaceTitle': 'Replace {{name}}?',
-  'applicationsPage.file.replaceText': '{{name}} is already installed from a file. Its data and settings are kept.',
+  'applicationsPage.file.replaceText': '{{name}} is already installed. Its data and settings are kept.',
   'applicationsPage.file.replaceStops': 'It is running. Replacing it stops it and its agents. It starts again the next time you enter it.',
   'applicationsPage.file.replace': 'Replace',
   'applicationsPage.working': 'Installing…',
