@@ -3,8 +3,8 @@
 ## Scope
 
 This module covers the platform-owned Carpenter composition used to construct the
-stable runtime instructions for native AutoByteus, Codex App Server, and Claude
-Agent SDK runs. (The old persisted/versioned prompt lookup under
+stable runtime instructions for native AutoByteus, Codex App Server, Claude
+Agent SDK, Antigravity and ACP (Grok Build and DeepSeek Harness) runs. (The old persisted/versioned prompt lookup under
 `src/prompt-engineering` and its GraphQL prompt API no longer exist.)
 
 The Carpenter boundary supplies shared identity and team context to every
@@ -43,7 +43,8 @@ Each section has one owner:
 | `Working With Other Agents` (and, for team and organization members, `AgentTeam Addressing` before it) | The member's `collaborationRole` (`standalone_agent`, `task_agent`, `team_member`, `org_agent`) and `renderCollaborationSections(...)`, the one owner of the collaboration text | Every run that has a member context, shared across runtimes |
 | `Handoffs` (a subsection) | The same renderer | Only when the agent has handoff rules |
 | `Project` | `renderProjectSection` from `AgentRunConfig.project`, which the run's config builder reads with `RunProjectContextReader.contextOfRun(root)` from the Project's [`project_runs.json`](./projects.md#runs-started-under-a-project) and the Project's current name | Only for a run started under a Project (an Agent run, or every member of a Team run, by the Team's run id), on start and on every restore (Antigravity restores its start-time instructions, which already hold it); omitted when the Project was deleted. Org members and Task copies get none |
-| `Semantic Memory` | `renderSemanticMemorySection` with the agent's folder `AgentSemanticMemory.prepareForRun({agentDefinitionId, memoryDir})` returned (the composer's `semanticMemory.agentFolder`: an absolute path, or `null` when the folder could not be prepared for this run, logged `SEMANTIC_MEMORY_PREPARE_FAILED`, DEC-015) | Every agent, every runtime and run kind, after the Project section; omitted only for a run whose folder could not be prepared |
+| `Episodic Memory` | `renderEpisodicMemorySection` with the absolute path from `episodicCatalogOfRun` (the composer's `episodicCatalog`, or `null` to omit it) | Only when this agent's `catalog.md` exists in the run's memory home, after Project and before Semantic Memory |
+| `Semantic Memory` | `renderSemanticMemorySection` with the agent's folder `AgentSemanticMemory.prepareForRun({agentDefinitionId, memoryDir})` returned (the composer's `semanticMemory.agentFolder`: an absolute path, or `null` when the folder could not be prepared for this run, logged `SEMANTIC_MEMORY_PREPARE_FAILED`, DEC-015) | Every agent, every runtime and run kind, after Episodic Memory if present; omitted only for a run whose folder could not be prepared |
 | `Global Semantic Memory` | `renderGlobalSemanticMemorySection` with the global folder of the run's memory home from the same call (`semanticMemory.globalFolder`: absolute, or `null` as above) | Every agent, every runtime and run kind, right after Semantic Memory; omitted only for a run whose global folder could not be prepared |
 | `Working Environment` | Exact absolute effective workspace selected for the run | Native AutoByteus only |
 | `Bash Operating Practice` | Platform-owned fixed Carpenter text | Native AutoByteus only |
@@ -67,14 +68,25 @@ continued conversation is then told depends on the runtime:
 | Antigravity, Grok Build | The instructions it began with, for the whole conversation: they take instructions only when a conversation begins |
 | DeepSeek Harness | The instructions it began with and then the current ones |
 
-This covers everything composed here, the semantic memory folders included.
+This covers everything composed here, including the episodic catalog path and semantic memory folders.
 
 The shared logical order is Agent Identity, optional Team Instruction, the
-collaboration sections for the agent's role, the optional Project section and
-the Semantic Memory and Global Semantic Memory sections. The Project section reads: "You work in the
+collaboration sections for the agent's role, optional Project, optional Episodic
+Memory, Semantic Memory and Global Semantic Memory. The Project section reads: "You work in the
 Project <name> (Project ID <id>). Use this Project ID with the Project tools; ask
-the user before working on another Project." The two semantic memory sections are,
-for a run in the node's memory home, exactly:
+the user before working on another Project."
+
+When the agent has an [episodic catalog](agent_episodic_catalog.md) in this home,
+the text is the same on the node and in an application, with `<folder>` the
+absolute path of the agent's episodic folder there:
+
+```text
+## Episodic Memory
+
+Your episodic memory is what happened in your earlier runs. The system lists them in `<folder>/catalog.md`, newest last, each with the path of its Work Journal.
+```
+
+The two semantic memory sections are, for a run in the node's memory home, exactly:
 
 ```text
 ## Semantic Memory
@@ -100,7 +112,7 @@ The global semantic memory of this application is the folder `<global>`. It is s
 
 with `<folder>` the agent's absolute folder and `<global>` the home's global folder (see
 [Agent Memory](./agent_memory.md#semantic-memory)); the composer refuses a relative path. All
-five runtime paths (native AutoByteus, Codex, Claude, Antigravity, ACP/Grok)
+five runtime paths (native AutoByteus, Codex, Claude, Antigravity, ACP)
 compose it the same way. Native AutoByteus appends
 Working Environment, Bash Operating Practice and File And Directory Practice in
 that order, then the native core appends its terminal

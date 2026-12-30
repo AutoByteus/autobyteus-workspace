@@ -34,7 +34,7 @@ import os from "node:os";
 import { AgentSemanticMemory } from "../../../../../src/agent-memory/services/agent-semantic-memory.js";
 import { WorkspaceAccessError } from "../../../../../src/workspaces/workspace-access-error.js";
 import { OFF_DISCOVERY } from "../../../../helpers/explicit-host-collaborators.js";
-import { applicationSemanticSections } from "../../../../helpers/application-memory-prompt.js";
+import { applicationSemanticSections, prepareApplicationMemory } from "../../../../helpers/application-memory-prompt.js";
 
 class DummyLLM extends BaseLLM {
   protected async _sendMessagesToLLM(_messages: Message[]): Promise<CompleteResponse> {
@@ -395,10 +395,10 @@ describe("AutoByteusAgentRunBackendFactory", () => {
     expect(built.agentConfig.initialCustomData?.teamContext).not.toHaveProperty(removedNativeCommunicationField);
   });
 
-  it("tells a run in an application's memory home that application's folders (autobyteus-978 REQ-002, AC-004)", async () => {
+  it.each([false, true])("uses only the application's memory folders and catalog (catalog present: %s)", async (withCatalog) => {
     const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "autobyteus-application-memory-"));
     try {
-      const appMemory = path.join(dataDir, "applications", "brief-studio", "memory");
+      const { appMemory, expectCatalogIn } = await prepareApplicationMemory(dataDir, "computer-use-operator", withCatalog);
       const factory = new AutoByteusAgentRunBackendFactory({ peerDiscovery: OFF_DISCOVERY, nativeCommandProcessScope: new NativeCommandProcessScope(),
         agentDefinitionService: { getAgentDefinitionById: vi.fn(async () => new AgentDefinition({
           id: "computer-use-operator", name: "Operator", description: "Operates.", instructions: "Operate.", toolNames: [],
@@ -414,6 +414,7 @@ describe("AutoByteusAgentRunBackendFactory", () => {
         agentDefinitionId: "computer-use-operator", llmModelIdentifier: "dummy-model", autoExecuteTools: false,
         runtimeKind: RuntimeKind.AUTOBYTEUS, memoryDir: path.join(appMemory, "agents", "run-operator"),
       }), "run-operator", () => undefined);
+      expectCatalogIn(built.agentConfig.systemPrompt);
       expect(built.agentConfig.systemPrompt).toContain(applicationSemanticSections(
         path.join(appMemory, "semantic", "computer-use-operator"), path.join(appMemory, "semantic-global")));
     } finally {
