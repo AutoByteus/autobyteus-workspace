@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002` (evidence decision DEC-007; requirements unchanged since SR-001)
 - Package identifier: `autobyteus-1032-clean-settings-lines`
 - Request / ticket: autobyteus-1032, "Clean model settings lines"
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
@@ -133,6 +133,7 @@ None.
 | DEC-004 | Remove the Codex note only on lines, or at its source? | The menu would keep it otherwise | Strip in the web; stop adding it in the server | At the source: one owner builds the name; the Thinking control and the settings' `default` carry the level | Solution Designer | Decided |
 | DEC-005 | Show "Opus 5.6" instead of `claude-opus-5-6`? | Raised by the Project Task Manager | The user approved exact IDs on 2026-09-24 so that he can tell which model runs | Keep; no change, so no question; he is told | Solution Designer | Decided |
 | DEC-006 | Rename the "Customize members" button? | It holds a form of the word | Keep; rename | Keep: it names what the button does, and he objected to the state label | Solution Designer | Decided |
+| DEC-007 | Evidence decision for AC-001 to AC-008: heavy builds and probes while the load is 26 to 57 | The running-UI proof is still missing | Wait for the load; another host; accept without; run now | Run now on this Mac. The user's standing word (2026-12-12, 2026-12-13, 2026-12-15) is that no agent pauses because the Mac is busy; the load is recorded, not waited for. One heavy run at a time, capped workers, one browser at a time. Nothing is accepted as untested | Solution Designer, applying the user's standing word | Decided |
 
 ## Traceability
 

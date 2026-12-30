@@ -10,3 +10,9 @@
 - Open risks: none beyond the design spec's.
 - Expected next: implement UC-001 to UC-005 with tests and docs, then hand on by your rules. Done when AC-001 to AC-008 hold in the running UI at phone and desktop width, and the change is merged, verified and cleaned up.
 - The repository is public and this Mac has no git identity: commit with `<role>@localhost`.
+
+## Evidence Decision (2026-12-30, SR-002)
+
+- DEC-007, for AC-001 to AC-008: run the server and phone builds, the probes and the isolated Electron journey now, on this Mac. Record the load; do not wait for it. One heavy run at a time, capped workers, one browser at a time.
+- Decided by the Solution Designer from the user's standing word: "no, not pausing" (2026-12-13); "No one is allowed to pause without my permission" (2026-12-15).
+- Accepted as untested: nothing. A failure that looks like a timeout under load is rerun alone, not on the whole suite.
