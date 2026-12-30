@@ -1,0 +1,50 @@
+IMP-06 | 2026-12-30 | fedacb1883 + implementation (pre-commit, 8c1c3343e5 series)
+macOS 26.7.5 arm64, Node 22.23.1, pnpm 10.28.2 | ticket worktree
+
+$ pnpm -C autobyteus-web test:nuxt components/layout/__tests__/LeftSidebarStrip.spec.ts components/projects/__tests__/ProjectTaskWorkers.spec.ts components/runList/__tests__/RunListRow.agent.spec.ts components/runList/__tests__/RunListRow.arrow-751.spec.ts composables/runHistory/__tests__/useRunHistorySectionLoad.spec.ts layouts/__tests__/default.spec.ts services/agentStreaming/__tests__/AgentStreamingService.spec.ts components/workspace/team/__tests__/TeamFocusSendWorkflow.spec.ts components/mobile/runList/__tests__/MobileRunList.spec.ts composables/mobile/__tests__/useMobileRunOpening.spec.ts composables/mobile/__tests__/useMobileSubjectRestore.spec.ts --run --maxWorkers=2
+✓ services/agentStreaming/__tests__/AgentStreamingService.spec.ts (46 tests) 44ms
+✓ composables/mobile/__tests__/useMobileRunOpening.spec.ts (18 tests) 43ms
+✓ components/mobile/runList/__tests__/MobileRunList.spec.ts (12 tests) 104ms
+✓ composables/mobile/__tests__/useMobileSubjectRestore.spec.ts (15 tests) 45ms
+✓ components/runList/__tests__/RunListRow.agent.spec.ts (4 tests) 117ms
+✓ components/runList/__tests__/RunListRow.arrow-751.spec.ts (6 tests) 49ms
+✓ layouts/__tests__/default.spec.ts (8 tests) 3ms
+✓ components/projects/__tests__/ProjectTaskWorkers.spec.ts (8 tests) 39ms
+✓ components/workspace/team/__tests__/TeamFocusSendWorkflow.spec.ts (2 tests) 44ms
+✓ composables/runHistory/__tests__/useRunHistorySectionLoad.spec.ts (6 tests) 11ms
+FAIL  components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > preserves the personal strip inventory without a leading menu control
+Test Files  1 failed | 10 passed (11)
+Tests  1 failed | 140 passed (141)
+
+$ pnpm -C autobyteus-web test:nuxt components/conversation/__tests__/conversation-view/UserMessage.spec.ts components/layout/__tests__/LeftSidebarStrip.spec.ts components/runList/__tests__/RunListRow.org.spec.ts components/workspace/agent/__tests__/agent-runs/AgentEventMonitor.spec.ts components/workspace/agent/__tests__/conversation-view/AgentEventMonitor.messageSender.spec.ts components/workspace/agent/__tests__/person-profile/AgentEventMonitor.personAvatar.spec.ts stores/__tests__/projects/projectRunsStore.spec.ts stores/__tests__/run-list/runListStore.spec.ts utils/__tests__/nodes/nodeEndpoints.spec.ts utils/__tests__/run-list/runTreeSummary.skillRequest.spec.ts utils/mobile/__tests__/mobileRunListRows.spec.ts stores/__tests__/collaboration/delegatedRunsStore.spec.ts --run --maxWorkers=2
+✓ components/layout/__tests__/LeftSidebarStrip.spec.ts (16 tests) 105ms
+✓ components/runList/__tests__/RunListRow.org.spec.ts (12 tests) 136ms
+✓ stores/__tests__/collaboration/delegatedRunsStore.spec.ts (10 tests) 14ms
+✓ components/workspace/agent/__tests__/agent-runs/AgentEventMonitor.spec.ts (14 tests) 55ms
+✓ stores/__tests__/projects/projectRunsStore.spec.ts (11 tests) 62ms
+✓ components/conversation/__tests__/conversation-view/UserMessage.spec.ts (13 tests) 40ms
+✓ utils/mobile/__tests__/mobileRunListRows.spec.ts (9 tests) 7ms
+✓ components/workspace/agent/__tests__/conversation-view/AgentEventMonitor.messageSender.spec.ts (4 tests) 78ms
+✓ components/workspace/agent/__tests__/person-profile/AgentEventMonitor.personAvatar.spec.ts (3 tests) 51ms
+✓ stores/__tests__/run-list/runListStore.spec.ts (5 tests) 21ms
+✓ utils/__tests__/nodes/nodeEndpoints.spec.ts (6 tests) 3ms
+✓ utils/__tests__/run-list/runTreeSummary.skillRequest.spec.ts (7 tests) 3ms
+Test Files  12 passed (12)
+Tests  110 passed (110)
+
+$ pnpm -C autobyteus-web test:nuxt components/workspace/agent/__tests__/phone/AgentEventMonitor.mobileFileOpen.spec.ts components/workspace/agent/__tests__/phone/AgentEventMonitor.phoneConversation.spec.ts components/workspace/agent/__tests__/user-files/AgentEventMonitor.remoteRunFiles.spec.ts components/workspace/history/__tests__/WorkspaceDelegatedRunRow.spec.ts components/workspace/history/__tests__/WorkspaceDelegatedRunRowRemote.spec.ts components/workspace/history/__tests__/WorkspaceHistoryWorkspaceSection.spec.ts scripts/__tests__/build-release/buildIconBundle.spec.ts scripts/__tests__/build-release/mobileBuildChecks.spec.ts --run --maxWorkers=1
+✓ components/workspace/history/__tests__/WorkspaceHistoryWorkspaceSection.spec.ts (17 tests) 645ms
+✓ components/workspace/agent/__tests__/user-files/AgentEventMonitor.remoteRunFiles.spec.ts (8 tests) 248ms
+✓ components/workspace/history/__tests__/WorkspaceDelegatedRunRow.spec.ts (12 tests) 62ms
+✓ components/workspace/history/__tests__/WorkspaceDelegatedRunRowRemote.spec.ts (6 tests) 40ms
+✓ components/workspace/agent/__tests__/phone/AgentEventMonitor.mobileFileOpen.spec.ts (2 tests) 248ms
+✓ components/workspace/agent/__tests__/phone/AgentEventMonitor.phoneConversation.spec.ts (2 tests) 374ms
+✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (10 tests) 218ms
+✓ scripts/__tests__/build-release/buildIconBundle.spec.ts (3 tests) 227ms
+Test Files  8 passed (8)
+Tests  60 passed (60)
+
+$ pnpm -C autobyteus-web test:nuxt stores/__tests__/user-action-requests/card.spec.ts --run --maxWorkers=1
+✓ stores/__tests__/user-action-requests/card.spec.ts (2 tests) 44ms
+Test Files  1 passed (1)
+Tests  2 passed (2)

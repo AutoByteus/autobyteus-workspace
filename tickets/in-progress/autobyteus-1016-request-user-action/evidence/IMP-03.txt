@@ -1,0 +1,34 @@
+IMP-03 | 2026-12-30 | fedacb1883 + implementation (pre-commit, 8c1c3343e5 series)
+macOS 26.7.5 arm64, Node 22.23.1, pnpm 10.28.2 | ticket worktree
+
+$ pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-execution/backends/antigravity/agy-configured-skill-linker.test.ts tests/unit/agent-execution/backends/antigravity/agy-run-capsule.test.ts tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.test.ts tests/unit/agent-execution/backends/autobyteus/autobyteus-runtime-tool-exposure.test.ts tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts tests/unit/agent-execution/shared/agent-runs/runtime-agent-tool-exposure.test.ts tests/unit/agent-execution/shared/agent-runs/task-tool-runtime-parity.test.ts tests/unit/agent-execution/shared/projects/project-tool-runtime-parity.test.ts tests/unit/agent-team-execution/teams/member-collaboration-instruction-provider-parity.test.ts tests/unit/agent-tools/agent-discovery/list-available-agents-tool.test.ts tests/unit/agent-tools/agent-discovery/peer-discovery-tools.test.ts tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts tests/unit/agent-tools/mcp/agent-tools-mcp-host.test.ts tests/unit/application-platform/application-definition-runtime-readiness.test.ts tests/unit/application-platform/application-platform-runtime-isolation.test.ts tests/unit/node-access/node-route-permissions.test.ts tests/unit/run-history/services/agent-run-history-service.test.ts tests/unit/run-history/services/project-run-history-service.test.ts tests/unit/run-history/services/run-delete-episodic-catalog.test.ts tests/unit/skills/services/skill-service-all-installed-scope.test.ts tests/unit/standalone-agent-run-root/agent-runs/standalone-host-member-context-tools.test.ts tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts --no-watch --maxWorkers=2
+✓ tests/unit/agent-execution/backends/antigravity/agy-run-capsule.test.ts (24 tests) 106ms
+✓ tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts (14 tests) 29ms
+✓ tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts (45 tests) 62ms
+✓ tests/unit/run-history/services/agent-run-history-service.test.ts (13 tests) 24ms
+✓ tests/unit/agent-execution/backends/antigravity/agy-configured-skill-linker.test.ts (12 tests) 302ms
+✓ tests/unit/application-platform/application-platform-runtime-isolation.test.ts (2 tests) 78ms
+✓ tests/unit/agent-tools/agent-discovery/peer-discovery-tools.test.ts (6 tests) 11ms
+✓ tests/unit/agent-tools/agent-discovery/list-available-agents-tool.test.ts (9 tests) 9ms
+✓ tests/unit/node-access/node-route-permissions.test.ts (14 tests) 6ms
+✓ tests/unit/agent-execution/shared/agent-runs/runtime-agent-tool-exposure.test.ts (16 tests) 5ms
+✓ tests/unit/agent-execution/shared/agent-runs/task-tool-runtime-parity.test.ts (9 tests) 16ms
+✓ tests/unit/agent-execution/shared/projects/project-tool-runtime-parity.test.ts (9 tests) 19ms
+✓ tests/unit/skills/services/skill-service-all-installed-scope.test.ts (9 tests) 95ms
+✓ tests/unit/application-platform/application-definition-runtime-readiness.test.ts (10 tests) 7ms
+✓ tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.test.ts (9 tests) 13ms
+✓ tests/unit/run-history/services/project-run-history-service.test.ts (5 tests) 16ms
+✓ tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts (5 tests) 10ms
+✓ tests/unit/run-history/services/run-delete-episodic-catalog.test.ts (3 tests) 5ms
+✓ tests/unit/agent-execution/backends/autobyteus/autobyteus-runtime-tool-exposure.test.ts (5 tests) 3ms
+✓ tests/unit/standalone-agent-run-root/agent-runs/standalone-host-member-context-tools.test.ts (2 tests) 3ms
+FAIL  tests/unit/agent-tools/mcp/agent-tools-mcp-host.test.ts > AgentToolsMcpHost > exposes one immutable snapshot of every registered static adapter name
+FAIL  tests/unit/agent-team-execution/teams/member-collaboration-instruction-provider-parity.test.ts > member collaboration instruction provider parity > composes one exact provider-shared block and the intrinsic Team tools
+Test Files  2 failed | 20 passed (22)
+Tests  2 failed | 223 passed (225)
+
+$ pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-team-execution/teams/member-collaboration-instruction-provider-parity.test.ts tests/unit/agent-tools/mcp/agent-tools-mcp-host.test.ts --no-watch --maxWorkers=2
+✓ tests/unit/agent-tools/mcp/agent-tools-mcp-host.test.ts (2 tests) 153ms
+✓ tests/unit/agent-team-execution/teams/member-collaboration-instruction-provider-parity.test.ts (2 tests) 5ms
+Test Files  2 passed (2)
+Tests  4 passed (4)

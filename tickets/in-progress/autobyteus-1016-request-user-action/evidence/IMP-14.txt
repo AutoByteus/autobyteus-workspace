@@ -1,0 +1,10 @@
+IMP-14 | 2026-12-30 | 1fba2a056c
+macOS 26.7.5 arm64, Node 22.23.1, pnpm 10.28.2 | ticket worktree
+
+$ pnpm -C autobyteus-server-ts exec vitest run tests/unit/runtime-management/grok/grok-build-launch-profile.test.ts tests/unit/runtime-management/claude/client/claude-sdk-client.test.ts tests/unit/agent-tools/mcp/agent-tool-mcp-session-service.test.ts tests/unit/agent-tools/mcp/scoped-agent-tool-mcp-session-authority.test.ts --no-watch --maxWorkers=1
+✓ tests/unit/agent-tools/mcp/agent-tool-mcp-session-service.test.ts (14 tests) 16ms
+✓ tests/unit/runtime-management/claude/client/claude-sdk-client.test.ts (18 tests) 36ms
+✓ tests/unit/agent-tools/mcp/scoped-agent-tool-mcp-session-authority.test.ts (8 tests) 10ms
+✓ tests/unit/runtime-management/grok/grok-build-launch-profile.test.ts (7 tests) 7ms
+Test Files  4 passed (4)
+Tests  47 passed (47)
