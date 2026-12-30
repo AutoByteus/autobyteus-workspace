@@ -1,9 +1,31 @@
-# Delivery / Release / Deployment Report — autobyteus-927, part 1
+# Delivery / Release / Deployment Report — autobyteus-927, parts 1 and 2
 
 ## Release / Publication / Deployment Scope
 
 Finalize part 1 (`start_evaluation_instance`, `stop_evaluation_instance`) into `origin/personal`, then one beta of
-AutoByteus. No npm SDK, extension or application release. Parts 2 and 3 follow, so the ticket stays open.
+AutoByteus. No npm SDK, extension or application release. Part 3 is open, so the ticket stays open.
+
+The sections below report round 1 (part 1), except where "Round 2" or a section says otherwise.
+
+## Round 2: the records since the release (DR-002)
+
+- Scope: ticket documents and evidence only (Windows check, decisions, follow-ups, these records). No source, test,
+  release or new validation. Part 2's software is the skill in `autobyteus-agents` (`1a98f08`), delivered by its team.
+- A request to close the ticket (DEC-049) was withdrawn by the user the same day, before any push: the folder stays in
+  `tickets/in-progress/`, and the worktree and branch stay.
+- Base: `origin/personal` `e34ade4fb5` merged as `92b374bc85`, no conflicts. No test rerun: the ticket differs from
+  `personal` only in its folder.
+- Private details, checked because the repository is public: secret gate `PASS`; the privacy check found nothing in
+  any category; the three new screenshots were looked at and carry no metadata; neither of the two applications the
+  user keeps private is named in the ticket folder, in an added line or in a commit message. The new text holds paths
+  of GitHub's own Windows machine and an SSH alias that `personal` already holds; neither is a private detail.
+- Release decision: `Not required` (documents only; the request says no release).
+- Finalization: ticket branch pushed (`d14280570f`); merged `--no-ff` into `personal` as `8f83fdd355` (second parent
+  `d14280570f`) and pushed, after hygiene, licensing, secret gate and privacy check passed on the merged state.
+- User's checkout: fast-forwarded from `e34ade4fb5` to `8f83fdd355` (`--ff-only --no-overwrite-ignore`); his
+  uncommitted files are byte-identical. The commit that holds this line follows the same way.
+- Cleanup: the local `finalize/` branch is deleted. The worktree and the ticket branch (local and remote) stay, level
+  with `personal`, because part 3 is open. The design worktree was not touched.
 
 ## Project Release Guide
 
@@ -18,7 +40,7 @@ AutoByteus. No npm SDK, extension or application release. Parts 2 and 3 follow, 
 - Handoff summary artifact: `handoff-summary.md`
 - Handoff summary status: `Updated`
 - Delivery revision record: `delivery-revision-record.md`
-- Current delivery revision ID: `DR-001`
+- Current delivery revision ID: `DR-002`
 
 ## Initial Delivery Integration Refresh
 
@@ -68,8 +90,7 @@ AutoByteus. No npm SDK, extension or application release. Parts 2 and 3 follow, 
 
 ## Ticket State Transition
 
-- Ticket moved to `tickets/done/<ticket-name>`: `No`: parts 2 and 3 are still to come, and the user's side asked to keep
-  the Task and ticket open
+- Ticket moved to `tickets/done/<ticket-name>`: `No`: part 3 is open and the user wants it continued in this ticket
 - Ticket path: `tickets/in-progress/agent-evaluation-place-927/`
 
 ## Version / Tag / Release Commit
@@ -137,8 +158,8 @@ See "Verification" and "Release / Publication / Deployment".
 
 ## Rollback Criteria
 
-No shipped agent lists the two tools, so a fault in them reaches only a user who added them: tell him to remove the
-tools from that agent. A published tag is never moved or deleted; a fault in the release is fixed with the next beta.
+Of the agents we ship, the Agent Package Creator lists the two tools (since part 2); a user can also add them to his
+own agent. A fault in them reaches only those: tell the user to remove the tools from that agent. A published tag is never moved or deleted; a fault in the release is fixed with the next beta.
 
 ## Final Status
 
@@ -147,6 +168,6 @@ tools from that agent. A published tag is never moved or deleted; a fault in the
 - Applicable release complete or not required: `Yes`
 - Applicable safe cleanup complete or not required: `Yes`
 - Unresolved blocker: `None`
-- Successful terminal package eligible for return: `Yes` (part 1; the ticket stays open)
+- Successful terminal package eligible for return: `Yes` for part 1. Round 2 closes no ticket: part 3 is open
 - Terminal package sent to the Solution Designer: after this commit is pushed
 - Terminal message/reference: `delivery-revision-record.md`, DR-001

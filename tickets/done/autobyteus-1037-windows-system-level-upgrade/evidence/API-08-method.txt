@@ -1,0 +1,152 @@
+API-08 | 2026-12-30 | 56cca38a18 | Windows x64 WSL2 | temporary test, not the user's instance
+Download autobyteus-wsl-1.5.19-beta.2-x64.json and both parts from release v1.5.19-beta.2.
+Get-FileHash each and rejoined archive; compare to the manifest. wsl --import Abt1037Check D:\abt-1037-e2e\guest D:\abt-1037-e2e\archive.tar.gz --version 2.
+In that distribution only: extract git archive of the Docker builder inputs, run the builder steps below, use test-only Ed25519 key as in API-06. No system installs.
+Launcher: /usr/local/bin/autobyteus-wsl-start --start with owner credential on stdin, port 29700 and own data/home.
+Only while creating the conversation: add ANTIGRAVITY_CLI_COMMAND pointing at the repository agy-failure-cli.mjs and AGY_FAKE_CASE=linked_skills after the export reset. This makes a deterministic conversation without contacting a model. Restore launcher, then export only AUTOBYTEUS_SERVER_PACKAGE_SOURCE=http://127.0.0.1:29701 there for the update, test public key at the normal starter path. Serve with python3 -m http.server on loopback. The app's GET/POST flow is reproduced by Node, not Electron. The five --version calls use the actual shims. Fake sign-in file has no real credential.
+First attempt interrupted by too strict harness (missing status.version is not a result; actual WindowsServerManager keeps polling). The corrected probe below retried on the same guest without clearing any state. Test logs omit credentials.
+Cleanup: wsl --terminate Abt1037Check, wsl --unregister Abt1037Check and remove D:\abt-1037-e2e only. The installed AutoByteus remained running.
+=== buildx64 ===
+set -eu
+test "$WSL_DISTRO_NAME" = Abt1037Check
+cd /root
+test "$(cat /opt/autobyteus/system-level)" = 3
+sha256sum /opt/autobyteus/{system-level,starter/starter.mjs}
+node --version
+npm --version
+export HOME=/root/buildhome PATH="/root/buildtool/node_modules/.bin:$PATH" ELECTRON_SKIP_BINARY_DOWNLOAD=1 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 PUPPETEER_SKIP_DOWNLOAD=1 GOMAXPROCS=2 RAYON_NUM_THREADS=2
+mkdir -p "$HOME" buildtool input
+npm install --prefix /root/buildtool --no-audit --no-fund pnpm@10.28.2
+cd input
+pnpm --version
+pnpm install --frozen-lockfile
+pnpm -C autobyteus-agent-presentation-contracts build
+pnpm -C autobyteus-collaboration-stream-contracts build
+pnpm -C autobyteus-team-stream-contracts build
+pnpm -C autobyteus-server-ts exec prisma generate --schema prisma/schema.prisma
+pnpm -C autobyteus-server-ts build
+pnpm -C autobyteus-web build:mobile-web
+pnpm --filter autobyteus-server-ts deploy /root/x64/server-package --legacy --prod \
+  && cd /root/x64/server-package \
+  && rm node_modules/.pnpm/node_modules/autobyteus-server-ts \
+  && node_modules/.bin/prisma generate --schema prisma/schema.prisma \
+  && node /root/input/autobyteus-web/scripts/onnxruntime-web-packaging.mjs /root/x64/server-package \
+  && node /root/input/autobyteus-web/scripts/claude-agent-sdk-binary-packaging.mjs /root/x64/server-package \
+  && cp -r /root/input/autobyteus-web/dist-mobile/public /root/x64/server-package/mobile-web \
+  && node /root/input/scripts/server-package/describe-server-package.mjs package-json \
+    --package-dir /root/x64/server-package \
+    --version "$(node -p "require('/root/input/autobyteus-web/package.json').version")" \
+    --system-level-file /root/input/autobyteus-server-ts/docker/system-level.json \
+  && node -p "require('/root/input/autobyteus-server-ts/docker/system-level.json').level" > /root/x64/system-level
+cd /root
+mv x64/server-package x64/pkg
+export D=/root
+cd /root/input
+bash /root/feed.sh x64
+mv ../x64/pub.pem ../
+mv ../x64/feed ../
+=== wsl.sh ===
+set -euo pipefail
+export AUTOBYTEUS_DESKTOP_EMBEDDED_NODE=1 AUTOBYTEUS_SERVER_PORT=29700 AUTOBYTEUS_SERVER_HOST=http://localhost:29700
+test "$WSL_DISTRO_NAME" = Abt1037Check
+cd /root
+launch=/usr/local/bin/autobyteus-wsl-start
+command -v node
+test "$(cat /opt/autobyteus/system-level)" = 3
+sha256sum /opt/autobyteus/{system-level,starter/starter.mjs}
+if [[ ! -f launch.orig ]];then cp "$launch" launch.orig;fi
+cp launch.orig "$launch"
+case "$1" in
+ seed)
+ chmod 755 /tmp/agy-failure-cli.mjs
+ sed -i '/^export NODE_ENV/a export ANTIGRAVITY_CLI_COMMAND=/tmp/agy-failure-cli.mjs AGY_FAKE_CASE=linked_skills' "$launch"
+ install -d -o 1000 -g 1000 /home/vncuser/check1037 /home/vncuser/.codex
+ echo 'signed-out-test-marker' > /home/vncuser/.codex/auth.json
+ echo 'work-1037' > /home/vncuser/note1037
+ chown 1000:1000 /home/vncuser/{.codex/auth.json,note1037}
+ sha256sum /home/vncuser/{.codex/auth.json,note1037} >files
+ ;;
+ update)
+ sed -i '/^export NODE_ENV/a export AUTOBYTEUS_SERVER_PACKAGE_SOURCE=http://127.0.0.1:29701' "$launch"
+ install -m644 pub.pem /opt/autobyteus/starter/server-package-signing-key.pem
+ python3 -m http.server 29701 --bind 127.0.0.1 --directory /root/feed >http.log 2>&1 & feed=$!
+ ;;
+esac
+umask 077
+node -p '"own_"+require("crypto").randomBytes(32).toString("base64url")' >test-session
+umask 022
+"$launch" --start <test-session >held.log 2>&1 & held=$!
+cleanup(){ "$launch" --stop; wait "$held" || :; if [[ -n ${feed:-} ]];then kill "$feed"; fi; }
+trap cleanup EXIT
+for i in {1..125}; do kill -0 "$held"; curl -sf --max-time 2 http://127.0.0.1:29700/rest/health && break; sleep 1; done
+echo " after ${i}s"
+status(){ setpriv --reuid=1000 --regid=1000 --init-groups node /opt/autobyteus/starter/cli.mjs status; }
+status
+node data.mjs "$@"
+if [[ $1 = update ]];then status;node data.mjs read;fi
+sha256sum -c files
+for c in codex claude agy grok dsh;do
+ f="/home/autobyteus/data/agent-runtimes/bin/$c"
+ if [[ ! -x $f ]];then f=$(command -v "$c" || true);fi
+ echo "$c via $f"
+ if [[ -x $f ]];then setpriv --reuid=1000 --regid=1000 --init-groups env HOME=/home/vncuser timeout 20 "$f" --version || echo "exit $?";fi
+done
+sha256sum /opt/autobyteus/{system-level,starter/starter.mjs}
+=== data.mjs ===
+import {readFileSync as read, writeFileSync as write, mkdirSync} from 'node:fs'
+import {randomUUID,createHash} from 'node:crypto'
+import {setTimeout as delay} from 'node:timers/promises'
+import assert from 'node:assert/strict'
+const credential=read('/root/test-session','utf8').trim(), base='http://127.0.0.1:29700'
+async function call(route,body){
+ const res=await fetch(base+route,{method:body?'POST':'GET',headers:{authorization:'Bearer '+credential,...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(10000)})
+ const result=await res.json(); if (!res.ok) throw Error(route+' '+res.status+' '+result.code)
+ return result
+}
+async function gql(query,variables={}){
+ const answer=await call('/graphql',{query,variables})
+ if(answer.errors)throw Error(answer.errors.map(e=>e.message).join(';'))
+ return answer.data
+}
+const mode=process.argv[2], target=process.argv[3]
+if(mode==='update'){
+ const status=()=>call('/rest/node-update?target='+target)
+ const pre=await status();console.log('old',pre.version);assert.equal(pre.version,'1.5.19-beta.2')
+ assert.equal((await call('/rest/node-update',{version:target})).accepted,true)
+ let prev
+ for(let i=0;i<420;i++){
+  await delay(1000)
+  const s=await status().catch(()=>null); if(!s?.version){console.log('no current version; polling');continue}
+  const p=[s.version,s.update?.state,s.update?.step,s.update?.code].join(' ')
+  if(p!==prev)console.log(new Date().toISOString(),prev=p)
+  if(s.update?.state==='running')continue
+  assert.equal(s.update?.state,'succeeded');assert.equal(s.version,target);console.log('updated',await call('/rest/health')); process.exit(0)
+ }
+ throw Error('update timeout')
+}
+const key='CUSTOM_SETTING_1037',value='preserve-1037',ws='/home/vncuser/check1037'
+if(mode==='seed'){
+ mkdirSync(ws,{recursive:true})
+ console.log(await gql('mutation($key:String!,$value:String!){ updateServerSetting(key:$key,value:$value) }',{key,value}))
+ await gql('mutation($i:CreateWorkspaceInput!){createWorkspace(input:$i){workspaceId}}',{i:{rootPath:ws}})
+ const config={runtimeKind:'antigravity_cli',llmModelIdentifier:'gemini-3.8-flash-low',llmConfig:null}
+ const {createAgentDefinition:{id}}=await gql('mutation($i:CreateAgentDefinitionInput!){createAgentDefinition(input:$i){id}}',{i:{name:'Check'+Date.now(),role:'assistant',description:'test',instructions:'Echo.',toolNames:[],defaultLaunchConfig:config}})
+ const {createAgentRun:{success,runId,message}}=await gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}',{i:{agentDefinitionId:id,workspaceRootPath:ws,autoExecuteTools:true,...config}})
+ assert(success,message);write('/root/run',runId)
+ const sock=new WebSocket('ws://127.0.0.1:29700/ws/agent/'+runId+'?access_token='+encodeURIComponent(credential))
+ await new Promise((ok,no)=>{sock.onopen=ok;sock.onerror=()=>no(Error('socket'))})
+ await delay(500)
+ sock.send(JSON.stringify({type:'SEND_MESSAGE',payload:{agent_run_id:runId,message_id:randomUUID(),dedupe_key:'agent_run_input:probe:'+randomUUID(),context_file_paths:[],image_urls:[],content:'ECHO_INPUT KEEP-1037'}}))
+ await delay(2500);sock.close()
+}
+const id=read('/root/run','utf8')
+const setting=(await gql('{getServerSettings{key value}}')).getServerSettings.find(s=>s.key===key)
+assert.equal(setting?.value,value)
+console.log('setting intact',key)
+const history=async()=>JSON.stringify((await gql('query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}',{id})).agentRunHistoryPage.frames)
+let h=await history()
+for(let i=0;i<25&&!h.includes('KEEP-1037');i++){await delay(1000);h=await history()}
+assert(h.includes('KEEP-1037'))
+console.log('conversation',id,'marker count',h.split('KEEP-1037').length-1,'frame hash',createHash('sha256').update(h).digest('hex'))
+if(mode==='seed')write('/root/frames',h)
+else assert(h===read('/root/frames','utf8'),'history differs')

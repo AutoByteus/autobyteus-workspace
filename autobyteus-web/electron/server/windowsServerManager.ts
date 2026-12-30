@@ -169,7 +169,9 @@ export class WindowsServerManager extends BaseServerManager {
       if (current.update?.state !== 'running') {
         const response = await this.updates.requestUpdate(this.serverUrl, target)
         signal.throwIfAborted()
-        if (response.kind !== 'accepted') return this.updateFailed(response.message)
+        if (response.kind !== 'accepted') {
+          return this.updateFailed(response.message, response.kind === 'refused' ? response.code : undefined)
+        }
       }
       // A switch and a rollback both involve a short interval with no HTTP server.
       for (;;) {
@@ -179,14 +181,16 @@ export class WindowsServerManager extends BaseServerManager {
         if (status.version === target) return
         const update = status.update
         if (update?.state === 'failed' || update?.state === 'refused' || update?.state === 'succeeded') {
-          return this.updateFailed(update.message ?? update.code ?? 'The node did not switch versions.')
+          return this.updateFailed(update.message ?? update.code ?? 'The node did not switch versions.', update.code)
         }
       }
     } finally { this.updating = false }
   }
 
-  private updateFailed(message: string) {
-    this.emit('update-failed', { kind: 'update-failed', message, version: this.version, targetVersion: this.launchConfig.releaseVersion })
+  private updateFailed(message: string, code?: string | null) {
+    const targetVersion = this.launchConfig.releaseVersion
+    logger.warn(`Server update to ${targetVersion} failed; keeping ${this.version}: ${message}`)
+    this.emit('update-failed', { kind: 'update-failed', code: code ?? undefined, message, version: this.version, targetVersion })
   }
 
   canRestart() { return !this.updating && !this.restarting && !this.services.busy() }

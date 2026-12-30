@@ -7,6 +7,8 @@ autobyteus-927 part 1: the tools `start_evaluation_instance` and `stop_evaluatio
 | Revision ID | Triggering Role / Report / Round | Related Upstream Revision IDs | Prior Result / Confidence | Current Result / Confidence |
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code review / `code-review-report.md` / round 1 | SR-047, SR-049, SR-050, ARCH-REV-003, IR-001, CRR-001 | N/A | Fail / 91% |
+| API-REV-002 | Code review / `code-review-report.md` / round 3 | SR-054, ARCH-REV-006, IR-002, IR-003, CRR-002, CRR-003 | Fail / 91% | Pass / 96% |
+| API-REV-003 | Solution Designer / `handoff-windows-pc-check.md` / round 3 | SR-060 to SR-063 (DEC-038, DEC-044, DEC-045; DEC-046 withdrawn) | Pass / 96% | Pass / 96% |
 
 ## Revision Entries
 
@@ -68,3 +70,32 @@ None.
 - Remaining risks, blocked evidence, or untested scope: a real provider accepting a copied key (DEC-037); Windows app,
   WSL kernel, x64 (DEC-038); a second signed-in Grok or added Claude account (only the user can check); the pre-existing
   force-quit limit (DEC-039, FU-004).
+
+### API-REV-003 — the released build on Windows
+
+- Triggering role, report path, and round: Solution Designer, `handoff-windows-pc-check.md` (evidence decision), round 3.
+- Triggering finding or case IDs: AC-025 on Windows, with AC-012 and AC-013 as far as they concern start, one run, stop
+  and a quit.
+- Related upstream revision IDs: SR-060 to SR-063; release `v1.5.22-beta.9`.
+- Why this was recorded: the Windows evidence DEC-038 made a condition of part 2.
+- Coverage decisions or durable test paths changed: none. The script and workflow of the throwaway branch are kept in
+  `evidence/R3-test-branch-d6b26c3/`.
+- Cases added, changed, removed, or rechecked: added API-27 to API-32. No earlier case rerun.
+- Commands, environment, fixture, or broader-validation delta: GitHub-hosted `windows-2025` in place of a Windows PC
+  (DEC-045); published installer; stand-in model. Correction to earlier notes: WSL 2 does run on hosted Windows runners.
+
+#### Prior Failure Resolution
+
+None.
+
+- Canonical artifacts and sections updated: investigation (section "Round 3"), execution coverage report, test progress
+  log, `follow-ups.md` (FU-009).
+- Prior result and confidence: `Pass`, 96%.
+- Current result and confidence: `Pass`, 96%.
+- New or remaining failure IDs: none.
+- Recommended owner: none.
+- Remaining risks, blocked evidence, or untested scope: Windows 11 Home and a signed-in person's session (DEC-045); on
+  Windows, vendor runtimes with a real sign-in, an upgraded installation, the first WSL setup's permission prompts and
+  restart, a force quit; a real provider accepting a copied key (DEC-037); a second signed-in Grok or added Claude
+  account (only the user can check); the force-quit limit (DEC-039, FU-004).
+

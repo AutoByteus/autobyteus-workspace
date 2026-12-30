@@ -1,0 +1,64 @@
+# Throwaway (autobyteus-927 test branch, never merged): the evaluation tools under the published Windows app.
+name: autobyteus-927 Windows check (throwaway)
+on:
+  push:
+    branches: ['e2e/927-windows-wsl2']
+permissions:
+  contents: read
+jobs:
+  check:
+    name: Published 1.5.22-beta.9 on windows-2025
+    runs-on: windows-2025
+    timeout-minutes: 55
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      WSL_UTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the published installer, as published
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = "$env:RUNNER_TEMP\AutoByteus-setup.exe"
+          curl.exe -fsSLo $setup https://github.com/AutoByteus/autobyteus-workspace/releases/download/v1.5.22-beta.9/AutoByteus_personal_windows-1.5.22-beta.9.exe
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+          "installer sha256=$hash"
+          if ($hash -ne '2ee5153a06b8e19808770f64365b57b5cf13d684da57edaa5b0d22e4b15c8a45') { throw 'not the published installer' }
+          Start-Process -Wait -FilePath $setup -ArgumentList '/S'
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Filter AutoByteus.exe -Recurse -Depth 1 | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $exe) { throw 'installed program not found' }
+          $asar = (Get-FileHash (Join-Path (Split-Path $exe) 'resources\app.asar') -Algorithm SHA256).Hash.ToLower()
+          "installed: $exe"
+          "installed app.asar sha256=$asar"
+          if ($asar -ne '7abf4a1a3c4901c8c4835853ea0db590593723d5d5b1d3c5e3434f876b3e3237') { throw 'not the app of the published installer' }
+          "APP_EXE=$exe" >> $env:GITHUB_ENV
+      - name: What this machine can download (not through the app)
+        run: |
+          $u = 'https://github.com/AutoByteus/autobyteus-workspace/releases/download/v1.5.22-beta.9/autobyteus-wsl-1.5.22-beta.9-x64.json'
+          node -e "fetch(process.argv[1]).then(async r=>console.log('node fetch of the archive description:', r.status, (await r.text()).length, 'bytes'), e=>console.log('node fetch failed:', e.message, e.cause?.code))" $u
+          exit 0
+      - name: The evaluation tools under the app
+        run: |
+          New-Item -ItemType Directory drv | Out-Null
+          Set-Content drv\package.json '{}'
+          Push-Location drv; npm install --no-audit --no-fund playwright-core@1.58.2; Pop-Location
+          $env:DRV_DIR = "$PWD\drv"; $env:OUT_DIR = "$PWD\out"
+          node e2e-927\check.mjs
+      - name: Keep the app's log and the node's lines about the test, secrets masked
+        if: always()
+        run: |
+          New-Item -ItemType Directory out -Force | Out-Null
+          Copy-Item "$env:USERPROFILE\.autobyteus\logs\app.log" out\app.log -ErrorAction SilentlyContinue
+          wsl.exe -d AutoByteus -u root --exec /bin/bash -c "grep -rhiE 'evaluation|EVALUATION_INSTANCE|uncaught|fatal' /home/autobyteus/data/logs 2>/dev/null | tail -n 200" > out\node-lines.log
+          Get-ChildItem out -Filter *.log -Recurse | ForEach-Object {
+            $t = Get-Content -Raw $_.FullName
+            if ($t) { Set-Content -NoNewline $_.FullName ($t -replace '(own|mra|mhub|mcpg|abps)_[A-Za-z0-9_-]{16,}', '(masked)' -replace '(?i)bearer +[A-Za-z0-9._~+/-]{16,}', '(masked)') }
+          }
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-927
+          path: out
+          retention-days: 1
