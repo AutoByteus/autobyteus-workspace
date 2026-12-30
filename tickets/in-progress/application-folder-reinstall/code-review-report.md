@@ -14,14 +14,14 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-002
 - Implementation Handoff Reviewed As Context: /home/autobyteus/workspace/.codex/worktrees/application-folder-reinstall/tickets/in-progress/application-folder-reinstall/implementation-handoff.md
 - Implementation Revision Record Reviewed As Context: /home/autobyteus/workspace/.codex/worktrees/application-folder-reinstall/tickets/in-progress/application-folder-reinstall/implementation-revision-record.md
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: /home/autobyteus/workspace/.codex/worktrees/application-folder-reinstall/tickets/in-progress/application-folder-reinstall/code-review-revision-record.md
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Trigger: Implementation Engineer, IR-001 (Ryan's standing rule: every change gets an independent code review)
-- Prior Review Round Reviewed: None
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`. The fix `52eb9d7ce4` changes only the seven lines CR-001 names, in one generated file. Everything it does not reach is carried from CRR-001.
+- Trigger: Implementation Engineer, IR-002 (the fix for CRR-001); the review itself is Ryan's standing rule for every change
+- Prior Review Round Reviewed: 1 (CRR-001, Fail)
+- Latest Authoritative Round: 2
 - Failure-origin and delivery fields: `N/A`
 
 ## Routing Classification Review
@@ -34,9 +34,10 @@
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: base `9e355bd872` to head `64234e761d`: 10 server source files, 6 web files, 15 test files and one test preload, 7 docs.
+- Changed implementation and behavior reviewed: base `9e355bd872` to head `edf24d6c2e`: 10 server source files, 6 web files and the generated GraphQL file, 15 test files and one test preload, 7 docs.
   - `1a57177326`: its added and removed lines equal `evidence/SD-01-trial.diff`.
   - Not in the design, reviewed on their own: `b55fc6459c` and `c9f1a8447d` (dead code) and `7dc482e741` (one class on the card).
+  - `52eb9d7ce4`: the fix for CR-001.
 - Files / areas reviewed: the whole diff; the command service and the transition service around the changes; the bundle service, registry, storage and settings owners they ask; every caller of a changed signature.
 - Explicit exclusions: the files under `evidence/` as code.
 
@@ -73,7 +74,7 @@
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Reality Check | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope, if promoted | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-01 | `b55fc6459c` takes two fields out of the web's query fragment; `autobyteus-web/generated/graphql.ts` still has them | S-04 | N/A (contract) | A repository test fails on this branch and would fail on `personal` | My run on `64234e761d`: 1 failed | `Promote` | `This ticket` | CR-001 |
+| C-01 | `b55fc6459c` takes two fields out of the web's query fragment; `autobyteus-web/generated/graphql.ts` still has them | S-04 | N/A (contract) | A repository test fails on this branch and would fail on `personal` | My run on `64234e761d`: 1 failed | `Promote` | `This ticket` | CR-001, resolved |
 | C-02 | The server still offers `applicationCount` and `isPlatformOwned`, which the web no longer asks for | S-04 | N/A (structure) | — | The registry service reads both itself (`application-package-registry-service.ts:75`); tests and probes ask for `applicationCount` | `Reject` | — | The requirements keep the GraphQL shape. |
 | C-03 | If a Replace fails after it began, the owner reads "transition and rollback failed" | S-01 | The folder passes validation and then fails at readiness | Same path as Reload today; nothing is removed | `reload`'s `rollbackSource` | `Reject` | — | Known and recorded as FU-001. |
 | C-04 | The folder is checked twice during an install | S-01 | N/A (structure) | Two cheap file calls | `application-package-command-service.ts:59,300` | `Reject` | — | The first call only tells a folder from a file. |
@@ -112,7 +113,7 @@
 | Test plan: folder and name of added, moved or renamed tests | 11 | `Pass` | No test file added, moved or renamed | None |
 | Test plan: catalog entries and check | 11 | `Pass` | IMP-27 | None |
 | Test plan: Group Evaluation | 11 | `Pass` | All five groups with changed tests are answered "Still one feature" | None |
-| API/E2E readiness | 11 | `Pass` | Complete apart from CR-001, which is counted in category 10 | None |
+| API/E2E readiness | 11 | `Pass` | Evidence complete; gaps named under Residual Risks | None |
 
 ## Source File Size And Structure Audit (If Applicable)
 
@@ -131,13 +132,11 @@ No file is over 500 lines and no file grows by more than 25 lines. The largest:
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | `Pass` | None added |
 | No legacy old-behavior retention in changed scope | `Pass` | None |
-| Dead code removed in the touched files and modules (Core Principle 17) | `Fail` | CR-001. In the touched server files my scans find no unused export and no returned value that every caller ignores |
+| Dead code removed in the touched files and modules (Core Principle 17) | `Pass` | CR-001 is fixed. In the touched server files my scans find no unused export and no returned value that every caller ignores |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal (Mandatory If Any Exist)
 
-| Item / Path | Type | Evidence | Why It Must Be Removed | Required Action |
-| --- | --- | --- | --- | --- |
-| `autobyteus-web/generated/graphql.ts`: `applicationCount` and `isPlatformOwned` in the application package list fragment and the five types made from it | `DeadCode` | The source fragment no longer has them; the generator prints them no more | The removal of `b55fc6459c` is half done, and the check of this file fails | Regenerate the file |
+None.
 
 ## Docs-Impact Verdict
 
@@ -161,22 +160,14 @@ None. The architecture review's two premises are confirmed.
 | 7 | `Separation Of Concerns And File Placement` | 10 | None |
 | 8 | `Naming Quality And Local Readability` | 10 | None |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | None |
-| 10 | `Cleanup Completeness` | 8 | CR-001 |
+| 10 | `Cleanup Completeness` | 10 | None |
 | 11 | `Tests And API/E2E Readiness` | 10 | None |
 
-- Overall: 9.8/10. Category 10 is under the pass bar (9.2) and the user's bar (9.4).
+- Overall: 10/10. The user's bar of 9.4 in every category is met. Category 10 is scored again on the current code; the others are carried from CRR-001.
 
 ## Findings
 
-### CR-001 · Medium · category 10 · the generated GraphQL file was not regenerated
-
-- Protects: the contract that `autobyteus-web/generated/graphql.ts` equals what codegen prints (TESTING.md, "Cheap gates"; web README, "GraphQL Codegen"), and Principle 17. Candidate C-01.
-- Problem: `b55fc6459c` removes `applicationCount` and `isPlatformOwned` from the fragment in `autobyteus-web/graphql/applicationPackages.ts`. The committed `autobyteus-web/generated/graphql.ts` still has them (lines 5047, 5052, 5059, 5066, 5073, 7008, 7009). So `autobyteus-server-ts/tests/architecture/others/web-generated-graphql-current.test.ts` fails on the head: "generated/graphql.ts is out of date with the server schema". It passed in IMP-07, which ran before `b55fc6459c`, and it was not among the suites rerun after it. TESTING.md asks for `codegen:check` when a GraphQL operation changed; the handoff does not list it.
-- Required action: `pnpm -C autobyteus-web codegen:local`, commit the file, then run `pnpm -C autobyteus-web codegen:check` or that test. I generated the file into a scratch folder: exactly these seven lines differ, five changed and two removed.
-- Proportionate: one command; no behavior changes.
-- Classification and owner: `Local Fix`, Implementation Engineer.
-
-Checks to rerun after the fix: the test above and the web typecheck. The other recorded results stay valid.
+None open. CR-001 is resolved (`code-review-revision-record.md`, CRR-002).
 
 ## Follow-ups
 
@@ -184,26 +175,26 @@ Checks to rerun after the fix: the test above and the web typecheck. The other r
 
 ## Classification
 
-`Local Fix`, owned by implementation (CR-001).
+`N/A` (Pass)
 
 ## Recommended Recipient
 
-- `/implementation_engineer`. The fix comes back here, then goes to API/E2E.
+- `/api_e2e_engineer`; an informational note to `/implementation_engineer`.
 
 ## Residual Risks
 
-- What I ran myself: the comparison with SD-01, caller searches, the file-size count, the unused-export and unread-return scans of the server (with a production compile, 0 errors), the generated-file test, and codegen into a scratch folder. The other results are the implementer's (IMP-01 to IMP-27), the designer's (SD-03 to SD-05) and the architecture reviewer's.
+- What I ran myself: the comparison with SD-01, caller searches, the file-size count, the unused-export and unread-return scans of the server (with a production compile, 0 errors), the generated-file test (failed before the fix, passes on the head), and codegen into a scratch folder (the committed file is now identical). The other results are the implementer's (IMP-01 to IMP-34), the designer's (SD-03 to SD-05) and the architecture reviewer's.
 - `origin/personal` has moved to `e34ade4fb5`. A trial merge has no conflict; I did not build or test the merged tree.
 - Seen once by the architecture reviewer and not again: a conversation marked `ORPHANED` after a restart (FU-003). This change does not touch that path.
 - Nobody ran Windows, macOS, the real Claude and Codex suites, computers on Docker, or the released-build upgrade suites. The unreadable folder was checked only at unit level, as a user who is not root.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.8/10; category 10: 8 (CR-001)
+- Score: overall 10/10; no category below 10
 - Failure Origin: `N/A`
-- Recommended Recipient: `/implementation_engineer`
-- Notes: behavior is right in every use case. `c9f1a8447d` and `7dc482e741` are approved, and `b55fc6459c` apart from CR-001.
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: `b55fc6459c`, `c9f1a8447d` and `7dc482e741`, which were not in the design, are approved.
