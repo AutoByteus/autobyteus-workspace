@@ -82,7 +82,6 @@ export class ApplicationPackageCommandService {
         if (target.isPlatformOwned) {
           await this.dependencies.registry.ensureBuiltInMaterialized();
         }
-        return undefined;
       },
       rollbackSource: async (_value, cause) => {
         throw new Error(
@@ -113,7 +112,6 @@ export class ApplicationPackageCommandService {
       applyBeforeStage: async () => {
         if (rootPresent) this.dependencies.registry.removeAdditionalRootPath(target.packageRootPath);
         if (existingRecord) await this.dependencies.registry.removePackageRecord(normalizedPackageId);
-        return { rootPresent, existingRecord };
       },
       finalizeAfterCommit: async () => {
         // AutoByteus owns the folder of a listing or file package; a linked folder stays where it is.
@@ -251,7 +249,6 @@ export class ApplicationPackageCommandService {
             rootAdded = true;
           }
           await input.writeRecord();
-          return undefined;
         },
         finalizeAfterCommit: () => installer.finalizeSwap(root),
         rollbackSource: async () => {
@@ -305,7 +302,6 @@ export class ApplicationPackageCommandService {
       applyBeforeStage: async () => {
         this.dependencies.registry.addAdditionalRootPath(resolvedPath);
         await this.dependencies.registry.upsertLinkedLocalPackage(resolvedPath);
-        return undefined;
       },
       rollbackSource: async () => {
         this.safeRemoveRoot(resolvedPath);

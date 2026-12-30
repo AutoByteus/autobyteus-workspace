@@ -64,7 +64,7 @@ describe("automatic checks' GitHub request budget (AC-003, QR-001)", () => {
     process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = installDirs.join(",");
     const githubClient = new GitHubRepositoryClient({ readToken: async () => null, fetchImpl });
     return new AgentPackageService({
-      skillNames: { assertNoIncomingSkillNameConflicts: () => ({ conflicts: [], notices: [] }) },
+      skillNames: { assertNoIncomingSkillNameConflicts: () => undefined },
       rootSettingsStore: new AgentPackageRootSettingsStore(
         { getAppDataDir: () => path.join(root, "default"), getAppRootDir: () => path.join(root, "app-root"), getRegisteredAgentPackageRoots: () => installDirs,
           get: (key: string, fallback?: string) => process.env[key] ?? fallback },
