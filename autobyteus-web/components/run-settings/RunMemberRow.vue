@@ -43,14 +43,14 @@
           </span>
           <span class="mt-0.5 flex min-w-0 items-center gap-1 text-xs" data-test="run-member-summary">
             <span v-if="node.modelRequired" class="truncate font-medium text-amber-700">{{ $t('chat.model.chooseModel') }}</span>
-            <span v-else-if="node.teamScope" class="min-w-0 break-words text-gray-600">
+            <span v-else-if="node.teamScope" class="min-w-0 text-pretty break-words break-keep text-gray-600">
               <span v-if="node.teamScope.stopping || node.delegated?.stopping">{{ t('runSettings.existing.stopping') }}</span>
               <template v-else>
                 <span :class="{ 'font-medium text-blue-700': node.teamScope.preview }">{{ presentation.settingSummary(node.values) }}</span>
                 <span v-if="node.fields.includes('approval')"> · {{ presentation.approvalLabel(node.values) }}</span>
               </template>
             </span>
-            <span v-else class="min-w-0 break-words text-gray-600">{{ summary }}</span>
+            <span v-else class="min-w-0 text-pretty break-words break-keep text-gray-600">{{ summary }}</span>
           </span>
           <span v-if="node.routing?.reason" class="mt-0.5 block text-xs text-gray-500" data-test="run-member-routing-reason">
             {{ node.routing.reason }}

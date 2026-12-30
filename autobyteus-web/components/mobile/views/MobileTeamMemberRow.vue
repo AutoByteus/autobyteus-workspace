@@ -13,7 +13,7 @@
       <span class="h-2.5 w-2.5 shrink-0 rounded-full" :class="row.badge.dotClass"><span class="sr-only">{{ t(row.badge.labelKey, row.badge.labelParams) }}</span></span>
       <span class="block min-w-0 flex-1">
         <span class="block truncate text-[0.9375rem] font-medium">{{ row.name }}</span>
-        <span class="block break-words text-sm text-slate-500">
+        <span class="block text-pretty break-words break-keep text-sm text-slate-500">
           <span :class="{ 'font-medium text-blue-700': row.preview }">{{ settingSummary(row.selection) }}</span>
         </span>
       </span>
