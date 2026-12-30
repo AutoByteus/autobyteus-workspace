@@ -1,0 +1,21 @@
+Case: API-09
+Command: env -i ... node probes/api-e2e/missing-login.mjs (empty CLAUDE_CONFIG_DIR, CODEX_HOME, GROK_HOME, agy HOME; no provider key)
+Commit: bc1bc37d51 (source as 6d5ade92b9; uncommitted: this round's tests and ticket files)
+Environment: macOS 25.6.0 arm64, Node v22.23.1, claude 2.1.358, codex-cli 0.180.0, agy 1.6.5, grok 2.0.31, dsh 0.4.0-rc.2
+Date: 2026-12-29 23:06:14 CET
+---
+   4.6s keysNotCopied: "none"
+   5.3s claude_agent_sdk {"availability":{"enabled":true,"reason":null},"models":4,"turn":{"end":"TURN_FAILED","text":"","error":"{\"turn_id\":\"echo_ce1f6b21ccca438d9f5d663b38531874:turn:898c88a9-0f39-497a-a20d-1f82486daee1\",\"code\":\"RUNTIME_NOT_SIGNED_IN\",\"message\":\"Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.\",\"error_kind\":null,\"runtime_kind\":\"claude_agent_sdk\",\"llm_model_identifier\":\"haiku\",\"occurred_at\":\"2026-12-29T22:05:54.619Z\"}"}}
+   5.3s PASS claude_agent_sdk: no run answers, and what is missing is named {"named":"signed in"}
+   6.4s codex_app_server {"availability":{"enabled":true,"reason":null},"models":12,"turn":{"end":"TURN_FAILED","text":"","error":"{\"turn_id\":\"01a2c3d6-a95a-72f1-89b5-877bdbe2607a\",\"code\":\"RUNTIME_NOT_SIGNED_IN\",\"message\":\"Codex App Server isn't signed in on the node this agent runs on. Sign in to Codex App Server in Settings → Agent Runtimes for that node.\",\"error_kind\":null,\"runtime_kind\":\"codex_app_server\",\"llm_model_identifier\":\"gpt-5.6-luna\",\"occurred_at\":\"2026-12-29T22:05:55.700Z\"}"}}
+   6.4s PASS codex_app_server: no run answers, and what is missing is named {"named":"signed in"}
+   8.3s antigravity_cli {"availability":{"enabled":false,"reason":"Not signed in on this node. Run `agy` to sign in."},"models":"[{\"message\":\"Not signed in on this node. Run `agy` to sign in.\",\"locations\":[{\"line\":1,\"column\":18}],\"path\":[\"providerModelCatalogSnapshots\"]}]","run":"RuntimeNotSignedInStartError: Antigravity CLI isn't signed in on the node this agent runs on. Sign in to Antigravity CLI in Settings → Agent Runtimes for that node."}
+   8.3s PASS antigravity_cli: no run answers, and what is missing is named {"named":"signed in"}
+  12.5s grok_build {"availability":{"enabled":true,"reason":null},"models":1,"run":"RuntimeNotSignedInStartError: Grok Build isn't signed in on the node this agent runs on. Sign in to Grok Build in Settings → Agent Runtimes for that node. (Grok Build said: Authentication required: no auth method id provided.)"}
+  12.5s PASS grok_build: no run answers, and what is missing is named {"named":"SignedIn"}
+  14.5s deepseek_harness {"availability":{"enabled":true,"reason":null},"models":3,"run":"AgentCreationError: No DeepSeek key in use. Key Vault: this node. Choose a key in Settings → Key Vault, then continue."}
+  14.5s PASS deepseek_harness: no run answers, and what is missing is named {"named":"key"}
+  14.6s autobyteus {"availability":{"enabled":true,"reason":null},"models":2,"turn":{"end":"TURN_FAILED","text":"","error":"{\"turn_id\":\"turn_0001\",\"code\":\"missing_api_key\",\"message\":\"No DeepSeek key in use. Key Vault: this node. Choose a key in Settings → Key Vault, then continue.\",\"error_kind\":null,\"runtime_kind\":\"autobyteus\",\"llm_model_identifier\":\"deepseek-v4-flash\",\"key_problem\":{\"problem\":\"NO_KEY_IN_USE\",\"keyring\":\"provider.deepseek.api-key\",\"label\":null,\"vault\":null},\"occurred_at\":\"2026-12-29T22:06:03.891Z\"}"}}
+  14.6s PASS autobyteus: no run answers, and what is missing is named {"named":"key"}
+  16.6s PASS the instance stops 
+  16.7s all 7 checks passed | test folder /private/tmp/api927/signedout-kMjAQU

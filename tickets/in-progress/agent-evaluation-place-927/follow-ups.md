@@ -5,6 +5,7 @@
 | FU-001 | An address on the owner's AutoByteus VPN for a page that runs on his computer, as Tailscale Serve gives one today. Details below | The VPN is another feature; found when the user wanted to see this ticket's design page | No | `/project_task_manager`, 2026-12-28, at the user's request |
 | FU-002 | On this Mac the web type gate runs out of its 4096 MB heap, so `pnpm -C autobyteus-web typecheck` is red and the desktop app cannot be built locally. Details below | No file this ticket changes is in that program | Yes (it blocks local desktop builds) | `/project_task_manager`, 2026-12-29, as evidence for the existing autobyteus-1018 |
 | FU-003 | 42 declarations nothing reads (unused locals and imports) in `autobyteus-server-ts/src`, mostly `agent-collaboration`, `services` and `api`. Command: `tsc -p tsconfig.build.json --noEmit --noUnusedLocals --noUnusedParameters --rootDir ..` | None is in a file this ticket changes (`evidence/IMP-16-unused-and-sizes.log`) | No | |
+| FU-004 | After a force quit of the desktop app on macOS while an agent works, the app's own server and the agents' programs go on, and the next launch fails with "address already in use". Found by API/E2E (API-15). Details below | The desktop app's server launch, unchanged by this ticket; the same without an evaluation instance. Known: `busy-quit-shutdown-orphan` FU-2, deferred with the user's approval (2026-10-05) | No (deferred by the user before) | |
 
 ## FU-001: a VPN address for a local page
 
@@ -56,3 +57,21 @@ release runners hold), and make a compiler that ends by a signal fail without re
 
 Run with the program alone (`vue-tsc -p … --noEmit`) and a temporary copy of the config, not through the gate. How to make Nuxt write the right entry was not looked into. The margin is small in a clean
 checkout too (99% of the limit, autobyteus-1018).
+
+## FU-004: a force quit leaves the app's server running
+
+**What:** the macOS and Linux server managers start the server with `stdio: ['ignore', 'pipe', 'pipe']` and no parent
+channel (`autobyteus-web/electron/server/macOSServerManager.ts`, `linuxServerManager.ts`). When the app's main process is
+force-quit while an agent's command runs and nothing is written to the broken pipes, the server does not notice.
+
+**Seen (`evidence/API-15-quit-and-force-quit-during-a-test.log`, part A, no evaluation instance):** 120 s after `kill -9` of
+the main process the server, the Claude process and the command still ran; a new launch of the app ended with
+`listen EADDRINUSE: address already in use`. The 2026-10-05 list said this outcome was untested.
+
+**With this ticket (part B):** an evaluation instance is a child of that server, so it goes on as long as the server does.
+Once the leftover server is ended, the instance ends by itself and the next start removes its folder and test chats. A
+quit of the app is not affected.
+
+**Suggested Task:** let the embedded server end when the desktop app that started it is gone, on macOS and Linux (for
+example the parent channel this ticket already makes the server react to), and say what the next launch does with a
+leftover server.

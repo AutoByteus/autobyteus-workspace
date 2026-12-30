@@ -1,0 +1,43 @@
+Case: API-22 a tested agent's long command output after the instance is removed (FAIL on Grok)
+Command: env -i PATH HOME TMPDIR USER LOGNAME LANG node probes/api-e2e/long-output.mjs
+Commit: bc1bc37d51 (source as 6d5ade92b9; uncommitted: this round's tests and ticket files)
+Environment: macOS 25.6.0 arm64, built server of this source, real sign-ins: claude 2.1.358, agy 1.6.5, grok 2.0.31 (grok-4.5); codex-cli 0.180.0 with a scripted model
+Date: 2026-12-30 01:13:06 CET
+---
+Each tested agent runs 'sh <runtime>.sh' (6000 lines of '<marker> line N of the build log') once in an instance; the builder stops the instance; then the user's vendor homes are searched by content for the marker.
+
+== Run A: Grok only (first run of this case)
+  21.3s PASS the tested Grok agent runs the command {"end":"TURN_COMPLETED"}
+  31.6s before the stop, the output is in 4 files: ["~/.grok/agent-host/projects/private-tmp-api927-grokout-S0iKgH-ws-3INMhR/agent-tools/25414d52-d87b-485d-bbe6-2264a8785553.txt","~/.grok/agent-host/sessions/2839b8ab-9bd9-4100-b8b0-3b6e3240fec2/session.sqlite-wal","<run>/tmp/autobyteus-evaluation-srv_kFJTeqcTEIdFiNyb_AIHvRtngYElGC3n-ei_4163dff3d9/server-data/memory/agents/grok_7d530f58ec944c4798ab85ed58515a46/raw_traces_active.jsonl","<run>/tmp/autobyteus-evaluation-srv_kFJTeqcTEIdFiNyb_AIHvRtngYElGC3n-ei_4163dff3d9/server-data/memory/agents/grok_7d530f58ec944c4798ab85ed58515a46/work_journal/work_journal_active.md"]
+  31.6s PASS the output is findable before the stop 
+  33.6s PASS the instance stops 
+  43.8s FAIL after the stop no file of the Grok home holds the tested agent's output ["~/.grok/agent-host/projects/private-tmp-api927-grokout-S0iKgH-ws-3INMhR/agent-tools/25414d52-d87b-485d-bbe6-2264a8785553.txt"]
+  43.8s left: ~/.grok/agent-host/projects/private-tmp-api927-grokout-S0iKgH-ws-3INMhR/agent-tools/25414d52-d87b-485d-bbe6-2264a8785553.txt | 274893 bytes
+  43.8s folder of the test workspace in the Grok home: ["~/.grok/agent-host/projects/private-tmp-api927-grokout-S0iKgH-ws-3INMhR","~/.grok/agent-host/projects/private-tmp-api927-grokout-S0iKgH-ws-3INMhR/agent-tools","~/.grok/agent-host/projects/private-tmp-api927-grokout-S0iKgH-ws-3INMhR/agent-tools/25414d52-d87b-485d-bbe6-2264a8785553.txt","~/.grok/agent-host/projects/private-tmp-api927-grokout-S0iKgH-ws-3INMhR/agent-transcripts"]
+  43.9s 1 check(s) failed, 3 passed | test folder /private/tmp/api927/grokout-S0iKgH
+
+== Run B: Claude, Antigravity, Grok, Codex (Codex: real program, scripted model, test CODEX_HOME)
+  11.0s PASS claude_agent_sdk: the tested agent runs the command {"model":"claude-haiku-4-5-20251001","end":"TURN_COMPLETED"}
+  53.2s PASS antigravity_cli: the tested agent runs the command {"model":"gemini-4-carbon-high","end":"TURN_COMPLETED"}
+  66.1s PASS grok_build: the tested agent runs the command {"model":"grok-4.5","end":"TURN_COMPLETED"}
+  67.4s PASS codex_app_server: the tested agent runs the command {"model":"gpt-5.6-terra","end":"TURN_COMPLETED"}
+  99.2s claude_agent_sdk before the stop, the output is in 4 files: ["~/.claude/projects/-private-tmp-api927-longout-MNn1rd-ws-xfJyvH/9d33454e-5120-4f0b-a89c-90d2d2f1208c/tool-results/b140qgn8z.txt","~/.claude/projects/-private-tmp-api927-longout-MNn1rd-ws-xfJyvH/9d33454e-5120-4f0b-a89c-90d2d2f1208c.jsonl","<run>/tmp/autobyteus-evaluation-srv_bUHM7rfcSHGl7jWjXLy3zewv6-xT7IbI-ei_cfd73ccc7b/server-data/memory/agents/claude_201f461ce41c485097991b9cf16c3cbb/raw_traces_active.jsonl","<run>/tmp/autobyteus-evaluation-srv_bUHM7rfcSHGl7jWjXLy3zewv6-xT7IbI-ei_cfd73ccc7b/server-data/memory/agents/claude_201f461ce41c485097991b9cf16c3cbb/work_journal/work_journal_active.md"]
+  99.2s PASS claude_agent_sdk: the output is findable before the stop 
+  99.2s antigravity_cli before the stop, the output is in 8 files: ["~/.gemini/antigravity-cli/conversations/888890d1-9ae9-4859-83cf-01a50a4bdb05.db","~/.gemini/antigravity-cli/brain/888890d1-9ae9-4859-83cf-01a50a4bdb05/.system_generated/logs/transcript.jsonl","~/.gemini/antigravity-cli/brain/888890d1-9ae9-4859-83cf-01a50a4bdb05/.system_generated/logs/chunks/transcript/00000000.jsonl","~/.gemini/antigravity-cli/brain/888890d1-9ae9-4859-83cf-01a50a4bdb05/.system_generated/logs/chunks/transcript_full/00000000.jsonl","~/.gemini/antigravity-cli/brain/888890d1-9ae9-4859-83cf-01a50a4bdb05/.system_generated/logs/transcript_full.jsonl","~/.gemini/antigravity-cli/brain/888890d1-9ae9-4859-83cf-01a50a4bdb05/.system_generated/steps/2/output.txt","<run>/tmp/autobyteus-evaluation-srv_bUHM7rfcSHGl7jWjXLy3zewv6-xT7IbI-ei_cfd73ccc7b/server-data/memory/agents/antigravity_8a0a3e78e11847bc843f778c4fd828b0/raw_traces_active.jsonl","<run>/tmp/autobyteus-evaluation-srv_bUHM7rfcSHGl7jWjXLy3zewv6-xT7IbI-ei_cfd73ccc7b/server-data/memory/agents/antigravity_8a0a3e78e11847bc843f778c4fd828b0/work_journal/work_journal_active.md"]
+  99.2s PASS antigravity_cli: the output is findable before the stop 
+  99.2s grok_build before the stop, the output is in 4 files: ["~/.grok/agent-host/projects/private-tmp-api927-longout-MNn1rd-ws-xfJyvH/agent-tools/d72027f2-11bc-4151-9fcf-86b83847d8f6.txt","~/.grok/agent-host/sessions/10795f63-bb67-44ce-9859-68422673e9d5/session.sqlite-wal","<run>/tmp/autobyteus-evaluation-srv_bUHM7rfcSHGl7jWjXLy3zewv6-xT7IbI-ei_cfd73ccc7b/server-data/memory/agents/grok_c179d10bd6b846ce8023b70145715f13/raw_traces_active.jsonl","<run>/tmp/autobyteus-evaluation-srv_bUHM7rfcSHGl7jWjXLy3zewv6-xT7IbI-ei_cfd73ccc7b/server-data/memory/agents/grok_c179d10bd6b846ce8023b70145715f13/work_journal/work_journal_active.md"]
+  99.2s PASS grok_build: the output is findable before the stop 
+  99.2s codex_app_server before the stop, the output is in 4 files: ["<run>/codex/thread_history_1.sqlite-wal","<run>/codex/sessions/2026/12/30/rollout-2026-12-30T01-11-13-01a2c449-6210-70c3-b561-3e6fb7e168e0.jsonl","<run>/tmp/autobyteus-evaluation-srv_bUHM7rfcSHGl7jWjXLy3zewv6-xT7IbI-ei_cfd73ccc7b/server-data/memory/agents/codex_d54a7ae116954f188b24859632ca1114/raw_traces_active.jsonl","<run>/tmp/autobyteus-evaluation-srv_bUHM7rfcSHGl7jWjXLy3zewv6-xT7IbI-ei_cfd73ccc7b/server-data/memory/agents/codex_d54a7ae116954f188b24859632ca1114/work_journal/work_journal_active.md"]
+  99.2s PASS codex_app_server: the output is findable before the stop 
+ 126.0s files that name d72027f2-11bc-4151-9fcf-86b83847d8f6.txt : ["~/.grok/agent-host/sessions/10795f63-bb67-44ce-9859-68422673e9d5/session.sqlite-wal"]
+ 128.0s PASS the instance stops 
+ 144.9s PASS claude_agent_sdk: after the stop no file in the user's home holds the tested agent's output []
+ 144.9s PASS claude_agent_sdk: and no database row does (deleted bytes may stay in a database's free pages) []
+ 149.8s PASS antigravity_cli: after the stop no file in the user's home holds the tested agent's output []
+ 149.8s PASS antigravity_cli: and no database row does (deleted bytes may stay in a database's free pages) []
+ 154.6s FAIL grok_build: after the stop no file in the user's home holds the tested agent's output ["~/.grok/agent-host/projects/private-tmp-api927-longout-MNn1rd-ws-xfJyvH/agent-tools/d72027f2-11bc-4151-9fcf-86b83847d8f6.txt"]
+ 154.6s PASS grok_build: and no database row does (deleted bytes may stay in a database's free pages) []
+ 154.6s left: ~/.grok/agent-host/projects/private-tmp-api927-longout-MNn1rd-ws-xfJyvH/agent-tools/d72027f2-11bc-4151-9fcf-86b83847d8f6.txt | 274893 bytes | 6000 lines of the output
+ 159.4s PASS codex_app_server: after the stop no file in the user's home holds the tested agent's output []
+ 159.8s PASS codex_app_server: and no database row does (deleted bytes may stay in a database's free pages) [{"file":"<run>/codex/thread_history_1.sqlite","rows":0,"knownLimit":false}]
+ 159.8s 1 check(s) failed, 16 passed | test folder /private/tmp/api927/longout-MNn1rd

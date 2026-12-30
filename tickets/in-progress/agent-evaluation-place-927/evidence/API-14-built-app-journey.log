@@ -1,0 +1,30 @@
+Case: API-14
+Command: env -i ... node probes/api-e2e/journey.mjs <isolated-app start result> <isolated-app wrapper>
+Commit: bc1bc37d51 (source as 6d5ade92b9; uncommitted: this round's tests and ticket files)
+Environment: macOS 25.6.0 arm64; desktop app of this branch (personal flavor, unsigned local build) started with isolated-app start --from-worktree; real Claude sign-in (claude 2.1.358, haiku) for builder and tested agent
+Date: 2026-12-30 00:13:48 CET
+---
+   0.7s test app iso-49172-1133 main pid 17120 server pid 18030
+   0.7s PASS the test app is the build of this branch "~/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus"
+   0.7s the test app's key vault: {"vault":{"kind":"own","state":"READY"},"keyrings":[],"showTestKeys":false}
+  19.2s builder's answer: "The script printed: \"turn of the tested agent: TURN_COMPLETED; it repeated the code: true\""
+  19.2s PASS the builder's first test turn ends without an error {"end":"TURN_COMPLETED","error":null}
+  19.2s PASS no approval, key or sign-in was asked for ["CONNECTED","AGENT_STATUS","AGENT_STREAM_SNAPSHOT","AGENT_INPUT_STATE","AGENT_COMMAND_ACK","TURN_STARTED","USER_MESSAGE","SYSTEM_INSTRUCTIONS_SUPPLIED","SEGMENT_START","TOOL_EXECUTION_STARTED","TOKEN_USAGE_UPDATED","TOOL_APPROVED","SEGMENT_END","TOOL_EXECUTION_SUCCEEDED","SEGMENT_CONTENT_BATCH","TURN_COMPLETED"]
+  19.2s PASS a real Claude agent answered in the instance with the code ["true"]
+  19.2s PASS after the builder's stop the instance process and its data folder are gone {"pid":false,"folder":false}
+  22.2s PASS the tested run's chat ID was recorded by the test {"markers":1,"chats":1}
+  25.3s PASS no file or folder of ~/.claude or the app's data is named after the tested chat []
+  28.7s PASS no file changed since the start holds the tested run's code: not ~/.claude, not the app's data folder []
+  41.5s PASS quit during a test: the tested agent's command runs in the instance 
+  83.2s PASS quit during a test: the app, its server and the instance's server are gone {"seconds":1.209,"instance":false,"server":false,"main":false}
+  88.3s quit during a test: processes of the app's tree still running 5 s later: 0 []
+  88.3s quit during a test: instance folders left before the next start: 0
+  93.5s test app iso-49172-1133 main pid 45979 server pid 46892
+  93.5s PASS quit during a test: after the next start no instance folder or process is left {"folder":false,"pid":false}
+ 107.1s PASS quit during a test: the interrupted tested run's chat and code are gone {"named":[],"holding":[]}
+ 108.3s PASS quit during a test: the same conversation goes on {"end":"TURN_COMPLETED","error":null,"text":"ready"}
+ 122.0s PASS afterwards the conversation can test again {"end":"TURN_COMPLETED","results":["true","true"]}
+ 134.9s PASS at the end no tested chat or code is left anywhere searched {"named":[],"holding":[],"markers":3,"chats":3}
+ 136.3s Claude temporary folders named after the tested chats: 3
+ 136.3s app log lines of the area: []
+ 136.3s all 15 checks passed | test folder /private/tmp/api927/journey-xG0oJ6
