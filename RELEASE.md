@@ -731,11 +731,12 @@ journalctl -fu autobyteus-download-mirror.service
 systemctl enable --now autobyteus-download-mirror.timer
 ```
 
-Then prove the renewal, and see the reload in nginx's error log:
+Then prove the renewal, and that it reloads nginx. certbot reports what `nginx -t`
+prints as the hook's "error output"; those lines must say the test is successful.
 
 ```bash
 certbot renew --cert-name download.niuzhirui.tech --dry-run --run-deploy-hooks
-tail -n 5 /var/log/nginx/error.log          # "signal process started"
+journalctl -u nginx --since '-5 min' | grep Reload   # "Reloaded nginx.service"
 ```
 
 ### Check the mirror
