@@ -1,0 +1,26 @@
+Check: DEL-01 (the mirror's script part on the real server, DEC-006; before the DNS record exists)
+Commit: workspace 4e047d962e (scripts/release/download-mirror/ equals the reviewed 40610b444f: empty diff)
+Date: 2026-12-30, installed 12:59 UTC
+Command: RELEASE.md, "Install the mirror", up to and including daemon-reload; then start the service and enable the timer
+
+Files copied to the server, SHA-256 (first 16 hex digits) equal on both sides:
+  989ee0281ef660ce  autobyteus-download-mirror.service
+  e9712197dfb407e1  autobyteus-download-mirror.timer
+  63f270a0e42b23fc  download.niuzhirui.tech.conf   (not installed yet)
+  32d7f96eb9c04a0d  mirror_releases.py
+
+Installed: system user autobyteus-downloads, /opt/autobyteus-download-mirror, /var/www/autobyteus-download-mirror,
+the service and the timer. First copy started by hand; the service runs as autobyteus-downloads.
+Timer enabled at once, not after the first copy: a run may last 12 hours and the copy may take longer.
+
+Comparison before the installation and after it (12:58 and 13:00 UTC): identical.
+Compared: listening ports, running and failed services, containers, every other site, an unknown name on both
+ports, every service behind the same web server, web server test and process, its site files and the other
+certificate's renewal file. The list itself is private and is not written here.
+
+Not touched: web server files, certificates, firewall. No restart of anything.
+DNS: download.niuzhirui.tech has no record (13:04 UTC).
+Disk free before the copy: 67 GB.
+
+To copy: 27 files, 13,539,087,311 bytes (v1.5.19, v1.5.20, v1.5.21; 9 files each).
+Progress: 16 MB at 13:00, 53 MB at 13:04:45 UTC, no failed file.

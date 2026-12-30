@@ -728,11 +728,12 @@ certbot certonly --webroot -w /var/www/autobyteus-download-mirror -d download.ni
 cp download.niuzhirui.tech.conf "$site"     # now with HTTPS
 nginx -t && systemctl reload nginx
 
-# The first copy, by hand; follow it until it has published every file (hours).
+# The first copy, by hand. It can take longer than the 12 hours a run may last, so the
+# timer is enabled at once: it goes on with what has arrived. Follow the log until every
+# file is published.
 systemctl start --no-block autobyteus-download-mirror.service
-journalctl -fu autobyteus-download-mirror.service
-
 systemctl enable --now autobyteus-download-mirror.timer
+journalctl -fu autobyteus-download-mirror.service
 ```
 
 Then prove the renewal, and that it reloads nginx. certbot reports what `nginx -t`
