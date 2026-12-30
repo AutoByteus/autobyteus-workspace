@@ -7,6 +7,7 @@
 //   shrinks the baseline, which refuses any growth;
 // - it fails closed: a compiler that cannot be found or started, ends by a signal, exits non-zero without a
 //   diagnostic, or prints an error without a file or a line the rules do not know fails the gate.
+//   Counts are then incomplete: report errors seen, but never claim that a file has fewer errors.
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -43,14 +44,14 @@ function runProject(project, packageRoot, requireFromPackage) {
   if (result.error) {
     return { label, failures: [`${label}: the compiler could not be started: ${result.error.message}`], diagnostics: [] };
   }
-  if (result.signal) {
-    // Name the cause when the compiler printed one (for example V8's "Reached heap limit" before SIGABRT).
-    const fatal = `${result.stderr}\n${result.stdout}`.split('\n').find((line) => /FATAL ERROR/.test(line));
-    return { label, failures: [`${label}: the compiler ended by signal ${result.signal}${fatal ? ` (${fatal.trim()})` : ''}`], diagnostics: [] };
-  }
   const stdout = parseCompilerOutput(result.stdout, packageRoot);
   const stderr = parseCompilerOutput(result.stderr, packageRoot);
   const diagnostics = [...stdout.diagnostics, ...stderr.diagnostics];
+  if (result.signal) {
+    // Name the cause when the compiler printed one (for example V8's "Reached heap limit" before SIGABRT).
+    const fatal = `${result.stderr}\n${result.stdout}`.split('\n').find((line) => /FATAL ERROR/.test(line));
+    return { label, failures: [`${label}: the compiler ended by signal ${result.signal}${fatal ? ` (${fatal.trim()})` : ''}`], diagnostics };
+  }
   const failures = [];
   for (const line of [...stdout.unattributed, ...stderr.unattributed]) failures.push(`${label}: an error without a file: ${line}`);
   for (const line of stdout.unexpected) failures.push(`${label}: unexpected compiler output: ${line}`);
@@ -91,6 +92,7 @@ export function runTypecheckGate({ packageRoot, baselinePath, projects, isTestFi
   const requireFromPackage = createRequire(path.join(packageRoot, 'package.json'));
   const results = projects.map((project) => runProject(project, packageRoot, requireFromPackage));
   const failures = results.flatMap((result) => result.failures);
+  const incomplete = failures.length > 0;
   const diagnostics = results.flatMap((result) => result.diagnostics);
   const productionDiagnostics = diagnostics.filter((diagnostic) => !isTestFile(diagnostic.file));
   const counts = countTestFileErrors(diagnostics, isTestFile);
@@ -107,12 +109,17 @@ export function runTypecheckGate({ packageRoot, baselinePath, projects, isTestFi
   );
   for (const { file, count } of added) console.error(`[typecheck] new test file with errors: ${file} (${count})`);
   for (const { file, count, baseline: listed } of higher) console.error(`[typecheck] more errors than the baseline: ${file} (${count}, baseline ${listed})`);
-  for (const { file, count, baseline: listed } of lower) console.error(`[typecheck] fewer errors than the baseline: ${file} (${count}, baseline ${listed})`);
+  if (!incomplete) {
+    for (const { file, count, baseline: listed } of lower) {
+      console.error(`[typecheck] fewer errors than the baseline: ${file} (${count}, baseline ${listed})`);
+    }
+  }
 
   log(`production errors: ${productionDiagnostics.length}; test-file errors: ${testErrorTotal} in ${Object.keys(counts).length} files `
-    + `(baseline ${baselineTotal} in ${Object.keys(baseline).length} files)`);
+    + `(baseline ${baselineTotal} in ${Object.keys(baseline).length} files)`
+    + (incomplete ? '; counts incomplete because of the failure above' : ''));
 
-  if (failures.length > 0 || productionDiagnostics.length > 0) {
+  if (incomplete || productionDiagnostics.length > 0) {
     if (updateBaseline) console.error('[typecheck] the baseline was not updated');
     console.error('[typecheck] FAIL');
     return 1;

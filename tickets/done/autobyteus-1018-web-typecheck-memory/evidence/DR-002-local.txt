@@ -1,0 +1,55 @@
+DR-002 | integrated 5089f392d3e85718c13f14d7b33ce967354f3ae2 | macOS arm64 Node 22.23.1 pnpm 10.28.2
+Commands, impact and reuse: release-deployment-report.md. Selected output, in run order.
+Licensing is consistent.
+Tracked files scanned: 10232
+Repository artifact hygiene check passed.
+Tracked files scanned: 135856
+check:test-catalog: 3792 test files in 81 groups, 765 folder lines; OK
+scope:     integrated (strict)
+target:    origin/personal = c11a400ab90b2acb34cc0b8dbc5b75cdb7130712
+base:      c11a400ab90b2acb34cc0b8dbc5b75cdb7130712
+candidate: 5089f392d3e85718c13f14d7b33ce967354f3ae2 (HEAD)
+inputs:    4847 source files in 17 scopes (base), 4847 in 17 (candidate); the working tree and the index are not read
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+arch:
+stdout | tests/architecture/others/web-generated-graphql-current.test.ts
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 4192ms
+ Test Files  18 passed (18)
+      Tests  85 passed (85)
+webtests:
+ Test Files  11 passed (11)
+      Tests  50 passed (50)
+AC-001 | fresh clone in autobyteus-worktrees, ../../pnpm-workspace.yaml present; no server dist or SDK dist before frozen install
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Done in 9.4s using pnpm v10.28.2
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 52.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.6s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 32.2s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+../../node_modules => /Users/normy/autobyteus_org/autobyteus-worktrees/ab1018-dr2.Ft1S1HMp/node_modules
+AC-004 | standalone Nuxt compiler within that clone, 4608 MB old space, exit 2 expected
+       56.00 real        76.05 user         3.56 sys
+          4535582720  maximum resident set size
+                   0  signals received
+58 diagnostics in 27 files; exact non-Electron baseline match.
+Server gate:
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.1s
+[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 38.6s
+[typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+[typecheck] PASS
+Local evidence revisions => unpublished commits with @localhost email domains (each tree identical):
+c2b5f4147c 70cec425f14768815b8ef267238a8c24a18dcb62
+ad1c48d7bb 8d5e05b02fa863db8f36c01c40cea1e7fa4fd954
+89a6119c3a a5925f7b8be7a9bea270573ecaf869998d3e164d
+bc280b7c92 044625bb390ab9056bed1c7d51524fa60185060a
+3c3430d2f5 038e2b3fcef2791e526284ffd06ca6017b170699
+be30c396a6 3957d5d1a109f9946c2bcd40a4e85d2ae75f0e22
+c42dc4c883 110a6bb36d11d1319e22d0e57b60e007b5f1d787
+44b100534d 93a5951b8f009918f90bbf20ec2714b574208762
+5089f392d3 d4c92f764a27ce52ce576321e91759e2c9ed4a0b
