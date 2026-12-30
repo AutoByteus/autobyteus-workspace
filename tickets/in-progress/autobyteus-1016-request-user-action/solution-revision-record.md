@@ -100,9 +100,22 @@
 - Changed: REQ-010, UC-005, AC-008, DEC-011, DEC-012; new DEC-015. The hand after the name on every row; no words; none on the
   list's heading; the chat's heading, the row's age and the row's buttons stay as today
 - Intended behavior changed: Yes, in how it is shown
-- Approval: the user, in his words above. He was asked whether he likes the design or something should change, and named these
-  two changes; the rest of the look is approved with them. The hand's place after the name, and that a closed folder and the
+- Approval: the user, in his words above. For the marks only (corrected in SR-008: the card's look was not
+  approved with them). The hand's place after the name, and that a closed folder and the
   strip of the closed list keep theirs, are the Solution Designer's, told to him
 - Product design evidence: `handoffs/product-design-revision-3.md`
 - Remaining gaps: the revised screens and the UI specification; ASM-001
 - Next action: the design's revision and its specification; `design-spec.md`
+
+### SR-008 — The card's look refused
+
+- Classification: Refinement
+- Trigger: the user, 2026-12-30, with a picture of one question with three choices: "is this UI really good? Is this really
+  clean? ... There are three small squares and the send is below that and I feel like it doesn't have any style at all."
+- Correction: SR-007 took his word on the marks as approval of the card too. It was not.
+- Finding: twice the card was corrected by taking things away. That does not lead to a look he likes; he chooses between
+  finished directions instead
+- Changed: approval state only; behavior, data and marks unchanged
+- Product design evidence: `handoffs/product-design-revision-4.md`
+- Approval: open; the user chooses
+- Next action: directions for the card; `design-spec.md` for everything that does not depend on its look

@@ -2,14 +2,14 @@
 
 ## Document Status
 
-- Status: `Approved` for behavior and look; the Product Team writes its specification
-- Current solution revision ID: SR-007
+- Status: `Approved` for behavior and for the marks in the lists; the card's look is being redone and needs the user's word
+- Current solution revision ID: SR-008
 - Package identifier: `autobyteus-1016-request-user-action`
 - Request / ticket: autobyteus-1016, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), carrying the user's words of 2026-12-29
 - Requirements owner: Solution Designer
 - Date: 2026-12-29
-- Approved by and reference: the user for the tool's input (Solution Designer's conversation, 2026-12-30: "this is actually quite nice", "you can send to the computer product designer"); the Solution Designer within the direction for the rest (user informed, 2026-12-29); the user for the look, 2026-12-30, with the two changes of SR-007
+- Approved by and reference: the user for the tool's input (Solution Designer's conversation, 2026-12-30: "this is actually quite nice", "you can send to the computer product designer"); the Solution Designer within the direction for the rest (user informed, 2026-12-29); the user for the marks, 2026-12-30 (SR-007)
 - Exact approved requirements baseline: SR-007
 - Behavior-defining supplements: none yet; the Product Team's UI specification will be one
 
@@ -143,7 +143,7 @@ None.
   question; sending; not delivered; closed. The mark on each kind of row, the strip, a Task's page and the phone's way back.
   Computer and phone, light and dark where the chat has both, English and Chinese.
 - Taste already known: few words; no control he did not ask for; the simplest that works.
-- Product decisions that need the user: none. He tried the design and gave his word, 2026-12-30.
+- Product decisions that need the user: the card's look. He refused the plain one, 2026-12-30: "it doesn't have any style at all".
 
 ## Quality And Non-Functional Requirements
 
@@ -231,7 +231,7 @@ None.
 - Requirements and criteria testable and traceable: Yes
 - Supported basis and rejected scenarios recorded: Yes
 - Product design integrated: not yet; does not change the behavior above
-- UI/UX approval recorded: Yes, the user, 2026-12-30; the specification follows
+- UI/UX approval recorded: the marks, the user, 2026-12-30; the card: not yet
 - Decisions visible with reasoning: Yes
 - Content ready for approval: Yes
 - Approval recorded: Yes, within the direction, user informed
