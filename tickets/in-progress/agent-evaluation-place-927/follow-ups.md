@@ -10,6 +10,7 @@
 | FU-006 | Evaluate agents on another machine that already runs AutoByteus and is signed in, for example a company's Docker node or a computer made in AutoByteus. The user's idea, 2026-12-30. Details below | A later step in his words ("write it as a follow up"); part 1 tests on the machine the builder runs on | No | `/project_task_manager`, 2026-12-30 |
 | FU-007 | An evaluation instance gets its API keys through the app's relay, switched on by the app itself, instead of copies of the keys. The user's idea, 2026-12-30. Details below | Part 1 is delivered and works with copied keys (DEC-033); the relay lacks the needed mix today (E-47) | No | `/project_task_manager`, 2026-12-30 |
 | FU-008 | Agent Orgs in the evaluation tools: a package with only `agent-orgs/` is refused, and the start's answer lists agents and teams but no Orgs. Also the app's version in that answer. Details below | Orgs are out of this ticket's scope (Scope Guardrail); the builder's skill has a way that works today | No | Not yet; with part 2's result |
+| FU-009 | Windows first start: the setup's first check gives up after 30 s and says "The download didn't finish", though nothing was being downloaded; the reason is written to no log. Found by API/E2E on a fresh GitHub Windows machine. Details below | The desktop app's Windows setup, unchanged by this ticket (`autobyteus-web/electron/windows`); found while setting up the published app for the check | No (Try again worked) | Not yet; with the Windows check's result |
 
 ## FU-001: a VPN address for a local page
 
@@ -131,3 +132,20 @@ leftover server.
 - **The app's version is not in the answer.** The evaluation report asks for it: one run wrote "not recorded", another gave the server's package number.
 
 **Suggested Task:** accept a package with only Orgs in the import and in the tool, and add `orgs` and `appVersion` to the start's answer.
+
+## FU-009: the Windows setup's first check times out and is named as a failed download
+
+**Found by:** API/E2E, 2026-12-30, with the published `v1.5.22-beta.9` installer on fresh GitHub `windows-2025` machines.
+
+**Seen:** the first try of the setup stopped in 2 of 2 runs that read it (and, from the same screen, in the run before
+them). The state the window reads: step `download`, code `DOWNLOAD_FAILED`, detail = the app's first PowerShell call
+(the lookup of an existing `AutoByteus` distribution under `HKCU\...\Lxss`) ended after its time limit. "Try again"
+worked and the setup finished.
+
+**Why it reads as a download:** `windowsSetup.ts` gives every error of the `check` step the code `DOWNLOAD_FAILED`, and
+`WslHost.run` has a 30 s limit (`wslHost.ts`). The failure's detail is shown to the window only; `app.log` has no line.
+
+**Not known:** whether a user's Windows 11 PC is ever that slow with its first PowerShell. The machines here were new.
+
+**Suggested Task:** give the check more time or try it again once, name a failed check as what it is, and write the
+failure's detail to `app.log`.

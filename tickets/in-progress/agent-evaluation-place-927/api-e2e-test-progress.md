@@ -61,3 +61,11 @@
 | 06:46 | API-17 | Started | | release image build from 556e7b04d2, then linux.mjs in a test-owned container, logs /private/tmp/api927/logs/r2-api17*.log |
 | 06:53 | API-17 | Completed | Pass | 49/50; the one line is Codex deleting its own shell snapshot (control in the container); evidence/R2-API-17-linux-release-image.log; container, volumes, image removed |
 | 06:56 | (round 2) | Completed | Pass | all planned cases run or reused; cleanup done; report and revision record written |
+| 2026-12-30 10:52:15 | API-32 | Completed | Pass | (logged after the fact) WSL 2 starts on windows-2025 as the image is and on windows-2022 after wsl --update; run 52732973155; evidence/R3-API-32-wsl2-trial-on-runners.log |
+| 2026-12-30 10:52:15 | (round 3 rehearsal) | Completed | Pass | (logged after the fact) check.mjs against the built Mac app, 36/36; a rehearsal, not evidence for Windows |
+| 2026-12-30 10:52:15 | API-27..API-31 | Started |  | published installer on windows-2025, run 52734538760, commit 95698eb |
+| 2026-12-30 11:39:18 | API-27..API-31 | Completed | Fail | (logged after the fact) run 52734538760: first-start setup failed ('download didn't finish') and the script waited without reading why; evidence/R3-API-27-run1-first-start-failed.log |
+| 2026-12-30 11:39:18 | API-27..API-31 | Completed | 36/38 | (logged after the fact) run 52739765489, commit 756fad6: first start needed Try again; the quit stopped my stand-in (ran as the node's user), so no answer after the restart; evidence/R3-run2-windows-36-of-38.log |
+| 2026-12-30 11:39:18 | API-27..API-31 | Started |  | run 52741954829, commit d6b26c3: stand-in kept up across the restart |
+| 2026-12-30 11:50:16 | API-27..API-31 | Completed | Pass | run 52741954829, commit d6b26c3: 38/38; evidence/R3-run3-windows-38-of-38.log; throwaway branch and artifacts deleted |
+| 2026-12-30 11:52:00 | (round 3) | Completed | Pass | 38/38 on windows-2025; cleanup done; report and revision record written |
