@@ -1,0 +1,51 @@
+autobyteus-927 API-32: WSL 2 trial on GitHub-hosted Windows runners (throwaway branch e2e/927-windows-wsl2, run 52732973155, commit 7663ebd, 2026-12-30T10:41Z)
+Result: a small distribution (Alpine minirootfs) imported with --version 2 and started on both images.
+
+WSL 2 on windows-2022: os=Microsoft Windows Server 2022 Datacenter 10.0.20348  image=win22 20261213.394.1
+WSL 2 on windows-2022: hypervisorPresent=True virtualizationFirmwareEnabled=False
+WSL 2 on windows-2022: cpu=INTEL(R) XEON(R) PLATINUM 8573C logicalProcessors=4 memoryGB=16
+WSL 2 on windows-2022: disk C: freeGB=80
+WSL 2 on windows-2022: disk D: freeGB=147
+WSL 2 on windows-2022: wsl --version exit=-1
+WSL 2 on windows-2022: Default Version: 1
+WSL 2 on windows-2022: wsl --status exit=-444
+WSL 2 on windows-2022: rootfs=alpine-minirootfs-3.25.1-x86_64.tar.gz
+WSL 2 on windows-2022: --- as the image is
+WSL 2 on windows-2022: WSL 2 requires an update to its kernel component. For information please visit https://aka.ms/wsl2kernel
+WSL 2 on windows-2022: import exit=-1
+WSL 2 on windows-2022: Downloading: Windows Subsystem for Linux
+WSL 2 on windows-2022: Installing: Windows Subsystem for Linux
+WSL 2 on windows-2022: Windows Subsystem for Linux has been installed.
+WSL 2 on windows-2022: wsl --update exit=0
+WSL 2 on windows-2022: WSL is finishing an upgrade...
+WSL 2 on windows-2022: The operation completed successfully. 
+WSL 2 on windows-2022: wsl --install --no-distribution exit=0
+WSL 2 on windows-2022: --- after wsl --update and --install --no-distribution
+WSL 2 on windows-2022: The operation completed successfully. 
+WSL 2 on windows-2022: import exit=0
+WSL 2 on windows-2022: 6.18.58.1-microsoft-standard-WSL2
+WSL 2 on windows-2022: uname exit=0
+WSL 2 on windows-2022:   NAME        STATE           VERSION
+WSL 2 on windows-2022: * trial927    Running         2
+WSL 2 on windows-2022: The operation completed successfully. 
+WSL 2 on windows-2022: WSL2 RUNS: True
+WSL 2 on windows-2025: os=Microsoft Windows Server 2025 Datacenter 10.0.26100  image=win25-vs2026 20261213.340.1
+WSL 2 on windows-2025: hypervisorPresent=True virtualizationFirmwareEnabled=False
+WSL 2 on windows-2025: cpu=INTEL(R) XEON(R) PLATINUM 8573C logicalProcessors=4 memoryGB=16
+WSL 2 on windows-2025: disk C: freeGB=25
+WSL 2 on windows-2025: disk D: freeGB=220
+WSL 2 on windows-2025: WSL version: 3.0.5.0
+WSL 2 on windows-2025: Kernel version: 6.18.58.1-1
+WSL 2 on windows-2025: wsl --version exit=0
+WSL 2 on windows-2025: Default Version: 2
+WSL 2 on windows-2025: wsl --status exit=0
+WSL 2 on windows-2025: rootfs=alpine-minirootfs-3.25.1-x86_64.tar.gz
+WSL 2 on windows-2025: --- as the image is
+WSL 2 on windows-2025: The operation completed successfully. 
+WSL 2 on windows-2025: import exit=0
+WSL 2 on windows-2025: 6.18.58.1-microsoft-standard-WSL2
+WSL 2 on windows-2025: uname exit=0
+WSL 2 on windows-2025:   NAME        STATE           VERSION
+WSL 2 on windows-2025: * trial927    Running         2
+WSL 2 on windows-2025: The operation completed successfully. 
+WSL 2 on windows-2025: WSL2 RUNS: True

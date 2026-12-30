@@ -1,0 +1,69 @@
+autobyteus-927 round 3, run 52739765489 (commit 756fad6), windows-2025, published 1.5.22-beta.9 installer, fresh machine. 36 of 38.
+Failed 1: the first start needed 'Try again'. Failed 2: no answer after the restart, because the quit had stopped the test's stand-in model (it ran as the node's user).
+The command that timed out after 30 s at first start (decoded): the app's lookup of an existing distribution under HKCU ... Lxss.
+
+11:24:29 setup: step=check status=running drive=null
+11:24:59 setup: step=download status=failed drive=null
+11:24:59 SETUP FAILED: {"afterSeconds":30,"step":"download","code":"DOWNLOAD_FAILED","detail":"Error: Command failed: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoLogo -NoProfile -NonInteractive -EncodedCommand (cut)"}
+11:25:09 setup: step=check status=running drive=null
+11:26:09 setup: step=wsl status=needsUser drive=D 0.0/2.8 GB
+11:26:14 setup: step=wsl status=running drive=D 0.0/2.8 GB
+11:26:29 setup: step=download status=running drive=D 0.1/2.8 GB
+11:28:04 setup: step=setUp status=running drive=D 2.8/2.8 GB
+11:29:21 setup: step=start status=running drive=D 2.8/2.8 GB
+11:29:31 PASS [API-27] first start: the app sets up its Linux by itself and its server answers {"seconds":302,"window":"Back to Workspace Profile Key Vault Agent Runtimes Model Routing Token Statistics Display Language Local Tools MCP Servers Agent Packages Server Settings Extensions Updates Optional capabilities Extensions add capabilities to a node. AutoByteus offers only extensions it has signed, and each one says"}
+11:29:31 PASS [API-27] the window can call its server 
+11:29:31 wsl --list --verbose:   NAME          STATE           VERSION | * AutoByteus    Running         2 | 
+11:29:31 PASS [API-27] the app registered its distribution as WSL version 2 
+11:29:32 registered: AutoByteus -> D:\AutoByteus\Linux
+11:29:32 FAIL [API-27] the first start needs no second try [{"afterSeconds":30,"step":"download","code":"DOWNLOAD_FAILED","detail":"Error: Command failed: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoLogo -NoProfile -NonInteractive -EncodedCommand (cut)"}]
+11:29:32 the node runs on: 6.18.58.1-microsoft-standard-WSL2 | Ubuntu 24.04.5 LTS | v22.23.5 | agy | autobyteus-wsl-start | dsh | entrypoint.sh | exo-open | 
+11:29:32 node processes: /usr/bin/node /opt/autobyteus/starter/starter.mjs --launch-credential-from-env || /opt/browser-tools/bin/python /usr/local/bin/supervisord -c /etc/supervisor/wsl/supervisord.conf || /usr/bin/node /opt/autobyteus/server-package/dist/app.js --host 127.0.0.1 --port 29695 --data-dir /home/autobyteus/data || /opt/autobyteus/agent-runtimes/node/bin/node /opt/autobyteus/agent-runtimes/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js
+11:29:35 PASS [setup] the stand-in model answers inside the Linux 
+11:29:36 PASS [setup] the small package to test is written 
+11:29:36 PASS [API-28] the published Agent Package Creator is there and lists both tools ["edit_file","read_file","write_file","run_bash","search_memory","get_handoff_rules","send_message_to","create_computer","run_in_computer","destroy_computer","start_evaluation_instance","stop_evaluation_instance"]
+11:29:36 PASS [setup] the stand-in's model is offered "openai-compatible:provider_stand_in_927:stand-in-927w"
+11:29:36 PASS [API-28] a conversation with the Agent Package Creator starts "agent_package_creator_0c740d8291ee4fc4b43996187bf2574b"
+11:29:41 start answered: {"instanceId":"ei_854dab825e","address":"http://127.0.0.1:41429","credentialFile":"/tmp/autobyteus-evaluation-srv_K0anbSMn73UZ-hJkBFfPWtzVRFgKS41M-ei_854dab825e/credential","nodeJsProgram":"/tmp/autobyteus-evaluation-srv_K0anbSMn73UZ-hJkBFfPWtzVRFgKS41M-ei_854dab825e/node","memoryFolder":"/tmp/autobyteus-evaluation-srv_K0anbSMn73UZ-hJkBFfPWtzVRFgKS41M-ei_854dab825e/server-data/memory","agents":[{"id":"echo-927w","name":"Echo 927"}],"teams":[{"id":"pair-927w","name":"Pair 927"}]}
+11:29:41 PASS [API-28] the answer has instanceId, address, credentialFile, nodeJsProgram, memoryFolder, agents and teams {"seconds":5.056,"keys":["instanceId","address","credentialFile","nodeJsProgram","memoryFolder","agents","teams"]}
+11:29:41 PASS [API-28] no loadIssue and no keysNotCopied {"agents":[{"id":"echo-927w","name":"Echo 927"}],"teams":[{"id":"pair-927w","name":"Pair 927"}]}
+11:29:42 PASS [API-28] the instance's server runs in the Linux and its folder is there {"folder":"/tmp/autobyteus-evaluation-srv_K0anbSMn73UZ-hJkBFfPWtzVRFgKS41M-ei_854dab825e","pid":460,"programs":["/usr/bin/node /opt/autobyteus/server-package/dist/app.js --host 127.0.0.1 --port 41429 --d"]}
+11:29:42 PASS [API-29] the app tells the agent where the skill is, and the skill's two scripts are there {"skillFile":"/home/autobyteus/data/agent-packages/github/autobyteus__autobyteus-agents/agents/agent-package-creator/skills/agent-package-evaluation/SKILL.md"}
+11:29:42 PASS [API-29] the scripts are the ones of autobyteus-agents 1a98f08 ["f2adfafc2e0c1b11b62e89d3ffbb966189f849a4a6fd45a473cbd965776a769b  instance.mjs","afc87d81b24588478513572930833c1bbd25781f7da321817ec383c703486b59  scan-transcript.mjs"]
+11:29:43 PASS [API-29] instance: instance.mjs run starts the tested agent {"exitCode":0,"run":"echo_927_db0e78c88739412ebe07c3afbd5a4006","out":"{\n \"run\": \"echo_927_db0e78c88739412ebe07c3afbd5a4006\",\n \"agents\": [\n  {\n   \"name\": \"echo_927_db0e78c88739412ebe07c3afbd5a4006\",\n   \"address\": null,\n   \"runKind\": \"agent\",\n   \"runId\": \"echo_927_db0e78c88739412ebe07c3afbd5a4006\",\n   \"agentRunId\": \"echo_927_db0e78c88739412ebe07c3afbd5a4006\"\n  }\n ]\n}\n","err":""}
+11:29:44 PASS [API-29] instance: instance.mjs say prints sent {"exitCode":0,"out":"sent\n"}
+11:30:14 PASS [API-29] instance: instance.mjs wait prints the tested agent's answer {"exitCode":0,"out":"--- echo_927_db0e78c88739412ebe07c3afbd5a4006 (echo_927_db0e78c88739412ebe07c3afbd5a4006)\nStand-in answer 927W: the tested agent is answering.\n\n","err":""}
+11:30:14 PASS [API-29] the tested agent's run record is in memoryFolder, with its answer ["raw_traces_active.jsonl","run_metadata.json","seen_skill_versions.json","seen_tool_names.json","working_context_snapshot.json","work_journal","1"]
+11:30:15 PASS [API-29] scan-transcript.mjs reads the records and finds nothing "3 records, 0 tool calls, 0 findings\nexit=0\n"
+11:30:16 PASS [API-28] stop_evaluation_instance answers {"stopped":true} "{\"stopped\":true}"
+11:30:21 PASS [API-28] the instance's process tree and folder are gone {"had":1,"left":[],"folder":false}
+11:30:21 PASS [API-28] the app itself has neither the tested agent nor the tested team 
+11:30:21 files of the app's data that name the test: ["./memory/agents/agent_package_creator_0c740d8291ee4fc4b43996187bf2574b/work_journal/work_journal_active.md","./memory/agents/agent_package_creator_0c740d8291ee4fc4b43996187bf2574b/working_context_snapshot.json","./memory/agents/agent_package_creator_0c740d8291ee4fc4b43996187bf2574b/raw_traces_active.jsonl"]
+11:30:21 PASS [API-28] the app's data holds nothing of the test outside the builder's own conversation and the logs {"elsewhere":[],"byName":[]}
+11:30:31 PASS [API-30] a second instance starts beside the first [["ei_aa5260111a","http://127.0.0.1:34901"],["ei_2233b6405f","http://127.0.0.1:40307"]]
+11:30:31 PASS [API-30] both servers run [677,771]
+11:30:32 PASS [API-30] instance-a: instance.mjs run starts the tested agent {"exitCode":0,"run":"echo_927_09c988839c884088a951892b4b9d04ee","out":"{\n \"run\": \"echo_927_09c988839c884088a951892b4b9d04ee\",\n \"agents\": [\n  {\n   \"name\": \"echo_927_09c988839c884088a951892b4b9d04ee\",\n   \"address\": null,\n   \"runKind\": \"agent\",\n   \"runId\": \"echo_927_09c988839c884088a951892b4b9d04ee\",\n   \"agentRunId\": \"echo_927_09c988839c884088a951892b4b9d04ee\"\n  }\n ]\n}\n","err":""}
+11:30:33 PASS [API-30] instance-a: instance.mjs say prints sent {"exitCode":0,"out":"sent\n"}
+11:31:04 PASS [API-30] instance-a: instance.mjs wait prints the tested agent's answer {"exitCode":0,"out":"--- echo_927_09c988839c884088a951892b4b9d04ee (echo_927_09c988839c884088a951892b4b9d04ee)\nStand-in answer 927W: the tested agent is answering.\n\n","err":""}
+11:31:05 PASS [API-30] instance-b: instance.mjs run starts the tested agent {"exitCode":0,"run":"echo_927_1e317ba8b7484df8a623b5283a8771b1","out":"{\n \"run\": \"echo_927_1e317ba8b7484df8a623b5283a8771b1\",\n \"agents\": [\n  {\n   \"name\": \"echo_927_1e317ba8b7484df8a623b5283a8771b1\",\n   \"address\": null,\n   \"runKind\": \"agent\",\n   \"runId\": \"echo_927_1e317ba8b7484df8a623b5283a8771b1\",\n   \"agentRunId\": \"echo_927_1e317ba8b7484df8a623b5283a8771b1\"\n  }\n ]\n}\n","err":""}
+11:31:05 PASS [API-30] instance-b: instance.mjs say prints sent {"exitCode":0,"out":"sent\n"}
+11:31:36 PASS [API-30] instance-b: instance.mjs wait prints the tested agent's answer {"exitCode":0,"out":"--- echo_927_1e317ba8b7484df8a623b5283a8771b1 (echo_927_1e317ba8b7484df8a623b5283a8771b1)\nStand-in answer 927W: the tested agent is answering.\n\n","err":""}
+11:31:42 PASS [API-30] both stop, and no process or folder of either is left {"stops":["{\"stopped\":true}","{\"stopped\":true}"],"left":[0,0]}
+11:31:46 PASS [API-31] an instance runs when the app is quit {"pid":1055,"folder":"/tmp/autobyteus-evaluation-srv_K0anbSMn73UZ-hJkBFfPWtzVRFgKS41M-ei_cfcc06dd5e"}
+11:31:51 app (first) exited code=0 signal=null
+11:31:51 PASS [API-31] the app quits when its window is closed 
+11:32:01 running distributions after the quit: AutoByteus
+11:32:01 PASS [API-31] no process of the instance is left after the quit []
+11:32:01 instance folders after the quit, before the next start: []
+11:32:03 setup: step=check status=running drive=null
+11:32:23 setup: step=start status=running drive=null
+11:32:34 PASS [API-31] the app starts again {"seconds":31}
+11:32:44 PASS [API-31] after the next start no instance folder and no instance process is left {"folders":[]}
+11:35:49 FAIL [API-31] the conversation goes on after the restart {"end":null,"error":null,"text":""}
+11:35:52 app (second) exited code=0 signal=null
+11:35:53 RESULT 36/38 passed [API-27] the first start needs no second try; [API-31] the conversation goes on after the restart
+
+--- app.log of the second start: restart of running runs and the refused message
+[2026-12-30T11:32:29.565Z] [ERROR] [electron.embedded-server.stderr] Running run 'agent:agent_package_creator_0c740d8291ee4fc4b43996187bf2574b' was not brought back: MODEL_IDENTIFIER_NOT_AVAILABLE
+[2026-12-30T11:32:29.565Z] [INFO] [electron.embedded-server.stdout] Running runs after the restart: 0 brought back, 0 skipped, 1 failed
+[2026-12-30T11:32:50.176Z] [ERROR] [electron.embedded-server.stderr] SEND_MESSAGE command not accepted for agent run agent_package_creator_0c740d8291ee4fc4b43996187bf2574b: [ACTIVATION_FAILED] MODEL_IDENTIFIER_NOT_AVAILABLE

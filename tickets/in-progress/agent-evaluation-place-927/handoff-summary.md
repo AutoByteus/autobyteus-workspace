@@ -1,57 +1,56 @@
-# Handoff summary — autobyteus-927, part 1
+# Handoff summary — autobyteus-927
 
-Part 1 of 3: the tools `start_evaluation_instance` and `stop_evaluation_instance`. Parts 2 (the builder's skill) and 3
-(the Agent Builder page) are not approved and not built, so the ticket folder stays in `tickets/in-progress/` and the
-worktree and branch stay.
+**Parts 1 and 2 are delivered. Part 3, the page Agent Builder, is open.** The ticket folder stays in
+`tickets/in-progress/`, and the worktree and branch stay.
 
-## State
+On 2026-12-30 the ticket was to be closed without the page (DEC-049, SR-070). The same day, before anything was pushed,
+the user withdrew that, as relayed by `/solution_designer`: "we still haven't finished with the UI. We should still
+continue with the UI." The Solution Designer records this in its own documents; where they still say that the ticket is
+closed, this summary is newer.
 
-- Verified from the evidence on the integrated code, and merged into `origin/personal` (`1d6604be06`).
-- Released as beta `v1.5.22-beta.9` (`9ed7d842ee`), which the user asked for on 2026-12-30 (DEC-041). All four release
-  workflows succeeded and the published files were checked: `release-deployment-report.md`.
-- Task size `Medium`, architectural risk `High`, route `Reviewed`: source review CRR-003 (10/10), API/E2E API-REV-002
-  (`Pass`, 96%), test-code review CRR-004, design SR-054 with ARCH-REV-006, implementation IR-003.
+| Part | What | State |
+| --- | --- | --- |
+| 1 | Tools `start_evaluation_instance` and `stop_evaluation_instance` | Delivered: merged `1d6604be06`, beta `v1.5.22-beta.9` (`9ed7d842ee`) |
+| 2 | The Agent Package Creator's evaluation skill uses the two tools | Delivered by the Agent Package Creator Team: merge `1a98f08` in `autobyteus-agents` (pull request 250) |
+| 3 | The page Agent Builder | Not built. Requirements and a clickable design exist (FU-010) |
 
 ## What a user gets
 
 Two opt-in tools. An agent that lists them starts a temporary second server with this node's keys and accounts in use,
-loads agent packages into it, tests there and removes it. No agent we ship lists them yet; a user adds them to an agent
-himself. Module document: `autobyteus-server-ts/docs/modules/evaluation_instances.md`.
+loads agent packages into it, tests there and removes it. The Agent Package Creator now lists them; a user can also add
+them to an agent himself. Module document: `autobyteus-server-ts/docs/modules/evaluation_instances.md`.
+
+The tools are in the beta only. The latest stable release is `v1.5.21`; there the skill says that the evaluation could
+not run (SR-058). No stable release was asked for.
+
+## How it was checked
+
+- Part 1: source review CRR-003, API/E2E API-REV-002 (`Pass`, 96%), test-code review CRR-004, reruns on the merged state.
+- Part 2: the skill's runs on macOS (SR-058); the published installer on GitHub's `windows-2025`, 38 of 38 (API-REV-003,
+  `evidence/R3-*`); one evaluation in the user's installed beta (SR-067).
+- Delivery did not repeat part 2's checks. It confirmed that `1a98f08` is in `origin/main` of `autobyteus-agents`.
 
 ## Accepted and not proven
 
 - DEC-037: a real provider accepting a copied key was not tried.
-- DEC-038: no real Windows PC. It stays a condition of part 2.
+- DEC-038: met on the terms of DEC-045. Open on Windows: Windows 11 Home itself, a signed-in person's session, a runtime
+  with a real sign-in, an upgraded installation, the first WSL setup's permission prompts and restart, a force quit.
 - DEC-039: after a force quit of the desktop app while an agent works, the app's server can go on and the next start
-  fails until it is ended, as today without a test.
+  fails until it is ended, as today without a test (FU-004).
 - DEC-040: the app deletes nothing in the folders of Claude, Codex, Grok and Antigravity; test chats stay there.
-- Not run through the tools themselves, and no `DEC` row: a **signed-in** added Claude account or second Grok account.
-  Judged proven for AC-025 all the same: the instance receives the account in use on all four runtimes and falls back to
-  no default (API-10), signed-in added Codex and Antigravity accounts answered (API-10), the user's added Claude account
-  answered in the design trial with the same setting (E-38), and added Grok accounts work in the app with the same
-  setting (autobyteus-498). No check by the user was waited for.
+- DEC-042: a signed-in added Claude account or second Grok account was not run through the tools.
 
 ## Base integration
 
-- `origin/personal` `9e355bd872` merged as `71ec60d9f0`; then `04aee530c8` (autobyteus-1032) as `4c24a39ccc`. Both
-  clean, no conflicts. Both sides changed only `GLOSSARY.md`.
-- `build-studio-server.ts` is still at exactly 500 non-empty lines. The next line added there breaks the limit.
+| Round | `origin/personal` merged | Rerun | Result |
+| --- | --- | --- | --- |
+| 1 (part 1) | `9e355bd872` as `71ec60d9f0`, then `04aee530c8` as `4c24a39ccc` | Cheap gates, and the tests that either side's changes reached: 104 in all | Pass; one passed after the `brief-studio` package was built (`evidence/DEL-01` to `DEL-03`) |
+| 2 (records) | `e34ade4fb5` as `92b374bc85`, no conflicts | No tests: the ticket differs from `personal` only in its own folder. Document checks only | Pass |
 
-### Rerun plan and results
+`build-studio-server.ts` was at exactly 500 non-empty lines when part 1 was merged: the next line added there breaks the
+limit.
 
-| Group | Merge 1 (`71ec60d9f0`; validated before it: tip `8d32777637`) | Merge 2 (`4c24a39ccc`) |
-| --- | --- | --- |
-| Cheap gates | licensing, hygiene, test catalog, contract dist, module cycles (no new pair; the three review notes already accepted), secret gate, both typechecks, server build: all pass | the same without contract dist: all pass |
-| Files resolved by hand | none | none |
-| Ticket tests reached by incoming code | the two built-server E2E files (the base reshaped agent packages, which a new instance imports): lifecycle 5 of 5, shutdown 3 of 3 | none: the new commits are run settings and a Codex model list |
-| Incoming tests reaching ticket code | `brief-studio-agent-tool-mcp` (tool adapters) and `configured-skill-on-demand-loading` (tool loader): pass | none |
-| Also | `tests/architecture`, since both sides move server source: pass | — |
-
-In all 104 tests. One failed first because the clean checkout had no built `brief-studio` package; it passed after that
-build. Everything else stands on the commit it passed on. Evidence: `evidence/DEL-01-merge-checks.log`,
-`DEL-02-merge-tests.log`, `DEL-03-module-cycles.log`.
-
-## Commit IDs changed before the first push
+## Commit IDs changed before the first push (round 1)
 
 107 of the branch's commits carried this computer's name in the author address, and one line of
 `solution-revision-record.md` carried its home-network address. This repository is public and the branch was unpushed, so
@@ -68,6 +67,7 @@ the old IDs; the full map is `evidence/DEL-04-commit-id-map.txt`.
 
 ## Left open
 
-- Parts 2 and 3; the Windows check before part 2 is published.
-- Follow-ups FU-001 to FU-006 in `follow-ups.md`.
-- API/E2E's image builds left 19.9 GB of Docker build cache on this computer; `docker builder prune` reclaims it.
+- Part 3. Its design is in `autobyteus-web-design`, worktree `evaluations-927`, commit `990fc206`, not merged; the user
+  has not given his final yes. Its sample questions (REQ-026) must fit what the builder does without REQ-025 (SR-069).
+- Follow-ups in `follow-ups.md`. FU-010 describes the page; with part 3 staying in this ticket, what happens to that row
+  is the Solution Designer's to say.
