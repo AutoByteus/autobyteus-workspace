@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { mkdir, open, rm, type FileHandle } from 'node:fs/promises'
+import { mkdir, open, rm, stat, type FileHandle } from 'node:fs/promises'
 import path from 'node:path'
+import { ReleaseFiles } from './releaseFiles'
 
-const releases = 'https://github.com/AutoByteus/autobyteus-workspace/releases/download/'
 const archiveName = (version: string) => 'autobyteus-wsl-' + version + '-x64'
 type Digest = { sha256: string; bytes: number }
 export type ArchiveDescription = Digest & {
@@ -33,29 +33,31 @@ export function parseArchive(raw: unknown, version: string): ArchiveDescription 
   return item
 }
 
-async function matches(handle: FileHandle, start: number, part: Digest) {
+async function hashPrefix(handle: FileHandle, start: number, bytes: number) {
   const hash = createHash('sha256')
-  const stream = handle.createReadStream({ start, end: start + part.bytes - 1, autoClose: false })
-  for await (const chunk of stream) hash.update(chunk)
-  return hash.digest('hex') === part.sha256
+  if (bytes) {
+    const stream = handle.createReadStream({ start, end: start + bytes - 1, autoClose: false })
+    for await (const chunk of stream) hash.update(chunk)
+  }
+  return hash
 }
 
 export class WslArchive {
-  constructor(readonly version: string, private readonly request = fetch) {}
+  constructor(readonly version: string,
+    private readonly files: Pick<ReleaseFiles, 'json' | 'bytes' | 'wrongBytes'> = new ReleaseFiles(version)) {}
 
-  private async get(name: string) {
-    const response = await this.request(releases + 'v' + this.version + '/' + name)
-    if (!response.ok) throw new Error(name + ': HTTP ' + response.status)
-    return response
+  describe() {
+    return this.files.json(archiveName(this.version) + '.json', raw => parseArchive(raw, this.version))
   }
 
-  async describe() {
-    const response = await this.get(archiveName(this.version) + '.json')
-    return parseArchive(await response.json(), this.version)
+  /** How many bytes of the archive a download folder doesn't hold yet, by size; hashes decide later. */
+  async missingBytes(folder: string, item: ArchiveDescription) {
+    const size = await stat(path.join(folder, archiveName(this.version) + '.tar.gz')).then(file => file.size, () => 0)
+    return Math.max(0, item.bytes - size)
   }
 
   // Join directly in the download folder, so the disk never needs two copies.
-  // Resume only whole verified parts. The joined hash is checked independently before import.
+  // What has arrived stays; the joined hash is checked independently before import.
   async fetch(dir: string, item: ArchiveDescription, progress: (bytes: number) => void) {
     await mkdir(dir, { recursive: true })
     const file = path.join(dir, archiveName(this.version) + '.tar.gz')
@@ -66,41 +68,9 @@ export class WslArchive {
     })
     try {
       let offset = 0
-      const length = (await handle.stat()).size
       for (const part of item.parts) {
-        if (length >= offset + part.bytes && await matches(handle, offset, part)) {
-          offset += part.bytes
-          progress(offset)
-          continue
-        }
-        await handle.truncate(offset)
-        const { body } = await this.get(part.file)
-        if (!body) throw new Error('Empty download: ' + part.file)
-        const reader = body.getReader()
-        const hash = createHash('sha256')
-        let written = 0
-        try {
-          while (true) {
-            const { done, value } = await reader.read()
-            if (done) break
-            if (written + value.byteLength > part.bytes) throw new ArchiveMismatch(part.file)
-            hash.update(value)
-            let cursor = 0
-            while (cursor < value.byteLength) {
-              const { bytesWritten } = await handle.write(value, cursor, value.byteLength - cursor, offset + written)
-              if (!bytesWritten) throw new Error('Cannot write download: ' + part.file)
-              cursor += bytesWritten
-              written += bytesWritten
-            }
-            progress(offset + written)
-          }
-          if (written !== part.bytes || hash.digest('hex') !== part.sha256) throw new ArchiveMismatch(part.file)
-        } catch (error) {
-          await reader.cancel().catch(() => {})
-          await handle.truncate(offset)
-          throw error
-        }
-        offset += written
+        await this.receive(handle, offset, part, progress)
+        offset += part.bytes
       }
       await handle.truncate(item.bytes)
     } finally { await handle.close() }
@@ -108,6 +78,36 @@ export class WslArchive {
     for await (const chunk of createReadStream(file)) joined.update(chunk)
     if (joined.digest('hex') !== item.sha256) throw new ArchiveMismatch('Joined archive checksum mismatch')
     return file
+  }
+
+  // One part: keeps what is there and adds the rest. Only bytes proven wrong are cut, so a broken
+  // connection or a closed app costs nothing.
+  private async receive(handle: FileHandle, offset: number, part: ArchiveDescription['parts'][number],
+    progress: (bytes: number) => void) {
+    let have = Math.min(part.bytes, (await handle.stat()).size - offset)
+    let hash = await hashPrefix(handle, offset, have)
+    if (have === part.bytes) {
+      if (hash.digest('hex') === part.sha256) return progress(offset + have)
+      await handle.truncate(offset)
+      hash = createHash('sha256')
+      have = 0
+    }
+    progress(offset + have)
+    for await (const chunk of this.files.bytes(part.file, have, part.bytes)) {
+      hash.update(chunk)
+      let cursor = 0
+      while (cursor < chunk.byteLength) {
+        const { bytesWritten } = await handle.write(chunk, cursor, chunk.byteLength - cursor, offset + have)
+        if (!bytesWritten) throw new Error('Cannot write download: ' + part.file)
+        cursor += bytesWritten
+        have += bytesWritten
+      }
+      progress(offset + have)
+    }
+    if (hash.digest('hex') === part.sha256) return
+    await handle.truncate(offset)
+    this.files.wrongBytes(part.file)
+    throw new ArchiveMismatch(part.file)
   }
 
   async remove(file: string) { await rm(file, { force: true }) }
