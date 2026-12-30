@@ -1,6 +1,6 @@
 # autobyteus-926 — Tell agents where to find their earlier runs
 
-**Verified from evidence.** Medium / Low, direct; independent reviews not applicable.
+**Verified and merged into personal (e582ec9730).** Medium / Low, direct; independent reviews not applicable.
 SR-002 (approved words and order), SR-003/004 (evidence only), IR-001,
 API-REV-001, DR-001.
 
