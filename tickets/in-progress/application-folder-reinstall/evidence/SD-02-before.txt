@@ -1,0 +1,41 @@
+SD-02: the node before the change (built server of 9e355bd872, test-owned data root, dummy values, no credentials)
+Lines cut. 'after …' = the packages, the application, its settings and the number of vault entries.
+
+--- one folder install with a saved text and a secret
+install	"ok"
+installed	{"packages":[["application-local:%2","package"]],"appId":true,"unavailable":"n/a","config":{"fields":[{"field":{"key":"greeting","label":"Greeting","kind":"text","default":"hello"},"state":{"kind":"VALUE","source":"SAVED","value":"hola","issue":null}},{"field":{"key":"apiKey","label":"API key","kind":"secret"},"state":{"kind":"SECRET","secretState":"SET"}}],"readiness":{"status":"READY","issues":[]}},"vault":1,"ready":…
+reload missing	"ok"
+after reload missing	{"packages":[["application-local:%2","package"]],"appId":false,"unavailable":"n/a","config":null,"vault":0,"ready":null}
+reload missing again	"ok"
+reload when back	"ok"
+after reload back	{"packages":[["application-local:%2","package"]],"appId":true,"unavailable":"n/a","config":{"fields":[{"field":{"key":"greeting","label":"Greeting","kind":"text","default":"hello"},"state":{"kind":"VALUE","source":"SAVED","value":"hola","issue":null}},{"field":{"key":"apiKey","label":"API key","kind":"secret"},"state":{"kind":"SECRET","secretState":"NOT_SET"}}],"readiness":{"status":"READY","issues":[]}},"vault":0,"ready":…
+after restart	{"packages":[["application-local:%2","package"]],"appId":true,"unavailable":"n/a","config":{"fields":[{"field":{"key":"greeting","label":"Greeting","kind":"text","default":"hello"},"state":{"kind":"VALUE","source":"SAVED","value":"hola","issue":null}},{"field":{"key":"apiKey","label":"API key","kind":"secret"},"state":{"kind":"SECRET","secretState":"NOT_SET"}}],"readiness":{"status":"READY","issues":[]}},"vault":0,"ready":…
+reload without applications/	"ok"
+after reload without applications/	{"packages":[["application-local:%2","package"]],"appId":false,"unavailable":"n/a","config":null,"vault":0,"ready":null}
+reload back 2	"ok"
+after back 2	{"packages":[["application-local:%2","package"]],"appId":true,"unavailable":"n/a","config":{"fields":[{"field":{"key":"greeting","label":"Greeting","kind":"text","default":"hello"},"state":{"kind":"VALUE","source":"SAVED","value":"hola","issue":null}},{"field":{"key":"apiKey","label":"API key","kind":"secret"},"state":{"kind":"SECRET","secretState":"NOT_SET"}}],"readiness":{"status":"READY","issues":[]}},"vault":0,"ready":…
+second install	[{"message":"Application package already exists.","locations":[{"line":1,"column":52}],"path":["importApplicationPackage"],"extensions":{"code":"APPLICATION_PACKAGE_REFUSED"}}]
+after second install	{"packages":[],"appId":false,"unavailable":"n/a","config":null,"vault":0,"ready":null}
+second install replace	"ok"
+after replace	{"packages":[["application-local:%2","package"]],"appId":true,"unavailable":"n/a","config":{"fields":[{"field":{"key":"greeting","label":"Greeting","kind":"text","default":"hello"},"state":{"kind":"VALUE","source":"SAVED","value":"hola","issue":null}},{"field":{"key":"apiKey","label":"API key","kind":"secret"},"state":{"kind":"SECRET","secretState":"NOT_SET"}}],"readiness":{"status":"READY","issues":[]}},"vault":0,"ready":…
+restart 2	{"packages":[["application-local:%2","package"]],"appId":true,"unavailable":"n/a","config":{"fields":[{"field":{"key":"greeting","label":"Greeting","kind":"text","default":"hello"},"state":{"kind":"VALUE","source":"SAVED","value":"hola","issue":null}},{"field":{"key":"apiKey","label":"API key","kind":"secret"},"state":{"kind":"SECRET","secretState":"NOT_SET"}}],"readiness":{"status":"READY","issues":[]}},"vault":0,"ready":…
+output	[]
+
+--- two folder installs A and B, after a restart, both folders moved
+installed	{"apps":["app-a","app-b"],"vault":2,"a":[200,"ready"],"b":[200,"ready"]}
+restarted	true
+both gone, reload A	["ok"]
+after	{"apps":["app-b"],"vault":1,"a":[503,{"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170702d6c697374696e672d706b672d476236634e572532467061636b616765__6170702d61' is currently quarantined: Application is no longer present in the current catalog.","applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170702d6c697374696e672d706b672d476236634e
+A back	["ok"]
+after	{"apps":["app-a","app-b"],"vault":1,"a":[200,"ready"],"b":[500,{"detail":"Application worker process error: Error: spawn /usr/bin/node ENOENT"}]}
+reload healthy A while B's folder is gone	["ok"]
+after	{"apps":["app-a","app-b"],"vault":1,"a":[200,"ready"],"b":[500,{"detail":"Application worker process error: Error: spawn /usr/bin/node ENOENT"}]}
+reload B (gone)	["ok"]
+after	{"apps":["app-a"],"vault":0,"a":[200,"ready"],"b":[503,{"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170702d6c697374696e672d706b672d4d416e4f4b432532467061636b616765__6170702d62' is currently quarantined: Application is no longer present in the current catalog.","applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170702d6c697374696e672d
+REST reload B (gone)	{"status":200,"body":{"applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170702d6c697374696e672d706b672d4d416e4f4b432532467061636b616765__6170702d62","state":"QUARANTINED","detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170702d6c697374696e672d706b672d4d416e4f4b432532467061636b616765__6170702d62' is absent from the live cat
+after	{"apps":["app-a"],"vault":0,"a":[200,"ready"],"b":[503,{"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170702d6c697374696e672d706b672d4d416e4f4b432532467061636b616765__6170702d62' is currently quarantined: Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170702d6c697374696e672d706b672d4d416e4f4b432532467061636b616765__6170702d62' is absen
+reload B back	["ok"]
+after	{"apps":["app-a","app-b"],"vault":0,"a":[200,"ready"],"b":[200,"ready"]}
+reload A	["ok"]
+after	{"apps":["app-a","app-b"],"vault":0,"a":[200,"ready"],"b":[200,"ready"]}
+output	[]

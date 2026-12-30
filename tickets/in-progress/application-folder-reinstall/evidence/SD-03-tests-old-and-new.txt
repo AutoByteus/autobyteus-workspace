@@ -1,0 +1,49 @@
+SD-03: the new and changed tests on the source of 9e355bd872 (old) and with SD-01 (new)
+--- old (filter: 162|folder|reload; API-24 fails only because the filter skips the case it builds on)
+     × ALL-162-01 asks before a folder installed again is replaced, keeps the installed application until then and after a restart, and never loses it to a broken folder 5350ms
+     × ALL-162-02 names the folder when Reload finds it gone, and keeps the application, its setting, secret and data 5361ms
+     × API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker, and no byte of the value is anywhere in the data folder (AC-006, AC-007) 24ms
+     × API-31 a deleted application folder is gone (package reload and single-application reload), while a package folder that is gone refuses the reload and keeps the secrets until Remove (AC-010, MP-B01, MP-B02) 5321ms
+     × asks before it replaces a folder that is already installed, and changes nothing 14ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+     × names a folder that is gone, and one that holds no applications folder 1ms
+     × refuses a folder without applications/, saying it is not an application package 5ms
+     × refuses a reload whose package folder cannot be read before anything is stopped, prepared or forgotten 7ms
+     × replaces an installed folder by taking its package from the folder again 8ms
+     × rolls back only what the install added: a folder that is in the settings already stays there 6ms
+     × takes a folder with an applications folder 4ms
+ Test Files  5 failed | 3 passed | 3 skipped (11)
+      Tests  11 failed | 32 passed | 114 skipped (157)
+--- container suite, old then new
+ FAIL  tests/e2e/extensions/extension-agent-kit-application-runs.e2e.test.ts > an application's agents and their ticked extensions (built server, autobyteus-961)
+AssertionError: expected { id: 'computer-engine', …(14) } to match object { state: 'installed', …(2) }
+      Tests  4 skipped (4)
+ ✓ tests/e2e/extensions/extension-agent-kit-application-runs.e2e.test.ts (4 tests) 51282ms
+     ✓ EAA-01: the application's own agent has the engine's tool and skill and nothing of the other extension it ticks  6878ms
+     ✓ EAA-02: a member of the application's own team gets the same  6888ms
+     ✓ EAA-03: a user's agent the application starts gets nothing of the other extension, also after its ticks change  25239ms
+     ✓ EAA-04: the user's own run of that agent has both extensions' tools and skills  5396ms
+      Tests  4 passed (4)
+--- new, tests/e2e/applications/app-catalog and application-configuration
+     ✓ API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation, a file install by path included, and changes nothing (AC-008)  5297ms
+     ✓ API-46-11 Update keeps data, value and secret; Remove clears the vault and keeps the data; Install again finds the data (AC-004, AC-005, REQ-007)  5738ms
+     ✓ API-46-12 keeps a list install and a file install across a node restart, and Update and Remove work after it (REQ-006)  10380ms
+     ✓ API-46-13 refuses every other action on an application while its install or update runs, and decides the repeated ones (AC-013, REQ-014)  5235ms
+     ✓ API-46-14 leaves nothing behind when a first install fails a check (AC-003, QR-001)  4837ms
+     ✓ API-46-15 installs from a folder in place, reloads it, and Remove clears the vault and leaves the folder; no GitHub link remains (AC-009, AC-005)  5063ms
+     ✓ ALL-162-01 asks before a folder installed again is replaced, keeps the installed application until then and after a restart, and never loses it to a broken folder  14935ms
+     ✓ ALL-162-02 names the folder when Reload finds it gone, and keeps the application, its setting, secret and data  5140ms
+     ✓ API-46-16 shows and opens installed applications and installs from a folder and a file when the list cannot be reached or never answers (AC-006, QR-002, QR-003)  26948ms
+     ✓ API-46-17 refuses a package file over 100 MiB at a path with its reason, installing nothing, and the node keeps answering (QR-004)  4833ms
+     ✓ API-46-18 keeps the same application installed from the list and from a file as two installs, each with its own configuration (DEC-010)  5753ms
+     ✓ API-46-19 uses a registry the released version wrote: the folder install as it is, a GitHub-era row not read and dropped by the next write  9905ms
+     ✓ API-21 lets the backend read values, resolve the secret for a fake service, see a later save and a restart, and refuses undeclared and foreign keys (AC-005, QR-002)  5120ms
+     ✓ API-22 redacts the value the backend returns, prints, notifies and sends over a WebSocket, in payloads and in every log (AC-006, QR-001)  1608ms
+     ✓ API-25 blocks entry for a saved choice that stopped being an option, refuses a dropped secret field, and a removal then re-import reads Not set with the values kept (AC-004, AC-008)  534ms
+     ✓ API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker, and no byte of the value is anywhere in the data folder (AC-006, AC-007)  893ms
+     ✓ API-26 shared provider keys leave application secrets writable and removable locally  14969ms
+     ✓ API-28 a locked vault shows the secret Unavailable, blocks a required secret, refuses a save value-free, gives the backend VAULT_UNAVAILABLE, and a removal completes leaving an unreachable entry (AC-003, AC-008)  15761ms
+     ✓ API-29 an invalid application keeps its secret, a gone one loses it on reload, and a package removal takes both (AC-010, AC-011, AC-012)  6021ms
+     ✓ API-31 a deleted application folder is gone (package reload and single-application reload), while a package folder that is gone refuses the reload and keeps the secrets until Remove (AC-010, MP-B01, MP-B02)  6173ms
+ Test Files  3 passed (3)
+      Tests  35 passed (35)
