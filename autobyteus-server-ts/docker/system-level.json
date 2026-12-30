@@ -1,5 +1,9 @@
 {
   "level": 4,
+  "serverPackage": {
+    "needsLevel": 3,
+    "checkedOn": "autobyteus/autobyteus-server:1.5.16@sha256:f4b4ddb919ff5e4356b7fb20aab81ea000424a83507cf5f5283cebdaa090b506"
+  },
   "baseImages": {
     "default": "sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247",
     "zh": "sha256:4cc0144fb34687a3ac4760f037886628efbdc75114a1f45bf2246dcb2233f39f"

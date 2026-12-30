@@ -389,7 +389,8 @@ gh run view <run-id> --json jobs          # job and step timings
 
 It builds both architectures as a release does and pushes them untagged, by
 digest; checks the multi-arch index of those two digests without pushing a
-tag; and takes out, describes and signs both server packages. It publishes
+tag; and runs each extracted server package on the minimum image before
+describing and signing it. It publishes
 nothing: no Docker Hub tag, no `:beta` or `:latest` move, no GitHub release
 change. It has its own concurrency group, so it never waits for or blocks a
 release run. It refuses `release_tag`; add `-f publish_zh=true` to build the
@@ -853,7 +854,9 @@ What the release workflows build, validate and need.
 - Required GitHub repository secret for server package publish:
   - `SERVER_PACKAGE_SIGNING_KEY`: the Ed25519 private key that signs server packages. Created once with `node scripts/server-package/generate-signing-key.mjs`, which sets the secret through `gh` and writes the matching public key to `autobyteus-server-ts/docker/server-package-signing-key.pem`. The package job checks each signature against that public key and fails when they do not match. A new key pair (`--replace`) makes every older image refuse newer packages.
 - Server Docker system level:
-  - the workflow runs `node scripts/server-package/check-system-level.mjs` before it builds; it fails when the image's system part (the pinned base images or the Dockerfile runtime stage up to its end-of-system-part marker) changed without a new level in `autobyteus-server-ts/docker/system-level.json`. Raise the level and the hash it prints in the same change.
+  - Before the build, `node scripts/server-package/check-system-level.mjs` checks `autobyteus-server-ts/docker/system-level.json`. When the pinned base images or the Dockerfile runtime stage through the end-of-system-part marker change, raise the provided `level` (now 4) and set the hash the check prints.
+  - Raise `serverPackage.needsLevel` (now 3, the package's `systemLevel`) only when the server requires the newer system part. Pin `serverPackage.checkedOn` to the first stable image of that level by digest. A minimum above 3 is blocked until Windows can replace the Linux installed at first setup.
+  - Before signing, each native runner starts the extracted package on that image (1.5.16 for level 3). If this check fails, the image tags are already published, but no desktop is offered the version and the failed architecture has no package. The other architecture can still publish its package independently. If the package itself did not run, fix the cause and release the next version. If the image could not be downloaded, rerun the failed job (see Recovery).
 - Optional GitHub repository variable:
   - `DOCKERHUB_IMAGE_NAME`
   - use this if the image repo should not be `autobyteus/autobyteus-server`

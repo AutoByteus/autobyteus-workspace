@@ -1,0 +1,33 @@
+IMP-06 | 1f52b8ebc5 | 2026-12-30 | Darwin arm64 Node v22.23.1 pnpm 10.28.2 Python 3.9.6
+cd autobyteus-web && GOMAXPROCS=1 nice -n 15 node "$D/preview.cjs"
+Chrome 159.0.8154.113
+en 940 610 The update didn't finish
+
+The update to 1.5.22-beta.9 didn’t finish. Continue opens version 1.5.19-beta.2; your work is kept.
+
+This version can't run on this PC yet. AutoByteus updates itself when a version can.
+
+Show details
+Continue
+PASS update -> refusal, versions, details, copy, keyboard Continue, running and generic error
+zh-CN 540 480 更新未完成
+
+更新到 1.5.22-beta.9 没有完成。点“继续”会打开 1.5.19-beta.2 版本，你的工作会保留。
+
+这个版本暂时还不能在这台电脑上运行。有合适的版本时，AutoByteus 会自动更新。
+
+显示详情
+继续
+PASS update -> refusal, versions, details, copy, keyboard Continue, running and generic error
+PASS no page or console errors
+Closed preview
+exit: 0
+
+Preview steps: in a fresh headless Chrome page with network requests intercepted, mount the
+worktree WindowsSetup SFC (vue/compiler-sfc, esbuild, app.vue Tailwind styles), its Pinia
+serverStore and Windows setup, the two real catalogs and a memory router. Supply setup ready
+via fixture Electron API, clipboard capture and no-op shared folder load. Set status updating;
+deliver running diagnostic NEEDS_NEW_IMAGE with a Docker command and the versions shown.
+Show details via Enter, inspect the alert, copy to the fixture clipboard, hide, continue via
+Enter and assert running status with no overlay. Repeat the failure with a DISK_FULL message.
+Scratch script: /tmp/abt1037-imp.Lzfdgi/preview.cjs

@@ -1,0 +1,7 @@
+IMP-13 | af978f6bad | 2026-12-30 | Darwin arm64 Node v22.23.1 pnpm 10.28.2 Python 3.9.6
+nice -n 15 pnpm -C autobyteus-server-ts exec vitest run tests/architecture/build-release/server-package-contents.test.ts tests/unit/node-update tests/unit/runtime-management/agent-runtime-installs tests/architecture/others tests/unit/e2e-helpers tests/unit/secret-management/others tests/unit/setup tests/unit/test-setup --no-watch --maxWorkers=1
+Excerpt; full local output: /tmp/abt1037-imp.Lzfdgi/IMP-13.txt
+ Test Files  48 passed (48)
+      Tests  319 passed (319)
+   Duration  90.29s (transform 9.00s, setup 2.71s, import 21.01s, tests 61.29s, environment 3ms)
+exit: 0

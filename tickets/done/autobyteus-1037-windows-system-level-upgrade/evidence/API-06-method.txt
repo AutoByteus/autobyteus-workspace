@@ -1,0 +1,123 @@
+API-06/07/10 | 2026-12-30 56cca38a18 Darwin arm64 → test-engine-host Linux ARM64 | temporary method
+Use test-engine-host --package <extensions>/computer-engine --dir $D/engine --short-dir $D/v --share-rw $D/share --remove. Test Docker and Docker config only. Same path in the VM via a symlink to the dedicated /host/w share.
+git archive 56cca38a18 .dockerignore pnpm-workspace.yaml pnpm-lock.yaml package.json autobyteus-ts autobyteus-application-sdk-contracts autobyteus-application-backend-sdk autobyteus-application-frontend-sdk/package.json autobyteus-{agent-presentation,collaboration-stream,team-stream}-contracts autobyteus-server-ts autobyteus-web scripts/server-package | tar -xf - -C "$D/input"
+docker buildx build --progress plain -f "$D/input/autobyteus-server-ts/docker/Dockerfile.monorepo" --target server-package --output type=local,dest="$D/arm64/pkg" "$D/input"
+Move pkg into share and symlink original path; test the same folder (API-10).
+Use Docker's anonymous data, packages and home volumes, no ports. Run start, wait until the old server has installed the npm Grok copy itself; require its actual node_modules shim. Make signed descriptions and archives, then sign (the test mode's name for exercising both offers), check and restart. Wait for the old version's terminal refusal before the next request.
+First feed used macOS tar; even with COPYFILE_DISABLE=1, com.apple.provenance xattr warnings overflowed the starter's 1 MiB tar error buffer and its large diagnostic was truncated by CLI exit. Test fixture only: GNU tar as in the actual release below; recreate both archives with one new test key. No change to package code or to starter. API-08 uses Linux tar in the guest rather than this Docker command.
+=== feed-linux ===
+set -eu
+arch=$1
+root=$D/$arch
+pkg="$root/pkg"
+v=$(node -p "require('$pkg/server-package.json').version")
+base=autobyteus-server-$v-linux-$arch
+make(){
+ path="$root/$1/download/v$v"
+ mkdir -p "$path"
+ echo "package $arch $v level $(node -p "require('$pkg/server-package.json').systemLevel")"
+ docker run --rm -v "$D/share/pkg:/pkg:ro" node:22-bookworm bash -o pipefail -c "tar --sort=name --owner=0 --group=0 --numeric-owner -C /pkg -cf - . | gzip -n" >"$path/$base.tar.gz"
+ node scripts/server-package/describe-server-package.mjs description --package-dir "$pkg" --version "$v" --archive "$path/$base.tar.gz" --out "$path/$base.json"
+}
+make feed
+if [[ $arch = arm64 ]];then
+ cp "$pkg/server-package.json" "$root/good"
+ node -e 'const fs=require("fs"),f=process.argv[1];fs.writeFileSync(f,JSON.stringify({...require(f),systemLevel:4}))' "$pkg/server-package.json"
+ make four
+ mv "$root/good" "$pkg/server-package.json"
+fi
+node "$D/pub.cjs" "$root" "$root"/*/download/v*/*.json
+=== pub.cjs ===
+const {generateKeyPairSync}=require('node:crypto'),fs=require('node:fs'),{execFileSync:run}=require('node:child_process'),path=require('node:path')
+const {publicKey,privateKey}=generateKeyPairSync('ed25519')
+const root=process.argv[2]
+fs.writeFileSync(root+'/pub.pem',publicKey.export({format:'pem',type:'spki'}))
+for(const file of process.argv.slice(3)){
+ const {version,arch,systemLevel,archive}=require(file)
+ console.log('description',version,arch,systemLevel,archive.sha256)
+ run('node',['scripts/server-package/sign-server-package.mjs','--description',file,'--public-key',root+'/pub.pem'],{stdio:'inherit',env:{PATH:process.env.PATH,SERVER_PACKAGE_SIGNING_KEY:privateKey.export({format:'pem',type:'pkcs8'})}})
+}
+=== second ===
+set -eu
+name=abt1037node
+image=autobyteus/autobyteus-server:1.5.19-beta.2
+if [[ $1 = sign || $1 = restart ]];then v=$(node -p "require('$D/arm64/pkg/server-package.json').version");fi
+base=/home/autobyteus/data/agent-runtimes
+x(){ docker exec "$name" "$@"; }
+cli(){ x node /opt/autobyteus/starter/cli.mjs "$@"; }
+health(){
+ for i in {1..120};do
+  if x curl -fs --max-time 2 http://127.0.0.1:8000/rest/health; then echo;cli status | cut -c1-640;return;fi
+  sleep 2
+ done;return 1
+}
+grok(){
+ x bash -ec 'cd /home/autobyteus/data/agent-runtimes; echo "shim $(readlink -f bin/grok)"; head -c 260 bin/grok |cat; node -p "JSON.stringify(require(\"./state.json\").runtimes.grok)"; timeout 25 bin/grok --version; sha256sum -c /tmp/hashes'
+}
+update(){
+ cli update --version "$v"
+ last=
+ for i in {1..270};do
+  s=$(cli status)
+  step=$(echo "$s"|node -p 'const s=JSON.parse(require("fs").readFileSync(0)); [s.version,s.update.state,s.update.step,s.update.code].join(" ")')
+  if [[ "$step" != "$last" ]];then
+    date -u; echo "$step";last=$step
+    if [[ "$step" = "$v running "* ]];then health; grok;fi
+  fi
+  if [[ "$step" != *" running "* ]];then echo "$s";return;fi
+  sleep 2
+ done;return 1
+}
+case "$1" in
+ start)
+ docker run -d --name "$name" -v /home/autobyteus/data -v /root -v /home/autobyteus/server-packages -e AUTOBYTEUS_SERVER_PACKAGE_SOURCE=http://127.0.0.1:29702 "$image"
+ health
+ x sha256sum /opt/autobyteus/{starter/starter.mjs,system-level}
+ x cat /opt/autobyteus/system-level
+ x bash -ec 'mkdir -p /root/.grok; echo preserve-this > /root/.grok/home-test; echo "{}" >/root/.grok/settings.json; sha256sum /root/.grok/{home-test,settings.json} >/tmp/hashes'
+ ;;
+ sign)
+ docker cp "$D/arm64/pub.pem" "$name":/opt/autobyteus/starter/server-package-signing-key.pem
+ docker cp "$D/arm64/four" "$name":/tmp/neg2
+ docker cp "$D/arm64/feed" "$name":/tmp/pos2
+ docker restart "$name"
+ health
+ x ln -sfn /tmp/neg2 /tmp/fixture
+ docker exec -d "$name" python3 -m http.server 29702 --bind 127.0.0.1 --directory /tmp/fixture
+ x curl -fs --retry 5 --retry-connrefused http://127.0.0.1:29702/ -o /dev/null
+ grok
+ update
+ cli status|grep NEEDS_NEW_IMAGE
+ health
+ x ln -sfn /tmp/pos2 /tmp/fixture
+ update
+ cli status|grep '"state":"succeeded"'
+ health
+ grok
+ ;;
+ check)
+ grok
+ x bash -c 'cd /home/autobyteus/data/agent-runtimes; ls -l grok/*/; for f in bin/*;do echo "$f";timeout 20 "$f" --version; done'
+ ;;
+ restart)
+ docker restart "$name"
+ health
+ cli status|grep -F "\"version\":\"$v\""
+ x sha256sum /opt/autobyteus/{starter/starter.mjs,system-level}
+ grok
+ ;;
+esac
+
+Correction to second: the Python HTTP/1.0 test fixture closing a fast response caused an assertion in the old starter's Node HTTP client as it received EOF while paused. Keep the same signed assets and test public key, docker cp source.py abt1037node:/tmp/source.py, skip the three repeated docker cp lines and replace the python3 -m http.server command with docker exec -d "$name" python3 /tmp/source.py. Like a release download: persistent HTTP/1.1 and about 10 MiB/s, no product delay. The following fixture ran inside that container only.
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os,time
+os.chdir('/tmp/fixture')
+class Feed(SimpleHTTPRequestHandler):
+ protocol_version='HTTP/1.1'
+ def translate_path(self,p):
+  return super().translate_path(p).replace(self.directory,'/tmp/fixture',1)
+ def copyfile(self, source, outputfile):
+  for chunk in iter(lambda:source.read(131072),b''):
+   outputfile.write(chunk)
+   time.sleep(.012)
+ThreadingHTTPServer(('127.0.0.1',29702),Feed).serve_forever()
