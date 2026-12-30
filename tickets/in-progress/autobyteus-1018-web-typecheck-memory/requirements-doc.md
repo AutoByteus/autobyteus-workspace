@@ -2,7 +2,7 @@
 
 ## Document Status
 
-- Status: `Approved`; solution revision `SR-002`
+- Status: `Approved`; solution revision `SR-003`
 - Package identifier: `autobyteus-1018-web-typecheck-memory`; Task autobyteus-1018
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`); the user: "The web code check hit the memory limit. Let's work on this problem immediately."
 - Requirements owner: Solution Designer; 2026-12-29
@@ -65,5 +65,6 @@ UI requirements: N/A. Persisted data: not affected.
 | DEC-002 | Raise the limit, or compile less? | Leaving probes out saves about 10% and drops their syntax check; `allowJs: false` adds 19 errors; a split saves nothing, because tests need the app's sources. The limit goes to 6144 MB: the compiler takes no more real memory than today | Solution Designer | Decided |
 | DEC-003 | Must a used worktree read exactly the same files? | 13 declaration files of the built server are read when they exist, because two browser-test helpers import the built server. Errors and memory are the same with and without them. The requirement is the same result; no exclusion is added for them | Solution Designer | Decided |
 | DEC-004 | Evidence for AC-005: the agent's run has no GitHub integration, and that skill forbids the login on this Mac | AC-005 stays as it is; only the hosted 7 GB Macs and the other systems can prove it. The user has decided how work on this repository reaches GitHub: the configured git remote and `gh` on this Mac, as `RELEASE.md` describes (autobyteus-844 and 852, 2026-12-15; autobyteus-884, 2026-12-21, for test runs: "Of course, come on, we have always been using GitHub login"). API/E2E runs it that way, for this branch and this build-only run. No risk is accepted, and there is no merge without a passed run | The user (access, earlier decisions); Solution Designer (applying them here, user informed) | Decided |
+| DEC-005 | Who runs AC-005? API/E2E's GitHub skill stops it, and it does not take the user's earlier decisions as an answer | Delivery runs it on the pushed ticket branch, after it has taken in `personal` and before the merge. The user's permission for direct Git and `gh` was given expressly for delivery in this repository (autobyteus-852), and delivery ran the same kind of check before the merge in autobyteus-1003. It also proves the exact commit that is merged. API/E2E reports AC-005 as not tested in its environment, by this decision, and passes or fails on the rest. Replaces DEC-004's choice of who runs it; its limits stay. No risk is accepted: no passed run, no merge | Solution Designer (user informed) | Decided |
 
 Traceability: REQ-001 -> AC-001, 002, 003; REQ-002 -> AC-003, 004, 005; REQ-003 -> AC-006. Readiness: content complete, approved, ready for design.
