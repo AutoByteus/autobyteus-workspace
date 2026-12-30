@@ -523,3 +523,10 @@
 - The condition of DEC-038 is met on the terms of DEC-045. Left open there and accepted as low risk: Windows 11 Home itself, a runtime with a real sign-in on Windows, an upgraded installation (its repair is another Task), a force quit.
 - FU-008 and FU-009 sent.
 - **The evaluation part of part 2 is done.** Next in part 2: creating and improving without `python3` and Git (REQ-023), and beginning with the user's earlier conversations (REQ-025). Waiting for the user's word on who does it. Part 3 waits for his yes to the page's design.
+
+### SR-065: the rest of part 2 begins
+
+- Trigger: the user, 2026-12-30, asked whether the next piece starts or the ticket pauses: "ask the agent package creator, does the evaluation already work? If work, ask the agent package creator to use it to finalize, to just use its skill to finalize."
+- My reading, told to him: first the Agent Package Creator tries the two tools once in his real app; if that works, it finishes part 2 (REQ-023, REQ-025) and evaluates that change with them.
+- Sent to the same team run, which keeps its knowledge of the skill. Expected: a short answer to the first step, then a pull request, not merged before the user has seen the result.
+- Requirements and design are unchanged.
