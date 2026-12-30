@@ -1,0 +1,37 @@
+IMP-05 | 2026-12-30 | ad1c48d7bba67f77e53a88fb3fec2af8e7b7693f | macOS arm64, Node 22.23.1, pnpm 10.28.2
+Same fresh nested checkout as IMP-04 before server build, cd autobyteus-web
+/usr/bin/time -l node --max-old-space-size=4608 node_modules/vue-tsc/bin/vue-tsc.js -p tsconfig.json --noEmit --pretty false
+Errors by file, counted on ^<file>(<line>,<column>): error TS from the raw output:
+   2 composables/__tests__/run-list/useWorkspaceHistorySubjectActions.coldHistory.spec.ts
+   2 composables/__tests__/run-list/useWorkspaceHistoryTreeState.spec.ts
+   9 composables/__tests__/web-shell/useAccessibleDrawer.spec.ts
+   1 composables/projects/__tests__/useProjectTaskDraft.spec.ts
+   1 composables/projects/__tests__/useProjectTaskPage.spec.ts
+   1 composables/projects/__tests__/useTaskWorkerTasks.spec.ts
+   1 composables/voiceInput/__tests__/useComposerVoiceTarget.spec.ts
+   2 layouts/__tests__/default-drawer.spec.ts
+   5 tests/e2e/fixtures/background-agent-renderer-contention.page.vue
+   2 tests/e2e/fixtures/composer-mention-discoverability.page.vue
+   1 tests/e2e/fixtures/interrupt-result-presentation.page.vue
+   1 tests/e2e/fixtures/runtime-error-transport.page.vue
+   2 tests/e2e/fixtures/standalone-agent-error-stop.page.vue
+   1 tests/e2e/fixtures/task-agent-sibling-sidebar.page.vue
+  10 tests/e2e/fixtures/team-activity-presentation.page.vue
+   1 tests/integration/extensions/composer-voice-lifetime.integration.test.ts
+   2 tests/integration/team-org-definitions/agent-team-definition.integration.test.ts
+   2 tests/setup/websocket.ts
+   2 tests/stores/llm-providers/llmProviderConfigStore.test.ts
+   1 utils/__tests__/orgs/agentOrgLaunchPatch.spec.ts
+   1 utils/__tests__/teams/teamRunLaunchHierarchy.spec.ts
+   2 utils/application/__tests__/applicationHostTransport.spec.ts
+   2 utils/fileExplorer/__tests__/stateSync.test.ts
+   1 utils/projects/__tests__/taskDependencies.spec.ts
+   1 utils/projects/__tests__/taskParts.spec.ts
+   1 utils/runSettings/__tests__/memberLaunchDefaults.spec.ts
+   1 utils/runSettings/__tests__/startModelDefaults.spec.ts
+       46.35 real        68.18 user         2.20 sys
+          4536811520  maximum resident set size
+                   0  signals received
+exit=2
+Compared parseCompilerOutput and countTestFileErrors using isTestFile with typecheck-baseline.json excluding electron/.
+All 58 diagnostics match the non-Electron baseline by file and count across 27 files, no abort.

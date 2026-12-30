@@ -1,0 +1,9 @@
+API-02 | 2026-12-30 | 89a6119c3a | macOS arm64 | github-integration/scripts/check-access.sh
+No GitHub access in this run (AUTOBYTEUS_GITHUB_API_URL is not set).
+Next: connect GitHub in AutoByteus and give this agent the GitHub integration, then start a new run. Do not use a token or gh's own login instead.
+
+SR-002 DEC-004 | bc280b7c921e97b3a82aad5c33c3322039227786 | same environment
+scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 4 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+No remote action: DEC-004 does not restore access. Asked for authorized execution.

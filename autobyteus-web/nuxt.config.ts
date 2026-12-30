@@ -110,6 +110,9 @@ if (isElectronBuild) {
 }
 
 const baseConfig: NuxtConfig = {
+  // Nuxt otherwise picks the outermost pnpm-workspace.yaml. In a nested checkout that
+  // leaves this repository's node_modules in the typecheck instead of excluding it.
+  workspaceDir: '..',
   ssr: false,
 
   // Disable Nuxt DevTools floating icon
