@@ -10,7 +10,7 @@ import type { ToolCallSegment } from '~/types/segments'
 const id = 'ua_1234567890'
 const active = reactive({
   activeAgentContext: { state: { runId: 'agent' } },
-  openRequest: { id } as { id: string } | null,
+  openRequestId: id as string | null,
   submissionPending: false,
   peer: false,
   sendAnswer: vi.fn(),
@@ -27,7 +27,7 @@ const show = (request: AskedUserAction) => {
 }
 beforeEach(() => {
   setActivePinia(createPinia())
-  active.openRequest = { id }
+  active.openRequestId = id
   active.submissionPending = false
   active.sendAnswer.mockReset()
 })
@@ -53,7 +53,7 @@ it('validates, keeps answers across navigation and refusal, sends in question an
   expect(active.sendAnswer).toHaveBeenCalledWith('agent', '[Answers to your request_user_action]\n> Which?\nA, B\n\n> Why?\nBoth')
   active.sendAnswer.mockResolvedValueOnce('delivered')
   await view.get('form').trigger('submit')
-  active.openRequest = null
+  active.openRequestId = null
   await flushPromises()
   expect(view.find('form').exists()).toBe(false)
   expect(view.text()).toContain('Asked 3 questions')

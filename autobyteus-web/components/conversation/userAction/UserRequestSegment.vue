@@ -46,7 +46,7 @@ const requests = useUserActionRequestsStore();
 const request = computed(() => props.request);
 const closedLine = computed(() => askedLine(props.request, t));
 const inThisChat = computed(() => activeContextStore.activeAgentContext?.state.runId === props.conversationId);
-const open = computed(() => inThisChat.value && activeContextStore.openRequest?.id === props.request.id);
+const open = computed(() => inThisChat.value && activeContextStore.openRequestId === props.request.id);
 watchEffect(() => {
   if (inThisChat.value && activeContextStore.peer && activeContextStore.peerRequest !== props.request.id) {
     requests.forgetPeerRequest(props.request.id);

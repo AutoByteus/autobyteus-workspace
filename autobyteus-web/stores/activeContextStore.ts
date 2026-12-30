@@ -1,6 +1,6 @@
 import { useUserActionAnswersStore } from './userActionAnswersStore';
 import { useUserActionRequestsStore } from './userActionRequestsStore';
-import { useShownOpenRequest } from '~/composables/userActionRequests/useShownOpenRequest';
+import { requestOpenInChat } from '~/utils/userActionRequests/askedUserAction';
 import { withAnswers } from '~/utils/userActionRequests/answerMessage';
 import { filledIn } from '~/utils/userActionRequests/requestAnswers';
 import { useLocalization } from '~/composables/useLocalization';
@@ -277,7 +277,14 @@ export const useActiveContextStore = defineStore('activeContext', () => {
   const { t } = useLocalization();
   const answers = useUserActionAnswersStore();
   const requests = useUserActionRequestsStore();
-  const { peer, peerRequest, openId, openRequest } = useShownOpenRequest(activeWorkspaceTarget);
+  const peer = computed(() => activeWorkspaceTarget.value?.browse.kind === 'peerRun');
+  const peerRequest = computed(() => peer.value ? requestOpenInChat(activeWorkspaceTarget.value!.context.state) : null);
+  const openRequestId = computed(() => {
+    const target = activeWorkspaceTarget.value;
+    if (!target || target.access === 'read_only') return null;
+    if (peer.value) return peerRequest.value && !requests.answeredHere.has(peerRequest.value) ? peerRequest.value : null;
+    return requests.requests.find(r => r.agentRunId === target.context.state.runId)?.requestId ?? null;
+  });
 
   const deliver = async (target: ActiveAgentWorkspaceTarget, message: OutgoingUserMessage, id: string | null) => {
     if (target.access === 'read_only') throw new Error('Cannot send: No active workspace target.');
@@ -293,10 +300,10 @@ export const useActiveContextStore = defineStore('activeContext', () => {
 
   const sendAnswer = async (agentRunId: string, text: string) => {
     const target = activeWorkspaceTarget.value;
-    if (!target || target.context.state.runId !== agentRunId || !openId.value || submissionPending.value) {
+    if (!target || target.context.state.runId !== agentRunId || !openRequestId.value || submissionPending.value) {
       return 'not_delivered' as const;
     }
-    return deliver(target, { text, attachments: [], draft: null }, openId.value);
+    return deliver(target, { text, attachments: [], draft: null }, openRequestId.value);
   };
 
   const send = async () => {
@@ -319,7 +326,7 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     try {
       const target = activeWorkspaceTarget.value;
       if (!target || target.access === 'read_only') throw new Error('Cannot send: No active workspace target.');
-      const id = openId.value;
+      const id = openRequestId.value;
       const entry = id && answers.entries.get(id);
       const message = draftMessage(context);
       const text = entry ? withAnswers(message.text, filledIn(entry.request, entry.draft, t)) : message.text;
@@ -377,7 +384,7 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     activeRunRoot,
     send,
     sendAnswer,
-    openRequest,
+    openRequestId,
     peer,
     peerRequest,
     interruptGeneration,

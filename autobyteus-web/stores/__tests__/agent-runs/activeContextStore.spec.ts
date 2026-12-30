@@ -507,7 +507,7 @@ describe('sending an answer', () => {
     await active.send();
     expect(send).toHaveBeenCalledWith({ text: 'my own words\n\n[Answers to your request_user_action]\n> Where?\nHere',
       attachments: [], draft: { requirement: 'my own words', requestedMentions: [], requestedSkillNames: [] } });
-    expect(active.openRequest?.id).toBe('b');
+    expect(active.openRequestId).toBe('b');
   });
 
   it('checks the shown agent and pending state, keeps the request on refusal and sends without the box', async () => {
@@ -519,10 +519,10 @@ describe('sending an answer', () => {
     expect(send).not.toHaveBeenCalled();
     active.activeAgentContext!.submissionPending = false;
     await active.sendAnswer('agent', 'answer');
-    expect(active.openRequest?.id).toBe('a');
+    expect(active.openRequestId).toBe('a');
     await active.sendAnswer('agent', 'answer');
     expect(send).toHaveBeenCalledWith({ text: 'answer', attachments: [], draft: null });
     expect(active.currentRequirement).toBe('my own words');
-    expect(active.openRequest).toBeNull();
+    expect(active.openRequestId).toBeNull();
   });
 });

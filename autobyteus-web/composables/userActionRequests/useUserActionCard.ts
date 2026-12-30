@@ -191,7 +191,7 @@ export const useUserActionCard = ({ request, runId, root, openFile: emitFile }: 
   }
   const submit = async () => {
     const asked = request.value
-    if (busy.value || active.openRequest?.id !== asked.id) return
+    if (busy.value || active.openRequestId !== asked.id) return
     const parts = filledIn(asked, draft.value, t)
     draft.value.missing = asked.action === 'review_files' && draft.value.changing && !parts.length ? [0] : missing.value
     if (draft.value.missing.length) { void focusQuestion(draft.value.missing[0]!); return }
