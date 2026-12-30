@@ -1224,6 +1224,8 @@ local delegation subtree. An Org also guards each unit. A successful delete ends
 requests: its delegates can now be listed separately. A failed or refused operation ends no requests.
 
 The node's waiting list projects the asking agent and its enclosing runs, not request content. Closing a
-Task here or on its delegating node hides requests in that branch without ending them. The feed follows
-`ClosedDelegations` as well as the local tree, so reopening the Task restores the outstanding requests.
+Task here or on its delegating node hides requests in that branch without ending them. On the local node,
+reopening the Task makes outstanding requests visible again. For a run delegated from another node, the
+feed follows [ClosedDelegations](remote_collaboration.md): moving the Task back to TODO on the delegating
+node alone does not reopen the remote run. Continuing the delegation does.
 History reads include older waiting runs in addition to the newest window.
