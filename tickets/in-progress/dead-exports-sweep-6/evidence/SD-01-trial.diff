@@ -1,0 +1,3144 @@
+diff --git a/autobyteus-server-ts/docs/FILE_RENDERING_AND_MEDIA_PIPELINE.md b/autobyteus-server-ts/docs/FILE_RENDERING_AND_MEDIA_PIPELINE.md
+index 1068eaaf80..a5fa49272b 100644
+--- a/autobyteus-server-ts/docs/FILE_RENDERING_AND_MEDIA_PIPELINE.md
++++ b/autobyteus-server-ts/docs/FILE_RENDERING_AND_MEDIA_PIPELINE.md
+@@ -43,7 +43,7 @@ Managed media is stored under `<app-data-dir>/media`:
+ - `video/`
+ - `documents/`
+ - `others/`
+-- `ingested_context/`
++- `ingested_context/` (nothing writes to it any more; the media delete route still deletes from it)
+ 
+ `MediaStorageService` creates those directories on initialization.
+ 
+@@ -60,7 +60,7 @@ The actual artifact/output files remain where the runtime wrote them.
+ 
+ ## URL / Serving Strategy
+ 
+-- Managed media URLs are based on `AppConfig.getBaseUrl()` and are typically served from `/rest/files/...`.
++- A managed media URL is the path `/rest/files/<category>/<file>` on the node, without a host.
+ - Draft uploaded context files are served from `/rest/drafts/.../context-files/:storedFilename` until send-time finalization.
+   A draft locator is the attachment's identity and its address. One draft locator codec in
+   `context-files/domain/context-file-owner-types.ts` (`buildDraftContextFileLocator` plus its
+diff --git a/autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts b/autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts
+index 72bac6c1c6..d2ad191b82 100644
+--- a/autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts
++++ b/autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts
+@@ -109,9 +109,9 @@ type AgentDefinitionServiceOptions = {
+ export class AgentDefinitionService {
+   private static instance: AgentDefinitionService | null = null;
+ 
+-  static getInstance(options: AgentDefinitionServiceOptions = {}): AgentDefinitionService {
++  static getInstance(): AgentDefinitionService {
+     if (!AgentDefinitionService.instance) {
+-      AgentDefinitionService.instance = new AgentDefinitionService(options);
++      AgentDefinitionService.instance = new AgentDefinitionService();
+     }
+     return AgentDefinitionService.instance;
+   }
+@@ -193,7 +193,7 @@ export class AgentDefinitionService {
+       name: data.name,
+       role: data.role,
+       description: data.description,
+-      instructions: data.instructions ?? "",
++      instructions: data.instructions,
+       category: data.category,
+       avatarUrl: userAvatarInput(data.avatarUrl) ?? null,
+       toolNames: data.toolNames ?? [],
+diff --git a/autobyteus-server-ts/src/agent-packages/services/package-edit-capture.ts b/autobyteus-server-ts/src/agent-packages/services/package-edit-capture.ts
+index 54ea68b696..cefb9e80d9 100644
+--- a/autobyteus-server-ts/src/agent-packages/services/package-edit-capture.ts
++++ b/autobyteus-server-ts/src/agent-packages/services/package-edit-capture.ts
+@@ -2,12 +2,13 @@ import fs from "node:fs/promises";
+ import path from "node:path";
+ import { appConfigProvider } from "../../config/app-config-provider.js";
+ import type { GitHubRepositorySource } from "../../integrations/github/types.js";
+-import type {
+-  AgentPackageDefinitionKind,
+-  DefinitionFolderReader,
+-  DefinitionFolderReaders,
+-  KindDefinitionReadResult,
+-  RegisteredPackageRoot,
++import {
++  AGENT_PACKAGE_DEFINITION_KINDS,
++  type AgentPackageDefinitionKind,
++  type DefinitionFolderReader,
++  type DefinitionFolderReaders,
++  type KindDefinitionReadResult,
++  type RegisteredPackageRoot,
+ } from "../../agent-package-definitions/domain/agent-package-definition-types.js";
+ import { AgentFolderReader } from "../../agent-package-definitions/providers/agent-folder-reader.js";
+ import { AgentTeamFolderReader } from "../../agent-package-definitions/providers/agent-team-folder-reader.js";
+@@ -19,7 +20,6 @@ import type { GitHubAgentPackageInstaller } from "../installers/github-agent-pac
+ 
+ /** Backups kept per package (contract §7.3). */
+ export const KEPT_BACKUPS = 5;
+-const KINDS = ["agent", "agent_team", "agent_org"] as const satisfies readonly AgentPackageDefinitionKind[];
+ 
+ type PackageEditCaptureInput = Readonly<{
+   source: GitHubRepositorySource;
+@@ -128,7 +128,7 @@ export class PackageEditCapture {
+   private async readTree(rootPath: string): Promise<Map<string, KindDefinitionReadResult>> {
+     const root = packageRootAt(rootPath);
+     const output = new Map<string, KindDefinitionReadResult>();
+-    for (const kind of KINDS) {
++    for (const kind of AGENT_PACKAGE_DEFINITION_KINDS) {
+       const reader = this.readers[kind] as DefinitionFolderReader<AgentPackageDefinitionKind>;
+       for (const folderId of await reader.listFolderIds([root])) {
+         const read = await reader.readFolder(folderId, { roots: [root], previousRoot: null });
+diff --git a/autobyteus-server-ts/src/api/graphql/types/application-packages.ts b/autobyteus-server-ts/src/api/graphql/types/application-packages.ts
+index 96c7fdf1af..2a715d0cf5 100644
+--- a/autobyteus-server-ts/src/api/graphql/types/application-packages.ts
++++ b/autobyteus-server-ts/src/api/graphql/types/application-packages.ts
+@@ -147,7 +147,6 @@ const mapApplicationPackageDetails = (
+ const mapImportInput = (
+   input: ImportApplicationPackageInput,
+ ): ApplicationPackageImportInputModel => ({
+-  sourceKind: input.sourceKind,
+   source: input.source,
+   acceptUncheckedFile: input.acceptUncheckedFile === true,
+   replace: input.replace === true,
+diff --git a/autobyteus-server-ts/src/application-packages/application-package-error.ts b/autobyteus-server-ts/src/application-packages/application-package-error.ts
+index a0561e8343..893848edea 100644
+--- a/autobyteus-server-ts/src/application-packages/application-package-error.ts
++++ b/autobyteus-server-ts/src/application-packages/application-package-error.ts
+@@ -1,5 +1,5 @@
+ /** The refusals an application package action reports (design-spec C-4); the transport maps the code to its own status. */
+-export type ApplicationPackageErrorCode =
++type ApplicationPackageErrorCode =
+   | "APPLICATION_LISTING_NOT_VERIFIED"
+   | "APPLICATION_NOT_LISTED"
+   | "APPLICATION_NEEDS_NEWER_AUTOBYTEUS"
+diff --git a/autobyteus-server-ts/src/application-packages/domain/application-package-registry-snapshot.ts b/autobyteus-server-ts/src/application-packages/domain/application-package-registry-snapshot.ts
+index db9d641cb4..386aaa71eb 100644
+--- a/autobyteus-server-ts/src/application-packages/domain/application-package-registry-snapshot.ts
++++ b/autobyteus-server-ts/src/application-packages/domain/application-package-registry-snapshot.ts
+@@ -14,17 +14,6 @@ export type ApplicationPackageRegistryEntry = {
+   bundledSourceRootPath: string | null;
+ };
+ 
+-export type ApplicationPackageRegistryDiagnostic = {
+-  packageId: string;
+-  displayName: string;
+-  packageRootPath: string;
+-  sourceKind: ApplicationPackageSourceKind;
+-  message: string;
+-  discoveredAt: string;
+-};
+-
+ export type ApplicationPackageRegistrySnapshot = {
+   packages: ApplicationPackageRegistryEntry[];
+-  diagnostics: ApplicationPackageRegistryDiagnostic[];
+-  refreshedAt: string;
+ };
+diff --git a/autobyteus-server-ts/src/application-packages/installers/application-package-archive-installer.ts b/autobyteus-server-ts/src/application-packages/installers/application-package-archive-installer.ts
+index dc8c2286b9..8b25c6d744 100644
+--- a/autobyteus-server-ts/src/application-packages/installers/application-package-archive-installer.ts
++++ b/autobyteus-server-ts/src/application-packages/installers/application-package-archive-installer.ts
+@@ -10,7 +10,7 @@ import { applicationIdOf, type ApplicationListingEntry } from "../listing/applic
+ export const APPLICATION_PACKAGE_MAX_BYTES = 100 * 1024 * 1024;
+ 
+ /** A package download is refused when it takes longer than this. */
+-export const APPLICATION_PACKAGE_DOWNLOAD_TIMEOUT_MS = 5 * 60_000;
++const APPLICATION_PACKAGE_DOWNLOAD_TIMEOUT_MS = 5 * 60_000;
+ 
+ const APPLICATION_ID = /^[a-z0-9][a-z0-9-]*$/;
+ 
+@@ -73,12 +73,11 @@ export class ApplicationPackageArchiveInstaller {
+   }
+ 
+   /** Moves a staged package next to its destination as `<root>.new`, replacing a leftover one. */
+-  async moveToPending(staged: StagedApplicationPackage, root: string): Promise<string> {
++  async moveToPending(staged: StagedApplicationPackage, root: string): Promise<void> {
+     const pending = `${root}.new`;
+     await fs.rm(pending, { recursive: true, force: true });
+     await fs.mkdir(path.dirname(root), { recursive: true });
+     await fs.rename(staged.stagedRoot, pending);
+-    return pending;
+   }
+ 
+   /** Removes `<root>.new`. */
+diff --git a/autobyteus-server-ts/src/application-packages/listing/application-listing-entry.ts b/autobyteus-server-ts/src/application-packages/listing/application-listing-entry.ts
+index ad1dbd9ace..9df6ab1e37 100644
+--- a/autobyteus-server-ts/src/application-packages/listing/application-listing-entry.ts
++++ b/autobyteus-server-ts/src/application-packages/listing/application-listing-entry.ts
+@@ -11,7 +11,7 @@ import { RELEASE_VERSION } from "../../distribution/release-version.js";
+  * their types and ignores the rest, so an entry that grew by an optional field still reads (the contract grows only
+  * by optional fields).
+  */
+-export type ApplicationListingTranslation = Readonly<{ name?: string; description?: string }>;
++type ApplicationListingTranslation = Readonly<{ name?: string; description?: string }>;
+ 
+ export type ApplicationListingEntry = Readonly<{
+   /** The listing ID `<publisher id>/<application id>`; the application id equals the package's `applications/<id>/`. */
+@@ -105,7 +105,7 @@ export const readApplicationListingEntry = (value: unknown): ApplicationListingE
+   };
+ };
+ 
+-export type ListingRunnability = "RUNNABLE" | "NEEDS_NEWER_AUTOBYTEUS" | "MADE_FOR_OLDER_AUTOBYTEUS";
++type ListingRunnability = "RUNNABLE" | "NEEDS_NEWER_AUTOBYTEUS" | "MADE_FOR_OLDER_AUTOBYTEUS";
+ 
+ /** Exact matches run. An unknown requirement or a newer contract takes priority over an older one. */
+ export const runnabilityHere = (entry: ApplicationListingEntry): ListingRunnability => {
+@@ -122,5 +122,3 @@ export const runnabilityHere = (entry: ApplicationListingEntry): ListingRunnabil
+   }
+   return older ? "MADE_FOR_OLDER_AUTOBYTEUS" : "RUNNABLE";
+ };
+-
+-export const isRunnableHere = (entry: ApplicationListingEntry): boolean => runnabilityHere(entry) === "RUNNABLE";
+diff --git a/autobyteus-server-ts/src/application-packages/listing/application-listing-source.ts b/autobyteus-server-ts/src/application-packages/listing/application-listing-source.ts
+index 4a79fe32e4..2b279281f2 100644
+--- a/autobyteus-server-ts/src/application-packages/listing/application-listing-source.ts
++++ b/autobyteus-server-ts/src/application-packages/listing/application-listing-source.ts
+@@ -26,8 +26,8 @@ MCowBQYDK2VwAyEAgsaGQcwMzFpzWOcWRd12o5ok30B6OqTTtKazPD/Ltpk=
+ -----END PUBLIC KEY-----
+ `;
+ 
+-export const readApplicationListingSource = (env: NodeJS.ProcessEnv = process.env): SignedListSource =>
+-  readSignedListSource(env, {
++export const readApplicationListingSource = (): SignedListSource =>
++  readSignedListSource(process.env, {
+     url: APPLICATIONS_LISTING_URL,
+     publicKeyPem: APPLICATIONS_LISTING_PUBLIC_KEY_PEM,
+     urlVariable: "AUTOBYTEUS_APPLICATIONS_LISTING_URL",
+diff --git a/autobyteus-server-ts/src/application-packages/services/application-import-path.ts b/autobyteus-server-ts/src/application-packages/services/application-import-path.ts
+index 618a0df96a..b8f2bd5ccc 100644
+--- a/autobyteus-server-ts/src/application-packages/services/application-import-path.ts
++++ b/autobyteus-server-ts/src/application-packages/services/application-import-path.ts
+@@ -4,7 +4,7 @@ import { ApplicationPackageError, errorMessage } from "../application-package-er
+ import { APPLICATION_PACKAGE_MAX_BYTES } from "../installers/application-package-archive-installer.js";
+ 
+ /** What lies at the path someone wants to install from: an application folder, or a package file. */
+-export type ApplicationImportPath = Readonly<{ kind: "folder" | "file"; path: string }>;
++type ApplicationImportPath = Readonly<{ kind: "folder" | "file"; path: string }>;
+ 
+ const PACKAGE_FILE_NAME = /\.(tar\.gz|tgz)$/;
+ 
+diff --git a/autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts b/autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts
+index ff68a35128..fbc4003013 100644
+--- a/autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts
++++ b/autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts
+@@ -19,7 +19,6 @@ import {
+   validateApplicationPackageRoot,
+ } from "../utils/application-package-root-summary.js";
+ import { resolveApplicationImportPath } from "./application-import-path.js";
+-import { LOCAL_PATH_SOURCE_KIND } from "./application-package-registry-entry-utils.js";
+ import type { ApplicationCatalogTransitionService } from "../../application-orchestration/services/application-catalog-transition-service.js";
+ import type { ApplicationPackageRegistryService } from "./application-package-registry-service.js";
+ import type { AgentDefinitionChangeSignal } from "../../agent-definition/services/agent-definition-change-signal.js";
+@@ -43,7 +42,7 @@ export class ApplicationPackageCommandService {
+       | "discard" | "swapIn" | "swapBack" | "finalizeSwap"
+     >;
+     /** Told after a committed import, reload or removal: the package's agents may have changed. */
+-    definitionChanges?: Pick<AgentDefinitionChangeSignal, "notifyChanged"> | null;
++    definitionChanges: Pick<AgentDefinitionChangeSignal, "notifyChanged">;
+   }) {}
+ 
+   /**
+@@ -57,9 +56,6 @@ export class ApplicationPackageCommandService {
+     if (!source) {
+       throw new Error("Application package import source cannot be empty.");
+     }
+-    if (input.sourceKind !== LOCAL_PATH_SOURCE_KIND) {
+-      throw new Error(`Unsupported application package source kind: ${input.sourceKind}`);
+-    }
+     const found = await resolveApplicationImportPath(source);
+     if (found.kind === "folder") {
+       return this.importFolderPackage(found.path);
+@@ -231,7 +227,7 @@ export class ApplicationPackageCommandService {
+     root: string;
+     existing: ApplicationPackageRecord | null;
+     staged: StagedApplicationPackage;
+-    writeRecord: () => Promise<unknown>;
++    writeRecord: () => Promise<void>;
+   }>): Promise<void> {
+     const { installer, registry, provider, catalogTransition } = this.dependencies;
+     const { packageId, root } = input;
+@@ -274,13 +270,13 @@ export class ApplicationPackageCommandService {
+   }
+ 
+   /** One action per package at a time (REQ-014): a second one is refused, not queued. */
+-  private async withBusy<T>(packageId: string, work: () => Promise<T>): Promise<T> {
++  private async withBusy(packageId: string, work: () => Promise<unknown>): Promise<void> {
+     if (this.busy.has(packageId)) {
+       throw new ApplicationPackageError("APPLICATION_BUSY", "Another action on this application is running. Wait for it to finish.");
+     }
+     this.busy.add(packageId);
+     try {
+-      return await work();
++      await work();
+     } finally {
+       this.busy.delete(packageId);
+     }
+@@ -288,7 +284,7 @@ export class ApplicationPackageCommandService {
+ 
+   /** After a committed package change: its agents may have new tools. Never fails the command. */
+   private announceDefinitionChanges(): void {
+-    this.dependencies.definitionChanges?.notifyChanged();
++    this.dependencies.definitionChanges.notifyChanged();
+   }
+ 
+   private async importFolderPackage(
+diff --git a/autobyteus-server-ts/src/application-packages/services/application-package-registry-entry-utils.ts b/autobyteus-server-ts/src/application-packages/services/application-package-registry-entry-utils.ts
+index 702cd4606b..d92d825699 100644
+--- a/autobyteus-server-ts/src/application-packages/services/application-package-registry-entry-utils.ts
++++ b/autobyteus-server-ts/src/application-packages/services/application-package-registry-entry-utils.ts
+@@ -1,9 +1,6 @@
+ import path from "node:path";
+ import { BUILT_IN_APPLICATION_PACKAGE_ID } from "../../application-bundles/providers/file-application-bundle-provider.js";
+-import type {
+-  ApplicationPackageRegistryDiagnostic,
+-  ApplicationPackageRegistryEntry,
+-} from "../domain/application-package-registry-snapshot.js";
++import type { ApplicationPackageRegistryEntry } from "../domain/application-package-registry-snapshot.js";
+ import type {
+   ApplicationPackageDebugDetails,
+   ApplicationPackageListItem,
+@@ -13,9 +10,6 @@ import type {
+ } from "../types.js";
+ import { buildApplicationPackageSummary, buildLocalApplicationPackageId } from "../utils/application-package-root-summary.js";
+ 
+-export const LOCAL_PATH_SOURCE_KIND = "LOCAL_PATH";
+-export const LISTING_SOURCE_KIND = "LISTING";
+-export const FILE_SOURCE_KIND = "FILE";
+ const PLATFORM_SOURCE_SUMMARY = "Managed by AutoByteus";
+ 
+ const getLocalPackageDisplayName = (rootPath: string): string => {
+@@ -40,14 +34,14 @@ export const mapBuiltInPackageEntry = (
+ });
+ 
+ /** A folder on the node used in place; with no record (a configured root nobody registered) its package ID comes from its path. */
+-export const mapLocalPackageEntry = (
++const mapLocalPackageEntry = (
+   packageRootPath: string,
+-  record?: ApplicationPackageRecord | null,
++  record: ApplicationPackageRecord | undefined,
+ ): ApplicationPackageRegistryEntry => ({
+   packageId: record?.packageId ?? buildLocalApplicationPackageId(packageRootPath),
+   displayName: getLocalPackageDisplayName(packageRootPath),
+   packageRootPath,
+-  sourceKind: LOCAL_PATH_SOURCE_KIND,
++  sourceKind: "LOCAL_PATH",
+   source: packageRootPath,
+   ...buildApplicationPackageSummary(packageRootPath),
+   isPlatformOwned: false,
+@@ -57,13 +51,13 @@ export const mapLocalPackageEntry = (
+ });
+ 
+ /** AutoByteus owns the root of a listing or file package and deletes it when the package is removed. */
+-export const mapListingPackageEntry = (
++const mapListingPackageEntry = (
+   record: ListingPackageRecord,
+ ): ApplicationPackageRegistryEntry => ({
+   packageId: record.packageId,
+   displayName: record.name,
+   packageRootPath: record.rootPath,
+-  sourceKind: LISTING_SOURCE_KIND,
++  sourceKind: "LISTING",
+   source: record.listingId,
+   ...buildApplicationPackageSummary(record.rootPath),
+   isPlatformOwned: false,
+@@ -72,13 +66,13 @@ export const mapListingPackageEntry = (
+   bundledSourceRootPath: null,
+ });
+ 
+-export const mapFilePackageEntry = (
++const mapFilePackageEntry = (
+   record: FilePackageRecord,
+ ): ApplicationPackageRegistryEntry => ({
+   packageId: record.packageId,
+   displayName: path.basename(record.rootPath),
+   packageRootPath: record.rootPath,
+-  sourceKind: FILE_SOURCE_KIND,
++  sourceKind: "FILE",
+   source: record.fileName,
+   ...buildApplicationPackageSummary(record.rootPath),
+   isPlatformOwned: false,
+@@ -93,9 +87,9 @@ export const mapPackageRecordEntry = (
+   record: ApplicationPackageRecord | undefined,
+ ): ApplicationPackageRegistryEntry => {
+   switch (record?.sourceKind) {
+-    case LISTING_SOURCE_KIND:
++    case "LISTING":
+       return mapListingPackageEntry(record);
+-    case FILE_SOURCE_KIND:
++    case "FILE":
+       return mapFilePackageEntry(record);
+     default:
+       return mapLocalPackageEntry(packageRootPath, record);
+@@ -122,7 +116,7 @@ export const toListItem = (
+   displayName: record.displayName,
+   sourceKind: record.sourceKind,
+   sourceSummary: buildSourceSummary(record),
+-  fileName: record.sourceKind === FILE_SOURCE_KIND ? record.source : null,
++  fileName: record.sourceKind === "FILE" ? record.source : null,
+   applicationCount: record.applicationCount,
+   isPlatformOwned: record.isPlatformOwned,
+   isRemovable: record.isRemovable,
+@@ -143,16 +137,3 @@ export const toDebugDetails = (
+   managedInstallPath: record.managedInstallPath,
+   bundledSourceRootPath: record.bundledSourceRootPath,
+ });
+-
+-export const createDiagnostic = (
+-  record: ApplicationPackageRegistryEntry,
+-  message: string,
+-  discoveredAt = new Date().toISOString(),
+-): ApplicationPackageRegistryDiagnostic => ({
+-  packageId: record.packageId,
+-  displayName: record.displayName,
+-  packageRootPath: record.packageRootPath,
+-  sourceKind: record.sourceKind,
+-  message,
+-  discoveredAt,
+-});
+diff --git a/autobyteus-server-ts/src/application-packages/services/application-package-registry-service.ts b/autobyteus-server-ts/src/application-packages/services/application-package-registry-service.ts
+index e5c63443a8..213fb6b291 100644
+--- a/autobyteus-server-ts/src/application-packages/services/application-package-registry-service.ts
++++ b/autobyteus-server-ts/src/application-packages/services/application-package-registry-service.ts
+@@ -1,14 +1,10 @@
+-import fs from "node:fs";
+-import fsPromises from "node:fs/promises";
+ import path from "node:path";
+ import type {
+-  ApplicationPackageRegistryDiagnostic,
+   ApplicationPackageRegistryEntry,
+   ApplicationPackageRegistrySnapshot,
+ } from "../domain/application-package-registry-snapshot.js";
+ import type { BuiltInApplicationPackageMaterializer } from "./built-in-application-package-materializer.js";
+ import {
+-  createDiagnostic,
+   mapBuiltInPackageEntry,
+   mapPackageRecordEntry,
+   toDebugDetails,
+@@ -59,32 +55,18 @@ export class ApplicationPackageRegistryService {
+     const packages: ApplicationPackageRegistryEntry[] = [
+       mapBuiltInPackageEntry(builtInRootPath, bundledSourceRootPath),
+     ];
+-    const diagnostics: ApplicationPackageRegistryDiagnostic[] = [];
+ 
+     for (const additionalRootPath of additionalRootPaths) {
+-      const record = recordByRootPath.get(additionalRootPath);
+-      const entry = mapPackageRecordEntry(additionalRootPath, record);
+-      packages.push(entry);
+-      diagnostics.push(...await this.collectEntryDiagnostics(entry, record, true));
++      packages.push(mapPackageRecordEntry(additionalRootPath, recordByRootPath.get(additionalRootPath)));
+     }
+     for (const record of records) {
+       const rootPath = path.resolve(record.rootPath);
+       if (additionalRootSet.has(rootPath)) {
+         continue;
+       }
+-      const entry = mapPackageRecordEntry(rootPath, record);
+-      packages.push(entry);
+-      diagnostics.push(createDiagnostic(
+-        entry,
+-        "Application package registry/settings mismatch: package root is registered in the registry but not present in configured roots.",
+-      ));
+-      diagnostics.push(...await this.collectEntryDiagnostics(entry, record, false));
++      packages.push(mapPackageRecordEntry(rootPath, record));
+     }
+-    return {
+-      packages: this.sortRegistryEntries(packages),
+-      diagnostics: this.sortDiagnostics(diagnostics),
+-      refreshedAt: new Date().toISOString(),
+-    };
++    return { packages: this.sortRegistryEntries(packages) };
+   }
+ 
+   async listApplicationPackages(): Promise<ApplicationPackageListItem[]> {
+@@ -142,7 +124,7 @@ export class ApplicationPackageRegistryService {
+     return records.filter((record): record is ListingPackageRecord => record.sourceKind === "LISTING");
+   }
+ 
+-  upsertLinkedLocalPackage(rootPath: string): Promise<ApplicationPackageRecord> {
++  upsertLinkedLocalPackage(rootPath: string): Promise<void> {
+     return this.registryStore.upsertLinkedLocalPackageRecord(rootPath);
+   }
+ 
+@@ -151,7 +133,7 @@ export class ApplicationPackageRegistryService {
+     rootPath: string;
+     name: string;
+     version: string;
+-  }): Promise<ApplicationPackageRecord> {
++  }): Promise<void> {
+     return this.registryStore.upsertListingPackageRecord(input);
+   }
+ 
+@@ -159,7 +141,7 @@ export class ApplicationPackageRegistryService {
+     applicationId: string;
+     rootPath: string;
+     fileName: string;
+-  }): Promise<ApplicationPackageRecord> {
++  }): Promise<void> {
+     return this.registryStore.upsertFilePackageRecord(input);
+   }
+ 
+@@ -167,43 +149,8 @@ export class ApplicationPackageRegistryService {
+     await this.registryStore.removePackageRecord(packageId);
+   }
+ 
+-  async restorePackageRecord(record: ApplicationPackageRecord | null): Promise<void> {
+-    if (record) {
+-      await this.registryStore.restorePackageRecord(record);
+-    }
+-  }
+-
+-  private async collectEntryDiagnostics(
+-    record: ApplicationPackageRegistryEntry,
+-    registryRecord: ApplicationPackageRecord | undefined,
+-    presentInSettings: boolean,
+-  ): Promise<ApplicationPackageRegistryDiagnostic[]> {
+-    const diagnostics: ApplicationPackageRegistryDiagnostic[] = [];
+-    if (!record.isPlatformOwned && presentInSettings && !registryRecord) {
+-      diagnostics.push(createDiagnostic(
+-        record,
+-        "Application package registry/settings mismatch: package root is configured but no registry record exists.",
+-      ));
+-    }
+-    try {
+-      const stats = await fsPromises.stat(record.packageRootPath);
+-      if (!stats.isDirectory()) {
+-        diagnostics.push(createDiagnostic(
+-          record,
+-          `Application package root is not a directory: ${record.packageRootPath}`,
+-        ));
+-      } else {
+-        await fsPromises.access(record.packageRootPath, fs.constants.R_OK);
+-      }
+-    } catch (error) {
+-      diagnostics.push(createDiagnostic(
+-        record,
+-        (error as NodeJS.ErrnoException).code === "ENOENT"
+-          ? `Application package root is missing: ${record.packageRootPath}`
+-          : `Application package root is unreadable: ${record.packageRootPath}`,
+-      ));
+-    }
+-    return diagnostics;
++  async restorePackageRecord(record: ApplicationPackageRecord): Promise<void> {
++    await this.registryStore.restorePackageRecord(record);
+   }
+ 
+   private sortRegistryEntries(
+@@ -216,12 +163,4 @@ export class ApplicationPackageRegistryService {
+         || left.packageRootPath.localeCompare(right.packageRootPath);
+     });
+   }
+-
+-  private sortDiagnostics(
+-    diagnostics: ApplicationPackageRegistryDiagnostic[],
+-  ): ApplicationPackageRegistryDiagnostic[] {
+-    return [...diagnostics].sort((left, right) =>
+-      left.packageId.localeCompare(right.packageId)
+-      || left.message.localeCompare(right.message));
+-  }
+ }
+diff --git a/autobyteus-server-ts/src/application-packages/services/built-in-application-package-materializer.ts b/autobyteus-server-ts/src/application-packages/services/built-in-application-package-materializer.ts
+index 929ae57a44..b0de51e850 100644
+--- a/autobyteus-server-ts/src/application-packages/services/built-in-application-package-materializer.ts
++++ b/autobyteus-server-ts/src/application-packages/services/built-in-application-package-materializer.ts
+@@ -1,7 +1,6 @@
+ import fs from "node:fs";
+ import fsPromises from "node:fs/promises";
+ import path from "node:path";
+-import { appConfigProvider } from "../../config/app-config-provider.js";
+ import { resolveBundledApplicationResourceRoot } from "../../application-bundles/utils/bundled-application-resource-root.js";
+ import { getManagedBuiltInApplicationPackageRoot } from "../utils/managed-built-in-application-package-root.js";
+ 
+@@ -10,36 +9,10 @@ type AppConfigLike = {
+   getAppRootDir(): string;
+ };
+ 
+-const pathExists = (targetPath: string): boolean => {
+-  try {
+-    return fs.existsSync(targetPath);
+-  } catch {
+-    return false;
+-  }
+-};
+-
+ export class BuiltInApplicationPackageMaterializer {
+-  private static instance: BuiltInApplicationPackageMaterializer | null = null;
+-
+-  static getInstance(
+-    config: AppConfigLike = appConfigProvider.config,
+-  ): BuiltInApplicationPackageMaterializer {
+-    if (!BuiltInApplicationPackageMaterializer.instance) {
+-      BuiltInApplicationPackageMaterializer.instance =
+-        new BuiltInApplicationPackageMaterializer(config);
+-    }
+-    return BuiltInApplicationPackageMaterializer.instance;
+-  }
+-
+-  static resetInstance(): void {
+-    BuiltInApplicationPackageMaterializer.instance = null;
+-  }
+-
+   private hasMaterialized = false;
+ 
+-  constructor(
+-    private readonly config: AppConfigLike = appConfigProvider.config,
+-  ) {}
++  constructor(private readonly config: AppConfigLike) {}
+ 
+   getManagedRootPath(): string {
+     return getManagedBuiltInApplicationPackageRoot(this.config.getAppDataDir());
+@@ -53,7 +26,7 @@ export class BuiltInApplicationPackageMaterializer {
+     const targetRoot = this.getManagedRootPath();
+     const targetApplicationsDir = path.join(targetRoot, "applications");
+ 
+-    if (this.hasMaterialized && pathExists(targetApplicationsDir)) {
++    if (this.hasMaterialized && fs.existsSync(targetApplicationsDir)) {
+       return;
+     }
+ 
+@@ -73,7 +46,7 @@ export class BuiltInApplicationPackageMaterializer {
+       force: true,
+     });
+ 
+-    if (pathExists(sourceApplicationsDir)) {
++    if (fs.existsSync(sourceApplicationsDir)) {
+       await fsPromises.cp(sourceApplicationsDir, targetApplicationsDir, {
+         recursive: true,
+         force: true,
+diff --git a/autobyteus-server-ts/src/application-packages/stores/application-package-registry-store.ts b/autobyteus-server-ts/src/application-packages/stores/application-package-registry-store.ts
+index 8fdc1311cd..a189e6d562 100644
+--- a/autobyteus-server-ts/src/application-packages/stores/application-package-registry-store.ts
++++ b/autobyteus-server-ts/src/application-packages/stores/application-package-registry-store.ts
+@@ -1,5 +1,4 @@
+ import path from "node:path";
+-import { appConfigProvider } from "../../config/app-config-provider.js";
+ import {
+   readJsonArrayFile,
+   writeJsonArrayFile,
+@@ -15,9 +14,6 @@ type AppConfigLike = {
+   getAppDataDir(): string;
+ };
+ 
+-type ReadJsonArrayFileLike = <T>(filePath: string) => Promise<T[]>;
+-type WriteJsonArrayFileLike = <T>(filePath: string, rows: T[]) => Promise<void>;
+-
+ type Row = Record<string, unknown>;
+ 
+ const isText = (value: unknown): value is string => typeof value === "string" && value.length > 0;
+@@ -52,11 +48,7 @@ const readRecord = (row: Row): ApplicationPackageRecord | null => {
+ };
+ 
+ export class ApplicationPackageRegistryStore {
+-  constructor(
+-    private readonly config: AppConfigLike = appConfigProvider.config,
+-    private readonly readJsonArrayFileImpl: ReadJsonArrayFileLike = readJsonArrayFile,
+-    private readonly writeJsonArrayFileImpl: WriteJsonArrayFileLike = writeJsonArrayFile,
+-  ) {}
++  constructor(private readonly config: AppConfigLike) {}
+ 
+   getRegistryPath(): string {
+     return path.join(
+@@ -67,7 +59,7 @@ export class ApplicationPackageRegistryStore {
+   }
+ 
+   async listPackageRecords(): Promise<ApplicationPackageRecord[]> {
+-    const rows = await this.readJsonArrayFileImpl<Row>(this.getRegistryPath());
++    const rows = await readJsonArrayFile<Row>(this.getRegistryPath());
+     const records: ApplicationPackageRecord[] = [];
+     for (const row of rows) {
+       const record = row ? readRecord(row) : null;
+@@ -88,10 +80,10 @@ export class ApplicationPackageRegistryStore {
+ 
+   async upsertLinkedLocalPackageRecord(
+     rootPath: string,
+-  ): Promise<ApplicationPackageRecord> {
++  ): Promise<void> {
+     const resolved = path.resolve(rootPath);
+     const now = new Date().toISOString();
+-    return this.upsertRecord(
++    await this.upsertRecord(
+       {
+         packageId: buildLocalApplicationPackageId(resolved),
+         rootPath: resolved,
+@@ -108,10 +100,10 @@ export class ApplicationPackageRegistryStore {
+     rootPath: string;
+     name: string;
+     version: string;
+-  }): Promise<ApplicationPackageRecord> {
++  }): Promise<void> {
+     const now = new Date().toISOString();
+     const packageId = buildListingApplicationPackageId(input.listingId);
+-    return this.upsertRecord(
++    await this.upsertRecord(
+       {
+         packageId,
+         rootPath: path.resolve(input.rootPath),
+@@ -130,10 +122,10 @@ export class ApplicationPackageRegistryStore {
+     applicationId: string;
+     rootPath: string;
+     fileName: string;
+-  }): Promise<ApplicationPackageRecord> {
++  }): Promise<void> {
+     const now = new Date().toISOString();
+     const packageId = buildFileApplicationPackageId(input.applicationId);
+-    return this.upsertRecord(
++    await this.upsertRecord(
+       {
+         packageId,
+         rootPath: path.resolve(input.rootPath),
+@@ -151,7 +143,7 @@ export class ApplicationPackageRegistryStore {
+     const rows = await this.listPackageRecords();
+     const nextRows = rows.filter((row) => row.packageId !== record.packageId);
+     nextRows.push(record);
+-    await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
++    await writeJsonArrayFile(this.getRegistryPath(), nextRows);
+   }
+ 
+   async removePackageRecord(packageId: string): Promise<void> {
+@@ -162,13 +154,13 @@ export class ApplicationPackageRegistryStore {
+       return;
+     }
+ 
+-    await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
++    await writeJsonArrayFile(this.getRegistryPath(), nextRows);
+   }
+ 
+   private async upsertRecord(
+     nextRecord: ApplicationPackageRecord,
+     matcher: (record: ApplicationPackageRecord) => boolean,
+-  ): Promise<ApplicationPackageRecord> {
++  ): Promise<void> {
+     const rows = await this.listPackageRecords();
+     const existing = rows.find(matcher);
+ 
+@@ -179,7 +171,6 @@ export class ApplicationPackageRegistryStore {
+     const nextRows = rows.filter((row) => !matcher(row));
+     nextRows.push(mergedRecord);
+ 
+-    await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
+-    return mergedRecord;
++    await writeJsonArrayFile(this.getRegistryPath(), nextRows);
+   }
+ }
+diff --git a/autobyteus-server-ts/src/application-packages/stores/application-package-root-settings-store.ts b/autobyteus-server-ts/src/application-packages/stores/application-package-root-settings-store.ts
+index 67f18e60da..312513427e 100644
+--- a/autobyteus-server-ts/src/application-packages/stores/application-package-root-settings-store.ts
++++ b/autobyteus-server-ts/src/application-packages/stores/application-package-root-settings-store.ts
+@@ -1,12 +1,11 @@
+ import path from "node:path";
+-import { appConfigProvider } from "../../config/app-config-provider.js";
+ import { resolveBundledApplicationResourceRoot } from "../../application-bundles/utils/bundled-application-resource-root.js";
+ import { getServerSettingsService } from "../../services/server-settings-service.js";
+ import { getManagedBuiltInApplicationPackageRoot } from "../utils/managed-built-in-application-package-root.js";
+ 
+ type AppConfigLike = {
+   getAppDataDir(): string;
+-  getAppRootDir?: () => string;
++  getAppRootDir(): string;
+   get(key: string, defaultValue?: string): string | undefined;
+ };
+ 
+@@ -42,7 +41,7 @@ const normalizePathList = (raw: string | undefined): string[] => {
+ 
+ export class ApplicationPackageRootSettingsStore {
+   constructor(
+-    private readonly config: AppConfigLike = appConfigProvider.config,
++    private readonly config: AppConfigLike,
+     private readonly serverSettingsService: ServerSettingsServiceLike = getServerSettingsService(),
+   ) {}
+ 
+@@ -54,11 +53,7 @@ export class ApplicationPackageRootSettingsStore {
+     return normalizePathList(this.config.get(APPLICATION_PACKAGE_ROOTS_ENV_KEY, ""));
+   }
+ 
+-  private getBundledSourceRootPath(): string | null {
+-    if (typeof this.config.getAppRootDir !== "function") {
+-      return null;
+-    }
+-
++  private getBundledSourceRootPath(): string {
+     return resolveBundledApplicationResourceRoot(this.config.getAppRootDir());
+   }
+ 
+diff --git a/autobyteus-server-ts/src/application-packages/types.ts b/autobyteus-server-ts/src/application-packages/types.ts
+index a03ba7c1b3..6b58132751 100644
+--- a/autobyteus-server-ts/src/application-packages/types.ts
++++ b/autobyteus-server-ts/src/application-packages/types.ts
+@@ -1,24 +1,8 @@
+-/** What `importApplicationPackage` takes: a path on the node. */
+-export const APPLICATION_PACKAGE_IMPORT_SOURCE_KINDS = [
+-  "LOCAL_PATH",
+-] as const;
+-
+-export type ApplicationPackageImportSourceKind =
+-  (typeof APPLICATION_PACKAGE_IMPORT_SOURCE_KINDS)[number];
+-
+ /** How a package came to the node: `LISTING` from the application listing, `FILE` from a package file someone sent. */
+-export const APPLICATION_PACKAGE_SOURCE_KINDS = [
+-  "BUILT_IN",
+-  "LOCAL_PATH",
+-  "LISTING",
+-  "FILE",
+-] as const;
+-
+-export type ApplicationPackageSourceKind =
+-  (typeof APPLICATION_PACKAGE_SOURCE_KINDS)[number];
++export type ApplicationPackageSourceKind = "BUILT_IN" | "LOCAL_PATH" | "LISTING" | "FILE";
+ 
++/** What `importApplicationPackage` takes: a path on the node. */
+ export type ApplicationPackageImportInput = {
+-  sourceKind: ApplicationPackageImportSourceKind;
+   /** One absolute path on the node: an application folder, or a `.tar.gz` / `.tgz` package file. */
+   source: string;
+   /** The owner agreed to install a file AutoByteus has not checked. A folder ignores it. */
+@@ -42,7 +26,7 @@ export type ApplicationPackageListItem = ApplicationPackageSummary & {
+   isRemovable: boolean;
+ };
+ 
+-export type ApplicationPackageSourceRecord = ApplicationPackageSummary & {
++type ApplicationPackageSourceRecord = ApplicationPackageSummary & {
+   packageId: string;
+   displayName: string;
+   rootPath: string;
+@@ -67,7 +51,7 @@ type ApplicationPackageRecordBase = {
+ };
+ 
+ /** A built folder on the node, used in place. */
+-export type LocalPathPackageRecord = ApplicationPackageRecordBase & {
++type LocalPathPackageRecord = ApplicationPackageRecordBase & {
+   sourceKind: "LOCAL_PATH";
+ };
+ 
+diff --git a/autobyteus-server-ts/src/application-packages/utils/application-package-root-summary.ts b/autobyteus-server-ts/src/application-packages/utils/application-package-root-summary.ts
+index 465e8bd220..e45aea2a2f 100644
+--- a/autobyteus-server-ts/src/application-packages/utils/application-package-root-summary.ts
++++ b/autobyteus-server-ts/src/application-packages/utils/application-package-root-summary.ts
+@@ -2,7 +2,7 @@ import fs from "node:fs";
+ import path from "node:path";
+ import type { ApplicationPackageSummary } from "../types.js";
+ 
+-const countDefinitionsInDir = (directoryPath: string, fileName: string): number => {
++const countApplicationsIn = (directoryPath: string): number => {
+   if (!fs.existsSync(directoryPath)) {
+     return 0;
+   }
+@@ -19,7 +19,7 @@ const countDefinitionsInDir = (directoryPath: string, fileName: string): number
+     if (!entry.isDirectory() || entry.name.startsWith("_")) {
+       continue;
+     }
+-    if (fs.existsSync(path.join(directoryPath, entry.name, fileName))) {
++    if (fs.existsSync(path.join(directoryPath, entry.name, "application.json"))) {
+       count += 1;
+     }
+   }
+@@ -37,7 +37,7 @@ export const validateApplicationPackageRoot = (packageRoot: string): void => {
+ export const buildApplicationPackageSummary = (
+   packageRoot: string,
+ ): ApplicationPackageSummary => ({
+-  applicationCount: countDefinitionsInDir(path.join(path.resolve(packageRoot), "applications"), "application.json"),
++  applicationCount: countApplicationsIn(path.join(path.resolve(packageRoot), "applications")),
+ });
+ 
+ export const buildLocalApplicationPackageId = (rootPath: string): string =>
+diff --git a/autobyteus-server-ts/src/mcp-server-management/services/mcp-config-service.ts b/autobyteus-server-ts/src/mcp-server-management/services/mcp-config-service.ts
+index 18d6b3710b..6abd5e23f2 100644
+--- a/autobyteus-server-ts/src/mcp-server-management/services/mcp-config-service.ts
++++ b/autobyteus-server-ts/src/mcp-server-management/services/mcp-config-service.ts
+@@ -34,8 +34,8 @@ const logger = {
+   debug: (...args: unknown[]) => console.debug(...args),
+ };
+ 
+-export type McpConfigImportFailure = { server_id: string; reason: string };
+-export type McpConfigImportResult = {
++type McpConfigImportFailure = { server_id: string; reason: string };
++type McpConfigImportResult = {
+   imported_count: number;
+   failed_count: number;
+   failures: McpConfigImportFailure[];
+@@ -143,10 +143,6 @@ export class McpConfigService {
+     return McpConfigService.instance;
+   }
+ 
+-  static resetInstance(): void {
+-    McpConfigService.instance = null;
+-  }
+-
+   private provider: CachedMcpServerConfigProvider;
+   private coreConfigService: CoreMcpConfigService;
+   private toolRegistrar: McpToolRegistrar;
+diff --git a/autobyteus-server-ts/src/services/media-storage-service.ts b/autobyteus-server-ts/src/services/media-storage-service.ts
+index 1ab37b3419..5c14b0a13b 100644
+--- a/autobyteus-server-ts/src/services/media-storage-service.ts
++++ b/autobyteus-server-ts/src/services/media-storage-service.ts
+@@ -1,6 +1,5 @@
+ import fs from "node:fs";
+ import path from "node:path";
+-import { randomUUID } from "node:crypto";
+ import { extension as mimeExtension, lookup as lookupMime } from "mime-types";
+ import { downloadFileFromUrl } from "../utils/download-utils.js";
+ import { appConfigProvider } from "../config/app-config-provider.js";
+@@ -14,7 +13,6 @@ const logger = {
+ 
+ type AppConfigLike = {
+   getAppDataDir(): string;
+-  getBaseUrl(): string;
+ };
+ 
+ export class InvalidMediaCategoryError extends Error {
+@@ -48,11 +46,6 @@ export class MediaStorageService {
+     return MediaStorageService.instance;
+   }
+ 
+-  static resetInstance(): void {
+-    MediaStorageService.instance = null;
+-  }
+-
+-  private config: AppConfigLike;
+   private mediaRoot: string;
+   private imagesDir: string;
+   private audioDir: string;
+@@ -62,11 +55,8 @@ export class MediaStorageService {
+   private ingestedContextDir: string;
+   private categoryMap: Record<string, string>;
+ 
+-  constructor(configOverride?: AppConfigLike) {
+-    this.config = configOverride ?? appConfigProvider.config;
+-    const dataDir = this.config.getAppDataDir();
+-
+-    this.mediaRoot = path.join(dataDir, "media");
++  constructor(config: AppConfigLike = appConfigProvider.config) {
++    this.mediaRoot = path.join(config.getAppDataDir(), "media");
+     this.imagesDir = path.join(this.mediaRoot, "images");
+     this.audioDir = path.join(this.mediaRoot, "audio");
+     this.videoDir = path.join(this.mediaRoot, "video");
+@@ -101,7 +91,7 @@ export class MediaStorageService {
+     return categoryMapSemantic[category] ?? this.othersDir;
+   }
+ 
+-  async listMediaFiles(category?: string, page = 1, limit = 20): Promise<{
++  async listMediaFiles(category: string | undefined, page: number, limit: number): Promise<{
+     files: Array<{ filename: string; category: string; url: string; createdAt: number }>;
+     pagination: { currentPage: number; totalPages: number; totalFiles: number; limit: number };
+   }> {
+@@ -190,50 +180,11 @@ export class MediaStorageService {
+     logger.info(`Successfully deleted file: ${resolvedPath}`);
+   }
+ 
+-  async ingestLocalFileForContext(localPathStr: string): Promise<string> {
+-    logger.debug(`Attempting to ingest local context file from: ${localPathStr}`);
+-
+-    if (!path.isAbsolute(localPathStr)) {
+-      logger.warn(
+-        `Path provided to ingestLocalFileForContext is not absolute: ${localPathStr}`,
+-      );
+-      throw new Error(`Path must be absolute: ${localPathStr}`);
+-    }
+-
+-    if (!fs.existsSync(localPathStr) || !fs.statSync(localPathStr).isFile()) {
+-      logger.warn(`Local context file not found at path for ingestion: ${localPathStr}`);
+-      throw new Error(`Local context file not found at: ${localPathStr}`);
+-    }
+-
+-    const extension = path.extname(localPathStr);
+-    const uniqueFilename = `${randomUUID()}${extension}`;
+-    const destinationPath = path.join(this.ingestedContextDir, uniqueFilename);
+-
+-    try {
+-      await fs.promises.copyFile(localPathStr, destinationPath);
+-      logger.info(`Successfully copied local context file to: ${destinationPath}`);
+-    } catch (error) {
+-      logger.error(
+-        `Failed to copy local context file from '${localPathStr}' to '${destinationPath}': ${String(error)}`,
+-      );
+-      throw error;
+-    }
+-
+-    const relativePath = path
+-      .relative(this.mediaRoot, destinationPath)
+-      .split(path.sep)
+-      .join("/");
+-    const serverUrl = `/rest/files/${relativePath}`;
+-
+-    logger.info(`Generated server URL for ingested context file: ${serverUrl}`);
+-    return serverUrl;
+-  }
+-
+   async storeMediaAndGetUrl(sourceUri: string, desiredFilename: string): Promise<string> {
+     if (!desiredFilename || !String(desiredFilename).trim()) {
+       throw new Error("desiredFilename is required when storing media");
+     }
+-    const filePath = await this.saveMedia(sourceUri, desiredFilename, null);
++    const filePath = await this.saveMedia(sourceUri, desiredFilename);
+     const relativePath = path
+       .relative(this.mediaRoot, filePath)
+       .split(path.sep)
+@@ -243,69 +194,40 @@ export class MediaStorageService {
+     return serverUrl;
+   }
+ 
+-  async storeMediaAndGetPath(
+-    sourceUri: string,
+-    desiredFilename: string,
+-    targetRoot: string,
+-  ): Promise<string> {
+-    if (!desiredFilename || !String(desiredFilename).trim()) {
+-      throw new Error("desiredFilename is required when saving to a custom path");
+-    }
+-    const filePath = await this.saveMedia(sourceUri, desiredFilename, targetRoot);
+-    const absPath = path.resolve(filePath);
+-    logger.info(`Successfully saved media to ${absPath} (custom target root)`);
+-    return absPath;
+-  }
+-
+-  private async saveMedia(
+-    sourceUri: string,
+-    desiredFilename: string | null,
+-    targetRoot: string | null,
+-  ): Promise<string> {
++  private async saveMedia(sourceUri: string, desiredFilename: string): Promise<string> {
+     logger.debug(`Processing media source URI: ${sourceUri.slice(0, 100)}...`);
+     if (!sourceUri) {
+       throw new Error("sourceUri is required");
+     }
+ 
+     if (sourceUri.startsWith("data:")) {
+-      return this.saveFromDataUri(sourceUri, desiredFilename, targetRoot);
++      return this.saveFromDataUri(sourceUri, desiredFilename);
+     }
+     if (sourceUri.startsWith("http")) {
+-      return this.saveFromUrl(sourceUri, desiredFilename, targetRoot);
++      return this.saveFromUrl(sourceUri, desiredFilename);
+     }
+     if (fs.existsSync(sourceUri)) {
+-      return this.saveFromLocalPath(sourceUri, desiredFilename, targetRoot);
++      return this.saveFromLocalPath(sourceUri, desiredFilename);
+     }
+ 
+     logger.warn(`Unrecognized or non-existent media source: ${sourceUri.slice(0, 100)}`);
+     throw new Error(`Unsupported media source: ${sourceUri.slice(0, 100)}`);
+   }
+ 
+-  private async saveFromUrl(
+-    url: string,
+-    desiredFilename?: string | null,
+-    targetRoot?: string | null,
+-  ): Promise<string> {
++  private async saveFromUrl(url: string, desiredFilename: string): Promise<string> {
+     const mimeType = lookupMime(url) || undefined;
+-    const destinationDir = this.getDirFromMimeType(mimeType, targetRoot);
++    const destinationDir = this.getDirFromMimeType(mimeType);
+ 
+-    let filePath = await downloadFileFromUrl(url, destinationDir);
+-    if (desiredFilename) {
+-      filePath = this.renameWithStem(filePath, desiredFilename);
+-    }
+-    return filePath;
++    const filePath = await downloadFileFromUrl(url, destinationDir);
++    return this.renameWithStem(filePath, desiredFilename);
+   }
+ 
+-  private saveFromDataUri(
+-    dataUri: string,
+-    desiredFilename?: string | null,
+-    targetRoot?: string | null,
+-  ): string {
++  private saveFromDataUri(dataUri: string, desiredFilename: string): string {
+     try {
+       const [header, encodedData] = dataUri.split(",", 2);
+       const mimeType = header.split(":")[1]?.split(";")[0];
+ 
+-      const destinationDir = this.getDirFromMimeType(mimeType, targetRoot);
++      const destinationDir = this.getDirFromMimeType(mimeType);
+       const ext = mimeType ? mimeExtension(mimeType) : false;
+       const extension = ext ? `.${ext}` : ".bin";
+ 
+@@ -321,17 +243,9 @@ export class MediaStorageService {
+     }
+   }
+ 
+-  private saveFromLocalPath(
+-    localPathStr: string,
+-    desiredFilename?: string | null,
+-    targetRoot?: string | null,
+-  ): string {
+-    if (!fs.existsSync(localPathStr)) {
+-      throw new Error(`Local path is not a file: ${localPathStr}`);
+-    }
+-
++  private saveFromLocalPath(localPathStr: string, desiredFilename: string): string {
+     const mimeType = lookupMime(localPathStr) || undefined;
+-    const destinationDir = this.getDirFromMimeType(mimeType, targetRoot);
++    const destinationDir = this.getDirFromMimeType(mimeType);
+     const extension = path.extname(localPathStr) || ".bin";
+     const filename = this.buildFilename(destinationDir, desiredFilename, extension);
+     const destinationPath = path.join(destinationDir, filename);
+@@ -340,31 +254,24 @@ export class MediaStorageService {
+     return destinationPath;
+   }
+ 
+-  private getDirFromMimeType(mimeType?: string, targetRoot?: string | null): string {
+-    const root = targetRoot ?? this.mediaRoot;
+-    const imagesDir = path.join(root, "images");
+-    const audioDir = path.join(root, "audio");
+-    const videoDir = path.join(root, "video");
+-    const documentsDir = path.join(root, "documents");
+-    const othersDir = path.join(root, "others");
+-
+-    for (const dirPath of [imagesDir, audioDir, videoDir, documentsDir, othersDir]) {
++  private getDirFromMimeType(mimeType: string | undefined): string {
++    for (const dirPath of Object.values(this.categoryMap)) {
+       fs.mkdirSync(dirPath, { recursive: true });
+     }
+ 
+     if (!mimeType) {
+-      return othersDir;
++      return this.othersDir;
+     }
+     if (mimeType.startsWith("image/")) {
+-      return imagesDir;
++      return this.imagesDir;
+     }
+     if (mimeType.startsWith("audio/")) {
+-      return audioDir;
++      return this.audioDir;
+     }
+     if (mimeType.startsWith("video/")) {
+-      return videoDir;
++      return this.videoDir;
+     }
+-    return documentsDir;
++    return this.documentsDir;
+   }
+ 
+   private sanitizeStem(stem: string): string {
+@@ -372,14 +279,8 @@ export class MediaStorageService {
+     return cleaned.replace(/^[-_]+|[-_]+$/g, "") || "file";
+   }
+ 
+-  private buildFilename(destinationDir: string, desiredFilename: string | null | undefined, extension: string): string {
+-    let stem: string | null = null;
+-    if (desiredFilename) {
+-      stem = this.sanitizeStem(path.parse(desiredFilename).name);
+-    }
+-    if (!stem) {
+-      stem = randomUUID();
+-    }
++  private buildFilename(destinationDir: string, desiredFilename: string, extension: string): string {
++    const stem = this.sanitizeStem(path.parse(desiredFilename).name);
+ 
+     let candidateName = `${stem}${extension}`;
+     let counter = 1;
+@@ -391,14 +292,9 @@ export class MediaStorageService {
+   }
+ 
+   private renameWithStem(filePath: string, desiredFilename: string): string {
+-    const stem = this.sanitizeStem(path.parse(desiredFilename).name);
+-    if (!stem) {
+-      return filePath;
+-    }
+-
+     const destinationDir = path.dirname(filePath);
+     const extension = path.extname(filePath);
+-    const newName = this.buildFilename(destinationDir, stem, extension);
++    const newName = this.buildFilename(destinationDir, desiredFilename, extension);
+     const newPath = path.join(destinationDir, newName);
+ 
+     try {
+diff --git a/autobyteus-server-ts/src/skills/services/skill-service.ts b/autobyteus-server-ts/src/skills/services/skill-service.ts
+index 84515d9d44..493b24e5d0 100644
+--- a/autobyteus-server-ts/src/skills/services/skill-service.ts
++++ b/autobyteus-server-ts/src/skills/services/skill-service.ts
+@@ -54,8 +54,6 @@ type AppConfigLike = {
+ 
+ type SkillServiceOptions = {
+   config?: AppConfigLike;
+-  loader?: SkillLoader;
+-  disabledStore?: DisabledSkillsStore;
+   sourceStore?: GitHubSkillSourceStore;
+   /** Realpath matcher for runtime default skill folders (tier 4); defaults to the real folders. */
+   isRuntimeDefaultSkillFolder?: (directory: string) => boolean;
+@@ -71,22 +69,18 @@ type IncomingSkillSource = Pick<SkillCatalogSource, "path" | "layout"> & {
+ export class SkillService {
+   private static instance: SkillService | null = null;
+ 
+-  static getInstance(options: SkillServiceOptions = {}): SkillService {
++  static getInstance(): SkillService {
+     if (!SkillService.instance) {
+-      SkillService.instance = new SkillService(options);
++      SkillService.instance = new SkillService();
+     }
+     return SkillService.instance;
+   }
+ 
+-  static resetInstance(): void {
+-    SkillService.instance = null;
+-  }
+-
+   readonly config: AppConfigLike;
+   readonly skillsDir: string;
+   private readonly sourceStore: GitHubSkillSourceStore;
+-  private loader: SkillLoader;
+-  private disabledStore: DisabledSkillsStore;
++  private readonly loader = new SkillLoader();
++  private readonly disabledStore: DisabledSkillsStore;
+   private readonly isRuntimeDefaultSkillFolder: (directory: string) => boolean;
+   private loggedIssueSignature = "";
+ 
+@@ -94,10 +88,7 @@ export class SkillService {
+     this.config = options.config ?? appConfigProvider.config;
+     this.skillsDir = this.config.getSkillsDir();
+     this.sourceStore = options.sourceStore ?? new GitHubSkillSourceStore(this.config.getAppDataDir());
+-    this.loader = options.loader ?? new SkillLoader();
+-
+-    const disabledSkillsPath = path.join(this.config.getAppDataDir(), "disabled_skills.json");
+-    this.disabledStore = options.disabledStore ?? new DisabledSkillsStore(disabledSkillsPath);
++    this.disabledStore = new DisabledSkillsStore(path.join(this.config.getAppDataDir(), "disabled_skills.json"));
+     this.isRuntimeDefaultSkillFolder = options.isRuntimeDefaultSkillFolder
+       ?? createRuntimeDefaultSkillFolderMatcher();
+   }
+@@ -313,7 +304,7 @@ export class SkillService {
+     }
+     const hasOwn = this.resolveSkillScope(agentDefinition) === "ALL_INSTALLED"
+       ? this.listInstalledSkillRecords().some((record) => !record.skill.isDisabled)
+-      : (agentDefinition.skillNames ?? []).some((name) => typeof name === "string" && name.trim().length > 0);
++      : agentDefinition.skillNames.some((name) => typeof name === "string" && name.trim().length > 0);
+     return hasOwn || this.resolveExtensionSkillsForAgent(agentDefinition, run).length > 0;
+   }
+ 
+diff --git a/autobyteus-server-ts/src/skills/services/skill-source-service.ts b/autobyteus-server-ts/src/skills/services/skill-source-service.ts
+index 205ce87b32..6cff99d933 100644
+--- a/autobyteus-server-ts/src/skills/services/skill-source-service.ts
++++ b/autobyteus-server-ts/src/skills/services/skill-source-service.ts
+@@ -28,7 +28,6 @@ type Options = {
+ export class SkillSourceService {
+   private static instance: SkillSourceService | null = null;
+   static getInstance(): SkillSourceService { return this.instance ??= new SkillSourceService(); }
+-  static resetInstance(): void { this.instance = null; }
+   private readonly config: SkillService["config"];
+   private readonly catalog: SkillService;
+   private readonly store: GitHubSkillSourceStore;
+diff --git a/autobyteus-server-ts/src/standalone-application-host/services/standalone-application-selection-service.ts b/autobyteus-server-ts/src/standalone-application-host/services/standalone-application-selection-service.ts
+index e4737382da..1c5e7f7145 100644
+--- a/autobyteus-server-ts/src/standalone-application-host/services/standalone-application-selection-service.ts
++++ b/autobyteus-server-ts/src/standalone-application-host/services/standalone-application-selection-service.ts
+@@ -23,8 +23,6 @@ const buildRegistrySnapshot = (
+     managedInstallPath: null,
+     bundledSourceRootPath: null,
+   }],
+-  diagnostics: [],
+-  refreshedAt: new Date().toISOString(),
+ });
+ 
+ class SelectedApplicationBundleProvider extends FileApplicationBundleProvider {
+diff --git a/autobyteus-server-ts/src/tool-list-updates/providers/seen-tool-names-store.ts b/autobyteus-server-ts/src/tool-list-updates/providers/seen-tool-names-store.ts
+index 7db8ea2153..5cc22196e1 100644
+--- a/autobyteus-server-ts/src/tool-list-updates/providers/seen-tool-names-store.ts
++++ b/autobyteus-server-ts/src/tool-list-updates/providers/seen-tool-names-store.ts
+@@ -6,10 +6,10 @@ export const SEEN_TOOL_NAMES_FILE_NAME = "seen_tool_names.json";
+ const RECORD_VERSION = 1;
+ 
+ /** A run as far as its seen tool names record is concerned. */
+-export type SeenToolNamesOwner = Readonly<{ runId: string; memoryDir: string | null }>;
++type SeenToolNamesOwner = Readonly<{ runId: string; memoryDir: string | null }>;
+ 
+ /** `written`; `folder_missing` (no memory folder yet, retry later); `aborted` (stopped by `shouldContinue`). */
+-export type SeenToolNamesWriteResult = "written" | "folder_missing" | "aborted";
++type SeenToolNamesWriteResult = "written" | "folder_missing" | "aborted";
+ 
+ const logger = { warn: (...args: unknown[]) => console.warn(...args) };
+ 
+@@ -53,7 +53,7 @@ export class SeenToolNamesStore {
+   async write(
+     owner: SeenToolNamesOwner,
+     toolNames: readonly string[],
+-    shouldContinue: () => boolean = () => true,
++    shouldContinue: () => boolean,
+   ): Promise<SeenToolNamesWriteResult> {
+     const sorted = Object.freeze([...new Set(toolNames)].sort());
+     if (!owner.memoryDir) {
+diff --git a/autobyteus-server-ts/src/tool-list-updates/services/tool-list-update-notice-builder.ts b/autobyteus-server-ts/src/tool-list-updates/services/tool-list-update-notice-builder.ts
+index 6c3abbdacb..876390137e 100644
+--- a/autobyteus-server-ts/src/tool-list-updates/services/tool-list-update-notice-builder.ts
++++ b/autobyteus-server-ts/src/tool-list-updates/services/tool-list-update-notice-builder.ts
+@@ -6,7 +6,6 @@ import { TOOL_LIST_UPDATE_NOTICE_SENDER_ID } from "../../agent-execution/domain/
+ import type { ToolListDiff } from "./tool-list-diff.js";
+ 
+ export const TOOL_LIST_UPDATE_NOTICE_HEADER = "[Platform notice — tools updated]";
+-export const TOOL_LIST_UPDATE_NOTICE_METADATA_KEY = "tool_list_update_notice";
+ 
+ /**
+  * The short notice the agent and the web see: the header (the web labels the card by its sender),
+@@ -27,7 +26,6 @@ export const buildToolListUpdateNoticeText = (diff: ToolListDiff): string => {
+  */
+ export const buildToolListUpdateNoticeMessage = (text: string, noticeId: string): AgentInputUserMessage =>
+   new AgentInputUserMessage(text, SenderType.SYSTEM, null, {
+-    [TOOL_LIST_UPDATE_NOTICE_METADATA_KEY]: true,
+     sender_id: TOOL_LIST_UPDATE_NOTICE_SENDER_ID,
+     [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
+     ...platformInputPrefaceMetadata({ content: text, senderId: TOOL_LIST_UPDATE_NOTICE_SENDER_ID, originalContent: null, noticeId }),
+diff --git a/autobyteus-server-ts/src/tool-list-updates/services/tool-list-update-service.ts b/autobyteus-server-ts/src/tool-list-updates/services/tool-list-update-service.ts
+index 8fe464fb3c..c083e6980a 100644
+--- a/autobyteus-server-ts/src/tool-list-updates/services/tool-list-update-service.ts
++++ b/autobyteus-server-ts/src/tool-list-updates/services/tool-list-update-service.ts
+@@ -17,7 +17,8 @@ import {
+   buildToolListUpdateNoticeText,
+ } from "./tool-list-update-notice-builder.js";
+ 
+-export const DEFAULT_SEEN_TOOL_NAMES_RETRY_DELAYS_MS: readonly number[] = [1_000, 5_000, 15_000, 60_000];
++/** Delays between attempts to write a record whose memory folder does not exist yet (the last repeats). */
++const SEEN_TOOL_NAMES_RETRY_DELAYS_MS: readonly number[] = [1_000, 5_000, 15_000, 60_000];
+ 
+ /** One tracked run: what it saw, what it has (or will have at its next turn start) and its notice state. */
+ type TrackedRun = {
+@@ -48,8 +49,6 @@ type ToolListUpdateServiceDeps = Readonly<{
+   store: Pick<SeenToolNamesStore, "read" | "write" | "forget">;
+   /** Whether the configured MCP tools in the registry are settled: a removal is announced only then. */
+   configuredMcpTools: Pick<ConfiguredMcpToolChangeSignal, "isSettled">;
+-  /** Delays between attempts to write a record whose memory folder does not exist yet (the last repeats). */
+-  seenToolNamesRetryDelaysMs?: readonly number[];
+ }>;
+ 
+ const logger = { warn: (...args: unknown[]) => console.warn(...args) };
+@@ -80,16 +79,13 @@ export class ToolListUpdateService implements AgentRunInputPreface, AgentRunLife
+   /** Runs whose tracking (reading their seen record) is still in progress. */
+   private readonly tracking = new Map<string, Readonly<{ run: AgentRun; promise: Promise<TrackedRun | null> }>>();
+   private readonly inFlightWork = new Set<Promise<unknown>>();
+-  private readonly retryDelaysMs: readonly number[];
+   /** Changes of the available tools so far; a run re-resolved at the current count saw the latest. */
+   private availableToolChanges = 0;
+   private passRunning: Promise<void> | null = null;
+   private passRequested = false;
+   private closed = false;
+ 
+-  constructor(private readonly deps: ToolListUpdateServiceDeps) {
+-    this.retryDelaysMs = deps.seenToolNamesRetryDelaysMs ?? DEFAULT_SEEN_TOOL_NAMES_RETRY_DELAYS_MS;
+-  }
++  constructor(private readonly deps: ToolListUpdateServiceDeps) {}
+ 
+   // --- run lifecycle (AgentRunLifecycleObserver) ---
+ 
+@@ -372,14 +368,13 @@ export class ToolListUpdateService implements AgentRunInputPreface, AgentRunLife
+       return;
+     }
+     if (result !== "folder_missing" || tracked.writes.retry) return;
+-    const delays = this.retryDelaysMs;
+-    const delay = delays[Math.min(tracked.writes.retryAttempt, delays.length - 1)] ?? 60_000;
++    const delay = SEEN_TOOL_NAMES_RETRY_DELAYS_MS[Math.min(tracked.writes.retryAttempt, SEEN_TOOL_NAMES_RETRY_DELAYS_MS.length - 1)]!;
+     tracked.writes.retryAttempt += 1;
+     tracked.writes.retry = setTimeout(() => {
+       tracked.writes.retry = null;
+       if (this.isCurrent(tracked)) void this.persist(tracked);
+     }, delay);
+-    tracked.writes.retry.unref?.();
++    tracked.writes.retry.unref();
+   }
+ 
+   private cancelRetry(tracked: TrackedRun): void {
+diff --git a/autobyteus-server-ts/src/tool-list-updates/tool-list-updates.ts b/autobyteus-server-ts/src/tool-list-updates/tool-list-updates.ts
+index 17c9ab66d8..126d63a748 100644
+--- a/autobyteus-server-ts/src/tool-list-updates/tool-list-updates.ts
++++ b/autobyteus-server-ts/src/tool-list-updates/tool-list-updates.ts
+@@ -6,7 +6,7 @@ import { SeenToolNamesStore } from "./providers/seen-tool-names-store.js";
+ import { ToolListUpdateService } from "./services/tool-list-update-service.js";
+ 
+ /** The tool list update subsystem of one `AgentRunManager`. */
+-export type ToolListUpdates = Readonly<{
++type ToolListUpdates = Readonly<{
+   /** The input-preface port and the run lifecycle observer for the run manager. */
+   service: ToolListUpdateService;
+   close(): Promise<void>;
+@@ -24,13 +24,11 @@ export const createToolListUpdates = (input: Readonly<{
+   configuredMcpTools: Pick<ConfiguredMcpToolChangeSignal, "isSettled" | "subscribe">;
+   /** The host's extension Agent Kits: what a ticked extension gives changes with them. */
+   extensionAgentKits: Pick<ExtensionAgentKitSource, "subscribe">;
+-  seenToolNamesRetryDelaysMs?: readonly number[];
+ }>): ToolListUpdates => {
+   const service = new ToolListUpdateService({
+     agentDefinitionService: input.agentDefinitionService,
+     store: new SeenToolNamesStore(),
+     configuredMcpTools: input.configuredMcpTools,
+-    seenToolNamesRetryDelaysMs: input.seenToolNamesRetryDelaysMs,
+   });
+   const unsubscribeDefinitions = input.definitionChanges.subscribe(() => { void service.onDefinitionsChanged(); });
+   const unsubscribeConfiguredTools = input.configuredMcpTools.subscribe(() => { void service.onAvailableToolsChanged(); });
+diff --git a/autobyteus-server-ts/src/update-notifications/changes/update-notification-change-messages.ts b/autobyteus-server-ts/src/update-notifications/changes/update-notification-change-messages.ts
+index a39c3a153c..abc7b9250b 100644
+--- a/autobyteus-server-ts/src/update-notifications/changes/update-notification-change-messages.ts
++++ b/autobyteus-server-ts/src/update-notifications/changes/update-notification-change-messages.ts
+@@ -12,10 +12,10 @@ export const UpdateNotificationChangeMessageSchema = z.union([
+   /** The node's update settings (intervals, automatic updates) changed: re-read them. */
+   z.strictObject({ type: z.literal("update_settings_changed") }),
+ ]);
+-export type UpdateNotificationChangeMessage = z.infer<typeof UpdateNotificationChangeMessageSchema>;
++type UpdateNotificationChangeMessage = z.infer<typeof UpdateNotificationChangeMessageSchema>;
+ 
+ /** The exact writer: one validated JSON frame. */
+-export const serializeUpdateNotificationChangeMessage = (message: UpdateNotificationChangeMessage): string =>
++const serializeUpdateNotificationChangeMessage = (message: UpdateNotificationChangeMessage): string =>
+   JSON.stringify(UpdateNotificationChangeMessageSchema.parse(message));
+ 
+ export type UpdateNotificationChangeHub = ChangeFeedHub<UpdateNotificationChangeMessage>;
+diff --git a/autobyteus-server-ts/src/update-notifications/domain/settings.ts b/autobyteus-server-ts/src/update-notifications/domain/settings.ts
+index 8a2bbd673c..22cc71284e 100644
+--- a/autobyteus-server-ts/src/update-notifications/domain/settings.ts
++++ b/autobyteus-server-ts/src/update-notifications/domain/settings.ts
+@@ -23,8 +23,8 @@ export const DEFAULT_UPDATE_CHECK_INTERVAL_MINUTES: Readonly<Record<UpdateNotifi
+   AGENT_RUNTIME: 60,
+ };
+ 
+-export const MIN_UPDATE_CHECK_INTERVAL_MINUTES = 15;
+-export const MAX_UPDATE_CHECK_INTERVAL_MINUTES = 1440;
++const MIN_UPDATE_CHECK_INTERVAL_MINUTES = 15;
++const MAX_UPDATE_CHECK_INTERVAL_MINUTES = 1440;
+ 
+ export const isValidUpdateCheckInterval = (minutes: number): boolean =>
+   Number.isInteger(minutes) && minutes >= MIN_UPDATE_CHECK_INTERVAL_MINUTES && minutes <= MAX_UPDATE_CHECK_INTERVAL_MINUTES;
+diff --git a/autobyteus-server-ts/src/update-notifications/domain/update-notification.ts b/autobyteus-server-ts/src/update-notifications/domain/update-notification.ts
+index 12e72fe80d..24ad53ac16 100644
+--- a/autobyteus-server-ts/src/update-notifications/domain/update-notification.ts
++++ b/autobyteus-server-ts/src/update-notifications/domain/update-notification.ts
+@@ -1,4 +1,4 @@
+-/** The kinds of node update notifications. A new kind adds a source to `UpdateNotificationService`. */
++/** The kinds of node update notifications, in the order an update pass works through them. A new kind adds a source to `UpdateNotificationService`. */
+ export const UPDATE_NOTIFICATION_KINDS = ["AGENT_PACKAGE", "SKILL_SOURCE", "AGENT_RUNTIME"] as const;
+ export type UpdateNotificationKind = (typeof UPDATE_NOTIFICATION_KINDS)[number];
+ 
+@@ -36,7 +36,7 @@ export type UpdateNotificationRecord = {
+   outcomeAt: string | null;
+ };
+ 
+-export type UpdateNotificationState = "WAITING" | "HANDLED";
++type UpdateNotificationState = "WAITING" | "HANDLED";
+ 
+ export type UpdateNotificationView = {
+   kind: UpdateNotificationKind;
+diff --git a/autobyteus-server-ts/src/update-notifications/services/update-automation-settings-service.ts b/autobyteus-server-ts/src/update-notifications/services/update-automation-settings-service.ts
+index 4b673b53a0..0781dfdb1c 100644
+--- a/autobyteus-server-ts/src/update-notifications/services/update-automation-settings-service.ts
++++ b/autobyteus-server-ts/src/update-notifications/services/update-automation-settings-service.ts
+@@ -47,10 +47,6 @@ export class UpdateAutomationSettingsService {
+     return UpdateAutomationSettingsService.instance ??= new UpdateAutomationSettingsService();
+   }
+ 
+-  static resetInstance(): void {
+-    UpdateAutomationSettingsService.instance = null;
+-  }
+-
+   /** Stored values already reported as invalid (each is reported once, not at every pass). */
+   private readonly reported = new Set<string>();
+ 
+@@ -58,8 +54,6 @@ export class UpdateAutomationSettingsService {
+     settings?: SettingsAccess;
+     gate?: () => Pick<GitHubRateLimitGate, "blockedUntil">;
+     publish?: () => void;
+-    checksAgentRuntimes?: () => boolean;
+-    installsAgentRuntimesByDefault?: () => boolean;
+   } = {}) {}
+ 
+   /** The kind's interval; a stored value that is not a whole number from 15 to 1440 reads as the default. */
+@@ -80,7 +74,7 @@ export class UpdateAutomationSettingsService {
+   isAutomatic(kind: UpdateNotificationKind): boolean {
+     const key = AUTO_UPDATE_SETTING_KEYS[kind];
+     const stored = this.settings.getSettingValue(key)?.toLowerCase() ?? null;
+-    if (stored === null) return kind === "AGENT_RUNTIME" && (this.deps.installsAgentRuntimesByDefault ?? installsAgentRuntimesByDefault)();
++    if (stored === null) return kind === "AGENT_RUNTIME" && installsAgentRuntimesByDefault();
+     if (stored === "false") return false;
+     if (stored === "true") return true;
+     this.reportInvalid(key, stored);
+@@ -94,7 +88,7 @@ export class UpdateAutomationSettingsService {
+       intervals: recordOf((kind) => this.intervalMinutes(kind)),
+       automaticUpdates: recordOf((kind) => this.isAutomatic(kind)),
+       githubWaitUntil: waits.length ? new Date(Math.max(...waits.map((time) => time.getTime()))) : null,
+-      checksAgentRuntimes: (this.deps.checksAgentRuntimes ?? checksAgentRuntimes)(),
++      checksAgentRuntimes: checksAgentRuntimes(),
+     };
+   }
+ 
+diff --git a/autobyteus-server-ts/src/update-notifications/services/update-check-scheduler.ts b/autobyteus-server-ts/src/update-notifications/services/update-check-scheduler.ts
+index 627ab9b73b..ab10b02f70 100644
+--- a/autobyteus-server-ts/src/update-notifications/services/update-check-scheduler.ts
++++ b/autobyteus-server-ts/src/update-notifications/services/update-check-scheduler.ts
+@@ -4,55 +4,36 @@ import type { UpdatePass } from "./update-pass.js";
+ export const FIRST_TICK_DELAY_MS = 60_000;
+ export const TICK_INTERVAL_MS = 60_000;
+ 
+-type Timers = Readonly<{
+-  setTimeout: (callback: () => void, ms: number) => ReturnType<typeof setTimeout>;
+-  clearTimeout: (handle: ReturnType<typeof setTimeout>) => void;
+-}>;
+-
+ /**
+  * When the node's update pass runs (DS-007): a first tick a minute (plus up to a minute) after
+  * start, then a tick every minute after the previous pass finished, so passes never overlap. It
+  * never decides what a pass does; the cheap ticks let a switch turned on act within about a minute.
+  */
+ export class UpdateCheckScheduler {
+-  private timer: ReturnType<typeof setTimeout> | null = null;
++  private timer: NodeJS.Timeout | null = null;
+   private closed = false;
+ 
+-  constructor(private readonly deps: {
+-    pass: Pick<UpdatePass, "run">;
+-    random?: () => number;
+-    timers?: Timers;
+-  }) {}
++  constructor(private readonly deps: { pass: Pick<UpdatePass, "run"> }) {}
+ 
+   start(): void {
+-    this.schedule(FIRST_TICK_DELAY_MS + (this.deps.random ?? Math.random)() * FIRST_TICK_DELAY_MS);
++    this.schedule(FIRST_TICK_DELAY_MS + Math.random() * FIRST_TICK_DELAY_MS);
+   }
+ 
+   /** Stops future ticks; a pass in flight finishes on its own. */
+   close(): void {
+     this.closed = true;
+-    if (this.timer) this.timers.clearTimeout(this.timer);
++    if (this.timer) clearTimeout(this.timer);
+     this.timer = null;
+   }
+ 
+   private schedule(delayMs: number): void {
+     if (this.closed) return;
+-    this.timer = this.timers.setTimeout(() => {
++    this.timer = setTimeout(() => {
+       this.timer = null;
+       void this.deps.pass.run()
+         .catch((error) => console.warn("UPDATE_PASS_FAILED", error))
+         .finally(() => this.schedule(TICK_INTERVAL_MS));
+     }, delayMs);
+-  }
+-
+-  private get timers(): Timers {
+-    return this.deps.timers ?? {
+-      setTimeout: (callback, ms) => {
+-        const handle = setTimeout(callback, ms);
+-        handle.unref?.();
+-        return handle;
+-      },
+-      clearTimeout: (handle) => clearTimeout(handle),
+-    };
++    this.timer.unref();
+   }
+ }
+diff --git a/autobyteus-server-ts/src/update-notifications/services/update-checks-capability-service.ts b/autobyteus-server-ts/src/update-notifications/services/update-checks-capability-service.ts
+index bdf8bce377..647b76f4f6 100644
+--- a/autobyteus-server-ts/src/update-notifications/services/update-checks-capability-service.ts
++++ b/autobyteus-server-ts/src/update-notifications/services/update-checks-capability-service.ts
+@@ -1,9 +1,9 @@
+ import { getServerSettingsService, type ServerSettingsService } from "../../services/server-settings-service.js";
+ import { UPDATE_CHECKS_SETTING_KEY } from "../domain/settings.js";
+ 
+-export type UpdateChecksCapabilitySource = "SERVER_SETTING" | "DEFAULT_ENABLED";
++type UpdateChecksCapabilitySource = "SERVER_SETTING" | "DEFAULT_ENABLED";
+ 
+-export type UpdateChecksCapability = {
++type UpdateChecksCapability = {
+   enabled: boolean;
+   settingKey: typeof UPDATE_CHECKS_SETTING_KEY;
+   source: UpdateChecksCapabilitySource;
+@@ -18,10 +18,6 @@ export class UpdateChecksCapabilityService {
+     return UpdateChecksCapabilityService.instance ??= new UpdateChecksCapabilityService();
+   }
+ 
+-  static resetInstance(): void {
+-    UpdateChecksCapabilityService.instance = null;
+-  }
+-
+   constructor(private readonly deps: { serverSettingsService?: SettingsAccess } = {}) {}
+ 
+   private get settings(): SettingsAccess {
+diff --git a/autobyteus-server-ts/src/update-notifications/services/update-notification-service.ts b/autobyteus-server-ts/src/update-notifications/services/update-notification-service.ts
+index 5c5376cf02..6c5486ae0e 100644
+--- a/autobyteus-server-ts/src/update-notifications/services/update-notification-service.ts
++++ b/autobyteus-server-ts/src/update-notifications/services/update-notification-service.ts
+@@ -44,10 +44,6 @@ export class UpdateNotificationService {
+     });
+   }
+ 
+-  static resetInstance(): void {
+-    UpdateNotificationService.instance = null;
+-  }
+-
+   private queue: Promise<unknown> = Promise.resolve();
+   /** The agent runtimes, on the desktop's embedded node only (set by the composition). */
+   private runtimeSource: UpdateNotificationSource | null = null;
+@@ -56,7 +52,6 @@ export class UpdateNotificationService {
+     sources: readonly UpdateNotificationSource[];
+     store: Store;
+     publish: () => void;
+-    now?: () => Date;
+   }) {}
+ 
+   /** The agent runtime kind's source; null where this node does not check runtimes (AR-005). */
+@@ -105,7 +100,7 @@ export class UpdateNotificationService {
+   async listAutomationCandidates(kind: UpdateNotificationKind, failedRetryMs: number): Promise<AutomationCandidate[]> {
+     let candidates: AutomationCandidate[] = [];
+     await this.run((records, isListed) => {
+-      const now = this.now().getTime();
++      const now = Date.now();
+       candidates = records
+         .filter((record) => record.kind === kind && isListed(record) && isWaiting(record))
+         .filter((record) => record.outcome !== "AUTO_FAILED" || Date.parse(record.outcomeAt ?? "") + failedRetryMs <= now)
+@@ -116,18 +111,17 @@ export class UpdateNotificationService {
+   }
+ 
+   /**
+-   * Records an automatic update's outcome on the record it was tried for (DS-008). `not_applied`
+-   * when that record is gone or was replaced meanwhile; nothing is changed then.
++   * Records an automatic update's outcome on the record it was tried for (DS-008). When that
++   * record is gone or was replaced meanwhile, nothing is changed and the log says so.
+    */
+-  async recordOutcome(kind: UpdateNotificationKind, sourceId: string, report: OutcomeReport): Promise<"applied" | "not_applied"> {
++  async recordOutcome(kind: UpdateNotificationKind, sourceId: string, report: OutcomeReport): Promise<void> {
+     let result: ReturnType<typeof applyOutcome> = "not_applied";
+     await this.run((records, isListed) => {
+       const record = records.find((entry) => entry.kind === kind && entry.sourceId === sourceId && isListed(entry));
+-      result = record ? applyOutcome(record, report, this.now().toISOString()) : "not_applied";
++      result = record ? applyOutcome(record, report, new Date().toISOString()) : "not_applied";
+       return result === "changed";
+     });
+     if (result === "not_applied") console.info(`UPDATE_NOTIFICATIONS_OUTCOME_NOT_APPLIED:${kind}:${sourceId}:${report.outcome}`);
+-    return result === "not_applied" ? "not_applied" : "applied";
+   }
+ 
+   /**
+@@ -138,7 +132,7 @@ export class UpdateNotificationService {
+     const next = this.queue.catch(() => undefined).then(async () => {
+       const { states, unavailableKinds } = await this.readSourceStates();
+       const stored = await this.deps.store.read();
+-      const { records, changed } = reconcileRecords(stored, states, unavailableKinds, this.now().toISOString());
++      const { records, changed } = reconcileRecords(stored, states, unavailableKinds, new Date().toISOString());
+       const isListed: IsListed = (record) => states.has(notificationKey(record.kind, record.sourceId));
+       const commandChanged = command(records, isListed);
+       if (changed || commandChanged) {
+@@ -174,8 +168,4 @@ export class UpdateNotificationService {
+     }
+     return { states, unavailableKinds };
+   }
+-
+-  private now(): Date {
+-    return this.deps.now?.() ?? new Date();
+-  }
+ }
+diff --git a/autobyteus-server-ts/src/update-notifications/services/update-pass.ts b/autobyteus-server-ts/src/update-notifications/services/update-pass.ts
+index 6b34e21006..31c4ba76f7 100644
+--- a/autobyteus-server-ts/src/update-notifications/services/update-pass.ts
++++ b/autobyteus-server-ts/src/update-notifications/services/update-pass.ts
+@@ -3,18 +3,17 @@ import type { SkillSourceService } from "../../skills/services/skill-source-serv
+ import type { AgentRuntimeStatusService } from "../../runtime-management/agent-runtimes/agent-runtime-status-service.js";
+ import type { AgentRuntimeKind } from "../../runtime-management/agent-runtimes/agent-runtime-types.js";
+ import type { GitHubRateLimitGate } from "../../integrations/github/github-rate-limit-gate.js";
+-import { GITHUB_UPDATE_NOTIFICATION_KINDS, type UpdateNotificationKind } from "../domain/update-notification.js";
++import { GITHUB_UPDATE_NOTIFICATION_KINDS, UPDATE_NOTIFICATION_KINDS, type UpdateNotificationKind } from "../domain/update-notification.js";
+ import type { OutcomeReport } from "./update-notification-records.js";
+ import type { AutomationCandidate, UpdateNotificationService } from "./update-notification-service.js";
+ import type { UpdateAutomationSettingsService } from "./update-automation-settings-service.js";
+ import type { UpdateChecksCapabilityService } from "./update-checks-capability-service.js";
+ 
+-const KIND_ORDER: readonly UpdateNotificationKind[] = ["AGENT_PACKAGE", "SKILL_SOURCE", "AGENT_RUNTIME"];
+ const MINUTE_MS = 60_000;
+ /** A kind's spreading delay is at most a fifth of its interval and never more than this. */
+ const MAX_JITTER_MS = 5 * MINUTE_MS;
+ 
+-export type UpdatePassDependencies = Readonly<{
++type UpdatePassDependencies = Readonly<{
+   packages: Pick<AgentPackageService, "listGitHubSourceUpdateStates" | "checkAgentPackageUpdates" | "updateAgentPackage">;
+   skillSources: Pick<SkillSourceService, "listGitHubSourceUpdateStates" | "checkGitHubSkillSourceUpdates" | "updateGitHubSkillSource">;
+   /** Null where this node does not check agent runtimes (not the desktop's embedded node, AR-005). */
+@@ -23,9 +22,6 @@ export type UpdatePassDependencies = Readonly<{
+   settings: Pick<UpdateAutomationSettingsService, "intervalMinutes" | "isAutomatic">;
+   checks: Pick<UpdateChecksCapabilityService, "isEnabled">;
+   gate: Pick<GitHubRateLimitGate, "isBlocked">;
+-  now?: () => Date;
+-  /** In [0, 1); chooses each kind's spreading delay once per process (REQ-003). */
+-  random?: () => number;
+ }>;
+ 
+ type CheckState = Readonly<{ sourceId: string; lastCheckedAt: string | null }>;
+@@ -48,12 +44,12 @@ const errorMessage = (error: unknown): string => error instanceof Error ? error.
+  * whether it was closed, whether Update checks is on and, for GitHub kinds, GitHub's `web` gate.
+  */
+ export class UpdatePass {
++  /** In [0, 1): each kind's share of its longest spreading delay, chosen once per process (REQ-003). */
+   private readonly jitterFraction: Readonly<Record<UpdateNotificationKind, number>>;
+   private closed = false;
+ 
+   constructor(private readonly deps: UpdatePassDependencies) {
+-    const random = deps.random ?? Math.random;
+-    this.jitterFraction = { AGENT_PACKAGE: random(), SKILL_SOURCE: random(), AGENT_RUNTIME: random() };
++    this.jitterFraction = { AGENT_PACKAGE: Math.random(), SKILL_SOURCE: Math.random(), AGENT_RUNTIME: Math.random() };
+   }
+ 
+   /** No further source or update starts; one in flight finishes. */
+@@ -70,7 +66,7 @@ export class UpdatePass {
+   }
+ 
+   private kinds(): UpdateNotificationKind[] {
+-    return KIND_ORDER.filter((kind) => kind !== "AGENT_RUNTIME" || this.deps.runtimes !== null);
++    return UPDATE_NOTIFICATION_KINDS.filter((kind) => kind !== "AGENT_RUNTIME" || this.deps.runtimes !== null);
+   }
+ 
+   /** Closed, Update checks off, or (GitHub kinds) GitHub asked this node to wait: the kind's step stops. */
+@@ -115,7 +111,7 @@ export class UpdatePass {
+   }
+ 
+   private async dueSourceIds(kind: UpdateNotificationKind): Promise<string[]> {
+-    const now = this.now().getTime();
++    const now = Date.now();
+     const intervalMs = this.deps.settings.intervalMinutes(kind) * MINUTE_MS;
+     const delayMs = this.jitterFraction[kind] * Math.min(intervalMs / 5, MAX_JITTER_MS);
+     const checkedTime = (state: CheckState): number => {
+@@ -175,8 +171,4 @@ export class UpdatePass {
+       case "skipped": return null;
+     }
+   }
+-
+-  private now(): Date {
+-    return this.deps.now?.() ?? new Date();
+-  }
+ }
+diff --git a/autobyteus-server-ts/tests/e2e/agent-definitions/agent-definitions/definition-avatars-github.e2e.test.ts b/autobyteus-server-ts/tests/e2e/agent-definitions/agent-definitions/definition-avatars-github.e2e.test.ts
+index 11921da8ab..608beddc93 100644
+--- a/autobyteus-server-ts/tests/e2e/agent-definitions/agent-definitions/definition-avatars-github.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/agent-definitions/agent-definitions/definition-avatars-github.e2e.test.ts
+@@ -13,6 +13,7 @@ import { setGitHubRateLimitGateForTests } from "../../../../src/integrations/git
+ import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
+ import { headReadRepository, headReadResponse } from "../../helpers/github-head-read-stub.js";
+ import { IN_PROCESS_SERVER_HOOK_TIMEOUT_MS } from "../../../helpers/os-latency-under-load.js";
++import { forgetProcessInstance } from "../../../helpers/forget-process-instance.js";
+ 
+ // autobyteus-669 (API/E2E): a package's pictures through the real GitHub import and update pipeline (a fake GitHub that
+ // serves each revision as a tar archive, as `package-personal-settings.e2e.test.ts` does), at the real HTTP boundary.
+@@ -175,7 +176,7 @@ describe("Package pictures through the real GitHub import and update (fake GitHu
+     vi.unstubAllGlobals();
+     vi.restoreAllMocks();
+     setGitHubRateLimitGateForTests(null);
+-    for (const owner of [SkillSourceService, SkillService]) owner.resetInstance();
++    forgetProcessInstance(SkillSourceService, SkillService);
+     appConfigProvider.resetForTests();
+     for (const [key, value] of savedEnv) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
+     if (base) await fs.rm(base, { recursive: true, force: true });
+diff --git a/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts b/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts
+index e6d870966d..39615ca888 100644
+--- a/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts
+@@ -30,6 +30,7 @@ import type { AgentToolMcpRunSessionActivator } from "../../../../src/agent-tool
+ import { createAgentToolMcpRunSessionsStub } from "../../../helpers/agent-tool-mcp-run-sessions-stub.js";
+ import { testPreparationGuard } from "../../../fixtures/run-workspace-skills-fixtures.js";
+ import { processFileShares } from "../../../../src/file-shares/file-shares.js";
++import { forgetProcessInstance } from "../../../helpers/forget-process-instance.js";
+ 
+ const createAgentMd = (name: string, description: string, instructions: string): string =>
+   ["---", `name: ${name}`, `description: ${description}`, "---", "", instructions].join("\n");
+@@ -401,7 +402,7 @@ describe("Agent package private skills GraphQL e2e", () => {
+ 
+     delete process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS;
+     delete process.env.AUTOBYTEUS_SKILLS_PATHS;
+-    SkillService.resetInstance();
++    forgetProcessInstance(SkillService);
+     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
+   });
+ 
+@@ -492,7 +493,7 @@ describe("Agent package private skills GraphQL e2e", () => {
+     const imported = await importLocalPackage(execGraphql, externalRoot);
+     expect(imported.sharedAgentCount).toBe(2);
+     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
+-    SkillService.resetInstance();
++    forgetProcessInstance(SkillService);
+ 
+     const bootstrapper = createCodexBootstrapper(workspaceRoot);
+     const singleRunContext = await bootstrapper.bootstrapForCreate(
+@@ -559,7 +560,7 @@ describe("Agent package private skills GraphQL e2e", () => {
+       }
+       await importLocalPackage(execGraphql, externalRoot);
+       await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
+-      SkillService.resetInstance();
++      forgetProcessInstance(SkillService);
+       vi.spyOn(console, "warn").mockImplementation(() => undefined);
+ 
+       const claudeMaterializer = new WorkspaceSkillMaterializer(CLAUDE_WORKSPACE_SKILL_MATERIALIZATION_PROFILE, { fileShares: processFileShares });
+@@ -636,7 +637,7 @@ describe("Agent package private skills GraphQL e2e", () => {
+     const imported = await importLocalPackage(execGraphql, externalRoot);
+     expect(imported.sharedAgentCount).toBe(2);
+     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
+-    SkillService.resetInstance();
++    forgetProcessInstance(SkillService);
+ 
+     const { factory, capturedConfigs } = createAutoByteusRuntimeProbe(workspaceRoot);
+     const workspaceId = "runtime_ws_private_skills";
+@@ -735,7 +736,7 @@ describe("Agent package private skills GraphQL e2e", () => {
+     const imported = await importLocalPackage(execGraphql, externalRoot);
+     expect(imported.sharedAgentCount).toBe(3);
+     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
+-    SkillService.resetInstance();
++    forgetProcessInstance(SkillService);
+ 
+     await expect(resolveAgentSkillDescriptions(singleAgentId)).resolves.toEqual([
+       "Shared single private skill",
+@@ -946,7 +947,7 @@ describe("Agent package private skills GraphQL e2e", () => {
+     expect(imported.agentTeamCount).toBe(1);
+     expect(imported.teamLocalAgentCount).toBe(5);
+     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
+-    SkillService.resetInstance();
++    forgetProcessInstance(SkillService);
+ 
+     const singleDefinitionId = buildTeamLocalAgentDefinitionId(teamId, singleLocalAgentId);
+     const multiDefinitionId = buildTeamLocalAgentDefinitionId(teamId, multiLocalAgentId);
+diff --git a/autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts b/autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts
+index c280494f11..2b97720d6b 100644
+--- a/autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts
+@@ -19,6 +19,7 @@ import { FIRST_TICK_DELAY_MS, TICK_INTERVAL_MS } from "../../../src/update-notif
+ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+ import { headReadRepository, headReadResponse } from "../helpers/github-head-read-stub.js";
+ import { IN_PROCESS_SERVER_HOOK_TIMEOUT_MS } from "../../helpers/os-latency-under-load.js";
++import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
+ 
+ // Personal settings of package definitions at the real server boundary (autobyteus-95 stage 1): the Studio
+ // HTTP/GraphQL server with the renderer's own GraphQL documents, the three definition services' effective reads
+@@ -166,7 +167,7 @@ describe("Personal settings of package definitions at the real server boundary (
+   const restart = async () => {
+     await app?.close();
+     app = undefined;
+-    for (const owner of [SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) owner.resetInstance();
++    forgetProcessInstance(SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService);
+     setGitHubRateLimitGateForTests(null);
+     for (const key of SETTING_KEYS) delete process.env[key];
+     await startServer();
+@@ -222,7 +223,7 @@ describe("Personal settings of package definitions at the real server boundary (
+     vi.unstubAllGlobals();
+     vi.restoreAllMocks();
+     setGitHubRateLimitGateForTests(null);
+-    for (const owner of [SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) owner.resetInstance();
++    forgetProcessInstance(SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService);
+     appConfigProvider.resetForTests();
+     for (const [key, value] of savedEnv) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
+     const dir = process.env.PERSONAL_SETTINGS_E2E_EVIDENCE_DIR;
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/agent-runs/agent-runtime-graphql.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/agent-runs/agent-runtime-graphql.e2e.test.ts
+index 0334fabcae..8dc11b9a56 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/agent-runs/agent-runtime-graphql.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/agent-runs/agent-runtime-graphql.e2e.test.ts
+@@ -34,6 +34,7 @@ import { NO_APPLICATION_RUN_VISIBILITY, NO_CONTINUE_TURN } from "../../../helper
+ import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
+ 
+ import { historyEntriesOfFrames, type HistoryFrame } from "../../../helpers/history-entries.js";
++import { forgetProcessInstance } from "../../../helpers/forget-process-instance.js";
+ const DEFAULT_LMSTUDIO_TEXT_MODEL = "qwen3.6-35b-a3b";
+ const lmStudioRuntimeEnabled = process.env.RUN_LMSTUDIO_E2E === "1";
+ const codexBinaryReady = spawnSync("codex", ["--version"], { stdio: "ignore" }).status === 0;
+@@ -391,7 +392,7 @@ const defineRuntimeSuite = (input: {
+         "utf-8",
+       );
+       appConfigProvider.config.setCustomAppDataDir(testDataDir);
+-      SkillService.resetInstance();
++      forgetProcessInstance(SkillService);
+       if (input.runtimeKind === "autobyteus") {
+         await initializeLiveServerVault();
+       }
+@@ -416,7 +417,7 @@ const defineRuntimeSuite = (input: {
+         await rm(testDataDir, { recursive: true, force: true });
+         testDataDir = null;
+       }
+-      SkillService.resetInstance();
++      forgetProcessInstance(SkillService);
+     });
+ 
+     afterEach(async () => {
+@@ -611,20 +612,6 @@ const defineRuntimeSuite = (input: {
+       throw new Error(`Timed out waiting for ${input.runtimeKind} runtime bootstrap for ${runId}.`);
+     };
+ 
+-    const waitForPathToExist = async (targetPath: string, timeoutMs = 90_000): Promise<void> => {
+-      const deadline = Date.now() + timeoutMs;
+-      while (Date.now() < deadline) {
+-        try {
+-          await lstat(targetPath);
+-          return;
+-        } catch {
+-          await wait(500);
+-        }
+-      }
+-
+-      throw new Error(`Timed out waiting for path to exist: ${targetPath}`);
+-    };
+-
+     const waitForOptionalPathStats = async (
+       targetPath: string,
+       timeoutMs = 5_000,
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts
+index cfc1832281..55d55ed1fc 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts
+@@ -36,6 +36,7 @@ import { AgentToolRegistryReadiness } from "../../../../src/startup/agent-tool-l
+ import { testPublishedArtifactPublisher } from "../../../helpers/published-artifact-publisher.js";
+ import { configureE2eStudioApplicationApiServices } from "../../helpers/studio-application-api-services.js";
+ import { OFF_DISCOVERY } from "../../../helpers/explicit-host-collaborators.js";
++import { forgetProcessInstance } from "../../../helpers/forget-process-instance.js";
+ 
+ /**
+  * Native AutoByteus at the factory level, with a deterministic LLM (no provider call): configured skills are
+@@ -107,7 +108,7 @@ describe("Configured skill on-demand loading active native runtime e2e", () => {
+       "utf-8",
+     );
+     appConfigProvider.config.setCustomAppDataDir(dataRoot);
+-    SkillService.resetInstance();
++    forgetProcessInstance(SkillService);
+ 
+     registrySnapshot = defaultToolRegistry.snapshot();
+     defaultToolRegistry.clear();
+@@ -137,7 +138,7 @@ describe("Configured skill on-demand loading active native runtime e2e", () => {
+     }
+     llms.clear();
+     defaultToolRegistry.restore(registrySnapshot);
+-    SkillService.resetInstance();
++    forgetProcessInstance(SkillService);
+     await rm(dataRoot, { recursive: true, force: true });
+   });
+ 
+diff --git a/autobyteus-server-ts/tests/e2e/skills/github-skill-sources-graphql.e2e.test.ts b/autobyteus-server-ts/tests/e2e/skills/github-skill-sources-graphql.e2e.test.ts
+index a2bc489aab..cac2930f1f 100644
+--- a/autobyteus-server-ts/tests/e2e/skills/github-skill-sources-graphql.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/skills/github-skill-sources-graphql.e2e.test.ts
+@@ -14,6 +14,7 @@ import { SkillService } from "../../../src/skills/services/skill-service.js";
+ import { SkillSourceService } from "../../../src/skills/services/skill-source-service.js";
+ import { GitHubSkillSourceStore } from "../../../src/skills/stores/github-skill-source-store.js";
+ import { GitHubSkillRepository } from "../../../src/skills/installers/github-skill-repository.js";
++import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
+ // Load the actual gql template text without importing Nuxt's graphql-tag alias into server tests.
+ const documentSource = fs.readFileSync(new URL("../../../../autobyteus-web/graphql/skillSources.ts", import.meta.url), "utf8");
+ const templates = Object.fromEntries([...documentSource.matchAll(/export const (\w+) = gql`([\s\S]*?)`/g)]
+@@ -56,7 +57,7 @@ describe("GitHub skill sources through production GraphQL documents", () => {
+     process.env.CODEX_HOME = path.join(root, "codex-home");
+     appConfigProvider.resetForTests();
+     appConfigProvider.config.setCustomAppDataDir(data);
+-    SkillService.resetInstance(); SkillSourceService.resetInstance();
++    forgetProcessInstance(SkillService, SkillSourceService);
+     writeSkill(upstream, "api-writer");
+     revision = a; offline = false; requests = [];
+     vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+@@ -79,7 +80,7 @@ describe("GitHub skill sources through production GraphQL documents", () => {
+   });
+   afterEach(() => {
+     vi.restoreAllMocks(); vi.unstubAllGlobals();
+-    SkillSourceService.resetInstance(); SkillService.resetInstance(); appConfigProvider.resetForTests();
++    forgetProcessInstance(SkillSourceService, SkillService); appConfigProvider.resetForTests();
+     envKeys.forEach((key, i) => { if (env[i] === undefined) delete process.env[key]; else process.env[key] = env[i]; });
+     fs.rmSync(root, { recursive: true, force: true });
+   });
+@@ -114,7 +115,7 @@ describe("GitHub skill sources through production GraphQL documents", () => {
+     const reload = await exec(documents.RELOAD_SKILL_CATALOG);
+     expect(reload.reloadSkillCatalog.skillSources).toContainEqual(row);
+     expect(requests).toHaveLength(count); // Reload is local only.
+-    SkillSourceService.resetInstance(); SkillService.resetInstance(); // current-reader reconstruction, not process restart
++    forgetProcessInstance(SkillSourceService, SkillService); // current-reader reconstruction, not process restart
+     expect((await exec(documents.GET_SKILL_SOURCES)).skillSources).toContainEqual(row);
+     expect(fs.existsSync(path.join(data, "agents"))).toBe(false);
+   });
+@@ -166,7 +167,7 @@ describe("GitHub skill sources through production GraphQL documents", () => {
+     expect(result.errors?.[0]?.message).toContain("deletion denied");
+     expect((await exec(documents.GET_SKILL_SOURCES)).skillSources.find((s: Row) => s.github).github.status).toBe("REMOVING");
+     expect(await catalog()).toEqual([]);
+-    cleanup.mockRestore(); SkillSourceService.resetInstance(); SkillService.resetInstance();
++    cleanup.mockRestore(); forgetProcessInstance(SkillSourceService, SkillService);
+     await exec(documents.REMOVE_GITHUB_SKILL_SOURCE, { sourceId: row.sourceId });
+     expect((await exec(documents.GET_SKILL_SOURCES)).skillSources.filter((s: Row) => s.github)).toEqual([]);
+     expect(fs.existsSync(row.path)).toBe(false); expect(fs.existsSync(upstream)).toBe(true);
+diff --git a/autobyteus-server-ts/tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts b/autobyteus-server-ts/tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts
+index 60e0828ed4..ce359c5965 100644
+--- a/autobyteus-server-ts/tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts
+@@ -19,6 +19,7 @@ import { SkillSourceService } from "../../../src/skills/services/skill-source-se
+ import { SkillService } from "../../../src/skills/services/skill-service.js";
+ import { configureE2eStudioApplicationApiServices } from "../helpers/studio-application-api-services.js";
+ import { writeAgentOrg } from "../../fixtures/agent-org-skill-package.js";
++import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
+ 
+ /**
+  * D-19 one skill per name through the public GraphQL contract (REQ-022–024, AC-019–021, AR-013).
+@@ -107,15 +108,13 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
+     delete process.env["AUTOBYTEUS_SKILLS_PATHS"];
+     delete process.env["AUTOBYTEUS_AGENT_PACKAGE_ROOTS"];
+     appConfigProvider.config.setCustomAppDataDir(dataDir);
+-    SkillService.resetInstance();
+-    SkillSourceService.resetInstance();
++    forgetProcessInstance(SkillService, SkillSourceService);
+     vi.spyOn(console, "info").mockImplementation(() => undefined);
+   });
+ 
+   afterEach(async () => {
+     vi.restoreAllMocks();
+-    SkillService.resetInstance();
+-    SkillSourceService.resetInstance();
++    forgetProcessInstance(SkillService, SkillSourceService);
+     for (const [key, value] of inheritedEnv) {
+       if (value === undefined) delete process.env[key];
+       else process.env[key] = value;
+diff --git a/autobyteus-server-ts/tests/e2e/skills/skills-graphql.e2e.test.ts b/autobyteus-server-ts/tests/e2e/skills/skills-graphql.e2e.test.ts
+index c6381133ac..eec281ef2b 100644
+--- a/autobyteus-server-ts/tests/e2e/skills/skills-graphql.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/skills/skills-graphql.e2e.test.ts
+@@ -9,6 +9,7 @@ import { buildGraphqlSchema } from "../../../src/api/graphql/schema.js";
+ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+ import { SkillSourceService } from "../../../src/skills/services/skill-source-service.js";
+ import { SkillService } from "../../../src/skills/services/skill-service.js";
++import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
+ 
+ describe("Skills GraphQL e2e", () => {
+   let schema: GraphQLSchema;
+@@ -28,13 +29,11 @@ describe("Skills GraphQL e2e", () => {
+     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "autobyteus-skill-graphql-"));
+     fs.mkdirSync(path.join(tempDir, "skills"), { recursive: true });
+     appConfigProvider.config.setCustomAppDataDir(tempDir);
+-    SkillService.resetInstance();
+-    SkillSourceService.resetInstance();
++    forgetProcessInstance(SkillService, SkillSourceService);
+   });
+ 
+   afterEach(() => {
+-    SkillSourceService.resetInstance();
+-    SkillService.resetInstance();
++    forgetProcessInstance(SkillSourceService, SkillService);
+     fs.rmSync(tempDir, { recursive: true, force: true });
+   });
+ 
+diff --git a/autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts b/autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts
+index 0f333f7657..02be2e674b 100644
+--- a/autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts
+@@ -19,6 +19,7 @@ import { AUTO_UPDATE_SETTING_KEYS, UPDATE_CHECK_INTERVAL_SETTING_KEYS, UPDATE_CH
+ import { FIRST_TICK_DELAY_MS, TICK_INTERVAL_MS } from "../../../src/update-notifications/services/update-check-scheduler.js";
+ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+ import { headReadRepository, headReadResponse } from "../helpers/github-head-read-stub.js";
++import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
+ 
+ // Update notifications and automatic updates at the real server/wire boundary (settings-update-notifications, revised
+ // for update-checks-and-auto-updates SR-005): the Studio HTTP/GraphQL server and its `/ws/update-notifications` feed,
+@@ -159,9 +160,7 @@ describe("Update notifications and automatic updates at the real server boundary
+     for (const socket of sockets.splice(0)) socket.terminate();
+     await app?.close();
+     app = undefined;
+-    for (const owner of [SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) {
+-      owner.resetInstance();
+-    }
++    forgetProcessInstance(SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService);
+     setGitHubRateLimitGateForTests(null);
+     for (const key of SETTING_KEYS) delete process.env[key]; // a new process reads its settings from the data root only
+     await startServer();
+@@ -242,9 +241,7 @@ describe("Update notifications and automatic updates at the real server boundary
+     vi.useRealTimers();
+     vi.unstubAllGlobals();
+     setGitHubRateLimitGateForTests(null);
+-    for (const owner of [SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) {
+-      owner.resetInstance();
+-    }
++    forgetProcessInstance(SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService);
+     appConfigProvider.resetForTests();
+     for (const [key, value] of savedEnv) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
+     const dir = process.env.UPDATE_NOTIFICATIONS_E2E_EVIDENCE_DIR;
+diff --git a/autobyteus-server-ts/tests/helpers/forget-process-instance.ts b/autobyteus-server-ts/tests/helpers/forget-process-instance.ts
+new file mode 100644
+index 0000000000..ed7e2454c6
+--- /dev/null
++++ b/autobyteus-server-ts/tests/helpers/forget-process-instance.ts
+@@ -0,0 +1,10 @@
++/**
++ * Drops the one instance a service keeps per process, so its next `getInstance()` builds a new one, as in a new
++ * process. Production never does this, so the services have no method for it.
++ */
++export const forgetProcessInstance = (...owners: readonly object[]): void => {
++  for (const owner of owners) {
++    if (!("instance" in owner)) throw new Error("This service keeps no process instance under the name 'instance'.");
++    owner.instance = null;
++  }
++};
+diff --git a/autobyteus-server-ts/tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts b/autobyteus-server-ts/tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts
+index a4dc393797..06abd2a964 100644
+--- a/autobyteus-server-ts/tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts
+@@ -88,8 +88,6 @@ const packageRegistrySnapshot = (builtInRoot: string) => ({
+       bundledSourceRootPath: null,
+     },
+   ],
+-  diagnostics: [],
+-  refreshedAt: "2026-08-27T12:00:00.000Z",
+ });
+ 
+ const seedBriefRecords = (
+diff --git a/autobyteus-server-ts/tests/integration/application-backend/brief-studio-imported-package.integration.test.ts b/autobyteus-server-ts/tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
+index d42c625366..56d00badfe 100644
+--- a/autobyteus-server-ts/tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
+@@ -419,7 +419,6 @@ describe("Brief Studio imported package integration", () => {
+   let dispatchService: ApplicationExecutionEventDispatchService;
+   let bindingStore: ApplicationRunBindingStore;
+   let lookupStore: ApplicationRunLookupStore;
+-  let latestBinding: ApplicationAgentBinding | ApplicationAgentTeamBinding | null;
+   let latestTeamRunId: string | null;
+   let executionContextByRouteKey: Map<string, ApplicationExecutionContext>;
+   let memberRunIdByRouteKey: Map<string, string>;
+@@ -469,8 +468,6 @@ describe("Brief Studio imported package integration", () => {
+               bundledSourceRootPath: null,
+             },
+           ],
+-          diagnostics: [],
+-          refreshedAt: new Date().toISOString(),
+         }),
+         findPackageRecord: async () => null,
+       },
+@@ -505,7 +502,6 @@ describe("Brief Studio imported package integration", () => {
+     });
+ 
+     startupGate = new ApplicationOrchestrationStartupGate();
+-    latestBinding = null;
+     latestTeamRunId = null;
+     executionContextByRouteKey = new Map();
+     memberRunIdByRouteKey = new Map();
+diff --git a/autobyteus-server-ts/tests/integration/application-orchestration/application-replacement-stop.integration.test.ts b/autobyteus-server-ts/tests/integration/application-orchestration/application-replacement-stop.integration.test.ts
+index 2969565eed..1fd8dc3933 100644
+--- a/autobyteus-server-ts/tests/integration/application-orchestration/application-replacement-stop.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/application-orchestration/application-replacement-stop.integration.test.ts
+@@ -67,7 +67,7 @@ const packageFile = async (version: string, damage?: (applicationRoot: string) =
+   return file;
+ };
+ const install = (file: string, replace: boolean) => getStudioApplicationPackageCommands()
+-  .importApplicationPackage({ sourceKind: "LOCAL_PATH", source: file, acceptUncheckedFile: true, replace });
++  .importApplicationPackage({ source: file, acceptUncheckedFile: true, replace });
+ /** The applications the node says the user stopped (what the windows close their pages by). */
+ const stoppedApplicationIds = (): readonly string[] => {
+   let ids: readonly string[] = [];
+diff --git a/autobyteus-server-ts/tests/integration/mcp-server-management/mcp-config-service.integration.test.ts b/autobyteus-server-ts/tests/integration/mcp-server-management/mcp-config-service.integration.test.ts
+index 57abf4a1a4..7f1e84454a 100644
+--- a/autobyteus-server-ts/tests/integration/mcp-server-management/mcp-config-service.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/mcp-server-management/mcp-config-service.integration.test.ts
+@@ -10,6 +10,7 @@ import { defaultToolRegistry } from "autobyteus-ts/tools/registry/tool-registry.
+ import { McpServerPersistenceProvider } from "../../../src/mcp-server-management/providers/persistence-provider.js";
+ import { McpConfigService } from "../../../src/mcp-server-management/services/mcp-config-service.js";
+ import type { StdioMcpServerDraft } from "../../../src/mcp-server-management/domain/mcp-server-draft.js";
++import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
+ 
+ /** A stdio server draft with plain values only. */
+ const stdioDraft = (serverId: string, args: string[], toolNamePrefix: string | null, env: Record<string, string> = {}): StdioMcpServerDraft => ({
+@@ -50,7 +51,7 @@ const getGoogleSlidesEnv = () => {
+ };
+ 
+ const resetSingletons = () => {
+-  McpConfigService.resetInstance();
++  forgetProcessInstance(McpConfigService);
+   (CoreMcpConfigService as any).instance = undefined;
+   (McpToolRegistrar as any).instance = undefined;
+   (McpServerInstanceManager as any).instance = undefined;
+diff --git a/autobyteus-server-ts/tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts b/autobyteus-server-ts/tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts
+index ae6d9e55b4..d83eed7e24 100644
+--- a/autobyteus-server-ts/tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts
+@@ -32,6 +32,7 @@ import { McpServerInstanceManager } from "autobyteus-ts/tools/mcp/server-instanc
+ import { McpTransportType, StdioMcpServerConfig, type BaseMcpConfig } from "autobyteus-ts/tools/mcp/types.js";
+ import { defaultToolRegistry } from "autobyteus-ts/tools/registry/tool-registry.js";
+ import { startHttpTestServer, type HttpTestServer } from "../../../../autobyteus-ts/tests/integration/tools/mcp/mcp-test-server-launcher.js";
++import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
+ 
+ const appData = vi.hoisted(() => ({ dir: "" }));
+ 
+@@ -50,7 +51,7 @@ import { SecretVaultRepository } from "../../../src/secret-management/persistenc
+ import { SecretManagementMcpSecretResolver } from "../../../src/secret-management/resolution/mcp-secret-resolver.js";
+ import { createVaultOwners, type VaultOwners } from "../../../src/secret-management/vault-owners.js";
+ import type { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
+-import type { DraftValue, McpServerDraft, StdioMcpServerDraft, StreamableHttpMcpServerDraft } from "../../../src/mcp-server-management/domain/mcp-server-draft.js";
++import type { DraftValue, StdioMcpServerDraft, StreamableHttpMcpServerDraft } from "../../../src/mcp-server-management/domain/mcp-server-draft.js";
+ import { MCP_GATEWAY_EXECUTION_SCOPE_ID } from "../../../src/mcp-gateway/mcp-gateway-scope.js";
+ import { McpGatewayToolExecutor } from "../../../src/mcp-gateway/mcp-gateway-tool-executor.js";
+ import { CachedMcpServerConfigProvider } from "../../../src/mcp-server-management/providers/cached-provider.js";
+@@ -95,7 +96,7 @@ const httpDraft = (serverId: string, url: string, headers: Array<[string, DraftV
+ });
+ 
+ const resetSingletons = () => {
+-  McpConfigService.resetInstance();
++  forgetProcessInstance(McpConfigService);
+   (CoreMcpConfigService as unknown as { instance?: unknown }).instance = undefined;
+   (McpToolRegistrar as unknown as { instance?: unknown }).instance = undefined;
+   (McpServerInstanceManager as unknown as { instance?: unknown }).instance = undefined;
+@@ -320,7 +321,7 @@ describe("MCP server secrets in the vault", () => {
+     const notOpen = () => { throw new SecretVaultError("VAULT_UNAVAILABLE", true, "SECRET_VAULT_UNAVAILABLE"); };
+ 
+     for (const management of [() => locked, notOpen]) {
+-      McpConfigService.resetInstance();
++      forgetProcessInstance(McpConfigService);
+       const views = await new McpConfigService(new McpServerSecretFields(management)).listMcpServerViews();
+       expect([...views[0]!.states]).toEqual([["env:API_KEY", "VAULT_UNAVAILABLE"], ["env:LOG_LEVEL", "PLAIN"]]);
+     }
+@@ -336,7 +337,7 @@ describe("MCP server secrets in the vault", () => {
+         remote: { url: httpServer.url, token: "test-dummy-header-secret", headers: { "X-Toolsets": "repos" } },
+       },
+     }));
+-    McpConfigService.resetInstance();
++    forgetProcessInstance(McpConfigService);
+     service = new McpConfigService(new McpServerSecretFields(() => vault));
+     const plainFile = await storedFile();
+ 
+diff --git a/autobyteus-server-ts/tests/integration/services/user-files/media-storage-service.integration.test.ts b/autobyteus-server-ts/tests/integration/services/user-files/media-storage-service.integration.test.ts
+index fb2f739fb4..7ed7c85246 100644
+--- a/autobyteus-server-ts/tests/integration/services/user-files/media-storage-service.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/services/user-files/media-storage-service.integration.test.ts
+@@ -25,11 +25,7 @@ describe("MediaStorageService integration", () => {
+   beforeEach(() => {
+     tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "media-storage-"));
+     downloadFileFromUrlMock.mockReset();
+-    const config = {
+-      getAppDataDir: () => tempRoot,
+-      getBaseUrl: () => "http://testserver:8000",
+-    };
+-    service = new MediaStorageService(config);
++    service = new MediaStorageService({ getAppDataDir: () => tempRoot });
+   });
+ 
+   afterEach(() => {
+diff --git a/autobyteus-server-ts/tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts b/autobyteus-server-ts/tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts
+index 440bd87a5d..17f16b497e 100644
+--- a/autobyteus-server-ts/tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts
+@@ -1,4 +1,4 @@
+-import { mkdirSync } from "node:fs";
++import { existsSync, mkdirSync } from "node:fs";
+ import fs from "node:fs/promises";
+ import os from "node:os";
+ import path from "node:path";
+@@ -35,6 +35,7 @@ import { McpConfigService } from "../../../src/mcp-server-management/services/mc
+ import type { McpServerSecretFields } from "../../../src/mcp-server-management/services/mcp-server-secret-fields.js";
+ import { createStoppableAgentRun } from "../../helpers/stoppable-agent-run.js";
+ import { runTracked } from "../../helpers/tracked-skill-run.js";
++import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
+ 
+ /** The MCP config file, in memory: only the McpConfigService cases below use it (AC-006). */
+ const mcpConfigs = vi.hoisted(() => ({
+@@ -86,7 +87,6 @@ const createWorld = async (options: Readonly<{
+     definitionChanges: signal,
+     configuredMcpTools: options.configuredMcpTools ?? NO_CONFIGURED_MCP_TOOL_CHANGES,
+     extensionAgentKits: options.extensionAgentKits ?? NO_EXTENSION_AGENT_KITS,
+-    seenToolNamesRetryDelaysMs: [20],
+   });
+   closers.push(() => updates.close());
+   const save = async (definitionId: string, toolNames: string[]) => {
+@@ -480,6 +480,49 @@ describe("ToolListUpdateService", () => {
+     await world.save("def", ["alpha", "beta"]);
+     expect(runtime.applyCalls).toBe(1);
+   });
++
++  it("tries a record again while its memory folder is missing, after 1, 5, 15 and 60 s, and stops once the run is released", async () => {
++    const world = await createWorld();
++    world.definitions.set("def", ["alpha"]);
++    const memoryDir = path.join(world.root, "memory", "run-late-folder");
++    const agent = createAgentRun({
++      runId: "run-late-folder", definitionId: "def", memoryDir, inputPreface: world.service,
++      runtime: createRuntime(["alpha"], "immediate"),
++    });
++    await fs.rm(memoryDir, { recursive: true }); // the runtime creates it with its first trace
++    /** Lets the real file system finish while the clock stands still (`vi.waitFor` would move it). */
++    const until = async (done: () => boolean) => {
++      for (let reads = 0; reads < 2_000 && !done(); reads += 1) await fs.stat(world.root);
++      expect(done()).toBe(true);
++    };
++    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
++    try {
++      world.service.runPublished(agent.run, "new");
++      for (const delayMs of [1_000, 5_000, 15_000, 60_000]) {
++        await until(() => vi.getTimerCount() === 1);
++        vi.advanceTimersByTime(delayMs - 1);
++        expect(vi.getTimerCount()).toBe(1);
++        vi.advanceTimersByTime(1);
++        expect(vi.getTimerCount()).toBe(0);
++      }
++      await until(() => vi.getTimerCount() === 1);
++      expect(existsSync(memoryDir)).toBe(false); // never created by the subsystem
++
++      mkdirSync(memoryDir);
++      vi.advanceTimersByTime(60_000); // the last delay repeats
++      await until(() => existsSync(path.join(memoryDir, SEEN_TOOL_NAMES_FILE_NAME)));
++      expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha"]);
++
++      await fs.rm(memoryDir, { recursive: true });
++      await world.save("def", ["alpha", "beta"]);
++      await agent.send("Use beta now."); // delivered with a notice: a new record, and no folder for it
++      await until(() => vi.getTimerCount() === 1);
++      world.service.runReleased(agent.run);
++      expect(vi.getTimerCount()).toBe(0);
++    } finally {
++      vi.useRealTimers();
++    }
++  });
+ });
+ 
+ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot", () => {
+@@ -829,7 +872,7 @@ describe("McpConfigService to running agents: a server disabled or deleted (auto
+       statesOf: async () => new Map(),
+       referencesOf: () => [],
+     } as unknown as McpServerSecretFields;
+-    McpConfigService.resetInstance();
++    forgetProcessInstance(McpConfigService);
+     const mcp = new McpConfigService(secretFields);
+     const world = await createWorld({ configuredMcpTools: mcp.toolChanges });
+     world.definitions.set("def", ["alpha", DROPLET]);
+diff --git a/autobyteus-server-ts/tests/unit/api/graphql/types/app-catalog/application-packages-resolver.test.ts b/autobyteus-server-ts/tests/unit/api/graphql/types/app-catalog/application-packages-resolver.test.ts
+index 35279eb130..aa709961b7 100644
+--- a/autobyteus-server-ts/tests/unit/api/graphql/types/app-catalog/application-packages-resolver.test.ts
++++ b/autobyteus-server-ts/tests/unit/api/graphql/types/app-catalog/application-packages-resolver.test.ts
+@@ -27,14 +27,14 @@ describe("ApplicationPackageResolver", () => {
+     await expect(resolver.applicationPackages()).resolves.toEqual([]);
+     await expect(resolver.importApplicationPackage({ sourceKind: "LOCAL_PATH", source: " /x " } as never)).resolves.toEqual([]);
+     // Missing answers mean "no".
+-    expect(commands.importApplicationPackage).toHaveBeenCalledWith({ sourceKind: "LOCAL_PATH", source: " /x ", acceptUncheckedFile: false, replace: false });
++    expect(commands.importApplicationPackage).toHaveBeenCalledWith({ source: " /x ", acceptUncheckedFile: false, replace: false });
+     await expect(resolver.reloadApplicationPackage("p")).resolves.toEqual([]);
+     await expect(resolver.removeApplicationPackage("p")).resolves.toEqual([]);
+   });
+ 
+   it("passes the owner's two answers about a package file to the command service", async () => {
+     await new ApplicationPackageResolver().importApplicationPackage({ sourceKind: "LOCAL_PATH", source: "/a.tar.gz", acceptUncheckedFile: true, replace: true } as never);
+-    expect(commands.importApplicationPackage).toHaveBeenCalledWith({ sourceKind: "LOCAL_PATH", source: "/a.tar.gz", acceptUncheckedFile: true, replace: true });
++    expect(commands.importApplicationPackage).toHaveBeenCalledWith({ source: "/a.tar.gz", acceptUncheckedFile: true, replace: true });
+   });
+ 
+   it("answers a refusal with its code, and with the application only where the refusal names one", async () => {
+diff --git a/autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts b/autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+index 656e7895cb..25eb618841 100644
+--- a/autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts
++++ b/autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+@@ -13,6 +13,7 @@ import { SkillService } from "../../../../../src/skills/services/skill-service.j
+ import { UpdateNotificationService } from "../../../../../src/update-notifications/services/update-notification-service.js";
+ import { UpdateChecksCapabilityService } from "../../../../../src/update-notifications/services/update-checks-capability-service.js";
+ import { UpdateAutomationSettingsService } from "../../../../../src/update-notifications/services/update-automation-settings-service.js";
++import { forgetProcessInstance } from "../../../../helpers/forget-process-instance.js";
+ 
+ // The renderer's actual documents (gql template text, fragments inlined), run against the real
+ // schema, resolver and notification service over a test-owned app data directory.
+@@ -48,10 +49,7 @@ describe("Update notifications through the renderer's GraphQL documents", () =>
+     fs.writeFileSync(path.join(data, ".env"), "");
+     appConfigProvider.resetForTests();
+     appConfigProvider.config.setCustomAppDataDir(data);
+-    for (const owner of [SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService,
+-      UpdateAutomationSettingsService]) {
+-      owner.resetInstance();
+-    }
++    forgetProcessInstance(SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService);
+     vi.spyOn(AgentPackageService, "getInstance").mockReturnValue(new AgentPackageService());
+     const installDir = path.join(data, "agent-packages", "managed", "acme__agents");
+     fs.mkdirSync(path.join(data, "agent-packages"), { recursive: true });
+diff --git a/autobyteus-server-ts/tests/unit/application-bundles/application-bundle-service-unavailable.test.ts b/autobyteus-server-ts/tests/unit/application-bundles/application-bundle-service-unavailable.test.ts
+index 90d10d4d0f..2a5dd31b94 100644
+--- a/autobyteus-server-ts/tests/unit/application-bundles/application-bundle-service-unavailable.test.ts
++++ b/autobyteus-server-ts/tests/unit/application-bundles/application-bundle-service-unavailable.test.ts
+@@ -46,7 +46,7 @@ const listingRecord: ApplicationPackageRecord = {
+ 
+ const buildService = (entries: ApplicationPackageRegistryEntry[], diagnostics: ApplicationCatalogDiagnostic[]) => {
+   const findPackageRecord = vi.fn(async (packageId: string) => (packageId === listingRecord.packageId ? listingRecord : null));
+-  const getRegistrySnapshot = vi.fn(async () => ({ packages: entries, diagnostics: [], refreshedAt: "2026-12-13T00:00:00.000Z" }));
++  const getRegistrySnapshot = vi.fn(async () => ({ packages: entries }));
+   const service = new ApplicationBundleService({
+     provider: {
+       getCatalogSnapshot: async () => ({ applications: [], diagnostics, refreshedAt: "2026-12-13T00:00:00.000Z" }),
+diff --git a/autobyteus-server-ts/tests/unit/application-bundles/file-application-bundle-provider.test.ts b/autobyteus-server-ts/tests/unit/application-bundles/file-application-bundle-provider.test.ts
+index 9b82390bc7..8baf30c63c 100644
+--- a/autobyteus-server-ts/tests/unit/application-bundles/file-application-bundle-provider.test.ts
++++ b/autobyteus-server-ts/tests/unit/application-bundles/file-application-bundle-provider.test.ts
+@@ -91,8 +91,6 @@ describe("FileApplicationBundleProvider", () => {
+     return {
+       getCatalogSnapshot: () => provider.getCatalogSnapshot({
+         packages: packageEntries,
+-        diagnostics: [],
+-        refreshedAt: new Date().toISOString(),
+       }),
+       validatePackageRoot: provider.validatePackageRoot.bind(provider),
+       buildApplicationOwnedAgentSources: provider.buildApplicationOwnedAgentSources.bind(provider),
+diff --git a/autobyteus-server-ts/tests/unit/application-packages/application-listing-entry.test.ts b/autobyteus-server-ts/tests/unit/application-packages/application-listing-entry.test.ts
+index 2ab9be2191..edf0ec4f5d 100644
+--- a/autobyteus-server-ts/tests/unit/application-packages/application-listing-entry.test.ts
++++ b/autobyteus-server-ts/tests/unit/application-packages/application-listing-entry.test.ts
+@@ -1,6 +1,6 @@
+ import { createHash, createPublicKey } from "node:crypto";
+-import { describe, expect, it } from "vitest";
+-import { APPLICATION_LISTING_ICON_MAX_LENGTH, ApplicationListingEntryError, applicationIdOf, isRunnableHere, readApplicationListingEntry, runnabilityHere } from "../../../src/application-packages/listing/application-listing-entry.js";
++import { afterEach, describe, expect, it, vi } from "vitest";
++import { APPLICATION_LISTING_ICON_MAX_LENGTH, ApplicationListingEntryError, applicationIdOf, readApplicationListingEntry, runnabilityHere } from "../../../src/application-packages/listing/application-listing-entry.js";
+ import { readApplicationListingSource, APPLICATIONS_LISTING_URL, APPLICATIONS_LISTING_PUBLIC_KEY_PEM } from "../../../src/application-packages/listing/application-listing-source.js";
+ import { EXTENSIONS_CATALOG_PUBLIC_KEY_PEM } from "../../../src/extensions/catalog/extension-catalog-source.js";
+ import { TEST_ICON } from "../../helpers/application-listing-publisher.js";
+@@ -28,7 +28,7 @@ describe("readApplicationListingEntry (design-spec C-1)", () => {
+     for (const minimumAutoByteus of ["9.9.9", "1.5.16-beta.9"]) {
+       const read = readApplicationListingEntry(entry({ minimumAutoByteus }));
+       expect(read.minimumAutoByteus).toBe(minimumAutoByteus);
+-      expect(isRunnableHere(read)).toBe(true);
++      expect(runnabilityHere(read)).toBe("RUNNABLE");
+     }
+     for (const minimumAutoByteus of [undefined, null, 1, {}, "9.9", " 9.9.9", "9.9.9-", "9.9.9+1"]) {
+       expect(readApplicationListingEntry(entry({ minimumAutoByteus })).minimumAutoByteus).toBeNull();
+@@ -77,32 +77,36 @@ describe("runnabilityHere (AC-020)", () => {
+     [{ manifestVersion: "4", backendDefinitionContractVersion: "x" }, "NEEDS_NEWER_AUTOBYTEUS"],
+     [{ manifestVersion: "05" }, "NEEDS_NEWER_AUTOBYTEUS"],
+   ] as const)("classifies %o", (requires, expected) => {
+-    const read = readApplicationListingEntry(entry({ requires }));
+-    expect(runnabilityHere(read)).toBe(expected);
+-    expect(isRunnableHere(read)).toBe(expected === "RUNNABLE");
++    expect(runnabilityHere(readApplicationListingEntry(entry({ requires })))).toBe(expected);
+   });
+-});
+ 
+-describe("isRunnableHere (REQ-003, REQ-009)", () => {
+-  it("runs an entry whose every requirement is a supported one, including one that requires nothing", () => {
+-    expect(isRunnableHere(readApplicationListingEntry(entry()))).toBe(true);
+-    expect(isRunnableHere(readApplicationListingEntry(entry({ requires: {} })))).toBe(true);
++  it("runs an entry whose every requirement is a supported one (REQ-003, REQ-009), including one that requires nothing", () => {
++    expect(runnabilityHere(readApplicationListingEntry(entry()))).toBe("RUNNABLE");
++    expect(runnabilityHere(readApplicationListingEntry(entry({ requires: {} })))).toBe("RUNNABLE");
+   });
+ 
+   it("needs a newer AutoByteus for an unsupported value or for a key it does not know", () => {
+-    expect(isRunnableHere(readApplicationListingEntry(entry({ requires: { manifestVersion: "6", frontendSdkContractVersion: "7", backendDefinitionContractVersion: "7" } })))).toBe(false);
+-    expect(isRunnableHere(readApplicationListingEntry(entry({ requires: { manifestVersion: "5", license: "1" } })))).toBe(false);
+-    expect(isRunnableHere(readApplicationListingEntry(entry({ requires: { constructor: "x" } })))).toBe(false);
++    expect(runnabilityHere(readApplicationListingEntry(entry({ requires: { manifestVersion: "6", frontendSdkContractVersion: "7", backendDefinitionContractVersion: "7" } })))).toBe("NEEDS_NEWER_AUTOBYTEUS");
++    expect(runnabilityHere(readApplicationListingEntry(entry({ requires: { manifestVersion: "5", license: "1" } })))).toBe("NEEDS_NEWER_AUTOBYTEUS");
++    expect(runnabilityHere(readApplicationListingEntry(entry({ requires: { constructor: "x" } })))).toBe("NEEDS_NEWER_AUTOBYTEUS");
+   });
+ });
+ 
+ describe("the listing's source (REQ-002, REQ-013, AC-012)", () => {
++  const setDeveloperListing = (url: string | undefined, publicKey: string | undefined) => {
++    vi.stubEnv("AUTOBYTEUS_APPLICATIONS_LISTING_URL", url);
++    vi.stubEnv("AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY", publicKey);
++  };
++  afterEach(() => { vi.unstubAllEnvs(); });
++
+   it("is the fixed release of AutoByteus/autobyteus-applications with the built-in key, unless a developer's listing is set", () => {
+     expect(APPLICATIONS_LISTING_URL).toBe("https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json");
+-    expect(readApplicationListingSource({})).toEqual({ url: APPLICATIONS_LISTING_URL, publicKeyPem: APPLICATIONS_LISTING_PUBLIC_KEY_PEM });
+-    expect(readApplicationListingSource({ AUTOBYTEUS_APPLICATIONS_LISTING_URL: " https://dev/l.json ", AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY: "PEM" }))
+-      .toEqual({ url: "https://dev/l.json", publicKeyPem: "PEM" });
+-    expect(readApplicationListingSource({ AUTOBYTEUS_APPLICATIONS_LISTING_URL: "https://dev/l.json" }).publicKeyPem).toBe(APPLICATIONS_LISTING_PUBLIC_KEY_PEM);
++    setDeveloperListing(undefined, undefined);
++    expect(readApplicationListingSource()).toEqual({ url: APPLICATIONS_LISTING_URL, publicKeyPem: APPLICATIONS_LISTING_PUBLIC_KEY_PEM });
++    setDeveloperListing(" https://dev/l.json ", "PEM");
++    expect(readApplicationListingSource()).toEqual({ url: "https://dev/l.json", publicKeyPem: "PEM" });
++    setDeveloperListing("https://dev/l.json", undefined);
++    expect(readApplicationListingSource().publicKeyPem).toBe(APPLICATIONS_LISTING_PUBLIC_KEY_PEM);
+   });
+ 
+   it("has the listing's public key built in: Ed25519, the key of AutoByteus/autobyteus-applications, not the Extensions' one", () => {
+diff --git a/autobyteus-server-ts/tests/unit/application-packages/application-package-archive-installer.test.ts b/autobyteus-server-ts/tests/unit/application-packages/application-package-archive-installer.test.ts
+index e02105b762..d14f89484c 100644
+--- a/autobyteus-server-ts/tests/unit/application-packages/application-package-archive-installer.test.ts
++++ b/autobyteus-server-ts/tests/unit/application-packages/application-package-archive-installer.test.ts
+@@ -115,7 +115,8 @@ describe("the folder it owns", () => {
+     const root = installer.rootOfFile("todo");
+     await writeTree(root, "old");
+     const staged = await installer.stageFile((await packTestApplication("todo", { version: "2.0.0" })).bytes);
+-    expect(await installer.moveToPending(staged, root)).toBe(`${root}.new`);
++    await installer.moveToPending(staged, root);
++    expect(await fs.readdir(path.dirname(root))).toEqual(["todo", "todo.new"]);
+     const swapped = await installer.swapIn(root);
+     expect(swapped).toEqual({ hadPrevious: true });
+     expect(await fs.readFile(path.join(root, "applications", "todo", "version.txt"), "utf8")).toBe("2.0.0");
+diff --git a/autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts b/autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts
+index bf274e254e..f94605ef41 100644
+--- a/autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts
++++ b/autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts
+@@ -35,7 +35,6 @@ const buildService = (fetchUrl: typeof fetch = async () => new Response("no", {
+   const upsert = (record: ApplicationPackageRecord) => {
+     const existing = records.get(record.packageId);
+     records.set(record.packageId, existing ? { ...record, createdAt: existing.createdAt } : record);
+-    return record;
+   };
+   const registry = {
+     findPackageRecord: vi.fn(async (packageId: string) => records.get(packageId) ?? null),
+@@ -88,7 +87,7 @@ const fileAt = async (bytes: Buffer, name: string) => {
+   return file;
+ };
+ const importPath = (service: ApplicationPackageCommandService, source: string, answers: { acceptUncheckedFile?: boolean; replace?: boolean } = {}) =>
+-  service.importApplicationPackage({ sourceKind: "LOCAL_PATH", source, ...answers });
++  service.importApplicationPackage({ source, ...answers });
+ /** The owner has agreed to the unchecked file; `replace` when they also agreed to replace. */
+ const installFile = async (service: ApplicationPackageCommandService, bytes: Buffer, name: string, replace = false) =>
+   importPath(service, await fileAt(bytes, name), { acceptUncheckedFile: true, replace });
+diff --git a/autobyteus-server-ts/tests/unit/application-packages/application-package-command-service.test.ts b/autobyteus-server-ts/tests/unit/application-packages/application-package-command-service.test.ts
+index 07e92c3e61..73ef7d2ccf 100644
+--- a/autobyteus-server-ts/tests/unit/application-packages/application-package-command-service.test.ts
++++ b/autobyteus-server-ts/tests/unit/application-packages/application-package-command-service.test.ts
+@@ -50,10 +50,7 @@ describe("ApplicationPackageCommandService catalog-transition boundary", () => {
+       catalogTransition,
+     } as never);
+ 
+-    await expect(service.importApplicationPackage({
+-      sourceKind: "LOCAL_PATH",
+-      source: root,
+-    })).rejects.toThrow("stage failed");
++    await expect(service.importApplicationPackage({ source: root })).rejects.toThrow("stage failed");
+     expect(order).toEqual([
+       "provider.validate",
+       "transition.begin",
+@@ -108,6 +105,7 @@ describe("ApplicationPackageCommandService catalog-transition boundary", () => {
+       registry,
+       provider: {} as never,
+       catalogTransition,
++      definitionChanges: { notifyChanged: vi.fn() },
+     } as never);
+ 
+     await expect(service.removeApplicationPackage(target.packageId)).resolves.toEqual([]);
+@@ -213,7 +211,7 @@ describe("ApplicationPackageCommandService catalog-transition boundary", () => {
+       definitionChanges: { notifyChanged },
+     } as never);
+ 
+-    await service.importApplicationPackage({ sourceKind: "LOCAL_PATH", source: root });
++    await service.importApplicationPackage({ source: root });
+     await service.reloadApplicationPackage("local:pkg");
+     await service.removeApplicationPackage("local:pkg");
+     expect(notifyChanged).toHaveBeenCalledTimes(3);
+diff --git a/autobyteus-server-ts/tests/unit/application-packages/application-package-registry-store.test.ts b/autobyteus-server-ts/tests/unit/application-packages/application-package-registry-store.test.ts
+index 2deb170af4..345eb476e1 100644
+--- a/autobyteus-server-ts/tests/unit/application-packages/application-package-registry-store.test.ts
++++ b/autobyteus-server-ts/tests/unit/application-packages/application-package-registry-store.test.ts
+@@ -23,18 +23,19 @@ describe("ApplicationPackageRegistryStore (design-spec C-3)", () => {
+   const readRows = async () => JSON.parse(await fs.readFile(store.getRegistryPath(), "utf8")) as Record<string, unknown>[];
+ 
+   it("persists a folder, a listing and a file record with their contract fields only", async () => {
+-    const local = await store.upsertLinkedLocalPackageRecord("/tmp/local-application-package");
+-    expect(local.packageId).toBe(`application-local:${encodeURIComponent("/tmp/local-application-package")}`);
+-    const listed = await store.upsertListingPackageRecord({
++    await store.upsertLinkedLocalPackageRecord("/tmp/local-application-package");
++    await store.upsertListingPackageRecord({
+       listingId: "autobyteus/lead-radar", rootPath: path.join(dataDir, "application-packages/listing/autobyteus/lead-radar"),
+       name: "Lead Radar", version: "1.0.0",
+     });
+-    expect(listed).toMatchObject({ packageId: "application-listing:autobyteus/lead-radar", sourceKind: "LISTING", listingId: "autobyteus/lead-radar", name: "Lead Radar", version: "1.0.0" });
+-    const filed = await store.upsertFilePackageRecord({ applicationId: "todo", rootPath: path.join(dataDir, "application-packages/file/todo"), fileName: "todo-0.3.0.tar.gz" });
+-    expect(filed).toMatchObject({ packageId: "application-file:todo", sourceKind: "FILE", fileName: "todo-0.3.0.tar.gz" });
++    await store.upsertFilePackageRecord({ applicationId: "todo", rootPath: path.join(dataDir, "application-packages/file/todo"), fileName: "todo-0.3.0.tar.gz" });
+ 
+     const rows = await readRows();
+-    expect(rows).toHaveLength(3);
++    expect(rows).toEqual([
++      expect.objectContaining({ packageId: `application-local:${encodeURIComponent("/tmp/local-application-package")}`, sourceKind: "LOCAL_PATH" }),
++      expect.objectContaining({ packageId: "application-listing:autobyteus/lead-radar", sourceKind: "LISTING", listingId: "autobyteus/lead-radar", name: "Lead Radar", version: "1.0.0" }),
++      expect.objectContaining({ packageId: "application-file:todo", sourceKind: "FILE", fileName: "todo-0.3.0.tar.gz" }),
++    ]);
+     expect(Object.keys(rows.find((row) => row.sourceKind === "LOCAL_PATH")!).sort())
+       .toEqual(["createdAt", "packageId", "rootPath", "sourceKind", "updatedAt"]);
+     expect(Object.keys(rows.find((row) => row.sourceKind === "LISTING")!).sort())
+@@ -45,21 +46,21 @@ describe("ApplicationPackageRegistryStore (design-spec C-3)", () => {
+ 
+   it("updates a listing record in place: same package ID, new version, first creation date kept", async () => {
+     const rootPath = path.join(dataDir, "application-packages/listing/acme/todo");
+-    const first = await store.upsertListingPackageRecord({ listingId: "acme/todo", rootPath, name: "Todo", version: "1.0.0" });
+-    const second = await store.upsertListingPackageRecord({ listingId: "acme/todo", rootPath, name: "Todo", version: "1.1.0" });
+-    expect(second.packageId).toBe(first.packageId);
+-    expect(second.createdAt).toBe(first.createdAt);
+-    const rows = await store.listPackageRecords();
+-    expect(rows).toEqual([expect.objectContaining({ version: "1.1.0" })]);
++    await store.upsertListingPackageRecord({ listingId: "acme/todo", rootPath, name: "Todo", version: "1.0.0" });
++    const [first] = await store.listPackageRecords();
++    await store.upsertListingPackageRecord({ listingId: "acme/todo", rootPath, name: "Todo", version: "1.1.0" });
++    expect(await store.listPackageRecords())
++      .toEqual([expect.objectContaining({ packageId: first!.packageId, version: "1.1.0", createdAt: first!.createdAt })]);
+   });
+ 
+   it("restores a record exactly as it was, and removes one by package ID", async () => {
+     const rootPath = path.join(dataDir, "application-packages/file/todo");
+-    const filed = await store.upsertFilePackageRecord({ applicationId: "todo", rootPath, fileName: "todo-0.3.0.tar.gz" });
+-    await store.removePackageRecord(filed.packageId);
+-    expect(await store.findPackageById(filed.packageId)).toBeNull();
+-    await store.restorePackageRecord(filed);
+-    expect(await store.findPackageById(filed.packageId)).toEqual(filed);
++    await store.upsertFilePackageRecord({ applicationId: "todo", rootPath, fileName: "todo-0.3.0.tar.gz" });
++    const [filed] = await store.listPackageRecords();
++    await store.removePackageRecord(filed!.packageId);
++    expect(await store.findPackageById(filed!.packageId)).toBeNull();
++    await store.restorePackageRecord(filed!);
++    expect(await store.findPackageById(filed!.packageId)).toEqual(filed);
+   });
+ 
+   it("reads a row the released version wrote for a folder (it carries source fields), and drops those fields on the next write", async () => {
+diff --git a/autobyteus-server-ts/tests/unit/collaboration-definition-admission/application-team-start-admission.test.ts b/autobyteus-server-ts/tests/unit/collaboration-definition-admission/application-team-start-admission.test.ts
+index f827402bf6..93ef6c1c91 100644
+--- a/autobyteus-server-ts/tests/unit/collaboration-definition-admission/application-team-start-admission.test.ts
++++ b/autobyteus-server-ts/tests/unit/collaboration-definition-admission/application-team-start-admission.test.ts
+@@ -54,7 +54,6 @@ const discoverTeamSources = async (builtInRoot: string): Promise<ApplicationOwne
+       sourceKind: "BUILT_IN", source: builtInRoot, applicationCount: 0, isPlatformOwned: true, isRemovable: false,
+       managedInstallPath: builtInRoot, bundledSourceRootPath: builtInRoot,
+     }],
+-    diagnostics: [], refreshedAt: new Date().toISOString(),
+   });
+   expect(bundle).toBeDefined();
+   return provider.buildApplicationOwnedTeamSources(bundle!);
+diff --git a/autobyteus-server-ts/tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts b/autobyteus-server-ts/tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts
+index 2f2ed7ed89..fcd6378bfe 100644
+--- a/autobyteus-server-ts/tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts
++++ b/autobyteus-server-ts/tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts
+@@ -5,6 +5,7 @@ import { McpTransportType } from "autobyteus-ts/tools/mcp/types.js";
+ import { McpConfigService } from "../../../../src/mcp-server-management/services/mcp-config-service.js";
+ import type { McpServerSecretFields } from "../../../../src/mcp-server-management/services/mcp-server-secret-fields.js";
+ import type { McpServerDraft } from "../../../../src/mcp-server-management/domain/mcp-server-draft.js";
++import { forgetProcessInstance } from "../../../helpers/forget-process-instance.js";
+ 
+ // autobyteus-741 (DS-004): McpConfigService signals every change of configured MCP tools in the
+ // registry, and says whether they are settled (no declared startup load pending, no replacement running).
+@@ -53,7 +54,7 @@ let registrar: {
+ };
+ 
+ beforeEach(() => {
+-  McpConfigService.resetInstance();
++  forgetProcessInstance(McpConfigService);
+   for (const fn of Object.values(provider)) fn.mockReset();
+   provider.getAll.mockResolvedValue([]);
+   provider.getByServerId.mockResolvedValue(null);
+diff --git a/autobyteus-server-ts/tests/unit/mcp-server-management/services/mcp-config-service.test.ts b/autobyteus-server-ts/tests/unit/mcp-server-management/services/mcp-config-service.test.ts
+index 4c46f3fc74..35e2178621 100644
+--- a/autobyteus-server-ts/tests/unit/mcp-server-management/services/mcp-config-service.test.ts
++++ b/autobyteus-server-ts/tests/unit/mcp-server-management/services/mcp-config-service.test.ts
+@@ -4,6 +4,7 @@ import { secretId } from "autobyteus-ts/secrets/vault/secret-id.js";
+ import { McpTransportType, StdioMcpServerConfig } from "autobyteus-ts/tools/mcp/types.js";
+ import { McpConfigService } from "../../../../src/mcp-server-management/services/mcp-config-service.js";
+ import { McpServerResolver } from "../../../../src/api/graphql/types/mcp-server.js";
++import { forgetProcessInstance } from "../../../helpers/forget-process-instance.js";
+ 
+ const VALID_JSON_IMPORT_STRING = JSON.stringify({
+   mcpServers: {
+@@ -60,7 +61,7 @@ vi.mock("../../../../src/mcp-server-management/providers/cached-provider.js", ()
+ 
+ describe("McpConfigService import", () => {
+   beforeEach(() => {
+-    McpConfigService.resetInstance();
++    forgetProcessInstance(McpConfigService);
+   });
+ 
+   it("imports valid JSON configs", async () => {
+@@ -233,7 +234,7 @@ describe("McpConfigService import", () => {
+ 
+ describe("McpServerResolver.importMcpServerConfigs", () => {
+   beforeEach(() => {
+-    McpConfigService.resetInstance();
++    forgetProcessInstance(McpConfigService);
+   });
+ 
+   it("maps the failed entries into the GraphQL result", async () => {
+diff --git a/autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-update-automation.test.ts b/autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-update-automation.test.ts
+index 6aff414ec6..c14ddc0359 100644
+--- a/autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-update-automation.test.ts
++++ b/autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-update-automation.test.ts
+@@ -11,7 +11,7 @@ describe("AgentRuntimeStatusService background check (DS-001, REQ-021)", () => {
+   it("shows another channel on the row but creates neither a notification nor an automatic update candidate", async () => {
+     const h = build({ strategies: { [GROK]: { readLatestVersion: async () => withNewerChannel } } });
+     const notifications = new UpdateNotificationService({
+-      sources: [], store: { read: async () => [], write: vi.fn() }, publish: vi.fn(), now: () => new Date(),
++      sources: [], store: { read: async () => [], write: vi.fn() }, publish: vi.fn(),
+     });
+     notifications.setRuntimeSource(runtimeUpdateSource(h.service));
+     const pass = new UpdatePass({
+@@ -20,7 +20,6 @@ describe("AgentRuntimeStatusService background check (DS-001, REQ-021)", () => {
+       runtimes: h.service, notifications,
+       settings: { intervalMinutes: () => 60, isAutomatic: (kind) => kind === "AGENT_RUNTIME" },
+       checks: { isEnabled: () => true }, gate: { isBlocked: () => false },
+-      now: () => new Date(), random: () => 0,
+     });
+     await pass.run();
+     expect(h.row(GROK)).toMatchObject({
+diff --git a/autobyteus-server-ts/tests/unit/services/user-files/media-storage-service.test.ts b/autobyteus-server-ts/tests/unit/services/user-files/media-storage-service.test.ts
+index 59a9f27d76..1ab5386dd1 100644
+--- a/autobyteus-server-ts/tests/unit/services/user-files/media-storage-service.test.ts
++++ b/autobyteus-server-ts/tests/unit/services/user-files/media-storage-service.test.ts
+@@ -19,11 +19,7 @@ describe("MediaStorageService", () => {
+   beforeEach(() => {
+     tempRoot = createTempRoot();
+     downloadFileFromUrlMock.mockReset();
+-    const config = {
+-      getAppDataDir: () => tempRoot,
+-      getBaseUrl: () => "http://unittest.server:8000",
+-    };
+-    service = new MediaStorageService(config);
++    service = new MediaStorageService({ getAppDataDir: () => tempRoot });
+   });
+ 
+   afterEach(() => {
+diff --git a/autobyteus-server-ts/tests/unit/tool-list-updates/seen-tool-names-store.test.ts b/autobyteus-server-ts/tests/unit/tool-list-updates/seen-tool-names-store.test.ts
+index 23fd9b58b6..a6f1de5b38 100644
+--- a/autobyteus-server-ts/tests/unit/tool-list-updates/seen-tool-names-store.test.ts
++++ b/autobyteus-server-ts/tests/unit/tool-list-updates/seen-tool-names-store.test.ts
+@@ -23,7 +23,7 @@ describe("SeenToolNamesStore", () => {
+     const memoryDir = await tempRoot();
+     const store = new SeenToolNamesStore();
+     const owner = { runId: "run-1", memoryDir };
+-    expect(await store.write(owner, ["beta", "alpha", "beta"])).toBe("written");
++    expect(await store.write(owner, ["beta", "alpha", "beta"], () => true)).toBe("written");
+     expect(JSON.parse(await fs.readFile(path.join(memoryDir, SEEN_TOOL_NAMES_FILE_NAME), "utf8")))
+       .toEqual({ version: 1, toolNames: ["alpha", "beta"] });
+     expect(await store.read(owner)).toEqual(["alpha", "beta"]);
+@@ -46,7 +46,7 @@ describe("SeenToolNamesStore", () => {
+     const root = await tempRoot();
+     const store = new SeenToolNamesStore();
+     const missing = path.join(root, "deleted-run");
+-    expect(await store.write({ runId: "run-1", memoryDir: missing }, ["alpha"])).toBe("folder_missing");
++    expect(await store.write({ runId: "run-1", memoryDir: missing }, ["alpha"], () => true)).toBe("folder_missing");
+     expect(existsSync(missing)).toBe(false);
+     expect(await store.write({ runId: "run-1", memoryDir: root }, ["alpha"], () => false)).toBe("aborted");
+     expect(existsSync(path.join(root, SEEN_TOOL_NAMES_FILE_NAME))).toBe(false);
+@@ -55,7 +55,7 @@ describe("SeenToolNamesStore", () => {
+   it("keeps a run without a memory folder in memory until it is forgotten", async () => {
+     const store = new SeenToolNamesStore();
+     const owner = { runId: "run-mem", memoryDir: null };
+-    await store.write(owner, ["alpha"]);
++    await store.write(owner, ["alpha"], () => true);
+     expect(await store.read(owner)).toEqual(["alpha"]);
+     store.forget(owner);
+     expect(await store.read(owner)).toBeNull();
+diff --git a/autobyteus-server-ts/tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts b/autobyteus-server-ts/tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts
+index 3b45ade172..79efd541d1 100644
+--- a/autobyteus-server-ts/tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts
++++ b/autobyteus-server-ts/tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts
+@@ -1,4 +1,4 @@
+-import { afterEach, describe, expect, it, vi } from "vitest";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ import { UpdatePass } from "../../../src/update-notifications/services/update-pass.js";
+ import { UpdateNotificationService } from "../../../src/update-notifications/services/update-notification-service.js";
+ import { runtimeUpdateSource } from "../../../src/update-notifications/services/runtime-update-source.js";
+@@ -21,17 +21,15 @@ const harness = () => {
+   const status = build({ installer });
+   for (const kind of [CODEX, AGY, GROK]) installer.newest.set(kind, "1.0.0");
+   installer.newest.set(CLAUDE, "2.1.350");
+-  let offsetMs = 0;
+-  const now = () => new Date(Date.now() + offsetMs);
+   let records: UpdateNotificationRecord[] = [];
+   const notifications = new UpdateNotificationService({
+     sources: [],
+     store: { read: async () => structuredClone(records), write: async (next) => { records = structuredClone(next); } },
+     publish: vi.fn(),
+-    now,
+   });
+   notifications.setRuntimeSource(runtimeUpdateSource(status.service));
+   status.service.setUpdateStateListener(() => { void notifications.reconcile(); });
++  vi.spyOn(Math, "random").mockReturnValue(0);
+   const pass = new UpdatePass({
+     packages: { listGitHubSourceUpdateStates: async () => [], checkAgentPackageUpdates: async () => [], updateAgentPackage: async () => undefined } as never,
+     skillSources: { listGitHubSourceUpdateStates: async () => [], checkGitHubSkillSourceUpdates: async () => undefined, updateGitHubSkillSource: async () => undefined } as never,
+@@ -40,8 +38,6 @@ const harness = () => {
+     settings: { intervalMinutes: () => INTERVAL_MINUTES, isAutomatic: (kind) => kind === "AGENT_RUNTIME" },
+     checks: { isEnabled: () => true },
+     gate: { isBlocked: () => false },
+-    now,
+-    random: () => 0,
+   });
+   const claude = async () => (await notifications.listNotifications()).find((view) => view.sourceId === CLAUDE);
+   /** Runs one pass; an operation it starts settles with `outcome` (copies changed first, as the installer does). */
+@@ -56,11 +52,12 @@ const harness = () => {
+     await settle(); await settle();
+     await notifications.reconcile();
+   };
+-  const later = (minutes: number) => { offsetMs += minutes * MINUTE; };
++  const later = (minutes: number) => { vi.setSystemTime(Date.now() + minutes * MINUTE); };
+   return { installer, status, notifications, claude, runPass, later };
+ };
+ 
+-afterEach(() => { vi.restoreAllMocks(); });
++beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); });
++afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+ 
+ describe("Agent-runtime notifications after a node rollback (autobyteus-344 DS-005, C-11)", () => {
+   it("keeps the failure on the notification at the next check and pass, without retrying, until a newer version replaces it", async () => {
+diff --git a/autobyteus-server-ts/tests/unit/update-notifications/update-automation-settings-service.test.ts b/autobyteus-server-ts/tests/unit/update-notifications/update-automation-settings-service.test.ts
+index fc82d071d4..18a2300891 100644
+--- a/autobyteus-server-ts/tests/unit/update-notifications/update-automation-settings-service.test.ts
++++ b/autobyteus-server-ts/tests/unit/update-notifications/update-automation-settings-service.test.ts
+@@ -3,10 +3,18 @@ import {
+   UpdateAutomationSettingsService,
+   UpdateCheckIntervalOutOfRangeError,
+ } from "../../../src/update-notifications/services/update-automation-settings-service.js";
++import * as nodePolicy from "../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
++
++/** What this node is (desktop, image, temporary) decides both; a test says it for the service. */
++vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (importOriginal) => ({
++  ...await importOriginal<typeof nodePolicy>(), checksAgentRuntimes: vi.fn(), installsAgentRuntimesByDefault: vi.fn(),
++}));
+ 
+ const harness = (
+   initial: Record<string, string> = {}, gateTimes: { api?: Date | null; web?: Date | null } = {}, installsByDefault = false,
+ ) => {
++  vi.mocked(nodePolicy.checksAgentRuntimes).mockReturnValue(true);
++  vi.mocked(nodePolicy.installsAgentRuntimesByDefault).mockReturnValue(installsByDefault);
+   const values = new Map(Object.entries(initial));
+   const publish = vi.fn();
+   const updateSetting = vi.fn((key: string, value: string): [boolean, string] => { values.set(key, value); return [true, ""]; });
+@@ -14,8 +22,6 @@ const harness = (
+     settings: { getSettingValue: (key) => values.get(key) ?? null, updateSetting },
+     gate: () => ({ blockedUntil: (family) => gateTimes[family] ?? null }),
+     publish,
+-    checksAgentRuntimes: () => true,
+-    installsAgentRuntimesByDefault: () => installsByDefault,
+   });
+   return { service, values, publish, updateSetting };
+ };
+@@ -97,7 +103,7 @@ describe("UpdateAutomationSettingsService (REQ-010..016)", () => {
+     const publish = vi.fn();
+     const service = new UpdateAutomationSettingsService({
+       settings: { getSettingValue: () => null, updateSetting: () => [false, "Settings file is read-only."] },
+-      gate: () => ({ blockedUntil: () => null }), publish, checksAgentRuntimes: () => false,
++      gate: () => ({ blockedUntil: () => null }), publish,
+     });
+     expect(() => service.setAutomatic("AGENT_PACKAGE", true)).toThrow("Settings file is read-only.");
+     expect(publish).not.toHaveBeenCalled();
+diff --git a/autobyteus-server-ts/tests/unit/update-notifications/update-check-request-budget.test.ts b/autobyteus-server-ts/tests/unit/update-notifications/update-check-request-budget.test.ts
+index e43802eee7..2c6fea7c5d 100644
+--- a/autobyteus-server-ts/tests/unit/update-notifications/update-check-request-budget.test.ts
++++ b/autobyteus-server-ts/tests/unit/update-notifications/update-check-request-budget.test.ts
+@@ -38,6 +38,7 @@ describe("automatic checks' GitHub request budget (AC-003, QR-001)", () => {
+   });
+   afterEach(async () => {
+     vi.useRealTimers();
++    vi.restoreAllMocks();
+     setGitHubRateLimitGateForTests(null);
+     if (inheritedRoots === undefined) delete process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS;
+     else process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = inheritedRoots;
+@@ -76,16 +77,19 @@ describe("automatic checks' GitHub request budget (AC-003, QR-001)", () => {
+     });
+   };
+ 
+-  const passFor = (packages: AgentPackageService, random: () => number) => new UpdatePass({
+-    packages,
+-    skillSources: { listGitHubSourceUpdateStates: async () => [], checkGitHubSkillSourceUpdates: vi.fn(), updateGitHubSkillSource: vi.fn() } as never,
+-    runtimes: null,
+-    notifications: { listAutomationCandidates: vi.fn(async () => []), recordOutcome: vi.fn(), reconcile: vi.fn(async () => []) },
+-    settings: { intervalMinutes: () => INTERVAL_MINUTES, isAutomatic: () => true },
+-    checks: { isEnabled: () => true },
+-    gate,
+-    random,
+-  });
++  /** `random`: what `Math.random` answers while the pass is built. */
++  const passFor = (packages: AgentPackageService, random: number) => {
++    vi.spyOn(Math, "random").mockReturnValue(random);
++    return new UpdatePass({
++      packages,
++      skillSources: { listGitHubSourceUpdateStates: async () => [], checkGitHubSkillSourceUpdates: vi.fn(), updateGitHubSkillSource: vi.fn() } as never,
++      runtimes: null,
++      notifications: { listAutomationCandidates: vi.fn(async () => []), recordOutcome: vi.fn(), reconcile: vi.fn(async () => []) },
++      settings: { intervalMinutes: () => INTERVAL_MINUTES, isAutomatic: () => true },
++      checks: { isEnabled: () => true },
++      gate,
++    });
++  };
+ 
+   it("makes no REST request and at most one request per source per interval", { timeout: 120_000 }, async () => {
+     const requests: { url: string; at: number }[] = [];
+@@ -93,7 +97,7 @@ describe("automatic checks' GitHub request budget (AC-003, QR-001)", () => {
+       requests.push({ url, at: Date.now() });
+       return new Response(HEAD_ANSWER, { status: 200 });
+     }) as unknown as typeof fetch;
+-    const pass = passFor(await packagesWith(fetchImpl), () => 0.7);
++    const pass = passFor(await packagesWith(fetchImpl), 0.7);
+ 
+     for (let minute = 1; minute <= HOURS * 60; minute++) {
+       vi.setSystemTime(START.getTime() + minute * MINUTE);
+@@ -127,7 +131,7 @@ describe("automatic checks' GitHub request budget (AC-003, QR-001)", () => {
+       return new Response(HEAD_ANSWER, { status: 200 });
+     }) as unknown as typeof fetch;
+     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+-    const pass = passFor(await packagesWith(fetchImpl), () => 0);
++    const pass = passFor(await packagesWith(fetchImpl), 0);
+ 
+     vi.setSystemTime(START.getTime() + INTERVAL_MINUTES * MINUTE);
+     throttleNext = true;
+diff --git a/autobyteus-server-ts/tests/unit/update-notifications/update-check-scheduler.test.ts b/autobyteus-server-ts/tests/unit/update-notifications/update-check-scheduler.test.ts
+index 38e344f712..741db9062f 100644
+--- a/autobyteus-server-ts/tests/unit/update-notifications/update-check-scheduler.test.ts
++++ b/autobyteus-server-ts/tests/unit/update-notifications/update-check-scheduler.test.ts
+@@ -6,12 +6,13 @@ import {
+ } from "../../../src/update-notifications/services/update-check-scheduler.js";
+ 
+ describe("UpdateCheckScheduler (DS-007)", () => {
+-  beforeEach(() => { vi.useFakeTimers(); });
++  beforeEach(() => { vi.useFakeTimers(); vi.spyOn(Math, "random").mockReturnValue(0); });
+   afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+ 
+   it("runs the first pass a minute plus a random part of a minute after start (REQ-003)", async () => {
++    vi.spyOn(Math, "random").mockReturnValue(0.5);
+     const pass = { run: vi.fn(async () => undefined) };
+-    const scheduler = new UpdateCheckScheduler({ pass, random: () => 0.5 });
++    const scheduler = new UpdateCheckScheduler({ pass });
+     scheduler.start();
+     await vi.advanceTimersByTimeAsync(FIRST_TICK_DELAY_MS * 1.5 - 1);
+     expect(pass.run).not.toHaveBeenCalled();
+@@ -29,7 +30,7 @@ describe("UpdateCheckScheduler (DS-007)", () => {
+       if (running > 1) overlapped = true;
+       return new Promise<void>((resolve) => { finish = () => { running--; resolve(); }; });
+     }) };
+-    const scheduler = new UpdateCheckScheduler({ pass, random: () => 0 });
++    const scheduler = new UpdateCheckScheduler({ pass });
+     scheduler.start();
+     await vi.advanceTimersByTimeAsync(FIRST_TICK_DELAY_MS);
+     expect(pass.run).toHaveBeenCalledOnce();
+@@ -48,7 +49,7 @@ describe("UpdateCheckScheduler (DS-007)", () => {
+   it("logs a failing pass and keeps ticking", async () => {
+     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+     const pass = { run: vi.fn(async () => { throw new Error("boom"); }) };
+-    const scheduler = new UpdateCheckScheduler({ pass, random: () => 0 });
++    const scheduler = new UpdateCheckScheduler({ pass });
+     scheduler.start();
+     await vi.advanceTimersByTimeAsync(FIRST_TICK_DELAY_MS + TICK_INTERVAL_MS);
+     expect(pass.run).toHaveBeenCalledTimes(2);
+@@ -59,7 +60,7 @@ describe("UpdateCheckScheduler (DS-007)", () => {
+   it("close() stops further ticks, also when it comes during a pass", async () => {
+     let finish!: () => void;
+     const pass = { run: vi.fn(() => new Promise<void>((resolve) => { finish = resolve; })) };
+-    const scheduler = new UpdateCheckScheduler({ pass, random: () => 0 });
++    const scheduler = new UpdateCheckScheduler({ pass });
+     scheduler.start();
+     await vi.advanceTimersByTimeAsync(FIRST_TICK_DELAY_MS);
+     scheduler.close();
+@@ -68,7 +69,7 @@ describe("UpdateCheckScheduler (DS-007)", () => {
+     expect(pass.run).toHaveBeenCalledOnce();
+ 
+     const idle = { run: vi.fn(async () => undefined) };
+-    const never = new UpdateCheckScheduler({ pass: idle, random: () => 0 });
++    const never = new UpdateCheckScheduler({ pass: idle });
+     never.start();
+     never.close();
+     await vi.advanceTimersByTimeAsync(FIRST_TICK_DELAY_MS * 3);
+diff --git a/autobyteus-server-ts/tests/unit/update-notifications/update-notification-outcomes.test.ts b/autobyteus-server-ts/tests/unit/update-notifications/update-notification-outcomes.test.ts
+index 50e901b77d..9b7658cc3e 100644
+--- a/autobyteus-server-ts/tests/unit/update-notifications/update-notification-outcomes.test.ts
++++ b/autobyteus-server-ts/tests/unit/update-notifications/update-notification-outcomes.test.ts
+@@ -1,4 +1,4 @@
+-import { afterEach, describe, expect, it, vi } from "vitest";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ import { UpdateNotificationService } from "../../../src/update-notifications/services/update-notification-service.js";
+ import type { UpdateNotificationRecord, UpdateSourceState } from "../../../src/update-notifications/domain/update-notification.js";
+ 
+@@ -24,27 +24,32 @@ const harness = (initial: { packages?: UpdateSourceState[]; records?: UpdateNoti
+   let packages = initial.packages ?? [pkg()];
+   let records = structuredClone(initial.records ?? []);
+   const publish = vi.fn();
+-  let now = new Date(NOW);
+   const service = new UpdateNotificationService({
+     sources: [{ kind: "AGENT_PACKAGE", listUpdateStates: () => packages }],
+     store: { read: async () => structuredClone(records), write: async (next) => { records = structuredClone(next); } },
+     publish,
+-    now: () => now,
+   });
+   return {
+     service, publish,
+     get records() { return records; },
+     setPackages(next: UpdateSourceState[]) { packages = next; },
+-    setNow(next: string) { now = new Date(next); },
+   };
+ };
+ 
+-afterEach(() => { vi.restoreAllMocks(); });
++/** What the service logs when an outcome does not belong to the record any more. */
++const notApplied = (outcome: string) => `UPDATE_NOTIFICATIONS_OUTCOME_NOT_APPLIED:AGENT_PACKAGE:p1:${outcome}`;
++
++beforeEach(() => {
++  vi.useFakeTimers({ toFake: ["Date"], now: new Date(NOW) });
++  vi.spyOn(console, "info").mockImplementation(() => undefined);
++});
++afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+ 
+ describe("UpdateNotificationService automatic outcomes (DS-008)", () => {
+   it("AUTO_UPDATED applies to the handled record the pass picked and makes it unread", async () => {
+     const h = harness({ packages: [pkg({ installedRevision: C, latestRevision: C })], records: [record()] });
+-    expect(await h.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_UPDATED", candidateFrom: A })).toBe("applied");
++    await h.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_UPDATED", candidateFrom: A });
++    expect(console.info).not.toHaveBeenCalled();
+     expect(h.records).toEqual([record({
+       handledRevision: C, handledAt: NOW, read: false, outcome: "AUTO_UPDATED", outcomeAt: NOW,
+     })]);
+@@ -53,40 +58,42 @@ describe("UpdateNotificationService automatic outcomes (DS-008)", () => {
+   });
+ 
+   it("AUTO_UPDATED is not applied to a record still waiting, from another revision, or removed", async () => {
+-    vi.spyOn(console, "info").mockImplementation(() => undefined);
+     const waiting = harness({ records: [record()] });
+-    expect(await waiting.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_UPDATED", candidateFrom: A })).toBe("not_applied");
++    await waiting.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_UPDATED", candidateFrom: A });
++    expect(console.info).toHaveBeenLastCalledWith(notApplied("AUTO_UPDATED"));
+     expect(waiting.records).toEqual([record()]);
+ 
+     const replaced = harness({ packages: [pkg({ installedRevision: B, latestRevision: B })], records: [record({ fromRevision: C })] });
+-    expect(await replaced.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_UPDATED", candidateFrom: A })).toBe("not_applied");
++    await replaced.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_UPDATED", candidateFrom: A });
++    expect(console.info).toHaveBeenCalledTimes(2);
+     expect(replaced.records[0]?.outcome).toBeNull();
+ 
+     const removed = harness({ packages: [], records: [record()] });
+-    expect(await removed.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_UPDATED", candidateFrom: A })).toBe("not_applied");
+-    expect(console.info).toHaveBeenCalledWith("UPDATE_NOTIFICATIONS_OUTCOME_NOT_APPLIED:AGENT_PACKAGE:p1:AUTO_UPDATED");
++    await removed.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_UPDATED", candidateFrom: A });
++    expect(removed.records).toEqual([]);
++    expect(console.info).toHaveBeenCalledTimes(3);
+   });
+ 
+   it("AUTO_FAILED applies to the waiting record of that revision; a repeat for the same revision stays read", async () => {
+     const h = harness({ records: [record()] });
+-    expect(await h.service.recordOutcome("AGENT_PACKAGE", "p1",
+-      { outcome: "AUTO_FAILED", candidateLatest: B, reason: "disk full" })).toBe("applied");
++    await h.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_FAILED", candidateLatest: B, reason: "disk full" });
++    expect(console.info).not.toHaveBeenCalled();
+     expect(h.records[0]).toMatchObject({ outcome: "AUTO_FAILED", outcomeReason: "disk full", outcomeAt: NOW, read: false });
+ 
+     await h.service.markAllRead();
+-    h.setNow("2026-10-20T11:00:00.000Z");
++    vi.setSystemTime("2026-10-20T11:00:00.000Z");
+     await h.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_FAILED", candidateLatest: B, reason: "still full" });
+     expect(h.records[0]).toMatchObject({ outcomeReason: "still full", outcomeAt: "2026-10-20T11:00:00.000Z", read: true });
+   });
+ 
+   it("AUTO_FAILED or AUTO_WAITING for a revision that is no longer the waiting one is not applied", async () => {
+-    vi.spyOn(console, "info").mockImplementation(() => undefined);
+     const newer = harness({ records: [record({ latestRevision: C })], packages: [pkg({ latestRevision: C })] });
+-    expect(await newer.service.recordOutcome("AGENT_PACKAGE", "p1",
+-      { outcome: "AUTO_FAILED", candidateLatest: B, reason: "x" })).toBe("not_applied");
++    await newer.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_FAILED", candidateLatest: B, reason: "x" });
++    expect(console.info).toHaveBeenLastCalledWith(notApplied("AUTO_FAILED"));
++    expect(newer.records[0]?.outcome).toBeNull();
+     const handled = harness({ packages: [pkg({ installedRevision: B, latestRevision: B })], records: [record()] });
+-    expect(await handled.service.recordOutcome("AGENT_PACKAGE", "p1",
+-      { outcome: "AUTO_WAITING", candidateLatest: B, reason: "x" })).toBe("not_applied");
++    await handled.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_WAITING", candidateLatest: B, reason: "x" });
++    expect(console.info).toHaveBeenLastCalledWith(notApplied("AUTO_WAITING"));
+     expect(handled.records[0]?.outcome).toBeNull();
+   });
+ 
+@@ -96,8 +103,9 @@ describe("UpdateNotificationService automatic outcomes (DS-008)", () => {
+     await h.service.recordOutcome("AGENT_PACKAGE", "p1", report);
+     expect(h.records[0]).toMatchObject({ outcome: "AUTO_WAITING", read: false });
+     expect(h.publish).toHaveBeenCalledOnce();
+-    h.setNow("2026-10-20T10:01:00.000Z");
+-    expect(await h.service.recordOutcome("AGENT_PACKAGE", "p1", report)).toBe("applied");
++    vi.setSystemTime("2026-10-20T10:01:00.000Z");
++    await h.service.recordOutcome("AGENT_PACKAGE", "p1", report);
++    expect(console.info).not.toHaveBeenCalled(); // applied, though nothing changed
+     expect(h.publish).toHaveBeenCalledOnce();
+     expect(h.records[0]?.outcomeAt).toBe(NOW);
+   });
+@@ -167,9 +175,9 @@ describe("UpdateNotificationService candidates and reading", () => {
+ });
+ 
+ describe("UpdateNotificationService runtime source", () => {
+-  const runtime = (overrides: Partial<UpdateSourceState> = {}): UpdateSourceState => ({
++  const runtime = (): UpdateSourceState => ({
+     sourceId: "codex_app_server", displayName: "codex_app_server", repositoryUrl: null, defaultBranch: null,
+-    installedRevision: "0.49.0", latestRevision: "0.50.0", lastCheckedAt: NOW, ...overrides,
++    installedRevision: "0.49.0", latestRevision: "0.50.0", lastCheckedAt: NOW,
+   });
+ 
+   it("lists runtime records only while a runtime source is attached", async () => {
+diff --git a/autobyteus-server-ts/tests/unit/update-notifications/update-notification-service.test.ts b/autobyteus-server-ts/tests/unit/update-notifications/update-notification-service.test.ts
+index 35f7ac281f..850795d1e9 100644
+--- a/autobyteus-server-ts/tests/unit/update-notifications/update-notification-service.test.ts
++++ b/autobyteus-server-ts/tests/unit/update-notifications/update-notification-service.test.ts
+@@ -1,4 +1,4 @@
+-import { afterEach, describe, expect, it, vi } from "vitest";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ import { UpdateNotificationService } from "../../../src/update-notifications/services/update-notification-service.js";
+ import type { UpdateNotificationRecord } from "../../../src/update-notifications/domain/update-notification.js";
+ import type { GitHubSourceUpdateState } from "../../../src/integrations/github/github-source-update-state.js";
+@@ -12,14 +12,16 @@ const pkg = (overrides: Partial<GitHubSourceUpdateState> = {}): GitHubSourceUpda
+   defaultBranch: "main", installedRevision: A, latestRevision: A, lastCheckedAt: "2026-10-20T09:00:00.000Z", ...overrides,
+ });
+ 
+-/** A service over in-memory sources and store, with a fixed clock. */
++beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-20T10:00:00.000Z") }); });
++afterEach(() => { vi.useRealTimers(); });
++
++/** A service over in-memory sources and store. */
+ const harness = (initial: { packages?: GitHubSourceUpdateState[]; skills?: GitHubSourceUpdateState[]; records?: UpdateNotificationRecord[] } = {}) => {
+   let packages = initial.packages ?? [];
+   let skills = initial.skills ?? [];
+   let records: UpdateNotificationRecord[] = structuredClone(initial.records ?? []);
+   const writes: UpdateNotificationRecord[][] = [];
+   const publish = vi.fn();
+-  let now = new Date("2026-10-20T10:00:00.000Z");
+   const service = new UpdateNotificationService({
+     sources: [
+       { kind: "AGENT_PACKAGE", listUpdateStates: async () => packages },
+@@ -30,14 +32,12 @@ const harness = (initial: { packages?: GitHubSourceUpdateState[]; skills?: GitHu
+       write: async (next) => { records = structuredClone(next); writes.push(structuredClone(next)); },
+     },
+     publish,
+-    now: () => now,
+   });
+   return {
+     service, publish, writes,
+     get records() { return records; },
+     setPackages(next: GitHubSourceUpdateState[]) { packages = next; },
+     setSkills(next: GitHubSourceUpdateState[]) { skills = next; },
+-    setNow(next: string) { now = new Date(next); },
+   };
+ };
+ 
+@@ -145,7 +145,6 @@ describe("UpdateNotificationService with an owner that cannot be read", () => {
+       ],
+       store: { read: async () => structuredClone(stored), write: async (next) => { stored = structuredClone(next); } },
+       publish,
+-      now: () => new Date("2026-10-20T10:00:00.000Z"),
+     });
+     return { service, publish, warn, get stored() { return stored; } };
+   };
+diff --git a/autobyteus-server-ts/tests/unit/update-notifications/update-pass.test.ts b/autobyteus-server-ts/tests/unit/update-notifications/update-pass.test.ts
+index 408c787bcb..5ac99ead30 100644
+--- a/autobyteus-server-ts/tests/unit/update-notifications/update-pass.test.ts
++++ b/autobyteus-server-ts/tests/unit/update-notifications/update-pass.test.ts
+@@ -1,5 +1,5 @@
+-import { afterEach, describe, expect, it, vi } from "vitest";
+-import { UpdatePass, type UpdatePassDependencies } from "../../../src/update-notifications/services/update-pass.js";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import { UpdatePass } from "../../../src/update-notifications/services/update-pass.js";
+ import type { UpdateNotificationKind } from "../../../src/update-notifications/domain/update-notification.js";
+ import type { AutomationCandidate } from "../../../src/update-notifications/services/update-notification-service.js";
+ import type { RuntimeUpdateResult, RuntimeUpdateState } from "../../../src/runtime-management/agent-runtimes/agent-runtime-types.js";
+@@ -21,7 +21,8 @@ const harness = (options: {
+   intervals?: Partial<Record<UpdateNotificationKind, number>>;
+   automatic?: Partial<Record<UpdateNotificationKind, boolean>>;
+   candidates?: Partial<Record<UpdateNotificationKind, AutomationCandidate[]>>;
+-  random?: () => number;
++  /** What `Math.random` answers while the pass is built; 0 when it does not matter. */
++  random?: number;
+   onCall?: (entry: string) => void;
+   runUpdate?: (kind: string) => RuntimeUpdateResult;
+ } = {}) => {
+@@ -35,10 +36,10 @@ const harness = (options: {
+   const lists = { packages: vi.fn(async () => structuredClone(packages)), skills: vi.fn(async () => structuredClone(skills)) };
+   const notifications = {
+     listAutomationCandidates: vi.fn(async (kind: UpdateNotificationKind, _retryMs: number) => options.candidates?.[kind] ?? []),
+-    recordOutcome: vi.fn(async () => "applied" as const),
++    recordOutcome: vi.fn(async () => undefined),
+     reconcile: vi.fn(async () => []),
+   };
+-  const deps: UpdatePassDependencies = {
++  const deps: ConstructorParameters<typeof UpdatePass>[0] = {
+     packages: {
+       listGitHubSourceUpdateStates: lists.packages as never,
+       checkAgentPackageUpdates: (async (ids: string[]) => { call(`check:pkg:${ids[0]}`); markChecked(packages, ids[0]!); return []; }) as never,
+@@ -64,13 +65,13 @@ const harness = (options: {
+     },
+     checks: { isEnabled: () => state.enabled },
+     gate: { isBlocked: (family) => family === "web" && state.webBlocked },
+-    now: () => NOW,
+-    random: options.random ?? (() => 0),
+   };
++  vi.spyOn(Math, "random").mockReturnValue(options.random ?? 0);
+   return { pass: new UpdatePass(deps), log, state, notifications, lists };
+ };
+ 
+-afterEach(() => { vi.restoreAllMocks(); });
++beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"], now: NOW }); });
++afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+ 
+ describe("UpdatePass checks (DS-001, REQ-001..003)", () => {
+   it("checks due sources one at a time: packages, skills, runtimes; never-checked and oldest first", async () => {
+@@ -95,7 +96,7 @@ describe("UpdatePass checks (DS-001, REQ-001..003)", () => {
+       packages: [src("p-not-yet", minutesAgo(32)), src("p-due", minutesAgo(32.5))],
+       skills: [src("s-not-yet", minutesAgo(16.4)), src("s-due", minutesAgo(16.5))],
+       intervals: { AGENT_PACKAGE: 30, SKILL_SOURCE: 15 },
+-      random: () => 0.5,
++      random: 0.5,
+     });
+     await h.pass.run();
+     expect(h.log).toEqual(["check:pkg:p-due", "check:skill:s-due"]);
+@@ -104,7 +105,7 @@ describe("UpdatePass checks (DS-001, REQ-001..003)", () => {
+   it("a 24-hour interval spreads by at most 5 minutes", async () => {
+     const h = harness({
+       packages: [src("not-yet", minutesAgo(1440 + 4.9)), src("due", minutesAgo(1440 + 5))],
+-      intervals: { AGENT_PACKAGE: 1440 }, random: () => 0.9999,
++      intervals: { AGENT_PACKAGE: 1440 }, random: 0.9999,
+     });
+     await h.pass.run();
+     expect(h.log).toEqual(["check:pkg:due"]);
