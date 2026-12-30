@@ -455,7 +455,7 @@ case "$1" in
       tail) echo 'last server log line' ;;
       *) exit 2 ;;
     esac ;;
-  rm) exit 0 ;;
+  create|rm) exit 0 ;;
   *) exit 2 ;;
 esac
 """)
