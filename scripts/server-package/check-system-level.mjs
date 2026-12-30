@@ -1,12 +1,11 @@
 #!/usr/bin/env node
-// Fails when the image's system part changed without a new system level.
+// Check what the image provides and what a server package needs, independently.
 //
 // The system part is what an image provides beyond its server package: the pinned chrome-vnc
 // base images and the runtime stage of Dockerfile.monorepo from its `FROM … AS runtime` line
 // through the end-of-system-part marker (system tools, agent CLIs). system-level.json records
-// its level, the base image digest of each variant and the SHA-256 of these inputs. A server
-// package records the level it needs; a node refuses a package that needs a higher level than
-// its image provides. So any change to the inputs must raise the level. Node built-ins only.
+// its level, the base image digest of each variant and the SHA-256 of these inputs. Changing
+// them raises the image's level, not necessarily the package's minimum. Node built-ins only.
 //
 //   node scripts/server-package/check-system-level.mjs [--dockerfile <path>] [--system-level <path>]
 import { createHash } from 'node:crypto'
@@ -18,6 +17,7 @@ const dockerDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 const SYSTEM_PART_START = /^FROM \S+ AS runtime$/
 const SYSTEM_PART_END = '# ---- end of the system part (system-level.json) ----'
 const DEFAULT_DIGEST_ARG = /^ARG BASE_IMAGE_DIGEST=(\S+)$/m
+const OLDEST_WINDOWS_SYSTEM_LEVEL = 3
 
 function fail(message) {
   console.error(`check-system-level: ${message}`)
@@ -34,6 +34,22 @@ const systemLevelPath = option('system-level', path.join(dockerDir, 'system-leve
 
 const dockerfile = readFileSync(dockerfilePath, 'utf8')
 const systemLevel = JSON.parse(readFileSync(systemLevelPath, 'utf8'))
+const { level, serverPackage } = systemLevel
+const { needsLevel, checkedOn } = serverPackage ?? {}
+if (!Number.isInteger(level) || level < 1) fail(`${systemLevelPath}: level must be a positive whole number`)
+if (!Number.isInteger(needsLevel) || needsLevel < 1) {
+  fail(`${systemLevelPath}: serverPackage.needsLevel must be a positive whole number`)
+}
+if (needsLevel > level) {
+  fail(`serverPackage.needsLevel is ${needsLevel}, but the image provides only level ${level}`)
+}
+if (needsLevel > OLDEST_WINDOWS_SYSTEM_LEVEL) {
+  fail(`serverPackage.needsLevel is ${needsLevel}, but existing Windows installations have level ${OLDEST_WINDOWS_SYSTEM_LEVEL}. ` +
+    'Provide a way to replace their Linux before raising the package requirement.')
+}
+if (typeof checkedOn !== 'string' || !/^[a-z0-9][^\s@]*@sha256:[a-f0-9]{64}$/.test(checkedOn)) {
+  fail(`${systemLevelPath}: serverPackage.checkedOn must name a released image pinned by SHA-256 digest`)
+}
 
 const lines = dockerfile.split('\n')
 const start = lines.findIndex((line) => SYSTEM_PART_START.test(line))
@@ -52,7 +68,8 @@ const inputsSha256 = createHash('sha256')
   .digest('hex')
 if (inputsSha256 !== systemLevel.systemInputsSha256) {
   fail(`the image's system part changed (base image digests or the Dockerfile runtime stage up to the ` +
-    `end-of-system-part marker). Server packages built from it may need what older images lack, so raise ` +
-    `"level" in ${systemLevelPath} to ${systemLevel.level + 1} and set "systemInputsSha256" to "${inputsSha256}".`)
+    `end-of-system-part marker). In ${systemLevelPath}, raise the image's "level" to ${level + 1} and set ` +
+    `"systemInputsSha256" to "${inputsSha256}". Leave serverPackage.needsLevel unchanged unless the server ` +
+    'cannot run without this change.')
 }
-console.log(`System level ${systemLevel.level}: the system part is unchanged (${inputsSha256})`)
+console.log(`Image provides level ${level}; server package needs level ${needsLevel}. System inputs: ${inputsSha256}`)

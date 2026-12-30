@@ -312,6 +312,16 @@ window uses it, with the same signed server packages (`linux-x64`) and the same
 starter rollback as a Docker node
 (`windowsServerManager.ts`, `afterHealth`).
 
+The app cannot yet replace the Linux it set up. A change to the Docker
+image's system part raises the level the image provides (`level`, now 4),
+not the level a server package needs (`serverPackage.needsLevel`, now 3).
+Raise the latter only for a real dependency. The release blocks a package
+that needs more than the oldest installations provide (3), and runs the
+package on a level 3 image before signing. If the starter still refuses an
+update with `NEEDS_NEW_IMAGE`, Windows explains that this version cannot
+run on the PC yet. **Continue** opens the previous version; the original
+starter message stays in the log.
+
 **Shared folders.** `%USERPROFILE%\AutoByteus-Shared` is always mounted, at
 `/home/vncuser/AutoByteus-Shared`. Another Windows folder is mounted at
 `/mnt/<drive>/…` with Read or Read, write, only after the user picks it. The app

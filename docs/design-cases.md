@@ -1183,3 +1183,14 @@ A premise that was tried, but too narrowly. Principle 19 (walk the use case as i
 - **The first two corrections made it worse:** a private home for one vendor's program with 20 copied or linked settings, then longer lists of folders. Each review found the next gap, because the design tried to control what four other programs save.
 - **The fix adopted:** the user asked for clean code and no logic for what we do not control. Asked once more, he let the deleting of the chats go too: the app never deletes a runtime's chat elsewhere, so tests had been the only special case. In the end the app deletes nothing in those folders and says so.
 - **How to notice it:** "all files of X are named Y", or "nothing stays", about a program that is not ours. Make it do the largest normal thing and search the whole computer area for its text before promising anything. If something stays, first ask what harm it does and whether the promise is needed, and only then how to remove it.
+
+### Case 98: One Number For Two Questions (autobyteus-884, autobyteus-1037)
+
+Principle 3 (one meaning per field).
+
+- **The design said:** the image's system part changed for Grok, so its level rose from 3 to 4. Users could recreate their containers.
+- **What it missed:** the same number told every installed node that the new server needed level 4. It ran on level 3, and Windows could not replace its Linux.
+- **Why the checks passed:** the change followed the rule exactly. Tests got past the refusal by setting the level file to 4.
+- **How it was found:** the user asked, “The OS is the OS, right? The server package is server package. Why do we need to reinstall the complete OS?”
+- **The fix:** separate what the image provides from what the package needs. Before signing, start each package on the oldest stable image of the needed level, with that image's unchanged level and starter.
+- **How to notice it:** a rule raises a requirement because a file changed, or a test overrides a refusal. Ask who is refused by it, and whether the refusal is true.

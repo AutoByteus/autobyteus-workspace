@@ -1,0 +1,33 @@
+API-04 56cca38a18 2026-12-30 Darwin arm64 Node 22.23.1 git clone --no-local --single-branch --no-checkout . /tmp/ab1037.wMAJbY/clean
+Cloning into '/tmp/ab1037.wMAJbY/clean'...
+HEAD is now at 56cca38a18 docs(1037): record the passed source review (CRR-001)
+13:00  up 4 days, 18:44, 8 users, load averages: 39.82 34.75 34.02
+Excerpt. Local full log: /tmp/ab1037.wMAJbY/b.log
++ git rev-parse HEAD
++ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
++ python3 scripts/check_licensing.py
++ pnpm install --frozen-lockfile
++ NO_TIMESTAMP=1
++ AUTOBYTEUS_BUILD_FLAVOR=personal
++ PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x
++ CSC_IDENTITY_AUTO_DISCOVERY=false
++ GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace
++ pnpm build:electron:mac -- --arm64
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 51.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.6s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 30.2s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+Built-in agents bootstrap smoke check passed.
+  • skipped macOS code signing  reason=identity explicitly is set to null
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.22-beta.9.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.22-beta.9.zip
++ test -f autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines/schema-engine-darwin-arm64
++ test -f autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client/libquery_engine-darwin-arm64.dylib.node
++ node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root autobyteus-web/resources/server --platform darwin --arch arm64
++ node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server --platform darwin --arch arm64
++ autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server --platform darwin --arch arm64 --spawn-probe
+[terminal-runtime] ok: node-pty spawn probe
+exit 0

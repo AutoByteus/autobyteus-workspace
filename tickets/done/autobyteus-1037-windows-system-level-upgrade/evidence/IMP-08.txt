@@ -1,0 +1,17 @@
+IMP-08 | 75fb95f12e | 2026-12-30 | Darwin arm64 Node v22.23.1 pnpm 10.28.2 Python 3.9.6
+nice -n 15 node --test --test-concurrency=1 autobyteus-server-ts/docker/starter/tests/*.test.mjs scripts/module-cycles/*.test.mjs scripts/test-catalog/*.test.mjs
+Excerpt; full local output: /tmp/abt1037-imp.Lzfdgi/IMP-08.txt
+ok 3 - NEEDS_NEW_IMAGE: no server runs, the starter stays up and its status says which image is needed
+ok 4 - boot rolls back an interrupted trial, restores its data copy and records INTERRUPTED
+ok 11 - an installed package that does not fit and an older built-in one give NEEDS_NEW_IMAGE (AC-006 alternate)
+ok 29 - 792: only the running package receives launch access and its own release on boot, switch and rollback
+ok 32 - AC-004: a new version that fails after the switch is rolled back, with the data as before
+ok 33 - refusals before anything changes: the old server keeps serving with the same pid (AC-003, AC-005, AC-013)
+ok 39 - NEEDS_NEW_IMAGE at boot: the status blocker and a request give the same refusal
+ok 41 - a stop during the trial leaves the trial recorded; the next boot rolls it back (INTERRUPTED)
+# tests 171
+# pass 171
+# fail 0
+# skipped 0
+# duration_ms 48399.337167
+exit: 0

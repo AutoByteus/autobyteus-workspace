@@ -1,0 +1,19 @@
+IMP-14 | af978f6bad | 2026-12-30 | Darwin arm64 Node v22.23.1 pnpm 10.28.2 Python 3.9.6
+git diff --check b6591759dd..HEAD && git diff --exit-code b6591759dd..HEAD -- autobyteus-server-ts/docker/Dockerfile.monorepo autobyteus-server-ts/docker/starter autobyteus-server-ts/docker/wsl scripts/release/build-wsl-archive.sh && node - <<'JS'
+const {readFileSync}=require('node:fs'), {execFileSync}=require('node:child_process'), assert=require('node:assert/strict')
+const file='autobyteus-server-ts/docker/system-level.json'
+const {serverPackage,...provided}=JSON.parse(readFileSync(file))
+assert.deepEqual(provided,JSON.parse(execFileSync('git',['show','b6591759dd:'+file])))
+console.log('Dockerfile, starter, WSL, base images, hash and provided level unchanged:',provided.level)
+for(const name of ['autobyteus-server-ts/docker/README.md','RELEASE.md','GLOSSARY.md','autobyteus-web/docs/electron_packaging.md']){
+  const text=readFileSync(name,'utf8')
+  assert(text.includes('serverPackage.needsLevel') && text.includes('level') && text.includes('Windows'))
+  assert(!text.includes('a server package that requires level 4 on an older node'))
+  console.log('Both levels / Windows constraint:',name)
+}
+JS
+Dockerfile, starter, WSL, base images, hash and provided level unchanged: 4
+Both levels / Windows constraint: autobyteus-server-ts/docker/README.md
+Both levels / Windows constraint: RELEASE.md
+Both levels / Windows constraint: GLOSSARY.md
+Both levels / Windows constraint: autobyteus-web/docs/electron_packaging.md

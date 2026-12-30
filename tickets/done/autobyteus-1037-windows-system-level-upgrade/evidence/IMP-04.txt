@@ -1,0 +1,17 @@
+IMP-04 | 1f52b8ebc5 | 2026-12-30 | Darwin arm64 Node v22.23.1 pnpm 10.28.2 Python 3.9.6
+nice -n 15 pnpm -C autobyteus-web exec nuxt prepare && nice -n 15 pnpm -C autobyteus-web test:electron WindowsServer ServerStatusManager StartupDelayLifecycle windowsSetup startWindowsNode nodeUpdateClient --run --maxWorkers=1
+Excerpt; full local output: /tmp/abt1037-imp.Lzfdgi/IMP-04.txt
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (25 tests) 26ms
+ ✓ server/__tests__/StartupDelayLifecycle.spec.ts (14 tests) 92ms
+ ✓ server/__tests__/WindowsServerManagerPortCheck.spec.ts (11 tests) 330ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts (16 tests) 12ms
+ ✓ server/__tests__/WindowsServerManagerLayer.spec.ts (6 tests) 59ms
+ ✓ server/__tests__/WindowsServerConnections.spec.ts (2 tests) 244ms
+ ✓ server/__tests__/ServerStatusManager.spec.ts (5 tests) 5ms
+ ✓ nodeAutoUpdate/__tests__/nodeUpdateClient.spec.ts (8 tests) 417ms
+   ✓ nodeUpdateClient (C1) > gives up on a node that does not answer within the timeout (real fetch)  412ms
+ ✓ application/__tests__/desktop-shell/startWindowsNode.spec.ts (4 tests) 4ms
+ Test Files  9 passed (9)
+      Tests  91 passed (91)
+   Duration  3.99s (transform 160ms, setup 0ms, collect 390ms, tests 1.19s, environment 1ms, prepare 359ms)
+exit: 0

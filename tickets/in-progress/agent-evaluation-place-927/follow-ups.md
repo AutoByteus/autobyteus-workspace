@@ -4,10 +4,14 @@
 | --- | --- | --- | --- | --- |
 | FU-001 | An address on the owner's AutoByteus VPN for a page that runs on his computer, as Tailscale Serve gives one today. Details below | The VPN is another feature; found when the user wanted to see this ticket's design page | No | `/project_task_manager`, 2026-12-28, at the user's request |
 | FU-002 | On this Mac the web type gate runs out of its 4096 MB heap, so `pnpm -C autobyteus-web typecheck` is red and the desktop app cannot be built locally. Details below | No file this ticket changes is in that program | Yes (it blocks local desktop builds) | `/project_task_manager`, 2026-12-29, as evidence for the existing autobyteus-1018 |
-| FU-003 | 42 declarations nothing reads (unused locals and imports) in `autobyteus-server-ts/src`, mostly `agent-collaboration`, `services` and `api`. Command: `tsc -p tsconfig.build.json --noEmit --noUnusedLocals --noUnusedParameters --rootDir ..` | None is in a file this ticket changes (`evidence/IMP-16-unused-and-sizes.log`) | No | |
-| FU-004 | After a force quit of the desktop app on macOS while an agent works, the app's own server and the agents' programs go on, and the next launch fails with "address already in use". Found by API/E2E (API-15). Details below | The desktop app's server launch, unchanged by this ticket; the same without an evaluation instance. Known: `busy-quit-shutdown-orphan` FU-2, deferred with the user's approval (2026-10-05) | No (deferred by the user before) | |
-| FU-005 | `docs/modules/agent_tools_mcp_server.md`, "Supported Tool Families", leaves out `get_agent_runtime_model` and `update_agent_runtime_model` (`src/agent-tools/delegated-agents`), which the default adapter set has | Older than this ticket (the provider is on `origin/personal`); found while adding this ticket's two tools to the list (CR-002) | No | |
-| FU-006 | Evaluate agents on another machine that already runs AutoByteus and is signed in, for example a company's Docker node or a computer made in AutoByteus. The user's idea, 2026-12-30. Details below | A later step in his words ("write it as a follow up"); part 1 tests on the machine the builder runs on | No | |
+| FU-003 | 42 declarations nothing reads (unused locals and imports) in `autobyteus-server-ts/src`, mostly `agent-collaboration`, `services` and `api`. Command: `tsc -p tsconfig.build.json --noEmit --noUnusedLocals --noUnusedParameters --rootDir ..` | None is in a file this ticket changes (`evidence/IMP-16-unused-and-sizes.log`) | No | `/project_task_manager`, 2026-12-30 |
+| FU-004 | After a force quit of the desktop app on macOS while an agent works, the app's own server and the agents' programs go on, and the next launch fails with "address already in use". Found by API/E2E (API-15). Details below | The desktop app's server launch, unchanged by this ticket; the same without an evaluation instance. Known: `busy-quit-shutdown-orphan` FU-2, deferred with the user's approval (2026-10-05) | No (deferred by the user before) | `/project_task_manager`, 2026-12-30 |
+| FU-005 | `docs/modules/agent_tools_mcp_server.md`, "Supported Tool Families", leaves out `get_agent_runtime_model` and `update_agent_runtime_model` (`src/agent-tools/delegated-agents`), which the default adapter set has | Older than this ticket (the provider is on `origin/personal`); found while adding this ticket's two tools to the list (CR-002) | No | `/project_task_manager`, 2026-12-30 |
+| FU-006 | Evaluate agents on another machine that already runs AutoByteus and is signed in, for example a company's Docker node or a computer made in AutoByteus. The user's idea, 2026-12-30. Details below | A later step in his words ("write it as a follow up"); part 1 tests on the machine the builder runs on | No | `/project_task_manager`, 2026-12-30 |
+| FU-007 | An evaluation instance gets its API keys through the app's relay, switched on by the app itself, instead of copies of the keys. The user's idea, 2026-12-30. Details below | Part 1 is delivered and works with copied keys (DEC-033); the relay lacks the needed mix today (E-47) | No | `/project_task_manager`, 2026-12-30 |
+| FU-008 | Agent Orgs in the evaluation tools: a package with only `agent-orgs/` is refused, and the start's answer lists agents and teams but no Orgs. Also the app's version in that answer. Details below | Orgs are out of this ticket's scope (Scope Guardrail); the builder's skill has a way that works today | No | `/project_task_manager`, 2026-12-30 |
+| FU-009 | Windows first start: the setup's first check gives up after 30 s and says "The download didn't finish", though nothing was being downloaded; the reason is written to no log. Found by API/E2E on a fresh GitHub Windows machine. Details below | The desktop app's Windows setup, unchanged by this ticket (`autobyteus-web/electron/windows`); found while setting up the published app for the check | No (Try again worked) | `/project_task_manager`, 2026-12-30 |
+| FU-010 | The page Agent Builder: a place in the app to create and improve agents. Designed, not built. Details below | The user closed the ticket without it (DEC-049) | No | Not yet; with the ticket's result |
 
 ## FU-001: a VPN address for a local page
 
@@ -101,3 +105,57 @@ leftover server.
 | The evaluator asks the other node for the records through its API | Works for every paired node | New API; many records to transfer |
 
 **Suggested Task:** after parts 2 and 3 are in use, decide with the user which of the two use cases comes first, then design the choice of the machine.
+
+## FU-007: API keys through the relay instead of copies
+
+**The user's idea (2026-12-30):** "for evaluation instance, there's nobody who's able to access the test evaluation instance … our system is able to just enable the relay for the evaluation instance itself, then we don't have to copy".
+
+**Gain:** no API key leaves the app's own Key Vault, and the start no longer reads and stores keys or waits for a provider that checks one. `keysNotCopied` could go from the tool's answer. For the evaluator nothing changes: it copies no key today either, the app does.
+
+**Today:** the app copies the keys in use into the instance's own Key Vault and deletes them with it. The instance gets none of the app's relay settings.
+
+**What is missing (read, not tried; E-47, `docs/modules/credential_proxy.md`):**
+- A mix. A node that uses the relay sends every runtime through it. A test needs API keys through the relay, and Claude, Codex, Grok and Antigravity on the computer's own sign-in, as now.
+- Custom providers and the keys for image, sound and search are not covered. If they stay copied, there are two ways instead of one.
+- The relayed node must be a paired peer. The app would pair the instance at the start and end that at its stop, also after a crash.
+- The instance's own refusal to start instances on a relayed node (`EVALUATION_INSTANCE_UNAVAILABLE`) must still say the right thing.
+
+**Not part of it:** subscription sign-ins through the relay. They work without it on the same computer, and Anthropic does not allow offering that for Claude (DEC-024). That nobody else reaches the instance does not change this.
+
+**Suggested Task:** look at it together with FU-006 (tests on another machine), where copied keys would leave the computer and the relay gains most. Do it only if the relay can replace the copying completely.
+
+## FU-008: Orgs and the app's version in the evaluation tools
+
+**Found by:** the Agent Package Creator Team, 2026-12-30, while testing its new evaluation skill.
+
+- **A package with only `agent-orgs/` is refused.** Seen in the code: `checkedPackages` in `evaluation-instance-contents.ts` wants `agents` or `agent-teams`. The app's normal import has the same older rule (`agent-packages/utils/package-root-summary.ts`), so both have to change together. Today the skill adds an empty `agents/` folder, and an Org ran that way.
+- **The start's answer has no list of Orgs.** The evaluator knows the Org's ID from its folder, so nothing is blocked.
+- **The answer is not in a file.** The skill's scripts need it as a file, so the evaluator copies its long paths by hand. It went right every time. Added after the note was sent (2026-12-30).
+- **The app's version is not in the answer.** The evaluation report asks for it: one run wrote "not recorded", another gave the server's package number.
+
+**Suggested Task:** accept a package with only Orgs in the import and in the tool, and add `orgs` and `appVersion` to the start's answer.
+
+## FU-009: the Windows setup's first check times out and is named as a failed download
+
+**Found by:** API/E2E, 2026-12-30, with the published `v1.5.22-beta.9` installer on fresh GitHub `windows-2025` machines.
+
+**Seen:** the first try of the setup stopped in 2 of 2 runs that read it (and, from the same screen, in the run before
+them). The state the window reads: step `download`, code `DOWNLOAD_FAILED`, detail = the app's first PowerShell call
+(the lookup of an existing `AutoByteus` distribution under `HKCU\...\Lxss`) ended after its time limit. "Try again"
+worked and the setup finished.
+
+**Why it reads as a download:** `windowsSetup.ts` gives every error of the `check` step the code `DOWNLOAD_FAILED`, and
+`WslHost.run` has a 30 s limit (`wslHost.ts`). The failure's detail is shown to the window only; `app.log` has no line.
+
+**Not known:** whether a user's Windows 11 PC is ever that slow with its first PowerShell. The machines here were new.
+
+**Suggested Task:** give the check more time or try it again once, name a failed check as what it is, and write the
+failure's detail to `app.log`.
+
+## FU-010: the page Agent Builder
+
+**State:** requirements (REQ-001, 004, 005, 014, 015, 017 to 022, 024, 026, 027 in [requirements-doc.md](requirements-doc.md)) and a clickable design exist: `autobyteus-web-design`, worktree `evaluations-927`, commit `990fc206`, not merged there. The user never gave his final yes to the design. Nothing of it is in the app.
+
+**To look at again before building:** some of the sample questions (REQ-026) promise learning from the user's earlier feedback. The builder does that only when asked: the user did not want that update (DEC-048).
+
+**Suggested Task:** only when the user asks for the page. First show him the design again.

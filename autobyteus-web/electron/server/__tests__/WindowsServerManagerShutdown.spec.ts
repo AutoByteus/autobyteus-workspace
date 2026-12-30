@@ -220,12 +220,23 @@ it.each(['succeeded', 'failed'])('waits across update downtime before ready: %s'
     ? { kind: 'update-failed', message: 'rollback details', version: '1.5.16', targetVersion: '1.5.17' } : undefined)
 })
 
-it('keeps the previous node usable on NEEDS_NEW_IMAGE', async () => {
+it.each(['immediate', 'after acceptance'])('keeps the previous node and logs the starter refusal: %s', async timing => {
   const { bridge, updates } = fixture()
+  const refusal = { code: 'NEEDS_NEW_IMAGE', message: 'Use autobyteus-docker upgrade --all --tag 1.5.17' }
   updates.getStatus.mockResolvedValue({ version: '1.5.16' })
-  updates.requestUpdate.mockResolvedValue({ kind: 'refused', code: 'NEEDS_NEW_IMAGE', message: 'New image required' })
-  await bridge.initializeServer()
-  expect(bridge.getStatus()).toMatchObject({ status: 'running', diagnostic: { kind: 'update-failed', message: 'New image required' } })
+  if (timing === 'immediate') {
+    updates.requestUpdate.mockResolvedValue({ kind: 'refused', ...refusal })
+  } else {
+    updates.getStatus.mockResolvedValueOnce({ version: '1.5.16' })
+      .mockResolvedValueOnce({ version: '1.5.16', update: { state: 'refused', ...refusal } })
+  }
+  const start = bridge.initializeServer()
+  await vi.advanceTimersByTimeAsync(1000)
+  await start
+  expect(bridge.getStatus()).toMatchObject({
+    status: 'running', diagnostic: { kind: 'update-failed', version: '1.5.16', targetVersion: '1.5.17', ...refusal },
+  })
+  expect(log.warn).toHaveBeenCalledWith(expect.stringContaining(refusal.message))
 })
 
 it('refuses restart during a share change; otherwise stops, shuts down WSL, then starts', async () => {

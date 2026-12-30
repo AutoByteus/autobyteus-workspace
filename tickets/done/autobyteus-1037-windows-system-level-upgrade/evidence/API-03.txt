@@ -1,0 +1,22 @@
+API-03 56cca38a18 2026-12-30 Darwin arm64 Node 22.23.1 bash /tmp/ab1037.wMAJbY/others
+12:55  up 4 days, 18:39, 8 users, load averages: 27.46 29.67 32.64
+set -ex
+clean(){ env -i PATH="$PATH" HOME="$D/home" TMPDIR="$TMPDIR" GOMAXPROCS=2 nice -n 15 "$@"; }
+clean pnpm -C autobyteus-server-ts test:integration:prepare
+clean pnpm -C autobyteus-server-ts exec vitest run tests/integration/others --no-watch --maxWorkers=1
+clean pnpm test:native-input-history
+clean pnpm test:conversation-order
+12:55  up 4 days, 18:39, 8 users, load averages: 27.46 29.67 32.64
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+12:59  up 4 days, 18:42, 8 users, load averages: 34.32 32.47 33.21
+clean pnpm -C autobyteus-web build:mobile-web; clean python3 /tmp/ab1037.wMAJbY/video.py (native-video-node.mjs --origin-host=10.0.2.2, loopback /info → /fetch?path=wide&range=bytes=0-63 → /stop)
+The /mobile build holds no demo code.
+Mobile web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1037-windows-system-level-upgrade/autobyteus-web/dist-mobile/public
+NATIVE_VIDEO_NODE_READY http://127.0.0.1:55094
+{'status': 206, 'headers': {'content-range': 'bytes 0-63/22877766', 'accept-ranges': 'bytes', 'etag': '"22877766-1798632006124.1895-1798632006124.1895-1086261518"', 'cache-control': 'no-cache', 'content-length': '64', 'content-type': 'video/mp4'}, 'length': 64, 'sha256': '55ebecf56309fb041874bf3e4257caa27c484bfc1ad2197db7a7db4cfe35e782'}
+b'{"stopping":true}'

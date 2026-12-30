@@ -261,8 +261,10 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (`autobyteus-docker upgrade`).
 - **System level:** a whole number naming what a Docker image provides beyond
   Node and the architecture: its base image, system tools and agent CLIs
-  (`system-level.json`). An image provides one level; a server package needs
-  one.
+  (`system-level.json`). Raise the provided `level` (now 4) when the image's
+  system part changes. Raise `serverPackage.needsLevel` (now 3, published
+  as `systemLevel`) only when the server cannot run on the previous level.
+  The oldest Windows installations provide 3 and cannot replace their Linux yet.
 - **Node file:** a file on the node's computer (a Docker node: inside its
   container) addressed by its absolute path, not through a workspace: the phone
   and the desktop window open one read-only when a conversation names a path

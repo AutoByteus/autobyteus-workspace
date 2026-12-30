@@ -1,0 +1,17 @@
+IMP-01, 2026-12-30, Darwin arm64, Docker 29.0.1, node 22.23.1. b6591759dd pre-change
+bash tickets/in-progress/autobyteus-1037-windows-system-level-upgrade/evidence/check-oldest-node-prototype.sh autobyteus/autobyteus-server:1.5.16@sha256:f4b4ddb919ff5e4356b7fb20aab81ea000424a83507cf5f5283cebdaa090b506 <scratch package copied from arm64 image 3e329f831b31, version 1.5.21-beta.9, level 4>
+REFUSED: {"version":"1.5.21-beta.9","state":"needsNewImage","update":{"state":"idle","targetVersion":null,"step":null,"code":null,"message":null,"startedAt":null,"finishedAt":null,"requestedFrom":null},"message":"This node already ran 1.5.21-beta.9; this image can run only 1.5.21-beta.9. Use an image of version 1.5.21-beta.9 or newer: autobyteus-docker upgrade --all --tag 1.5.21-beta.9","updateBlocker":{"code":"NO_PACKAGES_VOLUME","message":"/home/autobyteus/server-packages is not this node's own volume, so an update would be lost when the container is recreated. Reinstall the launcher, then run: autobyteus-docker upgrade --all"}}
+exit 1
+
+Production b6591759dd; new regression tests from 93533162a5 before editing the production scripts:
+P=scripts.tests.test_server_package_release
+python3 -m unittest "$P".DescribeServerPackageTest.test_package_json_records_this_build_and_its_migration_folders "$P".DescribeServerPackageTest.test_package_json_never_defaults_to_the_image_level "$P".DescribeServerPackageTest.test_description_is_the_package_json_plus_its_archive "$P".CheckSystemLevelTest.test_a_system_part_change_needs_a_new_level
+FAIL: test_package_json_records_this_build_and_its_migration_folders (scripts.tests.test_server_package_release.DescribeServerPackageTest)
+-  'systemLevel': 3,
++  'systemLevel': 4,
+FAIL: test_package_json_never_defaults_to_the_image_level (scripts.tests.test_server_package_release.DescribeServerPackageTest)
+AssertionError: 0 == 0
+FAIL: test_description_is_the_package_json_plus_its_archive (scripts.tests.test_server_package_release.DescribeServerPackageTest)
+AssertionError: 3 != 4
+FAIL: test_a_system_part_change_needs_a_new_level (scripts.tests.test_server_package_release.CheckSystemLevelTest)
+FAILED (failures=4)

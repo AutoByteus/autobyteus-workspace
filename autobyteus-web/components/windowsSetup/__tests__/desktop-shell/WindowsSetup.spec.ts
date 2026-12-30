@@ -184,6 +184,35 @@ async function openedWindow(status: ServerStatus) {
 const note = () => view.find('[data-testid="windows-starting-note"]')
 const delayed = 'Startup is taking longer than usual. Waiting for the backend; see logs for details.'
 
+it.each([
+  ['en', 'Show details', "This version can't run on this PC yet. AutoByteus updates itself when a version can."],
+  ['zh-CN', '显示详情', '这个版本暂时还不能在这台电脑上运行。有合适的版本时，AutoByteus 会自动更新。'],
+] as const)('explains NEEDS_NEW_IMAGE on Windows without a Docker command, even in details (%s)', async (locale, show, reason) => {
+  const { setPreference } = useLocalization()
+  await setPreference(locale)
+  try {
+    const server = await openedWindow(ServerStatus.UPDATING)
+    server.updateServerStatus({
+      status: ServerStatus.RUNNING, baseUrl: 'http://localhost:29695', urls: server.urls, healthCheckStatus: 'ok',
+      diagnostic: {
+        kind: 'update-failed', code: 'NEEDS_NEW_IMAGE', version: '1.5.16', targetVersion: '1.5.17',
+        message: 'This update needs a new Docker image: autobyteus-docker upgrade --all --tag 1.5.17',
+      },
+    })
+    await flushPromises()
+    const body = view.get('[data-testid="windows-update-failed"]').text()
+    expect(body).toContain('1.5.16')
+    expect(body).toContain('1.5.17')
+    expect(view.text()).toContain(reason)
+    await view.findAll('button').find(button => button.text() === show)!.trigger('click')
+    expect(view.get('[data-testid="windows-details"] pre').text()).toBe(reason)
+    expect(view.text()).not.toMatch(/docker/i)
+    await view.get('[data-testid="windows-continue"]').trigger('click')
+    expect(view.find('[data-testid="windows-setup"]').exists()).toBe(false)
+    expect(server.status).toBe(ServerStatus.RUNNING)
+  } finally { await setPreference('en') }
+})
+
 it('says from the start that restarting WSL can take about two minutes (CR-18)', async () => {
   const setup = useWindowsSetupStore()
   restart.mockReturnValue(new Promise(() => {}))
