@@ -600,3 +600,7 @@
 ### SR-078: no steps and no results at the right in a conversation
 
 - The user finds the steps in the tab Builder strange. Checked in the code: no way for an agent to show steps, published files are not shown by the app (E-34 holds at the present state). REQ-027 withdrawn, REQ-008, REQ-018 and AC-022 changed (DEC-057); the server part of the page gets smaller. Sent to the designer.
+
+### SR-079: the conversation is the app's own
+
+- Design `fc7cf6b8` answers SR-078: Team or Activity stands at the right, no tab Builder; the right side keeps its place and width. Pictures checked. DEC-058 answers its open point. Shown to the user for his final yes.
