@@ -34,6 +34,8 @@ Post-repository (prior to browser probes), equal weights:
 |API-07|003–007 /003–006,008|run-settings-live --cases R01,R05,R02; owned Chrome|Pass|API-07.txt: R01 default Medium remains with Fast, R05 same closed and open, R02 docs-team-folder first and inherited by all three|Corrected Fast advertisement in CLI fixture (API-07-setup.txt).|
 |API-09|002–007 /002–008|Isolated-app start --build, production desktop via CDP 1280×840 both locales|Pass|API-09-build.txt, API-09.txt: menu, field/row resets, mixed and all, saved Team, unsaved blue, placed team, Desktop PASS|Temp script details below.|
 |API-08|001,002,007 /001,007,008|Production mobile-shell MSP-896-1; paired /mobile in Chrome 390×844, en-US and zh-CN, reopening API-09 English Team|Pass|API-08.txt, API-08b.txt: Medium before/after reopen, same docs_team_9adb…; Phone PASS|Mobile shell and paired contexts, not native apps.|
+|API-11|all|Clean committed tree, ticket gates|Pass|API-11.txt: target 4eafa32e6b, base 952947ea34, HEAD d8557e2087 ticket mode, no reciprocal pairs added and no review finding; catalog, license, hygiene, diff and secret gates exit 0|No warning disposition needed. Delivery uses integrated mode.|
+|API-12|003 /003|Closed member mount with switch schema and stored High, both states|Pass|API-12.txt: false omits Thinking, true shows High|Extra composition check after reviewing IMP-01. Initial setup logged missing contracts; rebuilt contracts and repeated cleanly. Removed temporary spec and dist.|
 
 ## Round and routing
 
@@ -56,7 +58,7 @@ All treated as critical. Case numbers below have prefix API-. Screens are suppor
 |---|---|---|---|
 |001|Yes|01,08,09|Proven. API-08b.txt, API-08-phone-en-US.png: 390 px, planner Medium and drafter High on the same saved Team, no extra label or overflow (374/374).|
 |002|Yes|01,09|Proven. API-09.txt saved-en, preview-en and API-09-preview-en.png: approval follows level; only the unsaved planner change turns blue.|
-|003|Yes|01,04,06,07,09|Proven. API-09-drawer-en.png: only drafter High and one row Reset. API-09.txt claude-en and API-08.txt show unavailable Thinking omitted; IMP-01 covers off. D02 restores High.|
+|003|Yes|01,04,06,07,09,12|Proven. API-09-drawer-en.png: only drafter High and one row Reset. API-09.txt claude-en and API-08.txt show unavailable Thinking omitted; IMP-01 covers Off control, API-12 proves Off hides even a stored effort. D02 restores High.|
 |004|Yes|01,07,09|Proven. API-09.txt closed team has no child count; API-09-org-en.png shows child setting. API-07.txt R02 has explicit docs-team-folder first and inherited readback.|
 |005|Yes|01,04,07,09|Proven. API-09-mixed-en.png and mixed/reset all lines: Not all members use these settings · Edit · Reset → All 3 members use these settings · Customize members. IMP-01 includes all overridden.|
 |006|Yes|01,02,05,07,09,10|Proven. API-05 exact menu equality, API-09 menu/composer and default Medium, API-02 application answer and API-10 exact name or bare ID with schema default medium.|
@@ -95,3 +97,7 @@ Updated in 30fefe22f8; no removals, moves, production edits or test-code review 
 |Durable coverage|90%|95%|01–08 focused tests and six updated files. Paired multilingual comparison still temporary; automate if repeated.|
 
 Equal-weight mean: 81.4% → 96.4% (675/7); target 95% met, none below 90%. No user-only proof, waiver or unresolved failure. DEC-007 requested 2026-12-30 for AC-001–008 and resolved the same day; completed all affected checks under load.
+
+## Latest Authoritative Result
+
+Pass, API-REV-001, 96.4%. All twelve cases completed. All eight criteria proven. DEC-007 changed execution scheduling only. Direct handoff to /delivery_engineer for integration and finalization; no release.

@@ -59,6 +59,7 @@ Paths under autobyteus-web/tests/e2e unless noted. No removals or moves.
 |09|002–007 /002–008|Passed|Journey|isolated Electron, en/zh, menu, Team edit, follow and save/reopen, Org. Temporary automation because packaged bilingual checks duplicate durable components/probes.|
 |10|008 /006|No user sequence|Temporary Probe|Pass one Codex model/list row through built normalizer → tool settings view (units already cover each owner; verify concrete composed data without a second permanent test).|
 |11|all|No user sequence|Existing Test|Final clean cycles, repository licensing/hygiene/catalog and secret gate after evidence.|
+|12|003 /003|No user sequence|Temporary Probe|Mounted closed row with stored High and explicit Off, then On as control. IMP-01 separately covers Off menu and High row; verify composition directly.|
 
 ### Reality Checks
 09: User compares default model to one higher-effort member before sending, inspects Reset and returns to shared settings after seeing the difference; checks saved Team settings and pending change. Org owner checks workspace and individual choices before launch. Independent sessions by language. No coincidences, failures or delay; local CLI scripts only substitute provider replies, controls wait for visible results. Passed.

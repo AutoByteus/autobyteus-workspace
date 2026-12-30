@@ -50,3 +50,7 @@ See api-e2e-coverage-investigation.md and api-e2e-execution-coverage-report.md.
 |05:45:20|API-08|Checkpoint||Pair isolated desktop node, same saved Team en-US and zh-CN 390|
 |05:45:34|API-08|Completed|Pass|MSP-896-1; same Codex Medium/High and exact Claude ID on both paired phones|
 |05:47:46|API-11|Started||Clean-commit gates, including committed evidence|
+|05:50:10|API-11|Checkpoint|Pass|d8557e2087 all final gates green. Add explicit Off vs unavailable row cross-check to evidence.|
+|05:50:10|API-12|Started||Distinguish off from unavailable on closed member.|
+|05:51:16|API-12|Completed|Pass|Explicit Off hides stored High; On shows it. Rebuilt SDK contracts for clean Nuxt initialization. Temporary spec removed.|
+|05:51:16|API-11|Completed|Pass|Clean d8557e2087, cycles --ticket no finding; catalog, licensing, artifact hygiene, secrets and diff green.|
