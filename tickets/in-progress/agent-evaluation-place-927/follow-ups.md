@@ -11,7 +11,7 @@
 | FU-007 | An evaluation instance gets its API keys through the app's relay, switched on by the app itself, instead of copies of the keys. The user's idea, 2026-12-30. Details below | Part 1 is delivered and works with copied keys (DEC-033); the relay lacks the needed mix today (E-47) | No | `/project_task_manager`, 2026-12-30 |
 | FU-008 | Agent Orgs in the evaluation tools: a package with only `agent-orgs/` is refused, and the start's answer lists agents and teams but no Orgs. Also the app's version in that answer. Details below | Orgs are out of this ticket's scope (Scope Guardrail); the builder's skill has a way that works today | No | `/project_task_manager`, 2026-12-30 |
 | FU-009 | Windows first start: the setup's first check gives up after 30 s and says "The download didn't finish", though nothing was being downloaded; the reason is written to no log. Found by API/E2E on a fresh GitHub Windows machine. Details below | The desktop app's Windows setup, unchanged by this ticket (`autobyteus-web/electron/windows`); found while setting up the published app for the check | No (Try again worked) | `/project_task_manager`, 2026-12-30 |
-| FU-010 | The page Agent Builder: a place in the app to create and improve agents. Designed, not built. Details below | The user closed the ticket without it (DEC-049) | No | Not yet; with the ticket's result |
+| FU-010 | Withdrawn: the page Agent Builder is part 3 of this ticket again (DEC-050) | - | No | Not sent |
 
 ## FU-001: a VPN address for a local page
 
@@ -151,11 +151,3 @@ worked and the setup finished.
 
 **Suggested Task:** give the check more time or try it again once, name a failed check as what it is, and write the
 failure's detail to `app.log`.
-
-## FU-010: the page Agent Builder
-
-**State:** requirements (REQ-001, 004, 005, 014, 015, 017 to 022, 024, 026, 027 in [requirements-doc.md](requirements-doc.md)) and a clickable design exist: `autobyteus-web-design`, worktree `evaluations-927`, commit `990fc206`, not merged there. The user never gave his final yes to the design. Nothing of it is in the app.
-
-**To look at again before building:** some of the sample questions (REQ-026) promise learning from the user's earlier feedback. The builder does that only when asked: the user did not want that update (DEC-048).
-
-**Suggested Task:** only when the user asks for the page. First show him the design again.

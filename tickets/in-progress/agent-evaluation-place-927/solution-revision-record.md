@@ -559,4 +559,11 @@
 
 - Trigger: the user, 2026-12-30 (DEC-049). Parts 1 and 2 are what he wanted; the page is out (FU-010).
 - Delivered: the tools in v1.5.22-beta.9 (`1d6604be06` in `personal`), the skill with merge `1a98f08` in `autobyteus-agents`, checked on macOS, on Windows (SR-064) and in the installed app (SR-067).
-- Left for delivery: the ticket's records since the release are only on the local branch. They go into `personal`, the ticket folder moves to `done`, the worktree and branch go ([handoff-close-ticket.md](handoff-close-ticket.md)). No source change, no release.
+- Left for delivery: the ticket's records since the release are only on the local branch. They go into `personal`, the ticket folder moves to `done`, the worktree and branch go. No source change, no release.
+
+### SR-071: part 3 goes on
+
+- Trigger: the user, 2026-12-30 (DEC-050), shortly after SR-070. The ticket stays open; the closing is withdrawn before the folder was moved in `personal` ([handoff-summary.md](handoff-summary.md)). Its documents are in `personal` (`8f83fdd355`).
+- State of the design: the main page and the tab Builder were accepted by him on single points (24 and 28 December); his final yes is missing. The design was shown to him again on 2026-12-30.
+- Impact of DEC-048 on the design: the sample questions stay, because the builder reads earlier conversations when asked. The look back on its own, with the page "What I found" in every improvement, does not come; the design's example conversations have to say so (Product Team, with the final approval).
+- Next: his yes, then the design's integration by the Product Team, then architecture for part 3.
