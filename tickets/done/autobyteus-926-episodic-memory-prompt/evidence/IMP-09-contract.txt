@@ -1,0 +1,5 @@
+IMP-09-contract | e7b3b1df727845eac5e3cb588357f359cd84379c | 2026-12-30 07:14:17 UTC | Darwin arm64 | Node v22.23.1, pnpm 10.28.2
+git diff --check origin/personal...HEAD
+[Check draft, see IMP-09-verified.txt for final script; excerpt]
+tickets/in-progress/autobyteus-926-episodic-memory-prompt/implementation-handoff.md:46: new blank line at EOF.
+exit 2

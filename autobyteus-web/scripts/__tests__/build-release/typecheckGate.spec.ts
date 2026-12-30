@@ -192,6 +192,24 @@ describe('typecheck gate runner', () => {
     expect(errors.join('\n')).toContain('ended by signal SIGTERM');
   });
 
+  it('reports errors seen before a signal without claiming that other counts went down', () => {
+    const compiler = fakeCompiler(`
+      require('node:fs').writeSync(1, 'tests/new.ts(1,1): error TS2322: x.\\n');
+      process.kill(process.pid, 'SIGTERM');
+    `);
+    const baseline = { 'tests/unread.ts': 2 };
+    expect(run(compiler, baseline)).toBe(1);
+    const report = errors.join('\n');
+    expect(report).toContain('ended by signal SIGTERM');
+    expect(report).toContain('new test file with errors: tests/new.ts (1)');
+    expect(report).not.toContain('fewer errors than the baseline');
+    expect(console.log).toHaveBeenCalledWith(expect.stringMatching(/test-file errors: 1 .*incomplete/));
+
+    expect(run(compiler, baseline, root, true)).toBe(1);
+    expect(errors.join('\n')).toContain('the baseline was not updated');
+    expect(fs.readFileSync(path.join(root, 'typecheck-baseline.json'), 'utf8')).toBe(`${JSON.stringify(baseline)}\n`);
+  });
+
   it('fails on an error line that names no file', () => {
     expect(run(fakeCompiler(`console.log("error TS2688: Cannot find type definition file for 'x'."); process.exit(2);`))).toBe(1);
     expect(errors.join('\n')).toContain('an error without a file');
@@ -218,6 +236,8 @@ describe('typecheck gate runner', () => {
   it('fails on fewer errors than the baseline until the baseline is shrunk', () => {
     const compiler = fakeCompiler('process.exit(0);');
     expect(run(compiler, { 'stores/__tests__/a.spec.ts': 2 })).toBe(1);
+    expect(errors.join('\n')).toContain('fewer errors than the baseline: stores/__tests__/a.spec.ts (0, baseline 2)');
+    expect(console.log).not.toHaveBeenCalledWith(expect.stringContaining('incomplete'));
     expect(run(compiler, { 'stores/__tests__/a.spec.ts': 2 }, root, true)).toBe(0);
     expect(fs.readFileSync(path.join(root, 'typecheck-baseline.json'), 'utf8')).toBe('{}\n');
   });

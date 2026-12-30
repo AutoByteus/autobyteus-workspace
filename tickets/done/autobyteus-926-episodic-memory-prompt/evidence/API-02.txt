@@ -1,0 +1,5 @@
+API-02 | ddcfeab638 | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:28:32 UTC 2026 | host
+pnpm -C autobyteus-server-ts test:integration:prepare
+ 8:28  up 4 days, 14:11, 8 users, load averages: 28.45 32.81 34.70
+Integration test prerequisites are present.
+exit 0

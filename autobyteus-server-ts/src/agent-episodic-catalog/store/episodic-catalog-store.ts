@@ -7,6 +7,9 @@ import type { MemoryHome } from "../../agent-memory/store/memory-homes.js";
 export const EPISODIC_CATALOG_FILE_NAME = "catalog.md";
 export const EPISODIC_INDEX_FILE_NAME = "index.md";
 
+export const episodicCatalogFileOf = (home: MemoryHome, agentDefinitionId: string): string =>
+  path.join(home.agentEpisodicDir(agentDefinitionId), EPISODIC_CATALOG_FILE_NAME);
+
 /**
  * The files under a memory home's `episodic/` (contract §1), the only place the episodic catalog writes. A file is
  * written only when its content differs from the one on disk, and then whole: a temporary file renamed over it.
@@ -37,7 +40,7 @@ export class EpisodicCatalogStore {
 
   /** Writes an agent's `catalog.md` in a home when its content changed; true when it was written. */
   writeCatalog(home: MemoryHome, agentDefinitionId: string, markdown: string): Promise<boolean> {
-    return this.writeIfChanged(path.join(home.agentEpisodicDir(agentDefinitionId), EPISODIC_CATALOG_FILE_NAME), markdown);
+    return this.writeIfChanged(episodicCatalogFileOf(home, agentDefinitionId), markdown);
   }
 
   /** Writes a home's `index.md` when its content changed; true when it was written. */

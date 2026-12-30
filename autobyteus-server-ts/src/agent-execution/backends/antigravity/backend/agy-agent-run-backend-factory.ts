@@ -39,6 +39,7 @@ import type {
 import type { AgentToolMcpDescriptor } from "../../../../agent-tools/mcp/agent-tool-mcp-session.js";
 import { resolveRuntimeAgentToolExposure, type RuntimeAgentToolExposure } from "../../../shared/runtime-agent-tool-exposure.js";
 import { composeSharedCarpenterPrompt } from "../../../prompt/carpenter-prompt-composer.js";
+import { episodicCatalogOfRun } from "../../../../agent-episodic-catalog/services/run-episodic-catalog.js";
 import { getAgentSemanticMemory, type AgentSemanticMemory } from "../../../../agent-memory/services/agent-semantic-memory.js";
 import { buildAgentRunMessageSenderContext } from "../../../../agent-communication/domain/agent-run-message-sender.js";
 import { getAgentTeamAddressBasename } from "../../../../agent-collaboration/domain/agent-team-address.js";
@@ -97,8 +98,10 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
     if (!definition) throw new Error(`AGY_AGENT_DEFINITION_MISSING: ${config.agentDefinitionId}`);
     const bindings = this.skills.resolveConfiguredSkillBindingsForAgent(definition, profileKindOf(config));
     const semanticMemory = await this.semanticMemory.prepareForRun(config);
-    const identity = composeSharedCarpenterPrompt({ agentDefinition: definition, memberExecutionContext: config.memberExecutionContext,
-      project: config.project, semanticMemory });
+    const identity = composeSharedCarpenterPrompt({
+      agentDefinition: definition, memberExecutionContext: config.memberExecutionContext, project: config.project,
+      episodicCatalog: await episodicCatalogOfRun(config), semanticMemory,
+    });
     const exposure = await resolveRuntimeAgentToolExposure(definition, config.memberExecutionContext);
     assertAccepting();
     const descriptor = this.activateMcp(runId, config, workspacePath, exposure);

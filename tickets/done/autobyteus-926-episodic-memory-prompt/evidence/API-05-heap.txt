@@ -1,0 +1,7 @@
+API-05 | e02b9f2ffa | Darwin arm64 | Wed Dec 30 07:34:42 UTC 2026
+Node v22.23.1: v8.getHeapStatistics().heap_size_limit / 1048576, --max-old-space-size=4096
+4144
+same with NODE_OPTIONS=--max-semi-space-size=192
+4864
+autobyteus-web: TypeScript getParsedCommandLineOfConfigFile tsconfig.json (non-Vue root inventory)
+root files 2481 server root files 0

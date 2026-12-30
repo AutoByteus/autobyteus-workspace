@@ -199,6 +199,7 @@ const createClaudeRunContext = (input: {
 }): AgentRunContext<ClaudeAgentRunContext> => {
   const carpenterSystemPrompt = composeSharedCarpenterPrompt({
     // Only named in the prompt (autobyteus-554): test-owned paths under the run's workspace, never created here.
+    episodicCatalog: null,
     semanticMemory: {
       agentFolder: path.join(input.workspaceRoot, ".semantic-memory", "agent"),
       globalFolder: path.join(input.workspaceRoot, ".semantic-memory", "global"),

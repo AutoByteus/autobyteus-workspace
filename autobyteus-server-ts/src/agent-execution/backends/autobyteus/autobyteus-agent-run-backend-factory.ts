@@ -44,6 +44,7 @@ import type { AgentRunBackendPreparationRequest } from "../agent-run-backend-fac
 import type { AgentRunBackendFactory } from "../agent-run-backend-factory.js";
 import { buildAutoByteusManagedCollaborationContext } from "./autobyteus-managed-collaboration-context-builder.js";
 import { composeNativeAutoByteusPrompt } from "../../prompt/carpenter-prompt-composer.js";
+import { episodicCatalogOfRun } from "../../../agent-episodic-catalog/services/run-episodic-catalog.js";
 import { getAgentSemanticMemory, type AgentSemanticMemory } from "../../../agent-memory/services/agent-semantic-memory.js";
 import {
   AUTOBYTEUS_DEFAULT_TOOL_NAMES,
@@ -341,6 +342,7 @@ export class AutoByteusAgentRunBackendFactory implements AgentRunBackendFactory 
       workspaceRootPath,
       memberExecutionContext: options.memberExecutionContext ?? null,
       project: options.project,
+      episodicCatalog: await episodicCatalogOfRun(options),
       semanticMemory,
     });
 

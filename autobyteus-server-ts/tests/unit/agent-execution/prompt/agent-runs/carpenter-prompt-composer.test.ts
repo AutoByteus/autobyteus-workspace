@@ -34,6 +34,7 @@ const teamContext = (teamInstruction: string | null = "## Coordination\n\nShare 
 describe("composeNativeAutoByteusPrompt", () => {
   it("renders the exact ordered standalone foundation without role or fallbacks", () => {
     const prompt = composeNativeAutoByteusPrompt({
+      episodicCatalog: null,
       semanticMemory: { agentFolder: "/memory/semantic/agent", globalFolder: "/memory/semantic-global", sharedIn: "node" },
       agentDefinition: definition({ role: "Ignored role" }),
       workspaceRootPath: "/tmp/carpenter-workspace",
@@ -79,6 +80,7 @@ describe("composeNativeAutoByteusPrompt", () => {
 
   it("renders the authored Team instruction before the exact sibling AgentTeam sections", () => {
     const prompt = composeNativeAutoByteusPrompt({
+      episodicCatalog: null,
       semanticMemory: { agentFolder: "/memory/semantic/agent", globalFolder: "/memory/semantic-global", sharedIn: "node" },
       agentDefinition: definition(),
       workspaceRootPath: "/tmp/carpenter-workspace",
@@ -112,6 +114,7 @@ describe("composeNativeAutoByteusPrompt", () => {
 
   it("omits blank optional identity and team bodies", () => {
     const prompt = composeNativeAutoByteusPrompt({
+      episodicCatalog: null,
       semanticMemory: { agentFolder: "/memory/semantic/agent", globalFolder: "/memory/semantic-global", sharedIn: "node" },
       agentDefinition: definition({ description: " ", instructions: "\n" }),
       workspaceRootPath: "/tmp/carpenter-workspace",
@@ -127,16 +130,19 @@ describe("composeNativeAutoByteusPrompt", () => {
 
   it("fails required scalars and unresolved placeholders before provider projection", () => {
     expect(() => composeNativeAutoByteusPrompt({
+      episodicCatalog: null,
       semanticMemory: { agentFolder: "/memory/semantic/agent", globalFolder: "/memory/semantic-global", sharedIn: "node" },
       agentDefinition: definition({ name: " " }),
       workspaceRootPath: "/tmp/workspace",
     })).toThrow(/name must be non-blank/);
     expect(() => composeNativeAutoByteusPrompt({
+      episodicCatalog: null,
       semanticMemory: { agentFolder: "/memory/semantic/agent", globalFolder: "/memory/semantic-global", sharedIn: "node" },
       agentDefinition: definition(),
       workspaceRootPath: "relative/path",
     })).toThrow(/absolute path/);
     expect(() => composeNativeAutoByteusPrompt({
+      episodicCatalog: null,
       semanticMemory: { agentFolder: "/memory/semantic/agent", globalFolder: "/memory/semantic-global", sharedIn: "node" },
       agentDefinition: definition({ instructions: "Use {{missing}}." }),
       workspaceRootPath: "/tmp/workspace",
@@ -147,6 +153,7 @@ describe("composeNativeAutoByteusPrompt", () => {
 describe("composeSharedCarpenterPrompt", () => {
   it("renders shared identity and collaboration without native workspace or file-operation guidance", () => {
     const prompt = composeSharedCarpenterPrompt({
+      episodicCatalog: null,
       semanticMemory: { agentFolder: "/memory/semantic/agent", globalFolder: "/memory/semantic-global", sharedIn: "node" },
       agentDefinition: definition(),
       memberExecutionContext: teamContext(),
@@ -166,6 +173,7 @@ describe("composeSharedCarpenterPrompt", () => {
 
   it("does not require a workspace path for standalone external composition", () => {
     const prompt = composeSharedCarpenterPrompt({
+      episodicCatalog: null,
       semanticMemory: { agentFolder: "/memory/semantic/agent", globalFolder: "/memory/semantic-global", sharedIn: "node" },
       agentDefinition: definition(),
     });
@@ -176,6 +184,7 @@ describe("composeSharedCarpenterPrompt", () => {
 
   it("preserves placeholder validation without a native workspace", () => {
     expect(() => composeSharedCarpenterPrompt({
+      episodicCatalog: null,
       semanticMemory: { agentFolder: "/memory/semantic/agent", globalFolder: "/memory/semantic-global", sharedIn: "node" },
       agentDefinition: definition({ instructions: "Use {{missing}}." }),
     })).toThrow(/unresolved documentation placeholder/);
@@ -187,6 +196,7 @@ describe("composeSharedCarpenterPrompt", () => {
 describe("no Long-Running Commands section (autobyteus-649)", () => {
   it("ends the shared prompt with the global semantic memory section", () => {
     const prompt = composeSharedCarpenterPrompt({
+      episodicCatalog: null,
       semanticMemory: { agentFolder: "/memory/semantic/agent", globalFolder: "/memory/semantic-global", sharedIn: "node" },
       agentDefinition: definition(), memberExecutionContext: teamContext(),
     });
@@ -251,6 +261,7 @@ describe("containAuthoredMarkdownHeadings", () => {
 
 describe("semantic memory folders a run could not prepare (autobyteus-554 DEC-015, AC-014)", () => {
   const compose = (agentFolder: string | null, globalFolder: string | null) => composeSharedCarpenterPrompt({
+    episodicCatalog: null,
     semanticMemory: { agentFolder, globalFolder, sharedIn: "node" }, agentDefinition: definition(),
   });
 

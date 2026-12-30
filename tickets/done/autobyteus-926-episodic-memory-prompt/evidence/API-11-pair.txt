@@ -1,0 +1,7 @@
+API-11 | e02b9f2ffa | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:32:54 UTC 2026 | V
+env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR" APPLICATION_MEMORY_UPGRADE_BASE_APP="$D/release/autobyteus-server-ts/dist/app.js" pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/e2e/app-data-migrations/application-memory-folders-two-nodes.e2e.test.ts
+ 8:32  up 4 days, 14:16, 8 users, load averages: 34.48 35.05 35.18
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-two-nodes.e2e.test.ts (6 tests) 19570ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit 0

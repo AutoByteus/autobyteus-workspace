@@ -1,0 +1,62 @@
+IMP-02 | 2026-12-30 | c2b5f4147c + spec from ad1c48d7bb only | macOS arm64, Node 22.23.1, pnpm 10.28.2
+pnpm -C autobyteus-web test:nuxt scripts/__tests__/build-release/typecheckGate.spec.ts --run --maxWorkers=2 (exit 1, excerpt)
+ FAIL  scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate runner > reports errors seen before a signal without claiming that other counts went down
+- new test file with errors: tests/new.ts (1)
++ [typecheck] FAIL: fake (tsconfig.json): the compiler ended by signal SIGTERM
++ [typecheck] fewer errors than the baseline: tests/unread.ts (0, baseline 2)
++ [typecheck] FAIL
+      Tests  1 failed | 29 passed (30)
+
+IMP-03 | 2026-12-30 | ad1c48d7bba67f77e53a88fb3fec2af8e7b7693f | macOS arm64, Node 22.23.1, pnpm 10.28.2
+pnpm -C autobyteus-web test:nuxt scripts/__tests__/build-release/typecheckGate.spec.ts scripts/__tests__/others tests/integration/others --run --reporter=verbose --maxWorkers=2 (exit 0, excerpt)
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate output parsing > attributes each diagnostic, with its indented continuation lines, to its package path 1ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate output parsing > reports an error that names no file, such as a config or type-definition error 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate output parsing > reports output it does not know, such as a crash trace 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate output parsing > stores paths outside the package relative to it, so they count as production files 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate file classification > stores/__tests__/x.spec.ts is a test file: true 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate file classification > electron/server/__tests__/helper.ts is a test file: true 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate file classification > utils/x.test.ts is a test file: true 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate file classification > tests/stores/x.ts is a test file: true 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate file classification > test-support/x.ts is a test file: true 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate file classification > stores/x.ts is a test file: false 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate file classification > components/X.vue is a test file: false 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate file classification > nuxt.config.ts is a test file: false 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate file classification > electron/main.ts is a test file: false 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate baseline comparison > counts errors per test file only, by the package rule it is given 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate baseline comparison > passes when every count equals the baseline 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate baseline comparison > reports a file not in the baseline, a higher count and a lower or cleared count 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate baseline comparison > shrinks the baseline to lower counts and drops files at zero 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate baseline comparison > refuses to grow the baseline 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate baseline comparison > accepts only positive integer counts in the baseline file 0ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate runner > passes when the compiler reports nothing and the baseline is empty 34ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate runner > passes when test-file errors equal the baseline 33ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate runner > fails when the compiler cannot be found 2ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate runner > fails when the compiler cannot be started 2ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate runner > fails when the compiler ends by a signal 31ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate runner > reports errors seen before a signal without claiming that other counts went down 58ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate runner > fails on an error line that names no file 32ms
+ ✓ scripts/__tests__/others/demoImportBoundary.spec.ts > the demo boundary > has no product file importing demo/ 396ms
+ ✓ scripts/__tests__/others/demoImportBoundary.spec.ts > the demo boundary > enters the demo only from nuxt.config.ts, for AUTOBYTEUS_DEMO_BUILD=1 1ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate runner > fails when the compiler exits non-zero without a diagnostic 31ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate runner > fails on an error in another package's source, which is production code for the gate 34ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate runner > fails on a new test-file error and refuses to grow the baseline 64ms
+ ✓ scripts/__tests__/build-release/typecheckGate.spec.ts > typecheck gate runner > fails on fewer errors than the baseline until the baseline is shrunk 60ms
+ ✓ tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts > app font-size fixed-px audit > keeps the corrected settings source perimeter enrolled in the durable audit 1ms
+ ✓ tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts > app font-size fixed-px audit > keeps the reviewed V1 typography perimeter free of fixed-px text sizing 25ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts > localization boundary guard: formatting with the OS locale > fails on a planted call in components/Planted.vue 45ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts > localization boundary guard: formatting with the OS locale > fails on a planted call in composables/usePlanted.ts 69ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts > localization boundary guard: formatting with the OS locale > fails on a planted call in utils/planted.ts 42ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts > localization boundary guard: formatting with the OS locale > fails on a planted call in stores/planted.ts 36ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts > localization boundary guard: formatting with the OS locale > fails on a planted call in services/planted.ts 39ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts > localization boundary guard: formatting with the OS locale > passes the app locale or a test file in components/Fine.vue 40ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts > localization boundary guard: formatting with the OS locale > passes the app locale or a test file in utils/fine.ts 37ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts > localization boundary guard: formatting with the OS locale > passes the app locale or a test file in components/__tests__/Fine.spec.ts 38ms
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts > prompt-engineering frontend removal integration > keeps prompt-engineering components, stores, docs, and route files removed 1ms
+ ✓ tests/integration/others/web-boundary-guard.integration.test.ts > web/core architectural boundary guard > rejects a core import under services/nativeInput.ts 54ms
+ ✓ tests/integration/others/web-boundary-guard.integration.test.ts > web/core architectural boundary guard > rejects a core import under services/__tests__/nativeInput.spec.ts 38ms
+ ✓ tests/integration/others/web-boundary-guard.integration.test.ts > web/core architectural boundary guard > rejects a production core dependency in the web manifest 37ms
+ ✓ tests/integration/others/md-centric-graphql-documents.integration.test.ts > md-centric GraphQL document contracts > keeps agent and team GraphQL documents on instructions/category fields only 2ms
+ ✓ tests/integration/others/md-centric-graphql-documents.integration.test.ts > md-centric GraphQL document contracts > keeps prompt GraphQL document files removed 0ms
+ Test Files  7 passed (7)
+      Tests  48 passed (48)
+   Duration  16.94s (transform 4.92s, setup 26.27s, collect 129ms, tests 1.29s, environment 1.15s, prepare 963ms)

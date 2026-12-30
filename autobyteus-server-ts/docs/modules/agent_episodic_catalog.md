@@ -13,6 +13,11 @@ in a run folder: it writes only under a home's `episodic/`. The word is defined 
 [GLOSSARY.md § Memory](../../../GLOSSARY.md#memory). It is unrelated to the retired `episodic.jsonl` rows of old run
 folders (see [agent_memory.md](agent_memory.md)).
 
+When a backend composes a run's [instructions](prompt_engineering.md), `episodicCatalogOfRun` checks for the agent's
+`catalog.md` in the run's memory home. It uses the same path as the writer (`episodicCatalogFileOf`). Only the path
+goes into the prompt, not the contents. A missing file means no section; another lookup failure logs
+`EPISODIC_CATALOG_NOT_TOLD` and the run starts without the section. The lookup never waits for a refresh.
+
 ## Files
 
 ```text
@@ -168,6 +173,7 @@ The explorer service is built per GraphQL request, so it reaches the catalog thr
 ## Key Source Files
 
 - Owner: `src/agent-episodic-catalog/services/episodic-catalog.ts`
+- Catalog path for the prompt: `src/agent-episodic-catalog/services/run-episodic-catalog.ts`
 - Entry and privacy rule: `src/agent-episodic-catalog/services/catalog-entry-builder.ts`
 - Markdown: `src/agent-episodic-catalog/rendering/catalog-markdown-renderer.ts`
 - Files: `src/agent-episodic-catalog/store/episodic-catalog-store.ts`

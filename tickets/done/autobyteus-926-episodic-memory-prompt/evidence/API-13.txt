@@ -1,0 +1,20 @@
+API-13 | e02b9f2ffa | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:46:09 UTC 2026 | Chrome
+env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR" pnpm -C autobyteus-web test:e2e:projects-left-navigation --output-dir="$D/projects" --cases=PLN-01,PLN-02,PLN-03
+ 8:46  up 4 days, 14:29, 8 users, load averages: 31.43 38.69 37.71
+exit 0
+PLN-01: Pass
+PLN-02: Pass
+PLN-03: Pass
+Projects left navigation probe: Pass. Evidence: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.k10XWQwvy0/projects/evidence.json
+Chrome 159.0.8154.113
+PLN-01 353 AC-001 (user's case): a Workspaces run hosting Tasks of 3 Projects is in no Project; it stays in Workspaces with its work; modes keep the run; mode remembered
+PLN-02 347 AC-003: "+" on P → agent → send → listed under P at once; P folder; ## Project prompt; in Workspaces under its folder
+## Project
+
+You work in the Project Prototype Launch 3079 (Project ID project_0db80bee-b9cc-4266-8545-767565a69c69). Use this Project ID with the Project tools; ask the user before working on another Project.
+
+## Episodic Memory
+
+Your episo
+PLN-03 347 AC-015/AC-004: chip — first of two folders, temp for none, picked folder kept, "No project" plain
+{"browser": "closed", "frontend": {"pid": 79568, "status": "terminated", "exit": "SIGTERM"}, "backend": {"pid": 79552, "status": "terminated", "exit": 0}, "dataRootRemoved": true}

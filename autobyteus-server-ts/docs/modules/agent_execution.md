@@ -80,11 +80,11 @@ so every composition includes the exact selected Team instruction
 and the collaboration sections for the member's role. No
 flat communication or delegation roster is injected.
 
-The shared semantic order is Agent Identity, optional Team Instruction, the
-collaboration sections for the agent's role, the optional Project section and
-the Semantic Memory and Global Semantic Memory sections (every agent; see
-[Agent Memory](./agent_memory.md#semantic-memory)).
-Codex also adds both folders to its `workspace-write` sandbox's
+The shared order is Agent Identity, optional Team Instruction, the
+collaboration sections for the agent's role, optional Project, Episodic Memory
+(only when the agent's catalog exists in the run's memory home), Semantic Memory
+and Global Semantic Memory (see [Agent Memory](./agent_memory.md#episodic-memory)).
+Codex adds both semantic folders to its `workspace-write` sandbox's
 `writable_roots`, and Claude gets both as additional directories, so the run can
 write there. A run's workspace ID is resolved through
 `WorkspaceManager.getOrCreateRunWorkspace`, which refuses the Memory page's

@@ -1,0 +1,7 @@
+API-15 | e02b9f2ffa | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:44:23 UTC 2026 | CLI
+env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR" PROBE_OUT="$D/deepseek.json" pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/tmp-926/deepseek.e2e.test.ts
+ 8:44  up 4 days, 14:27, 8 users, load averages: 46.12 40.73 38.11
+ ✓ tests/tmp-926/deepseek.e2e.test.ts (1 test) 11933ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit 0

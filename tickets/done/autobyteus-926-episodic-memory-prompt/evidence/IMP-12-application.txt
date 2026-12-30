@@ -1,0 +1,16 @@
+IMP-12-application | e7b3b1df727845eac5e3cb588357f359cd84379c | 2026-12-30 07:15:49 UTC | Darwin arm64 | Node v22.23.1, pnpm 10.28.2
+nice -n 15 pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/architecture/others/application-framework-boundaries.test.ts
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+[Prisma test database migration list omitted]
+
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  08:15:50
+   Duration  5.04s (transform 217ms, setup 199ms, import 339ms, tests 4.04s, environment 0ms)
+
+exit 0
