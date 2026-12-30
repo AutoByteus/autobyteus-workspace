@@ -614,3 +614,9 @@
 ### SR-081: a team is shown as a team
 
 - The user's direction on SR-080's first finding: the row follows the builder's kind (DEC-063). Checked in the app: opening a team's run unfolds its members. Sent to the designer.
+
+### SR-082: second logic review, passed with two small corrections
+
+- Design `0856a9db` solves the seven findings of SR-080 and SR-081; each clicked again, also with a single agent as builder and in a low window. The order's words are now "Keep a new version only if I say yes"; an agent from a package becomes "<name> (improved)".
+- To correct: no people sign in the row (the app's team rows have none; DEC-063 aligned) and no folding by itself. The user: "just like … the left side, like a run tree".
+- The builder's skill: FU-011.
