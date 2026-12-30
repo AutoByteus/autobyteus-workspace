@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-004`
-- Approved requirements baseline: `requirements-doc.md`, SR-004: REQ-009 is the user's own requirement (2026-12-30); the rest approved by the Solution Designer within his direction, user informed
+- Current solution revision ID: `SR-007`
+- Approved requirements baseline: `requirements-doc.md`, SR-007: the address (DEC-008) and REQ-009 are the user's own (2026-12-30); the rest approved by the Solution Designer within his direction, user informed
 - Behavior-defining supplements: none
 - User approval of the design: `Not required` ("I trust that after you did a good [design], you are able to move")
 - Design status: `Ready`
@@ -60,7 +60,7 @@ A server that copies our stable release files by itself; the website sends mainl
 
 ## Terminology
 
-- **Download mirror** (short: mirror): our server's copy of the release files at `https://download.niuzhirui.tech/`. One name in code, scripts and documents. Not "CDN", "OSS" or "China server".
+- **Download mirror** (short: mirror): our server's copy of the release files at `https://www.niuzhirui.tech/`. One name in code, scripts and documents. Not "CDN", "OSS" or "China server".
 - **Source**: where the app can load a release file from: GitHub, or the mirror when it is allowed.
 - **Allowed**: the website has just told this app the mirror's address. Everything else means not allowed.
 
@@ -98,7 +98,7 @@ They are evidence, not code to copy unchecked.
 
 Location: this section; afterwards RELEASE.md, "Download mirror". Shown to the user in plain words in the result message of 2026-12-30; no answer needed.
 
-**C-1, mirror address:** `https://download.niuzhirui.tech/v<version>/<file name as on the GitHub release>`
+**C-1, mirror address:** `https://www.niuzhirui.tech/v<version>/<file name as on the GitHub release>`
 
 | Record | Boundary | Field | Meaning | Written By | Read By |
 | --- | --- | --- | --- | --- | --- |
@@ -111,7 +111,7 @@ Location: this section; afterwards RELEASE.md, "Download mirror". Shown to the u
 
 **C-2, may I use the mirror:** `GET https://autobyteus.com/rest/download-mirror` -> 200, `Cache-Control: private, no-store`:
 
-- from mainland China: `{ "url": "https://download.niuzhirui.tech/" }`
+- from mainland China: `{ "url": "https://www.niuzhirui.tech/" }`
 - from anywhere else, or unknown address: `{ "url": null }`
 
 The app accepts only a 200 without redirect whose `url` is a string that parses as an `https:` address. Anything else, a time limit included, counts as `null`. An app of any version understands this answer as long as the field stays.
@@ -120,7 +120,7 @@ The app accepts only a 200 without redirect whose `url` is a string that parses 
 - Invariant I-1: a file at a public path is complete and had GitHub's SHA-256 when it was put there. Files are written elsewhere on the same disk and renamed into place. When GitHub's digest changes, the file is removed at the script's next look at the release list, before any fetch. Until then the readers protect themselves: the app by hashes, the website by size.
 - Invariant I-2: the newest three *complete* stable releases by publication time. **Complete** means: not a draft, not a prerelease, and `latest.yml` (which goes up last), the six installers, the archive's `.json` and at least one of its parts are all `uploaded` with a `sha256:` digest.
 - Files of a release, by name (`<v>` = version without `v`): `AutoByteus_personal_windows-<v>.exe`, `..._macos-arm64-<v>.dmg`, `..._macos-x64-<v>.dmg`, `..._linux-x64-<v>.AppImage`, `..._linux-arm64-<v>.AppImage`, `..._android-<v>-release.apk`, `autobyteus-wsl-<v>-x64.json`, `autobyteus-wsl-<v>-x64.tar.gz.NNN`.
-- Example: `https://download.niuzhirui.tech/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.002`, 909,108,063 bytes, ranges accepted.
+- Example: `https://www.niuzhirui.tech/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.002`, 909,108,063 bytes, ranges accepted.
 
 ### Data Contract Validation
 
@@ -297,7 +297,7 @@ Workspace repository:
 | `autobyteus-web/electron/windows/__tests__/desktop-shell/releaseFiles.spec.ts` | Add | Not allowed, no answer, odd answers, answer changed after a break: any request to the mirror fails the test. Race, stall, break, two minutes, the clock jumping an hour with a stream open and again during a pause (both go on, and then have 2 minutes), wrong `Content-Range`, wrong bytes, against local HTTP servers |
 | `scripts/release/download-mirror/mirror_releases.py` | Add | DS-004 and DS-005, Python standard library only |
 | `scripts/release/download-mirror/autobyteus-download-mirror.service`, `.timer` | Add | Own user, limited rights, every 15 minutes, ended after 12 hours |
-| `scripts/release/download-mirror/download.niuzhirui.tech.conf` | Add | The one new nginx site |
+| `scripts/release/download-mirror/www.niuzhirui.tech.conf` | Add | The one new nginx site |
 | `scripts/tests/test_download_mirror.py` | Add | The script against a local stand-in for GitHub |
 | `RELEASE.md` | Modify | New section "Download mirror": address, installation, how to check after a stable release (are the files there, did the last run fail, is the certificate current), recovery, removal. One line in "Watching The Rollout" |
 | `autobyteus-web/docs/electron_packaging.md` | Modify | Step 3 of the Windows first start: the question to the website, GitHub alone outside China, two sources in China, goes on where it stopped |
@@ -311,7 +311,7 @@ Website repository:
 | `server/downloads/download-mirror.ts` | Add | DS-001's presence check |
 | `server/downloads/download-service.ts` | Modify | `mirrorFor`; picks the address after counting |
 | `server/routes/rest/download-mirror.get.ts` | Add | DS-006, thin |
-| `.env.web.template` | Modify | `DOWNLOAD_MIRROR_URL` (default `https://download.niuzhirui.tech`) |
+| `.env.web.template` | Modify | `DOWNLOAD_MIRROR_URL` (default `https://www.niuzhirui.tech`) |
 | `tests/server/downloads/download-mirror.test.ts` | Add | Answers, time limit, memory |
 | `tests/server/downloads/download-service.test.ts`, `tests/built/downloads/downloads.test.ts` | Modify | AC-001 to AC-003; C-2 for a Chinese, another and an unknown address |
 | `DESIGN.md` ("Download" flow), `README.md` ("Downloads"), `TEST-CATALOG.md` | Modify | The new step |
@@ -322,12 +322,13 @@ Every existing built and browser test that starts the app must set `DOWNLOAD_MIR
 
 - Service user `autobyteus-downloads` (system user, no login). Folder `/var/lib/autobyteus-downloads/{public,incoming,state.json}`; the script in `/opt/autobyteus-download-mirror/`.
 - Service: `Type=oneshot`, `TimeoutStartSec=12h`, `ProtectSystem=strict` with write access to that folder only, `NoNewPrivileges`, low CPU and disk priority.
-- nginx: port 80 for the new name answers the certificate check and redirects the rest to HTTPS; port 443 serves `public/` for `GET` and `HEAD` only, no directory listing, `X-Content-Type-Options: nosniff`, `Content-Disposition: attachment`. No other site file is touched. `nginx -t` before every reload; never a restart.
-- Place: `sites-available/download.niuzhirui.tech.conf`, linked from `sites-enabled/`. Never `conf.d/`: it is read first, and the first file answers unknown names. This name sorts after the present first file (E-35). `nginx -T` before and after must show the same first site.
-- Order: DNS record exists -> port 80 part -> certificate (`certbot certonly --webroot`) -> port 443 part -> script, one run by hand -> timer. The certificate is requested with its own `--deploy-hook "nginx -t && systemctl reload nginx"`, stored in its renewal settings; the other certificate's settings stay as they are.
+- nginx: port 80 for the new name answers the certificate check and redirects the rest to HTTPS; port 443 serves `public/` for `GET` and `HEAD` only, no directory listing, `X-Content-Type-Options: nosniff`, `Content-Disposition: attachment`. No other site file is touched, except that name in the bare domain's file (below). `nginx -t` before every reload; never a restart.
+- Place: `sites-available/www.niuzhirui.tech.conf`, linked from `sites-enabled/`. Never `conf.d/`: it is read first, and the first file answers unknown names. This name sorts last (E-35). `nginx -T` before and after must show the same first site.
+- The present site file of the bare domain also names `www.niuzhirui.tech`, on both ports, and is read earlier, so it would keep answering for it. In the same step as the port 80 part, `www.niuzhirui.tech` is taken out of its two `server_name` lines and nothing else is changed there. Keep a copy of the file outside `sites-enabled/` first. `nginx -t` must not warn about a conflicting server name.
+- Order: the name leads to the server -> port 80 part, with the name taken out of the bare domain's file -> certificate (`certbot certonly --webroot`) -> port 443 part -> script, one run by hand -> timer. The certificate is requested with its own `--deploy-hook "nginx -t && systemctl reload nginx"`, stored in its renewal settings; the other certificate's settings stay as they are.
 - Proof of the renewal (AC-015): `certbot renew --cert-name <name> --dry-run --run-deploy-hooks` succeeds and the web server's log shows the reload.
 - Before and after (AC-012): listening ports and services, answers of the existing sites and of an unknown name on both ports, and a connection to every other service that runs through the same web server. That list is private: the operator gets it by message, and the result says only "unchanged" or not.
-- Removal: disable the timer, remove the site file, reload, delete the certificate, the folder and the user. Website and app then use GitHub by themselves.
+- Removal: disable the timer, remove the site file, put `www.niuzhirui.tech` back into the bare domain's file, reload, delete the certificate, the folder and the user. Website and app then use GitHub by themselves.
 - The server's address, login and keys never go into the repositories, which are public.
 
 ## Legacy Removal Policy And Plan (Mandatory)
@@ -360,7 +361,7 @@ Compatibility paths kept: `None`. GitHub as second source is approved behavior (
 
 1. Workspace: script, its files and tests; app change and tests; documents.
 2. Website: mirror check, C-2 route, tests, documents. Independent of 1, because a missing mirror means GitHub. It must be live before the app's change is of any use; an app that finds no such route uses GitHub.
-3. After review: installation on the server (needs the DNS record), first copy of the newest three releases, real speed check (AC-011, AC-012).
+3. After review: installation on the server, first copy of the newest three releases, real speed check (AC-011, AC-012).
 4. Merge both. No release of the app or the website without the user's word.
 
 ## Key Tradeoffs

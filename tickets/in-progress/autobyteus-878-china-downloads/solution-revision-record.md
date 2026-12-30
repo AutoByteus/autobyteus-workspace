@@ -10,6 +10,7 @@
 | SR-004 | Mixed (requirements, evidence, design) | The user's new requirement, 2026-12-30 | N/A | Passed review | Passed review (ARCH-REV-004) | REQ-005, REQ-009 (new); UC-003, UC-004; AC-007, AC-016 to AC-018 (new); C-2, I-0, DS-002, DS-003, DS-006 |
 | SR-005 | Evidence | API/E2E's request, 2026-12-30 | N/A | Passed review | Unchanged | AC-004 (real server), AC-011, AC-012, AC-015: DEC-006 |
 | SR-006 | Evidence | API/E2E's second request, 2026-12-30 | N/A | Unchanged | Unchanged | AC-008, 009, 010, 013, 016, 018 on Windows: DEC-007 |
+| SR-007 | Mixed (requirements detail, design) | The user's decision, 2026-12-30 | N/A | Passed review, delivery under way | Approved requirements, design ready | REQ-008, AC-012; C-1, C-2, server installation: DEC-008 |
 
 ## Revision Entries
 
@@ -75,3 +76,13 @@
 - Classification: `Evidence Decision`; trigger: `/api_e2e_engineer`, no Windows PC available
 - Decision: DEC-007, details in `evidence-decision-dec-007.md`. Requirements and design unchanged
 - Accepted untested for the merge: import into WSL on the changed app, and real sleep. Follow-up FU-878-03, before the app's release
+
+### SR-007 — The address is www.niuzhirui.tech
+
+- Trigger: the domain is in an Alibaba Cloud account the user can't open now, so `download.niuzhirui.tech` can't be created soon. He chose `www.niuzhirui.tech` (DEC-008)
+- Intended behavior changed: only the address. Who gets which source is unchanged
+- New in the design: the name has to leave the bare domain's site file, because that file is read earlier and names it on both ports
+- To change: workspace `scripts/release/download-mirror/` (site file renamed, name inside), `RELEASE.md`, `GLOSSARY.md`; website `server/downloads/download-mirror.ts` (default), its test, `.env.web.template`, `README.md`. The app contains no address and doesn't change; nor do the script, its timer and the files already copied
+- Checks: the website's download tests; the site file and the guide's install, emergency-off and removal steps in the container as in IMP-06, now with a bare-domain file that names `www` too
+- Task size / risk: unchanged for the ticket, `Medium` / `High`
+- Next action: architecture review, round 5, limited to this change

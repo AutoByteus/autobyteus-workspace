@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-004`
+- Current solution revision ID: `SR-007`
 - Request / ticket: autobyteus-878
 - Requested by: the user, through `/project_task_manager`
 - Requirements owner: `/solution_designer`
@@ -61,7 +61,7 @@ UC-002; the website's download count and limit; the Windows setup's screens, tex
 
 ### Prerequisites
 
-None in other tickets. The user adds one DNS record (`download.`) before the server part can be installed; building and testing locally don't need it.
+None in other tickets. The address `www.niuzhirui.tech` already points to the server (DEC-008), so no DNS record is needed.
 
 ### Review Authority
 
@@ -79,7 +79,7 @@ As in the team's template: a blocking finding cites an approved ID here; new beh
 | REQ-006 | A broken or stalled system download goes on by itself without losing what has arrived, also after Try again and after an app restart. After a restart, setup preselects the drive that holds the unfinished download, unless it no longer fits | UC-004 | Over an hour of download | E-28 | Designer |
 | REQ-007 | The app imports a system only when every part and the whole match the release's SHA-256, whatever the source | UC-003, UC-004 | As today | E-03 | Preserved |
 | REQ-009 | Outside mainland China, and whenever the place can't be established, neither the app nor a website visitor's browser contacts our download server in China, not even for a test or a small file | UC-002, UC-003, UC-004 | People in Germany and other western countries are very sensitive about downloads from China | E-39, E-41 | User: "it's extremely important" |
-| REQ-008 | Nothing else on the server changes: its other sites and services | UC-005 | The user's | E-06 | User |
+| REQ-008 | Nothing else on the server changes: its other sites and services. The one exception is `www.niuzhirui.tech`, which now only says "Gone" and becomes the download address (DEC-008) | UC-005 | The user's | E-06 | User |
 
 ## Acceptance Criteria
 
@@ -96,7 +96,7 @@ As in the team's template: a blocking finding cites an approved ID here; new beh
 | AC-009 | 006 | UC-004 | Both sources fail for 2 minutes while the PC is awake | Today's "didn't finish" message; Try again and an app restart go on at the same byte and on the same drive, also when another drive has more room now or the rest only just fits | App tests |
 | AC-010 | 007 | UC-003 | A source delivers wrong bytes | Refused with today's "damaged" message; not imported; Try again loads that part again | App tests |
 | AC-011 | 003, 005 | UC-001, UC-003 | A real file from our server over HTTPS | SHA-256 correct; speed at least 0.6 MB/s with one download running, compared with GitHub measured in China at the same time | Real speed check after the installation |
-| AC-012 | 008 | UC-005 | Before and after the installation | The same services and ports; the other sites, an unknown name, and every other service that uses the same web server answer the same | Comparison on the server; the list of private services stays outside the repository |
+| AC-012 | 008 | UC-005 | Before and after the installation | The same services and ports; the other sites, an unknown name, and every other service that uses the same web server answer the same. Only `www.niuzhirui.tech` answers differently, as the download address | Comparison on the server; the list of private services stays outside the repository |
 | AC-013 | 006 | UC-004 | The network is away for less than 2 minutes; or the PC sleeps for any time and the network is back within 2 minutes after waking | The download goes on by itself | App tests |
 | AC-014 | 004, 007 | UC-004, UC-005 | A file of a release is replaced on GitHub under the same name | Our server stops offering the old one before it fetches anything else. An app that got the old bytes refuses them, and Try again gets the right ones | Script and app tests |
 | AC-015 | 002 | UC-001 | The mirror's certificate is renewed | The web server uses the new one without a person | Test renewal on the server |
@@ -137,6 +137,7 @@ As in the team's template: a blocking finding cites an approved ID here; new beh
 | DEC-004 | Where the resume inside a part is delivered: here or in the paused autobyteus-843 | Here: 843 is paused on the user's word and this ticket needs it. Only the finished download code is taken over; 843's folder choice, messages, proxy and installer stay there and stay paused, so nothing of his pause changes | Designer | Decided |
 | DEC-006 | Where and when are AC-011, AC-012, AC-015, the real-server part of AC-004 and the website's 3 s limit against the real mirror proven? | On the real server, when it is installed: after API/E2E's round and before the merge. Not accepted as unverified: the Task asks for a real speed check. API/E2E doesn't wait for it. The Delivery Engineer installs with RELEASE.md's guide and runs these checks; a failure stops the merge. Until website and app are released nobody uses the mirror, and the guide can undo the installation. Left unproven: the speed at a home connection in China (ASM-001) | Designer, on the user's "You are free to make changes on the server" (2026-12-30) | Decided |
 | DEC-007 | How is the changed app proven on Windows while the user's Windows PC is off limits (AC-016 second half; AC-008, 009, 010, 013, 018)? | On GitHub's Windows machines, before the merge: a build-only Desktop run and a throwaway test workflow. The PC is not touched unless the user releases it. What such a machine can't do (importing the finished download into WSL, real sleep) is accepted unverified for the merge: the import code is unchanged, the sleep rule is tested with a jumping clock, and the worst case is that the user presses Try again. It is checked on a real Windows PC before the app is released (FU-878-03) | Designer; GitHub access by the user's earlier decisions for test runs in this repository (autobyteus-884, 2026-12-21) | Decided |
+| DEC-008 | Which web address? | `www.niuzhirui.tech`. It points to the server already and nothing uses it; `download.niuzhirui.tech` needs a DNS record in an account the user can't open now. Not the private services' name, and not the bare domain, which stays free for a website. It can be changed later without an app release, because the app gets it from the website | User ("let's use our main domain as you suggested yeah the 3W version go ahead", 2026-12-30) | Decided |
 | DEC-003 | A faster connection | Costs money. Works without it | User | Open, blocks nothing |
 
 ## Traceability

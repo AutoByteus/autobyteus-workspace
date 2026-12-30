@@ -109,6 +109,7 @@ The website detects visitors from China by their IP address and gives them the d
 | E-39 | Measured from the server in China, homepage only | The website answers there in 1.2 to 1.5 s, five of five. From Germany 0.15 to 0.19 s |
 | E-40 | Same, and the list on website main | The website did not take our server for a Chinese visitor: 8.128.0.0 to 8.159.255.255 (Alibaba Cloud, registered as CN) is missing from the registry file the list is made of. Nine addresses of large Chinese home, mobile and cloud networks are in it. The gap means GitHub instead of our server, the safe direction. Follow-up FU-878-01. A check of the whole way from our own server is therefore not possible |
 | E-41 | Read | Nothing in the app asks the website today. `isMainlandChinaIp` answers false for an unknown address |
+| E-42 | Name server, one request from outside | `www.niuzhirui.tech` and the bare domain lead to the server; `download.` doesn't. Port 80 answers from our web server, not with a provider's block page. The user's Alibaba Cloud account holds the server but not the domain |
 
 ## Decisions that replaced the first direction
 

@@ -16,6 +16,6 @@
 | `HEAD` from the website's host | Under 3 s, ten times in a row, for a file that is there |
 
 - If a check fails: no merge; back through the handoff rules
-- The DNS record is missing. Without it, the script, its user, service and timer can already be installed and the first copy (4 to 14 hours) can run: this opens no port and touches no web server file. The web server part and the certificate wait for the record
+- Since DEC-008 (2026-12-30) the address is `www.niuzhirui.tech` and needs no DNS record; its own answer may differ in the comparison. Before that: the DNS record is missing. Without it, the script, its user, service and timer can already be installed and the first copy (4 to 14 hours) can run: this opens no port and touches no web server file. The web server part and the certificate wait for the record
 - The list of private services for the comparison: ask the Solution Designer; it goes by message, never into a file
 - Left unproven: the speed at a home connection in China (ASM-001). No client is available; the result must say so
