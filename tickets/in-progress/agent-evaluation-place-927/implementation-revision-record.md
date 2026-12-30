@@ -58,7 +58,7 @@
   - one type line in API/E2E's lifecycle E2E, which failed the server typecheck gate
   - `follow-ups.md`: FU-005
 - Changed files or areas: commits `6a9c931d61`, `562f897c63`
-- Local validation and result: `implementation-handoff.md`, Checks Run (IMP-18 to IMP-23), all pass
+- Local validation and result: `implementation-handoff.md`, Checks Run (IMP-18 to IMP-24), all pass
 - Next recipient or routing: `/code_reviewer`
 - Remaining limitations or risks: the changed code has not run with a vendor runtime, in the built app or in E2E; API-22
   is to be run again with its new expectation; DEC-039 (force quit) holds delivery and waits for the user

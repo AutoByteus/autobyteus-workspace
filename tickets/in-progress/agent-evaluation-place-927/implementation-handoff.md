@@ -248,7 +248,7 @@ added or moved.
 
 ## Checks Run
 
-"Mac" = this Mac, macOS 25.6.0 arm64, Node 22.23.1, load 29 to 39 on 10 cores (IMP-18 to IMP-23: 18 to 59). Evidence
+"Mac" = this Mac, macOS 25.6.0 arm64, Node 22.23.1, load 29 to 39 on 10 cores (IMP-18 to IMP-24: 18 to 59). Evidence
 files are in `evidence/`.
 Later commits and what each reached: `ccc818a459` removes `export` keywords (typecheck and the feature's tests rerun);
 `6d5ade92b9` changes `vendor-chat-removal.ts` (its tests, typecheck, feature group and real chat data rerun). Neither
@@ -279,16 +279,16 @@ reaches a row that stands on an earlier commit.
 | IMP-21 | `vitest run` on the server folders of `others` | tree of `562f897c63` | Mac, `env -i` | boundary and architecture checks | — | Pass | `IMP-21-others-group.log` | 38 files, 186 tests passed |
 | IMP-22 | `tsc --noUnusedLocals --noUnusedParameters`; non-empty line counts | `562f897c63` | Mac | changed source files | — | Pass | `IMP-22-unused-and-sizes.log` | none unused in a changed file (42 elsewhere, FU-003); largest 245 |
 | IMP-23 | `pnpm -C autobyteus-web typecheck` in a checkout outside `/Users/normy/autobyteus_org` | `562f897c63` | Mac | web and the server source it compiles | — | Pass | `IMP-23-web-typecheck-outside.log` | 0 production errors; test errors 84, the baseline |
+| IMP-24 | `check:test-catalog`; licensing and artifact hygiene scripts | `c3bb9933ed` | Mac | catalog, repository | — | Pass | `IMP-24-catalog-licensing-hygiene.log` | 81 groups OK; both pass |
 
 IR-002 rerun plan (changed since IR-001's checks: the three source files, their three unit tests, one type line in the
 E2E, two module documents):
 
-- **Rerun:** IMP-13 → IMP-18, IMP-06 → IMP-20, `others` → IMP-21, IMP-16 → IMP-22, IMP-17 → IMP-23.
+- **Rerun:** IMP-13 → IMP-18, IMP-06 → IMP-20, `others` → IMP-21, IMP-16 → IMP-22, IMP-17 → IMP-23, IMP-10 → IMP-24.
 - **Superseded:** IMP-12 (Grok's prompt history removal; the step is gone). The prompt-history check is out of
   `probes/implementation/built-app.mjs`; the edited probe was only syntax-checked.
 - **Still valid:** IMP-01, 02, 07 (that code is unchanged); IMP-03, 14 (no vendor chat and no refusal in the joined run);
-  IMP-04, 05 apart from the files rerun (tool lists and composition unchanged); IMP-09 (no import changed); IMP-10 (no
-  test file added or moved); IMP-11 and IMP-15 (the removal by complete ID is as it was).
+  IMP-04, 05 apart from the files rerun (tool lists and composition unchanged); IMP-09 (no import changed); IMP-11 and IMP-15 (the removal by complete ID is as it was).
 
 - Base merged this round: `No`. `origin/personal` `952947ea34` is 83 commits ahead; `git merge-tree` merges it without
   conflict, `build-studio-server.ts` stays at 500 non-empty lines merged, and the base changes nothing under the folders
