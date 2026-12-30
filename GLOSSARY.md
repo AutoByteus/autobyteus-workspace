@@ -237,6 +237,11 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   given only to the main frame of the open node's origin: the page tells the
   app it paired, or asks it to show its node list or its scanner, or to save a
   PDF or image to the phone's Downloads (`saveFile`). It carries no credential.
+- **Download mirror:** our server's copy of the release files of the newest three
+  stable releases, at `https://www.niuzhirui.tech/`, for people in mainland
+  China. Our website says who may use it
+  ([RELEASE.md](RELEASE.md#download-mirror)). It is not called a CDN, OSS or China
+  server.
 - **Server package:** one release's server for one architecture: a
   self-contained folder with `server-package.json`, `package.json`, `dist/`,
   `prisma/`, `node_modules/` and `mobile-web/`. A release publishes it as

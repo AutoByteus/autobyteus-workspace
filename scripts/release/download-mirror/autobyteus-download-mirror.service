@@ -1,0 +1,23 @@
+[Unit]
+Description=AutoByteus download mirror: copy the newest stable release files
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=autobyteus-downloads
+Group=autobyteus-downloads
+ExecStart=/usr/bin/python3 -I /opt/autobyteus-download-mirror/mirror_releases.py --folder /var/lib/autobyteus-downloads
+# Readable by the web server; the only place this service may write.
+StateDirectory=autobyteus-downloads
+StateDirectoryMode=0755
+# A first copy takes hours. The pieces stay, so an ended run goes on next time.
+TimeoutStartSec=12h
+Nice=19
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes

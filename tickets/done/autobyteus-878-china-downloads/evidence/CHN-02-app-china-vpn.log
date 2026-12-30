@@ -1,0 +1,28 @@
+Case: CHN-02 (the app in mainland China; at 20 MB its place changes and the mirror's connection breaks)
+Commit: workspace 8144a5b016 (app code and mirror script); website 21168c4
+Environment: macOS arm64; a private engine of its own (Lima VM, Docker 29.10.2), Docker Desktop off; internal network with no way out, www.niuzhirui.tech = my nginx 1.24.0 (ubuntu:24.04) with the shipped site file; website image built from its Dockerfile, DOWNLOAD_MIRROR_URL unset; test certificates; GitHub replaced by a stand-in
+Date: 2026-12-30 (times are UTC)
+Command: CHN-02-harness-legs.sh.txt, app leg with the VPN
+
+2026-12-30T15:06:15.754Z get http://ab878-github:8000/download/v1.5.21/autobyteus-wsl-1.5.21-x64.json  200 
+2026-12-30T15:06:15.761Z ask (as 114.114.114.114) http://ab878-web:3000/rest/download-mirror  200 {"url":"https://www.niuzhirui.tech/"}
+2026-12-30T15:06:15.765Z get http://ab878-github:8000/download/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.001  206 
+2026-12-30T15:06:15.769Z get https://www.niuzhirui.tech/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.001  206 
+2026-12-30T15:06:16.201Z get https://www.niuzhirui.tech/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.001  206 
+2026-12-30T15:06:18.297Z at byte 20037262: the place changes to 8.8.8.8; asking for the break
+2026-12-30T15:06:18.416Z ask (as 8.8.8.8) http://ab878-web:3000/rest/download-mirror  200 {"url":null}
+2026-12-30T15:06:18.418Z get http://ab878-github:8000/download/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.001  206 
+2026-12-30T15:06:38.713Z ask (as 8.8.8.8) http://ab878-web:3000/rest/download-mirror  200 {"url":null}
+2026-12-30T15:06:38.714Z get http://ab878-github:8000/download/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.002  206 
+2026-12-30T15:06:49.321Z complete and checked: /tmp/downloads/autobyteus-wsl-1.5.21-x64.tar.gz 80000000 bytes (last progress 80000000)
+2026/12/30 15:06:18 [notice] 177#177: signal process started
+nginx stopped at 2026-12-30T15:06:18Z
+
+--- nginx access log of this leg (the stream it was stopped in is not written)
+172.30.78.6 - - [30/Dec/2026:15:06:15 +0000] "GET /v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.001 HTTP/1.1" 206 4194304 "-" "node"
+
+--- GitHub stand-in, this leg's requests with their Range
+2026-12-30T15:06:15.750Z GET /download/v1.5.21/autobyteus-wsl-1.5.21-x64.json  node
+2026-12-30T15:06:15.765Z GET /download/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.001 bytes=0-4194303 node
+2026-12-30T15:06:18.417Z GET /download/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.001 bytes=21167758-59999999 node
+2026-12-30T15:06:38.713Z GET /download/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.002 bytes=0-19999999 node

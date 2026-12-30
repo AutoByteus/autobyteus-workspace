@@ -1,0 +1,47 @@
+# Prototype (autobyteus-878): fetch a file in pieces that are kept, so a stopped fetch goes on; gives up in bounded time.
+import hashlib,http.server,os,re,shutil,sys,threading,time,urllib.error,urllib.request
+from concurrent.futures import ThreadPoolExecutor
+PIECE=1<<20; TRIES=3; PAUSE=0.2; QUIET=2
+class Gone(Exception): pass
+def piece(url,folder,i,size,stop):
+    a=i*PIECE; b=min(size,a+PIECE)-1; path=f'{folder}/{i:05}'
+    if os.path.exists(path): return
+    for n in range(TRIES):
+        if stop.is_set(): raise Gone('stopped')
+        try:
+            r=urllib.request.urlopen(urllib.request.Request(url,headers={'Range':f'bytes={a}-{b}'}),timeout=QUIET)
+            if r.status!=206 or r.headers['Content-Range']!=f'bytes {a}-{b}/{size}': raise Gone('wrong range')
+            data=r.read()
+            if len(data)!=b-a+1: raise OSError('short')
+            open(path+'.new','wb').write(data); os.rename(path+'.new',path); return
+        except urllib.error.HTTPError as e:
+            if e.code<500 and e.code!=429: stop.set(); raise Gone(f'HTTP {e.code}')
+            last=e
+        except OSError as e: last=e
+        time.sleep(PAUSE*2**n)
+    stop.set(); raise last
+def fetch(url,size,sha,root):
+    folder=f'{root}/incoming/{sha}'; os.makedirs(folder,exist_ok=True); stop=threading.Event()
+    with ThreadPoolExecutor(16) as p: jobs=[p.submit(piece,url,folder,i,size,stop) for i in range((size+PIECE-1)//PIECE)]
+    errors=[j.exception() for j in jobs if j.exception()]
+    if errors: raise next((e for e in errors if str(e)!='stopped'),errors[0])
+    h=hashlib.sha256(); out=f'{folder}/joined'
+    with open(out,'wb') as f:
+        for i in range(len(jobs)): d=open(f'{folder}/{i:05}','rb').read(); h.update(d); f.write(d)
+    if h.hexdigest()!=sha: shutil.rmtree(folder); raise Gone('digest')
+    os.rename(out,f'{root}/public'); shutil.rmtree(folder)
+data=os.urandom(40*PIECE+123); mode={'m':'ok'}; count=[0]
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(s,*a): pass
+    def do_GET(s):
+        count[0]+=1; m=mode['m']; a,b=map(int,re.match(r'bytes=(\d+)-(\d+)',s.headers['Range']).groups())
+        if m=='404' or (m=='500@30' and a>=30*PIECE): s.send_response(404 if m=='404' else 500); s.end_headers(); return
+        if m=='hang': time.sleep(5); return
+        s.send_response(206); s.send_header('Content-Range',f'bytes {a}-{b}/{len(data)}'); s.send_header('Content-Length',str(b-a+1)); s.end_headers(); s.wfile.write(data[a:b+1])
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),H); threading.Thread(target=srv.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{srv.server_port}/f'; root=sys.argv[1]; sha=hashlib.sha256(data).hexdigest()
+for m,s in [('404',sha),('hang',sha),('500@30',sha),('ok',sha),('ok','0'*64)]:
+    mode['m']=m; count[0]=0; t=time.time()
+    try: fetch(url,len(data),s,root); r='public ok='+str(hashlib.sha256(open(root+'/public','rb').read()).hexdigest()==sha)
+    except Exception as e: r=f'failed: {e}'
+    print(m,r,f'{time.time()-t:.1f}s requests={count[0]} incoming={[len(f) for _,_,f in os.walk(root+"/incoming")]}')

@@ -1,0 +1,24 @@
+Case: SCAN-02 (where the domain appears in what is committed)
+Commit: workspace 8144a5b016; website 21168c4
+Environment: macOS arm64
+Date: 2026-12-30T15:09:31Z
+Command: git grep -n niuzhirui <commit> (tickets/ aside); counted per file
+
+--- workspace: files and line counts
+GLOSSARY.md:1
+RELEASE.md:23
+autobyteus-server-ts/tests/unit/projects/task-key-and-dependency-rules.test.ts:1
+scripts/release/download-mirror/www.niuzhirui.tech.conf:5
+--- workspace: the shipped app and server code (autobyteus-web, autobyteus-server-ts/src): files naming it
+0
+--- the one hit in a server test is a project-key example, not an address:
+  ["Niuzhirui App Market", "niuzhirui-app-market"],
+--- website: files and line counts
+.env.web.template:2
+README.md:1
+server/downloads/download-mirror.ts:1
+tests/server/downloads/download-mirror.test.ts:1
+--- website: client code (app/, public/): files naming it
+0
+--- old name download.niuzhirui anywhere outside tickets/ (workspace, website): lines
+0

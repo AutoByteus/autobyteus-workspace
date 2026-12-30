@@ -1,0 +1,149 @@
+Check: WIN-01 (the Windows app tests on Windows' own file system)
+Commit: 11b3663f9b
+Environment: GitHub runner windows-2025 (Windows 10.0.26100), node v22.24.0, NTFS; run 52735181752, job 'Windows app tests on Windows'
+Date: 2026-12-30 12:00:32 +0100
+Command: pnpm test:electron --run windows/__tests__ --reporter=verbose
+
+11b3663f9bf67ce2cc519ca1c7bfc5e869550406
+v22.24.0
+
+Microsoft Windows [Version 10.0.26100.34034]
+
+> autobyteus@1.5.22-beta.9 test:electron D:\a\autobyteus-workspace\autobyteus-workspace\autobyteus-web
+> vitest --config ./electron/vitest.config.ts "--run" "windows/__tests__" "--reporter=verbose"
+
+▲ [WARNING] Cannot find base config file "./.nuxt/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:13:
+      2 │   "extends": "./.nuxt/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v3.2.7 D:/a/autobyteus-workspace/autobyteus-workspace/autobyteus-web/electron
+
+Downloading Electron binary...
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > prefers another drive and keeps 10 GB on C, counting the unpacked disk, 10% and the download 3ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > preselects the right drive when C: holds the download although D: fits 5ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > preselects the right drive when the smaller of two data drives holds it 1ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > preselects the right drive when one drive holds more of it than another 1ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > preselects the right drive when the rest just fits where the whole would not 1ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > preselects the right drive when the drive that holds it no longer fits 1ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > lists no drive as fitting when none has room for what is missing 1ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > keeps the chosen drive for Try again although another drive holds bytes 1ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > existing disk bypasses the whole first-start sequence 1ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > blocks WINDOWS_TOO_OLD before any download or change 1ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > blocks NOT_X64 before any download or change 1ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > blocks VIRTUALIZATION_OFF before any download or change 2ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > permits unanswered queries, locks the drive, imports once and removes the checked bytes before starting 2ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > WSL off: only the install is elevated, Later keeps RunOnce; only Restart now while pending invokes shutdown 3ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > a refused restart stays pending with the error text, and Restart now tries again (FU-792-14) 2ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > resumes on the saved drive if it still fits 1ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > turn-on refused never registers RunOnce or downloads 1ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > stops at NO_DRIVE_FITS and permits retry 1ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > stops at C_BELOW_5_GB and permits retry 1ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > stops at ARCHIVE_MISMATCH and permits retry 1ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > stops at DOWNLOAD_FAILED and permits retry 1ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > stops at IMPORT_FAILED and permits retry 1ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts > limits the test profile to its root drive and keeps the archive and import under that root 1ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > keeps the limits of the download 26ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > pins the version, part order, lengths, checksums and safe filenames of the C-W1 manifest 5ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses a wrong part, cuts only that part and independently checks the complete archive 15ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > goes on inside a part and keeps what arrived when the connection fails 8ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > cuts a part from before once the rest proves it wrong 5ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > replaces a stale archive tail at the verified offset across multiple chunks 5ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses C:\ 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses C:\Users\Owner 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses C:\Users 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses C:\Windows\System32 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses c:\PROGRAM FILES (x86) 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses C:\ProgramData 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses C:\Users\Owner\AppData\Local 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses C:\Users\Owner\AppData\Roaming\Code 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses D:\AutoByteus\Linux 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses C:\Users\Owner\AutoByteus-Shared 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses C:\Users\Owner\AutoByteus-Shared\sub 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses D:\.ssh\keys 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses D:\Some\.AutoByteus-test 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses D:\.aws 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses D:\code\..\Windows 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses \\other\c$ 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses D:\code  1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses d:\tax 2025 & 财务 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > refuses D:\Code 1ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > round trips drive paths and the fixed home share; the picker only returns granted descendants 2ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > missing and unreadable mean only AutoByteus-Shared; opening never rewrites an unreadable record 7ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts > never mounts an unsolicited path, uses separate argv and only restores recorded access at the next start 17ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > takes everything from GitHub when the website says no, after a break and wrong bytes too 243ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > does not use the mirror when the website answers with an error 60ms
+ ✓ windows/__tests__/desktop-shell/wslHost.spec.ts > crosses WSLENV by exact name, without parent secrets, Node mode, or bridge 5ms
+ ✓ windows/__tests__/desktop-shell/wslHost.spec.ts > gives Windows programs the computer name, which shutdown.exe needs, and keeps it out of the Linux 2ms
+ ✓ windows/__tests__/desktop-shell/wslHost.spec.ts > imports into the selected folder; only the setup-owned registry location is a later opening 5ms
+ ✓ windows/__tests__/desktop-shell/wslHost.spec.ts > isolates every distribution-specific action and re-enters the test profile on RunOnce 4ms
+ ✓ windows/__tests__/desktop-shell/wslHost.spec.ts > feeds a root script its input on stdin and reports a failure with its exit code and output 4ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > does not use the mirror when the website answers with a redirect, even to a yes 65ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > does not use the mirror when the website answers with a page 49ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > listeningPids > finds IPv4 and IPv6 listeners 2ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > listeningPids > reads a listener whatever Windows calls its state: ABHÖREN 0ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > listeningPids > reads a listener whatever Windows calls its state: ESCUCHANDO 0ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > listeningPids > reads a listener whatever Windows calls its state: À L'ÉCOUTE 0ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > listeningPids > reads a listener whatever Windows calls its state: 正在侦听 0ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > listeningPids > ignores the closing and open connections the PC showed on the node's port (B-NET-009-repeat) 0ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > listeningPids > matches the port exactly, TCP rows only, and needs a process 0ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > readWindowsPortHolders > asks netstat for both families and tasklist once for each process, each within 5 s 2ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > readWindowsPortHolders > does not count WSL's own process wslrelay.exe 1ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > readWindowsPortHolders > does not count WSL's own process WSLSERVICE.EXE 0ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > readWindowsPortHolders > does not count WSL's own process WslHost.exe 0ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > readWindowsPortHolders > names the foreign program beside the relay, and Windows' own System process 0ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > readWindowsPortHolders > counts a listener whose name cannot be read, by its process id: no matching process 0ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > readWindowsPortHolders > counts a listener whose name cannot be read, by its process id: an empty answer 0ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > readWindowsPortHolders > counts a listener whose name cannot be read, by its process id: a failed tasklist 0ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > readWindowsPortHolders > finds nothing when netstat fails or times out, and says so 2ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > readWindowsPortHolders > keeps what the other family showed when one read fails 0ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts > readWindowsPortHolders > reads at most eight processes 1ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > does not use the mirror when the website answers with nothing in it 60ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > does not use the mirror when the website answers with null 48ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > does not use the mirror when the website answers with no address 43ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > does not use the mirror when the website answers with an address without TLS 44ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > does not use the mirror when the website answers with no web address 49ms
+ ✓ windows/__tests__/desktop-shell/wslLayer.spec.ts > hands the bundle to the fixed installer script, with a time limit and the start signal 12ms
+ ✓ windows/__tests__/desktop-shell/wslLayer.spec.ts > reads "LAYER unchanged a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1" 2ms
+ ✓ windows/__tests__/desktop-shell/wslLayer.spec.ts > reads "LAYER installed a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1" 2ms
+ ✓ windows/__tests__/desktop-shell/wslLayer.spec.ts > rejects other output: "" 3ms
+ ✓ windows/__tests__/desktop-shell/wslLayer.spec.ts > rejects other output: "LAYER installed" 2ms
+ ✓ windows/__tests__/desktop-shell/wslLayer.spec.ts > rejects other output: "LAYER removed a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1" 2ms
+ ✓ windows/__tests__/desktop-shell/wslLayer.spec.ts > rejects other output: "LAYER unchanged abc" 2ms
+ ✓ windows/__tests__/desktop-shell/wslLayer.spec.ts > rejects other output: "note: LAYER unchanged a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1" 2ms
+ ✓ windows/__tests__/desktop-shell/wslLayer.spec.ts > rejects other output: "LAYER installed a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1 later" 2ms
+ ✓ windows/__tests__/desktop-shell/wslLayer.spec.ts > passes on a failed installer, and a missing bundle never reaches the Linux 3ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > does not use the mirror when the website answers with silence 643ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > does not use the mirror when the website cannot be reached 23ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > asks again after a break and follows the new answer 73ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > tests both sources once it may use the mirror 75ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > takes the description from GitHub, and the mirror's only when GitHub's cannot be read 13ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > takes the other source when GitHub is slow 39ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > takes the other source when GitHub fails 29ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > takes the other source when the mirror is slow 28ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > takes the other source when the mirror does not answer 26ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > takes the other source when the mirror lacks the file 26ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > takes the other source when the mirror answers with the whole file 26ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > takes the other source when the mirror has another size 28ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > takes the source that delivered more when neither finishes the sample in time 729ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > keeps the source for the next part and tests only once 40ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > goes on at the same byte when the connection breaks or stands still 2113ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > goes on by itself when the network is away for less than two minutes 162ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > gives up after two minutes of trying without a byte 183ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > starts the two minutes again with every byte 938ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > has the full two minutes after the PC slept with a connection open 420ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > has the full two minutes after the PC slept during a pause 2456ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > asks again before the mirror when the PC slept during the speed test 26ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > asks again when the PC slept during the question 28ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > does not go on with a connection from before the sleep 135ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > after giving up and a restart of the app loads only what is missing 249ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > refuses wrong bytes from the mirror and then takes that part from GitHub 59ms
+ ✓ windows/__tests__/desktop-shell/releaseFiles.spec.ts > takes a doubted part from the mirror only if the description came from there and it still may 46ms
+
+ Test Files  6 passed (6)
+      Tests  119 passed (119)
+   Start at  10:59:13
+   Duration  12.90s (transform 378ms, setup 0ms, collect 672ms, tests 9.48s, environment 1ms, prepare 756ms)
+

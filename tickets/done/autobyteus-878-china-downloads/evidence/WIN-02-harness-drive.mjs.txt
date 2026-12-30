@@ -1,0 +1,252 @@
+// Drives the installed app on a GitHub Windows runner as a user would: first start, the network away for
+// less and for more than the app's two minutes, closing and starting it again, one damaged byte, Try again.
+// The network is taken away with a Windows Firewall rule for this program only.
+import { execFile, execFileSync, spawn } from 'node:child_process'
+import { appendFileSync, closeSync, openSync, readSync, statSync, writeFileSync, writeSync } from 'node:fs'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { promisify } from 'node:util'
+
+const [APP, OUT, VERSION] = process.argv.slice(2)
+const run = promisify(execFile)
+const now = () => new Date().toISOString()
+const note = message => { const line = `${now()} ${message}`; console.log(line); appendFileSync(`${OUT}/timeline.log`, line + '\n') }
+let drive = null
+const archive = () => `${drive}:\\AutoByteus\\downloads\\autobyteus-wsl-${VERSION}-x64.tar.gz`
+const size = file => { try { return statSync(file).size } catch { return 0 } }
+const fileBytes = () => drive ? size(archive()) : 0
+const results = []
+const check = (name, passed, detail) => { results.push({ name, passed, detail }); note(`${passed ? 'OK  ' : 'FAIL'} ${name} (${detail})`) }
+
+// ---- the app's debugging ports
+function socket(url) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(url)
+    let id = 0
+    const waiting = new Map()
+    ws.onmessage = event => { const m = JSON.parse(event.data); waiting.get(m.id)?.(m); waiting.delete(m.id) }
+    ws.onclose = () => { for (const done of waiting.values()) done({}); waiting.clear() }
+    ws.onerror = () => reject(new Error('socket error'))
+    ws.onopen = () => resolve({
+      send: (method, params = {}, limit = 30_000) => new Promise(done => {
+        if (ws.readyState !== 1) return done({})
+        const n = ++id
+        const timer = setTimeout(() => { waiting.delete(n); done({}) }, limit)
+        waiting.set(n, m => { clearTimeout(timer); done(m) })
+        ws.send(JSON.stringify({ id: n, method, params }))
+      }),
+    })
+  })
+}
+async function attach(port, pick) {
+  for (let i = 0; i < 600; i++) {
+    try {
+      const target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(pick)
+      if (target) return await socket(target.webSocketDebuggerUrl)
+    } catch { /* not listening yet */ }
+    await sleep(200)
+  }
+  throw new Error('no debugging target on port ' + port)
+}
+
+let page
+async function launch(extra = []) {
+  note(`start the app ${extra.join(' ')}`)
+  spawn(APP, ['--remote-debugging-port=9222', ...extra], { detached: true, stdio: 'ignore' }).unref()
+  page = await attach(9222, t => t.type === 'page' && !t.url.startsWith('devtools'))
+}
+const evaluate = async expression =>
+  (await page.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.result?.value
+const state = () => evaluate('window.electronAPI?.getWindowsSetupState?.()')
+const click = selector => evaluate(`(() => { const e = document.querySelector('${selector}'); if (!e) return false; e.click(); return true })()`)
+const brief = s => s && { step: s.step, status: s.status, failure: s.failure?.code ?? null, drive: s.drive, done: s.progress?.doneBytes, total: s.progress?.totalBytes }
+async function shot(name) {
+  const picture = await page.send('Page.captureScreenshot', { format: 'png' }, 20_000)
+  if (picture.result?.data) writeFileSync(`${OUT}/${name}.png`, Buffer.from(picture.result.data, 'base64'))
+  writeFileSync(`${OUT}/${name}.txt`, String(await evaluate('document.body.innerText')))
+  note(`screen ${name}: ${JSON.stringify(brief(await state()))} file=${fileBytes()}`)
+}
+
+let lastRow = ''
+let lowest = Infinity // the smallest the archive has been while setup showed no failure
+async function until(what, condition, limit) {
+  const end = Date.now() + limit
+  while (Date.now() < end) {
+    const before = fileBytes()
+    const s = await state()
+    if (s?.drive) drive = s.drive
+    const bytes = fileBytes()
+    if (s && !s.failure && drive && before) lowest = Math.min(lowest, before)
+    const row = JSON.stringify({ step: s?.step, status: s?.status, failure: s?.failure?.code, done: s?.progress?.doneBytes, file: bytes })
+    if (row !== lastRow) { appendFileSync(`${OUT}/samples.jsonl`, `{"t":"${now()}",${row.slice(1)}\n`); lastRow = row }
+    if (condition(s, bytes)) { note(`reached: ${what} (file=${bytes})`); return s }
+    await sleep(150)
+  }
+  const s = await state()
+  note(`NOT reached: ${what}: ${JSON.stringify(brief(s))} detail=${s?.failure?.detail?.slice(0, 600)}`)
+  await shot('not-reached')
+  throw new Error('not reached: ' + what)
+}
+
+// ---- the network, the process, the record's markers
+const rule = enabled => execFileSync('netsh', ['advfirewall', 'firewall', 'set', 'rule', 'name=ab878block', 'new', `enable=${enabled}`])
+const block = () => { rule('yes'); note(`NETWORK AWAY for the app (file=${fileBytes()})`) }
+const unblock = () => { rule('no'); note(`NETWORK BACK (file=${fileBytes()})`) }
+const running = () => execFileSync('tasklist', ['/FI', 'IMAGENAME eq AutoByteus.exe', '/NH'], { encoding: 'utf8' }).includes('AutoByteus.exe')
+async function quit() {
+  note('close the window')
+  await evaluate('setTimeout(() => window.close(), 0)')
+  for (let i = 0; i < 60 && running(); i++) await sleep(500)
+  if (running()) {
+    note('the app did not end by itself within 30 s: ending it')
+    try { execFileSync('taskkill', ['/F', '/T', '/IM', 'AutoByteus.exe']) } catch { /* gone meanwhile */ }
+    await sleep(2000)
+  } else note('the app ended')
+}
+const marker = name => { try { execFileSync('powershell', ['-NoProfile', '-Command', `Resolve-DnsName ${name} -ErrorAction SilentlyContinue | Out-Null`]) } catch { /* the name does not exist */ } }
+
+let watching = true
+async function watchConnections() {
+  const seen = new Set()
+  const script = '$p = Get-Process AutoByteus -ErrorAction SilentlyContinue; if ($p) { $ids = $p.Id; "pids " + ($ids -join ","); ' +
+    'Get-NetTCPConnection -ErrorAction SilentlyContinue | Where-Object { $ids -contains $_.OwningProcess -and $_.RemoteAddress -notmatch "^(0\\.0\\.0\\.0|::|127\\.|::1)" } | ' +
+    'ForEach-Object { "$($_.OwningProcess) $($_.RemoteAddress) $($_.RemotePort)" } }'
+  while (watching) {
+    const out = await run('powershell', ['-NoProfile', '-Command', script]).then(r => r.stdout, () => '')
+    for (const line of out.split(/\r?\n/)) {
+      if (line && !seen.has(line)) { seen.add(line); appendFileSync(`${OUT}/app-connections.log`, `${now()} ${line}\n`) }
+    }
+    await sleep(700)
+  }
+}
+
+async function main() {
+  const watcher = watchConnections()
+  try {
+    // 1. First start
+    await launch()
+    const started = Date.now()
+    const ready = s => (s?.step === 'wsl' && s.status === 'needsUser') || s?.failure || (s?.step === 'download' && s.status === 'running')
+    let s = await until('the drive screen', ready, 240_000)
+    for (let attempt = 1; s.failure && attempt <= 3; attempt++) {
+      note(`failed before the download, ${Math.round((Date.now() - started) / 1000)} s after the start (attempt ${attempt}): ${s.failure.code}`)
+      writeFileSync(`${OUT}/failure-before-download-${attempt}.txt`, String(s.failure.detail))
+      await shot(`00-failed-before-download-${attempt}`)
+      note(`pressed Try again: ${await click('[data-testid="windows-try-again"]')}`)
+      await until('Try again runs', s => s && !s.failure, 60_000)
+      s = await until('the drive screen', ready, 240_000)
+    }
+    note(`drives ${JSON.stringify(s.drives)}; preselected ${s.drive}; failure ${s.failure?.code ?? 'none'}`)
+    if (s.step === 'wsl' && s.drives.length > 1 && s.drive !== 'C' && s.drives.find(d => d.letter === 'C')?.fits) {
+      for (let i = 0; i < 10 && !(await click('[data-testid="windows-drive-change"]')); i++) await sleep(50)
+      await sleep(100)
+      await click('[data-testid="windows-drive-C"] input'); await sleep(100)
+      await click('[data-testid="windows-drive-done"]')
+      note('the user chose C: although the other drive was preselected')
+    }
+    await until('the download runs', s => s?.step === 'download' && s.status === 'running' && s.drive, 180_000)
+    note(`downloading to ${archive()}`)
+
+    // 2. Network away for 45 s
+    await until('200 MB on disk', (s, b) => b > 200e6, 600_000)
+    await shot('01-downloading')
+    const atBlock = fileBytes()
+    block()
+    await sleep(30_000)
+    const early = fileBytes()
+    await sleep(15_000)
+    const held = fileBytes()
+    await shot('02-network-away-45s')
+    const during = await state()
+    check('45 s without network: no failure shown', during?.step === 'download' && !during.failure, JSON.stringify(brief(during)))
+    check('the outage stopped the download and nothing was lost', early === held && held >= atBlock && held < 2_824_794_262, `${atBlock} at the start, ${early} after 30 s, ${held} after 45 s`)
+    unblock()
+    await until('goes on by itself', (s, b) => b > held + 100e6, 180_000)
+
+    // 3. Network away for longer than two minutes
+    const next = Math.max(1.0e9, fileBytes() + 300e6)
+    await until('second point', (s, b) => b > next, 600_000)
+    block()
+    const gone = Date.now()
+    await until('"did not finish" is shown', s => s?.failure?.code === 'DOWNLOAD_FAILED', 360_000)
+    note(`failure after ${Math.round((Date.now() - gone) / 1000)} s without network`)
+    await shot('03-did-not-finish')
+    const kept = fileBytes()
+    await sleep(5_000)
+    check('nothing arrives after the app gave up', fileBytes() === kept, `${kept} -> ${fileBytes()}`)
+
+    // 4. Close the app, damage one byte of what has arrived, start the app again
+    await quit()
+    unblock()
+    check('closing the app keeps what arrived', fileBytes() === kept, `${kept} -> ${fileBytes()}`)
+    const partStart = kept > 1_900_000_000 ? 1_900_000_000 : 0
+    const offset = kept - Math.min(5_000_000, Math.ceil((kept - partStart) / 2))
+    const fd = openSync(archive(), 'r+')
+    const byte = Buffer.alloc(1)
+    readSync(fd, byte, 0, 1, offset)
+    const old = byte[0]
+    byte[0] = old ^ 0xff
+    writeSync(fd, byte, 0, 1, offset)
+    closeSync(fd)
+    note(`damaged the byte at ${offset}: ${old} -> ${byte[0]}; file size ${fileBytes()}`)
+    const usedDrive = drive
+    drive = null
+    lowest = Infinity
+    await launch()
+    s = await until('downloading again after the restart', s => s?.step === 'download' && s.progress?.doneBytes > partStart, 240_000)
+    check('after the restart: the same drive', s.drive === usedDrive, `${usedDrive} -> ${s.drive}; drives ${JSON.stringify(s.drives)}`)
+    await shot('04-after-restart')
+
+    // 5. Wrong bytes are refused, then Try again
+    await until('the damaged part is refused', s => s?.failure?.code === 'ARCHIVE_MISMATCH', 900_000)
+    await shot('05-damaged')
+    check('after the restart: goes on where it stopped, nothing loaded again', lowest >= kept, `had ${kept}; smallest size until the refusal ${lowest}`)
+    const cut = fileBytes()
+    check('only the wrong part is cut', cut === partStart, `file ${cut}, the damaged part starts at ${partStart}`)
+    const clicked = await click('[data-testid="windows-try-again"]')
+    note(`pressed Try again: ${clicked}`)
+    await until('Try again runs', s => s && !s.failure, 60_000)
+    await until('the download is complete and checked', s => s && (['setUp', 'start', 'ready'].includes(s.step) || s.failure), 900_000)
+    s = await state()
+    check('the whole archive passed its checksums after the damage and Try again', ['setUp', 'start', 'ready'].includes(s.step), JSON.stringify(brief(s)))
+    await shot('06-downloaded')
+
+    // 6. Import and start, as far as this machine can
+    s = await until('setup ends', s => s && (s.step === 'ready' || s.status === 'failed' || (s.status === 'needsUser' && s.failure)), 1_800_000)
+    await sleep(10_000)
+    note(`setup ended: ${JSON.stringify(brief(s))} detail=${s.failure?.detail?.slice(0, 800) ?? ''}`)
+    await shot('07-end')
+    await quit()
+  } finally {
+    marker('ab878-window-end.invalid')
+    watching = false
+    await watcher
+    writeFileSync(`${OUT}/checks.json`, JSON.stringify(results, null, 2))
+  }
+
+  // CONTROL B, outside the window above: the app's own main process looks up the mirror's name.
+  try {
+    await sleep(3000)
+    note('CONTROL B begins: the app process itself asks for the mirror name')
+    await launch(['--inspect=9229'])
+    const node = await attach(9229, () => true)
+    const answer = await node.send('Runtime.evaluate', {
+      expression: "fetch('https://download.niuzhirui.tech/ab878-control', { signal: AbortSignal.timeout(8000) }).then(r => 'status ' + r.status, e => String(e.cause?.code || e.name)).then(x => process.pid + ' ' + x)",
+      awaitPromise: true, returnByValue: true,
+    })
+    note(`CONTROL B: main process and answer: ${answer.result?.result?.value}`)
+    await sleep(3000)
+    await quit()
+  } catch (error) { note(`CONTROL B could not run: ${error.message}`) }
+
+  const failed = results.filter(r => !r.passed)
+  note(`checks: ${results.length - failed.length} ok, ${failed.length} failed`)
+  if (failed.length) process.exitCode = 1
+}
+
+const end = code => {
+  watching = false
+  try { execFileSync('taskkill', ['/F', '/T', '/IM', 'AutoByteus.exe'], { stdio: 'ignore' }) } catch { /* not running */ }
+  process.exit(code)
+}
+setTimeout(() => { note('driver stopped: 45 minutes are over'); end(3) }, 45 * 60_000).unref()
+main().then(() => end(process.exitCode ?? 0), error => { note(`driver stopped: ${error.stack}`); end(1) })

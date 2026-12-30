@@ -1,0 +1,20 @@
+#!/bin/sh
+# Puts the mirror container's nginx into one state of the real server. Usage: nginx-state.sh installed|off|removed
+set -e
+bare=/etc/nginx/sites-available/niuzhirui.tech.site
+site=/etc/nginx/sites-available/www.niuzhirui.tech.conf
+cp /setup/bare.present "$bare"            # the bare domain's file as it is today: it names www too
+rm -f /etc/nginx/sites-enabled/www.niuzhirui.tech.conf
+if [ "$1" != removed ]; then
+  # RELEASE.md's own edit: take www out of the two server_name lines
+  sed -i -E '/^[[:space:]]*server_name[[:space:]]/s/[[:space:]]+www\.niuzhirui\.tech([[:space:];])/\1/' "$bare"
+fi
+if [ "$1" = installed ]; then
+  cp /setup/www.niuzhirui.tech.conf "$site"
+  ln -s "$site" /etc/nginx/sites-enabled/
+fi
+nginx -t 2>&1
+if [ -s /run/nginx.pid ]; then nginx -s reload; else nginx; fi
+sleep 1
+echo "state: $1; sites-enabled: $(ls /etc/nginx/sites-enabled | tr '\n' ' ')"
+grep -h server_name "$bare" | sed 's/^ */  bare domain file: /'

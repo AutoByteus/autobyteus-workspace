@@ -1,0 +1,12 @@
+Check: WIN-02, the app's first PowerShell call, timed (observation; code this ticket does not change)
+Commit: ticket code 11b3663f9b (installer of build-only run 52733338964, 1.5.22-beta.9); harness 10e6b29941
+Environment: GitHub runner windows-2025 (Windows 10.0.26100, WSL 3.0.5), installed app with its production profile; run 52749858581
+Date: 2026-12-30 (times below are UTC)
+Command: node timing.mjs, a job of its own on a fresh runner
+
+runner PSModuleAnalysisCachePath: C:\PSModuleAnalysisCachePath\ModuleAnalysisCache
+entries in the runner PSModulePath: C:\\Modules\az_15.6.1 | C:\Users\packer\Documents\WindowsPowerShell\Modules | C:\Program Files\WindowsPowerShell\Modules | C:\Windows\system32\WindowsPowerShell\v1.0\Modules | C:\Program Files\Microsoft SQL Server\130\Tools\PowerShell\Modules\
+the app's environment, call 1: 24.7 s ok
+the app's environment, call 2: 17.3 s ok
+the app's environment, call 3: 17.3 s ok
+the runner's full environment: 0.2 s ok

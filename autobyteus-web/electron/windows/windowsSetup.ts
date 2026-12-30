@@ -22,9 +22,10 @@ const initial = (): WindowsSetupState => ({
   progress: { doneBytes: 0, totalBytes: 0 },
 })
 
-export function setupDrives(disks: Disk[], description: ArchiveDescription): WindowsDrive[] {
-  return disks.map(({ letter, freeBytes }): WindowsDrive => {
-    const left = freeBytes - diskSpace(description) - description.bytes
+// `missingBytes`: what of the archive this drive doesn't hold yet. What it holds needs no more space.
+export function setupDrives(disks: (Disk & { missingBytes: number })[], description: ArchiveDescription): WindowsDrive[] {
+  return disks.map(({ letter, freeBytes, missingBytes }): WindowsDrive => {
+    const left = freeBytes - diskSpace(description) - missingBytes
     const reason = left < 0 ? 'NOT_ENOUGH_SPACE' : letter === 'C' && left < 10 * GB ? 'C_WOULD_KEEP_LESS_THAN_10_GB' : undefined
     return { letter, freeBytes, fits: !reason, ...(reason && { reason }) }
   }).sort((a, b) => Number(a.letter === 'C') - Number(b.letter === 'C') || b.freeBytes - a.freeBytes)
@@ -39,7 +40,7 @@ export class WindowsSetup {
   private readonly installed = new Promise<void>(resolve => { this.finish = resolve })
   private readonly resumed = process.argv.find(arg => /^--resume-wsl=[A-Z]$/.test(arg))?.slice(-1)
 
-  constructor(private readonly host: Host, private readonly archive: Pick<WslArchive, 'describe' | 'fetch' | 'remove'>,
+  constructor(private readonly host: Host, private readonly archive: Pick<WslArchive, 'describe' | 'missingBytes' | 'fetch' | 'remove'>,
     private readonly publish: (state: WindowsSetupState) => void, private readonly log: (message: string) => void,
     private readonly system = { machine, release }, private readonly disk = { mkdir, rmdir }) {}
 
@@ -82,6 +83,17 @@ export class WindowsSetup {
     return (JSON.parse(raw) as Disk[]).filter(d => /^[A-Z]$/.test(d.letter) && Number.isSafeInteger(d.freeBytes))
   }
 
+  private downloads(drive: string) {
+    return path.join(this.host.target.directory(drive), 'downloads')
+  }
+
+  // The drives setup may use, each with what of the archive it still misses.
+  private async candidates(disks: Disk[], description: ArchiveDescription) {
+    const only = this.host.target.drive
+    return Promise.all(disks.filter(d => !only || d.letter === only).map(async d => (
+      { ...d, missingBytes: await this.archive.missingBytes(this.downloads(d.letter), description) })))
+  }
+
   private query(read: () => string): string {
     try { return read()?.trim() ?? '' } catch { return '' }
   }
@@ -104,9 +116,9 @@ export class WindowsSetup {
     if (virtual === 'False') return this.fail('VIRTUALIZATION_OFF')
     this.description = await this.archive.describe()
     const disks = await this.disks()
-    const selected = this.host.target.drive
-    const drives = setupDrives(disks.filter(d => !selected || d.letter === selected), this.description)
-    const drive = (drives.find(d => d.letter === chosen && d.fits) ?? drives.find(d => d.fits))?.letter ?? null
+    const candidates = await this.candidates(disks, this.description)
+    const drives = setupDrives(candidates, this.description)
+    const drive = this.preselect(drives, candidates, chosen, this.description.bytes)
     this.send({ drive, drives, progress: { totalBytes: this.description.bytes, doneBytes: 0 } })
     if (!drive) return this.fail('NO_DRIVE_FITS')
     if (!this.safeSystemDisk(disks, 0)) { this.enter('setUp'); return this.fail('C_BELOW_5_GB') }
@@ -116,6 +128,16 @@ export class WindowsSetup {
       return this.fail('RESTART_PENDING')
     }
     this.send({ status: 'needsUser', steps: { ...this.state.steps, wsl: on ? 'done' : 'running' } })
+  }
+
+  // The drive already chosen if it fits; else the one that holds most of an unfinished download;
+  // else the first that fits.
+  private preselect(drives: WindowsDrive[], candidates: { letter: string; missingBytes: number }[],
+    chosen: string | undefined, total: number) {
+    const fitting = drives.filter(d => d.fits)
+    const missing = (drive: WindowsDrive) => candidates.find(c => c.letter === drive.letter)!.missingBytes
+    const holding = fitting.filter(d => missing(d) < total).sort((a, b) => missing(a) - missing(b))[0]
+    return (fitting.find(d => d.letter === chosen) ?? holding ?? fitting[0])?.letter ?? null
   }
 
   private safeSystemDisk(disks: Disk[], growth: number) {
@@ -172,13 +194,13 @@ export class WindowsSetup {
     const dir = this.host.target.directory(drive)
     const before = await this.disks()
     if (!this.safeSystemDisk(before, 0)) { this.enter('setUp'); return this.fail('C_BELOW_5_GB') }
-    const drives = setupDrives(before.filter(d => !this.host.target.drive || d.letter === this.host.target.drive), description)
+    const drives = setupDrives(await this.candidates(before, description), description)
     if (!drives.some(d => d.letter === drive && d.fits)) {
       this.send({ drives })
       return this.fail('NO_DRIVE_FITS')
     }
     this.enter('download')
-    const file = await this.archive.fetch(path.join(dir, 'downloads'), description, doneBytes => {
+    const file = await this.archive.fetch(this.downloads(drive), description, doneBytes => {
       if (doneBytes === description.bytes || doneBytes - this.state.progress.doneBytes >= 1_000_000) {
         this.send({ progress: { doneBytes, totalBytes: description.bytes } })
       }

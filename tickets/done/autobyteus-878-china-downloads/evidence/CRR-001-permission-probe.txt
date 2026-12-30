@@ -1,0 +1,48 @@
+Check: CRR-001 permission probe (code review, independent of releaseFiles.spec.ts)
+What: 400 downloads through the app's ReleaseFiles with random faults on both sources and random website answers.
+      A request to the mirror without a yes as the website's last answer, or a wrong byte, is counted.
+Command: node --experimental-transform-types probe.mts
+Commit: 40610b444f (releaseFiles.ts as in fadddeea71)
+Date: 2026-12-30
+Result: { mirrorHits: 536, withoutYes: 0, wrongBytes: 0, gaveUp: 0, maxPerYes: 2 }
+        maxPerYes 2 = the speed sample and the winner's stream after one yes
+Not covered: sleep (releaseFiles.spec.ts moves the clock), real sockets, name lookups (AC-016)
+
+===== probe.mts
+// Independent probe: random faults on both sources and random website answers. Every request to the
+// mirror must follow a yes with no later "no", and bytes must always be right.
+import { ReleaseFiles, releaseLimits } from '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-878-china-downloads/autobyteus-web/electron/windows/releaseFiles.ts'
+Object.assign(releaseLimits, { question: 60, description: 60, race: 40, sampleBytes: 500, quiet: 40, pause: 1, giveUp: 4000 })
+let seed = 1; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647
+const total = 6000, data = new Uint8Array(total).map((_, i) => i % 251)
+process.on('unhandledRejection', e => { console.log('UNHANDLED', e); process.exitCode = 1 })
+let bad = 0, wrong = 0, mirrorHits = 0, gaveUp = 0, maxPerYes = 0
+for (let run = 0; run < 400; run++) {
+  let last: string | null = null, sinceYes = 0
+  const place = rnd() < 0.25 ? 'out' : 'mixed'
+  const request = (async (input: any, init: any) => {
+    const url = String(input)
+    if (url.startsWith('https://site/')) {
+      const r = rnd(); last = null; sinceYes = 0
+      if (place === 'out' || r < 0.3) return Response.json({ url: null })
+      if (r < 0.4) return new Response('x', { status: 500 })
+      if (r < 0.5) return Response.json({ url: 'http://mirror/' })
+      last = 'yes'; return Response.json({ url: 'https://mirror/' })
+    }
+    if (url.startsWith('https://mirror/')) { mirrorHits++; sinceYes++; maxPerYes = Math.max(maxPerYes, sinceYes); if (last !== 'yes' || place === 'out') bad++ }
+    const [, a, b] = /bytes=(\d+)-(\d+)/.exec(init.headers.Range)!; const s = +a, e = +b, f = rnd()
+    if (f < 0.12) throw new TypeError('fetch failed')
+    if (f < 0.2) return new Response('no', { status: 503 })
+    if (f < 0.25) return new Response(data, { status: 200 })
+    const stop = f < 0.55 ? s + Math.floor(rnd() * (e - s + 1)) : e + 1, stall = f < 0.35
+    let at = s
+    return new Response(new ReadableStream({ start(c) { init.signal.addEventListener('abort', () => { try { c.error(init.signal.reason) } catch {} }) },
+      pull(c) { if (at >= stop) { if (stall && stop <= e) return new Promise(() => {}); if (stop <= e) c.error(new Error('reset')); else c.close(); return }
+        const n = Math.min(at + 700, stop); c.enqueue(data.slice(at, n)); at = n } }), { status: 206, headers: { 'content-range': `bytes ${s}-${e}/${total}` } })
+  }) as typeof fetch
+  const files = new ReleaseFiles('1.0.0', request, { github: 'https://github/', website: 'https://site/' })
+  if (rnd() < 0.2) files.wrongBytes('p')
+  const start = Math.floor(rnd() * total); let at = start
+  try { for await (const c of files.bytes('p', start, total)) for (const x of c) if (x !== data[at++]) wrong++; if (at !== total) wrong++ } catch { gaveUp++ }
+}
+console.log({ mirrorHits, withoutYes: bad, wrongBytes: wrong, gaveUp, maxPerYes })

@@ -1,0 +1,151 @@
+# Reads a pktmon pcapng: DNS questions and answers, and every TCP connection opened (SYN without ACK).
+import datetime, ipaddress, struct, sys, collections
+
+def blocks(data):
+    at, order = 0, '<'
+    while at + 12 <= len(data):
+        kind = struct.unpack_from(order + 'I', data, at)[0]
+        if kind == 0x0A0D0D0A:
+            order = '<' if data[at + 8:at + 12] == b'\x4d\x3c\x2b\x1a' else '>'
+        length = struct.unpack_from(order + 'I', data, at + 4)[0]
+        if length < 12:
+            raise SystemExit('bad block')
+        yield kind, data[at + 8:at + length - 4], order
+        at += length
+
+def name_at(msg, at):
+    labels, jumps, end = [], 0, None
+    while at < len(msg):
+        n = msg[at]
+        if n == 0:
+            at += 1
+            break
+        if n & 0xC0 == 0xC0:
+            end = end or at + 2
+            at = ((n & 0x3F) << 8) | msg[at + 1]
+            jumps += 1
+            if jumps > 20:
+                break
+            continue
+        labels.append(msg[at + 1:at + 1 + n].decode('ascii', 'replace'))
+        at += 1 + n
+    return '.'.join(labels), end or at
+
+def dns(msg):
+    flags, qd, an = struct.unpack_from('>HHH', msg, 2)
+    at, questions, answers = 12, [], []
+    for _ in range(qd):
+        name, at = name_at(msg, at)
+        questions.append((name.lower(), struct.unpack_from('>H', msg, at)[0]))
+        at += 4
+    for _ in range(an):
+        _, at = name_at(msg, at)
+        kind, _, _, size = struct.unpack_from('>HHIH', msg, at)
+        at += 10
+        if kind == 1 and size == 4:
+            answers.append(str(ipaddress.IPv4Address(msg[at:at + 4])))
+        if kind == 28 and size == 16:
+            answers.append(str(ipaddress.IPv6Address(msg[at:at + 16])))
+        at += size
+    return bool(flags & 0x8000), flags & 15, questions, answers
+
+links, tsres, questions, answers, syns, total = [], [], collections.OrderedDict(), collections.defaultdict(set), collections.OrderedDict(), 0
+for kind, body, order in blocks(open(sys.argv[1], 'rb').read()):
+    if kind == 1:
+        links.append(struct.unpack_from(order + 'H', body)[0])
+        res, at = 1e-6, 8
+        while at + 4 <= len(body):
+            code, size = struct.unpack_from(order + 'HH', body, at)
+            if code == 0:
+                break
+            if code == 9:
+                v = body[at + 4]
+                res = 2 ** -(v & 127) if v & 128 else 10 ** -v
+            at += 4 + (size + 3) // 4 * 4
+        tsres.append(res)
+    if kind != 6:
+        continue
+    iface, high, low, caplen, _ = struct.unpack_from(order + 'IIIII', body)
+    packet = body[20:20 + caplen]
+    total += 1
+    stamp = ((high << 32) | low) * tsres[iface]
+    when = datetime.datetime.fromtimestamp(stamp, datetime.timezone.utc).strftime('%H:%M:%S.%f')[:12]
+    if links[iface] != 1 or len(packet) < 34:
+        continue
+    ethertype, at = struct.unpack_from('>H', packet, 12)[0], 14
+    if ethertype == 0x8100:
+        ethertype, at = struct.unpack_from('>H', packet, 16)[0], 18
+    if ethertype == 0x0800:
+        proto, dst, l4 = packet[at + 9], str(ipaddress.IPv4Address(packet[at + 16:at + 20])), at + (packet[at] & 15) * 4
+    elif ethertype == 0x86DD:
+        proto, dst, l4 = packet[at + 6], str(ipaddress.IPv6Address(packet[at + 24:at + 40])), at + 40
+    else:
+        continue
+    sport, dport = struct.unpack_from('>HH', packet, l4)
+    if proto == 17 and 53 in (sport, dport):
+        response, rcode, qs, rr = dns(packet[l4 + 8:])
+        for name, qtype in qs:
+            if not response:
+                questions.setdefault(name, [when, when, 0])
+                questions[name][1] = when
+                questions[name][2] += 1
+            else:
+                for address in rr:
+                    answers[address].add(name)
+    if proto == 6:
+        tcpflags = packet[l4 + 13]
+        if tcpflags & 2 and not tcpflags & 16:
+            key = (dst, dport)
+            syns.setdefault(key, [when, when, 0])
+            syns[key][1] = when
+            syns[key][2] += 1
+
+print('packets:', total, '| link types:', sorted(set(links)))
+print('\nNames asked on the wire (first .. last, times asked, UTC):')
+for name, (first, last, n) in questions.items():
+    print(f'  {first} .. {last}  x{n}  {name}')
+print('\nTCP connections opened (address:port, first .. last SYN, SYNs, names that answered with the address):')
+for (dst, port), (first, last, n) in syns.items():
+    print(f'  {first} .. {last}  x{n}  {dst}:{port}  {",".join(sorted(answers.get(dst, []))) or "(no name seen)"}')
+
+# ---- analysis of the window between the two marker lookups ----
+if len(sys.argv) > 2:
+    every, udp443 = [], collections.Counter()
+    for kind, body, order in blocks(open(sys.argv[1], 'rb').read()):
+        if kind != 6:
+            continue
+        iface, high, low, caplen, _ = struct.unpack_from(order + 'IIIII', body)
+        packet = body[20:20 + caplen]
+        when = datetime.datetime.fromtimestamp(((high << 32) | low) * tsres[iface], datetime.timezone.utc).strftime('%H:%M:%S.%f')[:12]
+        if len(packet) < 34 or struct.unpack_from('>H', packet, 12)[0] != 0x0800:
+            continue
+        at = 14
+        proto, dst, l4 = packet[at + 9], str(ipaddress.IPv4Address(packet[at + 16:at + 20])), at + (packet[at] & 15) * 4
+        sport, dport = struct.unpack_from('>HH', packet, l4)
+        if proto == 17 and dport == 53:
+            for name, _ in dns(packet[l4 + 8:])[2]:
+                every.append((when, name))
+        if proto == 17 and dport == 443:
+            udp443[dst] += 1
+    start = min(t for t, n in every if n == 'ab878-window-start.invalid')
+    end = min(t for t, n in every if n == 'ab878-window-end.invalid')
+    print(f'\nWindow (from the marker lookup before the install to the marker after the app was closed): {start} .. {end}')
+    mirror = sorted({t for t, n in every if 'niuzhirui' in n})
+    print('every time a name with "niuzhirui" was asked on the wire:', ', '.join(mirror))
+    print('of these inside the window:', [t for t in mirror if start <= t <= end])
+    print('UDP 443 (QUIC) destinations:', dict(udp443) or 'none')
+    server = sys.argv[3] if len(sys.argv) > 3 else ''  # the domain's address, never written into a file
+    print('connections to the address of the domain niuzhirui.tech:', [k for k in syns if k[0] == server] or 'none')
+    app = collections.OrderedDict()
+    pids = set()
+    for line in open(sys.argv[2], encoding='utf-8-sig'):
+        parts = line.split()
+        if parts[1] == 'pids':
+            pids.update(parts[2].split(','))
+        else:
+            app.setdefault((parts[2], parts[3]), []).append(parts[1])
+    print(f'\nConnections held by AutoByteus processes ({len(pids)} process ids over the run), by address:')
+    for (address, port), who in app.items():
+        print(f'  {address}:{port}  {",".join(sorted(answers.get(address, []))) or "(no name seen)"}')
+    names = {n for (a, _) in app for n in answers.get(a, ["(no name)"])}
+    print('names behind the app\'s connections:', ', '.join(sorted(names)))

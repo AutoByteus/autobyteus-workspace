@@ -1,0 +1,40 @@
+// The app's own download code (compiled from the branch) under Node 24, against the local website,
+// the mirror behind nginx and the GitHub stand-in. Only the client's place is added to the question.
+const { ReleaseFiles } = require('/app/dist/electron/windows/releaseFiles.js')
+const { WslArchive } = require('/app/dist/electron/windows/wslArchive.js')
+const fs = require('node:fs')
+
+const [version, firstPlace, breakAt, secondPlace] = process.argv.slice(2)
+const website = 'http://ab878-web:3000/rest/download-mirror'
+const github = 'http://ab878-github:8000/download/'
+let place = firstPlace
+const log = (...parts) => console.log(new Date().toISOString(), ...parts)
+const request = async (input, init = {}) => {
+  const url = String(input)
+  const headers = { ...(init.headers || {}), ...(url === website ? { 'X-Real-IP': place } : {}) }
+  try {
+    const response = await fetch(url, { ...init, headers })
+    log(url === website ? `ask (as ${place})` : 'get', url, headers.range || '', response.status,
+      url === website ? await response.clone().text() : '')
+    return response
+  } catch (error) {
+    log('failed', url, headers.range || '', error.cause?.code || error.name)
+    throw error
+  }
+}
+;(async () => {
+  const archive = new WslArchive(version, new ReleaseFiles(version, request, { github, website }))
+  const item = await archive.describe()
+  let told = false
+  let last = 0
+  const file = await archive.fetch('/tmp/downloads', item, bytes => {
+    last = bytes
+    if (!told && Number(breakAt) && bytes >= Number(breakAt)) {
+      told = true
+      place = secondPlace
+      log(`at byte ${bytes}: the place changes to ${place}; asking for the break`)
+      fs.writeFileSync('/out/break-now', String(bytes))
+    }
+  })
+  log(`complete and checked: ${file} ${fs.statSync(file).size} bytes (last progress ${last})`)
+})().catch(error => { log('download failed', error.message); process.exitCode = 1 })

@@ -6,6 +6,7 @@ import { WindowsSetup, setupDrives } from '../../windowsSetup'
 
 const GB = 1e9
 const disks = (c = 30, d = 14) => [{ letter: 'C', freeBytes: c * GB }, { letter: 'D', freeBytes: d * GB }]
+const nothingHeld = (list: { letter: string; freeBytes: number }[]) => list.map(d => ({ ...d, missingBytes: GB }))
 const description = { version: '1.5.17', format: 'tar.gz', bytes: GB, unpackedBytes: 5 * GB, sha256: '0'.repeat(64), parts: [] } as const
 function fixture() {
   const system = { machine: vi.fn(() => 'x86_64'), release: vi.fn(() => '10.0.22000') }
@@ -20,6 +21,7 @@ function fixture() {
   }
   const archive = {
     describe: vi.fn().mockResolvedValue(description),
+    missingBytes: vi.fn(async (_folder: string, _item: unknown) => GB),
     fetch: vi.fn(async (_dir, _item, progress) => { progress(GB); return 'checked' }),
     remove: vi.fn().mockResolvedValue(undefined),
   }
@@ -31,10 +33,52 @@ function fixture() {
 }
 
 it('prefers another drive and keeps 10 GB on C, counting the unpacked disk, 10% and the download', () => {
-  expect(setupDrives(disks(16.5, 6.5), description as any)).toMatchObject([{ letter: 'D', fits: true }, { letter: 'C', fits: true }])
-  expect(setupDrives(disks(16.499, 6.499), description as any)).toMatchObject([
+  expect(setupDrives(nothingHeld(disks(16.5, 6.5)), description as any))
+    .toMatchObject([{ letter: 'D', fits: true }, { letter: 'C', fits: true }])
+  expect(setupDrives(nothingHeld(disks(16.499, 6.499)), description as any)).toMatchObject([
     { reason: 'NOT_ENOUGH_SPACE' }, { reason: 'C_WOULD_KEEP_LESS_THAN_10_GB' },
   ])
+})
+
+// After a restart of the app no drive is chosen; what each drive still misses decides.
+function held(missing: Record<string, number>, free: Record<string, number>) {
+  const made = fixture()
+  made.host.powershell.mockImplementation(async (script: string) => script.includes('Win32_Computer') ? 'True'
+    : JSON.stringify(Object.entries(free).map(([letter, gb]) => ({ letter, freeBytes: gb * GB }))))
+  made.archive.missingBytes.mockImplementation(async (folder: string) => (missing[folder[0]] ?? 1) * GB)
+  return made
+}
+
+it.each([
+  ['C: holds the download although D: fits', { C: 0.2 }, { C: 30, D: 14 }, 'C'],
+  ['the smaller of two data drives holds it', { D: 0.2 }, { C: 30, D: 14, E: 14.1 }, 'D'],
+  ['one drive holds more of it than another', { D: 0.8, E: 0.3 }, { C: 30, D: 14, E: 12 }, 'E'],
+  ['the rest just fits where the whole would not', { D: 0.1 }, { C: 30, D: 5.6, E: 14 }, 'D'],
+  ['the drive that holds it no longer fits', { D: 0.2 }, { C: 30, D: 5, E: 14 }, 'E'],
+])('preselects the right drive when %s', async (_name, missing, free, drive) => {
+  const { setup, open, proceed, archive } = held(missing, free)
+  await open()
+  expect(setup.snapshot()).toMatchObject({ drive, failure: null })
+  await proceed()
+  expect(archive.fetch.mock.calls[0][0]).toBe(drive + ':\\AutoByteus\\downloads')
+  expect(setup.snapshot()).toMatchObject({ step: 'start', drive })
+})
+
+it('lists no drive as fitting when none has room for what is missing', async () => {
+  const { setup, open, archive } = held({ D: 0.2 }, { C: 14, D: 5 })
+  await open()
+  expect(setup.snapshot()).toMatchObject({ drive: null, failure: { code: 'NO_DRIVE_FITS' } })
+  expect(archive.fetch).not.toHaveBeenCalled()
+})
+
+it('keeps the chosen drive for Try again although another drive holds bytes', async () => {
+  const { setup, open, proceed, archive } = held({ D: 0.2 }, { C: 30, D: 14 })
+  await open()
+  await setup.chooseDrive('C')
+  archive.fetch.mockRejectedValueOnce(new Error('network'))
+  await proceed()
+  await setup.act('tryAgain'); await setImmediate()
+  expect(setup.snapshot()).toMatchObject({ step: 'wsl', drive: 'C' })
 })
 
 it('existing disk bypasses the whole first-start sequence', async () => {
@@ -167,5 +211,6 @@ it('limits the test profile to its root drive and keeps the archive and import u
   await proceed()
   const base = root + '\\' + host.target.name
   expect(archive.fetch.mock.calls[0][0]).toBe(base + '\\downloads')
+  expect(new Set(archive.missingBytes.mock.calls.map(([folder]) => folder))).toEqual(new Set([base + '\\downloads']))
   expect(host.import.mock.calls[0][0]).toBe(base + '\\Linux')
 })
