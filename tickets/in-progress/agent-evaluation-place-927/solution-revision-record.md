@@ -578,3 +578,8 @@
 
 - Design `30865716` answers SR-072: three ways for the sentences (A recommended), the link gone, the height shared out. Pictures checked. Accepted by me: "More" swaps the four sentences for the other four, because eight do not fit into his window; REQ-026 holds.
 - The user, looking at way A: no drawings, no coloured ground (DEC-052). Sent to the designer, with two or three ways for the type to choose from.
+
+### SR-074: way A chosen, sample sentences dark and lower
+
+- Design `43c512d5` answers SR-073: white page, three ways for the type. Pictures checked; A recommended.
+- The user leaves the choice to the recommendation (A) and gives one small feedback on the sample sentences (DEC-053). Read as his yes to the page with this change, and told to him so; the design is merged only after the pictures of the change are checked.
