@@ -93,7 +93,7 @@ Recorded in "Final State" after the releases.
 ## Release / Publication / Deployment
 
 - Server: installed with `RELEASE.md` "Install the mirror" (`DEL-01`, `DEL-02`); `https://www.niuzhirui.tech` serves the
-  files that have arrived
+  files (all 27 checked, `DEL-02`)
 - Website and app beta: recorded in "Final State"
 
 ## Post-Finalization Cleanup
@@ -155,3 +155,12 @@ the version's image; `:latest` and the latest stable release (`v1.5.21`) are unc
 - The mirror path inside the packaged app: betas are not on the mirror, so it runs first with a stable release.
 - A PC that sleeps during a download (DEC-007).
 - FU-878-03, a real Windows PC (the beta can be used), is due before the next stable release.
+
+**Finalization and cleanup: `Completed`** (2026-12-30).
+
+- The user's checkouts: workspace `personal` fast-forwarded to `3bc68b1279`, then to the commit holding this record;
+  website `main` at `c3ccc29`. 13 uncommitted edits to other tickets' records in the workspace checkout are left as they
+  were; untracked folders in the website checkout too.
+- Removed: the ticket branch (here and on GitHub), the delivery branches, the website's ticket branch, both worktrees,
+  this delivery's temporary folders on the Mac and on the mirror server.
+- Kept on purpose: the mirror server's copy of the old site file (for undo) and the website's previous image.

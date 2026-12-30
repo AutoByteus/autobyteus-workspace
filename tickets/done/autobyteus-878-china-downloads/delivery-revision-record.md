@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- |
 | DR-001 | Code Reviewer's handoff (CRR-002) | N/A | Blocked: waiting for the DNS record | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `release-notes.md`, `evidence/DEL-01-server-script-install.log` |
 | DR-002 | DEC-008: the mirror's address becomes `www.niuzhirui.tech` | Blocked: waiting for the DNS record | Blocked: waiting for the changed package | `handoff-summary.md`, `release-deployment-report.md`, `evidence/DEL-01-server-script-install.log` |
-| DR-003 | The package returned with the new address (CRR-003, API-REV-002, CRR-004); the user: "Release immediately" | Blocked: waiting for the changed package | Pass to merge; website release and app beta follow | `release-deployment-report.md`, `handoff-summary.md`, `docs-sync-report.md`, `evidence/DEL-02-mirror-web-install.log` |
+| DR-003 | The package returned with the new address (CRR-003, API-REV-002, CRR-004); the user: "Release immediately" | Blocked: waiting for the changed package | `Delivery Completed`: website `v1.0.56` and app beta `v1.5.22-beta.11` released, all mirror files checked | `release-deployment-report.md`, `handoff-summary.md`, `docs-sync-report.md`, `evidence/DEL-02-mirror-web-install.log` |
 
 ## Revision Entries
 
@@ -49,3 +49,5 @@
   Left: AC-004's file check, cleanup, `Delivery Completed`
 - 19:20 UTC: AC-004 passes on the real server (all 27 files equal to GitHub's) and the server's other services are as
   right after the install (`DEL-02`). Left: cleanup, `Delivery Completed`
+- Current authoritative result: `Delivery Completed`. Cleanup done; terminal return to the Solution Designer sent after
+  this record was pushed
