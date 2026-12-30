@@ -156,6 +156,6 @@ failure's detail to `app.log`.
 
 **State:** requirements (REQ-001, 004, 005, 014, 015, 017 to 022, 024, 026, 027 in [requirements-doc.md](requirements-doc.md)) and a clickable design exist: `autobyteus-web-design`, worktree `evaluations-927`, commit `990fc206`, not merged there. The user never gave his final yes to the design. Nothing of it is in the app.
 
-**To look at again before building:** four of the sample questions (REQ-026) promise learning from the user's earlier feedback. The builder does that only when asked: the user did not want that update (DEC-048).
+**To look at again before building:** some of the sample questions (REQ-026) promise learning from the user's earlier feedback. The builder does that only when asked: the user did not want that update (DEC-048).
 
 **Suggested Task:** only when the user asks for the page. First show him the design again.
