@@ -111,7 +111,7 @@
 
 - Classification: Refinement
 - Trigger: the user, 2026-12-30, with a picture of one question with three choices: "is this UI really good? Is this really
-  clean? ... There are three small squares and the send is below that and I feel like it doesn't have any style at all."
+  clean? ... There are three small squares and the send is below that and I feel like it doesn't have any style at all." With a second picture, one question in his own words: "And also this one as well. It's pretty ugly."
 - Correction: SR-007 took his word on the marks as approval of the card too. It was not.
 - Finding: twice the card was corrected by taking things away. That does not lead to a look he likes; he chooses between
   finished directions instead

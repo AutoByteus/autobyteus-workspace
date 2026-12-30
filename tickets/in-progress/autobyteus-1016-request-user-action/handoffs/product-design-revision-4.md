@@ -11,10 +11,14 @@ With `evidence/user-2026-12-30-card-refused.png` (one question, three long choic
 "If you look at this UI, is this UI really good? Is this really clean? Looks really like... I don't know. There are three small
 squares and the send is below that and I feel like it doesn't have any style at all."
 
+With `evidence/user-2026-12-30-field-refused.png` (one question in his own words): "And also this one as well. It's pretty ugly."
+
 ## What is wrong with it
 
 - Three equal outlined boxes in an outlined box. They look like empty text fields, not like answers to pick.
 - Nothing leads the eye: heading, choices and button have the same weight, and the same grey line is around everything.
+- The question in his own words is the same: a box in a box, a hard blue frame, and a loose button under it. The app's message
+  box, right below it, already shows how a field and its Send can be one thing.
 - Send stands alone under the last box, blue at any time, without a link to the choice.
 - We came here by taking things away, twice, on my notes. "Clean" was meant as well made, not as empty.
 
@@ -32,7 +36,7 @@ What each direction must have:
 - Its own character within AutoByteus: colour, type, spacing and depth used on purpose. The amber hand, which he likes, may lead.
 - The same family for all requests, so that he recognises "an agent needs me" at once: questions, files, an action.
 
-Show each direction with: his example (one question, three long choices, nothing picked and one picked); three short choices; two
+Show each direction with: his example (one question, three long choices, nothing picked and one picked); his second example (one question in his own words, empty, focused and filled in); three short choices; two
 questions, one with choices and one in his own words; six questions; several choices allowed; two files to review; an action
 with Show and Done; all of it also on the phone.
 
