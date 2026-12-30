@@ -2,11 +2,11 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-009`
-- Approved requirements baseline: `requirements-doc.md` SR-009. Behavior and marks: approved (its Document Status). The card's look: open, the user chooses.
-- Behavior-defining supplements: the Product Team's UI specification, to come. Nothing below depends on the card's look: its components are named by responsibility.
+- Current solution revision ID: `SR-011`
+- Approved requirements baseline: `requirements-doc.md` SR-011, approved (its Document Status).
+- Behavior-defining supplements: the Product Team's UI specification, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/request-user-action-1016/ui-ux-spec.md`.
 - User approval of the design: `Not required` for the technical design; the tool's input was settled with him (2026-12-30)
-- Design status: `Draft` until the UI specification is linked; the technical part is complete
+- Design status: `Ready for review`
 - Canonical investigation notes: `investigation-notes.md`
 - Authorities read (2026-12-29/30): `references/design-principles.md`; the repository's `DESIGN.md`; `docs/design-cases.md` Cases 62, 96, 97 and Case 64 of the source commit
 - Conflicts between project and general principles: none
@@ -99,8 +99,9 @@ on the rows that lead to it. His answer is an ordinary message; when the agent r
 
 | Artifact | Purpose | IDs | Relationship | Status |
 | --- | --- | --- | --- | --- |
+| `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/request-user-action-1016/ui-ux-spec.md` | Look, words, keys and states of card, answer and hands | REQ-002 to REQ-011, REQ-015, REQ-016 | Behavior-defining; its file names are not prescribed | Approved |
 | `evidence/tool-use-measurement.md` | Do models use it; the exact texts | REQ-013, AC-012 | The shipped texts are copied from it | Complete |
-| `handoffs/product-design-revision-3.md`, `-4.md` | Marks as approved; the card's directions | REQ-003, REQ-010 | The UI specification replaces them | Marks approved; card open |
+| `handoffs/product-design-revision-3.md`, `-4.md` | How the design was reached | REQ-003, REQ-010 | The UI specification replaces them | History only |
 | Design branch `design/request-user-action-1016` | Running UI reference | same | How the rows carry the mark | Product Team's |
 
 ## Task Design Health Assessment (Mandatory)
@@ -524,7 +525,8 @@ Org, Project) have only the second half. A Task's page shows top runs only, so i
 All senders take the message; mentions are looked for in the draft's own words. A launch (`chatLaunchService`) passes a message made from its draft. `beginLocalUserSubmission`
 clears the box only for a message with a draft. `failLocalSubmission`: with a draft as today, with the Team's and Org's own putting-back moved into it; without one, the shown message
 goes back unless the outcome is unknown, no notice is put over the box, the run's status stays, and the error is thrown on. The card then says which of three it was: not sent,
-unknown, or refused with the node's reason. It keeps the answers. While `submissionPending`, the card's Send waits like the box's. After a delivered answer the request's ID is marked
+unknown, or refused with the node's reason, all three with the look of the UI specification's delivery notice. It keeps the answers. While it is sent his message
+already stands under the card, as each message of his does today, and goes again when it did not arrive. While `submissionPending`, the card's Send waits like the box's. After a delivered answer the request's ID is marked
 answered in the store, so card and hands go at once; the entry is dropped with the node's next list without it, or a node change.
 
 **D-10 How a sent message reads.** `presentSentUserMessage` moves to `utils/conversation/sentUserMessage.ts` and takes off, in this order: skill line, mention note, answers. It also

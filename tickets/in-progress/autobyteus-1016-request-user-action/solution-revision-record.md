@@ -145,3 +145,18 @@
 - Approval: the user gave the approval of the UI to the Solution Designer's review
 - Remaining gaps: the corrected screens and the UI specification; the phone in the browser, step by step; ASM-001
 - Next action: review the corrected design; then link the specification, and architecture review
+
+### SR-011 — The UI passes
+
+- Classification: Product design; approval
+- Trigger: the Product Team's revision 5 with specification (d0e4c2ab, interface 6de5197c)
+- Reviewed: the whole specification, all 45 screens (English at reading size, Chinese as an overview), and the four corrections by hand in a browser on both
+  devices: double click, second click, Enter, arrows, "No answer", missing answers, a file opened and changes asked for, a kept draft, the hands' number.
+  No error on either page. Not checked: a real phone with its keyboard, a screen reader
+- Changed: approval and supplement in the requirements; the design spec links the specification and says how a refused answer and a message on its way look;
+  FU-004 added
+- Intended behavior changed: No
+- Approval: passed by the Solution Designer; the user, 2026-12-30: "After you review, if it's a pass, then it's an automatic pass from my side."
+- Classification of the solution: Large, High risk
+- Remaining gaps: ASM-001; real phone, for validation
+- Next action: independent architecture review

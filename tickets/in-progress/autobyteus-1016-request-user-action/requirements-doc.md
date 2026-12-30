@@ -2,16 +2,16 @@
 
 ## Document Status
 
-- Status: `Approved` for behavior and for the marks in the lists; the card's look is direction A (DEC-017), its corrected screens await the Solution Designer's review, by the user's word
-- Current solution revision ID: SR-010
+- Status: `Approved`
+- Current solution revision ID: SR-011
 - Package identifier: `autobyteus-1016-request-user-action`
 - Request / ticket: autobyteus-1016, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), carrying the user's words of 2026-12-29
 - Requirements owner: Solution Designer
 - Date: 2026-12-29
-- Approved by and reference: the user for the tool's input (Solution Designer's conversation, 2026-12-30: "this is actually quite nice", "you can send to the computer product designer"); the Solution Designer within the direction for the rest (user informed, 2026-12-29); the user for the marks, 2026-12-30 (SR-007)
-- Exact approved requirements baseline: SR-007
-- Behavior-defining supplements: none yet; the Product Team's UI specification will be one
+- Approved by and reference: the user for the tool's input (Solution Designer's conversation, 2026-12-30: "this is actually quite nice", "you can send to the computer product designer"); the Solution Designer within the direction for the rest (user informed, 2026-12-29); the user for the marks, 2026-12-30 (SR-007); the Solution Designer's pass on the final screens, 2026-12-30 (SR-011), which the user made his own approval: "After you review, if it's a pass, then it's an automatic pass from my side"
+- Exact approved requirements baseline: SR-011
+- Behavior-defining supplements: the Product Team's UI specification (Supplemental Artifacts)
 
 ## Problem And Desired Outcome
 
@@ -142,7 +142,7 @@ None.
 ## UI, Interaction, And Experience Requirements
 
 - Applicable: Yes
-- Linked UI/UX supplement: to come from the Product Team (`/product_team`)
+- Linked UI/UX supplement: the Product Team's UI specification (Supplemental Artifacts)
 - Required screens and states: the card for each of the three actions, `other` with and without Show; an empty required
   question; sending; not delivered; closed. The mark on each kind of row, the strip, a Task's page and the phone's way back.
   Computer and phone, light and dark where the chat has both, English and Chinese.
@@ -176,6 +176,7 @@ None.
 | Path | Purpose | IDs | Status | Approval |
 | --- | --- | --- | --- | --- |
 | evidence/tool-use-measurement.md | Whether models use the tool unprompted | REQ-013 | Complete | Evidence only |
+| /Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/request-user-action-1016/ui-ux-spec.md | How the card, the answer in the chat and the hands look and behave, with 45 screens in English and Chinese; reviewed at d0e4c2ab | REQ-002 to REQ-011, REQ-015, REQ-016 | Complete | Solution Designer's pass, by the user's word (SR-011); owned by the Product Team |
 
 ## Assumptions
 
@@ -203,7 +204,7 @@ None.
 | DEC-014 | He opened "Ask for changes", typed, and went Back | Is his text sent with "Looks good" or with a chat message? | Send it; leave it out | Leave it out: going Back takes it away. It is still there when he opens the field again. | Solution Designer, proposed by the Product Team | Decided |
 | DEC-015 | Does the list's heading have a hand? | It stays in view while the list scrolls | Keep; remove | The user, 2026-12-30, of the heading "Workspaces": "the small hand on the workspace is not needed. Please remove it." So in all three views of the list. A closed folder keeps its hand, since it hides the agent; so does the strip of the closed list, the only sign there. | User | Decided |
 | DEC-016 | A waiting agent on another node | Its open requests are known on its own node only | Show the card closed; tell the other node's requests to this one; read it from the chat | Read it from the chat: the request is the last thing that happened there. Telling them between nodes is needed for the marks and is FU-001. | Solution Designer | Decided |
-| DEC-017 | How does the card look? | The user refused the first look; three directions were built | A message box; B note; C conversation | A. It uses the field, rows and Send he knows and stays clean from one question to six; B is heavy with six and brings a new black button; C hides the other questions and is easy to overlook. Corrections: a picked required choice stays picked, Enter goes on, Send is pale only when pressing it sends nothing, no line above Send. The user, 2026-12-30: "After you review, if it's a pass, then it's an automatic pass from my side." | Solution Designer, by the user's word | Decided; the corrected screens are to be reviewed |
+| DEC-017 | How does the card look? | The user refused the first look; three directions were built | A message box; B note; C conversation | A. It uses the field, rows and Send he knows and stays clean from one question to six; B is heavy with six and brings a new black button; C hides the other questions and is easy to overlook. Corrections: a picked required choice stays picked, Enter goes on, Send is pale only when pressing it sends nothing, no line above Send. The user, 2026-12-30: "After you review, if it's a pass, then it's an automatic pass from my side." | Solution Designer, by the user's word | Decided; the corrected screens passed (SR-011) |
 
 ## Traceability
 
@@ -212,7 +213,7 @@ None.
 | 001 | 001, 002, 008, 011 | 013, 014 | |
 | 002 | 001, 002, 007, 013 | 001-003, 011, 015 | Product Team |
 | 003, 004 | 001, 002, 013 | 001-004 | Product Team |
-| 005 | 001-003 | 001, 002, 005 | Product Team |
+| 005 | 001-003 | 001, 002, 005, 017 | Product Team |
 | 006, 007 | 001, 003, 005 | 005, 006 | Product Team |
 | 008, 009 | 003, 004, 006 | 007 | Product Team |
 | 010 | 005 | 008 | Product Team |
@@ -237,9 +238,9 @@ None.
 - Scope and non-goals clear: Yes
 - Requirements and criteria testable and traceable: Yes
 - Supported basis and rejected scenarios recorded: Yes
-- Product design integrated: not yet; does not change the behavior above
-- UI/UX approval recorded: the marks, the user, 2026-12-30; the card: not yet
+- Product design integrated: Yes, the UI specification is a supplement (SR-011)
+- UI/UX approval recorded: the marks, the user, 2026-12-30; the card, the Solution Designer's pass by the user's word, 2026-12-30
 - Decisions visible with reasoning: Yes
 - Content ready for approval: Yes
 - Approval recorded: Yes, within the direction, user informed
-- Package ready for architecture design: Yes; the web part of the design waits for the UI specification
+- Package ready for architecture design: Yes

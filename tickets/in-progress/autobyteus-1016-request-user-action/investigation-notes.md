@@ -7,9 +7,9 @@
 - Task worktree / branch: that folder, `codex/autobyteus-1016-request-user-action`
 - Base and finalization target: `origin/personal`, created at 554a1c0a34
 - Bootstrap result: complete, no blocker
-- Current solution revision: SR-009
+- Current solution revision: SR-011
 - Authorities read: `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `project-documents.md`, `handoff.md`, the project's `DESIGN.md` (2026-12-29); `design-principles.md` (2026-12-30)
-- Status: requirements and architecture evidence complete; the card's UI specification is open
+- Status: requirements and architecture evidence complete
 
 ## Initial Request And Clarifications
 
