@@ -1,0 +1,26 @@
+# IMP-32 | 52eb9d7ce4 | 2026-12-30T10:28:10Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/build-release/mobileBuildChecks.spec.ts --maxWorkers=2
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "actions", the one from "autobyteus-web/stores/fileSharesStore.ts" has been ignored and "autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+Duplicated imports "getters", the one from "autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "autobyteus-web/stores/agentRunStore.ts" has been ignored and "autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 autobyteus-web
+
+Duplicated imports "actions", the one from "autobyteus-web/stores/fileSharesStore.ts" has been ignored and "autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+Duplicated imports "getters", the one from "autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "autobyteus-web/stores/agentRunStore.ts" has been ignored and "autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+ ✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (10 tests) 373ms
+   ✓ the demo coverage of the web source, without a build (autobyteus-584) > every operation the web source defines is answered by the demo or listed with its reason, and the list holds nothing else  360ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  10:28:15
+   Duration  1.06s (transform 83ms, setup 212ms, collect 25ms, tests 373ms, environment 0ms, prepare 109ms)
+
+# exit 0

@@ -7,6 +7,7 @@ The current code and `implementation-handoff.md` are the authority.
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer, `design-review-report.md`, round 2 (Pass) | N/A | `Initial Baseline` | SR-001–SR-003, ARCH-REV-001, ARCH-REV-002 | Implemented; to code review |
+| IR-002 | Code Reviewer, `code-review-report.md`, round 1 (Fail) | CR-001 | `Local Fix` | CRR-001 | Fixed; back to code review |
 
 ## Revision Entries
 
@@ -27,3 +28,22 @@ The current code and `implementation-handoff.md` are the authority.
 - Local validation and result: handoff, "Checks Run" (IMP-01 to IMP-27), all Pass
 - Next recipient or routing: code review, by Ryan's standing rule (size Small, risk Low)
 - Remaining limitations or risks: handoff, "Known Risks"
+
+### IR-002 — The generated GraphQL types follow the smaller package list fragment
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md`, round 1
+- Triggering finding IDs: CR-001 (Medium)
+- Classification: `Local Fix`
+- Prior authoritative result: CRR-001 Fail (9.8; category 10 at 8)
+- Current authoritative result: fixed and checked; ready for the reviewer's recheck
+- Related solution revision IDs: N/A
+- Related architecture-review revision IDs: N/A
+- Related code-review revision IDs: CRR-001
+- Related API/E2E / delivery revision IDs: N/A
+- Why this revision is recorded: `b55fc6459c` removed two fields from the web's query fragment without regenerating `autobyteus-web/generated/graphql.ts`, so `web-generated-graphql-current.test.ts` failed
+- Approved behavior or requirement IDs affected: none
+- Implementation delta: `pnpm -C autobyteus-web codegen:local`, committed as `52eb9d7ce4`; seven lines of one generated file, the ones the reviewer named
+- Changed files or areas: `autobyteus-web/generated/graphql.ts`
+- Local validation and result: IMP-28 to IMP-34, all Pass
+- Next recipient or routing: Code Reviewer
+- Remaining limitations or risks: unchanged

@@ -28,23 +28,25 @@ Commits on `codex/application-folder-reinstall`, on top of `e45450d061` (not pus
 | `1be30567c7` | The design's "Docs" list, and E1–E13 |
 | `c9f1a8447d` | **Beyond SD-01:** one more unused `export` (the package list's query fragment) |
 | `7dc482e741` | **Beyond SD-01:** a long path in the card's refusal wraps inside its box (one class in `ApplicationCard.vue`) |
-| last | This handoff, the revision record and the evidence |
+| `52eb9d7ce4` | **IR-002, CR-001:** `generated/graphql.ts` regenerated for the smaller fragment |
+| the others | This handoff, the revision record and the evidence |
 
 **Please look at `b55fc6459c`, `c9f1a8447d` and `7dc482e741`; they were not in the design or its review.** The first two remove what nothing reads, found by `unused-scan` and a search of the repository:
 
 - the transition plan's `oldApplicationIds` and `addedApplicationIds` (built, never read);
-- the web package list's `applicationCount` and `isPlatformOwned`: asked for by the web's own query fragment and interface, read by nothing in the web app. The server's GraphQL type still offers both;
+- the web package list's `applicationCount` and `isPlatformOwned`: asked for by the web's own query fragment and interface (and so in the generated types), read by nothing in the web app. The server's GraphQL type still offers both;
 - `export` on five types and one query fragment no other file imports.
 
 The third was found by looking at the page: the Reload refusal now puts a folder path on the card, and it ran past the red box (`IMP-24-reload-path-overflows.png`, after: `IMP-26-reload-path-wraps.png`).
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (IR-002, after code review CRR-001)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: SR-001 to SR-003
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
-- Related code-review / API/E2E / delivery revision IDs: N/A
-- Triggering finding IDs: N/A
+- Related code-review revision IDs: CRR-001
+- Related API/E2E / delivery revision IDs: N/A
+- Triggering finding IDs: CR-001 (`code-review-report.md`)
 
 ## Routing Classification (Mandatory)
 
@@ -77,7 +79,7 @@ S = `autobyteus-server-ts/src`, W = `autobyteus-web`.
 ## Key Files Or Areas
 
 - Server: `application-packages/` (command service, import path, registry service, error, types), `application-orchestration/` (transition service and plan), `application-bundles/services/application-bundle-service.ts`, `api/rest/application-route-error.ts`
-- Web: `ApplicationInstallDialog.vue`, `ApplicationCard.vue`, `applicationPackagesStore.ts`, `graphql/applicationPackages.ts`, `localization/messages/{en,zh-CN}/applicationsPage.ts`
+- Web: `ApplicationInstallDialog.vue`, `ApplicationCard.vue`, `applicationPackagesStore.ts`, `graphql/applicationPackages.ts`, `generated/graphql.ts`, `localization/messages/{en,zh-CN}/applicationsPage.ts`
 - Docs: `GLOSSARY.md`, server modules `applications.md`, `application_listing.md`, `application_orchestration.md`, `application_backend_api_gateway.md`, `autobyteus-web/docs/applications.md`, `docs/custom-application-development.md`
 
 ## Important Assumptions
@@ -103,7 +105,7 @@ S = `autobyteus-server-ts/src`, W = `autobyteus-web`.
 
 - Backward-compatibility mechanisms introduced: `None`
 - Legacy old-behavior retained in scope: `No`
-- Dead code in the touched files and modules removed (Core Principle 17): `Yes` (`b55fc6459c`, `c9f1a8447d`; SD-01 had already removed `resolveUiAsset`'s unread `relativePath`)
+- Dead code in the touched files and modules removed (Core Principle 17): `Yes` (`b55fc6459c`, `c9f1a8447d`, `52eb9d7ce4`; SD-01 had already removed `resolveUiAsset`'s unread `relativePath`)
 - Dead code found elsewhere, added to `follow-ups.md`: None
 - Shared structures remain tight: `Yes`
 - Canonical shared design guidance was reapplied: `Yes`
@@ -202,7 +204,14 @@ All under `env -i`, empty HOME, Linux aarch64, Node v22.23.5, uid 0 unless noted
 | IMP-25 | web specs `components/applications` | `7dc482e741` | `ApplicationCard.vue` | — | Pass | `IMP-25-*.log` | `264 passed` |
 | IMP-26 | temporary probe made from the listing probe (deleted after the run, not committed): the states below | `7dc482e741` | dialog, card | AC-001–AC-006 as seen on the page | Pass | `IMP-26-*` | `IMP-26-recorded-texts.json`; six screenshots (`IMP-26-*.png`, `IMP-24-*.png`) |
 | IMP-27 | the gates of IMP-01 and IMP-02 again, after the documents and evidence | `9f186ad211` | the whole branch | AC-010 | Pass | `IMP-27-*.log` | each `# exit 0`; `secret gate: PASS`; `new reciprocal folder pairs: 0` |
+| IMP-28 | `pnpm -C autobyteus-web codegen:local` | `7dc482e741` + review documents | server schema, web operations | CR-001 | Pass | `IMP-28-*.log` | seven lines differ in `generated/graphql.ts` |
+| IMP-29 | all of `tests/architecture` (several read web sources) | `52eb9d7ce4` | generated types, web components, boundaries | CR-001 | Pass | `IMP-29-*.log` | `20 passed (20)`, with `web-generated-graphql-current` and `application-framework-boundaries` |
+| IMP-30, 31 | both typechecks | `52eb9d7ce4` | web and server source and tests | AC-010 | Pass | `IMP-30-*`, `IMP-31-*` | `84 in 34 files`, `711 in 242 files` (baselines), production 0 |
+| IMP-32 | `NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/build-release/mobileBuildChecks.spec.ts` | `52eb9d7ce4` | the iOS demo's operation coverage | — | Pass | `IMP-32-*.log` | `10 passed` |
+| IMP-33 | `autobyteus-ios/scripts/prepare-demo-web.sh --build` (output removed afterwards) | `52eb9d7ce4` | the demo build | — | Pass | `IMP-33-demo-build.log` | `The demo answers all 285 compiled operations` |
+| IMP-34 | test catalog, licensing, artifact hygiene, secrets, module cycles | `52eb9d7ce4` | the whole branch | AC-010 | Pass | `IMP-34-*.log` | each `# exit 0`; `secret gate: PASS`; `new reciprocal folder pairs: 0` |
 
+- IR-001 missed a gate: IMP-07 ran the generated-types test before `b55fc6459c` changed the fragment, and no later rerun included it, so it failed on the head handed to review (CR-001). IMP-29 and IMP-32 to IMP-33 are the checks `TESTING.md` names for a changed fragment.
 - Base merged this round: `No`. `origin/personal` has moved to `c11a400ab9`; your merge check covers it.
 - Reused, not rerun: SD-04 round 2 for the other 23 files under `tests/e2e/applications` (same source as `1a57177326`; `b55fc6459c` removes only values with no reader, which the typecheck confirms). SD-03 for the failures on the old source (the base source is unchanged since). SD-05 for the injected faults.
 - Not run, and why: `application-agent-conversation-claude-background-task` (real Claude, `RUN_CLAUDE_E2E`) and `…-codex-failure` (real Codex provider and network, `RUN_CODEX_E2E`); computers live (Docker); the released-build upgrade suites `application-memory-folders-*`; web probes other than the three above; Windows and macOS.
