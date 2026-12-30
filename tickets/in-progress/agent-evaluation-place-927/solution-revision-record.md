@@ -530,3 +530,9 @@
 - My reading, told to him: first the Agent Package Creator tries the two tools once in his real app; if that works, it finishes part 2 (REQ-023, REQ-025) and evaluates that change with them.
 - Sent to the same team run, which keeps its knowledge of the skill. Expected: a short answer to the first step, then a pull request, not merged before the user has seen the result.
 - Requirements and design are unchanged.
+
+### SR-066: `python3` may be assumed
+
+- Trigger: the user, 2026-12-30 (DEC-047). Changed: REQ-023, AC-018. Approved by him with these words.
+- Effect: part 2 has no scripts to rewrite. It keeps: own agents without a Git repository, and improving from the user's earlier conversations. The evaluation scripts stay on `nodeJsProgram`. Told to the Agent Package Creator.
+- Parts 1 and 3 and the design are not touched.
