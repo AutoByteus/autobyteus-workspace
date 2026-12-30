@@ -24,3 +24,10 @@ Disk free before the copy: 67 GB.
 
 To copy: 27 files, 13,539,087,311 bytes (v1.5.19, v1.5.20, v1.5.21; 9 files each).
 Progress: 16 MB at 13:00, 53 MB at 13:04:45 UTC, no failed file.
+
+Added 14:13 UTC, after DEC-008 moved the mirror's address to www.niuzhirui.tech. Before any web server change:
+  http://www.niuzhirui.tech/   410
+  https://www.niuzhirui.tech/  TLS handshake refused (curl 35), no certificate offered
+  www.niuzhirui.tech is named on the two server_name lines of the bare domain's site file
+  Only www may answer differently after the web server part.
+Copy at 14:06 UTC: 2 of 27 files published, 687 MB, no failed file, about 180 KB/s.

@@ -16,7 +16,7 @@ before the merge (DEC-006). No tag, release or website deployment.
 ## Handoff Summary
 
 - Handoff summary artifact: `handoff-summary.md`, status `Updated`
-- Delivery revision record: `delivery-revision-record.md`, current `DR-001`
+- Delivery revision record: `delivery-revision-record.md`, current `DR-002`
 
 ## Initial Delivery Integration Refresh
 
@@ -113,4 +113,4 @@ use GitHub without a mirror.
 - Verification complete: `No`
 - Repository finalization complete: `No`
 - Terminal package eligible: `No`
-- Unresolved blocker: DNS record `download.niuzhirui.tech`
+- Unresolved blocker: the address change of DEC-008 (`www.niuzhirui.tech`) must come back through review and validation

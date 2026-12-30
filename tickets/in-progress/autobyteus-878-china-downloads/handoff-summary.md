@@ -20,8 +20,8 @@ State: **waiting, not merged, not released** (2026-12-30).
 
 - Done: base merged and checked; evidence judged; documentation synced; the server's script, user, service and timer
   installed; first copy running; comparison of the server before and after that step identical.
-- Waiting: the DNS record `download.niuzhirui.tech`. The domain is in another Alibaba Cloud account, and the user has
-  decided to wait for the person who can log in there (2026-12-30).
+- Waiting: the user chose not to wait for a DNS record; the address becomes `www.niuzhirui.tech` (DEC-008). The site
+  file, `RELEASE.md` and the website's default go through review and validation again before the web server part.
 - Still to do before the merge (DEC-006): web server part and certificate; renewal test (AC-015); first copy complete
   with GitHub's sizes and SHA-256 and one large file over HTTPS (AC-004); speed (AC-011); ten `HEAD` requests from the
   website's host; the comparison again (AC-012). A failed check stops the merge.
