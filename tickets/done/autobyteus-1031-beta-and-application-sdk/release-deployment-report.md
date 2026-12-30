@@ -183,3 +183,21 @@ Deprecate a faulty npm version and publish a fix; never unpublish it.
 The records-only ticket branch `codex/autobyteus-1031-beta-and-application-sdk` fast-forwarded to
 `origin/personal` at `952947ea34`. This includes the two releases and later task 159 (not part of either tag).
 No tests intersect these ticket documents; release checks remain authoritative for the tagged trees.
+
+- Archived in `tickets/done/autobyteus-1031-beta-and-application-sdk/`. Hygiene (135,432 paths),
+  diff, secret and privacy checks passed. Pushed records commit `a9b05c02b3`, merged --no-ff
+  into the refreshed finalize branch at `952947ea34`, checked the second parent and identical tree,
+  repeated the gates for publication and pushed merge `ca604bba51` to personal.
+- User's main checkout on personal fast-forwarded from `f32d3d37a1` to `ca604bba51` with
+  `git merge --ff-only --no-overwrite-ignore origin/personal`. No local-only commit or collision.
+  All 12 modified and 2,626 untracked files unchanged by content check. No stash, reset or clean.
+  The same check and fast-forward apply to this closing record; the terminal receipt carries its SHA.
+- Removed the merged remote records and SDK branches after verifying their tips, the dedicated ticket
+  worktree and all three local branches (records, SDK, finalize). No stale worktree registration found.
+  Closing record prepared in a disposable detached checkout, not the user's checkout.
+
+## Final status
+
+Verification, repository finalization, publication, rollout and ticket cleanup complete. No unresolved
+blocker. DR-001 is eligible for the Delivery Completed receipt to Solution Designer after this record's
+push, final checkout refresh and disposal of the records checkout. No additional application release.
