@@ -1,0 +1,38 @@
+API-03 | 2026-12-30 | 89a6119c3a | macOS arm64 Node 22.23.1 pnpm 10.28.2
+git -c pack.threads=1 clone -q --no-local --depth 1 <ticket worktree> /private/tmp/<scratch>/solo; cd there; pnpm install --frozen-lockfile (excerpts)
+89a6119c3a9c6ec0dfe45a6751b2b0db2534c3c7
+## codex/autobyteus-1018-web-typecheck-memory...origin/codex/autobyteus-1018-web-typecheck-memory
+No parent pnpm-workspace.yaml
+Before install:
+autobyteus-agent-presentation-contracts/dist
+autobyteus-collaboration-stream-contracts/dist
+autobyteus-team-stream-contracts/dist
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] repaired: /private/tmp/ab1018-api.9LGHeHKi/solo/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+Done in 12.5s using pnpm v10.28.2
+After install:
+autobyteus-agent-presentation-contracts/dist
+autobyteus-collaboration-stream-contracts/dist
+autobyteus-team-stream-contracts/dist
+## codex/autobyteus-1018-web-typecheck-memory...origin/codex/autobyteus-1018-web-typecheck-memory
+exit=0
+nice -n 15 pnpm -C autobyteus-web typecheck
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+> pnpm -C ../autobyteus-server-ts prepare:source
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 213ms
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 53.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 32.7s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+exit=0
+autobyteus-web/.nuxt/tsconfig.json:
+    "../../node_modules",
+git diff --exit-code -- autobyteus-web/typecheck-baseline.json: exit=0
