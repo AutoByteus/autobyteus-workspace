@@ -552,7 +552,7 @@ const setUp = async () => {
 
   // Alpha.
   const ids = {};
-  ids.ptm = await def(alpha, 'Project Task Manager', { tools: ['list_projects', 'list_project_tasks', 'create_task', 'update_task'], launch: agy });
+  ids.ptm = await def(alpha, 'Project Task Manager', { tools: ['list_projects', 'list_project_tasks', 'create_task', 'update_task', 'get_agent_status'], launch: agy });
   ids.writer = await def(alpha, 'Release Notes Writer', { launch: agy });
   ids.checker = await def(alpha, 'Fact Checker');
   ids.helper = await def(alpha, 'Changelog Helper', { launch: agy });
@@ -720,6 +720,7 @@ const EXPECTED_BY_CASE = {
   // autobyteus-540: a standalone run's not-delivered send still logs its detail with the agent store's existing
   // `console.error` before the notice (implementation handoff, Known Risks); the case loses a message on purpose.
   'MSP-86': /Error sending user input: MessageNotDeliveredError/,
+  'MSP-1016-7': /Error sending user input: MessageNotDeliveredError: .* was not in the stream's snapshot after the connection was lost/,
   // The three refused folder paths (autobyteus-426 D-08): the workspace store logs each refused registration.
   'MSP-07': /Error creating workspace metadata: ApolloError: (No folder exists at the workspace path|The workspace path is a file, not a folder|Workspace path must be an absolute path)\./,
   // autobyteus-436 AC-004: the missing node file (404 NODE_FILE_NOT_FOUND) and the folder (400 NODE_FILE_IS_FOLDER).

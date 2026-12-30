@@ -1,5 +1,5 @@
 // autobyteus-1016. After building the server and production phone bundle:
-// pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1016-1,MSP-1016-2,MSP-1016-3,MSP-1016-4,MSP-1016-5,MSP-1016-6,MSP-1016-7,MSP-1016-8,MSP-1016-9 --output-dir=<fresh>
+// pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1016-1,MSP-1016-2,MSP-1016-3,MSP-1016-4,MSP-1016-5,MSP-1016-6,MSP-1016-7,MSP-1016-8,MSP-1016-9,MSP-1016-10,MSP-1016-11 --output-dir=<fresh>
 // Real paired phone session, nodes and tools. Only the model/CLI is scripted. Run before the
 // shared phone is revoked, after the cases that need specific counts in the shared history.
 import path from 'node:path';
@@ -22,19 +22,23 @@ export async function runRequestCases({
   runCase, page, stack, alpha, beta, browser, desktopRunsView, sendOver,
   startFromRunList, openRow, composerSend, waitFor, assert, shot, rowsOf, toList, phoneWire, showOlder, childRow, ensureUnfolded,
 }) {
-  const create = async (...steps) => {
+  const launch = async () => {
     const { createAgentRun: made } = await alpha.gql(
       'mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}',
       { i: { ...stack.runConfig, agentDefinitionId: stack.ids.helper } },
     );
     assert(made.success, made.message);
-    await stack.agentSay(made.runId, ask(...steps));
+    return made.runId;
+  };
+  const create = async (...steps) => {
+    const id = await launch();
+    await stack.agentSay(id, ask(...steps));
     await waitFor('request in the agent history', async () => {
-      const entries = await storedWindowEntries(alpha.gql, made.runId);
+      const entries = await storedWindowEntries(alpha.gql, id);
       return entries.filter(e => e.toolName === 'request_user_action' && e.toolStatus === 'success').length === steps.length
         && entries.at(-1)?.content === 'Waiting for your input.';
     });
-    return made.runId;
+    return id;
   };
   const open = async runId => {
     await startFromRunList(page);
@@ -101,6 +105,8 @@ export async function runRequestCases({
 
   await runCase('MSP-1016-4', async () => {
     const id = stack.remoteAgentRun;
+    // remoteOwnerUserMessage identifies the person to the agent on the other node.
+    const fromOwner = 'From the owner of node "alpha-node":\n\n';
     const askPeer = async () => {
       await sendOver(beta.baseUrl.replace(/^http/, 'ws') + '/ws/agent/' + id, {
         message_id: randomUUID(), dedupe_key: 'agent_run_input:probe:' + randomUUID(),
@@ -118,12 +124,13 @@ export async function runRequestCases({
     await askPeer();
     await card(page).getByRole('radio', { name: 'Tuesday' }).tap();
     await card(page).locator('textarea').fill('Library');
+    await card(page).evaluate(el => Promise.all(el.getAnimations({ subtree: true }).filter(a => a instanceof CSSTransition).map(a => a.finished.catch(() => {}))));
     await shot(page, 'MSP-1016-4-peer');
     await send(page);
-    const answer = await received(beta, id, marker + '\n> Which day?\nTuesday\n\n> Where?\nLibrary');
+    const answer = await received(beta, id, fromOwner + marker + '\n> Which day?\nTuesday\n\n> Where?\nLibrary');
     await askPeer();
     await composerSend(page, 'Postpone the meeting.');
-    const message = await received(beta, id, 'Postpone the meeting.');
+    const message = await received(beta, id, fromOwner + 'Postpone the meeting.');
     return { answer, message };
   });
 
@@ -258,11 +265,17 @@ export async function runRequestCases({
     const team = root + '/team:' + squadRun;
     const row = key => page.getByTestId('mobile-run-row-' + key);
     const hand = (key, on) => row(key).locator(mark).waitFor({ state: on ? 'visible' : 'detached' });
-    const check = (args, label, asked) => stack.agentCall(ptm, 'get_agent_status', args).then(result => {
-      const count = (result.match(/waiting_for_user/g) ?? []).length;
-      assert(result.includes('status') && count === (asked ? 1 : 0) && (!asked || result.includes(label)), 'status: ' + label, { count });
-      return count;
-    });
+    const check = async (args, label, asked) => {
+      await stack.agentCall(ptm, 'get_agent_status', args);
+      const reply = (await storedWindowEntries(alpha.gql, ptm)).at(-1)?.content;
+      const status = JSON.parse(reply.slice('CALLED:'.length)).structuredContent;
+      const agents = status.members ?? [status];
+      const waiting = agents.filter(a => a.waiting_for_user);
+      assert(agents.every(a => a.status) && waiting.length === (asked ? 1 : 0), 'status: ' + label);
+      if (asked) assert(waiting[0].target_agent_run_id === (args.target_team_run_id ? reviewer : writerRun)
+        && waiting[0].waiting_for_user.action_name === label, 'correct agent and request');
+      return agents.map(a => ({ name: a.name, status: a.status, waiting: a.waiting_for_user }));
+    };
     const action = action_name => ({ action: 'other', action_name });
     await stack.agentSay(writerRun, ask(action('Check headings')));
     await sendOver(stack.wsUrl('agent-team/' + squadRun), {
@@ -301,6 +314,132 @@ export async function runRequestCases({
       await hand(key, false);
     }
     return { before, after: await status(false) };
+  });
+
+  await runCase('MSP-1016-10', async () => {
+    const deleted = await create(questions);
+    const archived = await create(questions);
+    for (let n = 0; n < 6; n++) {
+      const newer = await launch();
+      await stack.agentSay(newer, 'Check chapter ' + n);
+    }
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US' });
+    const details = [];
+    try {
+      await attachToBrowserContext(context);
+      const desktop = await context.newPage();
+      await desktop.goto(stack.frontendUrl, { waitUntil: 'domcontentloaded', timeout: 240_000 });
+      await desktopRunsView(desktop);
+      await startFromRunList(page);
+      for (const [action, id] of [['delete', deleted], ['archive', archived]]) {
+        const row = desktop.locator('[data-test="run-list-row"][data-run-id="' + id + '"]');
+        const mobile = page.getByTestId('mobile-run-row-agent:' + id);
+        await row.locator(mark).waitFor();
+        await mobile.locator(mark).waitFor();
+        await row.locator('button[data-run-id]').click();
+        await card(desktop).waitFor();
+        await openRow(page, 'agent:' + id);
+        await card(page).waitFor();
+        await row.locator('[data-test="run-list-stop"]').click();
+        await row.hover();
+        const button = row.locator('[data-test="run-list-' + action + '"]');
+        await button.waitFor();
+        await row.locator(mark).waitFor();
+        await card(page).waitFor();
+        await shot(desktop, 'MSP-1016-10-' + action + '-before');
+        await button.click();
+        if (action === 'delete') await desktop.getByRole('dialog').getByRole('button', { name: /delete/i }).click();
+        await row.waitFor({ state: 'detached' });
+        await card(desktop).waitFor({ state: 'detached' });
+        await shot(desktop, 'MSP-1016-10-' + action + '-after');
+        const started = Date.now();
+        const phoneClosed = await card(page).waitFor({ state: 'detached', timeout: 20_000 }).then(() => true, () => false);
+        const elapsed = Date.now() - started;
+        await shot(page, 'MSP-1016-10-' + action + '-phone');
+        await toList(page);
+        await mobile.waitFor({ state: 'detached', timeout: 20_000 });
+        details.push({ action, phoneClosed, elapsed, bothRowsGone: true });
+      }
+      assert(details.every(d => d.phoneClosed), 'retired on both clients without reloading', details);
+      return { details };
+    } catch (error) {
+      await shot(page, 'MSP-1016-10-last-phone');
+      await shot(context.pages()[0], 'MSP-1016-10-last-desktop');
+      throw error;
+    } finally { await context.close(); }
+  });
+
+  await runCase('MSP-1016-11', async () => {
+    const { ids, runConfig, ptm, writerRun, taskA } = stack;
+    const node = (memberName, ref) => ({ memberName, ref, refScope: 'SHARED' });
+    const nodes = [node('lead', ids.checker), node('mate', ids.writer)];
+    const { createAgentTeamDefinition: definition } = await alpha.gql(
+      'mutation($i:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$i){id}}',
+      { i: { name: 'Proofreaders', description: 'Check the draft.', instructions: 'Work together.', coordinatorMemberName: 'lead', nodes } });
+    const { createAgentTeamRun: team } = await alpha.gql(
+      'mutation($i:CreateAgentTeamRunInput!){createAgentTeamRun(input:$i){success message teamRunId}}', { i: {
+        teamDefinitionId: definition.id, teamConfigs: [{ teamAddress: '/', ...runConfig }],
+        memberConfigs: nodes.map(n => ({ memberAddress: '/' + n.memberName, agentDefinitionId: n.ref, ...runConfig })),
+      } });
+    assert(team.success, team.message);
+    const members = async id => (await alpha.gql('query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}',
+      { id })).getTeamRunResumeConfig.executionTree.root_team.members;
+    const tell = async (id, name, content) => {
+      const agent_run_id = (await members(id)).find(m => m.address === '/' + name).agent_run_id;
+      await sendOver(stack.wsUrl('agent-team/' + id), { agent_run_id, content, message_id: randomUUID(),
+        dedupe_key: 'team_member_input:probe:' + randomUUID(), context_file_paths: [], image_urls: [] });
+      return agent_run_id;
+    };
+    const id = team.teamRunId;
+    const mate = await tell(id, 'mate', 'CALL_TOOL:' + JSON.stringify({ name: 'delegate_task',
+      arguments: { recipient_address: '/docs_review_team', description: 'Review the guide.' } }));
+    let delegated;
+    await waitFor('mate delegated to a Team', async () => {
+      const entries = await storedWindowEntries(alpha.gql, mate, { kind: 'agent_team', runId: id });
+      const reply = entries.find(e => e.content?.startsWith('CALLED:'));
+      return reply && (delegated = JSON.parse(reply.content.slice(7)).structuredContent.target_team_run_id);
+    });
+    await tell(delegated, 'reviewer', ask(questions));
+    const key = 'team:' + id;
+    const row = k => page.getByTestId('mobile-run-row-' + k);
+    const hand = (k, on) => row(k).locator(mark).waitFor({ state: on ? 'visible' : 'detached' });
+    const child = async (k, name, depth) => {
+      await ensureUnfolded(page, k);
+      await hand(k, false);
+      const entry = childRow(await rowsOf(page), k, name, depth);
+      assert(entry, 'next row ' + name);
+      if (entry.expanded === 'true') await row(entry.key).getByTestId('mobile-run-toggle').tap();
+      await hand(entry.key, true);
+      return entry.key;
+    };
+    await startFromRunList(page);
+    await hand(key, true);
+    const member = await child(key, 'mate', 1);
+    const squad = await child(member, 'docs review team', 2);
+    const last = await child(squad, 'reviewer', 3);
+    await shot(page, 'MSP-1016-11-nested');
+    await openRow(page, last);
+    await card(page).waitFor();
+    const revision = (await alpha.gql('{agentTeamDefinitions{id revision}}')).agentTeamDefinitions.find(d => d.id === definition.id).revision;
+    await alpha.gql('mutation($i:UpdateAgentTeamDefinitionInput!){updateAgentTeamDefinition(input:$i){id}}',
+      { i: { id: definition.id, expectedRevision: revision, coordinatorMemberName: 'lead', nodes: [nodes[0]], handoffs: [] } });
+    await card(page).waitFor({ state: 'detached' });
+    await toList(page);
+    await row(member).waitFor({ state: 'detached' });
+    await hand(key, false);
+
+    await stack.agentSay(writerRun, ask(questions));
+    await showOlder(page);
+    await ensureUnfolded(page, 'agent:' + ptm);
+    const writer = 'agent:' + ptm + '/agent:' + writerRun;
+    await hand(writer, true);
+    await openRow(page, writer);
+    await card(page).waitFor();
+    await stack.agentCall(ptm, 'update_task', { task_id: taskA.taskId, status: 'DONE' });
+    await card(page).waitFor({ state: 'detached' });
+    await toList(page);
+    await row(writer).waitFor({ state: 'detached' });
+    return { delegatedDepth: 3, formerMember: 'mate', taskClosed: true, requestGone: true };
   });
 
   await runCase('MSP-1016-1', async () => {
