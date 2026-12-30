@@ -1,0 +1,10 @@
+API-03h | 97d1d9d39f | Wed Dec 30 05:24:49 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+pnpm -C autobyteus-web build:mobile-web
+ 6:24  up 4 days, 12:08, 8 users, load averages: 53.45 49.06 41.97
+exit 0
+│
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+│
+└  ✨ You can now deploy dist/public to any static hosting!
+The /mobile build holds no demo code.
+Mobile web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1032-clean-settings-lines/autobyteus-web/dist-mobile/public

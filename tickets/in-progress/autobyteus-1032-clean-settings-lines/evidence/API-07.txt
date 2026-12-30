@@ -1,0 +1,27 @@
+API-07 | 97d1d9d39f | Wed Dec 30 05:30:35 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+pnpm -C autobyteus-web test:e2e:run-settings-live --cases R01,R05,R02 --output-dir /private/tmp/ab1032-api.znB2r2AE/p07
+ 6:30  up 4 days, 12:14, 8 users, load averages: 47.97 51.07 45.00
+exit 0
+R01 Pass S1 AC-004/006/019: Team Run → New chat; drafter customized (a Codex Fast-mode model, Fast on, Ask first) → the created team run applies it to that member only
+R05 Pass S1 AC-008: Team "+" → New chat for the team, prefilled with the member override (Codex, Fast, Ask first)
+R02 Pass S2 AC-003: Org Run → Org launch page; Scout customized (Codex + Ask first) and the placed team on a folder → the active Org run config matches
+Summary: 3 Pass, 0 Fail, 0 Blocked
+R01 Pass
+lineDefault All 3 members use these settings · Customize members
+thinkingBeforeFast Medium
+thinkingAfterFast Medium
+summary GPT E2E · Codex App Server · Thinking: Medium · Fast · Ask first
+lineCustomized Not all members use these settings · Edit · Reset
+teamRunId docs_team_61a6b8f2c0bf4941be420249d40b4d09
+members {'/planner': {'runtime': 'claude_agent_sdk', 'model': 'haiku', 'llmConfig': None, 'auto': True, 'workspace': '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/run-settings-live-tosdXC/server-data/temp_workspace'}, '/drafter': {'runtime': 'codex_app_server', 'model': 'gpt-e2e', 'llmConfig': {'reasoning_effort': 'medium', 'service_tier': 'fast'}, 'auto': False, 'workspace': '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/run-settings-live-tosdXC/server-data/temp_workspace'}, '/checker': {'runtime': 'claude_agent_sdk', 'model': 'haiku', 'llmConfig': None, 'auto': True, 'workspace': '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/run-settings-live-tosdXC/server-data/temp_workspace'}}
+R05 Pass
+line Not all members use these settings · Edit · Reset
+drafter GPT E2E · Codex App Server · Thinking: Medium · Fast · Ask first
+drafterSummaryAfterOpen GPT E2E · Codex App Server · Thinking: Medium · Fast · Ask first
+R02 Pass
+docsSummary docs-team-folder · haiku · Claude Agent SDK · Auto-approve
+scoutSummary GPT E2E · Codex App Server · Thinking: Medium · Ask first
+line Not all members use these settings · Edit · Reset
+orgRunId docs_org_f99d328df42646fd8cf2b00ccd5193f4
+docsMembers {'/docs/planner': {'runtime': 'claude_agent_sdk', 'model': 'haiku', 'llmConfig': None, 'auto': True, 'workspace': '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/run-settings-live-tosdXC/docs-team-folder'}, '/docs/drafter': {'runtime': 'claude_agent_sdk', 'model': 'haiku', 'llmConfig': None, 'auto': True, 'workspace': '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/run-settings-live-tosdXC/docs-team-folder'}, '/docs/checker': {'runtime': 'claude_agent_sdk', 'model': 'haiku', 'llmConfig': None, 'auto': True, 'workspace': '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/run-settings-live-tosdXC/docs-team-folder'}}
+errors [] cleanup [{'pid': 45511, 'stop': 'SIGTERM'}, {'pid': 45451, 'stop': 'SIGTERM'}, {'removed': '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/run-settings-live-tosdXC'}]

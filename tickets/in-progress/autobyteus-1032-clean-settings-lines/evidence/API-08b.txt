@@ -1,0 +1,8 @@
+API-08b | 97d1d9d39f | Wed Dec 30 05:45:20 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+node /private/tmp/ab1032-api.znB2r2AE/phone.mjs
+ 6:45  up 4 days, 12:28, 8 users, load averages: 29.34 45.63 52.06
+exit 0
+phone 159.0.8154.113 iso-56584-a77e
+en-US docs_team_9adb834468d14a4e99f6403acba5542d { width: 390, height: 844 } [{"text":"Stopped planner GPT E2E · Codex App Server · Thinking: Medium","width":374,"content":374},{"text":"Stopped drafter GPT E2E · Codex App Server · Thinking: High","width":374,"content":374},{"text":"Stopped checker claude-opus-5-6 · Claude Agent SDK","width":374,"content":374}]
+zh-CN docs_team_9adb834468d14a4e99f6403acba5542d { width: 390, height: 844 } [{"text":"已停止 planner GPT E2E · Codex App Server · 思考：Medium","width":374,"content":374},{"text":"已停止 drafter GPT E2E · Codex App Server · 思考：High","width":374,"content":374},{"text":"已停止 checker claude-opus-5-6 · Claude Agent SDK","width":374,"content":374}]
+Phone PASS

@@ -1,0 +1,6 @@
+API-03i | 97d1d9d39f | Wed Dec 30 05:25:24 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+python3 /private/tmp/ab1032-api.znB2r2AE/video.py
+ 6:25  up 4 days, 12:08, 8 users, load averages: 44.41 47.49 41.70
+exit 0
+NATIVE_VIDEO_NODE_READY 52078 /info 200
+{"stopping":true}

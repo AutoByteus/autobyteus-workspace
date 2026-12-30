@@ -1,0 +1,5 @@
+API-07 | 97d1d9d39f | Wed Dec 30 05:30:00 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+pnpm -C autobyteus-web test:e2e:run-settings-live --cases R01,R05,R02 --output-dir /private/tmp/ab1032-api.znB2r2AE/p07
+ 6:30  up 4 days, 12:13, 8 users, load averages: 61.61 53.55 45.58
+exit 1
+[run-settings-live] no Codex model with Fast mode (service_tier) in the catalog; log in to the codex CLI

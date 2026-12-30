@@ -1,0 +1,7 @@
+API-02 | 97d1d9d39f | Wed Dec 30 05:20:52 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts --no-watch -t SW-01
+ 6:20  up 4 days, 12:04, 8 users, load averages: 65.65 50.49 40.49
+exit 0
+ Test Files  1 passed (1)
+      Tests  1 passed | 23 skipped (24)
+SW-01 page read with an open usage-limit failure: version 1 9 ms then 7 ms, version 2 255 ms then 83 ms
