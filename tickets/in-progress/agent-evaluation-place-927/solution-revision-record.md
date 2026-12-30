@@ -444,3 +444,12 @@
 - Approval: AC-012's limit by the user. DEC-039 (AC-013, force quit) is still open and holds up the delivery only.
 - Size `Medium`, risk `High`, unchanged. Route: architecture review, round 5 ([handoff-architecture-review.md](handoff-architecture-review.md)).
 - Review result: Pass, ARCH-REV-005, 2026-12-30; handed to implementation by the reviewer. AR-017 (Low): Grok's own list keeps every message of the test, not only the first; the sentence under Limits is corrected, the design is unchanged.
+
+### SR-054: nothing is deleted in the runtimes' folders
+
+- Trigger: the user, 2026-12-30, after SR-053: old test data does not influence the product, so no code to remove it. Asked whether the deleting of the chats should go too, he said "Yeah, clean it up."
+- Reason: the app deletes a runtime's chat nowhere else (E-58), so tests were the only special case.
+- Changed: `VendorChats`, `RunRecords.chats`, `vendorFolders` and `antigravityHome` leave the design and the code. The removal is now: end the process, delete the folder. Nothing is added.
+- Requirements: AC-012 changed (the chats stay), AC-013 with its limit; both decided by the user (DEC-040, DEC-039). No question to him is open for part 1.
+- Follow-up: FU-004 stays the Task for the force quit.
+- Prior status: `Reviewed` (ARCH-REV-005). Size `Medium`, risk `High` (keys, processes), unchanged. Route: architecture review, round 6 ([handoff-architecture-review.md](handoff-architecture-review.md)).
