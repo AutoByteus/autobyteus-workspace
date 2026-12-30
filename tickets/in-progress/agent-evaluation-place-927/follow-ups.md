@@ -7,6 +7,7 @@
 | FU-003 | 42 declarations nothing reads (unused locals and imports) in `autobyteus-server-ts/src`, mostly `agent-collaboration`, `services` and `api`. Command: `tsc -p tsconfig.build.json --noEmit --noUnusedLocals --noUnusedParameters --rootDir ..` | None is in a file this ticket changes (`evidence/IMP-16-unused-and-sizes.log`) | No | |
 | FU-004 | After a force quit of the desktop app on macOS while an agent works, the app's own server and the agents' programs go on, and the next launch fails with "address already in use". Found by API/E2E (API-15). Details below | The desktop app's server launch, unchanged by this ticket; the same without an evaluation instance. Known: `busy-quit-shutdown-orphan` FU-2, deferred with the user's approval (2026-10-05) | No (deferred by the user before) | |
 | FU-005 | `docs/modules/agent_tools_mcp_server.md`, "Supported Tool Families", leaves out `get_agent_runtime_model` and `update_agent_runtime_model` (`src/agent-tools/delegated-agents`), which the default adapter set has | Older than this ticket (the provider is on `origin/personal`); found while adding this ticket's two tools to the list (CR-002) | No | |
+| FU-006 | Evaluate agents on another machine that already runs AutoByteus and is signed in, for example a company's Docker node or a computer made in AutoByteus. The user's idea, 2026-12-30. Details below | A later step in his words ("write it as a follow up"); part 1 tests on the machine the builder runs on | No | |
 
 ## FU-001: a VPN address for a local page
 
@@ -76,3 +77,19 @@ quit of the app is not affected.
 **Suggested Task:** let the embedded server end when the desktop app that started it is gone, on macOS and Linux (for
 example the parent channel this ticket already makes the server react to), and say what the next launch does with a
 leftover server.
+
+## FU-006: evaluate on another machine
+
+**The user's idea (2026-12-30):** "if I'm a company right I have a separate machine with our product installed … for example I have a Docker node … already logged in right so the evaluation can also use other machines … that's also why we have this create computer".
+
+**Use cases:** a company has one strong machine or Docker node, signed in once, and everybody's evaluations run there. Or a user does not want tests on his own computer: a tested agent works there with his rights (DEC-024), on another machine it does not reach his files.
+
+**What part 1 already gives (from the design, not tried):** the two tools are in every AutoByteus, so a builder that runs on the other node starts its evaluation instances there, with that node's sign-ins and keys. An agent can already be delegated to a paired node (`delegate_task` with `node`).
+
+**What is open:**
+- How the user chooses the machine, and what the builder's page shows of a test that runs elsewhere.
+- How the tested version gets there and the results come back. Files sent with a delegation are copied to the other node; whether that is enough for an agent package and its results was not looked into.
+- A computer that takes its models from this node through the relay refuses to start an instance today (`EVALUATION_INSTANCE_UNAVAILABLE`). It could be the test place itself, without a second server inside.
+- Whose sign-in and usage a shared machine spends, and who may use it. A subscription may not allow sharing; to be checked per provider.
+
+**Suggested Task:** after parts 2 and 3 are in use, decide with the user which of the two use cases comes first, then design the choice of the machine.
