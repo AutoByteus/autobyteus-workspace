@@ -583,3 +583,7 @@
 
 - Design `43c512d5` answers SR-073: white page, three ways for the type. Pictures checked; A recommended.
 - The user leaves the choice to the recommendation (A) and gives one small feedback on the sample sentences (DEC-053). Read as his yes to the page with this change, and told to him so; the design is merged only after the pictures of the change are checked.
+
+### SR-075: sample sentences in the app's normal font
+
+- The user saw the sentences in the serif font while the designer was still working and finds the font odd. They get the app's normal font (DEC-054). Create and Improve keep the serif font.
