@@ -90,7 +90,7 @@ No removals. All changes test-only, first commit b85169a0db. All the upstream IM
 |---|---|---|---|---|---|---|---|---|
 |API-16|AC-009|owner feed + both UIs|MSP-1016-10 alone, two extra owner sockets after desktop removal|P e1a61d4eb5|Fail|API-16-observer.txt + .png|ua_07e9c0db7c twice matches open phone card|Test-only observer removed; unchanged assertions|
 |API-22|AC-001–003|Electron|Desktop steps above; ask two questions, leave required blank then submit both; open Brief.md, Report.md, approve; delete Removed.md after asking, open and request change; Show → Done|M API-09 app, e1a61d4eb5 fixture|Pass|API-22.txt, API-22-{required,0,1,gone,show}.png|11 recipient Monday/Garden, 12 both texts and replies, 13 RFB and Done|Attempt 1 passed 11, drawer intercepted next file; attempt 2 navigation intercepted backdrop. Resume at 12: Escape works, only expected missing-file console error. No product edits.|
-|API-20|all|repo checks|typecheck both packages, catalog and gates in API-20.txt|M W b85169a0db, B e1a61d4eb5|Pass (typechecks)|API-20.txt|baseline PASS, no production errors; contract dist IMP-12|W subsequent changes mjs only. Ticket checks below.|
+|API-20|all|repo checks|typecheck both packages, catalog and gates in API-20.txt|M W b85169a0db, B e1a61d4eb5|Pass|API-20.txt|baseline PASS, no production errors; contract dist IMP-12|W subsequent changes mjs only. Ticket checks below.|
 
 ## Acceptance-Criteria Proof
 
@@ -141,9 +141,11 @@ Equal-weight average 604/7 = **86.3%**. Four categories below 90%; 95% target an
 
 ## Temporary methods and cleanup
 
-- All owned probe nodes, RFB, profiles and transient instrumentation closed or removed. mobile1–3 clean exits of children and roots; isolated-app list empty, roots and both ports released (API-22.txt). Kept only sanitized evidence. Generated untracked dist trees and demo output taken out of worktree; restored original W/dist. Disposable clone, test homes, raw logs and temporary probe scripts to be removed after final checks. No change to a real service, release or the user's profile.
+- All owned probe nodes, RFB, profiles and transient instrumentation closed or removed. mobile1–3 clean exits of children and roots; isolated-app list empty, roots and both ports released (API-22.txt). Kept only sanitized evidence. Generated untracked dist trees and demo output taken out of worktree; restored original W/dist. Disposable clone, test homes, raw logs and temporary probe scripts removed after final checks. No change to a real service, release or the user's profile.
 - No removal of any durable test. Paths listed above available for failure review; cumulative proportional test review required on a future pass, not requested on this failure.
 
 ## Latest authoritative result
 
 **Fail** (API-REV-001). Request focused failure-origin review from Code Reviewer. DEC-020 decided 2026-12-30 per SR-014, heavy work completed. DEC-019 requested 2026-12-30, pending for AC-001–003,010 model parts and AC-012; API-03,10 Not Tested. No personal sign-in. After authorized setup use RUN_USER_ACTION_LIVE=1 TEST_ACTION_RUNTIME=<codex|claude|gemini> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/user-action-requests/request-user-action-live.e2e.test.ts --no-watch per runtime as documented in its header. This gap is separate from the observed failure.
+
+API-20 final gates, 2026-12-30: clean dc16b7588d vs origin/personal 28b6700cb9 (advanced by documentation only since 4aed428b77), base e34ade4fb5. API-20.txt: catalog 3802/82, licensing, artifact hygiene, secrets, ticket cycles pass. No new reciprocal pair. Same six expanded groups as IMP-21: B AGY files and B folders depths 1–3, W folders depths 2–3. Same membership deltas and unchanged product edges; retain all six dispositions in implementation-handoff.md, Cycle dispositions (IMP-10). No integration claim. Temporary validation tree removed; subsequent receipt-only commit excluded from that candidate.
