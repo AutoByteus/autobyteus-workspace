@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review / IR-001 | N/A | Fail, Local Fix | CR-001, CR-002, CR-003, CR-004 |
 | CRR-002 | `code-review-report.md` | Implementation Review / IR-002 | Fail, Local Fix | Pass | CR-001, CR-002, CR-003, CR-004 (all resolved) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-001, API-F-001 | Pass | Fail, Design Impact | CR-005 |
+| CRR-004 | `code-review-report.md` | Implementation Review / IR-003 | Fail, Design Impact | Pass | CR-005 (resolved) |
 
 ## Revision Entries
 
@@ -89,3 +90,32 @@ CR-001 to CR-004 stay resolved.
 - Material score or classification changes: category 1 from 10 to 7. Large / High unchanged.
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: Team and Org runs and stopped runs below an archived one follow from the code and were not tested; the real-model cases wait for DEC-019.
+
+### CRR-004 — Archive ends the request on every device; source review passes
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Full Re-Audit`
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md`, CR-005
+- Relevant solution revision IDs: SR-015, SR-016; SR-014 and SR-017 (evidence decisions)
+- Relevant architecture-review revision IDs: ARCH-REV-003, ARCH-REV-004
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, `Design Impact` (CRR-003)
+- Current authoritative result: Pass
+- What changed in the review result and why: the design now ends a request when its run is put away, and the code does it at the one guard that every archive and delete passes. "Archive all runs" of an agent uses the same guard and says why a run stays.
+- Supported product scenario / material-premise basis changes: UC-010 is met again for archive; UC-016 is new
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-005 | Open, High | Resolved in the source; the paired check is still to run | SR-015, SR-016, ARCH-REV-004, IR-003 | `DelegatedWorkGuard.guard` tells `runsPutAway` after a successful archive (the run and its subtree) or delete (the run); `UserActionRequests` drops them and the feed sends the shorter list. All callers of the catalogs' archive and delete pass the guard. `user-action-requests-feed.test.ts` failed before and passes now for Agent, group, Team and Org (IMP-22) |
+
+CR-001 to CR-004 stay resolved.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: category 1 from 7 to 10; overall 10/10. Large / High unchanged.
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: `MSP-1016-10` unchanged and its Team and stopped-delegate variants; the real-model round (DEC-019); FU-005; `docs/design-cases.md` conflicts with `origin/personal`.
