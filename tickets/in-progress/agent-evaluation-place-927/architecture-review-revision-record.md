@@ -11,6 +11,7 @@ The latest [design-review-report.md](design-review-report.md) is authoritative. 
 | ARCH-REV-003 | Round 3, revised design | SR-049 | Fail | Pass | 9.95; 9.5 (category 1) | AR-010 to AR-012 resolved; AR-013 new (`Low`) |
 | ARCH-REV-004 | Round 4, new rule for test chats | SR-051 | Pass | Fail | 9.4; 7 (category 1) | AR-013 resolved; AR-014 and AR-015 new (`Medium`); AR-016 new (`High`) |
 | ARCH-REV-005 | Round 5, the user's decision on what stays | SR-053 | Fail | Pass | 9.95; 9.5 (category 1) | AR-014 to AR-016 closed; AR-017 new (`Low`) |
+| ARCH-REV-006 | Round 6, test chats stay too | SR-054 | Pass | Pass | 9.95; 9.5 (category 10) | AR-017 closed; AR-018 new (`Low`) |
 
 ## Revision Entries
 
@@ -133,3 +134,25 @@ None.
 - Score change and the findings behind it: 9.4 to 9.95. Categories 2 and 11 rose to 10 (AR-014, AR-015); category 1 to 9.5 (AR-016 closed, AR-017 new)
 - Recommended recipient: `/implementation_engineer`, with a note to `/solution_designer`
 - Remaining risks or uncertainty: the code without `removeGrokPrompts` does not exist yet; no build, test suite or live vendor call was run in this review
+
+### ARCH-REV-006 — Pass: nothing is deleted in the runtimes' folders
+
+- Canonical design review report: [design-review-report.md](design-review-report.md)
+- Review round and trigger: round 6, the user's further decision on DEC-040
+- Triggering role, report path, and finding IDs: Solution Designer, [handoff-architecture-review.md](handoff-architecture-review.md), none
+- Relevant solution revision IDs: SR-054
+- Prior authoritative decision: `Pass`
+- Current authoritative decision: `Pass`
+- What changed in the review result: removing an instance is now: end its process, delete its folder. The parts that go were followed through the built code; nothing that stays uses them.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-017 | Open | Closed, no longer applies | SR-054 | Limits now says that chats and other files stay; the sentence on Grok's list is gone |
+
+- New or remaining finding IDs: AR-018 (`Low`)
+- Material classification changes: none; `Medium` / `High` confirmed
+- Score change and the findings behind it: 9.95, unchanged. Category 1 rose to 10 (AR-017), category 10 fell to 9.5 (AR-018)
+- Recommended recipient: `/implementation_engineer`, with a note to `/solution_designer`
+- Remaining risks or uncertainty: the code without these parts does not exist yet; no build, test suite or live vendor call was run in this review

@@ -8,7 +8,7 @@ Two tools of the app: one starts a separate, temporary AutoByteus to test an age
 - Approved requirements baseline: part 1 of [requirements-doc.md](requirements-doc.md), approved by the user on 2026-12-29 (SR-047)
 - Behavior-defining supplements: none for part 1 (no page changes)
 - User approval of the design: `Approved`, 2026-12-29. He wanted to read it before the review, asked about the inputs, the returned fields, the keys, the data folder and the evaluator's use, and then said: "since you validated send for review"
-- Design status: `Ready for Architecture Review`, round 6. SR-053 passed (ARCH-REV-005) and is built. The user then decided that the app deletes nothing in the folders of Claude, Codex, Grok and Antigravity (2026-12-30, DEC-040)
+- Design status: `Reviewed`, Pass (ARCH-REV-006, SR-054); AR-018 (Low, one text named in Guidance 5) added afterwards. SR-053 passed before (ARCH-REV-005) and was built. The user then decided that the app deletes nothing in the folders of Claude, Codex, Grok and Antigravity (2026-12-30, DEC-040)
 - Investigation notes: [investigation-notes.md](investigation-notes.md), E-28 to E-58
 - Authorities read (2026-12-29): `references/design-principles.md`; project `DESIGN.md`; `docs/design/node_access_model.md`; headings of `references/design-examples.md`
 - Conflicts with project principles: none
@@ -417,7 +417,7 @@ All in `autobyteus-server-ts`.
 3. The tools and their wiring; documents.
 4. Proof with a built app, not only from source: AC-012, AC-013, AC-023; AC-025 for each runtime on macOS and Linux (Windows: DEC-038), with an added
    account where there is one, and for each runtime that the error of a missing login or key says what is missing (seen for Codex and Grok only). No real key in an instance (DEC-037).
-5. For SR-054, only taking out: `vendor-chat-removal.ts` with its test; `RunRecords.chats` with its imports and tests; `vendorFolders` in `instance.json`; `antigravityHome` in the answer of `ModelAccess`, which nothing else reads; the Codex client in the composition; the catalog's line; the text in the documents.
+5. For SR-054, only taking out: `vendor-chat-removal.ts` with its test; `RunRecords.chats` with its imports and tests; `vendorFolders` in `instance.json`; `antigravityHome` in the answer of `ModelAccess`, which nothing else reads; the Codex client in the composition; the catalog's line; the text in the documents and in the description of `stop_evaluation_instance` (`evaluation-instance-tool-contract.ts`), which still says that the chats are deleted (AR-018).
    Then nothing may be left that only served it. API-22 falls away. In its place: after a stop no program and no folder of the instance is left, and no code of the app writes or deletes in a runtime's folder.
 
 `probes/revision/` holds the trials of E-50 to E-57; those from E-53 on tried what is now not taken. `probes/instance/` holds the prototype. Its `host.mjs` is the start in 60 lines; it is no code to copy: it has no refusals, sweeps or ownership.
