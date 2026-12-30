@@ -1,0 +1,28 @@
+# Investigation notes: autobyteus-1047
+
+- Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1047-closed-request-card`, branch `codex/autobyteus-1047-closed-request-card`,
+  base `origin/personal` at `8121047481` (fetched 2026-12-30, nothing newer). Finalization target: `personal`.
+- Established by reading code and the user's four screenshots; nothing was run except the static mock. Paths are under `autobyteus-web`.
+
+| # | Source | Finding |
+| --- | --- | --- |
+| 1 | `components/conversation/segments/ToolCallSegment.vue`, `userAction/UserRequestSegment.vue` | A successful `request_user_action` always goes to `UserRequestSegment`: the form while open, else its own gray line. Failed and running calls use `ToolCallIndicator` |
+| 2 | `components/conversation/ToolCallIndicator.vue:212-224` | A click sets the right-side tab and the highlighted activity. The arrow is shown on the phone too |
+| 3 | `git grep useRightSideTabs components/mobile composables/mobile pages`: no match | The phone reads neither, so a tap on any card does nothing there |
+| 4 | `components/mobile/views/MobileActivityDetail.vue`, `docs/remote_access.md:31` | The phone's Activity already opens a call's status, arguments, logs, result and error. FU-003 of autobyteus-1016 and the reason of its DEC-013 were wrong |
+| 5 | `composables/mobile/useMobileNavigation.ts:86,133,216` | Details are the entry `screen=activity&activityItem=<id>`, bound to the Activity screen |
+| 6 | `components/mobile/MobilePairedShell.vue` | The run screen is mounted only for `screen=run` (`v-if`), and the chat has no kept scroll place. Details on another screen would lose his place; over the run screen the chat stays mounted, as the Activity list does under its details |
+| 7 | `services/agentStreaming/handlers/toolActivityProjection.ts:123` | A tool's activity ID is its invocation ID |
+| 8 | `stores/agentActivityStore.ts` `_enforceRecentWindow` | A run keeps its recent 100 activities, more after earlier pages are loaded. A card further back opens to "no longer available". The request's questions are on the card in any case |
+| 9 | `components/conversation/UserMessage.vue:22-27`, `utils/userActionRequests/answerMessage.ts` | His message holds each question as a quote and its answer; both are shown |
+| 10 | `utils/userActionRequests/requestAnswers.ts` `filledIn`; its callers `useUserActionCard.ts:195`, `stores/activeContextStore.ts:332` | Empty questions are left out, so the message alone does not tell an answer's number |
+| 11 | `utils/toolCardPresentation.ts`, `services/agentStreaming/handlers/toolLifecycleHandler.ts:201`, `services/eventMonitor/recentEventMonitorPresentationWitness.ts:71` | What a card shows is one structure; its witness values decide when a row is drawn again. `launches` of `delegate_task` is the example of more than one line on a card |
+| 12 | `autobyteus-server-ts/src` has no reader of the answer text (grep of its heading) | The server passes it on; changing which questions it names touches no reader but `readAnswers` |
+| 13 | `components/workspace/agent/AgentConversationFeed.vue:154` | Waiting and read messages are drawn by the same `UserMessage` |
+
+## Supplements
+
+| Artifact | Purpose | Owner | Status |
+| --- | --- | --- | --- |
+| Screenshots `8.jpg` to `11.jpg`, saved in the Task | What the user saw | User | Evidence; not copied (public repository) |
+| `evidence/mock.html` | The layout: card with the question inside, numbered answers | Solution Designer | Layout only |
