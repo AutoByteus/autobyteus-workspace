@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Draft` as a whole (the page's design waits for the user's final approval). **Part 1, the test tools: designed in [design-spec.md](design-spec.md), `Approved`** (SR-047)
-- Current solution revision ID: SR-055 (the beta, DEC-041; before it SR-054: part 1 as approved in SR-047; on 2026-12-30 the user changed AC-012, DEC-040, and accepted a limit of AC-013, DEC-039)
+- Status: **closed by the user on 2026-12-30 with parts 1 and 2 done** (DEC-049). Part 1, the test tools: `Approved` and delivered, [design-spec.md](design-spec.md). Part 2, the evaluation skill: delivered. Part 3, the page: not built, no part of this ticket any more; its requirements below were never approved and stay as a record
+- Current solution revision ID: SR-070 (the ticket is closed; the design is that of SR-054)
 - **Release: done**, `v1.5.22-beta.9`, 2026-12-30. It was required: one new beta of AutoByteus with part 1, as soon as part 1 is in `personal` (the user, 2026-12-30, DEC-041). Not a stable release
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
@@ -11,7 +11,7 @@
 - Requirements owner: Solution Designer
 - Date: 2026-12-23
 - Approved by and reference: **part 1** by the user, 2026-12-29, in this conversation, after reading and questioning the design: "since you validated send for review". He had been told that sending it
-  means yes to the account in use (DEC-032) and to the order of the parts. Parts 2 and 3: not yet
+  means yes to the account in use (DEC-032) and to the order of the parts. Part 2 by the user, 2026-12-30 (DEC-043, DEC-044). Part 3: never approved
 - Behavior-defining supplements: the Product Team's `ui-ux-spec.md` (design ticket `evaluations-927`, commit `61b237a7` for the page; its specification and the older pictures are being brought into line),
   checked against SR-029. The first brief, now old: [product-design-request.md](product-design-request.md)
 
@@ -77,7 +77,7 @@ Agreed with the user on 2026-12-29, after his question whether the tools can com
 | --- | --- | --- |
 | 1. Test tools (app) | Two tools: start and stop an evaluation instance | REQ-007, REQ-012, REQ-013, REQ-016, and of REQ-009 and REQ-023 what concerns the instances; AC-012, AC-013, AC-023, AC-025 |
 | 2. The builder's skill (`autobyteus-agents`), **done** | Evaluates with these tools, without our source code | REQ-002, REQ-003, REQ-006, REQ-008, REQ-011 as the builder does them today; REQ-023 as far as evaluating goes. Windows checked (SR-064). Not in this ticket: REQ-025 and the rest of REQ-023 (DEC-048) |
-| 3. The page (app) | Agent Builder | the others |
+| 3. The page (app), **not in this ticket** (DEC-049) | Agent Builder | the others |
 
 **In scope for part 1 as well: a new beta** (DEC-041), so that the user can give the two tools to an agent in his installed app and try them. The Task and this ticket stay open for parts 2 and 3.
 
@@ -248,6 +248,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-046 | The user's Windows PC after all? | **Withdrawn the same day, before anything was changed there (SR-063): another team repairs the upgrade fault on that PC and needs it as it is. DEC-045 holds: GitHub's Windows machine.** First decided: it is used for this check, and the app there may be uninstalled and reinstalled. What the failed upgrade left is saved first, because it can show the fault. GitHub's Windows machines stay the second way: WSL 2 runs there (trial of 2026-12-30) | The user, 2026-12-30: "You can ask API E2E to use our own machine … currently I have a bug. I cannot upgrade, but then the API E2E can help me to uninstall and reinstall … I never use it to run any like a real" | Withdrawn |
 | DEC-047 | May the builder need `python3`? | Yes. Its check scripts stay in Python; there is no second way without it. The builder's text does not speak of a missing `python3`: "we basically assume that Python is already there, so you don't have to mention Python stuff like this" (to the Agent Package Creator, the same day) | The user, 2026-12-30: "I think everybody has Python 3 … let's assume that most users already have a Python 3 installed" | Decided |
 | DEC-048 | Do improving from earlier conversations (REQ-025) and working without a Git repository (the rest of REQ-023) belong to this ticket? | No. Part 2 ends with the evaluation skill (pull request 250). The sample questions of part 3 (REQ-026) that promise learning from earlier feedback have to be looked at again before the page is built | The user, 2026-12-30, to the Agent Package Creator: "I don't want the second update. Because it doesn't belong to this task. This task is only to update … your skill package. And so that we use … we no longer depend on the source code" | Decided |
+| DEC-049 | Is the ticket closed without the page? | Yes. The page becomes a possible Task of its own (FU-010); its design is kept | The user, 2026-12-30, asked whether he still wants the page: "No, the task is already done. The evaluation team has fulfilled the task of updating this agent package to use the two tools and its skill as well" | Decided |
 | DEC-038 | Evidence for AC-025 in part 1: Windows | Part 1 is delivered on Linux evidence: the server package in a Linux image with the runtimes, and the WSL image's layer on it. **The check on a real Windows PC becomes a condition of part 2**, before we publish an agent that lists the tools: start, one run and stop, under the Windows app. Untested until then: the WSL kernel, x64, the Windows app. Low risk for part 1 alone: no agent we ship lists the tools before part 2, and nothing but an agent that lists them starts an instance. Not taken: switching the PC on now with a 25-minute Windows build, or waiting with part 1 | Solution Designer, 2026-12-29 (evidence decision); the user informed | Decided |
 | DEC-030 | Progress and results at the right? | Yes, in the tab Builder (DEC-031). It does not break DEC-019: the builder writes the steps and publishes the files, the app knows nothing about evaluating | The user's idea, 2026-12-24; one additional tab confirmed 2026-12-28 | Decided |
 | DEC-031 | Own panel, or the app's tabs at the right? | The app's tabs with one additional tab, on the main page and in the conversations. The user: "you can have just one additional tab … but you also don't lose the functionality from the other tabs". Name "Builder", because it covers creating too; he had said "agent evaluation, or I don't know how you call that" and agreed to the proposal | User, 2026-12-28 | Decided; the name is proposed |

@@ -554,3 +554,9 @@
 - Trigger: the user's no to the second update, 2026-12-30 (DEC-048). REQ-025, AC-020, AC-024 and the rest of REQ-023 leave this ticket. No follow-up is made of them: he does not want them now. Plan, draft and review stay in `autobyteus-agents/tickets/done/creator-downloaded-app-only/`.
 - **Parts 1 and 2 are delivered:** the tools in v1.5.22-beta.9, the skill with merge `1a98f08`.
 - Part 3 (the page) is not started; it waits for the user's word. Its sample questions (REQ-026) must fit what the builder does without REQ-025.
+
+### SR-070: the ticket is closed
+
+- Trigger: the user, 2026-12-30 (DEC-049). Parts 1 and 2 are what he wanted; the page is out (FU-010).
+- Delivered: the tools in v1.5.22-beta.9 (`1d6604be06` in `personal`), the skill with merge `1a98f08` in `autobyteus-agents`, checked on macOS, on Windows (SR-064) and in the installed app (SR-067).
+- Left for delivery: the ticket's records since the release are only on the local branch. They go into `personal`, the ticket folder moves to `done`, the worktree and branch go ([handoff-close-ticket.md](handoff-close-ticket.md)). No source change, no release.
