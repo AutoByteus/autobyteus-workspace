@@ -1,0 +1,121 @@
+Case: API-18 WSL image layer: each runtime answers in an instance; removal leaves no chat
+Command: /private/tmp/api927/wsl-up.sh (docker run --init --cap-add SYS_ADMIN, then autobyteus-wsl-start --start); /private/tmp/api927/wsl-probe.sh (probe: probes/api-e2e/linux.mjs)
+Commit: bc1bc37d51 (source as 6d5ade92b9; uncommitted: this round's tests and ticket files)
+Environment: Docker Desktop linux/arm64 (kernel 6.12.54-linuxkit, not the WSL kernel), image built from this source: release Dockerfile then docker/wsl/Dockerfile.wsl; own volumes, no published port; scripted model inside the container; invented keys
+Date: 2026-12-30 00:36:19 CET
+---
+Three runs of the same probe in the WSL layer's node (started by autobyteus-wsl-start --start, node and probe as uid 1000, HOME=/home/vncuser).
+
+Run 1: 22 passed, 3 failed, all three by this test's setup:
+- Codex, on the node itself and in the instance, 'Codex exact process exit could not be confirmed': the test container's first process was 'sleep infinity', which never reaps, so every ended Codex process stayed as a zombie in its process group. A real WSL distribution has an init process. Fixed with 'docker run --init' (0 zombies in run 3).
+- Grok in the instance, 'no auth method id provided': the probe had written XAI_API_KEY into the node's data/.env. design-spec, environment step 3, removes secrets of the settings file from an instance by design. Fixed by signing Grok in with GROK_BUILD_COMMAND=grok-wrapper.sh (invented key in the wrapper), as the Claude and Antigravity stand-ins do.
+  18.2s FAIL control: codex_app_server answers on the node itself "[{\"message\":\"Codex exact process exit could not be confirmed (pid 1039).\",\"locations\":[{\"line\":1,\"column\":18}],\"path\":[\"
+  39.5s FAIL in the instance: codex_app_server answers "[{\"message\":\"Codex exact process exit could not be confirmed (pid 1579).\",\"locations\":[{\"line\":1,\"column\":18}],\"path\":[\"providerMod
+ 130.8s FAIL in the instance: grok_build answers "RuntimeNotSignedInStartError: Grok Build isn't signed in on the node this agent runs on. Sign in to Grok Build in Settings → Agent Runtimes for that
+
+Run 2 (DeepSeek Harness left out):
+   0.0s the node runs as: 1000 | the probe as: 1000 /home/vncuser
+   0.1s PASS the node answers 
+   0.1s system: Linux 6.12.54-linuxkit aarch64 | Ubuntu 24.04.5 LTS | v22.23.5 | 4 | agent-runtimes | server-package | starter | system-level | 
+   0.1s PASS the image node installs its runtimes itself "NODE"
+   0.1s runtimes before: [["codex_app_server",null],["claude_agent_sdk",null],["antigravity_cli",null],["grok_build",null],["deepseek_harness",null]]
+   3.3s PASS claude_agent_sdk is installed by the node {"version":"2.1.358","operation":{"kind":"UPDATE","state":"FAILED","error":"claude 2.1.358 is already the newest version.","step":null}}
+   6.3s PASS codex_app_server is installed by the node {"version":"0.180.0","operation":{"kind":"UPDATE","state":"FAILED","error":"codex 0.180.0 is already the newest version.","step":null}}
+   9.3s PASS grok_build is installed by the node {"version":"2.0.31","operation":{"kind":"UPDATE","state":"FAILED","error":"grok 2.0.31 is already the newest version.","step":null}}
+  12.3s PASS antigravity_cli is installed by the node {"version":"1.6.5","operation":{"kind":"UPDATE","state":"FAILED","error":"agy 1.6.5 is already the newest version.","step":null}}
+  12.3s installed under the data folder: /home/autobyteus/data/agent-runtimes/state.json  /home/autobyteus/data/agent-runtimes: bin state.json  /home/autobyteus/data/agent-runtimes/bin: agy claude codex dsh grok 
+  12.3s DeepSeek key added to the node: 201
+  12.7s PASS control: claude_agent_sdk answers on the node itself "haiku"
+  13.1s PASS control: codex_app_server answers on the node itself "gpt-5.6-terra"
+  18.4s PASS control: grok_build answers on the node itself "grok-4.5"
+  19.2s PASS control: antigravity_cli answers on the node itself "gemini-3.8-flash-low"
+  19.3s PASS control: autobyteus answers on the node itself "openai-compatible:provider_local_927:local-927"
+  22.2s PASS the builder's start answers with an instance {"seconds":2.813}
+  22.6s PASS in the instance: claude_agent_sdk answers "haiku"
+  22.8s PASS in the instance: codex_app_server answers "gpt-5.6-terra"
+  27.6s PASS in the instance: grok_build answers "grok-4.5"
+  28.6s PASS in the instance: antigravity_cli answers "gemini-3.8-flash-low"
+  28.7s PASS in the instance: autobyteus answers "openai-compatible:provider_local_927:local-927"
+  28.9s before the stop, claude_agent_sdk code is in 5 files
+  29.1s before the stop, codex_app_server code is in 7 files
+  29.4s before the stop, grok_build code is in 7 files
+  29.6s before the stop, antigravity_cli code is in 10 files
+  29.8s before the stop, autobyteus code is in 4 files
+  29.9s before the stop, claude_agent_sdk names 1 files
+  29.9s before the stop, codex_app_server names 3 files
+  29.9s before the stop, grok_build names 3 files
+  29.9s before the stop, antigravity_cli names 5 files
+  30.0s before the stop, autobyteus names 1 files
+  32.0s PASS the builder's stop answers {stopped:true} 
+  32.0s PASS the instance's process and folder are gone 
+  37.0s PASS claude_agent_sdk: no file or folder is named after the test chat []
+  37.1s PASS codex_app_server: no file or folder is named after the test chat []
+  37.1s PASS grok_build: no file or folder is named after the test chat []
+  37.2s PASS antigravity_cli: no file or folder is named after the test chat []
+  37.2s PASS autobyteus: no file or folder is named after the test chat []
+  37.3s Grok lock slots in the temporary folder named after the test chats: [{"file":"/tmp/grok-file-lock-1000/e0547e23-746b-4a98-9a33-6be700c314d5.lock.139a010ec790ad8a.slot","holds":"2124 /home/vncuser/.grok/agent-host/session-leases/e0547e23-746b-4a98-9a33-6be700c314d5.lock "}]
+  37.5s PASS claude_agent_sdk: no file and no database row holds the test run's code {"files":[],"databases":[]}
+  37.8s PASS codex_app_server: no file and no database row holds the test run's code {"files":[],"databases":[{"file":"/home/vncuser/.codex/state_5.sqlite","rows":0,"knownLimit":false},{"file":"/home/vncuser/.codex/thread_history_1.sqlite","rows":0,"knownLimit":false}]}
+  38.0s PASS grok_build: no file and no database row holds the test run's code {"files":[],"databases":[]}
+  38.2s PASS antigravity_cli: no file and no database row holds the test run's code {"files":[],"databases":[{"file":"/home/vncuser/.gemini/antigravity-cli/conversation_summaries.db","rows":1,"knownLimit":true}]}
+  38.5s PASS autobyteus: no file and no database row holds the test run's code {"files":[],"databases":[]}
+  38.5s server log lines of the area: []
+  38.5s requests the stand-in could not serve: ["GET /v1/api-key"]
+  38.5s all 29 checks passed
+
+Run 3 (DeepSeek Harness included). The one FAIL is the control on the node itself, by setup: autobyteus-wsl-start strips the environment, so the preload that leads DeepSeek's address to the stand-in cannot reach the node's own process; its request went to api.deepseek.com with the invented key and was refused. The instance is started by the node with the preload in its environment, and answers through the stand-in.
+   0.0s the node runs as: 1000 | the probe as: 1000 /home/vncuser
+   0.0s PASS the node answers 
+   0.1s system: Linux 6.12.54-linuxkit aarch64 | Ubuntu 24.04.5 LTS | v22.23.5 | 4 | agent-runtimes | server-package | starter | system-level | 
+   0.1s PASS the image node installs its runtimes itself "NODE"
+   0.1s runtimes before: [["codex_app_server",null],["claude_agent_sdk",null],["antigravity_cli",null],["grok_build",null],["deepseek_harness",null]]
+   3.3s PASS claude_agent_sdk is installed by the node {"version":"2.1.358","operation":{"kind":"UPDATE","state":"FAILED","error":"claude 2.1.358 is already the newest version.","step":null}}
+   6.3s PASS codex_app_server is installed by the node {"version":"0.180.0","operation":{"kind":"UPDATE","state":"FAILED","error":"codex 0.180.0 is already the newest version.","step":null}}
+   9.3s PASS grok_build is installed by the node {"version":"2.0.31","operation":{"kind":"UPDATE","state":"FAILED","error":"grok 2.0.31 is already the newest version.","step":null}}
+  12.3s PASS antigravity_cli is installed by the node {"version":"1.6.5","operation":{"kind":"UPDATE","state":"FAILED","error":"agy 1.6.5 is already the newest version.","step":null}}
+  15.3s PASS deepseek_harness is installed by the node {"version":"0.4.0-rc.2","operation":{"kind":"UPDATE","state":"FAILED","error":"dsh 0.4.0-rc.2 is already the newest version.","step":null}}
+  15.3s installed under the data folder: /home/autobyteus/data/agent-runtimes/state.json  /home/autobyteus/data/agent-runtimes: bin state.json  /home/autobyteus/data/agent-runtimes/bin: agy claude codex dsh grok 
+  15.5s DeepSeek key added to the node: 201
+  15.9s PASS control: claude_agent_sdk answers on the node itself "haiku"
+  16.2s PASS control: codex_app_server answers on the node itself "gpt-5.6-terra"
+  21.3s PASS control: grok_build answers on the node itself "grok-4.5"
+  22.1s PASS control: antigravity_cli answers on the node itself "gemini-3.8-flash-low"
+  24.7s FAIL control: deepseek_harness answers on the node itself "{\"end\":\"TURN_FAILED\",\"text\":\"\",\"error\":\"{\\\"turn_id\\\":\\\"d876af55-8b0b-402f-9473-e7255428b76d\\\",\\\"code\\\":\\\"ACP_PROMPT_FAILED\\\",\\\"message\\\":\\\"DeepSeek refused the key “probe”. Key Vault: this node. Update the key or choose another one in Settings → Key Vault, then continue.\\\",\\\"error_kind\\\":null,\\\"runtime_kind\\\":\\\"deepseek_harness\\\",\\\"llm_model_identifier\\\":\\\"deepseek-v4-flash\\\",\\\"key_problem\\\":{\\\"problem\\\":\\\"KEY_REJECTED_BY_PROVIDER\\\",\\\"keyring\\\":\\\"provider.deepseek.ap\",\"reached\":false}"
+  24.8s PASS control: autobyteus answers on the node itself "openai-compatible:provider_local_927:local-927"
+  27.7s PASS the builder's start answers with an instance {"seconds":2.808}
+  28.1s PASS in the instance: claude_agent_sdk answers "haiku"
+  28.4s PASS in the instance: codex_app_server answers "gpt-5.6-terra"
+  33.1s PASS in the instance: grok_build answers "grok-4.5"
+  33.9s PASS in the instance: antigravity_cli answers "gemini-3.8-flash-low"
+  35.9s PASS in the instance: deepseek_harness answers "deepseek-v4-flash"
+  36.0s PASS in the instance: autobyteus answers "openai-compatible:provider_local_927:local-927"
+  36.2s before the stop, claude_agent_sdk code is in 5 files
+  36.5s before the stop, codex_app_server code is in 7 files
+  36.8s before the stop, grok_build code is in 7 files
+  37.1s before the stop, antigravity_cli code is in 10 files
+  37.3s before the stop, deepseek_harness code is in 5 files
+  37.6s before the stop, autobyteus code is in 4 files
+  37.6s before the stop, claude_agent_sdk names 1 files
+  37.6s before the stop, codex_app_server names 3 files
+  37.7s before the stop, grok_build names 3 files
+  37.7s before the stop, antigravity_cli names 5 files
+  37.7s before the stop, deepseek_harness names 2 files
+  37.7s before the stop, autobyteus names 1 files
+  39.7s PASS the builder's stop answers {stopped:true} 
+  39.7s PASS the instance's process and folder are gone 
+  44.8s PASS claude_agent_sdk: no file or folder is named after the test chat []
+  44.8s PASS codex_app_server: no file or folder is named after the test chat []
+  44.9s PASS grok_build: no file or folder is named after the test chat []
+  44.9s PASS antigravity_cli: no file or folder is named after the test chat []
+  45.0s PASS deepseek_harness: no file or folder is named after the test chat []
+  45.0s PASS autobyteus: no file or folder is named after the test chat []
+  45.2s Grok lock slots in the temporary folder named after the test chats: [{"file":"/tmp/grok-file-lock-1000/b9fed765-0e6a-4b8c-9940-0d4ac9b6221a.lock.f30e822325518868.slot","holds":"2189 /home/vncuser/.grok/agent-host/session-leases/b9fed765-0e6a-4b8c-9940-0d4ac9b6221a.lock "}]
+  45.4s PASS claude_agent_sdk: no file and no database row holds the test run's code {"files":[],"databases":[]}
+  45.7s PASS codex_app_server: no file and no database row holds the test run's code {"files":[],"databases":[{"file":"/home/vncuser/.codex/state_5.sqlite","rows":0,"knownLimit":false},{"file":"/home/vncuser/.codex/thread_history_1.sqlite","rows":0,"knownLimit":false}]}
+  46.0s PASS grok_build: no file and no database row holds the test run's code {"files":[],"databases":[]}
+  46.3s PASS antigravity_cli: no file and no database row holds the test run's code {"files":[],"databases":[{"file":"/home/vncuser/.gemini/antigravity-cli/conversation_summaries.db","rows":1,"knownLimit":true}]}
+  46.5s PASS deepseek_harness: no file and no database row holds the test run's code {"files":[],"databases":[]}
+  46.8s PASS autobyteus: no file and no database row holds the test run's code {"files":[],"databases":[]}
+  46.8s server log lines of the area: []
+  46.8s requests the stand-in could not serve: ["GET /v1/api-key"]
+  46.8s 1 check(s) failed, 33 passed

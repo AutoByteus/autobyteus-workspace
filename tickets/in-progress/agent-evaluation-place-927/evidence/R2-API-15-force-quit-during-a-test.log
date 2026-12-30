@@ -1,0 +1,23 @@
+Case: API-15 force quit (round 2)
+Command: env -i ... node probes/api-e2e/force-quit.mjs <app> instance <builder workspace> <tested package>
+Commit: 812f7801fa (source as 556e7b04d2; uncommitted: round 2 DUR-01 case, probes and ticket files)
+Environment: same app as R2-API-14; load 38-75 on 10 cores; the control without an instance is round 1's (source of the app's quit and server management unchanged)
+Date: 2026-12-30 06:46:45 CET
+---
+   0.6s mode instance | main 35071 | server 35994
+  24.6s PASS the agent's command runs in the instance 
+ 105.3s 15 s after the force quit: server alive true (cpu 0.0%) | instance alive true | the app's processes left 9 | the agent's command true
+ 120.4s 30 s after the force quit: server alive true (cpu 0.0%) | instance alive true | the app's processes left 9 | the agent's command true
+ 135.4s 45 s after the force quit: server alive true (cpu 0.0%) | instance alive true | the app's processes left 9 | the agent's command true
+ 150.4s 60 s after the force quit: server alive true (cpu 0.0%) | instance alive true | the app's processes left 9 | the agent's command true
+ 165.4s 75 s after the force quit: server alive true (cpu 0.0%) | instance alive true | the app's processes left 9 | the agent's command true
+ 180.4s 90 s after the force quit: server alive true (cpu 0.0%) | instance alive true | the app's processes left 9 | the agent's command true
+ 195.4s 105 s after the force quit: server alive true (cpu 0.0%) | instance alive true | the app's processes left 9 | the agent's command true
+ 210.4s 120 s after the force quit: server alive true (cpu 0.0%) | instance alive true | the app's processes left 9 | the agent's command true
+ 210.4s RESULT (instance): two minutes after a force quit during a command the app's server IS STILL RUNNING
+ 255.9s after the next launch: the new app runs false | the port is served by [ 'the OLD server' ] | old server alive true | instance alive true | its folder true
+ 255.9s lines of the new launch about the server: ["Startup failed: listen EADDRINUSE: address already in use 0.0.0.0:55229"]
+ 256.7s PASS once the leftover server is ended, the instance's server ends by itself 
+ 261.7s PASS after a start of the app that works, nothing of the instance is left {"folder":false,"pid":false}
+ 271.7s after the cleanup, processes of this probe still alive: 0
+ 271.7s all 3 checks passed

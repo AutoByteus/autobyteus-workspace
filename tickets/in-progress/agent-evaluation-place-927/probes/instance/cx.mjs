@@ -1,0 +1,4 @@
+import { spawn } from "node:child_process"; const id = process.argv[2]; const c = spawn("codex", ["app-server"], { stdio: ["pipe", "pipe", "ignore"] }); let n = 0, got = "";
+const send = (method, params, i = ++n) => c.stdin.write(JSON.stringify({ jsonrpc: "2.0", ...(i ? { id: i } : {}), method, params }) + "\n");
+c.stdout.on("data", (d) => { got += d; const ls = got.split("\n"); got = ls.pop(); for (const l of ls) { const m = JSON.parse(l); if (m.id === 1) { send("initialized", {}, 0); n = 1; send("thread/delete", { threadId: id }); } if (m.id === 2) { console.log("thread/delete ->", JSON.stringify(m.result ?? m.error)); c.kill(); process.exit(0); } } });
+send("initialize", { clientInfo: { name: "probe", version: "1" } }); setTimeout(() => { console.log("no answer"); c.kill(); process.exit(1); }, 20000);

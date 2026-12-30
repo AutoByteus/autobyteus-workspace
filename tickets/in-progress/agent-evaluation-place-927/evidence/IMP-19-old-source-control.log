@@ -1,0 +1,15 @@
+Check: IMP-19
+Command: the three changed test files against the three source files of 4556f7bcd2; the sources restored byte for byte after
+Commit: 562f897c63 (dirty: 0 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-30 05:40:58 CET
+Full log: /private/tmp/927-ir2.UWfs7z/control-053228.log
+---
+     × refuses as not available, and says why, when this node takes its models from another node's relay 8ms
+     × refuses as not available, and says why, when the agent has no conversation here 2ms
+     × all go when the app closes, and a closed app starts none 5ms
+     × leaves what else a runtime saved as it is, also where it names the test chat 5ms
+     × say that evaluation instances are not available where no node composed them 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed (3)
+      Tests  5 failed | 30 passed (35)

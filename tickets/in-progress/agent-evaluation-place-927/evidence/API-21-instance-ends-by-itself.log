@@ -1,0 +1,14 @@
+Case: API-21 an instance whose server ends by itself is removed; the builder can test again
+Command: env -i ... node probes/api-e2e/instance-ends.mjs
+Commit: bc1bc37d51 (source as 6d5ade92b9; uncommitted: this round's tests and ticket files)
+Environment: macOS 25.6.0 arm64, Node v22.23.1, built server, scripted model, invented key; end-to-end suite running alongside
+Date: 2026-12-30 00:43:17 CET
+---
+   4.2s PASS an instance runs 
+   4.4s PASS its folder is removed once its server has ended by itself []
+   6.4s stop of the ended instance answers: Error: Error executing tool 'stop_evaluation_instance' (ID: c1798587786219): Error: EVALUATION_INSTANCE_NOT_FOUND: There is no evaluation instance 'ei_8e06cc5882' that you started. It may already be removed.
+   6.4s PASS a stop of it says there is no such instance "Error: Error executing tool 'stop_evaluation_instance' (ID: c1798587786219): Error: EVALUATION_INSTANCE_NOT_FOUND: There is no evaluation instance 'ei_8e06cc5882' that you started. It may already be r"
+   8.4s PASS the same conversation starts another one 
+  10.4s PASS and stops it 
+  10.4s PASS nothing is left []
+  10.5s all 6 checks passed | test folder /private/tmp/api927/ends-hrLmrW

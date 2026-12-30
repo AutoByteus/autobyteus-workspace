@@ -1,0 +1,27 @@
+Delivery checks after the base merges, run in a clean detached checkout outside the workspace folder.
+Merge 1: 71ec60d9f0 (origin/personal 9e355bd872):
+  commit 71ec60d9f0; load averages: 51.33 88.45 86.84
+  install exit=0 11s
+  secret-gate exit=0 2s
+  test-catalog exit=0 3s
+  hygiene exit=0 5s
+  licensing exit=0 5s
+  module-cycles exit=0 8s
+  contract-dist exit=0 4s
+  web-typecheck exit=0 114s
+  server-typecheck exit=0 75s
+  server-build exit=0 29s
+  tests exit=1 215s
+  done; load averages: 46.09 53.87 69.82
+  (tests exit=1: one incoming test needed the built brief-studio package; see DEL-02)
+Merge 2: 4c24a39ccc (origin/personal 04aee530c8, autobyteus-1032 came in):
+  commit 4c24a39ccc; load averages: 38.76 50.33 66.99
+  install exit=0 2s
+  secret-gate exit=0 1s
+  test-catalog exit=0 2s
+  licensing exit=0 3s
+  hygiene exit=0 3s
+  module-cycles exit=0 6s
+  web-typecheck exit=0 104s
+  server-typecheck exit=0 58s
+  server-build exit=0 24s

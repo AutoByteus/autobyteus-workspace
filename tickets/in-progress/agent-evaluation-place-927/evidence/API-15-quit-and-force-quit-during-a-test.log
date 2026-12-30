@@ -1,0 +1,75 @@
+Case: API-15
+Command: env -i ... node probes/api-e2e/force-quit.mjs <app> control | instance <builder workspace> <tested package>; journey.mjs
+Commit: bc1bc37d51 (source as 6d5ade92b9; uncommitted: this round's tests and ticket files)
+Environment: macOS 25.6.0 arm64; desktop app of this branch (personal flavor, unsigned local build) started with isolated-app start --from-worktree; real Claude sign-in (claude 2.1.358, haiku) for builder and tested agent
+Date: 2026-12-30 00:13:48 CET
+---
+=== A. control: force quit (SIGKILL of the app's main process) while an ORDINARY agent runs a command, no evaluation instance ===
+   0.6s mode control | main 13823 | server 14733
+   4.2s PASS the agent's command runs in the app 
+  62.4s 15 s after the force quit: server alive true (cpu 0.1%)  | the app's processes left 5 | the agent's command true
+  77.4s 30 s after the force quit: server alive true (cpu 0.0%)  | the app's processes left 5 | the agent's command true
+  92.4s 45 s after the force quit: server alive true (cpu 0.0%)  | the app's processes left 5 | the agent's command true
+ 107.4s 60 s after the force quit: server alive true (cpu 0.0%)  | the app's processes left 5 | the agent's command true
+ 122.5s 75 s after the force quit: server alive true (cpu 0.1%)  | the app's processes left 5 | the agent's command true
+ 137.5s 90 s after the force quit: server alive true (cpu 0.0%)  | the app's processes left 5 | the agent's command true
+ 152.6s 105 s after the force quit: server alive true (cpu 0.0%)  | the app's processes left 5 | the agent's command true
+ 167.6s 120 s after the force quit: server alive true (cpu 0.0%)  | the app's processes left 5 | the agent's command true
+ 167.6s RESULT (control): two minutes after a force quit during a command the app's server IS STILL RUNNING
+ 213.2s after the next launch: the new app runs false | the port is served by [ 'the OLD server' ] | old server alive true 
+ 213.2s lines of the new launch about the server: ["Startup failed: listen EADDRINUSE: address already in use 0.0.0.0:63951"]
+ 218.2s after the cleanup, processes of this probe still alive: 0
+ 218.2s all 1 checks passed
+
+=== B. the same force quit while a tested agent runs a command in an evaluation instance ===
+   0.6s mode instance | main 80435 | server 81347
+  17.7s PASS the agent's command runs in the instance 
+  75.7s 15 s after the force quit: server alive true (cpu 0.1%) | instance alive true | the app's processes left 11 | the agent's command true
+  90.7s 30 s after the force quit: server alive true (cpu 0.0%) | instance alive true | the app's processes left 11 | the agent's command true
+ 105.8s 45 s after the force quit: server alive true (cpu 0.3%) | instance alive true | the app's processes left 11 | the agent's command true
+ 120.8s 60 s after the force quit: server alive true (cpu 0.0%) | instance alive true | the app's processes left 11 | the agent's command true
+ 135.8s 75 s after the force quit: server alive true (cpu 0.0%) | instance alive true | the app's processes left 11 | the agent's command true
+ 150.8s 90 s after the force quit: server alive true (cpu 0.0%) | instance alive true | the app's processes left 11 | the agent's command true
+ 165.9s 105 s after the force quit: server alive true (cpu 0.1%) | instance alive true | the app's processes left 11 | the agent's command true
+ 180.9s 120 s after the force quit: server alive true (cpu 0.0%) | instance alive true | the app's processes left 11 | the agent's command true
+ 180.9s RESULT (instance): two minutes after a force quit during a command the app's server IS STILL RUNNING
+ 226.5s after the next launch: the new app runs false | the port is served by [ 'the OLD server' ] | old server alive true | instance alive true | its folder true
+ 226.5s lines of the new launch about the server: ["Startup failed: listen EADDRINUSE: address already in use 0.0.0.0:63951"]
+ 227.3s PASS once the leftover server is ended, the instance's server ends by itself 
+ 231.8s PASS after a start of the app that works, nothing of the instance is left {"folder":false,"pid":false}
+ 241.8s after the cleanup, processes of this probe still alive: 0
+ 241.8s all 3 checks passed
+
+=== C. first journey run: quit and force quit, each followed by isolated-app restart (which first ends the app's whole process group). The three FAILs are: two checks that wanted the script's exact words from the builder (fixed), and the force-quit survival measured in A and B ===
+   0.6s test app iso-63950-47fe main pid 54387 server pid 55335
+   0.6s PASS the test app is the build of this branch "~/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus"
+   0.6s the test app's key vault: {"vault":{"kind":"own","state":"READY"},"keyrings":[],"showTestKeys":false}
+  20.7s builder's answer: "Now I'll run the test script from the builder workspace with a 10-minute timeout:The tested agent completed its turn successfully and repeated the code as requested."
+  20.7s PASS the builder's first test turn ends without an error {"end":"TURN_COMPLETED","error":null}
+  20.7s PASS no approval, key or sign-in was asked for ["CONNECTED","AGENT_STATUS","AGENT_STREAM_SNAPSHOT","AGENT_INPUT_STATE","AGENT_COMMAND_ACK","TURN_STARTED","USER_MESSAGE","SYSTEM_INSTRUCTIONS_SUPPLIED","SEGMENT_START","TOOL_EXECUTION_STARTED","TOKEN_USAGE_UPDATED","TOOL_APPROVED","SEGMENT_END","TOOL_EXECUTION_SUCCEEDED","SEGMENT_CONTENT_BATCH","TURN_COMPLETED"]
+  20.7s FAIL a real Claude agent answered in the instance "Now I'll run the test script from the builder workspace with a 10-minute timeout:The tested agent completed its turn successfully and repeated the code as requested."
+  20.7s PASS after the builder's stop the instance process and its data folder are gone {"pid":false,"folder":false}
+  23.7s PASS the tested run's chat ID was recorded by the test {"markers":1,"chats":1}
+  26.8s PASS no file or folder of ~/.claude or the app's data is named after the tested chat []
+  30.2s PASS no file changed since the start holds the tested run's code: not ~/.claude, not the app's data folder []
+  41.2s PASS quit during a test: the tested agent's command runs in the instance 
+  85.0s PASS quit during a test: the app, its server and the instance's server are gone {"seconds":3.227,"instance":false,"server":false,"main":false}
+  90.1s quit during a test: processes of the app's tree still running 5 s later: 0 []
+  90.1s quit during a test: instance folders left before the next start: 0
+  95.1s test app iso-63950-47fe main pid 84249 server pid 85179
+  95.1s PASS quit during a test: after the next start no instance folder or process is left {"folder":false,"pid":false}
+ 108.3s PASS quit during a test: the interrupted tested run's chat and code are gone {"named":[],"holding":[]}
+ 109.6s PASS quit during a test: the same conversation goes on {"end":"TURN_COMPLETED","error":null,"text":"ready"}
+ 121.3s PASS force quit during a test: the tested agent's command runs in the instance 
+ 220.7s FAIL force quit during a test: the app, its server and the instance's server are gone {"seconds":60.11,"instance":true,"server":true,"main":false}
+ 225.8s force quit during a test: processes of the app's tree still running 5 s later: 8 ["~/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-web/electron-d","~/.local/bin/claude --output-format stream-json --verbose --input-format stream-json --mod","~/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-web/electron-d","/bin/zsh -c source ~/.claude/shell-snapshots/snapshot-zsh-rdgnpwnqyqiw.sh 2>/dev/null || t","~/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-web/electron-d","~/.local/bin/claude --output-format stream-json --verbose --input-format stream-json --mod","/bin/zsh -c source ~/.claude/shell-snapshots/snapshot-zsh-ufbujipkaxpo.sh 2>/dev/null || t","sleep 598"]
+ 225.8s force quit during a test: instance folders left before the next start: 1
+ 231.8s test app iso-63950-47fe main pid 13823 server pid 14733
+ 231.8s PASS force quit during a test: after the next start no instance folder or process is left {"folder":false,"pid":false}
+ 247.0s PASS force quit during a test: the interrupted tested run's chat and code are gone {"named":[],"holding":[]}
+ 247.9s PASS force quit during a test: the same conversation goes on {"end":"TURN_COMPLETED","error":null,"text":"ready"}
+ 261.4s FAIL after both, the conversation can test again {"end":"TURN_COMPLETED","text":"The tested agent completed its turn successfully and repeated the code as expected."}
+ 275.2s PASS at the end no tested chat or code is left anywhere searched {"named":[],"holding":[],"markers":4,"chats":4}
+ 277.2s Claude temporary folders named after the tested chats: 4
+ 277.2s app log lines of the area: []
+ 277.2s 3 check(s) failed, 17 passed | test folder /private/tmp/api927/journey-l1hu88

@@ -1,0 +1,36 @@
+Case: API-16 an instance in which nothing happens is removed after 60 minutes (real clock)
+Command: env -i PATH HOME TMPDIR USER LOGNAME LANG node probes/api-e2e/idle.mjs
+Commit: bc1bc37d51 (source as 6d5ade92b9; uncommitted: this round's tests and ticket files)
+Environment: macOS 25.6.0 arm64, built server, scripted model, invented key; other runs alongside
+Date: 2026-12-30 01:19:13 CET
+---
+   7.6s PASS one conversation has an old and a new instance 
+ 307.6s there now: old true | new true
+ 607.6s there now: old true | new true
+ 907.6s there now: old true | new true
+1207.6s there now: old true | new true
+1507.6s there now: old true | new true
+1807.6s there now: old true | new true
+1807.8s PASS after 30 minutes the tested agent in the new instance answers {"end":"TURN_COMPLETED","error":null}
+2107.8s there now: old true | new true
+2407.8s there now: old true | new true
+2707.8s there now: old true | new true
+3007.8s there now: old true | new true
+3307.9s there now: old true | new true
+3545.4s there now: old true | new true
+3545.4s PASS at 59 minutes both instances are still there 
+3663.6s PASS the instance nothing happened in is removed shortly after 60 minutes {"minutesAfterReady":"60.97"}
+3663.6s PASS the one that was used is still there 
+3963.6s there now: old false | new true
+4263.6s there now: old false | new true
+4563.6s there now: old false | new true
+4863.6s there now: old false | new true
+5163.6s there now: old false | new true
+5347.8s there now: old false | new true
+5347.8s PASS 59 minutes after its last use the used instance is still there {"minutesAfterReady":"89.0"}
+5464.0s PASS it is removed shortly after 60 minutes without use {"minutesAfterUse":"60.94"}
+5466.0s PASS the conversation goes on, and is told the removed instance is not there "Error: Error executing tool 'stop_evaluation_instance' (ID: c1798589785722): Error: EVALUATION_INSTANCE_NOT_FOUND: There is no evaluation instance 'ei_a99b6afb9e' that you started. It may already be removed."
+5469.2s PASS it can start a new one 
+5471.2s PASS and stop it 
+5471.2s node log lines of the area: ["App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-server-ts","Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-server-ts/logging_config.ini","APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-server-ts","Using Prisma engine overrides from bundled: /Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=li","Successfully registered tool definition: 'start_evaluation_i
+5471.3s all 10 checks passed | test folder /private/tmp/api927/idle-ye7KbB

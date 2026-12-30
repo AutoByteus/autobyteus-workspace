@@ -1,0 +1,69 @@
+
+> autobyteus-workspace@ check:module-cycles /private/tmp/dlv927/wt-merged
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 04aee530c85ad1fbf1db13e89934d1ba7c6dd227
+base:      04aee530c85ad1fbf1db13e89934d1ba7c6dd227
+candidate: 4c24a39cccaf647127f1b3ea0381419894654b6f (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4831 source files in 17 scopes (base), 4846 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 13; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 50; depth 1 4/4/1; depth 2 4/4/1; depth 3 4/4/1
+  autobyteus-application-sdk-contracts/src: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2275 -> 2290; depth 1 87/708/61 -> 88/718/61; depth 2 318/2088/105 -> 320/2101/105; depth 3 374/2516/122 -> 376/2530/122
+  autobyteus-team-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 484; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1745; depth 1 21/73/11; depth 2 171/1009/70; depth 3 218/1281/79
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-server-ts/src: enlarged or merged, 81 members; prior groups [80]; members that were in no cyclic group: evaluation-instances
+    new edge inside the group: agent-tools -> evaluation-instances  T/V/D 0/2/0  autobyteus-server-ts/src/agent-tools/evaluation-instances/evaluation-instance-tool-contract.ts:2 -> autobyteus-server-ts/src/evaluation-instances/evaluation-instance-calls.ts (V)
+    new edge inside the group: compositions -> evaluation-instances  T/V/D 0/4/0  autobyteus-server-ts/src/compositions/evaluation-instance-composition.ts:7 -> autobyteus-server-ts/src/evaluation-instances/evaluation-instance-caller.ts (V)
+    new edge inside the group: evaluation-instances -> agent-collaboration  T/V/D 2/0/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-caller.ts:1 -> autobyteus-server-ts/src/agent-collaboration/execution/domain/root-execution-identity.ts (T)
+    new edge inside the group: evaluation-instances -> agent-memory  T/V/D 0/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-run-records.ts:3 -> autobyteus-server-ts/src/agent-memory/store/agent-memory-layout.ts (V)
+    new edge inside the group: evaluation-instances -> private-network  T/V/D 0/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-model-access.ts:11 -> autobyteus-server-ts/src/private-network/node-visibility.ts (V)
+    new edge inside the group: evaluation-instances -> runtime-management  T/V/D 1/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-model-access.ts:5 -> autobyteus-server-ts/src/runtime-management/runtime-kind-enum.ts (V)
+    new edge inside the group: evaluation-instances -> secret-management  T/V/D 1/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-model-access.ts:8 -> autobyteus-server-ts/src/secret-management/catalog/provider-credential-catalog.ts (V)
+    new edge inside the group: evaluation-instances -> services  T/V/D 0/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-model-access.ts:9 -> autobyteus-server-ts/src/services/server-setting-secret-names.ts (V)
+    new edge inside the group: evaluation-instances -> update-notifications  T/V/D 0/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-model-access.ts:10 -> autobyteus-server-ts/src/update-notifications/domain/settings.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 249 members; prior groups [247]; members that were in no cyclic group: agent-tools/evaluation-instances, evaluation-instances
+    new edge inside the group: agent-tools/evaluation-instances -> evaluation-instances  T/V/D 0/2/0  autobyteus-server-ts/src/agent-tools/evaluation-instances/evaluation-instance-tool-contract.ts:2 -> autobyteus-server-ts/src/evaluation-instances/evaluation-instance-calls.ts (V)
+    new edge inside the group: agent-tools/mcp -> agent-tools/evaluation-instances  T/V/D 0/1/0  autobyteus-server-ts/src/agent-tools/mcp/providers/evaluation-instance-tools-mcp-adapter-provider.ts:1 -> autobyteus-server-ts/src/agent-tools/evaluation-instances/evaluation-instance-tool-contract.ts (V)
+    new edge inside the group: compositions -> evaluation-instances  T/V/D 0/4/0  autobyteus-server-ts/src/compositions/evaluation-instance-composition.ts:7 -> autobyteus-server-ts/src/evaluation-instances/evaluation-instance-caller.ts (V)
+    new edge inside the group: evaluation-instances -> agent-collaboration/execution  T/V/D 2/0/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-caller.ts:1 -> autobyteus-server-ts/src/agent-collaboration/execution/domain/root-execution-identity.ts (T)
+    new edge inside the group: evaluation-instances -> agent-memory/store  T/V/D 0/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-run-records.ts:3 -> autobyteus-server-ts/src/agent-memory/store/agent-memory-layout.ts (V)
+    new edge inside the group: evaluation-instances -> private-network  T/V/D 0/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-model-access.ts:11 -> autobyteus-server-ts/src/private-network/node-visibility.ts (V)
+    new edge inside the group: evaluation-instances -> runtime-management  T/V/D 0/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-model-access.ts:5 -> autobyteus-server-ts/src/runtime-management/runtime-kind-enum.ts (V)
+    new edge inside the group: evaluation-instances -> services  T/V/D 0/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-model-access.ts:9 -> autobyteus-server-ts/src/services/server-setting-secret-names.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 281 members; prior groups [279]; members that were in no cyclic group: agent-tools/evaluation-instances, evaluation-instances
+    new edge inside the group: agent-tools/evaluation-instances -> evaluation-instances  T/V/D 0/2/0  autobyteus-server-ts/src/agent-tools/evaluation-instances/evaluation-instance-tool-contract.ts:2 -> autobyteus-server-ts/src/evaluation-instances/evaluation-instance-calls.ts (V)
+    new edge inside the group: agent-tools/mcp/providers -> agent-tools/evaluation-instances  T/V/D 0/1/0  autobyteus-server-ts/src/agent-tools/mcp/providers/evaluation-instance-tools-mcp-adapter-provider.ts:1 -> autobyteus-server-ts/src/agent-tools/evaluation-instances/evaluation-instance-tool-contract.ts (V)
+    new edge inside the group: compositions -> evaluation-instances  T/V/D 0/4/0  autobyteus-server-ts/src/compositions/evaluation-instance-composition.ts:7 -> autobyteus-server-ts/src/evaluation-instances/evaluation-instance-caller.ts (V)
+    new edge inside the group: compositions -> llm-management/llm-providers/stores  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/evaluation-instance-composition.ts:13 -> autobyteus-server-ts/src/llm-management/llm-providers/stores/custom-llm-provider-store.ts (V)
+    new edge inside the group: evaluation-instances -> agent-collaboration/execution/domain  T/V/D 2/0/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-caller.ts:1 -> autobyteus-server-ts/src/agent-collaboration/execution/domain/root-execution-identity.ts (T)
+    new edge inside the group: evaluation-instances -> agent-memory/store  T/V/D 0/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-run-records.ts:3 -> autobyteus-server-ts/src/agent-memory/store/agent-memory-layout.ts (V)
+    new edge inside the group: evaluation-instances -> private-network  T/V/D 0/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-model-access.ts:11 -> autobyteus-server-ts/src/private-network/node-visibility.ts (V)
+    new edge inside the group: evaluation-instances -> runtime-management  T/V/D 0/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-model-access.ts:5 -> autobyteus-server-ts/src/runtime-management/runtime-kind-enum.ts (V)
+    new edge inside the group: evaluation-instances -> services  T/V/D 0/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-model-access.ts:9 -> autobyteus-server-ts/src/services/server-setting-secret-names.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status

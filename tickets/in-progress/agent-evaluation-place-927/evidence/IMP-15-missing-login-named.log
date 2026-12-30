@@ -1,0 +1,8 @@
+Check: IMP-15
+Command: first run of probes/implementation/built-app.mjs: the test app's server had no USER, so claude had no sign-in
+Commit: 6d5ade92b9 (dirty: 2 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-29 22:14:47 CET
+Full log: /private/tmp/927-groups.FzGZwk/imp15.log
+---
+   3.9s FAIL claude_agent_sdk (haiku): a run in the instance answers without asking {"end":"TURN_FAILED","text":"","error":"{\"turn_id\":\"echo_8f8bf1ad46b34fceba28273656d0bff2:turn:a37a96d5-4f4f-4aa6-83e7-97d2c1298152\",\"code\":\"RUNTIME_NOT_SIGNED_IN\",\"message\":\"Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.\",\"error_kind\":null,\"runtime_kind\":\"claude_agent_sdk\",\"llm_model_identifier\":\"haiku\",\"occurred_at\":\"2026-12-29T20:55:02.828Z\"}"}

@@ -1,0 +1,9 @@
+Check: IMP-27
+Command: vitest run on the server folders of the others group (env -i, 2 workers)
+Commit: 556e7b04d2 (dirty: 0 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-30 05:57:22 CET
+Full log: /private/tmp/927-ir3.Y3K0cD/others-054646.log
+---
+ Test Files  38 passed (38)
+      Tests  186 passed (186)

@@ -388,6 +388,13 @@ switched runtime, it gets the result and is stopped after its turn
 passes its run (`session.sender.senderRunId`). An AutoByteus agent runs on no account.
 Its work journal line is `Switch agent runtime account: <runtime> to <email, or account ID>`.
 
+## Evaluation Instance Tools
+
+`start_evaluation_instance` and `stop_evaluation_instance` (`src/agent-tools/evaluation-instances/`, registered by the unit
+`evaluation_instances`) start and remove a temporary second server for testing agents (autobyteus-927). They are opt-in and need no
+member context; both entry forms call one contract. Without the Studio they answer that evaluation instances are not available. See
+[Evaluation Instances](./evaluation_instances.md).
+
 ## Server-Hosted Agent Tools MCP Server
 
 `src/agent-tools/mcp` provides the AutoByteus Agent Tools MCP Server, a
@@ -418,7 +425,7 @@ the new listener. `tools/list` returns only tools enabled for that run-session,
 and `tools/call` rejects unknown or unconfigured tools before executor dispatch.
 The default adapter catalog supports
 `send_message_to`, `get_handoff_rules`, browser, media, task-delegation, `publish_artifacts`,
-`list_available_agents`, `list_peer_nodes`, `list_available_agent_runtimes`, `switch_agent_runtime_account` and model-routing (`propose_runtime_and_model`, the Model Router agent's; see [Model Routing](model_routing.md)) tool families by delegating to their existing family manifests/services instead
+`list_available_agents`, `list_peer_nodes`, `list_available_agent_runtimes`, `switch_agent_runtime_account`, the evaluation instance tools and model-routing (`propose_runtime_and_model`, the Model Router agent's; see [Model Routing](model_routing.md)) tool families by delegating to their existing family manifests/services instead
 of runtime-specific handlers. Configured MCP-origin tools delegate through the
 registry-created tool and existing MCP proxy path, preserving registered names
 such as prefixed `db_query` at the provider boundary while the proxy owns the

@@ -1,0 +1,32 @@
+Check: IMP-16
+Command: unused declarations and sizes of changed source files
+Commit: 6d5ade92b9 (dirty: 2 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-29 22:14:59 CET
+Full log: /private/tmp/927-groups.FzGZwk/imp16.log
+---
+== tsc -p tsconfig.build.json --noEmit --noUnusedLocals --noUnusedParameters --rootDir .. (findings in changed files) ==
+none
+findings in other files: 42
+== non-empty lines of changed source files (+added lines) ==
+500 +4 src/compositions/build-studio-server.ts
+240 +263 src/evaluation-instances/evaluation-instances.ts
+175 +7 src/startup/agent-tool-loader.ts
+147 +162 src/evaluation-instances/evaluation-instance-model-access.ts
+118 +131 src/evaluation-instances/vendor-chat-removal.ts
+111 +6 src/shutdown/server-process-shutdown.ts
+111 +128 src/evaluation-instances/evaluation-instance-process.ts
+91 +105 src/evaluation-instances/evaluation-instance-contents.ts
+77 +89 src/evaluation-instances/evaluation-instance-client.ts
+76 +92 src/evaluation-instances/evaluation-instance-folder.ts
+70 +76 src/evaluation-instances/evaluation-instance-run-records.ts
+70 +72 src/compositions/evaluation-instance-composition.ts
+67 +77 src/agent-tools/evaluation-instances/evaluation-instance-tool-contract.ts
+51 +61 src/agent-tools/evaluation-instances/evaluation-instance-tools.ts
+51 +58 src/evaluation-instances/evaluation-instance-calls.ts
+40 +42 src/agent-tools/mcp/providers/evaluation-instance-tools-mcp-adapter-provider.ts
+37 +2 src/agent-tools/mcp/providers/default-agent-tool-mcp-adapter-providers.ts
+26 +30 src/evaluation-instances/evaluation-instance-caller.ts
+22 +2 src/agent-work-journal/rendering/platform/platform-tool-converters.ts
+13 +17 src/agent-work-journal/rendering/platform/evaluation-instance-tool-converters.ts
+8 +9 src/agent-tools/evaluation-instances/register-evaluation-instance-tools.ts

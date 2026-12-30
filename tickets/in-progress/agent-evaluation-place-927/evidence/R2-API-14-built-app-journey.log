@@ -1,0 +1,35 @@
+Case: API-14, API-15 quit (round 2)
+Command: env -i ... node probes/api-e2e/journey.mjs <isolated-app start result> <isolated-app wrapper>
+Commit: 812f7801fa (source as 556e7b04d2; uncommitted: round 2 DUR-01 case, probes and ticket files)
+Environment: macOS 25.6.0 arm64; desktop app of this branch from source 556e7b04d2 (personal flavor, unsigned local build), isolated-app start --from-worktree; real Claude sign-in (2.1.358, haiku); load 75-96 on 10 cores
+Date: 2026-12-30 06:41:57 CET
+---
+   0.7s test app iso-55228-8687 main pid 97348 server pid 98359
+   0.7s PASS the test app is the build of this branch "~/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus"
+   0.7s the test app's key vault: {"vault":{"kind":"own","state":"READY"},"keyrings":[],"showTestKeys":false}
+  22.3s builder's answer: "I'll test the agent package following your steps.Now I'll run the test script with the values from the evaluation instance:Now I'll stop the evaluation instance:The script printed that the tested agent completed its turn and successfully repeated the code."
+  22.3s PASS the builder's first test turn ends without an error {"end":"TURN_COMPLETED","error":null}
+  22.3s PASS no approval, key or sign-in was asked for ["CONNECTED","AGENT_STATUS","AGENT_STREAM_SNAPSHOT","AGENT_INPUT_STATE","AGENT_COMMAND_ACK","TURN_STARTED","USER_MESSAGE","SYSTEM_INSTRUCTIONS_SUPPLIED","SEGMENT_START","SEGMENT_CONTENT_BATCH","SEGMENT_END","TOOL_EXECUTION_STARTED","TOKEN_USAGE_UPDATED","TOOL_APPROVED","TOOL_EXECUTION_SUCCEEDED","TURN_COMPLETED"]
+  22.3s PASS a real Claude agent answered in the instance with the code ["true"]
+  22.3s PASS after the builder's stop the instance process and its data folder are gone {"pid":false,"folder":false}
+  25.3s PASS the tested run's chat ID was recorded by the test {"markers":1,"chats":1}
+  25.5s PASS after the builder's stop: none of the instance's processes runs and none names its folder {"seen":"AutoByteus×2, schema-engine-darwin-arm64×1, claude×2, <defunct>×2, git×1","left":""}
+  29.9s PASS after the builder's stop: every tested chat is still in ~/.claude with its code {"chats":1,"markers":1,"lost":[]}
+  30.0s PASS after the builder's stop: the app's own data folder holds nothing of the tested chats []
+  43.3s PASS quit during a test: the tested agent's command runs in the instance 
+  43.4s quit during a test: the instance's processes: 4 - AutoByteus×1, claude×1, zsh×1, sleep×1
+ 105.0s PASS quit during a test: the app, its server and the instance's server are gone {"seconds":0.804,"instance":false,"server":false,"main":false}
+ 110.1s quit during a test: processes of the app's tree still running 5 s later: 0 []
+ 110.1s quit during a test: instance folders left before the next start: 0
+ 122.6s test app iso-55228-8687 main pid 35071 server pid 35994
+ 122.6s PASS quit during a test: after the next start no instance folder or process is left {"folder":false,"pid":false}
+ 127.8s PASS quit during a test: after the next start: none of the instance's processes runs and none names its folder {"seen":"AutoByteus×1, claude×1, zsh×1, sleep×1","left":""}
+ 135.2s PASS quit during a test: after the next start: every tested chat is still in ~/.claude with its code {"chats":2,"markers":2,"lost":[]}
+ 135.3s PASS quit during a test: after the next start: the app's own data folder holds nothing of the tested chats []
+ 136.3s PASS quit during a test: the same conversation goes on {"end":"TURN_COMPLETED","error":null,"text":"ready"}
+ 150.9s PASS afterwards the conversation can test again {"end":"TURN_COMPLETED","results":["true","true"]}
+ 165.6s PASS at the end: every tested chat is still in ~/.claude with its code {"chats":3,"markers":3,"lost":[]}
+ 165.7s PASS at the end: the app's own data folder holds nothing of the tested chats []
+ 167.7s Claude temporary folders named after the tested chats: 3
+ 167.7s app log lines of the area: []
+ 167.7s all 19 checks passed | test folder /private/tmp/api927/journey-XQaWl3

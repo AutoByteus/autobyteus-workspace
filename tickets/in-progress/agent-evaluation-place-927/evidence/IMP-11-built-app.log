@@ -1,0 +1,50 @@
+Check: IMP-11
+Command: pnpm --silent isolated-app start --from-worktree (app built from ccc818a459 sources, without the type gate step; env -i with HOME USER LOGNAME SHELL PATH TMPDIR LANG); node probes/implementation/built-app.mjs <start result> <repo> --vendors=claude_agent_sdk,codex_app_server,antigravity_cli,grok_build
+Commit: 6d5ade92b9 (dirty: 2 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-29 22:12:04 CET
+Full log: /private/tmp/927-groups.FzGZwk/built-app-215855.log
+---
+   0.0s instance fields of isolated-app: instanceId, pid, executablePath, backendUrl, graphqlUrl, controlEndpoint, controlPort, serverPort, dataRoot, ownsDataRoot, keepDataRoot, testUpdateFeedUrl, databaseUrl, logPath
+   0.5s test app: main pid 72840 server pid 73750 address http://127.0.0.1:58822
+   0.5s the test app's own agents before the probe: 1
+   2.9s start took 2.2 s; answer {"instanceId":"ei_39d889c144","address":"http://127.0.0.1:58878","credentialFile":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-evaluation-srv_lp1zJxpXa41tDSmWGnEDm-u6ZMRQrp3S-ei_39d889c144/credential","nodeJsProgram":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-evaluation-srv_lp1zJxpXa41tDSmWGnEDm-u6ZMRQrp3S-ei_39d889c144/node","memoryFolder":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-evaluation-srv_lp1zJxpXa41tDSmWGnEDm-u6ZMRQrp3S-ei_39d889c144/server-data/memory","agents":[{"id":"echo","name":"Echo"}],"keysNotCopied":[{"key":"Fake B","reason":"Model discovery failed with status 401."}]}
+   2.9s PASS start from the built app answers with the tested agent 
+   2.9s PASS the refused key is named, without the key [{"key":"Fake B","reason":"Model discovery failed with status 401."}]
+   2.9s instance program: /Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus /Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/dist/app.js
+   2.9s PASS the instance is the app's own program run as Node 
+   3.2s PASS nodeJsProgram runs a script 
+   3.2s PASS no model key and no parent credential in the instance's command or environment 
+   3.6s claude_agent_sdk models in the instance: claude-fable-5 claude-fable-5-1 fable claude-haiku-4-5-20251001 haiku claude-opus-4-6 claude-opus-4-7 claude-opus-4-8 claude-opus-5 claude-opus-5-5 opus claude-sonnet-5 claude-sonnet-5-5 sonnet | chosen claude-haiku-4-5-20251001
+   7.1s PASS claude_agent_sdk (claude-haiku-4-5-20251001): the app itself answers (control) {"end":"TURN_COMPLETED","text":"ready","error":null}
+   7.1s PASS claude_agent_sdk (claude-haiku-4-5-20251001): a run in the instance answers without asking {"end":"TURN_COMPLETED","text":"Ready.","error":null}
+   7.4s codex_app_server models in the instance: gpt-5.6-luna gpt-6-astra gpt-6-luna gpt-6-sol gpt-6.1-terra gpt-6.1-sol gpt-6.2-astra gpt-6.2-sol gpt-6.3-astra | chosen gpt-5.6-luna
+  12.4s PASS codex_app_server (gpt-5.6-luna): the app itself answers (control) {"end":"TURN_COMPLETED","text":"ready","error":null}
+  12.4s PASS codex_app_server (gpt-5.6-luna): a run in the instance answers without asking {"end":"TURN_COMPLETED","text":"ready","error":null}
+  16.9s antigravity_cli models in the instance: gemini-4-carbon-high gemini-4-carbon-low gemini-4-carbon-medium gemini-helium-high gemini-helium-low gemini-helium-medium gemini-helium-xhigh gemini-4-hydrogen-high gemini-4-hydrogen-low gemini-4-hydrogen-medium gemini-4-hydrogen-xhigh gemini-4-neon-high gemini-4-neon-low gemini-4-neon-medium gemini-4-neon-xhigh gemini-pro-orchestrator gemini-pro-orchestrator-neon claude-opus-5-5-high claude-opus-5-5-low claude-opus-5-5-medium claude-sonnet-5-5-high claude-sonnet-5-5-low claude-sonnet-5-5-medium | chosen gemini-4-carbon-high
+  34.1s PASS antigravity_cli (gemini-4-carbon-high): the app itself answers (control) {"end":"TURN_COMPLETED","text":"ready","error":null}
+  34.1s PASS antigravity_cli (gemini-4-carbon-high): a run in the instance answers without asking {"end":"TURN_COMPLETED","text":"ready","error":null}
+  38.1s grok_build models in the instance: composer-2.5 grok-4.5 grok-4.6 grok-4.7 | chosen composer-2.5
+  49.7s PASS grok_build (composer-2.5): the app itself answers (control) {"end":"TURN_COMPLETED","text":"The user is asking me to reply with the single word \"ready.\"","error":null}
+  49.7s PASS grok_build (composer-2.5): a run in the instance answers without asking {"end":"TURN_COMPLETED","text":"The user is asking me to reply with the single word \"ready.\"","error":null}
+  56.4s claude_agent_sdk keeps this chat in the home folders: 2 ["~/.claude/projects/-private-tmp-927b-absSGP-ws-7gX5ka/<id>.jsonl","~/.claude/session-env/<id>"]
+  59.7s codex_app_server keeps this chat in the home folders: 3 ["~/.codex/thread-writer-locks/<id>.lock","~/.codex/shell_snapshots/<id>.1798577946029620000.sh","~/.codex/sessions/2026/12/29/rollout-2026-12-29T21-59-06-<id>.jsonl"]
+  62.3s antigravity_cli keeps this chat in the home folders: 5 ["~/.gemini/antigravity-cli/presence/<id>.lock","~/.gemini/antigravity-cli/conversations/<id>.db-wal","~/.gemini/antigravity-cli/conversations/<id>.db-shm","~/.gemini/antigravity-cli/conversations/<id>.db","~/.gemini/antigravity-cli/brain/<id>"]
+  65.0s grok_build keeps this chat in the home folders: 5 ["~/.grok/agent-host/projects/private-tmp-927b-absSGP-ws-S7Ftz0/agent-transcripts/<id>","~/.grok/agent-host/projects/private-tmp-927b-absSGP-ws-S7Ftz0/agent-transcripts/<id>/<id>.jsonl","~/.grok/agent-host/sessions/<id>","~/.grok/agent-host/session-writers/<id>.lock","~/.grok/agent-host/session-leases/<id>.lock"]
+  72.7s PASS stop answers {stopped:true}; process and folder are gone {"result":"{\"stopped\":true}","seconds":7.655}
+  75.3s PASS claude_agent_sdk: nothing of its test chat is left in the home folders []
+  78.0s PASS codex_app_server: nothing of its test chat is left in the home folders []
+  80.7s PASS antigravity_cli: nothing of its test chat is left in the home folders []
+  83.4s PASS grok_build: nothing of its test chat is left in the home folders []
+  86.6s PASS quitting the app removes its instance {"seconds":0.202,"pidAlive":false,"folder":false}
+  88.8s app and server gone after the quit: true after 2.421 s
+  93.1s test app: main pid 77998 server pid 78918 address http://127.0.0.1:58822
+  97.1s PASS after the app is killed its server ends by itself {"seconds":0.405}
+  97.1s PASS and the instance with it {"seconds":0.405,"folderLeft":true}
+ 103.2s test app: main pid 80162 server pid 81071 address http://127.0.0.1:58822
+ 103.2s PASS after the next start nothing of that instance is left 
+ 107.3s PASS after a crash of both the instance's server ends by itself {"seconds":0.202}
+ 107.3s PASS its folder is left 
+ 111.7s test app: main pid 82341 server pid 83263 address http://127.0.0.1:58822
+ 111.7s PASS the next start of the app deletes the left folder 
+ 111.7s all checks passed | test folder /private/tmp/927b-absSGP
