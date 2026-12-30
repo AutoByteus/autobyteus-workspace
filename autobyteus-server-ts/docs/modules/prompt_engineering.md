@@ -69,6 +69,9 @@ continued conversation is then told depends on the runtime:
 | DeepSeek Harness | The instructions it began with and then the current ones |
 
 This covers everything composed here, including the episodic catalog path and semantic memory folders.
+The catalog is updated asynchronously. The composer checks whether the file
+exists when it builds the instructions. If the file appears later, that does
+not change instructions already sent to a runtime.
 
 The shared logical order is Agent Identity, optional Team Instruction, the
 collaboration sections for the agent's role, optional Project, optional Episodic
