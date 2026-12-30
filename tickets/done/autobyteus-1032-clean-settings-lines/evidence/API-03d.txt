@@ -1,0 +1,7 @@
+API-03d | 30fefe22f8 | Wed Dec 30 05:18:15 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/e2e-helpers tests/unit/secret-management/others tests/unit/setup/outside-request-guard.test.ts tests/unit/setup/test-environment-isolation.test.ts tests/unit/test-setup/test-environment-isolation.test.ts --no-watch && pnpm test:native-input-history
+ Test Files  19 passed (19)
+      Tests  100 passed (100)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+exit 0

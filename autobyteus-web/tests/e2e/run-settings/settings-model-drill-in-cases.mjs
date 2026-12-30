@@ -44,10 +44,9 @@ async function checkList(list, menuBox) {
     const id = (await row.getAttribute('data-test')).slice('chat-model-option-'.length)
     const name = id.toUpperCase() // scripted Codex displayName
     const text = await label.innerText()
-    assert(text.startsWith(name))
+    assert.equal(text, name)
     assert((await row.getAttribute('title')).includes(text))
-    // The node appends default reasoning metadata, which may ellipsize. Measure the actual
-    // display name, not the width of the containing span or the optional metadata.
+    // Measure the name itself, not the containing span.
     const { rect, visible } = await label.evaluate((el, length) => {
       const range = document.createRange()
       range.setStart(el.firstChild, 0)
