@@ -10,6 +10,7 @@ The latest `design-review-report.md` is authoritative; this file records each ro
 | ARCH-REV-002 | 2 / SR-002 | SR-001, SR-002 | Fail | Fail (`Design Impact`) | 9.8; 8 | AR-001, AR-002, AR-004 to AR-008 resolved; AR-003 open |
 | ARCH-REV-003 | 3 / SR-003 | SR-001 to SR-003 | Fail | Pass | 10; 10 | AR-003 resolved |
 | ARCH-REV-004 | 4 / SR-004 | SR-001 to SR-004 | Pass | Pass | 9.9; 9.5 | AR-009, AR-010 (`Low`) |
+| ARCH-REV-005 | 5 / SR-007 | SR-001 to SR-008 | Pass | Pass | 10; 10 | AR-009, AR-010 resolved |
 
 ## Revision Entries
 
@@ -103,3 +104,26 @@ None were open.
 - Score change and the resolved or new findings behind it: category 7 from 10 to 9.5 (AR-010), category 11 from 10 to 9.5 (AR-009)
 - Recommended recipient: `/implementation_engineer`, then a notice to `/solution_designer`
 - Remaining risks or uncertainty: the address list ages; the website's answer time on a home connection in China, a real sleep on a Windows PC and the way from the website's host to our server are not measured
+
+### ARCH-REV-005 — The mirror's address is www.niuzhirui.tech
+
+- Canonical design review report: `design-review-report.md` in this folder
+- Review round and trigger: 5, SR-007 (DEC-008), limited to that change. SR-005, SR-006 and SR-008 are evidence and release decisions and leave the design as it was
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-handoff.md`; none
+- Relevant solution revision IDs: `SR-001` to `SR-008`
+- Prior authoritative decision: `Pass`
+- Current authoritative decision: `Pass`
+- What changed in the review result: the new name, the one permitted change to the bare domain's site file, the load order, certificate and removal were checked against the real server and hold
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-009 | Open (`Low`) | Resolved | Implementation | `releaseFiles.ts`: a question or race the PC slept through leads to a new question before the mirror is touched |
+| AR-010 | Open (`Low`) | Resolved | Implementation | `download-mirror.ts` reads the setting once and offers `baseUrl` |
+
+- New or remaining finding IDs: none
+- Material classification changes: none (`Medium`, `High`)
+- Score change and the resolved or new findings behind it: categories 7 and 11 from 9.5 to 10 (AR-010, AR-009)
+- Recommended recipient: `/implementation_engineer`, then a notice to `/solution_designer`
+- Remaining risks or uncertainty: the domain is in an account the user can't open; the checks on the real server (DEC-006) are still open

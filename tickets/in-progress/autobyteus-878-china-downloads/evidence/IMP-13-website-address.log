@@ -1,0 +1,378 @@
+IMP-13 website: download tests, typecheck, build, built download tests
+commit: 21168c4 (website, codex/china-downloads); run on its staged tree before the commit, same tree hash
+environment: macOS 26.7.5, node v22.23.1, yarn 1.22.22
+date: 2026-12-30 15:35:59 +0100; tree: ff7e79577baf22d13abfec108e4abfc9a9a673a4; 15:35  up 4 days, 21:19, 8 users, load averages: 30.86 30.47 31.09
+===== env -u DATABASE_URL yarn vitest run tests/server/downloads
+yarn run v1.22.22
+$ /Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/china-downloads/node_modules/.bin/vitest run tests/server/downloads
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/china-downloads
+
+
+ Test Files  4 passed (4)
+      Tests  61 passed (61)
+   Start at  15:36:00
+   Duration  303ms (transform 232ms, setup 164ms, import 251ms, tests 77ms, environment 0ms)
+
+Done in 0.98s.
+== exit 0
+===== yarn typecheck
+yarn run v1.22.22
+$ nuxt typecheck && vue-tsc --noEmit -p tsconfig.tests.json
+Done in 9.52s.
+== exit 0
+===== env -u DATABASE_URL yarn build
+yarn run v1.22.22
+$ nuxt build
+Building Nuxt for production...
+● Loading Nuxt config
+● Nuxt 4.6.4 (with Nitro 2.13.6, Vite 8.3.6 and Vue 3.5.45)
+● Setting up modules
+● Preparing app
+● Nitro preset: node-server
+● Generating types
+● Bundling client
+
+ WARN  Browserslist: browsers data (caniuse-lite) is 23 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+ℹ Building client...
+ℹ vite v8.3.6 building client environment for production...
+transforming...
+✓ 432 modules transformed.
+rendering chunks...
+computing gzip size...
+ℹ node_modules/.cache/nuxt/.nuxt/dist/client/manifest.json                           10.27 kB │ gzip:  1.64 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/admin.DTUoI3hc.css                 0.04 kB │ gzip:  0.06 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/landing.BkH0uABG.css               0.18 kB │ gzip:  0.16 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/preview.sng-s_Cr.css               0.19 kB │ gzip:  0.15 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/BlogArticleMeta.DNuY_w7A.css       0.24 kB │ gzip:  0.17 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/BlogPageShell.DET3G9vq.css         0.35 kB │ gzip:  0.24 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/ProblemList.Hw_FYD9F.css           0.39 kB │ gzip:  0.25 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/admin-buttons.DCAQ07HZ.css         0.62 kB │ gzip:  0.33 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/_id_.BSLK40FR.css                  0.67 kB │ gzip:  0.34 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/ArticleImportPanel.BBJc17FP.css    0.76 kB │ gzip:  0.34 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/blog.BU2TcqW7.css                  1.10 kB │ gzip:  0.45 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/Header.1p2fenpM.css                2.18 kB │ gzip:  0.80 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/BlogArticle.eCcdLr57.css           3.69 kB │ gzip:  1.02 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/apps.DaFuxoW6.css                  6.59 kB │ gzip:  1.78 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/flow-drawing.DPdj9oHX.css          7.21 kB │ gzip:  1.90 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/entry.D3oUk7TV.css                19.33 kB │ gzip:  4.68 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/pages.5J_a33_u.css                27.35 kB │ gzip:  6.38 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/B0AJ7V4t.js                        0.02 kB │ gzip:  0.04 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/LRlA-dk7.js                        0.08 kB │ gzip:  0.09 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/BvIEsuNs.js                        0.16 kB │ gzip:  0.15 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/CoeflFsU.js                        0.19 kB │ gzip:  0.14 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/C4DTmWkz.js                        0.35 kB │ gzip:  0.25 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/CQvoWNMF.js                        0.37 kB │ gzip:  0.27 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/D2ol5vi2.js                        0.46 kB │ gzip:  0.32 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/DSqSd4-y.js                        0.51 kB │ gzip:  0.29 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/RIVGGRtJ.js                        0.52 kB │ gzip:  0.33 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/DTQ3Mjx1.js                        0.57 kB │ gzip:  0.37 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/JdL-tbwU.js                        0.61 kB │ gzip:  0.40 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/CvWlhn9v.js                        0.95 kB │ gzip:  0.50 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/BVP40nX2.js                        0.97 kB │ gzip:  0.58 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/DT_6byT6.js                        1.36 kB │ gzip:  0.79 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/BLwxgGAp.js                        1.38 kB │ gzip:  0.63 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/hebnatlq.js                        1.50 kB │ gzip:  0.80 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/CZTovWq0.js                        2.16 kB │ gzip:  1.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/BESz8xIN.js                        2.29 kB │ gzip:  1.23 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/BJrLWsOx.js                        2.40 kB │ gzip:  1.17 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/B_h1GC2e.js                        2.52 kB │ gzip:  1.25 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/BOlN4j_p.js                        3.61 kB │ gzip:  1.78 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/DVIyRWQB.js                        4.18 kB │ gzip:  2.04 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/CQxlGr_Y.js                        4.57 kB │ gzip:  1.98 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/BAftXJvO.js                        4.95 kB │ gzip:  2.24 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/CYAo5bj3.js                        5.00 kB │ gzip:  2.03 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/CnNb-jUS.js                        5.99 kB │ gzip:  2.64 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/BiwTkkvk.js                        6.88 kB │ gzip:  2.75 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/Cn7GK8an.js                        9.27 kB │ gzip:  3.75 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/CfMQBU7x.js                        9.69 kB │ gzip:  3.90 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/B7BGVPq9.js                       11.07 kB │ gzip:  4.55 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/BoG5xWy0.js                       15.90 kB │ gzip:  7.18 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/DD9n2wL-.js                       39.66 kB │ gzip: 15.48 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/BytGQd_A.js                       56.10 kB │ gzip: 17.43 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/B1ZiZeKn.js                       98.86 kB │ gzip: 38.00 kB
+node_modules/.cache/nuxt/.nuxt/dist/client/_nuxt/BMCdmlHv.js                      145.06 kB │ gzip: 52.46 kB
+
+ℹ ✓ built in 1.27s
+✔ Client built in 1283ms
+● Bundling server
+ℹ Building server...
+ℹ vite v8.3.6 building ssr environment for production...
+transforming...
+✓ 283 modules transformed.
+rendering chunks...
+ℹ node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/BlogArticleList-styles.NfHq__kv.mjs                 0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/ProblemList-styles.BuspXQJE.mjs                     0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/app-styles.BsL5FTqL.mjs                             0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/error-styles.DgkvjdZW.mjs                           0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/Header-styles.64kPi4DR.mjs                          0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/AgentTeamsShowcase-styles.BeXi33WC.mjs              0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/AnimatedCollaborationNetwork-styles.NcSrfZyC.mjs    0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/AppCard-styles.ByLRiaLG.mjs                         0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/AppsUnavailable-styles.CwvO8vNk.mjs                 0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/ArticleEditor-styles.D0nRfOtG.mjs                   0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/ArticleFieldsForm-styles.CAwjHNAW.mjs               0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/FeatureCard-styles.rcOEZzwQ.mjs                     0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/HeroOffers-styles.oAj9Ghqj.mjs                      0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/JumpingFrogAnimation-styles.B_j5S94w.mjs            0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/NetworkFlow-styles.DmnqX9uW.mjs                     0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/NetworkSection-styles.BNRynkbB.mjs                  0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/PreviewPane-styles.BCfVEUXm.mjs                     0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/landing-styles.649Pale-.mjs                         0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/preview-styles.CP17TXz4.mjs                         0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/HomeApps-styles.C5GfEmec.mjs                        0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/TutorialCarousel-styles.D23of0qi.mjs                0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/TutorialCarouselControls-styles.DPg5MlUe.mjs        0.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/BlogArticle-styles.BGfY1B_B.mjs                     0.09 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/BlogPageShell-styles.e87HOXJt.mjs                   0.09 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/BlogArticleMeta-styles.CKvchLDV.mjs                 0.09 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/BlogArticleFrame-styles.BAfn3XiN.mjs                0.09 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/ArticleImportPanel-styles.DxX4HxIi.mjs              0.09 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/admin-styles.DD4csb-i.mjs                           0.15 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/entry-styles.BOhGfApZ.mjs                           0.15 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-styles.D120-GFX.mjs                           0.15 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/HeroDownloadPanel-styles.SCHYZl39.mjs               0.15 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/AdminArticleBar-styles.BMECcOSO.mjs                 0.16 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-styles-2.C-NmQcne.mjs                         0.22 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-styles-4.CWqChSFE.mjs                         0.22 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-styles-3.B0MqMXH_.mjs                         0.92 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/styles.mjs                                                4.26 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/pages-BqE7xdmh.js                                   0.05 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/_virtual_public-C0OpHWKb.js                         0.27 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/admin-styles-1.mjs-DkC-lf44.js                      0.31 kB │ map:   1.57 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/blogDates-Cm31407B.js                               0.37 kB │ map:   0.78 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-styles-2.mjs-BoWfEVu3.js                      0.39 kB │ map:   1.01 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-2-styles-3.mjs-CSGaVkrU.js                    0.42 kB │ map:   0.29 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/entry-styles-2.mjs-BWtKk1Tx.js                      0.43 kB │ map:   0.38 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/BlogArticleFrame-styles-1.mjs-DGrq0I8d.js           0.47 kB │ map:   4.09 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-4-styles-1.mjs-BImi7DtC.js                    0.49 kB │ map:   0.35 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/landing-styles-1.mjs-XL_Ocr6W.js                    0.51 kB │ map:   0.63 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/preview-styles-1.mjs-CipO-881.js                    0.54 kB │ map:   8.07 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-2-styles-2.mjs-BjG8nag1.js                    0.54 kB │ map:   0.44 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/BlogArticleMeta-styles-1.mjs-C0uy2wYk.js            0.61 kB │ map:   1.45 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/admin-NorT8DZZ.js                                   0.65 kB │ map:   0.57 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/BlogPageShell-styles-1.mjs-53F8Rqb5.js              0.71 kB │ map:   1.16 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/AdminArticleBar-styles-1.mjs-lDLMIgJW.js            0.76 kB │ map:   3.30 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-2-styles-1.mjs-Do8bssqf.js                    0.78 kB │ map:   0.67 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/admin-styles-2.mjs-B7UdUelQ.js                      0.80 kB │ map:   1.12 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-5-styles-2.mjs-D488_m3n.js                    0.95 kB │ map:   0.84 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/appScreens-CYdXh4Us.js                              0.96 kB │ map:   2.96 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/render-list-C5qEODjT.js                             0.99 kB │ map:   1.43 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/useAdminSession-DRczugfJ.js                         1.01 kB │ map:   1.58 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-4-styles-7.mjs-CkGmeXPW.js                    1.09 kB │ map:   1.43 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/ArticleImportPanel-styles-1.mjs-2MaE-3aX.js         1.14 kB │ map:  15.08 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-4-styles-6.mjs-B6hWfrqP.js                    1.33 kB │ map:   1.55 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-4-styles-3.mjs-UQpIES1r.js                    1.36 kB │ map:   1.49 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-styles-1.mjs-DGHdRUfo.js                      1.39 kB │ map:   1.32 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-4-styles-2.mjs-DEzkTIrl.js                    1.45 kB │ map:   1.62 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/landing-B5zKVAO-.js                                 1.50 kB │ map:   1.32 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/BlogPageShell-BBISddtV.js                           1.63 kB │ map:   2.43 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-4-styles-9.mjs-DQE9tXUC.js                    2.04 kB │ map:   1.96 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-4-styles-10.mjs-Cy4nmfK_.js                   2.13 kB │ map:   2.45 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-4-styles-11.mjs-Cm4RoW7y.js                   2.30 kB │ map:   2.13 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-5-styles-1.mjs-D6rYm6fD.js                    2.34 kB │ map:   2.35 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/BlogArticleMeta-B9AAPEcr.js                         2.38 kB │ map:   3.38 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/Header-styles-1.mjs-BF6zCh3N.js                     2.51 kB │ map:   9.83 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/usePageHead-CFe_P2kG.js                             2.58 kB │ map:   4.42 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/_slug_-Dh2JDKAv.js                                  2.75 kB │ map:   3.10 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/admin-2gk3EMmN.js                                   2.88 kB │ map:   3.61 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/login-crNom67Y.js                                   3.27 kB │ map:   5.74 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-4-styles-12.mjs-DrhGWRqW.js                   3.41 kB │ map:   4.79 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-4-styles-4.mjs-B4YxkFnk.js                    3.60 kB │ map:   5.42 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-4-styles-8.mjs-BlBh5zFh.js                    3.76 kB │ map:   5.22 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/BlogArticle-styles-1.mjs-B8NYOLOp.js                3.94 kB │ map:   5.82 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-4-styles-13.mjs-BeZwcQRQ.js                   3.96 kB │ map:  11.36 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-5-styles-3.mjs-ZKjay5BO.js                    4.31 kB │ map:   9.63 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/admin-BMDpkgpl.js                                   4.87 kB │ map:   7.14 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/index-4-styles-5.mjs-YHhoiRAW.js                    4.92 kB │ map:   5.76 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/blog-DIAKZuTU.js                                    5.04 kB │ map:   7.33 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/BlogArticle-DupIffAo.js                             5.29 kB │ map:  20.98 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/downloadStore-B6JC5RZq.js                           6.41 kB │ map:  17.51 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/article-image-upload-V9eLOUfG.js                    6.54 kB │ map:  13.49 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/ProblemList-CfyabWoP.js                             7.09 kB │ map:  13.88 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/Header-Cw5fuD4A.js                                  8.05 kB │ map:  21.82 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/ArticleImportPanel-hbuIfiQw.js                      8.31 kB │ map:  32.57 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/apps-CMGrXeJK.js                                   11.41 kB │ map:  35.70 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/preview-BP5IGGsg.js                                11.91 kB │ map:  21.12 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/error-CivWFttF.js                                  18.38 kB │ map:  56.71 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/entry-styles-1.mjs-CT5Sqggo.js                     19.53 kB │ map:   0.42 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/_id_--EZTUNyI.js                                   21.50 kB │ map:  44.19 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/pages-B_cGB_pJ.js                                  79.23 kB │ map: 272.54 kB
+node_modules/.cache/nuxt/.nuxt/dist/server/server.mjs                                              118.88 kB │ map: 303.16 kB
+
+ℹ ✓ built in 896ms
+✔ Server built in 906ms
+● Building Nitro server
+[nitro] ℹ Initializing prerenderer
+
+ WARN  node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/error-CivWFttF.js (194:0): A comment
+
+"/* @__NO_SIDE_EFFECTS__ */"
+
+in "node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/error-CivWFttF.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+
+[nitro] ℹ Prerendering 2 routes
+[nitro]   ├─ / (94ms)
+[nitro]   ├─ /zh/ (96ms)
+[nitro]   ├─ /zh/_payload.json (1ms)
+[nitro]   ├─ /_payload.json (1ms)
+[nitro] ℹ Prerendered 4 routes in 1.512 seconds
+[nitro] ✔ Generated public .output/public
+[nitro] ℹ Building Nuxt Nitro server (preset: node-server, compatibility date: 2026-11-01)
+node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/error-CivWFttF.js (194:0): A comment
+
+"/* @__NO_SIDE_EFFECTS__ */"
+
+in "node_modules/.cache/nuxt/.nuxt/dist/server/_nuxt/error-CivWFttF.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+● Bundling Nitro server (5.00s · 8.94s)
+[nitro] ✔ Nuxt Nitro server built
+  ├─ .output/server/chunks/_/admin-import-http.mjs (9.79 kB) (3.23 kB gzip)
+  ├─ .output/server/chunks/_/admin-session-service.mjs (8.79 kB) (3.09 kB gzip)
+  ├─ .output/server/chunks/_/article-bundle-store.mjs (8.36 kB) (3 kB gzip)
+  ├─ .output/server/chunks/_/article-media-store.mjs (8.68 kB) (3.2 kB gzip)
+  ├─ .output/server/chunks/_/article-service.mjs (34.2 kB) (9.53 kB gzip)
+  ├─ .output/server/chunks/_/blog-queries.mjs (2.16 kB) (972 B gzip)
+  ├─ .output/server/chunks/_/download-service.mjs (22 kB) (6.33 kB gzip)
+  ├─ .output/server/chunks/_/error-template.mjs (4.36 kB) (1.7 kB gzip)
+  ├─ .output/server/chunks/_/html-article-package.mjs (862 B) (483 B gzip)
+  ├─ .output/server/chunks/_/import-target.mjs (441 B) (242 B gzip)
+  ├─ .output/server/chunks/_/media-limits.mjs (192 B) (140 B gzip)
+  ├─ .output/server/chunks/_/package-paths.mjs (1.12 kB) (575 B gzip)
+  ├─ .output/server/chunks/_/reading-time.mjs (197 B) (165 B gzip)
+  ├─ .output/server/chunks/_/require-admin-session.mjs (438 B) (267 B gzip)
+  ├─ .output/server/chunks/_/require-same-origin.mjs (913 B) (440 B gzip)
+  ├─ .output/server/chunks/build/_id_--EZTUNyI.mjs (22.2 kB) (6.04 kB gzip)
+  ├─ .output/server/chunks/build/_slug_-Dh2JDKAv.mjs (3.43 kB) (1.34 kB gzip)
+  ├─ .output/server/chunks/build/_virtual_public-C0OpHWKb.mjs (342 B) (218 B gzip)
+  ├─ .output/server/chunks/build/admin-2gk3EMmN.mjs (3.43 kB) (1.45 kB gzip)
+  ├─ .output/server/chunks/build/admin-BMDpkgpl.mjs (5.48 kB) (1.9 kB gzip)
+  ├─ .output/server/chunks/build/admin-NorT8DZZ.mjs (1.16 kB) (520 B gzip)
+  ├─ .output/server/chunks/build/admin-styles-2.mjs-B7UdUelQ.mjs (800 B) (455 B gzip)
+  ├─ .output/server/chunks/build/admin-styles.DD4csb-i.mjs (473 B) (287 B gzip)
+  ├─ .output/server/chunks/build/AdminArticleBar-styles.BMECcOSO.mjs (948 B) (500 B gzip)
+  ├─ .output/server/chunks/build/AgentTeamsShowcase-styles.BeXi33WC.mjs (406 B) (228 B gzip)
+  ├─ .output/server/chunks/build/AnimatedCollaborationNetwork-styles.NcSrfZyC.mjs (456 B) (235 B gzip)
+  ├─ .output/server/chunks/build/app-styles.BsL5FTqL.mjs (297 B) (197 B gzip)
+  ├─ .output/server/chunks/build/AppCard-styles.ByLRiaLG.mjs (351 B) (217 B gzip)
+  ├─ .output/server/chunks/build/apps-CMGrXeJK.mjs (11.9 kB) (3.56 kB gzip)
+  ├─ .output/server/chunks/build/appScreens-CYdXh4Us.mjs (967 B) (512 B gzip)
+  ├─ .output/server/chunks/build/AppsUnavailable-styles.CwvO8vNk.mjs (391 B) (223 B gzip)
+  ├─ .output/server/chunks/build/article-image-upload-V9eLOUfG.mjs (6.13 kB) (2.63 kB gzip)
+  ├─ .output/server/chunks/build/ArticleEditor-styles.D0nRfOtG.mjs (381 B) (224 B gzip)
+  ├─ .output/server/chunks/build/ArticleFieldsForm-styles.CAwjHNAW.mjs (401 B) (227 B gzip)
+  ├─ .output/server/chunks/build/ArticleImportPanel-hbuIfiQw.mjs (8.05 kB) (2.55 kB gzip)
+  ├─ .output/server/chunks/build/ArticleImportPanel-styles.DxX4HxIi.mjs (1.23 kB) (541 B gzip)
+  ├─ .output/server/chunks/build/blog-DIAKZuTU.mjs (5.61 kB) (1.79 kB gzip)
+  ├─ .output/server/chunks/build/BlogArticle-DupIffAo.mjs (5.24 kB) (1.75 kB gzip)
+  ├─ .output/server/chunks/build/BlogArticle-styles.BGfY1B_B.mjs (4.01 kB) (1.18 kB gzip)
+  ├─ .output/server/chunks/build/BlogArticleFrame-styles.BAfn3XiN.mjs (549 B) (310 B gzip)
+  ├─ .output/server/chunks/build/BlogArticleList-styles.NfHq__kv.mjs (389 B) (224 B gzip)
+  ├─ .output/server/chunks/build/BlogArticleMeta-B9AAPEcr.mjs (2.4 kB) (904 B gzip)
+  ├─ .output/server/chunks/build/BlogArticleMeta-styles.CKvchLDV.mjs (689 B) (368 B gzip)
+  ├─ .output/server/chunks/build/blogDates-Cm31407B.mjs (376 B) (251 B gzip)
+  ├─ .output/server/chunks/build/BlogPageShell-BBISddtV.mjs (1.65 kB) (717 B gzip)
+  ├─ .output/server/chunks/build/BlogPageShell-styles.e87HOXJt.mjs (788 B) (441 B gzip)
+  ├─ .output/server/chunks/build/downloadStore-B6JC5RZq.mjs (6.38 kB) (2.45 kB gzip)
+  ├─ .output/server/chunks/build/entry-styles-1.mjs-CT5Sqggo.mjs (19.5 kB) (4.76 kB gzip)
+  ├─ .output/server/chunks/build/entry-styles-2.mjs-BWtKk1Tx.mjs (434 B) (270 B gzip)
+  ├─ .output/server/chunks/build/entry-styles.BOhGfApZ.mjs (512 B) (247 B gzip)
+  ├─ .output/server/chunks/build/error-styles.DgkvjdZW.mjs (339 B) (216 B gzip)
+  ├─ .output/server/chunks/build/FeatureCard-styles.rcOEZzwQ.mjs (371 B) (223 B gzip)
+  ├─ .output/server/chunks/build/Header-Cw5fuD4A.mjs (8 kB) (2.44 kB gzip)
+  ├─ .output/server/chunks/build/Header-styles.64kPi4DR.mjs (2.57 kB) (993 B gzip)
+  ├─ .output/server/chunks/build/HeroDownloadPanel-styles.SCHYZl39.mjs (550 B) (243 B gzip)
+  ├─ .output/server/chunks/build/HeroOffers-styles.oAj9Ghqj.mjs (366 B) (222 B gzip)
+  ├─ .output/server/chunks/build/HomeApps-styles.C5GfEmec.mjs (357 B) (218 B gzip)
+  ├─ .output/server/chunks/build/index-2-styles-1.mjs-Do8bssqf.mjs (783 B) (430 B gzip)
+  ├─ .output/server/chunks/build/index-2-styles-2.mjs-BjG8nag1.mjs (541 B) (336 B gzip)
+  ├─ .output/server/chunks/build/index-2-styles-3.mjs-CSGaVkrU.mjs (419 B) (268 B gzip)
+  ├─ .output/server/chunks/build/index-4-styles-1.mjs-BImi7DtC.mjs (490 B) (292 B gzip)
+  ├─ .output/server/chunks/build/index-4-styles-10.mjs-Cy4nmfK_.mjs (2.13 kB) (838 B gzip)
+  ├─ .output/server/chunks/build/index-4-styles-11.mjs-Cm4RoW7y.mjs (2.3 kB) (1.01 kB gzip)
+  ├─ .output/server/chunks/build/index-4-styles-12.mjs-DrhGWRqW.mjs (3.41 kB) (1.27 kB gzip)
+  ├─ .output/server/chunks/build/index-4-styles-2.mjs-DEzkTIrl.mjs (1.45 kB) (642 B gzip)
+  ├─ .output/server/chunks/build/index-4-styles-3.mjs-UQpIES1r.mjs (1.36 kB) (664 B gzip)
+  ├─ .output/server/chunks/build/index-4-styles-4.mjs-B4YxkFnk.mjs (3.6 kB) (1.25 kB gzip)
+  ├─ .output/server/chunks/build/index-4-styles-5.mjs-YHhoiRAW.mjs (4.92 kB) (1.45 kB gzip)
+  ├─ .output/server/chunks/build/index-4-styles-6.mjs-B6hWfrqP.mjs (1.33 kB) (652 B gzip)
+  ├─ .output/server/chunks/build/index-4-styles-8.mjs-BlBh5zFh.mjs (4.78 kB) (1.41 kB gzip)
+  ├─ .output/server/chunks/build/index-4-styles-9.mjs-DQE9tXUC.mjs (2.04 kB) (854 B gzip)
+  ├─ .output/server/chunks/build/index-5-styles-1.mjs-D6rYm6fD.mjs (2.34 kB) (937 B gzip)
+  ├─ .output/server/chunks/build/index-5-styles-2.mjs-D488_m3n.mjs (953 B) (483 B gzip)
+  ├─ .output/server/chunks/build/index-styles-1.mjs-DGHdRUfo.mjs (1.39 kB) (608 B gzip)
+  ├─ .output/server/chunks/build/index-styles-2.C-NmQcne.mjs (817 B) (305 B gzip)
+  ├─ .output/server/chunks/build/index-styles-3.B0MqMXH_.mjs (6.62 kB) (1.76 kB gzip)
+  ├─ .output/server/chunks/build/index-styles-4.CWqChSFE.mjs (4.82 kB) (1.49 kB gzip)
+  ├─ .output/server/chunks/build/index-styles.D120-GFX.mjs (680 B) (354 B gzip)
+  ├─ .output/server/chunks/build/JumpingFrogAnimation-styles.B_j5S94w.mjs (416 B) (229 B gzip)
+  ├─ .output/server/chunks/build/landing-B5zKVAO-.mjs (2.23 kB) (920 B gzip)
+  ├─ .output/server/chunks/build/landing-styles.649Pale-.mjs (574 B) (340 B gzip)
+  ├─ .output/server/chunks/build/login-crNom67Y.mjs (3.79 kB) (1.49 kB gzip)
+  ├─ .output/server/chunks/build/NetworkFlow-styles.DmnqX9uW.mjs (253 B) (186 B gzip)
+  ├─ .output/server/chunks/build/NetworkSection-styles.BNRynkbB.mjs (386 B) (224 B gzip)
+  ├─ .output/server/chunks/build/pages-B_cGB_pJ.mjs (79.7 kB) (16.7 kB gzip)
+  ├─ .output/server/chunks/build/preview-BP5IGGsg.mjs (12.7 kB) (3.91 kB gzip)
+  ├─ .output/server/chunks/build/preview-styles.CP17TXz4.mjs (601 B) (345 B gzip)
+  ├─ .output/server/chunks/build/PreviewPane-styles.BCfVEUXm.mjs (371 B) (222 B gzip)
+  ├─ .output/server/chunks/build/ProblemList-CfyabWoP.mjs (7.03 kB) (2.36 kB gzip)
+  ├─ .output/server/chunks/build/ProblemList-styles.BuspXQJE.mjs (253 B) (181 B gzip)
+  ├─ .output/server/chunks/build/render-list-C5qEODjT.mjs (967 B) (472 B gzip)
+  ├─ .output/server/chunks/build/TutorialCarousel-styles.D23of0qi.mjs (397 B) (226 B gzip)
+  ├─ .output/server/chunks/build/TutorialCarouselControls-styles.DPg5MlUe.mjs (437 B) (231 B gzip)
+  ├─ .output/server/chunks/build/useAdminSession-DRczugfJ.mjs (994 B) (484 B gzip)
+  ├─ .output/server/chunks/build/usePageHead-CFe_P2kG.mjs (2.49 kB) (907 B gzip)
+  ├─ .output/server/chunks/nitro/nitro.mjs (445 kB) (90.7 kB gzip)
+  ├─ .output/server/chunks/routes/api/admin/articles.get.mjs (1.36 kB) (507 B gzip)
+  ├─ .output/server/chunks/routes/api/admin/articles/_id_.delete.mjs (1.53 kB) (572 B gzip)
+  ├─ .output/server/chunks/routes/api/admin/articles/_id_.get.mjs (1.56 kB) (592 B gzip)
+  ├─ .output/server/chunks/routes/api/admin/articles/_id_.put.mjs (1.51 kB) (559 B gzip)
+  ├─ .output/server/chunks/routes/api/admin/articles/_id/import.put.mjs (1.87 kB) (695 B gzip)
+  ├─ .output/server/chunks/routes/api/admin/articles/_id/media.post.mjs (1.98 kB) (745 B gzip)
+  ├─ .output/server/chunks/routes/api/admin/articles/_id/publish.post.mjs (1.5 kB) (542 B gzip)
+  ├─ .output/server/chunks/routes/api/admin/articles/_id/unpublish.post.mjs (1.51 kB) (544 B gzip)
+  ├─ .output/server/chunks/routes/api/admin/html-imports.post.mjs (16.2 kB) (5.3 kB gzip)
+  ├─ .output/server/chunks/routes/api/admin/imports.post.mjs (1.52 kB) (548 B gzip)
+  ├─ .output/server/chunks/routes/api/admin/preview.post.mjs (1.82 kB) (694 B gzip)
+  ├─ .output/server/chunks/routes/api/admin/session.delete.mjs (818 B) (367 B gzip)
+  ├─ .output/server/chunks/routes/api/admin/session.get.mjs (651 B) (289 B gzip)
+  ├─ .output/server/chunks/routes/api/admin/session.post.mjs (1.62 kB) (679 B gzip)
+  ├─ .output/server/chunks/routes/api/applications.get.mjs (6.36 kB) (2.4 kB gzip)
+  ├─ .output/server/chunks/routes/api/blog/articles.get.mjs (873 B) (350 B gzip)
+  ├─ .output/server/chunks/routes/api/blog/articles/_slug_.get.mjs (1.18 kB) (515 B gzip)
+  ├─ .output/server/chunks/routes/api/health.get.mjs (793 B) (422 B gzip)
+  ├─ .output/server/chunks/routes/article-bundles/_...path_.mjs (2.86 kB) (1.17 kB gzip)
+  ├─ .output/server/chunks/routes/media/blog/_articleId/_file_.get.mjs (1.64 kB) (716 B gzip)
+  ├─ .output/server/chunks/routes/renderer.mjs (24.7 kB) (8.28 kB gzip)
+  ├─ .output/server/chunks/routes/rest/download-mirror.get.mjs (757 B) (358 B gzip)
+  ├─ .output/server/chunks/routes/rest/download/_executableType/_platform/_version_.get.mjs (1.46 kB) (601 B gzip)
+  ├─ .output/server/chunks/routes/rest/downloads.get.mjs (1.04 kB) (450 B gzip)
+  ├─ .output/server/chunks/routes/rest/downloads/count.get.mjs (627 B) (295 B gzip)
+  ├─ .output/server/chunks/virtual/entry.mjs (140 kB) (39.2 kB gzip)
+  ├─ .output/server/chunks/virtual/precomputed.mjs (28.8 kB) (3.3 kB gzip)
+  ├─ .output/server/chunks/virtual/styles.mjs (6.43 kB) (1.33 kB gzip)
+  ├─ .output/server/index.mjs (488 B) (250 B gzip)
+  └─ .output/server/package.json (4.94 kB) (1.42 kB gzip)
+Σ Total size: 17.5 MB (4.17 MB gzip)
+[nitro] ✔ You can preview this build using node .output/server/index.mjs
+config 243ms · modules 180ms · app 450ms · types 284ms · client 1.88s · server 906ms · nitro 5.19s
+◆ ✨ Build complete in 9.14s!
+Done in 9.51s.
+== exit 0
+===== env -u DATABASE_URL yarn test:built tests/built/downloads
+yarn run v1.22.22
+$ vitest run --config vitest.built.config.ts tests/built/downloads
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/china-downloads
+
+
+ Test Files  2 passed (2)
+      Tests  37 passed (37)
+   Start at  15:36:20
+   Duration  13.34s (transform 35ms, setup 0ms, import 94ms, tests 13.07s, environment 0ms)
+
+Done in 13.74s.
+== exit 0
+== ALL DONE 15:36:34

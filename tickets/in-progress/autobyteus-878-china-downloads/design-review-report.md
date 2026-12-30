@@ -1,22 +1,22 @@
 # Design Review Report
 
-**Decision: `Pass`, 9.9/10 overall, two `Low` findings.** I-0 holds on every ordinary path: outside mainland China, or without a clear answer, nothing contacts the mirror. One very narrow path is not spelled out (AR-009): the PC falls asleep during the race of at most 8 s and wakes up in another country.
+**Decision: `Pass`, 10/10 overall, no open finding.** The mirror's address becomes `https://www.niuzhirui.tech/` (DEC-008). The server's present state agrees with the design, and taking `www` out of the bare domain's file breaks nothing else. AR-009 and AR-010 are settled in the code.
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-004)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-007, with DEC-009 of SR-008)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-004)
+- Reviewed Design Spec: `design-spec.md` (SR-007)
 - Supplemental Task Artifacts Reviewed: `evidence/pull-prototype.py.txt`, `evidence/source-race-prototype.mjs.txt`, `evidence/pieces-prototype.py.txt`, `evidence/silence-rule-prototype.mjs.txt`, `solution-handoff.md`, `follow-ups.md`; SR-008 in autobyteus-843's record
-- Relevant Solution Revision IDs: `SR-001`, `SR-002`, `SR-003`, `SR-004`
+- Relevant Solution Revision IDs: `SR-001` to `SR-008`
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-004`
-- Current Review Round: 4
-- Trigger: SR-004, the user's new requirement REQ-009 after the pass of round 3
-- Prior Review Round Reviewed: 3
-- Latest Authoritative Round: 4
-- Current-State Evidence Basis: workspace c11a400ab9 (still equal to `origin/personal`), website 4767b28, branch `codex/autobyteus-843-windows-leftovers` (006fe802f2), GitHub's release list, and one read-only look at the server on 2026-12-30, in round 1. For round 2 I ran the new pieces prototype and applied the definition of "complete" to the real releases. For round 3 I compared the package with SR-002 line by line (only the rule for giving up and its texts changed) and ran the new prototype. For round 4 I read the website's client address, address list, download and plugin code, compared the list with the files of all five address registries, and modelled the new DS-003 on a simulated clock
+- Current Architecture Review Revision ID: `ARCH-REV-005`
+- Current Review Round: 5, limited to the new address
+- Trigger: SR-007, the user's decision DEC-008
+- Prior Review Round Reviewed: 4
+- Latest Authoritative Round: 5
+- Current-State Evidence Basis: workspace c11a400ab9 (still equal to `origin/personal`), website 4767b28, branch `codex/autobyteus-843-windows-leftovers` (006fe802f2), GitHub's release list, and one read-only look at the server on 2026-12-30, in round 1. For round 2 I ran the new pieces prototype and applied the definition of "complete" to the real releases. For round 3 I compared the package with SR-002 line by line (only the rule for giving up and its texts changed) and ran the new prototype. For round 4 I read the website's client address, address list, download and plugin code, compared the list with the files of all five address registries, and modelled the new DS-003 on a simulated clock. For round 5 I read the diff 5d5edee6d8 and what followed (a347d9ce30), the site files, certificates and answers on the server (read only), and the name server. I didn't rehearse the nginx steps; the implementer does that in a container
 
 ## Routing Classification Review
 
@@ -43,7 +43,7 @@
 | UC-001 | Changed | Pass | Pass | Pass | Confirmed | None |
 | UC-002 | Passing through | Pass | Pass | Pass: `mirrorFor` decides before the mirror is asked | Confirmed | None |
 | UC-003 | Changed | Pass | Pass | Pass: asks our website first | Confirmed | None |
-| UC-004 | Changed | Pass | Pass | Pass: asks again after every break | Confirmed | AR-009 (`Low`) |
+| UC-004 | Changed | Pass | Pass | Pass: asks again after every break | Confirmed | None |
 | UC-005 | New | Pass | Pass | Pass | Confirmed | None |
 
 ## Supplemental Artifact Coherence Verdict
@@ -70,7 +70,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | C-1, address and answers | Pass | Pass | Pass | Pass: the names match v1.5.21's files; GitHub answers ranges with 206 | Pass | Pass |
 | C-2, may I use the mirror | Pass | Pass: `null`, no answer and an odd answer all mean GitHub | Pass | Pass: an unknown address counts as outside (`client-ip.ts`, `mainland-china-ips.ts`); `/rest/…` is not redirected by the site's plugins; `no-store`, and the app's `fetch` keeps no copy | Pass | Pass |
-| I-0, no contact without a yes directly before | Pass | Pass | Pass: race, description, wrong bytes, second try | Pass: the list holds 342,940,160 IPv4 addresses, all registered in mainland China today | Pass; AR-009 | Pass |
+| I-0, no contact without a yes directly before | Pass | Pass | Pass: race, description, wrong bytes, second try | Pass: the list holds 342,940,160 IPv4 addresses, all registered in mainland China today | Pass | Pass |
 | I-1, a public file is complete and was checked | Pass | Pass: a replaced file goes at the next look at the list, before any fetch | Pass: `Content-Range`, hashes and `wrongBytes` protect the app | Pass | Pass | Pass |
 | I-2, the newest three complete stable releases | Pass | Pass | Pass: betas, a fourth and an incomplete release | Pass: v1.5.21, v1.5.20, v1.5.19 and v1.5.17 are complete by this definition; v1.5.16 and older have no archive | Pass | Pass |
 | `state.json` | Pass | Pass. After a stop between rename and write, the file is fetched again; nothing wrong is offered | Pass | N/A | Pass | Pass |
@@ -143,7 +143,7 @@ Each claim in the design about imports: `Pass`
 | Interface / API / Query / Command / Method | Subject Is Clear? | Responsibility Is Singular? | Identity Shape Is Explicit? | Generic Boundary Risk | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `DownloadMirror.urlFor(download)` | Pass | Pass | Pass: tag and file name from the address | Low | Pass |
-| `DownloadService.mirrorFor(clientIp)` | Pass | Pass | Pass | Low | Pass; the source of the base address isn't named: AR-010 |
+| `DownloadService.mirrorFor(clientIp)` | Pass | Pass | Pass | Low | Pass; returns `DownloadMirror.baseUrl` |
 | `ReleaseFiles.json`, `.bytes` | Pass | Pass | Pass | Low | Pass |
 | `ReleaseFiles.wrongBytes(name)`, `WslArchive.missingBytes(folder, description)`, `setupDrives` | Pass | Pass | Pass | Low | Pass |
 | `WslArchive(version, files)` | Pass | Pass | Pass | Low | Pass |
@@ -185,7 +185,7 @@ Derived consumers of a changed structure: `N/A`. Domain words: `Pass`, "Download
 
 | Path / Item | Target Placement Is Clear? | Folder Matches Owning Boundary? | Mixed-Layer Or Over-Split Risk | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| All files in the inventory | Pass | Pass | Low | Pass | The site file goes into `sites-enabled/` and sorts second |
+| All files in the inventory | Pass | Pass | Low | Pass | The site file goes into `sites-enabled/` and sorts last |
 
 ## Removal / Decommission Completeness Verdict
 
@@ -224,7 +224,7 @@ Derived consumers of a changed structure: `N/A`. Domain words: `Pass`, "Download
   - Wrong bytes: bound to the description's source; if that is the mirror, only after a new yes.
   - VPN switched on, or the PC taken abroad, during the stream or a pause: the break leads to a new question, and then GitHub.
   - Next part: asks again.
-  - The PC falls asleep during the race and wakes abroad: AR-009.
+  - The PC falls asleep during the race and wakes abroad: asks again (AR-009, resolved).
 - **UC-004:**
   - Restart: my two cases of round 1 now end on the right drive, because that drive misses fewer bytes. The drive with 1 GB to spare still fits.
   - Offline for less than 2 minutes: goes on by itself. Offline for good: the message after 2 minutes of trying.
@@ -235,6 +235,13 @@ Derived consumers of a changed structure: `N/A`. Domain words: `Pass`, "Download
   - A republished release can be incomplete for some minutes. The script may then fetch one file of an older release, but it deletes nothing that is needed, and the next look at the list corrects it.
   - A file that never arrives fails in bounded time, and its pieces stay.
 - **Certificate:** its own deploy hook, proven by a test renewal and the web server's log.
+- **The new address (round 5):** holds.
+  - The bare domain's file names `www` in exactly two `server_name` lines, on ports 80 and 443. It only answers "Gone" on port 80 and refuses the handshake on 443. nginx uses the file it reads first, so the name has to go there.
+  - No certificate covers `www` or the bare domain. The server's one other certificate is for another name, so its renewal is not affected.
+  - Load order: the first site stays the first; the bare domain's file and `www.niuzhirui.tech.conf` follow.
+  - `www` has the server's address, no IPv6 and no CAA record, so nothing there stands in the way of the certificate. Port 80 is reachable from outside.
+  - Between the port 80 part and the certificate, and after the emergency-off step, `www` on port 443 is answered by the first site, as any unknown name is. The website then sees a wrong certificate and uses GitHub.
+  - The list of what to change is complete: a search of both repositories finds the old address nowhere else. The app doesn't contain it.
 
 ## Material Premise Validation (Only When Needed)
 
@@ -281,29 +288,11 @@ None.
 
 ## Review Decision
 
-`Pass`: ready for implementation. The missing DNS record blocks only the installation on the server.
+`Pass`: ready for implementation. No DNS record is needed any more.
 
 ## Findings
 
-AR-001 to AR-008 are resolved; the revision record has the evidence. Two `Low` findings, both to be settled during implementation:
-
-### AR-009 — DS-003 doesn't say that sleep makes the website's answer old
-
-- Type and severity: `Design Impact`, `Low`; category 11
-- Protects: REQ-009, AC-018
-- Scope: `Within Approved Scope`. Changes approved behavior: `No`
-- Problem: the winner's stream is a new connection after the race. DS-003 resets the sum when a step contained a sleep, but keeps the answer. If the PC falls asleep in the question or the race and wakes up outside China, the stream goes to the mirror. In my model this was the only contact from outside
-- Why `Low`: I-0 already decides it, since an answer from before the sleep isn't "directly before"; the text of DS-003 only has to say so. It also takes a lid closed within about 8 s of a start and opened in another country. The consequence is one connection
-- Required update: when the question or the race contained a sleep, ask again before any connection to the mirror. The check for the sleep exists already
-- Test: the clock jumps an hour during the race and the website then answers `null`: no further request to the mirror
-
-### AR-010 — Where `mirrorFor` gets the base address isn't named
-
-- Type and severity: `Design Impact`, `Low`; category 7
-- Protects: REQ-001, C-2
-- Scope: `Within Approved Scope`. Changes approved behavior: `No`
-- Problem: the Ownership Map gives the mirror's address to `DownloadMirror`, but its interface has only `urlFor`. Read literally, `DownloadService` would have to read `DOWNLOAD_MIRROR_URL` a second time
-- Required update: `DownloadMirror` reads the setting once and offers the base address with `/` at the end; `mirrorFor` returns that
+None. AR-001 to AR-010 are resolved; the revision record has the evidence.
 
 ## Review Scorecard
 
@@ -315,13 +304,13 @@ AR-001 to AR-008 are resolved; the revision record has the evidence. Two `Low` f
 | 4 | `Boundary Encapsulation` | 10 | - |
 | 5 | `Ownership Overlap And Reuse` | 10 | - |
 | 6 | `Dependency Graph` | 10 | - |
-| 7 | `Interface Boundaries` | 9.5 | AR-010 |
+| 7 | `Interface Boundaries` | 10 | - |
 | 8 | `Shared Structures` | 10 | - |
 | 9 | `Owner-To-File Mapping` | 10 | - |
 | 10 | `Removal And Legacy` | 10 | - |
-| 11 | `Design Walk` | 9.5 | AR-009 |
+| 11 | `Design Walk` | 10 | - |
 
-Overall: 9.9/10 (average). Pass bar: 9.5 in every category. All categories were scored again, because SR-004 adds a contract, an invariant, a spine and a route.
+Overall: 10/10 (average). Pass bar: 9.5 in every category. Categories 2, 7, 9 and 11 were scored again; the others are carried from `ARCH-REV-004`, because SR-007 changes one address and one site file, and no owner, edge or flow.
 
 ## Classification
 
@@ -337,6 +326,7 @@ N/A: the review passed.
 - **A registry entry isn't a place.** A Chinese company's network abroad may be registered in China (ASM-002, accepted).
 - **The website doesn't answer in time in China.** The app then stays on slow GitHub until the next break, which can take hours. The design accepts this. The 5 s limit is based on five answers to the server (1.2 to 1.5 s), not on a home connection. Suggestion if it shows up in practice: ask again while GitHub is streaming, only when there was no answer.
 - **Shared connection.** One download can use all of it, and the server's other services feel that. The user was told on 2026-12-30.
+- **The domain's account.** The user can't open the account that holds the domain. Whoever can may point `www` elsewhere, and then decides what visitors in China install (the installers aren't signed). The setting `DOWNLOAD_MIRROR_URL` of the website is the way out: it can name another address without an app release.
 - **The download stands still while the PC sleeps,** as today; out of scope by the requirements. The rule is tried on a simulated clock only. A sleep of a few seconds, up to a step's limit plus 10 s, counts as trying time; that costs at most 40 s of the 2 minutes.
 - **Up to 5 minutes of a wrong "yes".** The website remembers that a file is there. If the mirror goes away or removes the file in that time, a visitor's download fails once. This is the price of not asking every time.
 - **Unfinished archives of older app versions,** or on a drive the user left, stay there, as today, now up to 2.8 GB. 843's REQ-006 covers them.
@@ -347,5 +337,5 @@ N/A: the review passed.
 
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass` (all three premises are reachable)
-- Score: overall 9.9/10; category 7: 9.5 (AR-010), category 11: 9.5 (AR-009)
-- Notes: AC-016's network record of a packaged app outside China is the proof of REQ-009 and must not be skipped. A real sleep of a Windows PC, a home connection in China and the installation on the server are still to be proven by the later stages.
+- Score: overall 10/10; no category below 10
+- Notes: still to be proven by delivery on the real server: DEC-006's checks. On a real Windows PC: FU-878-03.

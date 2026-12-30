@@ -1,0 +1,157 @@
+#!/bin/bash
+# Rehearsal of RELEASE.md "Download mirror" on Ubuntu 24.04 with systemd, nginx and certbot.
+# Stand-ins: Pebble for Let's Encrypt, a local fake for GitHub, /etc/hosts for DNS. The container's
+# network is internal, so nothing here can reach the real server.
+R=/root/rehearsal; H=www.niuzhirui.tech; BARE=niuzhirui.tech; D=/repo/scripts/release/download-mirror
+B=/etc/nginx/sites-available/$BARE; BLINK=/etc/nginx/sites-enabled/$BARE
+say() { printf '\n== %s\n' "$*"; }
+export REQUESTS_CA_BUNDLE=$R/pebble.minica.pem PYTHONDONTWRITEBYTECODE=1
+echo "127.0.0.1 $H $BARE existing.test unknown.test" >> /etc/hosts
+say "versions"; . /etc/os-release; echo "$PRETTY_NAME"; nginx -v 2>&1; certbot --version; python3 --version; systemctl --version | head -1
+python3 $R/blocks.py /repo/RELEASE.md $R
+
+say "the server as it is before: a first site that answers unknown names, the bare domain's site that also names www, one certbot account"
+rm -f /etc/nginx/sites-enabled/default
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=existing.test -keyout /etc/ssl/private/existing.key -out /etc/ssl/certs/existing.pem 2>/dev/null
+mkdir -p /var/www/existing; echo "existing site" > /var/www/existing/index.html
+cat > /etc/nginx/sites-available/aaa-existing <<'SITE'
+server { listen 80; server_name existing.test; root /var/www/existing; }
+server { listen 443 ssl; server_name existing.test; root /var/www/existing;
+  ssl_certificate /etc/ssl/certs/existing.pem; ssl_certificate_key /etc/ssl/private/existing.key; }
+SITE
+ln -s /etc/nginx/sites-available/aaa-existing /etc/nginx/sites-enabled/
+cat > $B <<'SITE'
+server {
+    listen 80;
+    server_name niuzhirui.tech www.niuzhirui.tech;
+    return 410;
+}
+
+server {
+    listen 443 ssl;
+    server_name niuzhirui.tech www.niuzhirui.tech;
+    ssl_reject_handshake on;
+}
+SITE
+ln -s $B $BLINK
+cp -a $B $R/bare.orig
+systemctl restart nginx
+echo "server = https://pebble:14000/dir" > /etc/letsencrypt/cli.ini
+certbot register --agree-tos --register-unsafely-without-email --non-interactive > $R/register.log 2>&1 \
+  || { cat $R/register.log; echo "SETUP FAILED: no certbot account"; exit 1; }
+tail -1 $R/register.log
+bare_state() { echo "$(sha256sum $B | cut -c1-16) $(stat -c '%a %U:%G' $B) $(test -L $BLINK && echo 'enabled by a link' || echo 'NOT a link')"; }
+snapshot() {
+  for url in http://existing.test/ https://existing.test/ http://unknown.test/ https://unknown.test/ http://$BARE/ https://$BARE/ http://$H/ https://$H/; do
+    echo "$url -> $(curl -sk -w ' %{http_code}' "$url" | sed 's/<[^>]*>//g' | tr '\r\n' '  ' | tr -s ' ')"
+  done
+  echo "listening: $(ss -ltnH | awk '{print $4}' | grep -vE '127\.0\.0\.(1|11|53|54):' | sort | tr '\n' ' ')"
+  echo "services: $(systemctl list-units --type=service --state=running --no-legend --plain | awk '{print $1}' | sort | tr '\n' ' ')"
+}
+snapshot | tee $R/before.txt
+echo "the bare domain's file: $(bare_state)" | tee $R/bare.before
+
+say "stand-in for GitHub; a drop-in points the service at it (rehearsal only)"
+python3 $R/standin.py /repo/scripts/tests/test_download_mirror.py > $R/standin.url &
+while [ ! -s $R/standin.url ]; do sleep 1; done; GH=$(cat $R/standin.url)
+mkdir -p /etc/systemd/system/autobyteus-download-mirror.service.d
+printf '[Service]\nExecStart=\nExecStart=/usr/bin/python3 -I /opt/autobyteus-download-mirror/mirror_releases.py --folder /var/lib/autobyteus-downloads --releases-url %s/releases\n' "$GH" \
+  > /etc/systemd/system/autobyteus-download-mirror.service.d/rehearsal.conf
+
+say "INSTALL: the block of RELEASE.md (only 'journalctl -f' is replaced by waiting for the run to end)"
+sed 's/^journalctl -fu .*/sleep 2; while [ "$(systemctl is-active autobyteus-download-mirror.service)" = activating ]; do sleep 1; done; journalctl -u autobyteus-download-mirror.service --no-pager -o cat/' $R/install-1.sh > $R/install.sh
+(cd $D && bash -ex $R/install.sh 2>&1); echo "install block exit $?"
+
+say "the bare domain's file after installing"
+echo "$(bare_state)"; diff $R/bare.orig $B; echo "kept copy equals the original: $(cmp $R/bare.orig /root/niuzhirui.tech.site.before-mirror && echo yes || echo NO)"
+
+say "the run: result, user, what was published, owners"
+systemctl show -p Result,ExecMainStatus,User autobyteus-download-mirror.service
+ls /var/lib/autobyteus-downloads/public
+find /var/lib/autobyteus-downloads -maxdepth 3 -printf '%M %u:%g %p\n' | head -9
+echo "public files: $(find /var/lib/autobyteus-downloads/public -type f | wc -l), left in incoming: $(find /var/lib/autobyteus-downloads/incoming -mindepth 1 | wc -l)"
+
+say "HTTPS contract (C-1) with the certificate certbot obtained"
+curl -sk https://pebble:15000/roots/0 > $R/issuer.pem; export CURL_CA_BUNDLE=$R/issuer.pem
+F=v1.5.21/AutoByteus_personal_windows-1.5.21.exe; SIZE=$((5 * 1024 * 1024))
+echo "-- HEAD";  curl -sI https://$H/$F | tr -d '\r' | grep -iE '^(HTTP|content-|x-content|location|accept-ranges)'
+echo "-- GET whole"; curl -sf https://$H/$F | sha256sum | cut -d' ' -f1
+echo "   GitHub's digest:"; curl -s "$GH/releases?per_page=50&page=1" | python3 -c 'import json,sys; print(next(a["digest"] for r in json.load(sys.stdin) for a in r["assets"] if a["name"]=="AutoByteus_personal_windows-1.5.21.exe"))'
+echo "-- Range 100-199"; curl -s -r 100-199 -D - -o $R/range.bin https://$H/$F | tr -d '\r' | grep -iE '^(HTTP|content-range|content-length)'; echo "bytes received: $(stat -c %s $R/range.bin) of a file of $SIZE"
+echo "-- not offered"
+for path in v1.5.21/latest.yml v1.5.18/AutoByteus_personal_windows-1.5.18.exe v1.5.21 v1.5.21/ "" state.json incoming/; do
+  echo "/$path -> $(curl -s -o /dev/null -w '%{http_code}' "https://$H/$path")"
+done
+echo "/../state.json (as typed) -> $(curl -s --path-as-is -o /dev/null -w '%{http_code}' https://$H/../state.json)"
+echo "-- other methods"
+for method in POST PUT DELETE OPTIONS; do echo "$method -> $(curl -s -X $method -o /dev/null -w '%{http_code}' https://$H/$F)"; done
+echo "-- port 80"; curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://$H/$F
+mkdir -p /var/www/autobyteus-download-mirror/.well-known/acme-challenge; echo probe-ok > /var/www/autobyteus-download-mirror/.well-known/acme-challenge/probe
+curl -s -w ' %{http_code}\n' http://$H/.well-known/acme-challenge/probe | tr '\n' ' '; echo; rm /var/www/autobyteus-download-mirror/.well-known/acme-challenge/probe
+
+say "the other sites, the bare name, unknown names, ports and services after installing (the two www lines aside)"
+snapshot > $R/after.txt; diff <(grep -v "//$H/" $R/before.txt) <(grep -v "//$H/" $R/after.txt) && echo "unchanged"
+echo "www before:"; grep "//$H/" $R/before.txt; echo "www after:"; grep "//$H/" $R/after.txt
+echo "nginx -T order: $(nginx -T 2>/dev/null | grep -oE 'configuration file /etc/nginx/sites-enabled/[^:]+' | awk '{print $3}' | xargs -n1 basename | tr '\n' ' ')"
+
+say "CONTROL: the guide's reload_nginx when a file still names www (the bare domain's original put back)"
+eval "$(sed -n '/^reload_nginx() {$/,/^}$/p' $R/install-1.sh)"
+workers() { pgrep -P "$(cat /run/nginx.pid)" | sort | tr '\n' ' '; }
+cp $B $R/bare.edited; cp $R/bare.orig $B
+echo "-- plain nginx -t:"; nginx -t 2>&1; echo "exit $?"
+w=$(workers); echo "-- reload_nginx:"; reload_nginx; echo "exit $?"; sleep 2
+[ "$(workers)" = "$w" ] && echo "not reloaded (same workers)" || echo "RELOADED"
+echo "-- what the plain 'nginx -t && systemctl reload nginx' would have done:"
+nginx -t > /dev/null 2>&1 && systemctl reload nginx; sleep 2
+echo "https://$H/$F -> $(curl -s -o /dev/null -w '%{http_code}' https://$H/$F) (curl exit $?), http -> $(curl -s -o /dev/null -w '%{http_code}' http://$H/$F)"
+cp $R/bare.edited $B
+w=$(workers); echo "-- the edited file back:"; reload_nginx; echo "exit $?"; sleep 2
+[ "$(workers)" != "$w" ] && echo "reloaded"; echo "https://$H/$F -> $(curl -s -o /dev/null -w '%{http_code}' https://$H/$F)"
+
+say "CONTROL: a conflict between other sites' names does not stop it"
+printf 'server { listen 80; server_name existing.test; return 418; }\n' > /etc/nginx/sites-enabled/zzz-claims-existing
+nginx -t 2>&1 | head -1
+w=$(workers); reload_nginx; echo "exit $?"; sleep 2; [ "$(workers)" != "$w" ] && echo "reloaded"
+rm /etc/nginx/sites-enabled/zzz-claims-existing; reload_nginx
+
+say "RENEWAL: the block of RELEASE.md"
+(bash -ex $R/install-2.sh 2>&1); echo "renewal block exit $?"
+say "a real renewal (not a dry run): does the stored hook reload nginx?"
+serial() { echo | openssl s_client -connect $H:443 -servername $H 2>/dev/null | openssl x509 -noout -serial; }
+a=$(serial); certbot renew --cert-name $H --force-renewal 2>&1 | grep -iE 'hook|success|congrat|fail'; sleep 2; b=$(serial)
+echo "served before: $a"; echo "served after:  $b"; grep -E '^renew_hook' /etc/letsencrypt/renewal/$H.conf
+
+say "CHECK: the block of RELEASE.md (tag set to v1.5.21; 'gh' is a stand-in listing that release)"
+gh() { curl -s "$GH/releases?per_page=50&page=1" | python3 -c 'import json,sys; [print(a["size"], a["name"]) for r in json.load(sys.stdin) if r["tag_name"]=="v1.5.21" for a in r["assets"]]'; }
+sed 's/^tag=vX.Y.Z$/tag=v1.5.21/' $R/check-1.sh > $R/check.sh; . $R/check.sh
+say "CHECK on the server: the block of RELEASE.md"
+. $R/check-2.sh 2>&1 | grep -vE '^ *$' | head -30
+
+say "a second run downloads nothing"
+before=$(journalctl -u autobyteus-download-mirror.service -o cat | grep -c '^published')
+systemctl start autobyteus-download-mirror.service; systemctl show -p Result autobyteus-download-mirror.service
+echo "published lines: $before before, $(journalctl -u autobyteus-download-mirror.service -o cat | grep -c '^published') after"
+
+say "units and timer"
+systemd-analyze verify /etc/systemd/system/autobyteus-download-mirror.service /etc/systemd/system/autobyteus-download-mirror.timer 2>&1 && echo "systemd-analyze verify: no complaint"
+systemctl is-enabled autobyteus-download-mirror.timer; systemctl list-timers autobyteus-download-mirror.timer --no-pager | head -3
+
+say "'must stop offering files now': the words of RELEASE.md"
+rm /etc/nginx/sites-enabled/$H.conf && nginx -t 2>&1 | tail -1 && systemctl reload nginx; sleep 2
+curl -s -o /dev/null https://$H/$F; echo "curl https://$H/$F exit $? (60 = the certificate is not for this name)"
+echo "certificate answered for $H: $(echo | openssl s_client -connect $H:443 -servername $H 2>/dev/null | openssl x509 -noout -subject)"
+echo "without checking it: $(curl -sk -o /dev/null -w '%{http_code}' https://$H/$F); port 80: $(curl -s -o /dev/null -w '%{http_code}' http://$H/$F)"
+ln -s /etc/nginx/sites-available/$H.conf /etc/nginx/sites-enabled/; nginx -t > /dev/null 2>&1 && systemctl reload nginx; sleep 2
+echo "linked again: $(curl -s -o /dev/null -w '%{http_code}' https://$H/$F)"
+
+say "REMOVE: the block of RELEASE.md"
+rm -r /etc/systemd/system/autobyteus-download-mirror.service.d    # the rehearsal's own drop-in
+(bash -ex $R/remove-1.sh 2>&1); echo "removal block exit $?"
+sleep 2
+say "after removing: everything, the www lines included"
+snapshot > $R/removed.txt; diff $R/before.txt $R/removed.txt && echo "unchanged from before the install"
+echo "the bare domain's file: $(bare_state)"; [ "the bare domain's file: $(bare_state)" = "$(cat $R/bare.before)" ] && echo "as before the install, byte for byte"
+ls /root/niuzhirui.tech.site.before-mirror 2>&1 | sed 's/^ls: cannot access/gone:/; s/: No such file or directory//'
+getent passwd autobyteus-downloads || echo "no user autobyteus-downloads"
+ls -d /var/lib/autobyteus-downloads /opt/autobyteus-download-mirror /var/www/autobyteus-download-mirror /etc/letsencrypt/live/$H /etc/nginx/sites-available/$H.conf 2>&1 | sed 's/^ls: cannot access/gone:/; s/: No such file or directory//'
+say "END"
