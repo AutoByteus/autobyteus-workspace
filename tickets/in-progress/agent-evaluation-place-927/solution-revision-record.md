@@ -542,3 +542,9 @@
 - Result of the Agent Package Creator, 2026-12-30: one small test agent evaluated with its own two tools and the merged skill in the installed v1.5.22-beta.9: right result, clean scan, `stopped: true`. This closes the gap named in SR-056 (the tools in the installed beta).
 - One convenience added to FU-008 (the answer as a file). `keysNotCopied` named the user's Qwen key as refused by Qwen: told to him, not a fault of the tools.
 - The rest of part 2 has started.
+
+### SR-068: the rest of part 2 waits for the user's yes
+
+- Trigger: the Agent Package Creator, 2026-12-30: the user told it that he does not fully understand what this update would change. It paused before any edit; analysis and draft exist, the review of round 1 has eight findings.
+- My reading of "finalize" in SR-065 went further than his words. Asked again, in plain words.
+- Changed: the builder's text says nothing about a missing `python3` (REQ-023, DEC-047; the user's words). REQ-025 names the app's catalog of runs as the way in; its behavior is the same.
