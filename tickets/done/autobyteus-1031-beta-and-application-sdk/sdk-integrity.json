@@ -1,0 +1,18 @@
+{
+  "@autobyteus/application-frontend-sdk": {
+    "sha512": "sha512-Vy4Kasaulbu1c1hPSM3XNHsf8PzABP0dYZHV+Cemn9BHZj1wFqsrXq3CJ83+8H068H7qDh9C7qXUMWXekKwIqw==",
+    "attestation": "https://registry.npmjs.org/-/npm/v1/attestations/@autobyteus%2fapplication-frontend-sdk@0.11.0"
+  },
+  "@autobyteus/application-devkit": {
+    "sha512": "sha512-5VFcd7Z5fTDHn/4QER6JY2GxcuwK34H2QtkpHdXFyyPgOTyqM5face2gLR0xFgw7eN60xGn1Ri3Ijhm6yVazDQ==",
+    "attestation": "https://registry.npmjs.org/-/npm/v1/attestations/@autobyteus%2fapplication-devkit@0.11.0"
+  },
+  "@autobyteus/application-backend-sdk": {
+    "sha512": "sha512-GLGSFacV/oza8wDXA0vG6PewCv/ple+eMgMj840tjVX/+4OFo7rxQ5FNhte8xUpjPrOuCkH9wwZ+wmgS0cc0kQ==",
+    "attestation": "https://registry.npmjs.org/-/npm/v1/attestations/@autobyteus%2fapplication-backend-sdk@0.11.0"
+  },
+  "@autobyteus/application-sdk-contracts": {
+    "sha512": "sha512-THI/5LUjOuJlcmsYvRDgOcWtQubQu5K0GC+w35qQnGWXYav7nmv7R/zBjDsOAiKDGRuL4+iH0liIB5UWfEUJFQ==",
+    "attestation": "https://registry.npmjs.org/-/npm/v1/attestations/@autobyteus%2fapplication-sdk-contracts@0.11.0"
+  }
+}
