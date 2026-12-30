@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | Implementation Review / IR-002 | Fail, Local Fix | Pass | CR-001, CR-002, CR-003, CR-004 (all resolved) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-001, API-F-001 | Pass | Fail, Design Impact | CR-005 |
 | CRR-004 | `code-review-report.md` | Implementation Review / IR-003 | Fail, Design Impact | Pass | CR-005 (resolved) |
+| CRR-005 | `api-e2e-test-review-report.md` | API/E2E Test-Code Review / API-REV-002 | Pass | Fail, Local Fix | CR-006 |
 
 ## Revision Entries
 
@@ -119,3 +120,27 @@ CR-001 to CR-004 stay resolved.
 - Material score or classification changes: category 1 from 7 to 10; overall 10/10. Large / High unchanged.
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: `MSP-1016-10` unchanged and its Team and stopped-delegate variants; the real-model round (DEC-019); FU-005; `docs/design-cases.md` conflicts with `origin/personal`.
+
+### CRR-005 — The new tests prove the behavior; their phone cases are not described
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Proportional API/E2E test-code review, round 1
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`, API-REV-002
+- Relevant solution revision IDs: SR-016; SR-014 and SR-017 (evidence decisions)
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001, API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-004, source review)
+- Current authoritative result: Fail, `Local Fix` owned by API/E2E
+- What changed in the review result and why: first review of the durable tests of both API/E2E rounds. Assertions, isolation, placement and catalog pass. The 14 `MSP-1016-*` cases have no description, unlike the other tickets' cases.
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+CR-005 is confirmed resolved at run time: `MSP-1016-10`, unchanged, and `MSP-1016-12` to `-14` pass in API-REV-002. CR-001 to CR-004 stay resolved.
+
+- New or remaining finding IDs: CR-006 (Low)
+- Material score or classification changes: None; the source review's Pass (10/10) stands. Large / High unchanged.
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: None in the tests. `MSP-1016-5` shares its stack with the 996 cases; run together they pass (`evidence/CRR-005-996-stack.txt`).
