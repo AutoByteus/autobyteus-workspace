@@ -316,6 +316,7 @@ import { caseModulesOf, duplicateCaseIds } from '../helpers/mobile-shell-case-id
 import { openRunStatus } from '../fixtures/run-status-client.mjs';
 import { readRunTree, asTaskExecutions } from '../fixtures/run-tree.mjs';
 import { runClosedTaskRowsCases } from './mobile-closed-task-rows-cases.mjs';
+import { runArchiveCases } from '../user-action-requests/mobile-archive-cases.mjs';
 import { runRequestCases } from '../user-action-requests/mobile-request-cases.mjs';
 import { runFileOpenCases } from './mobile-file-open-cases.mjs';
 // MSP-56, MSP-57, MSP-58 (autobyteus-461 AC-007, SCN-005, O-1): a stopped delegator's run on the phone (MSP-53…55 before the
@@ -2832,6 +2833,9 @@ const runCases = async () => {
   // MSP-1016-1 restarts alpha and leaves the shared phone paired.
   await runRequestCases({ runCase, page, stack, alpha, beta, browser, desktopRunsView, sendOver,
     startFromRunList, openRow, composerSend, waitFor, assert, shot, rowsOf, toList, phoneWire, showOlder, childRow, ensureUnfolded });
+
+  await runArchiveCases({ runCase, page, stack, alpha, beta, browser, desktopRunsView, sendOver, pickId, peer: PEER,
+    startFromRunList, openRow, waitFor, assert, shot, rowsOf, toList, childRow, ensureUnfolded });
 
   await runCase('MSP-13', async () => {
     // A credential the node does not know (401, REMOTE_ACCESS_AUTH_INVALID: the node's pairing data was reset): the next
