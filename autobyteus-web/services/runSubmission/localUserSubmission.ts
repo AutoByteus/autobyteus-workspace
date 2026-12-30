@@ -2,7 +2,7 @@ import { reactive } from 'vue';
 import { refreshConversationUpdatedAt } from '~/utils/conversation/conversationRowTimes';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import type { ContextAttachment, UserMessage } from '~/types/conversation';
-import type { ReturnableDraft } from '~/types/workspace/outgoingUserMessage';
+import type { OutgoingUserMessage, ReturnableDraft } from '~/types/workspace/outgoingUserMessage';
 import {
   commitRecentEventMonitorEffect,
 } from '~/services/eventMonitor/recentEventMonitorMutationCoordinator';
@@ -14,13 +14,10 @@ import { MessageNotDeliveredError, type MessageNotDeliveredCertainty } from './m
 import { applyOfflineOrTerminalCleanup } from '~/services/runStatus/agentRuntimeStatusState';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 
-export interface BeginLocalUserSubmissionOptions {
-  text: string;
+export interface BeginLocalUserSubmissionOptions extends OutgoingUserMessage {
   identity?: { messageId: string; dedupeKey: string };
-  attachments: ContextAttachment[];
   // Null keeps local composer/conversation effects without optimistic history navigation.
   navigationTarget: LocalUserSubmissionNavigationTarget | null;
-  draft: ReturnableDraft | null;
 }
 
 export type LocalUserSubmissionNavigationTarget =
