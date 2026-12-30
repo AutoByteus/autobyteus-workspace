@@ -5,7 +5,7 @@
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | architecture reviewer, `design-review-report.md`, round 3 (`Pass`) | N/A | `Initial Baseline` | `SR-047`, `SR-049`, `ARCH-REV-003` | Implemented; ready for source review |
-| IR-002 | code reviewer, `code-review-report.md`, rounds 1 and 2; architecture reviewer, `design-review-report.md`, round 5 | CR-001..004, AR-017 | `Design Impact` (CRR-002), answered by SR-053 | `SR-053`, `ARCH-REV-005`, `CRR-001`, `CRR-002`, `API-REV-001` | Implemented; ready for source review |
+| IR-002 | code reviewer, `code-review-report.md`, rounds 1 and 2; architecture reviewer, `design-review-report.md`, round 5 | CR-001..004, AR-017 | `Design Impact` (CRR-002), answered by SR-053 | `SR-053`, `ARCH-REV-005`, `CRR-001`, `CRR-002`, `API-REV-001` | Implemented; held for `SR-054` |
 
 ## Revision Entries
 
@@ -40,7 +40,7 @@
 - Triggering finding IDs: CR-004 (API-22: a tested Grok agent's long output stays) and CR-001 to CR-003; AR-017
 - Classification: `Design Impact` (CR-004), decided by the user (DEC-040): leave files we do not control
 - Prior authoritative result: IR-001 passed source review (CRR-001, 9.9/10); API/E2E failed API-22 (API-REV-001)
-- Current authoritative result: implemented; `Medium` / `High`; route: code review
+- Current authoritative result: implemented; `Medium` / `High`; held before source review because of `SR-054`
 - Related solution revision IDs: `SR-053` (`SR-051` and `SR-052` withdrawn; nothing was built from them)
 - Related architecture-review revision IDs: `ARCH-REV-005` (its Low, AR-017, followed in the module document)
 - Related code-review revision IDs: `CRR-001`, `CRR-002`
@@ -59,6 +59,9 @@
   - `follow-ups.md`: FU-005
 - Changed files or areas: commits `6a9c931d61`, `562f897c63`
 - Local validation and result: `implementation-handoff.md`, Checks Run (IMP-18 to IMP-24), all pass
-- Next recipient or routing: `/code_reviewer`
+- Next recipient or routing: the architecture reviewer is told (who gave this task); no source-review handoff until
+  SR-054 passes architecture review and is built
+- Found for SR-054: `STOP_EVALUATION_INSTANCE_TOOL_DESCRIPTION` says the stop deletes "the chats its test runs made";
+  its change list does not name the tool text
 - Remaining limitations or risks: the changed code has not run with a vendor runtime, in the built app or in E2E; API-22
   is to be run again with its new expectation; DEC-039 (force quit) holds delivery and waits for the user

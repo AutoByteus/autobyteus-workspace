@@ -1,7 +1,8 @@
 # Implementation Handoff
 
-Part 1 of autobyteus-927: the tools `start_evaluation_instance` and `stop_evaluation_instance`. Ready for source review
-(IR-002: the SR-053 change).
+Part 1 of autobyteus-927: the tools `start_evaluation_instance` and `stop_evaluation_instance`. IR-002 (the SR-053 change)
+is complete and checked, and is **not sent to source review**: `4beefcb3d0` (SR-054), committed during this round,
+takes the chat removal out of the design. It is in architecture review (round 6). IR-003 follows its pass.
 
 ## Upstream Artifact Package
 
