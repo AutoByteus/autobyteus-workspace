@@ -92,4 +92,12 @@ leftover server.
 - A computer that takes its models from this node through the relay refuses to start an instance today (`EVALUATION_INSTANCE_UNAVAILABLE`). It could be the test place itself, without a second server inside.
 - Whose sign-in and usage a shared machine spends, and who may use it. A subscription may not allow sharing; to be checked per provider.
 
+**How the evaluator gets the results (the user's point, 2026-12-30):** the results lie on the testing machine; he suggests that the evaluator can reach that storage. Today it reads `memoryFolder` directly and calls an address that only the same machine can reach (`127.0.0.1`), so both have to be solved. Ways to compare, none tried:
+
+| Way | For | Against |
+| --- | --- | --- |
+| The evaluator runs on the testing machine too, and only the report and the improved version come back | Nothing changes in the tools; the test records stay where they are | The evaluator's model has to be signed in there |
+| The evaluator stays here and gets access to the storage there (the user's idea), for example a shared folder | He keeps one evaluator, on his own computer | A shared folder exists for computers in AutoByteus, not for a node elsewhere; the instance's address must be reachable as well |
+| The evaluator asks the other node for the records through its API | Works for every paired node | New API; many records to transfer |
+
 **Suggested Task:** after parts 2 and 3 are in use, decide with the user which of the two use cases comes first, then design the choice of the machine.
