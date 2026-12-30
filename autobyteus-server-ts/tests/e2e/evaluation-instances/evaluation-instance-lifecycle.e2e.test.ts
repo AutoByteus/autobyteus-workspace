@@ -154,7 +154,7 @@ let model: Awaited<ReturnType<typeof startModel>>;
 let root: string;
 let testedPackage: string;
 const pids = new Set<number>();
-const nodes: Awaited<ReturnType<typeof node>>[] = [];
+const nodes: { dispose: () => Promise<void> }[] = [];
 
 /** A test-owned node: its data folder, a private HOME and temporary folder, so its instances' folders are its own. */
 const node = async (label: string) => {
