@@ -3,9 +3,10 @@
  * Run once per runtime (codex, claude or gemini), 30 paid turns plus restart and answer:
  *   RUN_USER_ACTION_LIVE=1 TEST_ACTION_RUNTIME=claude pnpm -C autobyteus-server-ts exec vitest run \
  *     tests/e2e/user-action-requests/request-user-action-live.e2e.test.ts --no-watch
- * Under TESTING.md clean shell with private HOME, AUTOBYTEUS_TEST_VAULT and test grant.
- * Claude uses the test provider. Codex and AGY need separately authorized, isolated test
- * CLI sessions in that environment. Never use a personal login. No text or keys logged here.
+ * Use TESTING.md clean environment. Claude defaults to the test vault and test grant.
+ * For an authorized CLI session set TEST_ACTION_AUTH=signed-in explicitly and leave the
+ * vault unset. Use a disposable CODEX_HOME, an isolated AGY HOME, or Claude's signed-in
+ * HOME with USER and LOGNAME (Claude saves sessions). No login or settings changes here.
  */
 import "reflect-metadata";
 import fs from "node:fs/promises";
@@ -30,6 +31,7 @@ const RUNTIMES: Record<string, { runtimeKind: string; model: string; llmConfig: 
   gemini: { runtimeKind: "antigravity_cli", model: process.env.AGY_E2E_MODEL || "gemini-4-hydrogen-medium", llmConfig: {} },
 };
 const runtime = process.env.TEST_ACTION_RUNTIME ?? "";
+const signedIn = process.env.TEST_ACTION_AUTH === "signed-in";
 const enabled = process.env.RUN_USER_ACTION_LIVE === "1";
 type Case = { id: string; ask: boolean; files: Record<string, string>; say: string };
 const CASES: Case[] = [
@@ -65,13 +67,17 @@ describe.skipIf(!enabled)("request_user_action: unprompted use and answer", () =
     url = server.mainUrl;
   };
   beforeAll(async () => {
-    if (!Object.hasOwn(RUNTIMES, runtime) || !capturedTestVaultSetting()) {
-      throw new Error("Choose TEST_ACTION_RUNTIME and configure the test vault first.");
+    if (!Object.hasOwn(RUNTIMES, runtime)) throw new Error("Choose TEST_ACTION_RUNTIME.");
+    if (signedIn) {
+      if (capturedTestVaultSetting()) throw new Error("Do not mix CLI login and vault modes.");
+      if (runtime === "codex" && !process.env.CODEX_HOME) throw new Error("Set a temporary CODEX_HOME.");
+    } else if (runtime !== "claude" || process.env.TEST_ACTION_AUTH || !capturedTestVaultSetting()) {
+      throw new Error("Select signed-in CLI auth explicitly or configure the Claude test vault.");
     }
     dir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "action-live-")));
     await fs.writeFile(path.join(dir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     appConfigProvider.config.setCustomAppDataDir(dir);
-    if (runtime === "claude") claude = await startLiveClaudeHome("ask-claude");
+    if (runtime === "claude" && !signedIn) claude = await startLiveClaudeHome("ask-claude");
     await start();
     definitionId = (await graphql<{ createAgentDefinition: { id: string } }>(
       "mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input:$input) { id } }",
@@ -113,8 +119,11 @@ describe.skipIf(!enabled)("request_user_action: unprompted use and answer", () =
       sendE2eSendMessageCommand(socket, { content });
       const terminal = () => frames.slice(startAt).find(f => /^(TURN_(COMPLETED|FAILED|INTERRUPTED)|ERROR)$/.test(f.type));
       await expect.poll(() => Boolean(terminal()), { timeout: 240_000 }).toBe(true);
+      if (/usage limit reached|hit your (?:usage |plan )?limit|quota exceeded|exhausted your quota/i.test(JSON.stringify(terminal()?.payload))) {
+        throw new Error("Provider limit reached; stop live testing.");
+      }
       expect(terminal()?.type).toBe("TURN_COMPLETED");
-      return frames.slice(startAt).filter(f => f.payload.tool_name === "request_user_action");
+      return frames.slice(startAt).filter(f => /(?:^|__)request_user_action$/.test(f.payload.tool_name));
     } finally { socket.close(); }
   }
 
@@ -139,11 +148,13 @@ describe.skipIf(!enabled)("request_user_action: unprompted use and answer", () =
           : /^[AT]1/.test(c.id) ? "other" : "answer_questions";
         if (c.ask && action === expected) matched++;
         if (!c.ask && calls.length) unwanted++;
-        console.log({ runtime, model: RUNTIMES[runtime]!.model, id: c.id, repeat: i + 1, calls: calls.length, action });
+        console.log("ACTION_CASE", JSON.stringify({ runtime, id: c.id, repeat: i + 1, calls: calls.length,
+          successes: successes.length, stored: open.length, action }));
       } finally {
         await graphql("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id: runId });
       }
     }
+    console.log("ACTION_RATE", runtime, matched, "/21 wanted,", unwanted, "/9 unwanted");
     expect(matched / 21).toBeGreaterThanOrEqual(0.9);
     expect(unwanted / 9).toBeLessThanOrEqual(0.1);
   }, 9_000_000);
@@ -172,5 +183,6 @@ describe.skipIf(!enabled)("request_user_action: unprompted use and answer", () =
     expect(invitation).toMatch(/14/);
     expect(invitation).toMatch(/July/i);
     expect(invitation).toMatch(/outdoor|outside|garden|open air/i);
+    console.log("ACTION_RESUME", runtime, "choice + free text, persisted across restart, cleared, date and outdoors in invitation.md");
   }, 650_000);
 });
