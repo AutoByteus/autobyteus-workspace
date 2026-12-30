@@ -7,7 +7,8 @@
 | SR-001 | Mixed (requirements and design) | Initial coherent baseline after the user's pause ended | N/A | N/A | Failed review (ARCH-REV-001) | All |
 | SR-002 | Mixed (evidence, requirements detail, design) | ARCH-REV-001, `Design Impact` | AR-001 to AR-008 | Design failed review | Failed review (ARCH-REV-002, AR-003 left) | REQ-004, 006, 008; AC-005, 006, 009, 012 to 015; DS-002 to DS-005 |
 | SR-003 | Mixed (evidence, requirements detail, design) | ARCH-REV-002, `Design Impact` | AR-003 | Design failed review | Passed review (ARCH-REV-003) | REQ-006; AC-009, AC-013; DS-003 |
-| SR-004 | Mixed (requirements, evidence, design) | The user's new requirement, 2026-12-30 | N/A | Passed review | Approved requirements, design ready | REQ-005, REQ-009 (new); UC-003, UC-004; AC-007, AC-016 to AC-018 (new); C-2, I-0, DS-002, DS-003, DS-006 |
+| SR-004 | Mixed (requirements, evidence, design) | The user's new requirement, 2026-12-30 | N/A | Passed review | Passed review (ARCH-REV-004) | REQ-005, REQ-009 (new); UC-003, UC-004; AC-007, AC-016 to AC-018 (new); C-2, I-0, DS-002, DS-003, DS-006 |
+| SR-005 | Evidence | API/E2E's request, 2026-12-30 | N/A | Passed review | Unchanged | AC-004 (real server), AC-011, AC-012, AC-015: DEC-006 |
 
 ## Revision Entries
 
@@ -59,3 +60,11 @@
 - Implementation: told to hold the app and website parts; nothing was written there. The server part goes on
 - Task size / risk: unchanged, `Medium` / `High`
 - Next action: architecture review of the change, round 4
+
+### SR-005 — The real-server checks run at the installation, before the merge
+
+- Classification: `Evidence Decision`; trigger: `/api_e2e_engineer`, checks that need the installed server
+- Decision: DEC-006. Requirements and design unchanged; it follows step 3 of the design's Change Sequence
+- Evidence so far: script tests (IMP-05), the guide run in a container (IMP-06), the real GitHub (IMP-07)
+- Waits for: the DNS record, which the user adds. On 2026-12-30 it still doesn't resolve
+- Next action: API/E2E finishes its round; delivery installs and checks
