@@ -596,3 +596,7 @@
 
 - The user saw the arrow on the page and had the designer remove it (DEC-056). REQ-026 aligned with DEC-053 to DEC-056.
 - Design `087b2228` holds this state; the two short texts at the top are in the app's normal font too. Pictures checked. Shown to the user; the design is not merged yet.
+
+### SR-078: no steps and no results at the right in a conversation
+
+- The user finds the steps in the tab Builder strange. Checked in the code: no way for an agent to show steps, published files are not shown by the app (E-34 holds at the present state). REQ-027 withdrawn, REQ-008, REQ-018 and AC-022 changed (DEC-057); the server part of the page gets smaller. Sent to the designer.
