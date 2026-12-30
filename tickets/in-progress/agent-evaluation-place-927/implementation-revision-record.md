@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | architecture reviewer, `design-review-report.md`, round 3 (`Pass`) | N/A | `Initial Baseline` | `SR-047`, `SR-049`, `ARCH-REV-003` | Implemented; ready for source review |
 | IR-002 | code reviewer, `code-review-report.md`, rounds 1 and 2; architecture reviewer, `design-review-report.md`, round 5 | CR-001..004, AR-017 | `Design Impact` (CRR-002), answered by SR-053 | `SR-053`, `ARCH-REV-005`, `CRR-001`, `CRR-002`, `API-REV-001` | Implemented; held for `SR-054`, replaced in part by IR-003 |
-| IR-003 | architecture reviewer, `design-review-report.md`, round 6 (`Pass`) | AR-018 (and DEC-040) | Changed approved design | `SR-054`, `ARCH-REV-006` | Implemented; ready for source review with IR-002 |
+| IR-003 | architecture reviewer, `design-review-report.md`, round 6 (`Pass`) | AR-018 (and DEC-040) | Changed approved design | `SR-054`, `ARCH-REV-006` | Implemented; source review with IR-002: `Pass`, `CRR-003`, 10/10, no open finding |
 
 ## Revision Entries
 
