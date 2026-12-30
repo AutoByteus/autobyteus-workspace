@@ -1,0 +1,30 @@
+IMP-install | commit 9fc515071f | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+uptime; pnpm install --frozen-lockfile --child-concurrency=2
+19:37  up 4 days,  1:20, 8 users, load averages: 23.32 29.70 28.27
+Scope: all 14 workspace projects
+Done in 9.6s using pnpm v10.28.2
+Exit: 0
+IMP-build | commit 360194bc33 | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+uptime; pnpm --filter "@autobyteus/application-frontend-sdk..." --workspace-concurrency=2 run build
+19:42  up 4 days,  1:26, 8 users, load averages: 27.12 29.38 29.04
+Scope: 2 of 14 workspace projects
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-application-frontend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-frontend-sdk build: Done
+Exit: 0
+IMP-test1 | commit 806b9f45b6 | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+uptime; NODE_OPTIONS=--test-concurrency=2 pnpm -C autobyteus-application-frontend-sdk test
+19:45  up 4 days,  1:29, 8 users, load averages: 37.29 32.03 30.13
+node: --test-concurrency= is not allowed in NODE_OPTIONS
+Exit: 9
+IMP-test2 | commit 806b9f45b6 | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+uptime; cd autobyteus-application-frontend-sdk; export PATH="$PWD/node_modules/.bin:$PATH"; eval "$(node -p "require('./package.json').scripts.test.replace('node --test ', 'node --test --test-concurrency=2 ')")"
+19:45  up 4 days,  1:29, 8 users, load averages: 36.43 32.07 30.18
+not ok 34 - send refusal: constructor
+  error: '与智能体的连接失败。 missing in 与智能体对话 与智能体对话 与 小园 对话 小 小园 放大对话 关闭对话 今天 智能体无法启动 no connection 重试 最新消息 正在工作… 给 小园 发消息 给智能体发消息 开始语音输入 开始语音输入 发送'
+not ok 145 - without a host the browser decides; a date only keeps a matching regional preference
+    'zh-TW' !== 'zh-CN'
+# pass 143
+# fail 2
+Exit: 1

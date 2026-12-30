@@ -1,0 +1,15 @@
+IMP-01-catalog | commit 84216a852a | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+pnpm check:test-catalog && pnpm --silent test-catalog:files app-sdks app-pages | grep -E '^##|application-language|application-startup|IframeHost|application-iframe-contract'
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1003-application-page-language
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3780 test files in 80 groups, 762 folder lines; OK
+## app-sdks: Application SDKs and samples (48 files)
+  autobyteus-application-frontend-sdk/tests/application-language.test.mjs
+  autobyteus-application-frontend-sdk/tests/application-startup.test.mjs
+  autobyteus-application-frontend-sdk/tests/application-startup.type-test.ts
+  autobyteus-application-sdk-contracts/tests/application-iframe-contract.test.mjs
+## app-pages: Applications: pages and windows (88 files)
+  autobyteus-web/components/applications/__tests__/ApplicationIframeHost.spec.ts
+Exit: 0

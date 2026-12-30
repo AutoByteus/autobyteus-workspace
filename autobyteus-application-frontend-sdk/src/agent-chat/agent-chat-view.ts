@@ -1,5 +1,8 @@
 import type { ApplicationVoiceInput } from "../application-voice-input.js";
-import type { ChatItem } from "./agent-chat-model.js";
+import { dateLocaleOf, type ShownLanguage } from "../shown-language.js";
+import { AGENT_CHAT_WORDS, reasonText, type AgentChatWords } from "./agent-chat-texts.js";
+import type { ActivityStep, AgentChatErrorDescription, ChatError, ChatItem, ChatReason } from "./agent-chat-model.js";
+import { button, el, PANEL_ICON as ICON } from "./switch-controls.js";
 import { createSwitching, type SwitchingConversation } from "./agent-chat-switch.js";
 import { createAgentChatVoice, joinDictatedWords } from "./agent-chat-voice.js";
 
@@ -10,20 +13,26 @@ export type AgentChatViewState = {
   /** `false` while the first page loads. */
   loaded: boolean;
   /** The conversation could not be read: its reason, with Try again. */
-  loadError: string | null;
+  loadError: ChatReason | null;
   loadingEarlier: boolean;
   /** What the agent does now (the work line), or null. */
-  currentStep: string | null;
+  currentStep: ActivityStep | "writing" | null;
 };
 
-export type AgentChatViewOptions = {
+type ViewTexts = {
   agentName: string;
-  subtitle?: string;
   placeholder?: string;
   suggestions?: string[];
   launcherLabel?: string;
   emptyTitle?: string;
   emptyText?: string;
+};
+
+export type AgentChatViewOptions = ViewTexts & {
+  shown: () => ShownLanguage;
+  describeStep: (step: ActivityStep) => string;
+  describeError: (error: ChatError) => AgentChatErrorDescription;
+  subtitle?: string;
   roomFor?: HTMLElement;
   onSubmit: (text: string) => void;
   onStop: () => void;
@@ -37,43 +46,22 @@ export type AgentChatViewOptions = {
 };
 
 const WIDE = "(min-width: 900px)";
-const ICON = {
-  chat: '<svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3.5 4.5A2.5 2.5 0 0 1 6 2h8a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 14 13H9.2l-3.6 3.1A.6.6 0 0 1 4.6 15.6V13H6 4.6A2.5 2.5 0 0 1 3.5 10.5v-6Z"/></svg>',
-  close: '<svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M5.3 5.3a1 1 0 0 1 1.4 0L10 8.6l3.3-3.3a1 1 0 1 1 1.4 1.4L11.4 10l3.3 3.3a1 1 0 0 1-1.4 1.4L10 11.4l-3.3 3.3a1 1 0 0 1-1.4-1.4L8.6 10 5.3 6.7a1 1 0 0 1 0-1.4Z"/></svg>',
-  send: '<svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 3a1 1 0 0 1 .7.3l5 5a1 1 0 0 1-1.4 1.4L11 6.4V16a1 1 0 1 1-2 0V6.4L5.7 9.7a1 1 0 0 1-1.4-1.4l5-5A1 1 0 0 1 10 3Z"/></svg>',
-  stop: '<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="12" height="12" rx="2"/></svg>',
-  check: '<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0Z"/></svg>',
-  chevron: '<svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7.3 4.3a1 1 0 0 1 1.4 0l5 5a1 1 0 0 1 0 1.4l-5 5a1 1 0 0 1-1.4-1.4L11.6 10 7.3 5.7a1 1 0 0 1 0-1.4Z"/></svg>',
-  expand: '<svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M5.3 12.7a1 1 0 0 1 0-1.4l4-4a1 1 0 0 1 1.4 0l4 4a1 1 0 0 1-1.4 1.4L10 9.4l-3.3 3.3a1 1 0 0 1-1.4 0Z"/></svg>',
-  down: '<svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4Z"/></svg>',
-  alert: '<svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 4a1 1 0 0 1 1 1v3.5a1 1 0 1 1-2 0V7a1 1 0 0 1 1-1Zm0 8.5a1.1 1.1 0 1 0 0-2.2 1.1 1.1 0 0 0 0 2.2Z" clip-rule="evenodd"/></svg>',
-};
 const initials = (name: string): string =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]!.toUpperCase()).join("");
-const dayLabel = (iso: string, now = new Date()): string => {
+const dayLabel = (iso: string, shown: ShownLanguage, now = new Date()): string => {
   const day = new Date(iso);
   const start = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
   const diff = Math.round((start(now) - start(day)) / 86_400_000);
-  if (diff === 0) return "Today";
-  if (diff === 1) return "Yesterday";
-  return day.toLocaleDateString([], { day: "numeric", month: "long", year: day.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+  if (diff === 0) return AGENT_CHAT_WORDS[shown].today;
+  if (diff === 1) return AGENT_CHAT_WORDS[shown].yesterday;
+  return day.toLocaleDateString(dateLocaleOf(shown), { day: "numeric", month: "long", year: day.getFullYear() === now.getFullYear() ? undefined : "numeric" });
 };
 
 /** The panel's DOM (from the approved design's `prototype/sdk/agent-chat.ts`): launcher, docked panel or phone sheet. */
 export const createAgentChatView = (doc: Document, options: AgentChatViewOptions) => {
+  let texts: ViewTexts = options;
   const win = doc.defaultView ?? window;
   const wide = (): boolean => win.matchMedia(WIDE).matches;
-  const el = (tag: string, cls = "", text?: string): HTMLElement => {
-    const node = doc.createElement(tag);
-    if (cls) node.className = cls;
-    if (text !== undefined) node.textContent = text;
-    return node;
-  };
-  const button = (cls: string, text?: string): HTMLButtonElement => {
-    const node = el("button", cls, text) as HTMLButtonElement;
-    node.type = "button";
-    return node;
-  };
   let state: AgentChatViewState = { items: [], working: false, loaded: false, loadError: null, loadingEarlier: false, currentStep: null };
   let opened = false;
   let unseen = false;
@@ -89,8 +77,9 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
     launcher.hidden = opened || !launcherShown;
     launcher.classList.toggle("abc-launcher-working", state.working);
     const dot = unseen && !state.working;
-    const label = state.working ? "Agent working…" : options.launcherLabel ?? "Chat with the agent";
-    const name = dot ? `${label}, new reply` : label;
+    const words = AGENT_CHAT_WORDS[options.shown()];
+    const label = state.working ? words.agentWorking : texts.launcherLabel ?? words.launcher;
+    const name = dot ? words.newReply(label) : label;
     launcher.setAttribute("aria-label", name);
     launcher.title = name;
     launcher.innerHTML = `${state.working ? '<span class="abc-spin" aria-hidden="true"></span>' : ICON.chat}${dot ? '<span class="abc-dot" aria-hidden="true"></span>' : ""}`;
@@ -99,21 +88,21 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
 
   const panel = el("section", "abc-panel");
   panel.setAttribute("role", "dialog");
-  panel.setAttribute("aria-label", `Chat with ${options.agentName}`);
   panel.dataset.testid = "agent-chat-panel";
   panel.hidden = true;
   const handleBar = el("div", "abc-handle");
   handleBar.append(el("span"));
   handleBar.addEventListener("click", () => setSize(size === "half" ? "tall" : "half"));
   const header = el("header", "abc-head");
-  const avatar = el("span", "abc-avatar", initials(options.agentName));
+  const avatar = el("span", "abc-avatar");
   avatar.setAttribute("aria-hidden", "true");
   const titles = el("div", "abc-titles");
   const title = el("div", "abc-title");
   const status = el("span", "abc-status");
   // 844: the app's subtitle moves up beside the name; the second line is the conversation's model.
   const titleSub = el("span", "abc-title-sub", subtitleText);
-  title.append(el("span", "abc-title-name", options.agentName), titleSub, status);
+  const agentTitle = el("span", "abc-title-name");
+  title.append(agentTitle, titleSub, status);
   const secondLine = el("div", "abc-second");
   titles.append(title, secondLine);
   const sizeButton = button("abc-icon-btn abc-size");
@@ -122,7 +111,6 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
     if (size === "peek" && !(event.target as HTMLElement).closest("button")) setSize("half");
   });
   const closeButton = button("abc-icon-btn");
-  closeButton.setAttribute("aria-label", "Close the chat");
   closeButton.dataset.testid = "agent-chat-close";
   closeButton.innerHTML = ICON.close;
   closeButton.addEventListener("click", () => close());
@@ -133,7 +121,6 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
   log.setAttribute("aria-live", "polite");
   log.dataset.testid = "agent-chat-log";
   const jump = button("abc-jump");
-  jump.innerHTML = `${ICON.down}<span>Latest</span>`;
   jump.hidden = true;
   jump.addEventListener("click", () => scrollToEnd(true));
   const logWrap = el("div", "abc-log-wrap");
@@ -146,25 +133,24 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
   const composer = el("form", "abc-composer") as HTMLFormElement;
   const input = el("textarea", "abc-input") as HTMLTextAreaElement;
   input.rows = 1;
-  input.placeholder = options.placeholder ?? "Message the agent";
-  input.setAttribute("aria-label", `Message ${options.agentName}`);
   input.dataset.testid = "agent-chat-input";
   const send = el("button", "abc-send") as HTMLButtonElement;
   send.type = "submit";
   send.dataset.testid = "agent-chat-send";
   // autobyteus-39 (app chat voice): dictated words join the box's text, to be edited and sent as typed text is.
   const voice = createAgentChatVoice(doc, {
-    voiceInput: options.voiceInput,
+    shown: options.shown, voiceInput: options.voiceInput,
     addWords: (words) => { input.value = joinDictatedWords(input.value, words); grow(); },
   });
   composer.append(voice.status, input, voice.button, send);
   // One round button: Send, or Stop while the agent works and the box is empty; typing turns it back into Send.
   const stopMode = (): boolean => state.working && !input.value.trim();
   const drawSend = (): void => {
+    const words = AGENT_CHAT_WORDS[options.shown()];
     const stop = stopMode();
     send.classList.toggle("abc-send-stop", stop);
-    send.setAttribute("aria-label", stop ? "Stop" : "Send");
-    send.title = stop ? "Stop" : "";
+    send.setAttribute("aria-label", stop ? words.stop : words.send);
+    send.title = stop ? words.stop : "";
     send.innerHTML = stop ? ICON.stop : ICON.send;
     send.disabled = !stop && !input.value.trim();
   };
@@ -203,7 +189,7 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
 
   // 844: the failed-turn card, its picker and the header's model.
   const switching = createSwitching({
-    conversation: options.switching,
+    shown: options.shown, conversation: options.switching,
     redraw: () => draw(state, false),
     makeRoom: () => { if (!wide() && size !== "tall") setSize("tall"); },
     // The picker opens inside the card: bring the whole card into view; an opened list, as little as needed.
@@ -244,22 +230,25 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
     const icon = el("span", "abc-error-icon");
     icon.innerHTML = ICON.alert;
     const body = el("div", "abc-error-body");
-    const again = button("abc-retry", "Try again");
+    const again = button("abc-retry", AGENT_CHAT_WORDS[options.shown()].retry);
     again.addEventListener("click", retry);
     body.append(el("strong", "", heading), el("p", "", reason), again);
     box.append(icon, body);
     return box;
   };
-  const drawItem = (item: ChatItem): HTMLElement => {
+  const drawItem = (item: ChatItem, words: AgentChatWords): HTMLElement => {
     switch (item.kind) {
       case "user": {
         const row = el("div", `abc-row abc-user${item.queued ? " abc-queued" : ""}`);
-        row.append(el("div", "abc-bubble", item.text));
-        if (item.queued) row.append(el("div", "abc-meta", "Sent while the agent works. It reads this next."));
+        const bubble = el("div", "abc-bubble", item.text);
+        bubble.lang = "";
+        row.append(bubble);
+        if (item.queued) row.append(el("div", "abc-meta", words.queued));
         return row;
       }
       case "agent": {
         const row = el("div", "abc-row abc-agent");
+        row.lang = "";
         row.append(el("div", `abc-text${item.streaming ? " abc-streaming" : ""}`, item.text));
         return row;
       }
@@ -268,10 +257,10 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
         const expanded = running || openSteps.has(item.id);
         const box = el("div", `abc-activity${expanded ? " abc-open" : ""}`);
         if (!running) {
-          const toggle = button("abc-activity-toggle");
+          const toggle = button("abc-activity-toggle", undefined, `steps:${item.id}`);
           toggle.setAttribute("aria-expanded", String(expanded));
           toggle.innerHTML = ICON.chevron;
-          toggle.append(el("span", "", `${item.steps.length} ${item.steps.length === 1 ? "step" : "steps"}`));
+          toggle.append(el("span", "", words.steps(item.steps.length)));
           toggle.addEventListener("click", () => {
             if (!openSteps.delete(item.id)) openSteps.add(item.id);
             draw(state, false);
@@ -286,7 +275,7 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
             if (step.state === "running") mark.innerHTML = '<span class="abc-spin abc-spin-sm"></span>';
             else if (step.state === "done") mark.innerHTML = ICON.check;
             else mark.textContent = "!";
-            li.append(mark, el("span", "abc-step-label", step.label));
+            li.append(mark, el("span", "abc-step-label", options.describeStep(step)));
             list.append(li);
           }
           box.append(list);
@@ -307,27 +296,28 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
         return note;
       }
       case "notice":
-        return switching.drawNotice(item.label, item.text);
+        return switching.drawNotice(words.notice[item.notice], item.text);
       case "error": {
-        if (item.failure && options.switching.offered()) return switching.drawCard(item.failure, item === openFailure(), item.reason);
+        const { title, reason } = options.describeError(item.error);
+        if (item.failure && options.switching.offered()) return switching.drawCard(item.failure, item === openFailure(), reason);
         const retry = item.retry;
-        const box = drawError(item.title, item.reason, () => { if (retry) options.onRetry(retry); });
+        const box = drawError(title, reason, () => { if (retry) options.onRetry(retry); });
         if (!retry) box.querySelector(".abc-retry")?.remove();
         return box;
       }
       default:
-        return el("div", "abc-stopped", "Stopped. What the agent found so far is kept.");
+        return el("div", "abc-stopped", words.stopped);
     }
   };
-  const drawEmpty = (): HTMLElement => {
+  const drawEmpty = (words: AgentChatWords): HTMLElement => {
     const empty = el("div", "abc-empty");
     empty.dataset.testid = "agent-chat-empty";
-    empty.append(el("span", "abc-avatar abc-avatar-lg", initials(options.agentName)),
-      el("p", "abc-empty-title", options.emptyTitle ?? `Ask ${options.agentName}`));
-    if (options.emptyText) empty.append(el("p", "abc-empty-sub", options.emptyText));
-    if (options.suggestions?.length) {
+    empty.append(el("span", "abc-avatar abc-avatar-lg", initials(texts.agentName)),
+      el("p", "abc-empty-title", texts.emptyTitle ?? words.ask(texts.agentName)));
+    if (texts.emptyText) empty.append(el("p", "abc-empty-sub", texts.emptyText));
+    if (texts.suggestions?.length) {
       const chips = el("div", "abc-chips");
-      for (const suggestion of options.suggestions) {
+      for (const suggestion of texts.suggestions) {
         const chip = button("abc-chip", suggestion);
         chip.addEventListener("click", () => options.onSubmit(suggestion));
         chips.append(chip);
@@ -338,6 +328,8 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
   };
 
   function draw(next: AgentChatViewState, follow = true): void {
+    const shown = options.shown();
+    const words = AGENT_CHAT_WORDS[shown];
     const wasAtEnd = atEnd();
     const fromBottom = log.scrollHeight - log.scrollTop;
     const grewAbove = next.items.length > 0 && state.items.length > 0 && next.items[0] !== state.items[0]
@@ -348,28 +340,30 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
     state = next;
     log.replaceChildren();
     if (state.loadError) {
-      log.append(drawError("The conversation couldn't be loaded", state.loadError, options.onReload));
+      log.append(drawError(words.loadError, reasonText(state.loadError, words), options.onReload));
     } else if (!state.loaded) {
-      log.append(el("div", "abc-loading", "Loading the conversation…"));
+      log.append(el("div", "abc-loading", words.loadingConversation));
     } else if (state.items.length === 0) {
-      log.append(drawEmpty());
+      log.append(drawEmpty(words));
     } else {
-      if (state.loadingEarlier) log.append(el("div", "abc-earlier", "Loading earlier messages…"));
+      if (state.loadingEarlier) log.append(el("div", "abc-earlier", words.loadingEarlier));
       let lastDay = "";
       for (const item of state.items) {
-        const day = item.at ? dayLabel(item.at) : lastDay;
+        const day = item.at ? dayLabel(item.at, shown) : lastDay;
         if (day && day !== lastDay) { log.append(el("div", "abc-day", day)); lastDay = day; }
-        log.append(drawItem(item));
+        log.append(drawItem(item, words));
       }
     }
-    status.textContent = state.working ? "Working" : "";
+    status.textContent = state.working ? words.working : "";
     status.hidden = !state.working;
     workBar.hidden = !state.working;
     drawSend();
-    workText.textContent = state.currentStep ?? "Working…";
+    const step = state.currentStep;
+    const activity = step === "writing" ? words.writing : step ? options.describeStep(step) : null;
+    workText.textContent = activity ?? words.workingNow;
     sizeButton.hidden = wide();
     sizeButton.innerHTML = size === "tall" ? ICON.down : ICON.expand;
-    sizeButton.setAttribute("aria-label", size === "tall" ? "Make the chat smaller" : size === "peek" ? "Show the chat" : "Make the chat taller");
+    sizeButton.setAttribute("aria-label", size === "tall" ? words.smaller : size === "peek" ? words.show : words.taller);
     titleSub.textContent = subtitleText;
     titleSub.hidden = !subtitleText;
     // 844: the second line is the conversation's model: switchable while the agent is not working, plain text while it
@@ -377,7 +371,7 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
     // shows no model: the app's own page says what new runs use.
     const empty = !state.loaded || state.loadError !== null || state.items.length === 0;
     if (state.working || empty || size === "peek") switching.closeLayer();
-    if (size === "peek" && state.working) secondLine.replaceChildren(el("div", "abc-subtitle", `Working: ${state.currentStep ?? "…"}`));
+    if (size === "peek" && state.working) secondLine.replaceChildren(el("div", "abc-subtitle", words.workingOn(activity ?? "…")));
     else if (empty) secondLine.replaceChildren();
     else {
       const model = switching.drawHeaderModel(state.working || size === "peek" ? "static" : "switchable");
@@ -457,9 +451,39 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
   const media = win.matchMedia(WIDE);
   const onMedia = (): void => draw(state, false);
   media.addEventListener("change", onMedia);
-  draw(state);
+
+  const drawTexts = (): void => {
+    // When lines above wrap differently, the same scrollTop would show a different entry.
+    const pinned = atEnd();
+    const top = pinned ? 0 : log.getBoundingClientRect().top;
+    const index = pinned ? -1 : Array.from(log.children).findIndex((child) => child.getBoundingClientRect().bottom > top);
+    const offset = index < 0 ? 0 : log.children[index]!.getBoundingClientRect().top - top;
+    const shown = options.shown();
+    const words = AGENT_CHAT_WORDS[shown];
+    launcher.lang = panel.lang = shown;
+    panel.setAttribute("aria-label", words.chatWith(texts.agentName));
+    agentTitle.textContent = texts.agentName;
+    avatar.textContent = initials(texts.agentName);
+    closeButton.setAttribute("aria-label", words.close);
+    jump.innerHTML = `${ICON.down}<span>${words.latest}</span>`;
+    input.placeholder = texts.placeholder ?? words.placeholder;
+    input.setAttribute("aria-label", words.message(texts.agentName));
+    voice.draw();
+    draw(state, false);
+    if (pinned) scrollToEnd();
+    else if (log.children[index]) {
+      log.scrollTop += log.children[index]!.getBoundingClientRect().top - log.getBoundingClientRect().top - offset;
+      jump.hidden = noJump();
+    }
+  };
+  drawTexts();
 
   return {
+    drawTexts,
+    setTexts: (changes: Partial<ViewTexts>): void => {
+      texts = { ...texts, ...changes, agentName: changes.agentName ?? texts.agentName };
+      drawTexts();
+    },
     draw,
     open,
     close,

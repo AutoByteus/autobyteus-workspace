@@ -44,6 +44,7 @@ The four packages always carry the same version. A version records the applicati
 | 0.9.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.4 |
 | 0.9.1 | 5 | 7 | 7 | 1 | 1.5.22-beta.5 |
 | 0.10.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.6 |
+| 0.11.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.8 |
 
 **0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
 
@@ -93,6 +94,16 @@ declares it. Removed: the type `ApplicationLaunchIssueCause` and the field `caus
 that uses them no longer compiles. Changed with AutoByteus 1.5.22-beta.6: `requireRunnable` checks only what is saved;
 whether a runtime can run the agent is reported by the start or the first message. No manifest or contract version
 change.
+
+**0.11.0:** Rebuild to show the startup screen, chat and computer viewer in English or Simplified Chinese.
+See [Your page in the user's language](#your-page-in-the-users-language) for following switches, setting a fixed
+language and refreshing your own chat labels. No public type was removed. If you construct these objects yourself
+(for example in tests), `ApplicationBootstrappedContext` now requires `language` and `AgentChatHandle` requires
+`setTexts`. The new `language` option on `AgentChatOptions` and `ComputerViewerOptions` is optional.
+The frontend SDK exports `ApplicationLanguage` and its `/agent-chat` entry exports `AgentChatTexts`.
+The contracts package adds `APPLICATION_IFRAME_LANGUAGE_EVENT`, `ApplicationLanguagePayload`,
+`ApplicationLanguageEnvelope`, `isApplicationLanguageEnvelope` and `createApplicationLanguageEnvelope`.
+The iframe contract stays at 4. No manifest or contract version changed.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
@@ -745,6 +756,7 @@ text and tool steps, a waiting message while the agent works, and Stop. On a swi
 the header shows the model and lets you change it while idle. The current failed turn offers Continue and
 Switch model, with the reset time when known. Earlier cards keep their explanation but lose their actions.
 A refused send before a turn starts still offers Try again.
+For the panel's language and changing your own texts with `setTexts`, see [Your page in the user's language](#your-page-in-the-users-language).
 
 ```ts
 import { mountAgentChat } from "@autobyteus/application-frontend-sdk/agent-chat";
@@ -909,11 +921,72 @@ under the optional top-level key `translations` (manifest version `5` is unchang
 - `release` copies `translations` into the listing entry it prints, so the card is translated before the install too.
 
 **Your page is not translated by this.** Its texts are its own, and the application name it gets when it starts is
-`name` from `application.json`, whatever AutoByteus's language is.
+`name` from `application.json`, whatever AutoByteus's language is. See [Your page in the user's language](#your-page-in-the-users-language).
 
 **Versions.** `translations` needs Application SDK 0.10.0 or later and AutoByteus 1.5.22-beta.6 or later. An older
 AutoByteus refuses a package that declares the key (`contains unsupported key 'translations'`), and so do `validate` and
 `pack` of an older devkit. Declare it only when the AutoByteus you require has it. Without the key nothing changes.
+
+## Your page in the user's language
+
+Read `language.current()` in `onBootstrapped` before drawing your first screen. It gives you the language AutoByteus
+is showing, on desktop and phone: `en` for English or `zh-CN` for Simplified Chinese today. Supply your own texts and
+choose a default for tags you do not support.
+
+Your application owns its language. AutoByteus sends a suggestion: you decide which languages to support and
+which one to show. Your application's own language setting can take precedence.
+
+To follow switches in Settings, subscribe with `language.onChange`:
+
+```ts
+import { startApplication } from '@autobyteus/application-frontend-sdk'
+
+startApplication({
+  rootElement: document.getElementById('app'),
+  onBootstrapped: ({ rootElement, language }) => {
+    const heading = document.createElement('h1')
+    rootElement.replaceChildren(heading)
+    const show = (tag: string) => {
+      const chinese = tag === 'zh-CN' || tag === 'zh'
+      document.documentElement.lang = chinese ? 'zh-CN' : 'en'
+      heading.textContent = chinese ? '你的花圃' : 'Your beds'
+    }
+    show(language.current())
+    language.onChange(show)
+  },
+})
+```
+
+AutoByteus tells an open page about each switch, even while the page is hidden. It does not reload the page.
+Update the text in place so the user keeps any work in progress. `onChange` returns a function you can call to
+stop listening. Disposing the startup handle stops all listeners.
+
+- **Standalone** (`autobyteus-app dev` or `start`): you get the browser's language at startup, with no switch
+  notifications. A browser can give you tags such as `en-US` or `zh`. When there is no exact match, you can try the
+  part before the hyphen if the same texts suit those variants.
+- **Ready-made parts.** Rebuild your page with the updated frontend SDK. Its startup screen uses the browser's
+  language until AutoByteus supplies one, then uses that language for the next screen, including a failure. The
+  chat and computer viewer follow the language of the client you got at startup, including switches, without losing
+  a draft or reconnecting. They show Simplified Chinese for `zh`, `zh-CN`, `zh-SG`, `zh-Hans` and tags starting with
+  `zh-Hans-` (case insensitive), English otherwise.
+- **Your own setting.** Pass a `language` option to `mountAgentChat` and `mountComputerViewer` to follow your setting
+  instead. Give it the same two functions as the startup language: `current()` returns the tag; `onChange(listener)`
+  tells the listener each new tag and returns a function to stop listening. If your page supports only one language,
+  give both parts that fixed language, for example `language: { current: () => 'en', onChange: () => () => {} }`.
+- **Your chat texts.** When your language changes, update the chat in place, for example
+  `chat.setTexts({ agentName: '向导', placeholder: '想种什么？', suggestions: ['开始播种'] })`. You can also set
+  `launcherLabel`, `emptyTitle` and `emptyText`. Omit a key to keep it. Pass `undefined` to restore the default
+  (except for `agentName`, which keeps its value). Use `chat.setSubtitle(text)` for the subtitle.
+  The chat asks `describeStep` and `describeError` again each time it draws. Have them just compute words in the
+  current language. The SDK may now pass a Chinese `message` to `describeError` for errors it writes itself.
+  Even if these are your only custom words, call `chat.setTexts({})` after updating them: your
+  listener may run after the chat's. Notes already added with `addNote` keep their words.
+- **What stays separate.** Messages, runtime and model names, and reasons sent by the node stay as sent. The chat
+  translates its own connection errors; you supply the words for errors from your own backend calls. Your backend
+  and agents do not receive the language automatically. If a call needs it, pass `language.current()` with that call.
+- **Versions.** Frontend SDK 0.11.0 adds `language` to the startup context. AutoByteus 1.5.22-beta.8 is the first
+  host to send its language. A page built with an earlier SDK still works without `language`; rebuild to receive it.
+  On an older host that sends no language, the rebuilt page gets the browser's tag, just as it does standalone.
 
 ## Required extensions
 
@@ -985,7 +1058,8 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
 - **The page shows a computer** with the computer viewer, the separate entry
   `@autobyteus/application-frontend-sdk/computer-viewer`: the computer's screen with its state ("View only" or "You have
   control"), **Take over** / **Give back**, **Maximize**, and what is said when the screen ends, with **Try again** where
-  that can help. Your page keeps no mode, control buttons or screen messages of its own:
+  that can help. For the controls' language, see [Your page in the user's language](#your-page-in-the-users-language).
+  Your page keeps no mode, control buttons or screen messages of its own:
 
   ```ts
   import { mountComputerViewer } from "@autobyteus/application-frontend-sdk/computer-viewer";

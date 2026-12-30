@@ -1,0 +1,1393 @@
+# SD-02 Measurements. Trial on 952947ea34 (local commits, never pushed)
+
+## 1. Flags (rank-dead.py): base 1609, trial 1582
+### The three folders, base
+UNUSED-EXPORT src/application-packages/application-package-error.ts ApplicationPackageErrorCode
+UNUSED-EXPORT src/application-packages/types.ts APPLICATION_PACKAGE_IMPORT_SOURCE_KINDS
+UNUSED-EXPORT src/application-packages/types.ts APPLICATION_PACKAGE_SOURCE_KINDS
+UNUSED-EXPORT src/application-packages/types.ts ApplicationPackageSourceRecord
+UNUSED-EXPORT src/application-packages/types.ts LocalPathPackageRecord
+TEST-ONLY src/application-packages/listing/application-listing-source.ts APPLICATIONS_LISTING_URL
+TEST-ONLY src/application-packages/listing/application-listing-source.ts APPLICATIONS_LISTING_PUBLIC_KEY_PEM
+UNUSED-EXPORT src/application-packages/listing/application-listing-entry.ts ApplicationListingTranslation
+TEST-ONLY src/application-packages/listing/application-listing-entry.ts ApplicationListingEntryError
+TEST-ONLY src/application-packages/listing/application-listing-entry.ts APPLICATION_LISTING_ICON_MAX_LENGTH
+UNUSED-EXPORT src/application-packages/listing/application-listing-entry.ts ListingRunnability
+TEST-ONLY src/application-packages/listing/application-listing-entry.ts isRunnableHere
+UNUSED-EXPORT src/application-packages/services/application-package-registry-entry-utils.ts LISTING_SOURCE_KIND
+UNUSED-EXPORT src/application-packages/services/application-package-registry-entry-utils.ts FILE_SOURCE_KIND
+UNUSED-EXPORT src/application-packages/services/application-package-registry-entry-utils.ts mapLocalPackageEntry
+UNUSED-EXPORT src/application-packages/services/application-package-registry-entry-utils.ts mapListingPackageEntry
+UNUSED-EXPORT src/application-packages/services/application-package-registry-entry-utils.ts mapFilePackageEntry
+UNUSED-EXPORT src/application-packages/services/application-import-path.ts ApplicationImportPath
+UNUSED-EXPORT src/application-packages/installers/application-package-archive-installer.ts APPLICATION_PACKAGE_DOWNLOAD_TIMEOUT_MS
+TEST-ONLY src/update-notifications/changes/update-notification-change-messages.ts UpdateNotificationChangeMessageSchema
+UNUSED-EXPORT src/update-notifications/changes/update-notification-change-messages.ts UpdateNotificationChangeMessage
+UNUSED-EXPORT src/update-notifications/changes/update-notification-change-messages.ts serializeUpdateNotificationChangeMessage
+TEST-ONLY src/update-notifications/changes/update-notification-change-messages.ts resetUpdateNotificationChangeHubForTests
+UNUSED-EXPORT src/update-notifications/domain/settings.ts MIN_UPDATE_CHECK_INTERVAL_MINUTES
+UNUSED-EXPORT src/update-notifications/domain/settings.ts MAX_UPDATE_CHECK_INTERVAL_MINUTES
+TEST-ONLY src/update-notifications/services/update-pass.ts UpdatePassDependencies
+TEST-ONLY src/update-notifications/services/update-check-scheduler.ts FIRST_TICK_DELAY_MS
+TEST-ONLY src/update-notifications/services/update-check-scheduler.ts TICK_INTERVAL_MS
+UNUSED-EXPORT src/tool-list-updates/tool-list-updates.ts ToolListUpdates
+TEST-ONLY src/tool-list-updates/providers/seen-tool-names-store.ts SEEN_TOOL_NAMES_FILE_NAME
+UNUSED-EXPORT src/tool-list-updates/providers/seen-tool-names-store.ts SeenToolNamesOwner
+UNUSED-EXPORT src/tool-list-updates/providers/seen-tool-names-store.ts SeenToolNamesWriteResult
+TEST-ONLY src/tool-list-updates/services/tool-list-update-notice-builder.ts TOOL_LIST_UPDATE_NOTICE_HEADER
+UNUSED-EXPORT src/tool-list-updates/services/tool-list-update-notice-builder.ts TOOL_LIST_UPDATE_NOTICE_METADATA_KEY
+UNUSED-EXPORT src/tool-list-updates/services/tool-list-update-service.ts DEFAULT_SEEN_TOOL_NAMES_RETRY_DELAYS_MS
+### The three folders, trial
+TEST-ONLY src/application-packages/listing/application-listing-source.ts APPLICATIONS_LISTING_URL
+TEST-ONLY src/application-packages/listing/application-listing-source.ts APPLICATIONS_LISTING_PUBLIC_KEY_PEM
+TEST-ONLY src/application-packages/listing/application-listing-entry.ts ApplicationListingEntryError
+TEST-ONLY src/application-packages/listing/application-listing-entry.ts APPLICATION_LISTING_ICON_MAX_LENGTH
+TEST-ONLY src/update-notifications/changes/update-notification-change-messages.ts UpdateNotificationChangeMessageSchema
+TEST-ONLY src/update-notifications/changes/update-notification-change-messages.ts resetUpdateNotificationChangeHubForTests
+TEST-ONLY src/update-notifications/services/update-check-scheduler.ts FIRST_TICK_DELAY_MS
+TEST-ONLY src/update-notifications/services/update-check-scheduler.ts TICK_INTERVAL_MS
+TEST-ONLY src/tool-list-updates/providers/seen-tool-names-store.ts SEEN_TOOL_NAMES_FILE_NAME
+TEST-ONLY src/tool-list-updates/services/tool-list-update-notice-builder.ts TOOL_LIST_UPDATE_NOTICE_HEADER
+### In the trial, not in the base
+(end)
+
+## 2. Typecheck gate
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 18.4s
+[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 58.3s
+[typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+[typecheck] PASS
+
+## 3. Module cycles (node scripts/module-cycles/check.mjs --ticket)
+  autobyteus-server-ts/src: files 2275; depth 1 87/709/61 -> 87/708/61; depth 2 318/2090/105 -> 318/2088/105; depth 3 374/2518/122 -> 374/2516/122
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+## 4. Test catalog
+check:test-catalog: 3783 test files in 80 groups, 762 folder lines; OK
+
+## 5. Unused names in touched files (--noUnusedLocals --noUnusedParameters)
+### tsconfig.build.json
+(end)
+### tsconfig.tests.json
+(end)
+
+## 6. Scans of the 40 files of files2.txt: the three folders whole, and every other touched source file
+### scan-options (FILES=files2.txt)
+files 40
+TESTS-ONLY PROP src/agent-definition/services/agent-definition-service.ts:100 registries | tests 1: tests/unit/agent-definition/agent-definition-service-processors.test.ts:54
+TESTS-ONLY PROP src/agent-definition/services/agent-definition-service.ts:102 visibility | tests 1: tests/unit/agent-definition/internal-agents.test.ts:91
+TESTS-ONLY PROP src/agent-packages/services/package-edit-capture.ts:92 appDataDir | tests 1: tests/unit/agent-packages/package-edit-capture.test.ts:56
+TESTS-ONLY PROP src/agent-packages/services/package-edit-capture.ts:93 logger | tests 1: tests/unit/agent-packages/package-edit-capture.test.ts:56
+NOBODY PROP src/application-packages/installers/application-package-archive-installer.ts:166 name | tests 0: 
+TESTS-ONLY PROP src/skills/services/skill-service.ts:57 sourceStore | tests 3: tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts:182 tests/unit/skills/github/fixtures.ts:28 tests/unit/skills/github/source-lifecycle.test.ts
+TESTS-ONLY PROP src/skills/services/skill-service.ts:59 isRuntimeDefaultSkillFolder | tests 5: tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts:182 tests/unit/skills/github/fixtures.ts:29 tests/unit/agent-packages/agent-p
+TESTS-ONLY PROP src/skills/services/skill-source-service.ts:20 config | tests 5: tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts:183 tests/unit/skills/github/fixtures.ts:46 tests/unit/skills/github/source-lifecycle.test.
+TESTS-ONLY PROP src/skills/services/skill-source-service.ts:20 catalog | tests 5: tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts:183 tests/unit/skills/github/fixtures.ts:46 tests/unit/skills/github/source-lifecycle.test
+TESTS-ONLY PROP src/skills/services/skill-source-service.ts:20 store | tests 3: tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts:183 tests/unit/skills/github/fixtures.ts:46 tests/unit/skills/github/source-lifecycle.test.t
+TESTS-ONLY PROP src/skills/services/skill-source-service.ts:21 client | tests 2: tests/unit/skills/github/fixtures.ts:46 tests/unit/skills/github/source-lifecycle.test.ts:148
+TESTS-ONLY PROP src/skills/services/skill-source-service.ts:22 repository | tests 2: tests/unit/skills/github/fixtures.ts:46 tests/unit/skills/github/source-lifecycle.test.ts:148
+TESTS-ONLY PROP src/skills/services/skill-source-service.ts:23 invalidateWorkspaces | tests 3: tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts:183 tests/unit/skills/github/fixtures.ts:46 tests/unit/skills/github/source-l
+TESTS-ONLY PROP src/skills/services/skill-source-service.ts:24 updateSetting | tests 2: tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts:184 tests/unit/skills/github/fixtures.ts:47
+NOBODY PROP src/tool-list-updates/providers/seen-tool-names-store.ts:95 version | tests 0: 
+NOBODY PROP src/tool-list-updates/providers/seen-tool-names-store.ts:95 toolNames | tests 0: 
+TESTS-ONLY PROP src/update-notifications/services/update-automation-settings-service.ts:54 settings | tests 2: tests/unit/update-notifications/update-automation-settings-service.test.ts:22 tests/unit/update-notifications/update-automation-s
+TESTS-ONLY PROP src/update-notifications/services/update-automation-settings-service.ts:55 gate | tests 2: tests/unit/update-notifications/update-automation-settings-service.test.ts:23 tests/unit/update-notifications/update-automation-setti
+TESTS-ONLY PROP src/update-notifications/services/update-automation-settings-service.ts:56 publish | tests 2: tests/unit/update-notifications/update-automation-settings-service.test.ts:24 tests/unit/update-notifications/update-automation-se
+TESTS-ONLY PROP src/update-notifications/services/update-checks-capability-service.ts:21 serverSettingsService | tests 2: tests/unit/update-notifications/update-checks-capability-service.test.ts:16 tests/unit/update-notifications/update-che
+TESTS-ONLY PARAM src/application-packages/stores/application-package-root-settings-store.ts:45 serverSettingsService | tests 4: tests/unit/application-packages/application-package-root-settings-store.test.ts:32 tests/unit/application-packag
+TESTS-ONLY PARAM src/mcp-server-management/services/mcp-config-service.ts:157 secretFields | tests 5: tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts:150 tests/integration/mcp-server-management/mcp-secrets-i
+TESTS-ONLY PARAM src/services/media-storage-service.ts:58 config | tests 2: tests/integration/services/user-files/media-storage-service.integration.test.ts:28 tests/unit/services/user-files/media-storage-service.test.ts:22
+TESTS-ONLY PARAM src/skills/services/skill-source-service.ts:42 options | tests 5: tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts:183 tests/unit/skills/github/fixtures.ts:46 tests/unit/skills/github/source-lifecycle.tes
+TESTS-ONLY PARAM src/update-notifications/services/update-automation-settings-service.ts:53 deps | tests 2: tests/unit/update-notifications/update-automation-settings-service.test.ts:21 tests/unit/update-notifications/update-automation-sett
+TESTS-ONLY PARAM src/update-notifications/services/update-checks-capability-service.ts:21 deps | tests 2: tests/unit/update-notifications/update-checks-capability-service.test.ts:16 tests/unit/update-notifications/update-checks-capability-s
+### scan-exports
+src/agent-packages/services/package-edit-capture.ts KEPT_BACKUPS | imports only: none
+src/api/graphql/types/application-packages.ts ApplicationPackage | imports only: none
+src/api/graphql/types/application-packages.ts ApplicationPackageDetails | imports only: none
+src/api/graphql/types/application-packages.ts ImportApplicationPackageInput | imports only: none
+src/application-packages/listing/application-listing-entry.ts ApplicationListingEntryError | imports only: none
+src/application-packages/listing/application-listing-entry.ts APPLICATION_LISTING_ICON_MAX_LENGTH | imports only: none
+src/application-packages/listing/application-listing-source.ts APPLICATIONS_LISTING_URL | imports only: none
+src/application-packages/listing/application-listing-source.ts APPLICATIONS_LISTING_PUBLIC_KEY_PEM | imports only: none
+src/tool-list-updates/providers/seen-tool-names-store.ts SEEN_TOOL_NAMES_FILE_NAME | imports only: none
+src/tool-list-updates/services/tool-list-update-notice-builder.ts TOOL_LIST_UPDATE_NOTICE_HEADER | imports only: none
+src/update-notifications/changes/update-notification-change-messages.ts UpdateNotificationChangeMessageSchema | imports only: none
+src/update-notifications/changes/update-notification-change-messages.ts resetUpdateNotificationChangeHubForTests | imports only: none
+src/update-notifications/services/update-check-scheduler.ts FIRST_TICK_DELAY_MS | imports only: none
+src/update-notifications/services/update-check-scheduler.ts TICK_INTERVAL_MS | imports only: none
+exports checked: 107
+### scan-dead-members
+src/agent-definition/services/agent-definition-service.ts:39 name | name-level readers in src: 361 | writes: 
+src/agent-definition/services/agent-definition-service.ts:39 isMandatory | name-level readers in src: 2 | writes: 
+src/agent-definition/services/agent-definition-service.ts:41 getOrderedProcessorOptions | name-level readers in src: 2 | writes: 
+src/agent-definition/services/agent-definition-service.ts:69 usingLastGood | name-level readers in src: 1 | writes: 
+src/api/graphql/types/application-packages.ts:43 packageId | name-level readers in src: 23 | writes: src/api/graphql/types/application-packages.ts:121
+src/api/graphql/types/application-packages.ts:46 displayName | name-level readers in src: 60 | writes: src/api/graphql/types/application-packages.ts:122
+src/api/graphql/types/application-packages.ts:49 sourceKind | name-level readers in src: 14 | writes: src/api/graphql/types/application-packages.ts:123
+src/api/graphql/types/application-packages.ts:52 sourceSummary | name-level readers in src: 1 | writes: src/api/graphql/types/application-packages.ts:124
+src/api/graphql/types/application-packages.ts:56 fileName | name-level readers in src: 15 | writes: src/api/graphql/types/application-packages.ts:125
+src/api/graphql/types/application-packages.ts:59 applicationCount | name-level readers in src: 4 | writes: src/api/graphql/types/application-packages.ts:126
+src/api/graphql/types/application-packages.ts:62 isPlatformOwned | name-level readers in src: 4 | writes: src/api/graphql/types/application-packages.ts:127
+src/api/graphql/types/application-packages.ts:65 isRemovable | name-level readers in src: 6 | writes: src/api/graphql/types/application-packages.ts:128
+src/api/graphql/types/application-packages.ts:71 packageId | name-level readers in src: 23 | writes: src/api/graphql/types/application-packages.ts:134
+src/api/graphql/types/application-packages.ts:74 displayName | name-level readers in src: 60 | writes: src/api/graphql/types/application-packages.ts:135
+src/api/graphql/types/application-packages.ts:77 sourceKind | name-level readers in src: 14 | writes: src/api/graphql/types/application-packages.ts:136
+src/api/graphql/types/application-packages.ts:80 sourceSummary | name-level readers in src: 1 | writes: src/api/graphql/types/application-packages.ts:137
+src/api/graphql/types/application-packages.ts:83 rootPath | name-level readers in src: 49 | writes: src/api/graphql/types/application-packages.ts:138
+src/api/graphql/types/application-packages.ts:86 source | name-level readers in src: 91 | writes: src/api/graphql/types/application-packages.ts:139
+src/api/graphql/types/application-packages.ts:89 managedInstallPath | name-level readers in src: 8 | writes: src/api/graphql/types/application-packages.ts:140
+src/api/graphql/types/application-packages.ts:92 bundledSourceRootPath | name-level readers in src: 2 | writes: src/api/graphql/types/application-packages.ts:141
+src/api/graphql/types/application-packages.ts:95 applicationCount | name-level readers in src: 4 | writes: src/api/graphql/types/application-packages.ts:142
+src/api/graphql/types/application-packages.ts:98 isPlatformOwned | name-level readers in src: 4 | writes: src/api/graphql/types/application-packages.ts:143
+src/api/graphql/types/application-packages.ts:101 isRemovable | name-level readers in src: 6 | writes: src/api/graphql/types/application-packages.ts:144
+src/api/graphql/types/application-packages.ts:107 sourceKind | name-level readers in src: 14 | writes: 
+src/api/graphql/types/application-packages.ts:159 applicationPackages | name-level readers in src: 0 | writes: 
+src/api/graphql/types/application-packages.ts:166 applicationPackageDetails | name-level readers in src: 0 | writes: 
+src/api/graphql/types/application-packages.ts:175 importApplicationPackage | name-level readers in src: 1 | writes: 
+src/api/graphql/types/application-packages.ts:185 reloadApplicationPackage | name-level readers in src: 1 | writes: 
+src/api/graphql/types/application-packages.ts:194 removeApplicationPackage | name-level readers in src: 1 | writes: 
+src/application-packages/application-package-error.ts:17 packageId | name-level readers in src: 23 | writes: src/application-packages/services/application-package-command
+src/application-packages/application-package-error.ts:17 name | name-level readers in src: 361 | writes: src/application-packages/services/application-package-command-ser
+src/application-packages/installers/application-package-archive-installer.ts:97 hadPrevious | name-level readers in src: 1 | writes: src/application-packages/installers/a
+src/application-packages/listing/application-listing-entry.ts:14 name | name-level readers in src: 361 | writes: src/application-packages/listing/application-listing-entr
+src/application-packages/listing/application-listing-entry.ts:14 description | name-level readers in src: 131 | writes: src/application-packages/listing/application-listi
+src/application-packages/listing/application-listing-service.ts:11 listingId | name-level readers in src: 4 | writes: src/application-packages/listing/application-listing
+src/application-packages/listing/application-listing-service.ts:12 name | name-level readers in src: 361 | writes: src/application-packages/listing/application-listing-se
+src/application-packages/listing/application-listing-service.ts:13 description | name-level readers in src: 131 | writes: src/application-packages/listing/application-lis
+src/application-packages/listing/application-listing-service.ts:15 publisher | name-level readers in src: 11 | writes: src/application-packages/listing/application-listin
+src/application-packages/listing/application-listing-service.ts:16 version | name-level readers in src: 39 | writes: src/application-packages/listing/application-listing-
+src/application-packages/listing/application-listing-service.ts:18 icon | name-level readers in src: 4 | writes: src/application-packages/listing/application-listing-serv
+src/application-packages/listing/application-listing-service.ts:20 needsNewerAutoByteus | name-level readers in src: 3 | writes: src/application-packages/listing/applicat
+src/application-packages/listing/application-listing-service.ts:21 madeForOlderAutoByteus | name-level readers in src: 0 | writes: src/application-packages/listing/applic
+src/application-packages/listing/application-listing-service.ts:22 minimumAutoByteus | name-level readers in src: 2 | writes: src/application-packages/listing/application
+src/application-packages/listing/application-listing-service.ts:23 installedPackageId | name-level readers in src: 0 | writes: src/application-packages/listing/applicatio
+src/application-packages/listing/application-listing-service.ts:24 installedVersion | name-level readers in src: 3 | writes: src/application-packages/listing/application-
+src/application-packages/listing/application-listing-service.ts:25 updateAvailable | name-level readers in src: 2 | writes: src/application-packages/listing/application-l
+src/application-packages/listing/application-listing-service.ts:26 busy | name-level readers in src: 4 | writes: src/application-packages/listing/application-listing-serv
+src/application-packages/services/application-package-registry-service.ts:131 listingId | name-level readers in src: 4 | writes: src/application-packages/services/applica
+src/application-packages/services/application-package-registry-service.ts:132 rootPath | name-level readers in src: 49 | writes: src/application-packages/services/applica
+src/application-packages/services/application-package-registry-service.ts:133 name | name-level readers in src: 361 | writes: src/application-packages/services/applicatio
+src/application-packages/services/application-package-registry-service.ts:134 version | name-level readers in src: 39 | writes: src/application-packages/services/applicat
+src/application-packages/services/application-package-registry-service.ts:140 applicationId | name-level readers in src: 86 | writes: src/application-packages/services/ap
+src/application-packages/services/application-package-registry-service.ts:141 rootPath | name-level readers in src: 49 | writes: src/application-packages/services/applica
+src/application-packages/services/application-package-registry-service.ts:142 fileName | name-level readers in src: 15 | writes: src/application-packages/services/applica
+src/application-packages/types.ts:49 updatedAt | name-level readers in src: 31 | writes: src/application-packages/stores/application-package-registry-store.ts:92 src/appl
+src/mcp-server-management/services/mcp-config-service.ts:394 serverId | name-level readers in src: 6 | writes: src/mcp-server-management/services/mcp-config-service.ts:40
+src/mcp-server-management/services/mcp-config-service.ts:394 reason | name-level readers in src: 158 | writes: src/mcp-server-management/services/mcp-config-service.ts:40
+src/services/media-storage-service.ts:94 files | name-level readers in src: 47 | writes: src/services/media-storage-service.ts:139
+src/services/media-storage-service.ts:95 filename | name-level readers in src: 6 | writes: 
+src/services/media-storage-service.ts:95 category | name-level readers in src: 24 | writes: 
+src/services/media-storage-service.ts:95 url | name-level readers in src: 65 | writes: 
+src/services/media-storage-service.ts:95 createdAt | name-level readers in src: 87 | writes: 
+src/services/media-storage-service.ts:95 pagination | name-level readers in src: 0 | writes: src/services/media-storage-service.ts:140
+src/services/media-storage-service.ts:96 currentPage | name-level readers in src: 0 | writes: src/services/media-storage-service.ts:141
+src/services/media-storage-service.ts:96 totalPages | name-level readers in src: 0 | writes: src/services/media-storage-service.ts:142
+src/services/media-storage-service.ts:96 totalFiles | name-level readers in src: 0 | writes: src/services/media-storage-service.ts:143
+src/services/media-storage-service.ts:96 limit | name-level readers in src: 16 | writes: src/services/media-storage-service.ts:144
+src/services/media-storage-service.ts:99 filename | name-level readers in src: 6 | writes: src/services/media-storage-service.ts:119
+src/services/media-storage-service.ts:99 category | name-level readers in src: 24 | writes: src/services/media-storage-service.ts:120
+src/services/media-storage-service.ts:99 url | name-level readers in src: 65 | writes: src/services/media-storage-service.ts:121
+src/skills/services/skill-service.ts:48 getAdditionalAgentPackageRoots | name-level readers in src: 4 | writes: 
+src/skills/services/skill-service.ts:50 getAgentOrgsDir | name-level readers in src: 7 | writes: 
+src/update-notifications/domain/update-notification.ts:42 sourceId | name-level readers in src: 11 | writes: 
+src/update-notifications/domain/update-notification.ts:43 name | name-level readers in src: 361 | writes: 
+src/update-notifications/domain/update-notification.ts:45 repositoryUrl | name-level readers in src: 4 | writes: 
+src/update-notifications/domain/update-notification.ts:47 defaultBranch | name-level readers in src: 9 | writes: 
+src/update-notifications/domain/update-notification.ts:48 installedRevision | name-level readers in src: 8 | writes: 
+src/update-notifications/domain/update-notification.ts:49 latestRevision | name-level readers in src: 12 | writes: 
+src/update-notifications/domain/update-notification.ts:50 foundAt | name-level readers in src: 2 | writes: 
+src/update-notifications/domain/update-notification.ts:51 read | name-level readers in src: 127 | writes: 
+src/update-notifications/domain/update-notification.ts:53 handledRevision | name-level readers in src: 3 | writes: 
+src/update-notifications/domain/update-notification.ts:54 handledAt | name-level readers in src: 2 | writes: 
+src/update-notifications/domain/update-notification.ts:56 outcomeReason | name-level readers in src: 5 | writes: 
+src/update-notifications/domain/update-notification.ts:57 outcomeAt | name-level readers in src: 3 | writes: 
+src/update-notifications/domain/update-notification.ts:70 lastCheckedAt | name-level readers in src: 2 | writes: src/update-notifications/services/runtime-update-source.t
+src/update-notifications/services/update-checks-capability-service.ts:7 settingKey | name-level readers in src: 2 | writes: src/update-notifications/services/update-check
+### scan-one-value-args
+files 2275 touched 40 called signatures 408
+ARG src/mcp-server-management/services/mcp-config-service.ts:157 McpConfigService secretFields OMIT calls 1
+OPT src/skills/services/skill-service.ts:87 SkillService options.sourceStore OMIT calls 2
+OPT src/skills/services/skill-service.ts:87 SkillService options.isRuntimeDefaultSkillFolder OMIT calls 2
+ARG src/application-packages/stores/application-package-root-settings-store.ts:9 get key "AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS" calls 2
+ARG src/application-packages/stores/application-package-root-settings-store.ts:9 get defaultValue "" calls 2
+ALWAYS src/application-packages/stores/application-package-root-settings-store.ts:9 get defaultValue optional, every call supplies it; calls 2
+ARG src/application-packages/stores/application-package-root-settings-store.ts:13 updateSetting key "AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS" calls 1
+ARG src/application-packages/stores/application-package-root-settings-store.ts:45 ApplicationPackageRootSettingsStore serverSettingsService OMIT calls 2
+OPT src/agent-definition/services/agent-definition-service.ts:142 AgentDefinitionService options.registries OMIT calls 2
+OPT src/agent-definition/services/agent-definition-service.ts:142 AgentDefinitionService options.visibility OMIT calls 2
+ARG src/skills/services/skill-source-service.ts:42 SkillSourceService options OMIT calls 1
+ARG src/skills/services/skill-service.ts:52 get key "AUTOBYTEUS_SKILLS_PATHS" calls 1
+ARG src/skills/services/skill-service.ts:52 get defaultValue "" calls 1
+ALWAYS src/skills/services/skill-service.ts:52 get defaultValue optional, every call supplies it; calls 1
+ALWAYS src/skills/services/skill-source-service.ts:184 checkSources sourceIds optional, every call supplies it; calls 1
+ARG src/skills/services/skill-source-service.ts:24 updateSetting key "AUTOBYTEUS_SKILLS_PATHS" calls 1
+ARG src/services/media-storage-service.ts:58 MediaStorageService config OMIT calls 2
+ALWAYS src/skills/services/skill-service.ts:345 updateSkill description optional, every call supplies it; calls 1
+ALWAYS src/skills/services/skill-service.ts:345 updateSkill content optional, every call supplies it; calls 1
+ALWAYS src/skills/services/skill-source-service.ts:180 checkGitHubSkillSourceUpdates sourceIds optional, every call supplies it; calls 2
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.role optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.category optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.avatarUrl optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.toolNames optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.inputProcessorNames optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.llmResponseProcessorNames optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.toolExecutionResultProcessorNames optional, every call supplies it; calls 
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.toolInvocationPreprocessorNames optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.lifecycleProcessorNames optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.skillNames optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.skillScope optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.extensionIds optional, every call supplies it; calls 1
+ALWAYS src/agent-definition/services/agent-definition-service.ts:187 createAgentDefinition data.defaultLaunchConfig optional, every call supplies it; calls 1
+OPT src/agent-packages/services/package-edit-capture.ts:89 PackageEditCapture deps.appDataDir OMIT calls 1
+OPT src/agent-packages/services/package-edit-capture.ts:89 PackageEditCapture deps.logger OMIT calls 1
+ARG src/update-notifications/services/update-checks-capability-service.ts:21 UpdateChecksCapabilityService deps OMIT calls 1
+ARG src/update-notifications/services/update-automation-settings-service.ts:53 UpdateAutomationSettingsService deps OMIT calls 1
+ARG src/tool-list-updates/services/tool-list-update-service.ts:97 settleTracking tracked null calls 1
+### scan-impossible-conditions
+strict true uncheckedIndexed true
+ONEVAL src/application-packages/listing/application-listing-service.ts:108 action !== "reinstall"
+TRUTHY src/application-packages/stores/application-package-registry-store.ts:65 row
+OPTCHAIN src/application-packages/stores/application-package-registry-store.ts:70 row?.packageId
+OPTCHAIN src/application-packages/stores/application-package-registry-store.ts:70 row?.sourceKind
+OPTCHAIN src/mcp-server-management/services/mcp-config-service.ts:428 data?.mcpServers
+ONEVAL src/update-notifications/services/update-notification-service.ts:124 result === "not_applied"
+### scan-unread-literals
+files 2275 touched 40
+LIT src/agent-packages/services/package-edit-capture.ts:58 toolNames ConditionalExpression
+LIT src/application-packages/listing/application-listing-entry.ts:48 manifestVersion VariableDeclaration
+LIT src/application-packages/listing/application-listing-entry.ts:49 frontendSdkContractVersion VariableDeclaration
+LIT src/application-packages/listing/application-listing-entry.ts:50 backendDefinitionContractVersion VariableDeclaration
+LIT src/application-packages/stores/application-package-registry-store.ts:31 packageId VariableDeclaration
+LIT src/application-packages/stores/application-package-registry-store.ts:32 rootPath VariableDeclaration
+LIT src/application-packages/stores/application-package-registry-store.ts:33 createdAt VariableDeclaration
+LIT src/application-packages/stores/application-package-registry-store.ts:34 updatedAt VariableDeclaration
+LIT src/mcp-server-management/services/mcp-config-service.ts:69 serverId VariableDeclaration
+LIT src/mcp-server-management/services/mcp-config-service.ts:69 enabled VariableDeclaration
+LIT src/mcp-server-management/services/mcp-config-service.ts:69 toolNamePrefix VariableDeclaration
+LIT src/mcp-server-management/services/mcp-config-service.ts:102 field ArrayLiteralExpression
+LIT src/mcp-server-management/services/mcp-config-service.ts:102 value ArrayLiteralExpression
+LIT src/mcp-server-management/services/mcp-config-service.ts:120 serverId VariableDeclaration
+LIT src/mcp-server-management/services/mcp-config-service.ts:120 enabled VariableDeclaration
+LIT src/mcp-server-management/services/mcp-config-service.ts:120 toolNamePrefix VariableDeclaration
+LIT src/mcp-server-management/services/mcp-config-service.ts:442 server_id ConditionalExpression
+LIT src/services/media-storage-service.ts:68 images BinaryExpression
+LIT src/services/media-storage-service.ts:69 audio BinaryExpression
+LIT src/services/media-storage-service.ts:70 video BinaryExpression
+LIT src/services/media-storage-service.ts:71 documents BinaryExpression
+LIT src/services/media-storage-service.ts:72 others BinaryExpression
+LIT src/services/media-storage-service.ts:89 texts VariableDeclaration
+LIT src/services/media-storage-service.ts:154 ingested_context VariableDeclaration
+LIT src/skills/services/skill-service.ts:465 loader ReturnStatement
+LIT src/skills/services/skill-service.ts:466 isReadonlyPath ReturnStatement
+LIT src/skills/services/skill-service.ts:467 logger ReturnStatement
+LIT src/standalone-application-host/services/standalone-application-selection-service.ts:37 applications ReturnStatement
+LIT src/standalone-application-host/services/standalone-application-selection-service.ts:40 diagnostics ReturnStatement
+LIT src/tool-list-updates/providers/seen-tool-names-store.ts:72 version CallExpression
+LIT src/tool-list-updates/providers/seen-tool-names-store.ts:72 toolNames CallExpression
+LIT src/tool-list-updates/services/tool-list-update-notice-builder.ts:29 sender_id NewExpression
+LIT src/tool-list-updates/services/tool-list-update-service.ts:312 runId VariableDeclaration
+LIT src/tool-list-updates/services/tool-list-update-service.ts:312 memoryDir VariableDeclaration
+LIT src/update-notifications/services/update-notification-records.ts:23 outcome AsExpression
+LIT src/update-notifications/services/update-notification-records.ts:23 outcomeReason AsExpression
+LIT src/update-notifications/services/update-notification-records.ts:23 outcomeAt AsExpression
+
+## 7. Emitted JavaScript, 952947ea34 to trial
+=== autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts
+@@ -17,9 +17,9 @@
+ const isApplicationOwnedAgentId = (definitionId) => applicationIdOfDefinition(definitionId) !== null;
+ export class AgentDefinitionService {
+     static instance = null;
+-    static getInstance(options = {}) {
++    static getInstance() {
+         if (!AgentDefinitionService.instance) {
+-            AgentDefinitionService.instance = new AgentDefinitionService(options);
++            AgentDefinitionService.instance = new AgentDefinitionService();
+         }
+         return AgentDefinitionService.instance;
+     }
+@@ -77,7 +77,7 @@
+             name: data.name,
+             role: data.role,
+             description: data.description,
+-            instructions: data.instructions ?? "",
++            instructions: data.instructions,
+             category: data.category,
+             avatarUrl: userAvatarInput(data.avatarUrl) ?? null,
+             toolNames: data.toolNames ?? [],
+
+=== autobyteus-server-ts/src/agent-packages/services/package-edit-capture.ts
+@@ -1,13 +1,13 @@
+ import fs from "node:fs/promises";
+ import path from "node:path";
+ import { appConfigProvider } from "../../config/app-config-provider.js";
++import { AGENT_PACKAGE_DEFINITION_KINDS, } from "../../agent-package-definitions/domain/agent-package-definition-types.js";
+ import { AgentFolderReader } from "../../agent-package-definitions/providers/agent-folder-reader.js";
+ import { AgentTeamFolderReader } from "../../agent-package-definitions/providers/agent-team-folder-reader.js";
+ import { AgentOrgFolderReader } from "../../agent-package-definitions/providers/agent-org-folder-reader.js";
+ import { personalSettingKey } from "../../personal-settings/domain/personal-setting-record.js";
+ import { compactUtcTime } from "../../personal-settings/stores/personal-settings-store.js";
+ export const KEPT_BACKUPS = 5;
+-const KINDS = ["agent", "agent_team", "agent_org"];
+ const packageRootAt = (rootPath) => ({
+     rootPath,
+     sourceClass: "registered_package",
+@@ -81,7 +81,7 @@
+     async readTree(rootPath) {
+         const root = packageRootAt(rootPath);
+         const output = new Map();
+-        for (const kind of KINDS) {
++        for (const kind of AGENT_PACKAGE_DEFINITION_KINDS) {
+             const reader = this.readers[kind];
+             for (const folderId of await reader.listFolderIds([root])) {
+                 const read = await reader.readFolder(folderId, { roots: [root], previousRoot: null });
+
+=== autobyteus-server-ts/src/api/graphql/types/application-packages.ts
+@@ -277,7 +277,6 @@
+     isRemovable: pkg.isRemovable,
+ });
+ const mapImportInput = (input) => ({
+-    sourceKind: input.sourceKind,
+     source: input.source,
+     acceptUncheckedFile: input.acceptUncheckedFile === true,
+     replace: input.replace === true,
+
+=== autobyteus-server-ts/src/application-packages/application-package-error.ts
+(identical)
+=== autobyteus-server-ts/src/application-packages/domain/application-package-registry-snapshot.ts
+(identical)
+=== autobyteus-server-ts/src/application-packages/installers/application-package-archive-installer.ts
+@@ -6,7 +6,7 @@
+ import { ApplicationPackageError, errorMessage } from "../application-package-error.js";
+ import { applicationIdOf } from "../listing/application-listing-entry.js";
+ export const APPLICATION_PACKAGE_MAX_BYTES = 100 * 1024 * 1024;
+-export const APPLICATION_PACKAGE_DOWNLOAD_TIMEOUT_MS = 5 * 60_000;
++const APPLICATION_PACKAGE_DOWNLOAD_TIMEOUT_MS = 5 * 60_000;
+ const APPLICATION_ID = /^[a-z0-9][a-z0-9-]*$/;
+ const refused = (message) => new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", message);
+ export class ApplicationPackageArchiveInstaller {
+@@ -48,7 +48,6 @@
+         await fs.rm(pending, { recursive: true, force: true });
+         await fs.mkdir(path.dirname(root), { recursive: true });
+         await fs.rename(staged.stagedRoot, pending);
+-        return pending;
+     }
+     async discardPending(root) {
+         await fs.rm(`${root}.new`, { recursive: true, force: true });
+
+=== autobyteus-server-ts/src/application-packages/listing/application-listing-entry.ts
+@@ -86,4 +86,3 @@
+     }
+     return older ? "MADE_FOR_OLDER_AUTOBYTEUS" : "RUNNABLE";
+ };
+-export const isRunnableHere = (entry) => runnabilityHere(entry) === "RUNNABLE";
+
+=== autobyteus-server-ts/src/application-packages/listing/application-listing-source.ts
+@@ -4,7 +4,7 @@
+ MCowBQYDK2VwAyEAgsaGQcwMzFpzWOcWRd12o5ok30B6OqTTtKazPD/Ltpk=
+ -----END PUBLIC KEY-----
+ `;
+-export const readApplicationListingSource = (env = process.env) => readSignedListSource(env, {
++export const readApplicationListingSource = () => readSignedListSource(process.env, {
+     url: APPLICATIONS_LISTING_URL,
+     publicKeyPem: APPLICATIONS_LISTING_PUBLIC_KEY_PEM,
+     urlVariable: "AUTOBYTEUS_APPLICATIONS_LISTING_URL",
+
+=== autobyteus-server-ts/src/application-packages/services/application-import-path.ts
+(identical)
+=== autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts
+@@ -3,7 +3,6 @@
+ import { ApplicationPackageError, errorMessage } from "../application-package-error.js";
+ import { buildFileApplicationPackageId, buildListingApplicationPackageId, buildLocalApplicationPackageId, validateApplicationPackageRoot, } from "../utils/application-package-root-summary.js";
+ import { resolveApplicationImportPath } from "./application-import-path.js";
+-import { LOCAL_PATH_SOURCE_KIND } from "./application-package-registry-entry-utils.js";
+ export class ApplicationPackageCommandService {
+     dependencies;
+     busy = new Set();
+@@ -15,9 +14,6 @@
+         if (!source) {
+             throw new Error("Application package import source cannot be empty.");
+         }
+-        if (input.sourceKind !== LOCAL_PATH_SOURCE_KIND) {
+-            throw new Error(`Unsupported application package source kind: ${input.sourceKind}`);
+-        }
+         const found = await resolveApplicationImportPath(source);
+         if (found.kind === "folder") {
+             return this.importFolderPackage(found.path);
+@@ -189,14 +185,14 @@
+         }
+         this.busy.add(packageId);
+         try {
+-            return await work();
++            await work();
+         }
+         finally {
+             this.busy.delete(packageId);
+         }
+     }
+     announceDefinitionChanges() {
+-        this.dependencies.definitionChanges?.notifyChanged();
++        this.dependencies.definitionChanges.notifyChanged();
+     }
+     async importFolderPackage(resolvedPath) {
+         validateApplicationPackageRoot(resolvedPath);
+
+=== autobyteus-server-ts/src/application-packages/services/application-package-registry-entry-utils.ts
+@@ -1,9 +1,6 @@
+ import path from "node:path";
+ import { BUILT_IN_APPLICATION_PACKAGE_ID } from "../../application-bundles/providers/file-application-bundle-provider.js";
+ import { buildApplicationPackageSummary, buildLocalApplicationPackageId } from "../utils/application-package-root-summary.js";
+-export const LOCAL_PATH_SOURCE_KIND = "LOCAL_PATH";
+-export const LISTING_SOURCE_KIND = "LISTING";
+-export const FILE_SOURCE_KIND = "FILE";
+ const PLATFORM_SOURCE_SUMMARY = "Managed by AutoByteus";
+ const getLocalPackageDisplayName = (rootPath) => {
+     const baseName = path.basename(rootPath);
+@@ -21,11 +18,11 @@
+     managedInstallPath: packageRootPath,
+     bundledSourceRootPath,
+ });
+-export const mapLocalPackageEntry = (packageRootPath, record) => ({
++const mapLocalPackageEntry = (packageRootPath, record) => ({
+     packageId: record?.packageId ?? buildLocalApplicationPackageId(packageRootPath),
+     displayName: getLocalPackageDisplayName(packageRootPath),
+     packageRootPath,
+-    sourceKind: LOCAL_PATH_SOURCE_KIND,
++    sourceKind: "LOCAL_PATH",
+     source: packageRootPath,
+     ...buildApplicationPackageSummary(packageRootPath),
+     isPlatformOwned: false,
+@@ -33,11 +30,11 @@
+     managedInstallPath: null,
+     bundledSourceRootPath: null,
+ });
+-export const mapListingPackageEntry = (record) => ({
++const mapListingPackageEntry = (record) => ({
+     packageId: record.packageId,
+     displayName: record.name,
+     packageRootPath: record.rootPath,
+-    sourceKind: LISTING_SOURCE_KIND,
++    sourceKind: "LISTING",
+     source: record.listingId,
+     ...buildApplicationPackageSummary(record.rootPath),
+     isPlatformOwned: false,
+@@ -45,11 +42,11 @@
+     managedInstallPath: record.rootPath,
+     bundledSourceRootPath: null,
+ });
+-export const mapFilePackageEntry = (record) => ({
++const mapFilePackageEntry = (record) => ({
+     packageId: record.packageId,
+     displayName: path.basename(record.rootPath),
+     packageRootPath: record.rootPath,
+-    sourceKind: FILE_SOURCE_KIND,
++    sourceKind: "FILE",
+     source: record.fileName,
+     ...buildApplicationPackageSummary(record.rootPath),
+     isPlatformOwned: false,
+@@ -59,9 +56,9 @@
+ });
+ export const mapPackageRecordEntry = (packageRootPath, record) => {
+     switch (record?.sourceKind) {
+-        case LISTING_SOURCE_KIND:
++        case "LISTING":
+             return mapListingPackageEntry(record);
+-        case FILE_SOURCE_KIND:
++        case "FILE":
+             return mapFilePackageEntry(record);
+         default:
+             return mapLocalPackageEntry(packageRootPath, record);
+@@ -82,7 +79,7 @@
+     displayName: record.displayName,
+     sourceKind: record.sourceKind,
+     sourceSummary: buildSourceSummary(record),
+-    fileName: record.sourceKind === FILE_SOURCE_KIND ? record.source : null,
++    fileName: record.sourceKind === "FILE" ? record.source : null,
+     applicationCount: record.applicationCount,
+     isPlatformOwned: record.isPlatformOwned,
+     isRemovable: record.isRemovable,
+@@ -100,11 +97,3 @@
+     managedInstallPath: record.managedInstallPath,
+     bundledSourceRootPath: record.bundledSourceRootPath,
+ });
+-export const createDiagnostic = (record, message, discoveredAt = new Date().toISOString()) => ({
+-    packageId: record.packageId,
+-    displayName: record.displayName,
+-    packageRootPath: record.packageRootPath,
+-    sourceKind: record.sourceKind,
+-    message,
+-    discoveredAt,
+-});
+
+=== autobyteus-server-ts/src/application-packages/services/application-package-registry-service.ts
+@@ -1,7 +1,5 @@
+-import fs from "node:fs";
+-import fsPromises from "node:fs/promises";
+ import path from "node:path";
+-import { createDiagnostic, mapBuiltInPackageEntry, mapPackageRecordEntry, toDebugDetails, toListItem, } from "./application-package-registry-entry-utils.js";
++import { mapBuiltInPackageEntry, mapPackageRecordEntry, toDebugDetails, toListItem, } from "./application-package-registry-entry-utils.js";
+ export class ApplicationPackageRegistryService {
+     rootSettingsStore;
+     registryStore;
+@@ -23,28 +21,17 @@
+         const packages = [
+             mapBuiltInPackageEntry(builtInRootPath, bundledSourceRootPath),
+         ];
+-        const diagnostics = [];
+         for (const additionalRootPath of additionalRootPaths) {
+-            const record = recordByRootPath.get(additionalRootPath);
+-            const entry = mapPackageRecordEntry(additionalRootPath, record);
+-            packages.push(entry);
+-            diagnostics.push(...await this.collectEntryDiagnostics(entry, record, true));
++            packages.push(mapPackageRecordEntry(additionalRootPath, recordByRootPath.get(additionalRootPath)));
+         }
+         for (const record of records) {
+             const rootPath = path.resolve(record.rootPath);
+             if (additionalRootSet.has(rootPath)) {
+                 continue;
+             }
+-            const entry = mapPackageRecordEntry(rootPath, record);
+-            packages.push(entry);
+-            diagnostics.push(createDiagnostic(entry, "Application package registry/settings mismatch: package root is registered in the registry but not present in configured roots."));
+-            diagnostics.push(...await this.collectEntryDiagnostics(entry, record, false));
++            packages.push(mapPackageRecordEntry(rootPath, record));
+         }
+-        return {
+-            packages: this.sortRegistryEntries(packages),
+-            diagnostics: this.sortDiagnostics(diagnostics),
+-            refreshedAt: new Date().toISOString(),
+-        };
++        return { packages: this.sortRegistryEntries(packages) };
+     }
+     async listApplicationPackages() {
+         const snapshot = await this.getRegistrySnapshot();
+@@ -98,30 +85,7 @@
+         await this.registryStore.removePackageRecord(packageId);
+     }
+     async restorePackageRecord(record) {
+-        if (record) {
+-            await this.registryStore.restorePackageRecord(record);
+-        }
+-    }
+-    async collectEntryDiagnostics(record, registryRecord, presentInSettings) {
+-        const diagnostics = [];
+-        if (!record.isPlatformOwned && presentInSettings && !registryRecord) {
+-            diagnostics.push(createDiagnostic(record, "Application package registry/settings mismatch: package root is configured but no registry record exists."));
+-        }
+-        try {
+-            const stats = await fsPromises.stat(record.packageRootPath);
+-            if (!stats.isDirectory()) {
+-                diagnostics.push(createDiagnostic(record, `Application package root is not a directory: ${record.packageRootPath}`));
+-            }
+-            else {
+-                await fsPromises.access(record.packageRootPath, fs.constants.R_OK);
+-            }
+-        }
+-        catch (error) {
+-            diagnostics.push(createDiagnostic(record, error.code === "ENOENT"
+-                ? `Application package root is missing: ${record.packageRootPath}`
+-                : `Application package root is unreadable: ${record.packageRootPath}`));
+-        }
+-        return diagnostics;
++        await this.registryStore.restorePackageRecord(record);
+     }
+     sortRegistryEntries(packages) {
+         return [...packages].sort((left, right) => {
+@@ -133,8 +97,4 @@
+                 || left.packageRootPath.localeCompare(right.packageRootPath);
+         });
+     }
+-    sortDiagnostics(diagnostics) {
+-        return [...diagnostics].sort((left, right) => left.packageId.localeCompare(right.packageId)
+-            || left.message.localeCompare(right.message));
+-    }
+ }
+
+=== autobyteus-server-ts/src/application-packages/services/built-in-application-package-materializer.ts
+@@ -1,32 +1,12 @@
+ import fs from "node:fs";
+ import fsPromises from "node:fs/promises";
+ import path from "node:path";
+-import { appConfigProvider } from "../../config/app-config-provider.js";
+ import { resolveBundledApplicationResourceRoot } from "../../application-bundles/utils/bundled-application-resource-root.js";
+ import { getManagedBuiltInApplicationPackageRoot } from "../utils/managed-built-in-application-package-root.js";
+-const pathExists = (targetPath) => {
+-    try {
+-        return fs.existsSync(targetPath);
+-    }
+-    catch {
+-        return false;
+-    }
+-};
+ export class BuiltInApplicationPackageMaterializer {
+     config;
+-    static instance = null;
+-    static getInstance(config = appConfigProvider.config) {
+-        if (!BuiltInApplicationPackageMaterializer.instance) {
+-            BuiltInApplicationPackageMaterializer.instance =
+-                new BuiltInApplicationPackageMaterializer(config);
+-        }
+-        return BuiltInApplicationPackageMaterializer.instance;
+-    }
+-    static resetInstance() {
+-        BuiltInApplicationPackageMaterializer.instance = null;
+-    }
+     hasMaterialized = false;
+-    constructor(config = appConfigProvider.config) {
++    constructor(config) {
+         this.config = config;
+     }
+     getManagedRootPath() {
+@@ -38,7 +18,7 @@
+     async ensureMaterialized() {
+         const targetRoot = this.getManagedRootPath();
+         const targetApplicationsDir = path.join(targetRoot, "applications");
+-        if (this.hasMaterialized && pathExists(targetApplicationsDir)) {
++        if (this.hasMaterialized && fs.existsSync(targetApplicationsDir)) {
+             return;
+         }
+         const sourceRoot = this.getBundledSourceRootPath();
+@@ -53,7 +33,7 @@
+             recursive: true,
+             force: true,
+         });
+-        if (pathExists(sourceApplicationsDir)) {
++        if (fs.existsSync(sourceApplicationsDir)) {
+             await fsPromises.cp(sourceApplicationsDir, targetApplicationsDir, {
+                 recursive: true,
+                 force: true,
+
+=== autobyteus-server-ts/src/application-packages/stores/application-package-registry-store.ts
+@@ -1,5 +1,4 @@
+ import path from "node:path";
+-import { appConfigProvider } from "../../config/app-config-provider.js";
+ import { readJsonArrayFile, writeJsonArrayFile, } from "../../persistence/file/store-utils.js";
+ import { buildFileApplicationPackageId, buildListingApplicationPackageId, buildLocalApplicationPackageId, } from "../utils/application-package-root-summary.js";
+ const isText = (value) => typeof value === "string" && value.length > 0;
+@@ -28,18 +27,14 @@
+ };
+ export class ApplicationPackageRegistryStore {
+     config;
+-    readJsonArrayFileImpl;
+-    writeJsonArrayFileImpl;
+-    constructor(config = appConfigProvider.config, readJsonArrayFileImpl = readJsonArrayFile, writeJsonArrayFileImpl = writeJsonArrayFile) {
++    constructor(config) {
+         this.config = config;
+-        this.readJsonArrayFileImpl = readJsonArrayFileImpl;
+-        this.writeJsonArrayFileImpl = writeJsonArrayFileImpl;
+     }
+     getRegistryPath() {
+         return path.join(this.config.getAppDataDir(), "application-packages", "registry.json");
+     }
+     async listPackageRecords() {
+-        const rows = await this.readJsonArrayFileImpl(this.getRegistryPath());
++        const rows = await readJsonArrayFile(this.getRegistryPath());
+         const records = [];
+         for (const row of rows) {
+             const record = row ? readRecord(row) : null;
+@@ -59,7 +54,7 @@
+     async upsertLinkedLocalPackageRecord(rootPath) {
+         const resolved = path.resolve(rootPath);
+         const now = new Date().toISOString();
+-        return this.upsertRecord({
++        await this.upsertRecord({
+             packageId: buildLocalApplicationPackageId(resolved),
+             rootPath: resolved,
+             sourceKind: "LOCAL_PATH",
+@@ -70,7 +65,7 @@
+     async upsertListingPackageRecord(input) {
+         const now = new Date().toISOString();
+         const packageId = buildListingApplicationPackageId(input.listingId);
+-        return this.upsertRecord({
++        await this.upsertRecord({
+             packageId,
+             rootPath: path.resolve(input.rootPath),
+             sourceKind: "LISTING",
+@@ -84,7 +79,7 @@
+     async upsertFilePackageRecord(input) {
+         const now = new Date().toISOString();
+         const packageId = buildFileApplicationPackageId(input.applicationId);
+-        return this.upsertRecord({
++        await this.upsertRecord({
+             packageId,
+             rootPath: path.resolve(input.rootPath),
+             sourceKind: "FILE",
+@@ -97,7 +92,7 @@
+         const rows = await this.listPackageRecords();
+         const nextRows = rows.filter((row) => row.packageId !== record.packageId);
+         nextRows.push(record);
+-        await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
++        await writeJsonArrayFile(this.getRegistryPath(), nextRows);
+     }
+     async removePackageRecord(packageId) {
+         const rows = await this.listPackageRecords();
+@@ -105,7 +100,7 @@
+         if (nextRows.length === rows.length) {
+             return;
+         }
+-        await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
++        await writeJsonArrayFile(this.getRegistryPath(), nextRows);
+     }
+     async upsertRecord(nextRecord, matcher) {
+         const rows = await this.listPackageRecords();
+@@ -115,7 +110,6 @@
+             : nextRecord;
+         const nextRows = rows.filter((row) => !matcher(row));
+         nextRows.push(mergedRecord);
+-        await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
+-        return mergedRecord;
++        await writeJsonArrayFile(this.getRegistryPath(), nextRows);
+     }
+ }
+
+=== autobyteus-server-ts/src/application-packages/stores/application-package-root-settings-store.ts
+@@ -1,5 +1,4 @@
+ import path from "node:path";
+-import { appConfigProvider } from "../../config/app-config-provider.js";
+ import { resolveBundledApplicationResourceRoot } from "../../application-bundles/utils/bundled-application-resource-root.js";
+ import { getServerSettingsService } from "../../services/server-settings-service.js";
+ import { getManagedBuiltInApplicationPackageRoot } from "../utils/managed-built-in-application-package-root.js";
+@@ -27,7 +26,7 @@
+ export class ApplicationPackageRootSettingsStore {
+     config;
+     serverSettingsService;
+-    constructor(config = appConfigProvider.config, serverSettingsService = getServerSettingsService()) {
++    constructor(config, serverSettingsService = getServerSettingsService()) {
+         this.config = config;
+         this.serverSettingsService = serverSettingsService;
+     }
+@@ -38,9 +37,6 @@
+         return normalizePathList(this.config.get(APPLICATION_PACKAGE_ROOTS_ENV_KEY, ""));
+     }
+     getBundledSourceRootPath() {
+-        if (typeof this.config.getAppRootDir !== "function") {
+-            return null;
+-        }
+         return resolveBundledApplicationResourceRoot(this.config.getAppRootDir());
+     }
+     listAdditionalRootPaths() {
+
+=== autobyteus-server-ts/src/application-packages/types.ts
+@@ -1,9 +1 @@
+-export const APPLICATION_PACKAGE_IMPORT_SOURCE_KINDS = [
+-    "LOCAL_PATH",
+-];
+-export const APPLICATION_PACKAGE_SOURCE_KINDS = [
+-    "BUILT_IN",
+-    "LOCAL_PATH",
+-    "LISTING",
+-    "FILE",
+-];
++export {};
+
+=== autobyteus-server-ts/src/application-packages/utils/application-package-root-summary.ts
+@@ -1,6 +1,6 @@
+ import fs from "node:fs";
+ import path from "node:path";
+-const countDefinitionsInDir = (directoryPath, fileName) => {
++const countApplicationsIn = (directoryPath) => {
+     if (!fs.existsSync(directoryPath)) {
+         return 0;
+     }
+@@ -16,7 +16,7 @@
+         if (!entry.isDirectory() || entry.name.startsWith("_")) {
+             continue;
+         }
+-        if (fs.existsSync(path.join(directoryPath, entry.name, fileName))) {
++        if (fs.existsSync(path.join(directoryPath, entry.name, "application.json"))) {
+             count += 1;
+         }
+     }
+@@ -29,7 +29,7 @@
+     }
+ };
+ export const buildApplicationPackageSummary = (packageRoot) => ({
+-    applicationCount: countDefinitionsInDir(path.join(path.resolve(packageRoot), "applications"), "application.json"),
++    applicationCount: countApplicationsIn(path.join(path.resolve(packageRoot), "applications")),
+ });
+ export const buildLocalApplicationPackageId = (rootPath) => `application-local:${encodeURIComponent(path.resolve(rootPath))}`;
+ export const buildListingApplicationPackageId = (listingId) => `application-listing:${listingId}`;
+
+=== autobyteus-server-ts/src/mcp-server-management/services/mcp-config-service.ts
+@@ -93,9 +93,6 @@
+         }
+         return McpConfigService.instance;
+     }
+-    static resetInstance() {
+-        McpConfigService.instance = null;
+-    }
+     provider;
+     coreConfigService;
+     toolRegistrar;
+
+=== autobyteus-server-ts/src/services/media-storage-service.ts
+@@ -1,6 +1,5 @@
+ import fs from "node:fs";
+ import path from "node:path";
+-import { randomUUID } from "node:crypto";
+ import { extension as mimeExtension, lookup as lookupMime } from "mime-types";
+ import { downloadFileFromUrl } from "../utils/download-utils.js";
+ import { appConfigProvider } from "../config/app-config-provider.js";
+@@ -36,10 +35,6 @@
+         }
+         return MediaStorageService.instance;
+     }
+-    static resetInstance() {
+-        MediaStorageService.instance = null;
+-    }
+-    config;
+     mediaRoot;
+     imagesDir;
+     audioDir;
+@@ -48,10 +43,8 @@
+     othersDir;
+     ingestedContextDir;
+     categoryMap;
+-    constructor(configOverride) {
+-        this.config = configOverride ?? appConfigProvider.config;
+-        const dataDir = this.config.getAppDataDir();
+-        this.mediaRoot = path.join(dataDir, "media");
++    constructor(config = appConfigProvider.config) {
++        this.mediaRoot = path.join(config.getAppDataDir(), "media");
+         this.imagesDir = path.join(this.mediaRoot, "images");
+         this.audioDir = path.join(this.mediaRoot, "audio");
+         this.videoDir = path.join(this.mediaRoot, "video");
+@@ -80,7 +73,7 @@
+         };
+         return categoryMapSemantic[category] ?? this.othersDir;
+     }
+-    async listMediaFiles(category, page = 1, limit = 20) {
++    async listMediaFiles(category, page, limit) {
+         logger.info(`Listing media files for category '${category}' - Page: ${page}, Limit: ${limit}`);
+         const allFiles = [];
+         const categoriesToScan = category && Object.prototype.hasOwnProperty.call(this.categoryMap, category)
+@@ -150,40 +143,11 @@
+         fs.unlinkSync(resolvedPath);
+         logger.info(`Successfully deleted file: ${resolvedPath}`);
+     }
+-    async ingestLocalFileForContext(localPathStr) {
+-        logger.debug(`Attempting to ingest local context file from: ${localPathStr}`);
+-        if (!path.isAbsolute(localPathStr)) {
+-            logger.warn(`Path provided to ingestLocalFileForContext is not absolute: ${localPathStr}`);
+-            throw new Error(`Path must be absolute: ${localPathStr}`);
+-        }
+-        if (!fs.existsSync(localPathStr) || !fs.statSync(localPathStr).isFile()) {
+-            logger.warn(`Local context file not found at path for ingestion: ${localPathStr}`);
+-            throw new Error(`Local context file not found at: ${localPathStr}`);
+-        }
+-        const extension = path.extname(localPathStr);
+-        const uniqueFilename = `${randomUUID()}${extension}`;
+-        const destinationPath = path.join(this.ingestedContextDir, uniqueFilename);
+-        try {
+-            await fs.promises.copyFile(localPathStr, destinationPath);
+-            logger.info(`Successfully copied local context file to: ${destinationPath}`);
+-        }
+-        catch (error) {
+-            logger.error(`Failed to copy local context file from '${localPathStr}' to '${destinationPath}': ${String(error)}`);
+-            throw error;
+-        }
+-        const relativePath = path
+-            .relative(this.mediaRoot, destinationPath)
+-            .split(path.sep)
+-            .join("/");
+-        const serverUrl = `/rest/files/${relativePath}`;
+-        logger.info(`Generated server URL for ingested context file: ${serverUrl}`);
+-        return serverUrl;
+-    }
+     async storeMediaAndGetUrl(sourceUri, desiredFilename) {
+         if (!desiredFilename || !String(desiredFilename).trim()) {
+             throw new Error("desiredFilename is required when storing media");
+         }
+-        const filePath = await this.saveMedia(sourceUri, desiredFilename, null);
++        const filePath = await this.saveMedia(sourceUri, desiredFilename);
+         const relativePath = path
+             .relative(this.mediaRoot, filePath)
+             .split(path.sep)
+@@ -192,46 +156,34 @@
+         logger.info(`Successfully saved media to ${filePath}. Server URL: ${serverUrl}`);
+         return serverUrl;
+     }
+-    async storeMediaAndGetPath(sourceUri, desiredFilename, targetRoot) {
+-        if (!desiredFilename || !String(desiredFilename).trim()) {
+-            throw new Error("desiredFilename is required when saving to a custom path");
+-        }
+-        const filePath = await this.saveMedia(sourceUri, desiredFilename, targetRoot);
+-        const absPath = path.resolve(filePath);
+-        logger.info(`Successfully saved media to ${absPath} (custom target root)`);
+-        return absPath;
+-    }
+-    async saveMedia(sourceUri, desiredFilename, targetRoot) {
++    async saveMedia(sourceUri, desiredFilename) {
+         logger.debug(`Processing media source URI: ${sourceUri.slice(0, 100)}...`);
+         if (!sourceUri) {
+             throw new Error("sourceUri is required");
+         }
+         if (sourceUri.startsWith("data:")) {
+-            return this.saveFromDataUri(sourceUri, desiredFilename, targetRoot);
++            return this.saveFromDataUri(sourceUri, desiredFilename);
+         }
+         if (sourceUri.startsWith("http")) {
+-            return this.saveFromUrl(sourceUri, desiredFilename, targetRoot);
++            return this.saveFromUrl(sourceUri, desiredFilename);
+         }
+         if (fs.existsSync(sourceUri)) {
+-            return this.saveFromLocalPath(sourceUri, desiredFilename, targetRoot);
++            return this.saveFromLocalPath(sourceUri, desiredFilename);
+         }
+         logger.warn(`Unrecognized or non-existent media source: ${sourceUri.slice(0, 100)}`);
+         throw new Error(`Unsupported media source: ${sourceUri.slice(0, 100)}`);
+     }
+-    async saveFromUrl(url, desiredFilename, targetRoot) {
++    async saveFromUrl(url, desiredFilename) {
+         const mimeType = lookupMime(url) || undefined;
+-        const destinationDir = this.getDirFromMimeType(mimeType, targetRoot);
+-        let filePath = await downloadFileFromUrl(url, destinationDir);
+-        if (desiredFilename) {
+-            filePath = this.renameWithStem(filePath, desiredFilename);
+-        }
+-        return filePath;
++        const destinationDir = this.getDirFromMimeType(mimeType);
++        const filePath = await downloadFileFromUrl(url, destinationDir);
++        return this.renameWithStem(filePath, desiredFilename);
+     }
+-    saveFromDataUri(dataUri, desiredFilename, targetRoot) {
++    saveFromDataUri(dataUri, desiredFilename) {
+         try {
+             const [header, encodedData] = dataUri.split(",", 2);
+             const mimeType = header.split(":")[1]?.split(";")[0];
+-            const destinationDir = this.getDirFromMimeType(mimeType, targetRoot);
++            const destinationDir = this.getDirFromMimeType(mimeType);
+             const ext = mimeType ? mimeExtension(mimeType) : false;
+             const extension = ext ? `.${ext}` : ".bin";
+             const fileBytes = Buffer.from(encodedData, "base64");
+@@ -245,54 +197,39 @@
+             throw new Error("Invalid data URI format.");
+         }
+     }
+-    saveFromLocalPath(localPathStr, desiredFilename, targetRoot) {
+-        if (!fs.existsSync(localPathStr)) {
+-            throw new Error(`Local path is not a file: ${localPathStr}`);
+-        }
++    saveFromLocalPath(localPathStr, desiredFilename) {
+         const mimeType = lookupMime(localPathStr) || undefined;
+-        const destinationDir = this.getDirFromMimeType(mimeType, targetRoot);
++        const destinationDir = this.getDirFromMimeType(mimeType);
+         const extension = path.extname(localPathStr) || ".bin";
+         const filename = this.buildFilename(destinationDir, desiredFilename, extension);
+         const destinationPath = path.join(destinationDir, filename);
+         fs.copyFileSync(localPathStr, destinationPath);
+         return destinationPath;
+     }
+-    getDirFromMimeType(mimeType, targetRoot) {
+-        const root = targetRoot ?? this.mediaRoot;
+-        const imagesDir = path.join(root, "images");
+-        const audioDir = path.join(root, "audio");
+-        const videoDir = path.join(root, "video");
+-        const documentsDir = path.join(root, "documents");
+-        const othersDir = path.join(root, "others");
+-        for (const dirPath of [imagesDir, audioDir, videoDir, documentsDir, othersDir]) {
++    getDirFromMimeType(mimeType) {
++        for (const dirPath of Object.values(this.categoryMap)) {
+             fs.mkdirSync(dirPath, { recursive: true });
+         }
+         if (!mimeType) {
+-            return othersDir;
++            return this.othersDir;
+         }
+         if (mimeType.startsWith("image/")) {
+-            return imagesDir;
++            return this.imagesDir;
+         }
+         if (mimeType.startsWith("audio/")) {
+-            return audioDir;
++            return this.audioDir;
+         }
+         if (mimeType.startsWith("video/")) {
+-            return videoDir;
++            return this.videoDir;
+         }
+-        return documentsDir;
++        return this.documentsDir;
+     }
+     sanitizeStem(stem) {
+         const cleaned = [...stem].filter((ch) => /[a-z0-9_-]/i.test(ch)).join("");
+         return cleaned.replace(/^[-_]+|[-_]+$/g, "") || "file";
+     }
+     buildFilename(destinationDir, desiredFilename, extension) {
+-        let stem = null;
+-        if (desiredFilename) {
+-            stem = this.sanitizeStem(path.parse(desiredFilename).name);
+-        }
+-        if (!stem) {
+-            stem = randomUUID();
+-        }
++        const stem = this.sanitizeStem(path.parse(desiredFilename).name);
+         let candidateName = `${stem}${extension}`;
+         let counter = 1;
+         while (fs.existsSync(path.join(destinationDir, candidateName))) {
+@@ -302,13 +239,9 @@
+         return candidateName;
+     }
+     renameWithStem(filePath, desiredFilename) {
+-        const stem = this.sanitizeStem(path.parse(desiredFilename).name);
+-        if (!stem) {
+-            return filePath;
+-        }
+         const destinationDir = path.dirname(filePath);
+         const extension = path.extname(filePath);
+-        const newName = this.buildFilename(destinationDir, stem, extension);
++        const newName = this.buildFilename(destinationDir, desiredFilename, extension);
+         const newPath = path.join(destinationDir, newName);
+         try {
+             fs.renameSync(filePath, newPath);
+
+=== autobyteus-server-ts/src/skills/services/skill-service.ts
+@@ -19,19 +19,16 @@
+ };
+ export class SkillService {
+     static instance = null;
+-    static getInstance(options = {}) {
++    static getInstance() {
+         if (!SkillService.instance) {
+-            SkillService.instance = new SkillService(options);
++            SkillService.instance = new SkillService();
+         }
+         return SkillService.instance;
+     }
+-    static resetInstance() {
+-        SkillService.instance = null;
+-    }
+     config;
+     skillsDir;
+     sourceStore;
+-    loader;
++    loader = new SkillLoader();
+     disabledStore;
+     isRuntimeDefaultSkillFolder;
+     loggedIssueSignature = "";
+@@ -39,9 +36,7 @@
+         this.config = options.config ?? appConfigProvider.config;
+         this.skillsDir = this.config.getSkillsDir();
+         this.sourceStore = options.sourceStore ?? new GitHubSkillSourceStore(this.config.getAppDataDir());
+-        this.loader = options.loader ?? new SkillLoader();
+-        const disabledSkillsPath = path.join(this.config.getAppDataDir(), "disabled_skills.json");
+-        this.disabledStore = options.disabledStore ?? new DisabledSkillsStore(disabledSkillsPath);
++        this.disabledStore = new DisabledSkillsStore(path.join(this.config.getAppDataDir(), "disabled_skills.json"));
+         this.isRuntimeDefaultSkillFolder = options.isRuntimeDefaultSkillFolder
+             ?? createRuntimeDefaultSkillFolderMatcher();
+     }
+@@ -199,7 +194,7 @@
+         }
+         const hasOwn = this.resolveSkillScope(agentDefinition) === "ALL_INSTALLED"
+             ? this.listInstalledSkillRecords().some((record) => !record.skill.isDisabled)
+-            : (agentDefinition.skillNames ?? []).some((name) => typeof name === "string" && name.trim().length > 0);
++            : agentDefinition.skillNames.some((name) => typeof name === "string" && name.trim().length > 0);
+         return hasOwn || this.resolveExtensionSkillsForAgent(agentDefinition, run).length > 0;
+     }
+     createConfiguredSkillResolver() {
+
+=== autobyteus-server-ts/src/skills/services/skill-source-service.ts
+@@ -16,7 +16,6 @@
+     options;
+     static instance = null;
+     static getInstance() { return this.instance ??= new SkillSourceService(); }
+-    static resetInstance() { this.instance = null; }
+     config;
+     catalog;
+     store;
+
+=== autobyteus-server-ts/src/standalone-application-host/services/standalone-application-selection-service.ts
+@@ -16,8 +16,6 @@
+             managedInstallPath: null,
+             bundledSourceRootPath: null,
+         }],
+-    diagnostics: [],
+-    refreshedAt: new Date().toISOString(),
+ });
+ class SelectedApplicationBundleProvider extends FileApplicationBundleProvider {
+     localApplicationId;
+
+=== autobyteus-server-ts/src/tool-list-updates/providers/seen-tool-names-store.ts
+@@ -28,7 +28,7 @@
+             return null;
+         }
+     }
+-    async write(owner, toolNames, shouldContinue = () => true) {
++    async write(owner, toolNames, shouldContinue) {
+         const sorted = Object.freeze([...new Set(toolNames)].sort());
+         if (!owner.memoryDir) {
+             this.inMemory.set(owner.runId, sorted);
+
+=== autobyteus-server-ts/src/tool-list-updates/services/tool-list-update-notice-builder.ts
+@@ -4,7 +4,6 @@
+ import { SenderType } from "autobyteus-ts/agent/sender-type.js";
+ import { TOOL_LIST_UPDATE_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
+ export const TOOL_LIST_UPDATE_NOTICE_HEADER = "[Platform notice — tools updated]";
+-export const TOOL_LIST_UPDATE_NOTICE_METADATA_KEY = "tool_list_update_notice";
+ export const buildToolListUpdateNoticeText = (diff) => {
+     const parts = [];
+     if (diff.added.length > 0)
+@@ -14,7 +13,6 @@
+     return [TOOL_LIST_UPDATE_NOTICE_HEADER, "", `Your tools changed. ${parts.join(" ")}`].join("\n");
+ };
+ export const buildToolListUpdateNoticeMessage = (text, noticeId) => new AgentInputUserMessage(text, SenderType.SYSTEM, null, {
+-    [TOOL_LIST_UPDATE_NOTICE_METADATA_KEY]: true,
+     sender_id: TOOL_LIST_UPDATE_NOTICE_SENDER_ID,
+     [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
+     ...platformInputPrefaceMetadata({ content: text, senderId: TOOL_LIST_UPDATE_NOTICE_SENDER_ID, originalContent: null, noticeId }),
+
+=== autobyteus-server-ts/src/tool-list-updates/services/tool-list-update-service.ts
+@@ -2,21 +2,19 @@
+ import { TOOL_LIST_UPDATE_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
+ import { diffToolNames } from "./tool-list-diff.js";
+ import { buildToolListUpdateNoticeMessage, buildToolListUpdateNoticeText, } from "./tool-list-update-notice-builder.js";
+-export const DEFAULT_SEEN_TOOL_NAMES_RETRY_DELAYS_MS = [1_000, 5_000, 15_000, 60_000];
++const SEEN_TOOL_NAMES_RETRY_DELAYS_MS = [1_000, 5_000, 15_000, 60_000];
+ const logger = { warn: (...args) => console.warn(...args) };
+ export class ToolListUpdateService {
+     deps;
+     runs = new Map();
+     tracking = new Map();
+     inFlightWork = new Set();
+-    retryDelaysMs;
+     availableToolChanges = 0;
+     passRunning = null;
+     passRequested = false;
+     closed = false;
+     constructor(deps) {
+         this.deps = deps;
+-        this.retryDelaysMs = deps.seenToolNamesRetryDelaysMs ?? DEFAULT_SEEN_TOOL_NAMES_RETRY_DELAYS_MS;
+     }
+     runPublished(run, activationKind) {
+         if (this.closed)
+@@ -273,15 +271,14 @@
+         }
+         if (result !== "folder_missing" || tracked.writes.retry)
+             return;
+-        const delays = this.retryDelaysMs;
+-        const delay = delays[Math.min(tracked.writes.retryAttempt, delays.length - 1)] ?? 60_000;
++        const delay = SEEN_TOOL_NAMES_RETRY_DELAYS_MS[Math.min(tracked.writes.retryAttempt, SEEN_TOOL_NAMES_RETRY_DELAYS_MS.length - 1)];
+         tracked.writes.retryAttempt += 1;
+         tracked.writes.retry = setTimeout(() => {
+             tracked.writes.retry = null;
+             if (this.isCurrent(tracked))
+                 void this.persist(tracked);
+         }, delay);
+-        tracked.writes.retry.unref?.();
++        tracked.writes.retry.unref();
+     }
+     cancelRetry(tracked) {
+         if (tracked.writes.retry) {
+
+=== autobyteus-server-ts/src/tool-list-updates/tool-list-updates.ts
+@@ -5,7 +5,6 @@
+         agentDefinitionService: input.agentDefinitionService,
+         store: new SeenToolNamesStore(),
+         configuredMcpTools: input.configuredMcpTools,
+-        seenToolNamesRetryDelaysMs: input.seenToolNamesRetryDelaysMs,
+     });
+     const unsubscribeDefinitions = input.definitionChanges.subscribe(() => { void service.onDefinitionsChanged(); });
+     const unsubscribeConfiguredTools = input.configuredMcpTools.subscribe(() => { void service.onAvailableToolsChanged(); });
+
+=== autobyteus-server-ts/src/update-notifications/changes/update-notification-change-messages.ts
+@@ -5,7 +5,7 @@
+     z.strictObject({ type: z.literal("update_notifications_changed") }),
+     z.strictObject({ type: z.literal("update_settings_changed") }),
+ ]);
+-export const serializeUpdateNotificationChangeMessage = (message) => JSON.stringify(UpdateNotificationChangeMessageSchema.parse(message));
++const serializeUpdateNotificationChangeMessage = (message) => JSON.stringify(UpdateNotificationChangeMessageSchema.parse(message));
+ let singleton = null;
+ export const getUpdateNotificationChangeHub = () => singleton ??= new ChangeFeedHub({
+     serialize: serializeUpdateNotificationChangeMessage,
+
+=== autobyteus-server-ts/src/update-notifications/domain/settings.ts
+@@ -14,6 +14,6 @@
+     SKILL_SOURCE: 30,
+     AGENT_RUNTIME: 60,
+ };
+-export const MIN_UPDATE_CHECK_INTERVAL_MINUTES = 15;
+-export const MAX_UPDATE_CHECK_INTERVAL_MINUTES = 1440;
++const MIN_UPDATE_CHECK_INTERVAL_MINUTES = 15;
++const MAX_UPDATE_CHECK_INTERVAL_MINUTES = 1440;
+ export const isValidUpdateCheckInterval = (minutes) => Number.isInteger(minutes) && minutes >= MIN_UPDATE_CHECK_INTERVAL_MINUTES && minutes <= MAX_UPDATE_CHECK_INTERVAL_MINUTES;
+
+=== autobyteus-server-ts/src/update-notifications/domain/update-notification.ts
+(identical)
+=== autobyteus-server-ts/src/update-notifications/services/update-automation-settings-service.ts
+@@ -18,9 +18,6 @@
+     static getInstance() {
+         return UpdateAutomationSettingsService.instance ??= new UpdateAutomationSettingsService();
+     }
+-    static resetInstance() {
+-        UpdateAutomationSettingsService.instance = null;
+-    }
+     reported = new Set();
+     constructor(deps = {}) {
+         this.deps = deps;
+@@ -40,7 +37,7 @@
+         const key = AUTO_UPDATE_SETTING_KEYS[kind];
+         const stored = this.settings.getSettingValue(key)?.toLowerCase() ?? null;
+         if (stored === null)
+-            return kind === "AGENT_RUNTIME" && (this.deps.installsAgentRuntimesByDefault ?? installsAgentRuntimesByDefault)();
++            return kind === "AGENT_RUNTIME" && installsAgentRuntimesByDefault();
+         if (stored === "false")
+             return false;
+         if (stored === "true")
+@@ -55,7 +52,7 @@
+             intervals: recordOf((kind) => this.intervalMinutes(kind)),
+             automaticUpdates: recordOf((kind) => this.isAutomatic(kind)),
+             githubWaitUntil: waits.length ? new Date(Math.max(...waits.map((time) => time.getTime()))) : null,
+-            checksAgentRuntimes: (this.deps.checksAgentRuntimes ?? checksAgentRuntimes)(),
++            checksAgentRuntimes: checksAgentRuntimes(),
+         };
+     }
+     setInterval(kind, minutes) {
+
+=== autobyteus-server-ts/src/update-notifications/services/update-check-scheduler.ts
+@@ -8,32 +8,23 @@
+         this.deps = deps;
+     }
+     start() {
+-        this.schedule(FIRST_TICK_DELAY_MS + (this.deps.random ?? Math.random)() * FIRST_TICK_DELAY_MS);
++        this.schedule(FIRST_TICK_DELAY_MS + Math.random() * FIRST_TICK_DELAY_MS);
+     }
+     close() {
+         this.closed = true;
+         if (this.timer)
+-            this.timers.clearTimeout(this.timer);
++            clearTimeout(this.timer);
+         this.timer = null;
+     }
+     schedule(delayMs) {
+         if (this.closed)
+             return;
+-        this.timer = this.timers.setTimeout(() => {
++        this.timer = setTimeout(() => {
+             this.timer = null;
+             void this.deps.pass.run()
+                 .catch((error) => console.warn("UPDATE_PASS_FAILED", error))
+                 .finally(() => this.schedule(TICK_INTERVAL_MS));
+         }, delayMs);
+-    }
+-    get timers() {
+-        return this.deps.timers ?? {
+-            setTimeout: (callback, ms) => {
+-                const handle = setTimeout(callback, ms);
+-                handle.unref?.();
+-                return handle;
+-            },
+-            clearTimeout: (handle) => clearTimeout(handle),
+-        };
++        this.timer.unref();
+     }
+ }
+
+=== autobyteus-server-ts/src/update-notifications/services/update-checks-capability-service.ts
+@@ -6,9 +6,6 @@
+     static getInstance() {
+         return UpdateChecksCapabilityService.instance ??= new UpdateChecksCapabilityService();
+     }
+-    static resetInstance() {
+-        UpdateChecksCapabilityService.instance = null;
+-    }
+     constructor(deps = {}) {
+         this.deps = deps;
+     }
+
+=== autobyteus-server-ts/src/update-notifications/services/update-notification-service.ts
+@@ -19,9 +19,6 @@
+             publish: () => getUpdateNotificationChangeHub().broadcast({ type: "update_notifications_changed" }),
+         });
+     }
+-    static resetInstance() {
+-        UpdateNotificationService.instance = null;
+-    }
+     queue = Promise.resolve();
+     runtimeSource = null;
+     constructor(deps) {
+@@ -63,7 +60,7 @@
+     async listAutomationCandidates(kind, failedRetryMs) {
+         let candidates = [];
+         await this.run((records, isListed) => {
+-            const now = this.now().getTime();
++            const now = Date.now();
+             candidates = records
+                 .filter((record) => record.kind === kind && isListed(record) && isWaiting(record))
+                 .filter((record) => record.outcome !== "AUTO_FAILED" || Date.parse(record.outcomeAt ?? "") + failedRetryMs <= now)
+@@ -76,18 +73,17 @@
+         let result = "not_applied";
+         await this.run((records, isListed) => {
+             const record = records.find((entry) => entry.kind === kind && entry.sourceId === sourceId && isListed(entry));
+-            result = record ? applyOutcome(record, report, this.now().toISOString()) : "not_applied";
++            result = record ? applyOutcome(record, report, new Date().toISOString()) : "not_applied";
+             return result === "changed";
+         });
+         if (result === "not_applied")
+             console.info(`UPDATE_NOTIFICATIONS_OUTCOME_NOT_APPLIED:${kind}:${sourceId}:${report.outcome}`);
+-        return result === "not_applied" ? "not_applied" : "applied";
+     }
+     run(command) {
+         const next = this.queue.catch(() => undefined).then(async () => {
+             const { states, unavailableKinds } = await this.readSourceStates();
+             const stored = await this.deps.store.read();
+-            const { records, changed } = reconcileRecords(stored, states, unavailableKinds, this.now().toISOString());
++            const { records, changed } = reconcileRecords(stored, states, unavailableKinds, new Date().toISOString());
+             const isListed = (record) => states.has(notificationKey(record.kind, record.sourceId));
+             const commandChanged = command(records, isListed);
+             if (changed || commandChanged) {
+@@ -119,7 +115,4 @@
+         }
+         return { states, unavailableKinds };
+     }
+-    now() {
+-        return this.deps.now?.() ?? new Date();
+-    }
+ }
+
+=== autobyteus-server-ts/src/update-notifications/services/update-pass.ts
+@@ -1,5 +1,4 @@
+-import { GITHUB_UPDATE_NOTIFICATION_KINDS } from "../domain/update-notification.js";
+-const KIND_ORDER = ["AGENT_PACKAGE", "SKILL_SOURCE", "AGENT_RUNTIME"];
++import { GITHUB_UPDATE_NOTIFICATION_KINDS, UPDATE_NOTIFICATION_KINDS } from "../domain/update-notification.js";
+ const MINUTE_MS = 60_000;
+ const MAX_JITTER_MS = 5 * MINUTE_MS;
+ const errorMessage = (error) => error instanceof Error ? error.message : String(error);
+@@ -9,8 +8,7 @@
+     closed = false;
+     constructor(deps) {
+         this.deps = deps;
+-        const random = deps.random ?? Math.random;
+-        this.jitterFraction = { AGENT_PACKAGE: random(), SKILL_SOURCE: random(), AGENT_RUNTIME: random() };
++        this.jitterFraction = { AGENT_PACKAGE: Math.random(), SKILL_SOURCE: Math.random(), AGENT_RUNTIME: Math.random() };
+     }
+     close() {
+         this.closed = true;
+@@ -27,7 +25,7 @@
+             await this.deps.notifications.reconcile().catch((error) => console.warn("UPDATE_PASS_RECONCILE_FAILED", error));
+     }
+     kinds() {
+-        return KIND_ORDER.filter((kind) => kind !== "AGENT_RUNTIME" || this.deps.runtimes !== null);
++        return UPDATE_NOTIFICATION_KINDS.filter((kind) => kind !== "AGENT_RUNTIME" || this.deps.runtimes !== null);
+     }
+     mayContinue(kind, gated = GITHUB_UPDATE_NOTIFICATION_KINDS.has(kind)) {
+         if (this.closed || !this.deps.checks.isEnabled())
+@@ -75,7 +73,7 @@
+         return worked;
+     }
+     async dueSourceIds(kind) {
+-        const now = this.now().getTime();
++        const now = Date.now();
+         const intervalMs = this.deps.settings.intervalMinutes(kind) * MINUTE_MS;
+         const delayMs = this.jitterFraction[kind] * Math.min(intervalMs / 5, MAX_JITTER_MS);
+         const checkedTime = (state) => {
+@@ -143,7 +141,4 @@
+             case "skipped": return null;
+         }
+     }
+-    now() {
+-        return this.deps.now?.() ?? new Date();
+-    }
+ }
+

@@ -1,0 +1,1218 @@
+# SD-02 Measurements. Trial on f32d3d37a1 (local commit, never pushed). Sections 1, 2, 3, 4, 5 and 7 were measured again for SR-003; section 6 is of SR-002,
+# whose change differs by AR-01-probe-fix.diff (two scan lines of agent-package-service.ts move) and one moved comment.
+# f32d3d37a1 has no change in autobyteus-server-ts/src against d6fa808bec, where the first measurements ran.
+
+## 1. Flags (rank-dead.py): base 1636, trial 1609
+### The four folders, base
+UNUSED-EXPORT src/collaboration-definition-admission/providers/definition-source-registry.ts ImplementationOwnedTeamSource
+UNUSED-EXPORT src/collaboration-definition-admission/domain/definition-admission-result.ts DefinitionExpectedFamily
+UNUSED-EXPORT src/collaboration-definition-admission/domain/definition-source-descriptor.ts DefinitionMutationOwner
+UNUSED-EXPORT src/agent-packages/types.ts AGENT_PACKAGE_IMPORT_SOURCE_KINDS
+UNUSED-EXPORT src/agent-packages/types.ts AGENT_PACKAGE_SOURCE_KINDS
+UNUSED-EXPORT src/agent-packages/types.ts AGENT_PACKAGE_UPDATE_STATUSES
+UNUSED-EXPORT src/agent-packages/types.ts AGENT_PACKAGE_AUTO_REFRESH_STATES
+TEST-ONLY src/agent-packages/services/package-edit-capture.ts KEPT_BACKUPS
+UNUSED-EXPORT src/agent-packages/services/package-edit-capture.ts PackageEditCaptureInput
+TEST-ONLY src/agent-packages/installers/github-agent-package-installer.ts ManagedGitHubPackageReplacement
+TEST-ONLY src/agent-packages/installers/github-agent-package-installer.ts buildTarExtractionCommandSpecs
+TEST-ONLY src/agent-packages/installers/github-agent-package-installer.ts extractTarGzArchive
+TEST-ONLY src/skill-update-notices/skill-update-notices.ts SkillUpdateNotices
+TEST-ONLY src/skill-update-notices/monitor/skill-folder-watcher.ts DEFAULT_SKILL_SETTLE_QUIET_MS
+TEST-ONLY src/skill-update-notices/monitor/skill-folder-watcher.ts DEFAULT_SKILL_SETTLE_CAP_MS
+UNUSED-EXPORT src/skill-update-notices/monitor/skill-folder-watcher.ts SkillFolderWatch
+TEST-ONLY src/skill-update-notices/providers/seen-skill-versions-store.ts SEEN_SKILL_VERSIONS_FILE_NAME
+UNUSED-EXPORT src/skill-update-notices/providers/seen-skill-versions-store.ts SeenSkillVersionsOwner
+UNUSED-EXPORT src/skill-update-notices/providers/seen-skill-versions-store.ts SeenSkillVersionsWriteResult
+UNUSED-EXPORT src/skill-update-notices/domain/skill-update-notice-types.ts SkillFileChangeStatus
+UNUSED-EXPORT src/skill-update-notices/services/skill-update-notice-builder.ts SKILL_UPDATE_NOTICE_HEADER
+UNUSED-EXPORT src/skill-update-notices/services/skill-update-notice-builder.ts SKILL_UPDATE_NOTICE_METADATA_KEY
+TEST-ONLY src/skill-update-notices/services/skill-update-notice-builder.ts inlineCode
+UNUSED-EXPORT src/skill-update-notices/services/run-skill-tracker.ts RunSkillResolution
+UNUSED-EXPORT src/skill-update-notices/services/run-skill-tracker.ts RunSkillNameChanges
+UNUSED-EXPORT src/skill-update-notices/services/run-skill-tracker.ts DEFAULT_SEEN_VERSIONS_RETRY_DELAYS_MS
+UNUSED-EXPORT src/personal-settings/domain/personal-setting-record.ts PersonalSettingField
+UNUSED-EXPORT src/personal-settings/domain/personal-setting-record.ts PERSONAL_SETTINGS
+UNUSED-EXPORT src/personal-settings/domain/personal-setting-record.ts PersonalSettingRecordRead
+UNUSED-EXPORT src/personal-settings/domain/personal-setting-record.ts isListField
+### The four folders, trial
+TEST-ONLY src/agent-packages/services/package-edit-capture.ts KEPT_BACKUPS
+TEST-ONLY src/agent-packages/installers/github-agent-package-installer.ts ManagedGitHubPackageReplacement
+TEST-ONLY src/skill-update-notices/skill-update-notices.ts SkillUpdateNotices
+TEST-ONLY src/skill-update-notices/providers/seen-skill-versions-store.ts SEEN_SKILL_VERSIONS_FILE_NAME
+TEST-ONLY src/skill-update-notices/services/skill-update-notice-builder.ts inlineCode
+### Other folders, difference (< base, > trial)
+< TEST-ONLY src/api/graphql/types/definition-problems.ts DefinitionKind
+< TEST-ONLY src/api/graphql/types/definition-problems.ts DefinitionProblem
+< TEST-ONLY src/tool-list-updates/tool-list-updates.ts ToolListUpdates
+> UNUSED-EXPORT src/tool-list-updates/tool-list-updates.ts ToolListUpdates
+
+## 2. Typecheck gate, trial on f32d3d37a1
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.6s
+[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 60.1s
+[typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+[typecheck] PASS
+
+## 3. Module cycles, trial against f32d3d37a1 (check.mjs --ticket)
+scope:     ticket (evidence before integration only)
+target:    origin/personal = f32d3d37a11a9526c7706333b72e609fd2b7de53
+base:      f32d3d37a11a9526c7706333b72e609fd2b7de53
+candidate: the trial
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2275; depth 1 87/709/61; depth 2 318/2090/105; depth 3 374/2518/122
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+## 4. Test catalog: 3783 test files in 80 groups, OK
+
+## 5. Unused names (noUnusedLocals, noUnusedParameters; build and tests configs) in the touched files: none
+
+## 6. Scans on the trial (33 source files: the 24 touched and their neighbours in the four folders)
+### scan-dead-members
+src/agent-org-definition/services/agent-org-definition-service.ts:27 definitionId | name-level readers in src: 52 | writes: 
+src/agent-org-definition/services/agent-org-definition-service.ts:30 definitionPath | name-level readers in src: 11 | writes: 
+src/agent-org-definition/services/agent-org-definition-service.ts:31 packageRoot | name-level readers in src: 12 | writes: 
+src/agent-org-definition/services/agent-org-definition-service.ts:91 usingLastGood | name-level readers in src: 1 | writes: 
+src/agent-org-definition/services/agent-org-definition-service.ts:151 code | name-level readers in src: 354 | writes: src/agent-org-definition/services/agent-org-definition-service.ts:152
+src/agent-package-definitions/services/refused-definition-save.ts:6 code | name-level readers in src: 354 | writes: src/agent-package-definitions/services/refused-definition-save.ts:11
+src/agent-packages/types.ts:79 updatedAt | name-level readers in src: 31 | writes: src/agent-packages/stores/agent-package-registry-store.ts:137 src/agent-packages/stores/agent-package-registry-store.ts:167 src/agent-packages/stores/agent-package-registry-store.ts:193 src/agent-packages/stores/agent-package-registry-store.ts:237
+src/agent-team-definition/services/agent-team-definition-service.ts:57 definitionId | name-level readers in src: 52 | writes: 
+src/agent-team-definition/services/agent-team-definition-service.ts:60 definitionPath | name-level readers in src: 11 | writes: 
+src/agent-team-definition/services/agent-team-definition-service.ts:61 packageRoot | name-level readers in src: 12 | writes: 
+src/agent-team-definition/services/agent-team-definition-service.ts:327 code | name-level readers in src: 354 | writes: src/agent-team-definition/services/agent-team-definition-service.ts:328
+src/api/graphql/types/definition-problems.ts:30 code | name-level readers in src: 354 | writes: src/api/graphql/types/definition-problems.ts:39
+src/api/graphql/types/definition-problems.ts:31 reason | name-level readers in src: 158 | writes: src/api/graphql/types/definition-problems.ts:39
+src/api/graphql/types/definition-problems.ts:32 definitionPath | name-level readers in src: 11 | writes: src/api/graphql/types/definition-problems.ts:39
+src/api/graphql/types/definition-problems.ts:33 packageRoot | name-level readers in src: 12 | writes: src/api/graphql/types/definition-problems.ts:39
+src/api/graphql/types/definition-problems.ts:55 kind | name-level readers in src: 469 | writes: 
+src/api/graphql/types/definition-problems.ts:56 definitionId | name-level readers in src: 52 | writes: 
+src/api/graphql/types/definition-problems.ts:57 name | name-level readers in src: 361 | writes: 
+src/api/graphql/types/definition-problems.ts:58 code | name-level readers in src: 354 | writes: 
+src/api/graphql/types/definition-problems.ts:59 reason | name-level readers in src: 158 | writes: 
+src/api/graphql/types/definition-problems.ts:60 definitionPath | name-level readers in src: 11 | writes: 
+src/api/graphql/types/definition-problems.ts:61 packageRoot | name-level readers in src: 12 | writes: 
+src/api/graphql/types/definition-problems.ts:62 usingLastGood | name-level readers in src: 1 | writes: 
+src/api/graphql/types/definition-problems.ts:79 kind | name-level readers in src: 469 | writes: src/api/graphql/types/definition-problems.ts:92
+src/api/graphql/types/definition-problems.ts:80 definitionId | name-level readers in src: 52 | writes: src/api/graphql/types/definition-problems.ts:93
+src/api/graphql/types/definition-problems.ts:81 code | name-level readers in src: 354 | writes: src/api/graphql/types/definition-problems.ts:94
+src/api/graphql/types/definition-problems.ts:82 reason | name-level readers in src: 158 | writes: src/api/graphql/types/definition-problems.ts:95
+src/api/graphql/types/definition-problems.ts:83 definitionPath | name-level readers in src: 11 | writes: src/api/graphql/types/definition-problems.ts:96
+src/api/graphql/types/definition-problems.ts:84 packageRoot | name-level readers in src: 12 | writes: src/api/graphql/types/definition-problems.ts:97
+src/api/graphql/types/definition-problems.ts:85 usingLastGood | name-level readers in src: 1 | writes: src/api/graphql/types/definition-problems.ts:98
+src/api/graphql/types/definition-problems.ts:86 dependencyChain | name-level readers in src: 1 | writes: src/api/graphql/types/definition-problems.ts:99
+src/api/graphql/types/definition-problems.ts:109 definitionProblems | name-level readers in src: 0 | writes: 
+src/collaboration-definition-admission/providers/definition-package-transaction.ts:7 code | name-level readers in src: 354 | writes: 
+src/personal-settings/domain/personal-setting-record.ts:19 toolsAdded | name-level readers in src: 2 | writes: 
+src/personal-settings/domain/personal-setting-record.ts:20 toolsRemoved | name-level readers in src: 2 | writes: 
+src/personal-settings/domain/personal-setting-record.ts:21 skillsAdded | name-level readers in src: 2 | writes: 
+src/personal-settings/domain/personal-setting-record.ts:22 skillsRemoved | name-level readers in src: 2 | writes: 
+src/personal-settings/domain/personal-setting-record.ts:23 extensionsAdded | name-level readers in src: 2 | writes: 
+src/personal-settings/domain/personal-setting-record.ts:24 extensionsRemoved | name-level readers in src: 2 | writes: 
+src/personal-settings/domain/personal-setting-record.ts:71 definitionId | name-level readers in src: 52 | writes: src/personal-settings/domain/personal-setting-record.ts:77
+src/personal-settings/services/personal-settings-service.ts:44 toolNames | name-level readers in src: 22 | writes: src/agent-definition/services/agent-definition-edits.ts:24 src/agent-team-definition/services/agent-team-definition-service.ts:356
+src/personal-settings/services/personal-settings-service.ts:45 skillNames | name-level readers in src: 15 | writes: src/agent-definition/services/agent-definition-edits.ts:25
+src/personal-settings/services/personal-settings-service.ts:46 extensionIds | name-level readers in src: 16 | writes: src/agent-definition/services/agent-definition-edits.ts:26
+src/personal-settings/services/personal-settings-service.ts:233 kind | name-level readers in src: 469 | writes: src/personal-settings/services/personal-settings-service.ts:255
+src/skill-update-notices/domain/skill-update-notice-types.ts:23 skillName | name-level readers in src: 8 | writes: 
+src/skill-update-notices/domain/skill-update-notice-types.ts:23 skillDir | name-level readers in src: 5 | writes: 
+src/skill-update-notices/domain/skill-update-notice-types.ts:23 skillMdPath | name-level readers in src: 3 | writes: 
+src/skill-update-notices/domain/skill-update-notice-types.ts:32 kind | name-level readers in src: 469 | writes: 
+src/skill-update-notices/domain/skill-update-notice-types.ts:35 skillDir | name-level readers in src: 5 | writes: 
+src/skill-update-notices/services/skill-update-notice-builder.ts:31 kind | name-level readers in src: 469 | writes: 
+### scan-one-value-args
+files 2275 touched 33 called signatures 325
+ARG src/personal-settings/stores/personal-settings-store.ts:31 PersonalSettingsStore logger OMIT calls 2
+ALWAYS src/personal-settings/services/personal-settings-service.ts:77 effectiveList added optional, every call supplies it; calls 1
+ALWAYS src/personal-settings/services/personal-settings-service.ts:77 effectiveList removed optional, every call supplies it; calls 1
+ARG src/agent-packages/stores/agent-package-root-settings-store.ts:10 get key "AUTOBYTEUS_AGENT_PACKAGE_ROOTS" calls 1
+ARG src/agent-packages/stores/agent-package-root-settings-store.ts:10 get defaultValue "" calls 1
+ALWAYS src/agent-packages/stores/agent-package-root-settings-store.ts:10 get defaultValue optional, every call supplies it; calls 1
+ARG src/agent-packages/stores/agent-package-root-settings-store.ts:14 updateSetting key "AUTOBYTEUS_AGENT_PACKAGE_ROOTS" calls 1
+ARG src/agent-packages/services/agent-package-mappers.ts:33 notApplicableUpdateInfo message "Built-in package is platform managed." calls 1
+ARG src/agent-packages/services/agent-package-service.ts:70 AgentPackageService dependencies OMIT calls 1
+ARG src/agent-packages/stores/agent-package-root-settings-store.ts:45 AgentPackageRootSettingsStore config OMIT calls 1
+ARG src/agent-packages/stores/agent-package-root-settings-store.ts:46 AgentPackageRootSettingsStore serverSettingsService OMIT calls 1
+ARG src/agent-packages/stores/agent-package-registry-store.ts:77 AgentPackageRegistryStore config OMIT calls 1
+OPT src/agent-packages/installers/github-agent-package-installer.ts:29 GitHubAgentPackageInstaller options.config OMIT calls 1
+OPT src/agent-packages/services/package-edit-capture.ts:89 PackageEditCapture deps.appDataDir OMIT calls 1
+OPT src/agent-packages/services/package-edit-capture.ts:89 PackageEditCapture deps.logger OMIT calls 1
+ALWAYS src/agent-packages/services/agent-package-service.ts:220 checkAgentPackageUpdates packageIds optional, every call supplies it; calls 2
+ARG src/skill-update-notices/monitor/skill-folder-watcher.ts:11 on event "all" calls 1
+ARG src/skill-update-notices/monitor/skill-folder-watcher.ts:12 on event "error" calls 1
+ALWAYS src/skill-update-notices/monitor/skill-folder-watcher.ts:49 SkillFolderWatcher options.createWatch optional, every call supplies it; calls 1
+OPT src/skill-update-notices/skill-update-notices.ts:31 createSkillUpdateNotices input.skillService OMIT calls 1
+OPT src/skill-update-notices/skill-update-notices.ts:31 createSkillUpdateNotices input.createWatch OMIT calls 1
+### scan-impossible-conditions
+strict true uncheckedIndexed true
+ONEVAL src/agent-packages/services/agent-package-service.ts:143 input.sourceKind === GITHUB_SOURCE_KIND
+OPTCHAIN src/agent-packages/stores/agent-package-registry-store.ts:96 row?.packageId
+OPTCHAIN src/agent-packages/stores/agent-package-registry-store.ts:97 row?.rootPath
+OPTCHAIN src/agent-packages/stores/agent-package-registry-store.ts:98 row?.normalizedSource
+OPTCHAIN src/agent-packages/stores/agent-package-registry-store.ts:99 row?.sourceKind
+OPTCHAIN src/skill-update-notices/monitor/skill-folder-watcher.ts:147 this.timer.unref?.()
+OPTCHAIN src/skill-update-notices/services/run-skill-tracker.ts:273 writes.retry.unref?.()
+### scan-unread-literals
+files 2275 touched 33
+CTX src/agent-org-definition/services/agent-org-definition-service.ts:83 definitionId CallExpression
+CTX src/agent-org-definition/services/agent-org-definition-service.ts:84 definition CallExpression
+CTX src/agent-org-definition/services/agent-org-definition-service.ts:85 issue CallExpression
+CTX src/agent-org-definition/services/agent-org-definition-service.ts:86 definitionPath CallExpression
+CTX src/agent-org-definition/services/agent-org-definition-service.ts:87 packageRoot CallExpression
+CTX src/agent-org-definition/services/agent-org-definition-service.ts:94 definitionId CallExpression
+CTX src/agent-org-definition/services/agent-org-definition-service.ts:95 issue CallExpression
+CTX src/agent-org-definition/services/agent-org-definition-service.ts:96 usingLastGood CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:58 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:65 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:76 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:76 force CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:81 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:81 force CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:109 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:122 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:123 force CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:132 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:132 force CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:154 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:155 force CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:162 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:162 force CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:175 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:187 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:194 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:202 withFileTypes CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:224 stdio CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:225 shell CallExpression
+CTX src/agent-packages/services/agent-package-mappers.ts:105 NOT_APPLICABLE VariableDeclaration
+CTX src/agent-packages/services/agent-package-mappers.ts:106 RELOAD_AVAILABLE VariableDeclaration
+CTX src/agent-packages/services/agent-package-mappers.ts:107 NOT_CHECKED VariableDeclaration
+CTX src/agent-packages/services/agent-package-mappers.ts:108 UNKNOWN VariableDeclaration
+CTX src/agent-packages/services/agent-package-mappers.ts:109 UP_TO_DATE VariableDeclaration
+CTX src/agent-packages/services/agent-package-mappers.ts:110 UPDATE_AVAILABLE VariableDeclaration
+CTX src/agent-packages/services/agent-package-mappers.ts:111 CHECK_FAILED VariableDeclaration
+CTX src/agent-packages/services/agent-package-mappers.ts:114 UPDATE_FAILED VariableDeclaration
+CTX src/agent-packages/services/agent-package-mappers.ts:182 sourceId ReturnStatement
+CTX src/agent-packages/services/agent-package-mappers.ts:183 displayName ReturnStatement
+CTX src/agent-packages/services/agent-package-mappers.ts:184 repositoryUrl ReturnStatement
+CTX src/agent-packages/services/agent-package-mappers.ts:185 defaultBranch ReturnStatement
+CTX src/agent-packages/services/agent-package-mappers.ts:186 installedRevision ReturnStatement
+CTX src/agent-packages/services/agent-package-mappers.ts:187 latestRevision ReturnStatement
+CTX src/agent-packages/services/agent-package-mappers.ts:188 lastCheckedAt ReturnStatement
+CTX src/agent-packages/services/agent-package-service.ts:189 recursive CallExpression
+CTX src/agent-packages/services/agent-package-service.ts:190 force CallExpression
+CTX src/agent-packages/services/agent-package-service.ts:346 recursive CallExpression
+CTX src/agent-packages/services/agent-package-service.ts:347 force CallExpression
+LIT src/agent-packages/services/package-edit-capture.ts:58 toolNames ConditionalExpression
+CTX src/agent-packages/services/package-edit-capture.ts:70 recursive CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:70 withFileTypes CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:87 agent PropertyDeclaration
+CTX src/agent-packages/services/package-edit-capture.ts:87 agent_team PropertyDeclaration
+CTX src/agent-packages/services/package-edit-capture.ts:87 agent_org PropertyDeclaration
+CTX src/agent-packages/services/package-edit-capture.ts:102 recursive CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:114 recursive CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:114 force CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:180 recursive CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:184 recursive CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:184 force CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:193 recursive CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:209 withFileTypes CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:211 recursive CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:211 force CallExpression
+CTX src/agent-packages/stores/agent-package-registry-store.ts:137 updatedAt VariableDeclaration
+CTX src/agent-packages/stores/agent-package-registry-store.ts:167 updatedAt VariableDeclaration
+CTX src/agent-packages/stores/agent-package-registry-store.ts:193 updatedAt CallExpression
+CTX src/agent-packages/stores/agent-package-registry-store.ts:237 updatedAt ConditionalExpression
+CTX src/agent-packages/utils/package-root-summary.ts:12 withFileTypes CallExpression
+CTX src/agent-packages/utils/package-root-summary.ts:36 withFileTypes CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:216 rootDefinition CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:217 lookup CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:257 definitionId CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:258 definition CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:259 issue CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:260 definitionPath CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:261 packageRoot CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:269 definitionId CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:270 issue CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:271 usingLastGood CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:340 rootDefinition CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:341 lookup CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:356 toolNames ConditionalExpression
+CTX src/api/graphql/types/definition-problems.ts:22 name CallExpression
+CTX src/api/graphql/types/definition-problems.ts:39 code ConditionalExpression
+CTX src/api/graphql/types/definition-problems.ts:39 reason ConditionalExpression
+CTX src/api/graphql/types/definition-problems.ts:39 definitionPath ConditionalExpression
+CTX src/api/graphql/types/definition-problems.ts:39 packageRoot ConditionalExpression
+CTX src/api/graphql/types/definition-problems.ts:43 agent VariableDeclaration
+CTX src/api/graphql/types/definition-problems.ts:44 agent_team VariableDeclaration
+CTX src/api/graphql/types/definition-problems.ts:45 agent_org VariableDeclaration
+CTX src/api/graphql/types/definition-problems.ts:57 nullable CallExpression
+CTX src/api/graphql/types/definition-problems.ts:69 kind ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:70 definitionId ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:71 name ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:73 usingLastGood ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:92 kind ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:93 definitionId ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:94 code ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:95 reason ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:96 definitionPath ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:97 packageRoot ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:98 usingLastGood ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:99 dependencyChain ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:119 kind ArrayLiteralExpression
+CTX src/api/graphql/types/definition-problems.ts:120 definitionId ArrayLiteralExpression
+CTX src/api/graphql/types/definition-problems.ts:121 code ArrayLiteralExpression
+CTX src/api/graphql/types/definition-problems.ts:122 reason ArrayLiteralExpression
+CTX src/api/graphql/types/definition-problems.ts:123 definitionPath ArrayLiteralExpression
+CTX src/api/graphql/types/definition-problems.ts:124 packageRoot ArrayLiteralExpression
+CTX src/api/graphql/types/definition-problems.ts:125 usingLastGood ArrayLiteralExpression
+CTX src/api/graphql/types/definition-problems.ts:126 dependencyChain ArrayLiteralExpression
+CTX src/collaboration-definition-admission/domain/definition-source-descriptor.ts:30 sourceClass CallExpression
+CTX src/collaboration-definition-admission/domain/definition-source-descriptor.ts:31 packageRoot CallExpression
+CTX src/collaboration-definition-admission/domain/definition-source-descriptor.ts:32 definitionPath CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:31 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:71 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:74 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:74 errorOnExist CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:74 verbatimSymlinks CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:75 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:92 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:92 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:99 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:99 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:100 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:112 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:112 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:145 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:145 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:146 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:146 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:147 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:153 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:153 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:154 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:160 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-source-registry.ts:37 definitionId CallExpression
+CTX src/collaboration-definition-admission/providers/definition-source-registry.ts:38 descriptor CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:67 status CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:67 subjectKind CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:67 definitionId CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:67 definition CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:77 rootDefinition CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:78 lookup CallExpression
+LIT src/collaboration-definition-admission/services/definition-admission-service.ts:143 subjectKind VariableDeclaration
+LIT src/collaboration-definition-admission/services/definition-admission-service.ts:144 definitionId VariableDeclaration
+LIT src/collaboration-definition-admission/services/definition-admission-service.ts:145 definitionPath VariableDeclaration
+LIT src/collaboration-definition-admission/services/definition-admission-service.ts:146 packageRoot VariableDeclaration
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:183 status CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:184 packageRoot CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:185 definitionPath CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:186 definitionId CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:187 subjectKind CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:188 code CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:189 reason CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:190 dependencyChain CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:197 code CallExpression
+CTX src/personal-settings/domain/personal-setting-record.ts:51 agent VariableDeclaration
+CTX src/personal-settings/domain/personal-setting-record.ts:52 agent_team VariableDeclaration
+CTX src/personal-settings/domain/personal-setting-record.ts:53 agent_org VariableDeclaration
+CTX src/personal-settings/domain/personal-setting-record.ts:57 TOOLS VariableDeclaration
+CTX src/personal-settings/domain/personal-setting-record.ts:58 SKILLS VariableDeclaration
+CTX src/personal-settings/domain/personal-setting-record.ts:59 EXTENSIONS VariableDeclaration
+CTX src/personal-settings/domain/personal-setting-record.ts:60 AVATAR VariableDeclaration
+CTX src/personal-settings/domain/personal-setting-record.ts:61 DEFAULT_LAUNCH_CONFIG VariableDeclaration
+CTX src/personal-settings/domain/personal-setting-record.ts:77 definitionId ReturnStatement
+LIT src/personal-settings/services/personal-settings-service.ts:85 runtimeKind ConditionalExpression
+LIT src/personal-settings/services/personal-settings-service.ts:85 llmModelIdentifier ConditionalExpression
+LIT src/personal-settings/services/personal-settings-service.ts:85 llmConfig ConditionalExpression
+CTX src/personal-settings/services/personal-settings-service.ts:214 kind ArrayLiteralExpression
+CTX src/personal-settings/services/personal-settings-service.ts:214 current ArrayLiteralExpression
+CTX src/personal-settings/services/personal-settings-service.ts:214 next ArrayLiteralExpression
+CTX src/personal-settings/services/personal-settings-service.ts:224 kind ArrayLiteralExpression
+CTX src/personal-settings/services/personal-settings-service.ts:224 current ArrayLiteralExpression
+CTX src/personal-settings/services/personal-settings-service.ts:224 next ArrayLiteralExpression
+CTX src/personal-settings/services/personal-settings-service.ts:255 kind CallExpression
+CTX src/personal-settings/stores/personal-settings-store.ts:52 recursive CallExpression
+LIT src/personal-settings/stores/personal-settings-store.ts:88 record ConditionalExpression
+LIT src/personal-settings/stores/personal-settings-store.ts:88 skipped ConditionalExpression
+CTX src/skill-update-notices/monitor/skill-folder-watcher.ts:23 ignoreInitial CallExpression
+CTX src/skill-update-notices/monitor/skill-folder-watcher.ts:23 persistent CallExpression
+CTX src/skill-update-notices/monitor/skill-folder-watcher.ts:23 ignored CallExpression
+CTX src/skill-update-notices/providers/seen-skill-versions-store.ts:75 encoding CallExpression
+CTX src/skill-update-notices/providers/seen-skill-versions-store.ts:75 flag CallExpression
+CTX src/skill-update-notices/providers/seen-skill-versions-store.ts:85 force CallExpression
+CTX src/skill-update-notices/providers/seen-skill-versions-store.ts:112 skillName CallExpression
+CTX src/skill-update-notices/providers/seen-skill-versions-store.ts:112 skillDir CallExpression
+CTX src/skill-update-notices/providers/seen-skill-versions-store.ts:112 skillMdPath CallExpression
+CTX src/skill-update-notices/providers/seen-skill-versions-store.ts:112 files CallExpression
+CTX src/skill-update-notices/providers/skill-folder-snapshotter.ts:30 skillName CallExpression
+CTX src/skill-update-notices/providers/skill-folder-snapshotter.ts:31 skillDir CallExpression
+CTX src/skill-update-notices/providers/skill-folder-snapshotter.ts:32 skillMdPath CallExpression
+CTX src/skill-update-notices/providers/skill-folder-snapshotter.ts:33 files CallExpression
+CTX src/skill-update-notices/providers/skill-folder-snapshotter.ts:43 withFileTypes CallExpression
+CTX src/skill-update-notices/services/run-skill-tracker.ts:127 tracked ArrayLiteralExpression
+CTX src/skill-update-notices/services/run-skill-tracker.ts:127 names ArrayLiteralExpression
+LIT src/skill-update-notices/services/run-skill-tracker.ts:221 runId VariableDeclaration
+LIT src/skill-update-notices/services/run-skill-tracker.ts:221 memoryDir VariableDeclaration
+LIT src/skill-update-notices/services/skill-update-notice-builder.ts:87 sender_id NewExpression
+CTX src/skill-update-notices/services/skill-update-notice-service.ts:132 id CallExpression
+CTX src/skill-update-notices/services/skill-update-notice-service.ts:133 text CallExpression
+CTX src/skill-update-notices/services/skill-update-notice-service.ts:134 presentation CallExpression
+CTX src/skill-update-notices/services/skill-update-notice-service.ts:134 senderId CallExpression
+CTX src/skill-update-notices/services/skill-update-notice-service.ts:134 content CallExpression
+CTX src/skill-update-notices/services/skill-update-notice-service.ts:328 text CallExpression
+CTX src/skill-update-notices/services/skill-update-notice-service.ts:328 snapshots CallExpression
+CTX src/skill-update-notices/services/skill-update-notice-service.ts:328 removedNames CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:15 kind CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:15 skillName CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:17 kind CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:17 skillName CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:17 skillDir CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:17 skillMdPath CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:22 path CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:22 status CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:23 path CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:23 status CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:26 path CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:26 status CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:30 kind CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:31 skillName CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:32 skillDir CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:33 files CallExpression
+CTX src/skill-update-notices/skill-update-notices.ts:48 readDefinition CallExpression
+CTX src/skill-update-notices/skill-update-notices.ts:49 resolveSkills CallExpression
+CTX src/skill-update-notices/skill-update-notices.ts:51 name ParenthesizedExpression
+CTX src/skill-update-notices/skill-update-notices.ts:51 rootPath ParenthesizedExpression
+CTX src/skill-update-notices/skill-update-notices.ts:51 description ParenthesizedExpression
+CTX src/skill-update-notices/skill-update-notices.ts:67 service CallExpression
+CTX src/skill-update-notices/skill-update-notices.ts:68 watcher CallExpression
+CTX src/skill-update-notices/skill-update-notices.ts:69 close CallExpression
+
+## 7. Emitted JavaScript, base against trial (comments removed; comment moves do not show)
+=== autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts
+@@ -63,7 +63,6 @@
+             issue: entry.issue,
+             definitionPath: entry.definition?.source?.definitionPath ?? entry.issue?.definitionPath ?? entry.location.folderDir,
+             packageRoot: entry.location.packageRoot,
+-            sourceClass: entry.location.sourceClass,
+         }));
+     }
+     async listLoadIssues() {
+
+=== autobyteus-server-ts/src/agent-package-definitions/providers/agent-folder-reader.ts
+@@ -1,19 +1,12 @@
+ import path from "node:path";
+ import { readAgentDefinitionNode } from "../../agent-definition/providers/agent-definition-node-reader.js";
+-import { listChildDirNames } from "../domain/definition-files.js";
+-const isAgentFolderName = (name) => name.length > 0 && !name.startsWith("_");
++import { isDefinitionFolderName, listDefinitionFolderNames } from "./definition-folder-presence.js";
+ export class AgentFolderReader {
+     async listFolderIds(roots) {
+-        const ids = new Set();
+-        for (const root of roots) {
+-            const names = (await listChildDirNames(root.kindDirs.agents)).filter(isAgentFolderName).sort();
+-            for (const name of names)
+-                ids.add(name);
+-        }
+-        return [...ids];
++        return listDefinitionFolderNames(roots, "agents");
+     }
+     async readFolder(folderId, context) {
+-        if (!isAgentFolderName(folderId))
++        if (!isDefinitionFolderName(folderId))
+             return { status: "absent" };
+         for (const root of context.roots) {
+             const agentDir = path.join(root.kindDirs.agents, folderId);
+
+=== autobyteus-server-ts/src/agent-packages/installers/github-agent-package-installer.ts
+@@ -27,7 +27,7 @@
+         try {
+             await fsPromises.mkdir(extractionDir, { recursive: true });
+             const archivePath = await this.downloadArchive(metadata.owner, metadata.repo, metadata.latestRevision, stagingDir);
+-            await this.extractArchive(archivePath, extractionDir);
++            await extractTarGzArchive(archivePath, extractionDir);
+             const extractedRoot = await this.resolveExtractedRoot(extractionDir);
+             validatePackageRoot(extractedRoot);
+             await fsPromises.mkdir(path.dirname(installDir), { recursive: true });
+@@ -59,16 +59,14 @@
+         const stagingDir = await this.createStagingDirectory(source.installKey);
+         const extractionDir = path.join(stagingDir, "extracted");
+         const backupDir = path.join(stagingDir, "previous-install");
+-        let replacementActive = false;
+         let finalized = false;
+         try {
+             await fsPromises.mkdir(extractionDir, { recursive: true });
+             const archivePath = await this.downloadArchive(metadata.owner, metadata.repo, metadata.latestRevision, stagingDir);
+-            await this.extractArchive(archivePath, extractionDir);
++            await extractTarGzArchive(archivePath, extractionDir);
+             const extractedRoot = await this.resolveExtractedRoot(extractionDir);
+             validatePackageRoot(extractedRoot);
+             await fsPromises.rename(resolvedInstallDir, backupDir);
+-            replacementActive = true;
+             try {
+                 await fsPromises.rename(extractedRoot, resolvedInstallDir);
+             }
+@@ -78,7 +76,6 @@
+                     force: true,
+                 }).catch(() => undefined);
+                 await fsPromises.rename(backupDir, resolvedInstallDir).catch(() => undefined);
+-                replacementActive = false;
+                 throw error;
+             }
+             const cleanup = async () => {
+@@ -88,14 +85,11 @@
+                 rootPath: resolvedInstallDir,
+                 managedInstallPath: resolvedInstallDir,
+                 canonicalSourceUrl: metadata.canonicalUrl,
+-                defaultBranch: metadata.defaultBranch,
+-                installedRevision: metadata.latestRevision,
+                 commit: async () => {
+                     if (finalized) {
+                         return;
+                     }
+                     finalized = true;
+-                    replacementActive = false;
+                     await cleanup();
+                 },
+                 rollback: async () => {
+@@ -103,13 +97,11 @@
+                         return;
+                     }
+                     finalized = true;
+-                    if (replacementActive) {
+-                        await fsPromises.rm(resolvedInstallDir, {
+-                            recursive: true,
+-                            force: true,
+-                        }).catch(() => undefined);
+-                        await fsPromises.rename(backupDir, resolvedInstallDir);
+-                    }
++                    await fsPromises.rm(resolvedInstallDir, {
++                        recursive: true,
++                        force: true,
++                    }).catch(() => undefined);
++                    await fsPromises.rename(backupDir, resolvedInstallDir);
+                     await cleanup();
+                 },
+             };
+@@ -123,7 +115,7 @@
+         const extractionDir = path.join(targetDir, "extracted");
+         await fsPromises.mkdir(extractionDir, { recursive: true });
+         const archivePath = await this.downloadArchive(source.owner, source.repo, revision, targetDir);
+-        await this.extractArchive(archivePath, extractionDir);
++        await extractTarGzArchive(archivePath, extractionDir);
+         return this.resolveExtractedRoot(extractionDir);
+     }
+     async createStagingDirectory(installKey) {
+@@ -138,10 +130,6 @@
+         await this.options.githubClient.downloadArchive(owner, repo, revision, archivePath);
+         return archivePath;
+     }
+-    async extractArchive(archivePath, outputDir) {
+-        const extractImpl = this.options.extractArchiveImpl ?? extractTarGzArchive;
+-        await extractImpl(archivePath, outputDir);
+-    }
+     async resolveExtractedRoot(extractionDir) {
+         const entries = await fsPromises.readdir(extractionDir, {
+             withFileTypes: true,
+@@ -154,20 +142,11 @@
+         return extractionDir;
+     }
+ }
+-export const buildTarExtractionCommandSpecs = (platform = process.platform) => {
+-    if (platform === "win32") {
+-        return [
+-            { executable: "tar.exe", shell: false },
+-            { executable: "tar", shell: false },
+-        ];
+-    }
+-    return [{ executable: "tar", shell: false }];
+-};
+-const runTarExtractionCommand = async (executable, archivePath, outputDir, spawnImpl, shell) => {
++const runTarExtractionCommand = async (executable, archivePath, outputDir) => {
+     await new Promise((resolve, reject) => {
+-        const child = spawnImpl(executable, ["-xzf", archivePath, "-C", outputDir], {
++        const child = spawn(executable, ["-xzf", archivePath, "-C", outputDir], {
+             stdio: "inherit",
+-            shell,
++            shell: false,
+         });
+         child.on("error", reject);
+         child.on("close", (code) => {
+@@ -179,32 +158,17 @@
+         });
+     });
+ };
+-export const extractTarGzArchive = async (archivePath, outputDir, options = {}) => {
+-    const spawnImpl = options.spawnImpl ?? spawn;
+-    const candidates = buildTarExtractionCommandSpecs(options.platform);
+-    let lastError = null;
+-    for (let index = 0; index < candidates.length; index += 1) {
+-        const candidate = candidates[index];
+-        if (!candidate) {
+-            continue;
+-        }
++const isCommandNotFound = (error) => error?.code === "ENOENT";
++const extractTarGzArchive = async (archivePath, outputDir) => {
++    if (process.platform === "win32") {
+         try {
+-            await runTarExtractionCommand(candidate.executable, archivePath, outputDir, spawnImpl, candidate.shell);
++            await runTarExtractionCommand("tar.exe", archivePath, outputDir);
+             return;
+         }
+         catch (error) {
+-            lastError = error;
+-            const isCommandNotFound = typeof error === "object" &&
+-                error !== null &&
+-                "code" in error &&
+-                error.code === "ENOENT";
+-            if (isCommandNotFound && index < candidates.length - 1) {
+-                continue;
+-            }
+-            throw error;
++            if (!isCommandNotFound(error))
++                throw error;
+         }
+     }
+-    throw lastError instanceof Error
+-        ? lastError
+-        : new Error("GitHub agent package archive extraction failed.");
++    await runTarExtractionCommand("tar", archivePath, outputDir);
+ };
+
+=== autobyteus-server-ts/src/agent-packages/services/agent-package-mappers.ts
+@@ -93,7 +93,7 @@
+         lastError,
+     };
+ };
+-export const mapBuiltInPackage = (rootPath, autoRefresh = null) => ({
++export const mapBuiltInPackage = (rootPath, autoRefresh) => ({
+     packageId: BUILT_IN_AGENT_PACKAGE_ID,
+     displayName: "Built-in Storage",
+     path: rootPath,
+@@ -106,7 +106,7 @@
+     updateInfo: notApplicableUpdateInfo("Built-in package is platform managed."),
+     autoRefresh,
+ });
+-export const mapLocalPackage = (rootPath, record, autoRefresh = null) => ({
++export const mapLocalPackage = (rootPath, record, autoRefresh) => ({
+     packageId: record?.packageId ?? buildLocalPackageId(rootPath),
+     displayName: getLocalPackageDisplayName(rootPath),
+     path: rootPath,
+@@ -119,7 +119,7 @@
+     updateInfo: localReloadUpdateInfo(),
+     autoRefresh,
+ });
+-export const mapGitHubPackage = (record, autoRefresh = null) => ({
++export const mapGitHubPackage = (record, autoRefresh) => ({
+     packageId: record.packageId,
+     displayName: getGitHubPackageDisplayName(record),
+     path: record.rootPath,
+
+=== autobyteus-server-ts/src/agent-packages/services/agent-package-service.ts
+@@ -19,21 +19,15 @@
+ const GITHUB_SOURCE_KIND = "GITHUB_REPOSITORY";
+ export class AgentPackageService {
+     static instance = null;
+-    static getInstance(dependencies) {
+-        if (!AgentPackageService.instance) {
+-            AgentPackageService.instance = new AgentPackageService(dependencies);
+-        }
++    static getInstance() {
++        AgentPackageService.instance ??= new AgentPackageService();
+         return AgentPackageService.instance;
+     }
+-    static resetInstance() {
+-        AgentPackageService.instance = null;
+-    }
+     rootSettingsStore;
+     registryStore;
+     installer;
+     githubUpdates;
+     reloadAgentPackageDefinitions;
+-    packageFolderWatchStatus;
+     skillNames;
+     operations = new Map();
+     githubSourceStateListener = null;
+@@ -48,9 +42,6 @@
+         this.reloadAgentPackageDefinitions =
+             dependencies.reloadAgentPackageDefinitions ??
+                 (() => AgentDefinitionService.getInstance().reloadAgentPackageDefinitions());
+-        this.packageFolderWatchStatus =
+-            dependencies.packageFolderWatchStatus ??
+-                ((rootPath) => AgentPackageFolderWatcher.getProcessInstance()?.getPackageFolderWatchStatus(rootPath) ?? null);
+         this.skillNames = dependencies.skillNames ?? SkillService.getInstance();
+         this.githubUpdates = new GitHubAgentPackageUpdates({
+             registryStore: this.registryStore,
+@@ -234,13 +225,11 @@
+                 rootPath: installedPackage.rootPath,
+                 managedInstallPath: installedPackage.managedInstallPath,
+                 sourceMetadata: githubSourceMetadata(buildGitHubSourceMetadata({
+-                    defaultBranch: installedPackage.defaultBranch ?? null,
+-                    installedRevision: installedPackage.installedRevision ?? null,
+-                    latestRevision: installedPackage.installedRevision ?? null,
+-                    latestCheckedAt: installedPackage.installedRevision
+-                        ? new Date().toISOString()
+-                        : null,
+-                    updateStatus: installedPackage.installedRevision ? "UP_TO_DATE" : "UNKNOWN",
++                    defaultBranch: installedPackage.defaultBranch,
++                    installedRevision: installedPackage.installedRevision,
++                    latestRevision: installedPackage.installedRevision,
++                    latestCheckedAt: new Date().toISOString(),
++                    updateStatus: "UP_TO_DATE",
+                 })),
+             });
+             await this.reloadAgentPackageDefinitions();
+@@ -272,6 +261,9 @@
+         }
+         return targetPackage;
+     }
++    packageFolderWatchStatus(rootPath) {
++        return AgentPackageFolderWatcher.getProcessInstance()?.getPackageFolderWatchStatus(rootPath) ?? null;
++    }
+     sortPackageEntries(packages) {
+         return [...packages].sort((left, right) => {
+             if (left.isDefault) {
+
+=== autobyteus-server-ts/src/agent-packages/services/package-edit-capture.ts
+@@ -44,10 +44,9 @@
+ };
+ export class PackageEditCapture {
+     deps;
+-    readers;
++    readers = { agent: new AgentFolderReader(), agent_team: new AgentTeamFolderReader(), agent_org: new AgentOrgFolderReader() };
+     constructor(deps) {
+         this.deps = deps;
+-        this.readers = deps.readers ?? { agent: new AgentFolderReader(), agent_team: new AgentTeamFolderReader(), agent_org: new AgentOrgFolderReader() };
+     }
+     async captureAndBackUp(input) {
+         if (!input.installedRevision) {
+@@ -144,7 +143,7 @@
+     }
+     async newBackupDir(backupsDir) {
+         await fs.mkdir(backupsDir, { recursive: true });
+-        const time = compactUtcTime(this.deps.now?.() ?? new Date());
++        const time = compactUtcTime(new Date());
+         for (let attempt = 1;; attempt += 1) {
+             const candidate = path.join(backupsDir, attempt === 1 ? time : `${time}-${attempt}`);
+             try {
+
+=== autobyteus-server-ts/src/agent-packages/stores/agent-package-registry-store.ts
+@@ -42,18 +42,14 @@
+ const isPersistedSourceKind = (value) => value === "LOCAL_PATH" || value === "GITHUB_REPOSITORY";
+ export class AgentPackageRegistryStore {
+     config;
+-    readJsonArrayFileImpl;
+-    writeJsonArrayFileImpl;
+-    constructor(config = appConfigProvider.config, readJsonArrayFileImpl = readJsonArrayFile, writeJsonArrayFileImpl = writeJsonArrayFile) {
++    constructor(config = appConfigProvider.config) {
+         this.config = config;
+-        this.readJsonArrayFileImpl = readJsonArrayFileImpl;
+-        this.writeJsonArrayFileImpl = writeJsonArrayFileImpl;
+     }
+     getRegistryPath() {
+         return path.join(this.config.getAppDataDir(), "agent-packages", "registry.json");
+     }
+     async listPackageRecords() {
+-        const rows = await this.readJsonArrayFileImpl(this.getRegistryPath());
++        const rows = await readJsonArrayFile(this.getRegistryPath());
+         return rows
+             .filter((row) => Boolean(row?.packageId) &&
+             Boolean(row?.rootPath) &&
+@@ -65,11 +61,6 @@
+         const rows = await this.listPackageRecords();
+         return rows.find((row) => row.packageId === packageId) ?? null;
+     }
+-    async findPackageByRootPath(rootPath) {
+-        const resolved = path.resolve(rootPath);
+-        const rows = await this.listPackageRecords();
+-        return rows.find((row) => row.rootPath === resolved) ?? null;
+-    }
+     async findGitHubPackageBySource(normalizedSource) {
+         const target = normalizedSource.trim().toLowerCase();
+         const rows = await this.listPackageRecords();
+@@ -90,7 +81,7 @@
+             createdAt: now,
+             updatedAt: now,
+         };
+-        return this.upsertRecord(nextRecord, (record) => record.rootPath === resolved);
++        await this.upsertRecord(nextRecord, (record) => record.rootPath === resolved);
+     }
+     async upsertManagedGitHubPackageRecord(input) {
+         const normalizedSource = input.normalizedSource.trim().toLowerCase();
+@@ -108,7 +99,7 @@
+             createdAt: now,
+             updatedAt: now,
+         };
+-        return this.upsertRecord(nextRecord, (record) => record.packageId === nextRecord.packageId ||
++        await this.upsertRecord(nextRecord, (record) => record.packageId === nextRecord.packageId ||
+             record.normalizedSource === normalizedSource ||
+             record.rootPath === resolvedRootPath);
+     }
+@@ -118,7 +109,7 @@
+         if (nextRows.length === rows.length) {
+             return;
+         }
+-        await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
++        await writeJsonArrayFile(this.getRegistryPath(), nextRows);
+     }
+     async replacePackageRecord(record) {
+         const normalizedRecord = normalizeRecord({
+@@ -128,8 +119,7 @@
+         const rows = await this.listPackageRecords();
+         const nextRows = rows.filter((row) => row.packageId !== normalizedRecord.packageId);
+         nextRows.push(normalizedRecord);
+-        await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
+-        return normalizedRecord;
++        await writeJsonArrayFile(this.getRegistryPath(), nextRows);
+     }
+     async updateGitHubSourceMetadata(packageId, metadata) {
+         const rows = await this.listPackageRecords();
+@@ -140,7 +130,7 @@
+         if (existing.sourceKind !== "GITHUB_REPOSITORY") {
+             throw new Error("Only GitHub agent packages have source metadata.");
+         }
+-        return this.replacePackageRecord({
++        await this.replacePackageRecord({
+             ...existing,
+             sourceMetadata: {
+                 github: normalizeGitHubSourceMetadata(metadata),
+@@ -155,13 +145,11 @@
+                 ...existing,
+                 ...nextRecord,
+                 createdAt: existing.createdAt,
+-                sourceMetadata: nextRecord.sourceMetadata,
+                 updatedAt: new Date().toISOString(),
+             }
+             : nextRecord;
+         const nextRows = rows.filter((row) => !matcher(row));
+         nextRows.push(mergedRecord);
+-        await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
+-        return mergedRecord;
++        await writeJsonArrayFile(this.getRegistryPath(), nextRows);
+     }
+ }
+
+=== autobyteus-server-ts/src/agent-packages/stores/agent-package-root-settings-store.ts
+@@ -34,9 +34,6 @@
+         return path.resolve(this.config.getAppDataDir());
+     }
+     getBuiltInApplicationRootPath() {
+-        if (typeof this.config.getAppRootDir !== "function") {
+-            return null;
+-        }
+         return resolveBundledApplicationResourceRoot(this.config.getAppRootDir());
+     }
+     listAdditionalRootPaths() {
+
+=== autobyteus-server-ts/src/agent-packages/types.ts
+@@ -1,19 +1 @@
+-export const AGENT_PACKAGE_IMPORT_SOURCE_KINDS = [
+-    "LOCAL_PATH",
+-    "GITHUB_REPOSITORY",
+-];
+-export const AGENT_PACKAGE_SOURCE_KINDS = [
+-    "BUILT_IN",
+-    ...AGENT_PACKAGE_IMPORT_SOURCE_KINDS,
+-];
+-export const AGENT_PACKAGE_UPDATE_STATUSES = [
+-    "NOT_APPLICABLE",
+-    "RELOAD_AVAILABLE",
+-    "NOT_CHECKED",
+-    "UNKNOWN",
+-    "UP_TO_DATE",
+-    "UPDATE_AVAILABLE",
+-    "CHECK_FAILED",
+-    "UPDATE_FAILED",
+-];
+-export const AGENT_PACKAGE_AUTO_REFRESH_STATES = ["WATCHING", "FOLDER_MISSING", "UNAVAILABLE"];
++export {};
+
+=== autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts
+@@ -73,10 +73,8 @@
+ });
+ export class AgentTeamDefinitionService {
+     static instance = null;
+-    static getInstance(options = {}) {
+-        if (!AgentTeamDefinitionService.instance) {
+-            AgentTeamDefinitionService.instance = new AgentTeamDefinitionService(options);
+-        }
++    static getInstance() {
++        AgentTeamDefinitionService.instance ??= new AgentTeamDefinitionService();
+         return AgentTeamDefinitionService.instance;
+     }
+     static bindProcessInstance(instance) {
+@@ -169,7 +167,6 @@
+             issue: entry.issue,
+             definitionPath: entry.definition?.source?.definitionPath ?? entry.issue?.definitionPath ?? entry.location.folderDir,
+             packageRoot: entry.location.packageRoot,
+-            sourceClass: entry.location.sourceClass,
+         }));
+     }
+     async listLoadIssues() {
+
+=== autobyteus-server-ts/src/api/graphql/types/definition-problems.ts
+@@ -34,7 +34,7 @@
+ };
+ import { Arg, Field, ObjectType, Query, Resolver, registerEnumType } from "type-graphql";
+ import { getStudioAgentDefinitionService, getStudioAgentOrgDefinitionService, getStudioAgentTeamDefinitionService, getStudioDefinitionAdmissionService, } from "../studio-application-api-services.js";
+-export var DefinitionKind;
++var DefinitionKind;
+ (function (DefinitionKind) {
+     DefinitionKind["AGENT"] = "AGENT";
+     DefinitionKind["AGENT_TEAM"] = "AGENT_TEAM";
+@@ -238,7 +238,6 @@
+     };
+     return DefinitionProblem = _classThis;
+ })();
+-export { DefinitionProblem };
+ const fromLoadIssue = (kind, entry) => ({
+     kind,
+     definitionId: entry.definitionId,
+@@ -275,7 +274,7 @@
+             const unavailable = (await getStudioDefinitionAdmissionService().scan()).flatMap((result) => result.status === "unavailable" && result.subjectKind === subjectKind
+                 ? [{
+                         kind,
+-                        definitionId: result.definitionId ?? "",
++                        definitionId: result.definitionId,
+                         code: result.code,
+                         reason: result.reason,
+                         definitionPath: result.definitionPath,
+
+=== autobyteus-server-ts/src/collaboration-definition-admission/domain/definition-admission-result.ts
+(identical)
+=== autobyteus-server-ts/src/collaboration-definition-admission/domain/definition-source-descriptor.ts
+@@ -5,14 +5,8 @@
+     if (definitionPath !== packageRoot && !definitionPath.startsWith(`${packageRoot}${path.sep}`)) {
+         throw new Error("Definition path must be contained by its registered package root.");
+     }
+-    const mutationOwner = input.sourceClass === "server_data"
+-        ? "server_definition_migration_and_provider"
+-        : input.sourceClass === "implementation_repository"
+-            ? "implementation_change"
+-            : "package_author";
+     return Object.freeze({
+         sourceClass: input.sourceClass,
+-        mutationOwner,
+         packageRoot,
+         definitionPath,
+     });
+
+=== autobyteus-server-ts/src/collaboration-definition-admission/providers/definition-package-transaction.ts
+@@ -37,7 +37,7 @@
+             const actualRevision = currentExists
+                 ? await this.currentRevision(canonicalPath, Object.keys(input.files))
+                 : null;
+-            if (input.expectedRevision !== undefined && input.expectedRevision !== actualRevision) {
++            if (input.expectedRevision !== actualRevision) {
+                 throw new DefinitionRevisionConflictError();
+             }
+             const suffix = `${process.pid}.${randomUUID()}`;
+@@ -82,7 +82,6 @@
+                 await this.recover(canonicalPath, input.validatePackage).catch(() => undefined);
+                 throw error;
+             }
+-            return this.currentRevision(canonicalPath, Object.keys(input.files));
+         });
+     }
+     async remove(packagePathInput) {
+
+=== autobyteus-server-ts/src/collaboration-definition-admission/providers/definition-source-registry.ts
+@@ -19,15 +19,12 @@
+             if (!await exists(markdownPath) && !await exists(configPath))
+                 continue;
+             output.push(Object.freeze({
+-                subjectKind: "agent_team",
+                 definitionId: source.definitionId,
+                 descriptor: createDefinitionSourceDescriptor({
+                     sourceClass: "implementation_repository",
+                     packageRoot: source.packageRootPath,
+                     definitionPath: packagePath,
+                 }),
+-                markdownPath,
+-                configPath,
+             }));
+             seenPaths.add(sourcePathKey);
+         }
+
+=== autobyteus-server-ts/src/collaboration-definition-admission/services/definition-admission-service.ts
+@@ -73,7 +73,7 @@
+         return Object.freeze(output);
+     }
+     async requireAvailable(subjectKind, definitionId) {
+-        const normalized = definitionId?.trim();
++        const normalized = definitionId.trim();
+         if (!normalized)
+             throw new Error("definitionId is required.");
+         const result = (await this.scan()).find((candidate) => candidate.subjectKind === subjectKind && candidate.definitionId === normalized);
+@@ -104,7 +104,6 @@
+             definitionId: source.definitionId,
+             definitionPath: source.descriptor.definitionPath,
+             packageRoot: source.descriptor.packageRoot,
+-            sourceClass: source.descriptor.sourceClass,
+         };
+         try {
+             const definition = await this.dependencies.teams.getDefinitionById(source.definitionId);
+@@ -125,30 +124,23 @@
+         }
+     }
+     unavailableDependency(org, results) {
+-        const member = org.members.find((candidate) => candidate.refType === "agent_team"
+-            && results.get(key("agent_team", candidate.ref))?.status === "unavailable");
+-        if (!member)
+-            return null;
+-        const dependency = results.get(key("agent_team", member.ref));
+-        return dependency?.status === "unavailable"
+-            ? `agent_team:${member.ref}@${dependency.definitionPath}`
+-            : `agent_team:${member.ref}`;
++        for (const member of org.members) {
++            const dependency = member.refType === "agent_team" ? results.get(key("agent_team", member.ref)) : undefined;
++            if (dependency?.status === "unavailable")
++                return `agent_team:${member.ref}@${dependency.definitionPath}`;
++        }
++        return null;
+     }
+     unavailable(source, code, reason, dependencyChain = []) {
+         return Object.freeze({
+             status: "unavailable",
+-            sourceClass: source.sourceClass,
+             packageRoot: source.packageRoot,
+             definitionPath: source.definitionPath,
+             definitionId: source.definitionId,
+             subjectKind: source.subjectKind,
+-            expectedFamily: source.subjectKind === "agent_team" ? "agent_team" : "agent_org",
+             code,
+             reason,
+             dependencyChain: Object.freeze([...dependencyChain]),
+-            ownerAction: source.sourceClass === "registered_package"
+-                ? "Update this registered package (its folder or source repository) to the current definition format."
+-                : "Correct the owned package to the current definition format.",
+         });
+     }
+ }
+
+=== autobyteus-server-ts/src/personal-settings/domain/personal-setting-record.ts
+@@ -1,5 +1,5 @@
+ import { AGENT_PACKAGE_DEFINITION_KINDS, } from "../../agent-package-definitions/domain/agent-package-definition-types.js";
+-export const PERSONAL_SETTINGS = ["TOOLS", "SKILLS", "EXTENSIONS", "AVATAR", "DEFAULT_LAUNCH_CONFIG"];
++const PERSONAL_SETTINGS = ["TOOLS", "SKILLS", "EXTENSIONS", "AVATAR", "DEFAULT_LAUNCH_CONFIG"];
+ const LIST_PAIRS = [
+     ["toolsAdded", "toolsRemoved"],
+     ["skillsAdded", "skillsRemoved"],
+@@ -83,4 +83,3 @@
+     return Object.keys(output).length > 0 ? output : null;
+ };
+ export const sameRecord = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+-export const isListField = (field) => LIST_FIELDS.includes(field);
+
+=== autobyteus-server-ts/src/personal-settings/stores/personal-settings-store.ts
+@@ -11,18 +11,12 @@
+         this.resolveFilePath = resolveFilePath;
+         this.logger = logger;
+     }
+-    get filePath() {
+-        return this.resolveFilePath();
+-    }
+-    records() {
+-        return this.load().records;
+-    }
+     get(key) {
+         return this.load().records.get(key) ?? null;
+     }
+     write(changes) {
+         const current = this.load();
+-        const filePath = this.filePath;
++        const filePath = this.resolveFilePath();
+         if (current.unreadable) {
+             fs.copyFileSync(filePath, `${filePath}.unreadable-${compactUtcTime(new Date())}`);
+         }
+@@ -47,7 +41,7 @@
+     load() {
+         if (this.loaded)
+             return this.loaded;
+-        const filePath = this.filePath;
++        const filePath = this.resolveFilePath();
+         let text;
+         try {
+             text = fs.readFileSync(filePath, "utf8");
+
+=== autobyteus-server-ts/src/skill-update-notices/domain/skill-update-notice-types.ts
+(identical)
+=== autobyteus-server-ts/src/skill-update-notices/monitor/skill-folder-watcher.ts
+@@ -1,14 +1,11 @@
+ import path from "node:path";
+ import chokidar from "chokidar";
+ import { SkillFolderIgnore } from "../providers/skill-folder-ignore.js";
+-export const DEFAULT_SKILL_SETTLE_QUIET_MS = 1000;
+-export const DEFAULT_SKILL_SETTLE_CAP_MS = 3000;
++const SETTLE_QUIET_MS = 1000;
++const SETTLE_CAP_MS = 3000;
+ const defaultWatchFactory = (skillDir, options) => chokidar.watch(skillDir, { ignoreInitial: true, persistent: true, ignored: options.ignored });
+ export class SkillFolderWatcher {
+-    quietMs;
+-    capMs;
+     createWatch;
+-    logger;
+     watched = new Map();
+     closing = new Set();
+     pending = new Set();
+@@ -16,19 +13,13 @@
+     timer = null;
+     firstPendingAt = null;
+     closed = false;
+-    constructor(options = {}) {
+-        this.quietMs = options.settleQuietMs ?? DEFAULT_SKILL_SETTLE_QUIET_MS;
+-        this.capMs = Math.max(options.settleCapMs ?? DEFAULT_SKILL_SETTLE_CAP_MS, this.quietMs);
++    constructor(options) {
+         this.createWatch = options.createWatch ?? defaultWatchFactory;
+-        this.logger = options.logger ?? console;
+     }
+     onSettledChange(listener) {
+         this.listeners.add(listener);
+         return () => { this.listeners.delete(listener); };
+     }
+-    watchedFolders() {
+-        return [...this.watched.keys()].sort();
+-    }
+     syncWatchedFolders(skillDirs) {
+         if (this.closed)
+             return;
+@@ -76,11 +67,11 @@
+                 },
+             });
+             watch.on("all", (_eventName, filePath) => this.noteChange(filePath));
+-            watch.on("error", (error) => this.logger.warn("SKILL_FOLDER_WATCH_ERROR", error));
++            watch.on("error", (error) => console.warn("SKILL_FOLDER_WATCH_ERROR", error));
+             return { ignore, watch };
+         }
+         catch (error) {
+-            this.logger.warn("SKILL_FOLDER_WATCH_FAILED", error);
++            console.warn("SKILL_FOLDER_WATCH_FAILED", error);
+             return { ignore, watch: null };
+         }
+     }
+@@ -88,7 +79,7 @@
+         if (!watch)
+             return;
+         const closing = watch.close()
+-            .catch((error) => { this.logger.warn("SKILL_FOLDER_WATCH_CLOSE_FAILED", error); })
++            .catch((error) => { console.warn("SKILL_FOLDER_WATCH_CLOSE_FAILED", error); })
+             .finally(() => { this.closing.delete(closing); });
+         this.closing.add(closing);
+     }
+@@ -114,7 +105,7 @@
+         this.firstPendingAt ??= now;
+         if (this.timer)
+             clearTimeout(this.timer);
+-        const delay = Math.max(0, Math.min(this.quietMs, this.firstPendingAt + this.capMs - now));
++        const delay = Math.max(0, Math.min(SETTLE_QUIET_MS, this.firstPendingAt + SETTLE_CAP_MS - now));
+         this.timer = setTimeout(() => this.flush(), delay);
+         this.timer.unref?.();
+     }
+@@ -130,7 +121,7 @@
+                 listener(dirs);
+             }
+             catch (error) {
+-                this.logger.warn("SKILL_FOLDER_CHANGE_LISTENER_FAILED", error);
++                console.warn("SKILL_FOLDER_CHANGE_LISTENER_FAILED", error);
+             }
+         }
+     }
+
+=== autobyteus-server-ts/src/skill-update-notices/providers/seen-skill-versions-store.ts
+@@ -27,7 +27,7 @@
+             return null;
+         }
+     }
+-    async write(owner, versions, shouldContinue = () => true) {
++    async write(owner, versions, shouldContinue) {
+         if (!owner.memoryDir) {
+             this.inMemory.set(owner.runId, new Map(versions));
+             return "written";
+
+=== autobyteus-server-ts/src/skill-update-notices/services/run-skill-tracker.ts
+@@ -1,17 +1,15 @@
+ import path from "node:path";
++const SEEN_VERSIONS_RETRY_DELAYS_MS = [1_000, 5_000, 15_000, 60_000];
+ const logger = { warn: (...args) => console.warn(...args) };
+-export const DEFAULT_SEEN_VERSIONS_RETRY_DELAYS_MS = [1_000, 5_000, 15_000, 60_000];
+ export class RunSkillTracker {
+     deps;
+     runs = new Map();
+     tracking = new Map();
+     writes = new Map();
+     inFlight = new Set();
+-    retryDelaysMs;
+     closed = false;
+     constructor(deps) {
+         this.deps = deps;
+-        this.retryDelaysMs = deps.seenVersionsRetryDelaysMs ?? DEFAULT_SEEN_VERSIONS_RETRY_DELAYS_MS;
+     }
+     trackRun(run, activationKind) {
+         const existing = this.tracking.get(run.runId);
+@@ -148,7 +146,7 @@
+         }
+         if (this.closed || this.tracking.get(run.runId)?.run !== run)
+             return null;
+-        const tracked = { run, activationKind, definition, skillDirs, descriptions, seen };
++        const tracked = { run, definition, skillDirs, descriptions, seen };
+         this.runs.set(run.runId, tracked);
+         void this.persist(tracked);
+         return tracked;
+@@ -181,8 +179,7 @@
+         }
+         if (result !== "folder_missing" || writes.retry)
+             return;
+-        const delays = this.retryDelaysMs;
+-        const delay = delays[Math.min(writes.retryAttempt, delays.length - 1)] ?? 60_000;
++        const delay = SEEN_VERSIONS_RETRY_DELAYS_MS[Math.min(writes.retryAttempt, SEEN_VERSIONS_RETRY_DELAYS_MS.length - 1)];
+         writes.retryAttempt += 1;
+         writes.retry = setTimeout(() => {
+             writes.retry = null;
+
+=== autobyteus-server-ts/src/skill-update-notices/services/skill-update-notice-builder.ts
+@@ -3,8 +3,7 @@
+ import { SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY } from "autobyteus-ts/agent/message/system-task-notification-metadata.js";
+ import { SenderType } from "autobyteus-ts/agent/sender-type.js";
+ import { SKILL_UPDATE_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
+-export const SKILL_UPDATE_NOTICE_HEADER = "[Platform notice — skill updated]";
+-export const SKILL_UPDATE_NOTICE_METADATA_KEY = "skill_update_notice";
++const SKILL_UPDATE_NOTICE_HEADER = "[Platform notice — skill updated]";
+ const MAX_FILES_PER_SKILL = 10;
+ export const inlineCode = (text) => {
+     const longestRun = Math.max(0, ...[...text.matchAll(/`+/g)].map((run) => run[0].length));
+@@ -55,7 +54,6 @@
+     return lines.join("\n");
+ };
+ export const buildSkillUpdateNoticeMessage = (text, noticeId) => new AgentInputUserMessage(text, SenderType.SYSTEM, null, {
+-    [SKILL_UPDATE_NOTICE_METADATA_KEY]: true,
+     sender_id: SKILL_UPDATE_NOTICE_SENDER_ID,
+     [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
+     ...platformInputPrefaceMetadata({ content: text, senderId: SKILL_UPDATE_NOTICE_SENDER_ID, originalContent: null, noticeId }),
+
+=== autobyteus-server-ts/src/skill-update-notices/skill-update-notices.ts
+@@ -7,15 +7,10 @@
+ import { SkillUpdateNoticeService } from "./services/skill-update-notice-service.js";
+ export const createSkillUpdateNotices = (input) => {
+     const snapshotter = new SkillFolderSnapshotter();
+-    const watcher = new SkillFolderWatcher({
+-        settleQuietMs: input.settleQuietMs,
+-        settleCapMs: input.settleCapMs,
+-        createWatch: input.createWatch,
+-    });
++    const watcher = new SkillFolderWatcher({ createWatch: input.createWatch });
+     const tracker = new RunSkillTracker({
+         snapshotter,
+         store: new SeenSkillVersionsStore(),
+-        seenVersionsRetryDelaysMs: input.seenVersionsRetryDelaysMs,
+         resolution: Object.freeze({
+             readDefinition: (run) => input.agentDefinitionService.getAgentDefinitionById(run.config.agentDefinitionId),
+             resolveSkills: (run, definition) => (input.skillService ?? SkillService.getInstance())
+@@ -38,7 +33,6 @@
+     return Object.freeze({
+         service,
+         watcher,
+-        tracker,
+         close: () => {
+             closing ??= (async () => {
+                 unsubscribeDefinitions();
+

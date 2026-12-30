@@ -1,0 +1,21 @@
+IMP-imports | commit 503c1fd143 | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+cd autobyteus-application-frontend-sdk; node <<'NODE'
+const fs = require('node:fs'), path = require('node:path'), ts = require('typescript');
+const files = fs.readdirSync('src', {recursive:true}).filter(f=>f.endsWith('.ts'));
+const seen = new Set(), stack = [];
+function visit(file) {
+  if(stack.includes(file)) throw Error('cycle: '+stack.concat(file).join(' -> '));
+  if(seen.has(file))return;
+  stack.push(file);
+  const imports=ts.preProcessFile(fs.readFileSync('src/'+file,'utf8'),true,true).importedFiles;
+  for (const {fileName} of imports) if(fileName.startsWith('.')){
+    visit(path.join(path.dirname(file),fileName.replace(/\.js$/,'.ts')));
+  }
+  stack.pop();
+  seen.add(file);
+}
+files.forEach(visit);
+console.log('files checked including type imports:',seen.size,'cycles: 0');
+NODE
+files checked including type imports: 51 cycles: 0
+Exit: 0

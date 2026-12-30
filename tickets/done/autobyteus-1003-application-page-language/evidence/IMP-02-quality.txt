@@ -1,0 +1,37 @@
+IMP-02-quality | commit 84216a852a | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py && git diff --check origin/personal...HEAD && git diff --numstat origin/personal...HEAD -- '*/src/*.ts' '*/components/*.vue' | while read added deleted file; do echo "$file $(git show origin/personal:"$file" 2>/dev/null | grep -c '[^[:space:]]') -> $(grep -c '[^[:space:]]' "$file") nonempty (+$added -$deleted)"; done
+Licensing is consistent.
+Tracked files scanned: 10193
+Repository artifact hygiene check passed.
+Tracked files scanned: 135100
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+tickets/in-progress/autobyteus-1003-application-page-language/probes/page-language-prototype.diff.txt:82: trailing whitespace.
++
+tickets/in-progress/autobyteus-1003-application-page-language/probes/page-language-prototype.diff.txt:149: trailing whitespace.
++
+tickets/in-progress/autobyteus-1003-application-page-language/probes/page-language-prototype.diff.txt:158: trailing whitespace.
++
+tickets/in-progress/autobyteus-1003-application-page-language/probes/page-language-prototype.diff.txt:170: trailing whitespace.
++
+tickets/in-progress/autobyteus-1003-application-page-language/probes/page-language-prototype.diff.txt:175: trailing whitespace.
++
+tickets/in-progress/autobyteus-1003-application-page-language/probes/page-language-prototype.diff.txt:198: trailing whitespace.
++
+tickets/in-progress/autobyteus-1003-application-page-language/probes/page-language-prototype.diff.txt:237: trailing whitespace.
++
+tickets/in-progress/autobyteus-1003-application-page-language/probes/page-language-prototype.diff.txt:256: trailing whitespace.
++
+tickets/in-progress/autobyteus-1003-application-page-language/probes/page-language-prototype.diff.txt:275: trailing whitespace.
++
+tickets/in-progress/autobyteus-1003-application-page-language/probes/page-language-prototype.diff.txt:303: trailing whitespace.
++
+tickets/in-progress/autobyteus-1003-application-page-language/probes/page-language-prototype.diff.txt:308: trailing whitespace.
++
+tickets/in-progress/autobyteus-1003-application-page-language/probes/page-language-prototype.diff.txt:312: trailing whitespace.
++
+tickets/in-progress/autobyteus-1003-application-page-language/probes/page-language-prototype.diff.txt:327: trailing whitespace.
++
+tickets/in-progress/autobyteus-1003-application-page-language/probes/page-language-prototype.diff.txt:337: trailing whitespace.
++
+Exit: 2

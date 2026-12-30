@@ -1,24 +1,8 @@
-/** What `importApplicationPackage` takes: a path on the node. */
-export const APPLICATION_PACKAGE_IMPORT_SOURCE_KINDS = [
-  "LOCAL_PATH",
-] as const;
-
-export type ApplicationPackageImportSourceKind =
-  (typeof APPLICATION_PACKAGE_IMPORT_SOURCE_KINDS)[number];
-
 /** How a package came to the node: `LISTING` from the application listing, `FILE` from a package file someone sent. */
-export const APPLICATION_PACKAGE_SOURCE_KINDS = [
-  "BUILT_IN",
-  "LOCAL_PATH",
-  "LISTING",
-  "FILE",
-] as const;
+export type ApplicationPackageSourceKind = "BUILT_IN" | "LOCAL_PATH" | "LISTING" | "FILE";
 
-export type ApplicationPackageSourceKind =
-  (typeof APPLICATION_PACKAGE_SOURCE_KINDS)[number];
-
+/** What `importApplicationPackage` takes: a path on the node. */
 export type ApplicationPackageImportInput = {
-  sourceKind: ApplicationPackageImportSourceKind;
   /** One absolute path on the node: an application folder, or a `.tar.gz` / `.tgz` package file. */
   source: string;
   /** The owner agreed to install a file AutoByteus has not checked. A folder ignores it. */
@@ -42,7 +26,7 @@ export type ApplicationPackageListItem = ApplicationPackageSummary & {
   isRemovable: boolean;
 };
 
-export type ApplicationPackageSourceRecord = ApplicationPackageSummary & {
+type ApplicationPackageSourceRecord = ApplicationPackageSummary & {
   packageId: string;
   displayName: string;
   rootPath: string;
@@ -67,7 +51,7 @@ type ApplicationPackageRecordBase = {
 };
 
 /** A built folder on the node, used in place. */
-export type LocalPathPackageRecord = ApplicationPackageRecordBase & {
+type LocalPathPackageRecord = ApplicationPackageRecordBase & {
   sourceKind: "LOCAL_PATH";
 };
 

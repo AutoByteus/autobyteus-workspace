@@ -19,6 +19,7 @@ import { AUTO_UPDATE_SETTING_KEYS, UPDATE_CHECK_INTERVAL_SETTING_KEYS, UPDATE_CH
 import { FIRST_TICK_DELAY_MS, TICK_INTERVAL_MS } from "../../../src/update-notifications/services/update-check-scheduler.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { headReadRepository, headReadResponse } from "../helpers/github-head-read-stub.js";
+import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
 
 // Update notifications and automatic updates at the real server/wire boundary (settings-update-notifications, revised
 // for update-checks-and-auto-updates SR-005): the Studio HTTP/GraphQL server and its `/ws/update-notifications` feed,
@@ -99,8 +100,8 @@ describe("Update notifications and automatic updates at the real server boundary
   const skillRow = async () => (await gql(docs.GET_SKILL_SOURCES!)).skillSources.find((row: any) => row.sourceId === skillSourceId);
   const since = (mark: number) => requests.slice(mark);
   const describeRequests = (list: GitHubRequest[]) => list.map((entry) => `${entry.method} ${entry.url}`);
-  const until = async (check: () => Promise<boolean> | boolean, label: string, timeoutMs = 15_000) => {
-    const started = Date.now();
+  const until = async (check: () => Promise<boolean> | boolean, label: string) => {
+    const started = Date.now(), timeoutMs = 15_000;
     while (!(await check())) {
       if (Date.now() - started > timeoutMs) throw new Error(`${label}: not met within ${timeoutMs} ms`);
       await new Promise((resolve) => setTimeout(resolve, 25));
@@ -150,6 +151,7 @@ describe("Update notifications and automatic updates at the real server boundary
   const startServer = async () => {
     appConfigProvider.resetForTests();
     appConfigProvider.config.setCustomAppDataDir(dataDir);
+    vi.spyOn(AgentPackageService, "getInstance").mockReturnValue(new AgentPackageService()); // a new process has its own
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify; url = started.mainUrl;
   };
@@ -158,9 +160,7 @@ describe("Update notifications and automatic updates at the real server boundary
     for (const socket of sockets.splice(0)) socket.terminate();
     await app?.close();
     app = undefined;
-    for (const owner of [AgentPackageService, SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) {
-      owner.resetInstance();
-    }
+    forgetProcessInstance(SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService);
     setGitHubRateLimitGateForTests(null);
     for (const key of SETTING_KEYS) delete process.env[key]; // a new process reads its settings from the data root only
     await startServer();
@@ -241,9 +241,7 @@ describe("Update notifications and automatic updates at the real server boundary
     vi.useRealTimers();
     vi.unstubAllGlobals();
     setGitHubRateLimitGateForTests(null);
-    for (const owner of [AgentPackageService, SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) {
-      owner.resetInstance();
-    }
+    forgetProcessInstance(SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService);
     appConfigProvider.resetForTests();
     for (const [key, value] of savedEnv) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
     const dir = process.env.UPDATE_NOTIFICATIONS_E2E_EVIDENCE_DIR;

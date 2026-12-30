@@ -1,0 +1,38 @@
+API-08 2026-12-29 6f53ebd4ee macOS arm64 Node v22.23.1 pnpm 10.28.2
+Clean pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1003-1,MSP-1001-1 --output-dir=$D/phone
+18:38  up 4 days, 22 mins, 8 users, load averages: 38.98 35.75 33.53
+Overall: Pass
+Summary: {'cases': {'MSP-1001-1': 'Pass', 'MSP-1003-1': 'Pass'}, 'unknownBrowserErrors': 0}
+MSP-1003-1 {
+  "result": "Pass",
+  "seconds": 4.4,
+  "browser": "en-US",
+  "lang": "zh-CN",
+  "text": "你的花圃",
+  "history": [
+    {
+      "tag": "zh-CN",
+      "heading": "你的花圃"
+    }
+  ]
+}
+MSP-1001-1 {
+  "result": "Pass",
+  "seconds": 7.4,
+  "zhRows": [
+    "斑马 斑马笔记 运行中 Striped notes.",
+    "花园 花园规划 运行中 规划你的花圃。",
+    "雷达 雷达探针 为旧版 AutoByteus 制作。",
+    "BP Broken Probe 文件已损坏。"
+  ],
+  "title": "花园规划",
+  "header": "花园规划",
+  "pageReads": "Garden Planner",
+  "enRows": [
+    "GP Garden Planner Running Plan your beds.",
+    "ZN Zebra Notes Running Striped notes.",
+    "BP Broken Probe Its files are damaged.",
+    "RP Radar Probe Made for an older AutoByteus."
+  ]
+}
+Cleanup: {'frontendExited': True, 'serversLeft': 0, 'rootRemoved': True}

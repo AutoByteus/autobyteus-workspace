@@ -3,8 +3,11 @@ import type {
   ApplicationAgentModelChoice, ApplicationAgentModelRef,
   ApplicationAgentSwitchResult, ApplicationAgentContinueResult,
 } from "@autobyteus/application-sdk-contracts";
-import type { AgentChatErrorDescription, AgentChatStep } from "./agent-chat-model.js";
-import type { Outcome } from "./agent-chat-switch.js";
+import type { AgentChatErrorDescription, AgentChatStep, ChatReason } from "./agent-chat-model.js";
+
+export type Refusal = "already_continued" | "not_continuable" | "already_switched" | "agent_working"
+  | "switched_not_continued" | "not_accepted";
+export type Outcome = { outcome: "accepted" | Refusal } | { outcome: "switch_refused"; reason: ChatReason };
 
 export type ContinueInput = {
   turnId: string;
@@ -26,13 +29,13 @@ export type AgentChatConversation = {
   continueTurn?: (input: ContinueInput) => Promise<ContinueResult>;
   /** Stops the agent's current turn. Default: `agentCommunication.interrupt(address)`. */
   stop?: () => Promise<void>;
-  /** A step's words for a tool call. Default: the tool's name. */
+  /** A step's words in the current language, asked at each draw. Default: the tool's name. */
   describeStep?: (step: AgentChatStep) => string;
   /** How a person's stored message shows (`isFirst`: the conversation's first). Default: its text. */
   presentUserMessage?: (message: { text: string; isFirst: boolean }) => string;
   /**
    * The error box's title and reason for a refused send (`during: "send"`) or a failed turn (`"turn"`). Default:
-   * "The agent couldn't start" / "The agent couldn't finish", with the node's reason.
+   * "The agent couldn't start" / "The agent couldn't finish", with the reason. Asked at each draw; SDK reasons use the current language.
    */
   describeError?: (error: { message: string; during: "send" | "turn" }) => AgentChatErrorDescription;
 };
@@ -52,8 +55,8 @@ export const switchOutcome = (result: ApplicationAgentSwitchResult): Outcome => 
     case "SWITCHED": return { outcome: "accepted" };
     case "ALREADY_SWITCHED": return { outcome: "already_switched" };
     case "ALREADY_CONTINUED": return { outcome: "already_continued" };
-    case "WORKING": return { outcome: "switch_refused", reason: "The agent is working." };
-    case "REFUSED": return { outcome: "switch_refused", reason: result.reason ?? "" };
+    case "WORKING": return { outcome: "agent_working" };
+    case "REFUSED": return { outcome: "switch_refused", reason: { sent: result.reason ?? "" } };
   }
 };
 

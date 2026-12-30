@@ -132,7 +132,7 @@ runtime sets the skill up).
 Each event path is mapped to one definition folder `(kind, folderId)`.
 `AgentPackageDefinitionReloader` keeps the pending changed folders and applies
 them after **1000 ms of quiet, capped at 3000 ms** from the first pending
-change. Both constants are injectable for tests.
+change.
 
 **Catch-up for dropped events.** The OS can drop directory events right after a
 watch arms (on macOS the watch goes live up to about 60 ms after chokidar's

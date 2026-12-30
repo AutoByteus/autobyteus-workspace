@@ -110,6 +110,7 @@ const definitionFrames = () => frames.filter((frame) => frame.type === "agent_pa
 
 const appConfig = (): AppConfig => ({
   getAppDataDir: () => dataDir,
+  getAppRootDir: () => path.join(base, "app-root"),
   getAgentsDir: () => path.join(dataDir, "agents"),
   getAgentTeamsDir: () => path.join(dataDir, "agent-teams"),
   getAgentOrgsDir: () => path.join(dataDir, "agent-orgs"),

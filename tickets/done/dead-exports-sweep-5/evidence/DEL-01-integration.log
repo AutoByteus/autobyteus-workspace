@@ -1,0 +1,155 @@
+# DEL-01 · autobyteus-159 delivery · checks on the integrated head a1b6849587 · 2026-12-29T23:19Z · Linux aarch64, Node v22.23.5
+# origin/personal 6d2bf0d5a1 merged into the ticket head 95cc4da1c1 (no conflict). Rerun plan: release-deployment-report.md.
+
+## sets
+own (f32d3d37a1..95cc4da1c1, outside tickets/):  54 files changed, 427 insertions(+), 637 deletions(-)
+incoming (95cc4da1c1..a1b6849587, outside tickets/):  8 files changed, 25 insertions(+), 13 deletions(-)
+  autobyteus-application-backend-sdk/package.json
+  autobyteus-application-devkit/package.json
+  autobyteus-application-devkit/src/engine/minimum-autobyteus-version.ts
+  autobyteus-application-devkit/templates/basic/package.json
+  autobyteus-application-frontend-sdk/package.json
+  autobyteus-application-sdk-contracts/package.json
+  autobyteus-web/package.json
+  docs/custom-application-development.md
+both: 0 files
+
+## changed test files: skips/retries added, expect( lines
+added .skip/.only/.todo/skipIf/runIf/retry: 0
+expect( lines removed 39 added 34
+
+## gates (env -i, scratch HOME/TMPDIR, private network with loopback only; commands are the ## lines; typechecks one after the other)
+step 0: # exit=0 (0s)
+step 5: # exit=0 (1s)
+step 2: # exit=0 (9s)
+step 3: # exit=0 (10s)
+step 4: # exit=0 (10s)
+step 1: # exit=0 (15s)
+step 6: # exit=0 (16s)
+step 7: # exit=0 (89s)
+step 8: # exit=0 (172s)
+## git rev-parse HEAD origin/personal
+a1b6849587c8d96ca017f5a47406d10765dec2f4
+6d2bf0d5a16bf12e82330076afea9d2cfebf1245
+# exit=0 (0s)
+## pnpm check:module-cycles
+
+> autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-5
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 6d2bf0d5a16bf12e82330076afea9d2cfebf1245
+base:      6d2bf0d5a16bf12e82330076afea9d2cfebf1245
+candidate: a1b6849587c8d96ca017f5a47406d10765dec2f4 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4831 source files in 17 scopes (base), 4831 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 13; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 50; depth 1 4/4/1; depth 2 4/4/1; depth 3 4/4/1
+  autobyteus-application-sdk-contracts/src: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2275; depth 1 87/709/61; depth 2 318/2090/105; depth 3 374/2518/122
+  autobyteus-team-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 484; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1745; depth 1 21/73/11; depth 2 171/1009/70; depth 3 218/1281/79
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit=0 (15s)
+## pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-5
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3783 test files in 80 groups, 762 folder lines; OK
+# exit=0 (9s)
+## python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10205
+# exit=0 (10s)
+## python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 135420
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit=0 (10s)
+## bash scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 13 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit=0 (1s)
+## pnpm -C autobyteus-server-ts prepare:source
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-5/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-5/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 235ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
+
+# exit=0 (16s)
+## bash -c cd autobyteus-server-ts && node ./scripts/typecheck.mjs
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 21.1s
+[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 67.5s
+[typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+[typecheck] PASS
+# exit=0 (89s)
+## bash -c cd autobyteus-web && pnpm exec nuxt prepare && node ./scripts/typecheck.mjs
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ WARN  Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-5/autobyteus-web/stores/fileSharesStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-5/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-5/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-5/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-5/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-5/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-5/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-5/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-5/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-5/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 103.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.5s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.3s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 58.8s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+# exit=0 (172s)
+steps ok: 9/9

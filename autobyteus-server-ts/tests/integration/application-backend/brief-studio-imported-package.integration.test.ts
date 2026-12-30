@@ -419,7 +419,6 @@ describe("Brief Studio imported package integration", () => {
   let dispatchService: ApplicationExecutionEventDispatchService;
   let bindingStore: ApplicationRunBindingStore;
   let lookupStore: ApplicationRunLookupStore;
-  let latestBinding: ApplicationAgentBinding | ApplicationAgentTeamBinding | null;
   let latestTeamRunId: string | null;
   let executionContextByRouteKey: Map<string, ApplicationExecutionContext>;
   let memberRunIdByRouteKey: Map<string, string>;
@@ -469,8 +468,6 @@ describe("Brief Studio imported package integration", () => {
               bundledSourceRootPath: null,
             },
           ],
-          diagnostics: [],
-          refreshedAt: new Date().toISOString(),
         }),
         findPackageRecord: async () => null,
       },
@@ -505,7 +502,6 @@ describe("Brief Studio imported package integration", () => {
     });
 
     startupGate = new ApplicationOrchestrationStartupGate();
-    latestBinding = null;
     latestTeamRunId = null;
     executionContextByRouteKey = new Map();
     memberRunIdByRouteKey = new Map();

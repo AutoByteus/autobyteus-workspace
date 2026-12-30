@@ -9,6 +9,7 @@ import { buildGraphqlSchema } from "../../../src/api/graphql/schema.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { SkillSourceService } from "../../../src/skills/services/skill-source-service.js";
 import { SkillService } from "../../../src/skills/services/skill-service.js";
+import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
 
 describe("Skills GraphQL e2e", () => {
   let schema: GraphQLSchema;
@@ -28,13 +29,11 @@ describe("Skills GraphQL e2e", () => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "autobyteus-skill-graphql-"));
     fs.mkdirSync(path.join(tempDir, "skills"), { recursive: true });
     appConfigProvider.config.setCustomAppDataDir(tempDir);
-    SkillService.resetInstance();
-    SkillSourceService.resetInstance();
+    forgetProcessInstance(SkillService, SkillSourceService);
   });
 
   afterEach(() => {
-    SkillSourceService.resetInstance();
-    SkillService.resetInstance();
+    forgetProcessInstance(SkillSourceService, SkillService);
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
 

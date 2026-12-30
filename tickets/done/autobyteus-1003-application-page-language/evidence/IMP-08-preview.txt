@@ -1,0 +1,14 @@
+IMP-08-preview | commit 83abd264ac | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+root="$PWD"; cd /private/tmp/ab1003-impl-Bcb6zn
+# Lightweight fixture preview: probes/page-language-probe.mjs, P2/P3 only, screenshot the frame and count pageerror events.
+# Earlier build installed with npm install --prefix ./old --ignore-scripts --no-audit --no-fund @autobyteus/application-frontend-sdk@0.9.1
+node -p "require('./old/node_modules/@autobyteus/application-frontend-sdk/package.json').version"
+env -i HOME="$PWD/home" PATH="$PATH" TMPDIR="$TMPDIR" GOMAXPROCS=1 PLAYWRIGHT_BROWSERS_PATH="$HOME/Library/Caches/ms-playwright" nice -n 19 node page-preview.mjs "$PWD/old/node_modules" "$root/autobyteus-application-frontend-sdk/dist" "$root" chromium
+0.9.1
+Pass P2 page of SDK 0.9.1, language as its own message: starts and works as before
+     {"told":["no language in this SDK"],"screens":["Preparing application","Your beds"],"htmlLang":"","input":"","loadId":0.2593605561985449}
+Pass P3 new SDK: first own screen Chinese (never English), then a switch without a reload; another launch's message ignored
+     {"first":{"told":["zh-CN"],"screens":["Preparing application","你的花圃"],"htmlLang":"zh-CN","input":"","loadId":0.37610496991751796},"then":{"told":["zh-CN","en"],"screens":["Preparing application","你的花圃","Your beds"],"htmlLang":"en","input":"my note","loadId":0.37610496991751796}}
+chromium 145.0.7632.6: 2/2
+Page errors: 0
+Exit: 0

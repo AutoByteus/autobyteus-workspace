@@ -1,0 +1,29 @@
+Case: REPO-01 (UC-002, AC-003) built standalone-host suites the implementer did not run
+Command (cwd autobyteus-server-ts): env -i PATH=... HOME=<empty> TMPDIR=<scratch> RUN_AGY_FAILURE_E2E=1 RUN_NATIVE_APP_TOOL_SEARCH_E2E=1 node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=1 <5 files>; the fifth alone again with ANTIGRAVITY_CLI_COMMAND=$PWD/tests/fixtures/agy-failure-cli.mjs
+Commit: 8a527cc0d4, dist built from it
+Environment: Linux aarch64, Node v22.23.5, env -i; scripted models and CLI, no credentials
+Date: 2026-12-30T04:33:01Z
+Look for: 'Test Files' and 'Tests' lines. In the first run the fifth file did not load because I had not set ANTIGRAVITY_CLI_COMMAND (the suite's header asks for it); the second run is that file.
+
+--- run 1
+ ✓ tests/e2e/applications/autobyteus-runtime/native-application-tool-search.e2e.test.ts (4 tests) 8536ms
+ ✓ tests/e2e/app-data-migrations/token-usage-earlier-usage-startup.e2e.test.ts (4 tests) 39454ms
+     ✓ shape 1: an install with a coverage record shows its earlier usage, and says from when it is known how usage is paid  6834ms
+     ✓ shape 12: without a coverage record it is the first start of the new version, also when the first migration failed  13449ms
+     ✓ shape 13: without any usage there is no such date  6293ms
+     ✓ shape 14: the standalone application host, which writes no coverage record, converts the usage and starts  7035ms
+ ✓ tests/e2e/applications/app-config/standalone-application-configuration.e2e.test.ts (3 tests) 20085ms
+     ✓ ends with the slot and the runtime's reason when signed out, and starts once signed in (AC-008)  13421ms
+ ✓ tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts (1 test) 13937ms
+   ✓ standalone: a failed turn switches to another runtime and continues exactly once  13935ms
+ FAIL  tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts [ tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts ]
+TypeError: The argument 'file' cannot be empty. Received ''
+     36| const enabled = process.env.RUN_AGY_FAILURE_E2E === "1" && fs.existsSy…
+ Test Files  1 failed | 4 passed (5)
+      Tests  12 passed (12)
+--- run 2 (fifth file)
+ ✓ tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts (2 tests) 25142ms
+     ✓ LRN-1 Studio: both routes list this node's running roots, a peer's with node, and are refused with node once the nodes are unpaired  14130ms
+     ✓ LRN-2 application host: on each route an application's agent gets the same outcome from list_running_agents as from list_available_agents  8939ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)

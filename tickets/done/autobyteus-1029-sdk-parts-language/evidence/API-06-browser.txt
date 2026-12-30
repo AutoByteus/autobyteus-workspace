@@ -1,0 +1,261 @@
+API-06 2026-12-29 2e7cb2be98 macOS arm64 Node v22.23.1 pnpm 10.28.2
+isolated pnpm -C autobyteus-web test:e2e:application-computer-viewer --browser-executable=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --output-dir=$D/screen
+20:25  up 4 days,  2:08, 8 users, load averages: 34.67 44.33 42.27
+2026-12-29T19:25:01.985Z 159.0.8154.113 Pass 19 cases 2026-12-29T19:25:13.964Z
+Passed: CV-01, CV-02, CV-03, CV-04, CV-05, CV-06, CV-07, CV-08, CV-09, CV-10, CV-11, CV-12, CV-13, CV-14, CV-15, CV-16, CV-17-1280, CV-17-320, CV-18
+Counts {}
+CV-08 {
+  "status": "Pass",
+  "measured": {
+    "removed": {
+      "label": "The agent's computer",
+      "bar": false,
+      "state": "View only",
+      "take": "Take over",
+      "takeEnabled": false,
+      "maximize": "Maximize",
+      "tooltip": "Maximize",
+      "says": "This computer was removed",
+      "retry": false,
+      "maximized": false,
+      "focus": "page"
+    },
+    "removedChinese": {
+      "label": "智能体的电脑",
+      "bar": false,
+      "state": "仅查看",
+      "take": "接管",
+      "takeEnabled": false,
+      "maximize": "最大化",
+      "tooltip": "最大化",
+      "says": "这台电脑已被移除",
+      "retry": false,
+      "maximized": false,
+      "focus": "page"
+    },
+    "full": {
+      "label": "The agent's computer",
+      "bar": false,
+      "state": "View only",
+      "take": "Take over",
+      "takeEnabled": false,
+      "maximize": "Maximize",
+      "tooltip": "Maximize",
+      "says": "Too many screens are open. Close one first.",
+      "retry": true,
+      "maximized": false,
+      "focus": "page"
+    },
+    "fullChinese": {
+      "label": "智能体的电脑",
+      "bar": false,
+      "state": "仅查看",
+      "take": "接管",
+      "takeEnabled": false,
+      "maximize": "最大化",
+      "tooltip": "最大化",
+      "says": "打开的屏幕过多，请先关闭一个。",
+      "retry": true,
+      "maximized": false,
+      "focus": "page"
+    },
+    "gone": {
+      "label": "The agent's computer",
+      "bar": false,
+      "state": "View only",
+      "take": "Take over",
+      "takeEnabled": false,
+      "maximize": "Maximize",
+      "tooltip": "Maximize",
+      "says": "This computer can't be shown",
+      "retry": true,
+      "maximized": false,
+      "focus": "page"
+    },
+    "goneChinese": {
+      "label": "智能体的电脑",
+      "bar": false,
+      "state": "仅查看",
+      "take": "接管",
+      "takeEnabled": false,
+      "maximize": "最大化",
+      "tooltip": "最大化",
+      "says": "无法显示这台电脑",
+      "retry": true,
+      "maximized": false,
+      "focus": "page"
+    },
+    "failed": {
+      "label": "The agent's computer",
+      "bar": false,
+      "state": "View only",
+      "take": "Take over",
+      "takeEnabled": false,
+      "maximize": "Maximize",
+      "tooltip": "Maximize",
+      "says": "This computer can't be shown",
+      "retry": true,
+      "maximized": false,
+      "focus": "page"
+    },
+    "failedChinese": {
+      "label": "智能体的电脑",
+      "bar": false,
+      "state": "仅查看",
+      "take": "接管",
+      "takeEnabled": false,
+      "maximize": "最大化",
+      "tooltip": "最大化",
+      "says": "无法显示这台电脑",
+      "retry": true,
+      "maximized": false,
+      "focus": "page"
+    }
+  }
+}
+CV-17-1280 {
+  "status": "Pass",
+  "measured": {
+    "connecting": {
+      "label": "智能体的电脑",
+      "bar": true,
+      "state": "仅查看",
+      "take": "接管",
+      "takeEnabled": true,
+      "maximize": "最大化",
+      "tooltip": "最大化",
+      "says": "正在连接…",
+      "retry": false,
+      "maximized": false,
+      "focus": "page"
+    },
+    "en": {
+      "label": "The agent's computer",
+      "bar": true,
+      "state": "You have control",
+      "take": "Give back",
+      "takeEnabled": true,
+      "maximize": "Restore",
+      "tooltip": "Restore",
+      "says": null,
+      "retry": false,
+      "maximized": true,
+      "focus": "picture"
+    },
+    "zh-CN": {
+      "label": "智能体的电脑",
+      "bar": true,
+      "state": "你正在控制",
+      "take": "交还",
+      "takeEnabled": true,
+      "maximize": "还原",
+      "tooltip": "还原",
+      "says": null,
+      "retry": false,
+      "maximized": true,
+      "focus": "picture"
+    },
+    "typed": "ab",
+    "streamCounts": [
+      2,
+      2
+    ],
+    "afterEnd": {
+      "label": "The agent's computer",
+      "bar": false,
+      "state": "View only",
+      "take": "Take over",
+      "takeEnabled": false,
+      "maximize": "Maximize",
+      "tooltip": "Maximize",
+      "says": "This computer can't be shown",
+      "retry": true,
+      "maximized": false,
+      "focus": "page"
+    }
+  }
+}
+CV-17-320 {
+  "status": "Pass",
+  "measured": {
+    "connecting": {
+      "label": "智能体的电脑",
+      "bar": true,
+      "state": "仅查看",
+      "take": "接管",
+      "takeEnabled": true,
+      "maximize": "最大化",
+      "tooltip": "最大化",
+      "says": "正在连接…",
+      "retry": false,
+      "maximized": false,
+      "focus": "page"
+    },
+    "en": {
+      "label": "The agent's computer",
+      "bar": true,
+      "state": "You have control",
+      "take": "Give back",
+      "takeEnabled": true,
+      "maximize": "Restore",
+      "tooltip": "Restore",
+      "says": null,
+      "retry": false,
+      "maximized": true,
+      "focus": "picture"
+    },
+    "zh-CN": {
+      "label": "智能体的电脑",
+      "bar": true,
+      "state": "你正在控制",
+      "take": "交还",
+      "takeEnabled": true,
+      "maximize": "还原",
+      "tooltip": "还原",
+      "says": null,
+      "retry": false,
+      "maximized": true,
+      "focus": "picture"
+    },
+    "typed": "ab",
+    "streamCounts": [
+      2,
+      2
+    ],
+    "afterEnd": {
+      "label": "The agent's computer",
+      "bar": false,
+      "state": "View only",
+      "take": "Take over",
+      "takeEnabled": false,
+      "maximize": "Maximize",
+      "tooltip": "Maximize",
+      "says": "This computer can't be shown",
+      "retry": true,
+      "maximized": false,
+      "focus": "page"
+    }
+  }
+}
+CV-18 {
+  "status": "Pass",
+  "measured": {
+    "listeners": [
+      0,
+      1
+    ],
+    "override": {
+      "label": "智能体的电脑",
+      "bar": true,
+      "state": "仅查看",
+      "take": "接管",
+      "takeEnabled": true,
+      "maximize": "最大化",
+      "tooltip": "最大化",
+      "says": null,
+      "retry": false,
+      "maximized": false,
+      "focus": "page"
+    }
+  }
+}

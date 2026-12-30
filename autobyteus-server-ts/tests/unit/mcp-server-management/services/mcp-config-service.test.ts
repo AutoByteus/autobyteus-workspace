@@ -4,6 +4,7 @@ import { secretId } from "autobyteus-ts/secrets/vault/secret-id.js";
 import { McpTransportType, StdioMcpServerConfig } from "autobyteus-ts/tools/mcp/types.js";
 import { McpConfigService } from "../../../../src/mcp-server-management/services/mcp-config-service.js";
 import { McpServerResolver } from "../../../../src/api/graphql/types/mcp-server.js";
+import { forgetProcessInstance } from "../../../helpers/forget-process-instance.js";
 
 const VALID_JSON_IMPORT_STRING = JSON.stringify({
   mcpServers: {
@@ -60,7 +61,7 @@ vi.mock("../../../../src/mcp-server-management/providers/cached-provider.js", ()
 
 describe("McpConfigService import", () => {
   beforeEach(() => {
-    McpConfigService.resetInstance();
+    forgetProcessInstance(McpConfigService);
   });
 
   it("imports valid JSON configs", async () => {
@@ -233,7 +234,7 @@ describe("McpConfigService import", () => {
 
 describe("McpServerResolver.importMcpServerConfigs", () => {
   beforeEach(() => {
-    McpConfigService.resetInstance();
+    forgetProcessInstance(McpConfigService);
   });
 
   it("maps the failed entries into the GraphQL result", async () => {

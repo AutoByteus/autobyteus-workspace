@@ -39,7 +39,7 @@ registerEnumType(ApplicationPackageImportSourceKindEnum, {
 });
 
 @ObjectType()
-export class ApplicationPackage {
+class ApplicationPackage {
   @Field(() => String)
   packageId!: string;
 
@@ -67,7 +67,7 @@ export class ApplicationPackage {
 }
 
 @ObjectType()
-export class ApplicationPackageDetails {
+class ApplicationPackageDetails {
   @Field(() => String)
   packageId!: string;
 
@@ -103,7 +103,7 @@ export class ApplicationPackageDetails {
 }
 
 @InputType()
-export class ImportApplicationPackageInput {
+class ImportApplicationPackageInput {
   @Field(() => ApplicationPackageImportSourceKindEnum)
   sourceKind!: ApplicationPackageImportSourceKindEnum;
 
@@ -147,7 +147,6 @@ const mapApplicationPackageDetails = (
 const mapImportInput = (
   input: ImportApplicationPackageInput,
 ): ApplicationPackageImportInputModel => ({
-  sourceKind: input.sourceKind,
   source: input.source,
   acceptUncheckedFile: input.acceptUncheckedFile === true,
   replace: input.replace === true,

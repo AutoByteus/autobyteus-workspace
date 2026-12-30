@@ -2,10 +2,14 @@ import type { ApplicationAgentConversationModel } from "@autobyteus/application-
 import type { ApplicationAgentConnection } from "../application-agent-connection.js";
 import type { ApplicationClient } from "../application-client.js";
 import { CONVERSATION_PAGE_EXPIRED } from "../application-agent-conversation-client.js";
+import { languageFor, type ApplicationLanguage } from "../application-language.js";
+import { shownLanguageOf } from "../shown-language.js";
+import { AGENT_CHAT_WORDS, reasonText } from "./agent-chat-texts.js";
 import { voiceInputOf } from "../application-voice-input.js";
 import {
   AgentChatModel,
-  defaultErrorDescription,
+  chatReasonOf,
+  type ChatReason,
   historyToItems,
   type AgentChatStep,
 } from "./agent-chat-model.js";
@@ -18,6 +22,8 @@ import { createAgentChatView, type AgentChatView } from "./agent-chat-view.js";
 
 export type AgentChatOptions = {
   client: ApplicationClient;
+  /** The language to show. Default: the language of the client's page. */
+  language?: ApplicationLanguage;
   /** The agent's name, in the header and the empty state. */
   agentName: string;
   /** Beside the name: what this conversation is about. */
@@ -35,12 +41,17 @@ export type AgentChatOptions = {
   conversation: AgentChatConversation | null;
 };
 
+export type AgentChatTexts = Partial<Pick<AgentChatOptions,
+  "agentName" | "placeholder" | "launcherLabel" | "emptyTitle" | "emptyText" | "suggestions">>;
+
 export type AgentChatHandle = {
   open(): void;
   close(): void;
   isOpen(): boolean;
   showLauncher(shown: boolean): void;
   setSubtitle(text: string): void;
+  /** Changes the app's texts in place. Omitted keys stay; undefined resets a key (except agentName, which stays). */
+  setTexts(texts: AgentChatTexts): void;
   /** Shows another conversation (or none: the empty state, and a message goes to `send` of the next one set). */
   setConversation(conversation: AgentChatConversation | null): void;
   /** A line from the app in the chat (e.g. "2 new leads added" with Show); the page's own, not stored. */
@@ -48,7 +59,8 @@ export type AgentChatHandle = {
   dispose(): void;
 };
 
-const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+const userPresenter = (current: AgentChatConversation | null) =>
+  current?.presentUserMessage ?? ((message: { text: string }) => message.text);
 
 /**
  * `@autobyteus/application-frontend-sdk/agent-chat` (autobyteus-789 DS-F4): a ready-made chat with one of the app's agent
@@ -60,8 +72,10 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
   const doc = document;
   ensureAgentChatStyles(doc);
   const agent = options.client.agentCommunication;
+  const language = languageFor(options.client, options.language);
+  const shown = () => shownLanguageOf(language.current());
   let conversation: AgentChatConversation | null = null;
-  let model = new AgentChatModel(presentersOf(null));
+  let model = new AgentChatModel(userPresenter(null));
   let generation = 0;
   let latestRead = 0;
   let launch: ApplicationAgentConversationModel | null = null;
@@ -72,7 +86,7 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
   let connection: ApplicationAgentConnection | null = null;
   let releaseConnection: Array<() => void> = [];
   let loaded = false;
-  let loadError: string | null = null;
+  let loadError: ChatReason | null = null;
   let earlier: string | null = null;
   let loadingEarlier = false;
   let ended = true;
@@ -81,6 +95,14 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
 
   const view: AgentChatView = createAgentChatView(doc, {
     ...options,
+    shown,
+    describeStep: (step: AgentChatStep) => conversation?.describeStep?.(step) ?? step.toolName,
+    describeError: ({ during, reason }) => {
+      const words = AGENT_CHAT_WORDS[shown()];
+      const message = reasonText(reason, words);
+      if (during !== "stop" && conversation?.describeError) return conversation.describeError({ during, message });
+      return { title: words.error[during], reason: message };
+    },
     voiceInput: voiceInputOf(options.client),
     switching: {
       offered: () => model.switching,
@@ -97,7 +119,7 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
           }
           return switchOutcome(result);
         } catch (error) {
-          return { outcome: "switch_refused", reason: messageOf(error) };
+          return { outcome: "switch_refused", reason: chatReasonOf(error) };
         }
       },
       continueTurn: async (failure, switchTo) => {
@@ -119,7 +141,7 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
           await followSwitched(mine);
           return outcome;
         } catch (error) {
-          return switchTo ? { outcome: "switch_refused", reason: messageOf(error) } : { outcome: "not_accepted" };
+          return switchTo ? { outcome: "switch_refused", reason: chatReasonOf(error) } : { outcome: "not_accepted" };
         }
       },
     },
@@ -136,14 +158,6 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
       loadingEarlier, currentStep: model.currentStep(),
     }, follow);
   };
-
-  function presentersOf(current: AgentChatConversation | null) {
-    return {
-      describeStep: current?.describeStep ?? ((step: AgentChatStep) => step.toolName),
-      presentUserMessage: current?.presentUserMessage ?? ((message: { text: string }) => message.text),
-      describeError: current?.describeError ?? defaultErrorDescription,
-    };
-  }
 
   const disconnect = (): void => {
     for (const release of releaseConnection.splice(0)) release();
@@ -232,7 +246,7 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
       const page = await agent.readConversation(current.address);
       if (mine !== generation) return;
       readFacts(page);
-      model.items = historyToItems(page.entries, presentersOf(current), page.earlier === null);
+      model.items = historyToItems(page.entries, userPresenter(current), page.earlier === null);
       model.working = page.working;
       earlier = page.earlier;
       ended = page.ended;
@@ -241,7 +255,7 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
       if (!ended) await connect().catch(() => undefined);
     } catch (error) {
       if (mine !== generation) return;
-      loadError = messageOf(error);
+      loadError = chatReasonOf(error);
       draw();
     }
   };
@@ -255,7 +269,7 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
     try {
       const page = await agent.readConversation(current.address, { before: earlier });
       if (mine !== generation) return;
-      model.prependHistory(historyToItems(page.entries, presentersOf(current), page.earlier === null));
+      model.prependHistory(historyToItems(page.entries, userPresenter(current), page.earlier === null));
       earlier = page.earlier;
     } catch (error) {
       if (mine === generation && (error as { code?: unknown }).code === CONVERSATION_PAGE_EXPIRED) {
@@ -278,8 +292,8 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
       await agent.reopen(address);
       if (mine === generation) await connect();
       return { switched, continued: await agent.continueTurn(address, turnId) };
-    } catch (error) {
-      return { switched, continued: { outcome: "NOT_ACCEPTED", reason: messageOf(error) } };
+    } catch {
+      return { switched, continued: { outcome: "NOT_ACCEPTED", reason: null } };
     }
   }
 
@@ -306,7 +320,7 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
     } catch (error) {
       if (mine !== generation) return;
       model.remove(pending);
-      model.addLocal({ kind: "error", ...presentersOf(current).describeError({ message: messageOf(error), during: "send" }), retry: text });
+      model.addLocal({ kind: "error", error: { reason: chatReasonOf(error), during: "send" }, retry: text });
       view.restoreInput(text);
     }
     draw();
@@ -320,7 +334,7 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
       await (current.stop ? current.stop() : agent.interrupt(current.address));
     } catch (error) {
       stopRequested = false;
-      model.addLocal({ kind: "error", title: "The agent couldn't be stopped", reason: messageOf(error), retry: null });
+      model.addLocal({ kind: "error", error: { reason: chatReasonOf(error), during: "stop" }, retry: null });
       draw();
     }
   }
@@ -353,7 +367,7 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
     disconnect();
     conversation = next;
     launch = null;
-    model = new AgentChatModel(presentersOf(next));
+    model = new AgentChatModel(userPresenter(next));
     earlier = null;
     loadingEarlier = false;
     stopRequested = false;
@@ -364,17 +378,20 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
     else { loaded = true; draw(); }
   };
 
+  const stopListening = language.onChange(view.drawTexts);
   setConversation(options.conversation);
   return {
     open: () => view.open(),
     close: () => view.close(),
     isOpen: () => view.isOpen(),
     showLauncher: (shown) => view.showLauncher(shown),
+    setTexts: view.setTexts,
     setSubtitle: (text) => view.setSubtitle(text),
     setConversation,
     addNote: (note) => { model.addLocal({ kind: "note", text: note.text, action: note.action ?? null }); draw(); },
     dispose: () => {
       disposed = true;
+      stopListening();
       generation += 1;
       disconnect();
       view.dispose();

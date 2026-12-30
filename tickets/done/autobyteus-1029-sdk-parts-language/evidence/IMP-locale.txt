@@ -1,0 +1,78 @@
+IMP-locale1 | commit de7120ec4f | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+uptime; cd autobyteus-application-frontend-sdk; LC_ALL=zh_CN.UTF-8 LANG=zh_CN.UTF-8 node --test --test-concurrency=2 tests/agent-chat-controller.test.mjs tests/agent-chat-voice.test.mjs tests/agent-chat-language.test.mjs
+19:50  up 4 days,  1:34, 8 users, load averages: 25.64 29.72 29.77
+not ok 3 - the default send: a refused attach is still the send's error, with the message back in the box
+not ok 4 - the icon-only launcher shows working, then an unseen reply until opened
+not ok 6 - old node and custom send without a continue handler retain Try again; neither bypasses the app
+not ok 7 - app-owned continue gets the suggested model and new level; switch refusal keeps the picker and choice
+not ok 8 - the default switch reopens and connects before continuing; the stored notices replace the actions
+not ok 9 - a live failure settles to an ordinary error; no alternative keeps Continue available; stale claim closes actions
+not ok 20 - setTexts changes only named texts, resets defaults and leaves the box and subtitle alone
+not ok 21 - setTexts asks the current conversation again for step and error words, not stored user messages
+not ok 41 - the panel asks at mount and at each opening, and shows the button only while dictation is available
+not ok 43 - one dictation: starting, recording with its time, transcribing with the slow note, then the words in the box, unsent
+not ok 44 - a dictation that ends without words leaves the box as it was, and the next one works
+not ok 45 - the button stays while the panel owns a dictation, even when availability turns false
+not ok 46 - words and phases of a dictation the panel does not hold are dropped
+# pass 38
+# fail 13
+Exit: 1
+IMP-locale | commit 2c44e7fe3e | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+uptime; cd autobyteus-application-frontend-sdk; LC_ALL=zh_CN.UTF-8 LANG=zh_CN.UTF-8 node --test --test-concurrency=2 tests/agent-chat-controller.test.mjs tests/agent-chat-voice.test.mjs tests/agent-chat-language.test.mjs
+19:51  up 4 days,  1:34, 8 users, load averages: 25.68 29.58 29.72
+ok 1 - a custom send whose attach is refused (ESTABLISHMENT_FAILED) settles from the stored turn failure
+ok 2 - a connection that closes after READY with TRANSPORT_FAILED settles from the stored page
+ok 3 - the default send: a refused attach is still the send's error, with the message back in the box
+ok 4 - the icon-only launcher shows working, then an unseen reply until opened
+ok 5 - a custom launcher label names the button without visible text, and a long hint cannot wrap
+ok 6 - old node and custom send without a continue handler retain Try again; neither bypasses the app
+ok 7 - app-owned continue gets the suggested model and new level; switch refusal keeps the picker and choice
+ok 8 - the default switch reopens and connects before continuing; the stored notices replace the actions
+ok 9 - a live failure settles to an ordinary error; no alternative keeps Continue available; stale claim closes actions
+ok 10 - empty conversation hides model; header switches Thinking only and preserves other config, sending nothing
+ok 11 - after a pick on a conversation that has not ended the chat connects again and shows what comes live
+ok 12 - after a pick on a node that ends the run the page reads ended and the chat does not connect
+ok 13 - after a Continue that is refused behind a switch the chat connects again
+ok 14 - each conversation keeps its own unsent text; a sent message leaves none
+ok 15 - text written while no conversation is shown goes to the next one, unless that one has its own
+ok 16 - showing another conversation cancels the dictation, and its words reach neither box
+ok 17 - setting the same conversation again keeps the box and the dictation
+ok 18 - a dictation begun before any conversation goes on into the first one, with the box's text
+ok 19 - a dictation begun with no conversation is cancelled when the next one shown has its own text
+ok 20 - setTexts changes only named texts, resets defaults and leaves the box and subtitle alone
+ok 21 - setTexts asks the current conversation again for step and error words, not stored user messages
+ok 22 - the client language supplies even the closed launcher; an override replaces its subscription
+ok 23 - phone sizes, earlier page, notices, steps, ongoing work, queued text, stop and new reply redraw in place
+ok 24 - dates and reset times follow the shown language, preserving English regional time and open picker choices
+ok 25 - failed turns without reset times or without usage limits; empty model list
+ok 26 - failed turn: ALREADY_CONTINUED
+ok 27 - failed turn: NOT_CONTINUABLE
+ok 28 - failed turn: NOT_ACCEPTED
+ok 29 - failed turn: ALREADY_SWITCHED
+ok 30 - failed turn: WORKING
+ok 31 - failed turn: REFUSED
+ok 32 - failed turn: SWITCHED
+ok 33 - a failed fetch is localized at load, in the picker and at switch, send and stop
+ok 34 - send refusal: missing endpoint
+ok 35 - send refusal: transport
+ok 36 - send refusal: protocol
+ok 37 - send refusal: too large
+ok 38 - send refusal: node rejection
+ok 39 - even an identical message and code are not a mark on an application error
+ok 40 - without a voice service there is no microphone
+ok 41 - the panel asks at mount and at each opening, and shows the button only while dictation is available
+ok 42 - while another dictation runs in the window the button is off, and a click does nothing
+ok 43 - one dictation: starting, recording with its time, transcribing with the slow note, then the words in the box, unsent
+ok 44 - a dictation that ends without words leaves the box as it was, and the next one works
+ok 45 - the button stays while the panel owns a dictation, even when availability turns false
+ok 46 - words and phases of a dictation the panel does not hold are dropped
+ok 47 - closing the chat cancels the dictation, and its late words go nowhere
+ok 48 - disposing the panel cancels the dictation, and its late words go nowhere
+ok 49 - a phone's sheet reduced to its bar cancels the dictation
+ok 50 - dictated words join a draft as in AutoByteus's own box
+ok 51 - a language switch redraws each dictation phase without restarting or sending it
+# tests 51
+# pass 51
+# fail 0
+# skipped 0
+Exit: 0

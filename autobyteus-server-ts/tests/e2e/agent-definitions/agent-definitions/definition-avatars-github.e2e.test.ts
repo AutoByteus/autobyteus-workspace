@@ -7,13 +7,13 @@ import type { FastifyInstance } from "fastify";
 import { create } from "tar";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
-import { AgentPackageService } from "../../../../src/agent-packages/services/agent-package-service.js";
 import { SkillSourceService } from "../../../../src/skills/services/skill-source-service.js";
 import { SkillService } from "../../../../src/skills/services/skill-service.js";
 import { setGitHubRateLimitGateForTests } from "../../../../src/integrations/github/github-rate-limit-gate.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { headReadRepository, headReadResponse } from "../../helpers/github-head-read-stub.js";
 import { IN_PROCESS_SERVER_HOOK_TIMEOUT_MS } from "../../../helpers/os-latency-under-load.js";
+import { forgetProcessInstance } from "../../../helpers/forget-process-instance.js";
 
 // autobyteus-669 (API/E2E): a package's pictures through the real GitHub import and update pipeline (a fake GitHub that
 // serves each revision as a tar archive, as `package-personal-settings.e2e.test.ts` does), at the real HTTP boundary.
@@ -41,8 +41,9 @@ const rev = (n: number) => n.toString(16).padStart(40, "0");
 const USER_PICTURE = "/rest/files/images/avatars-e2e-user.png";
 const ADDRESS = (kind: string, id: string) => new RegExp(`^/rest/definition-avatars/${kind}/${id}\\?v=[0-9a-f]{12}$`);
 
-/** A real `size`×`size` PNG of one colour (synthetic; never a person). */
-const png = (rgb: [number, number, number], size = 32): Buffer => {
+/** A real 32×32 PNG of one colour (synthetic; never a person). */
+const png = (rgb: [number, number, number]): Buffer => {
+  const size = 32;
   const chunk = (type: string, data: Buffer) => {
     const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
     const length = Buffer.alloc(4); length.writeUInt32BE(data.length);
@@ -175,7 +176,7 @@ describe("Package pictures through the real GitHub import and update (fake GitHu
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     setGitHubRateLimitGateForTests(null);
-    for (const owner of [AgentPackageService, SkillSourceService, SkillService]) owner.resetInstance();
+    forgetProcessInstance(SkillSourceService, SkillService);
     appConfigProvider.resetForTests();
     for (const [key, value] of savedEnv) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
     if (base) await fs.rm(base, { recursive: true, force: true });

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UpdatePass } from "../../../src/update-notifications/services/update-pass.js";
 import { UpdateNotificationService } from "../../../src/update-notifications/services/update-notification-service.js";
 import { runtimeUpdateSource } from "../../../src/update-notifications/services/runtime-update-source.js";
@@ -21,17 +21,15 @@ const harness = () => {
   const status = build({ installer });
   for (const kind of [CODEX, AGY, GROK]) installer.newest.set(kind, "1.0.0");
   installer.newest.set(CLAUDE, "2.1.350");
-  let offsetMs = 0;
-  const now = () => new Date(Date.now() + offsetMs);
   let records: UpdateNotificationRecord[] = [];
   const notifications = new UpdateNotificationService({
     sources: [],
     store: { read: async () => structuredClone(records), write: async (next) => { records = structuredClone(next); } },
     publish: vi.fn(),
-    now,
   });
   notifications.setRuntimeSource(runtimeUpdateSource(status.service));
   status.service.setUpdateStateListener(() => { void notifications.reconcile(); });
+  vi.spyOn(Math, "random").mockReturnValue(0);
   const pass = new UpdatePass({
     packages: { listGitHubSourceUpdateStates: async () => [], checkAgentPackageUpdates: async () => [], updateAgentPackage: async () => undefined } as never,
     skillSources: { listGitHubSourceUpdateStates: async () => [], checkGitHubSkillSourceUpdates: async () => undefined, updateGitHubSkillSource: async () => undefined } as never,
@@ -40,8 +38,6 @@ const harness = () => {
     settings: { intervalMinutes: () => INTERVAL_MINUTES, isAutomatic: (kind) => kind === "AGENT_RUNTIME" },
     checks: { isEnabled: () => true },
     gate: { isBlocked: () => false },
-    now,
-    random: () => 0,
   });
   const claude = async () => (await notifications.listNotifications()).find((view) => view.sourceId === CLAUDE);
   /** Runs one pass; an operation it starts settles with `outcome` (copies changed first, as the installer does). */
@@ -56,11 +52,12 @@ const harness = () => {
     await settle(); await settle();
     await notifications.reconcile();
   };
-  const later = (minutes: number) => { offsetMs += minutes * MINUTE; };
+  const later = (minutes: number) => { vi.setSystemTime(Date.now() + minutes * MINUTE); };
   return { installer, status, notifications, claude, runPass, later };
 };
 
-afterEach(() => { vi.restoreAllMocks(); });
+beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); });
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe("Agent-runtime notifications after a node rollback (autobyteus-344 DS-005, C-11)", () => {
   it("keeps the failure on the notification at the next check and pass, without retrying, until a newer version replaces it", async () => {

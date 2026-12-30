@@ -65,7 +65,8 @@ describe("GitHub agent package import integration (live)", () => {
       const rootSettingsStore = new AgentPackageRootSettingsStore(
         {
           getAppDataDir: () => appDataRoot,
-          getAdditionalAgentPackageRoots: () => parseAdditionalRoots(),
+          getAppRootDir: () => path.join(appDataRoot, "app-root"),
+          getRegisteredAgentPackageRoots: () => parseAdditionalRoots(),
           get: (key: string, defaultValue?: string) =>
             process.env[key] ?? defaultValue,
         },

@@ -4,8 +4,10 @@ import {
   type ApplicationAgentStreamEvent,
   type ApplicationBootstrappedContext,
   type ApplicationClient,
+  type ApplicationLanguage,
 } from '../dist/index.js';
 import { showComputerScreen, type ComputerScreenEndReason } from '../dist/computer-screen.js';
+import { mountAgentChat, type AgentChatTexts } from '../dist/agent-chat/index.js';
 import { mountComputerViewer, type ComputerViewerHandle } from '../dist/computer-viewer/index.js';
 
 type Equal<Left, Right> =
@@ -55,7 +57,20 @@ const rootElement = document.createElement('div');
 
 startApplication({
   rootElement,
-  onBootstrapped: ({ runtimeBootstrap, applicationClient, rootElement }) => {
+  onBootstrapped: ({ runtimeBootstrap, applicationClient, rootElement, language }) => {
+    const pageLanguage: ApplicationLanguage = language;
+    const chat = mountAgentChat({ client: applicationClient, language: pageLanguage, agentName: 'Guide', conversation: null });
+    const texts: AgentChatTexts = { agentName: '向导', launcherLabel: undefined, suggestions: ['开始'] };
+    chat.setTexts(texts);
+    chat.setTexts({});
+    // @ts-expect-error language belongs to the mount, not the set of changeable texts
+    chat.setTexts({ language });
+    chat.dispose();
+    rootElement.lang = pageLanguage.current();
+    const stop = pageLanguage.onChange((tag) => { rootElement.lang = tag; });
+    stop();
+    // @ts-expect-error only the startup handle disposes the language source
+    language.dispose();
     rootElement.dataset.applicationId = runtimeBootstrap.application.applicationId;
     applicationClient.getApplicationInfo();
     applicationClient.backend.query('sample.query');
@@ -96,7 +111,9 @@ void pageClient.computers.list().then(([computer]) => {
   showComputerScreen(pageClient, rootElement, computer.computerId, { mode: 'view', background: 'transparent' });
 
   // autobyteus-995: the ready-made viewer of one computer, through the `computer-viewer` entry.
-  const viewer: ComputerViewerHandle = mountComputerViewer({ client: pageClient, element: rootElement, computerId: computer.computerId });
+  const viewer: ComputerViewerHandle = mountComputerViewer({
+    client: pageClient, element: rootElement, computerId: computer.computerId, language: context.language,
+  });
   viewer.giveBack();
   viewer.dispose();
   // @ts-expect-error the viewer has no start mode: it opens in View only

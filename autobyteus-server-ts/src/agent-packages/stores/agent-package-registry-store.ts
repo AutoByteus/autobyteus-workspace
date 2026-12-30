@@ -19,9 +19,6 @@ type AppConfigLike = {
   getAppDataDir(): string;
 };
 
-type ReadJsonArrayFileLike = <T>(filePath: string) => Promise<T[]>;
-type WriteJsonArrayFileLike = <T>(filePath: string, rows: T[]) => Promise<void>;
-
 const UNKNOWN_GITHUB_SOURCE_METADATA: AgentPackageGitHubSourceMetadata = {
   defaultBranch: null,
   installedRevision: null,
@@ -78,8 +75,6 @@ const isPersistedSourceKind = (
 export class AgentPackageRegistryStore {
   constructor(
     private readonly config: AppConfigLike = appConfigProvider.config,
-    private readonly readJsonArrayFileImpl: ReadJsonArrayFileLike = readJsonArrayFile,
-    private readonly writeJsonArrayFileImpl: WriteJsonArrayFileLike = writeJsonArrayFile,
   ) {}
 
   getRegistryPath(): string {
@@ -91,7 +86,7 @@ export class AgentPackageRegistryStore {
   }
 
   async listPackageRecords(): Promise<AgentPackageRecord[]> {
-    const rows = await this.readJsonArrayFileImpl<AgentPackageRecord>(
+    const rows = await readJsonArrayFile<AgentPackageRecord>(
       this.getRegistryPath(),
     );
 
@@ -111,12 +106,6 @@ export class AgentPackageRegistryStore {
     return rows.find((row) => row.packageId === packageId) ?? null;
   }
 
-  async findPackageByRootPath(rootPath: string): Promise<AgentPackageRecord | null> {
-    const resolved = path.resolve(rootPath);
-    const rows = await this.listPackageRecords();
-    return rows.find((row) => row.rootPath === resolved) ?? null;
-  }
-
   async findGitHubPackageBySource(
     normalizedSource: string,
   ): Promise<AgentPackageRecord | null> {
@@ -133,7 +122,7 @@ export class AgentPackageRegistryStore {
 
   async upsertLinkedLocalPackageRecord(
     rootPath: string,
-  ): Promise<AgentPackageRecord> {
+  ): Promise<void> {
     const resolved = path.resolve(rootPath);
     const now = new Date().toISOString();
     const nextRecord: AgentPackageRecord = {
@@ -148,7 +137,7 @@ export class AgentPackageRegistryStore {
       updatedAt: now,
     };
 
-    return this.upsertRecord(nextRecord, (record) => record.rootPath === resolved);
+    await this.upsertRecord(nextRecord, (record) => record.rootPath === resolved);
   }
 
   async upsertManagedGitHubPackageRecord(input: {
@@ -156,8 +145,8 @@ export class AgentPackageRegistryStore {
     source: string;
     rootPath: string;
     managedInstallPath: string;
-    sourceMetadata?: AgentPackageSourceMetadata | null;
-  }): Promise<AgentPackageRecord> {
+    sourceMetadata: AgentPackageSourceMetadata;
+  }): Promise<void> {
     const normalizedSource = input.normalizedSource.trim().toLowerCase();
     const resolvedRootPath = path.resolve(input.rootPath);
     const resolvedManagedInstallPath = path.resolve(input.managedInstallPath);
@@ -178,7 +167,7 @@ export class AgentPackageRegistryStore {
       updatedAt: now,
     };
 
-    return this.upsertRecord(
+    await this.upsertRecord(
       nextRecord,
       (record) =>
         record.packageId === nextRecord.packageId ||
@@ -195,10 +184,10 @@ export class AgentPackageRegistryStore {
       return;
     }
 
-    await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
+    await writeJsonArrayFile(this.getRegistryPath(), nextRows);
   }
 
-  async replacePackageRecord(record: AgentPackageRecord): Promise<AgentPackageRecord> {
+  async replacePackageRecord(record: AgentPackageRecord): Promise<void> {
     const normalizedRecord = normalizeRecord({
       ...record,
       updatedAt: new Date().toISOString(),
@@ -209,14 +198,13 @@ export class AgentPackageRegistryStore {
     );
     nextRows.push(normalizedRecord);
 
-    await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
-    return normalizedRecord;
+    await writeJsonArrayFile(this.getRegistryPath(), nextRows);
   }
 
   async updateGitHubSourceMetadata(
     packageId: string,
     metadata: AgentPackageGitHubSourceMetadata,
-  ): Promise<AgentPackageRecord> {
+  ): Promise<void> {
     const rows = await this.listPackageRecords();
     const existing = rows.find((row) => row.packageId === packageId);
     if (!existing) {
@@ -226,7 +214,7 @@ export class AgentPackageRegistryStore {
       throw new Error("Only GitHub agent packages have source metadata.");
     }
 
-    return this.replacePackageRecord({
+    await this.replacePackageRecord({
       ...existing,
       sourceMetadata: {
         github: normalizeGitHubSourceMetadata(metadata),
@@ -237,7 +225,7 @@ export class AgentPackageRegistryStore {
   private async upsertRecord(
     nextRecord: AgentPackageRecord,
     matcher: (record: AgentPackageRecord) => boolean,
-  ): Promise<AgentPackageRecord> {
+  ): Promise<void> {
     const rows = await this.listPackageRecords();
     const existing = rows.find(matcher);
 
@@ -246,7 +234,6 @@ export class AgentPackageRegistryStore {
           ...existing,
           ...nextRecord,
           createdAt: existing.createdAt,
-          sourceMetadata: nextRecord.sourceMetadata,
           updatedAt: new Date().toISOString(),
         }
       : nextRecord;
@@ -254,7 +241,6 @@ export class AgentPackageRegistryStore {
     const nextRows = rows.filter((row) => !matcher(row));
     nextRows.push(mergedRecord);
 
-    await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
-    return mergedRecord;
+    await writeJsonArrayFile(this.getRegistryPath(), nextRows);
   }
 }

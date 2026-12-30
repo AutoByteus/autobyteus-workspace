@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
 import { extension as mimeExtension, lookup as lookupMime } from "mime-types";
 import { downloadFileFromUrl } from "../utils/download-utils.js";
 import { appConfigProvider } from "../config/app-config-provider.js";
@@ -14,7 +13,6 @@ const logger = {
 
 type AppConfigLike = {
   getAppDataDir(): string;
-  getBaseUrl(): string;
 };
 
 export class InvalidMediaCategoryError extends Error {
@@ -48,11 +46,6 @@ export class MediaStorageService {
     return MediaStorageService.instance;
   }
 
-  static resetInstance(): void {
-    MediaStorageService.instance = null;
-  }
-
-  private config: AppConfigLike;
   private mediaRoot: string;
   private imagesDir: string;
   private audioDir: string;
@@ -62,11 +55,8 @@ export class MediaStorageService {
   private ingestedContextDir: string;
   private categoryMap: Record<string, string>;
 
-  constructor(configOverride?: AppConfigLike) {
-    this.config = configOverride ?? appConfigProvider.config;
-    const dataDir = this.config.getAppDataDir();
-
-    this.mediaRoot = path.join(dataDir, "media");
+  constructor(config: AppConfigLike = appConfigProvider.config) {
+    this.mediaRoot = path.join(config.getAppDataDir(), "media");
     this.imagesDir = path.join(this.mediaRoot, "images");
     this.audioDir = path.join(this.mediaRoot, "audio");
     this.videoDir = path.join(this.mediaRoot, "video");
@@ -101,7 +91,7 @@ export class MediaStorageService {
     return categoryMapSemantic[category] ?? this.othersDir;
   }
 
-  async listMediaFiles(category?: string, page = 1, limit = 20): Promise<{
+  async listMediaFiles(category: string | undefined, page: number, limit: number): Promise<{
     files: Array<{ filename: string; category: string; url: string; createdAt: number }>;
     pagination: { currentPage: number; totalPages: number; totalFiles: number; limit: number };
   }> {
@@ -190,50 +180,11 @@ export class MediaStorageService {
     logger.info(`Successfully deleted file: ${resolvedPath}`);
   }
 
-  async ingestLocalFileForContext(localPathStr: string): Promise<string> {
-    logger.debug(`Attempting to ingest local context file from: ${localPathStr}`);
-
-    if (!path.isAbsolute(localPathStr)) {
-      logger.warn(
-        `Path provided to ingestLocalFileForContext is not absolute: ${localPathStr}`,
-      );
-      throw new Error(`Path must be absolute: ${localPathStr}`);
-    }
-
-    if (!fs.existsSync(localPathStr) || !fs.statSync(localPathStr).isFile()) {
-      logger.warn(`Local context file not found at path for ingestion: ${localPathStr}`);
-      throw new Error(`Local context file not found at: ${localPathStr}`);
-    }
-
-    const extension = path.extname(localPathStr);
-    const uniqueFilename = `${randomUUID()}${extension}`;
-    const destinationPath = path.join(this.ingestedContextDir, uniqueFilename);
-
-    try {
-      await fs.promises.copyFile(localPathStr, destinationPath);
-      logger.info(`Successfully copied local context file to: ${destinationPath}`);
-    } catch (error) {
-      logger.error(
-        `Failed to copy local context file from '${localPathStr}' to '${destinationPath}': ${String(error)}`,
-      );
-      throw error;
-    }
-
-    const relativePath = path
-      .relative(this.mediaRoot, destinationPath)
-      .split(path.sep)
-      .join("/");
-    const serverUrl = `/rest/files/${relativePath}`;
-
-    logger.info(`Generated server URL for ingested context file: ${serverUrl}`);
-    return serverUrl;
-  }
-
   async storeMediaAndGetUrl(sourceUri: string, desiredFilename: string): Promise<string> {
     if (!desiredFilename || !String(desiredFilename).trim()) {
       throw new Error("desiredFilename is required when storing media");
     }
-    const filePath = await this.saveMedia(sourceUri, desiredFilename, null);
+    const filePath = await this.saveMedia(sourceUri, desiredFilename);
     const relativePath = path
       .relative(this.mediaRoot, filePath)
       .split(path.sep)
@@ -243,69 +194,40 @@ export class MediaStorageService {
     return serverUrl;
   }
 
-  async storeMediaAndGetPath(
-    sourceUri: string,
-    desiredFilename: string,
-    targetRoot: string,
-  ): Promise<string> {
-    if (!desiredFilename || !String(desiredFilename).trim()) {
-      throw new Error("desiredFilename is required when saving to a custom path");
-    }
-    const filePath = await this.saveMedia(sourceUri, desiredFilename, targetRoot);
-    const absPath = path.resolve(filePath);
-    logger.info(`Successfully saved media to ${absPath} (custom target root)`);
-    return absPath;
-  }
-
-  private async saveMedia(
-    sourceUri: string,
-    desiredFilename: string | null,
-    targetRoot: string | null,
-  ): Promise<string> {
+  private async saveMedia(sourceUri: string, desiredFilename: string): Promise<string> {
     logger.debug(`Processing media source URI: ${sourceUri.slice(0, 100)}...`);
     if (!sourceUri) {
       throw new Error("sourceUri is required");
     }
 
     if (sourceUri.startsWith("data:")) {
-      return this.saveFromDataUri(sourceUri, desiredFilename, targetRoot);
+      return this.saveFromDataUri(sourceUri, desiredFilename);
     }
     if (sourceUri.startsWith("http")) {
-      return this.saveFromUrl(sourceUri, desiredFilename, targetRoot);
+      return this.saveFromUrl(sourceUri, desiredFilename);
     }
     if (fs.existsSync(sourceUri)) {
-      return this.saveFromLocalPath(sourceUri, desiredFilename, targetRoot);
+      return this.saveFromLocalPath(sourceUri, desiredFilename);
     }
 
     logger.warn(`Unrecognized or non-existent media source: ${sourceUri.slice(0, 100)}`);
     throw new Error(`Unsupported media source: ${sourceUri.slice(0, 100)}`);
   }
 
-  private async saveFromUrl(
-    url: string,
-    desiredFilename?: string | null,
-    targetRoot?: string | null,
-  ): Promise<string> {
+  private async saveFromUrl(url: string, desiredFilename: string): Promise<string> {
     const mimeType = lookupMime(url) || undefined;
-    const destinationDir = this.getDirFromMimeType(mimeType, targetRoot);
+    const destinationDir = this.getDirFromMimeType(mimeType);
 
-    let filePath = await downloadFileFromUrl(url, destinationDir);
-    if (desiredFilename) {
-      filePath = this.renameWithStem(filePath, desiredFilename);
-    }
-    return filePath;
+    const filePath = await downloadFileFromUrl(url, destinationDir);
+    return this.renameWithStem(filePath, desiredFilename);
   }
 
-  private saveFromDataUri(
-    dataUri: string,
-    desiredFilename?: string | null,
-    targetRoot?: string | null,
-  ): string {
+  private saveFromDataUri(dataUri: string, desiredFilename: string): string {
     try {
       const [header, encodedData] = dataUri.split(",", 2);
       const mimeType = header.split(":")[1]?.split(";")[0];
 
-      const destinationDir = this.getDirFromMimeType(mimeType, targetRoot);
+      const destinationDir = this.getDirFromMimeType(mimeType);
       const ext = mimeType ? mimeExtension(mimeType) : false;
       const extension = ext ? `.${ext}` : ".bin";
 
@@ -321,17 +243,9 @@ export class MediaStorageService {
     }
   }
 
-  private saveFromLocalPath(
-    localPathStr: string,
-    desiredFilename?: string | null,
-    targetRoot?: string | null,
-  ): string {
-    if (!fs.existsSync(localPathStr)) {
-      throw new Error(`Local path is not a file: ${localPathStr}`);
-    }
-
+  private saveFromLocalPath(localPathStr: string, desiredFilename: string): string {
     const mimeType = lookupMime(localPathStr) || undefined;
-    const destinationDir = this.getDirFromMimeType(mimeType, targetRoot);
+    const destinationDir = this.getDirFromMimeType(mimeType);
     const extension = path.extname(localPathStr) || ".bin";
     const filename = this.buildFilename(destinationDir, desiredFilename, extension);
     const destinationPath = path.join(destinationDir, filename);
@@ -340,31 +254,24 @@ export class MediaStorageService {
     return destinationPath;
   }
 
-  private getDirFromMimeType(mimeType?: string, targetRoot?: string | null): string {
-    const root = targetRoot ?? this.mediaRoot;
-    const imagesDir = path.join(root, "images");
-    const audioDir = path.join(root, "audio");
-    const videoDir = path.join(root, "video");
-    const documentsDir = path.join(root, "documents");
-    const othersDir = path.join(root, "others");
-
-    for (const dirPath of [imagesDir, audioDir, videoDir, documentsDir, othersDir]) {
+  private getDirFromMimeType(mimeType: string | undefined): string {
+    for (const dirPath of Object.values(this.categoryMap)) {
       fs.mkdirSync(dirPath, { recursive: true });
     }
 
     if (!mimeType) {
-      return othersDir;
+      return this.othersDir;
     }
     if (mimeType.startsWith("image/")) {
-      return imagesDir;
+      return this.imagesDir;
     }
     if (mimeType.startsWith("audio/")) {
-      return audioDir;
+      return this.audioDir;
     }
     if (mimeType.startsWith("video/")) {
-      return videoDir;
+      return this.videoDir;
     }
-    return documentsDir;
+    return this.documentsDir;
   }
 
   private sanitizeStem(stem: string): string {
@@ -372,14 +279,8 @@ export class MediaStorageService {
     return cleaned.replace(/^[-_]+|[-_]+$/g, "") || "file";
   }
 
-  private buildFilename(destinationDir: string, desiredFilename: string | null | undefined, extension: string): string {
-    let stem: string | null = null;
-    if (desiredFilename) {
-      stem = this.sanitizeStem(path.parse(desiredFilename).name);
-    }
-    if (!stem) {
-      stem = randomUUID();
-    }
+  private buildFilename(destinationDir: string, desiredFilename: string, extension: string): string {
+    const stem = this.sanitizeStem(path.parse(desiredFilename).name);
 
     let candidateName = `${stem}${extension}`;
     let counter = 1;
@@ -391,14 +292,9 @@ export class MediaStorageService {
   }
 
   private renameWithStem(filePath: string, desiredFilename: string): string {
-    const stem = this.sanitizeStem(path.parse(desiredFilename).name);
-    if (!stem) {
-      return filePath;
-    }
-
     const destinationDir = path.dirname(filePath);
     const extension = path.extname(filePath);
-    const newName = this.buildFilename(destinationDir, stem, extension);
+    const newName = this.buildFilename(destinationDir, desiredFilename, extension);
     const newPath = path.join(destinationDir, newName);
 
     try {

@@ -32,6 +32,7 @@ import { McpServerInstanceManager } from "autobyteus-ts/tools/mcp/server-instanc
 import { McpTransportType, StdioMcpServerConfig, type BaseMcpConfig } from "autobyteus-ts/tools/mcp/types.js";
 import { defaultToolRegistry } from "autobyteus-ts/tools/registry/tool-registry.js";
 import { startHttpTestServer, type HttpTestServer } from "../../../../autobyteus-ts/tests/integration/tools/mcp/mcp-test-server-launcher.js";
+import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
 
 const appData = vi.hoisted(() => ({ dir: "" }));
 
@@ -50,7 +51,7 @@ import { SecretVaultRepository } from "../../../src/secret-management/persistenc
 import { SecretManagementMcpSecretResolver } from "../../../src/secret-management/resolution/mcp-secret-resolver.js";
 import { createVaultOwners, type VaultOwners } from "../../../src/secret-management/vault-owners.js";
 import type { SecretManagementService } from "../../../src/secret-management/services/secret-management-service.js";
-import type { DraftValue, McpServerDraft, StdioMcpServerDraft, StreamableHttpMcpServerDraft } from "../../../src/mcp-server-management/domain/mcp-server-draft.js";
+import type { DraftValue, StdioMcpServerDraft, StreamableHttpMcpServerDraft } from "../../../src/mcp-server-management/domain/mcp-server-draft.js";
 import { MCP_GATEWAY_EXECUTION_SCOPE_ID } from "../../../src/mcp-gateway/mcp-gateway-scope.js";
 import { McpGatewayToolExecutor } from "../../../src/mcp-gateway/mcp-gateway-tool-executor.js";
 import { CachedMcpServerConfigProvider } from "../../../src/mcp-server-management/providers/cached-provider.js";
@@ -89,13 +90,13 @@ const stdioDraft = (serverId: string, env: Array<[string, DraftValue]>): StdioMc
   env: env.map(([name, value]) => ({ name, value })),
 });
 
-const httpDraft = (serverId: string, url: string, headers: Array<[string, DraftValue]>, token: DraftValue | null = null): StreamableHttpMcpServerDraft => ({
+const httpDraft = (serverId: string, url: string, headers: Array<[string, DraftValue]>): StreamableHttpMcpServerDraft => ({
   serverId, enabled: true, toolNamePrefix: null, transportType: McpTransportType.STREAMABLE_HTTP,
-  url, headers: headers.map(([name, value]) => ({ name, value })), token,
+  url, headers: headers.map(([name, value]) => ({ name, value })), token: null,
 });
 
 const resetSingletons = () => {
-  McpConfigService.resetInstance();
+  forgetProcessInstance(McpConfigService);
   (CoreMcpConfigService as unknown as { instance?: unknown }).instance = undefined;
   (McpToolRegistrar as unknown as { instance?: unknown }).instance = undefined;
   (McpServerInstanceManager as unknown as { instance?: unknown }).instance = undefined;
@@ -320,7 +321,7 @@ describe("MCP server secrets in the vault", () => {
     const notOpen = () => { throw new SecretVaultError("VAULT_UNAVAILABLE", true, "SECRET_VAULT_UNAVAILABLE"); };
 
     for (const management of [() => locked, notOpen]) {
-      McpConfigService.resetInstance();
+      forgetProcessInstance(McpConfigService);
       const views = await new McpConfigService(new McpServerSecretFields(management)).listMcpServerViews();
       expect([...views[0]!.states]).toEqual([["env:API_KEY", "VAULT_UNAVAILABLE"], ["env:LOG_LEVEL", "PLAIN"]]);
     }
@@ -336,7 +337,7 @@ describe("MCP server secrets in the vault", () => {
         remote: { url: httpServer.url, token: "test-dummy-header-secret", headers: { "X-Toolsets": "repos" } },
       },
     }));
-    McpConfigService.resetInstance();
+    forgetProcessInstance(McpConfigService);
     service = new McpConfigService(new McpServerSecretFields(() => vault));
     const plainFile = await storedFile();
 

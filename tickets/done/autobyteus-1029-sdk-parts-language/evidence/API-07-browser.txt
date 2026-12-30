@@ -1,0 +1,691 @@
+API-07 2026-12-29 2e7cb2be98 macOS arm64 Node v22.23.1 pnpm 10.28.2
+isolated pnpm -C autobyteus-web test:e2e:application-name-language --browser-executable=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --output-dir=$D/garden
+20:25  up 4 days,  2:08, 8 users, load averages: 30.10 42.66 41.72
+2026-12-29T19:25:24.873Z 159.0.8154.113 Pass 15 cases 2026-12-29T19:27:02.507Z
+Passed: NL-01, NL-04, NL-05, NL-06, NL-07, NL-08, NL-09, NL-02, NL-10, NL-03, NL-12, NL-11, NL-13, NL-14, NL-15
+Counts {"errors":0,"unexpected":0,"cleanup":{"frontend":"terminated:85990","backend":"terminated:85954","tempRoot":"removed"}}
+NL-10 {
+  "title": "Chinese: the application page header; the started page reads the manifest name",
+  "result": "Pass",
+  "observed": {
+    "header": "花园\n花园规划\n运行中\n\n规划你的花圃。\n\n停止\n进入",
+    "first": {
+      "history": [
+        {
+          "tag": "zh-CN",
+          "heading": "你的花圃"
+        }
+      ],
+      "heading": "你的花圃",
+      "lang": "zh-CN"
+    },
+    "pageReads": "Garden Planner"
+  },
+  "error": null
+}
+NL-03 {
+  "title": "A language switch in Settings with the page open changes every name at once",
+  "result": "Pass",
+  "observed": {
+    "first": {
+      "history": [
+        {
+          "tag": "en",
+          "heading": "Your beds"
+        }
+      ],
+      "heading": "Your beds",
+      "lang": "en"
+    },
+    "reading": {
+      "first": "Sensor 8: 48%",
+      "offset": -6,
+      "scroll": 552,
+      "step": "Read the latest soil moisture measurements for every sensor in garden bed 1",
+      "lines": 2,
+      "replies": [
+        "Sensor 0: 40%",
+        "Sensor 1: 41%",
+        "Sensor 2: 42%",
+        "Sensor 3: 43%",
+        "Sensor 4: 44%",
+        "Sensor 5: 45%",
+        "Sensor 6: 46%",
+        "Sensor 7: 47%",
+        "Sensor 8: 48%",
+        "Sensor 9: 49%",
+        "Sensor 10: 50%",
+        "Sensor 11: 51%",
+        "Sensor 12: 52%",
+        "Sensor 13: 53%",
+        "Sensor 14: 54%",
+        "Sensor 15: 55%",
+        "Sensor 16: 56%",
+        "Sensor 17: 57%",
+        "Sensor 18: 58%",
+        "Sensor 19: 59%",
+        "Sensor 20: 60%",
+        "Sensor 21: 61%",
+        "Sensor 22: 62%",
+        "Sensor 23: 63%",
+        "Sensor 24: 64%",
+        "Sensor 25: 65%",
+        "Sensor 26: 66%",
+        "Sensor 27: 67%",
+        "Sensor 28: 68%",
+        "Sensor 29: 69%",
+        "Sensor 30: 70%",
+        "Sensor 31: 71%"
+      ],
+      "steps": "4 steps",
+      "draft": "Water tomorrow?",
+      "placeholder": "Message the agent"
+    },
+    "steps": [
+      {
+        "language": "zh-CN",
+        "kept": {
+          "history": [
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            },
+            {
+              "tag": "zh-CN",
+              "heading": "你的花圃"
+            }
+          ],
+          "heading": "你的花圃",
+          "lang": "zh-CN"
+        },
+        "returned": {
+          "history": [
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            },
+            {
+              "tag": "zh-CN",
+              "heading": "你的花圃"
+            }
+          ],
+          "heading": "你的花圃",
+          "lang": "zh-CN"
+        },
+        "row": "花园规划\n运行中",
+        "note": "kept through the switch",
+        "sameLoad": true,
+        "reading": {
+          "first": "Sensor 8: 48%",
+          "offset": -5.75,
+          "scroll": 477,
+          "step": "读取花圃 1 的土壤湿度",
+          "lines": 1,
+          "replies": [
+            "Sensor 0: 40%",
+            "Sensor 1: 41%",
+            "Sensor 2: 42%",
+            "Sensor 3: 43%",
+            "Sensor 4: 44%",
+            "Sensor 5: 45%",
+            "Sensor 6: 46%",
+            "Sensor 7: 47%",
+            "Sensor 8: 48%",
+            "Sensor 9: 49%",
+            "Sensor 10: 50%",
+            "Sensor 11: 51%",
+            "Sensor 12: 52%",
+            "Sensor 13: 53%",
+            "Sensor 14: 54%",
+            "Sensor 15: 55%",
+            "Sensor 16: 56%",
+            "Sensor 17: 57%",
+            "Sensor 18: 58%",
+            "Sensor 19: 59%",
+            "Sensor 20: 60%",
+            "Sensor 21: 61%",
+            "Sensor 22: 62%",
+            "Sensor 23: 63%",
+            "Sensor 24: 64%",
+            "Sensor 25: 65%",
+            "Sensor 26: 66%",
+            "Sensor 27: 67%",
+            "Sensor 28: 68%",
+            "Sensor 29: 69%",
+            "Sensor 30: 70%",
+            "Sensor 31: 71%"
+          ],
+          "steps": "4 个步骤",
+          "draft": "Water tomorrow?",
+          "placeholder": "给智能体发消息"
+        },
+        "menu": "花园规划 的 AutoByteus 控制",
+        "menuButton": "花园规划 的 AutoByteus 控制",
+        "stopQuestion": "停止 花园规划？\n\n花园规划 将立即停止。已保存的内容会保留。下次进入时它会重新启动。\n\n取消\n停止应用",
+        "stripMenu": "花园 花园规划 全屏 智能体活动 配置 重新加载页面 停止应用"
+      },
+      {
+        "language": "en",
+        "kept": {
+          "history": [
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            },
+            {
+              "tag": "zh-CN",
+              "heading": "你的花圃"
+            },
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            }
+          ],
+          "heading": "Your beds",
+          "lang": "en"
+        },
+        "returned": {
+          "history": [
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            },
+            {
+              "tag": "zh-CN",
+              "heading": "你的花圃"
+            },
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            }
+          ],
+          "heading": "Your beds",
+          "lang": "en"
+        },
+        "row": "Garden Planner\nRunning",
+        "note": "kept through the switch",
+        "sameLoad": true,
+        "reading": {
+          "first": "Sensor 8: 48%",
+          "offset": -6,
+          "scroll": 552,
+          "step": "Read the latest soil moisture measurements for every sensor in garden bed 1",
+          "lines": 2,
+          "replies": [
+            "Sensor 0: 40%",
+            "Sensor 1: 41%",
+            "Sensor 2: 42%",
+            "Sensor 3: 43%",
+            "Sensor 4: 44%",
+            "Sensor 5: 45%",
+            "Sensor 6: 46%",
+            "Sensor 7: 47%",
+            "Sensor 8: 48%",
+            "Sensor 9: 49%",
+            "Sensor 10: 50%",
+            "Sensor 11: 51%",
+            "Sensor 12: 52%",
+            "Sensor 13: 53%",
+            "Sensor 14: 54%",
+            "Sensor 15: 55%",
+            "Sensor 16: 56%",
+            "Sensor 17: 57%",
+            "Sensor 18: 58%",
+            "Sensor 19: 59%",
+            "Sensor 20: 60%",
+            "Sensor 21: 61%",
+            "Sensor 22: 62%",
+            "Sensor 23: 63%",
+            "Sensor 24: 64%",
+            "Sensor 25: 65%",
+            "Sensor 26: 66%",
+            "Sensor 27: 67%",
+            "Sensor 28: 68%",
+            "Sensor 29: 69%",
+            "Sensor 30: 70%",
+            "Sensor 31: 71%"
+          ],
+          "steps": "4 steps",
+          "draft": "Water tomorrow?",
+          "placeholder": "Message the agent"
+        },
+        "menu": "AutoByteus controls for Garden Planner",
+        "menuButton": "AutoByteus controls for Garden Planner",
+        "stopQuestion": "Stop Garden Planner?\n\nGarden Planner stops now. What it saved is kept. It starts again the next time you enter it.\n\nCancel\nStop application",
+        "stripMenu": "GP Garden Planner Full screen Agent activity Configure Reload page Stop application"
+      }
+    ],
+    "requests": {
+      "before": {
+        "pageRequests": 3,
+        "listReads": 1
+      },
+      "after": {
+        "pageRequests": 3,
+        "listReads": 1
+      }
+    }
+  },
+  "error": null
+}
+API-07 2026-12-29 3c2a616611 macOS arm64 Node v22.23.1 pnpm 10.28.2
+isolated pnpm -C autobyteus-web test:e2e:application-name-language --browser-executable=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --output-dir=$D/garden2
+20:30  up 4 days,  2:13, 8 users, load averages: 28.03 36.11 39.07
+2026-12-29T19:30:19.154Z 159.0.8154.113 Fail 15 cases 2026-12-29T19:31:42.321Z
+Passed: NL-01, NL-04, NL-05, NL-06, NL-07, NL-08, NL-09, NL-02, NL-10, NL-12, NL-11, NL-13, NL-14, NL-15
+Counts {"errors":0,"unexpected":0,"cleanup":{"frontend":"terminated:10300","backend":"terminated:9639","tempRoot":"removed"}}
+NL-03 {
+  "title": "A language switch in Settings with the page open changes every name at once",
+  "result": "Fail",
+  "observed": {
+    "first": {
+      "history": [
+        {
+          "tag": "en",
+          "heading": "Your beds"
+        }
+      ],
+      "heading": "Your beds",
+      "lang": "en"
+    },
+    "reading": {
+      "first": "Sensor 8: 48%",
+      "offset": -6.25,
+      "scroll": 703,
+      "step": "Read the latest soil moisture measurements from the irrigation controller for every sensor in garden bed 1 and compare the readings with the watering schedule for the last seven days before recommending changes",
+      "lines": 4,
+      "replies": [
+        "Sensor 0: 40%",
+        "Sensor 1: 41%",
+        "Sensor 2: 42%",
+        "Sensor 3: 43%",
+        "Sensor 4: 44%",
+        "Sensor 5: 45%",
+        "Sensor 6: 46%",
+        "Sensor 7: 47%",
+        "Sensor 8: 48%",
+        "Sensor 9: 49%",
+        "Sensor 10: 50%",
+        "Sensor 11: 51%",
+        "Sensor 12: 52%",
+        "Sensor 13: 53%",
+        "Sensor 14: 54%",
+        "Sensor 15: 55%",
+        "Sensor 16: 56%",
+        "Sensor 17: 57%",
+        "Sensor 18: 58%",
+        "Sensor 19: 59%",
+        "Sensor 20: 60%",
+        "Sensor 21: 61%",
+        "Sensor 22: 62%",
+        "Sensor 23: 63%",
+        "Sensor 24: 64%",
+        "Sensor 25: 65%",
+        "Sensor 26: 66%",
+        "Sensor 27: 67%",
+        "Sensor 28: 68%",
+        "Sensor 29: 69%",
+        "Sensor 30: 70%",
+        "Sensor 31: 71%"
+      ],
+      "steps": "4 steps",
+      "draft": "Water tomorrow?",
+      "placeholder": "Message the agent"
+    },
+    "steps": [
+      {
+        "language": "zh-CN",
+        "kept": {
+          "history": [
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            },
+            {
+              "tag": "zh-CN",
+              "heading": "你的花圃"
+            }
+          ],
+          "heading": "你的花圃",
+          "lang": "zh-CN"
+        },
+        "returned": {
+          "history": [
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            },
+            {
+              "tag": "zh-CN",
+              "heading": "你的花圃"
+            }
+          ],
+          "heading": "你的花圃",
+          "lang": "zh-CN"
+        },
+        "row": "花园规划\n运行中",
+        "note": "kept through the switch",
+        "sameLoad": true,
+        "reading": {
+          "first": "Sensor 8: 48%",
+          "offset": -6.75,
+          "scroll": 478,
+          "step": "读取花圃 1 的土壤湿度",
+          "lines": 1,
+          "replies": [
+            "Sensor 0: 40%",
+            "Sensor 1: 41%",
+            "Sensor 2: 42%",
+            "Sensor 3: 43%",
+            "Sensor 4: 44%",
+            "Sensor 5: 45%",
+            "Sensor 6: 46%",
+            "Sensor 7: 47%",
+            "Sensor 8: 48%",
+            "Sensor 9: 49%",
+            "Sensor 10: 50%",
+            "Sensor 11: 51%",
+            "Sensor 12: 52%",
+            "Sensor 13: 53%",
+            "Sensor 14: 54%",
+            "Sensor 15: 55%",
+            "Sensor 16: 56%",
+            "Sensor 17: 57%",
+            "Sensor 18: 58%",
+            "Sensor 19: 59%",
+            "Sensor 20: 60%",
+            "Sensor 21: 61%",
+            "Sensor 22: 62%",
+            "Sensor 23: 63%",
+            "Sensor 24: 64%",
+            "Sensor 25: 65%",
+            "Sensor 26: 66%",
+            "Sensor 27: 67%",
+            "Sensor 28: 68%",
+            "Sensor 29: 69%",
+            "Sensor 30: 70%",
+            "Sensor 31: 71%"
+          ],
+          "steps": "4 个步骤",
+          "draft": "Water tomorrow?",
+          "placeholder": "给智能体发消息"
+        },
+        "menu": "花园规划 的 AutoByteus 控制",
+        "menuButton": "花园规划 的 AutoByteus 控制",
+        "stopQuestion": "停止 花园规划？\n\n花园规划 将立即停止。已保存的内容会保留。下次进入时它会重新启动。\n\n取消\n停止应用",
+        "stripMenu": "花园 花园规划 全屏 智能体活动 配置 重新加载页面 停止应用"
+      }
+    ]
+  },
+  "error": "AssertionError [ERR_ASSERTION]: {\"first\":\"Sensor 8: 48%\",\"offset\":-7.25,\"scroll\":704,\"step\":\"Read the latest soil moisture measurements from the irrigation controller for every sensor in garden bed 1 and compare the readings with the watering schedule for the last seven days before recommending changes\",\"lines\":4,\"replies\":[\"Sensor 0: 40%\",\"Sensor 1: 41%\",\"Sensor 2: 42%\",\"Sensor 3: 43%\",\"Sensor 4: 44%\",\"Sensor 5: 45%\",\"Sensor 6: 46%\",\"Sensor 7: 47%\",\"Sensor 8: 48%\",\"Sensor 9: 49%\",\"Sensor 10: 50%\",\"Sensor 11: 51%\",\"Sensor 12: 52%\",\"Sensor 13: 53%\",\"Sensor 14: 54%\",\"Sensor 15: 55%\",\"Sensor 16: 56%\",\"Sensor 17: 57%\",\"Sensor 18: 58%\",\"Sensor 19: 59%\",\"Sensor 20: 60%\",\"Sensor 21: 61%\",\"Sensor 22: 62%\",\"Sensor 23: 63%\",\"Sensor 24: 64%\",\"Sensor 25: 65%\",\"Sensor 26: 66%\",\"Sensor 27: 67%\",\"Sensor 28: 68%\",\"Sensor 29: 69%\",\"Sensor 30: 70%\",\"Sensor 31: 71%\"],\"steps\":\"4 steps\",\"draft\":\"Water tomorrow?\",\"placeholder\":\"Message the agent\"}\n    at checkReading (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1029-sdk-parts-language/autobyteus-web/tests/e2e/helpers/garden-chat.mjs:57:5)\n    at async file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1029-sdk-parts-language/autobyteus-web/tests/e2e/app-pages/application-name-language-probe.mjs:618:22\n    at async kase (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1029-sdk-parts-language/autobyteus-web/tests/e2e/app-pages/application-name-language-probe.mjs:279:7)\n    at async file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1029-sdk-parts-language/autobyteus-web/tests/e2e/app-pages/application-name-language-probe.mjs:575:3"
+}
+API-07 2026-12-29 5356e222f5 macOS arm64 Node v22.23.1 pnpm 10.28.2
+isolated pnpm -C autobyteus-web test:e2e:application-name-language --browser-executable=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --output-dir=$D/garden3
+20:32  up 4 days,  2:16, 8 users, load averages: 20.43 29.81 36.06
+2026-12-29T19:32:41.546Z 159.0.8154.113 Pass 15 cases 2026-12-29T19:34:11.800Z
+Passed: NL-01, NL-04, NL-05, NL-06, NL-07, NL-08, NL-09, NL-02, NL-10, NL-03, NL-12, NL-11, NL-13, NL-14, NL-15
+Counts {"errors":0,"unexpected":0,"cleanup":{"frontend":"terminated:17850","backend":"terminated:17570","tempRoot":"removed"}}
+NL-10 {
+  "title": "Chinese: the application page header; the started page reads the manifest name",
+  "result": "Pass",
+  "observed": {
+    "header": "花园\n花园规划\n运行中\n\n规划你的花圃。\n\n停止\n进入",
+    "first": {
+      "history": [
+        {
+          "tag": "zh-CN",
+          "heading": "你的花圃"
+        }
+      ],
+      "heading": "你的花圃",
+      "lang": "zh-CN"
+    },
+    "pageReads": "Garden Planner"
+  },
+  "error": null
+}
+NL-03 {
+  "title": "A language switch in Settings with the page open changes every name at once",
+  "result": "Pass",
+  "observed": {
+    "first": {
+      "history": [
+        {
+          "tag": "en",
+          "heading": "Your beds"
+        }
+      ],
+      "heading": "Your beds",
+      "lang": "en"
+    },
+    "reading": {
+      "first": "Sensor 8: 48%",
+      "offset": -6.25,
+      "scroll": 703,
+      "step": "Read the latest soil moisture measurements from the irrigation controller for every sensor in garden bed 1 and compare the readings with the watering schedule for the last seven days before recommending changes",
+      "lines": 4,
+      "replies": [
+        "Sensor 0: 40%",
+        "Sensor 1: 41%",
+        "Sensor 2: 42%",
+        "Sensor 3: 43%",
+        "Sensor 4: 44%",
+        "Sensor 5: 45%",
+        "Sensor 6: 46%",
+        "Sensor 7: 47%",
+        "Sensor 8: 48%",
+        "Sensor 9: 49%",
+        "Sensor 10: 50%",
+        "Sensor 11: 51%",
+        "Sensor 12: 52%",
+        "Sensor 13: 53%",
+        "Sensor 14: 54%",
+        "Sensor 15: 55%",
+        "Sensor 16: 56%",
+        "Sensor 17: 57%",
+        "Sensor 18: 58%",
+        "Sensor 19: 59%",
+        "Sensor 20: 60%",
+        "Sensor 21: 61%",
+        "Sensor 22: 62%",
+        "Sensor 23: 63%",
+        "Sensor 24: 64%",
+        "Sensor 25: 65%",
+        "Sensor 26: 66%",
+        "Sensor 27: 67%",
+        "Sensor 28: 68%",
+        "Sensor 29: 69%",
+        "Sensor 30: 70%",
+        "Sensor 31: 71%"
+      ],
+      "steps": "4 steps",
+      "draft": "Water tomorrow?",
+      "placeholder": "Message the agent"
+    },
+    "steps": [
+      {
+        "language": "zh-CN",
+        "kept": {
+          "history": [
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            },
+            {
+              "tag": "zh-CN",
+              "heading": "你的花圃"
+            }
+          ],
+          "heading": "你的花圃",
+          "lang": "zh-CN"
+        },
+        "returned": {
+          "history": [
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            },
+            {
+              "tag": "zh-CN",
+              "heading": "你的花圃"
+            }
+          ],
+          "heading": "你的花圃",
+          "lang": "zh-CN"
+        },
+        "row": "花园规划\n运行中",
+        "note": "kept through the switch",
+        "sameLoad": true,
+        "reading": {
+          "first": "Sensor 8: 48%",
+          "offset": -6.75,
+          "scroll": 478,
+          "step": "读取花圃 1 的土壤湿度",
+          "lines": 1,
+          "replies": [
+            "Sensor 0: 40%",
+            "Sensor 1: 41%",
+            "Sensor 2: 42%",
+            "Sensor 3: 43%",
+            "Sensor 4: 44%",
+            "Sensor 5: 45%",
+            "Sensor 6: 46%",
+            "Sensor 7: 47%",
+            "Sensor 8: 48%",
+            "Sensor 9: 49%",
+            "Sensor 10: 50%",
+            "Sensor 11: 51%",
+            "Sensor 12: 52%",
+            "Sensor 13: 53%",
+            "Sensor 14: 54%",
+            "Sensor 15: 55%",
+            "Sensor 16: 56%",
+            "Sensor 17: 57%",
+            "Sensor 18: 58%",
+            "Sensor 19: 59%",
+            "Sensor 20: 60%",
+            "Sensor 21: 61%",
+            "Sensor 22: 62%",
+            "Sensor 23: 63%",
+            "Sensor 24: 64%",
+            "Sensor 25: 65%",
+            "Sensor 26: 66%",
+            "Sensor 27: 67%",
+            "Sensor 28: 68%",
+            "Sensor 29: 69%",
+            "Sensor 30: 70%",
+            "Sensor 31: 71%"
+          ],
+          "steps": "4 个步骤",
+          "draft": "Water tomorrow?",
+          "placeholder": "给智能体发消息"
+        },
+        "menu": "花园规划 的 AutoByteus 控制",
+        "menuButton": "花园规划 的 AutoByteus 控制",
+        "stopQuestion": "停止 花园规划？\n\n花园规划 将立即停止。已保存的内容会保留。下次进入时它会重新启动。\n\n取消\n停止应用",
+        "stripMenu": "花园 花园规划 全屏 智能体活动 配置 重新加载页面 停止应用"
+      },
+      {
+        "language": "en",
+        "kept": {
+          "history": [
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            },
+            {
+              "tag": "zh-CN",
+              "heading": "你的花圃"
+            },
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            }
+          ],
+          "heading": "Your beds",
+          "lang": "en"
+        },
+        "returned": {
+          "history": [
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            },
+            {
+              "tag": "zh-CN",
+              "heading": "你的花圃"
+            },
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            }
+          ],
+          "heading": "Your beds",
+          "lang": "en"
+        },
+        "row": "Garden Planner\nRunning",
+        "note": "kept through the switch",
+        "sameLoad": true,
+        "reading": {
+          "first": "Sensor 8: 48%",
+          "offset": -7.25,
+          "scroll": 704,
+          "step": "Read the latest soil moisture measurements from the irrigation controller for every sensor in garden bed 1 and compare the readings with the watering schedule for the last seven days before recommending changes",
+          "lines": 4,
+          "replies": [
+            "Sensor 0: 40%",
+            "Sensor 1: 41%",
+            "Sensor 2: 42%",
+            "Sensor 3: 43%",
+            "Sensor 4: 44%",
+            "Sensor 5: 45%",
+            "Sensor 6: 46%",
+            "Sensor 7: 47%",
+            "Sensor 8: 48%",
+            "Sensor 9: 49%",
+            "Sensor 10: 50%",
+            "Sensor 11: 51%",
+            "Sensor 12: 52%",
+            "Sensor 13: 53%",
+            "Sensor 14: 54%",
+            "Sensor 15: 55%",
+            "Sensor 16: 56%",
+            "Sensor 17: 57%",
+            "Sensor 18: 58%",
+            "Sensor 19: 59%",
+            "Sensor 20: 60%",
+            "Sensor 21: 61%",
+            "Sensor 22: 62%",
+            "Sensor 23: 63%",
+            "Sensor 24: 64%",
+            "Sensor 25: 65%",
+            "Sensor 26: 66%",
+            "Sensor 27: 67%",
+            "Sensor 28: 68%",
+            "Sensor 29: 69%",
+            "Sensor 30: 70%",
+            "Sensor 31: 71%"
+          ],
+          "steps": "4 steps",
+          "draft": "Water tomorrow?",
+          "placeholder": "Message the agent"
+        },
+        "menu": "AutoByteus controls for Garden Planner",
+        "menuButton": "AutoByteus controls for Garden Planner",
+        "stopQuestion": "Stop Garden Planner?\n\nGarden Planner stops now. What it saved is kept. It starts again the next time you enter it.\n\nCancel\nStop application",
+        "stripMenu": "GP Garden Planner Full screen Agent activity Configure Reload page Stop application"
+      }
+    ],
+    "requests": {
+      "before": {
+        "pageRequests": 3,
+        "listReads": 1
+      },
+      "after": {
+        "pageRequests": 3,
+        "listReads": 1
+      }
+    }
+  },
+  "error": null
+}

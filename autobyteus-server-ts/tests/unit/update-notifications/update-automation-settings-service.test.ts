@@ -3,10 +3,18 @@ import {
   UpdateAutomationSettingsService,
   UpdateCheckIntervalOutOfRangeError,
 } from "../../../src/update-notifications/services/update-automation-settings-service.js";
+import * as nodePolicy from "../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
+
+/** What this node is (desktop, image, temporary) decides both; a test says it for the service. */
+vi.mock("../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (importOriginal) => ({
+  ...await importOriginal<typeof nodePolicy>(), checksAgentRuntimes: vi.fn(), installsAgentRuntimesByDefault: vi.fn(),
+}));
 
 const harness = (
   initial: Record<string, string> = {}, gateTimes: { api?: Date | null; web?: Date | null } = {}, installsByDefault = false,
 ) => {
+  vi.mocked(nodePolicy.checksAgentRuntimes).mockReturnValue(true);
+  vi.mocked(nodePolicy.installsAgentRuntimesByDefault).mockReturnValue(installsByDefault);
   const values = new Map(Object.entries(initial));
   const publish = vi.fn();
   const updateSetting = vi.fn((key: string, value: string): [boolean, string] => { values.set(key, value); return [true, ""]; });
@@ -14,8 +22,6 @@ const harness = (
     settings: { getSettingValue: (key) => values.get(key) ?? null, updateSetting },
     gate: () => ({ blockedUntil: (family) => gateTimes[family] ?? null }),
     publish,
-    checksAgentRuntimes: () => true,
-    installsAgentRuntimesByDefault: () => installsByDefault,
   });
   return { service, values, publish, updateSetting };
 };
@@ -97,7 +103,7 @@ describe("UpdateAutomationSettingsService (REQ-010..016)", () => {
     const publish = vi.fn();
     const service = new UpdateAutomationSettingsService({
       settings: { getSettingValue: () => null, updateSetting: () => [false, "Settings file is read-only."] },
-      gate: () => ({ blockedUntil: () => null }), publish, checksAgentRuntimes: () => false,
+      gate: () => ({ blockedUntil: () => null }), publish,
     });
     expect(() => service.setAutomatic("AGENT_PACKAGE", true)).toThrow("Settings file is read-only.");
     expect(publish).not.toHaveBeenCalled();

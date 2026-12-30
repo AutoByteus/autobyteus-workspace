@@ -1,0 +1,6 @@
+# IMP-06 | 376637b09b | 2026-12-29T21:58:29Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# node <tools>/emit-cmp.cjs 6c0a177c9f HEAD <the 24 changed source files>, then diff against SD-02 section 7
+files compared: 24; identical: 2
+emitted-JS diff equals SD-02 section 7
+# The full per-file diff is not repeated: it equals evidence/SD-02-measure.log section 7 (blank lines aside).
+# exit 0

@@ -1,9 +1,6 @@
 import path from "node:path";
 import { BUILT_IN_APPLICATION_PACKAGE_ID } from "../../application-bundles/providers/file-application-bundle-provider.js";
-import type {
-  ApplicationPackageRegistryDiagnostic,
-  ApplicationPackageRegistryEntry,
-} from "../domain/application-package-registry-snapshot.js";
+import type { ApplicationPackageRegistryEntry } from "../domain/application-package-registry-snapshot.js";
 import type {
   ApplicationPackageDebugDetails,
   ApplicationPackageListItem,
@@ -13,9 +10,6 @@ import type {
 } from "../types.js";
 import { buildApplicationPackageSummary, buildLocalApplicationPackageId } from "../utils/application-package-root-summary.js";
 
-export const LOCAL_PATH_SOURCE_KIND = "LOCAL_PATH";
-export const LISTING_SOURCE_KIND = "LISTING";
-export const FILE_SOURCE_KIND = "FILE";
 const PLATFORM_SOURCE_SUMMARY = "Managed by AutoByteus";
 
 const getLocalPackageDisplayName = (rootPath: string): string => {
@@ -40,14 +34,14 @@ export const mapBuiltInPackageEntry = (
 });
 
 /** A folder on the node used in place; with no record (a configured root nobody registered) its package ID comes from its path. */
-export const mapLocalPackageEntry = (
+const mapLocalPackageEntry = (
   packageRootPath: string,
-  record?: ApplicationPackageRecord | null,
+  record: ApplicationPackageRecord | undefined,
 ): ApplicationPackageRegistryEntry => ({
   packageId: record?.packageId ?? buildLocalApplicationPackageId(packageRootPath),
   displayName: getLocalPackageDisplayName(packageRootPath),
   packageRootPath,
-  sourceKind: LOCAL_PATH_SOURCE_KIND,
+  sourceKind: "LOCAL_PATH",
   source: packageRootPath,
   ...buildApplicationPackageSummary(packageRootPath),
   isPlatformOwned: false,
@@ -57,13 +51,13 @@ export const mapLocalPackageEntry = (
 });
 
 /** AutoByteus owns the root of a listing or file package and deletes it when the package is removed. */
-export const mapListingPackageEntry = (
+const mapListingPackageEntry = (
   record: ListingPackageRecord,
 ): ApplicationPackageRegistryEntry => ({
   packageId: record.packageId,
   displayName: record.name,
   packageRootPath: record.rootPath,
-  sourceKind: LISTING_SOURCE_KIND,
+  sourceKind: "LISTING",
   source: record.listingId,
   ...buildApplicationPackageSummary(record.rootPath),
   isPlatformOwned: false,
@@ -72,13 +66,13 @@ export const mapListingPackageEntry = (
   bundledSourceRootPath: null,
 });
 
-export const mapFilePackageEntry = (
+const mapFilePackageEntry = (
   record: FilePackageRecord,
 ): ApplicationPackageRegistryEntry => ({
   packageId: record.packageId,
   displayName: path.basename(record.rootPath),
   packageRootPath: record.rootPath,
-  sourceKind: FILE_SOURCE_KIND,
+  sourceKind: "FILE",
   source: record.fileName,
   ...buildApplicationPackageSummary(record.rootPath),
   isPlatformOwned: false,
@@ -93,9 +87,9 @@ export const mapPackageRecordEntry = (
   record: ApplicationPackageRecord | undefined,
 ): ApplicationPackageRegistryEntry => {
   switch (record?.sourceKind) {
-    case LISTING_SOURCE_KIND:
+    case "LISTING":
       return mapListingPackageEntry(record);
-    case FILE_SOURCE_KIND:
+    case "FILE":
       return mapFilePackageEntry(record);
     default:
       return mapLocalPackageEntry(packageRootPath, record);
@@ -122,7 +116,7 @@ export const toListItem = (
   displayName: record.displayName,
   sourceKind: record.sourceKind,
   sourceSummary: buildSourceSummary(record),
-  fileName: record.sourceKind === FILE_SOURCE_KIND ? record.source : null,
+  fileName: record.sourceKind === "FILE" ? record.source : null,
   applicationCount: record.applicationCount,
   isPlatformOwned: record.isPlatformOwned,
   isRemovable: record.isRemovable,
@@ -142,17 +136,4 @@ export const toDebugDetails = (
   isRemovable: record.isRemovable,
   managedInstallPath: record.managedInstallPath,
   bundledSourceRootPath: record.bundledSourceRootPath,
-});
-
-export const createDiagnostic = (
-  record: ApplicationPackageRegistryEntry,
-  message: string,
-  discoveredAt = new Date().toISOString(),
-): ApplicationPackageRegistryDiagnostic => ({
-  packageId: record.packageId,
-  displayName: record.displayName,
-  packageRootPath: record.packageRootPath,
-  sourceKind: record.sourceKind,
-  message,
-  discoveredAt,
 });

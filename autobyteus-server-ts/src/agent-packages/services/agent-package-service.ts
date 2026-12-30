@@ -39,7 +39,6 @@ import { PackageEditCapture } from "./package-edit-capture.js";
 import { PersonalSettingsService } from "../../personal-settings/services/personal-settings-service.js";
 
 type ReloadAgentPackageDefinitionsFn = () => Promise<void>;
-type PackageFolderWatchStatusFn = (rootPath: string) => PackageFolderWatchStatus | null;
 
 /** The skill-name check each import path runs before it commits (REQ-023). */
 type SkillNameGuard = Pick<SkillService, "assertNoIncomingSkillNameConflicts">;
@@ -50,17 +49,9 @@ const GITHUB_SOURCE_KIND = "GITHUB_REPOSITORY";
 export class AgentPackageService {
   private static instance: AgentPackageService | null = null;
 
-  static getInstance(
-    dependencies?: ConstructorParameters<typeof AgentPackageService>[0],
-  ): AgentPackageService {
-    if (!AgentPackageService.instance) {
-      AgentPackageService.instance = new AgentPackageService(dependencies);
-    }
+  static getInstance(): AgentPackageService {
+    AgentPackageService.instance ??= new AgentPackageService();
     return AgentPackageService.instance;
-  }
-
-  static resetInstance(): void {
-    AgentPackageService.instance = null;
   }
 
   private readonly rootSettingsStore: AgentPackageRootSettingsStore;
@@ -69,7 +60,6 @@ export class AgentPackageService {
   private readonly githubUpdates: GitHubAgentPackageUpdates;
   /** One full reload of every registered agent package; it also re-syncs folder watching and notifies connected clients. */
   private readonly reloadAgentPackageDefinitions: ReloadAgentPackageDefinitionsFn;
-  private readonly packageFolderWatchStatus: PackageFolderWatchStatusFn;
   private readonly skillNames: SkillNameGuard;
   /** Per-package chains: a check, an update and a removal of one package never interleave. */
   private readonly operations = new Map<string, Promise<unknown>>();
@@ -81,7 +71,6 @@ export class AgentPackageService {
     installer?: GitHubAgentPackageInstaller;
     githubClient?: Pick<GitHubRepositoryClient, "fetchDefaultBranchHead" | "fetchRepositoryRevisionMetadata" | "downloadArchive">;
     reloadAgentPackageDefinitions?: ReloadAgentPackageDefinitionsFn;
-    packageFolderWatchStatus?: PackageFolderWatchStatusFn;
     skillNames?: SkillNameGuard;
     packageEditCapture?: Pick<PackageEditCapture, "captureAndBackUp">;
   } = {}) {
@@ -96,9 +85,6 @@ export class AgentPackageService {
     this.reloadAgentPackageDefinitions =
       dependencies.reloadAgentPackageDefinitions ??
       (() => AgentDefinitionService.getInstance().reloadAgentPackageDefinitions());
-    this.packageFolderWatchStatus =
-      dependencies.packageFolderWatchStatus ??
-      ((rootPath) => AgentPackageFolderWatcher.getProcessInstance()?.getPackageFolderWatchStatus(rootPath) ?? null);
     this.skillNames = dependencies.skillNames ?? SkillService.getInstance();
     this.githubUpdates = new GitHubAgentPackageUpdates({
       registryStore: this.registryStore,
@@ -336,13 +322,11 @@ export class AgentPackageService {
         managedInstallPath: installedPackage.managedInstallPath,
         sourceMetadata: githubSourceMetadata(
           buildGitHubSourceMetadata({
-            defaultBranch: installedPackage.defaultBranch ?? null,
-            installedRevision: installedPackage.installedRevision ?? null,
-            latestRevision: installedPackage.installedRevision ?? null,
-            latestCheckedAt: installedPackage.installedRevision
-              ? new Date().toISOString()
-              : null,
-            updateStatus: installedPackage.installedRevision ? "UP_TO_DATE" : "UNKNOWN",
+            defaultBranch: installedPackage.defaultBranch,
+            installedRevision: installedPackage.installedRevision,
+            latestRevision: installedPackage.installedRevision,
+            latestCheckedAt: new Date().toISOString(),
+            updateStatus: "UP_TO_DATE",
           }),
         ),
       });
@@ -377,6 +361,10 @@ export class AgentPackageService {
       throw new Error(`Agent package not found: ${normalizedPackageId}`);
     }
     return targetPackage;
+  }
+
+  private packageFolderWatchStatus(rootPath: string): PackageFolderWatchStatus | null {
+    return AgentPackageFolderWatcher.getProcessInstance()?.getPackageFolderWatchStatus(rootPath) ?? null;
   }
 
   private sortPackageEntries(packages: AgentPackage[]): AgentPackage[] {

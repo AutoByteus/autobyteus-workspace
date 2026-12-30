@@ -6,7 +6,7 @@ import {
   createApplicationClient,
   createApplicationBackendMountTransport,
 } from '../dist/index.js';
-import { AgentChatModel, historyToItems, defaultErrorDescription } from '../dist/agent-chat/agent-chat-model.js';
+import { AgentChatModel, historyToItems } from '../dist/agent-chat/agent-chat-model.js';
 import { AGENT_CHAT_STYLES } from '../dist/agent-chat/agent-chat-styles.js';
 
 const response = (status, body) => ({ ok: status < 300, status, json: async () => body, text: async () => JSON.stringify(body), headers: { get: () => 'application/json' } });
@@ -65,38 +65,37 @@ test('a refusal keeps its code and the node reason; an answer outside the contra
     (error) => error instanceof ApplicationAgentConversationError && error.code === null);
 });
 
-const presenters = {
-  describeStep: ({ toolName, arguments: args }) => (args?.query ? `Searching “${args.query}”` : toolName),
-  presentUserMessage: ({ text, isFirst }) => (isFirst ? text.replace("The user's request: ", '') : text),
-  describeError: defaultErrorDescription,
-};
+const presentUserMessage = ({ text, isFirst }) => isFirst ? text.replace("The user's request: ", '') : text;
 
 test('history becomes chat items: the first message presented, one folded activity per turn, a failed turn with Try again', () => {
-  const items = historyToItems(PAGE.entries, presenters, true);
+  const items = historyToItems(PAGE.entries, presentUserMessage, true);
   assert.deepEqual(items.map((item) => item.kind), ['user', 'activity', 'agent', 'error']);
   assert.equal(items[0].text, 'cal.com');
   assert.deepEqual(items[1].steps, [
-    { id: 'c1', label: 'Searching “q”', state: 'done' },
-    { id: 'c2', label: 'submit_leads', state: 'failed' },
+    { id: 'c1', toolName: 'search_tavily', arguments: { query: 'q' }, state: 'done' },
+    { id: 'c2', toolName: 'submit_leads', arguments: null, state: 'failed' },
   ]);
-  assert.deepEqual([items[3].title, items[3].reason, items[3].retry], ["The agent couldn't finish", "Codex isn't signed in.", 'cal.com']);
-  assert.equal(historyToItems(PAGE.entries, presenters, false)[0].text, "The user's request: cal.com");
+  assert.deepEqual(items[3].error, { reason: { sent: "Codex isn't signed in." }, during: 'turn' });
+  assert.equal(items[3].retry, 'cal.com');
+  assert.equal(historyToItems(PAGE.entries, presentUserMessage, false)[0].text, "The user's request: cal.com");
 });
 
 test('a live turn streams, shows steps, and the settle replaces it with the stored turn, keeping notes and later turns', () => {
-  const model = new AgentChatModel(presenters);
+  const model = new AgentChatModel(presentUserMessage);
   model.settle(PAGE.entries.slice(0, 4), true, 0);
   const pending = model.addPendingMessage('Find 5 more');
   assert.equal(pending.queued, false);
   model.apply({ type: 'TURN_STARTED' });
   assert.equal(model.working, true);
   model.apply({ type: 'TOOL_STARTED', invocationId: 'c9', toolName: 'search_tavily', arguments: { query: 'more' } });
-  assert.equal(model.currentStep(), 'Searching “more”');
+  assert.deepEqual(model.currentStep(), {
+    id: 'c9', toolName: 'search_tavily', arguments: { query: 'more' }, state: 'running',
+  });
   model.apply({ type: 'TOOL_FINISHED', invocationId: 'c9', toolName: 'search_tavily', outcome: 'SUCCEEDED', error: null });
   model.addLocal({ kind: 'note', text: '2 new leads added', action: null });
   model.apply({ type: 'TEXT_DELTA', delta: 'Added ' });
   model.apply({ type: 'TEXT_DELTA', delta: 'two.' });
-  assert.equal(model.currentStep(), 'Writing…');
+  assert.equal(model.currentStep(), 'writing');
   assert.equal(model.apply({ type: 'TURN_COMPLETED' }), 'turn_ended');
   assert.equal(model.working, false);
   const stored = [
@@ -111,7 +110,7 @@ test('a live turn streams, shows steps, and the settle replaces it with the stor
 });
 
 test('a note that arrives while the reply streams does not cut the reply in two', () => {
-  const model = new AgentChatModel(presenters);
+  const model = new AgentChatModel(presentUserMessage);
   model.apply({ type: 'TURN_STARTED' });
   model.apply({ type: 'TEXT_DELTA', delta: 'I added ' });
   model.addLocal({ kind: 'note', text: '2 new leads added', action: null });
@@ -121,7 +120,7 @@ test('a note that arrives while the reply streams does not cut the reply in two'
 });
 
 test('a message sent while the agent works waits, and a stop ends running steps with the Stopped line', () => {
-  const model = new AgentChatModel(presenters);
+  const model = new AgentChatModel(presentUserMessage);
   model.apply({ type: 'TURN_STARTED' });
   model.apply({ type: 'TOOL_STARTED', invocationId: 'c1', toolName: 'rank_leads', arguments: null });
   const queued = model.addPendingMessage('newest first');
@@ -134,7 +133,7 @@ test('a message sent while the agent works waits, and a stop ends running steps 
 });
 
 test('a live error is the turn\'s end and shows in the turn until the stored TURN_FAILURE replaces it', () => {
-  const model = new AgentChatModel(presenters);
+  const model = new AgentChatModel(presentUserMessage);
   model.addPendingMessage('go on');
   model.apply({ type: 'TURN_STARTED' });
   model.apply({ type: 'TOOL_STARTED', invocationId: 'i1', toolName: 'search_web', arguments: null });

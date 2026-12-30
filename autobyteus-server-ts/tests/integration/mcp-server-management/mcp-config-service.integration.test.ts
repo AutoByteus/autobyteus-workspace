@@ -10,6 +10,7 @@ import { defaultToolRegistry } from "autobyteus-ts/tools/registry/tool-registry.
 import { McpServerPersistenceProvider } from "../../../src/mcp-server-management/providers/persistence-provider.js";
 import { McpConfigService } from "../../../src/mcp-server-management/services/mcp-config-service.js";
 import type { StdioMcpServerDraft } from "../../../src/mcp-server-management/domain/mcp-server-draft.js";
+import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
 
 /** A stdio server draft with plain values only. */
 const stdioDraft = (serverId: string, args: string[], toolNamePrefix: string | null, env: Record<string, string> = {}): StdioMcpServerDraft => ({
@@ -50,7 +51,7 @@ const getGoogleSlidesEnv = () => {
 };
 
 const resetSingletons = () => {
-  McpConfigService.resetInstance();
+  forgetProcessInstance(McpConfigService);
   (CoreMcpConfigService as any).instance = undefined;
   (McpToolRegistrar as any).instance = undefined;
   (McpServerInstanceManager as any).instance = undefined;

@@ -1,0 +1,163 @@
+IMP-sdk | commit d7942f15f9 | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+uptime; cd autobyteus-application-frontend-sdk; export PATH="$PWD/node_modules/.bin:$PATH"; eval "$(node -p "require('./package.json').scripts.test.replace('node --test ', 'node --test --test-concurrency=2 ')")"
+19:46  up 4 days,  1:30, 8 users, load averages: 38.51 33.37 30.78
+Scope: 2 of 14 workspace projects
+../autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+../autobyteus-application-sdk-contracts build: Done
+. build$ tsc -p tsconfig.build.json
+. build: Done
+TAP version 13
+ok 1 - a custom send whose attach is refused (ESTABLISHMENT_FAILED) settles from the stored turn failure
+ok 2 - a connection that closes after READY with TRANSPORT_FAILED settles from the stored page
+ok 3 - the default send: a refused attach is still the send's error, with the message back in the box
+ok 4 - the icon-only launcher shows working, then an unseen reply until opened
+ok 5 - a custom launcher label names the button without visible text, and a long hint cannot wrap
+ok 6 - old node and custom send without a continue handler retain Try again; neither bypasses the app
+ok 7 - app-owned continue gets the suggested model and new level; switch refusal keeps the picker and choice
+ok 8 - the default switch reopens and connects before continuing; the stored notices replace the actions
+ok 9 - a live failure settles to an ordinary error; no alternative keeps Continue available; stale claim closes actions
+ok 10 - empty conversation hides model; header switches Thinking only and preserves other config, sending nothing
+ok 11 - after a pick on a conversation that has not ended the chat connects again and shows what comes live
+ok 12 - after a pick on a node that ends the run the page reads ended and the chat does not connect
+ok 13 - after a Continue that is refused behind a switch the chat connects again
+ok 14 - each conversation keeps its own unsent text; a sent message leaves none
+ok 15 - text written while no conversation is shown goes to the next one, unless that one has its own
+ok 16 - showing another conversation cancels the dictation, and its words reach neither box
+ok 17 - setting the same conversation again keeps the box and the dictation
+ok 18 - a dictation begun before any conversation goes on into the first one, with the box's text
+ok 19 - a dictation begun with no conversation is cancelled when the next one shown has its own text
+ok 20 - setTexts changes only named texts, resets defaults and leaves the box and subtitle alone
+ok 21 - setTexts asks the current conversation again for step and error words, not stored user messages
+ok 22 - the client language supplies even the closed launcher; an override replaces its subscription
+ok 23 - phone sizes, earlier page, notices, steps, ongoing work, queued text, stop and new reply redraw in place
+ok 24 - dates and reset times follow the shown language, preserving English regional time and open picker choices
+ok 25 - failed turns without reset times or without usage limits; empty model list
+ok 26 - failed turn: ALREADY_CONTINUED
+ok 27 - failed turn: NOT_CONTINUABLE
+ok 28 - failed turn: NOT_ACCEPTED
+ok 29 - failed turn: ALREADY_SWITCHED
+ok 30 - failed turn: WORKING
+ok 31 - failed turn: REFUSED
+ok 32 - failed turn: SWITCHED
+ok 33 - a failed fetch is localized at load, in the picker and at switch, send and stop
+ok 34 - send refusal: missing endpoint
+ok 35 - send refusal: transport
+ok 36 - send refusal: protocol
+ok 37 - send refusal: too large
+ok 38 - send refusal: node rejection
+ok 39 - even an identical message and code are not a mark on an application error
+ok 40 - without a voice service there is no microphone
+ok 41 - the panel asks at mount and at each opening, and shows the button only while dictation is available
+ok 42 - while another dictation runs in the window the button is off, and a click does nothing
+ok 43 - one dictation: starting, recording with its time, transcribing with the slow note, then the words in the box, unsent
+ok 44 - a dictation that ends without words leaves the box as it was, and the next one works
+ok 45 - the button stays while the panel owns a dictation, even when availability turns false
+ok 46 - words and phases of a dictation the panel does not hold are dropped
+ok 47 - closing the chat cancels the dictation, and its late words go nowhere
+ok 48 - disposing the panel cancels the dictation, and its late words go nowhere
+ok 49 - a phone's sheet reduced to its bar cancels the dictation
+ok 50 - dictated words join a draft as in AutoByteus's own box
+ok 51 - a language switch redraws each dictation phase without restarting or sending it
+ok 52 - readConversation, reopen and interrupt use the page routes beside the page base (autobyteus-789)
+ok 53 - a refusal keeps its code and the node reason; an answer outside the contract is refused
+ok 54 - history becomes chat items: the first message presented, one folded activity per turn, a failed turn with Try again
+ok 55 - a live turn streams, shows steps, and the settle replaces it with the stored turn, keeping notes and later turns
+ok 56 - a note that arrives while the reply streams does not cut the reply in two
+ok 57 - a message sent while the agent works waits, and a stop ends running steps with the Stopped line
+ok 58 - a live error is the turn's end and shows in the turn until the stored TURN_FAILURE replaces it
+ok 59 - the panel brings its own neutral stylesheet with the --agent-chat-* properties
+ok 60 - tool events pass the stream validator only in their exact contract shape
+ok 61 - switching pages, option reads and mutations use the addressed member and validate their answers
+ok 62 - the page base URLs come from the transport bases in Studio and on a standalone host (C3)
+ok 63 - computers.list asks the page route and returns the computers
+ok 64 - a standalone host answers COMPUTERS_NEED_STUDIO
+ok 65 - an older AutoByteus, a network failure, a refusal or a body out of contract is COMPUTERS_UNAVAILABLE
+ok 66 - a transport without computers gives COMPUTERS_UNAVAILABLE and no desktop URL
+ok 67 - the client gives the computer-screen entry its desktop stream URL
+ok 68 - application client exposes the exact capability groups and notification sibling
+ok 69 - canonical WebSocket URL composition appends ordered business query values
+ok 70 - standard agent connection derives the fixed target URL, opens on exact READY, and correlates input
+ok 71 - standard establishment failure settles ready, error, and close once
+ok 72 - standard connection accepts exact events and rejects malformed nested payloads
+ok 73 - standard connection rejects removed event shapes, nullable producers, and extra fields
+ok 74 - standard connection rejects unsupported frames and unserializable or oversized input safely
+ok 75 - custom backend WebSocket hides readiness
+ok 76 - a new-tab link and a plain link to an outside address become one request each, and the page stays
+ok 77 - links within the app, download links, other schemes and links an app handles itself are left alone
+ok 78 - a middle click, a link in a shadow root and an SVG link are routed too
+ok 79 - openExternalLink asks AutoByteus for web addresses only; the packaged desktop host is reached with "*"
+ok 80 - dispose stops routing clicks
+ok 81 - a standalone page keeps its own link clicks; openExternalLink opens a new tab without opener
+ok 82 - the first screen uses the desktop language; each listener can stop and disposing startup stops all
+ok 83 - only well-formed messages from the parent host for this application and launch count
+ok 84 - a host that sends no language does not delay startup: the page gets the browser tag
+ok 85 - standalone uses the browser language at launch and has no switch notifications
+ok 86 - the required extensions route lives under the page base in Studio and on a standalone host
+ok 87 - requiredExtensions.list asks the page route and returns the extensions in order
+ok 88 - an application that declares none gets an empty list
+ok 89 - a network failure, a refusal or a body out of contract rejects, never an empty list
+ok 90 - a client over a transport without the call rejects the same way
+ok 91 - startup coordinator acquires one runtime bootstrap and hands off once
+ok 92 - startup coordinator hands the provider's openExternalLink to the app and disposes its links with the startup (autobyteus-749)
+ok 93 - startup puts the provider's voice service beside the client before onBootstrapped, and disposes it once (autobyteus-39 app chat voice)
+ok 94 - startup puts the provider's viewer line beside the client before onBootstrapped, and disposes it once; a standalone page has none (autobyteus-986)
+ok 95 - a standalone page has no voice service (autobyteus-39 app chat voice)
+ok 96 - startup coordinator contains business mount failures
+ok 97 - startup disposal aborts provider work and is idempotent
+ok 98 - standalone bootstrap normalization resolves visible same-origin HTTP and WebSocket URLs
+ok 99 - startup draws in the browser language first and the host language through failure, before disposal
+ok 100 - the browser language holds when the provider fails, and a standalone page can start in Chinese
+ok 101 - each request goes to the parent window as the voice-input event, to the host's origin only
+ok 102 - the packaged desktop app (a file: host) is reached with "*" and believed from a "null" origin
+ok 103 - only the parent window's well-formed updates for this launch reach the listeners
+ok 104 - dispose stops listening
+ok 105 - the voice service is found by the very client it was offered to
+ok 106 - the screen opens one stream in its mode, scaled to the element
+ok 107 - the stream close codes give the end reasons
+ok 108 - the screen ends once, and an unsubscribed listener is not called
+ok 109 - no stream URL ends the screen with connection-failed after it is returned
+ok 110 - the page's own close does not call onEnded
+ok 111 - a mode switch reopens once the old stream closed, without ending the screen
+ok 112 - a mode switch reopens after its wait when the old stream does not close
+ok 113 - closing during a mode switch opens nothing
+ok 114 - a second switch during the wait opens only the last mode
+ok 115 - a mode listener hears each change once, at once, and none for the same mode or after close (autobyteus-986)
+ok 116 - a picture listener hears the arrival and each new stream, only of the current one (autobyteus-995)
+ok 117 - focus() gives the current picture the keyboard without scrolling the page (autobyteus-995)
+ok 118 - the layer over the picture reports a tap and goes when it is removed
+ok 119 - the document hears touches while the layer is shown, so an iPhone does not take the next tap for a hover
+ok 120 - it asks at once whether the host has a viewer, to the host's origin only, and is not available until told
+ok 121 - each view has its own id; its end calls its own listener once, and closing it again asks nothing
+ok 122 - only the parent window's well-formed updates for this launch are believed
+ok 123 - a client has a viewer line only when one was offered to it
+ok 124 - Take over hands the computer to the viewer: the picture closes first, and the page is told the mode
+ok 125 - a tap on the picture opens the viewer in View only, and its end changes no mode
+ok 126 - setMode("view") asks the viewer to close; the picture is back when it has
+ok 127 - a host without a viewer keeps the picture in the page, in both modes and with no layer
+ok 128 - a hidden page closes its picture without ending the screen, and opens it in View only when visible
+ok 129 - a viewer that closes while the page is hidden leaves the picture for the next visible moment
+ok 130 - a picture that ends by itself ends the screen once and releases what was put into the page
+ok 131 - the page's own close ends quietly, in the page and in the viewer
+ok 132 - a viewer that the host has only just announced is used from the next opening or setMode
+ok 133 - the current picture's arrival and keyboard are passed on, starting over with each new picture (autobyteus-995)
+ok 134 - openHostViewer() opens the viewer in View only when the host has one, and says whether it did (autobyteus-995)
+ok 135 - a computer that was shown and is refused was removed: the picture came into the page (autobyteus-996)
+ok 136 - a computer that was shown and is refused was removed: the picture came, the page was hidden and visible again (autobyteus-996)
+ok 137 - a computer that was shown and is refused was removed: Take over before the picture came (autobyteus-996)
+ok 138 - a computer that was shown and is refused was removed: a tap on the picture before it came (autobyteus-996)
+ok 139 - a computer that was shown and is refused was removed: Maximize before the picture came (autobyteus-996)
+ok 140 - a computer that was shown and is refused was removed: a page that opens it in control on a phone (autobyteus-996)
+ok 141 - a computer that was shown and is refused was removed: the host's viewer closed while the page was hidden (autobyteus-996)
+ok 142 - a computer never shown stays not-available: refused at once, or after the page was hidden (autobyteus-996)
+ok 143 - after it was shown, the other reasons keep their own words (autobyteus-996)
+ok 144 - only Simplified Chinese and unqualified Chinese tags select Chinese
+ok 145 - without a host the browser decides; a date only keeps a matching regional preference
+# tests 145
+# suites 0
+# pass 145
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 694.166042
+Exit: 0

@@ -14,17 +14,6 @@ export type ApplicationPackageRegistryEntry = {
   bundledSourceRootPath: string | null;
 };
 
-export type ApplicationPackageRegistryDiagnostic = {
-  packageId: string;
-  displayName: string;
-  packageRootPath: string;
-  sourceKind: ApplicationPackageSourceKind;
-  message: string;
-  discoveredAt: string;
-};
-
 export type ApplicationPackageRegistrySnapshot = {
   packages: ApplicationPackageRegistryEntry[];
-  diagnostics: ApplicationPackageRegistryDiagnostic[];
-  refreshedAt: string;
 };

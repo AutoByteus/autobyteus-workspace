@@ -22,31 +22,26 @@ describe("AgentPackageRegistryStore", () => {
       getAppDataDir: () => registryRoot,
     });
 
-    const localRecord = await store.upsertLinkedLocalPackageRecord("/tmp/local-agent-package");
-    expect(localRecord.packageId).toContain("local:");
-    expect(localRecord.sourceMetadata).toBeNull();
-
-    const githubRecord = await store.upsertManagedGitHubPackageRecord({
+    const github = {
+      defaultBranch: "main", installedRevision: "sha-1", latestRevision: "sha-1",
+      latestCheckedAt: "2026-05-21T00:00:00.000Z", updateStatus: "UP_TO_DATE" as const, lastError: null,
+    };
+    await store.upsertLinkedLocalPackageRecord("/tmp/local-agent-package");
+    await store.upsertManagedGitHubPackageRecord({
       normalizedSource: "autobyteus/autobyteus-agents",
       source: "https://github.com/AutoByteus/autobyteus-agents",
       rootPath: "/tmp/managed/agent-package",
       managedInstallPath: "/tmp/managed/agent-package",
-    });
-    expect(githubRecord.sourceMetadata?.github).toMatchObject({
-      installedRevision: null,
-      latestRevision: null,
-      updateStatus: "UNKNOWN",
-    });
-
-    expect(
-      await store.findGitHubPackageBySource("autobyteus/autobyteus-agents"),
-    ).toMatchObject({
-      packageId: githubRecord.packageId,
-      sourceKind: "GITHUB_REPOSITORY",
+      sourceMetadata: { github },
     });
 
     const rows = await store.listPackageRecords();
     expect(rows).toHaveLength(2);
+    const localRecord = rows.find((row) => row.sourceKind === "LOCAL_PATH")!;
+    expect(localRecord.packageId).toContain("local:");
+    expect(localRecord.sourceMetadata).toBeNull();
+    const githubRecord = (await store.findGitHubPackageBySource("autobyteus/autobyteus-agents"))!;
+    expect(githubRecord).toMatchObject({ sourceKind: "GITHUB_REPOSITORY", sourceMetadata: { github } });
 
     await store.removePackageRecord(githubRecord.packageId);
     expect(await store.findPackageById(githubRecord.packageId)).toBeNull();

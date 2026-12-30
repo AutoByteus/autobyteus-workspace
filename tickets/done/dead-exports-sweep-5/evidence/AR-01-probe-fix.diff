@@ -1,0 +1,107 @@
+diff --git a/autobyteus-server-ts/src/agent-packages/services/agent-package-service.ts b/autobyteus-server-ts/src/agent-packages/services/agent-package-service.ts
+index 502df0f498..aec8c4220c 100644
+--- a/autobyteus-server-ts/src/agent-packages/services/agent-package-service.ts
++++ b/autobyteus-server-ts/src/agent-packages/services/agent-package-service.ts
+@@ -39,7 +39,6 @@ import { PackageEditCapture } from "./package-edit-capture.js";
+ import { PersonalSettingsService } from "../../personal-settings/services/personal-settings-service.js";
+ 
+ type ReloadAgentPackageDefinitionsFn = () => Promise<void>;
+-type PackageFolderWatchStatusFn = (rootPath: string) => PackageFolderWatchStatus | null;
+ 
+ /** The skill-name check each import path runs before it commits (REQ-023). */
+ type SkillNameGuard = Pick<SkillService, "assertNoIncomingSkillNameConflicts">;
+@@ -61,7 +60,6 @@ export class AgentPackageService {
+   private readonly githubUpdates: GitHubAgentPackageUpdates;
+   /** One full reload of every registered agent package; it also re-syncs folder watching and notifies connected clients. */
+   private readonly reloadAgentPackageDefinitions: ReloadAgentPackageDefinitionsFn;
+-  private readonly packageFolderWatchStatus: PackageFolderWatchStatusFn;
+   private readonly skillNames: SkillNameGuard;
+   /** Per-package chains: a check, an update and a removal of one package never interleave. */
+   private readonly operations = new Map<string, Promise<unknown>>();
+@@ -73,7 +71,6 @@ export class AgentPackageService {
+     installer?: GitHubAgentPackageInstaller;
+     githubClient?: Pick<GitHubRepositoryClient, "fetchDefaultBranchHead" | "fetchRepositoryRevisionMetadata" | "downloadArchive">;
+     reloadAgentPackageDefinitions?: ReloadAgentPackageDefinitionsFn;
+-    packageFolderWatchStatus?: PackageFolderWatchStatusFn;
+     skillNames?: SkillNameGuard;
+     packageEditCapture?: Pick<PackageEditCapture, "captureAndBackUp">;
+   } = {}) {
+@@ -88,9 +85,6 @@ export class AgentPackageService {
+     this.reloadAgentPackageDefinitions =
+       dependencies.reloadAgentPackageDefinitions ??
+       (() => AgentDefinitionService.getInstance().reloadAgentPackageDefinitions());
+-    this.packageFolderWatchStatus =
+-      dependencies.packageFolderWatchStatus ??
+-      ((rootPath) => AgentPackageFolderWatcher.getProcessInstance()?.getPackageFolderWatchStatus(rootPath) ?? null);
+     this.skillNames = dependencies.skillNames ?? SkillService.getInstance();
+     this.githubUpdates = new GitHubAgentPackageUpdates({
+       registryStore: this.registryStore,
+@@ -369,6 +363,10 @@ export class AgentPackageService {
+     return targetPackage;
+   }
+ 
++  private packageFolderWatchStatus(rootPath: string): PackageFolderWatchStatus | null {
++    return AgentPackageFolderWatcher.getProcessInstance()?.getPackageFolderWatchStatus(rootPath) ?? null;
++  }
++
+   private sortPackageEntries(packages: AgentPackage[]): AgentPackage[] {
+     return [...packages].sort((left, right) => {
+       if (left.isDefault) {
+diff --git a/autobyteus-server-ts/tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts b/autobyteus-server-ts/tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts
+index 877d427a85..3d50e6eb79 100644
+--- a/autobyteus-server-ts/tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts
+@@ -39,6 +39,7 @@ type PostBehavior = "forwarded" | "failed" | "rejected";
+ const tempDirs: string[] = [];
+ const subsystems: SkillUpdateNotices[] = [];
+ afterEach(async () => {
++  vi.useRealTimers();
+   await Promise.all(subsystems.splice(0).map((subsystem) => subsystem.close()));
+   await Promise.all(tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })));
+ });
+@@ -501,10 +502,8 @@ describe("SkillUpdateNoticeService (integration)", () => {
+ 
+     world.service.runReleased(first.run);
+     expect(openFolders(world)).toEqual([skillDir]);
+-    expect([...world.watches.open]).toEqual([skillDir]);
+     world.service.runReleased(second.run);
+-    expect(openFolders(world)).toEqual([]);
+-    expect([...world.watches.open]).toEqual([]); // its watch is closed: handles released (CR-005)
++    expect(openFolders(world)).toEqual([]); // its watch is closed: handles released (CR-005)
+     expect(world.watches.created).toEqual([skillDir]);
+   });
+ 
+@@ -998,14 +997,30 @@ describe("SkillUpdateNoticeService tracking off the input path (CR-001)", () =>
+     open();
+     const memoryDir = path.join(root, "memory", "run-late-folder");
+     const run = fakeRun("run-late-folder", memoryDir);
++    /** Lets the real file system finish while the clock stands still (`vi.waitFor` would move it). */
++    const until = async (done: () => boolean) => {
++      for (let reads = 0; reads < 2_000 && !done(); reads += 1) await fs.stat(root);
++      expect(done()).toBe(true);
++    };
++    const retryIsSet = () => until(() => vi.getTimerCount() === 1);
++    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+     service.runPublished(run, "new");
+     await tracker.whenTracked("run-late-folder");
+-    await new Promise((resolve) => setTimeout(resolve, 100));
++    // Each attempt finds no folder and sets the next one: after 1, 5, 15 and 60 s, then every 60 s.
++    for (const delayMs of [1_000, 5_000, 15_000, 60_000]) {
++      await retryIsSet();
++      vi.advanceTimersByTime(delayMs - 1);
++      expect(vi.getTimerCount()).toBe(1);
++      vi.advanceTimersByTime(1);
++      expect(vi.getTimerCount()).toBe(0);
++    }
++    await retryIsSet();
+     expect(existsSync(memoryDir)).toBe(false); // never created by the subsystem
+ 
+     await fs.mkdir(memoryDir, { recursive: true }); // the runtime writes its first trace
+-    // The first retry comes 1 s after the write that found no folder.
+-    await vi.waitFor(() => expect(existsSync(path.join(memoryDir, SEEN_SKILL_VERSIONS_FILE_NAME))).toBe(true), { timeout: 3_000 });
++    vi.advanceTimersByTime(60_000);
++    await until(() => existsSync(path.join(memoryDir, SEEN_SKILL_VERSIONS_FILE_NAME)));
++    vi.useRealTimers();
+ 
+     service.runReleased(run);
+     await fs.rm(memoryDir, { recursive: true, force: true }); // the run is deleted

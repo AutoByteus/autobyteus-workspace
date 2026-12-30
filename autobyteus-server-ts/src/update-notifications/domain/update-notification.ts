@@ -1,4 +1,4 @@
-/** The kinds of node update notifications. A new kind adds a source to `UpdateNotificationService`. */
+/** The kinds of node update notifications, in the order an update pass works through them. A new kind adds a source to `UpdateNotificationService`. */
 export const UPDATE_NOTIFICATION_KINDS = ["AGENT_PACKAGE", "SKILL_SOURCE", "AGENT_RUNTIME"] as const;
 export type UpdateNotificationKind = (typeof UPDATE_NOTIFICATION_KINDS)[number];
 
@@ -36,7 +36,7 @@ export type UpdateNotificationRecord = {
   outcomeAt: string | null;
 };
 
-export type UpdateNotificationState = "WAITING" | "HANDLED";
+type UpdateNotificationState = "WAITING" | "HANDLED";
 
 export type UpdateNotificationView = {
   kind: UpdateNotificationKind;

@@ -1,3 +1,4 @@
+import { SDK_FAILURE_MESSAGES, sdkFailure } from "./sdk-failure.js";
 import {
   APPLICATION_AGENT_COMMUNICATION_PROTOCOL,
   ApplicationAgentConnectionError,
@@ -26,6 +27,16 @@ export type ApplicationAgentConnection = {
   onClose: (listener: (close: ApplicationAgentConnectionClose) => void) => () => void;
   close: () => void;
 };
+
+export const failedAgentTransport = (): ApplicationAgentConnectionError =>
+  sdkFailure(new ApplicationAgentConnectionError({
+    code: "TRANSPORT_FAILED", message: SDK_FAILURE_MESSAGES.connection_failed, recoverable: true,
+  }), "connection_failed");
+
+const rejectedInput = (): ApplicationAgentConnectionError =>
+  sdkFailure(new ApplicationAgentConnectionError({
+    code: "INPUT_REJECTED", message: SDK_FAILURE_MESSAGES.input_not_sent, recoverable: true,
+  }), "input_not_sent");
 
 type PendingInput = { resolve: () => void; reject: (error: Error) => void };
 const APPLICATION_AGENT_CLIENT_FRAME_BYTES_LIMIT = 1024 * 1024;
@@ -74,11 +85,7 @@ export const createApplicationAgentConnection = (input: {
     state = "closed";
     input.signal?.removeEventListener("abort", abort);
     for (const release of releases.splice(0)) release();
-    rejectInputs(new ApplicationAgentConnectionError({
-      code: "TRANSPORT_FAILED",
-      message: "The application agent connection transport failed.",
-      recoverable: true,
-    }));
+    rejectInputs(failedAgentTransport());
     dispatch(closes, { reason });
   };
   const fail = (error: ApplicationAgentConnectionError, reason: ApplicationAgentConnectionClose["reason"]): void => {
@@ -90,11 +97,9 @@ export const createApplicationAgentConnection = (input: {
     else dispatch(errors, error);
   };
   const failProtocol = (): void => {
-    fail(new ApplicationAgentConnectionError({
-      code: "PROTOCOL_ERROR",
-      message: "The application agent connection protocol was invalid.",
-      recoverable: false,
-    }), "PROTOCOL_ERROR");
+    fail(sdkFailure(new ApplicationAgentConnectionError({
+      code: "PROTOCOL_ERROR", message: SDK_FAILURE_MESSAGES.connection_invalid, recoverable: false,
+    }), "connection_invalid"), "PROTOCOL_ERROR");
     try { input.transport.close(1002, "Protocol error"); } catch { emitClose("PROTOCOL_ERROR"); }
   };
   const onMessage = (raw: unknown): void => {
@@ -155,11 +160,7 @@ export const createApplicationAgentConnection = (input: {
   };
   const onTransportFailure = (): void => {
     if (state === "closed" || state === "closing") return;
-    fail(new ApplicationAgentConnectionError({
-      code: "TRANSPORT_FAILED",
-      message: "The application agent connection transport failed.",
-      recoverable: true,
-    }), "TRANSPORT_FAILED");
+    fail(failedAgentTransport(), "TRANSPORT_FAILED");
   };
   const abort = (): void => {
     if (state === "closed" || state === "closing") return;
@@ -191,13 +192,7 @@ export const createApplicationAgentConnection = (input: {
     ready,
     sendInput: (agentInput) => {
       if (state !== "open") {
-        return Promise.reject(new ApplicationAgentConnectionError({
-          code: state === "connecting" ? "INPUT_REJECTED" : "TRANSPORT_FAILED",
-          message: state === "connecting"
-            ? "Application agent input was rejected."
-            : "The application agent connection transport failed.",
-          recoverable: true,
-        }));
+        return Promise.reject(state === "connecting" ? rejectedInput() : failedAgentTransport());
       }
       const requestId = nextRequestId();
       return new Promise<void>((resolve, reject) => {
@@ -211,30 +206,18 @@ export const createApplicationAgentConnection = (input: {
           };
           serialized = JSON.stringify(frame);
           if (new TextEncoder().encode(serialized).byteLength > APPLICATION_AGENT_CLIENT_FRAME_BYTES_LIMIT) {
-            reject(new ApplicationAgentConnectionError({
-              code: "INPUT_REJECTED",
-              message: "Application agent input was rejected.",
-              recoverable: true,
-            }));
+            reject(rejectedInput());
             return;
           }
         } catch {
-          reject(new ApplicationAgentConnectionError({
-            code: "INPUT_REJECTED",
-            message: "Application agent input was rejected.",
-            recoverable: true,
-          }));
+          reject(rejectedInput());
           return;
         }
         pendingInputs.set(requestId, { resolve, reject });
         try { input.transport.send(serialized); }
         catch {
           pendingInputs.delete(requestId);
-          reject(new ApplicationAgentConnectionError({
-            code: "TRANSPORT_FAILED",
-            message: "The application agent connection transport failed.",
-            recoverable: true,
-          }));
+          reject(failedAgentTransport());
         }
       });
     },

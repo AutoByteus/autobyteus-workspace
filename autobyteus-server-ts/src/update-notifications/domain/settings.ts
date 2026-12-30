@@ -23,8 +23,8 @@ export const DEFAULT_UPDATE_CHECK_INTERVAL_MINUTES: Readonly<Record<UpdateNotifi
   AGENT_RUNTIME: 60,
 };
 
-export const MIN_UPDATE_CHECK_INTERVAL_MINUTES = 15;
-export const MAX_UPDATE_CHECK_INTERVAL_MINUTES = 1440;
+const MIN_UPDATE_CHECK_INTERVAL_MINUTES = 15;
+const MAX_UPDATE_CHECK_INTERVAL_MINUTES = 1440;
 
 export const isValidUpdateCheckInterval = (minutes: number): boolean =>
   Number.isInteger(minutes) && minutes >= MIN_UPDATE_CHECK_INTERVAL_MINUTES && minutes <= MAX_UPDATE_CHECK_INTERVAL_MINUTES;

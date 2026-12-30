@@ -31,15 +31,7 @@ export class PersonalSettingsStore {
     private readonly logger: Pick<Console, "warn"> = console,
   ) {}
 
-  get filePath(): string {
-    return this.resolveFilePath();
-  }
-
-  /** The valid records by key (`<kind>:<definitionId>`). */
-  records(): ReadonlyMap<string, PersonalSettingRecord> {
-    return this.load().records;
-  }
-
+  /** The valid record of one key (`<kind>:<definitionId>`). */
   get(key: string): PersonalSettingRecord | null {
     return this.load().records.get(key) ?? null;
   }
@@ -47,7 +39,7 @@ export class PersonalSettingsStore {
   /** Sets (a record) or removes (null) the given keys and writes the file once. */
   write(changes: ReadonlyMap<string, PersonalSettingRecord | null>): void {
     const current = this.load();
-    const filePath = this.filePath;
+    const filePath = this.resolveFilePath();
     if (current.unreadable) {
       // The user's data is never deleted: the unreadable file is kept next to the new one.
       fs.copyFileSync(filePath, `${filePath}.unreadable-${compactUtcTime(new Date())}`);
@@ -69,7 +61,7 @@ export class PersonalSettingsStore {
 
   private load(): Loaded {
     if (this.loaded) return this.loaded;
-    const filePath = this.filePath;
+    const filePath = this.resolveFilePath();
     let text: string;
     try {
       text = fs.readFileSync(filePath, "utf8");

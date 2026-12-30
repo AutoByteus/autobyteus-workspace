@@ -15,7 +15,6 @@ export type SkillUpdateNotices = Readonly<{
   /** The input-preface port and the run lifecycle observer for the run manager. */
   service: SkillUpdateNoticeService;
   watcher: SkillFolderWatcher;
-  tracker: RunSkillTracker;
   close(): Promise<void>;
 }>;
 
@@ -38,21 +37,13 @@ export const createSkillUpdateNotices = (input: Readonly<{
   extensionAgentKits: Pick<ExtensionAgentKitSource, "subscribe">;
   /** Defaults to the process skill service, looked up when a run's skills are first resolved. */
   skillService?: Pick<SkillService, "resolveConfiguredSkillsForAgent">;
-  settleQuietMs?: number;
-  settleCapMs?: number;
   createWatch?: SkillFolderWatchFactory;
-  seenVersionsRetryDelaysMs?: readonly number[];
 }>): SkillUpdateNotices => {
   const snapshotter = new SkillFolderSnapshotter();
-  const watcher = new SkillFolderWatcher({
-    settleQuietMs: input.settleQuietMs,
-    settleCapMs: input.settleCapMs,
-    createWatch: input.createWatch,
-  });
+  const watcher = new SkillFolderWatcher({ createWatch: input.createWatch });
   const tracker = new RunSkillTracker({
     snapshotter,
     store: new SeenSkillVersionsStore(),
-    seenVersionsRetryDelaysMs: input.seenVersionsRetryDelaysMs,
     resolution: Object.freeze({
       readDefinition: (run) => input.agentDefinitionService.getAgentDefinitionById(run.config.agentDefinitionId),
       resolveSkills: (run, definition) => (input.skillService ?? SkillService.getInstance())
@@ -75,7 +66,6 @@ export const createSkillUpdateNotices = (input: Readonly<{
   return Object.freeze({
     service,
     watcher,
-    tracker,
     close: () => {
       closing ??= (async () => {
         // No new definition passes and no new folder changes, then the service (no new deliveries; it

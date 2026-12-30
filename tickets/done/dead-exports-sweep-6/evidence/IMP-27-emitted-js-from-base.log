@@ -1,0 +1,106 @@
+# IMP-27 | 4ab3ead70d | 2026-12-30T04:12:59Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) env NODE_PATH=autobyteus-server-ts/node_modules node /home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Asolution-designer/tools/emit-cmp.cjs ca7a0e49a1 HEAD autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts autobyteus-server-ts/src/api/graphql/types/application-packages.ts
+=== autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts
+@@ -3,7 +3,6 @@
+ import { ApplicationPackageError, errorMessage } from "../application-package-error.js";
+ import { buildFileApplicationPackageId, buildListingApplicationPackageId, buildLocalApplicationPackageId, validateApplicationPackageRoot, } from "../utils/application-package-root-summary.js";
+ import { resolveApplicationImportPath } from "./application-import-path.js";
+-import { LOCAL_PATH_SOURCE_KIND } from "./application-package-registry-entry-utils.js";
+ export class ApplicationPackageCommandService {
+     dependencies;
+     busy = new Set();
+@@ -15,9 +14,6 @@
+         if (!source) {
+             throw new Error("Application package import source cannot be empty.");
+         }
+-        if (input.sourceKind !== LOCAL_PATH_SOURCE_KIND) {
+-            throw new Error(`Unsupported application package source kind: ${input.sourceKind}`);
+-        }
+         const found = await resolveApplicationImportPath(source);
+         if (found.kind === "folder") {
+             return this.importFolderPackage(found.path);
+@@ -38,7 +34,6 @@
+                 if (target.isPlatformOwned) {
+                     await this.dependencies.registry.ensureBuiltInMaterialized();
+                 }
+-                return undefined;
+             },
+             rollbackSource: async (_value, cause) => {
+                 throw new Error(`Package '${target.packageId}' source cannot be restored automatically after reload failure: ${cause instanceof Error ? cause.message : String(cause)}`);
+@@ -65,7 +60,6 @@
+                     this.dependencies.registry.removeAdditionalRootPath(target.packageRootPath);
+                 if (existingRecord)
+                     await this.dependencies.registry.removePackageRecord(normalizedPackageId);
+-                return { rootPresent, existingRecord };
+             },
+             finalizeAfterCommit: async () => {
+                 if (target.managedInstallPath && !target.isPlatformOwned) {
+@@ -163,7 +157,6 @@
+                         rootAdded = true;
+                     }
+                     await input.writeRecord();
+-                    return undefined;
+                 },
+                 finalizeAfterCommit: () => installer.finalizeSwap(root),
+                 rollbackSource: async () => {
+@@ -189,14 +182,14 @@
+         }
+         this.busy.add(packageId);
+         try {
+-            return await work();
++            await work();
+         }
+         finally {
+             this.busy.delete(packageId);
+         }
+     }
+     announceDefinitionChanges() {
+-        this.dependencies.definitionChanges?.notifyChanged();
++        this.dependencies.definitionChanges.notifyChanged();
+     }
+     async importFolderPackage(resolvedPath) {
+         validateApplicationPackageRoot(resolvedPath);
+@@ -214,7 +207,6 @@
+             applyBeforeStage: async () => {
+                 this.dependencies.registry.addAdditionalRootPath(resolvedPath);
+                 await this.dependencies.registry.upsertLinkedLocalPackage(resolvedPath);
+-                return undefined;
+             },
+             rollbackSource: async () => {
+                 this.safeRemoveRoot(resolvedPath);
+
+=== autobyteus-server-ts/src/api/graphql/types/application-packages.ts
+@@ -120,7 +120,6 @@
+     };
+     return ApplicationPackage = _classThis;
+ })();
+-export { ApplicationPackage };
+ let ApplicationPackageDetails = (() => {
+     let _classDecorators = [ObjectType()];
+     let _classDescriptor;
+@@ -207,7 +206,6 @@
+     };
+     return ApplicationPackageDetails = _classThis;
+ })();
+-export { ApplicationPackageDetails };
+ let ImportApplicationPackageInput = (() => {
+     let _classDecorators = [InputType()];
+     let _classDescriptor;
+@@ -252,7 +250,6 @@
+     };
+     return ImportApplicationPackageInput = _classThis;
+ })();
+-export { ImportApplicationPackageInput };
+ const mapApplicationPackage = (pkg) => ({
+     packageId: pkg.packageId,
+     displayName: pkg.displayName,
+@@ -277,7 +274,6 @@
+     isRemovable: pkg.isRemovable,
+ });
+ const mapImportInput = (input) => ({
+-    sourceKind: input.sourceKind,
+     source: input.source,
+     acceptUncheckedFile: input.acceptUncheckedFile === true,
+     replace: input.replace === true,
+
+# exit 0

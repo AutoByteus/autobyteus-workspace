@@ -1,0 +1,28 @@
+Architecture review round 1 (2026-12-29), throwaway clone in /private/tmp, removed afterwards.
+Base: origin/personal 4e280e8809 (holds application SDK 0.10.0) + probes/page-language-prototype.diff.txt (applies cleanly).
+
+1. Module graph
+   node scripts/module-cycles/check.mjs --base HEAD~1  -> new reciprocal folder pairs: 0, exit 0
+   TypeScript parser over autobyteus-application-frontend-sdk/src (type imports included):
+   application-language.ts imports only @autobyteus/application-sdk-contracts; imported by the coordinator, the provider
+   type, both providers, the startup types and index.ts; on no file cycle.
+
+2. Page side, built SDK, StudioIframeBootstrapProvider + startApplicationWithDependencies, browser language fr-FR
+   language zh-CN, start, later en                    -> current() zh-CN, onChange en
+   zh-CN, start, en before onBootstrapped ran         -> current() en
+   host says nothing                                  -> current() fr-FR
+   other launch / other origin / other window         -> ignored, current() zh-CN
+   dispose(), then a switch                           -> no call, 0 message listeners left
+
+3. AutoByteus side, real ApplicationIframeHost and localization runtime (vitest)
+   the package's host probe                           -> pass
+   switch and start in the same tick                  -> ["en","bootstrap","zh-CN"]: the page ends in the right language
+   "System" chosen with the same result               -> no message
+
+4. ApplicationIframeHost.spec.ts with the prototype
+   as it is                                           -> 2 fail
+   with `resolvedLocale` in the useLocalization double -> 1 still fails: "posts bootstrap only when instructed" expects
+   one postMessage call, now there are two (language, start message)
+
+5. pnpm typecheck (autobyteus-web) with the prototype -> PASS, production errors 0, test-file errors 84 = baseline, 91 s,
+   no memory abort

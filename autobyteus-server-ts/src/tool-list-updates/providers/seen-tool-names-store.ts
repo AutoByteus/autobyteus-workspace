@@ -6,10 +6,10 @@ export const SEEN_TOOL_NAMES_FILE_NAME = "seen_tool_names.json";
 const RECORD_VERSION = 1;
 
 /** A run as far as its seen tool names record is concerned. */
-export type SeenToolNamesOwner = Readonly<{ runId: string; memoryDir: string | null }>;
+type SeenToolNamesOwner = Readonly<{ runId: string; memoryDir: string | null }>;
 
 /** `written`; `folder_missing` (no memory folder yet, retry later); `aborted` (stopped by `shouldContinue`). */
-export type SeenToolNamesWriteResult = "written" | "folder_missing" | "aborted";
+type SeenToolNamesWriteResult = "written" | "folder_missing" | "aborted";
 
 const logger = { warn: (...args: unknown[]) => console.warn(...args) };
 
@@ -53,7 +53,7 @@ export class SeenToolNamesStore {
   async write(
     owner: SeenToolNamesOwner,
     toolNames: readonly string[],
-    shouldContinue: () => boolean = () => true,
+    shouldContinue: () => boolean,
   ): Promise<SeenToolNamesWriteResult> {
     const sorted = Object.freeze([...new Set(toolNames)].sort());
     if (!owner.memoryDir) {

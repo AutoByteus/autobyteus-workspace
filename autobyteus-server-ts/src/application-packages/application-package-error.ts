@@ -1,5 +1,5 @@
 /** The refusals an application package action reports (design-spec C-4); the transport maps the code to its own status. */
-export type ApplicationPackageErrorCode =
+type ApplicationPackageErrorCode =
   | "APPLICATION_LISTING_NOT_VERIFIED"
   | "APPLICATION_NOT_LISTED"
   | "APPLICATION_NEEDS_NEWER_AUTOBYTEUS"

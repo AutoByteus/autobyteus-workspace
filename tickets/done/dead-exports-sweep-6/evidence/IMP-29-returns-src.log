@@ -1,0 +1,21 @@
+# IMP-29 | 4ab3ead70d | 2026-12-30T04:13:22Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) bash -c node '/home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Aimplementation-engineer/scripts/unused-scan.cjs' autobyteus-server-ts tsconfig.build.json . <scratch>/scan-src40.txt | grep -E '^(return|changed)'
+changed TS files: 40; files read for uses: 855; leads: 143
+return   autobyteus-server-ts/src/api/graphql/types/application-packages.ts:180 generic: argument of reportingRefusals -> service.importApplicationPackage(mapImportInput(input))
+return   autobyteus-server-ts/src/api/graphql/types/application-packages.ts:189 generic: argument of reportingRefusals -> service.reloadApplicationPackage(packageId)
+return   autobyteus-server-ts/src/api/graphql/types/application-packages.ts:198 generic: argument of reportingRefusals -> service.removeApplicationPackage(packageId)
+return   autobyteus-server-ts/src/mcp-server-management/services/mcp-config-service.ts:277 generic: argument of this.withWriteLock -> saved
+return   autobyteus-server-ts/src/mcp-server-management/services/mcp-config-service.ts:308 generic: argument of this.toolChanges.runReplacement -> this.toolRegistrar.registerServer(config)
+return   autobyteus-server-ts/src/mcp-server-management/services/mcp-config-service.ts:349 generic: argument of this.withWriteLock -> success
+return   autobyteus-server-ts/src/mcp-server-management/services/mcp-config-service.ts:385 generic: argument of this.withWriteLock -> { backupPath: null, changes, skipped, configs: [] as BaseMcp
+return   autobyteus-server-ts/src/mcp-server-management/services/mcp-config-service.ts:387 generic: argument of this.withWriteLock -> { backupPath: replacement.backupPath, changes, skipped, conf
+return   autobyteus-server-ts/src/skills/services/skill-source-service.ts:152 generic: argument of this.serialize -> this.duplicate(existing)
+return   autobyteus-server-ts/src/skills/services/skill-source-service.ts:155 generic: argument of this.serialize -> this.duplicate(canonicalExisting)
+return   autobyteus-server-ts/src/skills/services/skill-source-service.ts:167 generic: argument of this.serialize -> this.duplicate(duplicate)
+return   autobyteus-server-ts/src/skills/services/skill-source-service.ts:173 generic: argument of this.serialize -> await this.afterPublication(id, prepared.generation, inspect
+return   autobyteus-server-ts/src/skills/services/skill-source-service.ts:214 generic: argument of this.serialize -> await this.afterPublication(id, current.installed.generation
+return   autobyteus-server-ts/src/skills/services/skill-source-service.ts:226 generic: argument of this.serialize -> await this.afterPublication(id, prepared.generation, inspect
+return   autobyteus-server-ts/src/skills/services/skill-source-service.ts:247 generic: argument of this.serialize -> this.result()
+return   autobyteus-server-ts/src/update-notifications/services/update-automation-settings-service.ts:88 generic: argument of recordOf -> this.intervalMinutes(kind)
+return   autobyteus-server-ts/src/update-notifications/services/update-automation-settings-service.ts:89 generic: argument of recordOf -> this.isAutomatic(kind)
+# exit 0

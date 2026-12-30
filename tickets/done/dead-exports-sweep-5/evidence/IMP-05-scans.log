@@ -1,0 +1,341 @@
+# IMP-05 | 376637b09b | 2026-12-29T21:57:08Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# node <tools>/scan-{dead-members,one-value-args,impossible-conditions,unread-literals,exports}.cjs on the touched source files and every file of the four folders, base 6c0a177c9f
+scanned: 31 source files (the touched ones and every file of the four folders)
+### scan-dead-members
+src/agent-org-definition/services/agent-org-definition-service.ts:27 definitionId | name-level readers in src: 52 | writes:
+src/agent-org-definition/services/agent-org-definition-service.ts:30 definitionPath | name-level readers in src: 11 | writes:
+src/agent-org-definition/services/agent-org-definition-service.ts:31 packageRoot | name-level readers in src: 12 | writes:
+src/agent-org-definition/services/agent-org-definition-service.ts:91 usingLastGood | name-level readers in src: 1 | writes:
+src/agent-org-definition/services/agent-org-definition-service.ts:151 code | name-level readers in src: 354 | writes: src/agent-org-definition/services/agent-org-definition-service.ts:152
+src/agent-packages/types.ts:79 updatedAt | name-level readers in src: 31 | writes: src/agent-packages/stores/agent-package-registry-store.ts:137 src/agent-packages/stores/agent-package-registry-store.ts:167 src/agent-packages/stores/agent-package-registry-store.ts:193 src/agent-packages/stores/agent-package-registry-store.ts:237
+src/agent-team-definition/services/agent-team-definition-service.ts:57 definitionId | name-level readers in src: 52 | writes:
+src/agent-team-definition/services/agent-team-definition-service.ts:60 definitionPath | name-level readers in src: 11 | writes:
+src/agent-team-definition/services/agent-team-definition-service.ts:61 packageRoot | name-level readers in src: 12 | writes:
+src/agent-team-definition/services/agent-team-definition-service.ts:327 code | name-level readers in src: 354 | writes: src/agent-team-definition/services/agent-team-definition-service.ts:328
+src/api/graphql/types/definition-problems.ts:30 code | name-level readers in src: 354 | writes: src/api/graphql/types/definition-problems.ts:39
+src/api/graphql/types/definition-problems.ts:31 reason | name-level readers in src: 158 | writes: src/api/graphql/types/definition-problems.ts:39
+src/api/graphql/types/definition-problems.ts:32 definitionPath | name-level readers in src: 11 | writes: src/api/graphql/types/definition-problems.ts:39
+src/api/graphql/types/definition-problems.ts:33 packageRoot | name-level readers in src: 12 | writes: src/api/graphql/types/definition-problems.ts:39
+src/api/graphql/types/definition-problems.ts:55 kind | name-level readers in src: 469 | writes:
+src/api/graphql/types/definition-problems.ts:56 definitionId | name-level readers in src: 52 | writes:
+src/api/graphql/types/definition-problems.ts:57 name | name-level readers in src: 361 | writes:
+src/api/graphql/types/definition-problems.ts:58 code | name-level readers in src: 354 | writes:
+src/api/graphql/types/definition-problems.ts:59 reason | name-level readers in src: 158 | writes:
+src/api/graphql/types/definition-problems.ts:60 definitionPath | name-level readers in src: 11 | writes:
+src/api/graphql/types/definition-problems.ts:61 packageRoot | name-level readers in src: 12 | writes:
+src/api/graphql/types/definition-problems.ts:62 usingLastGood | name-level readers in src: 1 | writes:
+src/api/graphql/types/definition-problems.ts:79 kind | name-level readers in src: 469 | writes: src/api/graphql/types/definition-problems.ts:92
+src/api/graphql/types/definition-problems.ts:80 definitionId | name-level readers in src: 52 | writes: src/api/graphql/types/definition-problems.ts:93
+src/api/graphql/types/definition-problems.ts:81 code | name-level readers in src: 354 | writes: src/api/graphql/types/definition-problems.ts:94
+src/api/graphql/types/definition-problems.ts:82 reason | name-level readers in src: 158 | writes: src/api/graphql/types/definition-problems.ts:95
+src/api/graphql/types/definition-problems.ts:83 definitionPath | name-level readers in src: 11 | writes: src/api/graphql/types/definition-problems.ts:96
+src/api/graphql/types/definition-problems.ts:84 packageRoot | name-level readers in src: 12 | writes: src/api/graphql/types/definition-problems.ts:97
+src/api/graphql/types/definition-problems.ts:85 usingLastGood | name-level readers in src: 1 | writes: src/api/graphql/types/definition-problems.ts:98
+src/api/graphql/types/definition-problems.ts:86 dependencyChain | name-level readers in src: 1 | writes: src/api/graphql/types/definition-problems.ts:99
+src/api/graphql/types/definition-problems.ts:109 definitionProblems | name-level readers in src: 0 | writes:
+src/collaboration-definition-admission/providers/definition-package-transaction.ts:7 code | name-level readers in src: 354 | writes:
+src/personal-settings/domain/personal-setting-record.ts:19 toolsAdded | name-level readers in src: 2 | writes:
+src/personal-settings/domain/personal-setting-record.ts:20 toolsRemoved | name-level readers in src: 2 | writes:
+src/personal-settings/domain/personal-setting-record.ts:21 skillsAdded | name-level readers in src: 2 | writes:
+src/personal-settings/domain/personal-setting-record.ts:22 skillsRemoved | name-level readers in src: 2 | writes:
+src/personal-settings/domain/personal-setting-record.ts:23 extensionsAdded | name-level readers in src: 2 | writes:
+src/personal-settings/domain/personal-setting-record.ts:24 extensionsRemoved | name-level readers in src: 2 | writes:
+src/personal-settings/domain/personal-setting-record.ts:71 definitionId | name-level readers in src: 52 | writes: src/personal-settings/domain/personal-setting-record.ts:77
+src/personal-settings/services/personal-settings-service.ts:44 toolNames | name-level readers in src: 22 | writes: src/agent-definition/services/agent-definition-edits.ts:24 src/agent-team-definition/services/agent-team-definition-service.ts:356
+src/personal-settings/services/personal-settings-service.ts:45 skillNames | name-level readers in src: 15 | writes: src/agent-definition/services/agent-definition-edits.ts:25
+src/personal-settings/services/personal-settings-service.ts:46 extensionIds | name-level readers in src: 16 | writes: src/agent-definition/services/agent-definition-edits.ts:26
+src/personal-settings/services/personal-settings-service.ts:233 kind | name-level readers in src: 469 | writes: src/personal-settings/services/personal-settings-service.ts:255
+src/skill-update-notices/domain/skill-update-notice-types.ts:23 skillName | name-level readers in src: 8 | writes:
+src/skill-update-notices/domain/skill-update-notice-types.ts:23 skillDir | name-level readers in src: 5 | writes:
+src/skill-update-notices/domain/skill-update-notice-types.ts:23 skillMdPath | name-level readers in src: 3 | writes:
+src/skill-update-notices/domain/skill-update-notice-types.ts:32 kind | name-level readers in src: 469 | writes:
+src/skill-update-notices/domain/skill-update-notice-types.ts:35 skillDir | name-level readers in src: 5 | writes:
+src/skill-update-notices/services/skill-update-notice-builder.ts:31 kind | name-level readers in src: 469 | writes:
+### scan-one-value-args
+files 2275 touched 31 called signatures 319
+ARG src/personal-settings/stores/personal-settings-store.ts:31 PersonalSettingsStore logger OMIT calls 2
+ALWAYS src/personal-settings/services/personal-settings-service.ts:77 effectiveList added optional, every call supplies it; calls 1
+ALWAYS src/personal-settings/services/personal-settings-service.ts:77 effectiveList removed optional, every call supplies it; calls 1
+ARG src/agent-packages/stores/agent-package-root-settings-store.ts:10 get key "AUTOBYTEUS_AGENT_PACKAGE_ROOTS" calls 1
+ARG src/agent-packages/stores/agent-package-root-settings-store.ts:10 get defaultValue "" calls 1
+ALWAYS src/agent-packages/stores/agent-package-root-settings-store.ts:10 get defaultValue optional, every call supplies it; calls 1
+ARG src/agent-packages/stores/agent-package-root-settings-store.ts:14 updateSetting key "AUTOBYTEUS_AGENT_PACKAGE_ROOTS" calls 1
+ARG src/agent-packages/services/agent-package-mappers.ts:33 notApplicableUpdateInfo message "Built-in package is platform managed." calls 1
+ARG src/agent-packages/services/agent-package-service.ts:68 AgentPackageService dependencies OMIT calls 1
+ARG src/agent-packages/stores/agent-package-root-settings-store.ts:45 AgentPackageRootSettingsStore config OMIT calls 1
+ARG src/agent-packages/stores/agent-package-root-settings-store.ts:46 AgentPackageRootSettingsStore serverSettingsService OMIT calls 1
+ARG src/agent-packages/stores/agent-package-registry-store.ts:77 AgentPackageRegistryStore config OMIT calls 1
+OPT src/agent-packages/installers/github-agent-package-installer.ts:29 GitHubAgentPackageInstaller options.config OMIT calls 1
+OPT src/agent-packages/services/package-edit-capture.ts:89 PackageEditCapture deps.appDataDir OMIT calls 1
+OPT src/agent-packages/services/package-edit-capture.ts:89 PackageEditCapture deps.logger OMIT calls 1
+ALWAYS src/agent-packages/services/agent-package-service.ts:214 checkAgentPackageUpdates packageIds optional, every call supplies it; calls 2
+ARG src/skill-update-notices/monitor/skill-folder-watcher.ts:11 on event "all" calls 1
+ARG src/skill-update-notices/monitor/skill-folder-watcher.ts:12 on event "error" calls 1
+ALWAYS src/skill-update-notices/monitor/skill-folder-watcher.ts:49 SkillFolderWatcher options.createWatch optional, every call supplies it; calls 1
+OPT src/skill-update-notices/skill-update-notices.ts:31 createSkillUpdateNotices input.skillService OMIT calls 1
+OPT src/skill-update-notices/skill-update-notices.ts:31 createSkillUpdateNotices input.createWatch OMIT calls 1
+### scan-impossible-conditions
+strict true uncheckedIndexed true
+ONEVAL src/agent-packages/services/agent-package-service.ts:137 input.sourceKind === GITHUB_SOURCE_KIND
+OPTCHAIN src/agent-packages/stores/agent-package-registry-store.ts:96 row?.packageId
+OPTCHAIN src/agent-packages/stores/agent-package-registry-store.ts:97 row?.rootPath
+OPTCHAIN src/agent-packages/stores/agent-package-registry-store.ts:98 row?.normalizedSource
+OPTCHAIN src/agent-packages/stores/agent-package-registry-store.ts:99 row?.sourceKind
+OPTCHAIN src/skill-update-notices/monitor/skill-folder-watcher.ts:147 this.timer.unref?.()
+OPTCHAIN src/skill-update-notices/services/run-skill-tracker.ts:272 writes.retry.unref?.()
+### scan-unread-literals
+files 2275 touched 31
+CTX src/agent-org-definition/services/agent-org-definition-service.ts:83 definitionId CallExpression
+CTX src/agent-org-definition/services/agent-org-definition-service.ts:84 definition CallExpression
+CTX src/agent-org-definition/services/agent-org-definition-service.ts:85 issue CallExpression
+CTX src/agent-org-definition/services/agent-org-definition-service.ts:86 definitionPath CallExpression
+CTX src/agent-org-definition/services/agent-org-definition-service.ts:87 packageRoot CallExpression
+CTX src/agent-org-definition/services/agent-org-definition-service.ts:94 definitionId CallExpression
+CTX src/agent-org-definition/services/agent-org-definition-service.ts:95 issue CallExpression
+CTX src/agent-org-definition/services/agent-org-definition-service.ts:96 usingLastGood CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:58 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:65 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:76 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:76 force CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:81 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:81 force CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:109 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:122 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:123 force CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:132 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:132 force CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:154 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:155 force CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:162 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:162 force CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:175 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:187 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:194 recursive CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:202 withFileTypes CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:224 stdio CallExpression
+CTX src/agent-packages/installers/github-agent-package-installer.ts:225 shell CallExpression
+CTX src/agent-packages/services/agent-package-mappers.ts:105 NOT_APPLICABLE VariableDeclaration
+CTX src/agent-packages/services/agent-package-mappers.ts:106 RELOAD_AVAILABLE VariableDeclaration
+CTX src/agent-packages/services/agent-package-mappers.ts:107 NOT_CHECKED VariableDeclaration
+CTX src/agent-packages/services/agent-package-mappers.ts:108 UNKNOWN VariableDeclaration
+CTX src/agent-packages/services/agent-package-mappers.ts:109 UP_TO_DATE VariableDeclaration
+CTX src/agent-packages/services/agent-package-mappers.ts:110 UPDATE_AVAILABLE VariableDeclaration
+CTX src/agent-packages/services/agent-package-mappers.ts:111 CHECK_FAILED VariableDeclaration
+CTX src/agent-packages/services/agent-package-mappers.ts:114 UPDATE_FAILED VariableDeclaration
+CTX src/agent-packages/services/agent-package-mappers.ts:182 sourceId ReturnStatement
+CTX src/agent-packages/services/agent-package-mappers.ts:183 displayName ReturnStatement
+CTX src/agent-packages/services/agent-package-mappers.ts:184 repositoryUrl ReturnStatement
+CTX src/agent-packages/services/agent-package-mappers.ts:185 defaultBranch ReturnStatement
+CTX src/agent-packages/services/agent-package-mappers.ts:186 installedRevision ReturnStatement
+CTX src/agent-packages/services/agent-package-mappers.ts:187 latestRevision ReturnStatement
+CTX src/agent-packages/services/agent-package-mappers.ts:188 lastCheckedAt ReturnStatement
+CTX src/agent-packages/services/agent-package-service.ts:183 recursive CallExpression
+CTX src/agent-packages/services/agent-package-service.ts:184 force CallExpression
+CTX src/agent-packages/services/agent-package-service.ts:340 recursive CallExpression
+CTX src/agent-packages/services/agent-package-service.ts:341 force CallExpression
+LIT src/agent-packages/services/package-edit-capture.ts:58 toolNames ConditionalExpression
+CTX src/agent-packages/services/package-edit-capture.ts:70 recursive CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:70 withFileTypes CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:87 agent PropertyDeclaration
+CTX src/agent-packages/services/package-edit-capture.ts:87 agent_team PropertyDeclaration
+CTX src/agent-packages/services/package-edit-capture.ts:87 agent_org PropertyDeclaration
+CTX src/agent-packages/services/package-edit-capture.ts:102 recursive CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:114 recursive CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:114 force CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:180 recursive CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:184 recursive CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:184 force CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:193 recursive CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:209 withFileTypes CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:211 recursive CallExpression
+CTX src/agent-packages/services/package-edit-capture.ts:211 force CallExpression
+CTX src/agent-packages/stores/agent-package-registry-store.ts:137 updatedAt VariableDeclaration
+CTX src/agent-packages/stores/agent-package-registry-store.ts:167 updatedAt VariableDeclaration
+CTX src/agent-packages/stores/agent-package-registry-store.ts:193 updatedAt CallExpression
+CTX src/agent-packages/stores/agent-package-registry-store.ts:237 updatedAt ConditionalExpression
+CTX src/agent-packages/utils/package-root-summary.ts:12 withFileTypes CallExpression
+CTX src/agent-packages/utils/package-root-summary.ts:36 withFileTypes CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:216 rootDefinition CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:217 lookup CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:257 definitionId CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:258 definition CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:259 issue CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:260 definitionPath CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:261 packageRoot CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:269 definitionId CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:270 issue CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:271 usingLastGood CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:340 rootDefinition CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:341 lookup CallExpression
+CTX src/agent-team-definition/services/agent-team-definition-service.ts:356 toolNames ConditionalExpression
+CTX src/api/graphql/types/definition-problems.ts:22 name CallExpression
+CTX src/api/graphql/types/definition-problems.ts:39 code ConditionalExpression
+CTX src/api/graphql/types/definition-problems.ts:39 reason ConditionalExpression
+CTX src/api/graphql/types/definition-problems.ts:39 definitionPath ConditionalExpression
+CTX src/api/graphql/types/definition-problems.ts:39 packageRoot ConditionalExpression
+CTX src/api/graphql/types/definition-problems.ts:43 agent VariableDeclaration
+CTX src/api/graphql/types/definition-problems.ts:44 agent_team VariableDeclaration
+CTX src/api/graphql/types/definition-problems.ts:45 agent_org VariableDeclaration
+CTX src/api/graphql/types/definition-problems.ts:57 nullable CallExpression
+CTX src/api/graphql/types/definition-problems.ts:69 kind ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:70 definitionId ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:71 name ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:73 usingLastGood ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:92 kind ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:93 definitionId ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:94 code ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:95 reason ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:96 definitionPath ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:97 packageRoot ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:98 usingLastGood ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:99 dependencyChain ParenthesizedExpression
+CTX src/api/graphql/types/definition-problems.ts:119 kind ArrayLiteralExpression
+CTX src/api/graphql/types/definition-problems.ts:120 definitionId ArrayLiteralExpression
+CTX src/api/graphql/types/definition-problems.ts:121 code ArrayLiteralExpression
+CTX src/api/graphql/types/definition-problems.ts:122 reason ArrayLiteralExpression
+CTX src/api/graphql/types/definition-problems.ts:123 definitionPath ArrayLiteralExpression
+CTX src/api/graphql/types/definition-problems.ts:124 packageRoot ArrayLiteralExpression
+CTX src/api/graphql/types/definition-problems.ts:125 usingLastGood ArrayLiteralExpression
+CTX src/api/graphql/types/definition-problems.ts:126 dependencyChain ArrayLiteralExpression
+CTX src/collaboration-definition-admission/domain/definition-source-descriptor.ts:30 sourceClass CallExpression
+CTX src/collaboration-definition-admission/domain/definition-source-descriptor.ts:31 packageRoot CallExpression
+CTX src/collaboration-definition-admission/domain/definition-source-descriptor.ts:32 definitionPath CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:31 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:71 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:74 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:74 errorOnExist CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:74 verbatimSymlinks CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:75 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:92 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:92 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:99 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:99 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:100 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:112 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:112 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:145 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:145 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:146 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:146 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:147 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:153 recursive CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:153 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:154 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-package-transaction.ts:160 force CallExpression
+CTX src/collaboration-definition-admission/providers/definition-source-registry.ts:37 definitionId CallExpression
+CTX src/collaboration-definition-admission/providers/definition-source-registry.ts:38 descriptor CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:67 status CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:67 subjectKind CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:67 definitionId CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:67 definition CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:77 rootDefinition CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:78 lookup CallExpression
+LIT src/collaboration-definition-admission/services/definition-admission-service.ts:143 subjectKind VariableDeclaration
+LIT src/collaboration-definition-admission/services/definition-admission-service.ts:144 definitionId VariableDeclaration
+LIT src/collaboration-definition-admission/services/definition-admission-service.ts:145 definitionPath VariableDeclaration
+LIT src/collaboration-definition-admission/services/definition-admission-service.ts:146 packageRoot VariableDeclaration
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:183 status CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:184 packageRoot CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:185 definitionPath CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:186 definitionId CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:187 subjectKind CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:188 code CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:189 reason CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:190 dependencyChain CallExpression
+CTX src/collaboration-definition-admission/services/definition-admission-service.ts:197 code CallExpression
+CTX src/personal-settings/domain/personal-setting-record.ts:51 agent VariableDeclaration
+CTX src/personal-settings/domain/personal-setting-record.ts:52 agent_team VariableDeclaration
+CTX src/personal-settings/domain/personal-setting-record.ts:53 agent_org VariableDeclaration
+CTX src/personal-settings/domain/personal-setting-record.ts:57 TOOLS VariableDeclaration
+CTX src/personal-settings/domain/personal-setting-record.ts:58 SKILLS VariableDeclaration
+CTX src/personal-settings/domain/personal-setting-record.ts:59 EXTENSIONS VariableDeclaration
+CTX src/personal-settings/domain/personal-setting-record.ts:60 AVATAR VariableDeclaration
+CTX src/personal-settings/domain/personal-setting-record.ts:61 DEFAULT_LAUNCH_CONFIG VariableDeclaration
+CTX src/personal-settings/domain/personal-setting-record.ts:77 definitionId ReturnStatement
+LIT src/personal-settings/services/personal-settings-service.ts:85 runtimeKind ConditionalExpression
+LIT src/personal-settings/services/personal-settings-service.ts:85 llmModelIdentifier ConditionalExpression
+LIT src/personal-settings/services/personal-settings-service.ts:85 llmConfig ConditionalExpression
+CTX src/personal-settings/services/personal-settings-service.ts:214 kind ArrayLiteralExpression
+CTX src/personal-settings/services/personal-settings-service.ts:214 current ArrayLiteralExpression
+CTX src/personal-settings/services/personal-settings-service.ts:214 next ArrayLiteralExpression
+CTX src/personal-settings/services/personal-settings-service.ts:224 kind ArrayLiteralExpression
+CTX src/personal-settings/services/personal-settings-service.ts:224 current ArrayLiteralExpression
+CTX src/personal-settings/services/personal-settings-service.ts:224 next ArrayLiteralExpression
+CTX src/personal-settings/services/personal-settings-service.ts:255 kind CallExpression
+CTX src/personal-settings/stores/personal-settings-store.ts:52 recursive CallExpression
+LIT src/personal-settings/stores/personal-settings-store.ts:88 record ConditionalExpression
+LIT src/personal-settings/stores/personal-settings-store.ts:88 skipped ConditionalExpression
+CTX src/skill-update-notices/monitor/skill-folder-watcher.ts:23 ignoreInitial CallExpression
+CTX src/skill-update-notices/monitor/skill-folder-watcher.ts:23 persistent CallExpression
+CTX src/skill-update-notices/monitor/skill-folder-watcher.ts:23 ignored CallExpression
+CTX src/skill-update-notices/providers/seen-skill-versions-store.ts:75 encoding CallExpression
+CTX src/skill-update-notices/providers/seen-skill-versions-store.ts:75 flag CallExpression
+CTX src/skill-update-notices/providers/seen-skill-versions-store.ts:85 force CallExpression
+CTX src/skill-update-notices/providers/seen-skill-versions-store.ts:112 skillName CallExpression
+CTX src/skill-update-notices/providers/seen-skill-versions-store.ts:112 skillDir CallExpression
+CTX src/skill-update-notices/providers/seen-skill-versions-store.ts:112 skillMdPath CallExpression
+CTX src/skill-update-notices/providers/seen-skill-versions-store.ts:112 files CallExpression
+CTX src/skill-update-notices/providers/skill-folder-snapshotter.ts:30 skillName CallExpression
+CTX src/skill-update-notices/providers/skill-folder-snapshotter.ts:31 skillDir CallExpression
+CTX src/skill-update-notices/providers/skill-folder-snapshotter.ts:32 skillMdPath CallExpression
+CTX src/skill-update-notices/providers/skill-folder-snapshotter.ts:33 files CallExpression
+CTX src/skill-update-notices/providers/skill-folder-snapshotter.ts:43 withFileTypes CallExpression
+CTX src/skill-update-notices/services/run-skill-tracker.ts:126 tracked ArrayLiteralExpression
+CTX src/skill-update-notices/services/run-skill-tracker.ts:126 names ArrayLiteralExpression
+LIT src/skill-update-notices/services/run-skill-tracker.ts:220 runId VariableDeclaration
+LIT src/skill-update-notices/services/run-skill-tracker.ts:220 memoryDir VariableDeclaration
+LIT src/skill-update-notices/services/skill-update-notice-builder.ts:87 sender_id NewExpression
+CTX src/skill-update-notices/services/skill-update-notice-service.ts:132 id CallExpression
+CTX src/skill-update-notices/services/skill-update-notice-service.ts:133 text CallExpression
+CTX src/skill-update-notices/services/skill-update-notice-service.ts:134 presentation CallExpression
+CTX src/skill-update-notices/services/skill-update-notice-service.ts:134 senderId CallExpression
+CTX src/skill-update-notices/services/skill-update-notice-service.ts:134 content CallExpression
+CTX src/skill-update-notices/services/skill-update-notice-service.ts:328 text CallExpression
+CTX src/skill-update-notices/services/skill-update-notice-service.ts:328 snapshots CallExpression
+CTX src/skill-update-notices/services/skill-update-notice-service.ts:328 removedNames CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:15 kind CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:15 skillName CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:17 kind CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:17 skillName CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:17 skillDir CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:17 skillMdPath CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:22 path CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:22 status CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:23 path CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:23 status CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:26 path CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:26 status CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:30 kind CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:31 skillName CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:32 skillDir CallExpression
+CTX src/skill-update-notices/services/skill-version-diff.ts:33 files CallExpression
+CTX src/skill-update-notices/skill-update-notices.ts:48 readDefinition CallExpression
+CTX src/skill-update-notices/skill-update-notices.ts:49 resolveSkills CallExpression
+CTX src/skill-update-notices/skill-update-notices.ts:51 name ParenthesizedExpression
+CTX src/skill-update-notices/skill-update-notices.ts:51 rootPath ParenthesizedExpression
+CTX src/skill-update-notices/skill-update-notices.ts:51 description ParenthesizedExpression
+CTX src/skill-update-notices/skill-update-notices.ts:67 service CallExpression
+CTX src/skill-update-notices/skill-update-notices.ts:68 watcher CallExpression
+CTX src/skill-update-notices/skill-update-notices.ts:69 close CallExpression
+### scan-exports (imports-only references)
+src/agent-packages/installers/github-agent-package-installer.ts ManagedGitHubPackageReplacement | imports only: none
+src/agent-packages/services/package-edit-capture.ts KEPT_BACKUPS | imports only: none
+src/skill-update-notices/providers/seen-skill-versions-store.ts SEEN_SKILL_VERSIONS_FILE_NAME | imports only: none
+src/skill-update-notices/services/skill-update-notice-builder.ts inlineCode | imports only: none
+src/skill-update-notices/skill-update-notices.ts SkillUpdateNotices | imports only: none
+exports checked: 95
+# exit 0
+
+# Comparison with SD-02 section 6 (the hits E8 rules on), line numbers ignored. The one "SD-02 only" hit is in a
+# neighbouring file outside this list that the change does not touch.
+## scan-dead-members: SD-02 50 hits, mine 49; only SD-02 1, only mine 0
+  SD-02 only: src/agent-package-definitions/services/refused-definition-save.ts code | name-level readers in src: 354 | writes: src/agent-package-definitions/services/refused-definition-save.ts
+## scan-exports: SD-02 0 hits, mine 5; only SD-02 0, only mine 5
+  mine only : src/agent-packages/installers/github-agent-package-installer.ts ManagedGitHubPackageReplacement | imports only: none
+  mine only : src/agent-packages/services/package-edit-capture.ts KEPT_BACKUPS | imports only: none
+  mine only : src/skill-update-notices/providers/seen-skill-versions-store.ts SEEN_SKILL_VERSIONS_FILE_NAME | imports only: none
+  mine only : src/skill-update-notices/services/skill-update-notice-builder.ts inlineCode | imports only: none
+  mine only : src/skill-update-notices/skill-update-notices.ts SkillUpdateNotices | imports only: none
+## scan-impossible-conditions: SD-02 7 hits, mine 7; only SD-02 0, only mine 0
+## scan-one-value-args: SD-02 21 hits, mine 21; only SD-02 0, only mine 0
+## scan-unread-literals: SD-02 232 hits, mine 232; only SD-02 0, only mine 0

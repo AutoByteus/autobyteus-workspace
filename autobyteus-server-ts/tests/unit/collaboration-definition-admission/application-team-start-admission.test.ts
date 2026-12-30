@@ -54,7 +54,6 @@ const discoverTeamSources = async (builtInRoot: string): Promise<ApplicationOwne
       sourceKind: "BUILT_IN", source: builtInRoot, applicationCount: 0, isPlatformOwned: true, isRemovable: false,
       managedInstallPath: builtInRoot, bundledSourceRootPath: builtInRoot,
     }],
-    diagnostics: [], refreshedAt: new Date().toISOString(),
   });
   expect(bundle).toBeDefined();
   return provider.buildApplicationOwnedTeamSources(bundle!);
