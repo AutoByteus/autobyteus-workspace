@@ -3,9 +3,9 @@
 ## Scope
 
 - Ticket: autobyteus-878, fast downloads in mainland China
-- Trigger: the Code Reviewer's handoff (CRR-001 Pass, API-REV-001 Pass, CRR-002 Not Applicable)
+- Trigger: the Code Reviewer's handoffs (round 1: CRR-001, API-REV-001, CRR-002; round 2: CRR-003, API-REV-002, CRR-004)
 - Bootstrap base reference: `origin/personal` `e34ade4fb5`
-- Integrated base reference used for docs sync: `origin/personal` `a7739d0fc1`, merged as `2726336911`
+- Integrated base reference used for docs sync: `origin/personal` `28b6700cb9`, merged as `6e8a8c0d67`
 - Post-integration verification reference: `release-deployment-report.md`, "Initial Delivery Integration Refresh"
 
 ## Why Docs Were Updated
@@ -48,7 +48,12 @@ Nothing beyond what implementation wrote: the mirror, its installation, checks, 
 | --- | --- | --- |
 | Linux system downloaded from GitHub only; a break restarts the part | GitHub or the mirror (mainland China only); goes on at the same byte | `electron_packaging.md`, `RELEASE.md` |
 
+## Round 2: the address and the real server
+
+- Implementation moved the address to `www.niuzhirui.tech` in the guide, the site file and the website (IR-002).
+- The guide worked as written on the real server; `evidence/DEL-02-mirror-web-install.log`. No further change.
+
 ## Delivery Continuation
 
 - Result: `Pass`
-- Next delivery action: the real-server checks (DEC-006). A guide fault they show is corrected here before the merge.
+- Next delivery action: merge and release.
