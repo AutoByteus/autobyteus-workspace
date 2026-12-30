@@ -1,0 +1,42 @@
+IMP-21 | 2026-12-30 | e597300efe (clean)
+macOS 26.7.5 arm64, Node 22.23.1, pnpm 10.28.2 | ticket worktree, isolated HOME
+
+$ nice -n 15 pnpm check:module-cycles --ticket
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 4aed428b77099e1d3c5368d36148f40880105e27
+base:      e34ade4fb55a36c927fb0f46fef298230cc64618
+candidate: e597300efed8e12968a226aa3a3b2789cb354dd2 (HEAD)
+total pairs: depth 1 75; depth 2 217; depth 3 248
+files of autobyteus-server-ts/src: enlarged or merged, 454 members; prior groups [451]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-native-tool-arguments-reader.ts, autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-native-tool-result-reader.ts, autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-transcript-step.ts
+folders at depth 1 of autobyteus-server-ts/src: enlarged or merged, 82 members; prior groups [81]; members that were in no cyclic group: user-action-requests
+folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 251 members; prior groups [249]; members that were in no cyclic group: agent-tools/user-action, user-action-requests
+folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 283 members; prior groups [281]; members that were in no cyclic group: agent-tools/user-action, user-action-requests
+folders at depth 2 of autobyteus-web: enlarged or merged, 98 members; prior groups [95]; members that were in no cyclic group: composables/userActionRequests, services/userActionRequests, utils/userActionRequests
+folders at depth 3 of autobyteus-web: enlarged or merged, 115 members; prior groups [111]; members that were in no cyclic group: components/conversation/userAction, composables/userActionRequests, services/userActionRequests, utils/userActionRequests
+result: no new reciprocal folder pair (exit 0)
+$ pnpm check:test-catalog
+check:test-catalog: 3800 test files in 82 groups, 767 folder lines; OK
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Path-length threshold: 200
+
+$ pnpm --silent test-catalog:files web-shell agent-runs teams orgs remote-collaboration collaboration conversation-view streaming run-list user-action-requests
+## web-shell: Web shell, layout and localization (63 files)
+  autobyteus-web/components/layout/__tests__/LeftSidebarStrip.waiting.spec.ts
+## agent-runs: Agent runs: lifecycle (128 files)
+## teams: Agent teams: runs (84 files)
+## orgs: Agent orgs: runs (50 files)
+## remote-collaboration: Remote collaboration (49 files)
+## collaboration: Collaboration and delegation (159 files)
+## conversation-view: Conversation view (56 files)
+## streaming: Live run streaming (63 files)
+## run-list: Run list and run tree (57 files)
+## user-action-requests: Asking the user in an agent's chat (6 files)
+
+Catalog listing diff vs. 4295d2fe09: web-shell 62 → 63 (web-nuxt 61 → 62) only. Cycle dispositions: same six notes as IMP-10.
+
+$ scripts/check_secrets.sh
+secret gate: scanning 21 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { AgentOrgRunService } from "../../../../src/agent-org-execution/services/agent-org-run-service.js";
-import { AgentRunHistoryService } from "../../../../src/run-history/services/agent-run-history-service.js";
+import { AgentRunHistoryService, NO_WAITING_RUNS } from "../../../../src/run-history/services/agent-run-history-service.js";
 import { TeamRunHistoryService } from "../../../../src/run-history/services/team-run-history-service.js";
 import { noDelegations, noWorkGuard } from "../../../helpers/no-delegations.js";
 import { NO_APPLICATION_RUN_VISIBILITY } from "../../../helpers/run-routing-fakes.js";
@@ -15,7 +15,7 @@ const result = (success: boolean): Outcome => ({ success, message: success ? "do
 
 const agentService = (deleted: boolean, workGuard: { guard: (...args: never[]) => Promise<Outcome> } = noWorkGuard()) => {
   const episodicCatalog = { runDeleted: vi.fn() };
-  const service = new AgentRunHistoryService("/tmp/memory", { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: workGuard as never, episodicCatalog,
+  const service = new AgentRunHistoryService("/tmp/memory", { waitingRuns: NO_WAITING_RUNS, applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: workGuard as never, episodicCatalog,
     catalogService: { deleteRun: vi.fn(async () => result(deleted)), archiveRun: vi.fn(async () => result(true)) } as never,
     agentRunManager: {} as never, metadataStore: {} as never, statusProjectionService: {} as never,
     visibility: { hiddenDefinitionIds: async () => new Set<string>() } });

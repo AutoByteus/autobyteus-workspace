@@ -1,0 +1,23 @@
+IMP-17 | 2026-12-30 | 4295d2fe09 → e597300efe
+macOS 26.7.5 arm64, Node 22.23.1, pnpm 10.28.2 | ticket worktree, isolated HOME
+
+CR-002: first fixture replaced all rows, which signals an own send; second kept the rows but replaced the conversation, which resets the feed. Neither models the earlier-page owner. These were test setup failures (r2feed, r2feed2).
+Before correction, prepending into the same reactive conversation as putEarlierPageFirst does (r2feed3):
+$ nice -n 15 pnpm -C autobyteus-web test:nuxt components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.spec.ts --run --maxWorkers=1
+✓ opening the chat at a user request > aligns the loaded card with the top of the feed once, not again when the conversation updates 4ms
+✓ opening the chat at a user request > finds the card two pages back and jumps to latest without discarding those pages 4ms
+FAIL  components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.spec.ts > opening the chat at a user request > keeps the reader’s place if they scrolled before the page with the card arrived
+AssertionError: expected 900 to be 710 // Object.is equality
+Test Files  1 failed (1)
+Tests  1 failed | 22 passed (23)
+
+The existing position was 600px, then the reader moved to 410px. A page added 300px.
+The feed restored 600 + 300 instead of 410 + 300. Measure the old rows immediately before patching.
+After correction (r2feed4; then r2feed5 with distinct row positions and only the card carrying its request ID):
+$ nice -n 15 pnpm -C autobyteus-web test:nuxt components/workspace/agent/__tests__/conversation-view/AgentConversationFeed services/agentStreaming/__tests__/earlierHistory.spec.ts components/workspace/agent/__tests__/agent-runs/AgentEventMonitor.spec.ts --run --maxWorkers=1
+✓ services/agentStreaming/__tests__/earlierHistory.spec.ts (13 tests) 155ms
+✓ components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.spec.ts (23 tests) 135ms
+✓ components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.touchEnd.spec.ts (6 tests) 56ms
+✓ components/workspace/agent/__tests__/agent-runs/AgentEventMonitor.spec.ts (14 tests) 56ms
+Test Files  4 passed (4)
+Tests  56 passed (56)

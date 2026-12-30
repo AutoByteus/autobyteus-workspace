@@ -151,7 +151,7 @@ describe("SR-016 (599): an Org unit whose saved runtime session is gone is renew
       agentProviderFactoryBuilder: { createForExecution: vi.fn(() => providerFactoriesWith(claude)) },
       agentToolMcpSessionAuthorities: stubAgentToolMcpSessionAuthorities(runSessions),
       integrationRunAccess: null, providerRelayAccess: null, runPasses: null,
-      remoteChannel: () => null, receivedFiles: NO_FILES_RECEIVED as never, peerDiscovery: OFF_DISCOVERY,
+      remoteChannel: () => null, receivedFiles: NO_FILES_RECEIVED as never, runsPutAway: async () => {}, peerDiscovery: OFF_DISCOVERY,
       modelSelectionValidator: { validate: vi.fn(), validateMany: vi.fn(), listOptions: vi.fn(), listOptionsMany: vi.fn(), storedModelOffer: OFFERED_STORED_MODEL_OFFER } as never,
       taskRecords: openTaskRecords(), delegationIndex: noDelegations(), viewStreams: testViewStreams(),
       episodicCatalog: { runDeleted: vi.fn() }, definitionChanges: { subscribe: vi.fn(() => () => undefined) },

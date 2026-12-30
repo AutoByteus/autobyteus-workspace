@@ -11,6 +11,8 @@
 // - The phone: headless Chrome mapping 192.168.77.32 to 127.0.0.1, paired through Phone Access (390×844, touch).
 //
 // Cases:
+//   MSP-1016-5 autobyteus-1016 AC-002, AC-004  Show opens the named computer or reports its removal. Done works in
+//              both cases and without a computer. Runs first on this stack, leaving the run list and computers as they were.
 //   MSP-996-1 AC-001 (UC-001)  On a node without a desktop, the ⋮ of a run whose agent made a computer offers Computers;
 //             the list shows the run's computer by name and the ones the user keeps, each with its state, and no node
 //             desktop.
@@ -26,6 +28,7 @@
 //   MSP-996-7 (UC-002)  A computer's viewer in full screen opened with no history under it, as Android reopens the page of
 //             an app it ended in the background: Show controls gives the viewer, ← the list, ← the run, each once.
 //             (MSP-996-6 is in the 986 module.) Uses only the paired phone and the run.
+import { storedWindowEntries } from '../helpers/history-entries.mjs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -39,7 +42,7 @@ const AGENT_COMPUTER = 'cmp_probe996_agent';
 const BOOKS = 'cmp_probe996_books';
 const TRAVEL = 'cmp_probe996_travel';
 const AGENT_TITLE = 'Researcher\'s computer';
-export const MOBILE_COMPUTERS_996_CASE_IDS = ['MSP-996-1', 'MSP-996-2', 'MSP-996-3', 'MSP-996-4', 'MSP-996-5', 'MSP-996-7'];
+export const MOBILE_COMPUTERS_996_CASE_IDS = ['MSP-1016-5', 'MSP-996-1', 'MSP-996-2', 'MSP-996-3', 'MSP-996-4', 'MSP-996-5', 'MSP-996-7'];
 const sel = id => `[data-testid="${id}"]`;
 
 /**
@@ -93,7 +96,7 @@ export const runMobileComputers996Cases = async (probe) => {
       if (/noVNC requires a secure context/.test(text)) return 'noVNC\'s own line on an http address (the home network), as on the Computers screen';
       if (/status of 401 \(Unauthorized\)/.test(text) && pathname === '/favicon.ico') return 'the browser\'s favicon request at the origin root (no credential)';
       if (currentCase === 'MSP-996-4' && /status of 409/.test(text) && pathname.endsWith(`/computers/${TRAVEL}/start`)) return 'Start refused with four running, on purpose';
-      if (currentCase === 'MSP-996-5' && /code: 4404, reason: COMPUTER_DESKTOP_UNAVAILABLE/.test(text)) return 'Connect to the removed computer, on purpose';
+      if (['MSP-996-5', 'MSP-1016-5'].includes(currentCase) && /code: 4404, reason: COMPUTER_DESKTOP_UNAVAILABLE/.test(text)) return 'Connect to the removed computer, on purpose';
       return null;
     };
     const browserError = (line, cause) => evidence.browserErrors.push({ case: currentCase, line: redact(`computers996 ${line}`), known: Boolean(cause), ...(cause ? { cause } : {}) });
@@ -149,6 +152,60 @@ export const runMobileComputers996Cases = async (probe) => {
       await waitFor(`${label}: ${count} stream(s)`, async () => screen.open().length === count, 20_000).catch(() => undefined);
       return screen.open().length;
     };
+
+    await runCase('MSP-1016-5', async () => {
+      currentCase = 'MSP-1016-5';
+      const saved = await readComputers();
+      await page.getByTestId('mobile-run-row-agent:' + run.runId).getByTestId('mobile-run-open').click();
+      const card = conversation.getByTestId('user-request-card');
+      const show = card.getByTestId('user-request-show');
+      const ask = async (action_name, computer_id) => {
+        await conversation.locator('textarea').last().fill('ASK_USER_STEPS:' + JSON.stringify([{ action: 'other', action_name, computer_id }]));
+        await conversation.getByRole('button', { name: 'Send message', exact: true }).last().click();
+        await card.waitFor();
+      };
+      const done = async label => {
+        const input = '[Answers to your request_user_action]\n> ' + label + '\nDone';
+        await card.getByRole('button', { name: 'Done', exact: true }).click();
+        await card.waitFor({ state: 'detached' });
+        await waitFor('Done followed by next agent turn', async () => {
+          const entries = await storedWindowEntries(node.gql, run.runId);
+          return entries.at(-2)?.content === input && entries.at(-1)?.content === 'OK';
+        });
+        return input;
+      };
+      const back = async () => {
+        await viewer.locator(sel('mobile-screen-back')).click();
+        await card.waitFor();
+        assert(await openStreams(0, 'return') === 0, 'stream closed on Back');
+      };
+      try {
+        await ask('Check the page', AGENT_COMPUTER);
+        await show.tap();
+        await connected();
+        const opened = { ...(await viewerFacts()), streams: await openStreams(1, 'Show') };
+        assert(opened.query.computerId === AGENT_COMPUTER && opened.streams === 1, 'named desktop', opened);
+        await shot('MSP-1016-5-show');
+        await back();
+        const first = await done('Check the page');
+        await ask('Check again', AGENT_COMPUTER);
+        await writeComputers(saved.filter(c => c.computerId !== AGENT_COMPUTER));
+        await show.tap();
+        await waitFor('told about removal', async () => (await viewerFacts()).status.includes('removed'), 20_000);
+        const gone = await viewerFacts();
+        await shot('MSP-1016-5-gone');
+        await back();
+        const second = await done('Check again');
+        await ask('Check phone');
+        assert(await show.count() === 0, 'no Show without computer');
+        const third = await done('Check phone');
+        return { opened, gone, first, second, third };
+      } finally {
+        await writeComputers(saved);
+        await page.goBack();
+        await page.getByTestId('mobile-run-list').waitFor();
+      }
+    });
 
     await runCase('MSP-996-1', async () => {
       currentCase = 'MSP-996-1';

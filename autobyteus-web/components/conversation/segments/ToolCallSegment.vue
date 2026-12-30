@@ -1,5 +1,7 @@
 <template>
-  <ToolCallIndicator
+  <UserRequestSegment v-if="request" :key="request.id" :request="request" :segment="segment"
+    :conversation-id="conversationId" @file-path-action="emit('file-path-action', $event)" />
+  <ToolCallIndicator v-else
     :presentation="presentation"
   />
   <DelegationLaunchCard
@@ -11,6 +13,9 @@
 </template>
 
 <script setup lang="ts">
+import UserRequestSegment from '../userAction/UserRequestSegment.vue';
+import { askedUserActionOf } from '~/utils/userActionRequests/askedUserAction';
+import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
 import { computed } from 'vue';
 import type { ToolCallSegment } from '~/types/segments';
 import ToolCallIndicator from '~/components/conversation/ToolCallIndicator.vue';
@@ -23,6 +28,8 @@ const props = defineProps<{
   conversationId: string; // This is the runId
 }>();
 
+const emit = defineEmits<{ (event: 'file-path-action', action: ConversationFileLink): void }>();
+const request = computed(() => askedUserActionOf(props.segment));
 const presentation = computed(() => buildToolCardPresentation(props.segment));
 /** autobyteus-771 UC-007: a delegation to another node held for the person's launch choice gets its card under the call. */
 const pendingStart = computed(() => presentation.value.toolName === 'delegate_task' && presentation.value.statusKey === 'success'

@@ -41,6 +41,7 @@ type AgentToolMcpConfiguredMcpCollisionPolicy =
 
 export type AgentToolMcpToolAdapter = {
   definition: AgentToolMcpSupportedToolDefinition;
+  applicationCollisionPolicy?: "reserve_name" | "application_tool_wins";
   configuredMcpCollisionPolicy?: AgentToolMcpConfiguredMcpCollisionPolicy;
   isAvailable: (context: AgentToolMcpAvailabilityContext) => boolean;
   execute: (input: AgentToolMcpToolAdapterExecuteInput) => Promise<AgentToolMcpExecutionResult>;

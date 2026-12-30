@@ -1,0 +1,5 @@
+IMP-12 | 2026-12-30 | 0ceab1a9ea
+macOS 26.7.5 arm64, Node 22.23.1, pnpm 10.28.2 | ticket worktree
+
+$ pnpm check:contract-dist
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.

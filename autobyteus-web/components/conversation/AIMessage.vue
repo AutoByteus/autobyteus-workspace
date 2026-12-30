@@ -43,6 +43,7 @@
               @file-path-action="emit('file-path-action', $event)"
             />
             <ToolCallSegment
+              @file-path-action="emit('file-path-action', $event)"
               v-else-if="segment.type === 'tool_call'"
               :segment="segment"
               :conversation-id="runId"

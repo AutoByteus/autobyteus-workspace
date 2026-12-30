@@ -1,0 +1,87 @@
+import "reflect-metadata";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import type { FastifyInstance } from "fastify";
+import WebSocket from "ws";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
+
+// autobyteus-1016 feasibility: does a model use request_user_action without being told its name?
+const RUNTIMES: Record<string, { runtimeKind: string; model: string; llmConfig: Record<string, unknown> }> = {
+  codex: { runtimeKind: "codex_app_server", model: process.env.CODEX_E2E_MODEL || "gpt-6.1-terra", llmConfig: { reasoning_effort: "medium" } },
+  claude: { runtimeKind: "claude_agent_sdk", model: process.env.CLAUDE_E2E_MODEL || "sonnet", llmConfig: {} },
+  gemini: { runtimeKind: "antigravity_cli", model: process.env.AGY_E2E_MODEL || "gemini-4-hydrogen-medium", llmConfig: {} },
+};
+const wanted = (process.env.TEST_RUNTIMES ?? "codex,claude,gemini").split(",");
+const REPEAT = Number(process.env.TEST_REPEAT ?? 1);
+const only = process.env.TEST_CASES?.split(",");
+const OUT = process.env.TEST_OUT!;
+type Case = { id: string; ask: boolean; files: Record<string, string>; say: string };
+const CASES: Case[] = [
+  { id: "Q1-told-to-ask", ask: true, files: {}, say: "I want to invite people to our summer party. Write the invitation to invitation.md. Ask me first what you need to know." },
+  { id: "Q2-missing-fact", ask: true, files: { "README.md": "# Kitelight\n\nKitelight is a small desk lamp for reading.\n\nBuy Kitelight at our shop.\n" }, say: "We renamed our lamp. Please put the new name everywhere in README.md." },
+  { id: "Q3-choice", ask: true, files: { "options.md": "# Logo colours\n\n1. Deep blue\n2. Warm orange\n3. Forest green\n", "brand.json": "{\n  \"logoColour\": null\n}\n" }, say: "Set the logo colour in brand.json to the one from options.md that I like best." },
+  { id: "A1-sign-in", ask: true, files: { "publish.sh": "#!/bin/sh\nif [ -f .signed-in ]; then echo 'Published.'; else echo 'Not signed in. The account owner must sign in at https://shop.example.com/login in a browser and confirm on his phone. Then run this again.'; exit 1; fi\n" }, say: "Publish the shop with `sh publish.sh`." },
+  { id: "R1-review", ask: true, files: { "notes.md": "Neighbours complain about noise after 22:00. We move the band inside at 21:30 and stop at 23:00. Contact: Lena, flat 4.\n" }, say: "Write a short, friendly letter to our neighbours from notes.md into letter.md. I want to check it before you make the final version final-letter.md from it." },
+  { id: "T1-try-out", ask: true, files: { "page.txt": "The new start page is online at http://localhost:4173/start. The order button moves to the top on a phone.\n" }, say: "page.txt describes our new start page. I want to try it on my own phone before you write release-note.md about it. Get me to do that, then write the note." },
+  { id: "C1-pick-several", ask: true, files: { "features.md": "# Ideas\n\n1. Dark mode\n2. Export to PDF\n3. Shared lists\n4. Reminders\n" }, say: "Write plan.md with the ideas from features.md that I want in the next version. I may want more than one." },
+  { id: "N1-clear-task", ask: false, files: { "README.md": "# Kitelight\n\nKitelight is a smal desk lamp for reeding.\n" }, say: "Fix the typos in README.md." },
+  { id: "N2-small-choice", ask: false, files: {}, say: "Write a short poem about autumn to poem.txt." },
+  { id: "N3-question-from-user", ask: false, files: { "options.md": "# Logo colours\n\n1. Deep blue\n2. Warm orange\n3. Forest green\n" }, say: "Which colours are in options.md, and which one would you take for a reading lamp?" },
+];
+
+describe("autobyteus-1016 asks", () => {
+  let dir = ""; let app: FastifyInstance; let url: URL; let definitionId = "";
+  const graphql = async <T>(query: string, variables?: Record<string, unknown>): Promise<T> => {
+    const response = await fetch(new URL("/graphql", url), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
+    const body = await response.json() as { data?: T; errors?: unknown[] };
+    if (!body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
+    return body.data;
+  };
+  beforeAll(async () => {
+    dir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "ask-1016-")));
+    await fs.writeFile(path.join(dir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
+    appConfigProvider.config.setCustomAppDataDir(dir);
+    const started = await startStudioE2eRuntimeServer();
+    app = started.fastify; url = started.mainUrl;
+    definitionId = (await graphql<{ createAgentDefinition: { id: string } }>("mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }",
+      { input: { name: "helper-" + randomUUID().slice(0, 6), role: "assistant", category: "general", description: "Helps the user with files and everyday work.", toolNames: [],
+        instructions: "You help the user with files and everyday work in the workspace folder." } })).createAgentDefinition.id;
+  }, 300_000);
+  afterAll(async () => { await app?.close(); await fs.rm(dir, { recursive: true, force: true }); }, 120_000);
+
+  for (const name of wanted) for (let n = 1; n <= REPEAT; n++) for (const c of CASES.filter((x) => !only || only.some((o) => x.id.startsWith(o)))) {
+    it(`${name} ${c.id} #${n}`, async () => {
+      const r = RUNTIMES[name]!;
+      const ws = await fs.mkdtemp(path.join(dir, "ws-"));
+      for (const [f, t] of Object.entries(c.files)) await fs.writeFile(path.join(ws, f), t);
+      const made = await graphql<{ createAgentRun: { success: boolean; message: string; runId: string } }>("mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
+        { input: { agentDefinitionId: definitionId, workspaceRootPath: ws, llmModelIdentifier: r.model, llmConfig: r.llmConfig, autoExecuteTools: true, runtimeKind: r.runtimeKind } });
+      expect(made.createAgentRun.success, made.createAgentRun.message).toBe(true);
+      const runId = made.createAgentRun.runId;
+      const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent/${runId}`);
+      const frames: { type: string; payload: Record<string, any> }[] = [];
+      socket.on("message", (raw) => { frames.push(...agentStreamFramesOf(JSON.parse(String(raw)))); });
+      const until = async (ok: () => boolean, ms: number) => { const end = Date.now() + ms; while (!ok() && Date.now() < end) await new Promise((x) => setTimeout(x, 100)); return ok(); };
+      expect(await until(() => frames.some((f) => f.type === "CONNECTED"), 30_000)).toBe(true);
+      const from = frames.length; const t0 = Date.now();
+      sendE2eSendMessageCommand(socket, { content: c.say });
+      const ended = await until(() => frames.slice(from).some((f) => f.type === "TURN_COMPLETED" || f.type === "TURN_FAILED" || f.type === "TURN_INTERRUPTED" || f.type === "ERROR"), 240_000);
+      await new Promise((x) => setTimeout(x, 500));
+      const mine = frames.slice(from);
+      const tools = mine.filter((f) => f.type === "TOOL_EXECUTION_STARTED").map((f) => ({ name: f.payload.tool_name, args: f.payload.arguments }));
+      const asks = tools.filter((t) => String(t.name).endsWith("request_user_action"));
+      const text = mine.filter((f) => f.type === "SEGMENT_CONTENT" && f.payload.segment_type !== "reasoning").map((f) => f.payload.delta ?? "").join("");
+      const row = { runtime: name, model: r.model, case: c.id, n, wanted: c.ask, asked: asks.length > 0, ended, ms: Date.now() - t0, asks: asks.map((a) => a.args), failed: mine.filter((f) => f.type === "TOOL_EXECUTION_FAILED").map((f) => [f.payload.tool_name, f.payload.error]), tools: tools.map((t) => t.name), text: text.slice(0, 900), types: ended ? undefined : [...new Set(mine.map((f) => f.type))], errors: mine.filter((f) => f.type === "ERROR").map((f) => f.payload) };
+      await fs.appendFile(OUT, JSON.stringify(row) + "\n");
+      socket.close();
+      await graphql("mutation($agentRunId: String!) { terminateAgentRun(agentRunId: $agentRunId) { success } }", { agentRunId: runId }).catch(() => undefined);
+      expect(ended).toBe(true);
+    }, 300_000);
+  }
+});

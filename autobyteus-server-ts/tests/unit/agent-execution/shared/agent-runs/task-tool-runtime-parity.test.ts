@@ -29,7 +29,7 @@ describe("task tool exposure and schemas across runtimes", () => {
 
   const exposures = async (toolNames: string[], context: MemberExecutionContext) => {
     const agentDefinition = new AgentDefinition({ name: "Agent", description: "Parity.", toolNames });
-    const runtimeToolExposure = await resolveRuntimeAgentToolExposure(agentDefinition, context);
+    const runtimeToolExposure = await resolveRuntimeAgentToolExposure(agentDefinition, { memberExecutionContext: context, applicationExecutionContext: null });
     const logger = { warn: vi.fn(), error: vi.fn() };
     const autobyteus = resolveAutoByteusAgentTools({ peerDiscovery: OFF_DISCOVERY, agentDefinition, runtimeToolExposure, senderRunId: "run-worker", memberExecutionContext: context, logger })
       .actualToolNames.filter((name) => TASK_TOOLS.includes(name));

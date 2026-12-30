@@ -1,10 +1,9 @@
 import { onBeforeUnmount, onMounted, watch } from 'vue';
+import { useRunHistoryPolling } from '~/composables/runHistory/useRunHistoryPolling';
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore';
 import { useAgentOrgDefinitionStore } from '~/stores/agentOrgDefinitionStore';
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
-
-export const RUN_HISTORY_REFRESH_INTERVAL_MS = 5000;
 
 /**
  * The history load of a run section host (mobile-experience-redesign DS-001): the desktop run section and the phone
@@ -40,52 +39,23 @@ export const useRunHistorySectionLoad = (options: {
   /** Settles when the load the host's mount starts has finished. */
   const initialLoad = new Promise<void>((resolve) => { resolveInitialLoad = resolve; });
 
-  /**
-   * One poll tick: the quiet history read. The children's states of listed runs come from each run itself
-   * (`/ws/run-status`, autobyteus-461 SR-083), and their rows' changes re-read their views.
-   */
-  const pollTick = async (): Promise<void> => {
-    await runHistoryStore.refreshTreeQuietly();
-  };
-
-  let timer: ReturnType<typeof setInterval> | null = null;
-  const stopPolling = (): void => {
-    if (timer !== null) clearInterval(timer);
-    timer = null;
-  };
-  const startPolling = (): void => {
-    if (timer !== null) return;
-    timer = setInterval(() => { void pollTick(); }, RUN_HISTORY_REFRESH_INTERVAL_MS);
-  };
-
   // The read window follows the host's view: one read when it changes.
   watch(options.window, (window) => {
     runHistoryStore.setHistoryWindow(window);
     void runHistoryStore.fetchTree().catch(() => undefined);
   });
 
-  let loaded = false;
+  // The list is polled from the first load on; a poll that resumes reads at once.
+  const poll = useRunHistoryPolling(options.polling);
   let unmounted = false;
-  // A poll that resumes (the list shown again, the app back in front) reads at once, then every 5 s.
-  watch(options.polling, (polling) => {
-    if (!loaded || unmounted) return;
-    if (!polling) { stopPolling(); return; }
-    void pollTick();
-    startPolling();
-  });
 
   onMounted(async () => {
     await load();
     resolveInitialLoad();
-    if (unmounted) return;
-    loaded = true;
-    if (options.polling()) startPolling();
+    if (!unmounted) poll.follow({ readNow: false });
   });
 
-  onBeforeUnmount(() => {
-    unmounted = true;
-    stopPolling();
-  });
+  onBeforeUnmount(() => { unmounted = true; });
 
   return { load, initialLoad };
 };

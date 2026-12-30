@@ -1,3 +1,4 @@
+import { outgoing } from '~/test-support/outgoingMessage'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { startTeamStreamAutoRecovery, type TeamStreamAutoRecovery } from '~/services/runOpen/teamStreamAutoRecovery'
@@ -171,7 +172,7 @@ describe('a Team stream recovers by itself after a real gap (autobyteus-541 AC-0
     expect(candidate.view.getAgentContext(LEAD)!.state.currentStatus).toBe(AgentStatus.Running)
 
     // A send right after goes on the recovered stream.
-    void useAgentTeamRunStore().sendMessageToFocusedMember('after the gap', [])
+    void useAgentTeamRunStore().sendMessageToFocusedMember(outgoing('after the gap'))
     await vi.advanceTimersByTimeAsync(100)
     expect(sockets[1].sent.map((text: string) => JSON.parse(text).type)).toContain('SEND_MESSAGE')
   })

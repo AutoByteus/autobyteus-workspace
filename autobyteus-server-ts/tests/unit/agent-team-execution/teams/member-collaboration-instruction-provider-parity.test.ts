@@ -44,7 +44,7 @@ describe("member collaboration instruction provider parity", () => {
       workspaceRootPath: "/tmp/classroom-workspace",
       memberExecutionContext,
     });
-    const runtimeExposure = await resolveRuntimeAgentToolExposure(agentDefinition, memberExecutionContext);
+    const runtimeExposure = await resolveRuntimeAgentToolExposure(agentDefinition, { memberExecutionContext, applicationExecutionContext: null });
 
     for (const prompt of [providerSharedPrompt, nativeAutoByteusPrompt]) {
       expect(prompt).toContain(expected);
@@ -69,7 +69,7 @@ describe("member collaboration instruction provider parity", () => {
     );
     expect(nativeAutoByteusPrompt).toContain("## Bash Operating Practice");
     expect(nativeAutoByteusPrompt).toContain("## File And Directory Practice");
-    expect(runtimeExposure.requestedToolNames).toEqual(["get_handoff_rules", "send_message_to", "delegate_task", "search_memory"]);
+    expect(runtimeExposure.requestedToolNames).toEqual(["get_handoff_rules", "send_message_to", "delegate_task", "request_user_action", "search_memory"]);
   });
 
   it("does not inject the collaboration sections or intrinsic tools for standalone Agents without a member context", async () => {

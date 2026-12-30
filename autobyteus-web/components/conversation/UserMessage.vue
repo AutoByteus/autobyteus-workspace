@@ -15,10 +15,16 @@
       <div class="conv-body min-w-0 flex-1 pt-0.5">
         <span class="sr-only">{{ displayUserName }}</span>
         <SkillRequestChips
-          v-if="skillRequest"
-          :skill-names="skillRequest.skillNames"
+          v-if="presentation.skillNames.length"
+          :skill-names="presentation.skillNames"
           :sent-text="message.text"
         />
+        <div v-if="presentation.answers.length" class="space-y-2 break-words leading-6 text-gray-900" :class="{ 'mb-2': displayText }" data-testid="user-request-answer">
+          <div v-for="(part, index) in presentation.answers" :key="index">
+            <p class="whitespace-pre-wrap text-gray-500">{{ part.question }}</p>
+            <p class="whitespace-pre-wrap">{{ part.answer }}</p>
+          </div>
+        </div>
         <div v-if="displayText" class="whitespace-pre-wrap break-words text-gray-900 leading-6" :class="{ 'long-unbroken-text': hasLongUnbrokenRun(displayText) }"><template
           v-for="(part, index) in displayParts"
           :key="index"
@@ -81,8 +87,8 @@ import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { useWorkspaceStore } from '~/stores/workspace';
 import type { ContextAttachment, UserMessage } from '~/types/conversation';
 import { contextAttachmentPresentation } from '~/utils/contextFiles/contextAttachmentPresentation';
-import { skillRequestInstruction } from '~/utils/skills/skillRequestInstruction';
-import { presentSentUserMessage, splitMentionText } from '~/utils/collaborators/collaboratorMentionText';
+import { presentSentUserMessage } from '~/utils/conversation/sentUserMessage';
+import { splitMentionText } from '~/utils/collaborators/collaboratorMentionText';
 import SkillRequestChips from '~/components/conversation/SkillRequestChips.vue';
 import FullMessageToggle from '~/components/conversation/FullMessageToggle.vue';
 import MessageAttachmentThumbnail from '~/components/conversation/MessageAttachmentThumbnail.vue';
@@ -112,7 +118,6 @@ const failedAttachmentPreviewKeys = ref(new Set<string>());
 const runViewFiles = useRunViewFiles();
 
 // Skill tags travel as an instruction prefix in the content; show them as chips and the user's own text.
-const skillRequest = computed(() => skillRequestInstruction.parse(props.message.text ?? ''));
 // `@` mentions: the server appends a `[Mentioned agents]` note (earlier messages carry `[Mentioned collaborators]`); show the words with inline `@Name` chips.
 const presentation = computed(() => presentSentUserMessage(props.message.text ?? '', props.message.mentionNames ?? []));
 const displayText = computed(() => presentation.value.text);

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useRunHistoryStore } from '~/stores/runHistoryStore'
+import { useUserActionRequestsStore } from '~/stores/userActionRequestsStore'
 import { useRunHistoryRetiredRunsStore } from '~/stores/runHistoryRetiredRuns'
 import { GetWorkspaceRunHistory, ListWorkspaceRunHistory } from '~/graphql/queries/runHistoryQueries'
 import { useRunHistorySectionLoad } from '~/composables/runHistory/useRunHistorySectionLoad'
@@ -103,6 +104,19 @@ describe('retiring runs a read no longer lists', () => {
     retired.reconcileHistoryRead(historyOf([agentRun('run-old', '2026-01-01T00:00:00.000Z'), ...sixNewest.slice(1)]), 6)
     retired.reconcileHistoryRead(historyOf(sixNewest), 6)
     expect([...retired.retiredRunIds]).toEqual([])
+  })
+
+  it('does not retire an older row based on a waiting list that arrives separately from the six-run window', () => {
+    const retired = useRunHistoryRetiredRunsStore()
+    const older = agentRun('older', '2026-01-01T00:00:00.000Z')
+    retired.reconcileHistoryRead(historyOf([...sixNewest, older]), 6)
+    retired.reconcileHistoryRead(historyOf(sixNewest), 6)
+    useUserActionRequestsStore().applyMessage({ type: 'USER_ACTION_REQUESTS', payload: { requests: [
+      { requestId: 'ua_1234567890', agentRunId: 'older', runIds: ['older'] },
+    ] } })
+    expect([...retired.retiredRunIds]).toEqual([])
+    retired.reconcileHistoryRead(historyOf(sixNewest), null)
+    expect([...retired.retiredRunIds]).toEqual(['older'])
   })
 
   it('shrinking the window from every run (Runs view) to 6 (Workspaces view) retires no run that only fell out of it', () => {

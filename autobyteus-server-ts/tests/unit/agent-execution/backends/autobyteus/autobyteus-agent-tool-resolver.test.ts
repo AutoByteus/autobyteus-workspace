@@ -110,7 +110,7 @@ describe('resolveAutoByteusAgentTools', () => {
     const memberExecutionContext = memberContext(teamScoped);
     const logger = { warn: vi.fn(), error: vi.fn() };
     // Only the member context's shape is a fixture; exposure, the registry and the Project tools are production.
-    const runtimeToolExposure = await resolveAutoByteusRuntimeAgentToolExposure(agentDefinition, memberExecutionContext);
+    const runtimeToolExposure = await resolveAutoByteusRuntimeAgentToolExposure(agentDefinition, { memberExecutionContext, applicationExecutionContext: null });
     const resolution = resolveAutoByteusAgentTools({ peerDiscovery: OFF_DISCOVERY, agentDefinition, runtimeToolExposure, senderRunId: 'member-run', memberExecutionContext, logger });
     return { runtimeToolExposure, resolution, logger };
   };

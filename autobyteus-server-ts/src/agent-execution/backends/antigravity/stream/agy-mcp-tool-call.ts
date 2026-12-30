@@ -1,8 +1,9 @@
 import { AGENT_TOOLS_MCP_SERVER_NAME } from "../../../../agent-tools/mcp/agent-tool-mcp-session.js";
 import { agyRecord, agyString } from "./agy-stream-message.js";
 
-/** AGY's native tool that carries every MCP call as `{ ServerName, ToolName, Arguments }`. */
-export const AGY_MCP_CALL_TOOL_NAME = "call_mcp_tool";
+const wrapper = "call_mcp_tool";
+const eagerPrefix = `mcp_${AGENT_TOOLS_MCP_SERVER_NAME}_`;
+export const isAgyMcpToolCall = (name: string) => name === wrapper || name.startsWith(eagerPrefix);
 
 export type AgyMcpToolCallProjection = { toolName: string; arguments: Record<string, unknown> };
 
@@ -15,7 +16,11 @@ export const projectAgyMcpToolCall = (
   providerToolName: string,
   parameters: Record<string, unknown> | null,
 ): AgyMcpToolCallProjection | null => {
-  if (providerToolName !== AGY_MCP_CALL_TOOL_NAME) return null;
+  if (providerToolName.startsWith(eagerPrefix)) {
+    const { toolSummary: _summary, ...args } = parameters ?? {};
+    return { toolName: providerToolName.slice(eagerPrefix.length), arguments: args };
+  }
+  if (providerToolName !== wrapper) return null;
   const server = agyString(parameters?.ServerName);
   const tool = agyString(parameters?.ToolName);
   if (!server || !tool) return null;

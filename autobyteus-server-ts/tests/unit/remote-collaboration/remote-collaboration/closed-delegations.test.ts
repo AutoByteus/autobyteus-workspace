@@ -40,6 +40,20 @@ describe("ClosedDelegations", () => {
     expect(JSON.parse(await fs.readFile(fileOf(dir), "utf8"))).toEqual([{ kind: "agent_team", runId: "studio_team_b", nodeId: A, closedAt: T0.toISOString() }]);
   });
 
+  it("notifies only on changes of membership and stops on unsubscribe", async () => {
+    const record = await loaded(await appData());
+    const changes: boolean[] = [];
+    const off = record.onChange(() => changes.push(record.has(AGENT)));
+    await record.close(AGENT, A);
+    await record.close(AGENT, A);
+    await record.openedBy(AGENT, C);
+    await record.openedBy(AGENT, A);
+    await record.open(AGENT);
+    off();
+    await record.close(AGENT, A);
+    expect(changes).toEqual([true, false]);
+  });
+
   it("is idempotent: a closed run keeps its first time; opening an open run writes nothing", async () => {
     const dir = await appData();
     let now = T0;

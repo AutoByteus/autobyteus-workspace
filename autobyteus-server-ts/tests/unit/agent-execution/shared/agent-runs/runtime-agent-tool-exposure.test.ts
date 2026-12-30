@@ -71,24 +71,24 @@ describe("runtime-agent-tool-exposure", () => {
     const member = testMemberExecutionContext({ teamToolNames: async () => teamTools });
     const ownToolNames = ["read_file", "generate_image"];
 
-    const exposure = await resolveRuntimeAgentToolExposure({ toolNames: ownToolNames }, member);
+    const exposure = await resolveRuntimeAgentToolExposure({ toolNames: ownToolNames }, { memberExecutionContext: member, applicationExecutionContext: null });
     expect(exposure.requestedToolNames).toEqual([
       "read_file", "generate_image", "open_tab", "cmr_echo",
-      "get_handoff_rules", "send_message_to", "delegate_task", "search_memory",
+      "get_handoff_rules", "send_message_to", "delegate_task", "request_user_action", "search_memory",
     ]);
     expect(exposure.enabledBrowserToolNames).toEqual(["open_tab"]);
     expect(exposure.enabledMediaToolNames).toEqual(["generate_image"]);
     expect(ownToolNames).toEqual(["read_file", "generate_image"]);
 
     teamTools = [];
-    expect((await resolveRuntimeAgentToolExposure({ toolNames: ownToolNames }, member)).requestedToolNames)
-      .toEqual(["read_file", "generate_image", "get_handoff_rules", "send_message_to", "delegate_task", "search_memory"]);
+    expect((await resolveRuntimeAgentToolExposure({ toolNames: ownToolNames }, { memberExecutionContext: member, applicationExecutionContext: null })).requestedToolNames)
+      .toEqual(["read_file", "generate_image", "get_handoff_rules", "send_message_to", "delegate_task", "request_user_action", "search_memory"]);
   });
 
   it("gives a member of no Team, and a run with no member context, only its own tools", async () => {
     const taskAgent = testMemberExecutionContext({ teamToolNames: null });
-    expect((await resolveRuntimeAgentToolExposure({ toolNames: ["read_file"] }, taskAgent)).requestedToolNames)
-      .toEqual(["read_file", "get_handoff_rules", "send_message_to", "delegate_task", "search_memory"]);
+    expect((await resolveRuntimeAgentToolExposure({ toolNames: ["read_file"] }, { memberExecutionContext: taskAgent, applicationExecutionContext: null })).requestedToolNames)
+      .toEqual(["read_file", "get_handoff_rules", "send_message_to", "delegate_task", "request_user_action", "search_memory"]);
     expect((await resolveRuntimeAgentToolExposure({ toolNames: ["read_file"] })).requestedToolNames)
       .toEqual(["read_file", "search_memory"]);
   });
@@ -145,13 +145,14 @@ describe("runtime-agent-tool-exposure", () => {
       listAvailableAgentsEnabled: false,
       listPeerNodesEnabled: false,
       listRunningAgentsEnabled: false,
+      requestUserActionEnabled: false,
     });
   });
 
-  it("deduplicates configured names and automatically adds the four Team runtime tools", async () => {
+  it("deduplicates configured names and automatically adds the Team runtime tools", async () => {
     const exposure = await resolveRuntimeAgentToolExposure(
       { toolNames: [" run_bash ", "run_bash", "send_message_to"] },
-      memberExecutionContext,
+      { memberExecutionContext, applicationExecutionContext: null },
     );
 
     expect(automaticCollaborationToolNames(memberExecutionContext)).toEqual([
@@ -164,6 +165,7 @@ describe("runtime-agent-tool-exposure", () => {
       "send_message_to",
       "get_handoff_rules",
       "delegate_task",
+      "request_user_action",
       "search_memory",
     ]);
     expect(exposure.enabledTaskDelegationToolNames).toEqual(["delegate_task"]);
@@ -176,8 +178,8 @@ describe("runtime-agent-tool-exposure", () => {
   it("gives a member that belongs to no Team send_message_to, delegate_task, no task tool and not get_handoff_rules", async () => {
     const host = new MemberExecutionContext({ ...memberExecutionContext, teamScoped: false, collaborationRole: "standalone_agent", inOrganization: false });
     expect(automaticCollaborationToolNames(host)).toEqual(["send_message_to", "delegate_task"]);
-    const exposure = await resolveRuntimeAgentToolExposure({ toolNames: ["delegate_task", "run_bash"] }, host);
-    expect(exposure.requestedToolNames).toEqual(["delegate_task", "run_bash", "send_message_to", "search_memory"]);
+    const exposure = await resolveRuntimeAgentToolExposure({ toolNames: ["delegate_task", "run_bash"] }, { memberExecutionContext: host, applicationExecutionContext: null });
+    expect(exposure.requestedToolNames).toEqual(["delegate_task", "run_bash", "send_message_to", "request_user_action", "search_memory"]);
     expect(exposure.enabledProjectTaskToolNames).toEqual([]);
     expect(exposure.getHandoffRulesEnabled).toBe(false);
     expect(exposure.sendMessageToEnabled).toBe(true);
@@ -217,12 +219,13 @@ describe("runtime-agent-tool-exposure", () => {
     });
 
     it("keeps a member's automatic collaboration tools and adds search_memory after them", async () => {
-      const exposure = await resolveRuntimeAgentToolExposure({ toolNames: ["run_bash"] }, memberExecutionContext);
+      const exposure = await resolveRuntimeAgentToolExposure({ toolNames: ["run_bash"] }, { memberExecutionContext, applicationExecutionContext: null });
       expect(exposure.requestedToolNames).toEqual([
         "run_bash",
         "get_handoff_rules",
         "send_message_to",
         "delegate_task",
+        "request_user_action",
         "search_memory",
       ]);
     });

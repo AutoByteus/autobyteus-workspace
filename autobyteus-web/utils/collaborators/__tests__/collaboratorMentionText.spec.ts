@@ -1,7 +1,7 @@
+import { presentSentUserMessage } from '~/utils/conversation/sentUserMessage'
 import { describe, expect, it } from 'vitest'
 import { composeCollaboratorMentionNote } from '@autobyteus/agent-presentation-contracts'
 import {
-  presentSentUserMessage,
   splitMentionText,
   textHasMention,
   toCollaboratorMentionDtos,
@@ -39,7 +39,7 @@ describe('collaborator mention text', () => {
       [{ name: 'Product Team', kind: 'agent_team', address: '/product_team', presence: 'not_in_run' }],
     )
     expect(presentSentUserMessage(content)).toEqual({
-      skillNames: ['writer'], text: 'ask @Product Team to fix it', mentionNames: ['Product Team'],
+      answers: [], skillNames: ['writer'], text: 'ask @Product Team to fix it', mentionNames: ['Product Team'],
     })
     expect(presentSentUserMessage('plain @Code Reviewer', ['Code Reviewer']).mentionNames).toEqual(['Code Reviewer'])
   })
@@ -50,7 +50,7 @@ describe('collaborator mention text', () => {
     ])
     expect(content).toContain('- Agent Package Creator (agent) at /agent_package_creator: talk with it using send_message_to, or delegate a task to it')
     expect(presentSentUserMessage(content)).toEqual({
-      skillNames: [], text: 'ask @Agent Package Creator', mentionNames: ['Agent Package Creator'],
+      answers: [], skillNames: [], text: 'ask @Agent Package Creator', mentionNames: ['Agent Package Creator'],
     })
   })
 
@@ -62,13 +62,13 @@ describe('collaborator mention text', () => {
     ])
     expect(content).toContain('- Lead (agent) at /lead, in your team: ')
     expect(presentSentUserMessage(content)).toEqual({
-      skillNames: [], text: 'ask @Lead @Designer @Host', mentionNames: ['Lead', 'Designer', 'Host'],
+      answers: [], skillNames: [], text: 'ask @Lead @Designer @Host', mentionNames: ['Lead', 'Designer', 'Host'],
     })
   })
 
   it('still reads a saved message that carries the earlier [Mentioned collaborators] note', () => {
     const saved = 'ask @Product Team\n\n[Mentioned collaborators]\n- Product Team (Agent Team) at /product_team\nDelegate the work with delegate_task to its address; it returns a run ID to follow up with.'
-    expect(presentSentUserMessage(saved)).toEqual({ skillNames: [], text: 'ask @Product Team', mentionNames: ['Product Team'] })
+    expect(presentSentUserMessage(saved)).toEqual({ answers: [], skillNames: [], text: 'ask @Product Team', mentionNames: ['Product Team'] })
     expect(resolveFirstUserMessageSummary({ messages: [{ type: 'user', text: saved } as never] })).toBe('ask @Product Team')
   })
 

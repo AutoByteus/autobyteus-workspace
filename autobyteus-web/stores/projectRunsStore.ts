@@ -11,6 +11,7 @@ import { useAgentTeamRunStore } from '~/stores/agentTeamRunStore'
 import { useWorkspaceStore } from '~/stores/workspace'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { useRunHistoryRetiredRunsStore } from '~/stores/runHistoryRetiredRuns'
+import { useUserActionRequestsStore } from '~/stores/userActionRequestsStore'
 import { buildProjectRunsProjection, type ProjectRunsSnapshot } from '~/stores/projectRunsProjection'
 import type { ProjectChangeMessage } from '~/types/project'
 
@@ -177,6 +178,13 @@ export const useProjectRunsStore = defineStore('projectRuns', () => {
     if (previous === null || previous === ids) return
     Object.keys(snapshots.value).forEach((projectId) => void read(projectId))
   }, { immediate: true })
+
+  // Another set of runs waits for the user (autobyteus-1016): a Project's read keeps its waiting runs whatever their age,
+  // and nothing else in this view would change.
+  const requests = useUserActionRequestsStore()
+  watch(() => requests.waitingRunsKey, () => {
+    if (shown.value > 0) Object.keys(snapshots.value).forEach((projectId) => void read(projectId))
+  })
 
   // Another node: nothing read for the previous one is kept.
   watch(() => node.bindingRevision, () => {

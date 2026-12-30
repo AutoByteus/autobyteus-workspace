@@ -131,6 +131,8 @@ import { useMobileRunTree } from '~/composables/mobile/useMobileRunTree';
 import { useMobileSplitLayout } from '~/composables/mobile/useMobileSplitLayout';
 import { useMobileSubjectRestore } from '~/composables/mobile/useMobileSubjectRestore';
 import { useRunHistorySectionLoad } from '~/composables/runHistory/useRunHistorySectionLoad';
+import { useRunHistoryPolling } from '~/composables/runHistory/useRunHistoryPolling';
+import { useUserActionRequests } from '~/composables/userActionRequests/useUserActionRequests';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { useMobileNodeSessionStore } from '~/stores/mobileNodeSessionStore';
 import { nodeNameOrDefault } from '~/utils/remoteAccess/nodeName';
@@ -164,6 +166,12 @@ const historyLoad = useRunHistorySectionLoad({
   window: () => null,
   polling: () => navigation.screen.value === 'list' && pageVisible.value,
 });
+// autobyteus-1016: marks and cards follow the node's open requests. While one is open, the list is polled on every other
+// screen too, so the mark on a chat's Back stays true.
+const { anyOpen: anyUserActionRequested } = useUserActionRequests();
+const offScreenRunList = useRunHistoryPolling(
+  () => anyUserActionRequested.value && navigation.screen.value !== 'list' && pageVisible.value);
+onMounted(() => offScreenRunList.follow({ readNow: true }));
 // The selected run's live collaboration stream, whatever screen shows (its children's states).
 useAgentRunCollaborationSync();
 

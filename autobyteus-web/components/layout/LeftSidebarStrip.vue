@@ -92,15 +92,17 @@
         data-nav-key="workspaces"
         class="group relative rounded-md p-2 transition-colors hover:bg-gray-100"
         :class="isWorkspacesActive ? 'bg-gray-100 text-gray-900' : ''"
-        :title="runSectionLabel"
-        :aria-label="runSectionLabel"
+        :title="runSectionTitle"
+        :aria-label="runSectionTitle"
         :aria-current="isWorkspacesActive ? 'location' : undefined"
         @click="handleWorkspacesClick($event)"
       >
         <Icon icon="ph:tree-view" class="h-5 w-5" />
+        <!-- an agent in the closed list waits for the user. -->
+        <WaitingBadge v-if="anotherWaits" />
 
         <div class="absolute left-full ml-2 whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white opacity-0 invisible transition-all group-hover:opacity-100 group-hover:visible z-50">
-          {{ runSectionLabel }}
+          {{ runSectionTitle }}
         </div>
       </button>
     </div>
@@ -128,6 +130,9 @@
 </template>
 
 <script setup lang="ts">
+import WaitingBadge from '~/components/workspace/common/WaitingBadge.vue';
+import { useWaitingMarks } from '~/composables/userActionRequests/useWaitingMarks';
+import { useActiveContextStore } from '~/stores/activeContextStore';
 import { Icon } from '@iconify/vue';
 import { computed, nextTick, ref } from 'vue';
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
@@ -157,6 +162,14 @@ const {
   isPrimaryNavActive,
   isWorkspacesActive,
 } = useShellPrimaryNavigation();
+
+const { anyWaits } = useWaitingMarks();
+const activeContext = useActiveContextStore();
+// Leaving a chat keeps the selection. Only the chat on screen gets to hide its own badge.
+const anotherWaits = computed(() => anyWaits(
+  isWorkspacesActive.value ? activeContext.activeWorkspaceTarget?.context.state.runId : undefined,
+));
+const runSectionTitle = computed(() => (anotherWaits.value ? `${runSectionLabel.value} · ${t('userRequest.waiting')}` : runSectionLabel.value));
 
 const route = useRoute();
 const router = useRouter();

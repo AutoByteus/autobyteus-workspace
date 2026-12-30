@@ -1,3 +1,4 @@
+import type { OutgoingUserMessage, SendOutcome } from '~/types/workspace/outgoingUserMessage'
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import { defineStore } from 'pinia';
 import { getApolloClient } from '~/utils/apolloClient';
@@ -48,7 +49,7 @@ import type { AgentTeamContext } from '~/types/agent/AgentTeamContext';
 import { findConfiguredAgentByAddress } from '~/services/teamExecution/teamExecutionTreeSelectors';
 import { createWorkspaceMetadata } from '~/utils/workspaceMetadata';
 import { useRightSideTabs } from '~/composables/useRightSideTabs';
-import { mentionsPresentInText, toCollaboratorMentionDtos, type RequestedCollaboratorMention } from '~/utils/collaborators/collaboratorMentionText';
+import { toCollaboratorMentionDtos } from '~/utils/collaborators/collaboratorMentionText';
 import { sameRunInstance } from '~/utils/runInstanceOwnership';
 import type { ContinueTurnSwitchTo } from '~/services/runContinuation/continueTurnTypes';
 
@@ -263,19 +264,18 @@ export const useAgentTeamRunStore = defineStore('agentTeamRun', {
      * team member's own draft (a Team started from a New chat uploads under the chat draft).
      */
     async sendMessageToFocusedMember(
-      text: string,
-      contextAttachments: ContextAttachment[],
+      message: OutgoingUserMessage,
       options: {
         attachmentDraftOwner?: DraftContextFileOwnerDescriptor
-        /** A launch draft's first message: the `@` mentions chosen before the run existed (REQ-012). */
-        mentions?: readonly RequestedCollaboratorMention[]
         /**
          * A member of a loaded Team run that is not the selected one: a delegated Team, reached by its own run ID from
          * its delegator's view (autobyteus-461 rule 2).
          */
         member?: Readonly<{ teamRunId: string; agentRunId: string }>
       } = {},
-    ) {
+    ): Promise<SendOutcome> {
+      const { text } = message;
+      const contextAttachments = [...message.attachments];
       const contexts = useAgentTeamContextsStore();
       const drafts = useTeamRunConfigStore();
       const selection = useAgentSelectionStore();
@@ -294,15 +294,8 @@ export const useAgentTeamRunStore = defineStore('agentTeamRun', {
       let rootTeamRunId: string | null = team?.view.getRootTeamRunId() ?? null;
       let targetAgentRunId = options.member?.agentRunId ?? team?.view.getFocusedAgentRunId() ?? null;
       let localSubmission: LocalUserSubmissionHandle | null = null;
-      let retryAttachments = contextAttachments.map(cloneContextAttachment);
       let draftOwnerId = draft?.draftId ?? rootTeamRunId;
-      // `@` mentions still in the text: a live run's composer records them on the focused member;
-      // a launch draft's first message brings the ones chosen in New chat (REQ-012).
-      const mentions = draft
-        ? mentionsPresentInText(text, options.mentions ?? [])
-        : team && targetAgentRunId
-          ? mentionsPresentInText(text, team.view.getAgentContext(targetAgentRunId)?.requestedMentions ?? [])
-          : [];
+      const mentions = message.draft?.requestedMentions ?? [];
       try {
         if (draft) {
           const launched = await this.launchDraft(draft);
@@ -324,7 +317,7 @@ export const useAgentTeamRunStore = defineStore('agentTeamRun', {
         localSubmission = beginLocalUserSubmission(member, {
           text, attachments: contextAttachments, identity: { messageId, dedupeKey },
           navigationTarget: { kind: 'team_member', teamRunId: rootTeamRunId, agentRunId: targetAgentRunId },
-          mentions,
+          draft: message.draft,
         });
         const draftOwner = options.attachmentDraftOwner
           ?? buildTeamMemberDraftContextFileOwner(draftOwnerId, location.memberAddress);
@@ -337,24 +330,21 @@ export const useAgentTeamRunStore = defineStore('agentTeamRun', {
           attachments: contextAttachments,
         });
         const plan = planContextAttachmentSubmission(finalized);
-        retryAttachments = plan.retainedMessageAttachments.map(cloneContextAttachment);
         finalizeLocalSubmissionAttachments(localSubmission, plan.retainedMessageAttachments);
         void useRunHistoryStore().refreshTreeQuietly();
         const service = await this.ensureTeamStreamConnected(rootTeamRunId);
         followCurrentMember(localSubmission, rootTeamRunId, targetAgentRunId);
-        await service.sendMessage(text, targetAgentRunId, plan.executable.contextFilePaths, plan.executable.imageUrls, { messageId, dedupeKey, mentions: toCollaboratorMentionDtos(text, mentions) });
+        await service.sendMessage(text, targetAgentRunId, plan.executable.contextFilePaths, plan.executable.imageUrls, { messageId, dedupeKey, mentions: toCollaboratorMentionDtos(message.draft?.requirement ?? '', mentions) });
         followCurrentMember(localSubmission, rootTeamRunId, targetAgentRunId);
         acceptLocalSubmission(localSubmission);
+        return 'delivered';
       } catch (error) {
         if (localSubmission) {
           followCurrentMember(localSubmission, rootTeamRunId!, targetAgentRunId!);
           // A rejected add posted nothing: the notice shows and the draft stays as typed. A message that did not reach
           // the root comes back with its notice, the member's status unchanged (autobyteus-540 D-4, D-5).
-          if (failLocalSubmission(localSubmission, error, { failedStatus: AgentStatus.Error }) !== 'failed') return;
-          localSubmission.context.requirement = text;
-          localSubmission.context.contextFilePaths = retryAttachments;
-          localSubmission.context.requestedMentions = [...mentions];
-          return;
+          failLocalSubmission(localSubmission, error, { failedStatus: AgentStatus.Error, restoreOnFailure: true });
+          return 'not_delivered';
         }
         throw error;
       }

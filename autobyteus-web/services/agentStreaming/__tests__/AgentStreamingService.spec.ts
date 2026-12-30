@@ -88,6 +88,18 @@ describe('AgentStreamingService', () => {
         expect(mockConversation.messages).toEqual([]);
     });
 
+    it('returns a card refusal to its sender without adding an error to the chat', async () => {
+        service.connect('test-agent-id', mockAgentContext);
+        (service as any).wsClient.state = 'connected';
+        const emit = (type: string, payload: object) => (service as any).handleMessage(JSON.stringify({ type, payload }));
+        emit('CONNECTED', { agent_id: 'test-agent-id', session_id: 's-1' });
+        const send = service.sendMessageAwaitingAdmission('Answer', [], [], { messageId: 'card', dedupeKey: 'card' }, { refusalFor: 'sender' });
+        emit('AGENT_COMMAND_ACK', { command_type: 'SEND_MESSAGE', run_id: 'test-agent-id', message_id: 'card',
+            dedupe_key: 'card', duplicate: false, state: 'rejected', accepted: false, code: 'ACTIVATION_FAILED', message: 'Unavailable.' });
+        await expect(send).rejects.toThrow('Unavailable.');
+        expect(mockConversation.messages).toEqual([]);
+    });
+
     it('should initialize with disconnected state', () => {
         expect((service as any).wsClient).toBeDefined();
     });

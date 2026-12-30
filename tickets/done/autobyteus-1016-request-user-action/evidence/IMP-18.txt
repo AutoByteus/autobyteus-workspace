@@ -1,0 +1,11 @@
+IMP-18 | 2026-12-30 | e597300efe
+macOS 26.7.5 arm64, Node 22.23.1, pnpm 10.28.2 | ticket worktree, isolated HOME
+
+$ cd autobyteus-web; nice -n 15 env GOMAXPROCS=2 node /tmp/ua1016.e1fh/strip/inspect.mjs
+Temporary Vite fixture: strip, badge, feed and card in headless Chrome. See implementation-handoff.md.
+Projects with retained selection → request → hover; back to selected chat → two pages → arrow.
+Repeat, scrolling before page two arrives. Then shorten viewport and focus the Workspaces button.
+Strip: badge 16px, Projects label includes Needs you; selected chat hides badge. Pages: 2 card top minus feed top: 0
+Latest arrow retained earlier pages. Wheel during read: Note 12 top before 403 after 403
+Short strip (720x540), focused Workspaces: badge bottom 432
+PASS, no browser errors

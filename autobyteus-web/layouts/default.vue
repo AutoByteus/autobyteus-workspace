@@ -56,7 +56,9 @@
 import AppLeftPanel from '@/components/AppLeftPanel.vue'
 import LeftSidebarStrip from '~/components/layout/LeftSidebarStrip.vue'
 import ApplicationFullModeHost from '~/components/applications/fullMode/ApplicationFullModeHost.vue'
-import { computed, provide, ref, watch } from 'vue'
+import { computed, onMounted, provide, ref, watch } from 'vue'
+import { useRunHistoryPolling } from '~/composables/runHistory/useRunHistoryPolling'
+import { useUserActionRequests } from '~/composables/userActionRequests/useUserActionRequests'
 import { useAppLayoutStore } from '~/stores/appLayoutStore'
 import { useRoute } from 'vue-router'
 import { useLeftPanel } from '~/composables/useLeftPanel'
@@ -115,6 +117,12 @@ const showLeftStrip = computed(
 const showLeftPanelDragHandle = computed(
   () => !hidesNavigation.value && isLeftDocked.value,
 )
+
+// autobyteus-1016: marks and cards follow the node's open requests on every page. While one is open and the run list is off
+// screen (the strip), the list is read as often as it is on screen, so the strip's mark stays true.
+const { anyOpen: anyUserActionRequested } = useUserActionRequests()
+const offScreenRunList = useRunHistoryPolling(() => anyUserActionRequested.value && showLeftStrip.value)
+onMounted(() => offScreenRunList.follow({ readNow: true }))
 
 const getLeftStripFocusTarget = (origin?: HTMLElement | null): HTMLElement | null => {
   const navKey = origin?.dataset.navKey

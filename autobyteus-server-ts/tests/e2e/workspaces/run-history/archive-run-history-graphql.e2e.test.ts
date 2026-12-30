@@ -290,7 +290,7 @@ describe("Archive run history GraphQL e2e", () => {
         teamRunId === "team-active" || teamRunId === "team-archived-active",
     );
 
-    const { AgentRunHistoryService } = await import(
+    const { AgentRunHistoryService, NO_WAITING_RUNS } = await import(
       "../../../../src/run-history/services/agent-run-history-service.js"
     );
     const { TeamRunHistoryService } = await import(
@@ -315,7 +315,7 @@ describe("Archive run history GraphQL e2e", () => {
         }),
       },
     });
-    harness.services.agentRunHistoryService = new AgentRunHistoryService(memoryDir, { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
+    harness.services.agentRunHistoryService = new AgentRunHistoryService(memoryDir, { waitingRuns: NO_WAITING_RUNS, applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
       catalogService: agentCatalogService,
       metadataStore: agentMetadataStore,
     });

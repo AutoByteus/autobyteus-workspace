@@ -2,7 +2,7 @@ import { redactProviderSecrets } from "autobyteus-ts";
 import { normalizeBrowserMcpToolResult } from "../../../../agent-tools/browser/browser-mcp-result-normalizer.js";
 import { OPEN_TAB_TOOL_NAME } from "../../../../agent-tools/browser/browser-tool-contract.js";
 import { AgentRunEventType, type AgentRunEvent } from "../../../domain/agent-run-event.js";
-import { projectAgyMcpToolCall, projectAgyMcpToolOutput } from "./agy-mcp-tool-call.js";
+import { isAgyMcpToolCall, projectAgyMcpToolCall, projectAgyMcpToolOutput } from "./agy-mcp-tool-call.js";
 import { agyRecord, agyString, type AgyStreamMessage } from "./agy-stream-message.js";
 import type { AgyProviderFailureDiagnostic } from "./agy-provider-diagnostic-sink.js";
 import type { AgyNativeImagePathResolution } from "./agy-step-output-reader.js";
@@ -76,7 +76,7 @@ export class AgyStreamEventConverter {
     const info = agyRecord(payload.tool_info);
     const name = agyString(payload.tool_name) ?? agyString(info?.name);
     const summary = agyRecord(info?.parameters);
-    if (!name || name === "call_mcp_tool" || !summary ||
+    if (!name || isAgyMcpToolCall(name) || !summary ||
         (agyString(payload.tool_name) && agyString(info?.name) && payload.tool_name !== info?.name)) return null;
     return { stepIndex: index, toolName: name, summary };
   }
@@ -90,7 +90,7 @@ export class AgyStreamEventConverter {
         typeof index !== "number" || !Number.isSafeInteger(index) || index < 0 || this.toolTerminals.has(index)) return null;
     const info = agyRecord(payload.tool_info);
     const name = agyString(payload.tool_name) ?? agyString(info?.name);
-    if (!name || name === "call_mcp_tool" || name === "generate_image" ||
+    if (!name || isAgyMcpToolCall(name) || name === "generate_image" ||
         (agyString(payload.tool_name) && agyString(info?.name) && payload.tool_name !== info?.name) ||
         hasProviderError(info?.error) || !isLossyAgyOutput(info?.output)) return null;
     return { stepIndex: index, toolName: name };
@@ -223,9 +223,9 @@ export class AgyStreamEventConverter {
     const invocationId = `agy-tool-${turnId}-${stepIndex}`;
     // Native inputs are chosen once, before STARTED. Later summaries/details cannot
     // change the canonical input already saved by the first-observation recorder.
-    const common = (name !== "call_mcp_tool" ? this.openTools.get(stepIndex) : undefined) ?? {
+    const common = (!isAgyMcpToolCall(name) ? this.openTools.get(stepIndex) : undefined) ?? {
       turn_id: turnId, invocation_id: invocationId, tool_name: mcpCall?.toolName ?? name,
-      arguments: name === "call_mcp_tool" ? mcpCall?.arguments ?? parameters ?? {}
+      arguments: isAgyMcpToolCall(name) ? mcpCall?.arguments ?? parameters ?? {}
         : structuredClone(nativeArguments ?? parameters ?? {}),
     };
     const events: AgentRunEvent[] = [];
@@ -260,7 +260,7 @@ export class AgyStreamEventConverter {
         ...common,
         result: mcpCall?.toolName === OPEN_TAB_TOOL_NAME
           ? normalizeBrowserMcpToolResult(OPEN_TAB_TOOL_NAME, output)
-          : { provider_state: "DONE", output: nativeResult && name !== "call_mcp_tool" ? nativeResult.text : output },
+          : { provider_state: "DONE", output: nativeResult && !isAgyMcpToolCall(name) ? nativeResult.text : output },
         provider_state: "DONE",
       }));
     }

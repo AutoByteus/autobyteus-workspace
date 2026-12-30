@@ -24,6 +24,7 @@ import type { EpisodicCatalog } from "../../agent-episodic-catalog/services/epis
 import type { AgentDefinitionChangeSignal } from "../../agent-definition/services/agent-definition-change-signal.js";
 import type { TeamChangeNoticeSource } from "../../agent-team-execution/membership/team-change-notice-source.js";
 import type { ApplicationRunOf } from "../../runtime-management/domain/application-owned-run.js";
+import type { RunsPutAway } from "../../run-history/services/delegated-work-guard.js";
 import type { ApplicationRunVisibility } from "../../run-history/services/application-run-visibility.js";
 import type { AgentRunMemoryRecorder } from "../../agent-memory/services/agent-run-memory-recorder.js";
 import type { TurnFailureClaims } from "../turn-failures/turn-failure-claims.js";
@@ -63,6 +64,7 @@ export type ProcessRunSupervisorInput = Readonly<{
    * history is deleted (RF-10).
    */
   receivedFiles: ReceivedFilesPlacement & Readonly<{ sweep(): Promise<void> }>;
+  runsPutAway: RunsPutAway;
   /** The host's discovery for the discovery tools (autobyteus-500 FU-011). */
   peerDiscovery: PeerDiscoveryAccess;
   /**
@@ -146,6 +148,7 @@ export const requireProcessRunSupervisorInput = (
   // autobyteus-500 FU-011: each host passes its own; a missing one is named.
   if (typeof input.remoteChannel !== "function") throw new Error("ProcessRunSupervisor needs its host's remoteChannel.");
   if (!input.receivedFiles) throw new Error("ProcessRunSupervisor needs its host's receivedFiles.");
+  if (typeof input.runsPutAway !== "function") throw new Error("ProcessRunSupervisor needs its host's runsPutAway.");
   if (typeof input.peerDiscovery !== "function") throw new Error("ProcessRunSupervisor needs its host's peerDiscovery.");
   return input;
 };

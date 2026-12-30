@@ -1,3 +1,4 @@
+import { outgoing } from '~/test-support/outgoingMessage';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, type PropType } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
@@ -52,7 +53,7 @@ const mountWorkflow = () => {
   useAgentTeamContextsStore().addTeamContext(teamContext);
   useAgentSelectionStore().selectRunWithoutShellNavigation('classroom-root-run', 'team');
   const teamRunStore = useAgentTeamRunStore();
-  const sendMessageSpy = vi.spyOn(teamRunStore, 'sendMessageToFocusedMember').mockResolvedValue(undefined);
+  const sendMessageSpy = vi.spyOn(teamRunStore, 'sendMessageToFocusedMember').mockResolvedValue('delivered');
   const wrapper = mount(WorkflowHarness, {
     props: {
       messages: testCollaborationMessagesContextView(teamContext),
@@ -89,7 +90,7 @@ describe('Team Messages-only collaboration and current AgentRun send workflow', 
     await composer.get('button[title="Send message"]').trigger('click');
     await flushPromises();
     expect(sendMessageSpy).toHaveBeenCalledOnce();
-    expect(sendMessageSpy).toHaveBeenCalledWith('Please continue the coordinator work.', []);
+    expect(sendMessageSpy).toHaveBeenCalledWith(outgoing('Please continue the coordinator work.'));
     expect(teamContext.view.getFocusedAgentRunId()).toBe('teacher-persistent-run');
   });
 

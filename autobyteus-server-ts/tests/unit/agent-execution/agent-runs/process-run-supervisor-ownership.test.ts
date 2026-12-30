@@ -69,7 +69,7 @@ const createSupervisorInput = () => {
   const agentTeamDefinitionService = new AgentTeamDefinitionService({ agentDefinitionService });
   const agentOrgDefinitionService = new AgentOrgDefinitionService(undefined, agentDefinitionService, agentTeamDefinitionService);
   return {
-    remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
+    remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED, runsPutAway: async () => {},
     peerDiscovery: OFF_DISCOVERY,
     memoryDir: "/tmp/process-run-supervisor",
     memoryRecorder: new AgentRunMemoryRecorder(), turnFailureClaims: new TurnFailureClaims(new AgentRunMemoryRecorder()),

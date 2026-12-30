@@ -29,7 +29,7 @@ describe("ApplicationDefinitionRuntimeReadiness static adapter ownership", () =>
       applicationAgentToolCatalog: {
         listToolNames: vi.fn(() => ["open_tab"]),
       } as never,
-      staticAdapterToolNames: new Set(["open_tab"]),
+      reservedToolNames: new Set(["open_tab"]),
     });
 
     await expect(readiness.prepare()).rejects.toMatchObject({
@@ -95,7 +95,7 @@ describe("ApplicationDefinitionRuntimeReadiness: only definition errors quaranti
       skillService: { resolveConfiguredSkillsForAgent: vi.fn(() => []) },
       activeApplicationIds: input.selected ? new Set(["app-a"]) : null,
       applicationAgentToolCatalog: { listToolNames: vi.fn(() => []) } as never,
-      staticAdapterToolNames: new Set(),
+      reservedToolNames: new Set(),
     });
     return { readiness, validate };
   };

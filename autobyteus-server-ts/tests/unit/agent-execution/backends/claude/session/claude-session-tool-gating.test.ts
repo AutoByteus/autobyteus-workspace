@@ -62,7 +62,7 @@ const createSession = (requestedToolNames: string[] = [], input: {
     "db_query",
     "read_application_state",
   ]);
-  const runtimeToolExposure = buildRuntimeAgentToolExposure(requestedToolNames, memberExecutionContext);
+  const runtimeToolExposure = buildRuntimeAgentToolExposure(requestedToolNames, { memberExecutionContext, applicationExecutionContext: null });
   const enabledTools = runtimeToolExposure.requestedToolNames.filter((toolName) =>
     supportedAgentToolsMcpNames.has(toolName),
   );

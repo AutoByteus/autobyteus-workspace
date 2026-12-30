@@ -87,8 +87,12 @@ export class AgentToolMcpCatalog {
     }
   }
 
-  listStaticAdapterToolNames(): string[] {
-    return [...this.adaptersByName.keys()]
+  private reservesName(adapter: AgentToolMcpToolAdapter): boolean {
+    return adapter.applicationCollisionPolicy !== "application_tool_wins";
+  }
+
+  listToolNamesReservedFromApplications(): string[] {
+    return [...this.adaptersByName.values()].filter(adapter => this.reservesName(adapter)).map(adapter => adapter.definition.name)
       .sort((left, right) => left.localeCompare(right));
   }
 
@@ -141,7 +145,7 @@ export class AgentToolMcpCatalog {
       const applicationRoute = applicationRoutes.get(toolName) ?? null;
 
       if (applicationRoute) {
-        if (registeredStaticAdapter) {
+        if (registeredStaticAdapter && this.reservesName(registeredStaticAdapter)) {
           throw new Error(
             `Application tool '${toolName}' collides with a registered Agent Tools MCP static adapter.`,
           );

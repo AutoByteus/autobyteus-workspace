@@ -1,3 +1,4 @@
+import { outgoing } from '~/test-support/outgoingMessage'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { reactive } from 'vue'
 import { AgentContext } from '~/types/agent/AgentContext'
@@ -279,9 +280,8 @@ describe('chatLaunchService', () => {
     })
     expect(String(focus)).toContain('lead')
     expect(mocks.setRuntimeModelCatalog).toHaveBeenCalledWith('codex_app_server', ['gpt-5.5-codex'])
-    expect(mocks.sendToFocusedMember).toHaveBeenCalledWith('hello', draft.context.contextFilePaths, {
+    expect(mocks.sendToFocusedMember).toHaveBeenCalledWith(outgoing('hello', draft.context.contextFilePaths), {
       attachmentDraftOwner: { kind: 'agent_draft', draftRunId: 'temp-chat-1' },
-      mentions: [],
     })
     expect(mocks.events).toEqual(['starting', 'select-team-draft:team-draft-1', 'team-send', 'navigate:/workspace', 'finish-draft:chat-draft-1'])
     // The Team view opens on the conversation, not on settings left open for another run (CR-005).
@@ -310,7 +310,7 @@ describe('chatLaunchService', () => {
       '/reviewer': { llmConfig: { reasoning_effort: 'high', service_tier: 'fast' } },
     })
     expect(mocks.setRuntimeModelCatalog.mock.calls.map(([runtimeKind]) => runtimeKind).sort()).toEqual(['autobyteus', 'codex_app_server'])
-    expect(mocks.sendToFocusedMember.mock.calls[0]![2].mentions).toEqual([{ kind: 'agent', definitionId: 'researcher', name: 'Researcher' }])
+    expect(mocks.sendToFocusedMember.mock.calls[0]![0].draft.requestedMentions).toEqual([{ kind: 'agent', definitionId: 'researcher', name: 'Researcher' }])
   })
 
   it('stays on New chat when the team launch throws before any message is recorded', async () => {

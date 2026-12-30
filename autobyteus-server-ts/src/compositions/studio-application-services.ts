@@ -66,7 +66,7 @@ export const createStudioApplicationServices = (input: {
     codexClientManager: getCodexAppServerClientManager(),
     requireCurrentModelIdentifier: (modelIdentifier) =>
       LLMFactory.requireCurrentModelIdentifier(modelIdentifier),
-    staticAdapterToolNames: input.agentToolsMcpHost.staticAdapterToolNames,
+    reservedToolNames: input.agentToolsMcpHost.reservedToolNames,
     computers: { kind: "studio", manager: input.computers },
     extensions: { kind: "studio", extensions: input.extensions },
     runLookupStore: input.runLookupStore,

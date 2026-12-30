@@ -213,7 +213,7 @@ export class CodexThreadBootstrapper {
       this.skillService.resolveConfiguredSkillBindingsForAgent(agentDefinition, profileKindOf(runContext.config));
     const runtimeToolExposure = await resolveRuntimeAgentToolExposure(
       agentDefinition,
-      runContext.config.memberExecutionContext,
+      runContext.config,
     );
     const semanticMemory = await this.semanticMemory.prepareForRun(runContext.config);
     const carpenterSystemPrompt = composeSharedCarpenterPrompt({

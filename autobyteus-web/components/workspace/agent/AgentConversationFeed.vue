@@ -71,11 +71,14 @@ import { getRecentEventMonitorTotalUsageText } from '~/services/eventMonitor/rec
 import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
 import EventMonitorLatestRow from './EventMonitorLatestRow.vue';
 import type { EarlierHistoryState } from '~/services/agentStreaming/earlierHistory';
+import { useRequestInFeed } from '~/composables/userActionRequests/useRequestInFeed';
+import type { ShownOpenRequest } from '~/composables/userActionRequests/useShownOpenRequest';
 import { useOwnSendFollow } from '~/composables/workspace/useOwnSendFollow';
 import { provideKeepPlace } from '~/composables/workspace/useKeepPlace';
 
 const props = withDefaults(defineProps<{
   conversation: Conversation;
+  openRequest?: ShownOpenRequest | null;
   /** The run's pending tray (autobyteus-688 C-3): shown after the rows, never among them. */
   pendingMessages?: readonly UserMessage[];
   runId?: string;
@@ -176,7 +179,7 @@ const invalidateIntent = (): void => {
   intentSession.value = null;
   if (gateMode.value === 'intent') gateMode.value = 'idle';
 };
-const recordDirectInput = (): number => (lastDirectInputAt = now());
+const recordDirectInput = (): number => { requestView.stop(); return lastDirectInputAt = now(); };
 const endIntentAfter = (source: IntentSource, delayMs: number): void => {
   clearTimer(intentExpiryTimer);
   const sessionId = intentSession.value?.id;
@@ -289,8 +292,10 @@ const dispatchEarlierPage = (): void => {
 };
 const retryEarlierPage = (): void => dispatchEarlierPage();
 const restoreAnchor = async (): Promise<void> => {
-  const anchor = pendingAnchor.value;
+  // The reader can scroll during the search for a card. Measure the old rows just before Vue prepends the page.
+  const anchor = props.openRequest ? captureAnchor() : pendingAnchor.value;
   if (!anchor) {
+    pendingAnchor.value = null;
     void settleScrollWork(scrollWorkEpoch.value);
     return;
   }
@@ -312,7 +317,8 @@ const restoreAnchor = async (): Promise<void> => {
 };
 const jumpToLatest = (): void => {
   beginScrollWork();
-  if (props.earlierPagesLoaded) emit('back-to-latest');
+  requestView.stop();
+  if (props.earlierPagesLoaded && !props.openRequest) emit('back-to-latest');
   pendingAnchor.value = null;
   followLatest();
 };
@@ -472,8 +478,18 @@ onBeforeUnmount(() => {
   clearTimer(loadingDelayTimer);
 });
 
-watch(() => [props.conversation.id, props.runId], resetForSubject);
-useOwnSendFollow(() => [...props.conversation.messages, ...props.pendingMessages], followLatest); // DC-007
+const requestView = useRequestInFeed(props, () => !!pendingAnchor.value, dispatchEarlierPage, id => {
+  const feed = getConversationScrollContainer();
+  const card = feed?.querySelector<HTMLElement>(`[data-user-action-request="${id}"]`);
+  if (!feed || !card) return false;
+  writeScrollTop(el => {
+    el.scrollTop += card.getBoundingClientRect().top - el.getBoundingClientRect().top;
+    shouldStickToBottom.value = getDistanceFromBottom(el) <= 1;
+  });
+  return true;
+});
+watch(() => [props.conversation.id, props.runId], () => { resetForSubject(); requestView.reset(); });
+useOwnSendFollow(() => [...props.conversation.messages, ...props.pendingMessages], () => { requestView.stop(); followLatest(); }); // DC-007
 watch(() => props.presentationRevision, revision => {
   if (revision <= revisionBaseline.value) {
     revisionBaseline.value = revision;

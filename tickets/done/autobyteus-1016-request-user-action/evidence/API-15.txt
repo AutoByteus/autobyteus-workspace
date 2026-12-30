@@ -1,0 +1,29 @@
+API-15 | 2026-12-30 | b85169a0db | macOS arm64 Node 22.23.1 | pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1016-6 --output-dir=<fresh> (mobile1)
+{
+  "result": "Pass",
+  "seconds": 42.4,
+  "latest": 102,
+  "landing": {
+    "pages": 3,
+    "after": {
+      "key": "stream:[\"8bae5a50-1b0c-440c-a587-f7d186082004\",\"agy-tool-8bae5a50-1b0c-440c-a587-f7d186082004-11\"]",
+      "y": -22,
+      "gap": 19326
+    },
+    "offset": 0
+  },
+  "retain": {
+    "pages": 3,
+    "before": {
+      "key": "inter-agent:memberinput_i0kFC1k243Q0RcbpIzQ3SARlPsc29UnL",
+      "y": -150.28125,
+      "gap": 482
+    },
+    "after": {
+      "key": "inter-agent:memberinput_i0kFC1k243Q0RcbpIzQ3SARlPsc29UnL",
+      "y": -149.75,
+      "gap": 483
+    },
+    "offset": -18843
+  }
+}

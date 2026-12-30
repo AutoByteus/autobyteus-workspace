@@ -374,6 +374,7 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
       remoteChannel: expect.any(Function),
       peerDiscovery: expect.any(Function),
       // autobyteus-587 (CR-587-07): the node's received files, placed by the roots and swept after a history delete.
+      runsPutAway: expect.any(Function),
       receivedFiles: expect.objectContaining({ planFor: expect.any(Function), sweep: expect.any(Function) }),
       modelSelectionValidator: expect.anything(),
       taskRecords: expect.objectContaining({ isOpen: expect.any(Function), statusChanged: expect.any(Function) }),

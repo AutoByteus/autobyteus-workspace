@@ -33,7 +33,7 @@ import {
 } from './interruptCommandAdmission';
 import { HeldUntilRebind } from './heldUntilRebind';
 import { switchToWire, type ContinueTurnSwitchTo } from '~/services/runContinuation/continueTurnTypes';
-import { AgentStreamSendAdmissions } from './agentStreamSendAdmissions';
+import { AgentStreamSendAdmissions, type SendAdmission } from './agentStreamSendAdmissions';
 
 const shouldLogStreaming = (): boolean => {
   if (typeof window === 'undefined') return false;
@@ -219,7 +219,7 @@ export class AgentStreamingService {
     contextFilePaths: string[],
     imageUrls: string[],
     command: { messageId: string; dedupeKey: string; mentions?: readonly CollaboratorMentionDto[] },
-  ): Promise<void> {
+  ): Promise<SendAdmission> {
     return this.send(content, contextFilePaths, imageUrls, command, false);
   }
 
@@ -233,8 +233,9 @@ export class AgentStreamingService {
     contextFilePaths: string[],
     imageUrls: string[],
     command: { messageId: string; dedupeKey: string; mentions?: readonly CollaboratorMentionDto[] },
+    options?: { refusalFor: 'sender' },
   ): Promise<void> {
-    return this.send(content, contextFilePaths, imageUrls, command, true);
+    return this.send(content, contextFilePaths, imageUrls, command, true, options?.refusalFor).then(() => undefined);
   }
 
   private send(
@@ -243,8 +244,9 @@ export class AgentStreamingService {
     imageUrls: string[],
     command: { messageId: string; dedupeKey: string; mentions?: readonly CollaboratorMentionDto[] },
     rejectsWhenRefused: boolean,
-  ): Promise<void> {
-    const answer = this.sends.begin(command.messageId, rejectsWhenRefused);
+    refusalFor: 'sender' | 'projector' = 'projector',
+  ): Promise<SendAdmission> {
+    const answer = this.sends.begin(command.messageId, rejectsWhenRefused, refusalFor);
     if (!this.bound || this.wsClient.state !== ConnectionState.CONNECTED) {
       this.sends.notSent(command.messageId, `The agent stream for run '${this.runId ?? ''}' is not ready (${this.wsClient.state}).`);
       return answer;
@@ -368,8 +370,12 @@ export class AgentStreamingService {
       return;
     }
     if (message.type === 'AGENT_COMMAND_ACK' && message.payload.command_type === 'SEND_MESSAGE') {
-      this.sends.acknowledge(message.payload);
+      const refusalFor = this.sends.acknowledge(message.payload);
       this.onSendMessageCommandAck(message.payload);
+      if (refusalFor === 'sender') {
+        if (message.payload.status) this.dispatchMessage({ type: 'AGENT_STATUS', payload: message.payload.status }, this.context);
+        return;
+      }
     }
     if (message.type === 'CONNECTED') this.markBound();
     this.logMessage(message);

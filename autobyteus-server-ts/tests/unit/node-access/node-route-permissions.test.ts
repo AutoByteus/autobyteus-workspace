@@ -155,6 +155,10 @@ describe("route permissions", () => {
     ]) expect(permitted(upgrade(route)), route).toEqual(["owner", "phone"]);
   });
 
+  it("NAS-99 (autobyteus-1016): a phone and the owner read which runs wait for the user", () => {
+    expect(permitted(upgrade("/ws/user-action-requests"))).toEqual(["owner", "phone"]);
+  });
+
   it("NAS-25 the MCP gateway is a tool endpoint: its own token decides after admission", () => {
     expect(http("POST", "/mcp/gateway").kind).toBe("tool_endpoint");
   });

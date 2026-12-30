@@ -4,25 +4,24 @@ import type { AgentTeamContext } from '~/types/agent/AgentTeamContext';
 import { normalizeRootPath } from '~/stores/runHistoryReadModel';
 import type { RunHistoryWorkspaceGroup } from '~/stores/runHistoryTypes';
 
-/** Where a run was listed. Agent history lists the newest runs per agent (`limitPerAgent`, or all when `null`); team history lists all. */
+/** Where a run was listed. Team history lists all runs; agent history can have a window. */
 type ListedRun = Readonly<{ kind: 'agent'; groupKey: string; createdAt: string }> | Readonly<{ kind: 'team' }>;
 type AgentGroupWindow = Readonly<{ count: number; oldestCreatedAt: string }>;
 
 const agentGroupKey = (workspaceRootPath: string, agentDefinitionId: string): string =>
   `${normalizeRootPath(workspaceRootPath)}\u0000${agentDefinitionId}`;
 
-const readListing = (groups: readonly RunHistoryWorkspaceGroup[]) => {
+const readListing = (groups: readonly RunHistoryWorkspaceGroup[], limitPerAgent: number | null) => {
   const runs = new Map<string, ListedRun>();
   const windows = new Map<string, AgentGroupWindow>();
   for (const workspace of groups) {
     for (const agent of workspace.agentDefinitions) {
       const groupKey = agentGroupKey(workspace.workspaceRootPath, agent.agentDefinitionId);
-      let oldestCreatedAt = '';
-      for (const run of agent.runs) {
-        runs.set(run.runId, { kind: 'agent', groupKey, createdAt: run.createdAt });
-        if (!oldestCreatedAt || run.createdAt.localeCompare(oldestCreatedAt) < 0) oldestCreatedAt = run.createdAt;
-      }
-      windows.set(groupKey, { count: agent.runs.length, oldestCreatedAt });
+      for (const run of agent.runs) runs.set(run.runId, { kind: 'agent', groupKey, createdAt: run.createdAt });
+      // The window is the newest `limitPerAgent` runs only: extra older rows do not widen it.
+      const newestFirst = agent.runs.map((run) => run.createdAt).sort((a, b) => b.localeCompare(a));
+      const window = limitPerAgent === null ? newestFirst : newestFirst.slice(0, Math.max(limitPerAgent, 1));
+      windows.set(groupKey, { count: window.length, oldestCreatedAt: window.at(-1) ?? '' });
     }
     for (const team of workspace.teamDefinitions) {
       for (const run of team.runs) runs.set(run.teamRunId, { kind: 'team' });
@@ -33,9 +32,8 @@ const readListing = (groups: readonly RunHistoryWorkspaceGroup[]) => {
 
 /**
  * A run absent from a read has left the history only if the read would have listed it: every team run is listed, and
- * every agent run when the read had no window (`null`); with a window, an agent run is listed only while it is among
- * the newest `limitPerAgent` runs of its agent (it may just have fallen out of that window, as when the window shrinks
- * from `null` to 6 on a view change).
+ * every agent run when the read had no window (`null`). With a window, only the newest `limitPerAgent` runs are
+ * guaranteed to be listed. An older run may just have fallen out of the window, e.g. on switching views.
  */
 const leftHistory = (run: ListedRun, windows: ReadonlyMap<string, AgentGroupWindow>, limitPerAgent: number | null): boolean => {
   if (run.kind === 'team' || limitPerAgent === null) return true;
@@ -60,7 +58,7 @@ export const useRunHistoryRetiredRunsStore = defineStore('runHistoryRetiredRuns'
   },
   actions: {
     reconcileHistoryRead(groups: readonly RunHistoryWorkspaceGroup[], limitPerAgent: number | null): void {
-      const { runs, windows } = readListing(groups);
+      const { runs, windows } = readListing(groups, limitPerAgent);
       const departed = { ...this.departedRunIds };
       const listed: Record<string, ListedRun> = {};
       for (const [runId, run] of Object.entries(this.listedRuns)) {

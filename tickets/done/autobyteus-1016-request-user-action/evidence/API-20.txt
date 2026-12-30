@@ -1,0 +1,55 @@
+API-20 | 2026-12-30 | 38103f05db | macOS arm64 Node 22.23.1 | candidate checks; test-only delta
+fixture + case + phone runner parse ok
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1016-request-user-action
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3802 test files in 82 groups, 769 folder lines; OK
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 55.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.8s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.8s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 31.7s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+Above: fresh checkout desktop job W typecheck as part of API-09, b85169a0db.
++ pnpm -C autobyteus-server-ts typecheck
+[typecheck] PASS
+exit 0
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.4s
+[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 37.9s
+[typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+[typecheck] PASS
+Ticket gate: candidate, origin/personal, merge base and commands
+dc16b7588dee69109cd0ed003eb0515cd311c7f7
+28b6700cb90808edb956e1f5cde2c945f10ad5f4
+e34ade4fb55a36c927fb0f46fef298230cc64618
++ pnpm check:test-catalog
+exit 0
++ python3 scripts/check_licensing.py
+exit 0
++ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+exit 0
++ bash scripts/check_secrets.sh
+exit 0
++ pnpm check:module-cycles --ticket
+exit 0
+check:test-catalog: 3802 test files in 82 groups, 769 folder lines; OK
+Licensing is consistent.
+Tracked files scanned: 10284
+secret gate: scanning 28 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 28b6700cb90808edb956e1f5cde2c945f10ad5f4
+base:      e34ade4fb55a36c927fb0f46fef298230cc64618
+candidate: dc16b7588dee69109cd0ed003eb0515cd311c7f7 (HEAD)
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (6)
+  files of autobyteus-server-ts/src: enlarged or merged, 454 members; prior groups [451]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-native-tool-arguments-reader.ts, autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-native-tool-result-reader.ts, autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-transcript-step.ts
+  folders at depth 1 of autobyteus-server-ts/src: enlarged or merged, 82 members; prior groups [81]; members that were in no cyclic group: user-action-requests
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 251 members; prior groups [249]; members that were in no cyclic group: agent-tools/user-action, user-action-requests
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 283 members; prior groups [281]; members that were in no cyclic group: agent-tools/user-action, user-action-requests
+  folders at depth 2 of autobyteus-web: enlarged or merged, 98 members; prior groups [95]; members that were in no cyclic group: composables/userActionRequests, services/userActionRequests, utils/userActionRequests
+  folders at depth 3 of autobyteus-web: enlarged or merged, 115 members; prior groups [111]; members that were in no cyclic group: components/conversation/userAction, composables/userActionRequests, services/userActionRequests, utils/userActionRequests
+result: no new reciprocal folder pair (exit 0)
+review: 6 finding(s) above need a recorded disposition; they do not change the exit status

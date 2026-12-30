@@ -358,7 +358,7 @@ export class ProcessRunSupervisor {
         teamCatalog: teamRunHistoryCatalogService, claims: input.turnFailureClaims });
       const delegatedWorkGuard = new DelegatedWorkGuard({ tree: input.delegationIndex,
         statusOf: (child) => runOwnStatus({ agentRuns: agentRunService!, teamRuns: teamRunService! }, child), peerRunOf,
-        receivedFiles: input.receivedFiles });
+        receivedFiles: input.receivedFiles, runsPutAway: input.runsPutAway });
       this.delegatedWorkGuard = delegatedWorkGuard;
       const agentOrgRunService = new AgentOrgRunService({
         workGuard: delegatedWorkGuard,

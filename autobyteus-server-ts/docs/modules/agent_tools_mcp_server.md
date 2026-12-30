@@ -148,7 +148,10 @@ offers:
 Removal is enforced at once on every runtime: from the next request on,
 `tools/list` no longer lists a removed tool and `tools/call` refuses it with
 "Tool is not enabled for this session". `initialize` advertises
-`tools.listChanged: true`. Only `AgentToolsMcpSessionStreams` writes to the held
+`tools.listChanged: true`. Only sessions with the platform `request_user_action`
+tool (`runtimeExposure.requestUserActionEnabled`) also receive `instructions`
+to use it instead of asking the user in a reply.
+Only `AgentToolsMcpSessionStreams` writes to the held
 streams; the dispatcher does not. Which runtime re-lists on the notification and
 which needs its session reopened is described in
 [Tool List Updates](./tool_list_updates.md).
@@ -289,6 +292,7 @@ one canonical AutoByteus tool name. The default adapter set
 `src/agent-tools/mcp/providers/default-agent-tool-mcp-adapter-providers.ts`) covers:
 
 - `send_message_to` and `get_handoff_rules` from `src/agent-tools/agent-communication`
+- `request_user_action` from `src/agent-tools/user-action`
 - browser tools from `src/agent-tools/browser`
 - media tools from `src/agent-tools/media`
 - `delegate_task` from `src/agent-tools/task-delegation`
@@ -305,8 +309,9 @@ one canonical AutoByteus tool name. The default adapter set
 
 The catalog filters by the session's resolved effective tool names. That set is
 the configured Agent tool set, plus the automatic Team collaboration trio when a
-valid `MemberTeamContext` exists, plus the platform-given `search_memory`, which
-every session has (`PLATFORM_GIVEN_TOOL_NAMES` in the shared exposure rule). A supported tool outside that effective set is
+valid `MemberTeamContext` exists, plus `search_memory` for every session.
+`request_user_action` is automatic for agents the user can message (a member
+execution context and no application execution context). A supported tool outside that effective set is
 absent from `tools/list` and rejected by `tools/call`.
 
 Configured MCP-origin tools are resolved from the shared `defaultToolRegistry`

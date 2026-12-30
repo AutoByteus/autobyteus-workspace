@@ -20,6 +20,10 @@ vi.mock('~/stores/runHistoryStore', () => ({
   }),
 }));
 
+const draftOf = (context: ReturnType<typeof buildContext>) => ({
+  requirement: context.requirement, requestedSkillNames: context.requestedSkillNames ?? [], requestedMentions: context.requestedMentions ?? [],
+})
+
 const buildContext = () => ({
   state: {
     runId: 'run-1',
@@ -51,7 +55,7 @@ describe('localUserSubmission', () => {
     const context = buildContext();
     const draftAttachments = [...context.contextFilePaths];
 
-    const handle = beginLocalUserSubmission(context, {
+    const handle = beginLocalUserSubmission(context, { draft: draftOf(context),
       text: 'hello runtime',
       attachments: draftAttachments,
       navigationTarget: { kind: 'standalone', runId: 'run-1' },
@@ -90,7 +94,7 @@ describe('localUserSubmission', () => {
       type: 'user', text: 'existing summary', timestamp: new Date(0),
     });
 
-    beginLocalUserSubmission(context, {
+    beginLocalUserSubmission(context, { draft: draftOf(context),
       text: 'follow-up',
       attachments: [],
       navigationTarget: {
@@ -115,7 +119,7 @@ describe('localUserSubmission', () => {
       type: 'user', text: 'original request', timestamp: new Date(0),
     });
 
-    beginLocalUserSubmission(context, {
+    beginLocalUserSubmission(context, { draft: draftOf(context),
       text: 'follow-up',
       attachments: [],
       navigationTarget: { kind: 'standalone', runId: 'run-1' },
@@ -131,7 +135,7 @@ describe('localUserSubmission', () => {
 
   it('reconciles finalized attachments on the existing local message', () => {
     const context = buildContext();
-    const handle = beginLocalUserSubmission(context, {
+    const handle = beginLocalUserSubmission(context, { draft: draftOf(context),
       text: 'send with file',
       attachments: context.contextFilePaths,
       navigationTarget: { kind: 'standalone', runId: 'run-1' },
@@ -149,7 +153,7 @@ describe('localUserSubmission', () => {
 
   it('does not revise for an equal semantic attachment replacement', () => {
     const context = buildContext();
-    const handle = beginLocalUserSubmission(context, {
+    const handle = beginLocalUserSubmission(context, { draft: draftOf(context),
       text: 'send with file',
       attachments: context.contextFilePaths,
       navigationTarget: { kind: 'standalone', runId: 'run-1' },
@@ -163,7 +167,7 @@ describe('localUserSubmission', () => {
 
   it('keeps the submitted message visible and appends system error feedback on failure: no turn takes it, so it becomes a row', () => {
     const context = buildContext();
-    const handle = beginLocalUserSubmission(context, {
+    const handle = beginLocalUserSubmission(context, { draft: draftOf(context),
       text: 'will fail',
       attachments: [],
       navigationTarget: {
@@ -218,7 +222,7 @@ describe('localUserSubmission', () => {
       ['a held send', [{ name: 'Product Team', kind: 'agent_team', definitionId: 'product-team' }] as any],
     ])('%s ends "sending" once the node has it: a working agent may send no further status for hours', (_case, mentions) => {
       const context = working();
-      const handle = beginLocalUserSubmission(context, { text: 'hi', attachments: [], navigationTarget: null, mentions });
+      const handle = beginLocalUserSubmission(context, { text: 'hi', attachments: [], navigationTarget: null, draft: { requirement: context.requirement, requestedSkillNames: context.requestedSkillNames ?? [], requestedMentions: mentions ?? [] } });
       expect(context.submissionPending).toBe(true);
 
       acceptLocalSubmission(handle);
@@ -232,7 +236,7 @@ describe('localUserSubmission', () => {
       (status) => {
         const context = buildContext();
         context.state.currentStatus = status;
-        const handle = beginLocalUserSubmission(context, { text: 'hi', attachments: [], navigationTarget: null });
+        const handle = beginLocalUserSubmission(context, { draft: draftOf(context), text: 'hi', attachments: [], navigationTarget: null });
 
         acceptLocalSubmission(handle);
 
@@ -242,7 +246,7 @@ describe('localUserSubmission', () => {
 
     it('a failed send leaves the agent working, with its waiting messages and task count; the message stands above its error', () => {
       const context = working();
-      const handle = beginLocalUserSubmission(context, { text: 'hi', attachments: [], navigationTarget: null });
+      const handle = beginLocalUserSubmission(context, { draft: draftOf(context), text: 'hi', attachments: [], navigationTarget: null });
 
       expect(failLocalSubmission(handle, new Error('refused'), { failedStatus: AgentStatus.Error })).toBe('failed');
 
@@ -255,7 +259,7 @@ describe('localUserSubmission', () => {
 
     it('an agent that is not working takes the failed status, and a message the node had listed as waiting stays above its error', () => {
       const context = buildContext();
-      const handle = beginLocalUserSubmission(context, {
+      const handle = beginLocalUserSubmission(context, { draft: draftOf(context),
         text: 'hi', attachments: [], navigationTarget: null, identity: { messageId: 'm1', dedupeKey: 'd1' },
       });
       context.state.pendingMessages[0].pendingInput = { runInstanceId: 'run-instance', state: 'queued' };
@@ -276,7 +280,7 @@ describe('localUserSubmission', () => {
       const context = buildContext();
       context.collaboratorAddFailure = { name: 'Old', reason: 'old' };
       const handle = beginLocalUserSubmission(context, {
-        text: 'Ask @Product Team', attachments: [], navigationTarget: { kind: 'standalone', runId: 'run-1' }, mentions: [mention],
+        text: 'Ask @Product Team', attachments: [], navigationTarget: { kind: 'standalone', runId: 'run-1' }, draft: { requirement: context.requirement, requestedSkillNames: context.requestedSkillNames ?? [], requestedMentions: [mention] },
       });
       expect(handle.held).toBe(true);
       expect(context.state.pendingMessages).toHaveLength(0);
@@ -297,7 +301,7 @@ describe('localUserSubmission', () => {
     it('merges into the accepted echo when it arrived first (same identity)', () => {
       const context = buildContext();
       const handle = beginLocalUserSubmission(context, {
-        text: 'Ask @Product Team', attachments: [], navigationTarget: null, mentions: [mention],
+        text: 'Ask @Product Team', attachments: [], navigationTarget: null, draft: { requirement: context.requirement, requestedSkillNames: context.requestedSkillNames ?? [], requestedMentions: [mention] },
       });
       handle.message.messageId = 'm-1';
       context.state.conversation.messages.push({ type: 'user', text: 'Ask @Product Team\n\n[Mentioned collaborators]…', messageId: 'm-1', timestamp: new Date() });
@@ -310,7 +314,7 @@ describe('localUserSubmission', () => {
     it('a rejected add keeps the draft as typed, posts nothing and shows the notice (VIS-007)', () => {
       const context = buildContext();
       const handle = beginLocalUserSubmission(context, {
-        text: 'Ask @Marketing Team', attachments: [], navigationTarget: null, mentions: [{ ...mention, name: 'Marketing Team' }],
+        text: 'Ask @Marketing Team', attachments: [], navigationTarget: null, draft: { requirement: context.requirement, requestedSkillNames: context.requestedSkillNames ?? [], requestedMentions: [{ ...mention, name: 'Marketing Team' }] },
       });
       expect(failLocalSubmission(handle, new CollaboratorAddRejection('Marketing Team', 'Its model is not available.'))).toBe('kept_draft');
       expect(context.state.conversation.messages).toHaveLength(0);
@@ -323,7 +327,7 @@ describe('localUserSubmission', () => {
     it('any other failure of a held send shows the message with its error, as before', () => {
       const context = buildContext();
       const handle = beginLocalUserSubmission(context, {
-        text: 'Ask @Product Team', attachments: [], navigationTarget: null, mentions: [mention],
+        text: 'Ask @Product Team', attachments: [], navigationTarget: null, draft: { requirement: context.requirement, requestedSkillNames: context.requestedSkillNames ?? [], requestedMentions: [mention] },
       });
       expect(failLocalSubmission(handle, new Error('socket closed'))).toBe('failed');
       expect(context.state.conversation.messages.map((message: { type: string }) => message.type)).toEqual(['user', 'ai']);
@@ -342,7 +346,7 @@ describe('localUserSubmission', () => {
       next.requirement = '';
       next.contextFilePaths = [];
       next.requestedSkillNames = [];
-      const handle = beginLocalUserSubmission(old, { text: 'hello', attachments: [], identity, navigationTarget: target });
+      const handle = beginLocalUserSubmission(old, { draft: { ...draftOf(old), requirement: 'hello' }, text: 'hello', attachments: [], identity, navigationTarget: target });
 
       retargetLocalUserSubmissionContext(handle, next);
       expect(handle.context).toBe(next);
@@ -360,7 +364,7 @@ describe('localUserSubmission', () => {
       const old = buildContext();
       const next = buildContext();
       next.state.conversation.messages.push({ type: 'user', text: 'hello', messageId: 'msg-1', timestamp: null });
-      const handle = beginLocalUserSubmission(old, { text: 'hello', attachments: [], identity, navigationTarget: target });
+      const handle = beginLocalUserSubmission(old, { draft: draftOf(old), text: 'hello', attachments: [], identity, navigationTarget: target });
 
       retargetLocalUserSubmissionContext(handle, next);
       expect(next.state.conversation.messages).toHaveLength(1);
@@ -372,7 +376,7 @@ describe('localUserSubmission', () => {
       const next = buildContext();
       next.requirement = 'ask @Tester';
       const handle = beginLocalUserSubmission(old, { text: 'ask @Tester', attachments: [], identity, navigationTarget: target,
-        mentions: [{ kind: 'agent', definitionId: 'def', name: 'Tester' }] });
+        draft: { requirement: old.requirement, requestedSkillNames: old.requestedSkillNames ?? [], requestedMentions: [{ kind: 'agent', definitionId: 'def', name: 'Tester' }] } });
 
       retargetLocalUserSubmissionContext(handle, next);
       expect(old.state.pendingMessages).toHaveLength(0);
@@ -386,9 +390,24 @@ describe('localUserSubmission', () => {
 
     it('does nothing for the context it already names', () => {
       const context = buildContext();
-      const handle = beginLocalUserSubmission(context, { text: 'hello', attachments: [], identity, navigationTarget: target });
+      const handle = beginLocalUserSubmission(context, { draft: draftOf(context), text: 'hello', attachments: [], identity, navigationTarget: target });
       retargetLocalUserSubmissionContext(handle, context);
       expect(context.state.pendingMessages).toHaveLength(1);
     });
   });
+});
+
+it.each([new Error('refused'), new MessageNotDeliveredError('not_sent', 'offline'),
+  new MessageNotDeliveredError('unknown', 'lost')])('card submission gives the failure to its sender and leaves the box alone: %s', error => {
+  const context = buildContext();
+  const status = context.state.currentStatus;
+  const handle = beginLocalUserSubmission(context, { draft: null, text: 'answer', attachments: [], navigationTarget: null });
+  expect(context.submissionPending).toBe(true);
+  expect(() => failLocalSubmission(handle, error)).toThrow(error);
+  expect(context.submissionPending).toBe(false);
+  expect(context.state.currentStatus).toBe(status);
+  expect(context.requirement).toBe('draft text');
+  expect(context.contextFilePaths).toHaveLength(1);
+  expect(context.messageNotDelivered).toBeFalsy();
+  expect(context.state.pendingMessages).toHaveLength(error instanceof MessageNotDeliveredError && error.certainty === 'unknown' ? 1 : 0);
 });

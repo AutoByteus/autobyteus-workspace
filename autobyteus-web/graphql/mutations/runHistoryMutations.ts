@@ -24,6 +24,7 @@ export const ArchiveStoredAgentRunGroup = gql`
       archivedRunIds
       activeRunIds
       failedRunIds
+      failureReasons
     }
   }
 `;

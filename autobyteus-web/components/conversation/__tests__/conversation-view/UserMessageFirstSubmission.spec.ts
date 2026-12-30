@@ -30,7 +30,7 @@ describe('canonical first-submission chip through actual Pinia promotion', () =>
     context.contextFilePaths = [attachment('draft')];
     const navigationTarget = kind === 'org' ? null : kind === 'standalone'
       ? { kind, runId: temporary } : { kind, teamRunId: 'team-1', agentRunId: temporary };
-    const handle = beginLocalUserSubmission(context, { text: context.requirement, attachments: context.contextFilePaths, navigationTarget });
+    const handle = beginLocalUserSubmission(context, { draft: { requirement: context.requirement, requestedSkillNames: context.requestedSkillNames ?? [], requestedMentions: context.requestedMentions ?? [] }, text: context.requirement, attachments: context.contextFilePaths, navigationTarget });
     // The own send shows in the pending tray until its row comes (autobyteus-688 C-3).
     const rendered = context.state.pendingMessages[0] as UserMessage;
     const wrapper = mount(UserMessageComponent, { props: { message: rendered } });

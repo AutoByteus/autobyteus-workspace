@@ -1,0 +1,17 @@
+IMP-26 | 2026-12-30 | 88f20f66b7 + IR-003 changes committed as df04640a72
+macOS 26.7.5 arm64, Node 22.23.1, pnpm 10.28.2 | ticket worktree, isolated HOME
+
+$ cd autobyteus-web; nice -n 15 env GOMAXPROCS=2 node /tmp/ua1016.e1fh/archive/inspect.mjs
+Isolated Vite fixture in headless Chrome with real components, Pinia request and answer
+stores and group archive composable. Supplied route, selected context, history rows,
+mutation outcomes and USER_ACTION_REQUESTS snapshots. No node connection.
+920x680: click Projects, show and retire waiting badge. Confirm archive with Enter,
+read and dismiss each toast (partial success, then two identical refusals).
+375x660: show a request, choose Monday and remove the ID from the waiting list.
+See IMP-26-before.png, IMP-26-after.png and the two desktop crops IMP-26-partial.png and IMP-26-all.png.
+
+Projects: snapshot clears hand and restores Workspaces label
+Archived 1 run. 1 failed. This run can't be archived while a run it delegated to is working (/editor). Try again when it has finished, or stop it first.
+This run can't be archived while a run it delegated to is working (/editor). Try again when it has finished, or stop it first.
+375px: choice draft dropped, no card, no submission, closed paragraph: Asked 1 question
+PASS, no browser errors

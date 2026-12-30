@@ -84,6 +84,8 @@ export const PHONE_WEBSOCKET_ROUTES: ReadonlySet<string> = new Set([
   "/ws/agent-collaboration/:runId",
   "/ws/projects",
   "/ws/run-status",
+  // autobyteus-1016: which agents wait for the user.
+  "/ws/user-action-requests",
   "/ws/peer-run/:nodeId/:runKind/:runId/:agentRunId",
   "/ws/agent-package-definitions",
   "/ws/file-explorer/:workspaceId",

@@ -13,7 +13,7 @@ const entry=(id:string,state:'held'|'queued'|'forwarded'):AgentInputStateDto['en
 const context=()=>({state:{runId:'run',currentStatus:AgentStatus.Idle,recoverableBlock:null,inputProjection:null,conversation:{messages:[],updatedAt:''},pendingMessages:[],markEventMonitorPresentationChanged(){}},requirement:'real A',contextFilePaths:[],requestedSkillNames:[],submissionPending:false,get conversation(){return this.state.conversation}} as any);
 describe('live compaction input projection',()=>{
  it('merges optimistic identity and admitted attachments, holds A without false completion and queues B without duplicate bubbles',()=>{
-  const c=context();beginLocalUserSubmission(c,{text:'real A',attachments:[],navigationTarget:null,identity:{messageId:'A',dedupeKey:'input:A'}});
+  const c=context();beginLocalUserSubmission(c,{ draft: { requirement: c.requirement, requestedSkillNames: c.requestedSkillNames ?? [], requestedMentions: c.requestedMentions ?? [] },text:'real A',attachments:[],navigationTarget:null,identity:{messageId:'A',dedupeKey:'input:A'}});
   c.conversation.messages.push({type:'ai',text:'',segments:[],isComplete:false,timestamp:new Date()});
   expect(handleAgentInputState(snapshot(1,[entry('A','held'),entry('B','queued')]),c)).toBe(true);
   // The pending tray (autobyteus-688 C-3), after the rows: the own send merged into its entry, no row of either.

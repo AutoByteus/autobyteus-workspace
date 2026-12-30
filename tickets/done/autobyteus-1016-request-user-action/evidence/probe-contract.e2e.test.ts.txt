@@ -1,0 +1,124 @@
+import "reflect-metadata";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import type { FastifyInstance } from "fastify";
+import WebSocket from "ws";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
+
+// autobyteus-1016: the stored record, the feed, what closes a request, and the text of the answers, on real runtimes.
+const RUNTIMES: Record<string, { runtimeKind: string; model: string; llmConfig: Record<string, unknown> }> = {
+  codex: { runtimeKind: "codex_app_server", model: "gpt-6.1-terra", llmConfig: { reasoning_effort: "medium" } },
+  claude: { runtimeKind: "claude_agent_sdk", model: "sonnet", llmConfig: {} },
+  gemini: { runtimeKind: "antigravity_cli", model: "gemini-4-hydrogen-medium", llmConfig: {} },
+};
+const ANSWERS = "[Answers to your request_user_action]";
+const wait = (ms: number) => new Promise((x) => setTimeout(x, ms));
+const until = async (ok: () => boolean, ms: number) => { const end = Date.now() + ms; while (!ok() && Date.now() < end) await wait(100); return ok(); };
+const OUT = process.env.TEST_OUT!;
+
+describe("autobyteus-1016 contract", () => {
+  let dir = ""; let app: FastifyInstance; let url: URL; let definitionId = "";
+  let feed: { requests: { requestId: string; agentRunId: string; runIds: string[] }[] }[] = [];
+  const start = async () => {
+    const started = await startStudioE2eRuntimeServer(); app = started.fastify; url = started.mainUrl;
+    feed = [];
+    const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/user-action-requests`);
+    socket.on("message", (raw) => { feed.push(JSON.parse(String(raw)).payload); });
+    expect(await until(() => feed.length > 0, 20_000)).toBe(true);
+  };
+  const graphql = async <T>(query: string, variables?: Record<string, unknown>): Promise<T> => {
+    const response = await fetch(new URL("/graphql", url), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
+    const body = await response.json() as { data?: T; errors?: unknown[] };
+    if (!body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
+    return body.data;
+  };
+  const stored = async (runId: string) => ({ requests: (JSON.parse(await fs.readFile(path.join(dir, "user-action-requests", "open-requests.json"), "utf8")).requests as { requestId: string; agentRunId: string }[]).filter((r) => r.agentRunId === runId) });
+  const listed = (runId: string) => feed.at(-1)!.requests.filter((r) => r.agentRunId === runId);
+  const open = async (runId: string) => {
+    const frames: { type: string; payload: Record<string, any> }[] = [];
+    const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent/${runId}`);
+    socket.on("message", (raw) => { frames.push(...agentStreamFramesOf(JSON.parse(String(raw)))); });
+    expect(await until(() => frames.some((f) => f.type === "CONNECTED"), 30_000)).toBe(true);
+    const ends = () => frames.filter((f) => /^TURN_(COMPLETED|FAILED|INTERRUPTED)$/.test(f.type) || f.type === "ERROR").length;
+    return { frames, socket, ends };
+  };
+  beforeAll(async () => {
+    dir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "contract-1016-")));
+    await fs.writeFile(path.join(dir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
+    appConfigProvider.config.setCustomAppDataDir(dir);
+    await start();
+    definitionId = (await graphql<{ createAgentDefinition: { id: string } }>("mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }",
+      { input: { name: "helper-" + randomUUID().slice(0, 6), role: "assistant", category: "general", description: "Helps the user with files and everyday work.", toolNames: [],
+        instructions: "You help the user with files and everyday work in the workspace folder." } })).createAgentDefinition.id;
+  }, 300_000);
+  afterAll(async () => { await app?.close(); await fs.rm(dir, { recursive: true, force: true }); }, 120_000);
+
+  for (const name of (process.env.TEST_RUNTIMES ?? "codex,claude,gemini").split(",")) {
+    const create = async (ws: string) => {
+      const r = RUNTIMES[name]!;
+      const made = await graphql<{ createAgentRun: { success: boolean; message: string; runId: string } }>("mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
+        { input: { agentDefinitionId: definitionId, workspaceRootPath: ws, llmModelIdentifier: r.model, llmConfig: r.llmConfig, autoExecuteTools: true, runtimeKind: r.runtimeKind } });
+      expect(made.createAgentRun.success, made.createAgentRun.message).toBe(true);
+      return made.createAgentRun.runId;
+    };
+    it(`${name}: asks, survives a restart, gets both answers, closes`, async () => {
+      const ws = await fs.mkdtemp(path.join(dir, "ws-"));
+      const runId = await create(ws);
+      let chat = await open(runId);
+      sendE2eSendMessageCommand(chat.socket, { content: "I want to invite people to our summer party. Ask me two things first: the date, and whether it is indoors or outdoors. Then write invitation.md." });
+      expect(await until(() => chat.ends() > 0, 240_000)).toBe(true);
+      await wait(300);
+      const result = chat.frames.find((f) => f.type === "TOOL_EXECUTION_SUCCEEDED" && String(f.payload.tool_name).endsWith("request_user_action"));
+      const asked = chat.frames.find((f) => f.type === "TOOL_EXECUTION_STARTED" && String(f.payload.tool_name).endsWith("request_user_action"))!;
+      expect(asked, "asked").toBeTruthy();
+      const file = await stored(runId);
+      expect(file.requests).toHaveLength(1);
+      const [request] = file.requests;
+      expect(Object.keys(request).sort()).toEqual(["agentRunId", "requestId", "run"]);
+      expect(listed(runId)).toEqual([{ requestId: request.requestId, agentRunId: runId, runIds: [runId] }]);
+      const resultHasId = JSON.stringify(result?.payload.result ?? null).includes(request.requestId);
+      chat.socket.close();
+      await app.close();
+      await start();
+      expect(listed(runId).map((x) => x.requestId)).toEqual([request.requestId]);
+      chat = await open(runId);
+      const before = chat.ends();
+      const questions = (typeof asked.payload.arguments.questions === "string" ? JSON.parse(asked.payload.arguments.questions) : asked.payload.arguments.questions) as { text: string; choices?: string[] }[];
+      const answers = questions.map((q) => `> ${q.text}\n${q.choices?.find((c) => /out/i.test(c)) ?? (/date|when/i.test(q.text) ? "14 July 2027" : "As you like")}`).join("\n");
+      sendE2eSendMessageCommand(chat.socket, { content: `${ANSWERS}\n${answers}` });
+      expect(await until(() => listed(runId).length === 0, 60_000), "closed").toBe(true);
+      expect(await until(() => chat.ends() > before, 240_000)).toBe(true);
+      await wait(300);
+      const invitation = await fs.readFile(path.join(ws, "invitation.md"), "utf8").catch(() => null);
+      await fs.appendFile(OUT, JSON.stringify({ runtime: name, args: asked.payload.arguments, tool: asked.payload.tool_name, resultHasId, feed, sent: answers, invitation, afterFile: await stored(runId) }) + "\n");
+      expect((await stored(runId)).requests).toEqual([]);
+      expect(invitation).toMatch(/14/); expect(invitation).toMatch(/July/i); expect(invitation).toMatch(/outdoor|outside|garden|open air/i);
+      chat.socket.close();
+    }, 700_000);
+
+    it(`${name}: a message sent before the agent asked does not close the request`, async () => {
+      const ws = await fs.mkdtemp(path.join(dir, "ws-"));
+      const runId = await create(ws);
+      const chat = await open(runId);
+      sendE2eSendMessageCommand(chat.socket, { content: "First run `sleep 25` in the shell and wait for it. Then ask me which colour the invitation shall have, and end your turn." });
+      expect(await until(() => chat.frames.some((f) => f.type === "TOOL_EXECUTION_STARTED"), 120_000)).toBe(true);
+      sendE2eSendMessageCommand(chat.socket, { content: "By the way, thank you for your help. No answer is needed to this." });
+      expect(await until(() => feed.some((m) => m.requests.some((r) => r.agentRunId === runId)), 200_000), "asked").toBe(true);
+      const messages = () => chat.frames.filter((f) => f.type === "USER_MESSAGE").length;
+      expect(await until(() => messages() >= 2, 200_000), "second message read").toBe(true);
+      await wait(1_500);
+      const order = chat.frames.filter((f) => f.type === "USER_MESSAGE" || (f.type.startsWith("TOOL_EXECUTION_") && String(f.payload.tool_name).endsWith("request_user_action")) || f.type.startsWith("TURN_")).map((f) => f.type);
+      const stillOpen = feed.at(-1)!.requests.some((r) => r.agentRunId === runId);
+      await fs.appendFile(OUT, JSON.stringify({ runtime: name, queued: true, order, stillOpen }) + "\n");
+      expect(stillOpen).toBe(true);
+      chat.socket.close();
+      await graphql("mutation($agentRunId: String!) { terminateAgentRun(agentRunId: $agentRunId) { success } }", { agentRunId: runId }).catch(() => undefined);
+    }, 700_000);
+  }
+});

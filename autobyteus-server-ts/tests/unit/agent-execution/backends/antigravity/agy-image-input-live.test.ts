@@ -60,7 +60,7 @@ it.skipIf(process.env.AGY_LIVE !== "1")("lets the AGY agent open an attached ima
   const notePath = path.join(attachments, "ctx_live__2.txt");
   await fs.writeFile(imagePath, solidPng(64, [220, 20, 20]));
   await fs.writeFile(notePath, "NOTE-MARKER-4721\n");
-  const capsule = await createAgyRunCapsule({ agentDefinitionId: "test-agent", runId: "image-live", memoryDir: path.join(base, "memory"),
+  const capsule = await createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "test-agent", runId: "image-live", memoryDir: path.join(base, "memory"),
     workspacePath, identity: "You are an AutoByteus test agent.", configuredSkillBindings: [],
     mcpDescriptor: activateAgentToolsMcpTestRun(agentTools.runSessions, "image-live") });
   const text = buildAgyUserMessageText(new AgentInputUserMessage(
