@@ -65,8 +65,8 @@ class DeterministicLLM extends BaseLLM {
   }
 }
 
-const waitFor = async (predicate: () => boolean, label: string, timeoutMs = 10_000): Promise<void> => {
-  const deadline = Date.now() + timeoutMs;
+const waitFor = async (predicate: () => boolean, label: string): Promise<void> => {
+  const deadline = Date.now() + 10_000;
   while (!predicate()) {
     if (Date.now() > deadline) throw new Error(`Timed out waiting for ${label}`);
     await new Promise((resolve) => setTimeout(resolve, 50));

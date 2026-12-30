@@ -90,9 +90,9 @@ const stdioDraft = (serverId: string, env: Array<[string, DraftValue]>): StdioMc
   env: env.map(([name, value]) => ({ name, value })),
 });
 
-const httpDraft = (serverId: string, url: string, headers: Array<[string, DraftValue]>, token: DraftValue | null = null): StreamableHttpMcpServerDraft => ({
+const httpDraft = (serverId: string, url: string, headers: Array<[string, DraftValue]>): StreamableHttpMcpServerDraft => ({
   serverId, enabled: true, toolNamePrefix: null, transportType: McpTransportType.STREAMABLE_HTTP,
-  url, headers: headers.map(([name, value]) => ({ name, value })), token,
+  url, headers: headers.map(([name, value]) => ({ name, value })), token: null,
 });
 
 const resetSingletons = () => {

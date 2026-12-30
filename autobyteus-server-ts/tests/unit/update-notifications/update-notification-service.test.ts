@@ -18,7 +18,7 @@ afterEach(() => { vi.useRealTimers(); });
 /** A service over in-memory sources and store. */
 const harness = (initial: { packages?: GitHubSourceUpdateState[]; skills?: GitHubSourceUpdateState[]; records?: UpdateNotificationRecord[] } = {}) => {
   let packages = initial.packages ?? [];
-  let skills = initial.skills ?? [];
+  const skills = initial.skills ?? [];
   let records: UpdateNotificationRecord[] = structuredClone(initial.records ?? []);
   const writes: UpdateNotificationRecord[][] = [];
   const publish = vi.fn();
@@ -37,7 +37,6 @@ const harness = (initial: { packages?: GitHubSourceUpdateState[]; skills?: GitHu
     service, publish, writes,
     get records() { return records; },
     setPackages(next: GitHubSourceUpdateState[]) { packages = next; },
-    setSkills(next: GitHubSourceUpdateState[]) { skills = next; },
   };
 };
 

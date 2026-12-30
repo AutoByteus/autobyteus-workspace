@@ -21,7 +21,7 @@ const record = (overrides: Partial<UpdateNotificationRecord> = {}): UpdateNotifi
 const NOW = "2026-10-20T10:00:00.000Z";
 
 const harness = (initial: { packages?: UpdateSourceState[]; records?: UpdateNotificationRecord[] } = {}) => {
-  let packages = initial.packages ?? [pkg()];
+  const packages = initial.packages ?? [pkg()];
   let records = structuredClone(initial.records ?? []);
   const publish = vi.fn();
   const service = new UpdateNotificationService({
@@ -32,7 +32,6 @@ const harness = (initial: { packages?: UpdateSourceState[]; records?: UpdateNoti
   return {
     service, publish,
     get records() { return records; },
-    setPackages(next: UpdateSourceState[]) { packages = next; },
   };
 };
 

@@ -71,11 +71,11 @@ const buildStableSkillResponse = (seed: string): string => {
 
 const escapeForSingleQuotedShell = (value: string): string => value.replace(/'/g, `'\\''`);
 
-const waitForSocketOpen = (socket: WebSocket, timeoutMs = 10_000): Promise<void> =>
+const waitForSocketOpen = (socket: WebSocket): Promise<void> =>
   new Promise((resolve, reject) => {
     const timer = setTimeout(
       () => reject(new Error("Timed out waiting for websocket open")),
-      timeoutMs,
+      10_000,
     );
     socket.once("open", () => {
       clearTimeout(timer);
@@ -614,9 +614,8 @@ const defineRuntimeSuite = (input: {
 
     const waitForOptionalPathStats = async (
       targetPath: string,
-      timeoutMs = 5_000,
     ): Promise<Awaited<ReturnType<typeof lstat>> | null> => {
-      const deadline = Date.now() + timeoutMs;
+      const deadline = Date.now() + 5_000;
       while (Date.now() < deadline) {
         try {
           return await lstat(targetPath);
@@ -1551,9 +1550,8 @@ const defineRuntimeSuite = (input: {
           const waitForAutoApprovedToolStart = async (
             startIndex: number,
             label: string,
-            timeoutMs = 120_000,
           ): Promise<WsMessage> => {
-            const deadline = Date.now() + timeoutMs;
+            const deadline = Date.now() + 120_000;
             while (Date.now() < deadline) {
               failIfApprovalOrError(startIndex, label);
               const started = messages
