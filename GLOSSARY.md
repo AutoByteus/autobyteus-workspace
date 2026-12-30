@@ -238,7 +238,7 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   app it paired, or asks it to show its node list or its scanner, or to save a
   PDF or image to the phone's Downloads (`saveFile`). It carries no credential.
 - **Download mirror:** our server's copy of the release files of the newest three
-  stable releases, at `https://download.niuzhirui.tech/`, for people in mainland
+  stable releases, at `https://www.niuzhirui.tech/`, for people in mainland
   China. Our website says who may use it
   ([RELEASE.md](RELEASE.md#download-mirror)). It is not called a CDN, OSS or China
   server.

@@ -673,7 +673,7 @@ and nothing is pushed to it. A merge does not update it; installing a changed fi
 from [`scripts/release/download-mirror/`](scripts/release/download-mirror/) does.
 The server's address, login and keys are never written into this repository.
 
-**What it offers.** `https://download.niuzhirui.tech/v<version>/<file name as on the
+**What it offers.** `https://www.niuzhirui.tech/v<version>/<file name as on the
 GitHub release>`, for the newest three complete stable releases: the Windows `.exe`,
 both macOS `.dmg`, both Linux `.AppImage`, the Android `-release.apk`, and the
 Windows app's Linux archive (`.json` and parts). Complete means not a draft or
@@ -701,13 +701,19 @@ nginx serves as static files. One release takes about 1.3 to 4.5 hours to copy.
 As root on the server, in a copy of `scripts/release/download-mirror/`. Before
 installing or removing it, note the listening ports and services and how every
 other site on the server, an unknown name (both ports) and every other service
-behind the same nginx answer; they must be the same afterwards. Run `nginx -t`
-before every reload and never restart nginx. The site file goes into
-`sites-enabled/`, never `conf.d/`: the first file nginx loads answers unknown names,
-so this one must sort after it (`nginx -T` shows the order).
+behind the same nginx answer; they must be the same afterwards, and only
+`www.niuzhirui.tech` answers differently. Run the commands one at a time and stop at
+the first that fails or prints `STOP`. Run `nginx -t` before every reload and never
+restart nginx. The site file goes into `sites-enabled/`, never `conf.d/`: the first
+file nginx loads answers unknown names, so this one must sort after it (`nginx -T`
+shows the order).
+
+The bare domain's site file on the server also names `www.niuzhirui.tech`, on both
+ports, and nginx reads it first. The install takes that name out of its two
+`server_name` lines and the removal puts it back; nothing else in that file changes.
 
 ```bash
-getent hosts download.niuzhirui.tech        # its DNS record must point to this server
+getent hosts www.niuzhirui.tech             # it must lead to this server
 
 adduser --system --group --no-create-home autobyteus-downloads
 install -d -m 755 /opt/autobyteus-download-mirror /var/www/autobyteus-download-mirror
@@ -715,18 +721,36 @@ install -m 644 mirror_releases.py /opt/autobyteus-download-mirror/
 install -m 644 autobyteus-download-mirror.service autobyteus-download-mirror.timer /etc/systemd/system/
 systemctl daemon-reload
 
+# For two files that name one host, nginx -t only warns and succeeds. No reload then.
+reload_nginx() {
+  if nginx -t 2>&1 | grep 'conflicting server name "www\.niuzhirui\.tech"'; then
+    echo STOP; return 1
+  fi
+  nginx -t && systemctl reload nginx
+}
+
+# Take www out of the bare domain's file. Edit the file itself, not the link in
+# sites-enabled/ (sed -i would turn the link into a copy). The kept copy stays out of
+# sites-enabled/, where nginx would load it.
+bare=$(grep -lE '^[[:space:]]*server_name.*[[:space:]]www\.niuzhirui\.tech([[:space:];])' \
+  /etc/nginx/sites-enabled/* | grep -v '/www\.niuzhirui\.tech\.conf$')
+bare=$(readlink -f "$bare")
+cp -a "$bare" /root/niuzhirui.tech.site.before-mirror
+sed -i -E '/^[[:space:]]*server_name[[:space:]]/s/[[:space:]]+www\.niuzhirui\.tech([[:space:];])/\1/' "$bare"
+diff /root/niuzhirui.tech.site.before-mirror "$bare" || true   # two server_name lines, without www
+
 # Port 80 first: the certificate check needs it.
-site=/etc/nginx/sites-available/download.niuzhirui.tech.conf
-sed '/^# HTTPS/,$d' download.niuzhirui.tech.conf > "$site"
+site=/etc/nginx/sites-available/www.niuzhirui.tech.conf
+sed '/^# HTTPS/,$d' www.niuzhirui.tech.conf > "$site"
 ln -s "$site" /etc/nginx/sites-enabled/
-nginx -t && systemctl reload nginx
+reload_nginx
 
 # The deploy hook is stored with this certificate, so a renewal reloads nginx by itself.
-certbot certonly --webroot -w /var/www/autobyteus-download-mirror -d download.niuzhirui.tech \
+certbot certonly --webroot -w /var/www/autobyteus-download-mirror -d www.niuzhirui.tech \
   --deploy-hook 'nginx -t && systemctl reload nginx'
 
-cp download.niuzhirui.tech.conf "$site"     # now with HTTPS
-nginx -t && systemctl reload nginx
+cp www.niuzhirui.tech.conf "$site"          # now with HTTPS
+reload_nginx
 
 # The first copy, by hand. It can take longer than the 12 hours a run may last, so the
 # timer is enabled at once: it goes on with what has arrived. Follow the log until every
@@ -740,7 +764,7 @@ Then prove the renewal, and that it reloads nginx. certbot reports what `nginx -
 prints as the hook's "error output"; those lines must say the test is successful.
 
 ```bash
-certbot renew --cert-name download.niuzhirui.tech --dry-run --run-deploy-hooks
+certbot renew --cert-name www.niuzhirui.tech --dry-run --run-deploy-hooks
 journalctl -u nginx --since '-5 min' | grep Reload   # "Reloaded nginx.service"
 ```
 
@@ -753,11 +777,11 @@ tag=vX.Y.Z
 gh release view "$tag" --json assets --jq '.assets[] | "\(.size) \(.name)"' |
   grep -E ' (AutoByteus_personal_.*(\.exe|\.dmg|\.AppImage|-release\.apk)|autobyteus-wsl-.*-x64\.(json|tar\.gz\.[0-9]{3}))$' |
   while read -r size name; do
-    got=$(curl -sfI "https://download.niuzhirui.tech/$tag/$name" | tr -d '\r' |
+    got=$(curl -sfI "https://www.niuzhirui.tech/$tag/$name" | tr -d '\r' |
       awk 'tolower($1) == "content-length:" { print $2 }')
     if [ "$got" = "$size" ]; then echo "ok      $name"; else echo "MISSING $name"; fi
   done
-echo | openssl s_client -connect download.niuzhirui.tech:443 -servername download.niuzhirui.tech 2>/dev/null |
+echo | openssl s_client -connect www.niuzhirui.tech:443 -servername www.niuzhirui.tech 2>/dev/null |
   openssl x509 -noout -enddate              # the certificate is current
 ```
 
@@ -777,9 +801,11 @@ journalctl -u autobyteus-download-mirror.service --since '2 days ago' | grep -E 
 - **"not enough disk space".** A file starts only while 10 GB stay free beside twice
   its size. Free space on the server; nothing is removed to make room.
 - **The mirror must stop offering files now.** `rm
-  /etc/nginx/sites-enabled/download.niuzhirui.tech.conf`, then `nginx -t &&
-  systemctl reload nginx`. Website and app use GitHub. Deleting a file in `public/`
-  is not enough: the next run fetches it again.
+  /etc/nginx/sites-enabled/www.niuzhirui.tech.conf`, then `nginx -t &&
+  systemctl reload nginx`. The first site then answers the name, as it does any
+  unknown name, with no certificate for it: the app uses GitHub, and so does the
+  website within 5 minutes, as long as it remembers a yes. Deleting a file in
+  `public/` is not enough: the next run fetches it again.
 - **A changed script or unit.** Install it as above (`systemctl daemon-reload` for a
   unit). The next run uses it.
 
@@ -788,9 +814,14 @@ journalctl -u autobyteus-download-mirror.service --since '2 days ago' | grep -E 
 ```bash
 systemctl disable --now autobyteus-download-mirror.timer
 systemctl stop autobyteus-download-mirror.service
-rm /etc/nginx/sites-enabled/download.niuzhirui.tech.conf /etc/nginx/sites-available/download.niuzhirui.tech.conf
+rm -f /etc/nginx/sites-enabled/www.niuzhirui.tech.conf /etc/nginx/sites-available/www.niuzhirui.tech.conf
+# Put www back into the bare domain's file.
+bare=$(grep -lE '^[[:space:]]*server_name.*[[:space:]]niuzhirui\.tech([[:space:];])' /etc/nginx/sites-enabled/*)
+bare=$(readlink -f "$bare")
+sed -i -E '/^[[:space:]]*server_name[[:space:]]/s/([[:space:]])niuzhirui\.tech([[:space:];])/\1niuzhirui.tech www.niuzhirui.tech\2/' "$bare"
+diff /root/niuzhirui.tech.site.before-mirror "$bare" && rm /root/niuzhirui.tech.site.before-mirror   # prints nothing: as before
 nginx -t && systemctl reload nginx
-certbot delete --non-interactive --cert-name download.niuzhirui.tech
+certbot delete --non-interactive --cert-name www.niuzhirui.tech
 rm -rf /var/lib/autobyteus-downloads /opt/autobyteus-download-mirror /var/www/autobyteus-download-mirror
 rm /etc/systemd/system/autobyteus-download-mirror.service /etc/systemd/system/autobyteus-download-mirror.timer
 systemctl daemon-reload
