@@ -160,3 +160,14 @@
 - Classification of the solution: Large, High risk
 - Remaining gaps: ASM-001; real phone, for validation
 - Next action: independent architecture review
+
+### SR-012 — A delegating agent reads that an agent waits for the user
+
+- Classification: Requirement Gap, closed within the direction; the package was in architecture review (SR-011)
+- Trigger: the user, 2026-12-30: "Did we make the getAgentStatus also reflect the current agent status? Because for example, it's waiting for the user, right?"
+- Finding: `get_agent_status` was not in the design. It would say "idle" of an agent that waits, the same as of a finished one
+- Changed: UC-015, REQ-017, AC-018, DEC-018; design D-12, DS-007, two server files and the composition
+- Intended behavior changed: Yes, one field added to one tool's answer
+- Approval: the user raised it; Solution Designer within the direction, the user told
+- Classification of the solution: unchanged, Large, High risk
+- Next action: the architecture review continues on SR-012

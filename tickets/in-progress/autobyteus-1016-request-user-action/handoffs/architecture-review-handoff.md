@@ -1,7 +1,7 @@
 # Handoff to architecture review: autobyteus-1016
 
 - Package: `autobyteus-1016-request-user-action`; Task autobyteus-1016 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
-- Result: `Architecture Design Complete`; solution revision SR-011
+- Result: `Architecture Design Complete`; solution revision SR-012 (adds D-12 and UC-015: `get_agent_status` says that an agent waits for the user)
 - Task size: **Large**. Architectural risk: **High**. Reasons and escalation trigger in `design-spec.md`
 - Route: independent architecture review (`/architecture_reviewer`); a pass goes on to implementation
 - Workspace: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1016-request-user-action`, branch

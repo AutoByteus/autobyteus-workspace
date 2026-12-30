@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-011`
-- Approved requirements baseline: `requirements-doc.md` SR-011, approved (its Document Status).
+- Current solution revision ID: `SR-012`
+- Approved requirements baseline: `requirements-doc.md` SR-012, approved (its Document Status).
 - Behavior-defining supplements: the Product Team's UI specification, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/request-user-action-1016/ui-ux-spec.md`.
 - User approval of the design: `Not required` for the technical design; the tool's input was settled with him (2026-12-30)
 - Design status: `Ready for review`
@@ -64,14 +64,15 @@ on the rows that lead to it. His answer is an ordinary message; when the agent r
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001 to UC-010, UC-013, UC-014. Areas: the tool and its exposure on every runtime; the owner of open requests with file and feed;
+- In scope: UC-001 to UC-010, UC-013 to UC-015. Areas: the tool and its exposure on every runtime; the owner of open requests with file and feed;
   the run lists' "listed while it waits"; the card, the marks, the send path and the phone in the web; the documents
-- Derived consumers of the new record: the feed (marks, and whether a card is open); the run history's limit; the web's older-runs fold and
+- Derived consumers of the new record: the feed (marks, and whether a card is open); `get_agent_status`; the run history's limit; the web's older-runs fold and
   its retired-runs rule. Of the new tool call: the work journal's line; the web's tool-call line. Of the answer text: the chat's message,
   the run's title in the lists
 - Deliberately left alone: how a message is delivered, its failure notice in the box and the tray; `/ws/run-status` (per live run; a
-  waiting agent may not be live); the application SDK and its hosts; system prompts; Approve/Deny; the runtimes' own question tools
-- Follow-ups: FU-001 to FU-003
+  waiting agent may not be live); the application SDK and its hosts; system prompts; Approve/Deny; the runtimes' own question tools;
+  `list_running_agents` (its entries cross nodes through a reader that refuses unknown fields; DEC-018)
+- Follow-ups: FU-001 to FU-004
 
 ## Terminology
 
@@ -92,6 +93,7 @@ on the rows that lead to it. His answer is an ordinary message; when the agent r
 | UC-008, 009 | New | Text, or nothing | D-3 to D-5: the texts reach the model | 006 |
 | UC-010 | New | None | DS-002: the feed leaves it out, or the run's delete removes it | 002 |
 | UC-014 | New | Text over the peer's stream | The card decides from the chat; DS-003 over the peer's sender | 003 |
+| UC-015 | New | `get_agent_status` -> `DelegatedAgentStatus` -> live activity | Same, and it asks `UserActionRequests.waits` | 007 |
 | UC-011 | Passing through | The catalog's application route | Same, with D-2 | 006 |
 | UC-012 | Passing through | `claude-sdk-client.ts`, `grok-build-launch-profile.ts` | Unchanged | - |
 
@@ -218,6 +220,7 @@ marker starts the text or follows an empty line, and everything after it has thi
 | DS-004 Keep listed | Return-Event | 005 | DS-002 at the feed | A waiting run is older than the list's limit | Its row is there | `AgentRunHistoryService`; web `runListStore` |
 | DS-005 Load | Bounded Local | 006 | Server start, at `UserActionRequests` | File | Set in memory, first list | `UserActionRequests` |
 | DS-006 Offer | Primary | 008, 009, 011 | - | A run starts | The model sees the tool, or the application's own | Exposure, catalog |
+| DS-007 Read the status | Primary | 015 | - | A delegating agent's `get_agent_status` | Status, and `waiting_for_user` | `DelegatedAgentStatus` |
 
 **Area:** the files of Target Mapping.
 
@@ -399,6 +402,7 @@ localUserSubmission (web: services/runSubmission/localUserSubmission.ts; existin
 | server `user-action-requests` | `agent-execution/domain`, `agent-collaboration` (identity, tree), the `run-history/store` writer | DS-001, DS-002 | Allowed |
 | server `run-history` | `user-action-requests` | - | Forbidden: it takes `WaitingRuns` (`has`) from the composition |
 | server `user-action-requests` | `agent-tools`, `application-*` | - | Forbidden |
+| server `agent-collaboration` | `user-action-requests` | - | Forbidden: `DelegatedAgentStatus` takes `{ waits(agentRunId) }` from the composition |
 | web `components/conversation/userAction` | composables, `utils/userActionRequests` | DS-002, DS-003 | Allowed |
 | web card and marks | `stores/agent*RunStore`, `services/userActionRequests` | - | Forbidden |
 | web `utils/userActionRequests` | stores | - | Forbidden (pure) |
@@ -419,7 +423,7 @@ Collaborators: `UserActionRequests` and the feed are built in `build-studio-serv
 | --- | --- | --- | --- |
 | `parseUserActionRequest(args)`: the request, or the reason of a refusal | A | Check and normalise | - |
 | `requestUserAction(args, agentRunId)` | A to B | Server checks, ask, result | Agent run ID |
-| `UserActionRequests.ask(agentRunId)`, `open()`, `onChange()`, `runDeleted(root)` | C | The set | Agent run ID; root identity |
+| `UserActionRequests.ask(agentRunId)`, `waits(agentRunId)`, `open()`, `onChange()`, `runDeleted(root)` | C | The set; `waits`: this agent itself has an open request | Agent run ID; root identity |
 | `UserActionRequestsFeed.subscribe`, `has(runId)` | D | The list | Any run ID (unique over kinds) |
 | `AgentInteractionPort.send(message)` | A message | Deliver; reject for a message without a draft | The port's run |
 | `useWaitingMarks()`: `handOn(row)`, `anotherWaits(agentRunId)` | Marks | The one rule | `{ agentRunId?, runIds, folded }` |
@@ -537,6 +541,11 @@ for an application's tool of this name. `ToolCallSegment.vue` then shows the car
 request that no user message and no later request follows. Show: only with `computer_id` and for a run of this node. Files open through the chat's `file-path-action`, which
 `ToolCallSegment` passes on like the other segments.
 
+**D-12 What a delegating agent reads.** `DelegatedAgentStatus.read` adds `waiting_for_user: true` to the agent, and to each member of a Team, for which `waits(agentRunId)` holds, whatever
+its status is, also when it is stopped; otherwise the field is left out, as `reason` is. The Team itself gets none, its members say it. It asks the owner and not the feed's `has`, which is
+also true for the runs above a waiting agent. The tool's description gets this sentence: "waiting_for_user says that it has asked the user for something and waits for
+the user's answer, so its work is not finished."
+
 ## Target Subsystem / Folder / File Mapping
 
 `S` = `autobyteus-server-ts/src`, `W` = `autobyteus-web`, `P` = `autobyteus-agent-presentation-contracts`. "From 54": start from commit `3569cbb876`, fit to this design.
@@ -562,6 +571,7 @@ request that no user message and no later request follows. Show: only with `comp
 | S `api/websocket/user-action-requests.ts`, `api/websocket/index.ts`, `api/security/phone-permissions.ts` | Add (from 54), Modify, Modify | Route, phones | |
 | S `compositions/{build-studio-server,collaboration-composition}.ts` | Modify, as 54 | Build, notice slot, delete, `waitingRuns`, binding, feed start | |
 | S `run-history/services/agent-run-history-service.ts` | Modify, as 54 | D-8 | `waitingRuns` required |
+| S `agent-collaboration/execution/task/delegated-agent-status.ts`, `agent-tools/delegated-agents/agent-status-contract.ts` | Modify | D-12 | The reader is a required argument, given in `build-studio-server.ts` |
 | S `agent-work-journal/rendering/platform/discovery-tool-converters.ts` | Modify | "Ask the user: ..." per action | |
 | W `types/userActionRequests.ts`, `types/node.ts`, `utils/nodeEndpoints.ts` | Add, Modify, Modify | Feed types, address | |
 | W `services/userActionRequests/userActionRequestsFeed.ts` | Add, from 54 | Feed client | |
@@ -661,7 +671,7 @@ Steps 1 to 4 don't need the card's look.
 | Where | Proves |
 | --- | --- |
 | P unit | Every refusal of AC-011 that is pure; lists as JSON text; the schema's examples |
-| Server unit | Owner: ask, replace, read, a message that waited, run released and back, delete, file not writable or unreadable (AC-007, 009, 010). Feed: Team, Org, nested delegation with a delegating member, closed Task, removed member. Exposure per kind of run; collision policy; the instructions' length; Antigravity's two forms and config; native listed names; run history limit; phone permission |
+| Server unit | Owner: ask, replace, read, a message that waited, run released and back, delete, file not writable or unreadable (AC-007, 009, 010). Feed: Team, Org, nested delegation with a delegating member, closed Task, removed member. Exposure per kind of run; collision policy; the instructions' length; Antigravity's two forms and config; `get_agent_status` of an agent and a Team, stopped too (AC-018); native listed names; run history limit; phone permission |
 | Server live, gated | AC-012; ask, restart, answer on Codex, Claude and Gemini, from the cases in the evidence file |
 | Web unit | E both ways; names and missing answers; the mark's rule on each row; both stores; the four senders without a draft: delivered, not sent, unknown, refused; box with answers; titles; another node's run |
 | Browser, built server | AC-001 to AC-010, AC-015 to AC-017, computer and paired phone size, two devices, restart |
@@ -682,6 +692,7 @@ Steps 1 to 4 don't need the card's look.
 | UC-006, restart between ask and answer; a stopped agent answered | Pass | The answer starts the run; it is followed when published, before it reads |
 | UC-010, archive, delete, close Task, remove member, stop | Pass | Archived: the row goes, and strip and way back look only at listed runs |
 | UC-014 | Fixed | The card showed as closed there: DEC-016 |
+| UC-015, an agent, a Team's member, stopped, after a restart, answered | Fixed | The status said "idle" as for a finished agent; the user asked about it: D-12 |
 | UC-011, Studio, standalone host, native; an application's agent that lists the name without a tool | Fixed | The owner refuses an application's run |
 | UC-008 on each runtime | Pass | Measured; native by test (ASM-001) |
 | Overlap check | Pass | Three passes |

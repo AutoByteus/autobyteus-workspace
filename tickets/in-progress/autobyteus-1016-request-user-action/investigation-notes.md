@@ -7,7 +7,7 @@
 - Task worktree / branch: that folder, `codex/autobyteus-1016-request-user-action`
 - Base and finalization target: `origin/personal`, created at 554a1c0a34
 - Bootstrap result: complete, no blocker
-- Current solution revision: SR-011
+- Current solution revision: SR-012
 - Authorities read: `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `project-documents.md`, `handoff.md`, the project's `DESIGN.md` (2026-12-29); `design-principles.md` (2026-12-30)
 - Status: requirements and architecture evidence complete
 
@@ -113,6 +113,7 @@ has to use the final form.
 | `agy-stream-event-converter.ts`, `agy-transcript-step.ts` | Six comparisons with `call_mcp_tool` |
 | `agent-run-input-rows.ts:70`, `getInputStateSnapshot()` | Every message of a person has a `message_id`, in the queue and in `USER_MESSAGE` |
 | `DelegationIndex` (`chainOf`, `parentOf().delegatorAgentRunId`, `currentTaskOf`, `standingOf`) | Everything the feed needs to find the rows above, the delegating agent included |
+| `delegated-agent-status.ts`, `agent-status-contract.ts`; `running-agent-entry.ts` | `get_agent_status` gives running, idle, error or stopped per agent and member, with an optional `reason`; an asking agent would read "idle". `RUNNING_AGENT_ENTRY_FIELDS` makes `list_running_agents` refuse unknown fields from another node |
 | `AgentRunPlatformNoticeSource`, `build-studio-server.ts` (`platformInputNotices`, `deletedRuns`) | The places where the owner follows runs and hears deletes, as in the source commit |
 | `computer-manager.ts:230` | `listUsable({ runId })`: own temporary computers, and kept ones |
 | web `localUserSubmission.ts`, `activeContextStore.ts`, `agentRunStore.ts`, `agentTeamRunStore.ts`, `agentOrgContextsStore.ts`, `delegatedRunsStore.ts` | Four senders; the standalone one ignores the port's arguments and reads the box; Team and Org put a failed draft back themselves |
