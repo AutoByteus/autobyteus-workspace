@@ -53,3 +53,28 @@
 - Approval: Solution Designer within the direction, 2026-12-30; the user informed
 - Remaining gaps: the user's look at the design; the UI specification; ASM-001
 - Next action: the design's correction and final package; architecture
+
+### SR-004 — The waiting agent's row says it in words
+
+- Classification: Refinement (user change to intended behavior)
+- Trigger: the user, 2026-12-30: "on that agent itself, we might need to show, for example, needs user"
+- Prior and current status: requirements Approved; the look in review
+- Changed: REQ-010 and DEC-012: the row of the agent that waits says it in words; the rows above it keep the hand
+- Intended behavior changed: Yes
+- Approval: the user, in his words above. That only this row has words is the Solution Designer's proposal, shown to him with the design
+- Product design evidence: `handoffs/product-design-revision-1.md`
+- Remaining gaps: the user's look at the design; the UI specification; ASM-001
+- Next action: the design's revision; architecture
+
+### SR-005 — A cleaner look, and three places where the logic read wrong
+
+- Classification: Refinement
+- Trigger: the user, 2026-12-30: "You will review the UI and the style and make the UI clean as well and the logic"
+- Product design evidence: revision 521ef022 looked at in full; `handoffs/product-design-revision-2.md`
+- Changed: a row above the waiting agent has a hand only while it is folded (DEC-011); a single question is its own heading
+  (REQ-003); a closed request says that it was asked (REQ-009); wording "Needs you" (REQ-010, AC-008)
+- Intended behavior changed: Yes, in how it is shown
+- Approval: Solution Designer, asked by the user to make it clean; shown to him with the design
+- Affected basis: the data contract is not touched; the list of runs a request concerns stays the same
+- Remaining gaps: the user's look at the design; the UI specification; ASM-001
+- Next action: the design's revision; architecture
