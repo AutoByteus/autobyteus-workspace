@@ -1,0 +1,46 @@
+Command (autobyteus-server-ts, env -i PATH HOME TMPDIR USER LOGNAME LANG): vitest run tests/architecture tests/e2e/evaluation-instances tests/e2e/shutdown/embedded-ipc-shutdown.e2e.test.ts tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts --maxWorkers=2
+Commit: 71ec60d9f0
+
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 4952ms
+ ✓ tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts (4 tests) 1857ms
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts (5 tests) 147613ms
+     ✓ EVI-1 gives the instance every key in use, runs a tested agent with it, and removes it at the stop  3777ms
+     ✓ EVI-2 removes the instance of a conversation that was stopped  116109ms
+     ✓ EVI-3 leaves no instance running after the node is killed, deletes its folder at the next start and goes on  8717ms
+     ✓ EVI-4 hands the instance the keys of the node that shares them, and names them when that node is off  12466ms
+     ✓ EVI-5 refuses an instance on a node that takes its models from another node's relay, naming that reason  2320ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 8053ms
+ ❯ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts (1 test | 1 failed) 7ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 830ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 24ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts (5 tests) 799ms
+ ✓ tests/e2e/shutdown/embedded-ipc-shutdown.e2e.test.ts (3 tests) 6663ms
+     ✓ EIS-1 announces readiness, starts and listens, and a stop request of the parent ends it with complete and exit 0  2317ms
+     ✓ EIS-2 a channel the parent closes during start-up ends the server with exit 1 and one readiness failure line  1901ms
+     ✓ EIS-3 a channel that breaks after the server listens stops it with exit 0, sending no result  2436ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 76ms
+ ✓ tests/architecture/others/phone-permissions-match-phone-page.test.ts (1 test) 211ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts (5 tests) 26ms
+ ✓ tests/architecture/others/user-file-replies.test.ts (3 tests) 87ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts (4 tests) 71ms
+ ✓ tests/architecture/build-release/server-package-contents.test.ts (5 tests) 6279ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 432ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 4567ms
+ ✓ tests/architecture/others/application-database-opens.test.ts (2 tests) 371ms
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 3687ms
+ ✓ tests/architecture/build-release/server-runtime-dependencies.test.ts (1 test) 6192ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts (2 tests) 242ms
+ ✓ tests/architecture/others/application-required-extensions-dependency-rules.test.ts (2 tests) 33ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts (2 tests) 3ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1079ms
+AssertionError: promise rejected "Error: ENOENT: no such file or directory,… { …(4) }" instead of resolving
+ ❯ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts:169:50
+Caused by: Error: ENOENT: no such file or directory, stat '/private/tmp/dlv927/wt-merged/applications/brief-studio/dist/importable-package'
+ ❯ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts:169:5
+ Test Files  1 failed | 23 passed (24)
+      Tests  1 failed | 103 passed (104)
+
+Rerun of the one failed file after 'pnpm --filter "@autobyteus/application-devkit..." run build', offline install and 'pnpm -C applications/brief-studio build':
+ ✓ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts (1 test) 188ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
