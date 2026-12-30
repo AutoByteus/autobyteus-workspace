@@ -5044,33 +5044,33 @@ export type ReinstallListedApplicationMutationVariables = Exact<{
 
 export type ReinstallListedApplicationMutation = { __typename?: 'Mutation', reinstallListedApplication: { __typename?: 'ApplicationListing', status: ApplicationListingStatus, items: Array<{ __typename?: 'ApplicationListingItem', listingId: string, name: string, description?: string | null, publisher?: string | null, version?: string | null, icon?: string | null, translations?: any | null, minimumAutoByteus?: string | null, madeForOlderAutoByteus: boolean, needsNewerAutoByteus: boolean, installedPackageId?: string | null, installedVersion?: string | null, updateAvailable: boolean, busy: boolean }> } };
 
-export type ApplicationPackageListFieldsFragment = { __typename?: 'ApplicationPackage', packageId: string, displayName: string, sourceKind: ApplicationPackageSourceKind, sourceSummary?: string | null, fileName?: string | null, applicationCount: number, isPlatformOwned: boolean, isRemovable: boolean };
+export type ApplicationPackageListFieldsFragment = { __typename?: 'ApplicationPackage', packageId: string, displayName: string, sourceKind: ApplicationPackageSourceKind, sourceSummary?: string | null, fileName?: string | null, isRemovable: boolean };
 
 export type GetApplicationPackagesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetApplicationPackagesQuery = { __typename?: 'Query', applicationPackages: Array<{ __typename?: 'ApplicationPackage', packageId: string, displayName: string, sourceKind: ApplicationPackageSourceKind, sourceSummary?: string | null, fileName?: string | null, applicationCount: number, isPlatformOwned: boolean, isRemovable: boolean }> };
+export type GetApplicationPackagesQuery = { __typename?: 'Query', applicationPackages: Array<{ __typename?: 'ApplicationPackage', packageId: string, displayName: string, sourceKind: ApplicationPackageSourceKind, sourceSummary?: string | null, fileName?: string | null, isRemovable: boolean }> };
 
 export type ImportApplicationPackageMutationVariables = Exact<{
   input: ImportApplicationPackageInput;
 }>;
 
 
-export type ImportApplicationPackageMutation = { __typename?: 'Mutation', importApplicationPackage: Array<{ __typename?: 'ApplicationPackage', packageId: string, displayName: string, sourceKind: ApplicationPackageSourceKind, sourceSummary?: string | null, fileName?: string | null, applicationCount: number, isPlatformOwned: boolean, isRemovable: boolean }> };
+export type ImportApplicationPackageMutation = { __typename?: 'Mutation', importApplicationPackage: Array<{ __typename?: 'ApplicationPackage', packageId: string, displayName: string, sourceKind: ApplicationPackageSourceKind, sourceSummary?: string | null, fileName?: string | null, isRemovable: boolean }> };
 
 export type ReloadApplicationPackageMutationVariables = Exact<{
   packageId: Scalars['String']['input'];
 }>;
 
 
-export type ReloadApplicationPackageMutation = { __typename?: 'Mutation', reloadApplicationPackage: Array<{ __typename?: 'ApplicationPackage', packageId: string, displayName: string, sourceKind: ApplicationPackageSourceKind, sourceSummary?: string | null, fileName?: string | null, applicationCount: number, isPlatformOwned: boolean, isRemovable: boolean }> };
+export type ReloadApplicationPackageMutation = { __typename?: 'Mutation', reloadApplicationPackage: Array<{ __typename?: 'ApplicationPackage', packageId: string, displayName: string, sourceKind: ApplicationPackageSourceKind, sourceSummary?: string | null, fileName?: string | null, isRemovable: boolean }> };
 
 export type RemoveApplicationPackageMutationVariables = Exact<{
   packageId: Scalars['String']['input'];
 }>;
 
 
-export type RemoveApplicationPackageMutation = { __typename?: 'Mutation', removeApplicationPackage: Array<{ __typename?: 'ApplicationPackage', packageId: string, displayName: string, sourceKind: ApplicationPackageSourceKind, sourceSummary?: string | null, fileName?: string | null, applicationCount: number, isPlatformOwned: boolean, isRemovable: boolean }> };
+export type RemoveApplicationPackageMutation = { __typename?: 'Mutation', removeApplicationPackage: Array<{ __typename?: 'ApplicationPackage', packageId: string, displayName: string, sourceKind: ApplicationPackageSourceKind, sourceSummary?: string | null, fileName?: string | null, isRemovable: boolean }> };
 
 export type GetGitHubConnectionQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -7005,8 +7005,6 @@ export const ApplicationPackageListFieldsFragmentDoc = gql`
   sourceKind
   sourceSummary
   fileName
-  applicationCount
-  isPlatformOwned
   isRemovable
 }
     `;
