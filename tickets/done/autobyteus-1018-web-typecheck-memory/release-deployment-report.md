@@ -44,3 +44,11 @@ SR-004 / IR-001 / API-REV-001, Small / Low, direct; architecture and code review
 | 007 | Proven. IMP-02-03 complete lower count fails until explicit shrink. No change to those fixtures or runner after IR-001. |
 
 API/E2E score 96.7% exceeds 95% for its scope. Real compiler and process tests plus deterministic failure injection are sufficient for the six local criteria. No user test needed or risk accepted. No publication authorized. Keep ticket in progress pending the hosted result.
+
+## AC-005 — Proven; verification complete
+
+[Desktop Release 52711469148](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/52711469148) on 9806706c27035fc23d5fd1d5c5ec4f2469cb1ad9, via pnpm release:test --ref codex/autobyteus-1018-web-typecheck-memory after 10-commit secret gate and branch tip check. No tag, publish_release=false. See evidence/DR-002-hosted.txt for IDs, results and both macOS excerpts.
+
+Attempt 1: macOS ARM64 163135508489 cancelled with zero steps. Annotation: “The job was not acquired by Runner of type hosted even after multiple attempts”. Platform capacity, not compiler failure. Confirmed remote branch SHA; gh run rerun 52711469148 --failed per Recovery. Attempt 2 succeeded: macOS ARM64 and Intel x64 both 0 production / 84 baseline, Linux x64 and ARM64, Windows x64 and WSL archive passed. Production Linux signing and GitHub release skipped. Nothing published. All seven criteria proven; DEC-005 fulfilled, no accepted risk. No guide change needed.
+
+Fetched personal after proof: still c11a400ab9. Only ticket documents change after the build. Archive: tickets/done/autobyteus-1018-web-typecheck-memory. Docs: docs-sync-report.md, handoff-summary.md and delivery-revision-record.md. No version, tag, rollout, persisted-data action or release notes. If a later regression is confirmed, revert the ticket merge with mainline 1 and repeat the gates; no data rollback.
