@@ -620,3 +620,7 @@
 - Design `0856a9db` solves the seven findings of SR-080 and SR-081; each clicked again, also with a single agent as builder and in a low window. The order's words are now "Keep a new version only if I say yes"; an agent from a package becomes "<name> (improved)".
 - To correct: no people sign in the row (the app's team rows have none; DEC-063 aligned) and no folding by itself. The user: "just like … the left side, like a run tree".
 - The builder's skill: FU-011.
+
+### SR-083: the design passes the logic review
+
+- Design `92af6daf`: both corrections of SR-082 are in; the whole click-through repeated on this state. Passed. Shown to the user for his final yes; nothing merged.
