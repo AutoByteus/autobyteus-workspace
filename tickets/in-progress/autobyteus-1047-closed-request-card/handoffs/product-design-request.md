@@ -11,6 +11,10 @@
    some questions, a very small gray thing. I think it's better to be rendered as the original tool call. You know. Just like other tool called."
 2. **His own message** (screenshot 11): it begins with the agent's question in gray. "actually the question was not from me ... The question was actually from the agent itself."
 
+3. **Said again after this brief was sent** (2026-12-30, passed on by message): "Because the request user action was issued is from the agent itself, so this call should still be shown in
+   the agent side. And my answer will be basically show as my answer normally, just like normal, like others after I answer. Or if I didn't answer, I just return type in the agent
+   input area, right? And then that special form will be shown as requested user action again. Just as a normal tool called instead of as a small gray stuff."
+
 So his direction is: the finished call is a tool call card like the others; the question belongs to the agent; under "You" is only what he answered. The open form is not
 criticized and stays.
 
