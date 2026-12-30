@@ -119,3 +119,16 @@
 - Product design evidence: `handoffs/product-design-revision-4.md`
 - Approval: open; the user chooses
 - Next action: directions for the card; `design-spec.md` for everything that does not depend on its look
+
+### SR-009 — The technical design
+
+- Classification: Design, with one requirement added
+- Trigger: architecture investigation and the design walk, 2026-12-30
+- Changed: `design-spec.md` written; investigation notes completed; new UC-014, REQ-016, AC-016 and DEC-016 (the chat of an agent on another node shows
+  its open card); new AC-017 (card and hand go at once on the device where he answered)
+- Intended behavior changed: Yes, two gaps closed within the direction: without them he could not read a question in one kind of chat, and could answer
+  twice while the agent still works
+- Approval: Solution Designer, within the direction; the user is told
+- Classification of the solution: Large, High risk
+- Remaining gaps: the card's look (the user chooses) and the UI specification; ASM-001
+- Next action: the directions for the card; then link the specification, and architecture review

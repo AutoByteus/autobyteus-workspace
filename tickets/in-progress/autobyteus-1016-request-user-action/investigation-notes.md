@@ -7,9 +7,9 @@
 - Task worktree / branch: that folder, `codex/autobyteus-1016-request-user-action`
 - Base and finalization target: `origin/personal`, created at 554a1c0a34
 - Bootstrap result: complete, no blocker
-- Current solution revision: SR-002
-- Authorities read: `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `project-documents.md`, `handoff.md`, the project's `DESIGN.md` (2026-12-29)
-- Status: requirements evidence complete; architecture investigation follows
+- Current solution revision: SR-009
+- Authorities read: `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `project-documents.md`, `handoff.md`, the project's `DESIGN.md` (2026-12-29); `design-principles.md` (2026-12-30)
+- Status: requirements and architecture evidence complete; the card's UI specification is open
 
 ## Initial Request And Clarifications
 
@@ -49,8 +49,9 @@
 
 - Temporary diagnostics: a throwaway clone and its results under `~/.cache/e1016`, nothing in this worktree. To be deleted
   when the design is handed over. The live runs used the signed-in CLIs of this computer, so their session lists hold a few
-  dozen test sessions in temporary folders.
-- Reproduction for implementation to start from: the probe's cases, listed in the evidence file.
+  hundred test sessions in temporary folders.
+- Reproduction for implementation to start from: `evidence/probe-ask.e2e.test.ts.txt` (use of the tool) and
+  `evidence/probe-contract.e2e.test.ts.txt` (ask, restart, answer).
 
 ## Stakeholder And User Evidence
 
@@ -83,4 +84,40 @@
 
 ## Architecture Investigation Findings
 
-To follow.
+### The contract, tried with real agents (2026-12-30)
+
+`evidence/probe-contract.e2e.test.ts.txt`, run in the throwaway clone at f3eabce042 with the prototype's tool, owner, feed and
+WebSocket, on Codex 0.180.0, Claude and Gemini (Antigravity), each signed in on this computer; results `~/.cache/e1016/c2.jsonl`.
+
+| Step | Codex | Claude | Gemini |
+| --- | --- | --- | --- |
+| The agent asks two questions, one with choices, unprompted by name | Yes | Yes | Yes |
+| The request is in the file and in the feed | Yes | Yes | Yes |
+| The server is stopped and started: still there | Yes | Yes | Yes |
+| His answers, sent as text (`> question`, answer), are used in the file the agent writes | Yes | Yes | Yes |
+| The request is closed, the file is empty | Yes | Yes | Yes |
+| A message sent before it asked does not close it | Yes | Yes | Yes; here it really was read after the request |
+
+The first run (c1) failed on Claude and Gemini because the test counted the requests of its earlier agents; the test was wrong. The marker line
+`[Answers to your request_user_action]` and the empty line between blocks were added to the text form after this run; the gated live test
+has to use the final form.
+
+### The code
+
+| Source | Finding |
+| --- | --- |
+| `agent-tool-mcp-catalog.ts`, its test at 269-310 | An application's tool named like a static adapter throws, also when that adapter is unavailable |
+| `application-definition-runtime-readiness.ts:65`, `agent-tools-mcp-host.ts:70` | The same names, by another way, mark an application as not ready |
+| `runtime-agent-tool-exposure.ts` | All callers have the run's config; a system run has no member context, an application's run has an application context |
+| `autobyteus-agent-run-backend-factory.ts` (`AUTOBYTEUS_DEFAULT_TOOL_NAMES`) | The native runtime's listed tools are an argument of `AgentConfig` |
+| `agy-stream-event-converter.ts`, `agy-transcript-step.ts` | Six comparisons with `call_mcp_tool` |
+| `agent-run-input-rows.ts:70`, `getInputStateSnapshot()` | Every message of a person has a `message_id`, in the queue and in `USER_MESSAGE` |
+| `DelegationIndex` (`chainOf`, `parentOf().delegatorAgentRunId`, `currentTaskOf`, `standingOf`) | Everything the feed needs to find the rows above, the delegating agent included |
+| `AgentRunPlatformNoticeSource`, `build-studio-server.ts` (`platformInputNotices`, `deletedRuns`) | The places where the owner follows runs and hears deletes, as in the source commit |
+| `computer-manager.ts:230` | `listUsable({ runId })`: own temporary computers, and kept ones |
+| web `localUserSubmission.ts`, `activeContextStore.ts`, `agentRunStore.ts`, `agentTeamRunStore.ts`, `agentOrgContextsStore.ts`, `delegatedRunsStore.ts` | Four senders; the standalone one ignores the port's arguments and reads the box; Team and Org put a failed draft back themselves |
+| web `collaboratorMentionText.ts`, `runTreeSummary.ts` | The same wrapper texts are taken off in two places |
+| web `delegatedRunsStore.ts` (`peerInteractionOf`), `pendingTray.ts` | A run of another node shows the same calls and results; its requests are not in this node's list (UC-014) |
+| `git show 3569cbb876` | Owner, feed, route, run history, web feed, store, polling and marks can be taken over; `onAsked`, the relay and the SDK parts not |
+
+No ref holds commit `3569cbb876`; its objects are in this repository today, and in `autobyteus-54-dropped.bundle`, which the Task's context names.

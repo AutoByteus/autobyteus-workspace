@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` for behavior and for the marks in the lists; the card's look is being redone and needs the user's word
-- Current solution revision ID: SR-008
+- Current solution revision ID: SR-009
 - Package identifier: `autobyteus-1016-request-user-action`
 - Request / ticket: autobyteus-1016, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), carrying the user's words of 2026-12-29
@@ -20,7 +20,7 @@
 - **Affected:** the user, every agent he talks with, and the agents working under those.
 - **Desired outcome:** the agent calls one tool. The user sees in the chat what to do, answers in place, and sees from
   anywhere in the app which agent waits for him.
-- **Success:** the Task's "Done when", covered by AC-001 to AC-015.
+- **Success:** the Task's "Done when", covered by AC-001 to AC-017.
 
 ## Stakeholders, Actors, And Outcomes
 
@@ -46,6 +46,7 @@
 | UC-008 | System | An agent on Codex, Claude or Gemini needs the user, and its instructions do not name the tool | It calls the tool, and finishes its turn | | New | Codex and Gemini write the question as text (evidence/tool-use-measurement.md) | As described | Supported Normal Scenario; Task, "Done when" |
 | UC-009 | System | An agent can go on without the user | It does not call the tool | | New | | As described | Supported Normal Scenario; he had a question tool switched off in June as annoying |
 | UC-010 | User | He archives or deletes the run, closes its Task, or removes the member. Or he only stops the agent | The marks of its request go. After a stop the request stays open, and his answer starts the agent again | | New | | As described | Supported Normal Scenario |
+| UC-014 | User | On this node he opens the chat of an agent that runs on another node, and it has asked him | The card is open there too; his answer or message reaches the agent and closes it. Show is left out: that computer is not here | A file of the other node: he is told, as today | New | He reads the question as text and writes back | As described | Supported Normal Scenario: he can write to such an agent today, and must not lose the question |
 | UC-011 | System | An agent an application started, or one AutoByteus runs for itself | | | Passing through | It has only its application's or no such tool | Same as current | Two applications have a tool of the same name (Task comment 2) |
 | UC-012 | System | Claude's `AskUserQuestion` and Grok's `ask_user_question` | | | Passing through | Switched off | Same as current | Task: "it stays off" |
 
@@ -61,12 +62,12 @@
 
 ### In Scope
 
-UC-001 to UC-010 and UC-013: the tool, its card in the chat, the marks, the phone, and what makes each runtime use it.
+UC-001 to UC-010, UC-013 and UC-014: the tool, its card in the chat, the marks, the phone, and what makes each runtime use it.
 
 ### Out Of Scope
 
 - The form for applications in the SDK, and any change to an application: autobyteus-1017.
-- A mark on this node for an agent that runs on another node (FU-001). On the agent's own node it works.
+- A mark on this node for an agent that runs on another node (FU-001). On the agent's own node it works, and its chat works on both (UC-014).
 - Turning on any runtime's own question tool.
 - Any change to an agent's system prompt or to a Team's or agent's instructions.
 - A system notification or a push message to a phone. The app has none today for anything.
@@ -109,6 +110,7 @@ None.
 | REQ-008 | An agent has at most one open request. A new one replaces it. | UC-004 | Must | | | DEC-002 |
 | REQ-009 | A request that is no longer open keeps its place in the chat and says that it was asked, not that he should do it: no field, no Send, no Done. | UC-003, UC-004, UC-006 | Must | The history stays readable | | |
 | REQ-010 | While a request is open, the row of the agent that waits has a small hand after its name, in every list of runs on the computer and the phone and on a Task's page. A row that is folded over it has the same hand instead: its Team, the agent that delegated to it, their folder, group or Project. No words stand beside a hand; its tooltip and its text for a screen reader say "Needs you". The list's heading has no hand. When the list is closed, the strip has one, and so has the phone's way back, while an agent other than the one on the screen waits. A run that waits is always in the list. Everything else on a row, the status, age and buttons, stays as it is today. | UC-005 | Must | "he sees which agent waits" | Built and shown in autobyteus-54 | DEC-006, DEC-011, DEC-012, DEC-015 |
+| REQ-016 | In the chat of an agent that runs on another node the card is open, and answers work, while neither a message of his nor another request follows it. It has no Show. | UC-014 | Must | Otherwise he could not read the questions there | The chat of such a run shows the same calls and results | DEC-016 |
 | REQ-011 | The mark goes, on every device and without a reload, when the request closes, and when its run is archived or deleted, its Task closed or its member removed. | UC-006, UC-010 | Must | A mark that is not true is worse than none | Built in autobyteus-54 | |
 | REQ-012 | Open requests survive a restart of the server and of the app. | UC-006 | Must | "Done when" | Built in autobyteus-54 | |
 | REQ-013 | On Codex, Claude and Gemini an agent whose instructions do not name the tool uses it in at least 9 of 10 cases that need the user, and in at most 1 of 10 that do not. | UC-008, UC-009 | Must | "Done when", and June's annoyance | Codex and Claude 21 of 21, Gemini 20 of 21; 0 of 9 on each (evidence, round 3) | DEC-007 |
@@ -133,6 +135,8 @@ None.
 | AC-011 | 014 | 007 | Calls with: no or an unknown action, an action without its argument, an argument of another action, 61 characters, no or eleven questions, one choice, equal choices, `multiple` without choices, a relative or missing file, a computer that is not the agent's | Each is refused with a reason; no card, no mark; the request that was open stays | | Server test |
 | AC-012 | 013 | 008, 009 | The cases of the evidence, three times on each of the three runtimes, with the shipped texts | At least 9 of 10 that need the user and at most 1 of 10 that do not, per runtime; the action fits the case | | Live |
 | AC-013 | 001 | 008, 011 | The tools of a run of each kind and runtime | Every agent he can write to has the tool; an application's run and AutoByteus's own do not, and an application's tool of the same name works as before | | Server test |
+| AC-016 | 016 | 014 | An agent that runs on another node, opened from the node that delegated to it, asks two questions | The card is open; Send reaches the agent; the card is closed | A message in the chat closes it too | Web test; two nodes live |
+| AC-017 | 005 | 001 | The agent has asked but still works when he presses Send | His message waits as any message does; the card and the hand go at once on this device, on others when the agent reads it | | Web test and server test |
 | AC-014 | 001 | 012 | Claude and Grok runs | Their own question tools are still off | | Existing tests |
 
 ## UI, Interaction, And Experience Requirements
@@ -198,6 +202,7 @@ None.
 | DEC-013 | What does a click on a closed request open? | On the computer the activity shows the whole request; the phone's activity shows only a tool's name | Open it on both; unfold the line on the phone; no tap on the phone | On the computer it opens the activity. On the phone the line is plain text: his message under it already shows each answered question, and a tap that leads to a tool's name helps nobody. Details in the phone's activity are missing for every tool: FU-003. | Solution Designer | Decided |
 | DEC-014 | He opened "Ask for changes", typed, and went Back | Is his text sent with "Looks good" or with a chat message? | Send it; leave it out | Leave it out: going Back takes it away. It is still there when he opens the field again. | Solution Designer, proposed by the Product Team | Decided |
 | DEC-015 | Does the list's heading have a hand? | It stays in view while the list scrolls | Keep; remove | The user, 2026-12-30, of the heading "Workspaces": "the small hand on the workspace is not needed. Please remove it." So in all three views of the list. A closed folder keeps its hand, since it hides the agent; so does the strip of the closed list, the only sign there. | User | Decided |
+| DEC-016 | A waiting agent on another node | Its open requests are known on its own node only | Show the card closed; tell the other node's requests to this one; read it from the chat | Read it from the chat: the request is the last thing that happened there. Telling them between nodes is needed for the marks and is FU-001. | Solution Designer | Decided |
 
 ## Traceability
 
@@ -215,10 +220,11 @@ None.
 | 013 | 008, 009 | 012 | evidence/tool-use-measurement.md |
 | 014 | 001, 007 | 001, 011 | |
 | 015 | 001-006 | 004, 008 | Product Team |
+| 016 | 014 | 016 | |
 
 ## Architecture Phase Input
 
-- Paths to map: UC-001 to UC-010 and UC-013 on each runtime family; UC-011 and UC-012 as guards.
+- Paths to map: UC-001 to UC-010, UC-013 and UC-014 on each runtime family; UC-011 and UC-012 as guards.
 - Constraints: one way to send a user's message; no change to a system prompt; the public repository names no private application.
 - Deferred to design: the owner and file of open requests; how the client learns of them; how the forms' answers go through
   the existing send path; Antigravity's other name for the tool; the native runtime's list.
