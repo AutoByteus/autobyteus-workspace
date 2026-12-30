@@ -132,3 +132,16 @@
 - Classification of the solution: Large, High risk
 - Remaining gaps: the card's look (the user chooses) and the UI specification; ASM-001
 - Next action: the directions for the card; then link the specification, and architecture review
+
+### SR-010 — Direction A for the card
+
+- Classification: Product design
+- Trigger: the Product Team's three directions (2e34e971); the user's word, 2026-12-30: "You should review the UI yourself because you know the logic
+  ... After you review, if it's a pass, then it's an automatic pass from my side."
+- Reviewed: every example of direction A in the browser on the computer, the pictures of all three on both devices. Two faults in the logic: a double
+  click or Enter removes a picked answer, and Send is pale although it sends when all questions are optional
+- Changed: DEC-017; `handoffs/product-design-revision-5.md`
+- Intended behavior changed: No; REQ-003 and REQ-004 are met more strictly
+- Approval: the user gave the approval of the UI to the Solution Designer's review
+- Remaining gaps: the corrected screens and the UI specification; the phone in the browser, step by step; ASM-001
+- Next action: review the corrected design; then link the specification, and architecture review

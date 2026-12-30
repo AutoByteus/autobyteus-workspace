@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` for behavior and for the marks in the lists; the card's look is being redone and needs the user's word
-- Current solution revision ID: SR-009
+- Current solution revision ID: SR-010
 - Package identifier: `autobyteus-1016-request-user-action`
 - Request / ticket: autobyteus-1016, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), carrying the user's words of 2026-12-29
@@ -203,6 +203,7 @@ None.
 | DEC-014 | He opened "Ask for changes", typed, and went Back | Is his text sent with "Looks good" or with a chat message? | Send it; leave it out | Leave it out: going Back takes it away. It is still there when he opens the field again. | Solution Designer, proposed by the Product Team | Decided |
 | DEC-015 | Does the list's heading have a hand? | It stays in view while the list scrolls | Keep; remove | The user, 2026-12-30, of the heading "Workspaces": "the small hand on the workspace is not needed. Please remove it." So in all three views of the list. A closed folder keeps its hand, since it hides the agent; so does the strip of the closed list, the only sign there. | User | Decided |
 | DEC-016 | A waiting agent on another node | Its open requests are known on its own node only | Show the card closed; tell the other node's requests to this one; read it from the chat | Read it from the chat: the request is the last thing that happened there. Telling them between nodes is needed for the marks and is FU-001. | Solution Designer | Decided |
+| DEC-017 | How does the card look? | The user refused the first look; three directions were built | A message box; B note; C conversation | A. It uses the field, rows and Send he knows and stays clean from one question to six; B is heavy with six and brings a new black button; C hides the other questions and is easy to overlook. Corrections: a picked required choice stays picked, Enter goes on, Send is pale only when pressing it sends nothing, no line above Send. The user, 2026-12-30: "After you review, if it's a pass, then it's an automatic pass from my side." | Solution Designer, by the user's word | Decided; the corrected screens are to be reviewed |
 
 ## Traceability
 
