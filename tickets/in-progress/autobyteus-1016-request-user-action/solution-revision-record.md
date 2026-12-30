@@ -192,7 +192,8 @@
 
 - Classification: Evidence Decision; neither the requirements nor the design change
 - Trigger: API/E2E, round 1, 2026-12-30: no test vault for the real models (API-03), and this Mac over the load limit
-- DEC-020: the heavy checks run on this Mac when the load allows; none is dropped. Decided by the Solution Designer
+- DEC-020: the heavy checks run on this Mac now, also above a load of 20; none is dropped. The user, on seeing the limit: "just let it run ... No worry, we
+  currently are good." It holds for this ticket; `TESTING.md` is unchanged
 - DEC-019: the measurement with real models needs the user, since it uses his sign-ins; asked, not answered yet
 - Also: FU-001 names that a delegating agent can't read what an agent on another node asks
 - Next action: the user's answer to DEC-019
