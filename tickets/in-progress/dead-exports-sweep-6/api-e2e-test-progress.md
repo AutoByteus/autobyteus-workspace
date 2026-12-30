@@ -30,3 +30,5 @@
 | 2026-12-30T05:38:32Z | REPO-02 | Started | - | MCP config service suite, fixture MCP server as the SQLite server |
 | 2026-12-30T05:38:56Z | REPO-02 | Checkpoint | - | 3 cases could not connect: the fixture refuses the database path argument (my setup); wrapper added |
 | 2026-12-30T05:39:17Z | REPO-02 | Completed | Pass | 3 passed, 1 skipped (Google) |
+| 2026-12-30T05:42:28Z | API-08 | Started | - | gates on the evidence commit |
+| 2026-12-30T05:42:54Z | API-08 | Completed | Pass | four gates exit 0; secret gate PASS on origin/personal..f5ef2dddd2 |

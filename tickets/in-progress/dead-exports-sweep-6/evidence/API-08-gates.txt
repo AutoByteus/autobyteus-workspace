@@ -1,0 +1,29 @@
+Case: API-08 repository gates on the commit that holds the API/E2E evidence
+Commit: f5ef2dddd2 (range origin/personal 952947ea34..HEAD)
+Environment: Linux aarch64, Node v22.23.5, env -i, empty HOME
+Date: 2026-12-30T05:42:28Z
+
+$ scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 12 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit 0
+
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 135500
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10206
+exit 0
+
+$ pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-6
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3783 test files in 80 groups, 762 folder lines; OK
+exit 0

@@ -47,7 +47,7 @@
 | API-06 | UC-005 · AC-002 | built server, GitHub stand-in | edit an agent, a team, a team-local agent and an org in an installed package, then update | ENV-2 | Pass | `API-06-package-update-with-edits.txt` | "Lines: head 19, base 19", identical; `personal-settings.json` holds all four edits | — |
 | API-07 | UC-005 · AC-002 | built server, GraphQL and REST; the built media storage service | skills and a skill source; MCP server preview, configure, discover, import, delete; media upload, list, get, delete and refusals; then 96 direct store calls | ENV-2 | Pass | `API-07-skills-mcp-media.txt` | "Lines: head 54, base 54", identical; "96 calls and the resulting files" identical | A first run compared nothing for four MCP steps (my query builder wrote empty selections) and was replaced. |
 | API-09 | UC-002 | built server, registry file, application data | install a folder, save a setting and a secret, install it again, look, restart, install once more | ENV-2 | Pass (same as base); **pre-existing fault found** | `API-09-folder-installed-twice.txt` | "3 \| applications" `[]` after "Application package already exists." | Not caused by this ticket: identical on the base. Recorded as FU-010, out of scope. |
-| API-08 | all | repository gates after my commits | secret scan, artifact hygiene, licensing, test catalog | ENV-1 | PENDING-API-08 | `API-08-gates.txt` | PENDING-API-08 | Runs on the commit that holds this run's evidence. |
+| API-08 | all | repository gates after my commits | secret scan, artifact hygiene, licensing, test catalog | ENV-1 | Pass | `API-08-gates.txt` | "secret gate: PASS (no secrets found)"; four times "exit 0" | Run on `f5ef2dddd2`, the commit that holds this run's evidence. |
 
 ## Acceptance-Criteria Proof
 
