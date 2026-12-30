@@ -548,3 +548,9 @@
 - Trigger: the Agent Package Creator, 2026-12-30: the user told it that he does not fully understand what this update would change. It paused before any edit; analysis and draft exist, the review of round 1 has eight findings.
 - My reading of "finalize" in SR-065 went further than his words. Asked again, in plain words.
 - Changed: the builder's text says nothing about a missing `python3` (REQ-023, DEC-047; the user's words). REQ-025 names the app's catalog of runs as the way in; its behavior is the same.
+
+### SR-069: part 2 is complete
+
+- Trigger: the user's no to the second update, 2026-12-30 (DEC-048). REQ-025, AC-020, AC-024 and the rest of REQ-023 leave this ticket. No follow-up is made of them: he does not want them now. Plan, draft and review stay in `autobyteus-agents/tickets/done/creator-downloaded-app-only/`.
+- **Parts 1 and 2 are delivered:** the tools in v1.5.22-beta.9, the skill with merge `1a98f08`.
+- Part 3 (the page) is not started; it waits for the user's word. Its sample questions (REQ-026) must fit what the builder does without REQ-025.
