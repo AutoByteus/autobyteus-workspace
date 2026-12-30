@@ -232,8 +232,9 @@
 ### SR-017 — The final test with real models may use his sign-ins
 
 - Classification: Evidence Decision; neither the requirements nor the design change
-- Trigger: the user's answer to DEC-019, 2026-12-30: "Yeah, of course the tester will use my signed ones."
-- DEC-019: decided. The gated measurement runs with his Codex, Claude and Antigravity sign-ins on this Mac, on the finished build, for this ticket only
+- Trigger: the user's answer to DEC-019, 2026-12-30: "Yeah, of course the tester will use my signed ones", "Signed in runtime, You should ask the tester to write it in its memory."
+- DEC-019: decided. The gated measurement runs with his Codex, Claude and Antigravity sign-ins on this Mac, on the finished build.
+  He means it as a standing rule: the tester notes it in its memory
 - Also: architecture review round 4 passed SR-016 (ARCH-REV-004)
 - Intended behavior changed: No
 - Remaining gaps: none for the user

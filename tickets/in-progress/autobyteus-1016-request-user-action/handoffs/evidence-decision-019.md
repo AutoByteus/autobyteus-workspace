@@ -3,7 +3,7 @@
 - Package: `autobyteus-1016-request-user-action`; solution revision SR-017; Large, High risk
 - Result: `Evidence Decision`, for `/api_e2e_engineer`
 - Decided by: the user, 2026-12-30, asked whether the tester may use his Codex, Claude and Gemini sign-ins on this Mac for this test:
-  "Yeah, of course the tester will use my signed ones."
+  "Yeah, of course the tester will use my signed ones", "Signed in runtime, You should ask the tester to write it in its memory."
 - Criteria: AC-012, and the parts of AC-001, AC-002, AC-003 and AC-010 that need a real model (API-03, API-10)
 - Workspace: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1016-request-user-action`, branch `codex/autobyteus-1016-request-user-action`,
   target `origin/personal`, not pushed
@@ -30,6 +30,8 @@ longer checks. Pass: each runtime asks in at least 9 of 10 cases where it should
 - One runtime at a time. When a plan limit is reached, stop and report it; do not go on with another account or a key.
 - Say in the report which chats stay in his own histories (Claude's will).
 
-## Limits of the decision
+## For your memory
 
-This test of this ticket only: no other suite, no other sign-in (Grok, for example), no other computer.
+He asks you to write it down, so that he is not asked again: for tests with real models, the tester uses the runtimes he is signed in to on this Mac.
+What stays as it was: `TESTING.md` says how (above), a real-model run only where the change needs that proof, tokens never shown, his settings never changed. He was asked about Codex,
+Claude and Antigravity.
