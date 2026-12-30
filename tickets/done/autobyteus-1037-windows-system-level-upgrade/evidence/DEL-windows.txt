@@ -1,0 +1,29 @@
+AC-011 / 2026-12-30 / Windows PC, installed app. Times UTC.
+Normal update on the original stuck installation. No substitute for this case.
+
+Procedure: warned user to save work before restart; read-only PowerShell over the approved SSH host and wsl.exe in the already running AutoByteus distribution. Windows UI Automation in the logged-in session, temporary limited interactive tasks. Before invoking controls: idle >2 hours, no unsaved text in the visible edit control, no running agent CLI, no recent memory activity. No debug port, backup, source checkout, installer command, account or settings change, level override, direct server update command, WSL shutdown or repair.
+
+Before:
+  Installed app UI Current Version 1.5.22-beta.9, Beta.
+  /opt/autobyteus/system-level 3 (inode 32907)
+  starter cli status: version 1.5.19-beta.2 state running update refused target 1.5.22-beta.9.
+  Settings → Updates → Check for Updates (only buttons invoked).
+  Downloading → Restarting app. The updater restarted the app itself.
+
+Observed:
+  14:15:20 new desktop process
+  14:15:36 starter version 1.5.19-beta.2; update running, target 1.5.22-beta.10 step downloading
+  Windows text: Updating AutoByteus to 1.5.22-beta.10.
+  14:16:17 step restarting. Temporary loss of HTTP during the switch; data-copy.partial observed.
+  14:17:44 starter version 1.5.22-beta.10 state running; update running step confirming
+  14:18:53 starter version 1.5.22-beta.10 state running; update succeeded; GET /rest/health HTTP 200
+  14:19:00 starter source installed; app log update-succeeded and status change: running
+  Recheck: app log version 1.5.22-beta.10, zero refusal/update failure matches; ordinary UI (70 controls, Settings present, no failure or update overlay). Level still 3 (same inode); no leftover updater data copy, probe tasks or probe output on PC.
+
+Selected folder listings (same before and after; names and metadata only)
+  /home/autobyteus/data (1386): agent-runtimes (127078), runtimes (127347), agents, agent-teams, db (126771), logs, memory (126772)
+  /home/vncuser (1389): AutoByteus-Shared, workspace, .cache, .config (126775), .local (1400), .claude (127216), .codex (126968), .grok (127080), .gemini (126962)
+  agent-runtimes: agy, claude, codex, grok; runtimes: deepseek-harness
+  Compared presence of the standard sign-in markers in the runtime homes and local keyrings. No Codex auth.json, Claude .credentials.json, Grok auth.json, Gemini oauth_creds.json, agy auth.json or credentials.json on either side. No sign-in metadata loss detected; no claim of an active provider login. The only name match in the broad runtime-home metadata scan was a Grok documentation file. Grok and Gemini config sizes, timestamps and inodes unchanged. No credential contents inspected. API-08 independently checked a seeded sign-in file by checksum.
+
+Expected changes: the app log restarted; db/memory disk use changed (299008/1617920 to 319488/1654784 bytes). Runtime reconciliation removed old cached versions including the npm Grok 1.0.122 folder. The same home, data and sign-in directories remained; byte-for-byte data equality is neither expected nor claimed.
