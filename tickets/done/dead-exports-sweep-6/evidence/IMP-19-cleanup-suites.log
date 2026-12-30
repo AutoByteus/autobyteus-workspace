@@ -1,0 +1,18 @@
+# IMP-19 | 66f697117b | 2026-12-30T03:29:39Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd /autobyteus-server-ts) node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=2 tests/e2e/runtime/agent-runs/agent-runtime-graphql.e2e.test.ts tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts tests/u
+# excerpt of 854 lines (full log outside the repository: /home/autobyteus/.cache/imp161/run/IMP-19-cleanup-suites.log)
+ ✓ tests/integration/mcp-server-management/mcp-secrets-in-vault.integration.test.ts (16 tests) 5922ms
+ ✓ tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts (4 tests) 1134ms
+ ✓ tests/unit/mcp-server-management/services/mcp-config-service-tool-changes.test.ts (6 tests) 165ms
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts (19 tests) 14ms
+ ✓ tests/unit/update-notifications/update-notification-outcomes.test.ts (13 tests) 13ms
+ ↓ tests/e2e/runtime/agent-runs/agent-runtime-graphql.e2e.test.ts (21 tests | 21 skipped)
+ Test Files  5 passed | 1 skipped (6)
+      Tests  58 passed | 21 skipped (79)
+# last lines:
+ Test Files  5 passed | 1 skipped (6)
+      Tests  58 passed | 21 skipped (79)
+   Start at  03:29:40
+   Duration  27.90s (transform 8.08s, setup 699ms, import 18.49s, tests 7.25s, environment 0ms)
+
+# exit 0

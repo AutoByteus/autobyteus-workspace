@@ -1,9 +1,9 @@
 import { getServerSettingsService, type ServerSettingsService } from "../../services/server-settings-service.js";
 import { UPDATE_CHECKS_SETTING_KEY } from "../domain/settings.js";
 
-export type UpdateChecksCapabilitySource = "SERVER_SETTING" | "DEFAULT_ENABLED";
+type UpdateChecksCapabilitySource = "SERVER_SETTING" | "DEFAULT_ENABLED";
 
-export type UpdateChecksCapability = {
+type UpdateChecksCapability = {
   enabled: boolean;
   settingKey: typeof UPDATE_CHECKS_SETTING_KEY;
   source: UpdateChecksCapabilitySource;
@@ -16,10 +16,6 @@ export class UpdateChecksCapabilityService {
 
   static getInstance(): UpdateChecksCapabilityService {
     return UpdateChecksCapabilityService.instance ??= new UpdateChecksCapabilityService();
-  }
-
-  static resetInstance(): void {
-    UpdateChecksCapabilityService.instance = null;
   }
 
   constructor(private readonly deps: { serverSettingsService?: SettingsAccess } = {}) {}

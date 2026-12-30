@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { ApplicationPackageSummary } from "../types.js";
 
-const countDefinitionsInDir = (directoryPath: string, fileName: string): number => {
+const countApplicationsIn = (directoryPath: string): number => {
   if (!fs.existsSync(directoryPath)) {
     return 0;
   }
@@ -19,7 +19,7 @@ const countDefinitionsInDir = (directoryPath: string, fileName: string): number 
     if (!entry.isDirectory() || entry.name.startsWith("_")) {
       continue;
     }
-    if (fs.existsSync(path.join(directoryPath, entry.name, fileName))) {
+    if (fs.existsSync(path.join(directoryPath, entry.name, "application.json"))) {
       count += 1;
     }
   }
@@ -37,7 +37,7 @@ export const validateApplicationPackageRoot = (packageRoot: string): void => {
 export const buildApplicationPackageSummary = (
   packageRoot: string,
 ): ApplicationPackageSummary => ({
-  applicationCount: countDefinitionsInDir(path.join(path.resolve(packageRoot), "applications"), "application.json"),
+  applicationCount: countApplicationsIn(path.join(path.resolve(packageRoot), "applications")),
 });
 
 export const buildLocalApplicationPackageId = (rootPath: string): string =>

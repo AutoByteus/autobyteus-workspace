@@ -2,12 +2,13 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { appConfigProvider } from "../../config/app-config-provider.js";
 import type { GitHubRepositorySource } from "../../integrations/github/types.js";
-import type {
-  AgentPackageDefinitionKind,
-  DefinitionFolderReader,
-  DefinitionFolderReaders,
-  KindDefinitionReadResult,
-  RegisteredPackageRoot,
+import {
+  AGENT_PACKAGE_DEFINITION_KINDS,
+  type AgentPackageDefinitionKind,
+  type DefinitionFolderReader,
+  type DefinitionFolderReaders,
+  type KindDefinitionReadResult,
+  type RegisteredPackageRoot,
 } from "../../agent-package-definitions/domain/agent-package-definition-types.js";
 import { AgentFolderReader } from "../../agent-package-definitions/providers/agent-folder-reader.js";
 import { AgentTeamFolderReader } from "../../agent-package-definitions/providers/agent-team-folder-reader.js";
@@ -19,7 +20,6 @@ import type { GitHubAgentPackageInstaller } from "../installers/github-agent-pac
 
 /** Backups kept per package (contract §7.3). */
 export const KEPT_BACKUPS = 5;
-const KINDS = ["agent", "agent_team", "agent_org"] as const satisfies readonly AgentPackageDefinitionKind[];
 
 type PackageEditCaptureInput = Readonly<{
   source: GitHubRepositorySource;
@@ -128,7 +128,7 @@ export class PackageEditCapture {
   private async readTree(rootPath: string): Promise<Map<string, KindDefinitionReadResult>> {
     const root = packageRootAt(rootPath);
     const output = new Map<string, KindDefinitionReadResult>();
-    for (const kind of KINDS) {
+    for (const kind of AGENT_PACKAGE_DEFINITION_KINDS) {
       const reader = this.readers[kind] as DefinitionFolderReader<AgentPackageDefinitionKind>;
       for (const folderId of await reader.listFolderIds([root])) {
         const read = await reader.readFolder(folderId, { roots: [root], previousRoot: null });

@@ -46,7 +46,7 @@ const listingRecord: ApplicationPackageRecord = {
 
 const buildService = (entries: ApplicationPackageRegistryEntry[], diagnostics: ApplicationCatalogDiagnostic[]) => {
   const findPackageRecord = vi.fn(async (packageId: string) => (packageId === listingRecord.packageId ? listingRecord : null));
-  const getRegistrySnapshot = vi.fn(async () => ({ packages: entries, diagnostics: [], refreshedAt: "2026-12-13T00:00:00.000Z" }));
+  const getRegistrySnapshot = vi.fn(async () => ({ packages: entries }));
   const service = new ApplicationBundleService({
     provider: {
       getCatalogSnapshot: async () => ({ applications: [], diagnostics, refreshedAt: "2026-12-13T00:00:00.000Z" }),

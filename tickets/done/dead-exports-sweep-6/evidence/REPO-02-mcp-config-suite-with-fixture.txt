@@ -1,0 +1,14 @@
+Case: REPO-02 (UC-005, AC-003) the edited MCP config service suite, which skips every case in this environment without an external server
+Command (cwd autobyteus-server-ts): env -i PATH=... HOME=<empty> TMPDIR=<scratch> TEST_SQLITE_MCP_SCRIPT_PATH=<wrapper> TEST_SQLITE_DB_PATH=<empty file> node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=1 --reporter=verbose tests/integration/mcp-server-management/mcp-config-service.integration.test.ts
+The wrapper drops the database path argument and imports autobyteus-ts/tests/fixtures/mcp-stdio-fixture-server.mjs: the MCP protocol over stdio is real, the server behind it is not SQLite.
+Commit: 8a527cc0d4
+Environment: Linux aarch64, Node v22.23.5, env -i; no credentials
+Date: 2026-12-30T05:39:17Z
+Look for: 'Tests  3 passed | 1 skipped (4)'. The first run failed to connect because the fixture refuses positional arguments (my setup); no code involved.
+
+ ✓ tests/integration/mcp-server-management/mcp-config-service.integration.test.ts > McpConfigService integration > configures and discovers tools for a real sqlite MCP server 375ms
+ ↓ tests/integration/mcp-server-management/mcp-config-service.integration.test.ts > McpConfigService integration > configures and discovers tools for a real Google Slides MCP server
+ ✓ tests/integration/mcp-server-management/mcp-config-service.integration.test.ts > McpConfigService integration > browsers tools without persisting config 237ms
+ ✓ tests/integration/mcp-server-management/mcp-config-service.integration.test.ts > McpConfigService integration > deletes MCP server configurations and unregisters tools 243ms
+ Test Files  1 passed (1)
+      Tests  3 passed | 1 skipped (4)

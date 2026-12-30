@@ -35,7 +35,6 @@ const buildService = (fetchUrl: typeof fetch = async () => new Response("no", { 
   const upsert = (record: ApplicationPackageRecord) => {
     const existing = records.get(record.packageId);
     records.set(record.packageId, existing ? { ...record, createdAt: existing.createdAt } : record);
-    return record;
   };
   const registry = {
     findPackageRecord: vi.fn(async (packageId: string) => records.get(packageId) ?? null),
@@ -88,7 +87,7 @@ const fileAt = async (bytes: Buffer, name: string) => {
   return file;
 };
 const importPath = (service: ApplicationPackageCommandService, source: string, answers: { acceptUncheckedFile?: boolean; replace?: boolean } = {}) =>
-  service.importApplicationPackage({ sourceKind: "LOCAL_PATH", source, ...answers });
+  service.importApplicationPackage({ source, ...answers });
 /** The owner has agreed to the unchecked file; `replace` when they also agreed to replace. */
 const installFile = async (service: ApplicationPackageCommandService, bytes: Buffer, name: string, replace = false) =>
   importPath(service, await fileAt(bytes, name), { acceptUncheckedFile: true, replace });

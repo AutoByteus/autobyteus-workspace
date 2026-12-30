@@ -1,0 +1,41 @@
+Case: API-01 (AC-002) built JavaScript, head against base
+Command: pnpm -C autobyteus-server-ts build (head); tsc on a copy of src with the 34 changed files taken from 952947ea34 (base); cmp of every emitted .js
+Commit: 8a527cc0d4 (head), 952947ea34 (base)
+Environment: Linux aarch64, Node v22.23.5, env -i
+Date: 2026-12-30T04:30:27Z
+
+JavaScript files compared: 2275. Differ: 31. Only in head: 0.
+Markers: tool_list_update_notice and refreshedAt are in the base build's JavaScript, not in head's.
+Look for: each file below, with the lines head has and base lacks (rewritten lines), and the lines only base has.
+
+agent-definition/services/agent-definition-service.js head_only_lines=3 base_only_lines=3
+agent-packages/services/package-edit-capture.js head_only_lines=2 base_only_lines=2
+api/graphql/types/application-packages.js head_only_lines=0 base_only_lines=4
+application-packages/installers/application-package-archive-installer.js head_only_lines=1 base_only_lines=2
+application-packages/listing/application-listing-entry.js head_only_lines=0 base_only_lines=1
+application-packages/listing/application-listing-source.js head_only_lines=1 base_only_lines=1
+application-packages/services/application-package-command-service.js head_only_lines=2 base_only_lines=10
+application-packages/services/application-package-registry-entry-utils.js head_only_lines=9 base_only_lines=20
+application-packages/services/application-package-registry-service.js head_only_lines=5 base_only_lines=45
+application-packages/services/built-in-application-package-materializer.js head_only_lines=3 base_only_lines=23
+application-packages/stores/application-package-registry-store.js head_only_lines=8 base_only_lines=14
+application-packages/stores/application-package-root-settings-store.js head_only_lines=1 base_only_lines=5
+application-packages/types.js head_only_lines=1 base_only_lines=11
+application-packages/utils/application-package-root-summary.js head_only_lines=3 base_only_lines=3
+mcp-server-management/services/mcp-config-service.js head_only_lines=0 base_only_lines=3
+services/media-storage-service.js head_only_lines=25 base_only_lines=92
+skills/services/skill-service.js head_only_lines=5 base_only_lines=10
+skills/services/skill-source-service.js head_only_lines=0 base_only_lines=1
+standalone-application-host/services/standalone-application-selection-service.js head_only_lines=0 base_only_lines=2
+tool-list-updates/providers/seen-tool-names-store.js head_only_lines=1 base_only_lines=1
+tool-list-updates/services/tool-list-update-notice-builder.js head_only_lines=0 base_only_lines=2
+tool-list-updates/services/tool-list-update-service.js head_only_lines=4 base_only_lines=6
+tool-list-updates/tool-list-updates.js head_only_lines=0 base_only_lines=1
+update-notifications/changes/update-notification-change-messages.js head_only_lines=1 base_only_lines=1
+update-notifications/domain/settings.js head_only_lines=2 base_only_lines=2
+update-notifications/domain/update-notification.js head_only_lines=1 base_only_lines=1
+update-notifications/services/update-automation-settings-service.js head_only_lines=2 base_only_lines=5
+update-notifications/services/update-checks-capability-service.js head_only_lines=0 base_only_lines=3
+update-notifications/services/update-check-scheduler.js head_only_lines=4 base_only_lines=13
+update-notifications/services/update-notification-service.js head_only_lines=5 base_only_lines=12
+update-notifications/services/update-pass.js head_only_lines=5 base_only_lines=9

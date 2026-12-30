@@ -17,7 +17,8 @@ import {
   buildToolListUpdateNoticeText,
 } from "./tool-list-update-notice-builder.js";
 
-export const DEFAULT_SEEN_TOOL_NAMES_RETRY_DELAYS_MS: readonly number[] = [1_000, 5_000, 15_000, 60_000];
+/** Delays between attempts to write a record whose memory folder does not exist yet (the last repeats). */
+const SEEN_TOOL_NAMES_RETRY_DELAYS_MS: readonly number[] = [1_000, 5_000, 15_000, 60_000];
 
 /** One tracked run: what it saw, what it has (or will have at its next turn start) and its notice state. */
 type TrackedRun = {
@@ -48,8 +49,6 @@ type ToolListUpdateServiceDeps = Readonly<{
   store: Pick<SeenToolNamesStore, "read" | "write" | "forget">;
   /** Whether the configured MCP tools in the registry are settled: a removal is announced only then. */
   configuredMcpTools: Pick<ConfiguredMcpToolChangeSignal, "isSettled">;
-  /** Delays between attempts to write a record whose memory folder does not exist yet (the last repeats). */
-  seenToolNamesRetryDelaysMs?: readonly number[];
 }>;
 
 const logger = { warn: (...args: unknown[]) => console.warn(...args) };
@@ -80,16 +79,13 @@ export class ToolListUpdateService implements AgentRunInputPreface, AgentRunLife
   /** Runs whose tracking (reading their seen record) is still in progress. */
   private readonly tracking = new Map<string, Readonly<{ run: AgentRun; promise: Promise<TrackedRun | null> }>>();
   private readonly inFlightWork = new Set<Promise<unknown>>();
-  private readonly retryDelaysMs: readonly number[];
   /** Changes of the available tools so far; a run re-resolved at the current count saw the latest. */
   private availableToolChanges = 0;
   private passRunning: Promise<void> | null = null;
   private passRequested = false;
   private closed = false;
 
-  constructor(private readonly deps: ToolListUpdateServiceDeps) {
-    this.retryDelaysMs = deps.seenToolNamesRetryDelaysMs ?? DEFAULT_SEEN_TOOL_NAMES_RETRY_DELAYS_MS;
-  }
+  constructor(private readonly deps: ToolListUpdateServiceDeps) {}
 
   // --- run lifecycle (AgentRunLifecycleObserver) ---
 
@@ -372,14 +368,13 @@ export class ToolListUpdateService implements AgentRunInputPreface, AgentRunLife
       return;
     }
     if (result !== "folder_missing" || tracked.writes.retry) return;
-    const delays = this.retryDelaysMs;
-    const delay = delays[Math.min(tracked.writes.retryAttempt, delays.length - 1)] ?? 60_000;
+    const delay = SEEN_TOOL_NAMES_RETRY_DELAYS_MS[Math.min(tracked.writes.retryAttempt, SEEN_TOOL_NAMES_RETRY_DELAYS_MS.length - 1)]!;
     tracked.writes.retryAttempt += 1;
     tracked.writes.retry = setTimeout(() => {
       tracked.writes.retry = null;
       if (this.isCurrent(tracked)) void this.persist(tracked);
     }, delay);
-    tracked.writes.retry.unref?.();
+    tracked.writes.retry.unref();
   }
 
   private cancelRetry(tracked: TrackedRun): void {

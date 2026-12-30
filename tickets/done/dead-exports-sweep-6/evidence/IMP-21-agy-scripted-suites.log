@@ -1,0 +1,27 @@
+# IMP-21 | 66f697117b | 2026-12-30T03:31:43Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd /autobyteus-server-ts) env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=2 tests/e2e/agent-definitions/agent-definitions/internal-agents.e2e.test.ts tests/e2e/agent-team-definitions/application-team-tools.e2e.test.ts tests/e2e/agent-team-definitions/registered-package-defin
+# excerpt of 3945 lines (full log outside the repository: /home/autobyteus/.cache/imp161/run/IMP-21-agy-scripted-suites.log)
+ ✓ tests/e2e/agent-team-definitions/application-team-tools.e2e.test.ts (4 tests) 8731ms
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts (8 tests | 1 skipped) 4716ms
+ ✓ tests/e2e/agent-team-definitions/team-tools-in-runs.e2e.test.ts (10 tests) 25251ms
+ ↓ tests/e2e/app-data-migrations/application-memory-folders-startup.e2e.test.ts (9 tests | 9 skipped)
+ ↓ tests/e2e/app-data-migrations/application-memory-folders-two-nodes.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/personal-settings/personal-tools-in-runs.e2e.test.ts (7 tests) 5056ms
+ ✓ tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts (7 tests | 2 skipped) 72167ms
+ ✓ tests/e2e/agent-definitions/agent-definitions/internal-agents.e2e.test.ts (5 tests) 7128ms
+ ✓ tests/e2e/projects/user-files/owner-scoped-member-file-changes.e2e.test.ts (2 tests) 4649ms
+ ✓ tests/e2e/runtime/mcp-and-tool-lists/mcp-http-auth-agent-tool-call.e2e.test.ts (8 tests | 6 skipped) 1494ms
+ ✓ tests/e2e/runtime/mcp-and-tool-lists/mcp-run-session-cleanup.e2e.test.ts (5 tests) 66535ms
+ ✓ tests/e2e/runtime/mcp-and-tool-lists/mcp-runtime-tool-matrix.e2e.test.ts (6 tests | 5 skipped) 1696ms
+ ✓ tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts (3 tests) 1947ms
+ ✓ tests/e2e/runtime/running-agent-updates/agy-skill-update-notice-roots.e2e.test.ts (3 tests) 76870ms
+ Test Files  12 passed | 3 skipped (15)
+      Tests  54 passed | 31 skipped (85)
+# last lines:
+ Test Files  12 passed | 3 skipped (15)
+      Tests  54 passed | 31 skipped (85)
+   Start at  03:31:43
+   Duration  328.10s (transform 11.79s, setup 1.36s, import 47.65s, tests 276.24s, environment 1ms)
+
+# exit 0
