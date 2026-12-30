@@ -454,3 +454,9 @@
 - Follow-up: FU-004 stays the Task for the force quit.
 - Prior status: `Reviewed` (ARCH-REV-005). Size `Medium`, risk `High` (keys, processes), unchanged. Route: architecture review, round 6 ([handoff-architecture-review.md](handoff-architecture-review.md)).
 - Review result: Pass, ARCH-REV-006, 2026-12-30; handed to implementation by the reviewer. AR-018 (Low): Guidance 5 now also names the description of `stop_evaluation_instance`; the design is unchanged.
+
+### SR-055: a beta with part 1
+
+- Trigger: the user, 2026-12-30: release a new beta for this ticket, so that he can configure the tools (DEC-041).
+- Changed: requirements only, "Release: required" in the Document Status and in the scope of part 1. Behavior, design and approvals are unchanged; no review is repeated.
+- Sent to `/delivery_engineer` at the user's request.
