@@ -522,6 +522,9 @@ gh release view vX.Y.Z[-beta.N] --json assets --jq '.assets[] | [.createdAt, .na
 
 Every `latest*.yml` is newer than all six `autobyteus-server-*` files.
 
+A stable release also reaches the [download mirror](#download-mirror) by itself,
+some hours later; it doesn't hold up the release.
+
 A release is done only when all four have succeeded. Watch the four runs
 together, not one after another, and act on the first failure. Desktop builds
 can fail within minutes while Docker is still running (watching them one after
@@ -646,7 +649,8 @@ run, removed on the user's decision ([`tickets/done/beta-release-v1.5.12-beta.2/
 
 ## Deployment
 
-This repository deploys no hosted service. A server rollout is the published
+The one thing this repository runs on a server of ours is the
+[download mirror](#download-mirror). A server rollout is the published
 Docker image and the signed server packages on the GitHub release. Users
 upgrade with the public launcher (`autobyteus-docker upgrade --all --tag
 latest|beta`, a new image), update a Docker node's server in place
@@ -659,6 +663,133 @@ The public launcher scripts (`scripts/public/docker/`) are not part of a release
 so finalizing a change to them on `personal` publishes it at once, with no tag. An
 installed launcher is a local copy: users get the change by running the install command
 again, which downloads every module over the installed copy.
+
+## Download mirror
+
+A copy of the release files on our server in mainland China, for people there, where
+GitHub is slow. It is no part of a release run: the server fetches the files itself
+and nothing is pushed to it. A merge does not update it; installing a changed file
+from [`scripts/release/download-mirror/`](scripts/release/download-mirror/) does.
+The server's address, login and keys are never written into this repository.
+
+**What it offers.** `https://download.niuzhirui.tech/v<version>/<file name as on the
+GitHub release>`, for the newest three complete stable releases: the Windows `.exe`,
+both macOS `.dmg`, both Linux `.AppImage`, the Android `-release.apk`, and the
+Windows app's Linux archive (`.json` and parts). Complete means not a draft or
+prerelease, with `latest.yml` and all of these files uploaded. A file is offered
+only when it is whole and has GitHub's SHA-256; when GitHub's digest changes, it is
+withdrawn at the next run. `HEAD` and `GET` answer 200 with `Content-Length`, a
+range answers 206, and 404 means "not here, use GitHub".
+
+**Who uses it.** The website redirects a download from a mainland China address to
+the mirror when the mirror holds that file (setting `DOWNLOAD_MIRROR_URL` of
+autobyteus.com). The Windows app asks `GET https://autobyteus.com/rest/download-mirror`
+before every connection and uses the mirror only when the answer names it, which it
+does for mainland China addresses only. Outside mainland China, or without a clear
+answer, nothing contacts the mirror. Without a mirror, both use GitHub by themselves.
+
+**How it works.** A timer starts `mirror_releases.py` every 15 minutes as the user
+`autobyteus-downloads`. It writes only below `/var/lib/autobyteus-downloads`, which
+nginx serves as static files. One release takes about 1.3 to 4.5 hours to copy.
+
+### Install the mirror
+
+As root on the server, in a copy of `scripts/release/download-mirror/`. Before
+installing or removing it, note the listening ports and services and how every
+other site on the server, an unknown name (both ports) and every other service
+behind the same nginx answer; they must be the same afterwards. Run `nginx -t`
+before every reload and never restart nginx. The site file goes into
+`sites-enabled/`, never `conf.d/`: the first file nginx loads answers unknown names,
+so this one must sort after it (`nginx -T` shows the order).
+
+```bash
+getent hosts download.niuzhirui.tech        # its DNS record must point to this server
+
+adduser --system --group --no-create-home autobyteus-downloads
+install -d -m 755 /opt/autobyteus-download-mirror /var/www/autobyteus-download-mirror
+install -m 644 mirror_releases.py /opt/autobyteus-download-mirror/
+install -m 644 autobyteus-download-mirror.service autobyteus-download-mirror.timer /etc/systemd/system/
+systemctl daemon-reload
+
+# Port 80 first: the certificate check needs it.
+site=/etc/nginx/sites-available/download.niuzhirui.tech.conf
+sed '/^# HTTPS/,$d' download.niuzhirui.tech.conf > "$site"
+ln -s "$site" /etc/nginx/sites-enabled/
+nginx -t && systemctl reload nginx
+
+# The deploy hook is stored with this certificate, so a renewal reloads nginx by itself.
+certbot certonly --webroot -w /var/www/autobyteus-download-mirror -d download.niuzhirui.tech \
+  --deploy-hook 'nginx -t && systemctl reload nginx'
+
+cp download.niuzhirui.tech.conf "$site"     # now with HTTPS
+nginx -t && systemctl reload nginx
+
+# The first copy, by hand; follow it until it has published every file (hours).
+systemctl start --no-block autobyteus-download-mirror.service
+journalctl -fu autobyteus-download-mirror.service
+
+systemctl enable --now autobyteus-download-mirror.timer
+```
+
+Then prove the renewal, and see the reload in nginx's error log:
+
+```bash
+certbot renew --cert-name download.niuzhirui.tech --dry-run --run-deploy-hooks
+tail -n 5 /var/log/nginx/error.log          # "signal process started"
+```
+
+### Check the mirror
+
+After a stable release, from any computer (`gh` and `curl`):
+
+```bash
+tag=vX.Y.Z
+gh release view "$tag" --json assets --jq '.assets[] | "\(.size) \(.name)"' |
+  grep -E ' (AutoByteus_personal_.*(\.exe|\.dmg|\.AppImage|-release\.apk)|autobyteus-wsl-.*-x64\.(json|tar\.gz\.[0-9]{3}))$' |
+  while read -r size name; do
+    got=$(curl -sfI "https://download.niuzhirui.tech/$tag/$name" | tr -d '\r' |
+      awk 'tolower($1) == "content-length:" { print $2 }')
+    if [ "$got" = "$size" ]; then echo "ok      $name"; else echo "MISSING $name"; fi
+  done
+echo | openssl s_client -connect download.niuzhirui.tech:443 -servername download.niuzhirui.tech 2>/dev/null |
+  openssl x509 -noout -enddate              # the certificate is current
+```
+
+On the server, whether a run failed and why:
+
+```bash
+systemctl status autobyteus-download-mirror.service autobyteus-download-mirror.timer
+journalctl -u autobyteus-download-mirror.service --since '2 days ago' | grep -E 'failed|not readable|published|removed'
+```
+
+### When something is wrong
+
+- **A file failed, or the release list was not readable.** The next run tries again
+  and keeps what has arrived; `systemctl start --no-block
+  autobyteus-download-mirror.service` tries at once. GitHub allows 60 anonymous
+  list requests an hour for one address.
+- **"not enough disk space".** A file starts only while 10 GB stay free beside twice
+  its size. Free space on the server; nothing is removed to make room.
+- **The mirror must stop offering files now.** `rm
+  /etc/nginx/sites-enabled/download.niuzhirui.tech.conf`, then `nginx -t &&
+  systemctl reload nginx`. Website and app use GitHub. Deleting a file in `public/`
+  is not enough: the next run fetches it again.
+- **A changed script or unit.** Install it as above (`systemctl daemon-reload` for a
+  unit). The next run uses it.
+
+### Remove the mirror
+
+```bash
+systemctl disable --now autobyteus-download-mirror.timer
+systemctl stop autobyteus-download-mirror.service
+rm /etc/nginx/sites-enabled/download.niuzhirui.tech.conf /etc/nginx/sites-available/download.niuzhirui.tech.conf
+nginx -t && systemctl reload nginx
+certbot delete --non-interactive --cert-name download.niuzhirui.tech
+rm -rf /var/lib/autobyteus-downloads /opt/autobyteus-download-mirror /var/www/autobyteus-download-mirror
+rm /etc/systemd/system/autobyteus-download-mirror.service /etc/systemd/system/autobyteus-download-mirror.timer
+systemctl daemon-reload
+deluser autobyteus-downloads
+```
 
 ## Application SDK packages (npm)
 
