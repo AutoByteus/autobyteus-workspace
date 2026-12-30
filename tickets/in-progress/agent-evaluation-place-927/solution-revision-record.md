@@ -467,3 +467,9 @@
 - Not checked by anyone: the two tools in the installed beta. They passed in the desktop app built from the same source (API-14).
 - DEC-042 added: added accounts with a real sign-in, accepted as not tried.
 - **Result for part 1: `Terminal`.** The Task and the ticket stay open for parts 2 and 3. FU-003 to FU-006 sent.
+
+### SR-057: part 2 begins with the evaluation skill
+
+- Trigger: the user, 2026-12-30, after the beta (DEC-043).
+- Delegated to `/agent_package_creator_team`: team run `agent_package_creator_team_a9b7412b442c4a489361764976054df3`, coordinator `agent_package_creator_6a9654365c274934b10c5cc83545d727`. Expected: a pull request in `autobyteus-agents` with proof, not merged.
+- Open: the check on a real Windows PC (DEC-038), for which the user has to switch the PC on.
