@@ -510,3 +510,9 @@
 - Trigger: the user, 2026-12-30 (DEC-046). The PC is there only for testing our Windows releases; the engineer may uninstall and reinstall the app.
 - Trial on GitHub done: WSL 2 starts on `windows-2025` (kernel 6.18.58.1, version 2) and the `windows-2022` job passed; run 52732973155. This corrects ticket 792. It stays the second way.
 - The failed upgrade is not in this ticket's scope. The engineer saves its evidence before the reinstall; I send it on as its own Task.
+
+### SR-063: the PC belongs to the repair of the upgrade fault
+
+- Trigger: the user, 2026-12-30: "I'm afraid that the other engineering team is already testing on Windows." Checked in the run records: another Software Engineering Team works on the PC now, on the fault itself (the app is at 1.5.22-beta.9, the server in its Linux at 1.5.19-beta.2, `NEEDS_NEW_IMAGE`). That installation is its test case.
+- DEC-046 is withdrawn, DEC-045 holds: a fresh installation of beta.9 on a GitHub Windows machine. The fault has its own Task already, so none is asked for.
+- That a fresh Windows installation has the two tools and an old one, still stuck, does not have them is no fault of this ticket: the stuck server is older than the tools.

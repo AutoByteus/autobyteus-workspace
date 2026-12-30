@@ -59,3 +59,6 @@ The user: "You can ask API E2E to use our own machine … currently I have a bug
 
 Leave the PC with a working beta.9. His other files, WSL distributions and Docker stay as they are. The API/E2E engineer of autobyteus-878 gets the PC after you.
 
+## In force since 2026-12-30, 11:55: GitHub's Windows machine, not the PC (SR-063)
+
+The section "Changed again" above is withdrawn. Another team needs the PC as it is. The section about GitHub Actions (DEC-045) holds.
