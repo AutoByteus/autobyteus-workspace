@@ -33,7 +33,7 @@ export type ApplicationBundleCatalogCandidate = Readonly<{
   refreshedAt: string;
 }>;
 
-export type PreparedApplicationBundleCatalogSlice = Readonly<{
+type PreparedApplicationBundleCatalogSlice = Readonly<{
   owner: ApplicationBundleService;
   candidate: ApplicationBundleCatalogCandidate;
   nextSnapshot: ApplicationCatalogSnapshot;

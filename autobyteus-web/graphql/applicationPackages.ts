@@ -7,8 +7,6 @@ export const ApplicationPackageListFields = gql`
     sourceKind
     sourceSummary
     fileName
-    applicationCount
-    isPlatformOwned
     isRemovable
   }
 `

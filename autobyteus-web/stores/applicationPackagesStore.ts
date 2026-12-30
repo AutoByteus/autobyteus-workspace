@@ -15,9 +15,9 @@ import { isOwnerRefusal, refusalCodeOf } from '~/utils/ownerRefusal'
 
 type DocumentNode = ReturnType<typeof gql>
 
-export type ApplicationPackageSourceKind = 'BUILT_IN' | 'LOCAL_PATH' | 'LISTING' | 'FILE'
+type ApplicationPackageSourceKind = 'BUILT_IN' | 'LOCAL_PATH' | 'LISTING' | 'FILE'
 
-export type ApplicationPackageImportSourceKind = 'LOCAL_PATH'
+type ApplicationPackageImportSourceKind = 'LOCAL_PATH'
 
 export interface ApplicationPackageListItem {
   packageId: string
@@ -27,12 +27,10 @@ export interface ApplicationPackageListItem {
   sourceSummary?: string | null
   /** The package file of a file install. */
   fileName?: string | null
-  applicationCount: number
-  isPlatformOwned: boolean
   isRemovable: boolean
 }
 
-export interface ApplicationPackageImportInput {
+interface ApplicationPackageImportInput {
   sourceKind: ApplicationPackageImportSourceKind
   /** An absolute path on the node: of an application folder, or of an application's `.tar.gz` file. */
   source: string

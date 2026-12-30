@@ -33,7 +33,7 @@ const logger = {
   warn: (...args: unknown[]) => console.warn(...args),
 };
 
-export type ApplicationPackageCatalogMutation<T> = Readonly<{
+type ApplicationPackageCatalogMutation<T> = Readonly<{
   kind: "import" | "update" | "reload" | "remove";
   packageId: string;
   applyBeforeStage: () => Promise<T>;
