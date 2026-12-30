@@ -1,0 +1,33 @@
+// Prototype (autobyteus-878): choose the faster of two sources by a race for a sample, then resume inside a part.
+import http from 'node:http'
+import { createHash, randomBytes } from 'node:crypto'
+const SAMPLE = 4_000_000, LIMIT = 8_000
+async function sample(url, offset, end, signal) {
+  const r = await fetch(url, { headers: { Range: `bytes=${offset}-${end}` }, signal })
+  if (r.status !== 206) { await r.body?.cancel(); throw new Error('HTTP ' + r.status) }
+  return r
+}
+export async function choose(urls, offset, total) {
+  const end = Math.min(offset + SAMPLE, total) - 1, stop = new AbortController(), got = urls.map(() => 0)
+  const t = setTimeout(() => stop.abort(), LIMIT)
+  const runs = urls.map(async (u, i) => { const r = await sample(u, offset, end, stop.signal); for await (const b of r.body) got[i] += b.length; if (got[i] < end - offset + 1) throw new Error('short'); return i })
+  const t0 = Date.now()
+  const first = await Promise.any(runs).catch(() => got.indexOf(Math.max(...got)))
+  clearTimeout(t); stop.abort(); await Promise.allSettled(runs)
+  return { chosen: Math.max(...got) ? first : null, got, ms: Date.now() - t0 }
+}
+const data = randomBytes(12_000_000)
+const serve = (rate, opt = {}) => new Promise(ok => { const s = http.createServer(async (q, r) => {
+  if (opt.missing) { r.writeHead(404); return r.end() }
+  if (opt.hang) return
+  const m = /bytes=(\d+)-(\d+)?/.exec(q.headers.range ?? ''); const a = m ? +m[1] : 0, b = m?.[2] ? +m[2] : data.length - 1
+  r.writeHead(m ? 206 : 200, { 'content-length': b - a + 1, 'content-range': `bytes ${a}-${b}/${data.length}` })
+  for (let o = a; o <= b && !r.destroyed; o += rate / 10) { r.write(data.subarray(o, Math.min(o + rate / 10, b + 1))); await new Promise(x => setTimeout(x, 100)) }
+  r.end() }).listen(0, '127.0.0.1', () => ok({ s, u: `http://127.0.0.1:${s.address().port}/` })) })
+const slow = await serve(80_000), mid = await serve(700_000), fast = await serve(20_000_000), gone = await serve(1, { missing: true }), hang = await serve(1, { hang: true })
+for (const [n, a, b] of [['China now: GitHub 80 KB/s, ours 700', slow, mid], ['abroad: GitHub 20 MB/s, ours 700', fast, mid], ['ours has no such file', slow, gone], ['ours hangs', slow, hang], ['both dead', gone, hang]])
+  console.log(n, JSON.stringify(await choose([a.u, b.u], 0, data.length)))
+const G = 'https://github.com/AutoByteus/autobyteus-workspace/releases/download/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.002'
+console.log('real GitHub, resumed at 900 MB', JSON.stringify(await choose([G, mid.u], 0, 909108063)))
+const r = await sample(G, 909108063 - 100, 909108062); console.log('GitHub range through its redirect', r.status, r.headers.get('content-range'), (await r.arrayBuffer()).byteLength)
+for (const x of [slow, mid, fast, gone, hang]) { x.s.closeAllConnections(); x.s.close() }

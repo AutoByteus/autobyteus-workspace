@@ -1,0 +1,17 @@
+Check: SCAN-01 (is the mirror's address anywhere in what is shipped?)
+Commit: workspace 11b3663f9b (installer of build-only run 52733338964); website 80c9c444ff (built .output)
+Environment: macOS arm64; installer unpacked as data (unpack.py, bsdtar, @electron/asar), nothing run
+Date: 2026-12-30 11:59:50 +0100
+Command: grep -ra over the unpacked app and resources, and over the website's client files
+
+installer sha256: 3428c161439430f092deb14bc592d5b9474d2fe59ff5c481f701a502924991fa
+files in app.asar, unpacked: 14423
+files naming niuzhirui in the unpacked app and resources: 0
+files naming /rest/download-mirror (the question):
+  dist/electron/windows/releaseFiles.js
+branch code in the installer equals the code compiled here from the branch (line endings ignored):
+  releaseFiles.js: same
+  wslArchive.js: same
+  windowsSetup.js: same
+website: files naming niuzhirui in the client bundle (.output/public, 80 files): 0
+website: server files naming it (.output/server, without node_modules): .output/server/chunks/_/download-service.mjs 

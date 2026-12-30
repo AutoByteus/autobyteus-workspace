@@ -1,0 +1,5 @@
+git log -1 --format='commit %h'; node --version; yarn --version
+node -e 'require("dns").lookup("registry.yarnpkg.com", e => console.log("network:", e ? "none (" + e.code + ")" : "REACHABLE"))'
+for step in "yarn typecheck" "env -u DATABASE_URL yarn test" "env -u DATABASE_URL yarn build" "env -u DATABASE_URL yarn test:built"; do
+  echo "===== $step"; $step; status=$?; echo "== exit $status: $step"
+done

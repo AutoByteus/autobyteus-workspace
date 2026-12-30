@@ -1,0 +1,41 @@
+IMP-15 read-only check on the mirror's server: do RELEASE.md's patterns fit the real bare domain's site file?
+commit: patterns as in c660b66e87 (written into the guide after this check)
+environment: the server, Ubuntu 24.04, nginx 1.24.0; run as root over SSH. date: 2026-12-30, about 15:37 +0100
+read only: grep, readlink, sed without -i, diff and nginx -t. Nothing on the server was changed.
+
+== script
+remove='/^[[:space:]]*server_name[[:space:]]/s/[[:space:]]+www\.niuzhirui\.tech([[:space:];])/\1/'
+restore='/^[[:space:]]*server_name[[:space:]]/s/([[:space:]])niuzhirui\.tech([[:space:];])/\1niuzhirui.tech www.niuzhirui.tech\2/'
+found=$(grep -lE '^[[:space:]]*server_name.*[[:space:]]www\.niuzhirui\.tech([[:space:];])' /etc/nginx/sites-enabled/* | grep -v '/www\.niuzhirui\.tech\.conf$')
+echo "files naming www: $(echo "$found" | grep -c .)"
+bare=$(readlink -f "$found")
+if [ -L "$found" ]; then echo "entry in sites-enabled: a link"; else echo "entry in sites-enabled: a regular file"; fi
+case $bare in /etc/nginx/sites-available/*) echo "target: in sites-available";; *) echo "target: elsewhere";; esac
+echo "-- what the removal would change"; sed -E "$remove" "$bare" | diff "$bare" -
+echo "-- removal then restore, compared with the file"; sed -E "$remove" "$bare" | sed -E "$restore" | diff "$bare" - && echo identical
+echo "lines the removal block's search matches after the change: $(sed -E "$remove" "$bare" | grep -cE '^[[:space:]]*server_name.*[[:space:]]niuzhirui\.tech([[:space:];])')"
+echo "files naming the bare domain: $(grep -lE '^[[:space:]]*server_name.*[[:space:]]niuzhirui\.tech([[:space:];])' /etc/nginx/sites-enabled/* | grep -c .)"
+for f in /etc/nginx/sites-available/www.niuzhirui.tech.conf /etc/nginx/sites-enabled/www.niuzhirui.tech.conf /root/niuzhirui.tech.site.before-mirror; do if [ -e "$f" ]; then echo "exists: $f"; else echo "free: $f"; fi; done
+echo "conflicting-server-name warnings now: $(nginx -t 2>&1 | grep -c 'conflicting server name')"
+
+== output
+files naming www: 1
+entry in sites-enabled: a link
+target: in sites-available
+-- what the removal would change
+3c3
+<     server_name niuzhirui.tech www.niuzhirui.tech;
+---
+>     server_name niuzhirui.tech;
+9c9
+<     server_name niuzhirui.tech www.niuzhirui.tech;
+---
+>     server_name niuzhirui.tech;
+-- removal then restore, compared with the file
+identical
+lines the removal block's search matches after the change: 2
+files naming the bare domain: 1
+free: /etc/nginx/sites-available/www.niuzhirui.tech.conf
+free: /etc/nginx/sites-enabled/www.niuzhirui.tech.conf
+free: /root/niuzhirui.tech.site.before-mirror
+conflicting-server-name warnings now: 0

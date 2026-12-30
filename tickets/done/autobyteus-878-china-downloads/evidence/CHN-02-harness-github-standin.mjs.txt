@@ -1,0 +1,60 @@
+// Stand-in for GitHub's releases of the desktop app: list, by tag, and the files with byte ranges.
+import { createHash } from 'node:crypto'
+import { createServer } from 'node:http'
+
+const base = 'http://ab878-github:8000'
+const MB = 1_000_000
+const bytes = (seed, size) => Buffer.alloc(size, createHash('sha512').update(seed).digest())
+const sha = data => createHash('sha256').update(data).digest('hex')
+const files = new Map()
+function release(tag, published, prerelease = false) {
+  const version = tag.slice(1)
+  const archive = `autobyteus-wsl-${version}-x64`
+  const parts = [bytes(tag + 'p1', 60 * MB), bytes(tag + 'p2', 20 * MB)]
+  const whole = Buffer.concat(parts)
+  const description = {
+    version, format: 'tar.gz', bytes: whole.length, sha256: sha(whole), unpackedBytes: 5 * whole.length,
+    parts: parts.map((data, i) => ({ file: `${archive}.tar.gz.00${i + 1}`, bytes: data.length, sha256: sha(data) })),
+  }
+  const content = new Map([
+    ...[`AutoByteus_personal_windows-${version}.exe`, `AutoByteus_personal_macos-arm64-${version}.dmg`,
+      `AutoByteus_personal_macos-x64-${version}.dmg`, `AutoByteus_personal_linux-x64-${version}.AppImage`,
+      `AutoByteus_personal_linux-arm64-${version}.AppImage`, `AutoByteus_personal_android-${version}-release.apk`]
+      .map(name => [name, bytes(tag + name, MB)]),
+    [`${archive}.json`, Buffer.from(JSON.stringify(description))],
+    [`${archive}.tar.gz.001`, parts[0]], [`${archive}.tar.gz.002`, parts[1]],
+    ['latest.yml', Buffer.from(`version: ${version}\n`)],
+  ])
+  const assets = [...content].map(([name, data]) => {
+    files.set(`${tag}/${name}`, data)
+    return { name, state: 'uploaded', size: data.length, digest: 'sha256:' + sha(data), browser_download_url: `${base}/download/${tag}/${name}` }
+  })
+  return { tag_name: tag, name: tag, draft: false, prerelease, published_at: published, created_at: published, assets }
+}
+const releases = [
+  release('v1.5.21', '2026-12-20T00:00:00Z'), release('v1.5.20', '2026-12-10T00:00:00Z'),
+  release('v1.5.19', '2026-12-01T00:00:00Z'),
+]
+createServer((request, response) => {
+  const url = new URL(request.url, base)
+  console.log(new Date().toISOString(), request.method, url.pathname, request.headers.range ?? '', request.headers['user-agent'] ?? '')
+  const json = body => response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(body))
+  if (url.pathname === '/control/publish') {
+    releases.unshift(release('v1.5.22', '2026-12-29T00:00:00Z'))
+    return json({ published: 'v1.5.22' })
+  }
+  const api = '/repos/AutoByteus/autobyteus-workspace/releases'
+  if (url.pathname === api) return json(url.searchParams.get('page') > 1 ? [] : releases)
+  if (url.pathname.startsWith(api + '/tags/')) {
+    const found = releases.find(r => r.tag_name === url.pathname.split('/').pop())
+    return found ? json(found) : response.writeHead(404).end()
+  }
+  const data = files.get(url.pathname.replace(/^\/download\//, ''))
+  if (!data) return response.writeHead(404).end()
+  const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '')
+  if (!range) return response.writeHead(200, { 'content-length': data.length, 'content-disposition': 'attachment' }).end(data)
+  const start = Number(range[1])
+  const end = range[2] ? Number(range[2]) : data.length - 1
+  response.writeHead(206, { 'content-range': `bytes ${start}-${end}/${data.length}`, 'content-length': end - start + 1 })
+  response.end(data.subarray(start, end + 1))
+}).listen(8000, '0.0.0.0', () => console.log('listening'))

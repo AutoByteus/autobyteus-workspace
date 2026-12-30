@@ -1,0 +1,52 @@
+Check: CHN-01 (a visitor in Chromium: elsewhere, in mainland China, and in China when the mirror lacks the newest release)
+Commit: workspace 11b3663f9b (app code and mirror script); website 80c9c444ff
+Environment: macOS arm64, Docker 29.0.1; nginx 1.24.0 in ubuntu:24.04 with the shipped site file unchanged; website image built from its Dockerfile, DOWNLOAD_MIRROR_URL unset; test certificate; GitHub replaced by a stand-in
+Date: 2026-12-30 11:58:46 +0100
+Command: node CHN-01-harness-visit.mjs.txt <out> <who> <X-Real-IP>
+
+visitor: elsewhere; X-Real-IP 8.8.8.8
+answer of /rest/download-mirror: {"url":null}
+version offered: v1.5.21
+saved: AutoByteus_personal_windows-1.5.21.exe; came from http://ab878-github:8000/download/v1.5.21/AutoByteus_personal_windows-1.5.21.exe; sha256 cc1e04873e6bdb7366b45912bf7b67002b1e497032760df26230766289809d90
+lines of the browser's network log naming "niuzhirui": 0
+hosts in the network log: 127.0.0.1:3878, ab878-github:8000
+requests:
+  GET http://127.0.0.1:3878/images/download-on-the-app-store.svg
+  GET http://127.0.0.1:3878/rest/download-mirror
+  GET http://127.0.0.1:3878/rest/downloads/count
+  GET http://127.0.0.1:3878/rest/downloads
+  GET http://127.0.0.1:3878/rest/download/autobyteus/windows/1.5.21
+    307 -> http://ab878-github:8000/download/v1.5.21/AutoByteus_personal_windows-1.5.21.exe
+  GET http://ab878-github:8000/download/v1.5.21/AutoByteus_personal_windows-1.5.21.exe
+
+visitor: china; X-Real-IP 114.114.114.114
+answer of /rest/download-mirror: {"url":"https://download.niuzhirui.tech/"}
+version offered: v1.5.21
+saved: AutoByteus_personal_windows-1.5.21.exe; came from https://download.niuzhirui.tech/v1.5.21/AutoByteus_personal_windows-1.5.21.exe; sha256 cc1e04873e6bdb7366b45912bf7b67002b1e497032760df26230766289809d90
+lines of the browser's network log naming "niuzhirui": 20
+hosts in the network log: 127.0.0.1:3878, download.niuzhirui.tech
+requests:
+    302 -> /zh/
+  GET http://127.0.0.1:3878/images/download-on-the-app-store-zh-cn.svg
+  GET http://127.0.0.1:3878/rest/download-mirror
+  GET http://127.0.0.1:3878/rest/downloads/count
+  GET http://127.0.0.1:3878/rest/downloads
+  GET http://127.0.0.1:3878/rest/download/autobyteus/windows/1.5.21
+    307 -> https://download.niuzhirui.tech/v1.5.21/AutoByteus_personal_windows-1.5.21.exe
+  GET https://download.niuzhirui.tech/v1.5.21/AutoByteus_personal_windows-1.5.21.exe
+
+visitor: china-new-release; X-Real-IP 114.114.114.114
+answer of /rest/download-mirror: {"url":"https://download.niuzhirui.tech/"}
+version offered: v1.5.22
+saved: AutoByteus_personal_windows-1.5.22.exe; came from http://ab878-github:8000/download/v1.5.22/AutoByteus_personal_windows-1.5.22.exe; sha256 b9ba0cd5e81131363423602ce5b8606e259da5dd48d2840dc96edb32b6484824
+lines of the browser's network log naming "niuzhirui": 0
+hosts in the network log: 127.0.0.1:3878, ab878-github:8000
+requests:
+    302 -> /zh/
+  GET http://127.0.0.1:3878/images/download-on-the-app-store-zh-cn.svg
+  GET http://127.0.0.1:3878/rest/download-mirror
+  GET http://127.0.0.1:3878/rest/downloads/count
+  GET http://127.0.0.1:3878/rest/downloads
+  GET http://127.0.0.1:3878/rest/download/autobyteus/windows/1.5.22
+    307 -> http://ab878-github:8000/download/v1.5.22/AutoByteus_personal_windows-1.5.22.exe
+  GET http://ab878-github:8000/download/v1.5.22/AutoByteus_personal_windows-1.5.22.exe

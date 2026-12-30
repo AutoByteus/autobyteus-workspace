@@ -1,0 +1,92 @@
+Check: WIN-02, first attempt (did not reach the download; superseded by run 52749858581)
+Commit: ticket code 11b3663f9b (installer of build-only run 52733338964, 1.5.22-beta.9); harness 847f8f1c6e
+Environment: GitHub runner windows-2025 (Windows 10.0.26100, WSL 3.0.5), installed app with its production profile; run 52735181752
+Date: 2026-12-30 (times below are UTC)
+Command: record.ps1 and drive.mjs as of 847f8f1c6e
+
+What happened: the first check failed after 31 s; the driver took the failed screen for a running download, waited for bytes, and then stayed open until the job's limit. The app stayed open for 90 minutes.
+
+2026-12-30T10:55:28.9877916Z installer AutoByteus_personal_windows-1.5.22-beta.9.exe version 1.5.22-beta.9 sha256 3428c161439430f092deb14bc592d5b9474d2fe59ff5c481f701a502924991fa
+2026-12-30T10:55:29.0114101Z Windows 10.0.26100.0
+2026-12-30T10:55:29.3259103Z drives: C: free 29608820736; D: free 157663215616
+2026-12-30T10:55:29.3876590Z wsl --status: Default Version: 2 (exit 0)
+2026-12-30T10:55:29.4272386Z wsl --version: WSL version: 3.0.5.0 | Kernel version: 6.18.58.1-1 | WSLg version: 1.0.79 | MSRDC version: 1.2.7391 | Direct3D version: 1.611.1-81528511 | DXCore version: 10.0.26100.1-240331-1435.ge-release | Windows version: 10.0.26100.34034 (exit 0)
+2026-12-30T10:55:30.2080923Z pktmon start:  Logger Parameters: Logger name: PktMon Logging mode: Circular Log file: D:\a\autobyteus-workspace\autobyteus-workspace\ab878-evidence\capture.etl Max file size: 512 MB Memory used: 128 MB Collected Data: Packet counters, packet capture Capture Type: All packets Monitored Components: Network adapters Packet Filters: # Name Protocol Port - ---- -------- ---- 1 DNS 53 2 SYN TCP (SYN) 3 QUIC UDP 443 
+2026-12-30T10:55:30.2280406Z capture started; filters: Packet Filters: # Name Protocol Port - ---- -------- ---- 1 DNS 53 2 SYN TCP (SYN) 3 QUIC UDP 443
+2026-12-30T10:55:30.2287407Z CONTROL A begins
+2026-12-30T10:55:30.5287519Z lookup download.niuzhirui.tech -> download.niuzhirui.tech : DNS name does not exist
+2026-12-30T10:55:32.5478489Z lookup ab878-window-start.invalid -> ab878-window-start.invalid : DNS name does not exist
+2026-12-30T10:55:47.6726253Z installed C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\AutoByteus.exe
+2026-12-30T12:25:10.2611980Z app log C:\Users\runneradmin\.autobyteus\logs\app.log: lines naming the mirror: 0
+
+2026-12-30T10:55:52.589Z start the app 
+2026-12-30T10:56:23.355Z reached: the drive screen (file=0)
+2026-12-30T10:56:23.355Z drives []; preselected null; failure DOWNLOAD_FAILED
+2026-12-30T10:56:23.357Z reached: the download runs (file=0)
+2026-12-30T10:56:23.357Z downloading to null:\AutoByteus\downloads\autobyteus-wsl-1.5.22-beta.9-x64.tar.gz
+2026-12-30T11:06:23.450Z NOT reached: 200 MB on disk: {"step":"download","status":"failed","failure":"DOWNLOAD_FAILED","drive":null,"done":0,"total":0} detail=Error: Command failed: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo -NoProfile -NonInteractive -EncodedCommand WwBDAG8Ab
+2026-12-30T11:06:23.487Z screen not-reached: {"step":"download","status":"failed","failure":"DOWNLOAD_FAILED","drive":null,"done":0,"total":0} file=0
+2026-12-30T11:06:25.336Z driver stopped: Error: not reached: 200 MB on disk
+    at until (file:///D:/a/autobyteus-workspace/autobyteus-workspace/.github/ab878/drive.mjs:87:9)
+    at async main (file:///D:/a/autobyteus-workspace/autobyteus-workspace/.github/ab878/drive.mjs:140:5)
+
+--- packet record of that run
+packets: 7540 | link types: [1]
+
+Names asked on the wire (first .. last, times asked, UTC):
+  10:55:30.252 .. 10:55:30.253  x4  download.niuzhirui.tech
+  10:55:32.543 .. 10:55:32.543  x4  ab878-window-start.invalid
+  10:55:53.239 .. 12:24:14.311  x44  wpad.0k4pygio4yeebj3bdrl4yme5vh.bx.internal.cloudapp.net
+  10:56:01.215 .. 11:56:01.186  x8  github.com
+  10:56:01.810 .. 11:56:01.851  x8  release-assets.githubusercontent.com
+  10:56:03.620 .. 10:57:14.660  x4  dns.msftncsi.com
+  10:56:04.134 .. 10:56:39.649  x8  ipv6.msftncsi.com
+  10:59:42.465 .. 10:59:42.465  x2  login.live.com
+  10:59:42.640 .. 11:04:53.155  x10  settings-win.data.microsoft.com
+  10:59:42.700 .. 10:59:42.700  x2  pti.store.microsoft.com
+  10:59:45.352 .. 10:59:45.352  x2  incoming.telemetry.mozilla.org
+  10:59:45.357 .. 10:59:45.360  x4  prod.ingestion-edge.prod.dataservices.mozgcp.net
+  11:02:56.384 .. 11:13:19.824  x4  fe2cr.update.microsoft.com
+  11:02:57.270 .. 11:02:57.270  x2  geo.prod.do.dsp.mp.microsoft.com
+  11:02:57.541 .. 11:02:57.541  x2  kv601.prod.do.dsp.mp.microsoft.com
+  11:02:57.731 .. 11:02:57.731  x2  cp601.prod.do.dsp.mp.microsoft.com
+  11:02:57.775 .. 11:02:57.775  x2  download.windowsupdate.com
+  11:02:57.799 .. 11:02:57.799  x2  au.download.windowsupdate.com
+  11:02:58.523 .. 11:02:58.523  x2  www.microsoft.com
+  11:03:12.689 .. 12:03:16.696  x6  mobile.events.data.microsoft.com
+  11:06:24.369 .. 11:06:24.370  x4  ab878-window-end.invalid
+  11:52:48.681 .. 11:52:48.681  x2  ecs.office.com
+  11:53:06.825 .. 11:53:06.825  x2  _ldap._tcp.dc._msdcs.runnervm8z2it.0k4pygio4yeebj3bdrl4yme5vh.bx.internal.cloudapp.net
+  11:53:48.707 .. 11:53:48.707  x2  x1.c.lencr.org
+  11:53:48.721 .. 11:53:48.721  x2  x2.c.lencr.org
+  11:53:48.739 .. 11:53:48.739  x2  ye.c.lencr.org
+
+TCP connections opened (address:port, first .. last SYN, SYNs, names that answered with the address):
+  10:55:37.654 .. 12:25:06.626  x4366  168.63.129.16:80  (no name seen)
+  10:55:51.313 .. 12:22:52.252  x70  169.254.169.254:80  (no name seen)
+  10:56:01.222 .. 10:56:01.222  x2  40.121.125.176:443  github.com
+  10:56:01.814 .. 10:56:01.814  x2  185.199.109.133:443  release-assets.githubusercontent.com
+  10:57:14.663 .. 10:57:14.663  x2  168.63.129.16:53  (no name seen)
+  10:59:42.471 .. 10:59:42.471  x2  20.190.190.129:443  login.live.com
+  10:59:42.646 .. 10:59:51.715  x44  20.42.179.204:443  settings-win.data.microsoft.com
+  10:59:45.357 .. 10:59:45.357  x2  34.54.185.247:443  incoming.telemetry.mozilla.org,prod.ingestion-edge.prod.dataservices.mozgcp.net
+  11:00:02.458 .. 11:00:02.815  x6  40.84.97.4:443  settings-win.data.microsoft.com
+  11:00:02.989 .. 11:00:04.448  x8  85.210.196.11:443  settings-win.data.microsoft.com
+  11:00:04.985 .. 11:00:06.608  x28  48.211.4.16:443  settings-win.data.microsoft.com
+  11:02:56.399 .. 11:02:56.399  x2  130.213.27.181:443  fe2cr.update.microsoft.com
+  11:02:57.274 .. 11:02:57.274  x2  72.154.7.109:443  geo.prod.do.dsp.mp.microsoft.com
+  11:02:57.543 .. 11:02:57.733  x4  23.62.11.242:443  cp601.prod.do.dsp.mp.microsoft.com,kv601.prod.do.dsp.mp.microsoft.com
+  11:02:57.777 .. 11:02:57.819  x6  140.248.150.172:80  au.download.windowsupdate.com,download.windowsupdate.com
+  11:02:58.525 .. 11:02:58.525  x2  23.48.10.36:80  www.microsoft.com
+  11:03:12.695 .. 11:03:12.695  x2  4.150.223.113:443  mobile.events.data.microsoft.com
+  11:04:53.160 .. 11:04:53.160  x2  40.84.85.40:443  settings-win.data.microsoft.com
+  11:13:19.828 .. 11:13:19.828  x2  134.33.185.101:443  fe2cr.update.microsoft.com
+  11:33:16.685 .. 11:33:16.685  x2  74.151.238.140:443  mobile.events.data.microsoft.com
+  11:52:48.685 .. 11:52:48.685  x2  52.123.251.61:443  ecs.office.com
+  11:53:20.869 .. 11:53:20.869  x2  168.63.129.16:32526  (no name seen)
+  11:53:48.712 .. 11:53:48.712  x2  23.62.169.125:80  x1.c.lencr.org
+  11:53:48.729 .. 11:53:48.729  x2  23.35.29.116:80  x2.c.lencr.org
+  11:53:48.743 .. 11:53:48.743  x2  23.12.147.80:80  ye.c.lencr.org
+  11:56:01.189 .. 11:56:01.189  x2  140.82.112.3:443  github.com
+  11:56:01.855 .. 11:56:01.855  x2  185.199.110.133:443  release-assets.githubusercontent.com
+  12:03:16.702 .. 12:03:16.702  x2  74.151.238.102:443  mobile.events.data.microsoft.com

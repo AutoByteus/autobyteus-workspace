@@ -1,0 +1,21 @@
+D=/tmp/ab878-chain.E7dDQR
+F=v1.5.21/AutoByteus_personal_windows-1.5.21.exe
+C="curl -s --cacert $D/tls/ca.pem --resolve download.niuzhirui.tech:8878:127.0.0.1"
+docker exec ab878-mirror sh -c 'nginx -v 2>&1; nginx -t 2>&1'
+echo "--- HEAD"
+$C -I https://download.niuzhirui.tech:8878/$F
+echo "--- Range"
+$C -o /dev/null -D - -H "Range: bytes=1000-1999" https://download.niuzhirui.tech:8878/$F
+echo "--- unknown file, POST, folder"
+$C -o /dev/null -w '%{http_code}\n' https://download.niuzhirui.tech:8878/v9/none
+$C -o /dev/null -w '%{http_code}\n' -X POST https://download.niuzhirui.tech:8878/$F
+$C -o /dev/null -w '%{http_code}\n' https://download.niuzhirui.tech:8878/v1.5.21/
+docker run -d --name ab878-web --network ab878-net -p 127.0.0.1:3878:3000 -e GITHUB_API_BASE_URL=http://ab878-github:8000 -e NODE_EXTRA_CA_CERTS=/ca.pem -v "$D/tls/ca.pem:/ca.pem:ro" ab878-web:80c9c444ff
+sleep 15
+docker logs ab878-web 2>&1 | tail -4
+docker exec ab878-web sh -c 'echo "DOWNLOAD_MIRROR_URL=${DOWNLOAD_MIRROR_URL-unset}"'
+curl -s -o /dev/null -w 'health %{http_code}\n' http://127.0.0.1:3878/api/health
+for ip in none 8.8.8.8 114.114.114.114; do
+  echo "C-2 as $ip:"
+  if [ $ip = none ]; then curl -s -D - http://127.0.0.1:3878/rest/download-mirror; else curl -s -D - -H "X-Real-IP: $ip" http://127.0.0.1:3878/rest/download-mirror; fi | tr -d '\r' | grep -iE 'cache-control|url'
+done

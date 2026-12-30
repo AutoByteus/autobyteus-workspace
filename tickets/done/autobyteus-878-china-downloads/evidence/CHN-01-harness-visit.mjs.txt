@@ -1,0 +1,43 @@
+// A visitor on the built website in a real Chromium: choose Windows, press Download, keep the browser's network log.
+import { createHash } from 'node:crypto'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+
+const require = createRequire('/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/china-downloads/package.json')
+const { chromium } = require('playwright-core')
+const [out, who, clientIp] = process.argv.slice(2)
+const netlog = `${out}/netlog-${who}.json`
+const browser = await chromium.launch({ args: ['--no-proxy-server', `--log-net-log=${netlog}`,
+  '--host-resolver-rules=MAP download.niuzhirui.tech:443 127.0.0.1:8878, MAP ab878-github:8000 127.0.0.1:8879, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] })
+const context = await browser.newContext({ acceptDownloads: true, ignoreHTTPSErrors: true,
+  extraHTTPHeaders: clientIp ? { 'X-Real-IP': clientIp } : {} })
+const page = await context.newPage()
+const requests = []
+context.on('request', request => requests.push(`${request.method()} ${request.url().split('?')[0]}`))
+context.on('response', response => {
+  const location = response.headers().location
+  if (location) requests.push(`  ${response.status()} -> ${location}`)
+})
+await page.goto('http://127.0.0.1:3878/', { waitUntil: 'load' })
+const answer = await page.evaluate(() => fetch('/rest/download-mirror').then(r => r.text()))
+await page.locator('.hero-platform-trigger').click()
+await page.locator('.hero-platform-menu').getByText('Windows', { exact: true }).click()
+const version = (await page.locator('.hero-download-submit-version').textContent()).trim()
+const [download] = await Promise.all([page.waitForEvent('download', { timeout: 30_000 }), page.locator('.hero-download-submit').click()])
+const saved = `${out}/${who}-${download.suggestedFilename()}`
+await download.saveAs(saved)
+const sha = createHash('sha256').update(readFileSync(saved)).digest('hex')
+await page.screenshot({ path: `${out}/${who}.png` })
+await browser.close()
+const log = readFileSync(netlog, 'utf8')
+const report = [
+  `visitor: ${who}; X-Real-IP ${clientIp || '(none)'}`,
+  `answer of /rest/download-mirror: ${answer}`,
+  `version offered: ${version}`,
+  `saved: ${download.suggestedFilename()}; came from ${download.url()}; sha256 ${sha}`,
+  `lines of the browser's network log naming "niuzhirui": ${log.split('\n').filter(line => line.includes('niuzhirui')).length}`,
+  `hosts in the network log: ${[...new Set([...log.matchAll(/"(?:url|original_url)":"(?:https?):\/\/([^/"]+)/g)].map(m => m[1]))].sort().join(', ')}`,
+  'requests:', ...requests.filter(line => /rest\/|->|download/.test(line)).map(line => '  ' + line),
+].join('\n')
+writeFileSync(`${out}/${who}.txt`, report + '\n')
+console.log(report)

@@ -262,10 +262,22 @@ back to loopback TCP, and WSL's mirrored networking does not refuse a closed
    details and keeps Restart now to try again. Windows programs are started with
    a reduced environment (`wslHost.ts`), which must keep `COMPUTERNAME`:
    `shutdown.exe` exits 203 without it.
-3. Downloads the archive of the app's own version from the GitHub release:
+3. Downloads the archive of the app's own version:
    `autobyteus-wsl-<version>-x64.json` and the parts it lists
-   (`.tar.gz.001`, …). Each part and the joined file are checked against their
-   SHA-256; a stopped download continues from the last whole part
+   (`.tar.gz.001`, …). Before each part and after every break, before it picks
+   a source, the app asks our website,
+   `GET https://autobyteus.com/rest/download-mirror`, whether it may use the
+   [download mirror](../../RELEASE.md#download-mirror) (`releaseFiles.ts`). One
+   yes covers the speed test and the download from the source that wins. The
+   website says so in mainland China only. Anywhere else, and without a clear
+   answer, everything comes from the GitHub release and nothing contacts the
+   mirror. In mainland China the app loads the same 4 MB from both and goes on
+   with the faster one; it takes the description from GitHub, and from the mirror
+   only when GitHub's can't be read. After a break or 30 seconds without a byte it
+   goes on by itself at the same byte. After 2 minutes of trying without one (time
+   the PC sleeps is not counted) setup says the download didn't finish; **Try
+   again** and the next start of the app go on where it stopped, on the same
+   drive. Each part and the joined file are checked against their SHA-256
    (`wslArchive.ts`).
 4. Imports it (`wsl --import … --version 2`), removes the download and starts
    the server.

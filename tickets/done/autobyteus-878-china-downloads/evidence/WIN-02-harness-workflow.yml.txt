@@ -1,0 +1,96 @@
+# Throwaway check for autobyteus-878 (decision DEC-007). Deleted with its branch after the evidence is saved.
+# Read-only: no secrets, no environment, no release, no tag.
+name: autobyteus-878 Windows check (throwaway)
+
+on:
+  push:
+    branches: [codex/autobyteus-878-windows-check]
+
+permissions:
+  contents: read
+  actions: read # to fetch the installer of the build-only run
+
+env:
+  TICKET_COMMIT: 11b3663f9bf67ce2cc519ca1c7bfc5e869550406
+  BUILD_RUN: '52733338964'
+
+jobs:
+  app-tests:
+    name: Windows app tests on Windows
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TICKET_COMMIT }}
+          submodules: recursive
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run electron/windows tests
+        working-directory: autobyteus-web
+        shell: bash
+        run: |
+          set -o pipefail
+          { git rev-parse HEAD; node -v; cmd //c ver; } | tee ../windows-tests.log
+          pnpm test:electron --run windows/__tests__ --reporter=verbose 2>&1 | tee -a ../windows-tests.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ab878-windows-tests
+          path: windows-tests.log
+
+  packaged-app:
+    name: Installed app, network record
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/ab878
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-x64
+          run-id: ${{ env.BUILD_RUN }}
+          github-token: ${{ github.token }}
+          path: installer
+      - name: Record the installed app from its first start
+        timeout-minutes: 60
+        shell: powershell
+        run: ./.github/ab878/record.ps1 -InstallerFolder installer -Evidence ab878-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ab878-packaged-app
+          path: ab878-evidence
+
+  powershell-timing:
+    name: The app's first PowerShell call, timed
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/ab878
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Time it
+        shell: cmd
+        run: node .github/ab878/timing.mjs > timing.log 2>&1 & type timing.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ab878-powershell-timing
+          path: timing.log

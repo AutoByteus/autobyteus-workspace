@@ -1,0 +1,82 @@
+DEL-02  Download mirror: web server part on the real server, and DEC-006's checks
+By: delivery engineer. Guide: RELEASE.md "Install the mirror" at 6e8a8c0d67.
+Server address, logins and private services are left out on purpose.
+
+== Before (read only), 2026-12-30 15:20 UTC
+Fresh copy of scripts/release/download-mirror/ on the server, sha256 (first 16):
+  989ee0281ef660ce  autobyteus-download-mirror.service   (same as installed, DEL-01)
+  e9712197dfb407e1  autobyteus-download-mirror.timer     (same as installed, DEL-01)
+  32d7f96eb9c04a0d  mirror_releases.py                   (same as installed, DEL-01)
+  816902c70778a3cd  www.niuzhirui.tech.conf
+The comparison probe gave the same output as before the script part was installed (DEL-01).
+www.niuzhirui.tech: http 410; https handshake refused.
+
+== Install, one step at a time, stopping at the first failure
+1. Kept copy /root/niuzhirui.tech.site.before-mirror; www taken out of the bare domain's site file.
+   diff (kept copy < , now >):
+     3c3  <     server_name niuzhirui.tech www.niuzhirui.tech;
+          >     server_name niuzhirui.tech;
+     9c9  <     server_name niuzhirui.tech www.niuzhirui.tech;
+          >     server_name niuzhirui.tech;
+   nginx -t: successful. No reload in this step.
+2. Port 80 part of the site file, linked into sites-enabled, reload_nginx (no STOP).
+   http://www.niuzhirui.tech/ -> 301 https; an absent ACME file -> 404.
+3. certbot certonly --webroot ... --deploy-hook 'nginx -t && systemctl reload nginx'
+   (added --non-interactive): certificate received, expires 2027-03-30.
+   certbot's "Hook 'deploy-hook' ran with error output" is nginx -t's success message on stderr.
+4. Full site file, reload_nginx (no STOP). nginx active.
+   https://www.niuzhirui.tech/ -> 404 with a valid certificate; published release folder present.
+
+== AC-012  Comparison before and after: PASS
+Unchanged: every listening port (no new one), every service and container state and start time,
+every other site's answer (the bare domain: http 410, https refused), an unknown name, the other
+services behind the same web server, the web server's main process (reload only), its main
+configuration and the other site's file.
+Differs, as the guide intends:
+  - www.niuzhirui.tech: http 301 https, https serves the release files
+  - new site file www.niuzhirui.tech.conf; new certificate renewal file
+  - the bare domain's site file: www removed from two server_name lines (DEC-008)
+One process count in the probe read 4 before and 1 after. The one-line form of the probe had
+counted its own shells; asked that way it reads 4 again. The one real process has the same
+start time, 2026-08-31.
+Conflicting server name warnings: 0.
+
+== AC-015  Test renewal: PASS
+certbot renew --cert-name www.niuzhirui.tech --dry-run --run-deploy-hooks
+  (added --no-random-sleep-on-renew, so the command does not wait a random time first)
+"all simulated renewals succeeded", exit 0.
+journalctl -u nginx since the start: "Reloading nginx.service" and "Reloaded nginx.service".
+nginx active, same main process. certbot.timer is active.
+
+== HEAD from the website's host (limit: under 3 s, ten times in a row): PASS
+2026-12-30 15:25:58 UTC, file v1.5.21/AutoByteus_personal_windows-1.5.21.exe
+(the first copy was running):
+  10 of 10 answered 200; total 0.75 0.76 0.99 0.93 0.75 0.96 0.75 1.77 0.77 0.88 s;
+  certificate valid; Content-Length 144326851 (GitHub's size); Content-Disposition attachment;
+  X-Content-Type-Options nosniff; Accept-Ranges bytes.
+
+== One large file whole over HTTPS, and speed: preliminary (the first copy was running)
+2026-12-30 15:26:22 to 15:29:56 UTC, one download of v1.5.21/AutoByteus_personal_windows-1.5.21.exe
+  mirror, from the website's host:  http 200, 144326851 bytes in 213.0 s = 677469 B/s (0.68 MB/s),
+                                    certificate valid
+  SHA-256 of the bytes received:    45f7ca26e330cce1024c316e433227b8ef1abb13581635bcc083459819fbaf35
+  GitHub's digest for this file:    45f7ca26e330cce1024c316e433227b8ef1abb13581635bcc083459819fbaf35  (equal)
+  GitHub, one connection, from the mirror's server at the same time: 2339101 bytes in 200 s
+                                    = 11674 B/s, then cut off by the test's time limit
+The GitHub figure is not a fair comparison: the first copy was fetching from GitHub over 16
+connections at the same time. The speed is measured again when the copy is not running.
+
+== The user on speed, 2026-12-30 (after the preliminary reading)
+"as long as it's downloading from our AliExpress server, then that's fine when people are from
+China ... because it's definitely faster than GitHub." (He means the Alibaba Cloud server.)
+AC-011 is met by the reading above (0.68 MB/s with the copy also running; before the ticket
+GitHub gave this server 22 to 138 KB/s over one connection, E-10). No second reading is needed.
+
+== The user's decision to release before the first copy is complete, 2026-12-30 about 15:55 UTC
+Told him: the latest release's Windows, macOS and Linux installers are on the server; still
+copying are the Android app, the Windows app's Linux system and two older releases; anything not
+copied yet comes from GitHub; the beta takes its Linux system from GitHub.
+His answer: "Of course, RELISA. There's no question about it. Release immediately."
+So the merge and the releases do not wait for DEC-006's "all files of the newest three releases"
+(AC-004, real server). That check is still done, when the copy is complete, before this ticket
+is reported as delivered.

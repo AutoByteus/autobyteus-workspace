@@ -1,0 +1,91 @@
+Case: CHN-03, first run (superseded: GitHub was not slowed, so with the mirror switched off the app's sample was cancelled before the certificate error arrived; its website log also repeats lines from the earlier state)
+Commit: workspace 8144a5b016 (app code and mirror script); website 21168c4
+Environment: macOS arm64; a private engine of its own (Lima VM, Docker 29.10.2), Docker Desktop off; internal network with no way out, www.niuzhirui.tech = my nginx 1.24.0 (ubuntu:24.04) with the shipped site file; website image built from its Dockerfile, DOWNLOAD_MIRROR_URL unset; test certificates; GitHub replaced by a stand-in
+Date: 2026-12-30 (times are UTC)
+Command: states.sh before that change
+
+=== state: off
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/30 15:06:58 [notice] 276#276: signal process started
+state: off; sites-enabled: aaa-existing niuzhirui.tech.site 
+  bare domain file: server_name niuzhirui.tech;
+  bare domain file: server_name niuzhirui.tech;
+--- what www.niuzhirui.tech answers
+http://www.niuzhirui.tech/v1.5.21/x -> 404
+https://www.niuzhirui.tech/v1.5.21/x -> fails: ERR_TLS_CERT_ALTNAME_INVALID
+https://existing.test/ -> 200
+--- website, a client in mainland China
+question: {"url":"https://www.niuzhirui.tech/"}
+download: 307 -> http://ab878-github:8000/download/v1.5.22/AutoByteus_personal_windows-1.5.22.exe after 0.054912 s
+visitor: china-off; X-Real-IP 114.114.114.114
+answer of /rest/download-mirror: {"url":"https://www.niuzhirui.tech/"}
+version offered: v1.5.22
+saved: AutoByteus_personal_windows-1.5.22.exe; came from http://ab878-github:8000/download/v1.5.22/AutoByteus_personal_windows-1.5.22.exe; sha256 b9ba0cd5e81131363423602ce5b8606e259da5dd48d2840dc96edb32b6484824
+lines of the browser's network log naming "niuzhirui": 0
+hosts in the network log: 127.0.0.1:3878, ab878-github:8000
+requests:
+    302 -> /zh/
+  GET http://127.0.0.1:3878/images/download-on-the-app-store-zh-cn.svg
+  GET http://127.0.0.1:3878/rest/download-mirror
+  GET http://127.0.0.1:3878/rest/downloads/count
+  GET http://127.0.0.1:3878/rest/downloads
+  GET http://127.0.0.1:3878/rest/download/autobyteus/windows/1.5.22
+    307 -> http://ab878-github:8000/download/v1.5.22/AutoByteus_personal_windows-1.5.22.exe
+  GET http://ab878-github:8000/download/v1.5.22/AutoByteus_personal_windows-1.5.22.exe
+--- the website's own log
+   1 [cause]: Error [ERR_TLS_CERT_ALTNAME_INVALID]: Hostname/IP does not match certificate's altnames: Host: www.niuzhirui.tech. is not in the cert's altnames: DNS:existing.test
+   1 [downloads] the download mirror did not answer for https://www.niuzhirui.tech/v1.5.22/AutoByteus_personal_windows-1.5.22.exe [TypeError: fetch failed] {
+   1 code: 'ERR_TLS_CERT_ALTNAME_INVALID',
+--- the app in mainland China
+2026-12-30T15:07:02.292Z get http://ab878-github:8000/download/v1.5.21/autobyteus-wsl-1.5.21-x64.json  200 
+2026-12-30T15:07:02.299Z ask (as 114.114.114.114) http://ab878-web:3000/rest/download-mirror  200 {"url":"https://www.niuzhirui.tech/"}
+2026-12-30T15:07:02.303Z get http://ab878-github:8000/download/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.001  206 
+2026-12-30T15:07:02.312Z failed https://www.niuzhirui.tech/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.001  AbortError
+2026-12-30T15:07:02.316Z get http://ab878-github:8000/download/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.001  206 
+2026-12-30T15:07:02.415Z ask (as 114.114.114.114) http://ab878-web:3000/rest/download-mirror  200 {"url":"https://www.niuzhirui.tech/"}
+2026-12-30T15:07:02.416Z get http://ab878-github:8000/download/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.002  206 
+2026-12-30T15:07:02.550Z complete and checked: /tmp/downloads/autobyteus-wsl-1.5.21-x64.tar.gz 80000000 bytes (last progress 80000000)
+=== state: removed
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/30 15:07:02 [notice] 302#302: signal process started
+state: removed; sites-enabled: aaa-existing niuzhirui.tech.site 
+  bare domain file: server_name niuzhirui.tech www.niuzhirui.tech;
+  bare domain file: server_name niuzhirui.tech www.niuzhirui.tech;
+--- what www.niuzhirui.tech answers
+http://www.niuzhirui.tech/v1.5.21/x -> 410
+https://www.niuzhirui.tech/v1.5.21/x -> fails: ERR_SSL_TLSV1_UNRECOGNIZED_NAME
+https://existing.test/ -> 200
+--- website, a client in mainland China
+question: {"url":"https://www.niuzhirui.tech/"}
+download: 307 -> http://ab878-github:8000/download/v1.5.22/AutoByteus_personal_windows-1.5.22.exe after 0.048632 s
+visitor: china-removed; X-Real-IP 114.114.114.114
+answer of /rest/download-mirror: {"url":"https://www.niuzhirui.tech/"}
+version offered: v1.5.22
+saved: AutoByteus_personal_windows-1.5.22.exe; came from http://ab878-github:8000/download/v1.5.22/AutoByteus_personal_windows-1.5.22.exe; sha256 b9ba0cd5e81131363423602ce5b8606e259da5dd48d2840dc96edb32b6484824
+lines of the browser's network log naming "niuzhirui": 0
+hosts in the network log: 127.0.0.1:3878, ab878-github:8000
+requests:
+    302 -> /zh/
+  GET http://127.0.0.1:3878/images/download-on-the-app-store-zh-cn.svg
+  GET http://127.0.0.1:3878/rest/download-mirror
+  GET http://127.0.0.1:3878/rest/downloads/count
+  GET http://127.0.0.1:3878/rest/downloads
+  GET http://127.0.0.1:3878/rest/download/autobyteus/windows/1.5.22
+    307 -> http://ab878-github:8000/download/v1.5.22/AutoByteus_personal_windows-1.5.22.exe
+  GET http://ab878-github:8000/download/v1.5.22/AutoByteus_personal_windows-1.5.22.exe
+--- the website's own log
+   1 [cause]: Error [ERR_TLS_CERT_ALTNAME_INVALID]: Hostname/IP does not match certificate's altnames: Host: www.niuzhirui.tech. is not in the cert's altnames: DNS:existing.test
+   2 [downloads] the download mirror did not answer for https://www.niuzhirui.tech/v1.5.22/AutoByteus_personal_windows-1.5.22.exe [TypeError: fetch failed] {
+   1 code: 'ERR_SSL_TLSV1_UNRECOGNIZED_NAME'
+   1 code: 'ERR_TLS_CERT_ALTNAME_INVALID',
+--- the app in mainland China
+2026-12-30T15:07:06.644Z get http://ab878-github:8000/download/v1.5.21/autobyteus-wsl-1.5.21-x64.json  200 
+2026-12-30T15:07:06.650Z ask (as 114.114.114.114) http://ab878-web:3000/rest/download-mirror  200 {"url":"https://www.niuzhirui.tech/"}
+2026-12-30T15:07:06.654Z get http://ab878-github:8000/download/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.001  206 
+2026-12-30T15:07:06.655Z failed https://www.niuzhirui.tech/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.001  ERR_SSL_TLSV1_UNRECOGNIZED_NAME
+2026-12-30T15:07:06.666Z get http://ab878-github:8000/download/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.001  206 
+2026-12-30T15:07:06.772Z ask (as 114.114.114.114) http://ab878-web:3000/rest/download-mirror  200 {"url":"https://www.niuzhirui.tech/"}
+2026-12-30T15:07:06.773Z get http://ab878-github:8000/download/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.002  206 
+2026-12-30T15:07:06.999Z complete and checked: /tmp/downloads/autobyteus-wsl-1.5.21-x64.tar.gz 80000000 bytes (last progress 80000000)

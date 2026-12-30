@@ -1,0 +1,170 @@
+Check: IMP-10 (each rule broken on purpose, one at a time; its tests must fail)
+Command: python3 ab878_mutations.py | ab878_setup_mutations.py | ab878_web_mutations.py (scripts below the results)
+Commit: app d90d7f3fdd; website 80c9c444ff
+Environment: macOS 26.7.5, node v22.23.1
+Date: 2026-12-30 11:06 +0100
+
+===== ab878_mutations.py
+caught: keeps the answer after a sleep in the speed test (AR-009) (1 failing, e.g. × asks again before the mirror when the PC slept during the speed test 29ms)
+caught: keeps a yes the PC slept through (1 failing, e.g. × asks again when the PC slept during the question 18ms)
+caught: goes on with a connection from before the sleep (1 failing, e.g. × does not go on with a connection from before the sleep 123ms)
+caught: counts sleep as trying (3 failing, e.g. × has the full two minutes after the PC slept with a connection open 136ms)
+caught: bytes do not restart the two minutes (1 failing, e.g. × starts the two minutes again with every byte 516ms)
+caught: accepts an address without TLS (1 failing, e.g. × does not use the mirror when the website answers with an address without TLS 19ms)
+caught: follows a redirect of the website (1 failing, e.g. × does not use the mirror when the website answers with a redirect, even to a yes 32ms)
+caught: takes a doubted file from anywhere (2 failing, e.g. × refuses wrong bytes from the mirror and then takes that part from GitHub 10ms)
+caught: never reports wrong bytes (1 failing, e.g. × refuses wrong bytes from the mirror and then takes that part from GitHub 10ms)
+caught: cuts the part on a break (1 failing, e.g. × after giving up and a restart of the app loads only what is missing 189ms)
+caught: accepts any range answer (2 failing, e.g. × gives up after two minutes of trying without a byte 107ms)
+caught: asks the mirror for the description before GitHub fails (3 failing, e.g. × takes everything from GitHub when the website says no, after a break and wrong bytes too)
+survivors: []
+exit=0
+
+===== ab878_setup_mutations.py
+caught: ignores the drive that holds the download (4 failing, e.g. × preselects the right drive when C: holds the download although D: fits 10ms)
+caught: asks for room for the whole archive (1 failing, e.g. × preselects the right drive when the rest just fits where the whole would not 8ms)
+caught: takes the holding drive over the chosen one (1 failing, e.g. × keeps the chosen drive for Try again although another drive holds bytes 7ms)
+survivors: []
+exit=0
+
+===== ab878_web_mutations.py
+caught: tells everybody the mirror
+caught: sends everybody to the mirror
+caught: ignores the size
+caught: follows redirects
+caught: waits without limit
+caught: forgets every answer
+caught: keeps an answer for ever
+survivors: []
+exit=0
+
+===== script ab878_mutations.py
+"""Breaks one rule at a time in the app's download code and expects the tests to fail."""
+import pathlib
+import subprocess
+import sys
+
+web = pathlib.Path('/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-878-china-downloads/autobyteus-web')
+release = 'electron/windows/releaseFiles.ts'
+archive = 'electron/windows/wslArchive.ts'
+specs = ['windows/__tests__/desktop-shell/releaseFiles.spec.ts']
+
+MUTATIONS = [
+    ('keeps the answer after a sleep in the speed test (AR-009)', release,
+     "if (slept) continue // the website's answer", "void slept // the website's answer"),
+    ('keeps a yes the PC slept through', release,
+     "if (!trying.add(since, releaseLimits.question * releaseLimits.questions) || !url) return url",
+     "trying.add(since, releaseLimits.question * releaseLimits.questions); return url"),
+    ('goes on with a connection from before the sleep', release,
+     "if (Date.now() - arrived > releaseLimits.quiet + releaseLimits.sleepMargin) {", "if (false) {"),
+    ('counts sleep as trying', release, "this.spent = slept ? 0 : this.spent + took", "this.spent = this.spent + took"),
+    ('bytes do not restart the two minutes', release, "          trying.spent = 0\n", ""),
+    ('accepts an address without TLS', release, "new URL(url).protocol === 'https:'", "new URL(url).protocol"),
+    ('follows a redirect of the website', release, "{ redirect: 'manual', cache", "{ cache"),
+    ('takes a doubted file from anywhere', release,
+     "if (this.doubted.has(name)) return", "if (false) return"),
+    ('never reports wrong bytes', archive, "    this.files.wrongBytes(part.file)\n", ""),
+    ('cuts the part on a break', archive,
+     "    progress(offset + have)\n    for await", "    await handle.truncate(offset)\n    hash = createHash('sha256')\n    have = 0\n    progress(offset + have)\n    for await"),
+    ('accepts any range answer', release,
+     "if (response.status !== 206 || !range.startsWith(`bytes ${at}-`) || !range.endsWith(`/${total}`) || !reader) {",
+     "if (!reader) {"),
+    ('asks the mirror for the description before GitHub fails', release,
+     "const value = await load(this.addresses.github)\n",
+     "await this.mirror(new Trying()).then(m => m && load(m).catch(() => {}))\n      const value = await load(this.addresses.github)\n"),
+]
+
+survivors = []
+for label, name, old, new in MUTATIONS:
+    path = web / name
+    original = path.read_text()
+    assert original.count(old) == 1, (label, old)
+    try:
+        path.write_text(original.replace(old, new))
+        run = subprocess.run(['pnpm', 'exec', 'vitest', 'run', '--config', './electron/vitest.config.ts', *specs],
+                             cwd=web, capture_output=True, text=True, timeout=600)
+        failed = [line.strip() for line in run.stdout.splitlines() if line.strip().startswith('×')]
+        print(f"{'caught' if run.returncode else 'SURVIVED'}: {label}" + (f" ({len(failed)} failing, e.g. {failed[0][:90]})" if failed else ''), flush=True)
+        if not run.returncode:
+            survivors.append(label)
+    finally:
+        path.write_text(original)
+print('survivors:', survivors)
+sys.exit(1 if survivors else 0)
+
+===== script ab878_setup_mutations.py
+"""Breaks one rule at a time in the app's download code and expects the tests to fail."""
+import pathlib
+import subprocess
+import sys
+
+web = pathlib.Path('/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-878-china-downloads/autobyteus-web')
+release = 'electron/windows/releaseFiles.ts'
+archive = 'electron/windows/wslArchive.ts'
+specs = ['windows/__tests__/desktop-shell/windowsSetup.spec.ts']
+setup = 'electron/windows/windowsSetup.ts'
+
+MUTATIONS = [
+    ('ignores the drive that holds the download', setup, "?? holding ?? fitting[0]", "?? fitting[0]"),
+    ('asks for room for the whole archive', setup, "diskSpace(description) - missingBytes", "diskSpace(description) - description.bytes"),
+    ('takes the holding drive over the chosen one', setup,
+     "(fitting.find(d => d.letter === chosen) ?? holding ?? fitting[0])", "(holding ?? fitting.find(d => d.letter === chosen) ?? fitting[0])"),
+]
+
+survivors = []
+for label, name, old, new in MUTATIONS:
+    path = web / name
+    original = path.read_text()
+    assert original.count(old) == 1, (label, old)
+    try:
+        path.write_text(original.replace(old, new))
+        run = subprocess.run(['pnpm', 'exec', 'vitest', 'run', '--config', './electron/vitest.config.ts', *specs],
+                             cwd=web, capture_output=True, text=True, timeout=600)
+        failed = [line.strip() for line in run.stdout.splitlines() if line.strip().startswith('×')]
+        print(f"{'caught' if run.returncode else 'SURVIVED'}: {label}" + (f" ({len(failed)} failing, e.g. {failed[0][:90]})" if failed else ''), flush=True)
+        if not run.returncode:
+            survivors.append(label)
+    finally:
+        path.write_text(original)
+print('survivors:', survivors)
+sys.exit(1 if survivors else 0)
+
+===== script ab878_web_mutations.py
+"""Breaks one rule of the website's mirror at a time and expects the download unit tests to fail."""
+import pathlib
+import subprocess
+import sys
+
+web = pathlib.Path('/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/china-downloads')
+service = 'server/downloads/download-service.ts'
+mirror = 'server/downloads/download-mirror.ts'
+
+MUTATIONS = [
+    ('tells everybody the mirror', service,
+     "return clientIp && isMainlandChinaIp(clientIp) ? this.mirror.baseUrl : null", "return this.mirror.baseUrl"),
+    ('sends everybody to the mirror', service,
+     "const mirrored = this.mirrorFor(request.clientIp) ? await this.mirror.urlFor(download) : undefined",
+     "const mirrored = await this.mirror.urlFor(download)"),
+    ('ignores the size', mirror, "&& Number(response.headers.get('content-length')) === size", "&& size >= 0"),
+    ('follows redirects', mirror, "redirect: 'manual', ", ""),
+    ('waits without limit', mirror, "const timer = setTimeout(() => limit.abort(), CHECK_MS)", "const timer = 0 as never"),
+    ('forgets every answer', mirror, "if (!answer || this.now() >= answer.expires) {", "if (true) {"),
+    ('keeps an answer for ever', mirror, "asked.expires = this.now() + REMEMBER_MS", "asked.expires = Infinity"),
+]
+
+survivors = []
+for label, name, old, new in MUTATIONS:
+    path = web / name
+    original = path.read_text()
+    assert original.count(old) == 1, (label, old)
+    try:
+        path.write_text(original.replace(old, new))
+        run = subprocess.run(['yarn', 'vitest', 'run', 'tests/server/downloads'], cwd=web, capture_output=True,
+                             text=True, timeout=600)
+        print(('caught: ' if run.returncode else 'SURVIVED: ') + label, flush=True)
+        if not run.returncode:
+            survivors.append(label)
+    finally:
+        path.write_text(original)
+print('survivors:', survivors)
+sys.exit(1 if survivors else 0)
