@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, IR-001 | N/A | `Pass`, 9.9/10 | CR-001, CR-002, CR-003 |
+| CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review, API-REV-001 (API-22) | `Pass`, 9.9/10 | `Fail`, 9.7/10, `Design Impact` | CR-004 |
 
 ## Revision Entries
 
@@ -34,3 +35,34 @@
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: Windows (condition of delivery), Linux with vendor runtimes, added accounts, a copied real key, a Team on
   vendor runtimes, signed-out runtimes
+
+### CRR-002 — A tested Grok agent's long output stays: the design's rule is too narrow
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: `API/E2E Failure-Origin Review`, round 2
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`, API-22
+- Relevant solution revision IDs: `SR-047`, `SR-049`, `SR-050`
+- Relevant architecture-review revision IDs: `ARCH-REV-003`
+- Relevant implementation revision IDs: `IR-001`
+- Relevant API/E2E revision IDs: `API-REV-001`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Pass` (CRR-001)
+- Current authoritative result: `Fail`
+- What changed in the review result and why: API-22 shows a file of a Grok chat without the chat's ID in its name. The code follows the
+  design; the design's evidence E-43 is wrong for Grok. Round 1 could have seen it: Grok's prompt history had already contradicted E-43.
+- Supported product scenario / material-premise basis changes: E-43 does not hold for Grok
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open, `Low` | Open, `Low` | `API-REV-001` | source unchanged since `6d5ade92b9` |
+| CR-002 | Open, `Low` | Open, `Low` | `API-REV-001` | the document is unchanged |
+| CR-003 | Open, `Low` | Open, `Low` | `API-REV-001` | confirmed by API-11; the document is unchanged |
+
+- New or remaining finding IDs: CR-004 (`High`); CR-001, CR-002, CR-003
+- Material score or classification changes: category 1 from 9.5 to 7
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: Grok's `terminals/<number>.txt` may stay in the same way (C-11, not reproduced); AC-013 needs a decision
+  on the force quit (FU-004)

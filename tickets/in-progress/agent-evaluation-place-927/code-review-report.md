@@ -1,17 +1,20 @@
 # Code Review Report
 
-**Result of round 1 (CRR-001): Pass, overall 9.9/10.** Part 1 of autobyteus-927, the tools `start_evaluation_instance` and
-`stop_evaluation_instance`. Three `Low` findings (CR-001 to CR-003): a message without its reason and two documentation gaps.
+**Result of round 2 (CRR-002, failure origin of API-22): Fail, `Design Impact`, Solution Designer.** Part 1 of autobyteus-927, the
+tools `start_evaluation_instance` and `stop_evaluation_instance`. A tested Grok agent's long command output stays in the user's home
+after the instance is removed (CR-004, `High`). The design's rule "every file of a chat has the chat's ID in its name" is wrong for Grok.
+Round 1 (CRR-001) had passed with 9.9/10; its three `Low` findings CR-001 to CR-003 stay open. The source review below is round 1's, with
+only the affected rows changed.
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review`
+- Review Entry Point: `API/E2E Failure-Origin Review` (round 2; round 1 was the `Implementation Review`)
 - Requirements Doc Reviewed As Context: `requirements-doc.md` (part 1 approved, SR-047)
 - Investigation Notes Reviewed As Context: `investigation-notes.md`, the entries the design cites
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
 - Design Spec Reviewed As Context: `design-spec.md` (SR-049)
 - Supplemental Task Artifacts Reviewed As Context: `follow-ups.md`; `evidence/` IMP-03, IMP-09, IMP-11, IMP-12, IMP-16
-- Relevant Solution Revision IDs: `SR-047`, `SR-049`
+- Relevant Solution Revision IDs: `SR-047`, `SR-049`, `SR-050`
 - Design Review Report Reviewed As Context: `design-review-report.md` (round 3, Pass)
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
 - Relevant Architecture Review Revision IDs: `ARCH-REV-003`
@@ -19,20 +22,67 @@
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
 - Relevant Implementation Revision IDs: `IR-001`
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `N/A` (failure-origin round; round 1 was a `Full Review`)
 - Review Scope Evidence (round >1): `N/A`
-- Trigger: implementation handoff IR-001 (`Medium`, architectural risk `High`)
-- Prior Review Round Reviewed: `None`
-- Latest Authoritative Round: 1
-- Failure-origin and delivery fields: `N/A`
+- Trigger: API/E2E result `Fail` (API-REV-001)
+- Prior Review Round Reviewed: 1 (CRR-001)
+- Latest Authoritative Round: 2
+- Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
+- Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md`
+- API/E2E Revision Record Reviewed: `api-e2e-revision-record.md`
+- Relevant API/E2E Revision IDs: `API-REV-001`
+- Delivery fields: `N/A`
+- Failing Case IDs: API-22 (AC-012, REQ-016)
+- Exact Failing Commands / Execution Mode: `env -i PATH HOME TMPDIR USER LOGNAME LANG node probes/api-e2e/long-output.mjs`; built server,
+  real Grok 2.0.31
+- Failure Evidence Paths: `evidence/API-22-grok-long-output-stays.log`
+- Reality check of the failing case: an agent evaluates another agent that runs on Grok; that agent reads a build log or runs its tests,
+  so one command answers with many lines; the evaluator then removes the instance. This is what an evaluation is for. Coincidences: none.
+  Held, delayed or timed: nothing. Scripted: the evaluator only, whose two calls are the ones every evaluator makes. Passed.
+
+## Failure Origin (Round 2)
+
+**Origin: the design.** The code does what the design says.
+
+- **Path.** `stop` → `remove()` → `clear()` → `VendorChatRemoval.remove` → `removeEntries`. For Grok it looks in the places of
+  `CHAT_PLACES` for entries whose name holds the chat's ID. Grok writes a long output to
+  `~/.grok/agent-host/projects/<workspace>/agent-tools/<own uuid>.txt`. That folder is not a listed place, and adding it would not help,
+  because the name does not hold the chat's ID.
+- **Wrong premise.** Evidence E-43 ("every file and folder of that chat has this ID in its name") comes from one short turn per runtime.
+  Design-spec, "The test chats", builds its rule on it.
+- **Not a small fix in the code.** The folder is shared by all chats of a workspace, the user's own included. Which files belong to a test
+  chat needs a new rule, and a wrong one deletes a user's file.
+
+**What a new rule has to respect.** I read this computer's Grok home, read-only:
+
+| Observation | Meaning for the design |
+| --- | --- |
+| The saved output is named in the chat's own `agent-host/sessions/<chat ID>/session.sqlite`, table `cursorDiskKV`, inside values. API/E2E found the same | It can be found, but only before the session is deleted |
+| The same `projects/<workspace>/` folders have a third sub-folder, `terminals/<number>.txt`: commands with process ID, working folder, status and output. No chat ID in the name or the file. 21 files here | A second place with the same problem. **Not reproduced in an instance**: none of these chats is in this node's run records. To be tried with a tested agent that starts a background command |
+| Of these 21 terminal files, 6 are named by two or more chats, and 3 by none | "The chat names the file" does not prove "the chat made the file". Deleting by mention could take a file of another chat of the user |
+| 15 of 162 project folders hold more than one chat | The whole folder cannot go either |
+
+The design should also say what happens when a file cannot be assigned safely: leave it and name it as a limit, or keep the runtime's data
+in the instance. That choice is the Solution Designer's; AC-012 as written allows no rest beyond E-45.
+
+**Review gap in round 1: yes, partly.** Proving the failure needed a live run, but the gap was visible in source review. The
+implementation had already shown that E-43 is not true for Grok (`prompt_history.jsonl`), and I judged that one file instead of doubting
+the premise. A listing of the folders beside the listed places would have shown `agent-tools` and `terminals` next to
+`agent-transcripts`. I only asked for the search by content that then found it. Category 1 is corrected.
+
+**The force quit (AC-013, FU-004).** Not caused by this change: the control run without an instance behaves the same, no desktop file is
+changed, and the user deferred it on 2026-10-05 (`busy-quit-shutdown-orphan`, DEC-004). The instance's own part works: it ends as soon as
+the app's server ends, and the next start that works removes the rest. But AC-013 names a stop by force and "the next start", and that
+next start fails with "address already in use" until the user ends the old server himself. So API/E2E's "Proven, with one limit" needs a
+decision: the Solution Designer either writes the limit into AC-013, or makes FU-004 a prerequisite. No finding and no score effect.
 
 ## Routing Classification Review
 
 - Task size: `Medium`
 - Architectural risk: `High`
-- Selected route: `Implementation Review`
+- Selected route: `API/E2E Failure-Origin Review` (round 1: `Implementation Review`)
 - Independent source review required by the classification: `Yes`
 - Classification evidence or correction required: confirmed. Keys go to a second server, processes are started and ended, and files in
   the user's home are deleted. Key Vault, node access rules and runtime accounts are read through their existing calls, unchanged.
@@ -71,7 +121,7 @@ passes, so nothing depends on it.
 
 | UC ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Or Newly Discovered Evidence |
 | --- | --- | --- | --- |
-| UC-014 | `Confirmed` | tool → `EvaluationInstances.start` → folder and credential → model access → process → `fillInstance` → answer; `stop` → the one `remove()`: end the process, vendor chats by complete ID, folder | — |
+| UC-014 | `Confirmed` | tool → `EvaluationInstances.start` → folder and credential → model access → process → `fillInstance` → answer; `stop` → the one `remove()`: end the process, vendor chats by complete ID, folder. **Round 2:** the removal misses files Grok names itself: CR-004 | — |
 | UC-008 | `Confirmed` | refusals by code; `keysNotCopied` names a key; a missing login is named by the runtime at the tested agent's first message (IMP-15). A refusal for the place itself gives no reason: CR-001 | — |
 | UC-007 | `Confirmed` | the limit is checked and the entry registered without an `await` between | — |
 | UC-009 | `Confirmed` | `close()` at app close; `disconnect` → `ServerProcessShutdown.request()`; `sweepAtStart()` waits for the recorded process, removes the chats, then the folder | — |
@@ -90,6 +140,8 @@ passes, so nothing depends on it.
 
 ### Candidate Finding And Mechanism Gate
 
+C-1 to C-9 are round 1's, C-10 to C-12 round 2's.
+
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Reality Check | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope, if promoted | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | C-1 | One sentence for four known reasons | S-2 | An agent in a computer lists the tool and is asked to test an agent; no coincidence | refused with "Evaluation instances are not available here."; the agent cannot tell the user why | `evaluation-instances.ts:58-59`, `:83`, `:85`; `evaluation-instance-tool-contract.ts:36` | `Promote` | `This ticket` | CR-001 |
@@ -101,12 +153,15 @@ passes, so nothing depends on it.
 | C-7 | Another local user plants a folder in a shared `/tmp` | — | Nobody's supported use | — | `evaluation-instance-folder.ts` | `Reject` | — | Not promised by the product |
 | C-8 | The computer sleeps longer than 60 minutes and the instance goes on waking | S-4 | Happens, and is the approved rule | the instance is removed as idle | REQ-016, AC-023 | `Reject` | — | The rule says 60 minutes; named under Residual Risks |
 | C-9 | `stop` answers `stopped` when deleting the folder failed | S-1 | Needs a detached program that holds files | the start sweep deletes it later | `remove` | `Reject` | — | Known limit E-45 |
+| C-10 | A tested Grok agent's long output outlives the removal | S-1 | An evaluator tests a Grok agent that reads a log or runs tests; no coincidence | the whole output stays in the user's home, readable, with no end | API-22, three runs; `vendor-chat-removal.ts`, `CHAT_PLACES` and `removeEntries` | `Promote` | `This ticket` | CR-004 |
+| C-11 | Grok's `terminals/<number>.txt` stays too | S-1 | A tested agent starts a server in the background; no coincidence | the same as C-10 | seen in this computer's Grok home, not reproduced in an instance | `Hold for Evidence` | — | Not scored; to be tried for the design revision of CR-004 |
+| C-12 | After a force quit the next launch fails | S-3 | AC-013 names the stop by force; no coincidence | the old server holds the port | API-15, with a control run without an instance | `Promote` | `Follow-up` | FU-004 (pre-existing); the wording of AC-013 is the Solution Designer's decision |
 
 ## Structural / Design Checks
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness of each use case's changed path | 1 | `Pass` | Table above; every path traced, with its refusals and the overlap of start, stop, sweep and close | CR-001 (`Low`) |
+| Runtime correctness of each use case's changed path | 1 | `Fail` (round 2) | Table above; every path traced, with its refusals and the overlap of start, stop, sweep and close. Round 2: the removal does not reach every file of a Grok chat | CR-004 (`High`), CR-001 (`Low`) |
 | Approved behavior-defining supplemental artifacts | 1 | `N/A` | None for part 1 | — |
 | Data contract followed | 2 | `Pass` | `instance.json` has one writer and one reader, the folder file; IDs are read from the existing run records | — |
 | Persisted-data transition decision followed | 2 | `Pass` | `Not Affected`: no stored data of the node changes | — |
@@ -206,7 +261,7 @@ New or reclassified premises: `None`
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 9.5 | CR-001 |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-004, CR-001 |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | — |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | — |
@@ -218,9 +273,21 @@ New or reclassified premises: `None`
 | 10 | `Cleanup Completeness` | 9.2 | CR-002, CR-003 |
 | 11 | `Tests And API/E2E Readiness` | 10 | — |
 
-Overall: 9.9/10. Every category reaches 9.2.
+Overall: 9.7/10. Category 1 is below the bar of 9.2 since round 2. The other categories are carried from CRR-001.
 
 ## Findings
+
+### CR-004 — A tested Grok agent's long output stays in the user's home
+
+- Severity and category: `High`, category 1. It breaks AC-012 on a normal path.
+- Protects: UC-014, AC-012, REQ-016; candidate C-10
+- Problem: after the removal, `~/.grok/agent-host/projects/<workspace>/agent-tools/<uuid>.txt` keeps the whole output (274893 bytes in
+  API-22). `src/evaluation-instances/vendor-chat-removal.ts` finds Grok's files only by the chat's ID in their name (`CHAT_PLACES`,
+  `removeEntries`), as the design asks.
+- Required action: revise the design's rule for test chats, as Failure Origin above describes: which files outside the chat's ID belong to
+  it, checked with long output **and** a background command on each runtime; what is done with a file that cannot be assigned safely; and
+  E-43 corrected. Then the code and a test in `vendor-chat-removal.test.ts`.
+- Classification and owner: `Design Impact`, Solution Designer
 
 ### CR-001 — The refusal does not say why instances are not available
 
@@ -257,43 +324,32 @@ Overall: 9.9/10. Every category reaches 9.2.
 
 ## Follow-ups
 
-- Follow-ups this review added: `None`
+- Follow-ups this review added: `None`. FU-004 was added by API/E2E and is confirmed as pre-existing.
 
 ## Classification
 
-`Pass`. The three findings are `Low` and do not need another round.
+`Design Impact` (CR-004). CR-001 to CR-003 stay `Low` and can go with the same implementation round.
 
 ## Recommended Recipient
 
-- `/api_e2e_engineer` (primary pass rule); `/implementation_engineer` is informed.
+- `/solution_designer` (rule for a Design Impact)
 
 ## Residual Risks
 
-Not tested yet, for API/E2E; each is a condition or a promise of part 1:
-
-- **Windows** (the server runs in WSL). The design makes it a condition of delivery. It needs the WSL image that CI builds.
-- **Linux with vendor runtimes**; only the joined run with a fake model ran there.
-- **An added account in use**, for each runtime, including the Antigravity `agy` wrapper (AC-025).
-- **A real key copied into an instance**, the DeepSeek Harness and the AutoByteus runtime with one. TESTING.md rule 4 forbids importing
-  real keys into test instances, so this needs an evidence decision from the Solution Designer first.
-- **A Team on vendor runtimes, then removed.** Members' chats were missed once in the design (AR-002); only a unit test covers it.
-- **Signed-out Codex, Antigravity and Grok** (AC-025's last sentence).
-- **Search by content, not by file name**, when judging AC-012. IMP-11 searched by name and ran before the Grok fix. The known rest is
-  CR-003; no row was found for the instance's own Antigravity chat, only for the control chat.
-
-Also to know:
-
+- Vendors change where they keep files. A rule for one version can miss a place in the next.
+- C-11 is open until it is tried.
+- Accepted or for the user only: a real copied key (DEC-037), a real Windows PC (DEC-038, condition of part 2), a second signed-in Grok or
+  added Claude account.
 - `build-studio-server.ts` is at exactly 500 non-empty lines; count again after the base is merged.
 - A computer that sleeps longer than 60 minutes loses its instance on waking, by the approved rule.
-- A test app needs `USER` in its environment, and the web type gate fails inside this worktree (FU-002).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass`
-- Score: overall 9.9/10; category 1 at 9.5 (CR-001), category 10 at 9.2 (CR-002, CR-003)
-- Failure Origin: `N/A`
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: part 1 only
+- Review Decision: `Fail`
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Supported Product Scenario Gate: `Pass` (API-22 is a supported normal scenario)
+- Material-Premise Gate: `Fail`: the design's premise E-43 does not hold for Grok
+- Score: overall 9.7/10; category 1 at 7 (CR-004, CR-001), category 10 at 9.2 (CR-002, CR-003)
+- Failure Origin: `Design Impact`, with a partial review gap in CRR-001
+- Recommended Recipient: `/solution_designer`
+- Notes: part 1 only. After the fix: source review, then API-22 again.
