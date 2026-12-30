@@ -1,6 +1,6 @@
 # Clean model settings lines — autobyteus-1032
 
-**Verified for finalization, no release.** English and Simplified Chinese settings
+**Merged and pushed to personal (7de4ab1102), no release.** English and Simplified Chinese settings
 rows show the model, runtime and active Thinking level without “Customized” or a
 competing Codex default. For example, a member set to High displays
 “GPT E2E · Codex App Server · Thinking: High” even when the Team uses Medium.

@@ -2,7 +2,7 @@
 
 | Revision | Trigger | Prior | Result | Canonical records |
 | --- | --- | --- | --- | --- |
-| DR-001 | API-REV-001 pass | N/A | Verified, no release | [Docs sync](docs-sync-report.md), [handoff](handoff-summary.md), [report](release-deployment-report.md) |
+| DR-001 | API-REV-001 pass | N/A | Delivered on personal, no release | [Docs sync](docs-sync-report.md), [handoff](handoff-summary.md), [report](release-deployment-report.md) |
 
 ## DR-001 — Current settings on member rows
 
