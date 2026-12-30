@@ -4,12 +4,12 @@ Two tools of the app: one starts a separate, temporary AutoByteus to test an age
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-050 (evidence decisions only; reviewed as SR-049)
+- Current solution revision ID: SR-051 (the rule for test chats; reviewed before as SR-049)
 - Approved requirements baseline: part 1 of [requirements-doc.md](requirements-doc.md), approved by the user on 2026-12-29 (SR-047)
 - Behavior-defining supplements: none for part 1 (no page changes)
 - User approval of the design: `Approved`, 2026-12-29. He wanted to read it before the review, asked about the inputs, the returned fields, the keys, the data folder and the evaluator's use, and then said: "since you validated send for review"
-- Design status: `Reviewed`, Pass (ARCH-REV-003, SR-049); AR-013 (Low, one sentence in the Change Scope) corrected afterwards
-- Investigation notes: [investigation-notes.md](investigation-notes.md), E-28 to E-52
+- Design status: `Ready for Architecture Review`. SR-049 passed (ARCH-REV-003) and was built; API/E2E then found that a test chat's files are not all named by its ID (API-22, CR-004). SR-051 changes that rule and nothing else of the structure
+- Investigation notes: [investigation-notes.md](investigation-notes.md), E-28 to E-55
 - Authorities read (2026-12-29): `references/design-principles.md`; project `DESIGN.md`; `docs/design/node_access_model.md`; headings of `references/design-examples.md`
 - Conflicts with project principles: none
 
@@ -28,8 +28,8 @@ What happens in between (messages, comparing, judging) is the calling agent's wo
 - **Deliberately left alone:** Key Vault sharing (E-41), the provider relay (it changes how Claude and Codex sign in), computers and
   their tools, runtime accounts (read only), the web UI (the normal tool card shows the call), `autobyteus-agents` (part 2).
 - **Not given to an instance:** the user's agents, memory, projects, MCP servers with their secrets, integrations, extensions, browser, and the settings that "The instance's environment" removes.
-- **Project documents:** one case added to `docs/design-cases.md` (Case 96: AR-006 and AR-010).
-- **Follow-ups:** none new.
+- **Project documents:** two cases added to `docs/design-cases.md` (Case 96: AR-006 and AR-010; Case 97: CR-004).
+- **Follow-ups:** FU-004 (a force quit leaves the app's own server running), found by API/E2E, older than this ticket (DEC-039).
 
 ## Task Size And Architectural Risk
 
@@ -62,7 +62,9 @@ What happens in between (messages, comparing, judging) is the calling agent's wo
 | E-41 | A key put in through the existing route reaches the model; custom providers keep their model names | Keys without sharing |
 | E-42 | With the parent channel, everything is gone 1 s after a `kill -9` of the starter | No watcher process |
 | E-37, E-38 | All six runtimes work; other accounts by variable; `HOME` only for Antigravity's program | The environment |
-| E-43 | One stored ID finds every file of a test chat | Removing test chats |
+| E-43, corrected by E-53 | A chat's stored ID finds its own files, but not everything a runtime writes: Grok and Claude also save command output under names without it | Removing test chats |
+| E-53, E-54 | Grok works with a home of its own and the user's sign-in; Claude's command output can be sent elsewhere. With both, a long output and a background command left nothing behind on any of the four runtimes | Private vendor folders |
+| E-55 | What stays in the vendors' own lists and logs | Limits |
 | E-44 | Extension tools need an installation by the user | Built-in tools |
 | E-45 | Which left programs survive a stop; where the isolated app keeps its data | Limits; the place of the data |
 | E-49 | Stop, delete and archive are recorded in the run history; an idle shutdown is not | When an instance goes |
@@ -125,20 +127,20 @@ user from that error. Models are not returned: the caller asks for those of the 
 Both descriptions say that a stop, also the automatic one after 60 minutes without activity, deletes everything in the instance: copy the results and transcripts
 you need into your own work folder first, as soon as a run ends (E-46).
 
-**Refusals:** `EVALUATION_INSTANCE_UNAVAILABLE` (this AutoByteus takes its models from another node's relay, such as one inside a computer, or runs without the Studio; or an application's agent asks, whose run has no conversation to stop or delete), `EVALUATION_INSTANCE_LIMIT_REACHED` (6 on this node), `EVALUATION_INSTANCE_PACKAGE_INVALID`, `EVALUATION_INSTANCE_START_FAILED` (with the last
+**Refusals:** `EVALUATION_INSTANCE_UNAVAILABLE`, whose text names which reason it is, so the agent can tell the user (CR-001) (this AutoByteus takes its models from another node's relay, such as one inside a computer, or runs without the Studio; or an application's agent asks, whose run has no conversation to stop or delete), `EVALUATION_INSTANCE_LIMIT_REACHED` (6 on this node), `EVALUATION_INSTANCE_PACKAGE_INVALID`, `EVALUATION_INSTANCE_START_FAILED` (with the last
 log lines), `EVALUATION_INSTANCE_NOT_FOUND` (unknown, another run's, or already removed). A runtime without a login or key is no refusal: another one may do.
 A refused start leaves nothing behind.
 
 ### Stored
 
 `<temporary folder>/autobyteus-evaluation-<this node's ID>-<instanceId>/`, new and owner-only (0700). As with the isolated app of our
-software tests, nothing is written into this node's data folder. The node ID in the name lets the sweep find its own leftovers, and only these. It holds `credential`, `node`, `server-data/`, `server.log`, and with an added Antigravity account `agy`.
+software tests, nothing is written into this node's data folder. The node ID in the name lets the sweep find its own leftovers, and only these. It holds `credential`, `node`, `server-data/`, `server.log`, `grok/` (Grok's home in a test), `claude-output/` (what Claude saves of commands), and with an added Antigravity account `agy`.
 One record, `instance.json`:
 
 | Field | Meaning | Written By | Read By |
 | --- | --- | --- | --- |
 | `pid` | The instance's process | start | the sweep at the next start |
-| `vendorFolders` | Per runtime the folder in which its chats are kept | start | the removal of test chats |
+| `vendorFolders` | For Claude, Codex and Antigravity the folder in which chats are kept | start | the removal of test chats |
 
 Everything else (the calling root, the port) lives in memory: after a restart of the app no instance is usable, only removed.
 
@@ -153,10 +155,12 @@ setting. So the instance gets this node's environment, minus what must not go al
 | 2 | every name starting with `AUTOBYTEUS_`, except `AUTOBYTEUS_COMPACTION_TRIGGER_RATIO` and `AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE`; `DATABASE_URL`, `DB_TYPE` | removed | What this app is and has: its folders, agents, skills, pairing. The two exceptions decide how an agent on the AutoByteus runtime keeps its conversation short, so a test needs them |
 | 3 | every name in this node's settings file (`AppConfig.getConfigData()`) that holds a secret (`isSensitiveSettingName`) | removed | Old keys saved there. Keys go through the Key Vault only |
 | 4 | what `RuntimeAccounts.launchFor(kind).build` adds and removes for Claude, Codex and Grok | applied | The account in use |
-| 5 | `ANTIGRAVITY_CLI_COMMAND` | the file `agy`, only with an added account | The file applies everything `RuntimeAccounts` returns for Antigravity (`HOME`, `BASH_ENV`, and the credential variables it removes), then runs this node's program for Antigravity |
-| 6 | `ENABLE_UPDATE_CHECKS`, `AUTO_UPDATE_AGENT_PACKAGES`, `AUTO_UPDATE_SKILL_SOURCES`, `AUTO_UPDATE_AGENT_RUNTIMES` | `false` | A test runs on the versions the app has, also on Docker and Windows, where a node installs them itself |
-| 7 | `PRIVATE_NETWORK_VISIBLE`, `OWNER_RUN_NETWORK_VISIBLE`, `LOCAL_NETWORK_VISIBLE` | `false` | No other node may find an instance. The second is on when it is absent, so removing is not enough |
-| 8 | `AUTOBYTEUS_SERVER_HOST`, `AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL`; `ELECTRON_RUN_AS_NODE` when the running program is Electron | set | The start itself |
+| 5 | `GROK_HOME`; `GROK_AUTH_PATH` | the instance's `grok/`; the sign-in file of the account in use: as step 4 set it, else `auth.json` in the user's Grok home | Everything Grok writes goes with the folder. The sign-in stays the user's one file, whose lock lies beside it, so both renew it in turn (E-53) |
+| 6 | `CLAUDE_CODE_TMPDIR` | the instance's `claude-output/` | Claude saves command output there, outside the home and not found by the old rule (E-54) |
+| 7 | `ANTIGRAVITY_CLI_COMMAND` | the file `agy`, only with an added account | The file applies everything `RuntimeAccounts` returns for Antigravity (`HOME`, `BASH_ENV`, and the credential variables it removes), then runs this node's program for Antigravity |
+| 8 | `ENABLE_UPDATE_CHECKS`, `AUTO_UPDATE_AGENT_PACKAGES`, `AUTO_UPDATE_SKILL_SOURCES`, `AUTO_UPDATE_AGENT_RUNTIMES` | `false` | A test runs on the versions the app has, also on Docker and Windows, where a node installs them itself |
+| 9 | `PRIVATE_NETWORK_VISIBLE`, `OWNER_RUN_NETWORK_VISIBLE`, `LOCAL_NETWORK_VISIBLE` | `false` | No other node may find an instance. The second is on when it is absent, so removing is not enough |
+| 10 | `AUTOBYTEUS_SERVER_HOST`, `AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL`; `ELECTRON_RUN_AS_NODE` when the running program is Electron | set | The start itself |
 
 A setting is passed on unless a step says otherwise, so no list of the settings that models need has to be kept up to date. A new setting that must not reach an instance needs the prefix `AUTOBYTEUS_`, or a row here.
 
@@ -252,9 +256,26 @@ itself gives no answer within 20 s is a key named without knowing; the reason th
 The instance stores them in its own encrypted Key Vault, as this node does, and they are deleted with its folder. They never appear in the
 tool's answer, a command line, an environment variable or a log. After a power failure they stay in the folder until the app's next start, or until the computer empties its temporary folder.
 
-**The test chats.** Claude, Codex, Antigravity and Grok also keep a chat in the user's home. When the process has ended, `RunRecords` reads each chat's ID and
-runtime from the instance's files: `run_metadata.json` of every agent run, delegated ones too, and the execution tree of every team run, whose members, former ones included, have their ID only there. Codex deletes its own (`thread/delete`), through this node's Codex client manager. It gets an account entry of its own (the instance's ID, with `CODEX_HOME` set to the folder in `vendorFolders`), so it never joins a running client of the user, and it works after a change of account; for the other three every entry with that ID in its name goes, in the
-known folders only (E-43). Only complete IDs from these records are used, so no chat of the user can match. A chat that cannot be deleted is logged and left.
+**The test chats.** Claude, Codex, Antigravity and Grok keep a chat in the user's home. The first version deleted every entry with the chat's ID in its name. That misses what a runtime saves under a name of its own (CR-004). The rule now, in this order:
+
+1. **Kept in the instance's folder**, wherever the vendor lets us name the place without touching the sign-in. It goes with the folder; nothing has to be found.
+2. **Else deleted by the chat's complete ID**, in the known folders only.
+3. **Never deleted:** a file that does not carry the ID. That a chat mentions a file does not prove that it made it (6 of 21 such files here are named by two chats). Such a rest is named under Limits.
+
+| Runtime | In the instance's folder | Deleted by ID | Why not all in the folder |
+| --- | --- | --- | --- |
+| Grok | everything (`GROK_HOME`) | nothing | - |
+| Claude | saved command output (`CLAUDE_CODE_TMPDIR`) | `projects/*/`, `session-env` | On macOS its sign-in belongs to the settings folder |
+| Codex | nothing | its own `thread/delete` | Its sign-in lies in the same folder; its own delete is complete (E-54) |
+| Antigravity | nothing | `conversations`, `brain`, `presence` | Its folder moves only with `HOME`, and the sign-in with it (E-38); saved output lies in `brain/<ID>` (E-54) |
+
+**Grok's private home** gets links to the user's settings, by name, with the existing `linkSettings`, as the runtime accounts do it for Claude and Codex: `config.toml`, `requirements.toml`, `managed_config.toml`, `managed_config.sig.json`, `sandbox.toml`,
+`lsp.json`, `AGENTS.md`, `rules`, `skills`, `managed-skills`, `plugins`, `installed-plugins`, `agents`, `workflows`, `roles`, `personas`, `hooks`, `hooks-paths`, `disabled-hooks`, `team_hooks.json`, `team_hooks.sig.json`; a missing one is skipped. Not taken along: Grok's memory, so a test neither
+reads nor changes it; sign-ins of Grok's own MCP servers, because renewing a copy could end the user's; trusted folders, which our runs do not need (`GROK_FOLDER_TRUST=0`). Deleting the folder removes the links, never what they point to.
+
+**Deleting by ID.** When the process has ended, `RunRecords` reads each chat's ID and
+runtime from the instance's files: `run_metadata.json` of every agent run, delegated ones too, and the execution tree of every team run, whose members, former ones included, have their ID only there. Codex deletes its own (`thread/delete`), through this node's Codex client manager. It gets an account entry of its own (the instance's ID, with `CODEX_HOME` set to the folder in `vendorFolders`), so it never joins a running client of the user, and it works after a change of account; for Claude and Antigravity every entry with that ID in its name goes, in the
+known folders only. Only complete IDs from these records are used, so no chat of the user can match. A chat that cannot be deleted is logged and left.
 
 ## Ownership Map
 
@@ -281,11 +302,11 @@ InstanceClient (evaluation-instance-client.ts; planned)
 - Decides: nothing; speaks the instance's existing owner API: keys, custom providers, packages
 
 ModelAccess (evaluation-instance-model-access.ts; planned)
-- Decides: what an instance gets to reach models: keys in use, custom providers, the environment; which key is left out and why
+- Decides: what an instance gets to reach models: keys in use, custom providers, the environment; which key is left out and why. Names the private vendor folders and the user's Grok home in it; the instance's folder file makes them, as it does for `agy`
 - Reads: NodeKeyrings, LlmProviderService, RuntimeAccounts, AppConfig
 
 VendorChats (vendor-chat-removal.ts; planned)
-- Decides: where each vendor keeps a chat, and deletes the given ones
+- Decides: where Claude, Codex and Antigravity keep a chat, and deletes the given ones. Grok is not its matter any more
 
 ServerProcessShutdown (src/shutdown/server-process-shutdown.ts; existing, modified)
 - Now: a stop comes from a signal or a message of the parent. After: also when the parent channel breaks
@@ -325,6 +346,7 @@ Pass 2 found nothing new.
 | `evaluation-instances.ts` | the other files of its area | all | Allowed; nothing outside the area |
 | `evaluation-instance-model-access.ts` | `secret-management/keyrings`, `secret-management/catalog`, `llm-management` (custom providers), `runtime-management/runtime-accounts`, `config`, `services/server-setting-secret-names`, `update-notifications/domain/settings` (names) | DS-001 environment and keys | Allowed, read only |
 | `evaluation-instance-process.ts` | `shutdown/server-process-shutdown` (the words of the channel), `shutdown/server-process-tree-sweep` | DS-001 start, DS-002 and DS-004 end | Allowed |
+| `evaluation-instance-folder.ts` | `runtime-management/runtime-accounts/account-folders/link-shared-entries` (`linkSettings`) | DS-001 Grok's private home | Allowed |
 | `evaluation-instance-caller.ts` | types of `agent-collaboration/execution/domain` only | DS-001 last check, DS-004 | Allowed. `RunningAgents`, `RootHistory` and the Org of a run come in as functions |
 | `evaluation-instance-run-records.ts` | `run-history/store` (`AgentRunMetadataStore`, `TeamRunExecutionTreeStore`), `agent-memory/store` (`AgentMemoryLayout`) | DS-002, DS-004 | Allowed, read only |
 | `vendor-chat-removal.ts` | `runtime-management/codex/client` | DS-002, DS-004 `thread/delete` | Allowed |
@@ -345,24 +367,25 @@ All in `autobyteus-server-ts`.
 | `src/evaluation-instances/evaluation-instances.ts` | Add | the owner: start, stop, sweeps, close |
 | `src/evaluation-instances/evaluation-instance-process.ts` | Add | start, health, stop, left processes |
 | `src/evaluation-instances/evaluation-instance-client.ts` | Add | calls to the instance |
-| `src/evaluation-instances/evaluation-instance-model-access.ts` | Add | keys, providers, environment |
+| `src/evaluation-instances/evaluation-instance-model-access.ts` | Add; SR-051 | keys, providers, environment; **new:** steps 5 and 6 |
 | `src/evaluation-instances/evaluation-instance-caller.ts` | Add | the calling root |
 | `src/evaluation-instances/evaluation-instance-run-records.ts` | Add | chat IDs and the newest change, from an instance's files |
-| `src/evaluation-instances/evaluation-instance-folder.ts` | Add | paths, `instance.json`, the empty `.env`, `credential`, `node`, `agy` |
-| `src/evaluation-instances/vendor-chat-removal.ts` | Add | removing test chats |
+| `src/evaluation-instances/evaluation-instance-folder.ts` | Add; SR-051 | paths, `instance.json`, the empty `.env`, `credential`, `node`, `agy`; **new:** `grok/` with its links, `claude-output/` |
+| `src/evaluation-instances/vendor-chat-removal.ts` | Add; SR-051 | removing test chats; **out:** all of Grok: its folder, its `CHAT_PLACES`, `removeGrokPrompts` |
 | `src/evaluation-instances/evaluation-instance-calls.ts` | Add | inputs, answers, refusals, limits (6 at once, 60 min, 50 s to start, 20 s to stop) |
 | `src/agent-tools/evaluation-instances/{evaluation-instance-tool-contract,evaluation-instance-tools,register-evaluation-instance-tools}.ts` | Add | names, descriptions, schemas; the tools on the AutoByteus runtime |
 | `src/agent-tools/mcp/providers/evaluation-instance-tools-mcp-adapter-provider.ts` | Add | the same tools on the other five runtimes |
 | `src/compositions/evaluation-instance-composition.ts` | Add | wiring |
 | `src/startup/agent-tool-loader.ts`, `default-agent-tool-mcp-adapter-providers.ts`, `build-studio-server.ts` | Modify | one entry each |
 | `src/shutdown/server-process-shutdown.ts` | Modify | a broken parent channel is a stop; then no result is sent |
-| `docs/modules/evaluation_instances.md` | Add | this contract |
+| `docs/modules/evaluation_instances.md` | Add; SR-051 | this contract; the new rule and its limits (CR-003) |
+| `docs/modules/agent_tools_mcp_server.md` | Modify | the two tools in "Supported Tool Families" (CR-002) |
 | `docs/design/node_access_model.md` | Modify | NA-5 and NA-15: a node gives a launch credential to an instance it starts; NA-8: it lies in one owner-only file for the caller's script, opens only that instance, and goes with it. What protects the file and the instance's key database: the folder is for this user only (0700), and they are deleted with the instance. File tools are not closed for them: the calling agent's script has to read the credential, and a tested agent works with the user's rights (DEC-024) |
 | `docs/modules/agent_execution.md` | Modify | "Bounded server shutdown": a broken parent channel also ends a server; `terminateServerProcessTree` also ends an instance |
 | `docs/modules/{agent_tools,README}.md` | Modify | the new unit |
 | `GLOSSARY.md` | Modify | "Evaluation instance" new; "Launch credential": also made by a node for an evaluation instance, where it lies in one owner-only file |
 
-**Removal plan:** nothing in the app is replaced. **Backward compatibility:** `N/A`.
+**Removal plan:** nothing in the app is replaced. From this branch's first version goes every deletion and rewriting in the user's Grok home, `prompt_history.jsonl` included. **Backward compatibility:** `N/A`.
 
 ## Options Not Taken
 
@@ -376,6 +399,8 @@ All in `autobyteus-server-ts`.
 | The tools in an extension | One more thing the user has to install (REQ-023) |
 | The instance's folder inside this node's data folder (my first version) | The user expects it apart from his real data, as with the isolated app of our software tests; an agent that searches the home folder would find it |
 | An argument with which the caller names the data folder | Not needed: the caller copies what it wants to keep, and its test data and results lie in its own work folder anyway. A named folder would raise the question whether the app may delete it, with the keys in it. Can be added later as an optional argument |
+| Finding Grok's saved output through the chat's own database, then deleting it | It reads a vendor's inner format, and a mention does not prove who made a file; a wrong guess deletes a file of the user (CR-004) |
+| Deleting everything in the user's vendor folders that changed during a test | The user's own chats run at the same time |
 | A watcher process beside each instance (the first prototype) | The parent channel does it with one reaction in the existing owner, and in 1 s instead of 6 s (E-42) |
 | Reuse of computers | They need the Computer Engine and a sign-in inside (DEC-024) |
 
@@ -384,7 +409,11 @@ All in `autobyteus-server-ts`.
 - An instance keeps AutoByteus data apart, but it is not a locked box: the tested agent works on this computer with the user's rights (accepted, DEC-024).
 - A test uses the user's subscription or keys, and its token use is not in his app's statistics.
 - An agent that needs an MCP server, an integration, an extension or the app's browser does not have it in a test.
-- A runtime's own subagents may leave a chat of their own in the vendor's folder.
+- A runtime's own subagents may leave a chat of their own in the vendor's folder (not with Grok).
+- After a test, Antigravity's own list of conversations can keep one row with the beginning of the first message and the folder. Claude and Antigravity can keep the test folder's name in their logs, and Claude an empty project folder. No output of the tested
+  agent was found there (E-54, E-55; AC-012, DEC-040). We do not edit a vendor's database.
+- A test on Grok does not see what Grok remembers about the user (its memory), and Grok's own MCP servers that need a sign-in are not signed in.
+- After a force quit of the desktop app during a test, the app's own server can go on, as today without a test; the instance goes with that server (AC-013, DEC-039).
 - A program that a tested agent detaches completely (its own session, for example a server started as a daemon) survives the stop, as it does in the app
   today; one started in the background with `nohup` and `&` does not (E-45). The evaluator's skill already looks for such programs by the test folder's path.
 
@@ -394,7 +423,9 @@ All in `autobyteus-server-ts`.
 | --- | --- |
 | Linux and Windows are untried (E-31: same program and file; Windows runs the server in its Linux) | No code per system: program and server file are those of the running node. Linux is tried before the delivery of part 1. A real Windows PC is a condition of part 2 (DEC-038) |
 | Real added accounts of Codex, Grok and Antigravity were not tried in an instance | The variables were followed (E-38) and work in the app (ticket 498). To test with real accounts where the user has them |
-| A vendor changes where it keeps chats | One file knows the places; a missed chat is left, never a wrong one deleted |
+| A vendor changes where it keeps chats | One file knows the places; a missed chat is left, never a wrong one deleted. Grok cannot be missed this way: its whole home is private |
+| A later Grok reads a new settings file that is not in the list | A test then runs without that setting; one list, named in the module document |
+| Private Grok home untried on Linux, with an added account, and when nobody is signed in | Tried on macOS with the default account. The other three are checked with the built app (Guidance, 4) |
 | A new setting of the app reaches instances without anyone thinking of it | Harmless for how models are reached, which is the reason for the rule; the app's own state has the prefix `AUTOBYTEUS_`, and `docs/modules/evaluation_instances.md` names the table |
 | Several instances need much memory (250 to 310 MB each, without agents) | Limit of 6; the builder stops one when its test is done |
 
@@ -412,6 +443,8 @@ All in `autobyteus-server-ts`.
 | UC-014 | a team was tested: IDs of its members from the execution tree | First version read only `run_metadata.json` (AR-002) |
 | UC-008 | Qwen gives no answer: the other keys are in at once, the start takes 15 s longer, `keysNotCopied` names Qwen alone | First version put them in side by side and would have named all (AR-011) |
 | UC-014 | the user's own proxy setting reaches the tested agent | First version removed every saved setting (AR-012) |
+| UC-014 | the tested agent prints a long output and starts a background server, on each of the four runtimes; stop; search home, caches and temporary folders for its text | First version left Grok's output (API-22) and Claude's (found while revising). Now nothing is left (E-54) |
+| UC-009 | the app is killed during such a test | The next start deletes the folder, and Grok's home and Claude's output with it; `instance.json` is needed only for the other chats |
 | UC-012 | tools only for agents that list them | Unchanged |
 
 ## Guidance For Implementation
@@ -421,5 +454,7 @@ All in `autobyteus-server-ts`.
 3. The tools and their wiring; documents.
 4. Proof with a built app, not only from source: AC-012, AC-013, AC-023; AC-025 for each runtime on macOS and Linux (Windows: DEC-038), with an added
    account where there is one, and for each runtime that the error of a missing login or key says what is missing (seen for Codex and Grok only). No real key in an instance (DEC-037).
+5. For SR-051: `probes/revision/long-and-background.mjs` against the built server, now without `PRIVATE_FOLDERS`, because the instance itself has to set the folders. It writes a long output and starts a background command on each of the four runtimes and
+   searches far more than the known places. Also: the user's Grok settings and sign-in file are unchanged after the stop; Grok on Linux; Grok when nobody is signed in still names the missing sign-in. A unit test for the links: a missing one is skipped, and deleting the folder keeps the targets.
 
-`probes/revision/` holds the trials of E-50 to E-52. `probes/instance/` holds the prototype. Its `host.mjs` is the start in 60 lines; it is no code to copy: it has no refusals, sweeps or ownership.
+`probes/revision/` holds the trials of E-50 to E-54. `probes/instance/` holds the prototype. Its `host.mjs` is the start in 60 lines; it is no code to copy: it has no refusals, sweeps or ownership.

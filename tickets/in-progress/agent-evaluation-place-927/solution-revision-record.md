@@ -396,3 +396,20 @@
   settings, not the vault connection, so such a node must be able to start an instance, and its keys are copied. This is a supported way (E-41, DEC-033) and is tested with invented keys.
 - **DEC-038**, Windows: the condition moves from part 1 to part 2, before an agent that lists the tools is published. It was the design's own condition, not one of the user's.
 - Both decided by the Solution Designer, because the risk is low and bounded; the user is informed in the conversation.
+
+### SR-051: the rule for test chats, after API-22
+
+- Trigger: [code-review-report.md](code-review-report.md), round 2, `Design Impact`, CR-004 (High); API/E2E round 1, API-22 against AC-012. Reality check: a tested agent that reads a log or starts a server is a normal test; accepted.
+- Cause: E-43 drew a rule for all files of a chat from one short turn per runtime, and searched only the home.
+
+| Finding | What changed |
+| --- | --- |
+| CR-004 | A runtime writes into the instance's folder where the vendor lets us name the place (Grok's whole home, Claude's saved command output). Only the rest is deleted, by complete chat ID. Nothing is deleted by guess. All deleting and rewriting in the user's Grok home goes, `prompt_history.jsonl` included (E-53, E-54) |
+| Found while revising | Claude left background output in the computer's temporary folder; the same rule covers it (E-54) |
+| CR-001 | The refusal names its reason |
+| CR-002 | `agent_tools_mcp_server.md` is in the File Mapping |
+| CR-003 | Antigravity's list is under Limits; it is not edited (E-55) |
+| Decision on AC-013 | DEC-039: recommended as a named limit, FU-004 as a Task of its own |
+
+- Approval: behavior and scope are unchanged. Two limits narrow the words of approved criteria (AC-012: DEC-040; AC-013: DEC-039). Both wait for the user, asked on 2026-12-30. The design does not depend on his answers; the delivery does.
+- Prior status: design `Reviewed`. Now: `Ready for Architecture Review`. Size `Medium`, risk `High`, unchanged. Route: architecture review ([handoff-architecture-review.md](handoff-architecture-review.md)).
