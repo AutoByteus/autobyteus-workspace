@@ -1,0 +1,16 @@
+IMP-04-backends | e7b3b1df727845eac5e3cb588357f359cd84379c | 2026-12-30 07:12:52 UTC | Darwin arm64 | Node v22.23.1, pnpm 10.28.2
+nice -n 15 pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/unit/agent-execution/backends/{acp/acp-agent-run-backend-factory,antigravity/agy-agent-run-backend-factory,autobyteus/autobyteus-agent-run-backend-factory,claude/backend/claude-session-bootstrapper,codex/backend/codex-thread-bootstrapper}.test.ts
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+[Prisma test database migration list omitted]
+
+ Test Files  5 passed (5)
+      Tests  147 passed (147)
+   Start at  08:12:52
+   Duration  13.81s (transform 4.36s, setup 479ms, import 10.21s, tests 2.13s, environment 0ms)
+
+exit 0
