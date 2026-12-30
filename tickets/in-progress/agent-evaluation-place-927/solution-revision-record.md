@@ -460,3 +460,10 @@
 - Trigger: the user, 2026-12-30: release a new beta for this ticket, so that he can configure the tools (DEC-041).
 - Changed: requirements only, "Release: required" in the Document Status and in the scope of part 1. Behavior, design and approvals are unchanged; no review is repeated.
 - Sent to `/delivery_engineer` at the user's request.
+
+### SR-056: part 1 is delivered
+
+- Receipt of `/delivery_engineer`, checked 2026-12-30: merge `1d6604be06` is in `origin/personal` (`64adb0d798`); tag `v1.5.22-beta.9` on `9ed7d842ee`, a pre-release with 30 files; GitHub Latest still `v1.5.21`; the tag has both tools and no code that deletes in a runtime's folder; AC-012, AC-013, AC-023 and AC-025 have passing evidence.
+- Not checked by anyone: the two tools in the installed beta. They passed in the desktop app built from the same source (API-14).
+- DEC-042 added: added accounts with a real sign-in, accepted as not tried.
+- **Result for part 1: `Terminal`.** The Task and the ticket stay open for parts 2 and 3. FU-003 to FU-006 sent.
