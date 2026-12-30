@@ -13,7 +13,7 @@
         <h1 class="text-2xl font-semibold text-slate-900">{{ t(update ? 'windowsSetup.updateFailed.title' : 'windowsSetup.notAnswering.title') }}</h1>
         <template v-if="update">
           <p class="mt-2 text-sm leading-6 text-slate-600" data-testid="windows-update-failed">{{ t('windowsSetup.updateFailed.body', { version: update.targetVersion, current: update.version }) }}</p>
-          <p class="mt-2 break-words text-sm text-amber-800">{{ update.message }}</p>
+          <p class="mt-2 break-words text-sm text-amber-800">{{ updateReason }}</p>
         </template>
         <div v-else-if="conflict" class="mt-2 break-words text-sm leading-6 text-slate-600" data-testid="windows-port-conflict">
           <p class="mb-3">{{ t('server.conflict.summary', { port: conflict.port }) }}</p>
@@ -63,7 +63,10 @@ const first = computed(() => {
   return !!state.drives.length || !!state.failure && state.failure.code !== 'START_FAILED'
 })
 const visible = computed(() => server.status !== ServerStatus.SHUTTING_DOWN && (server.status !== ServerStatus.RUNNING || !!update.value))
-const details = computed(() => update.value?.message || server.errorMessage || server.healthCheckStatus)
+const updateReason = computed(() => update.value?.code === 'NEEDS_NEW_IMAGE'
+  ? t('windowsSetup.updateFailed.linuxTooOld')
+  : update.value?.message)
+const details = computed(() => updateReason.value || server.errorMessage || server.healthCheckStatus)
 const line = computed(() => server.status === ServerStatus.UPDATING
   ? t('windowsSetup.updating', { version: server.targetVersion ?? '' })
   : t(server.status === ServerStatus.RESTARTING

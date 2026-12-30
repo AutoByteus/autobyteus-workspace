@@ -88,7 +88,9 @@ it.each([false, true])('uses one keep-alive connection for health and C1, drains
     expect(authenticated).toEqual(refused ? [true, true] : [true])
     if (refused) {
       expect(JSON.parse(posted)).toEqual({ version })
-      expect(bridge.getStatus().diagnostic).toMatchObject({ kind: 'update-failed', message: 'New image required' })
+      expect(bridge.getStatus().diagnostic).toMatchObject({
+        kind: 'update-failed', code: 'NEEDS_NEW_IMAGE', message: 'New image required',
+      })
     }
     // The failure is delivered on the ready transition, before the next status snapshot.
     await bridge.checkServerHealth()

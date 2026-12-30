@@ -13,6 +13,7 @@ const windowsSetupMessages = {
   'windowsSetup.notAnswering.hideDetails': "隐藏详情",
   'windowsSetup.notAnswering.copyDetails': "复制详情",
   'windowsSetup.updateFailed.body': "更新到 {{version}} 没有完成。点“继续”会打开 {{current}} 版本，你的工作会保留。",
+  'windowsSetup.updateFailed.linuxTooOld': "这个版本暂时还不能在这台电脑上运行。有合适的版本时，AutoByteus 会自动更新。",
   'windowsSetup.updateFailed.continue': "继续",
   'windowsFolderPick.title': "请先共享这个文件夹",
   'windowsFolderPick.body': "AutoByteus 只能使用你共享过的 Windows 文件夹。请在 设置 → 扩展 → 计算机引擎 → 共享文件夹 中添加它。",

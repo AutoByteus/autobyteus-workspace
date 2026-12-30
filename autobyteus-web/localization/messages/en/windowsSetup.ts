@@ -14,6 +14,7 @@ const windowsSetupMessages = {
   'windowsSetup.notAnswering.hideDetails': "Hide details",
   'windowsSetup.notAnswering.copyDetails': "Copy details",
   'windowsSetup.updateFailed.body': "The update to {{version}} didn’t finish. Continue opens version {{current}}; your work is kept.",
+  'windowsSetup.updateFailed.linuxTooOld': "This version can't run on this PC yet. AutoByteus updates itself when a version can.",
   'windowsSetup.updateFailed.continue': "Continue",
   'windowsFolderPick.title': "Share this folder first",
   'windowsFolderPick.body': "AutoByteus can use a Windows folder only after you share it. Add it in Settings → Extensions → Computer Engine → Shared folders.",
