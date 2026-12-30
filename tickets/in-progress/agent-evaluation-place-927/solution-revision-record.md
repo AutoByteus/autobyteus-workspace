@@ -587,3 +587,7 @@
 ### SR-075: sample sentences in the app's normal font
 
 - The user saw the sentences in the serif font while the designer was still working and finds the font odd. They get the app's normal font (DEC-054). Create and Improve keep the serif font.
+
+### SR-076: a sample sentence does not look like a link
+
+- The user finds the underline under the mouse misleading. The sentences get a small arrow at rest and a grey ground under the mouse, no underline and no blue (DEC-055).
