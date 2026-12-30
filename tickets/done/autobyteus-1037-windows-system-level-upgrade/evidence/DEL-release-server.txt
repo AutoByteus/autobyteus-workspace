@@ -1,0 +1,84 @@
+AC-010 / Server Docker Release / v1.5.22-beta.10 @ 4aed428b77099e1d3c5368d36148f40880105e27
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/52756412774 attempt 1
+2026-12-30T13:19:31Z success
+GitHub Actions jobs and selected UTC log lines (original line number, ANSI removed).
+
+Resolve Release Metadata | 163285894311 | success | GitHub Actions 1000012004 | ubuntu-latest
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/52756412774/job/163285894311
+17: 2026-12-30T13:08:00.0316305Z Image: ubuntu-26.04
+120: 2026-12-30T13:08:00.2557428Z   INPUT_BUILD_ONLY: false
+146: 2026-12-30T13:08:00.2912819Z   BUILD_ONLY: false
+
+Build Server Image (linux/amd64) | 163285978737 | success | GitHub Actions 1000012009 | ubuntu-latest
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/52756412774/job/163285978737
+5. Check system level | success | 2026-12-30T13:10:28Z to 2026-12-30T13:10:28Z
+9. Build and push the image | success | 2026-12-30T13:10:43Z to 2026-12-30T13:14:41Z
+10. Record the image digest | success | 2026-12-30T13:14:41Z to 2026-12-30T13:14:41Z
+17: 2026-12-30T13:08:07.2842891Z Image: ubuntu-26.04
+258: 2026-12-30T13:10:27.7308372Z 4aed428b77099e1d3c5368d36148f40880105e27
+310: 2026-12-30T13:10:28.7609721Z Image provides level 4; server package needs level 3. System inputs: c56265a29bef0a5cdfd5c1bb488e84f56d159b9b43471201d9d213f944ca121a
+330: 2026-12-30T13:10:28.7806495Z Free disk on /: 76 GB
+1818: 2026-12-30T13:13:26.2458298Z #48 15.38 Wrote server-package.json: 1.5.22-beta.10 linux-x64, Node modules 127, system level 3, 39 migrations
+2197: 2026-12-30T13:14:41.1069799Z   DIGEST: sha256:c4caa0efafe1bd43410aa83387079a7d691a90de92bbdbcbab9fca2bd6431392
+2199: 2026-12-30T13:14:41.1141102Z Pushed amd64 image sha256:c4caa0efafe1bd43410aa83387079a7d691a90de92bbdbcbab9fca2bd6431392
+
+Build Server Image (linux/arm64) | 163285978796 | success | GitHub Actions 1000012008 | ubuntu-24.04-arm
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/52756412774/job/163285978796
+5. Check system level | success | 2026-12-30T13:10:55Z to 2026-12-30T13:10:55Z
+9. Build and push the image | success | 2026-12-30T13:11:06Z to 2026-12-30T13:15:24Z
+10. Record the image digest | success | 2026-12-30T13:15:24Z to 2026-12-30T13:15:24Z
+17: 2026-12-30T13:08:07.7033749Z Image: ubuntu-24.04-arm
+248: 2026-12-30T13:10:53.8104993Z 4aed428b77099e1d3c5368d36148f40880105e27
+300: 2026-12-30T13:10:55.2007644Z Image provides level 4; server package needs level 3. System inputs: c56265a29bef0a5cdfd5c1bb488e84f56d159b9b43471201d9d213f944ca121a
+320: 2026-12-30T13:10:55.2533636Z Free disk on /: 96 GB
+1841: 2026-12-30T13:14:02.1643948Z #48 18.59 Wrote server-package.json: 1.5.22-beta.10 linux-arm64, Node modules 127, system level 3, 39 migrations
+2220: 2026-12-30T13:15:24.9880405Z   DIGEST: sha256:7c6acfdabcc41445d2457490b4fd9305336b0f66e38a2566f202ad7c0a0492f7
+2222: 2026-12-30T13:15:24.9945659Z Pushed arm64 image sha256:7c6acfdabcc41445d2457490b4fd9305336b0f66e38a2566f202ad7c0a0492f7
+
+Publish Server Image | 163290452784 | success | GitHub Actions 1000012021 | ubuntu-latest
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/52756412774/job/163290452784
+5. Create and check the multi-arch image | success | 2026-12-30T13:16:17Z to 2026-12-30T13:16:23Z
+7. Checkout tags for the beta decision | success | 2026-12-30T13:16:23Z to 2026-12-30T13:16:26Z
+8. Move beta tag | success | 2026-12-30T13:16:26Z to 2026-12-30T13:16:30Z
+17: 2026-12-30T13:16:03.6611606Z Image: ubuntu-26.04
+364: 2026-12-30T13:16:17.4106509Z   BUILD_ONLY: false
+369: 2026-12-30T13:16:18.6197928Z The dry-run index lists linux/amd64 sha256:c4caa0efafe1bd43410aa83387079a7d691a90de92bbdbcbab9fca2bd6431392 and linux/arm64 sha256:7c6acfdabcc41445d2457490b4fd9305336b0f66e38a2566f202ad7c0a0492f7.
+375: 2026-12-30T13:16:23.8583766Z The pushed ***/***-server:1.5.22-beta.10 index lists linux/amd64 sha256:c4caa0efafe1bd43410aa83387079a7d691a90de92bbdbcbab9fca2bd6431392 and linux/arm64 sha256:7c6acfdabcc41445d2457490b4fd9305336b0f66e38a2566f202ad7c0a0492f7.
+405: 2026-12-30T13:16:23.8675481Z   BUILD_ONLY: false
+1152: 2026-12-30T13:16:26.5523523Z 4aed428b77099e1d3c5368d36148f40880105e27
+
+Publish Server Package (linux/amd64) | 163290862466 | success | GitHub Actions 1000012023 | ubuntu-latest
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/52756412774/job/163290862466
+5. Extract the built-in server package | success | 2026-12-30T13:16:44Z to 2026-12-30T13:17:54Z
+6. Check the package on the needed system level | success | 2026-12-30T13:17:54Z to 2026-12-30T13:18:47Z
+7. Archive, describe and sign the server package | success | 2026-12-30T13:18:47Z to 2026-12-30T13:19:02Z
+8. Wait for the GitHub release | success | 2026-12-30T13:19:02Z to 2026-12-30T13:19:03Z
+9. Upload the server package to the release | success | 2026-12-30T13:19:03Z to 2026-12-30T13:19:27Z
+10. Summarize the build-only server package | skipped | 2026-12-30T13:19:27Z to 2026-12-30T13:19:27Z
+17: 2026-12-30T13:16:41.3855580Z Image: ubuntu-26.04
+133: 2026-12-30T13:16:43.5544113Z 4aed428b77099e1d3c5368d36148f40880105e27
+170: 2026-12-30T13:16:44.0809416Z Free disk on /: 86 GB
+181: 2026-12-30T13:16:44.0891225Z   DIGEST: sha256:c4caa0efafe1bd43410aa83387079a7d691a90de92bbdbcbab9fca2bd6431392
+312: 2026-12-30T13:17:54.6706130Z Checking package 1.5.22-beta.10 on level 3: autobyteus/autobyteus-server:1.5.16@sha256:f4b4ddb919ff5e4356b7fb20aab81ea000424a83507cf5f5283cebdaa090b506
+313: 2026-12-30T13:18:47.1793270Z Server 1.5.22-beta.10 (pid 108) healthy twice, 10 s apart
+346: 2026-12-30T13:18:47.3477928Z   BUILD_ONLY: false
+351: 2026-12-30T13:19:02.6422690Z Wrote autobyteus-server-1.5.22-beta.10-linux-x64.json: autobyteus-server-1.5.22-beta.10-linux-x64.tar.gz, 153541448 bytes, sha256 40c06d8321502725aa9f5ddcdf86db84f4256bc71eb32fa61731c1ceb0fd3758
+352: 2026-12-30T13:19:02.6766338Z Signed /home/runner/work/_temp/server-package-assets/autobyteus-server-1.5.22-beta.10-linux-x64.json; the signature verifies with autobyteus-server-ts/docker/server-package-signing-key.pem
+
+Publish Server Package (linux/arm64) | 163290862628 | success | GitHub Actions 1000012022 | ubuntu-24.04-arm
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/52756412774/job/163290862628
+5. Extract the built-in server package | success | 2026-12-30T13:16:43Z to 2026-12-30T13:17:57Z
+6. Check the package on the needed system level | success | 2026-12-30T13:17:57Z to 2026-12-30T13:18:41Z
+7. Archive, describe and sign the server package | success | 2026-12-30T13:18:41Z to 2026-12-30T13:18:55Z
+8. Wait for the GitHub release | success | 2026-12-30T13:18:55Z to 2026-12-30T13:18:55Z
+9. Upload the server package to the release | success | 2026-12-30T13:18:55Z to 2026-12-30T13:19:05Z
+10. Summarize the build-only server package | skipped | 2026-12-30T13:19:05Z to 2026-12-30T13:19:05Z
+17: 2026-12-30T13:16:40.2563076Z Image: ubuntu-24.04-arm
+133: 2026-12-30T13:16:42.8856136Z 4aed428b77099e1d3c5368d36148f40880105e27
+170: 2026-12-30T13:16:43.2275762Z Free disk on /: 106 GB
+181: 2026-12-30T13:16:43.2337009Z   DIGEST: sha256:7c6acfdabcc41445d2457490b4fd9305336b0f66e38a2566f202ad7c0a0492f7
+383: 2026-12-30T13:17:57.3297558Z Checking package 1.5.22-beta.10 on level 3: autobyteus/autobyteus-server:1.5.16@sha256:f4b4ddb919ff5e4356b7fb20aab81ea000424a83507cf5f5283cebdaa090b506
+384: 2026-12-30T13:18:41.3088775Z Server 1.5.22-beta.10 (pid 122) healthy twice, 10 s apart
+417: 2026-12-30T13:18:41.4207118Z   BUILD_ONLY: false
+422: 2026-12-30T13:18:55.3614100Z Wrote autobyteus-server-1.5.22-beta.10-linux-arm64.json: autobyteus-server-1.5.22-beta.10-linux-arm64.tar.gz, 152728186 bytes, sha256 d45538f9a9070845847c2b9476e94a75a20308dc936640f1bbb0edc702429461
+423: 2026-12-30T13:18:55.3867309Z Signed /home/runner/work/_temp/server-package-assets/autobyteus-server-1.5.22-beta.10-linux-arm64.json; the signature verifies with autobyteus-server-ts/docker/server-package-signing-key.pem
