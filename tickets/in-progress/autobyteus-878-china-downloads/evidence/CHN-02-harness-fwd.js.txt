@@ -1,0 +1,10 @@
+// The only container that also has a way out: it forwards three local ports to three fixed containers.
+const net = require('node:net')
+for (const [port, host, to] of [[3878, 'ab878-web', 3000], [8878, 'ab878-mirror', 443], [8879, 'ab878-github', 8000]]) {
+  net.createServer(client => {
+    const server = net.connect(to, host)
+    const end = () => { client.destroy(); server.destroy() }
+    client.on('error', end); server.on('error', end)
+    client.pipe(server); server.pipe(client)
+  }).listen(port, '0.0.0.0')
+}

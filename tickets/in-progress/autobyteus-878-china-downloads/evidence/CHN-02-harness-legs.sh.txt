@@ -1,0 +1,55 @@
+#!/bin/bash
+# CHN-02: the joined run with the mirror installed.
+. "$(dirname "$0")/env.sh"
+F=v1.5.21/AutoByteus_personal_windows-1.5.21.exe
+C="curl -s --cacert $W/share/tls/ca.pem --resolve www.niuzhirui.tech:8878:127.0.0.1"
+{
+echo "--- nginx"; d exec ab878-mirror sh -c 'nginx -v 2>&1; nginx -t 2>&1'
+echo "--- HEAD"; $C -I https://www.niuzhirui.tech:8878/$F
+echo "--- Range"; $C -o /dev/null -D - -H "Range: bytes=1000-1999" https://www.niuzhirui.tech:8878/$F
+echo "--- unknown file, POST, folder"
+$C -o /dev/null -w '%{http_code}\n' https://www.niuzhirui.tech:8878/v9/none
+$C -o /dev/null -w '%{http_code}\n' -X POST https://www.niuzhirui.tech:8878/$F
+$C -o /dev/null -w '%{http_code}\n' https://www.niuzhirui.tech:8878/v1.5.21/
+echo "--- GET /rest/download-mirror on the local website, by client address (X-Real-IP from its trusted proxy)"
+question
+} > "$OUT/server-and-question.log" 2>&1
+cat "$OUT/server-and-question.log" | grep -E 'test is|HTTP/|^[0-9]{3}$|as |url'
+echo "=== browser"
+( node "$H/visit.mjs" "$OUT" elsewhere 8.8.8.8; echo; node "$H/visit.mjs" "$OUT" china 114.114.114.114 ) > "$OUT/browser.log" 2>&1; echo "visit exit $?"; cat "$OUT/browser.log"
+echo "=== app outside mainland China"
+clear_log
+run_app 1.5.21 8.8.8.8 0 - > "$OUT/app-outside.log" 2>&1; echo "exit $?"
+echo "requests nginx (the mirror) received during this leg: $(d exec ab878-mirror sh -c 'wc -l < /var/log/nginx/access.log')" | tee -a "$OUT/app-outside.log"
+echo "=== app in mainland China; at 20 MB the VPN is switched on and the mirror's connection breaks"
+rm -f "$OUT/break-now"; clear_log
+d run --rm --net container:ab878-github --cap-add NET_ADMIN ab878-mirror tc qdisc add dev eth0 root tbf rate 16mbit burst 256kbit latency 400ms && echo "GitHub stand-in slowed to 2 MB/s"
+d exec --privileged ab878-mirror tc qdisc add dev eth0 root tbf rate 80mbit burst 1mbit latency 400ms && echo "mirror slowed to 10 MB/s"
+( for i in $(seq 1 600); do
+    if [ -f "$OUT/break-now" ]; then d exec ab878-mirror nginx -s stop; date -u +"nginx stopped at %FT%TZ"; break; fi
+    sleep 0.1
+  done ) > "$OUT/break.log" 2>&1 &
+run_app 1.5.21 114.114.114.114 20000000 8.8.8.8 > "$OUT/app-china-vpn.log" 2>&1; echo "exit $?"
+wait
+cat "$OUT/break.log" >> "$OUT/app-china-vpn.log"
+{ echo; echo "--- nginx access log of this leg (the stream it was stopped in is not written)"; d exec ab878-mirror cut -c1-170 /var/log/nginx/access.log
+  echo; echo "--- GitHub stand-in, this leg's requests with their Range"; d logs ab878-github 2>&1 | grep -E 'download/v1.5.21/autobyteus-wsl' | tail -4; } >> "$OUT/app-china-vpn.log"
+d exec --privileged ab878-mirror tc qdisc del dev eth0 root
+d run --rm --net container:ab878-github --cap-add NET_ADMIN ab878-mirror tc qdisc del dev eth0 root
+d exec ab878-mirror nginx && echo "mirror up again"
+cat "$OUT/app-outside.log" "$OUT/app-china-vpn.log" | cut -c1-200
+echo "=== a new release the mirror does not hold yet, then the script's next run"
+{
+curl -s http://127.0.0.1:8879/control/publish; echo
+d restart ab878-web >/dev/null && wait_web
+clear_log
+node "$H/visit.mjs" "$OUT" china-new-release 114.114.114.114
+echo "--- mirror's log during this visit"; d exec ab878-mirror cut -c1-170 /var/log/nginx/access.log
+echo "--- next run of mirror_releases.py"
+d exec ab878-mirror su -s /bin/sh autobyteus-downloads -c "python3 /opt/autobyteus-download-mirror/mirror_releases.py --folder /var/lib/autobyteus-downloads --releases-url http://ab878-github:8000/repos/AutoByteus/autobyteus-workspace/releases"
+echo "--- public/ afterwards"; d exec ab878-mirror sh -c 'ls /var/lib/autobyteus-downloads/public'
+} > "$OUT/new-release.log" 2>&1
+cat "$OUT/new-release.log"
+echo "=== the website image's files"
+{ echo "client files naming niuzhirui (.output/public): $(d exec ab878-web sh -c 'grep -rl niuzhirui .output/public | wc -l') of $(d exec ab878-web sh -c 'find .output/public -type f | wc -l')"
+  echo "server files naming it (.output/server, node_modules aside):"; d exec ab878-web sh -c 'grep -rl niuzhirui .output/server | grep -v node_modules'; } | tee "$OUT/web-files.log"

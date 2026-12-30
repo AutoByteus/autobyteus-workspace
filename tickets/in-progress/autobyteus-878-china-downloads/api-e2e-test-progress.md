@@ -22,3 +22,11 @@ Times are UTC. Only rows are added.
 | 2026-12-30 12:51:17 | PROBE-01 | Completed | Pass | (ran 12:28 in run 52749858581; row added late) the app's PowerShell call: 24.7/17.3/17.3 s with its reduced environment, 0.2 s with the full one; evidence/WIN-02-powershell-timing.log |
 | 2026-12-30 12:51:17 | BLD-02 | Completed | Not Tested | both macOS jobs got no GitHub runner in two attempts; evidence/BLD-01-build-run.log |
 | 2026-12-30 12:51:17 | WIN-02 | Checkpoint | Pass | evidence saved and committed; throwaway branch, its two runs, its worktree and its one cache deleted; scratch folders removed |
+| 2026-12-30 15:03:27 | CHN-02 | Started |  | private engine at /tmp/ab878r2.wiNeVJ (restarted after the app update); up.sh, then legs.sh |
+| 2026-12-30 15:06:58 | CHN-02 | Completed | Pass | joined run under www.niuzhirui.tech; evidence/CHN-02-* |
+| 2026-12-30 15:06:58 | CHN-03 | Started |  | mirror switched off, then removed |
+| 2026-12-30 15:09:16 | CHN-03 | Completed | Pass | both states, second run with GitHub slowed; evidence/CHN-03-* |
+| 2026-12-30 15:09:31 | SCAN-02 | Started |  |  |
+| 2026-12-30 15:09:33 | SCAN-02 | Completed | Pass | evidence/SCAN-02-address-in-source.log |
+| 2026-12-30 15:09:33 | WEB-01 | Started |  | test image in the private engine, then the four layers with no network |
+| 2026-12-30 15:13:00 | WEB-01 | Completed | Pass | typecheck, unit 34 files, build, built 11 files, all exit 0 with no network; evidence/WEB-01-website-suites.log |

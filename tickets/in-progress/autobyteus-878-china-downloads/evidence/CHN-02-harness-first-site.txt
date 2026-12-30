@@ -1,0 +1,3 @@
+server { listen 80; server_name existing.test; root /var/www/existing; }
+server { listen 443 ssl; server_name existing.test; root /var/www/existing;
+  ssl_certificate /etc/ssl/certs/existing.pem; ssl_certificate_key /etc/ssl/private/existing.key; }

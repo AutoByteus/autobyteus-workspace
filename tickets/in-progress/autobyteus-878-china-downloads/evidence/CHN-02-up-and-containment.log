@@ -1,0 +1,22 @@
+Case: CHN-02 (bring-up and containment)
+Commit: workspace 8144a5b016 (app code and mirror script); website 21168c4
+Environment: macOS arm64; a private engine of its own (Lima VM, Docker 29.10.2), Docker Desktop off; internal network with no way out, www.niuzhirui.tech = my nginx 1.24.0 (ubuntu:24.04) with the shipped site file; website image built from its Dockerfile, DOWNLOAD_MIRROR_URL unset; test certificates; GitHub replaced by a stand-in
+Date: 2026-12-30 (times are UTC)
+Command: CHN-02-harness-up.sh.txt
+
+mirror image built
+node image pulled
+website image built from its Dockerfile
+script first run: 27 files published
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+state: installed; sites-enabled: aaa-existing niuzhirui.tech.site www.niuzhirui.tech.conf 
+  bare domain file: server_name niuzhirui.tech;
+  bare domain file: server_name niuzhirui.tech;
+--- containment: from a container on the test network
+the mirror container: 172.30.78.3
+www.niuzhirui.tech resolves to 172.30.78.3
+no way to 1.1.1.1 - ENETUNREACH
+no way to 140.82.112.3 - ENETUNREACH
+website resolves www.niuzhirui.tech to 172.30.78.3
+website DOWNLOAD_MIRROR_URL: unset

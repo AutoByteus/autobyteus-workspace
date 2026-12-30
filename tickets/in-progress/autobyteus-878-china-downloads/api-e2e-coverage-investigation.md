@@ -16,12 +16,12 @@
 - Delivery Revision Record (delivery re-entry only): N/A
 - Relevant Delivery Revision IDs: N/A
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-001`
-- Current Investigation Round: 1
-- Trigger: code review Pass (CRR-001); task_size `Medium`, architectural_risk `High`
-- Prior Investigation Reviewed: none (first round)
+- Current API/E2E Revision ID: `API-REV-002`
+- Current Investigation Round: 2
+- Trigger: code review Pass (CRR-003) of IR-002 (DEC-008, the mirror's new address); task_size `Medium`, architectural_risk `High`
+- Prior Investigation Reviewed: round 1 (this file)
 - Latest Authoritative Investigation: this file
-- Commits under test: workspace `11b3663f9b` (code equals reviewed `40610b444f`), website `80c9c444ff`
+- Commits under test: round 1: workspace `11b3663f9b` (code equals reviewed `40610b444f`), website `80c9c444ff`; round 2: workspace `8144a5b016`, website `21168c4`
 
 ## Current Requirement And Design Basis
 
@@ -32,6 +32,24 @@
 - The server copies the newest three complete stable releases, never offers a damaged or replaced file, and changes nothing else on the server (AC-004 to AC-006, AC-012, AC-014, AC-015).
 - DEC-006: AC-011, AC-012, AC-015, the real-server part of AC-004 and the website's 3 s limit against the real mirror are proven by delivery on the real server, before the merge. Not part of this round.
 - DEC-007: the Windows checks run on GitHub's Windows machines in this round. `autobyteus-windows` stays off limits. Accepted unverified for the merge only what such a machine cannot do: importing into WSL, and real sleep. Not accepted: a missing AC-016 record or a failing Windows file test.
+
+### Round 2: what changed and what still holds
+
+- The mirror's address is `https://www.niuzhirui.tech/` (DEC-008, C-1, C-2). That name already leads to the real server, which answers it from the bare domain's site: 410 over http, the https handshake refused. `download.niuzhirui.tech` did not resolve at all. **No test of this round may reach the real server.**
+- Ticket changes: website default `DOWNLOAD_MIRROR_URL` and its test (`21168c4`), text (`3aceee4`); workspace nginx site file renamed with the name inside, `RELEASE.md`, `GLOSSARY.md`, one app document
+- Unchanged, checked by an empty diff from `11b3663f9b`: `autobyteus-web/electron/windows`, the mirror script, its service, timer and tests
+- Base merged by delivery (`2726336911`). Its rerun plan (`release-deployment-report.md`): the cheap gates only; no test of this ticket exercises an incoming file and no incoming test exercises a ticket file
+
+| Earlier Result | Round 2 Decision | Reason |
+| --- | --- | --- |
+| REU-01, REU-03 | Stands | code and tests they exercise are unchanged |
+| REU-02 (website suites at `80c9c444ff`) | Replaced by WEB-01 | server code and a test changed |
+| REU-04 (IMP-06 rehearsal) | Replaced by REU-05 | the guide and the site file changed |
+| BLD-01, PROBE-01 | Stand | the ticket's app code is unchanged |
+| WIN-01 | Stands | nothing under `electron/windows` changed, merge included |
+| WIN-02 (installed app) | Stands for download, resume, drive, import and the network record | the download code is byte for byte the same and holds no address. The merge brought autobyteus-1037's change to `windowsServerManager.ts` and the setup screen, which is reached when a server update is refused, not on a first start. The installed app of the merged tree was not run |
+| SCAN-01 | Stands, extended by SCAN-02 | the installer's ticket code is unchanged |
+| CHN-01 | Replaced by CHN-02 | it ran with the old site file and the website's old default |
 
 ## Supported Scenarios And Real Usage
 
@@ -139,6 +157,20 @@ Union, after reading the Test Impact Plan:
 | website `downloads` | Both | Reused (REU-02); real browser, web server and app together (CHN-01) |
 | website `site` | API/E2E only | Its tests are part of the whole website run already recorded (REU-02); no browser folder, no change of its own |
 
+### Round 2 pick
+
+Written from the requirements (SR-008: DEC-008, DEC-009), the design (SR-007), both catalogs and the code diff since round 1, before the implementation handoff, the code review report or delivery's report of this round were opened (2026-12-30).
+
+| Group | Reason | Cross-cutting kind (or `—`) |
+| --- | --- | --- |
+| website `downloads` | The mirror's default address changes, and a test asserts it | #10: a default replaced |
+| website `others` | Every ticket | always |
+| workspace `build-release` | The nginx site file under `scripts/release/` is renamed with the new name inside. No test reads it | — |
+| workspace `others` | Every ticket; `RELEASE.md`, `GLOSSARY.md` and one app document change | always |
+| workspace `desktop-shell` | Not changed by the ticket since round 1. The merge of `personal` brought another ticket's Windows server-start changes into the group | the merge's rerun plan decides |
+
+Not picked: website `site` (#9 is about the site's own routes and addresses; none changes).
+
 ### Group Evaluation
 
 Judged from each group's folder, catalog entry and files after the cases ran. The plan's answers (implementation handoff, "Group Evaluation") are the same, so nothing is to settle and no group is changed.
@@ -150,6 +182,8 @@ Judged from each group's folder, catalog entry and files after the cases ran. Th
 | website `downloads` | `download-mirror.test.ts` (new), `download-service.test.ts`, `downloads.test.ts` | Yes | All three are about where a download is sent or told to come from | Still one feature |
 
 No test was moved. The moved-test run and the catalog check are therefore not owed; the catalog check itself is in IMP-08.
+
+Round 2, judged after the cases ran: the only test changed since round 1 is `download-mirror.test.ts` (its default-address case) in website `downloads`. The group is still one feature, as the plan of IR-002 also says. No workspace test changed.
 
 ## Existing Durable Coverage Inventory
 
@@ -182,7 +216,14 @@ No stale test found: the removed behaviors' assertions were rewritten in `window
 
 | PROBE-01 | UC-003 | No user sequence | the app's reduced environment for PowerShell | Temporary Probe | on a fresh runner, time the app's kind of call three times, and once with the full environment | added during WIN-02: its first check failed after 31 s, before any download; tells whether this change causes it |
 
+| REU-05 | UC-005; AC-015 and REQ-008 rehearsal | No user sequence | the guide's blocks with the new name, in a container | Reused | IMP-14 (`c660b66e87`) | site file and guide unchanged since |
+| WEB-01 | UC-001, UC-002; AC-001 to 003 | No user sequence | website, every-change layers whole | Existing Test | `yarn typecheck`, `yarn test`, `yarn build`, `yarn test:built` at `21168c4`, in a container with no network | `TESTING.md` "What Runs"; IMP-13 ran the download tests only |
+| CHN-02 | UC-001, UC-002, UC-003, UC-005; AC-001, 002, 003, 007, 016, 018 | Passed | CHN-01 again under the new name, with the new site file, beside a bare domain's site and another first site | Journey | a private engine; an internal Docker network in which `www.niuzhirui.tech` is my nginx | the join changed |
+| CHN-03 | UC-001, UC-003; AC-002, 007 | Passed | the mirror removed (the bare domain answers `www` again) and switched off (the first site answers `www`) | Journey | same harness; a China visitor and an app in China in each state | new with this address: the name now resolves to a live server |
+| SCAN-02 | UC-002; AC-016 | No user sequence | where the domain appears in both repositories | Temporary Probe | `git grep` at the commits under test | the merged tree was not scanned |
+
 - Changed during execution: WIN-02 presses "Try again" when the first check fails, as a user would, and records it (PROBE-01 explains why it failed). Everything else ran as planned
+- Changed during round 2: CHN-03's two states ran a second time with the GitHub stand-in slowed, because at full speed the app's mirror sample was cancelled before the certificate error arrived; the first run's logs are kept
 - Test progress log needed: Yes
 
 ### Reality Checks
@@ -191,6 +232,9 @@ No stale test found: the removed behaviors' assertions were rewritten in `window
 | --- | --- | --- | --- | --- | --- | --- |
 | WIN-02 | A new Windows user outside China starts the app; the network is away for a moment, later for over two minutes; he closes the app and starts it again; a byte of the half-loaded file is bad; he presses Try again | A first-time user. A dropped Wi-Fi, a restarted router, closing a program that says it did not finish are daily events | One per step; each step is checked on its own and none needs another's timing. AC-009, AC-010 and AC-016 name the restart, the wrong bytes and the combination with a break | outage 45 s and about 2.5 min by a firewall rule on the app only; one byte changed while the app is closed (a damaged write or transfer) | Passed | — |
 | CHN-01 | A release is published and copied; a visitor in China and one elsewhere press Download; an app in China downloads its Linux system; its user switches a VPN on and the connection breaks | The ordinary life of the feature after release; AC-018 names the VPN | One (the break, seen as AC-018 requires) | the place of a client by `X-Real-IP` from the trusted proxy; a break by closing the mirror's connection | Passed | — |
+
+| CHN-02 | As CHN-01: a release is copied; visitors in China and elsewhere press Download; an app in each place downloads its Linux system; a VPN is switched on and the connection breaks | The ordinary life of the feature after release | One (the break, seen as AC-018 requires) | client place by `X-Real-IP` from the trusted proxy; the break by stopping the mirror's nginx; GitHub is a stand-in; test certificates | Passed | — |
+| CHN-03 | The operator uses the guide's "stop offering files now" or "Remove the mirror"; afterwards a China visitor presses Download and an app in China starts its download | The operator, when something is wrong; users as usual | None | the two nginx states are set by hand as the guide's steps leave them | Passed | — |
 
 ## Durable Coverage To Add
 
