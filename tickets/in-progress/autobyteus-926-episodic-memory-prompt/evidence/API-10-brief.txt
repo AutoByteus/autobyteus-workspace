@@ -1,0 +1,7 @@
+API-10 | e02b9f2ffa | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:41:28 UTC 2026 | V
+env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR"  pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/e2e/runtime/app-config/application-import-codex-launch.e2e.test.ts
+ 8:41  up 4 days, 14:24, 8 users, load averages: 38.04 38.37 36.87
+ ✓ tests/e2e/runtime/app-config/application-import-codex-launch.e2e.test.ts (3 tests) 5959ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+exit 0

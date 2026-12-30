@@ -1,0 +1,59 @@
+API-03 | 6ef7491a61 | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:23:05 UTC 2026 | AGY
+Captured from AGY capsules (Project and memory excerpts) and file named by second run
+SM-04 ## Project
+
+You work in the Project SM Project A cbfc15 (Project ID project_41e29da8-d759-4873-aafe-1b431567b23d). Use this Project ID with the Project tools; ask the user before working on another Project.
+
+## Semantic Memory
+
+Your semantic memory is the folder `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm-e2e-qCYWFX/memory/semantic/sm-scout-cbfc15`. It belongs to you and is shared by all your runs, in every Project and team. Write the reusable knowledge you learn there as documents; how you organize them is up to you and your skills.
+
+## Global Semantic Memory
+
+The global semantic memory of this node is the folder `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm-e2e-qCYWFX/memory/semantic-global`. It is shared by every agent on this node, in every Project and team: facts that are true for everyone, such as what the product is, the words it uses and the user's standing rules. Read it when you need such facts. Write there only what is true for every agent; keep what only you need in your own semantic memory.
+projectB ## Project
+
+You work in the Project SM Project B cbfc15 (Project ID project_cfc57dbe-77bc-4e07-99ab-efbdbc810075). Use this Project ID with the Project tools; ask the user before working on another Project.
+
+## Episodic Memory
+
+Your episodic memory is what happened in your earlier runs. The system lists them in `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm-e2e-qCYWFX/memory/episodic/sm-scout-cbfc15/catalog.md`, newest last, each with the path of its Work Journal.
+
+## Semantic Memory
+
+Your semantic memory is the folder `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm-e2e-qCYWFX/memory/semantic/sm-scout-cbfc15`. It belongs to you and is shared by all your runs, in every Project and team. Write the reusable knowledge you learn there as documents; how you organize them is up to you and your skills.
+
+## Global Semantic Memory
+
+The global semantic memory of this node is the folder `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm-e2e-qCYWFX/memory/semantic-global`. It is shared by every agent on this node, in every Project and team: facts that are true for everyone, such as what the product is, the words it uses and the user's standing rules. Read it when you need such facts. Write there only what is true for every agent; keep what only you need in your own semantic memory.
+teamMember ## Episodic Memory
+
+Your episodic memory is what happened in your earlier runs. The system lists them in `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm-e2e-qCYWFX/memory/episodic/sm-scout-cbfc15/catalog.md`, newest last, each with the path of its Work Journal.
+
+## Semantic Memory
+
+Your semantic memory is the folder `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm-e2e-qCYWFX/memory/semantic/sm-scout-cbfc15`. It belongs to you and is shared by all your runs, in every Project and team. Write the reusable knowledge you learn there as documents; how you organize them is up to you and your skills.
+
+## Global Semantic Memory
+
+The global semantic memory of this node is the folder `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm-e2e-qCYWFX/memory/semantic-global`. It is shared by every agent on this node, in every Project and team: facts that are true for everyone, such as what the product is, the words it uses and the user's standing rules. Read it when you need such facts. Write there only what is true for every agent; keep what only you need in your own semantic memory.
+delegatedCopy ## Episodic Memory
+
+Your episodic memory is what happened in your earlier runs. The system lists them in `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm-e2e-qCYWFX/memory/episodic/sm-scout-cbfc15/catalog.md`, newest last, each with the path of its Work Journal.
+
+## Semantic Memory
+
+Your semantic memory is the folder `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm-e2e-qCYWFX/memory/semantic/sm-scout-cbfc15`. It belongs to you and is shared by all your runs, in every Project and team. Write the reusable knowledge you learn there as documents; how you organize them is up to you and your skills.
+
+## Global Semantic Memory
+
+The global semantic memory of this node is the folder `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm-e2e-qCYWFX/memory/semantic-global`. It is shared by every agent on this node, in every Project and team: facts that are true for everyone, such as what the product is, the words it uses and the user's standing rules. Read it when you need such facts. Write there only what is true for every agent; keep what only you need in your own semantic memory.
+# Episodic catalog: sm scout cbfc15
+
+1 run, oldest first.
+Maintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.
+
+## 2026-12-30 07:23 → 2026-12-30 07:23 UTC · sm_scout_cbfc15_38c7fe569ffa4ab381586f725a6d2392
+- Workspace: `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm-e2e-qCYWFX/workspace`
+- Journal: `/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/sm-e2e-qCYWFX/memory/agents/sm_scout_cbfc15_38c7fe569ffa4ab381586f725a6d2392/work_journal`
+  - work_journal_active.md · 2026-12-30 07:23 – 2026-12-30 07:23 · 533 B

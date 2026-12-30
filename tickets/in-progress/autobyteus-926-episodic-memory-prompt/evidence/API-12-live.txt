@@ -1,0 +1,19 @@
+API-12 | e02b9f2ffa | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:47:29 UTC 2026 | Codex
+env -i HOME="$D/codex-user" PATH="$PATH" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" RUN_CODEX_E2E=1 SEMANTIC_MEMORY_LIVE_E2E_ROOT="$L" SEMANTIC_MEMORY_LIVE_E2E_EVIDENCE_DIR="$D/keeper" pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts
+ 8:47  up 4 days, 14:30, 8 users, load averages: 46.32 41.05 38.66
+ ❯ tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts (6 tests | 2 failed | 1 skipped) 357687ms
+ ❯ tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts:412:37
+ ❯ ask tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts:260:15
+ ❯ tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts:476:21
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed | 1 skipped (6)
+exit 1
+       × SML-WRITE (AC-001, AC-002): a run under Project A writes its codeword into its semantic memory, told only by its instructions 13876ms
+       ✓ SML-READ (AC-003): a new run under Project B reads the codeword from its semantic memory  13592ms
+       × SML-CODEX-TEAM (AC-004): the agent as a shared team member reads the codeword 300156ms
+       ✓ SML-CODEX-INTEGRATION (AC-002): with integration variables the shell reaches the proxy and the memory is written in one run  9547ms
+       ✓ SML-GLOBAL (AC-009): another agent writes a fact into the global folder; the keeper's new run reads it  16561ms
+ FAIL  tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts > agent semantic memory with real runtimes > codex > SML-WRITE (AC-001, AC-002): a run under Project A writes its
+AssertionError: expected true to be false // Object.is equality
+ FAIL  tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts > agent semantic memory with real runtimes > codex > SML-CODEX-TEAM (AC-004): the agent as a shared team member re
+Error: Turn did not end for sm_live_keeper_codex_4b21929d_8ce18e3b710c4e5daf6ab6e331130b0f. tail=AGENT_STATUS:{"recoverableBlock":null,"status":"running","background_tasks_running":0,"l

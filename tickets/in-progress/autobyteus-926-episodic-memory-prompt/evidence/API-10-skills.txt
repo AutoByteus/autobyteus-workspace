@@ -1,0 +1,6 @@
+API-10 | 6ef7491a61 | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:24:36 UTC 2026 | V
+env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR"  pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts
+ ✓ tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts (4 tests) 1419ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+exit 0

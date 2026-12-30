@@ -1,0 +1,7 @@
+API-12 | e02b9f2ffa | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:39:24 UTC 2026 | V
+env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts -t 'fake CLI'
+ 8:39  up 4 days, 14:22, 8 users, load averages: 33.37 38.07 36.54
+ ✓ tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts (9 tests | 1 skipped) 837ms
+ Test Files  1 passed (1)
+      Tests  8 passed | 1 skipped (9)
+exit 0
