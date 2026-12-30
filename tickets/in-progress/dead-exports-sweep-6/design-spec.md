@@ -87,8 +87,8 @@
 
 ## Ownership Overlap Check (Principle 10)
 
-- The kinds of definitions a package has, and the kinds of update notifications, now have one list each.
-- "What is wrong with an application package" has one owner, the catalog's diagnostics. The registry had a second, unread answer.
+- The kinds of update notifications now have one list. The kinds of definitions a package has have one list in the files this round touches; an older copy stays in `S/src/api/rest/definition-avatars.ts:17` (follow-ups.md FU-007; corrected by the Implementation Engineer, ARCH-REV-001 AR-002).
+- "What is wrong with an application" has one owner, the catalog's diagnostics: it reports a broken application inside a package folder it can read. The registry had a second, unread answer. Nobody is told when a package folder is missing or unreadable (follow-ups.md FU-003; corrected by the Implementation Engineer, ARCH-REV-001 AR-001).
 
 ## Existing Capability / Subsystem Reuse Check
 
