@@ -2,15 +2,15 @@
 
 ## Document Status
 
-- Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Status: `Draft`: the user wants the Product Team to design the UI first (2026-12-30). The look in REQ-001 and REQ-002 is my proposal until then
+- Current solution revision ID: `SR-002`
 - Package identifier: `autobyteus-1047-closed-request-card`
 - Request / ticket: autobyteus-1047, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`; follows autobyteus-1016
 - Requested by: `/project_task_manager`, with the user's words
 - Requirements owner: Solution Designer
 - Date: 2026-12-30
-- Approved by and reference: Solution Designer within the direction (user informed in this conversation, 2026-12-30). The two wishes are the user's own words.
-- Exact approved requirements baseline: SR-001
+- Approved by and reference: `N/A` while Draft (SR-001's approval no longer applies)
+- Exact approved requirements baseline: `N/A`
 - Behavior-defining supplements: `evidence/mock.html` (layout only; sizes and colors follow the app's cards)
 
 ## Problem And Desired Outcome
@@ -69,7 +69,7 @@ Rejected scenarios: none.
 
 ## UI, Interaction, And Experience Requirements
 
-- Applicable: Yes. The look is settled by the user's words and the existing cards; no Product design round (DEC-005).
+- Applicable: Yes. Designed by the Product Team: `handoffs/product-design-request.md`; its specification is linked here when it is approved.
 - Questions read as normal small text of the chat, not as a pale hint; long ones wrap, nothing is cut.
 - English and Chinese; keyboard: Enter and Space open the card as today.
 
@@ -90,7 +90,7 @@ None.
 | DEC-002 | How do several answers stay understandable? | The same numbers on both sides. Repeating the questions under "You" is what he refused; repeating the answers in the card would show them twice. | Solution Designer | Decided |
 | DEC-003 | A skipped question | "No answer" for it, in the words that an all-empty form already sends. Every question then has its line, the agent reads plainly what was left out, and no number has to be stored or guessed. | Solution Designer | Decided |
 | DEC-004 | The phone's tap: only for this tool, or for all? | All: it is one card, and an arrow that opens only for one tool is worse than today. The details exist since autobyteus-590, so FU-003 of autobyteus-1016 ("the phone shows only a tool's name") was wrong; only the way from the chat is missing. Over the chat, so that a tap does not cost him his place. | Solution Designer | Decided |
-| DEC-005 | A Product design round? | No. He said what it should look like: the cards that are there. The team shows him the result in screenshots. | Solution Designer | Decided |
+| DEC-005 | A Product design round? | Yes, before anything is built. The user, 2026-12-30: "I think you can delegate to the product team to work on the UI first." This replaces my decision to build without one. | User | Decided |
 
 ## Traceability
 
@@ -98,4 +98,4 @@ REQ-001: UC-001, AC-001, 005. REQ-002: UC-002, AC-002, 005. REQ-003: UC-002, AC-
 
 ## Readiness Check
 
-- Content ready for approval: `Yes`. Approval recorded: `Yes` (SR-001). Ready for design: `Yes`. Blockers: none.
+- Content ready for approval: `No`: waits for the Product Team's design.

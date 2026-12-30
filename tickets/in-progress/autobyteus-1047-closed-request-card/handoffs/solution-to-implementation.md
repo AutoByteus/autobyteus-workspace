@@ -1,5 +1,7 @@
 # Handoff: Solution Designer to Implementation Engineer
 
+**Withdrawn on 2026-12-30 (SR-002): the Product Team designs the UI first. Do not build from this.**
+
 - Package: `autobyteus-1047-closed-request-card`, SR-001. Classification: `Architecture Design Complete`, task size Small, architectural risk Low
   (web only, eight files, no stored shape, API or owner changes). Route: direct implementation.
 - Workspace: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1047-closed-request-card`, branch `codex/autobyteus-1047-closed-request-card`, base `origin/personal`

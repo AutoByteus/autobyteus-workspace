@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-001`; requirements baseline SR-001, approved (its Document Status)
-- User approval of the design: `Not required`. Design status: `Ready`
+- Current solution revision ID: `SR-002`; the requirements are Draft again
+- User approval of the design: `Not required`. Design status: `Needs Revision`: waits for the Product Team's UI design. Do not build from it
 - Investigation: `investigation-notes.md` (its rows are cited as N-1 to N-13)
 - Authorities read: `references/design-principles.md` and the repository's `DESIGN.md` (both in this conversation for autobyteus-1016, 2026-12-29/30; the parts on
   size and risk again on 2026-12-30). Conflicts: none
