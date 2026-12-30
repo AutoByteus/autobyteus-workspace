@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-003` (evidence decision only)
 - Package identifier: `autobyteus-926-episodic-memory-prompt`
 - Request / ticket: Project Task `autobyteus-926`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
@@ -77,6 +77,7 @@ Rejected scenarios: none.
 | DEC-002 | Show it when there is no catalog yet? | No. A new agent would be sent to a file that is not there. | Solution Designer | Decided |
 | DEC-003 | One text for the node's and an application's agents? | Yes. "Your earlier runs" is right for both; the path differs. | Solution Designer | Decided |
 | DEC-004 | Change file access so the catalog opens without a question? | No. With auto-approve off, Claude already asks before it opens an earlier journal (autobyteus-512, API-14); the user did not ask for wider access. | Solution Designer | Decided |
+| DEC-006 | Evidence decision: the remaining build-dependent checks (AC-003, AC-004 and the gates) while this Mac's load is above 20 | Run them all here, now, one heavy run at a time with capped workers, and record the load with each. The user's standing word: "no, not pausing" (2026-12-13), "No one is allowed to pause without my permission" (2026-12-15). `TESTING.md` also bounds load by how runs start, "not by waiting for it to fall". No other host is needed and nothing is accepted as unverified. | Solution Designer, on the user's standing rule | Decided |
 
 This ticket replaces autobyteus-512 REQ-009 / DEC-002 ("no path to past work in the system prompt"), by the user's word of 2026-12-30.
 

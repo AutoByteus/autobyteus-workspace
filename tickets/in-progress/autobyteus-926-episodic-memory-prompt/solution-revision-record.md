@@ -4,6 +4,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Task autobyteus-926 | N/A | N/A | Ready for Approval | UC-001, UC-002, REQ-001 to 003, AC-001 to 004 | Baseline; the exact prompt text waits for the user (DEC-001) |
 | SR-002 | Mixed | The user's answer to the shown text, 2026-12-30 | N/A | Ready for Approval | Approved; design Ready | DEC-001, DEC-005, AC-001 | Text approved with the section before the semantic ones; design written; Medium, Low |
+| SR-003 | Evidence | API/E2E evidence request, API-REV-001, 2026-12-30 | N/A | Approved; design Ready | Unchanged | DEC-006, AC-003, AC-004 | Run the remaining checks here in spite of the load |
 
 ## SR-001: requirements baseline
 
@@ -20,3 +21,10 @@
 - Design: `design-spec.md` written. Classification: Medium, Low.
 - Route: implementation directly, without architecture review (`handoff-implementation.md`).
 - Remaining gaps: none.
+
+## SR-003: evidence decision on the machine load
+
+- Trigger: API/E2E asked whether to use another host, wait, or accept unverified checks (load 38.76).
+- Decision: DEC-006. None of the three: run them here, one heavy run at a time.
+- Intended behavior and design changed: No. Approval unchanged.
+- Untested scope accepted: none. Next action: API/E2E finishes its round.
