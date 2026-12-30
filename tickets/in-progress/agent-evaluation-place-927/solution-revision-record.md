@@ -516,3 +516,10 @@
 - Trigger: the user, 2026-12-30: "I'm afraid that the other engineering team is already testing on Windows." Checked in the run records: another Software Engineering Team works on the PC now, on the fault itself (the app is at 1.5.22-beta.9, the server in its Linux at 1.5.19-beta.2, `NEEDS_NEW_IMAGE`). That installation is its test case.
 - DEC-046 is withdrawn, DEC-045 holds: a fresh installation of beta.9 on a GitHub Windows machine. The fault has its own Task already, so none is asked for.
 - That a fresh Windows installation has the two tools and an old one, still stuck, does not have them is no fault of this ticket: the stuck server is older than the tools.
+
+### SR-064: the Windows check is passed
+
+- Result of `/api_e2e_engineer` (API-REV-003), 2026-12-30: Pass, 38 of 38 with the published v1.5.22-beta.9, installed fresh on GitHub's `windows-2025`; the app set up its Linux itself. I checked the run's log against "What to show" (`evidence/R3-run3-windows-38-of-38.log`).
+- The condition of DEC-038 is met on the terms of DEC-045. Left open there and accepted as low risk: Windows 11 Home itself, a runtime with a real sign-in on Windows, an upgraded installation (its repair is another Task), a force quit.
+- FU-008 and FU-009 sent.
+- **The evaluation part of part 2 is done.** Next in part 2: creating and improving without `python3` and Git (REQ-023), and beginning with the user's earlier conversations (REQ-025). Waiting for the user's word on who does it. Part 3 waits for his yes to the page's design.
