@@ -528,9 +528,11 @@ mark of a card this window just changed.
 - **Install from file or folder** (`ApplicationInstallDialog.vue`, the toolbar button of an owner window): one field
   takes an absolute path on the window's node, which the label names: a built application folder (used where it is and
   never changed) or an application's `.tar.gz` file. The node reads the path itself, so for a node on another machine or
-  in a container the folder or file has to be there; the dialog has no file button and no Browse…. Before it installs a
-  file the node asks, and the question takes the field's place: AutoByteus has not checked the file (Install or Cancel)
-  and, when the application is already installed from a file, **Replace**. While that application runs, the Replace
+  in a container the folder or file has to be there; the dialog has no file button and no Browse…. The node asks before it
+  installs a file AutoByteus has not checked (Install or Cancel) and before it replaces what is installed (**Replace**):
+  an application installed from a file, when a file of it is given, or a folder that is installed already, when it is
+  chosen again. The question takes the field's place. It names the application, or the folder when the folder holds
+  several. While one of them runs, the Replace
   question also says that replacing stops it and its agents and that it starts again when entered. `applicationPackagesStore` returns a question
   as the result of the import, not as an error. On success the dialog closes and the new card is marked; the node's
   reason for a refusal shows under the field, which keeps the path.

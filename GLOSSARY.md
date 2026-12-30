@@ -628,8 +628,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   stringified, serialized or inspected; only `reveal()` gives the value.
 - **Gone application:** an application that a committed catalog transition left
   out of its package entirely: neither a valid application nor an invalid one
-  (a catalog diagnostic) in the new catalog, for example its folder deleted or
-  its `application.json` missing. Its configuration secrets are removed; its
+  (a catalog diagnostic) in the new catalog, for example its own folder deleted
+  or its `application.json` missing, in a package folder that can be read, or its
+  package removed. Its configuration secrets are removed; its
   values stay. An **invalid application** (manifest present but invalid) is
   not gone and keeps its secrets.
 - **Standalone data dir:** the folder a standalone application host keeps its

@@ -4,7 +4,7 @@
 
 - Status: **Approved** (SR-001, 2026-12-30; intended behavior unchanged by SR-003) by the Solution Designer, within Ryan's direction of the same day (DEC-001, his words in investigation-notes.md). Ryan was told in the conversation. No decision is open for him.
 - Task **autobyteus-162**, requested by /project_task_manager. Package `application-folder-reinstall`. Base origin/personal `9e355bd872`.
-- Evidence: investigation-notes.md E1–E9. S = `autobyteus-server-ts`.
+- Evidence: investigation-notes.md E1–E13. S = `autobyteus-server-ts`.
 
 ## Problem And Desired Outcome
 

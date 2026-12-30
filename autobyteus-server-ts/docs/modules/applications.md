@@ -296,9 +296,15 @@ Each answers `200 { requiredExtensions }`, or the application routes' error.
   fail the transition: the entry is logged value-free and stays unreferenced.
   - **Gone versus invalid.** `buildApplicationCatalogTransitionPlan` names an application gone when it was in the slice
     before (valid, or invalid with a catalog diagnostic) and the candidate has it neither as a valid application nor as a
-    diagnostic. A folder whose `application.json` is missing or unreadable as a whole counts as gone, and so does a deleted
-    package root; a present but invalid manifest counts as invalid, and an invalid application keeps its secrets (they
-    read `Set` again once it is fixed).
+    diagnostic. An application's folder whose `application.json` is missing or unreadable as a whole counts as gone, while
+    the package folder it lay in can be read; a present but invalid manifest counts as invalid, and an invalid application
+    keeps its secrets (they read `Set` again once it is fixed).
+  - **A package folder that cannot be read** (autobyteus-162: gone, not allowed to be read, or without `applications/`)
+    is not read as a package without applications. Both reloads ask `ApplicationBundleService.requirePackageFolder` first
+    and are refused with a text that names the folder, before anything is stopped or changed, so its applications are not
+    gone and work again when the folder is back. A removal does not ask: it works without the folder, and besides the
+    catalog's applications of the package it counts those the node has stored, since a node started without the folder
+    lists none of them.
   - **Rollback removes nothing.** The clean-up runs only after the forward commit: in a package transition after the
     `try` (never on the restoring commit's plan), in a single-application reload directly after its commit. A failure
     before the commit (staging throws) or after it (readiness fails) rolls back and removes no secret.
@@ -335,6 +341,11 @@ Each answers `200 { requiredExtensions }`, or the application routes' error.
   finds it for an application imported or reloaded while the server runs; and then reconciles, recovers, or quarantines
   only the affected applications. An `update` swaps the files of an installed listing or file package under the same
   package ID (the application keeps its identity, data and configuration) and swaps them back if the commit fails.
+- **Installing a folder again** (autobyteus-162). A folder that is already an installed package's folder is not imported a
+  second time. Without `replace` the command answers `APPLICATION_ALREADY_INSTALLED` with the package's ID and name and
+  changes nothing. With it, the package is taken from its folder again, by the same transition as Reload, so the package
+  ID, the data, the settings and the keys stay. The folder's applications are validated first: a broken one refuses the
+  replacement, and the installed application stays. A failed first install removes only what it added itself.
 - **Replacing a running application stops it first** (autobyteus-87). Before an `update` or `reload` is prepared, each
   application of the package that is running (or whose last Stop did not finish) is stopped exactly as the user's Stop
   does (`ApplicationRunControlService.stopBeforeReplacement`): its worker, its agents and teams. A stop that fails

@@ -83,7 +83,7 @@ shared signed list, checked download, safe unpack and release versions), compose
 | GraphQL `applicationListing(refresh: Boolean!)` | `{ status: VERIFIED \| UNVERIFIED \| UNREACHABLE, items }`; item: `listingId, name, description, publisher, version` (null when the verified listing does not hold it), `icon, translations, minimumAutoByteus, needsNewerAutoByteus, madeForOlderAutoByteus, installedPackageId, installedVersion, updateAvailable, busy`. Items: every verified entry, plus every installed `LISTING` application the verified listing does not hold (its name from the record; they stay installed and removable) |
 | GraphQL `installListedApplication(listingId)`, `updateListedApplication(listingId)`, `reinstallListedApplication(listingId)` | fetch the listing now and refuse unless it verifies; return the new view |
 | GraphQL `applicationPackages`, `applicationPackageDetails(packageId)`, `reloadApplicationPackage(packageId)`, `removeApplicationPackage(packageId)` | the packages of this node (`sourceKind` `BUILT_IN`, `LOCAL_PATH`, `LISTING`, `FILE`; `fileName` for a file install), reload and remove |
-| GraphQL `importApplicationPackage(input: { sourceKind: LOCAL_PATH, source, acceptUncheckedFile, replace })` | Install from a path on the node: `source` is the absolute path of an application folder (linked where it is) or of a `.tar.gz`/`.tgz` package file (at most 100 MiB, installed as a copy). The two answers are for a file and mean "no" when missing. There is no upload of a file and no install from a repository link |
+| GraphQL `importApplicationPackage(input: { sourceKind: LOCAL_PATH, source, acceptUncheckedFile, replace })` | Install from a path on the node: `source` is the absolute path of an application folder (linked where it is) or of a `.tar.gz`/`.tgz` package file (at most 100 MiB, installed as a copy). `acceptUncheckedFile` is for a file; `replace` is for a file or a folder whose application is already installed. Both mean "no" when missing. There is no upload of a file and no install from a repository link |
 
 Every operation refuses a phone credential with `NODE_ROUTE_NOT_PERMITTED`: none of them is on the phone list
 (`phone-permissions.ts`; [`node_access_model.md`](../design/node_access_model.md), NA-7).
@@ -91,10 +91,11 @@ Every operation refuses a phone credential with `NODE_ROUTE_NOT_PERMITTED`: none
 Error codes the client acts on: `APPLICATION_LISTING_NOT_VERIFIED`, `APPLICATION_NOT_LISTED`,
 `APPLICATION_NEEDS_NEWER_AUTOBYTEUS`, `APPLICATION_ALREADY_INSTALLED`, `APPLICATION_NOT_INSTALLED`, `APPLICATION_BUSY`,
 `APPLICATION_FILE_NOT_CHECKED`, `APPLICATION_PACKAGE_REFUSED` (every other refusal, with the reason: a path that cannot
-be installed, a checksum that does not match, two applications in a file, a link, a version that is already installed).
-From a package file, two of them are questions and nothing is installed: `APPLICATION_FILE_NOT_CHECKED` (send
-`acceptUncheckedFile`) and `APPLICATION_ALREADY_INSTALLED` with `extensions.application { packageId, name }` (send
-`replace`).
+be installed, a checksum that does not match, two applications in a file, a link, a version that is already installed,
+a reload of a package folder that cannot be read).
+In an install by path, two of them are questions and nothing is installed: `APPLICATION_FILE_NOT_CHECKED` (a package
+file; send `acceptUncheckedFile`) and `APPLICATION_ALREADY_INSTALLED` with `extensions.application { packageId, name }`
+(a package file of an installed application, or a folder that is installed already; send `replace`).
 
 ### Who does what
 
@@ -111,7 +112,9 @@ From a package file, two of them are questions and nothing is installed: `APPLIC
   swaps the files under the same package ID, so the application keeps its identity, data and saved configuration; a
   failure swaps the previous files back). For an import it first has the path checked
   (`services/application-import-path.ts`: a folder, or a package file the node may read, or the refusal that says what
-  is wrong with the path), then asks the file's questions; it reads the file only after they are answered.
+  is wrong with the path), then asks the file's questions; it reads the file only after they are answered. A folder that
+  is installed already, found by its path (`findRegistryEntryByRootPath`), is the same question; agreed, it is a
+  `reload` of that package.
 - `ApplicationPackageArchiveInstaller` only turns bytes into a checked staged folder: SHA-256 against the entry (a
   listing install), safe unpack (files and folders only, inside the target), exactly one application, named like the
   entry's app part. It does not check the size: the 100 MiB limit is `downloadChecked`'s `maxBytes` for a listed package
@@ -143,7 +146,7 @@ is two installs, each with its own card or row.
   deleted afterwards.
 - **Update, Reinstall and a replacing file install stop a running application first**, with its agents and teams; it
   starts again when the user enters it (see [Applications](./applications.md#package-source-presentation)). The web's
-  Replace question for a file says so when the application runs.
+  Replace question of an install by path says so when the application runs.
 - **Remove** removes the application's secrets from the vault and keeps its data; a folder install's folder is never
   changed.
 - **Developer override:** `AUTOBYTEUS_APPLICATIONS_LISTING_URL` and `AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY` (a PEM),
