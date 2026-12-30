@@ -1,0 +1,13 @@
+Check: IMP-04 (C-2 across both deployables: the app's ReleaseFiles against the built website; then live, read only)
+Command: node --experimental-transform-types IMP-04-probe.mjs.txt <app worktree> <website worktree>
+Commit: app d90d7f3fdd; website 80c9c444ff (its build of 10:22)
+Environment: macOS 26.7.5, node v22.23.1, yarn 1.22.22
+Date: 2026-12-30 11:08 +0100
+
+(node:67582) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-878-china-downloads/autobyteus-web/electron/windows/releaseFiles.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-878-china-downloads/autobyteus-web/package.json.
+mainland China: 100000 bytes; requests to the mirror 1, to GitHub 2; app asked for ["http://local/rest/download-mirror","http://local/releases/download/v1.5.22/part.001","https://mirror.test/v1.5.22/part.001","http://local/releases/download/v1.5.22/part.001"]
+elsewhere: 100000 bytes; requests to the mirror 0, to GitHub 1; app asked for ["http://local/rest/download-mirror","http://local/releases/download/v1.5.22/part.001"]
+live: description of 1.5.21, last 1000 bytes of autobyteus-wsl-1.5.21-x64.tar.gz.002; answers ["200 github.com","404 autobyteus.com","404 autobyteus.com","404 autobyteus.com","206 github.com"]
+exit=0

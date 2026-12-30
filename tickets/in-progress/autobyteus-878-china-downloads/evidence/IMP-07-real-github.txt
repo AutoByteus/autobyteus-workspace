@@ -1,0 +1,40 @@
+Check: IMP-07 (read-only: the server script's selection and fetch against the real GitHub)
+Command: python3 -I ab878_github_probe.py scripts/release/download-mirror/mirror_releases.py  (probe imports the module; downloads one manifest and one 4 MiB range)
+Commit: 902f3b7670
+Environment: macOS 26.7.5, Python 3.9.6, anonymous api.github.com
+Date: 2026-12-30 10:44 +0100
+
+releases listed: 50
+v1.5.21 files: 9 bytes: 4519987591
+    144326851 AutoByteus_personal_windows-1.5.21.exe
+    409061365 AutoByteus_personal_macos-arm64-1.5.21.dmg
+    433401849 AutoByteus_personal_macos-x64-1.5.21.dmg
+    364352807 AutoByteus_personal_linux-x64-1.5.21.AppImage
+    355040048 AutoByteus_personal_linux-arm64-1.5.21.AppImage
+    4696056 AutoByteus_personal_android-1.5.21-release.apk
+    552 autobyteus-wsl-1.5.21-x64.json
+    1900000000 autobyteus-wsl-1.5.21-x64.tar.gz.001
+    909108063 autobyteus-wsl-1.5.21-x64.tar.gz.002
+v1.5.20 files: 9 bytes: 4517648364
+    144324057 AutoByteus_personal_windows-1.5.20.exe
+    408757677 AutoByteus_personal_macos-arm64-1.5.20.dmg
+    433161143 AutoByteus_personal_macos-x64-1.5.20.dmg
+    364113716 AutoByteus_personal_linux-x64-1.5.20.AppImage
+    354799476 AutoByteus_personal_linux-arm64-1.5.20.AppImage
+    4678868 AutoByteus_personal_android-1.5.20-release.apk
+    552 autobyteus-wsl-1.5.20-x64.json
+    1900000000 autobyteus-wsl-1.5.20-x64.tar.gz.001
+    907812875 autobyteus-wsl-1.5.20-x64.tar.gz.002
+v1.5.19 files: 9 bytes: 4501451356
+    144296074 AutoByteus_personal_windows-1.5.19.exe
+    408286762 AutoByteus_personal_macos-arm64-1.5.19.dmg
+    432818198 AutoByteus_personal_macos-x64-1.5.19.dmg
+    363848542 AutoByteus_personal_linux-x64-1.5.19.AppImage
+    354537341 AutoByteus_personal_linux-arm64-1.5.19.AppImage
+    4678640 AutoByteus_personal_android-1.5.19-release.apk
+    552 autobyteus-wsl-1.5.19-x64.json
+    1900000000 autobyteus-wsl-1.5.19-x64.tar.gz.001
+    892985247 autobyteus-wsl-1.5.19-x64.tar.gz.002
+fetched whole: v1.5.21/autobyteus-wsl-1.5.21-x64.json 552 bytes, SHA-256 matches GitHub's: True
+fetched range: v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.001 bytes 4194304-8388607/1900000000 -> 4194304 bytes
+exit=0

@@ -1,0 +1,26 @@
+// Prototype (autobyteus-878): when the app gives up. A simulated clock; no real waiting.
+const RACE = 8, QUIET = 30, PAUSE = 2, GIVE_UP = 120, SLEPT = 10
+// sleeps: [start, length]; online(t): is the network there at time t?
+function run(online, sleeps, start) {
+  let now = 0, silent = 0, attempts = 0
+  const step = (limit, wanted) => { // a step of `wanted` seconds; the clock also runs while the PC sleeps
+    const from = now; now += wanted
+    for (const s of sleeps) if (!s.done && s[0] >= from && s[0] < now) { now += s[1]; s.done = true }
+    const took = Math.max(0, now - from)
+    silent = took > limit + SLEPT ? 0 : silent + took
+  }
+  if (start === 'stream') step(QUIET, QUIET) // the open stream goes dead: 30 s without a byte
+  while (true) {
+    if (silent >= GIVE_UP) return `gives up at ${now} s after ${attempts} attempts`
+    attempts++
+    if (online(now)) return `goes on at ${now} s, attempt ${attempts}`
+    step(RACE, 0.1); step(PAUSE, PAUSE)
+  }
+}
+const H = 3600
+console.log('sleep 1 h with the stream open :', run(t => t > H + 25, [[5, H]], 'stream'))
+console.log('network first, sleep in a pause:', run(t => t > H + 25, [[6.5, H]], 'race'))
+console.log('110 s offline, then sleep 1 h  :', run(t => t > H + 130, [[110, H]], 'race'))
+console.log('sleep, still offline after it  :', run(() => false, [[5, H]], 'stream'))
+console.log('offline 90 s                   :', run(t => t > 90, [], 'race'))
+console.log('offline for good               :', run(() => false, [], 'race'))
