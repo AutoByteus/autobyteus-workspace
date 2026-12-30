@@ -184,7 +184,7 @@ Evidence in `evidence/`. macOS 26.7.5, node 22.23.1 unless named.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IMP-01 | `pnpm -C autobyteus-web test:electron` | `902f3b7670` | macOS | `autobyteus-web/electron/**` | AC-007..010, 013, 014, 016..018 | Pass, second run; first run 752/753 (FU-878-03) | `IMP-01-electron-suite.log` | `Tests  753 passed (753)` |
+| IMP-01 | `pnpm -C autobyteus-web test:electron` | `902f3b7670` | macOS | `autobyteus-web/electron/**` | AC-007..010, 013, 014, 016..018 | Pass, second run; first run 752/753 (FU-878-05) | `IMP-01-electron-suite.log` | `Tests  753 passed (753)` |
 | IMP-02 | `pnpm -C autobyteus-web typecheck` | `902f3b7670` | macOS | web and Electron types | — | Pass | `IMP-02-typecheck.log` | `[typecheck] PASS`; `test-file errors: 84 in 34 files (baseline 84 in 34 files)` |
 | IMP-03 | website install, typecheck, test, build, test:built, two `validate:` scripts | website `80c9c444ff` | macOS, yarn 1.22.22 | website | AC-001..003, C-2 | Pass | `IMP-03-website.log` | `Tests  345 passed (345)`, `Tests  151 passed (151)` |
 | IMP-04 | app's `ReleaseFiles` against the built website, local stand-ins; then live, read only | app `d90d7f3fdd`, website `80c9c444ff` | macOS | both sides of C-2 | REQ-009, AC-016 | Pass | `IMP-04-c2-probe.log`, `IMP-04-probe.mjs.txt` | `elsewhere: … requests to the mirror 0` |
