@@ -1,6 +1,7 @@
 # Handoff Summary: autobyteus-878
 
-State: **mirror installed; merging, then website release and app beta** (2026-12-30, on the user's "Release immediately").
+State: **released** (2026-12-30): website `v1.0.56` and app beta `v1.5.22-beta.11`, without an iOS build. Mirror file
+check still open. Releases and runs: `release-deployment-report.md`, "Final State".
 
 ## What this delivers
 
@@ -26,16 +27,18 @@ State: **mirror installed; merging, then website release and app beta** (2026-12
 
 - The first copy finishes after the releases; then all 27 files are checked against GitHub's sizes and SHA-256.
   A file that has not arrived comes from GitHub.
+- iOS: six UI tests failed in the runner's simulator, so this beta has no TestFlight build. No iOS file changed; the
+  user accepts it.
 
 ## Not proven, to say in the result
 
 - Speed at a home connection in China (ASM-001).
 - The mirror path inside the packaged app (it needs the released website and a China address).
-- macOS builds of the ticket branch on GitHub (no runner was available then; arm64 built locally, x64 not built).
+- macOS builds were not run on the ticket branch before the merge (no runner then); the beta release built both.
 - Sleep during the download on a real PC: accepted unverified (DEC-007), checked before the next stable release
   (FU-878-03, the beta may be used).
 - The beta's Linux system comes from GitHub everywhere: the download server holds stable releases only.
 
 ## For the Solution Designer
 
-- `follow-ups.md`: FU-878-03, FU-878-05, FU-878-06 to be sent when the ticket leaves the team.
+- `follow-ups.md`: FU-878-03, FU-878-05, FU-878-06, FU-878-07 to be sent when the ticket leaves the team.

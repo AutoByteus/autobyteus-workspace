@@ -1,0 +1,58 @@
+DEL-03  App beta v1.5.22-beta.11, 2026-12-30 (times UTC)
+
+Released commit: 67b12d0f18 (release commit; changes only the version in autobyteus-web/package.json), on 00600a4839,
+which holds the merge of this ticket (5760ed3e30) and autobyteus-1016. Annotated tag v1.5.22-beta.11, prerelease.
+
+== Pre-tag checks (RELEASE.md, beta)
+release trust                       PASS
+licensing, repository hygiene       PASS
+secret gate v1.5.22-beta.10..HEAD   PASS
+extensions catalog                  lists voice-input
+applications listing                public keys equal; built server: verified, proofline 0.3.1, lead-radar 1.4.0
+signed-in Grok 2.x (2.0.31) turn    PASS (1 passed, 6 skipped; marker present, one list_available_agents, totals equal)
+Grok usage                          enough before and after; on-demand use unchanged
+script unit tests                   not run: no dependency or build input changed since beta.10
+
+Release smoke check on 00600a4839; models claude haiku, codex gpt-5.6-luna, grok grok-4.7
+  run 1  16:26-16:35  FAIL, 14 of 15 rows. codex "different same-named skill":
+         RUNTIME_ERROR "Reconnecting... 1/5", error_effect "diagnostic". This is Codex's own notice that it retries;
+         the app passes it on as a diagnostic, as designed; the test counts any runtime error. The other Codex rows
+         passed, and the one Codex change on the branch (autobyteus-1016, tool exposure) is not involved.
+         No Codex log survived (temporary CODEX_HOME). Follow-up FU-878-07.
+  run 2  16:38-16:48  PASS, all 15 rows (claude, codex, grok, antigravity, autobyteus, Grok 1.x, Grok 2.x).
+
+== Runs on the tag
+run          workflow        attempt  result   end
+52795824888  Desktop         2        success  18:05:51
+52795824872  Android APK     1        success  17:00:45
+52795824829  Server Docker   1        success  17:03:25
+52795824785  iOS             2        FAILURE  17:56:39
+
+== Triage of the failures
+Job                       Attempt  What the run says                                              Class     Action
+Desktop, macOS Intel x64  1        cancelled; "The job was not acquired by Runner of type hosted  platform  failed jobs
+                                   even after multiple attempts"                                            rerun; passed
+iOS, build and test       1        the same message                                               platform  rerun
+iOS, build and test       2        unit tests 129 run, 1 skipped, 0 failed; UI tests 6 of 10      platform  not rerun (user)
+                                   failed in the simulator; "** TEST FAILED **", "Simulator
+                                   smoke failed: the UI tests are not run again."
+
+iOS attempt 2, the six failed UI tests:
+  AddedNodeUITests.testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes
+  AutoByteusMobileUITests.testFakeNodeOpensAndRestoresWithFakeMobileMarker
+  AutoByteusMobileUITests.testUnreachableNodeShowsNativeDiagnosticWhenSmokeEnvironmentIsPresent
+  DemoUITests.testAKeptShareIsUsedOnce             "Failed to terminate org.autobyteus..."
+  DemoUITests.testFirstScreen                      "Application 'org.autobyteus.mobile' does not have a process ID"
+  DemoUITests.testScanningTheDemoCodeOpensTheDemo  "Failed to get background assertion"
+Why platform: no file under autobyteus-ios, scripts/ios or .github differs between v1.5.22-beta.10, whose iOS run
+passed, and v1.5.22-beta.11; the errors are the simulator failing to start and stop the app.
+Archive and upload were skipped: there is no TestFlight build for this beta.
+The user, after being told: "if it's not updated I would say that we're done with the release".
+
+== Published (read back 18:08)
+30 assets, all "uploaded"; prerelease true.
+Update files latest*.yml at 18:05:47, after all six server package files (17:02:44 to 17:03:20).
+Server image: :1.5.22-beta.11 and :beta are both sha256:bb4fd4d57eb0...; :latest unchanged (sha256:ac3a7793daab...,
+2026-12-27). Latest stable release still v1.5.21.
+Release notes written by hand above the changelog line: what to do, what is new, that this beta's Linux system comes
+from GitHub everywhere, and that there is no new iPhone or iPad build.

@@ -122,4 +122,36 @@ Recorded in "Final State".
 
 ## Final State
 
-Added after the releases.
+State 2026-12-30 18:10 UTC. Both releases are out. Still open: the check of all 27 mirror files, then cleanup.
+
+**Merged.** `personal`: `5760ed3e30` (merge of the ticket); autobyteus-1016 landed after it (`00600a4839`). Secret gate
+pass on the outgoing commits.
+
+**Website `v1.0.56`** (merge `0e1b731`, record `c3ccc29` on `main`). Full browser layer on the tagged commit: 283 of
+283. Deploy run `52790248861` success; the host runs `web:v1.0.56`, healthy, previous image held. Live: pages,
+redirects and the signed listing as before, `/rest/download-mirror` answers `{"url":null}` here, and fresh `en-US` and
+`zh-CN` browsers make no mirror or download request. Evidence: the website ticket's `evidence/delivery/`.
+
+**App beta `v1.5.22-beta.11`** (release commit `67b12d0f18`), with autobyteus-1016. Pre-tag checks and runs: `DEL-03`.
+
+| Run | Result |
+| --- | --- |
+| Desktop `52795824888` | success, attempt 2 (the Intel Mac job got no hosted runner the first time) |
+| Android `52795824872` | success |
+| Server Docker `52795824829` | success |
+| iOS `52795824785` | failed, attempt 2: six UI tests in the simulator; no TestFlight build |
+
+So the beta is complete except iOS. Nothing under iOS differs from beta.10. The user accepts it: "if it's not updated I
+would say that we're done with the release". 30 assets; update files uploaded after the server packages; `:beta` matches
+the version's image; `:latest` and the latest stable release (`v1.5.21`) are unchanged.
+
+**Rollback.** Beta: fix forward with the next one. Website: the held image, by the website's `RELEASE.md`. Mirror:
+`RELEASE.md`, "Remove the mirror".
+
+**Not proven.**
+
+- Speed from a home connection in mainland China (ASM-001).
+- The mirror path inside the packaged app: betas are not on the mirror, so it runs first with a stable release.
+- A PC that sleeps during a download (DEC-007).
+- All 27 mirror files on the real server (AC-004), until the copy is complete.
+- FU-878-03, a real Windows PC (the beta can be used), is due before the next stable release.
