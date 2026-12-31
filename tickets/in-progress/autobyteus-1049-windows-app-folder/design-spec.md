@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-003
+- Current solution revision ID: SR-004
 - Approved requirements: SR-003, from the user's own words on 2026-12-31 (requirements, DEC-006)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
@@ -28,7 +28,7 @@ The app decides where the data goes: `windowsDistribution().directory(letter)` =
 | IT-2: no `UninstallString`, no old uninstaller | Remove the entry before section "install" | none |
 | IT-4: a section in `customHeader` runs first | Place of the entry section | none |
 | IT-5: the elevated run reads HKLM `InstallLocation` again | Writing `InstallLocation` steers it to `App` | none |
-| IT-3, IT-8: shortcuts are created anew when the new `$appExe` doesn't exist yet | Start menu and desktop open the new program without extra work | none |
+| IT-3, IT-8: shortcuts are kept only when `KeepShortcuts` is set and the new `$appExe` exists | Deleting `KeepShortcuts` makes them anew in every run until an update has finished | none |
 | IN-3 to IN-5: Windows holds the disk about 90 s | Nothing touches the disk or its folder | none |
 | Released layouts: data only ever at `X:\AutoByteus` | One test decides which copies are in danger | none |
 
@@ -50,7 +50,7 @@ The program gets its own folder `App`. Program and data then can't share a folde
 | Install folder | The folder the person chose, ending in or containing `AutoByteus`, e.g. `D:\AutoByteus` |
 | Program folder | `<install folder>\App`: the installer's `$INSTDIR`, and `InstallLocation` in the registry |
 | Data folder | The folder that holds `Linux` and `downloads`: the install folder, or `X:\AutoByteus` |
-| Old layout | A program folder that is exactly `X:\AutoByteus` (any letter, any case) |
+| Old layout | `InstallLocation` is exactly `X:\AutoByteus` (any letter, any case); or exactly `X:\AutoByteus\App` with no `UninstallString` in either uninstall key, which is an update that was interrupted. The old folder is `X:\AutoByteus` in both cases |
 
 These are used in the packaging doc. None is a product word, so `GLOSSARY.md` doesn't change.
 
@@ -137,19 +137,19 @@ Checks against real data: the published installers write and read `InstallLocati
 
 ### DS-001: a new install
 
-`Installer -> .onInit (customInit) -> folder page -> abtFolderCheck -> section "install" -> InstallLocation`
+`Installer -> .onInit (customInit) -> install-mode page (skips itself, reads the folder from the registry again) -> folder page -> abtFolderCheck -> section "install" -> InstallLocation`
 
-`$INSTDIR` is set in two hooks:
+`$INSTDIR` is set in two hooks. "Drop `\App`" is one macro: a final `\App` goes when the rest contains `AutoByteus`.
 
 | Run | Hook | `$INSTDIR` |
 | --- | --- | --- |
-| By hand | `customInit` | When it ends in `\App` and the rest contains `AutoByteus`: drop `\App`, so the page shows the install folder |
-| By hand | `abtFolderCheck`, after the write test passed | `$abtTarget\App` (`$abtTarget` is today's tested folder: the choice plus `\AutoByteus` when missing). A refused folder leaves `$INSTDIR` as chosen |
-| Silent, not an update | `customInit` | Drop `\App` as above, add `\AutoByteus` when missing, add `\App` |
-| Update, per user | `customInit` | Old layout: add `\App`. Otherwise unchanged |
+| By hand | `abtFolderCheck`, after the write test passed | `$abtTarget\App`. `$abtTarget` is the choice, `\App` dropped, plus `\AutoByteus` when missing. A refused folder leaves `$INSTDIR` as chosen |
+| Silent, not an update | `customInit` | Drop `\App`, add `\AutoByteus` when missing, add `\App` |
+| Update, per user | `customInit` | Old layout: `<old folder>\App`, also when the registry already names `App`. Otherwise unchanged |
 | Update, all users | - | The template reads it from HKLM after elevation (IT-5); the section of DS-003 has written it |
 
 - `customPageAfterChangeDir` keeps its test and clean-up. Only the assignment and the message change: `… for example D:\Program Files or D:\Apps.`
+- For a copy that is already in `App`, the page shows `…\App`, the folder Windows has registered. The result is the same folder again, never `App\App`. `customInstallMode` stays as it is.
 - `instFilesPre` finds `AutoByteus` in the path and changes nothing.
 
 ### DS-002: where the data goes
@@ -172,13 +172,13 @@ Checks against real data: the published installers write and read `InstallLocati
 The **entry section** is hidden, defined in `customHeader` for the installer only, and runs before section "install" (IT-4).
 
 1. An all-users copy (`$hasPerMachineInstallation == "1"`) in a run without administrator rights does nothing here; its elevated run does everything. An all-users run handles HKLM, then HKCU, because the template would run both old uninstallers. Every other run handles HKCU.
-2. Read `InstallLocation` of the hive. Unless it is the old layout, do nothing: the template goes on as today. Compare without the letter against `:\AutoByteus`, ignoring case and a final `\`.
-3. Old layout: delete `UninstallString` from both uninstall keys. When it is still there, show a message and quit with code 2: the old uninstaller must not run. Remember the folder.
-4. All users only: write `<old>\App` as HKLM `InstallLocation`, because the template reads the folder from there (IT-5). In that run, delete the HKCU copy's `InstallLocation`.
+2. Unless the hive has the old layout (Terminology), do nothing: the template goes on as today. One macro makes this test, for `customInit` too. It ignores case and a final `\`.
+3. Old layout: delete `UninstallString` and `QuietUninstallString` from both uninstall keys, and `KeepShortcuts` from the app's own key. When an `UninstallString` is still there, show a message and quit with code 2: the old uninstaller must not run. Remember the old folder.
+4. All users only: write `<old folder>\App` as HKLM `InstallLocation`, because the template reads the folder from there (IT-5). In that run, delete the HKCU copy's `InstallLocation`.
 
-The template then finds no `UninstallString`, runs no uninstaller (IT-2) and installs into `App` like a first install. The start-menu and desktop shortcuts are made anew.
+The template then finds no `UninstallString`, runs no uninstaller (IT-2) and installs into `App` like a first install. Without `KeepShortcuts` it makes the start-menu and desktop shortcuts anew, also when an interrupted run has already left `App\AutoByteus.exe`. It writes both values back after the files.
 
-**Old program files:** at the end, `customInstall` deletes them from the remembered folder, by name and without checking the result: `AutoByteus.exe`, `Uninstall AutoByteus.exe`, `uninstallerIcon.ico`, the runtime's files (`*.dll`, `*.pak`, `*.bin`, `*.dat`, `vk_swiftshader_icd.json`, `LICENSE*`), and the folders `resources` and `locales`. What stays is only wasted space. Nothing else is deleted, so `Linux`, `downloads` and a person's own files are never named.
+**Old program files:** at the end, `customInstall` deletes them from the remembered folder, by name and without checking the result: `AutoByteus.exe`, `Uninstall AutoByteus.exe`, `uninstallerIcon.ico`, the runtime's other files by their exact names, as in the packaged app folder, and the folders `resources` and `locales`. What stays is only wasted space. Nothing else is deleted, so `Linux`, `downloads` and a person's own files are never named.
 
 ```text
 D:\AutoByteus\
@@ -187,15 +187,15 @@ D:\AutoByteus\
   Linux\ext4.vhdx                 not touched
 ```
 
-**If it stops halfway:** the old program is still complete until the new one is installed, and still opens. The data isn't involved. Running the update or the installer again finishes it.
+**If it stops halfway:** the old program is still complete until the new one is installed, and still opens. The data isn't involved. The next run still recognises the old layout, also when all users' `InstallLocation` already names `App`, and finishes: new program, new shortcuts, old files deleted. For an all-users copy that next run is the old app's update; an installer run by hand shows the text of DS-004.
 
 Message for step 3: `AutoByteus can't be updated in this folder. Nothing was changed. Restart your PC, then run this installer again.`
 
 ### DS-004: an all-users copy, installer run by hand
 
-In `customInit`, where today's refusal is. When HKLM's `InstallLocation` is the old layout, only the text differs, because today's advice would delete the data:
+In `customInit`, where today's refusal is. When HKLM or HKCU has the old layout, only the text differs, because today's advice could delete the data. HKCU counts too: Windows then lists two entries named AutoByteus, and removing the wrong one deletes it.
 
-`AutoByteus is installed for all users on this PC, in the same folder as your agents, chats and settings.` / `Don't uninstall it: that would delete them too. Open AutoByteus and install the update from there.`
+`AutoByteus is already installed for all users on this PC.` / `Don't uninstall it: that could delete your agents, chats and settings. Open AutoByteus and install the update from there.`
 
 Every other all-users copy keeps today's message, which is safe there. A silent run without `--updated` still quits with code 2.
 
@@ -214,7 +214,7 @@ Every other all-users copy keeps today's message, which is safe there. A silent 
 `Shared folders -> WindowsIpc -> WindowsSharedFolders.pick / record -> WslHost.distribution -> refusal -> result`
 
 - `refusal(value, folders, places, dataFolder)` returns `OURS` when the picked folder is the data folder, inside it, or contains it. The fixed pattern goes.
-- `pick` and `record` read `distribution()?.folder`. When reading fails, they fail; they never go on without it.
+- `pick` and `record` read `distribution()?.folder`. When reading fails, they fail; they never go on without it. `record` reads it only when a folder is added: taking a folder away must always work.
 - `read()`, used at every start, passes `null`: a start doesn't depend on it, and nothing can get into the list without the check.
 
 ## Ownership Map
@@ -384,7 +384,7 @@ The app part must not be released without the installer part.
 
 | Walk | Result | What Failed And What Changed |
 | --- | --- | --- |
-| UC-001, UC-004 by hand | Fixed | A reinstall would have shown and used `App\App`: `customInit` drops `\App` for the page |
+| UC-001, UC-004 by hand | Fixed (F-001) | A reinstall over a copy in `App` would have used `App\App`: the install-mode page reads the registry after `customInit`. `abtFolderCheck` drops `\App`, after the last place where the template sets the folder |
 | UC-002, UC-011 | Pass | A program outside `App` keeps today's order and folder |
 | UC-003 per user, unattended | Pass | `customInit` sets `App`; the entry section keeps the old uninstaller from running; the start-menu link opens the new program |
 | UC-005 from the app | Pass | Only the elevated run acts |
@@ -394,7 +394,7 @@ The app part must not be released without the installer part.
 | UC-008 | Pass | No old layout, nothing runs |
 | UC-010 | Pass | `D:\Apps` around the data is refused |
 | UC-012, a program file is busy | Pass | The new program goes into another folder, so a busy old file can't stop it; that file stays |
-| UC-012 interrupted | Fixed | The old program files are deleted after the install, not before: until then the old app still opens |
+| UC-012 interrupted before, during and after the copy; per user, all users; second run as update and by hand | Fixed (F-002) | `App\AutoByteus.exe` could exist, so old shortcuts were kept; and all users' `InstallLocation` no longer looked like the old layout. `KeepShortcuts` is deleted, and the test knows the unfinished state |
 | UC-013 | Pass | `installFolder` is `null` |
 | Dependencies, inventory | Pass | - |
 
@@ -403,6 +403,7 @@ The app part must not be released without the installer part.
 - Reproduction to start from: `evidence/control/control.ps1` with `control.yml`. With this change's installer the data must survive. The checks of the acceptance criteria on Windows runners are API/E2E's.
 - 843's branch `codex/autobyteus-843-windows-leftovers` (commit 2a8aa1c0d7) has the sharing change with tests; take what fits. Its installer protection isn't used.
 - Compile the real installer and uninstaller before handing on; electron-builder can do that on macOS. A script that doesn't compile is found nowhere else before the runner.
+- After an unfinished first setup, the one-time restart entry names the old program (`windowsSetup.ts:147`). If an update comes in between, the app has to be opened by hand once. Accepted.
 - Compare with the literal `AutoByteus`, the app's folder name, for the old layout; `${APP_FILENAME}` is for the program's subfolder as today.
 - Installer spec, what it should hold: the section exists for the installer only and stands before "install"; `UninstallString` is deleted and checked there; `/r` only on `resources` and `locales`; no line that deletes, renames or removes names `Linux` or `downloads`, except the uninstaller's `RMDir` without `/r`; `App` and `Linux` equal the app's words; ASCII.
 - Text for the release notes (for the delivery engineer): "Windows: if AutoByteus is installed in a folder such as `D:\AutoByteus`, update to this version before you uninstall. In earlier versions, uninstalling or updating could delete your agents, chats and settings from that folder. From this version on, the app is in its own `App` folder and your data stays."

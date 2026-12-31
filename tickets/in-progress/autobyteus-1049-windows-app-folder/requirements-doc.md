@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-003
+- Current solution revision ID: SR-004
 - Package identifier: autobyteus-1049-windows-app-folder
 - Request / ticket: autobyteus-1049 (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run id `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
@@ -105,7 +105,7 @@ None.
 | REQ-003 | The setup proposes the drive the program was installed on when it has enough space. A drive the person chose, or one that holds an unfinished download, goes first. Otherwise the first drive that fits, as today. | UC-002, UC-011 | High | Same words of the user | - | User; DEC-002 |
 | REQ-004 | An update, or an installer run by hand, never deletes, moves or opens `Linux` or `downloads`, also when the installed copy is an earlier version in `X:\AutoByteus`, also while the Linux runs or Windows still holds its disk. For such a copy the installer works as for a new user: the program is installed into `X:\AutoByteus\App`, and nothing is moved. Its old program files are deleted afterwards as far as possible. | UC-003, UC-004, UC-005, UC-012 | Critical | The error itself; the old uninstaller runs during an update | Reproduced on Windows (IN-1 to IN-3) | Task 2, 3 |
 | REQ-005 | An uninstall with Keep, a silent uninstall and the uninstall inside an update leave `Linux` and `downloads` as they are. A later install finds and uses them. | UC-006 | Critical | "when I uninstall … maybe we don't just remove the downloads" | Follows from REQ-001 and REQ-004 | Task 2; user |
-| REQ-006 | When a copy for all users is in `X:\AutoByteus`, an installer run by hand says to update from the app and not to uninstall, and changes nothing. | UC-005 | High | Following today's advice deletes the data | - | DEC-005 |
+| REQ-006 | When a copy for all users exists and it, or a per-user copy, is in `X:\AutoByteus`, an installer run by hand says to update from the app and not to uninstall, and changes nothing. | UC-005 | High | Following today's advice deletes the data | - | DEC-005 |
 | REQ-007 | The uninstaller's question works for data in any folder the app chose, names that folder, and keeps the data by default. Yes removes the Linux and its empty folders, never other files. | UC-007 | High | Data is no longer only in `X:\AutoByteus` | - | Task 2 |
 | REQ-008 | A folder that is, contains or is inside the folder holding the data can't be shared with agents. | UC-010 | High | Agents could otherwise change the disk file of their own Linux | - | Follows from REQ-002 |
 | REQ-009 | No text of the installer or the app suggests installing into `X:\AutoByteus`. | UC-001 | Medium | - | - | Task 4 |
@@ -123,18 +123,18 @@ None.
 | AC-001 | REQ-004 | UC-003 | Old copy and data in `D:\AutoByteus`; Windows has released the disk; updated as the app does it (`--updated /S --force-run`) | Program in `D:\AutoByteus\App`; marker, disk and `downloads` file unchanged; `AutoByteus.exe` and `resources` gone from `D:\AutoByteus` itself; the app opens | - | Windows runner. This is the case that lost data |
 | AC-002 | REQ-004 | UC-003 | Same in `C:\AutoByteus` | Same | - | Windows runner |
 | AC-003 | REQ-004 | UC-003 | Same as AC-001 with the Linux running, and once more right after it stopped | Same, without a window that waits | - | Windows runner |
-| AC-004 | REQ-004, REQ-001 | UC-004 | Same copy; the new installer is run without `--updated` | Same; the pages show `D:\AutoByteus` | - | Windows runner, one run through the pages |
+| AC-004 | REQ-004, REQ-001 | UC-004 | Same copy; the new installer is run by hand; then once more over the result | Same; the program is in `D:\AutoByteus\App` after both runs, never in `App\App` | - | Windows runner, both runs through the pages |
 | AC-005 | REQ-005 | UC-006 | After AC-001 and AC-002: uninstall with Keep, and silent | `App` gone; marker, disk and `downloads` file unchanged; the entry in Windows' list is gone; a new install starts with the same data | - | Windows runner |
 | AC-006 | REQ-001, REQ-005 | UC-001 | New installs into `D:\AutoByteus`, `D:\Program Files`, the proposed folder, and a folder with a space and Chinese characters | Program in `<folder>\AutoByteus\App` (`D:\AutoByteus\App` for the first) | A folder without rights: message, back to the page, nothing left | Windows runner |
 | AC-007 | REQ-002, REQ-003 | UC-002, UC-011 | First setup after AC-006 | Data in `<folder>\AutoByteus\Linux` and it starts, also with the space and Chinese characters | Program's drive too small: the next drive that fits, in `X:\AutoByteus` | Unit tests; one real import per kind of path on a runner |
 | AC-008 | REQ-003 | UC-011 | A drive holds an unfinished download, or was chosen before the restart | That drive goes first | - | Unit tests |
-| AC-009 | REQ-004 | UC-005 | Old all-users copy with data in `D:\AutoByteus`, updated as the app does it | As AC-001 | Permission refused: nothing changed | Windows runner |
+| AC-009 | REQ-004 | UC-005 | Old all-users copy with data in `D:\AutoByteus`, updated as the app does it | As AC-001 | Permission refused: nothing changed | Windows runner. Its account is an administrator, so the step where the installer asks Windows for permission needs an account without those rights; when that can't be done there, API/E2E asks for an evidence decision |
 | AC-010 | REQ-006 | UC-005 | Same copy, installer run by hand | The new message; nothing changed | Any other all-users copy: today's message | Windows runner |
 | AC-011 | REQ-007 | UC-007 | Data in a chosen folder; uninstall, answer Yes | Linux gone, empty folders gone, a person's own file in the folder still there | - | Windows runner |
 | AC-012 | REQ-008 | UC-010 | Data in `D:\Apps\AutoByteus` | Sharing `D:\Apps`, `D:\Apps\AutoByteus` and `…\Linux` is refused; `D:\Work` is accepted | - | Unit tests |
 | AC-013 | REQ-009, REQ-010 | UC-001, UC-002 | Read the texts | No suggestion of `X:\AutoByteus`; the folder is shown in both languages | - | Unit tests; screenshots |
 | AC-014 | REQ-011 | UC-012 | A program file of the old copy is held open during the update | Update succeeds, data intact; that file may stay | - | Windows runner |
-| AC-015 | REQ-011 | UC-012 | The installer is ended while it installs the new files; it is then run again | Before the second run the old program is still there; after it the update is complete, data intact | - | Windows runner |
+| AC-015 | REQ-011, REQ-013 | UC-012 | The installer is ended when `App\AutoByteus.exe` exists and the copy isn't finished; the update is then run again. Once per user, once for all users | Before the second run the old program is still there; after it the update is complete, the shortcuts point to `App\AutoByteus.exe`, the old program is gone, data intact | - | Windows runner |
 | AC-016 | - | UC-008 | Old copy in `D:\Program Files\AutoByteus`, data in `D:\AutoByteus`, updated | Same program folder, data intact | - | Windows runner |
 | AC-017 | REQ-013 | UC-003 | After AC-001 | Start menu and desktop shortcuts point to `App\AutoByteus.exe` | - | Windows runner reads the shortcut targets |
 | AC-018 | REQ-004 | UC-003 | The next update after AC-001 | Stays in `App`, data intact | - | Windows runner: run the new installer twice |

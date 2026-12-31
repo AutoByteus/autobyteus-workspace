@@ -13,8 +13,8 @@ The design puts the program into `App` inside the chosen folder and the data bes
 
 ## Read
 
-1. `requirements-doc.md`: approved (SR-003).
-2. `design-spec.md` (SR-003): DS-003 is the critical part.
+1. `requirements-doc.md`: approved; criteria AC-004, AC-009 and AC-015 sharpened after round 1.
+2. `design-spec.md` (SR-004): DS-001 and DS-003 changed after round 1; `solution-revision-record.md`, SR-004, says how each finding and note was handled.
 3. `investigation-notes.md`: what was reproduced and what was only read.
 
 ## Please look hardest at

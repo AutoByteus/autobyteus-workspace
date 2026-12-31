@@ -6,7 +6,8 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial baseline | N/A | N/A | Approved | REQ-001 to REQ-013 | Baseline approved within the direction |
 | SR-002 | Design | Design completed | N/A | N/A | Superseded | DS-001 to DS-006 | Medium / High; review stopped before a result |
-| SR-003 | Mixed | The user's feedback on SR-002 | N/A | Approved / Ready | Approved / Ready | REQ-004, REQ-006, REQ-011, REQ-013; DS-003, DS-004 | Simpler: nothing is moved; Medium / High, architecture review |
+| SR-003 | Mixed | The user's feedback on SR-002 | N/A | Approved / Ready | Approved / Ready | REQ-004, REQ-006, REQ-011, REQ-013; DS-003, DS-004 | Simpler: nothing is moved; Medium / High; review ARCH-REV-001 Fail |
+| SR-004 | Design | ARCH-REV-001 | F-001, F-002 | Needs Revision | Ready | DS-001, DS-003, DS-004, DS-006; AC-004, AC-009, AC-015 | Both findings fixed; Medium / High, architecture review |
 
 ## Revision Entries
 
@@ -39,3 +40,14 @@
 - Classification: `Medium`, `High` (the installer still decides whether an old uninstaller runs over the data)
 - Remaining gap: U-1
 - Next action: architecture review
+
+### SR-004 — Reinstall by hand, and finishing an interrupted update
+
+- Phase and classification: Design, `Design Impact`
+- Trigger: `design-review-report.md`, ARCH-REV-001, F-001 and F-002; both checked against the templates and accepted
+- F-001: `\App` is dropped in `abtFolderCheck` only, not also in `customInstallMode` as proposed. One place is enough for the right folder; the page then shows the registered `…\App` for a copy that is already there.
+- F-002: as proposed. `KeepShortcuts` is deleted, and the old-layout test also recognises an interrupted update.
+- The review's further notes: 1 (test both hives), 2 (`QuietUninstallString`), 3 (exact file names) and 5 (taking a folder away) are taken. 6 is accepted and noted. 7 is in AC-009. 4 is not taken: installing an old version again on purpose, over a kept data folder, isn't a supported scenario.
+- Intended behavior changed: `No`. Acceptance criteria are sharper; REQ-006's text now also covers a second, per-user copy.
+- Classification: unchanged, `Medium` / `High`
+- Next action: architecture review, round 2

@@ -7,7 +7,7 @@
 - Branch: `codex/autobyteus-1049-windows-app-folder`
 - Base and finalization target: `origin/personal`, base revision f942368f1d
 - Bootstrap result: done; the team that started this Task earlier the same day left nothing behind
-- Current solution revision ID: SR-003
+- Current solution revision ID: SR-004
 - Authorities read, 2026-12-31: `references/requirements-engineering.md`, `ticket-scope.md`, `reality-check.md`, `finding-the-cause.md`, `design-principles.md`, `handoff.md`
 - Investigation status: complete for design
 
@@ -49,6 +49,8 @@ So the loss needs the disk to be free: a PC that was just started, or a wait of 
 | IT-7 | `instFilesPre` adds `\AutoByteus` only when the path doesn't contain it; silent runs skip all pages | `assistedInstaller.nsh:33-38` |
 | IT-8 | `registryAddInstallInfo` writes `InstallLocation`, `UninstallString` and the rest from `$INSTDIR`. Shortcuts are created anew when the shortcuts flag is false. Installer warnings are errors (`-WX`) | `include/installer.nsh:101-180`, `NsisTarget.js:486` |
 | IT-9 | `electron-updater` 6.8.9 starts the installer with `--updated`, `/S`, `--force-run`. It passes `/D=` only when `installDirectory` is set; our code never sets it | `NsisUpdater.js` `doInstall`; no match in `electron/` |
+| IT-10 | The install-mode page runs after `customInit`. With our `customInstallMode` it calls `setInstallModePerUser`, which reads `$INSTDIR` from HKCU `InstallLocation` again, and skips itself | `multiUserUi.nsh:39-65`, `multiUser.nsh:21-28` |
+| IT-11 | Shortcuts are kept when it is an update, `KeepShortcuts` is `"true"` and `$appExe` exists; files are copied one by one, so `$appExe` can exist after an interruption | `installSection.nsh:40-50`, `include/extractAppPackage.nsh` |
 
 ## App Facts (read)
 
