@@ -40,6 +40,19 @@ It is a prototype. Open: `/bin/ps` by its full path shows everything; not every 
 
 The file system: on macOS a forbidden folder answers "Operation not permitted"; it is not invisible. On Linux `bwrap` gives an own process list and an own view of the files, and the usual `ps` works unchanged.
 
+## Third trial: the home folder closed, only what is needed opened (macOS)
+
+The user's idea: "make the sandbox only able to access those folders … everything stays inside the sandbox. But then the agent is still able to see the results". Tried in a shell with `profile-only-needed.sb`:
+
+- Closed: `/Users`, `/private/tmp`, `/Volumes`. Opened again: the sign-ins (`.claude`, `.claude.json`, `.codex`, `.grok`, `.gemini`, `Library/Keychains`), the runtimes' programs (`.local`, `.nvm`) and the instance's own folder. System programs stay readable.
+- Refused: Documents, projects, `.ssh`, `.autobyteus`, the other instance's folder. Nobody has to name them.
+- Claude (haiku), Codex (gpt-6-luna) and Grok ran one real turn each with their sign-ins and wrote a file into the own folder; it could be read from outside. Antigravity is signed in by its own status command; no turn.
+- `git`, `node` and `python3` work. `npm --version` failed: it wants files in the home folder that are closed. Each such tool needs its folder opened, or an own one.
+
+**Better than the first profile:** a folder nobody thought of is closed, not open. Its price is a list that must be complete, or a tool breaks. To solve: the runtimes' folders also hold the user's other chats and Claude's projects, and must be writable for them; an own home folder for each instance with only the sign-ins linked is one way, not tried (Antigravity's Keychain entry isn't found from another home).
+
+Trap: rules for `file-read-data` win over later ones for `file-read*`, so use the same word in both.
+
 ## The same on Linux: the parts work
 
 `linux.sh` in the AutoByteus image, with `bwrap` (already in the image) and an invented Claude sign-in: own process list, the other folder empty, sign-in file found, own web server reachable. It needs the right to make namespaces: refused in a container with Docker's default rights, fine with `--privileged`. So a Docker node with default rights needs another answer. Not tried: a real Linux desktop, the Windows app's WSL, a real sign-in, a whole instance.
@@ -62,4 +75,4 @@ No network, read-only mounts, no model call.
 
 ## Recommendation
 
-The light sandbox around the whole instance, one kind per system: `sandbox-exec` on macOS, `bwrap` on Linux and in the Windows app. It keeps "one call to start, nothing to set up". Better than locking only Claude Code's commands (way A in 1050), because it covers every runtime at once and a local web server works.
+A light sandbox around the whole instance, `sandbox-exec` on macOS, `bwrap` on Linux and in the Windows app, built the way of the third trial: closed by default, opened for the sign-ins, the programs and the own folder, with `ps` from the second trial. It covers every runtime at once and keeps "one call to start, nothing to set up".
