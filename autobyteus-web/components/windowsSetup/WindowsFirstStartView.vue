@@ -62,7 +62,7 @@
       <!-- The drive: changeable until step 2 starts -->
       <template v-else-if="drive && !blocked">
         <p v-if="!choosing" class="mt-8 flex flex-wrap items-baseline gap-x-2 text-xs text-slate-500" data-testid="windows-drive-line">
-          <span>{{ driveLocked ? t('windowsFirstStart.sizeLocked', { gb: 10, drive }) : t('windowsFirstStart.size', { gb: 10, drive }) }}</span>
+          <span class="min-w-0 break-words">{{ driveLocked ? t('windowsFirstStart.sizeLocked', { gb: 10, folder }) : t('windowsFirstStart.size', { gb: 10, folder }) }}</span>
           <button
             v-if="!driveLocked && drives.length > 1"
             type="button"
@@ -92,6 +92,7 @@
               >
               <span class="min-w-0 flex-1" :class="d.fits ? 'text-slate-900' : 'text-slate-400'">
                 {{ d.letter }}
+                <span class="block break-all text-xs text-slate-500">{{ d.folder }}</span>
                 <span v-if="!d.fits" class="block text-xs text-slate-500">{{ t(d.reason === 'NOT_ENOUGH_SPACE' ? 'windowsFirstStart.drive.small' : 'windowsFirstStart.drive.windows') }}</span>
               </span>
               <span class="flex-shrink-0 tabular-nums text-slate-500">{{ t('windowsFirstStart.drive.free', { gb: Math.floor(d.freeBytes / 1e9) }) }}</span>
@@ -125,6 +126,7 @@ const resumed = computed(() => props.state.resumed)
 const ready = computed(() => props.state.step === 'ready')
 const drives = computed(() => props.state.drives)
 const drive = computed(() => props.state.drive)
+const folder = computed(() => drives.value.find(d => d.letter === drive.value)?.folder ?? '')
 const driveLocked = computed(() => props.state.step !== 'wsl' || props.state.status !== 'needsUser')
 const blocked = computed(() => props.state.step === 'check' && failure.value?.code !== 'NO_DRIVE_FITS' ? failure.value?.code : null)
 const labels = { wsl: 'linux', download: 'download', setUp: 'setup', start: 'start' }

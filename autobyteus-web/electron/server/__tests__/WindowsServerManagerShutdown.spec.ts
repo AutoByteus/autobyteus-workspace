@@ -267,11 +267,13 @@ it('reads the requested setting only from wsl2', () => {
 
 it('re-reads config age against the VM, even after an external restart and a later edit', async () => {
   const { host, manager } = fixture()
-  host.distribution.mockResolvedValue({ drive: 'D', diskBytes: 123 })
+  host.distribution.mockResolvedValue({ drive: 'D', folder: 'D:\\AutoByteus', diskBytes: 123 })
   settings.readFile.mockResolvedValue('[wsl2]\nnetworkingMode=mirrored')
   settings.stat.mockResolvedValue({ mtimeMs: 200 })
   host.vmStartedAt.mockResolvedValueOnce(100).mockResolvedValue(300)
-  expect(await manager.info()).toMatchObject({ wslNetworkingRequested: 'mirrored', wslConfigNewerThanVm: true })
+  const first = await manager.info()
+  expect(first).toMatchObject({ drive: 'D', diskBytes: 123, wslNetworkingRequested: 'mirrored', wslConfigNewerThanVm: true })
+  expect(first).not.toHaveProperty('folder')
   expect(await manager.info()).toMatchObject({ wslNetworkingRequested: 'mirrored', wslConfigNewerThanVm: false })
   settings.stat.mockResolvedValue({ mtimeMs: 400 })
   expect((await manager.info()).wslConfigNewerThanVm).toBe(true)

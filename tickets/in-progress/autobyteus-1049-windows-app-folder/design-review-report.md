@@ -2,25 +2,25 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-003, `Approved`)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-004, `Approved`)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-003)
+- Reviewed Design Spec: `design-spec.md` (SR-004)
 - Supplemental Task Artifacts Reviewed: `evidence/control/control.ps1`
-- Relevant Solution Revision IDs: SR-001, SR-003. SR-002 was withdrawn before a result.
+- Relevant Solution Revision IDs: SR-001, SR-003, SR-004. SR-002 was withdrawn before a result.
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
-- Trigger: the Solution Designer's request for SR-003
-- Prior Review Round Reviewed: none
-- Latest Authoritative Round: 1
-- Current-State Evidence Basis: worktree at 17accb9b1b (base f942368f1d, no newer commit on `origin/personal`); the templates of `app-builder-lib` 25.1.8 in `templates/nsis` (short paths below are relative to it). Read, not run: nothing was built or run on Windows in this review.
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
+- Trigger: SR-004, which answers F-001 and F-002
+- Prior Review Round Reviewed: 1 (ARCH-REV-001, `Fail`)
+- Latest Authoritative Round: 2
+- Current-State Evidence Basis: worktree at d47f67adc0 (base f942368f1d, no newer commit on `origin/personal`); the templates of `app-builder-lib` 25.1.8 in `templates/nsis` (short paths below are relative to it). Read, not run: nothing was built or run on Windows in this review.
 
 ## Result In Short
 
-**Fail, two `High` findings.** Both are small, local corrections.
+**Pass.** F-001 and F-002 are resolved. One `Low` finding is open (F-003): a stale reference in the documents.
 
-**The question you asked: can an old uninstaller still run over the data?** I found no way in the design. The template starts an old uninstaller in one place only (`uninstallOldVersion`), and returns when `UninstallString` is empty in both keys (`include/installUtil.nsh:142-157`). The entry section empties it in the right hive before that:
+**Can an old uninstaller still run over the data?** I found no way in the design. The template starts an old uninstaller in one place only (`uninstallOldVersion`), and returns when `UninstallString` is empty in both keys (`include/installUtil.nsh:142-157`). The entry section empties it in the right hive before that:
 
 | Copy and run | Hives the template asks | Entry section | Old uninstaller |
 | --- | --- | --- | --- |
@@ -30,8 +30,6 @@
 | All users; by hand | none, refused in `customInit` | not reached | Doesn't run |
 | Run again after an interruption, any step | as above | the value is already gone | Doesn't run |
 | The value can't be deleted | none | stops with code 2 | Doesn't run |
-
-What fails is around it: where a reinstall by hand puts the program (F-001), and what a second run leaves after an interruption (F-002).
 
 ## Routing Classification Review
 
@@ -51,19 +49,19 @@ What fails is around it: where a reinstall by hand puts the program (F-001), and
 - Every prospective blocking `Design Impact` finding is traceable: `Yes`
 - Remaining material ambiguity: none
 - Use cases missing from the design: none
-- Statements about existing code the design relies on: IT-1 to IT-9 are true. Two conclusions drawn from them are not: "`customInit` drops `\App` for the page" (F-001) and "shortcuts are created anew … Remaining uncertainty: none" (F-002).
+- Statements about existing code the design relies on: IT-1 to IT-11 are true.
 
 | UC ID | UC Status | Alignment | Trigger And Evidence | Spines / Path | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 | Changed | Pass | Pass | Pass | Confirmed | None |
 | UC-002, UC-011 | Changed / passing | Pass | Pass | Pass | Confirmed | None |
 | UC-003 | Changed | Pass | Pass | Pass | Confirmed | None |
-| UC-004 | Changed | Pass | Pass | Fail once the copy is in `App` | Needs Correction | F-001 |
-| UC-005 | Changed | Pass | Pass | Pass uninterrupted | Confirmed | F-002 for the interrupted case |
+| UC-004 | Changed | Pass | Pass | Pass | Confirmed | None |
+| UC-005 | Changed | Pass | Pass | Pass | Confirmed | None |
 | UC-006, UC-007 | Changed | Pass | Pass | Pass | Confirmed | None |
 | UC-008, UC-009, UC-013 | Passing | Pass | Pass | Pass | Confirmed | None |
 | UC-010 | Changed | Pass | Pass | Pass | Confirmed | None |
-| UC-012 | Changed | Pass | Pass | Fail | Needs Correction | F-002 |
+| UC-012 | Changed | Pass | Pass | Pass | Confirmed | None |
 
 ## Supplemental Artifact Coherence Verdict
 
@@ -98,9 +96,9 @@ What fails is around it: where a reinstall by hand puts the program (F-001), and
 
 | Spine ID | Scope | Readable | Narrative | Owner | Naming | One Owner Per Node, In Call Order | Off-Spine | Attached | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| DS-001 | Primary | Pass | Pass | Pass | Pass | Fail: the install-mode page, which sets `$INSTDIR` again, is missing between `.onInit` and the folder page | Pass | N/A | Fail (F-001) |
+| DS-001 | Primary | Pass | Pass | Pass | Pass | Pass: the install-mode page is now on the spine | Pass | N/A | Pass |
 | DS-002 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
-| DS-003 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass (its second run: Design Walk) |
+| DS-003 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-004 | Bounded Local | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 | DS-005 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-006 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
@@ -130,7 +128,7 @@ What fails is around it: where a reinstall by hand puts the program (F-001), and
 
 ## Dependency Graph Verdict
 
-Module graph: TypeScript's own import scan (`preProcessFile`) over `electron/` and `shared/`, tests excluded, at 17accb9b1b. One existing cycle, `electron/browser/{browser-session-profile,browser-tab-types,browser-view-factory}.ts`, outside this area and untouched. The design adds no edge.
+Module graph: TypeScript's own import scan (`preProcessFile`) over `electron/` and `shared/`, tests excluded, carried from ARCH-REV-001; the code didn't change. One existing cycle, `electron/browser/{browser-session-profile,browser-tab-types,browser-view-factory}.ts`, outside this area and untouched. The design adds no edge.
 
 The planned graph is explicit: `Pass`
 
@@ -209,19 +207,21 @@ Derived consumers listed with a decision for each: `Pass`. One meaning per domai
 
 ## Design Walk Verdict
 
-`Fail`
+`Pass`. Walked again for SR-004:
 
 | Walk | Result |
 | --- | --- |
-| New install; old copy by hand, silent, by update | Pass |
-| Installer by hand over a copy already in `App` | Fail (F-001) |
-| Update of an all-users copy; both kinds of copy | Pass |
-| Interrupted before the new files are copied, then run again | Pass, per user |
-| Interrupted while the new files are copied, then run again | Fail (F-002) |
-| Busy old file; permission refused | Pass |
+| By hand: new folder, old copy, copy in `App`, a folder typed as `…\App`, refused folder and back | Pass: `<install folder>\App` each time |
+| Silent; update per user; update for all users | Pass |
+| Per user, ended before, during and after the copy, then run again as update or by hand | Pass: still the old layout, new shortcuts, old files deleted |
+| All users, the same, run again as update | Pass: `…\App` without `UninstallString` counts as the old layout |
+| All users, the same, run by hand | Pass: "update from the app"; the old app still opens |
+| A finished copy in `X:\AutoByteus\App` | Pass: it has an `UninstallString`, so it isn't taken for an unfinished one |
+| All-users copy elsewhere, per-user copy in `X:\AutoByteus`; from the app and by hand | Pass |
+| Busy old file; permission refused; value can't be deleted | Pass |
 | Uninstall with Keep, Remove, silent | Pass |
 | First setup on the program's drive, another drive, a resumed one | Pass |
-| Sharing around, inside and beside the data folder | Pass |
+| Sharing: add and take away, around, inside and beside the data folder | Pass |
 
 ## Material Premise Validation
 
@@ -233,7 +233,7 @@ Derived consumers listed with a decision for each: `Pass`. One meaning per domai
 - Forward path: installer -> `.onInit` -> `customInit` -> install-mode page -> folder page -> `abtFolderCheck` -> section "install"
 - Precondition and consequence: `InstallLocation` = `D:\AutoByteus\App`; the program ends up in `D:\AutoByteus\App\App`
 - Reachability: `Reachable`
-- Response: F-001
+- Response: F-001, resolved
 
 ### MP-002 — the installer ends while it copies the new files, and the update is run again
 
@@ -243,7 +243,7 @@ Derived consumers listed with a decision for each: `Pass`. One meaning per domai
 - Forward path: old app -> updater -> installer -> entry section -> files copied into `App` -> ended -> old app opened again -> updater -> installer with `--updated`
 - Precondition and consequence: `App\AutoByteus.exe` is already there, `resources` isn't yet; the shortcuts are kept pointing to the old program
 - Reachability: `Reachable`
-- Response: F-002
+- Response: F-002, resolved; the added condition and the deleted value rest on this premise
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -251,68 +251,30 @@ None.
 
 ## Review Decision
 
-`Fail`
+`Pass`
 
 ## Findings
 
-### F-001 — A reinstall by hand puts the program into `App\App`
+F-001 and F-002 are resolved; see `ARCH-REV-002`.
 
-- Type: `Design Impact`
-- Severity and category: `High`, category 3 (Data-Flow Spines)
-- Protects: REQ-001, UC-004; the design's data contract ("`InstallLocation`: the program folder")
+### F-003 — The approved baseline still says SR-003
+
+- Type: `Design Impact`, documentation only
+- Severity and category: `Low`, category 1
+- Protects: REQ-006
 - Scope status: `Within Approved Scope`. Changes approved behavior: `No`
-- Premise: MP-001
-- **Problem:** DS-001 lets `customInit` drop `\App` so that the page shows the install folder. The drop doesn't last. Between `customInit` and the folder page, the install-mode page reads the folder from the registry again.
-- **Evidence:**
-  1. `customInit` runs at the end of `.onInit` (`installer.nsi:70-74`).
-  2. The install-mode page comes next (`assistedInstaller.nsh:18-26`). Our `customInstallMode` sets `$isForceCurrentInstall` to `"1"`, so the page runs `setInstallModePerUser` and skips itself (`multiUserUi.nsh:41-43,59-65`).
-  3. That macro sets `$INSTDIR` to HKCU's `InstallLocation` (`multiUser.nsh:26-28`): `D:\AutoByteus\App`.
-  4. The folder page shows `D:\AutoByteus\App`. `abtFolderCheck` finds `AutoByteus` in it and sets `$INSTDIR` = `D:\AutoByteus\App\App`.
-- **Consequence:** every further installer run by hand goes one `App` deeper. The page shows the wrong folder. Program and data also stop being apart by position: a first setup after that puts the data into `D:\AutoByteus\App\Linux`, inside the folder that the installer treats as the program's when the person chooses `D:\AutoByteus`. Silent runs show no pages and aren't affected.
-- **Required update:** drop `\App` after the last place where the template sets the folder, not in `customInit`:
-  - For the page: in `customInstallMode`, installer only, do what the template's branch does (`$hasPerMachineInstallation` "0", `$hasPerUserInstallation` "1", `setInstallModePerUser`), drop `\App`, then `Abort`. The template inserts this macro after its own elevated branch, and the same macro is already inserted twice in `.onInit`, so both work there.
-  - For the result: `abtFolderCheck` drops a final `\App` from `$abtTarget` before it adds `\App`, so a folder typed as `…\AutoByteus\App` is right too.
-  - The silent row stays in `customInit`; its by-hand row goes. `customInstallMode` leaves the "deliberately left alone" list, and the current assertion on its body changes with it.
-  - AC-018 or AC-006 gains one run through the pages over a copy that is in `App`.
-- **Walked:** new install, old copy, copy in `App`, folder typed with `App`, a refused folder and back: each gives `<install folder>\App`.
-- Why proportionate: two hooks that exist already, no new mechanism
-- Recommended recipient: `/solution_designer`
-
-### F-002 — After an interruption, running it again doesn't finish the update
-
-- Type: `Design Impact`
-- Severity and category: `High`, category 11 (Design Walk)
-- Protects: REQ-011, REQ-013, AC-015, UC-012 (with UC-003 and UC-005)
-- Scope status: `Within Approved Scope`. Changes approved behavior: `No`
-- Premise: MP-002
-- **Problem:** the design says "Running the update or the installer again finishes it", and that shortcuts are made anew because the new `$appExe` doesn't exist yet. After an interruption during the copy it does exist.
-- **Evidence:**
-  1. The new files are copied into `App` file by file (`include/extractAppPackage.nsh:108`), so `App\AutoByteus.exe` can be there before `resources` is.
-  2. On the second update `$keepShortcuts` becomes `"true"`: it is an update, the old version wrote `KeepShortcuts` = `"true"`, and `$appExe` exists (`installSection.nsh:41-50`, `include/installer.nsh:105`).
-  3. The shortcuts are then left as they are (`include/installer.nsh:173-192,202-212`). They point to `X:\AutoByteus\AutoByteus.exe`. The app is started through the start-menu shortcut (`installSection.nsh:71-75`, `common.nsh:131`).
-- **Consequence:**
-
-| Copy | After the second run |
-| --- | --- |
-| Per user | `InstallLocation` is still the old layout, so the old program is deleted. Start menu and desktop open nothing, and the app doesn't start after the update. |
-| All users, updated from the app | Step 4 already wrote `X:\AutoByteus\App`, so the section finds no old layout and remembers no folder. The whole old program stays, and the shortcuts open **it**. It offers the same update again, and again. |
-| All users, by hand | `customInit` finds no old layout either and shows today's message, "first uninstall it in Settings > Apps". That entry has no `UninstallString` any more, so it can't be uninstalled there. |
-
-- **Required update:**
-  1. Step 3 also deletes `KeepShortcuts` in the same hive. The template writes it again after the files, so every run until then makes the shortcuts anew.
-  2. The one macro also recognises an unfinished update: `InstallLocation` is exactly `X:\AutoByteus\App` and `UninstallString` is missing in both keys. The old folder is then `X:\AutoByteus`. The section remembers it for the deletion, and `customInit` shows the DS-004 text.
-  3. AC-015's check ends the installer when `App\AutoByteus.exe` exists and the copy isn't finished, runs it again with `--updated`, and reads the shortcut targets. Once per user, once for all users.
-- **Walked:** ended before the copy, during it, and before the registry is written; per user and all users; the second run as an update and by hand. Each ends with the new program, shortcuts to it, and the old files deleted. By hand, an all-users copy gets "update from the app", and the old app still opens. What remains is the second or so between the template writing `KeepShortcuts` and making the shortcuts; that needs no machinery.
-- Why proportionate: one more deleted value and one more condition in an existing macro
-- Recommended recipient: `/solution_designer`
+- **Problem:** SR-004 extended REQ-006 to a per-user copy in `X:\AutoByteus` beside an all-users copy. The requirements ("Exact approved requirements baseline", line 13) and the design (line 6) still name SR-003, and SR-004 says "Intended behavior changed: `No`". A reader of the baseline could take the old REQ-006.
+- Required update: name SR-004 as the baseline, approved within the direction, in those places
+- Why proportionate: a few words. Nothing that is built changes; REQ-006 and DS-004 already agree.
+- Recommended recipient: whoever next edits the documents; implementation doesn't wait for it
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 10 | - |
+| 1 | `Use Cases And Behavior Basis` | 9.5 | F-003 |
 | 2 | `Data Contract And Persisted Data` | 10 | - |
-| 3 | `Data-Flow Spines` | 7 | F-001 |
+| 3 | `Data-Flow Spines` | 10 | - (F-001 resolved) |
 | 4 | `Boundary Encapsulation` | 10 | - |
 | 5 | `Ownership Overlap And Reuse` | 10 | - |
 | 6 | `Dependency Graph` | 10 | - |
@@ -320,26 +282,22 @@ None.
 | 8 | `Shared Structures` | 10 | - |
 | 9 | `Owner-To-File Mapping` | 10 | - |
 | 10 | `Removal And Legacy` | 10 | - |
-| 11 | `Design Walk` | 7 | F-002 |
+| 11 | `Design Walk` | 10 | - (F-002 resolved) |
 
-Overall: 9.5. Lowest category: 7 (pass bar 9.5 in each).
+Categories 4 to 10 are carried from ARCH-REV-001. Overall: 10.0 (average 9.95). Lowest category: 9.5.
 
 ## Classification
 
-`Design Impact`
+N/A, the review passes.
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`
 
 ## Residual Risks
 
-None of these blocks. The first three are one-line improvements worth taking while the section is open; you decide.
-
-1. **"Every other all-users copy keeps today's message, which is safe there" isn't always true.** With an all-users copy elsewhere and a per-user copy in `X:\AutoByteus`, Settings lists two entries named AutoByteus. Whoever follows the message and removes the per-user one deletes the data. AC-010 approves today's message there, and it needs two copies, so it isn't a finding. If the test in `customInit` looks at both hives, the case is gone.
-2. **`QuietUninstallString` stays.** Neither Windows Settings nor the template uses it, but tools such as winget can. Deleting it together with `UninstallString` closes that way too.
-3. **`*.bin`, `*.dat`, `*.dll`, `*.pak` and `LICENSE*` can match a person's own file in `X:\AutoByteus`**, although the design says such files "are never named". Exact file names keep that promise.
-4. **An old version installed later.** After this change, data can also be in folders other than `X:\AutoByteus`. Uninstall with Keep, then install 1.5.22 into the same folder, and the next update runs its uninstaller over the data. It needs a deliberate step back to an old version. Testing for "doesn't end in `\App` and holds a `Linux` folder" instead of the fixed name would cover it.
-5. **`record()` for a removal** shouldn't need `distribution()`: taking away access must work when that read fails. Read it only in the branch that adds a folder.
-6. **The restart entry of an unfinished first setup** (`windowsSetup.ts:147`) holds the old program's path. If an update of an old copy comes before that restart, the app doesn't open by itself once afterwards.
-7. **AC-009 on GitHub's runners** runs as administrator, so the installer doesn't restart itself elevated. That path needs a run from an account without administrator rights, or must be named as not covered.
+1. **Only Windows can prove the installer.** This review read the templates. AC-001 to AC-005, AC-009 and AC-015 carry the proof, and AC-009's permission step needs an account without administrator rights.
+2. **Both kinds of copy on one PC:** after the update, the desktop and start-menu shortcuts of the per-user copy can point to deleted files. The all-users ones work.
+3. **An old version installed again on purpose** over a kept data folder isn't protected. The Solution Designer decided it isn't a supported scenario.
+4. **A power cut in the second or so** between the template writing `KeepShortcuts` and making the shortcuts can leave old shortcuts. The data isn't involved; no machinery for it.
+5. **Import into a path with Chinese characters** (U-1) is still open. Test it early.

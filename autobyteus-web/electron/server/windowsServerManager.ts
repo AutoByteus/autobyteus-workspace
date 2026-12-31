@@ -75,7 +75,7 @@ export class WindowsServerManager extends BaseServerManager {
     const wslNetworkingRequested = requestedNetworking(config)
     const wslConfigNewerThanVm = wslNetworkingRequested === 'mirrored'
       && (await stat(file)).mtimeMs > await this.services.host.vmStartedAt()
-    return { ...disk, version: this.version, wslNetworkingRequested, wslConfigNewerThanVm }
+    return { drive: disk.drive, diskBytes: disk.diskBytes, version: this.version, wslNetworkingRequested, wslConfigNewerThanVm }
   }
 
   protected async prepareStart(signal: AbortSignal) {

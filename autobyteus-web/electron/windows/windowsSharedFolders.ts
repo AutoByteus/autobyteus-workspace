@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, readdir, realpath, rename, rm, stat, writeFile } from 'node:fs/promises'
-import path, { win32 } from 'node:path'
+import path from 'node:path'
 import type { WindowsFolder, WindowsFolderChange, WindowsFolderRefusal, WindowsPick } from '../../shared/windows'
 import type { WslHost } from './wslHost'
 import { isDrivePath, linuxPathFor, linuxPathOf, same, sharedRoot, windowsPathOf, within } from './windowsPaths'
@@ -8,13 +8,15 @@ import { isDrivePath, linuxPathFor, linuxPathOf, same, sharedRoot, windowsPathOf
 export type WindowsPlaces = { profile: string; testRoot?: string | null; roaming: string; local: string }
 const credentials = /^(\.ssh|\.aws|\.docker|\.kube|\.gnupg|\.config|\.claude|\.codex|\.grok|\.netrc|\.autobyteus.*)$/i
 
-export function refusal(value: string, folders: WindowsFolder[], places: WindowsPlaces): WindowsFolderRefusal | null {
+/** `dataFolder` holds our distribution's disk. `null` only where it isn't looked up: reading a saved list. */
+export function refusal(value: string, folders: WindowsFolder[], places: WindowsPlaces,
+  dataFolder: string | null): WindowsFolderRefusal | null {
   if (/^[a-z]:\\?$/i.test(value)) return 'PROFILE_OR_ROOT'
   if (!isDrivePath(value)) return 'NOT_A_FOLDER'
   if (within(places.profile, value) || (places.testRoot && within(places.testRoot, value))) return 'PROFILE_OR_ROOT'
   if (/^c:\\(windows|program files[^\\]*|programdata)(\\|$)/i.test(value)) return 'SYSTEM_FOLDER'
-  if (/^[a-z]:\\autobyteus(\\|$)/i.test(value)) return 'OURS'
   const overlaps = (p: string) => within(value, p) || within(p, value)
+  if (dataFolder && overlaps(dataFolder)) return 'OURS'
   if (overlaps(places.roaming) || overlaps(places.local)) return 'APP_DATA'
   if (value.split('\\').some(part => credentials.test(part))) return 'CREDENTIALS'
   for (const p of [sharedRoot(places.testRoot ?? places.profile), ...folders.map(f => f.windowsPath)]) {
@@ -46,7 +48,8 @@ export class WindowsSharedFolders {
   private removed: WindowsFolder | null = null
   private writing = false
 
-  constructor(userData: string, private readonly places: WindowsPlaces, private readonly host: Pick<WslHost, 'asRoot'>,
+  constructor(userData: string, private readonly places: WindowsPlaces,
+    private readonly host: Pick<WslHost, 'asRoot' | 'distribution'>,
     private readonly log: (message: string) => void, private readonly inspectFolder = inspect,
     private readonly ensureRoot = ensureSharedRoot) {
     this.file = path.join(userData, 'windows-shared-folders.json')
@@ -61,7 +64,7 @@ export class WindowsSharedFolders {
       const valid: WindowsFolder[] = []
       for (const item of folders) {
         if (!isDrivePath(item?.windowsPath) || typeof item.writable !== 'boolean'
-          || refusal(item.windowsPath, valid, this.places)) throw new Error('Invalid Windows folder')
+          || refusal(item.windowsPath, valid, this.places, null)) throw new Error('Invalid Windows folder')
         valid.push({ windowsPath: item.windowsPath, writable: item.writable })
       }
       return valid
@@ -93,10 +96,14 @@ export class WindowsSharedFolders {
     return windows && await this.mapPickedFolder(windows) === linuxPath ? windows : null
   }
 
+  // Read when a folder is picked or added. A failure to read fails those: no grant is made without the check.
+  private async dataFolder() { return (await this.host.distribution())?.folder ?? null }
+
   async pick(windowsPath: string | null): Promise<WindowsPick> {
     this.picked = null
     if (!windowsPath) return { outcome: 'canceled' }
-    const code = refusal(windowsPath, await this.read().catch(() => []), this.places) ?? await this.inspectFolder(windowsPath)
+    const code = refusal(windowsPath, await this.read().catch(() => []), this.places, await this.dataFolder())
+      ?? await this.inspectFolder(windowsPath)
     if (code) return { outcome: 'refused', code, windowsPath }
     this.picked = windowsPath
     return { outcome: 'picked', windowsPath, linuxPath: linuxPathOf(windowsPath, this.sharedHome) }
@@ -148,7 +155,7 @@ export class WindowsSharedFolders {
       const prior = current.find(f => f.windowsPath === windowsPath)
       const folders = current.filter(f => f !== prior)
       if (!('remove' in change)) {
-        const problem = refusal(windowsPath, folders, this.places)
+        const problem = refusal(windowsPath, folders, this.places, await this.dataFolder())
         if (problem || typeof change.writable !== 'boolean') throw new Error(problem ?? 'Invalid access')
         folders.push({ windowsPath, writable: change.writable })
       }
