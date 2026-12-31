@@ -63,6 +63,7 @@ Rejected scenarios: none.
 | REQ-003 | Answers to several questions keep their numbers when he left some empty: as soon as one is answered, his message names each empty one as "No answer". | UC-002 | Must | Otherwise answer 2 could stand for question 3 | The words exist already | DEC-003 |
 | REQ-004 | A tap on a tool call card in the phone's chat opens that call's details over the chat, for every tool. Back returns to the chat where he was reading. | UC-003 | Must | "opening it shows what was asked", on the phone too; a card with an arrow must open | The details screen exists (autobyteus-590) | Task; DEC-004 |
 | REQ-005 | `request_user_action` has a fourth action, `try_website`, with one `url` (http or https). Its form shows the address and opens it as a link in the chat opens. He answers "Looks good" or "Ask for changes" with what to change, as for files. On the phone and the computer. The other three actions stay as they are. | UC-007 | Must | He should judge the thing itself, not pictures of it | Prototype not needed: same shape as `review_files` | User; DEC-007 |
+| REQ-008 | The tool tells agents: when the user should judge something with a user interface that is running, ask him to try it, not to review screenshots or files of it. | UC-007 | Must | The user, 2026-12-31: people understand files poorly, "but they are able to read the UI really well" | Measured with AC-009: a case where both screenshots and an address exist uses `try_website` | User |
 | REQ-006 | The finished call and his answer follow REQ-001 and REQ-002: the gray text and the opened card show the address; under "You" stands "Looks good" or what to change. `get_agent_status` and the work journal name the address. | UC-007 | Must | One behavior for all actions | `N/A` | REQ-001, REQ-002 |
 | REQ-007 | The agent is told to give an address that also opens on his phone. For an address that opens only on the agent's computer, the form says so everywhere else. | UC-008 | Must | He often reads on his phone | `N/A` | DEC-008 |
 
@@ -78,7 +79,7 @@ Rejected scenarios: none.
 | AC-006 | - | 004-006 | Existing tests of cards, form and Activity | Pass, changed only where they name the gray line, the gray question or a left-out empty answer | | Existing suites |
 | AC-007 | 005, 006 | 007 | An agent calls `try_website`; on the computer and on the phone | The address opens from the form; back in the chat the form is as he left it; "Looks good" reaches the agent; the call is a normal card with the address | "Ask for changes" with his words reaches the agent. Refused with a reason: no `url`, not a web address, a `url` with another action | Server test; browser, both |
 | AC-008 | 007 | 008 | `http://localhost:3000` on the phone, and in the app on the agent's own computer | The phone's form says that it opens only on that computer; the app on the computer opens it | | Component test; browser |
-| AC-009 | 005 | 007 | The live measurement of autobyteus-1016 with the changed tool text, plus cases that need a website tried, on Codex, Claude and Gemini | The new cases use `try_website`; the earlier wanted and unwanted cases stay within autobyteus-1016's limits | | Live, with the user's sign-ins |
+| AC-009 | 005 | 007 | The live measurement of autobyteus-1016 with the changed tool text, plus cases that need a website tried, on Codex, Claude and Gemini | The new cases use `try_website`, also the one where screenshots exist beside the address (REQ-008); the earlier wanted and unwanted cases stay within autobyteus-1016's limits | | Live, with the user's sign-ins |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -110,7 +111,7 @@ None.
 
 ## Traceability
 
-REQ-001: UC-001, AC-001, 005. REQ-002: UC-002, AC-002, 005. REQ-003: UC-002, AC-003. REQ-004: UC-003, AC-004. REQ-005: UC-007, AC-007, 009. REQ-006: UC-007, AC-007. REQ-007: UC-008, AC-008.
+REQ-001: UC-001, AC-001, 005. REQ-002: UC-002, AC-002, 005. REQ-003: UC-002, AC-003. REQ-004: UC-003, AC-004. REQ-005: UC-007, AC-007, 009. REQ-006: UC-007, AC-007. REQ-007: UC-008, AC-008. REQ-008: UC-007, AC-009.
 
 ## Readiness Check
 
