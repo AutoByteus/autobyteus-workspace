@@ -1,0 +1,82 @@
+API-07 2026-12-31 be91413edc macOS arm64 Node 22.23.1. avdmanager create avd -n ua1047 -k system-images;android-35;google_apis_playstore;arm64-v8a -d pixel_6. Private adb server -P 5049 only -s emulator-5634. emulator -avd ua1047 -port 5634 -cores 2 -memory 2048 -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect. show_ime_with_hard_keyboard 1. Chrome without account. Disposable mobile-shell-probe.mjs copy --hold --output-dir=<fresh> with this seed just inside if (hold), already paired nodes. Forward tcp:0 to localabstract:chrome_devtools_remote on this emulator; node keyboard.cjs <adb> <port> from repo root:
+    const {createAgentRun: made}=await alpha.gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success runId}}',
+      {i:{...stack.runConfig,agentDefinitionId:stack.ids.helper}});
+    await stack.agentSay(made.runId,'ASK_USER_STEPS:'+JSON.stringify([{action:'answer_questions',questions:[{text:'Heading?',recommended:'Spring market'}]}]));
+    evidence.runs.keyboard=made.runId;
+const fs = require('fs'), { execFileSync }=require('child_process');
+const { chromium }=require(process.cwd()+'/autobyteus-web/node_modules/playwright-core');
+const D=__dirname, {links, runs}=JSON.parse(fs.readFileSync(D+'/avd-out/hold.json'));
+const adb=(...args)=>execFileSync(process.argv[2],['-P','5049','-s','emulator-5634',...args],{encoding:'utf8'});
+const ime=()=>/mInputShown=true|isInputViewShown=true|mIsInputViewShown=true/.test(adb('shell','dumpsys','input_method'));
+(async()=>{
+ const b=await chromium.connectOverCDP('http://127.0.0.1:'+process.argv[3]);
+ const ctx=b.contexts()[0]; const p=ctx.pages()[0]||await ctx.newPage(); p.setDefaultTimeout(15000);
+ console.log('Engine',b.version());
+ const cdp=await ctx.newCDPSession(p);
+ const touch=async locator=>{
+   await locator.waitFor();
+   await locator.scrollIntoViewIfNeeded();
+   const {x,y,width,height}=await locator.boundingBox();
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x+width/2,y:y+height/2}]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ };
+
+ if(!p.url().includes('/mobile'))await p.goto(links.emulator,{waitUntil:'domcontentloaded'});
+ const tree=p.getByTestId('mobile-run-tree');
+ if(!await p.getByTestId('user-request-card').isVisible()){
+ if(!await tree.isVisible())await touch(p.getByTestId('mobile-pair-button'));
+ await tree.waitFor();
+ await touch(p.getByTestId('mobile-run-row-agent:'+runs.keyboard).getByTestId('mobile-run-open'));
+ }
+ const card=p.getByTestId('user-request-card');
+ const field=card.getByRole('textbox',{name:'Heading?'});
+ await card.locator('form:not([inert])').waitFor();
+ await touch(field); await p.waitForTimeout(1000);
+ const snap=await card.ariaSnapshot();
+ console.log(snap);
+ console.log('IME before',ime());
+ const clear=card.getByRole('button',{name:'Clear',exact:true});
+ const shot=name=>fs.writeFileSync(D+'/'+name+'.png',execFileSync(process.argv[2],['-P','5049','-s','emulator-5634','exec-out','screencap','-p'],{maxBuffer:1e7}));
+ shot('before');
+ await touch(clear);await p.waitForTimeout(900);
+ const after=await field.evaluate(el=>({focused:document.activeElement===el,empty:el.value===''}));
+ shot('cleared');
+ console.log('after',after,'IME after',ime());
+ adb('shell','input','text','Saturday');
+ await p.waitForTimeout(450);
+ shot('typed');
+ const text=await field.inputValue();
+ console.log('Without refocus',text);
+ if (!after.focused||!after.empty||text!=='Saturday'||!ime())throw Error('check failed');
+ await b.close();
+})().catch(err=>{console.error(err.name,err.message.replace(/https?:\/\/\S+/g,'[address]').slice(0,200));process.exit(1)});
+Engine 124.0.6367.219
+- region "Heading?":
+  - heading "Heading?" [level=3]
+  - textbox "Heading?": Spring market
+  - text: (recommended)
+  - button "Clear"
+  - button "Send"
+IME before true
+after { focused: true, empty: true } IME after true
+Without refocus Saturday
+Separate accessibility check: enabled Android Accessibility Suite TalkBack on the same disposable AVD. Reopened Chrome, focused Heading, obtained ariaSnapshot, touched Clear at screen x828 y1136 with adb shell input tap and captured screen, IME state and ariaSnapshot again. No audio or spoken-phrase assertion.
+     Bound services:{Service[label=TalkBack, feedbackType[FEEDBACK_SPOKEN, FEEDBACK_HAPTIC, FEEDBACK_AUDIBLE], capabilities=251, eventTypes=TYPE
+     Enabled services:{{com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService}}
+With TalkBack bound: - region "Heading?":
+  - heading "Heading?" [level=3]
+  - textbox "Heading?": Spring market
+  - text: (recommended)
+  - button "Clear"
+  - button "Send"
+Clear { x: 293.4285888671875, y: 307.5238037109375, width: 44, height: 44 } [ 2.625, 474.28570556640625, 786 ]
+  mInputShown=true
+  mCurrentFocus=Window{5f27618 u0 com.android.chrome/com.google.android.apps.chrome.Main}
+After touch with TalkBack bound: - region "Heading?":
+  - heading "Heading?" [level=3]
+  - textbox "Heading?"
+  - button "Use recommended"
+  - button "Send"
+  mInputShown=true
+Scoped emulator kill; own adb server stopped. AVD ua1047 deleted. Mobile stack SIGINT cleanup:
+{'frontendExited': True, 'serversLeft': 0, 'rootRemoved': True}

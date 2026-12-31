@@ -1,19 +1,21 @@
 import { z } from "zod";
-export declare const USER_ACTIONS: readonly ["answer_questions", "review_files", "other"];
+export declare const USER_ACTIONS: readonly ["answer_questions", "review", "other"];
 declare const question: z.ZodPipe<z.ZodObject<{
     text: z.ZodString;
     choices: z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodOptional<z.ZodArray<z.ZodString>>>;
+    recommended: z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodOptional<z.ZodString>>;
     multiple: z.ZodOptional<z.ZodBoolean>;
     optional: z.ZodOptional<z.ZodBoolean>;
 }, z.core.$strict>, z.ZodTransform<{
+    recommended?: string | undefined;
+    choices?: string[] | undefined;
     text: string;
     multiple?: boolean | undefined;
     optional?: boolean | undefined;
-} & {
-    choices?: string[];
 }, {
     text: string;
     choices?: string[] | undefined;
+    recommended?: string | undefined;
     multiple?: boolean | undefined;
     optional?: boolean | undefined;
 }>>;
@@ -22,26 +24,31 @@ declare const request: z.ZodDiscriminatedUnion<[z.ZodObject<{
     questions: z.ZodArray<z.ZodPipe<z.ZodObject<{
         text: z.ZodString;
         choices: z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodOptional<z.ZodArray<z.ZodString>>>;
+        recommended: z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodOptional<z.ZodString>>;
         multiple: z.ZodOptional<z.ZodBoolean>;
         optional: z.ZodOptional<z.ZodBoolean>;
     }, z.core.$strict>, z.ZodTransform<{
+        recommended?: string | undefined;
+        choices?: string[] | undefined;
         text: string;
         multiple?: boolean | undefined;
         optional?: boolean | undefined;
-    } & {
-        choices?: string[];
     }, {
         text: string;
         choices?: string[] | undefined;
+        recommended?: string | undefined;
         multiple?: boolean | undefined;
         optional?: boolean | undefined;
     }>>>;
 }, z.core.$strict>, z.ZodObject<{
-    action: z.ZodLiteral<"review_files">;
-    reference_files: z.ZodArray<z.ZodString>;
+    action: z.ZodLiteral<"review">;
+    description: z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodOptional<z.ZodString>>;
+    links: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    reference_files: z.ZodOptional<z.ZodArray<z.ZodString>>;
 }, z.core.$strict>, z.ZodObject<{
     action: z.ZodLiteral<"other">;
     action_name: z.ZodString;
+    description: z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodOptional<z.ZodString>>;
     computer_id: z.ZodOptional<z.ZodString>;
 }, z.core.$strict>], "action">;
 export type UserActionRequest = z.infer<typeof request>;

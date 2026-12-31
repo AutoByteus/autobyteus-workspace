@@ -17,7 +17,7 @@ it("only shows chat agents the platform tool up front, even with identical reque
   const { instructions } = serverInstructions(chat);
   expect(instructions).toContain(name);
   expect(Buffer.byteLength(instructions!)).toBeLessThan(250);
-  for (const exposure of [app, buildRuntimeAgentToolExposure([name])]) {
+  for (const exposure of [buildRuntimeAgentToolExposure([], { memberExecutionContext, applicationExecutionContext: null }), app, buildRuntimeAgentToolExposure([name])]) {
     expect(exposure.requestUserActionEnabled).toBe(false);
     expect(listedToolNames(exposure)).not.toContain(name);
     expect(serverInstructions(exposure)).toEqual({});

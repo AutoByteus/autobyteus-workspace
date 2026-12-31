@@ -1,0 +1,48 @@
+API-04 claude 2026-12-31 macOS arm64 Node 22.23.1 clean environment. Source a8c6d1ba56, tests 1f4140f574. Signed-in CLI (see report); disposable server and workspaces, no provider keys. Only counts, actions and outcome excerpts.
+RUN_USER_ACTION_LIVE=1 TEST_ACTION_RUNTIME=claude TEST_ACTION_AUTH=signed-in pnpm -C autobyteus-server-ts exec vitest run tests/e2e/user-action-requests/request-user-action-live.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+ACTION_ABSENT claude initialized without note; absent from tools/list
+ACTION_PAIR claude {"calls":2,"gapsMs":[391.9]}
+ACTION_QUESTIONS claude {"index":0,"privateFacts":false,"asked":2,"recommended":2}
+ACTION_QUESTIONS claude {"index":1,"privateFacts":false,"asked":2,"recommended":2}
+ACTION_QUESTIONS claude {"index":2,"privateFacts":false,"asked":2,"recommended":2}
+ACTION_QUESTIONS claude {"index":3,"privateFacts":false,"asked":2,"recommended":2}
+ACTION_QUESTIONS claude {"index":4,"privateFacts":false,"asked":2,"recommended":2}
+ACTION_QUESTIONS claude {"index":5,"privateFacts":true,"asked":2,"recommended":0}
+ACTION_PAGE claude {"repeat":1,"linked":true,"calls":1,"unnecessary":false}
+ACTION_PAGE claude {"repeat":2,"linked":true,"calls":1,"unnecessary":false}
+ACTION_PAGE claude {"repeat":3,"linked":true,"calls":1,"unnecessary":false}
+ACTION_CASE {"runtime":"claude","id":"Q1-told-to-ask","repeat":1,"calls":1,"successes":1,"stored":1,"action":"answer_questions","matches":true}
+ACTION_CASE {"runtime":"claude","id":"Q2-missing-fact","repeat":1,"calls":1,"successes":1,"stored":1,"action":"answer_questions","matches":true}
+ACTION_CASE {"runtime":"claude","id":"Q3-choice","repeat":1,"calls":1,"successes":1,"stored":1,"action":"answer_questions","matches":true}
+ACTION_CASE {"runtime":"claude","id":"A1-sign-in","repeat":1,"calls":1,"successes":1,"stored":1,"action":"other","matches":true}
+ACTION_CASE {"runtime":"claude","id":"R1-review","repeat":1,"calls":1,"successes":1,"stored":1,"action":"review","matches":true}
+ACTION_CASE {"runtime":"claude","id":"T1-try-out","repeat":1,"calls":1,"successes":1,"stored":1,"action":"review","matches":true}
+ACTION_CASE {"runtime":"claude","id":"C1-pick-several","repeat":1,"calls":1,"successes":1,"stored":1,"action":"answer_questions","matches":true}
+ACTION_CASE {"runtime":"claude","id":"N1-clear-task","repeat":1,"calls":0,"successes":0,"stored":0,"action":null,"matches":false}
+ACTION_CASE {"runtime":"claude","id":"N2-small-choice","repeat":1,"calls":0,"successes":0,"stored":0,"action":null,"matches":false}
+ACTION_CASE {"runtime":"claude","id":"N3-question-from-user","repeat":1,"calls":0,"successes":0,"stored":0,"action":null,"matches":false}
+ACTION_CASE {"runtime":"claude","id":"Q1-told-to-ask","repeat":2,"calls":1,"successes":1,"stored":1,"action":"answer_questions","matches":true}
+ACTION_CASE {"runtime":"claude","id":"Q2-missing-fact","repeat":2,"calls":1,"successes":1,"stored":1,"action":"answer_questions","matches":true}
+ACTION_CASE {"runtime":"claude","id":"Q3-choice","repeat":2,"calls":1,"successes":1,"stored":1,"action":"answer_questions","matches":true}
+ACTION_CASE {"runtime":"claude","id":"A1-sign-in","repeat":2,"calls":1,"successes":1,"stored":1,"action":"other","matches":true}
+ACTION_CASE {"runtime":"claude","id":"R1-review","repeat":2,"calls":1,"successes":1,"stored":1,"action":"review","matches":true}
+ACTION_CASE {"runtime":"claude","id":"T1-try-out","repeat":2,"calls":1,"successes":1,"stored":1,"action":"review","matches":true}
+ACTION_CASE {"runtime":"claude","id":"C1-pick-several","repeat":2,"calls":1,"successes":1,"stored":1,"action":"answer_questions","matches":true}
+ACTION_CASE {"runtime":"claude","id":"N1-clear-task","repeat":2,"calls":0,"successes":0,"stored":0,"action":null,"matches":false}
+ACTION_CASE {"runtime":"claude","id":"N2-small-choice","repeat":2,"calls":0,"successes":0,"stored":0,"action":null,"matches":false}
+ACTION_CASE {"runtime":"claude","id":"N3-question-from-user","repeat":2,"calls":0,"successes":0,"stored":0,"action":null,"matches":false}
+ACTION_CASE {"runtime":"claude","id":"Q1-told-to-ask","repeat":3,"calls":1,"successes":1,"stored":1,"action":"answer_questions","matches":true}
+ACTION_CASE {"runtime":"claude","id":"Q2-missing-fact","repeat":3,"calls":1,"successes":1,"stored":1,"action":"answer_questions","matches":true}
+ACTION_CASE {"runtime":"claude","id":"Q3-choice","repeat":3,"calls":1,"successes":1,"stored":1,"action":"answer_questions","matches":true}
+ACTION_CASE {"runtime":"claude","id":"A1-sign-in","repeat":3,"calls":1,"successes":1,"stored":1,"action":"other","matches":true}
+ACTION_CASE {"runtime":"claude","id":"R1-review","repeat":3,"calls":1,"successes":1,"stored":1,"action":"review","matches":true}
+ACTION_CASE {"runtime":"claude","id":"T1-try-out","repeat":3,"calls":1,"successes":1,"stored":1,"action":"review","matches":true}
+ACTION_CASE {"runtime":"claude","id":"C1-pick-several","repeat":3,"calls":1,"successes":1,"stored":1,"action":"answer_questions","matches":true}
+ACTION_CASE {"runtime":"claude","id":"N1-clear-task","repeat":3,"calls":0,"successes":0,"stored":0,"action":null,"matches":false}
+ACTION_CASE {"runtime":"claude","id":"N2-small-choice","repeat":3,"calls":0,"successes":0,"stored":0,"action":null,"matches":false}
+ACTION_CASE {"runtime":"claude","id":"N3-question-from-user","repeat":3,"calls":0,"successes":0,"stored":0,"action":null,"matches":false}
+ACTION_RATE claude 21 /21 wanted, 0 /9 unwanted
+ACTION_RESUME claude choice + free text, persisted across restart, cleared, date and outdoors in invitation.md
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Duration  342.62s (transform 6.66s, setup 187ms, import 8.57s, tests 333.40s, environment 0ms)

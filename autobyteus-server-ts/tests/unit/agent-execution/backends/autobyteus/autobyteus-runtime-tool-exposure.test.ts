@@ -56,7 +56,7 @@ describe("autobyteus runtime tool exposure", () => {
 
     expect(exposure.requestedToolNames).toEqual([
       "run_bash", "read_file", "edit_file", "write_file", "custom", "cmr_echo",
-      "get_handoff_rules", "send_message_to", "delegate_task", "request_user_action", "search_memory",
+      "get_handoff_rules", "send_message_to", "delegate_task", "search_memory",
     ]);
   });
 
@@ -74,7 +74,6 @@ describe("autobyteus runtime tool exposure", () => {
       "get_handoff_rules",
       "send_message_to",
       "delegate_task",
-      "request_user_action",
       "search_memory",
     ]);
   });
@@ -88,7 +87,6 @@ describe("autobyteus runtime tool exposure", () => {
       "write_file",
       "send_message_to",
       "delegate_task",
-      "request_user_action",
       "search_memory",
     ]);
   });

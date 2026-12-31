@@ -1,0 +1,84 @@
+API-08D 2026-12-31 be91413edc macOS arm64 Node 22.23.1 in the API-08 clone. node <temporary probe> under isolated environment:
+/* API-08 temporary Mac probe. Run under the report's isolated env in the fresh clone. */
+const {chromium}=require(process.cwd()+'/autobyteus-web/node_modules/playwright-core');
+const {execFileSync}=require('node:child_process');
+const fs=require('node:fs'),http=require('node:http'),path=require('node:path');
+const assert=require('node:assert/strict');
+const D=__dirname;
+const cli=(...args)=>JSON.parse(execFileSync('pnpm',['--silent','isolated-app',...args],{encoding:'utf8',timeout:150000})).result;
+(async()=>{
+ let b, inst, hits=0;
+ const root=fs.mkdtempSync(D+'/iso-');
+ const preview=http.createServer((req,res)=>{if(req.url==='/preview')hits++; res.writeHead(204);res.end()});
+ await new Promise(resolve=>preview.listen(0,'127.0.0.1',resolve));
+ try{
+ const link='http://127.0.0.1:'+preview.address().port+'/preview';
+ const ws=path.join(root,'work'), sd=path.join(root,'server-data');
+ fs.mkdirSync(ws);fs.mkdirSync(sd);
+ const file=path.join(ws,'preview.md');
+ fs.writeFileSync(file,'# Market\n\nOPEN-PREVIEW-1047');
+ fs.writeFileSync(path.join(sd,'.env'),'APP_ENV=test\nANTIGRAVITY_CLI_COMMAND='+process.cwd()+'/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs\nAGY_FAKE_CASE=linked_skills\n');
+ inst=cli('start','--from-worktree','--data-root',root);
+ assert.equal(root,inst.dataRoot);
+ console.log('Isolated instance, dedicated root, server and control',inst.instanceId,inst.serverPort,inst.controlPort);
+ b=await chromium.connectOverCDP(inst.controlEndpoint);
+ const p=b.contexts()[0].pages().find(p=>p.url().includes('/renderer/index.html'));
+ p.setDefaultTimeout(30000);
+ const menu=p.locator('[data-test="run-section-view-menu"]');
+ await menu.waitFor({timeout:80000});
+ const query=async(query,i)=>{
+ const r=await p.evaluate(async ({url,query,i})=>{
+ const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query,variables:{i}})});
+ return r.json();
+ },{url:inst.graphqlUrl,query,i});
+ assert(!r.errors,r.errors?.[0]?.message.slice(0,125));return r.data;
+ };
+ const agent=(await query('mutation($i:CreateAgentDefinitionInput!){createAgentDefinition(input:$i){id}}',{name:'Page inspector',role:'assistant',description:'Read the page.',instructions:'Check the page.',toolNames:['request_user_action']})).createAgentDefinition;
+ const run=(await query('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success runId message}}',{agentDefinitionId:agent.id,workspaceRootPath:ws,runtimeKind:'antigravity_cli',autoExecuteTools:true,llmModelIdentifier:'gemini-3.8-flash-low'})).createAgentRun;
+ assert(run.success,run.message); console.log('Agent run created');
+ const payload={agent_run_id:run.runId,message_id:crypto.randomUUID(),dedupe_key:'agent_run_input:probe:'+crypto.randomUUID(),context_file_paths:[],image_urls:[],
+ content:'ASK_USER_STEPS:'+JSON.stringify([{action:'review',links:[link],reference_files:[file],description:'Check the page before publication.'}])};
+ await p.evaluate(async ({url,payload})=>new Promise((resolve,reject)=>{
+ const socket=new WebSocket(url);
+ socket.onopen=()=>setTimeout(()=>socket.send(JSON.stringify({type:'SEND_MESSAGE',payload})),400);
+ socket.onmessage=({data})=>{if(data.includes('TURN_COMPLETED')){socket.close();resolve()}else if(data.includes('TURN_FAILED'))reject(Error('turn failed'))};
+ socket.onerror=()=>reject(Error('socket error'));
+ setTimeout(()=>reject(Error('turn timeout')),30000);
+ }),{url:inst.backendUrl.replace('http','ws')+'/ws/agent/'+run.runId,payload});
+ console.log('MCP request turn complete');
+ await p.reload({waitUntil:'domcontentloaded'});
+ await menu.waitFor();
+ if((await p.locator('[data-test="run-section-title"]').innerText()).trim()!=='Runs'){
+ await menu.click();await p.locator('[data-test="run-section-view-runs"]').click();
+ }
+ await p.locator('button[data-run-id="'+run.runId+'"]').click();
+ const form=p.getByTestId('user-request-card');
+ await form.locator('form:not([inert])').waitFor();
+ const address=form.getByRole('link',{name:'Open '+link});
+ assert.equal(await address.getAttribute('href'),link);
+ await p.screenshot({path:D+'/embedded.png'});
+ await address.click();
+ for(let i=0;i<50&&!hits;i++)await p.waitForTimeout(200);
+ console.log('GET to test-owned loopback /preview after click:',hits);
+ assert(hits>0);
+ await form.getByRole('button',{name:'Open preview.md'}).click();
+ await p.getByText('OPEN-PREVIEW-1047',{exact:false}).first().waitFor();
+ console.log('Read preview.md in desktop viewer');
+ await form.getByTestId('user-request-send').click();
+ await p.getByTestId('user-request-answer').getByText('Looks good').waitFor();
+ console.log('Form approved, Looks good under You');
+ }finally{
+ await b?.close().catch(()=>{});
+ if(inst){const stop=cli('stop',inst.instanceId); console.log('Stopped',stop.wasRunning,stop.forced);}
+ preview.close();
+ }
+})().catch(err=>{console.error(err.name,err.message?.slice(0,240));process.exit(1)});
+Isolated instance, dedicated root, server and control iso-52847-b680 52848 52847
+Agent run created
+MCP request turn complete
+GET to test-owned loopback /preview after click: 1
+Read preview.md in desktop viewer
+Form approved, Looks good under You
+Stopped true true
+/bin/bash: line 1: 17191 Terminated: 15          env -i PATH="$D/bin:$PATH" HOME="$D/home" TMPDIR="$D/tmp/" GOMAXPROCS=1 UV_THREADPOOL_SIZE=2 NODE_OPTIONS=--v8-pool-size=1 RAYON_NUM_THREADS=1 nice -n 15 "$@"
+pnpm --silent isolated-app list: zero remaining on this test home. Probe listener process terminated after stop (open connection).

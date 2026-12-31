@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { registerUserActionTools } from '../../../../../src/agent-tools/user-action/request-user-action-tool.js';
+import { testMemberExecutionContext } from '../../../../fixtures/current-team-run-fixtures.js';
 import { registerTools } from 'autobyteus-ts/tools/register-tools.js';
 import { defaultToolRegistry } from 'autobyteus-ts/tools/registry/tool-registry.js';
 import type { ToolDefinition } from 'autobyteus-ts/tools/registry/tool-definition.js';
@@ -23,6 +25,18 @@ describe('resolveAutoByteusAgentTools', () => {
 
   afterEach(() => {
     defaultToolRegistry.restore(registrySnapshot);
+  });
+
+  it('creates the registered request tool only for an enabled exposure', async () => {
+    registerUserActionTools();
+    const name = 'request_user_action';
+    const agentDefinition = new AgentDefinition({ name: 'Author', description: 'Writes.', instructions: 'Draft a note.', toolNames: [name] });
+    for (const chat of [false, true]) {
+      const runtimeToolExposure = await resolveRuntimeAgentToolExposure(agentDefinition, chat
+        ? { memberExecutionContext: testMemberExecutionContext({}), applicationExecutionContext: null } : null);
+      const result = resolveAutoByteusAgentTools({ agentDefinition, runtimeToolExposure, peerDiscovery: OFF_DISCOVERY, logger: { warn: vi.fn(), error: vi.fn() } });
+      expect(result.actualToolNames.includes(name)).toBe(chat);
+    }
   });
 
   it('skips a stale removed name without changing the configured names or blocking a retained tool', async () => {
