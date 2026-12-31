@@ -143,3 +143,9 @@
 - Trigger: the user: "make recommended as optional"; "if you're a solution designer, you normally can give the user recommended answers for technical questions or for solutions ... And for some questions, for example ... what is your phone number? What is your name?"
 - Changed: the words of `recommended` and of `answer_questions` in `tool-text.md`; REQ-014. The field was optional already
 - Status: requirements `Draft`; route unchanged (Product Team)
+
+## SR-022 (2026-12-31): recommending is the normal case
+
+- Trigger: the user: "the agent should try to give the user recommendations ... in any cases ... only it doesn't give you the recommendation when they don't know it"
+- Changed: the words of `recommended` in `tool-text.md`; REQ-014. Still an optional field
+- Status: requirements `Draft`; route unchanged (Product Team)

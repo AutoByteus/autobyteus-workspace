@@ -67,7 +67,7 @@ Each text starts with the action it belongs to, since an agent sees all argument
 | `questions` | For answer_questions: one to ten questions, in the order to answer them. |
 | `questions[].text` | One question in plain words, about one thing. |
 | `questions[].choices` | Two or more answers to choose from. Leave it out when the user should answer in their own words. |
-| `questions[].recommended` | The answer you recommend. Give it when you can judge the question, such as a decision or a solution you have looked into. Leave it out for what only the user knows, such as their name or phone number. With choices, it is one of them in the same words; put it first. |
+| `questions[].recommended` | The answer you recommend. Try to give one for every question, above all for a decision or a solution you have looked into. Leave it out only when you can't know the answer, such as the user's name or phone number. With choices, it is one of them in the same words; put it first. |
 | `questions[].multiple` | With choices: true when the user may pick more than one. |
 | `questions[].optional` | True when the user may skip this question. |
 | `links` | For review: web addresses to open, starting with http:// or https://. A localhost address opens only on the computer you run on, so give one that also opens on the user's phone when you have it. |
