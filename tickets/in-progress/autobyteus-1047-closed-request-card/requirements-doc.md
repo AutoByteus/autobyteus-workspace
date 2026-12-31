@@ -68,6 +68,8 @@ Rejected scenarios: none.
 | REQ-009 | `review` and `other` take an optional `description`: one or two sentences, at most 300 characters, on what to look at or how to do it. He reads it in the form, under its name, and in the opened card afterwards. `answer_questions` has none. | UC-007, UC-009 | Must | His screenshot of 2026-12-31: the explanation stood below the form, out of view; some agents write none | `N/A` | User; DEC-010 |
 | REQ-006 | The finished call and his answer follow REQ-001 and REQ-002: the gray text and the opened card show the address; under "You" stands "Looks good" or what to change. `get_agent_status` and the work journal name the address. | UC-007 | Must | One behavior for all actions | `N/A` | REQ-001, REQ-002 |
 | REQ-007 | The agent is told to give an address that also opens on his phone. For an address that opens only on the agent's computer, the form says so everywhere else. | UC-008 | Must | He often reads on his phone | `N/A` | DEC-008 |
+| REQ-010 | The tool's text and its arguments' texts say what the call does and when to use it, and name no product. Other tools keep the name where it means a thing the agent chooses or starts (the AutoByteus runtime, a test server). | UC-007 | Must | The user, 2026-12-31: "Why does it contain like our product brand name in it?" | A test: the text has no product name | DEC-011 |
+| REQ-011 | An agent has one open request at a time, as today. When a call replaces an open one, its result says that the earlier request was not answered and can be asked again after this answer. The replaced request is the plain card. Two calls at the same moment are a normal case. | UC-001 | Must | The user, 2026-12-31: "It's normal ... sometimes you issue multiple bash" | `N/A` | DEC-012 |
 
 ## Acceptance Criteria
 
@@ -83,6 +85,7 @@ Rejected scenarios: none.
 | AC-010 | 009 | 007, 009 | An agent calls `review` and `other` with a description; on the computer and on the phone | It stands in the form and in the opened card | Without one the form looks as before; too long, or with `answer_questions`: refused | Server test; component test; browser |
 | AC-008 | 007 | 008 | `http://localhost:3000` on the phone, and in the app on the agent's own computer | The phone's form says that it opens only on that computer; the app on the computer opens it | | Component test; browser |
 | AC-009 | 005 | 007 | The live measurement of autobyteus-1016 with the changed tool text, plus cases that need a website tried, on Codex, Claude and Gemini | The new cases use `review` with `links`, also the one where screenshots exist beside the address (REQ-008); the earlier wanted and unwanted cases stay within autobyteus-1016's limits | | Live, with the user's sign-ins |
+| AC-011 | 001 | 011 | An agent makes two requests in one turn; an agent asks again while the form is open | The earlier one is a plain card, the later one the only form; his answer closes the later one; the second call's result names the replacement | The first call's result has no such note | Server test; component test; browser |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -113,6 +116,8 @@ None.
 | DEC-010 | A description in the form? | Yes, optional, for `review` and `other`. autobyteus-1016 left everything else to the chat, to keep the form short; in use it is not where he looks. A question explains itself. 300 characters keep it to two sentences. The user, 2026-12-31: "yes let's do it". | User; limit: Solution Designer | Decided |
 | DEC-009 | What happens to calls of `review_files` made before? | Nothing special. A finished one is a normal card without its gray text; its arguments are in the opened card. One that is open during the update loses its form, and he can write in the chat. The tool is a day old; a second name for ever is not worth it. | Solution Designer | Decided |
 | DEC-008 | An address on `localhost` | Refusing it would block the common case that he sits at that computer. So: tell the agent, and say it on the form where it can't open. | Solution Designer | Decided |
+| DEC-011 | The product's name in the tool's text | Out. An agent needs to know what the call does; who shows it changes nothing for it, and the name reads oddly to the user, who sees the same text on the Tools page. "They are told that you wait" keeps the reason to call it. | User (his remark); wording: Solution Designer | Decided |
+| DEC-012 | Two requests before an answer: one form or two? | One. An answer is a message to the agent, which then goes on; with two forms it would be unclear what a typed message answers. The gap was that the agent did not learn of the replacement. "Ask for both in one call" is no way out: a review and questions are different actions. The user judges it in the sample chats of `handoffs/product-design-revision-2.md`. | Solution Designer; the user sees it in the design | Decided |
 
 ## Traceability
 

@@ -40,3 +40,10 @@
 - Trigger: the user asked whether `other` can have a description; on my proposal for both actions: "yes let's do it"
 - Added: UC-009, REQ-009, AC-010, DEC-010. It changes autobyteus-1016's rule that everything else stands in the chat
 - Status: requirements `Draft`; route unchanged (Product Team first)
+
+## SR-006 (2026-12-31): two requests in a row, and no product name in the tool's text
+
+- Triggers: the user asked whether an agent can call the tool twice in a row and whether the UI covers it; then, with a screenshot of the Tools page, why the text names our product
+- Added: REQ-010, REQ-011, AC-011, DEC-011, DEC-012; supplement `tool-text.md`
+- My review of design commit 26d3a3a0 in the running page, phone and computer: pass for what it shows. It had no sample of two requests in a row
+- Status: requirements `Draft`; route: Product Team (`handoffs/product-design-revision-2.md`)
