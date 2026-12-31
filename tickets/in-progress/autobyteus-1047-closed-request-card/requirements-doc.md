@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Draft` until the user confirms the UI design. Settled with him already (2026-12-31): the tool itself, that is REQ-005, REQ-008 to REQ-010, REQ-012, REQ-013 and `tool-text.md`
-- Current solution revision ID: `SR-025`
+- Current solution revision ID: `SR-026`
 - Package identifier: `autobyteus-1047-closed-request-card`
 - Request / ticket: autobyteus-1047, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`; follows autobyteus-1016
 - Requested by: `/project_task_manager`, with the user's words

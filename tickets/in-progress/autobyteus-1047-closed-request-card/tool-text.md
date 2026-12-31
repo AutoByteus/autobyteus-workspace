@@ -30,7 +30,7 @@ Only your latest request stays open: a new one replaces it.
 The call returns at once, and the answer is the user's next message, so end your turn after calling.
 Never ask for a password or a code.
 Examples:
-{"action": "answer_questions", "questions": [{"text": "When should the newsletter go out?", "choices": ["Sunday", "Friday"], "recommended": "Sunday"}, {"text": "Which phone number should stand in it?", "optional": true}]}
+{"action": "answer_questions", "questions": [{"text": "Last year few people read the newsletter on Friday. When should it go out?", "choices": ["Sunday", "Friday"], "recommended": "Sunday"}, {"text": "Which phone number should stand in it?", "optional": true}]}
 {"action": "review", "links": ["https://example.com/spring-market"], "description": "Open it on your phone too. Are the dates easy to find?"}
 {"action": "other", "action_name": "Sign in to LinkedIn", "description": "Use the company's account. I will then write the post."}
 ```
@@ -70,7 +70,7 @@ Each text starts with the action it belongs to, since an agent sees all argument
 | --- | --- |
 | `action` | What the task needs from the user: answer_questions (give questions), review (give links, reference_files or both) or other (give action_name). |
 | `questions` | For answer_questions: one to ten questions, in the order to answer them. |
-| `questions[].text` | One question in plain words, about one thing. |
+| `questions[].text` | The question itself, in plain words and about one thing, with what the user needs to know to answer it. |
 | `questions[].choices` | Two or more answers to choose from. Leave it out when the user should answer in their own words. |
 | `questions[].recommended` | The answer you recommend. Try to give one for every question, above all for a decision or a solution you have looked into. Base it on what you found out, on sound reasoning and common sense, and on best practices in the field. Leave it out only when just the user can know the answer. With choices, it is one of them in the same words; put it first. |
 | `questions[].multiple` | With choices: true when the user may pick more than one. |

@@ -167,3 +167,9 @@
 - Trigger: the user: "when you're giving recommendations follow common sense reasoning or industry practices"
 - Changed: the words of `recommended` in `tool-text.md`; REQ-014
 - Status: requirements `Draft`; route unchanged (Product Team)
+
+## SR-026 (2026-12-31): a question carries what he needs to know to answer it
+
+- Trigger: my proposal, after the user asked whether the text now works like a thoughtful person; the user: "maybe you're right ... the text is the question itself"
+- Changed: the words of `questions[].text` and the first example call in `tool-text.md`. No new field; the design does not change
+- Status: requirements `Draft`; route unchanged (Product Team)
