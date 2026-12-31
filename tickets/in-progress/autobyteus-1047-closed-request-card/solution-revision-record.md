@@ -137,3 +137,9 @@
 - Trigger: the user: "every question, whenever it's asking a question, it should give recommended answers"
 - Changed: REQ-014, AC-014, DEC-015, UC-011 and `tool-text.md`: agents are told to give one for every question, and leave it out only when they can't know an answer
 - Status: requirements `Draft`; route: Product Team (`handoffs/product-design-revision-3.md`, updated)
+
+## SR-021 (2026-12-31): when an agent recommends, and when not
+
+- Trigger: the user: "make recommended as optional"; "if you're a solution designer, you normally can give the user recommended answers for technical questions or for solutions ... And for some questions, for example ... what is your phone number? What is your name?"
+- Changed: the words of `recommended` and of `answer_questions` in `tool-text.md`; REQ-014. The field was optional already
+- Status: requirements `Draft`; route unchanged (Product Team)

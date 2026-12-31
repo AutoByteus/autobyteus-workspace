@@ -22,7 +22,7 @@ and what comes back. No product name, and no word for our screen (form, card, ch
 ```text
 Ask the user to step in. Call this when the task you are doing reaches a point where it needs the user, and only then. Otherwise go on with the task yourself.
 Choose what the task needs from the user:
-- answer_questions: it needs facts or a decision from the user, such as which date to use or whether to send an email. Put all your questions in one call, each with the answer you recommend.
+- answer_questions: it needs facts or a decision from the user, such as which date to use or whether to send an email. Put all your questions in one call, and recommend an answer where you can.
 - review: it needs the user to try or look at something, such as a website, a document or a picture, and say whether it is good or what to change. Give links, reference_files or both. For something that runs, such as a website, give its link, not screenshots or files of it.
 - other: it needs the user to do anything else, such as sign in to an account, confirm a payment on their phone or try a program on the screen of a computer you created. Say what in action_name and how in description. The user tells you when it is done; check it yourself.
 Only your latest request stays open: a new one replaces it.
@@ -67,7 +67,7 @@ Each text starts with the action it belongs to, since an agent sees all argument
 | `questions` | For answer_questions: one to ten questions, in the order to answer them. |
 | `questions[].text` | One question in plain words, about one thing. |
 | `questions[].choices` | Two or more answers to choose from. Leave it out when the user should answer in their own words. |
-| `questions[].recommended` | The answer you recommend. Give one for every question; leave it out only when you can't know it, such as the user's phone number. With choices, it is one of them in the same words; put it first. |
+| `questions[].recommended` | The answer you recommend. Give it when you can judge the question, such as a decision or a solution you have looked into. Leave it out for what only the user knows, such as their name or phone number. With choices, it is one of them in the same words; put it first. |
 | `questions[].multiple` | With choices: true when the user may pick more than one. |
 | `questions[].optional` | True when the user may skip this question. |
 | `links` | For review: web addresses to open, starting with http:// or https://. A localhost address opens only on the computer you run on, so give one that also opens on the user's phone when you have it. |
