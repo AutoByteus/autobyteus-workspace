@@ -1,8 +1,239 @@
 # API/E2E Execution Coverage Report
 
-autobyteus-927 part 1: the tools `start_evaluation_instance` and `stop_evaluation_instance`.
+autobyteus-927. The current round is **round 4, part 3, the page Agent Builder**. Rounds 1 to 3 (part 1, the evaluation
+instance tools) follow it under "Earlier rounds", as they stood.
 
 ## Round
+
+- Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`, section
+  "Round 4"
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-004`
+- Test progress log (when used): `api-e2e-test-progress.md`
+- Round and trigger: 4; `/code_reviewer`: source review of part 3 passes (CRR-006), ready for API/E2E
+- Prior round reviewed: 3 (`API-REV-003`, `Pass`, 96%). It concerns part 1; none of its cases is rerun.
+- Base merged since the prior round: `No`. `origin/personal` (`ccaac1c5e4`) is not merged into the branch yet; the code
+  reviewer reports one conflict, in `AgentEventMonitor.vue`, where both sides' lines stay.
+- Deviations from the investigation's plan, and why: R4-15 added (finding F-1). F-1 stops the development server, so
+  R4-05 and R4-06 ran a second time in a disposable clone with the one parameter renamed. Those runs are diagnostic and
+  are not sign-off.
+- Evidence folder (absolute path; the handoff message gives the commit that holds it):
+  `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/evidence/`
+  (round 4 files start with `R4-`)
+
+## Routing Classification
+
+- Task size (`Small`/`Medium`/`Large`): `Large`
+- Architectural risk (`Low`/`High`): `High`
+- Input route (`Reviewed`/`Direct Low-Risk`): `Reviewed`
+- Successful-output route (`Code Review`/`Delivery`): `Code Review`
+- Proportional test-code review decision: `Not Applicable` (the round fails; failure-origin review is requested)
+
+## Tested Builds And Environments
+
+| Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter (data, identity, locale, viewport) |
+| --- | --- | --- | --- | --- |
+| ENV-1 | `4d3e9e19fb` (source `311d46d559`), fresh clone outside `autobyteus_org` | macOS 25.6.0 arm64, Node 22.23.1 | server built from the clone; Nuxt development server; headless Google Chrome | `env -i` allowlist, own HOME, TMPDIR and data per run, loopback; scripted AGY agent and LM Studio stand-in |
+| ENV-2 | ENV-1 with one parameter of `chatDraftModelControls.ts` renamed in the clone (diagnostic, not committed) | same | same | same; live composer probes use this Mac's Claude sign-in (haiku), no API key |
+| ENV-3 | `4d3e9e19fb` unmodified | same | desktop app built from the clone, personal flavor, mac arm64, unsigned (version 1.5.22) | `isolated-app start`, own data folders, clean environment, this Mac's Claude sign-in (Claude Sonnet 5.6), no provider key; real `AutoByteus/autobyteus-agents` package from GitHub (`1a98f08`) |
+| ENV-4 | ENV-3's build | same | ENV-3 started inside `sandbox-exec` with `--no-sandbox` | the app and everything it starts cannot read or run Git, `gh`, Node, npm, npx, pnpm, yarn, Docker, ripgrep, Homebrew; `python3` and Claude Code run |
+| ENV-5 | released `1.5.23` (`/Applications/AutoByteus.app`, run with its own data folder) and ENV-3's build | same | both desktop apps on one test data folder | the user's running app and data are not used |
+
+## Cases
+
+`T` is the ticket folder. `<work>` in evidence files is the disposable folder of this round.
+
+| Case ID | Use Case And Criteria (UC / AC / Requirement IDs) | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R4-01 | build inputs | release build | fresh clone; `pnpm install --frozen-lockfile`; hygiene, licensing, Prisma, terminal runtime; `pnpm -C autobyteus-web build:electron:mac` (personal, arm64) | ENV-1 | Pass | `R4-01-fresh-clone-build.log` | exit 0 lines | signing and notarizing not run (runner secrets); the build leaves untracked `dist` folders of the application SDK, as on base |
+| R4-02 | gates | types, codegen, catalog, cycles | `check:module-cycles --ticket`, both `typecheck`, `codegen:check`, `check:test-catalog` | ENV-1 | Pass | `R4-02-gates.log` | "no new reciprocal folder pair"; "production errors: 0"; "3820 test files in 83 groups ... OK" | test-file type errors at baseline (711 server, 84 web) |
+| R4-03 | UC-012, UC-004, UC-009 | server over HTTP | server E2E of the picked groups, 43 files, `env -i`; scripted-AGY files again with `ANTIGRAVITY_CLI_COMMAND` | ENV-1 | Pass | `R4-03-server-e2e-picked-groups.log` | "30 passed \| 1 skipped" for the AGY files; no failure left | first pass failed to load the scripted files (my environment); live-model and timing suites stay off |
+| R4-04 | UC-002, 003, 004, 007, 009, 011, 012; AC-007, AC-008 | built server: GraphQL, history reads, store file | `vitest run tests/e2e/agent-builder --reporter=verbose` | ENV-1 | Pass | `R4-04-agent-builder-server-e2e.log` | "Tests  5 passed (5)" | new durable test, AB-E2E-001 to 005 |
+| R4-05 | UC-012 | New chat and run list in a browser | `test:e2e` probes of `composer` and `run-list` | ENV-2 (diagnostic) | Next Round | `R4-05-existing-browser-probes.log` | scripted probes all Pass except `dock`; live reds are red on base too | rerun on the fixed commit. `dock` stale on base too (FU-017); live composer reds on base too (FU-018) |
+| R4-06 | UC-001 to 004, 009, 011, 016; AC-001, 003, 008, 011, 015, 019, 021, 022 | page in a browser, real server, scripted model | `pnpm -C autobyteus-web test:e2e:agent-builder` | ENV-1: Fail; ENV-2: 8/8 (diagnostic) | Next Round | `R4-06-agent-builder-page-probe.log`, `R4-06-two-runtimes-reopened.png`, `R4-06-workspaces-and-builder-rows.png` | part 1 of the log: "does not provide an export named 'actions'"; part 5: ABP-001..008 Pass; part 4: the control mutation fails ABP-004..007 | new durable probe; waits for the F-1 fix |
+| R4-07 | UC-016, UC-001; AC-015, AC-001, AC-011, AC-021, AC-022 | built app, real GitHub package | `page-1-no-package.mjs`, `page-2-field-and-list.mjs` on a fresh instance | ENV-3 | Pass | implementation probes' output, summarized in the progress log | "checks: 14 passed, 0 failed", "26 passed, 0 failed" | |
+| R4-08 | UC-001; AC-001 | built app, no key | first send on a fresh node; same in New chat | ENV-3 | Pass | `R4-08-first-send-no-key.log`, `.png` | "No Anthropic key in use"; Continue, Switch model, Open Key Vault | same words as New chat |
+| R4-09 | UC-002, UC-006; AC-003, AC-004, AC-005, AC-006 | built app, real model | own agent used once before; dragged in, sent with nothing typed; fingerprints before, at the question, after Yes; report and an archive opened | ENV-3 | Pass for AC-003, 004, 005; AC-006 partly | `R4-09-evaluate-own-agent.log`, `R4-09-*.png` | "identical (14 lines..."; after Yes only `agent.md` changes; "Preview not available for this file type." | the answer links the report, not the outputs (OB-3) |
+| R4-10 | UC-009; AC-009 | built app, real model | user edits the agent, then "I changed it, test it again." | ENV-3 | Pass | `R4-10-test-again.log` | "Old: the previous version's runs (`../runs/`)"; "identical" | 14 instance starts, 14 stops, none left |
+| R4-11 | UC-008; AC-010 | built app, real model | "Test it once with DeepSeek Harness too." (no DeepSeek key) | ENV-3 | Pass | `R4-11-missing-key.log`, `.png` | "there's no DeepSeek key in use"; "Settings → Key Vault" | agent not touched |
+| R4-12 | UC-002, UC-003; AC-018, AC-002 | built app without developer tools | create an agent, chat with it, drag it in with a wish, keep the new version; audit of the commands | ENV-4 | Pass | `R4-12-no-developer-tools.log`, `R4-12-new-agent-answers.png`, `R4-12-keep-question.png` | "git: not found", "node: not found"; three "git: command not found"; after Yes only `agent.md` differs | the builder tried `git` three times while creating and went on without it; the Node it used is the app's own program; evaluation instances ran inside the same restriction |
+| R4-13 | UC-001, UC-009; AC-019 | built app, two runtimes | Team builder, reviewer on another runtime, sent from the page, app restarted, reopened | ENV-3 | Pass | `R4-13-two-runtimes-restart.log`, `R4-13-members-chosen.png`, `R4-13-reviewer-settings-after-restart.png`, `R4-13-reviewer-answers-after-restart.png` | "Not all members use these settings"; "/agent_package_reviewer: codex_app_server gpt-6-luna"; after the restart "GPT-6-Luna Codex App Server" | after the restart the reviewer answered "ready" in its own conversation and did not send it back (the model's choice) |
+| R4-14 | UC-009; design limit 2 | released 1.5.23 and this build on one data folder | old makes runs; new reads them and makes a builder conversation; old; new | ENV-5 | Pass | `R4-14-older-app-and-this-build.log`, `R4-14-1.5.23-lists-and-continues-builder-run.png`, `R4-14-this-build-again.png` | "builder true" again after the return; 1.5.23 lists the builder run under Workspaces | as design limit 2 says; no run lost in either direction |
+| R4-15 | UC-012, UC-001 | web app on `pnpm dev` | open `/`, New chat, Agent Builder, Agents, Workspaces; counter-check with the parameter renamed; `test:e2e:send-delivery --cases SDD-10` on both | ENV-1, ENV-2 | **Fail** | `R4-15-dev-server-module-error.log`, `R4-15-new-chat-on-dev-server.png` | "Error 500 ... does not provide an export named 'actions'"; "SDD-10 Fail" as committed, "SDD-10 Pass" renamed | finding F-1 |
+| R4-R1 | AC-007, AC-002, AC-005, AC-014, AC-016 | built app | Reused `IMP-52`, `IMP-55`, `IMP-58`, `IMP-62` | — | Pass | — | — | the later commits only moved two pieces and removed unused members |
+
+### F-1: the app does not start on the development server
+
+- Where: `autobyteus-web/components/chat/chatDraftModelControls.ts`, added in `f3652e391c`. The parameter is named
+  `actions` and is used as `actions: Pick<RunDraftActions, 'setModel' | 'setModelConfig'>`. Nuxt's auto-import adds
+  `import { actions } from "/_nuxt/stores/semanticMemoryFolderStore.ts"` to the module; that store has no export
+  `actions`, so the browser refuses the module.
+- Seen: `/`, `/chat` and `/agent-builder` show "Error 500"; starting a chat fails with "Failed to start a chat:
+  SyntaxError ..." (existing probe `send-delivery`, case SDD-10).
+- Not seen in the desktop app: the production build only warns (two `"actions" is not exported` lines) and the built
+  app worked in R4-07 to R4-11. So a release would not show it, but no developer and no browser probe can use the
+  development server.
+- The base `92f0f92b86` file has no `actions`. Renaming only that parameter (to `draftActions`) removes the error.
+
+### Observed on the way (true, but not cases)
+
+- OB-1: a conversation of a single-agent builder shows no rows for runs it delegates
+  (`components/builder/BuilderWorkRows.vue`). No builder that exists can delegate. Read in code, not run.
+- OB-3 (AC-006, builder package, not app code): the builder's answer names the runs and links the report, but links no
+  test output. The outputs are kept as `.tgz` archives, and the app cannot preview an archive. The builder's skill says
+  "Give the user the paths of the outputs". The text of the builder lives in `AutoByteus/autobyteus-agents` (part 2,
+  REQ-019), so no change of this repository fixes it.
+- OB-4: a new node with only a Claude sign-in offers an AutoByteus model that needs a key, on the builder's page as on
+  New chat. The error names the fix (R4-08).
+
+## Acceptance-Criteria Proof
+
+"On the development server" means the criterion is met in the built app but the same page cannot be opened on
+`pnpm dev` (F-1).
+
+| Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
+| --- | --- | --- | --- | --- |
+| AC-001 | Yes | R4-07, R4-08; R4-06 (diagnostic) | Proven (built app). Whether a first-time reader "can say at a glance" is a judgement; the page's two columns were read on screenshots | |
+| AC-002 | Yes | R4-12, R4-R1 | Proven | |
+| AC-003 | Yes | R4-07, R4-09 | Proven | |
+| AC-004 | Yes | R4-09, R4-10 | Proven | |
+| AC-005 | Yes | R4-09, R4-R1 | Proven | |
+| AC-006 | Yes | R4-09 | **Not Proven** for "the user reaches every test run's output": the report and the model are reached, the outputs are not linked (OB-3) | |
+| AC-007 | Yes | R4-R1 (two tests side by side), R4-04 (states and lists) | Proven | |
+| AC-008 | Yes | R4-04, R4-13 | Proven | |
+| AC-009 | Yes | R4-10 | Proven | |
+| AC-010 | Yes | R4-11 | Proven (the runtime tried: DeepSeek Harness without a key) | |
+| AC-011 | No | R4-07; R4-06 (diagnostic, second builder) | Proven | |
+| AC-014 | Yes | R4-R1 | Proven (reused) | |
+| AC-015 | Yes | R4-07, R4-08, R4-09 | Proven | |
+| AC-016 | No | R4-R1 | Proven (reused) | |
+| AC-018 | Yes | R4-12 | Proven, with the developer tools hidden by a restriction on this Mac (not a clean computer) | |
+| AC-019 | Yes | R4-13; R4-06 (diagnostic) | Proven (built app: two runtimes; the single-agent line is the diagnostic browser probe) | |
+| AC-021 | No | R4-07; R4-06 (diagnostic) | Proven | |
+| AC-022 | No | R4-07; R4-06 (diagnostic) | Proven | |
+
+AC-012, AC-013, AC-023 and AC-025 are part 1 (rounds 1 to 3). AC-020 and AC-024 are not in this ticket (DEC-048).
+
+## Validation Confidence Scorecard (Mandatory)
+
+| Confidence Category | Post-Repository Score | Final Score | What Supports It (Case IDs) | Residual Uncertainty | What Could Improve It |
+| --- | --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 50% | 85% | R4-07 to R4-14 | AC-006: outputs are not linked; on `pnpm dev` the page does not open | F-1 fixed; a decision on OB-3 |
+| Changed-boundary execution directness | 75% | 95% | R4-04, R4-07 to R4-14 | none material in the built app | — |
+| Cross-boundary integration realism and mock gap | 75% | 95% | real package, real builder, Claude and Codex | one builder package exists | — |
+| Environment, configuration, identity, and fixture fidelity | 75% | 90% | R4-01, R4-12, R4-14 | Windows, Linux, a clean computer and a signed build not run | release pipeline and a clean machine |
+| Failure, edge-case, lifecycle, and recovery evidence | 90% | 95% | R4-04, R4-08, R4-11, R4-13, R4-14 | a full node from the page is checked after the 1050 merge | the meeting-point check |
+| User-surface, browser, and desktop-shell confidence | 50% | 90% | R4-07 to R4-14; R4-06 diagnostic | the browser probes have no valid run on the committed code | rerun after the fix |
+| Durable regression coverage quality and relevance | 75% | 85% | R4-04; R4-06 (8/8 patched, and its control fails) | the page probe cannot pass until F-1 is fixed | rerun after the fix |
+
+- Overall post-repository confidence: 70%
+- Overall final confidence: 91%
+- Calculation method: simple average of the seven categories
+- Every critical acceptance criterion directly proven, apart from parts only the user can check or accepted as unverified risk: `No` (AC-006 in part)
+- Any final applicable category below `90%`: `Yes` — requirement proof (F-1, AC-006), durable coverage (F-1)
+- Default final confidence target of `95%` met: `No`
+- Confidence-limiting residual risks: F-1; OB-3; platforms other than this Mac
+
+## Broader Validation Decision (Mandatory)
+
+- Decision: `Required`, and run.
+- Execution mode: built desktop app with a real model (R4-07 to R4-14), browser on a built server (R4-05, R4-06).
+- Confidence gap it addresses: the page had no browser test, New chat's draft rules were taken apart, and several
+  criteria had no run with a real builder.
+- Browser validation needed, and why: yes; the page, the drag, the lists and the menu are the change.
+
+## Desktop Application Validation (When Applicable)
+
+- Approach executed: `isolated-app start` on builds from the fresh clone, one data folder per instance, driven over the
+  loopback control port.
+- Web-equivalent behavior: R4-07 to R4-12. Shell-specific or lifecycle behavior: R4-13 (restart), R4-14 (older and
+  newer app on one data folder).
+- Effect on any already-running desktop application: `None`.
+- Behavior not directly proven: Windows and Linux; a computer that never had developer tools (ENV-4 hides them from the
+  app, which is not the same as a clean machine); a signed and notarized build.
+
+## Persisted-Data Transition Checks (When Applicable)
+
+- Approved persisted-data decision: no migration; a new file `agent-builder/agent_builder_runs.json`, and existing run
+  data is read as it is.
+- Representative existing data used: runs written by released 1.5.23 (R4-14).
+- Approved transition followed without an unnecessary migration: `Yes`
+- Cases proving the outcome: R4-14, R4-04 (unreadable record is moved aside).
+- Version-specific runtime branch, dual read/write, or compatibility fallback observed: `No`
+- Residual untested persisted-data risk: data of releases older than 1.5.23.
+
+## Compatibility / Legacy Scope Check
+
+- Reviewed requirements/design introduce, tolerate, or ambiguously describe backward compatibility in scope: `No`
+- Compatibility-only or legacy-retention behavior observed in implementation: `No`
+- Durable coverage added or retained only for compatibility-only behavior: `No`
+
+## Durable Coverage Changed In The Codebase
+
+- Repository-resident durable coverage added, updated, moved, or removed this round: `Yes`
+
+| Path / Test | Change | Case IDs | For A Removal |
+| --- | --- | --- | --- |
+| `autobyteus-server-ts/tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts` | Added | R4-04 | |
+| `autobyteus-web/tests/e2e/agent-builder/agent-builder-page-probe.mjs` | Added | R4-06 | |
+| `autobyteus-web/package.json` (script `test:e2e:agent-builder`) | Updated | R4-06 | |
+| `TEST-CATALOG.md` (the two e2e folders in group `agent-builder`) | Updated | R4-02 | |
+
+- Added, updated or moved paths attached for proportional test-code review: `Not Applicable` (failure-origin review
+  first; they are review material after the fix). The page probe cannot pass on the committed code until F-1 is fixed.
+
+## Dependencies Mocked Or Emulated
+
+| Dependency | Method | Why Real Dependency Was Not Used | Confidence Limitation |
+| --- | --- | --- | --- |
+| model in R4-04, R4-06 | scripted AGY agent, LM Studio stand-in | deterministic durable tests | real builders are covered by R4-07 to R4-14 |
+| computer without developer tools | `sandbox-exec` profile | no clean Mac at hand | a clean Mac also lacks what the profile does not name; its `python3` is assumed (DEC-047) |
+
+## Temporary Methods And Cleanup
+
+| Item | Owned By This Run | Cleanup Action | Result |
+| --- | --- | --- | --- |
+| Test instances of the built app and of 1.5.23 (own data folders and ports) | Yes | `isolated-app stop` | none running |
+| Evaluation instances made by the test builders | Yes | the builders removed them; checked | no folder and no process left |
+| Claude Code chats of the test runs (43 project folders, 47 temporary folders, 266 session entries) | Yes | removed; only folders named after this round's run folders | none left that match |
+| Four Codex chats of the test runs | Yes | `codex delete` by ID | gone |
+| Disposable clone, base clone, scripts and data in `<work>` | Yes | deleted after the evidence was committed | see the revision record |
+| Diagnostic edits in the clone | Yes | reverted; no source file of the branch changed | — |
+| The user's running app and its data; another ticket's test instance | No | not touched | — |
+
+## Preliminary Classification (On `Fail`)
+
+- What the failing case's test really held, delayed or scripted: R4-15 held nothing and scripted nothing: `pnpm dev`
+  and a browser that opens the routes. The dev server pointed at a backend address with nothing behind it, which does
+  not matter for loading a module.
+- `Local Fix` (implementation): rename the parameter `actions` in `chatDraftModelControls.ts` (and keep the call site
+  in step). Then R4-05, R4-06 and R4-15 run again on the fixed commit.
+- AC-006 (OB-3) is a separate matter for the reviewer to place: it concerns the text of the builder in
+  `autobyteus-agents`, which this round did not change.
+
+## Latest Authoritative Result
+
+- Result: `Fail`
+- Criteria not proven, parts only the user can check, or accepted as unverified risk: AC-006 in part (OB-3).
+  Not run: Windows and Linux.
+- Evidence decisions requested: none.
+- Preliminary classification and recommended owner: `Local Fix`, implementation engineer (F-1).
+- Next recipient from `get_handoff_rules`: `/code_reviewer` (failure-origin review).
+- Notes: the built app behaves as required in every journey that ran, apart from AC-006's output links; the failure is on
+  the development server.
+- For the merge (Solution Designer, SR-088, `design-spec-part-3.md` "Meeting autobyteus-1050 At The Merge"; for the
+  delivery engineer): autobyteus-1050 (evaluation instances in a light sandbox) is in `origin/personal` (`e787c92280`)
+  and this ticket merges second. Two files conflict and both keep both sides: `evaluation-instance-tool-contract.ts` and
+  `AgentEventMonitor.vue`. Two lines of `release-notes.md` are out of date ("not a locked box", "not tried on Windows").
+  To check after the merge, where the two meet: one real evaluation started from the page, in a sandboxed instance, and
+  two at once with a full node (IMP-43). This round's real evaluations ran on the branch as it is, without 1050.
+
+## Earlier rounds
+
+Rounds 1 to 3, as they stood at `API-REV-003`.
+
+autobyteus-927 part 1: the tools `start_evaluation_instance` and `stop_evaluation_instance`.
+
+### Round
 
 - Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`, with its
   sections "Round 2" and "Round 3"
@@ -27,7 +258,7 @@ autobyteus-927 part 1: the tools `start_evaluation_instance` and `stop_evaluatio
   `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/evidence/`
   (round 2 files start with `R2-`, round 3 files with `R3-`)
 
-## Routing Classification
+### Routing Classification
 
 - Task size (`Small`/`Medium`/`Large`): `Medium`
 - Architectural risk (`Low`/`High`): `High`
@@ -35,7 +266,7 @@ autobyteus-927 part 1: the tools `start_evaluation_instance` and `stop_evaluatio
 - Successful-output route (`Code Review`/`Delivery`): `Code Review`
 - Proportional test-code review decision: `Required`
 
-## Tested Builds And Environments
+### Tested Builds And Environments
 
 | Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter (data, identity, locale, viewport) |
 | --- | --- | --- | --- | --- |
@@ -46,7 +277,7 @@ autobyteus-927 part 1: the tools `start_evaluation_instance` and `stop_evaluatio
 | ENV-5 | `bc1bc37d51` (round 1) | same | the WSL image layer on round 1's image | reused result only |
 | ENV-6 | published `v1.5.22-beta.9` (`9ed7d842ee`); test files `d6b26c3` on a throwaway branch | GitHub-hosted `windows-2025` (10.0.26100, x64 virtual machine), WSL 3.0.5.0, kernel 6.18.58.1 | the published installer (SHA256 `2ee5153a…`, installed `app.asar` `7abf4a1a…`); the app sets up its Linux from the release's WSL archive | fresh machine, administrator, WSL already on; the app's production profile; stand-in model as a custom provider; agent package from GitHub `AutoByteus/autobyteus-agents`; no key, no sign-in |
 
-## Cases
+### Cases
 
 `R1` is round 1 (source `6d5ade92b9`). A reused result is listed with why it still holds.
 
@@ -89,7 +320,7 @@ autobyteus-927 part 1: the tools `start_evaluation_instance` and `stop_evaluatio
 API-22 (round 1, `Fail`) is no longer a case: it expected nothing of a test to stay in the user's home, which DEC-040 and
 the changed AC-012 dropped. API-23 takes its place with the opposite expectation.
 
-### Files the runtimes change themselves
+#### Files the runtimes change themselves
 
 API-23 and API-25 report 7 failing lines of 51. They name only these files, and API-26 shows the same ones change in the
 same way when there is no evaluation instance at all:
@@ -102,7 +333,7 @@ same way when there is no evaluation instance at all:
 
 No source file of the app names any of them. The chats and outputs stay. So AC-012's "as after a normal chat" holds.
 
-## Acceptance-Criteria Proof
+### Acceptance-Criteria Proof
 
 | Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part: What You Tried And Why It Could Not Be Proven Here |
 | --- | --- | --- | --- | --- |
@@ -115,7 +346,7 @@ The reviewer's three untested points: (1) the changed code ran on the four vendo
 Linux; after stop, quit and kill no instance process or folder is left (API-14, API-15, API-17, API-21, API-23, API-25).
 (2) The probes expect the chats to stay, and they do. (3) The refusal on a relayed node names its reason (API-24).
 
-## Validation Confidence Scorecard (Mandatory)
+### Validation Confidence Scorecard (Mandatory)
 
 Post-repository: after API-01 to API-06, DUR-01 (with API-24) and the reused results.
 
@@ -138,7 +369,7 @@ Post-repository: after API-01 to API-06, DUR-01 (with API-24) and the reused res
 - Round 3 changes two category rows (environment: what supports it; desktop shell: 95 to 96); the average stays 96%.
 - Confidence-limiting residual risks: Windows 11 Home, an upgraded installation and real sign-ins on Windows; vendors' file layouts changing; the app's force-quit limit (FU-004).
 
-## Broader Validation Decision (Mandatory)
+### Broader Validation Decision (Mandatory)
 
 - Decision: `Required`, and run (API-07 to API-26; round 3: API-27 to API-32 on Windows, DEC-045).
 - Execution mode: `Live API`, `Project Desktop Validation`, `Lifecycle`.
@@ -146,7 +377,7 @@ Post-repository: after API-01 to API-06, DUR-01 (with API-24) and the reused res
   No vendor program and no built app had run on the changed removal.
 - Browser validation needed: no; no web file changed.
 
-## Desktop Application Validation
+### Desktop Application Validation
 
 - Approach executed: the branch's desktop app, rebuilt from the new source, in an isolated instance (API-14, API-15).
 - Web-equivalent behavior: none changed. Shell and lifecycle: stop, quit, force quit, next start.
@@ -158,12 +389,12 @@ Post-repository: after API-01 to API-06, DUR-01 (with API-24) and the reused res
   not typed. The red box in `R3-run3-app-version-in-its-linux.png` is the Computer Engine extension, which needs
   `/dev/kvm`, not there in this virtual machine; unrelated to this ticket.
 
-## Persisted-Data Transition Checks
+### Persisted-Data Transition Checks
 
 Not applicable: only a new temporary folder; no stored format changed. `instance.json` now holds `{pid}`; an instance
 folder lives only as long as its instance.
 
-## Compatibility / Legacy Scope Check
+### Compatibility / Legacy Scope Check
 
 - Reviewed requirements/design introduce, tolerate, or ambiguously describe backward compatibility in scope: `No`
 - Compatibility-only or legacy-retention behavior observed in implementation: `No` (the chat removal and its tests are gone)
@@ -171,7 +402,7 @@ folder lives only as long as its instance.
 - Reroute classification used: none
 - Upstream recipient notified: none
 
-## Durable Coverage Changed In The Codebase
+### Durable Coverage Changed In The Codebase
 
 - Repository-resident durable coverage added, updated, moved, or removed this round: `Yes`
 
@@ -186,7 +417,7 @@ Probes (ticket evidence, not durable coverage): `long-output.mjs` is now `chats-
 (last at `f737505770`); `added-account.mjs`, `journey.mjs`, `linux.mjs` expect the chats to stay; they, `lifecycle.mjs`
 and `instance-ends.mjs` check the whole process tree; `codex-snapshot-control.mjs` added.
 
-## Dependencies Mocked Or Emulated
+### Dependencies Mocked Or Emulated
 
 | Dependency | Method | Why Real Dependency Was Not Used | Confidence Limitation |
 | --- | --- | --- | --- |
@@ -197,7 +428,7 @@ and `instance-ends.mjs` check the whole process tree; `codex-snapshot-control.mj
 | The user's Windows 11 PC (round 3) | a GitHub-hosted `windows-2025` virtual machine | the PC is in use for an upgrade fault (DEC-045, SR-063) | Windows 11 Home, a signed-in session, an upgraded installation |
 | Model provider on Windows | a stand-in model inside the app's Linux, added as a custom provider | no key or sign-in goes to the runner; the repository is public | a real runtime or provider on Windows |
 
-## Temporary Methods And Cleanup
+### Temporary Methods And Cleanup
 
 | Item | Owned By This Run | Cleanup Action | Result |
 | --- | --- | --- | --- |
@@ -214,11 +445,11 @@ and `instance-ends.mjs` check the whole process tree; `codex-snapshot-control.mj
 | Round 3: the user's Windows PC | No | nothing to clean | only read-only state queries and boot-time polls before and around its restart; nothing changed |
 | Round 3: rehearsal of the script on this Mac (built app, own data root), downloaded installer, scratch folders, the two SDK packages' build output | Yes | removed | removed |
 
-## Preliminary Classification
+### Preliminary Classification
 
 `N/A` — no failing case.
 
-## Latest Authoritative Result
+### Latest Authoritative Result
 
 - Result: `Pass` (round 3, the check on Windows: 38 of 38 on the published `v1.5.22-beta.9`)
 - Criteria not proven, parts only the user can check, or accepted as unverified risk: AC-025 parts accepted (DEC-037;

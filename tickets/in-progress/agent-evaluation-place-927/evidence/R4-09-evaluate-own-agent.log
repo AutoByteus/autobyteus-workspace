@@ -1,0 +1,43 @@
+R4-09 evaluate an agent used before: built app from 4d3e9e19fb, fresh data folder, real AutoByteus package from GitHub,
+builder on Claude Sonnet 5.6 (this Mac's sign-in, no API key). 2026-12-31.
+Setup: own agent 'Note Sorter' (told to write four paragraphs before every list), one earlier run in its own folder.
+== sending (drag into the field, nothing typed)
+    2.4s PASS the builder's model is Claude Sonnet 5.6 "claude-sonnet-5-6 Claude Agent SDK"
+    4.0s PASS AC-003: the drag puts the agent into the field 
+    4.0s PASS AC-003: nothing runs before he sends 
+    4.0s PASS the field is empty and Send is offered 
+    5.5s PASS one builder conversation starts, titled by the agent's name {"id":"agent_package_creator_team_7a2d535b312341ab99d4f60cda2666cb","summary":"Note Sorter","builder":true}
+   14.1s checks: 5 passed, 0 failed
+== the builder's final question and answer (from the conversation)
+Keep the new Note Sorter, without the four-paragraph introduction?
+Yes, replace my agent with the new version
+No, keep my agent as it is
+I recommend keeping the new version. Your Note Sorter was told to write at least four paragraphs about why sorting matters before every list. In your one past run, four short notes got about 235 words of introduction before a 13-word list.
+The change removes these two lines from agent.md, leaving "You sort the user's notes into groups.":
+Before the groups, always write an introduction of at least four paragraphs about why sorting notes matters.
+Then list the groups.
+Test results, old against new on isolated copies, one run each:
+Test	Current version	New version
+Sorting notes (Claude Sonnet, and one job on gpt-6-luna)	Added the essay to the answer or the saved file	No introduction
+Keeping every note, grouping, applying a correction	Passed	Passed
+Missing file, or no notes given	Asked you	Asked you
+With the current version, the essay sometimes went into your saved list, above the notes.
+Also worth knowing:
+The roof note: both versions replaced "fix the roof" with "phone a roofer" when asked to move it to calls, so the repair itself dropped off the list. The new one said so and offered to add it back. I didn't add a rule after one run of each.
+Duplicates on gpt-6-luna: the new version listed "buy milk" twice and marked the second as a repeat, instead of merging them.
+Not tested: very long lists and notes in other languages.
+If you added the introduction on purpose, keep your current agent. It stays unchanged unless you say yes.
+The report is in <work>/i1/data/server-data/temp_workspace/note-sorter-evaluation/evaluation-report.md.
+Context Files (0)
+(drag, paste, or upload)
+== agent's own definition, run memory, memory folders, workspace and run index before -> after the evaluation, before 'yes'
+   identical (14 lines: definition 2, run memory 8, memory catalog 1, workspace 1, run index)
+== after 'Yes, replace my agent'
+2c2
+< 5f76ffe1f1f8c81d  data/server-data/agents/note-sorter/agent.md
+---
+> 267e963bfb13a18d  data/server-data/agents/note-sorter/agent.md
+== test instances: 2 still up while the builder waited for the answer; 0 folders and 0 processes after it
+== test outputs: kept in the conversation's workspace as note-sorter-evaluation/runs/<run>.tgz (10 archives, A/B/Bx/C/D x old/new).
+   The answer links the report only; the report names the runs and the archives and links no output. Clicked in the Files tab, an archive shows "Preview not available for this file type." (R4-09-archive-clicked.png)
+   e.g. A-old.tgz holds A-old/ws/sorted-notes.md, B-new.tgz holds B-new/ws/sorted.md

@@ -69,3 +69,33 @@
 | 2026-12-30 11:39:18 | API-27..API-31 | Started |  | run 52741954829, commit d6b26c3: stand-in kept up across the restart |
 | 2026-12-30 11:50:16 | API-27..API-31 | Completed | Pass | run 52741954829, commit d6b26c3: 38/38; evidence/R3-run3-windows-38-of-38.log; throwaway branch and artifacts deleted |
 | 2026-12-30 11:52:00 | (round 3) | Completed | Pass | 38/38 on windows-2025; cleanup done; report and revision record written |
+| 2026-12-31 14:09:49 | (round 4) | Planned |  | part 3, page Agent Builder; cases R4-01 to R4-14 in the plan |
+| 2026-12-31 14:09:49 | R4-01 | Started |  | fresh clone of 4d3e9e19fb, frozen install, repo checks, desktop build |
+| 2026-12-31 14:19:07 | R4-01 | Completed | Pass | frozen install and desktop build from a fresh clone of 4d3e9e19fb exit 0; hygiene, licensing, Prisma and terminal runtime pass |
+| 2026-12-31 14:19:07 | R4-02 | Started |  | module cycles on the clean commit, then typechecks, codegen, catalog |
+| 2026-12-31 14:22:11 | R4-02 | Completed | Pass | cycles 0 new pairs (5 review, as IMP-47); typechecks at baseline; codegen current; catalog OK |
+| 2026-12-31 14:22:11 | R4-04 | Started |  | new server E2E tests/e2e/agent-builder on the fresh build |
+| 2026-12-31 14:25:05 | R4-04 | Completed | Pass | server part: 5/5 in agent-builder-runs-built-server.e2e.test.ts (my first try waited for team turns on the wrong stream; test fixed) |
+| 2026-12-31 14:25:11 | R4-03 | Started |  | 43 server E2E files of 8 picked groups, env -i, temp HOME |
+| 2026-12-31 15:03:33 | R4-03 | Completed | Pass | all runnable server E2E of the 8 groups pass (43 files listed; live-model and timing suites skip); first pass without the scripted-CLI variables skipped or failed to load them, rerun with them |
+| 2026-12-31 15:03:33 | R4-06 | Started |  | new browser probe of the page (ABP-001..008) |
+| 2026-12-31 15:28:39 | R4-06 | Completed | Fail | first run: the app does not start on the development server (F-1), no case reached |
+| 2026-12-31 15:28:39 | R4-15 | Completed | Fail | F-1: / , New chat and Agent Builder show Error 500 on pnpm dev; loads with one parameter renamed; evidence/R4-15-* |
+| 2026-12-31 15:28:39 | R4-05 | Started |  | existing browser probes; first send-delivery on the code as committed |
+| 2026-12-31 16:05:29 | R4-06 | Completed | diagnostic 8/8 Pass on the scratch copy with F-1's parameter renamed | not sign-off; rerun after the fix |
+| 2026-12-31 16:05:29 | R4-05 | Started | browser probes done on the patched copy: mention, run-expand, stop-generation, send-delivery, unlisted Pass; dock Fail on two unanswered requests | checking the dock probe on base 92f0f92b86 |
+| 2026-12-31 16:12:10 | R4-05 | Started | dock: same failure on base 92f0f92b86 (FU-017); 4/4 Pass with the two requests answered. Live probes (claude_agent_sdk haiku) starting | patched scratch copy, diagnostic |
+| 2026-12-31 16:57:08 | R4-05 | Completed | diagnostic: scripted probes Pass except the stale dock probe (FU-017); live probes red only where the base is too (FU-018) | not sign-off; rerun after the F-1 fix |
+| 2026-12-31 17:00:44 | R4-07 | Started |  | built app from 4d3e9e19fb (unpatched), fresh data folder i1, real GitHub package |
+| 2026-12-31 17:01:08 | R4-07 | Completed | Pass | built app: 14/14 and 26/26 checks (AC-015 without the answer, AC-001, AC-003 list, AC-011 one builder, AC-021, AC-022) |
+| 2026-12-31 17:01:08 | R4-08 | Started |  | first send on this fresh node: no provider key, no runtime chosen |
+| 2026-12-31 17:02:46 | R4-08 | Completed | Pass | send accepted at once; says 'No Anthropic key in use' with Continue / Switch model / Open Key Vault; New chat on the same node behaves the same |
+| 2026-12-31 17:02:46 | R4-09 | Started |  | own agent used once before; evaluate it on the built app with Claude Sonnet |
+| 2026-12-31 17:24:24 | R4-09 | Completed | Pass for AC-003, AC-004, AC-005; AC-006 partly | outputs only as archives, no link to any run's output (builder package's answer) |
+| 2026-12-31 17:24:24 | R4-10 | Started |  | user edits the agent, then 'I changed it, test it again' in the same conversation |
+| 2026-12-31 17:29:31 | R4-10 | Completed | Pass | found the change itself, retested, compared with the first evaluation's kept runs; agent untouched |
+| 2026-12-31 17:29:31 | R4-11 | Started |  | same conversation: a test on DeepSeek Harness, which has no key on this node |
+| 2026-12-31 17:31:13 | R4-11 | Completed | Pass | names 'no DeepSeek key in use', points to Settings -> Key Vault, agent untouched |
+| 2026-12-31 18:21:49 | R4-12 | Completed | Pass | created, chatted, improved and kept without git/gh/node/npm/docker/rg/brew; builder's 3 git calls got 'command not found' and it carried on; only agent.md changed after Yes |
+| 2026-12-31 18:34:25 | R4-13 | Completed | Pass | reviewer on Codex gpt-6-luna, creator on Claude sonnet, before and after an app restart; rows below Agent Builder, none under Workspaces |
+| 2026-12-31 18:45:04 | R4-14 | Completed | Pass | 1.5.23 runs read and continued here; 1.5.23 lists the builder run under Workspaces and continues it (design limit 2); back here it is below Agent Builder again |

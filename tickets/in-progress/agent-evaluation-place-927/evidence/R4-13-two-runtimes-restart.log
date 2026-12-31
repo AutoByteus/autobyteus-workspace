@@ -1,0 +1,28 @@
+R4-13 (AC-019, AC-008): built app from 4d3e9e19fb, Agent Package Creator Team as builder. 2026-12-31.
+On the page: Claude Agent SDK / sonnet for the team; Customize members -> agent_package_reviewer -> Codex App Server / gpt-6-luna.
+== sending
+    9.7s PASS AC-019: the page says the members differ "Not all members use these settings · Edit · Reset"
+   11.3s PASS a builder conversation starts {"teamRunId":"agent_package_creator_team_3b65743f598e4299a3a3a70b1192bc70","summary":"I want an agent that drafts a short weekly status update from my bullet points.","startedInAgentBuilder":true}
+   11.3s console errors seen: 0 []
+   11.3s checks: 2 passed, 0 failed
+== what the run stores for each member (team_run_execution_tree.json, conversation_account.json)
+  team default and /agent_package_creator: claude_agent_sdk sonnet
+  /agent_package_reviewer: codex_app_server gpt-6-luna
+  records: agent_package_creator {'system_instruction': 1, 'user': 6, 'tool_call': 32, 'tool_result': 32, 'assistant': 8} tools: ['Bash', 'Read', 'Skill', 'get_handoff_rules', 'search_memory', 'send_message_to', 'start_evaluation_instance', 'stop_evaluation_instance']
+  records: agent_package_reviewer {'system_instruction': 1, 'user': 5, 'tool_call': 20, 'tool_result': 20, 'reasoning': 2, 'assistant': 4} tools: ['get_handoff_rules', 'run_bash', 'send_message_to']
+== the app stopped and started again on the same data; the conversation opened from its row below Agent Builder
+    0.4s PASS after the restart its row is below Agent Builder 
+    3.9s PASS it is not under Workspaces "Workspaces Temp Workspace ws-notes"
+   64.4s console errors seen: 0 []
+   64.4s checks: 2 passed, 0 failed
+message: 'Ask your reviewer to reply with just the word ready, then tell me in one line what it said.'
+The creator (Claude) sends the request; the reviewer (Codex) receives it and answers 'ready' in its own conversation.
+(It answered there and did not send it back with send_message_to: the model's own choice.)
+Reviewer's settings on the page after the restart: Model GPT-6-Luna, Codex App Server, Thinking Medium.
+== Workspaces with every folder unfolded, and the rows below Agent Builder
+    7.9s Workspaces, unfolded: Workspaces Temp Workspace DA Daily Assistant (1) Say hello. 1h ws-notes NS Note Sorter (1) Sort these notes: buy milk; call mom; fix the roof; buy eggs. Save the sorted list to sorted-note... 1h
+    7.9s rows below Agent Builder: [
+  'I want an agent that drafts a short weekly status update from my bullet points.',
+  'I want an agent that sorts my notes',
+  'Note Sorter'
+]

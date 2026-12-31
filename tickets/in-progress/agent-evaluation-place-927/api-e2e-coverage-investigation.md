@@ -408,3 +408,127 @@ the workflow are kept with the evidence.
   user. It now runs as `root`, like a provider outside the node, and a check says it is still up after the quit.
 - Run 3 (`52741954829`), 38 of 38.
 
+
+## Round 4: part 3, the page Agent Builder (source review passed, CRR-006)
+
+Trigger: code reviewer, 2026-12-31. Source under test `311d46d559` (HEAD `4d3e9e19fb` adds ticket documents); part 3
+starts at `d32360cd5f`. Basis: requirements REQ-001 to REQ-024 and REQ-026 as part 3 (SR-087), `design-spec-part-3.md`,
+the Product Team's UI spec (`autobyteus-web-design` `623d5625`). Task size `Large`, risk `High`, route `Reviewed`.
+
+### Independent Group Pick (written before reading the implementation handoff)
+
+From the requirements, the part 3 design, `TEST-CATALOG.md` and the changed source paths:
+
+| Group | Why |
+| --- | --- |
+| `agent-builder` | the new feature: record, lists, page |
+| `agent-runs` | run creation records the start; `agentRunStore`, `AgentEventMonitor` |
+| `teams` | Team run creation takes a title and the mark; `agentTeamRunStore`, `TeamWorkspaceView`; team title in the lists |
+| `orgs` | the run list is split in two; Org runs stay in the ordinary one |
+| `run-history` | the flag on history items, the listing limit, group archive, both web reads |
+| `run-list` | two sets, two projections, rows, stored Team title, retired window |
+| `composer` | the field and launch of New chat are shared with a second page |
+| `run-settings` | the draft's editing rules moved to `runDraftEditing`; first model |
+| `conversation-view` | `chatLaunchService`, `AgentEventMonitor` |
+| `projects` | `chatDraftProjectChoice`, start under a Project, rule 9 |
+| `web-shell` | menu item, right side tab row, navigation, localization, the new page |
+| `settings`, `agent-packages` | `?source=` fills the address in |
+| `phone` | the page is not offered there; lists as before |
+| `user-action-requests` | waiting marks split between the menu's two places |
+| `workspaces` | a folder's own history read; history mutations |
+| `agent-definitions`, `model-routing` | launch defaults and launch controls now read the moved types |
+| `evaluation-instances` | the refusal of a full node has new words (rule 3) |
+| `server-lifecycle`, `migrations`, `app-runtime`, `nodes`, `remote-collaboration`, `collaboration` | the server composition composes one more part (rule 9) |
+| `others` | every ticket |
+
+Union after reading the handoff's Test Impact Plan:
+
+| Group | In which pick | What API/E2E does with it |
+| --- | --- | --- |
+| `agent-builder` | Both | new durable server E2E and browser probe; built-app and real-model journeys |
+| `agent-runs`, `teams`, `run-history`, `run-list`, `workspaces`, `evaluation-instances`, `server-lifecycle` | Both | the groups' server E2E files; unit and integration reused (IMP-34, 35, 42, 44) |
+| `composer`, `run-settings`, `conversation-view`, `web-shell` | Both | existing browser probes of New chat and the lists; web units reused (IMP-54, IMP-64) |
+| `orgs`, `projects`, `settings`, `agent-packages`, `phone`, `user-action-requests`, `model-routing`, `migrations`, `app-runtime`, `nodes`, `remote-collaboration`, `collaboration`, `others` | Both | repository evidence reused; covered in journeys where the page touches them (Settings link, phone, Workspaces) |
+| `team-org-definitions`, `user-files`, `streaming`, `compaction`, `restart-resume`, `person-profile`, `build-release` | Implementation only | accepted into the union. Difference: the handoff also searched which tests import the changed pieces; my pick went by feature. Their web and server unit and integration evidence is in the whole-suite runs; `build-release` is the fresh-start build (R4-01); `restart-resume` gets the restart case (R4-04, R4-13) |
+| `agent-definitions` | API/E2E only | `useDefinitionLaunchDefaults` changed; covered by the whole web unit suite (IMP-54) and by the builder's own default model in the journeys |
+
+### Existing coverage for part 3 (round 4)
+
+| Coverage | Decision | Evidence / action |
+| --- | --- | --- |
+| Web unit suite | Still Valid, reused | IMP-54 (8c4d4a098e: 8106 pass, 4 base reds FU-012/FU-014) and IMP-64 (32 specs on the content of `311d46d559`) |
+| Server unit and integration | Still Valid, reused | IMP-34, IMP-35; source changed later is covered by IMP-42 and IMP-44 |
+| Server E2E of run creation, history, archive, instances, startup | Still Valid, **never run for part 3** | run (R4-03) |
+| Browser probes of New chat and the run list | Still Valid, **never run for part 3** | run (R4-05): New chat's draft rules were taken apart |
+| Server E2E and browser probe for the page | **None exist** | add (R4-04, R4-06) |
+
+### Planned Cases (round 4)
+
+| Case ID | UC / AC | Reality check | Boundary | Kind | What runs | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| R4-01 | build inputs | No user sequence | release build | Temporary Probe | fresh clone outside `autobyteus_org`, frozen install, hygiene and licensing, desktop build (personal, mac arm64) | `generated/graphql.ts` changed; also gives the app under test |
+| R4-02 | gates | No user sequence | types, codegen, catalog, cycles | Existing Test | both typechecks, `codegen:check`, `check:test-catalog`, module cycles `--ticket` | TESTING.md cheap gates |
+| R4-03 | UC-012, UC-004, UC-009 | No user sequence | server over HTTP | Existing Test | server E2E folders of the picked groups, `env -i` | not run for part 3 |
+| R4-04 | UC-002/003/004/007/009/011/012; AC-007, AC-008 | UC-*, as written | GraphQL, history reads, store file | Durable | new `tests/e2e/agent-builder/`: agent and team start with and without the mark, title, flag in both history reads, run tree of a delegating builder, 6-per-folder limit, archive-all, restart, delete, unreadable file | the stored fact and both reads have only unit coverage |
+| R4-05 | UC-012 | UC-012, as written | New chat in a browser | Existing Test | `composer/*` probes that need no paid model or run on a stand-in, `run-list` probes | guard for the extraction |
+| R4-06 | UC-001..004, 009, 011, 016; AC-001, 003, 008, 011, 015, 019, 021, 022 | UC-*, as written | page in a browser, real server, scripted model | Durable | new `autobyteus-web/tests/e2e/agent-builder/agent-builder-page-probe.mjs` | no browser probe exists for the page; keeps it guarded |
+| R4-07 | UC-016, UC-001; AC-015, AC-001, AC-011, AC-022 | UC-*, as written | built app, real GitHub package | Journey | fresh instance: sentence, both links, import in Settings, field appears, tab | real shell and real package |
+| R4-08 | UC-001; AC-001 | Passed | built app, no key, no sign-in chosen | Journey | first send on a fresh node without a provider key; same in New chat | named untried |
+| R4-09 | UC-002, UC-006; AC-003, AC-004, AC-005, AC-006 | UC-*, as written | built app, real model | Journey | an agent used before is dragged in and sent; fingerprints of its files, memory, runs and workspaces; every output link opened after the instances are gone; keep it | AC-004, AC-006 named untried |
+| R4-10 | UC-009; AC-009 | UC-009, as written | built app, real model | Journey | edit the agent, continue the conversation: "I changed it, test it again" | named untried |
+| R4-11 | UC-008; AC-010 | Passed | built app, real model | Journey | ask for a test on a runtime with no login or key on this node | named untried |
+| R4-12 | UC-002/003; AC-018 | Passed | built app without developer tools | Journey | create, evaluate, keep where only the app and `python3` can be used, as far as this Mac can emulate it; audit every command run | named untried |
+| R4-13 | UC-001, UC-009; AC-019 | Passed | built app, two runtimes | Journey | Team builder, one member on another runtime, sent from the page, app restarted, reopened | named untried |
+| R4-14 | UC-009, design limit 2 | Passed | released app and this build on one data folder | Journey | v1.5.23 makes runs; this build reads them; a builder conversation; v1.5.23 again; this build again | stored data with no migration |
+| R4-15 | UC-012, UC-001 | Passed | web app on the Nuxt development server (`pnpm dev`) | Temporary Probe | added during the run: start `pnpm dev`, open `/`, New chat, Agent Builder, Agents, Workspaces; counter-check with the suspected cause removed | the first run of the new probe failed to start the app; the built app does not show this |
+| R4-R1 | AC-007, AC-002, AC-005, AC-014, AC-016 | Reused | built app | Reused | IMP-52, IMP-55, IMP-58, IMP-62 (`b0a69cf9ee`, `8c4d4a098e`) | later commits only moved two pieces and removed unused members |
+
+Test progress log needed: Yes.
+
+### Reality Checks (round 4)
+
+| Case ID | Whole sequence | Who, and why | Coincidences | What the test holds or scripts | Result |
+| --- | --- | --- | --- | --- | --- |
+| R4-08 | Installs the app, imports the package, opens Agent Builder, types a wish, sends; has no API key | a new user who wants his first agent | 0 | nothing held | Passed |
+| R4-11 | Has an agent, asks the builder to test it with a runtime he has not set up | a user who compares runtimes (REQ-013 names this) | 0 | the node simply has no key | Passed |
+| R4-12 | Uses only the downloaded app on a computer without developer tools; creates, evaluates, keeps | the user AC-018 names | 0 | the test hides Git, `gh` and Node from the app's processes | Passed |
+| R4-13 | Gives the reviewer a runtime of its own on the page, sends, restarts the app later, opens the conversation | a user who has two subscriptions (AC-019, REQ-024) | 0 | nothing held | Passed |
+| R4-14 | Updates the app, later installs the older one again, then updates again | design limit 2 names it | 0 | nothing held | Passed |
+| R4-15 | A developer (or a browser test) starts `pnpm dev` and opens the app | the project's own development setup, TESTING.md | 0 | nothing held | Passed |
+
+### Changed while running (round 4)
+
+- R4-15 added (finding F-1). R4-05 and R4-06 need the development server, which F-1 breaks. They run a second time in the disposable clone with the one parameter renamed, to learn whether anything else is wrong behind it. Such a run is diagnostic: it is not sign-off, and they are run again after the fix.
+- OB-2 below turned out to be F-1: the build only warns, the development server fails.
+- R4-12: the restriction is a `sandbox-exec` profile around the built app (with `--no-sandbox`, since Chromium's own cannot nest in it). A new node's first chat with the created agent needed "Switch model", as on any node without a key.
+- R4-13: a second message after the restart was added to the case, so that both members run again from the reopened conversation.
+- R4-14: three mistyped "@" chats of mine on 1.5.23 stayed in the data; they are part of what this build read.
+- The Solution Designer's merge notes (SR-088) arrived during the round. The round goes on with the branch as it is; the checks where 927 meets autobyteus-1050 belong after the merge.
+
+### Observed on the way (round 4; true, but no case)
+
+| ID | Observation | Why it is no case |
+| --- | --- | --- |
+| OB-1 | A conversation of a **single-agent** builder shows no rows for runs it delegates: `components/builder/BuilderWorkRows.vue` renders a team's execution tree only, and the same run's delegated rows (`AgentRunTaskRows`) exist only under Workspaces, which leaves builder runs out. A Team builder is not affected (its tree holds delegated rows). Read in code, not run | No builder that exists can delegate: neither agent of the AutoByteus package (`1a98f08`) has `delegate_task`. It would need another package or an own agent as builder that delegates; no requirement or use case names that |
+| OB-2 (became F-1) | The desktop build prints `"actions" is not exported by "stores/semanticMemoryFolderStore.ts", imported by "components/chat/chatDraftModelControls.ts"`. The function parameter `actions` shadows the auto-import | No longer an observation: see R4-15 |
+
+### Group Evaluation (round 4)
+
+Groups with test files that part 3 (`d32360cd5f`..HEAD) or this round adds, changes or moves. The catalog check passes
+with this round's two files (R4-02).
+
+| Group | Test Files Now | Your Answer | Reason | The Plan's Answer | Where They Differ |
+| --- | --- | --- | --- | --- | --- |
+| `agent-builder` | 11 (9 by implementation, 2 by this round) | One feature | every file is about the page: the record of which runs were started there, how they are listed apart, their rows, the page, its builder choice and its field; this round's two prove the same over the built server and in a browser | new group (0 → 9) | only this round's two new files and their folders |
+| `agent-packages` | 29 | One feature | the changed case is the packages screen with the address the page's link fills in | still one feature | none |
+| `agent-runs` | 123 | One feature | creating, restoring and streaming agent runs | still one feature | none |
+| `collaboration` | 149 | One feature | one store stand-in gained a field | still one feature | none |
+| `composer` | 27 | One feature | the new spec is the field New chat's composer became, used by New chat and the page | still one feature | none |
+| `conversation-view` | 50 | One feature | the launch of a draft into its conversation | still one feature | none |
+| `evaluation-instances` | 7 unit, 1 e2e | One feature | one added case on what a full node answers | still one feature | none |
+| `phone` | 63 | One feature | which features the phone leaves out, now also this page | still one feature | none |
+| `run-history` | 93 | One feature | what the history lists and reads | still one feature | none |
+| `run-list` | 53 | One feature | the run list's rows and their status | still one feature | none |
+| `streaming` | 62 | One feature | a renamed fake in an existing case | still one feature | none |
+| `teams` | 81 | One feature | team creation, store and view | still one feature | none |
+| `web-shell` | 63 | One feature | menu, strip, tabs and texts of the shell; the added spec is the tool shell with the page's tab | still one feature | none |

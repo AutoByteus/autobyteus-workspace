@@ -1,6 +1,7 @@
 # API/E2E Revision Record
 
-autobyteus-927 part 1: the tools `start_evaluation_instance` and `stop_evaluation_instance`.
+autobyteus-927. API-REV-001 to 003: part 1, the tools `start_evaluation_instance` and `stop_evaluation_instance`.
+API-REV-004: part 3, the page Agent Builder.
 
 ## Revision Index
 
@@ -9,6 +10,7 @@ autobyteus-927 part 1: the tools `start_evaluation_instance` and `stop_evaluatio
 | API-REV-001 | Code review / `code-review-report.md` / round 1 | SR-047, SR-049, SR-050, ARCH-REV-003, IR-001, CRR-001 | N/A | Fail / 91% |
 | API-REV-002 | Code review / `code-review-report.md` / round 3 | SR-054, ARCH-REV-006, IR-002, IR-003, CRR-002, CRR-003 | Fail / 91% | Pass / 96% |
 | API-REV-003 | Solution Designer / `handoff-windows-pc-check.md` / round 3 | SR-060 to SR-063 (DEC-038, DEC-044, DEC-045; DEC-046 withdrawn) | Pass / 96% | Pass / 96% |
+| API-REV-004 | Code review / `code-review-report.md` (CRR-006) / round 4 | SR-087, SR-088, ARCH-REV-008, IR-004, IR-005, CRR-006 | N/A for part 3 | Fail / 91% |
 
 ## Revision Entries
 
@@ -98,4 +100,35 @@ None.
   Windows, vendor runtimes with a real sign-in, an upgraded installation, the first WSL setup's permission prompts and
   restart, a force quit; a real provider accepting a copied key (DEC-037); a second signed-in Grok or added Claude
   account (only the user can check); the force-quit limit (DEC-039, FU-004).
+
+### API-REV-004 — first validation of part 3, the page Agent Builder
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md`, source review of part 3 passes
+  (CRR-006), round 4.
+- Triggering finding or case IDs: AC-004, AC-006, AC-009, AC-010, AC-018, a first send without a key, and a Team builder
+  on two runtimes, all named as untried.
+- Related upstream revision IDs: DEC-064, DEC-065, SR-087, SR-088, ARCH-REV-008, IR-004, IR-005, CRR-006.
+- Why this was recorded: baseline for part 3.
+- Coverage decisions or durable test paths changed: added
+  `autobyteus-server-ts/tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts` (AB-E2E-001 to 005),
+  `autobyteus-web/tests/e2e/agent-builder/agent-builder-page-probe.mjs` (ABP-001 to 008), the script
+  `test:e2e:agent-builder`, and both folders in the group `agent-builder` of `TEST-CATALOG.md`.
+- Cases added, changed, removed, or rechecked: R4-01 to R4-15 and R4-R1; R4-15 added during the run.
+- Commands, environment, fixture, or broader-validation delta: built desktop app with the real package and a real
+  builder; the same app without developer tools; released 1.5.23 on the same data folder.
+
+#### Prior Failure Resolution
+
+None.
+
+- Canonical artifacts and sections updated: investigation (section "Round 4"), execution coverage report (round 4 first,
+  earlier rounds below), test progress log, `follow-ups.md` (FU-017, FU-018).
+- Prior result and confidence: none for part 3.
+- Current result and confidence: `Fail`, 91%.
+- New or remaining failure IDs: F-1 (R4-15), with R4-05 and R4-06 waiting for its fix. AC-006 not proven in part (OB-3).
+- Recommended owner: implementation engineer (`Local Fix`); failure-origin review first.
+- Remaining risks, blocked evidence, or untested scope: Windows, Linux, a computer that never had developer tools, a
+  signed build; after the merge with autobyteus-1050, one real evaluation from the page and two at once with a full node.
+- Cleanup: instances stopped, the test chats in the Claude and Codex folders removed, the disposable folder deleted
+  after the commit.
 
