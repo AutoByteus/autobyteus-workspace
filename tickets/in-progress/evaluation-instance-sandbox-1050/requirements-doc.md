@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-005`
+- Current solution revision ID: `SR-006` (evidence only)
 - Package identifier: `evaluation-instance-sandbox-1050`
 - Request / ticket: Project Task autobyteus-1050
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), carrying the user's decisions of 2026-12-31

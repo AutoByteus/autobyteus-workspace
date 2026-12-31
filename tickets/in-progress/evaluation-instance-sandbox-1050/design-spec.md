@@ -4,7 +4,7 @@ Paths are in `autobyteus-server-ts/` unless said otherwise.
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-005` (design corrected after ARCH-REV-001 and ARCH-REV-002)
+- Current solution revision ID: `SR-006` (evidence only; the design is SR-005, which passed ARCH-REV-003)
 - Approved requirements: `requirements-doc.md` at `SR-001`, approved by the Solution Designer within the direction, the user informed on 2026-12-31
 - User approval of the design: `Not required`
 - Design status: `Ready`

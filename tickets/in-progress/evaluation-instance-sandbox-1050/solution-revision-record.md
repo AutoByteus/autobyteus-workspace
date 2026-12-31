@@ -9,6 +9,7 @@
 | SR-003 | Evidence | The user's message of 2026-12-31 about testing | N/A | Ready | Ready | AC-002, AC-003, AC-010, DEC-007 | Test places changed; behavior and design unchanged |
 | SR-004 | Design | ARCH-REV-001, round 1: Fail, Design Impact | AR-001..004; own finding P-15 | Ready | Ready | REQ-002, 004, 009; AC-004, 006 | All four accepted and corrected; one more gap closed |
 | SR-005 | Design | ARCH-REV-002, round 2: Fail, Design Impact | AR-004, AR-005; own finding in P-16 | Ready | Ready | REQ-004; AC-006 | Both corrected; one more gap closed |
+| SR-006 | Evidence | The user's question of 2026-12-31: does an evaluation inside an evaluation ever happen? | AR-004 | Ready | Ready | AC-006 | It does happen (P-17); requirements and design unchanged from SR-005 |
 
 ## Revision Entries
 
@@ -55,3 +56,11 @@
 - Evidence: P-16; all trials repeated on the final rule and profile. The two-agent run of SR-004 was not repeated: the change since then only adds permissions.
 
 **Review result for SR-005:** Pass, ARCH-REV-003 (round 3, 2026-12-31), `design-review-report.md`. One Low finding, AR-006 (a missing row in the Dependency Rules), is handled in implementation. No new solution round.
+
+### SR-006: an evaluation inside an evaluation is a real case, and stays
+
+- Classification: evidence only. No renewed approval and no new review: `design-spec.md` and `requirements-doc.md` keep the content that passed ARCH-REV-003.
+- Trigger: the user doubted that an evaluation is ever started from inside another one and asked to look into the agent-package-creator's earlier work.
+- Found (P-17): two evaluations where it happened, both when the agent-package-creator itself was tested after a change to it. No case was found in the evaluation of another agent.
+- The user, 2026-12-31: "if we are able to solve such cases, then that's perfect", and he would also accept it if we could not. It is solved in SR-005 and proven on the Mac with a real server (P-16), so it stays.
+- For a short time on 2026-12-31 the working copy of the design had this case taken out and named itself `SR-006`. That text was never handed off and is withdrawn.

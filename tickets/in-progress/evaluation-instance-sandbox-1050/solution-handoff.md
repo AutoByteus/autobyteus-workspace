@@ -41,4 +41,4 @@ Proven with a prototype: two whole instances at once on the Mac with real Claude
 
 ## Expected next action
 
-Round 3 of the architecture review: AR-004 and AR-005 of ARCH-REV-002 are corrected in `design-spec.md`; what changed is in `solution-revision-record.md`, SR-005.
+Implementation of the SR-005 design, which passed the architecture review (ARCH-REV-003). SR-006 only adds evidence: an instance started inside an instance is a real case and stays in scope as AC-006 says.
