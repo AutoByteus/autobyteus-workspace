@@ -646,3 +646,9 @@
 - From the review's notes: an empty list of Org runs for the page; the Team's node says whether its title is stored. Found while correcting: the demo server's history rows need the field.
 - The corrected imports were tried with stub files: no web file joins a circle (E-70). Design case 102 added. Back to the architecture review, round 2.
 - Review round 2: `Pass`, ARCH-REV-008 on `40fd33cc48`. AR-024 (Low): the missing row `AgentEventMonitor` to `agentBuilderStore` added to the dependency table; the reviewer checked that no circle grows. The implementation engineer has the package.
+
+### SR-087: a full node tells the builder to wait
+
+- Trigger: the implementation engineer, IMP-43, `Design Impact`: with two real conversations one held all 6 instances, the other wrote "Could not run" and delivered an untested agent. Real and reachable: the user wants several at once (DEC-005, UC-007).
+- Cause: the refusal said "Stop one first", also to a conversation with none. Decided (DEC-065): better words in the refusal and in the tool's description. No limit per conversation, no change of the skill, no queue.
+- Intended behavior, approval and classification unchanged. No structure, interface or dependency changes, so no new architecture review; the source review covers it.

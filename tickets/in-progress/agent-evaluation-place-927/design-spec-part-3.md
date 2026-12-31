@@ -5,7 +5,7 @@ conversations below its menu item. The tools (part 1) are in [design-spec.md](de
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-086 (SR-085 with the five findings of ARCH-REV-007 corrected: AR-019 to AR-023)
+- Current solution revision ID: SR-087 (words of one refusal added, DEC-065; before that SR-086: SR-085 with the five findings of ARCH-REV-007 corrected: AR-019 to AR-023)
 - Approved requirements baseline: part 3 of [requirements-doc.md](requirements-doc.md) at SR-084, approved by the user on 2026-12-31 (DEC-064)
 - Behavior-defining supplement, approved with it: the Product Team's `ui-ux-spec.md` and 59 pictures, `autobyteus-web-design`, `personal` at `623d5625`, `tickets/done/evaluations-927/`. Called "the UI spec" below. Pixels, words and motion are there and are not repeated here
 - Design status: `Ready for Review`, round 2
@@ -26,6 +26,7 @@ launch as New chat, shown by the same views, stopped and deleted by the same cal
 - **Derived consumers of the changed facts:** every reader of the run history rows. Listed in "Who reads the lists" with a verdict each.
 - **Deliberately left alone:** how a run is stored, streamed, opened, stopped, deleted; `build-studio-server.ts`; the phone app; the Projects view; Agents and Agent Teams pages; New chat's behavior and storage keys; the builder's package (FU-011); evaluation instances.
 - **Found while designing:** a Team's title in the left list is overwritten by the open member's first message (`patchTeamMember`). Part of this ticket, because without the fix a conversation loses its name when it is opened.
+- **Found while proving the page (IMP-43):** the words with which part 1's tool refuses on a full node. Part of this ticket, because without them AC-007 fails: the second conversation gives up its test. See "A Full Node" below.
 - **Project documents:** `docs/design-cases.md` gets the case of AR-019 and AR-020.
 - **Follow-ups:** none new.
 
@@ -342,6 +343,22 @@ The two marks leave `chatDraftStore` because only the launch sets them; the test
 
 - **Ours first** (DEC-021): among several builders the one with the ID `agent-package-creator-team` comes first, the others by name. One constant, used only for this order. If the package renames its folder, the order falls back to the name; nothing else depends on it.
 - **First model:** his last one here; else the builder's own default; else New chat's last one; else the first of the default runtime. The members get their own defaults as in New chat.
+
+## A Full Node (DEC-065)
+
+`EVALUATION_INSTANCE_LIMIT_REACHED` said "Stop one first", also to a conversation that has none. `EvaluationInstances.start` knows the calling root and counts its instances. The text becomes:
+
+> This node already has 6 evaluation instances, N of them from this conversation. Stop one of those when its test is done. If you have none to stop, wait: the others go when their tests are done. Try again every few minutes, for up to an hour, and tell the user that you are waiting. A full node is no reason to give up the test.
+
+The start tool's description says: "At most 6 instances can run on a node, for all conversations together, so start only those you use now. When the node is full, wait and try again." Limit, code and behavior stay; there is no queue (that is autobyteus-1051).
+
+| File | Change |
+| --- | --- |
+| `autobyteus-server-ts/src/evaluation-instances/evaluation-instances.ts` | the refusal's text with the count of the calling root |
+| `src/agent-tools/evaluation-instances/evaluation-instance-tool-contract.ts` | the description |
+| `docs/modules/evaluation_instances.md` | the row of the code |
+
+Proof: a unit test with instances of two roots, and the two real conversations of IMP-43 again: both tests give a result. If the second still gives up although it read this text, come back to the Solution Designer; don't tune the words further.
 
 ## Options Not Taken
 
