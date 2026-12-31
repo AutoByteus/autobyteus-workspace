@@ -174,3 +174,16 @@ describe('delegation facts on tool cards', () => {
     }
   });
 });
+
+it('uses the request itself as the compact summary, never a guess about an unreadable call', () => {
+  const summary = (args: object) => buildToolCardPresentation(toolSegment({
+    toolName: 'request_user_action', status: 'success', arguments: args,
+  })).summary;
+  expect(summary({ action: 'answer_questions', questions: [{ text: 'Where?' }] })?.text).toBe('Where?');
+  expect(summary({ action: 'answer_questions', questions: [{ text: 'Where?' }, { text: 'When?' }] })?.text).toBe('1. Where? 2. When?');
+  expect(summary({ action: 'review', links: ['https://example.com/', 'http://example.org/plan'], reference_files: ['C:\\a\\b.md'] }))
+    .toMatchObject({ text: 'example.com, example.org/plan, b.md', title: 'https://example.com/\nhttp://example.org/plan\nC:\\a\\b.md' });
+  expect(summary({ action: 'other', action_name: 'Sign in', description: 'First' })?.text).toBe('Sign in');
+  expect(summary({ action: 'review_files', reference_files: ['/a'] })).toBeNull();
+  expect(summary({ action: 'answer_questions', questions: [{ text: '?', choices: ['A', 'B'], recommended: 'C' }] })).toBeNull();
+});

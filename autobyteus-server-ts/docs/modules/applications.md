@@ -230,7 +230,7 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
 - Application-tool declaration parsing is strict and import-safe. Every name
   registered by a platform/static Agent Tools MCP adapter is reserved from
   applications, including adapters unavailable on the current host, **except**
-  `request_user_action`. Application agents do not get that platform tool;
+  `request_user_action`. Application agents get neither that platform tool nor its instructions, even if selected;
   an application may supply its own tool of that name. Other collisions
   quarantine the application rather than shadowing a platform tool.
 - GraphQL exposes the transport-neutral icon asset path (`iconAssetPath`), not a host-usable absolute URL, and no launch-time runtime state. What a bundle contains (`bundleResources[]`, `executionResourceSlots[]`) stays on the node.

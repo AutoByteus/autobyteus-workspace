@@ -1,0 +1,47 @@
+kernel.apparmor_restrict_unprivileged_userns = 1
+uid=1001(runner) gid=1001(runner) groups=1001(runner),4(adm),100(users),117(docker),999(systemd-journal)
+7.0.0-1020-azure
+bubblewrap 0.9.0
+bwrap: setting up uid map: Permission denied
+bwrap ended with 1
+##[group]Run printf 'FROM ubuntu:24.04\nRUN apt-get update -q && apt-get install -y -q bubblewrap procps >/dev/null\nCOPY try.sh /try.sh\n' > Dockerfile
+[36;1mprintf 'FROM ubuntu:24.04\nRUN apt-get update -q && apt-get install -y -q bubblewrap procps >/dev/null\nCOPY try.sh /try.sh\n' > Dockerfile[0m
+[36;1mdocker build -q -t premise .[0m
+[36;1mfor o in "" "--cap-add SYS_ADMIN --security-opt seccomp=unconfined" "--cap-add SYS_ADMIN --security-opt seccomp=unconfined --security-opt apparmor=unconfined"; do echo "=========== [$o]"; docker
+shell: /usr/bin/bash -e {0}
+##[endgroup]
+sha256:a0d2d61602a198154f1e43ee4474ce7ea96577456cdf432cf0d255693e21694f
+=========== []
+uid=0(root) gid=0(root) groups=0(root)
+7.0.0-1020-azure
+bubblewrap 0.9.0
+bwrap: Creating new namespace failed: Operation not permitted
+bwrap ended with 1
+=========== [--cap-add SYS_ADMIN --security-opt seccomp=unconfined]
+uid=0(root) gid=0(root) groups=0(root)
+7.0.0-1020-azure
+bubblewrap 0.9.0
+bwrap: Failed to make / slave: Permission denied
+bwrap ended with 1
+=========== [--cap-add SYS_ADMIN --security-opt seccomp=unconfined --security-opt apparmor=unconfined]
+uid=0(root) gid=0(root) groups=0(root)
+7.0.0-1020-azure
+bubblewrap 0.9.0
+== inside
+UID          PID    PPID  C STIME TTY          TIME CMD
+root           1       0  0 12:47 ?        00:00:00 bwrap --args 9 -- bash -c echo "== inside"; ps -ef; ls -la /tmp "$HOME/projects"; pgrep -fl sleep; kill -0 1 && echo ok
+root           2       1  0 12:47 ?        00:00:00 bash -c echo "== inside"; ps -ef; ls -la /tmp "$HOME/projects"; pgrep -fl sleep; kill -0 1 && echo ok
+root           3       2  0 12:47 ?        00:00:00 ps -ef
+/root/projects:
+total 4
+drwxr-xr-x 2 root root   40 Dec 31 12:47 .
+drwx------ 1 root root 4096 Dec 31 12:47 ..
+/tmp:
+total 12
+drwxr-xr-x 3 root root 4096 Dec 31 12:47 .
+drwxr-xr-x 1 root root 4096 Dec 31 12:47 ..
+drwxr-xr-x 3 root root 4096 Dec 31 12:47 autobyteus-evaluation-n-a
+1 bwrap
+2 bash
+ok
+bwrap ended with 0

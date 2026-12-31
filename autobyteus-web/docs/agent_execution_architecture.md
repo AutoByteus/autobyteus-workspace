@@ -2563,11 +2563,18 @@ Runtime provides no old-format address fallback.
 
 ## Requests in chat
 
-A successful `request_user_action` segment with valid arguments and request ID renders a card while open,
-then an activity link (plain text on the phone). Failed calls stay ordinary tool lines.
+A successful `request_user_action` segment with valid arguments and request ID can show a form. Otherwise it
+is an ordinary tool call card. In Activity and the phone's call details the request appears above the raw arguments.
+`userActionFormStore` waits for the open request's row, not just the list. In an already open chat it allows
+500 ms for another request before opening a first form. Replacing a form waits for the new row and an in-flight
+delivery, then swaps without an intermediate collapse. A new form ignores taps for its first 500 ms. A temporary
+read-only target keeps its form and draft. On replacement the user's typed words go before the current composer
+text; picks and untouched recommendations do not.
 The feed retrieves earlier pages as needed and opens at the card unless the user has scrolled or sent.
-Card Send uses the shown writable target with no returnable draft. The composer instead adds filled answers
+Card Send uses the shown writable target with no returnable draft. It includes untouched recommendations. The composer instead adds only the user's answers
 to its own words, keeping skills, mentions and attachments. Both use the normal message command. Only delivery
 hides that request locally. A refusal goes to the card, not to a second error row.
 `presentSentUserMessage` reads the skill prefix, mention note and quoted question blocks; the chat shows
-answers before the user's words even though the wire text has the words first.
+only answers before the user's words even though the wire text has the words first. The fixed `(no answer)`
+line keeps question numbers in place. The chat hides omitted answers beside other words, and shows a single
+localized “No answer” for a submission consisting entirely of omissions.

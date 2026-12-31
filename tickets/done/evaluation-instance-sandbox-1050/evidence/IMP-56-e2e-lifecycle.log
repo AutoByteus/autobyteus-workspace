@@ -1,0 +1,11 @@
+==== excerpt of /tmp/check-logs/1050/IMP-56-e2e-lifecycle-1643.log
+# check: IMP-56
+# command: (cd autobyteus-server-ts; caffeinate -i pnpm exec vitest run tests/e2e/evaluation-instances)
+# commit: e181f71074
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 16:43 CET, load 38.31 17.62 10.20
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts (6 tests) 157122ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Duration  157.77s (transform 164ms, setup 173ms, import 54ms, tests 157.12s, environment 0ms)
+exit 0

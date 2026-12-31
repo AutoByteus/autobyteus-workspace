@@ -861,8 +861,11 @@ The Shared File System extension (autobyteus-834,
   node's server, with its own empty data folder in the computer's temporary
   folder, that an agent starts to test agents (`start_evaluation_instance`) and
   removes (`stop_evaluation_instance`). It loads the given agent packages and
-  gets this node's keys and runtime accounts in use. Everything in it goes with
-  it. It is no node of the user's: no other node finds it. Not a **computer**
+  gets this node's keys and runtime accounts in use. It runs in a light sandbox
+  of the system (autobyteus-1050): its agents see only the instance's own
+  programs and can't reach other instances, the user's projects or AutoByteus
+  data; the project to work on is put into its **work folder**. Everything in it
+  goes with it. It is no node of the user's: no other node finds it. Not a **computer**
   (a container with its own desktop) and not the **isolated app** (the software
   tests' own app). Module: `autobyteus-server-ts/docs/modules/evaluation_instances.md`.
 
@@ -1243,7 +1246,8 @@ The Shared File System extension (autobyteus-834,
 
 ## User action request
 
-An agent asks the user for answers, a file review or another action through `request_user_action`.
+An agent can ask for answers, a review of links or files, or another action through `request_user_action`
+only when its definition or Team lists the tool.
 A raised hand marks where the agent waits. The answer is an ordinary message in that agent's chat.
 Waiting for the user is independent of whether the agent is working, idle or stopped.
 

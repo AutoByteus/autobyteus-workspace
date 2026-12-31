@@ -279,6 +279,8 @@
 //                  list, the card's Open, View and Control, Start with its download and refusal, a computer that stops or is
 //                  removed while viewed: `mobile-computers-996-cases.mjs` (its own node computers996, stand-in computers).
 //                  MSP-996-7 (same stack): a computer's full screen reopened with no history under it, and each step back.
+//   MSP-1047-1…6 autobyteus-1047  Closed cards and Back, review links, recommendations and replacement on the paired
+//                  phone and desktop: `../user-action-requests/mobile-closed-request-cases.mjs`.
 //   MSP-1016-1…14 autobyteus-1016  Answer requests, review files, follow waiting marks and recover after disconnect or
 //                  restart: `mobile-request-cases.mjs` (1…4, 6…11). Show and Done: `mobile-computers-996-cases.mjs`
 //                  (5, first on computers996). Peer Task visibility, group and subtree archive: `mobile-archive-cases.mjs`
@@ -321,6 +323,7 @@ import { openRunStatus } from '../fixtures/run-status-client.mjs';
 import { readRunTree, asTaskExecutions } from '../fixtures/run-tree.mjs';
 import { runClosedTaskRowsCases } from './mobile-closed-task-rows-cases.mjs';
 import { runArchiveCases } from '../user-action-requests/mobile-archive-cases.mjs';
+import { runClosedRequestCases } from '../user-action-requests/mobile-closed-request-cases.mjs';
 import { runRequestCases } from '../user-action-requests/mobile-request-cases.mjs';
 import { runFileOpenCases } from './mobile-file-open-cases.mjs';
 // MSP-56, MSP-57, MSP-58 (autobyteus-461 AC-007, SCN-005, O-1): a stopped delegator's run on the phone (MSP-53…55 before the
@@ -552,16 +555,16 @@ const setUp = async () => {
   await pairNodes({ granter: { gql: beta.gql, address: beta.baseUrl }, asker: { gql: alpha.gql, address: alpha.baseUrl }, granterName: PEER, askerName: 'alpha-node' }); // one click (autobyteus-661)
 
   // Beta: what the PTM delegates to on another node.
-  const publisher = await def(beta, 'Publisher', { launch: agy });
+  const publisher = await def(beta, 'Publisher', { launch: agy, tools: ['request_user_action'] });
   const checker = await def(beta, 'Checker');
   await team(beta, 'Studio Team', 'lead', [{ memberName: 'lead', ref: publisher, refScope: 'SHARED' }, { memberName: 'checker', ref: checker, refScope: 'SHARED' }], agy);
 
   // Alpha.
   const ids = {};
   ids.ptm = await def(alpha, 'Project Task Manager', { tools: ['list_projects', 'list_project_tasks', 'create_task', 'update_task', 'get_agent_status'], launch: agy });
-  ids.writer = await def(alpha, 'Release Notes Writer', { launch: agy });
+  ids.writer = await def(alpha, 'Release Notes Writer', { launch: agy, tools: ['request_user_action'] });
   ids.checker = await def(alpha, 'Fact Checker');
-  ids.helper = await def(alpha, 'Changelog Helper', { launch: agy });
+  ids.helper = await def(alpha, 'Changelog Helper', { launch: agy, tools: ['request_user_action'] });
   ids.approver = await def(alpha, 'Approver', { launch: { runtimeKind: 'grok_build', llmModelIdentifier: 'grok-4.7', llmConfig: { reasoning_effort: 'low' } } });
   ids.squad = await team(alpha, 'Docs Review Team', 'reviewer', [{ memberName: 'reviewer', ref: ids.writer, refScope: 'SHARED' }, { memberName: 'editor', ref: ids.checker, refScope: 'SHARED' }]);
   ids.delivery = await team(alpha, 'Delivery Team', 'lead', [{ memberName: 'lead', ref: ids.checker, refScope: 'SHARED' }, { memberName: 'mate', ref: ids.writer, refScope: 'SHARED' }]);
@@ -2834,6 +2837,9 @@ const runCases = async () => {
 
   // autobyteus-896: the Team member switch there and back restarts alpha, so it runs after the cases of the shared phone.
   await runMemberSwitchBack?.();
+
+  await runClosedRequestCases({ runCase, page, stack, alpha, browser, sendOver, desktopRunsView, startFromRunList, openRow,
+    composerSend, waitFor, assert, shot });
 
   // MSP-1016-1 restarts alpha and leaves the shared phone paired.
   await runRequestCases({ runCase, page, stack, alpha, beta, browser, desktopRunsView, sendOver,

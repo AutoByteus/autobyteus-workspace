@@ -85,7 +85,10 @@ describe('ActivityFeed', () => {
     wrapper.unmount();
   });
 
-  it('scrolls the feed container directly when a highlighted activity is revealed', async () => {
+  it.each([
+    [false, 80, 110, 'smooth'], [true, 480, 220, 'instant'],
+  ] as const)('reveals highlighted activity (already highlighted on mount: %s), aligning tall calls at the top', async (initial, height, top, behavior) => {
+    if (initial) highlightedId.value = 'tool-2';
     const wrapper = mount(ActivityFeed, {
       attachTo: document.body,
       global: {
@@ -142,7 +145,7 @@ describe('ActivityFeed', () => {
         right: 300,
         bottom: 360,
         width: 300,
-        height: 80,
+        height,
         x: 0,
         y: 280,
         toJSON: () => ({}),
@@ -152,11 +155,11 @@ describe('ActivityFeed', () => {
     feedEl.scrollTo = scrollToSpy as any;
     targetEl.scrollIntoView = scrollIntoViewSpy;
 
-    highlightedId.value = 'tool-2';
+    if (!initial) highlightedId.value = 'tool-2';
     await nextTick();
     await nextTick();
 
-    expect(scrollToSpy).toHaveBeenCalledWith({ top: 110, behavior: 'smooth' });
+    expect(scrollToSpy).toHaveBeenCalledWith({ top, behavior });
     expect(scrollIntoViewSpy).not.toHaveBeenCalled();
 
     wrapper.unmount();

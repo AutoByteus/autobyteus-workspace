@@ -1,0 +1,28 @@
+==== excerpt of /tmp/check-logs/1050/IMP-38-architecture-others-1655.log
+# check: IMP-38
+# command: (cd autobyteus-server-ts; caffeinate -i pnpm exec vitest run tests/architecture/others --no-watch --maxWorkers=2)
+# commit: 9debbd0313
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 16:06 CET, load 6.89 8.93 8.04
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 6538ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 3654ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 2750ms
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 1979ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1042ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 769ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts (5 tests) 544ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts (2 tests) 145ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 121ms
+ ✓ tests/architecture/others/phone-permissions-match-phone-page.test.ts (1 test) 90ms
+ ✓ tests/architecture/others/application-database-opens.test.ts (2 tests) 84ms
+ ✓ tests/architecture/others/user-file-replies.test.ts (3 tests) 75ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 64ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts (4 tests) 41ms
+ ✓ tests/architecture/others/application-required-extensions-dependency-rules.test.ts (2 tests) 32ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts (5 tests) 26ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 17ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts (2 tests) 2ms
+ Test Files  18 passed (18)
+      Tests  85 passed (85)
+   Duration  27.31s (transform 3.94s, setup 830ms, import 6.71s, tests 17.97s, environment 1ms)
+exit 0

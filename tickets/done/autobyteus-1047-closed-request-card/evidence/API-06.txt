@@ -1,0 +1,31 @@
+API-06 2026-12-31 macOS arm64 Node 22.23.1 ba90462c3c. Excerpt, API-05 stack a. pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1047-6 --output-dir=<fresh>
+{
+  "result": "Pass",
+  "seconds": 21.4,
+  "chats": [
+    {
+      "editor": "agent",
+      "add": true,
+      "listed": true,
+      "asked": true
+    },
+    {
+      "editor": "agent",
+      "add": false,
+      "listed": false,
+      "asked": false
+    },
+    {
+      "editor": "team",
+      "add": true,
+      "listed": true,
+      "asked": true
+    },
+    {
+      "editor": "team",
+      "add": false,
+      "listed": false,
+      "asked": false
+    }
+  ]
+}

@@ -48,6 +48,21 @@ const mountScreen = async (parentName: string | null = null) => {
 describe('MobileRunScreen', () => {
   beforeEach(() => { pinia = createPinia(); setActivePinia(pinia); active.state = reactive({ target: null }); remote.unreachable = false; remote.onOtherNode = false; });
 
+  it('keeps the same chat mounted under details even for an unavailable call, and on Back', async () => {
+    active.state!.target = targetOf('standalone_agent', 'run-1', 'Daily Assistant');
+    const { router, wrapper } = await mountScreen();
+    const chat = () => wrapper.get('[data-testid=mobile-run-conversation]').element;
+    const original = chat();
+    await router.push({ path: '/mobile', query: { screen: 'run', activityItem: 'gone' } });
+    await flushPromises();
+    expect(wrapper.find('[data-testid=mobile-activity-detail-missing]').exists()).toBe(true);
+    expect(chat()).toBe(original);
+    router.back();
+    await flushPromises();
+    expect(wrapper.find('[data-testid=mobile-activity-detail]').exists()).toBe(false);
+    expect(chat()).toBe(original);
+  });
+
   it('while an open is pending it shows "Opening…" only, never the previous target', async () => {
     active.state!.target = targetOf('standalone_agent', 'previous-run', 'Previous Agent');
     useMobileRunOpeningStore().begin('agent:next');

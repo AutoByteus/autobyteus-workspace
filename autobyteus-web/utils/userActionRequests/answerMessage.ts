@@ -1,11 +1,12 @@
 import type { AnswerPart } from '~/types/userActionRequests'
 
+const noAnswer = '(no answer)'
 const marker = '[Answers to your request_user_action]\n'
 
 export function withAnswers(words: string, parts: readonly AnswerPart[]): string {
   if (!parts.length) return words
   const blocks = parts.map(({ question, answer }) =>
-    question.replace(/^/gm, '> ') + '\n' + answer.replace(/^(?= *>)/gm, ' '))
+    question.replace(/^/gm, '> ') + '\n' + (answer ?? noAnswer).replace(/^(?= *>)/gm, ' '))
   return (words ? words + '\n\n' : '') + marker + blocks.join('\n\n')
 }
 
@@ -24,7 +25,8 @@ export function readAnswers(content: string): { text: string; answers: AnswerPar
     const question = lines.slice(0, i).map(line => line.slice(2)).join('\n')
     const body = lines.slice(i)
     if (!question.trim() || !body[0]?.trim() || !body.at(-1)?.trim() || body.some(line => line.startsWith('>'))) return plain
-    answers.push({ question, answer: body.join('\n').replace(/^ (?= *>)/gm, '') })
+    const answer = body.join('\n').replace(/^ (?= *>)/gm, '')
+    answers.push({ question, answer: answer === noAnswer ? null : answer })
   }
   return { text: content.slice(0, start), answers }
 }

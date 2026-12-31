@@ -1,0 +1,10 @@
+IMP-09 · 2026-12-31 · 5e4834f8d4 · macOS 26.7.5 arm64
+scripts/check_secrets.sh
+secret gate: scanning 50 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit 0
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 136317
+Path-length threshold: 200
+exit 0

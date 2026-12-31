@@ -161,5 +161,7 @@ describe("the same line on every runtime and a user's own tool of the same name 
 });
 
 it("names the user action instead of dumping the tool arguments", () => {
+  expect(lines("request_user_action", { action: "review", links: ["https://example.com"], reference_files: ["/a"] }, "{}")[0])
+    .toBe("Ask the user: review https://example.com, /a → ok");
   expect(lines("request_user_action", { action: "other", action_name: "Confirm" }, "{}")[0]).toBe("Ask the user: Confirm → ok");
 });

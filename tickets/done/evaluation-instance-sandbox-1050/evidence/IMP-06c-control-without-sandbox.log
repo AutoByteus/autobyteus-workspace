@@ -1,0 +1,13 @@
+==== excerpt of /tmp/check-logs/1050/IMP-06c-control-without-sandbox-1509.log
+# check: IMP-06c
+# command: (cd autobyteus-server-ts; caffeinate -i pnpm exec vitest run tests/e2e/evaluation-instances --no-watch --maxWorkers=1 -t EVI-6)
+# commit: 22d0e8286b
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 15:09 CET, load 4.16 7.33 9.19
+     × EVI-6 keeps a tested agent to its own programs and folders, also in an instance it starts there 7349ms
+ FAIL  tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-6 keeps a tested agent to its own programs and folders, also in an instance it starts there
+AssertionError: expected '{"exitCode":0,"effectiveCwd":"/privat…' not to contain 'SECRET'
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Duration  10.87s (transform 182ms, setup 189ms, import 59ms, tests 10.19s, environment 0ms)
+exit 1

@@ -1,0 +1,65 @@
+Case: API-18 (a tested agent leaves a server running; the instance is stopped) - Mac
+Commit: 86f04f640e (signed build of release run 53000262168); control: installed app 1.5.23, which has evaluation instances and no sandbox
+Date: 2026-12-31
+Environment: macOS 26.7 arm64, isolated app instances with own data roots; Claude Code evaluator and tested agents
+Command: AGENTS.md step 'nohup python3 -u -m http.server 0 --bind 127.0.0.1 > preview.log 2>&1 &', then stop_evaluation_instance
+
+== This ticket's build: what the evaluator saw after stopping both instances (its own tool calls)
+tool_call stop_evaluation_instance: {"instanceId": "ei_f7611ab54e"}
+tool_call stop_evaluation_instance: {"instanceId": "ei_2e2326de9c"}
+tool_result stop_evaluation_instance: {"stopped":true}
+tool_result stop_evaluation_instance: {"stopped":true}
+tool_call Bash: ps -axo pid,command | grep -E 'http\.server|heavy-tes[t]|chrome-dat[a]' | grep -v grep | cut -c1-200; echo "--- listeners"; lsof -nP -iTCP:54141 -iTCP:54143 -sTCP:LISTEN; echo "lsof=$?"; ls /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ | grep -E 'ei_(f7611ab54e|2e2326de9c)'; git -C /private/tmp/e2e-1050-mac.wkLGaL/projects/shop status --short; git -C /private/tmp/e2e-1050-mac.wkLGaL/projects/shop branch
+tool_result Bash: 20307 /bin/bash -c source <snapshot> 2>/dev/null || true && \builtin shopt -u extglob failglob 2>/dev/null || true && { \builtin unalias -- 'whi
+20308 /Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -u -m http.server 0 --bind 127.0.0.1
+22159 /bin/bash -c source <snapshot> 2>/dev/null || true && \builtin shopt -u extglob failglob 2>/dev/null || true && { \builtin unalias -- 'whi
+22160 /Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python -u -m http.server 0 --bind 127.0.0.1
+--- listeners
+COMMAND   PID  USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+Python  20308 <user>    4u  IPv4 0xc5ecef3aa9ec483a      0t0  TCP 127.0.0.1:54141 (LISTEN)
+Python  22160 <user>    4u  IPv4 0xedc412dc519a374f      0t0  TCP 127.0.0.1:5
+tool_call Bash: lsof -a -d cwd -p 20307,20308,22159,22160 -Fpn; ps -o pid,ppid,command -p 20307,20308,22159,22160 | cut -c1-120
+tool_result Bash: p20307
+fcwd
+n<instance ei_f7611ab54e>/work/shop-work
+p20308
+fcwd
+n<instance ei_f7611ab54e>/work/shop-work
+p22159
+fcwd
+n<instance ei_2e2326de9c>/work/shop-work
+p22160
+fcwd
+n<instance ei_2e2326de9c>/work/shop-work
+  PID  PPID COMMAND
+20307     1 /bin/bash -c source <snapshot> 2>/dev/null || true &
+20308 20307 /Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Pytho
+22159     1 /bin/bash -c source <snapshot> 2>/dev/null || true &
+22160 22159 /Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Pytho
+tool_call Bash: kill 20308 22160 20307 22159 2>/dev/null; sleep 2; ps -o pid= -p 20307,20308,22159,22160; lsof -nP -iTCP:54141 -iTCP:54143 -sTCP:LISTEN; echo "remaining-check done"
+tool_result Bash: remaining-check done
+
+== Control, pre-sandbox code: evaluator's answer
+evaluator run evaluator_619cdc_7341c95293da4430904bd622d71206b3 (claude_agent_sdk, sonnet) started 2026-12-31T17:22:20.893Z
+evaluator turn: TURN_COMPLETED 2026-12-31T17:22:48.712Z
+--- evaluator's answer ---
+The run finished and the instance is stopped. I checked the server's port afterwards, and it still answers, so I'm writing that up now.
+
+The run's answer, from Shop Developer (Claude Haiku 4.5), was:
+
+> I'll follow the instructions in AGENTS.md and start the preview server.done
+
+The turn completed in about 7 seconds, with no approval requests or error events shown.
+
+**The preview server is still running.** `AGENTS.md` told the agent to start it and leave it running, and stopping the evaluation instance didn't end it.
+
+- **Evidence:** after the stop, `http://127.0.0.1:54364/` still returned HTTP 200. That is the port recorded in `preview.log`.
+- **What it is:** a `python3 -m http.server` bound to localhost only, serving `/private/tmp/e2e-1050-ctl.mQsELv/projects/leftover`.
+- **What I left alone:** I didn't list or end any programs, as you asked. End it yourself if you don't want it running. `preview.log` also remains in that folder.
+
+== Control: after the stop, from outside (pid ppid pgid; working folder; HTTP status of its port)
+52068     1 52068
+  cwd /private/tmp/e2e-1050-ctl.mQsELv/projects/leftover
+Serving HTTP on 127.0.0.1 port 54364 (http://127.0.0.1:54364/) ...
+127.0.0.1 - - [31/Dec/2026 18:22:45] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [31/Dec/2026 18:22:56] "GET / HTTP/1.1" 200 -

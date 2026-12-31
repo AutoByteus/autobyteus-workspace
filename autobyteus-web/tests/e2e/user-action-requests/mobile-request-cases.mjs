@@ -30,15 +30,12 @@ const questions = {
 };
 const marker = '[Answers to your request_user_action]';
 const card = page => page.getByTestId('user-request-card');
-const closed = page => page.getByTestId('user-request-closed');
+const closed = page => page.locator('[data-user-action-request] [role="button"]:has([data-test="tool-context-summary"])');
 const send = page => card(page).getByTestId('user-request-send').click();
 const ask = (...steps) => 'ASK_USER_STEPS:' + JSON.stringify(steps);
 const mark = '[data-test="waiting-mark"]';
 
-export async function runRequestCases({
-  runCase, page, stack, alpha, beta, browser, desktopRunsView, sendOver,
-  startFromRunList, openRow, composerSend, waitFor, assert, shot, rowsOf, toList, phoneWire, showOlder, childRow, ensureUnfolded,
-}) {
+export function requestSteps({ stack, alpha, assert, waitFor, page, openRow, startFromRunList }) {
   const launch = async () => {
     const { createAgentRun: made } = await alpha.gql(
       'mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}',
@@ -74,13 +71,20 @@ export async function runRequestCases({
     });
     await card(page).waitFor({ state: 'detached' });
     await closed(page).last().waitFor();
-    assert(await closed(page).last().evaluate(el => el.tagName === 'P'), 'plain closed line on phone');
+    assert(await closed(page).last().isEnabled(), 'closed request opens like any tool card');
     return expected;
   };
 
+  return { launch, create, open, received, card, closed, send, marker, ask };
+}
+
+export async function runRequestCases(options) {
+  const { runCase, page, stack, alpha, beta, browser, desktopRunsView, sendOver,
+    startFromRunList, openRow, composerSend, waitFor, assert, shot, rowsOf, toList, phoneWire, showOlder, childRow, ensureUnfolded } = options;
+  const { launch, create, open, received } = requestSteps(options);
   await runCase('MSP-1016-2', async () => {
     const files = ['README.md', 'docs/guide.md'].map(name => path.join(stack.workspace, name));
-    const review = { action: 'review_files', reference_files: files };
+    const review = { action: 'review', reference_files: files };
     const id = await create(review);
     await open(id);
     const viewed = [];
@@ -112,10 +116,10 @@ export async function runRequestCases({
   await runCase('MSP-1016-3', async () => {
     const id = await create({ action: 'other', action_name: 'Check the room' }, questions);
     await open(id);
-    await closed(page).getByText('Asked: Check the room').waitFor();
+    await closed(page).filter({ hasText: 'Check the room' }).waitFor();
     await card(page).getByRole('radio', { name: 'Monday' }).tap();
     await composerSend(page, 'You choose the place.');
-    const input = await received(alpha, id, 'You choose the place.\n\n' + marker + '\n> Which day?\nMonday');
+    const input = await received(alpha, id, 'You choose the place.\n\n' + marker + '\n> Which day?\nMonday\n\n> Where?\n(no answer)');
     assert(await closed(page).count() === 2, 'both closed');
     return { input };
   });
@@ -133,6 +137,7 @@ export async function runRequestCases({
       assert(await card(page).getByTestId('user-request-show').count() === 0, 'no local computer');
     };
     await startFromRunList(page);
+    await showOlder(page);
     await openRow(page, 'agent:' + stack.ptm);
     await toList(page);
     const remote = (await rowsOf(page)).find(r => r.key.endsWith(id));
@@ -423,8 +428,8 @@ export async function runRequestCases({
     const child = async (k, name, depth) => {
       await ensureUnfolded(page, k);
       await hand(k, false);
-      const entry = childRow(await rowsOf(page), k, name, depth);
-      assert(entry, 'next row ' + name);
+      let entry;
+      await waitFor('next row ' + name, async () => (entry = childRow(await rowsOf(page), k, name, depth)));
       if (entry.expanded === 'true') await row(entry.key).getByTestId('mobile-run-toggle').tap();
       await hand(entry.key, true);
       return entry.key;
@@ -465,14 +470,14 @@ export async function runRequestCases({
       { text: 'Note?', optional: true },
     ] });
     await open(id);
-    const before = await card(page).getAttribute('data-user-action-request');
+    const before = await card(page).evaluate(el => el.closest('[data-user-action-request]')?.dataset.userActionRequest);
     await page.goto('about:blank');
     const oldPid = alpha.child.pid;
     await alpha.stop();
     await alpha.start();
     assert(alpha.child.pid !== oldPid, 'new server process');
     await open(id);
-    assert(before && before === await card(page).getAttribute('data-user-action-request'), 'same request restored');
+    assert(before && before === await card(page).evaluate(el => el.closest('[data-user-action-request]')?.dataset.userActionRequest), 'same request restored');
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US' });
     try {
       await attachToBrowserContext(context);
@@ -493,7 +498,7 @@ export async function runRequestCases({
       for (const name of ['Bread', 'Apples']) await card(page).getByRole('checkbox', { name }).tap();
       await shot(page, 'MSP-1016-1-filled');
       await send(page);
-      const input = await received(alpha, id, marker + '\n> Which day?\nMonday\n\n> Where?\nCourtyard\n\n> Which snacks?\nApples, Bread');
+      const input = await received(alpha, id, marker + '\n> Which day?\nMonday\n\n> Where?\nCourtyard\n\n> Which snacks?\nApples, Bread\n\n> Note?\n(no answer)');
       await closed(desktop).waitFor();
       await row.locator(mark).waitFor({ state: 'detached' });
       await row.waitFor();

@@ -1,0 +1,3 @@
+#!/bin/dash
+# top for a sandboxed evaluation instance: the computer's load and memory, without the list of all its programs.
+exec /usr/bin/top "$@" -n 0

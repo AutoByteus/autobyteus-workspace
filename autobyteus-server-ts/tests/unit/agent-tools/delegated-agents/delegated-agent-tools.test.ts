@@ -107,7 +107,7 @@ describe.each([native, mcp])("delegated run tools via %s", call => {
 
   it.each([true, false])("gives the open request of only the asking agent and Team member (live=%s)", async live => {
     const { waiting, members } = fixture(live);
-    waiting.set("agent", { action: "review_files", reference_files: ["/a"] });
+    waiting.set("agent", { action: "review", links: ["https://example.com"], reference_files: ["/a"] });
     const first = members[0]!.agentRunId;
     waiting.set(first, { action: "answer_questions", questions: [{ text: "Which?", choices: ["A", "B"] }] });
     expect(await call(status, agent)).toMatchObject({ status: live ? "idle" : "stopped", waiting_for_user: waiting.get("agent") });

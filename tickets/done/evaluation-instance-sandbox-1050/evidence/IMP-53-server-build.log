@@ -1,0 +1,7 @@
+==== excerpt of /tmp/check-logs/1050/IMP-53-server-build-1643.log
+# check: IMP-53
+# command: (cd autobyteus-server-ts; caffeinate -i pnpm build)
+# commit: e181f71074
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 16:43 CET, load 29.21 14.64 9.01
+exit 0

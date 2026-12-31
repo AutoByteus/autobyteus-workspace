@@ -1,5 +1,5 @@
 <template>
-  <UserRequestSegment v-if="request" :key="request.id" :request="request" :segment="segment"
+  <UserRequestSegment v-if="request" :key="request.id" :request="request" :presentation="presentation"
     :conversation-id="conversationId" @file-path-action="emit('file-path-action', $event)" />
   <ToolCallIndicator v-else
     :presentation="presentation"

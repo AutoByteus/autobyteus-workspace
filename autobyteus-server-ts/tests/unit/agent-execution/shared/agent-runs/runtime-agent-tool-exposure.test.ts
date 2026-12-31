@@ -74,7 +74,7 @@ describe("runtime-agent-tool-exposure", () => {
     const exposure = await resolveRuntimeAgentToolExposure({ toolNames: ownToolNames }, { memberExecutionContext: member, applicationExecutionContext: null });
     expect(exposure.requestedToolNames).toEqual([
       "read_file", "generate_image", "open_tab", "cmr_echo",
-      "get_handoff_rules", "send_message_to", "delegate_task", "request_user_action", "search_memory",
+      "get_handoff_rules", "send_message_to", "delegate_task", "search_memory",
     ]);
     expect(exposure.enabledBrowserToolNames).toEqual(["open_tab"]);
     expect(exposure.enabledMediaToolNames).toEqual(["generate_image"]);
@@ -82,13 +82,13 @@ describe("runtime-agent-tool-exposure", () => {
 
     teamTools = [];
     expect((await resolveRuntimeAgentToolExposure({ toolNames: ownToolNames }, { memberExecutionContext: member, applicationExecutionContext: null })).requestedToolNames)
-      .toEqual(["read_file", "generate_image", "get_handoff_rules", "send_message_to", "delegate_task", "request_user_action", "search_memory"]);
+      .toEqual(["read_file", "generate_image", "get_handoff_rules", "send_message_to", "delegate_task", "search_memory"]);
   });
 
   it("gives a member of no Team, and a run with no member context, only its own tools", async () => {
     const taskAgent = testMemberExecutionContext({ teamToolNames: null });
     expect((await resolveRuntimeAgentToolExposure({ toolNames: ["read_file"] }, { memberExecutionContext: taskAgent, applicationExecutionContext: null })).requestedToolNames)
-      .toEqual(["read_file", "get_handoff_rules", "send_message_to", "delegate_task", "request_user_action", "search_memory"]);
+      .toEqual(["read_file", "get_handoff_rules", "send_message_to", "delegate_task", "search_memory"]);
     expect((await resolveRuntimeAgentToolExposure({ toolNames: ["read_file"] })).requestedToolNames)
       .toEqual(["read_file", "search_memory"]);
   });
@@ -165,7 +165,6 @@ describe("runtime-agent-tool-exposure", () => {
       "send_message_to",
       "get_handoff_rules",
       "delegate_task",
-      "request_user_action",
       "search_memory",
     ]);
     expect(exposure.enabledTaskDelegationToolNames).toEqual(["delegate_task"]);
@@ -179,7 +178,7 @@ describe("runtime-agent-tool-exposure", () => {
     const host = new MemberExecutionContext({ ...memberExecutionContext, teamScoped: false, collaborationRole: "standalone_agent", inOrganization: false });
     expect(automaticCollaborationToolNames(host)).toEqual(["send_message_to", "delegate_task"]);
     const exposure = await resolveRuntimeAgentToolExposure({ toolNames: ["delegate_task", "run_bash"] }, { memberExecutionContext: host, applicationExecutionContext: null });
-    expect(exposure.requestedToolNames).toEqual(["delegate_task", "run_bash", "send_message_to", "request_user_action", "search_memory"]);
+    expect(exposure.requestedToolNames).toEqual(["delegate_task", "run_bash", "send_message_to", "search_memory"]);
     expect(exposure.enabledProjectTaskToolNames).toEqual([]);
     expect(exposure.getHandoffRulesEnabled).toBe(false);
     expect(exposure.sendMessageToEnabled).toBe(true);
@@ -225,9 +224,20 @@ describe("runtime-agent-tool-exposure", () => {
         "get_handoff_rules",
         "send_message_to",
         "delegate_task",
-        "request_user_action",
         "search_memory",
       ]);
     });
   });
+});
+
+it.each(["agent", "team", "neither", "application"])("opts in only through a chat agent or its Team: %s", async source => {
+  const name = "request_user_action";
+  const member = testMemberExecutionContext({ teamToolNames: async () => source === "team" ? [name] : [] });
+  const result = await resolveRuntimeAgentToolExposure({ toolNames: source === "agent" || source === "application" ? [name] : [] }, {
+    memberExecutionContext: member, applicationExecutionContext: source === "application" ? {
+      applicationId: "app", bindingId: "binding", producer: { agentRunId: "id", displayName: "agent" },
+    } : null,
+  });
+  expect(result.requestUserActionEnabled).toBe(source === "agent" || source === "team");
+  expect(result.requestedToolNames.includes(name)).toBe(source !== "neither");
 });

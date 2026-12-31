@@ -86,14 +86,14 @@ describe("AGY run capsule", () => {
     warn.mockRestore();
   });
 
-  it("always configures the Agent Tools server, without a transport header", async () => {
+  it.each([true, false])("configures the server without a header and honors request opt-in (eager: %s)", async eager => {
     const root = await roots();
-    const capsule = await createAgyRunCapsule({ eagerTools: ["request_user_action"], agentDefinitionId: "test-agent", runId: "always", memoryDir: root.memoryDir,
+    const capsule = await createAgyRunCapsule({ eagerTools: eager ? ["request_user_action"] : [], agentDefinitionId: "test-agent", runId: "always", memoryDir: root.memoryDir,
       workspacePath: root.workspacePath, identity: "Identity", configuredSkillBindings: [],
       mcpDescriptor: { ...mcpDescriptor, enabledTools: [] } });
     const generated = JSON.parse(await fs.readFile(path.join(capsule.path, ".agents", "mcp_config.json"), "utf8"));
     expect(generated).toEqual({
-      mcpServers: { autobyteus_agent_tools: { disabled: false, tools: { request_user_action: { eager: true } }, serverUrl: mcpDescriptor.serverUrl } },
+      mcpServers: { autobyteus_agent_tools: { disabled: false, ...(eager && { tools: { request_user_action: { eager: true } } }), serverUrl: mcpDescriptor.serverUrl } },
     });
   });
 

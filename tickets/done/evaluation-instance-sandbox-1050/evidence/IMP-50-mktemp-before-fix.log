@@ -1,0 +1,30 @@
+==== excerpt of /tmp/check-logs/1050/IMP-50-mktemp-before-fix-1639.log
+# check: IMP-50
+# command: (cd autobyteus-server-ts; caffeinate -i pnpm exec vitest run --maxWorkers=2 tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts -t mktemp of an evaluation instance on the Mac)
+# commit: df423d42c0
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 16:39 CET, load 4.28 3.67 4.80
+     × gives a call without a template one in its own folder, with options macOS 12 knows 671ms
+     × asks what is named by a template or a folder of its own, or can't be read, as it was asked 29ms
+ FAIL  tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > the mktemp of an evaluation instance on the Mac > gives a call without a template one in its own folder, with options macOS 12 knows
+AssertionError: expected [ 'refused [--tmpdir]', …(10) ] to deeply equal [ …(11) ]
++ Received
++   "refused [--tmpdir]",
++   "refused [--tmpdir][-d]",
++   "refused [--tmpdir][-q][-u]",
++   "refused [--tmpdir][-du]",
++   "refused [--tmpdir][--]",
++   "refused [--tmpdir][-t][pre]",
++   "refused [--tmpdir][-tpre]",
++   "refused [--tmpdir][-dt][pre]",
++   "refused [--tmpdir][-dtpre]",
++   "refused [--tmpdir][-d][-t][pre.XXXXXX]",
++   "refused [--tmpdir][-t][first][-t][last]",
+ FAIL  tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > the mktemp of an evaluation instance on the Mac > asks what is named by a template or a folder of its own, or can't be read, as it was asked
+AssertionError: expected [ '[here.XXXXXX]', …(3) ] to deeply equal [ '[here.XXXXXX]', …(3) ]
++ Received
++   "refused [--tmpdir][-t]",
+ Test Files  1 failed (1)
+      Tests  2 failed | 12 skipped (14)
+   Duration  1.39s (transform 162ms, setup 184ms, import 28ms, tests 702ms, environment 0ms)
+exit 1

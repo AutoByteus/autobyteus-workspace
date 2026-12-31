@@ -1,0 +1,16 @@
+real path of the own folder:      Error: EPERM: operation not permitted, lstat '/private/tmp/ei_00000000aa'
+real path of the own temporary:   Error: EPERM: operation not permitted, lstat '/private/tmp/ei_00000000aa'
+package in the outer work folder: cat: /private/var/tmp/inner1050.wRKx/t/autobyteus-evaluation-n-ei_00000000aa/work/pkg/agents/a: Operation not permitted
+server: ended
+Error: EPERM: operation not permitted, lstat '/private/tmp/ei_00000000aa'
+  code: 'EPERM',
+Error running database migrations: Error: Command failed: /Applications/AutoByteus.app/Contents/MacOS/AutoByteus /Applications/AutoByteus.app/Contents/Resources/server/node_modules/prisma/build/index.js migrate deploy --schema /Applications/AutoByteus.app/Contents/Resources/server/prisma/schema.prisma
+
+=== with inner-instance.patch on probes/sandbox-folders.mjs
+real path of the own folder:      /private/tmp/ei_00000000aa/autobyteus-evaluation-n-ei_00000000bb
+real path of the own temporary:   /private/tmp/ei_00000000aa/ei_00000000bb
+package in the outer work folder: agent
+server: healthy
+Server process-tree sweep could not read the process table: Error: ps could not start (EPERM)
+Server process-tree sweep unconfirmed (0 target(s)): process table unreadable: Error: ps could not start (EPERM)
+(the two ps lines: this trial runs without our ps on PATH)

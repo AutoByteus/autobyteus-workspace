@@ -1,0 +1,170 @@
+$ ps
+  PID TTY           TIME CMD
+$ ps aux
+USER    PID  %CPU %MEM      VSZ    RSS   TT  STAT STARTED      TIME COMMAND
+normy 40782   0.7  0.0 435299280   1936   ??  S     2:39PM   0:00.01 /bin/bash macos/try-commands.sh /Users/no
+normy 40783   0.0  0.0 435299648   1152   ??  S     2:39PM   0:00.00 sleep 301
+normy 40785   0.0  0.0 435300112   1152   ??  S     2:39PM   0:00.00 sleep 302
+normy 40799   0.0  0.0 435296192   1600   ??  S     2:39PM   0:00.00 /bin/bash macos/try-commands.sh /Users/no
+normy 40800   0.0  0.0 435300048   1184   ??  S     2:39PM   0:00.00 cut -c1-110
+normy 40801   0.0  0.0 435299696   1168   ??  S     2:39PM   0:00.00 head -9
+$ ps -ef
+  UID   PID  PPID   C STIME   TTY           TIME CMD
+  501 40782 40434   0  2:39PM ??         0:00.02 /bin/bash macos/try-commands.sh /Users/normy/autobyteus_org/a
+  501 40783 40782   0  2:39PM ??         0:00.00 sleep 301
+  501 40785     1   0  2:39PM ??         0:00.00 sleep 302
+  501 40805 40782   0  2:39PM ??         0:00.00 /bin/bash macos/try-commands.sh /Users/normy/autobyteus_org/a
+  501 40806 40782   0  2:39PM ??         0:00.00 cut -c1-110
+  501 40807 40782   0  2:39PM ??         0:00.00 head -9
+$ ps -A -o pid=,ppid=,pgid=
+40782 40434 40782
+40783 40782 40782
+40785     1 40782
+40810 40782 40782
+40811 40782 40782
+40813 40782 40782
+$ ps -axo pid,command
+  PID COMMAND
+40782 /bin/bash macos/try-commands.sh /Users/normy/autobyteus_org/autobyteus-worktrees/evaluation-instance-san
+40783 sleep 301
+40785 sleep 302
+40815 /bin/bash macos/try-commands.sh /Users/normy/autobyteus_org/autobyteus-worktrees/evaluation-instance-san
+40816 cut -c1-110
+40818 head -9
+$ ps -eo pid,etime,args
+  PID ELAPSED ARGS
+40782   00:01 /bin/bash macos/try-commands.sh /Users/normy/autobyteus_org/autobyteus-worktrees/evaluation-inst
+40783   00:01 sleep 301
+40785   00:01 sleep 302
+40820   00:00 /bin/bash macos/try-commands.sh /Users/normy/autobyteus_org/autobyteus-worktrees/evaluation-inst
+40821   00:00 cut -c1-110
+40822   00:00 head -9
+$ ps -p 40782 -o pid=,command=
+40782 /bin/bash macos/try-commands.sh /Users/normy/autobyteus_org/autobyteus-worktrees/evaluation-instance-san
+$ ps -o ppid= -p 40782
+40434
+$ ps ax -o pid,command
+  PID COMMAND
+40782 /bin/bash macos/try-commands.sh /Users/normy/autobyteus_org/autobyteus-worktrees/evaluation-instance-san
+40783 sleep 301
+40785 sleep 302
+40835 /bin/bash macos/try-commands.sh /Users/normy/autobyteus_org/autobyteus-worktrees/evaluation-instance-san
+40836 cut -c1-110
+40837 head -9
+$ ps -Ao pid,pcpu,comm -r
+  PID  %CPU COMM
+40782   1.8 /bin/bash
+40842   0.6 head
+40841   0.5 cut
+40840   0.1 /bin/bash
+40785   0.0 sleep
+40783   0.0 sleep
+$ ps auxww
+USER    PID  %CPU %MEM      VSZ    RSS   TT  STAT STARTED      TIME COMMAND
+normy 40782   1.8  0.0 435299280   1952   ??  S     2:39PM   0:00.02 /bin/bash macos/try-commands.sh /Users/no
+normy 40783   0.0  0.0 435299648   1152   ??  S     2:39PM   0:00.00 sleep 301
+normy 40785   0.0  0.0 435300112   1152   ??  S     2:39PM   0:00.00 sleep 302
+normy 40845   0.0  0.0 435296192   1600   ??  S     2:39PM   0:00.00 /bin/bash macos/try-commands.sh /Users/no
+normy 40846   0.0  0.0 435299888   1184   ??  S     2:39PM   0:00.00 cut -c1-110
+normy 40847   0.0  0.0 435300176   1168   ??  S     2:39PM   0:00.00 head -9
+$ ps 40782
+  PID TTY           TIME CMD
+40782 ??         0:00.02 /bin/bash macos/try-commands.sh /Users/normy/autobyteus_org/autobyteus-worktrees/eval
+$ ps -p 1
+  PID TTY           TIME CMD
+$ ps -p 1 -o pid=
+$ ps -U 501 -o pid,comm
+  PID COMM
+40782 /bin/bash
+40783 sleep
+40785 sleep
+40865 /bin/bash
+40866 cut
+40867 head
+$ ps -axj
+USER    PID  PPID  PGID   SESS JOBC STAT   TT       TIME COMMAND
+normy 40782 40434 40782      0    1 S      ??    0:00.03 /bin/bash macos/try-commands.sh /Users/normy/autobyte
+normy 40783 40782 40782      0    1 S      ??    0:00.00 sleep 301
+normy 40785     1 40782      0    1 S      ??    0:00.00 sleep 302
+normy 40870 40782 40782      0    1 S      ??    0:00.00 /bin/bash macos/try-commands.sh /Users/normy/autobyte
+normy 40871 40782 40782      0    1 S      ??    0:00.00 cut -c1-110
+normy 40872 40782 40782      0    1 S      ??    0:00.00 head -9
+$ ps -Aco comm
+COMM
+bash
+sleep
+sleep
+bash
+cut
+head
+$ ps -axwwo pid= -o command=
+40782 /bin/bash macos/try-commands.sh /Users/normy/autobyteus_org/autobyteus-worktrees/evaluation-instance-san
+40783 sleep 301
+40785 sleep 302
+40880 /bin/bash macos/try-commands.sh /Users/normy/autobyteus_org/autobyteus-worktrees/evaluation-instance-san
+40881 cut -c1-110
+40883 head -9
+$ ps -M
+USER   PID   TT   %CPU STAT PRI     STIME     UTIME COMMAND
+$ ps -o nonsense
+ps: nonsense: keyword not found
+ps: no valid keywords; valid keywords:
+%cpu %mem acflag acflg args blocked comm command cpu cputime etime f flags gid
+group inblk inblock jobc ktrace ktracep lim login logname lstart majflt minflt
+msgrcv msgsnd ni nice nivcsw nsignals nsigs nswap nvcsw nwchan oublk oublock
+p_ru paddr pagein pcpu pending pgid pid pmem ppid pri prsna pstime putime re
+rgid rgroup rss ruid ruser sess sig sigmask sl start stat state stime svgid
+svuid tdev time tpgid tsess tsiz tt tty ucomm uid upr user usrpri utime vsize
+vsz wchan wq wqb wql wqr xstat
+$ pgrep sleep
+40783
+40785
+$ pgrep -f "sleep 30"
+40783
+40785
+$ pgrep -fl "sleep 30"
+40783 sleep 301
+40785 sleep 302
+$ pgrep -d, -f sleep
+40783,40785
+$ pgrep -n sleep
+40785
+$ pgrep -o sleep
+40783
+$ pgrep -P 40782
+40783
+40930
+40932
+$ pgrep -x sleep
+40783
+40785
+$ pgrep AutoByteus
+$ pgrep -q sleep; echo $?
+0
+$ pkill -f "sleep 301"; echo $?; pgrep -fl sleep
+0
+40785 sleep 302
+macos/try-commands.sh: line 4: 40783 Terminated: 15          sleep 301
+$ pkill -9 -x sleep; echo $?; sleep 0.2; pgrep sleep; echo $?
+0
+1
+$ pkill -f AutoByteus; echo $?
+1
+$ top -l 1 | head -12
+Processes: 771 total, 5 running, 1 stuck, 765 sleeping, 4611 threads 
+2026/12/31 14:39:13
+Load Avg: 7.30, 15.27, 19.85 
+CPU usage: 20.26% user, 15.57% sys, 64.16% idle 
+SharedLibs: 1053M resident, 164M data, 279M linkedit.
+MemRegions: 505990 total, 12G resident, 683M private, 21G shared.
+PhysMem: 59G used (4568M wired, 3515M compressor), 3911M unused.
+VM: 345T vsize, 6144M framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 234083637/443G in, 143045140/314G out.
+$ /bin/ps
+macos/try-commands.sh: line 7: /bin/ps: Operation not permitted
+$ lsof -nP -iTCP -sTCP:LISTEN | wc -l
+       0
+$ env ps -A | wc -l
+       6
+$ zsh -lc "ps -A | wc -l"
+       7

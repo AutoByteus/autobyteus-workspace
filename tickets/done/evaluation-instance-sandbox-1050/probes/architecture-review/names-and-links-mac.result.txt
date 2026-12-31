@@ -1,0 +1,13 @@
+=== planned
+git, ~/.gitconfig is a link into ~/dotfiles:  fatal: unable to access '/private/tmp/ar1050.3erM/home/.gitconfig': Operation not permitted
+fatal: unable to access '/private/tmp/ar1050.3erM/home/.gitconfig': Operation not permitted
+tool on PATH through a link:                  /private/tmp/ar1050.3erM/try.sh: line 3: mytool: command not found
+package given through a link:                 Error: EPERM: operation not permitted, scandir '/private/tmp/ar1050.3erM/home/pkgs/link'
+program named by CODEX_APP_SERVER_COMMAND:    /bin/sh: /private/tmp/ar1050.3erM/home/apps/codex/codex: Operation not permitted
+own temporary folder of an instance started in this one: mkdir: /private/tmp/ei_00000000ff: Operation not permitted
+=== corrected
+git, ~/.gitconfig is a link into ~/dotfiles:  x
+tool on PATH through a link:                  works
+package given through a link:                 agents
+program named by CODEX_APP_SERVER_COMMAND:    works
+own temporary folder of an instance started in this one: mkdir: /private/tmp/ei_00000000ff: Operation not permitted

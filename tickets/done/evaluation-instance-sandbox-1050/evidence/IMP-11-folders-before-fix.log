@@ -1,0 +1,13 @@
+==== excerpt of /tmp/check-logs/1050/IMP-11-folders-before-fix-1532.log
+# check: IMP-11
+# command: (cd autobyteus-server-ts; pnpm exec vitest run tests/unit/evaluation-instances/sandbox-folders.test.ts --no-watch --maxWorkers=2)
+# commit: d45c913213
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 15:28 CET, load 4.63 5.86 8.14
+     × stops at the server's own checkout: never a folder of projects around it, a pnpm workspace or not 9ms
+ FAIL  tests/unit/evaluation-instances/sandbox-folders.test.ts > what the sandbox opens again > stops at the server's own checkout: never a folder of projects around it, a pnpm workspace or not
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+   Duration  704ms (transform 153ms, setup 186ms, import 18ms, tests 55ms, environment 0ms)
+exit 1

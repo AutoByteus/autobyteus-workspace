@@ -1,0 +1,36 @@
+# check: API-05, API-06
+# command: (cd autobyteus-server-ts; vitest run tests/unit/evaluation-instances tests/e2e/evaluation-instances)  [first run: E2E file could not start its server, two shared packages had no dist]
+# commit: 86f04f640e plus the test changes committed as 9ad736e4f9
+# environment: Darwin 25.6.0 arm64 (macOS 26.7.5), Node v22.23.1, env -i with a disposable HOME, PATH, TMPDIR, LANG
+# date: 2026-12-31 16:34 UTC
+     ↓ EVI-1 gives the instance every key in use, runs a tested agent with it, and removes it at the stop
+     ↓ EVI-2 removes the instance of a conversation that was stopped
+     ↓ EVI-3 leaves no instance running after the node is killed, deletes its folder at the next start and goes on
+     ↓ EVI-4 hands the instance the keys of the node that shares them, and names them when that node is off
+     ↓ EVI-5 refuses an instance on a node that takes its models from another node's relay, naming that reason
+     ↓ EVI-6 keeps a tested agent to its own programs and folders, also in an instance it starts there
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts (15 tests) 11454ms
+     ✓ on Linux writes what bwrap is told into a file, and the launch file that reads it  447ms
+     ✓ answers why, in the system's last words, when the sandbox is refused  587ms
+     ✓ gives up after 5 seconds, and does not block the node while it asks  5021ms
+     ✓ on the Mac writes the profile, the commands and the PATH  326ms
+     ✓ gives a call without a template one in its own folder, with options macOS 12 knows  588ms
+     ✓ opens what the instance needs from closed folders, and not its neighbours  1094ms
+     ✓ shows programs only their own, in the usual forms, shells and Node  1776ms
+     ✓ leads mktemp and Node to its own temporary folder, and leaves a call with a place of its own  546ms
+     ✓ lets a program end its own, and refuses a signal to another one  378ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-process.test.ts (7 tests) 1874ms
+     ✓ is started through the launch file when one is given, which gets the program and its arguments  422ms
+     ✓ gives up at the deadline  428ms
+     ✓ ends a server that does not stop by itself, with what it started  509ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts (25 tests) 925ms
+     ✓ gives a program file that runs a script with this node's program  348ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-model-access.test.ts (8 tests) 681ms
+     ✓ gives an added Antigravity account to Antigravity's program alone, through a program file  570ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts (15 tests) 49ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-run-records.test.ts (2 tests) 7ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-caller.test.ts (4 tests) 2ms
+ FAIL  tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server
+Error: TEST_SERVER_START_FAILED
+ Test Files  1 failed | 7 passed (8)
+      Tests  76 passed | 6 skipped (82)

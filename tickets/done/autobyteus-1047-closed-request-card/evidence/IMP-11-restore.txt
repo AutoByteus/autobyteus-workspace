@@ -1,0 +1,14 @@
+IMP-11 · restore · 2026-12-31 · a8c6d1ba56 · macOS 26.7.5 arm64, Node 22.23.1 / pnpm 10.28.2
+From autobyteus-web: node /tmp/ua1047.OCdE/view/check-restore.mjs
+As in IMP-07, isolated Vite preview of production Vue components, no outside requests, Chrome headless.
+Assert that the composer has no parts before clicking the preselected Saturday. Read partsToSend(..., 'own')
+after the click or tap: only that question now has an answer. Clear the next suggestion. After the double-tap
+window, activate Use recommended with the keyboard on desktop, with touch after leaving the field on phone.
+Check the restored value, focus and desktop caret. Inspect both layouts. Type ! and Enter on desktop.
+computer explicit pick only: [ 'Saturday', null, null ]
+computer restored { focused: true, caret: [ 32, 32 ], length: 32 }
+computer typing appended; Enter advanced
+computer OK 1080 540
+phone explicit pick only: [ 'Saturday', null, null ]
+phone restored { focused: false, caret: [ 32, 32 ], length: 32 }
+phone OK 390 748

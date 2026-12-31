@@ -108,21 +108,19 @@ export const buildRuntimeAgentToolExposure = (
   config: ToolRunConfig | null = null,
   extensionIds?: readonly string[] | null,
 ): RuntimeAgentToolExposure => {
-  const requestUserActionEnabled = !!config?.memberExecutionContext && !config.applicationExecutionContext;
   const normalizedConfiguredNames = Array.from(toolNames ?? [])
     .map((value) => asTrimmedToolName(value))
     .filter((value): value is string => Boolean(value));
   const requestedToolNames = Array.from(new Set([
     ...normalizedConfiguredNames,
     ...automaticCollaborationToolNames(config?.memberExecutionContext),
-    ...(requestUserActionEnabled ? [REQUEST_USER_ACTION_TOOL_NAME] : []),
     ...PLATFORM_GIVEN_TOOL_NAMES,
   ]));
   const requestedToolNameSet = new Set(requestedToolNames);
 
   return {
     requestedToolNames,
-    requestUserActionEnabled,
+    requestUserActionEnabled: requestedToolNameSet.has(REQUEST_USER_ACTION_TOOL_NAME) && !!config?.memberExecutionContext && !config.applicationExecutionContext,
     extensionIds: Array.from(new Set(extensionIds ?? [])),
     enabledBrowserToolNames: requestedToolNames.filter((toolName) =>
       BROWSER_TOOL_NAMES.has(toolName),

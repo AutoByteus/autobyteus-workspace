@@ -2,12 +2,15 @@
 
 An **evaluation instance** is a second, temporary process of this node's server with an empty data folder, for testing agents and
 agent teams (autobyteus-927). An agent starts one with `start_evaluation_instance`, runs its tests through the instance's own API
-and removes it with `stop_evaluation_instance`. It keeps AutoByteus data apart; it is not a locked box: a tested agent works on this
-computer with the user's rights.
+and removes it with `stop_evaluation_instance`. The instance runs in a light [sandbox](#sandbox) of the system: its agents see only
+the instance's own programs and can't reach other instances, the user's projects or AutoByteus data (autobyteus-1050). It is no
+box against hostile code: sign-ins, tools and network are this computer's, with the user's rights.
 
 ## TS Source
 
 - `src/evaluation-instances/`: the area. `EvaluationInstances` (`evaluation-instances.ts`) is its owner.
+- The sandbox, in the same folder: `evaluation-instance-sandbox.ts` (prepares it and tries it), `sandbox-folders.ts` (the folders
+  rule), `macos-sandbox.ts` with `macos-commands/`, and `linux-sandbox.ts`.
 - `src/agent-tools/evaluation-instances/` and `src/agent-tools/mcp/providers/evaluation-instance-tools-mcp-adapter-provider.ts`:
   the two tools.
 - `src/compositions/evaluation-instance-composition.ts`: wiring.
@@ -25,6 +28,8 @@ Both are opt-in: an agent gets them only when its definition lists them. They wo
 | `credentialFile` | A file with the credential of the instance's API, never the credential itself |
 | `nodeJsProgram` | A program file that runs JavaScript with this node's own program |
 | `memoryFolder` | The instance's run records |
+| `workFolder` | An empty folder for the project the tested agent works on: a full copy (a clone, not a git worktree of the caller's) in a folder of its own there, given as the run's workspace. The caller reads it, and worktrees made beside it, from outside |
+| `withoutSandbox` | Only when the computer can't make the sandbox: why. The instance's agents then see the whole computer, so one evaluation runs at a time |
 | `agents`, `teams` | What the packages brought, with the IDs that start a run; `loadIssue` when a file is broken |
 | `keysNotCopied` | Keys in use, or custom providers, the instance does not have, each with a reason; never the key |
 
@@ -54,8 +59,12 @@ nothing behind.
 
 `<temporary folder>/autobyteus-evaluation-<node ID>-<instance ID>/`, new, owner-only (0700), never inside this node's data folder. It
 holds `credential` (0600), `node` (the JavaScript program file), `server-data/` (the instance's data folder, with an empty `.env`),
-`server.log`, `instance.json` (`{pid}`) and, with an added Antigravity account, `agy`. Everything else (the calling
-conversation, the port) is in memory only.
+`server.log`, `instance.json` (`{pid}`), `work/` (`workFolder`) and, with an added Antigravity account, `agy`. For the sandbox it
+also holds `sandbox` (what the system is told), `launch` (the program file that starts the server in it) and, on macOS,
+`commands/`. Everything else (the calling conversation, the port) is in memory only.
+
+The instance also has a temporary folder of its own, removed with it: on Linux `tmp/` in its folder, which the instance sees as
+`/tmp`; on macOS `/private/tmp/<instance ID>/`, outside its folder because a Unix socket's path may have only 104 bytes there.
 
 The folder's path is longer than a Unix socket path may be, so on macOS and Linux an instance runs without its local control socket
 and says so in its log. Nothing needs it: the instance gets its credential through its environment.
@@ -75,6 +84,7 @@ in this order; the last entry wins:
 | 6 | `ENABLE_UPDATE_CHECKS`, `AUTO_UPDATE_AGENT_PACKAGES`, `AUTO_UPDATE_SKILL_SOURCES`, `AUTO_UPDATE_AGENT_RUNTIMES` | `false` | A test runs on the versions the app has |
 | 7 | `PRIVATE_NETWORK_VISIBLE`, `OWNER_RUN_NETWORK_VISIBLE`, `LOCAL_NETWORK_VISIBLE` | `false` | No other node may find an instance |
 | 8 | `AUTOBYTEUS_SERVER_HOST`, `AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL`; `ELECTRON_RUN_AS_NODE` under Electron | set | The start itself |
+| 9 | With a sandbox: on macOS `PATH` (`commands/` first; at the end the folders only `/etc/paths` and `/etc/paths.d` name), `TMPDIR`, `CLAUDE_CODE_TMPDIR`, `TMUX_TMPDIR`, `CODEX_APP_SERVER_SANDBOX`; on Linux `TMPDIR` | set | See [Sandbox](#sandbox) |
 
 A setting is passed on unless a step says otherwise. A new setting that must not reach an instance needs the prefix `AUTOBYTEUS_`,
 or a row here.
@@ -88,6 +98,84 @@ because each asks its provider. A key that can't be read or is refused does not 
 "Not confirmed in time" means the instance gave no answer within 20 s; the key may work. Keys never appear in the tool's answer, a
 command line, an environment variable or a log.
 
+## Sandbox
+
+The instance's server, its agents and everything they start run together in one sandbox: `sandbox-exec` on macOS, `bwrap` on Linux,
+in Docker and in the Windows app's Linux environment. The server is started through the launch file. No setting turns it off.
+
+**Programs.** `ps`, `pgrep`, `pkill`, `top` and `lsof` show only the instance's own programs, and a signal to another one is
+refused. On Linux the sandbox has its own list of programs. macOS can't give a program its own list: the system's list is closed to
+the instance, and `commands/` holds small programs named `ps`, `pgrep`, `pkill` and `top`, first on `PATH`. They are `dash`
+scripts, and the rule that lets them start the real ones outside the sandbox names `dash`. They keep what can be signalled from
+inside. `top` shows the computer's load and memory without a list of programs.
+
+**Login shells** (macOS). A login shell would put the system's program folders before `commands/`, through `path_helper`, so the
+profile refuses to run it. The system's shell files ask first whether it may run and skip it, and the shell keeps the `PATH` it
+was given, in the node's order, not with the system's folders first. The folders only `path_helper` would have added are at the
+end of that `PATH`.
+
+**Temporary folder.** `TMPDIR` names the instance's own. The Mac's `mktemp` asks the system first, so `commands/` also holds a
+small `mktemp` that gives a call without a template or a folder of its own (`mktemp`, `-d`, `-t <prefix>`) a template in
+`TMPDIR`. Other calls run as they are.
+
+**Codex** (macOS). A command sandbox of Codex's own would take its commands out of this one, and `ps` is refused inside it. So in a
+sandboxed instance the Codex runtime runs with full access (`CODEX_APP_SERVER_SANDBOX=danger-full-access`), whatever this node's
+setting says, and the instance's sandbox is around it. On Linux both work together and the setting is passed on.
+
+**Closed** (refused on macOS, empty on Linux; nothing written there reaches the disk):
+
+- every visible entry of the home folder, except `Library`, `Applications`, `snap` and `go`;
+- `~/.autobyteus` and this node's data folder;
+- registered workspaces outside the home folder;
+- the folders of other instances: on macOS by their names, on Linux because the whole temporary folder is replaced. So on
+  Linux a caller's own folder in `/tmp` is not there either: a run's folder belongs in `workFolder`.
+
+**Opened again**, by name, with the links on the way:
+
+1. the agent packages given to the start;
+2. tool folders: every folder of `PATH`, and every value of a name ending in `_HOME` or of `GOPATH`; a `bin`, `sbin`, `.bin` or
+   `condabin` folder counts with the folder above it;
+3. files a setting of the environment names, with the folder of a program (and Antigravity's program of an added account), never a
+   file in AutoByteus data;
+4. settings that are links: `~/.<name>` and the links directly in such a folder, not deeper;
+5. this node's program and its server's package. A packaged app holds its server, so only the app is opened. For a node
+   run from source it is the checkout, and nothing around it; its data lies in the checkout and stays closed there;
+6. the added runtime accounts (`agent-runtime-accounts`);
+7. on Linux, the sockets of the display and of the SSH agent.
+
+Points 1 to 4 never open the home folder or a data folder. Hidden folders of the home folder stay open: they hold the sign-ins and
+settings. The rest of the computer (tools, settings, caches, network) stays as for the node.
+
+**The check.** Before the start a shell that does nothing runs in the sandbox, at most 5 s. When that fails (no `bwrap`, a system
+that refuses it, or what has to be closed can't be read), the instance starts without a sandbox and the answer says why in
+`withoutSandbox`.
+
+### Known Limits
+
+- macOS: `killall` and `sudo` are refused. A literal `/tmp/x` is the computer's shared folder. A browser needs `--no-sandbox`. The
+  names of other instances' folders can be listed, not opened. `launchctl list` still works. A program that makes its own sandbox
+  (Codex, Swift, Claude's command sandbox) runs outside this one.
+- macOS: any command run by `dash` reaches the real `ps`, `pgrep` and `top` (`dash -c '/bin/ps -ax'`), so it sees every program of
+  the computer. A signal to them stays refused. `sh`, `bash`, `zsh` and Node are refused.
+- macOS: a shell file of the user's own can still change `PATH`. One that puts `/bin` or `/usr/bin` before `commands/` brings
+  the system's programs back: `pgrep` and `pkill` then fail, `mktemp` uses the user's shared temporary folder, and `ps` and `top`
+  are refused (`zsh` goes on to ours). One that calls `path_helper` without asking first prints one line, `operation not
+  permitted`, in each login shell, which then goes on with the same `PATH`.
+- macOS: a program that asks the system itself for the user's temporary folder gets the shared one, not the instance's: Java
+  (`java.io.tmpdir`), Swift's `NSTemporaryDirectory()`, and `mktemp` run by its full path (`/usr/bin/mktemp`).
+- macOS: a program an agent left running in the background, such as a preview server, goes on after the instance is stopped or
+  removed, still in its sandbox, until somebody ends it. On Linux it ends with the sandbox.
+- Linux: `sudo` as a normal user is refused, because `bwrap` stops programs from gaining rights.
+- A Docker node on a Linux host with AppArmor (Ubuntu, Debian) can't make the sandbox, also with the launcher's rights: its
+  instances start without one and say so.
+- Everywhere: `docker ps` and the ports on `127.0.0.1` are the computer's.
+- The visible entries of the home folder are read once, at the start: a folder made there later is open to a running instance.
+- A setting that is a link two or more levels below a hidden folder of the home folder is not opened.
+- On macOS an instance started inside an instance gets its own sandbox instead of a second one around it. The first one's `ps` does
+  not list it. The node that started it can end a stuck one, but not what that one had started. It closes the same folders, except
+  registered workspaces outside the home folder that only the first node knows.
+- A node whose data folder holds the server itself (run by hand without `--data-dir`) can't have it closed.
+
 ## Test Chats
 
 Claude, Codex, Antigravity and Grok keep a chat, and other files, in the user's home. **The app deletes nothing there**: a test's
@@ -99,7 +187,7 @@ their chats in the instance's folder, which goes with it.
 ## Lifecycle
 
 `starting → ready → removing → gone`. One removal: end the process (asked over the parent channel, 20 s, then everything it started
-and itself by force) → delete the folder.
+and itself by force) → delete the temporary folder and the folder.
 
 | Removed when | Seen by |
 | --- | --- |
@@ -108,7 +196,7 @@ and itself by force) → delete the folder.
 | The conversation that started it was stopped, deleted or archived | the minute sweep, twice in a row |
 | Nothing was written in its run records for 60 minutes | the minute sweep |
 | The app closes | `close()`, all at once, at most 7 s; the rest at the next start |
-| The app was killed | the instance ends through the broken parent channel ([Bounded server shutdown](./agent_execution.md)); the next start deletes its folder |
+| The app was killed | the instance ends through the broken parent channel ([Bounded server shutdown](./agent_execution.md)), on Linux also with its sandbox; the next start deletes its folders |
 
 "The conversation has ended" means that the run history of the calling run or Team, or of the Org around it, no longer reads as
 present (`RootHistory.stateOf`). A delegated agent that sleeps keeps its instance.

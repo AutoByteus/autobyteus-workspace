@@ -58,6 +58,10 @@ describe("AgentToolsMcpHost", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ result: {} });
 
+    const initialized = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 3, method: "initialize", params: {} }) });
+    expect((await initialized.json()).result).not.toHaveProperty("instructions");
+
     const unsupported = await fetch(endpoint, { method: "PUT" });
     expect(unsupported.status).toBe(405);
 

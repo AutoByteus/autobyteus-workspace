@@ -1,0 +1,22 @@
+==== excerpt of /tmp/check-logs/1050/IMP-60-linux-container-1647.log
+# check: IMP-60
+# command: (cd <repository root>; caffeinate -i docker run --rm --name evsandbox-1050-linux --cap-add SYS_ADMIN --security-opt seccomp=unconfined -v /private/tmp/check-logs/1050/linux-src-i4TWpk:/src:ro -v /private/tmp/check-logs/1050/join:/join:ro --entrypoint sh autobyteus/autobyteus-server:beta /join/linux-inside-r2.sh)
+# commit: e181f71074
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 16:47 CET, load 9.16 16.38 12.01
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts (25 tests) 615ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts (14 tests | 1 skipped) 5598ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts (15 tests) 35ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-model-access.test.ts (8 tests) 113ms
+ ✓ tests/unit/agent-tools/evaluation-instances/evaluation-instance-tools.test.ts (8 tests) 8ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-process.test.ts (7 tests) 1719ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-caller.test.ts (4 tests) 3ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-run-records.test.ts (2 tests) 7ms
+ Test Files  8 passed (8)
+      Tests  82 passed | 1 skipped (83)
+   Duration  10.56s (transform 417ms, setup 613ms, import 278ms, tests 8.10s, environment 0ms)
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts (6 tests) 183317ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Duration  184.60s (transform 252ms, setup 250ms, import 89ms, tests 183.32s, environment 0ms)
+exit 0

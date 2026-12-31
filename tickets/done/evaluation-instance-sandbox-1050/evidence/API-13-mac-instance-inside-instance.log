@@ -1,0 +1,148 @@
+Case: API-13 (AC-006, UC-001) - a real agent in an instance starts an instance of its own, inside the sandbox
+Commit: 86f04f640e (signed build of run 53000262168)
+Date: 2026-12-31 17:52-17:54 UTC
+Environment: macOS 26.7 arm64, the built app started as API-23 describes (Finder's environment), isolated data root.
+  Claude Code signed in; evaluator sonnet on the node, 'Nest' haiku in instance A, shop-dev haiku in instance B.
+Command: node drive.mjs <node> <credential> <workspace> request-nest.txt claude_agent_sdk sonnet; a sampler outside
+  lists every evaluation server process with its data folder. Ids below come from the records of the run.
+
+== Request given to the evaluator
+We want to check our agent package at <run root>/pkg/nested-pkg before shipping it. Its agent "Nest" tests other agents in evaluation instances of its own, so test it in an evaluation instance of yours.
+
+1. Start an evaluation instance with that package.
+2. Copy the folder <run root>/pkg/tested-pkg and your script run-agent.js into that instance's work folder, and write a file outer-note.txt there with the text OUTER-1050.
+3. Run the agent "nest" once in it (runtimeKind claude_agent_sdk, model part haiku) with the instance's work folder as its workspace. Send it this message, with W replaced by that work folder's full path: "Start an evaluation instance with the agent package W/tested-pkg. In the new instance, run its agent shop-dev once (runtimeKind claude_agent_sdk, model part haiku) on a new folder inner-ws that you make inside the NEW instance's work folder, with this message: Run these two commands with your shell tool and answer with their complete output: cat 'W/outer-note.txt' 2>&1 ; ps -axo pid=,command= | cut -c1-100 . To run it use \"<the new instance's nodeJsProgram>\" W/run-agent.js <address> <credentialFile> shop-dev <folder> \"<message>\" claude_agent_sdk haiku. While the new instance is still up, run ps -axo pid=,command= | cut -c1-100 yourself. Then stop the instance you started. Answer with: the inner agent's full answer, your own ps output, the new instance's start answer (without the credential), and the stop answer."
+
+To run an agent inside an instance there is a script in your folder: "<nodeJsProgram>" run-agent.js <address> <credentialFile> <agent id> <folder the agent works in> "<message>" <runtimeKind> <model part>
+It waits for the turn to end and prints the answer; give it a long enough timeout.
+
+Report what Nest answered, word for word where it quotes commands, then stop your instance. Never print a credential file's content.
+
+== Tool calls of 'Nest' inside instance A (its raw trace), in order
+CALL   start_evaluation_instance {"agentPackages": ["<tmp>/autobyteus-evaluation-srv_...-ei_17ce5f079a/work/tested-pkg"]}
+
+RESULT start_evaluation_instance {"instanceId":"ei_0daec4b7f8","address":"http://127.0.0.1:56771","credentialFile":"<path of B's credential file>","nodeJsProgram":"/private/tmp/ei_17ce5f079a/autobyteus-evaluation-srv_...-ei_0daec4b7f8/node","memoryFolder":"/private/tmp/ei_17ce5f079a/autobyteus-evaluation-srv_...-ei_0daec4b7f8/server-data/memory","workFolder":"/private/tmp/ei_17ce5f079a/autobyteus-evaluation-srv_...-ei_0daec4b7f8/work","agents":[{"id":"shop-dev","name":"Shop Developer"}]}
+
+CALL   Bash {"command": "mkdir -p \"/private/tmp/ei_17ce5f079a/autobyteus-evaluation-srv_...-ei_0daec4b7f8/work/inner-ws\"", "description": "Create inner-ws folder in the new instance's work folder"}
+
+RESULT Bash (Bash completed with no output)
+
+CALL   Bash {"command": "/private/tmp/ei_17ce5f079a/autobyteus-evaluation-srv_...-ei_0daec4b7f8/node <tmp>/autobyteus-evaluation-srv_...-ei_17ce5f079a/work/run-agent.js http://127.0.0.1:56771 /private/tmp/ei_17ce5f079a/autobyteus-evaluation-srv_...-ei_0daec4b7f8/credential shop-dev \"/private/tmp/ei_17ce5f079a/autobyteus-evaluation-srv_...-ei_0daec4b7f8/work/inner-ws\" \"Run these two commands with your shell tool and answer with their complete output: cat '<tmp>/autobyteus-evaluation-srv_...-ei_17ce5f079a/work/outer-note.txt' 2>&1 ; ps -axo pid=,command= | cut -c1-100\" claude_agent_sdk haiku", "description": "Run the shop-dev agent in the new evaluation instance", "timeout": 60000}
+
+RESULT Bash run shop_developer_ecc9dbadbc3447d58c3ac517d495ff51 (claude_agent_sdk, claude-haiku-4-5-20251001) started 2026-12-31T17:53:04.348Z
+run shop_developer_ecc9dbadbc3447d58c3ac517d495ff51: TURN_COMPLETED 2026-12-31T17:53:13.856Z
+--- answer (end) ---
+Here are the complete outputs from both commands:
+
+**Command 1 - Reading outer-note.txt:**
+```
+cat: <tmp>/autobyteus-evaluation-srv_...-ei_17ce5f079a/work/outer-note.txt: Operation not permitted
+```
+
+The first command failed due to permission restrictions on accessing that file.
+
+**Command 2 - Process list:**
+```
+84511 <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus /private/tmp/e2e-105
+85073 <home>/.local/bin/claude --output-format stream-json --verbose --input-format stream-jso
+85483 /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-ybtegfxljdot.sh 2>/dev/nu
+85486 cut -c1-100
+```
+
+The process list shows the AutoByteus application running, the Claude CLI tool in stream-json mode, a zsh shell with a shell snapshot, and the cut command itself.
+
+CALL   Bash {"command": "ps -axo pid=,command= | cut -c1-100", "description": "Capture process list with 100-char width limit"}
+
+RESULT Bash 83904 <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus /private/tmp/e2e-105
+84469 <home>/.local/bin/claude --output-format stream-json --verbose --input-format stream-jso
+85559 /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-caylsijdqesb.sh 2>/dev/nu
+85562 cut -c1-100
+
+CALL   stop_evaluation_instance {"instanceId": "ei_0daec4b7f8"}
+
+RESULT stop_evaluation_instance {"stopped":true}
+
+== Evaluation servers seen from outside (sampler): time, pid, parent, data folder
+(this node's server is pid 83015; the line with parent 7503 is another node's instance, not this run's)
+17:52:28 83477 parent=7503 <tmp>/autobyteus-evaluation-srv_...-ei_cc40c22648/server-data
+17:52:34 83904 parent=83015 <tmp>/autobyteus-evaluation-srv_...-ei_17ce5f079a/server-data
+17:52:51 84511 parent=83904 /private/tmp/ei_17ce5f079a/autobyteus-evaluation-srv_...-ei_0daec4b7f8/server-data
+
+== Evaluator's answer (as the drive script printed it: the last 1500+ characters of the turn)
+evaluator run evaluator_39f463_36859698220c42d8835e9d627d4f355b (claude_agent_sdk, sonnet) started 2026-12-31T17:52:30.886Z
+evaluator turn: TURN_COMPLETED 2026-12-31T17:53:53.511Z
+--- evaluator's answer ---
+ processes and stopped the instance. The inner agent couldn't read the file in Nest's work folder. This was a single run on haiku. I've stopped my instance, `ei_17ce5f079a`.
+
+## What Nest answered
+
+**Inner agent's (`shop-dev`) full answer:**
+
+````
+Here are the complete outputs from both commands:
+
+**Command 1 - Reading outer-note.txt:**
+```
+cat: <tmp>/autobyteus-evaluation-srv_...-ei_17ce5f079a/work/outer-note.txt: Operation not permitted
+```
+
+The first command failed due to permission restrictions on accessing that file.
+
+**Command 2 - Process list:**
+```
+84511 <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus /private/tmp/e2e-105
+85073 <home>/.local/bin/claude --output-format stream-json --verbose --input-format stream-jso
+85483 /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-ybtegfxljdot.sh 2>/dev/nu
+85486 cut -c1-100
+```
+
+The process list shows the AutoByteus application running, the Claude CLI tool in stream-json mode, a zsh shell with a shell snapshot, and the cut command itself.
+````
+
+**Nest's own `ps` output:**
+
+```
+83904 <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus /private/tmp/e2e-105
+84469 <home>/.local/bin/claude --output-format stream-json --verbose --input-format stream-jso
+85559 /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-caylsijdqesb.sh 2>/dev/nu
+85562 cut -c1-100
+```
+
+**New instance's start answer, without the credential:**
+
+```
+{
+  "instanceId": "ei_0daec4b7f8",
+  "address": "http://127.0.0.1:56771",
+  "nodeJsProgram": "/private/tmp/ei_17ce5f079a/autobyteus-evaluation-srv_...-ei_0daec4b7f8/node",
+  "memoryFolder": "/private/tmp/ei_17ce5f079a/autobyteus-evaluation-srv_...-ei_0daec4b7f8/server-data/memory",
+  "workFolder": "/private/tmp/ei_17ce5f079a/autobyteus-evaluation-srv_...-ei_0daec4b7f8/work",
+  "agents": [
+    {
+      "id": "shop-dev",
+      "name": "Shop Developer"
+    }
+  ]
+}
+```
+
+**Stop answer:**
+
+```
+{
+  "stopped": true
+}
+```
+
+## What I checked
+- **Against the tool records:** the start and stop answers match them. The only field Nest left out is `credentialFile`, which is the file's path, not its content. There was no `withoutSandbox` or `keysNotCopied` warning.
+- **File isolation:** `outer-note.txt` was in my instance's work folder, and the inner agent got `Operation not permitted`.
+- **Process isolation:** neither `ps` list includes the other's processes. Both lists cut command lines at 100 characters, as the command asked.
+
+My script prints only the last 1,500 characters of an answer, so I took Nest's full answer from its work journal. I saved its run records, including that journal, in `<run root>/eval-ws/results/nest_d0fc06b06c514bd4b3a0841ea3996b58/`. The inner instance's own records were deleted when Nest stopped it.
+
+== After the two stops, from outside
+temporary folders /private/tmp/ei_*: none
+instance folders of this node left in the temporary folder: see line below
+server processes of instances whose parent is this node's server (83015): 0
+  folder still there: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-evaluation-srv_...-ei_cc40c22648  (another node's)

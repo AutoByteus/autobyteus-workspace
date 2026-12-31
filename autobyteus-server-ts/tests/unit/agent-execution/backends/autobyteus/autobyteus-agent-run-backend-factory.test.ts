@@ -364,7 +364,7 @@ describe("AutoByteusAgentRunBackendFactory", () => {
       }),
       "run-professor", () => undefined
     );
-    expect(built.agentConfig.listedToolNames).toContain("request_user_action");
+    expect(built.agentConfig.listedToolNames).not.toContain("request_user_action");
 
     expect(built.agentConfig).toBeInstanceOf(AgentConfig);
     expect(built.agentConfig.tools.map((tool: BaseTool) => tool.definition?.name)).toEqual([
@@ -375,7 +375,6 @@ describe("AutoByteusAgentRunBackendFactory", () => {
       "send_message_to",
       "get_handoff_rules",
       "delegate_task",
-      "request_user_action",
     ]);
     expect(built.agentConfig.systemPrompt).toContain("## Agent Identity");
     // autobyteus-649 AC-001: no Long-Running Commands section; File And Directory Practice ends the Carpenter prompt.
@@ -538,7 +537,6 @@ describe("AutoByteusAgentRunBackendFactory", () => {
       "send_message_to",
       "get_handoff_rules",
       "delegate_task",
-      "request_user_action",
     ]);
     expect(built.agentConfig.systemPrompt).toContain("filesystem-like logical addresses");
     expect(built.agentConfig.systemPrompt).not.toContain("\n/professor\n");
@@ -756,7 +754,6 @@ describe("AutoByteusAgentRunBackendFactory", () => {
       "send_message_to",
       "get_handoff_rules",
       "delegate_task",
-      "request_user_action",
     ]);
     expect(built.agentConfig.systemPrompt).not.toContain("For logical Team recipients");
     const sendMessageTool = built.agentConfig.tools.find(

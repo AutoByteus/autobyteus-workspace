@@ -1,0 +1,14 @@
+(version 1)
+(allow default)
+; programs: only this sandbox's own
+; "others" alone leaves out programs of the same process group, and the app and all its instances share one
+(deny process-info* (target others) (target pgrp))
+(allow process-info* (target self) (target same-sandbox))
+(deny signal (target others) (target pgrp))
+; children: one with a sandbox of its own, such as an instance started here, is in another sandbox
+(allow signal (target self) (target children) (target same-sandbox))
+(deny mach-lookup (global-name "com.apple.sysmond"))
+(deny sysctl-read (sysctl-name-prefix "kern.proc."))
+; the real programs, only for the commands of this instance, which run in dash
+(allow process-exec* (with no-sandbox)
+  (require-all (process-path "/bin/dash") (require-any (literal "/bin/ps") (literal "/usr/bin/pgrep") (literal "/usr/bin/top"))))
