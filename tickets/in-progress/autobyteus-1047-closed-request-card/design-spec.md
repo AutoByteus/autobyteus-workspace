@@ -169,7 +169,7 @@ when he emptied it (`''`). No entry means that he has not touched the question, 
 
 | Case | Owner | Moment | His own words |
 | --- | --- | --- | --- |
-| Something of his was on its way, and it was delivered, or it was not but the run has no open request any more (the node closed it meanwhile, so it arrived) | `activeContextStore.deliver` | the outcome, before `sending` is cleared; also when the request is no longer listed | sent, or his to leave out |
+| Something of his was on its way, and it was delivered, or it was not but this node lists no request of the run any more (it closed the request meanwhile, so the message arrived). For a run on another node only "delivered" counts | `activeContextStore.deliver` | the outcome, before `sending` is cleared; also when the request is no longer listed | sent, or his to leave out |
 | The request is gone from the list, its run has no other one, and nothing of his is on its way (answered on another device, run ended) | `userActionRequestsStore.applyMessage` | the list message. With `sending` set the draft stays for the row above | end with it, as today |
 | Another request of the same run replaced it | `userActionFormStore` | its form goes from the chat; for a chat that is not on the screen, when it is opened | go into the message box |
 | The window's node changes | `userActionRequestsStore.reset` | as today | end |
