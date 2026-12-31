@@ -1,0 +1,21 @@
+Check: IMP-64
+Command: env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run <the 32 specs that name a touched file or the files around them> --maxWorkers=2 ; run on the content of 311d46d559 before it was committed; vitest related was tried first and stopped before any spec with 'Failed to load url autobyteus-web/graphql'; FU-014 is the recorded base red
+Commit: 311d46d559 (dirty: 0 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 15:01:27 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/cr005-specs.log
+---
+ ✓ components/layout/__tests__/WorkspaceToolShell.spec.ts (15 tests) 376ms
+ ✓ components/layout/__tests__/WorkspaceAdaptiveLayout.spec.ts (27 tests) 195ms
+ ✓ components/builder/__tests__/BuilderPageParts.spec.ts (14 tests) 73ms
+ ✓ components/layout/__tests__/WorkspaceToolShell.taskLocate.spec.ts (6 tests) 42ms
+ ✓ components/builder/__tests__/BuilderConversation.spec.ts (4 tests) 36ms
+ ✓ components/layout/__tests__/WorkspaceToolShell.agentBuilder.spec.ts (4 tests) 37ms
+ ✓ stores/__tests__/agent-builder/agentBuilderStore.spec.ts (15 tests) 30ms
+ ✓ components/builder/__tests__/AgentBuilderPage.spec.ts (6 tests) 30ms
+ ✓ composables/__tests__/agent-builder/agentBuilderComposerTarget.spec.ts (7 tests) 4ms
+ FAIL  services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts > Org shared composer -> exact interaction -> correlated stream > restores an untouched rejected draft/attachments and shows local error without history or replay
+ FAIL  services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts > Org shared composer -> exact interaction -> correlated stream > defers view disposal until the exact pending submission finishes without touching another draft
+ FAIL  services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts > observational Org history, exact deliberate continuation and retained stop > a rejected Send to the stopped Org keeps untouched input, keeps a deliberate discard and releases the root guard
+ Test Files  1 failed | 31 passed (32)
+      Tests  3 failed | 288 passed (291)

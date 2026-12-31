@@ -8,6 +8,7 @@
 | IR-002 | code reviewer, `code-review-report.md`, rounds 1 and 2; architecture reviewer, `design-review-report.md`, round 5 | CR-001..004, AR-017 | `Design Impact` (CRR-002), answered by SR-053 | `SR-053`, `ARCH-REV-005`, `CRR-001`, `CRR-002`, `API-REV-001` | Implemented; held for `SR-054`, replaced in part by IR-003 |
 | IR-003 | architecture reviewer, `design-review-report.md`, round 6 (`Pass`) | AR-018 (and DEC-040) | Changed approved design | `SR-054`, `ARCH-REV-006` | Implemented; source review with IR-002: `Pass`, `CRR-003`, 10/10, no open finding |
 | IR-004 | architecture reviewer, `design-review-report.md` (`ARCH-REV-008`, `Pass`); Solution Designer, DEC-065 | AR-024 (Low), IMP-43 | `Initial Baseline` of part 3 | `SR-084`..`SR-087`, `ARCH-REV-007`, `ARCH-REV-008` | Part 3 implemented; ready for source review |
+| IR-005 | code reviewer, `code-review-report.md`, source review round 1 of part 3 (`Fail`, `CRR-005`) | CR-005 (Medium) | `Local Fix` | `CRR-005`, `SR-087`, `ARCH-REV-008` | Four unused pieces removed; back for source review of this delta |
 
 ## Revision Entries
 
@@ -122,3 +123,29 @@
 - Next recipient or routing: `/code_reviewer`
 - Remaining limitations or risks: `implementation-handoff.md`, Known Risks
 
+### IR-005 — four unused pieces removed (CR-005)
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md`, source review round 1 of part 3
+  (`CRR-005`, `Fail`)
+- Triggering finding IDs: CR-005 (Medium: dead code the part added)
+- Classification: `Local Fix`; `Large` / `High` unchanged
+- Prior authoritative result: implemented, reviewed at `8c4d4a098e`, `Fail` on CR-005 only
+- Current authoritative result: the four pieces are removed; route: code review of this delta
+- Related solution revision IDs: `SR-087`
+- Related architecture-review revision IDs: `ARCH-REV-008`
+- Related code-review revision IDs: `CRR-005`
+- Related API/E2E revision IDs: `N/A`
+- Related delivery revision IDs: `N/A`
+- Why this baseline or implementation revision is recorded: source review finding
+- Approved behavior or requirement IDs affected: none; no behavior change
+- Implementation delta: `StartSurfaceSide` keeps `width` and `closeDrawer`; `focusField` is no longer returned by the
+  builder store (it is still used inside it); `BuilderAvatar`'s `size` is `small` or `header` and required. Their tests'
+  stub and steps follow
+- Changed files or areas: `311d46d559`: `composables/layout/useStartSurfaceTools.ts`,
+  `components/layout/WorkspaceToolShell.vue`, `stores/agentBuilderStore.ts`, `components/builder/BuilderAvatar.vue`,
+  `BuilderPageParts.spec.ts`, `WorkspaceToolShell.agentBuilder.spec.ts`
+- Local validation and result: IMP-64 (32 specs: 288 passed; 3 failures are the base red FU-014) and IMP-65 (web type
+  gate: 84 test errors, the baseline; 0 production)
+- Next recipient or routing: `/code_reviewer`
+- Remaining limitations or risks: the built app was not run again. Why the earlier search missed these: it took a name
+  used anywhere, its own file or a test included, as used
