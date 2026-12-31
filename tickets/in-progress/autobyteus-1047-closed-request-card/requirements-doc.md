@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Draft` until my review of the UI design passes, which is then the user's approval. Settled with him already (2026-12-31): the tool itself, that is REQ-005, REQ-008 to REQ-010, REQ-012, REQ-013 and `tool-text.md`
-- Current solution revision ID: `SR-028`
+- Current solution revision ID: `SR-029`
 - Package identifier: `autobyteus-1047-closed-request-card`
 - Request / ticket: autobyteus-1047, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`; follows autobyteus-1016
 - Requested by: `/project_task_manager`, with the user's words
@@ -29,7 +29,7 @@ Wanted: after his answer the call is the plain one-line card of any tool call. U
 
 Wanted: an agent can ask him to try a website. He opens it from the form and says there whether it is good or what to change.
 
-- **Release:** this ticket needs a stable version. The user, 2026-12-31: "we need to release a stable version for these tickets. This request use action is causing a lot of problems right now"; "Just write in your requirements, this ticket needs a stable version." So the delivery releases the next stable version after the merge, with `RELEASE.md` and its checks. His word for it is given; nobody asks again. The release notes say that agents have the tool only when it is added to them.
+- **Release:** this ticket releases a beta after the merge, with `RELEASE.md` and its checks. The user, 2026-12-31: "Just in this ticket we will release a beta in this ticket"; "for a stable release we need a separate ticket." His word for the beta is given; nobody asks again. The stable version is FU-004. The release notes say that agents have the tool only when it is added to them.
 - **Success:** the Task's "Done when": on the phone and the computer, after Send the call is a card like the others, and opening it shows what was asked.
 
 ## Use Cases

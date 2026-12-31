@@ -20,6 +20,18 @@
 | 12 | `autobyteus-server-ts/src` has no reader of the answer text (grep of its heading) | The server passes it on; changing which questions it names touches no reader but `readAnswers` |
 | 13 | `components/workspace/agent/AgentConversationFeed.vue:154` | Waiting and read messages are drawn by the same `UserMessage` |
 
+Second part (2026-12-31, for REQ-005 to REQ-014; paths from the repository's root):
+
+| # | Source | Finding |
+| --- | --- | --- |
+| 14 | `autobyteus-server-ts/src/agent-execution/shared/runtime-agent-tool-exposure.ts:111-118` | One place gives the tool to every run with a member context outside an application, and adds its name to the requested names |
+| 15 | `requestUserActionEnabled` readers: `agent-tool-mcp-session-registry.ts:134`, `request-user-action-mcp-adapter-provider.ts:21`, `agent-tools-mcp-instructions.ts:7`, `autobyteus-runtime-tool-exposure.ts:17`, `agy-agent-run-backend-factory.ts:113,139` | All follow that flag: the MCP tool list, the note, the native runtime's listed tools, Antigravity's eager tools at start and restore. So REQ-012 is one condition: also in the definition's or the Team's names |
+| 16 | `selectedToolNames` in the same file | The names of the agent's definition and of its Team arrive there together, read at start and restore |
+| 17 | `src/user-action-requests/user-action-requests.ts` | Open requests are kept and closed without looking at the agent's tools: a request asked before the update can still be answered |
+| 18 | `src/startup/agent-tool-loader.ts:53` | The tool is in the shared registry as "User Action Tools", so the editors' tool lists can offer it |
+| 19 | `tests/e2e/user-action-requests/request-user-action-live.e2e.test.ts:85` | The live measurement uses an agent with `toolNames: []`; it needs the tool listed, and one case without it |
+| 20 | `autobyteus-web/stores/activeContextStore.ts:282-332` | One open request per run comes from the server's list; a chat message takes along what is filled in |
+
 ## Supplements
 
 | Artifact | Purpose | Owner | Status |

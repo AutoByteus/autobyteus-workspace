@@ -186,3 +186,9 @@
 - Changed: Release, in "Problem And Desired Outcome". I had offered a separate first release for REQ-012 alone; his word is one stable version for the ticket
 - Until then: a rule in the memory that all agents of this computer share asks them to ask him only when the task needs him
 - Status: requirements `Draft`; route unchanged (Product Team)
+
+## SR-029 (2026-12-31): a beta in this ticket, the stable version in its own
+
+- Trigger: the user corrected SR-028: "Just in this ticket we will release a beta in this ticket"; "for a stable release we need a separate ticket"
+- Changed: Release, in "Problem And Desired Outcome"; added FU-004
+- Status: requirements `Draft`; route unchanged (Product Team)
