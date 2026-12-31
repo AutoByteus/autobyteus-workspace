@@ -54,6 +54,11 @@ vi.mock('~/components/workspace/history/RunSectionPanel.vue', () => ({
   },
 }))
 
+// The Agent Builder's rows have their own spec (components/builder).
+vi.mock('~/components/builder/BuilderWorkRows.vue', () => ({
+  default: { name: 'BuilderWorkRows', emits: ['run-selected'], template: '<div data-test="builder-work-rows"></div>' },
+}))
+
 describe('AppLeftPanel Component', () => {
   beforeEach(() => {
     routeMock.path = '/agents'
@@ -213,6 +218,20 @@ describe('AppLeftPanel Component', () => {
     await nextTick()
 
     expect(routerMock.push).toHaveBeenCalledOnce()
+    expect(routerMock.push).toHaveBeenCalledWith('/workspace')
+  })
+
+  it('draws the Agent Builder rows under its menu item and routes a chosen conversation (autobyteus-927)', async () => {
+    routeMock.path = '/agents'
+    const wrapper = mount(AppLeftPanel, {
+      global: { stubs: { Icon: true, RunSectionPanel: true }, mocks: { $route: routeMock, $router: routerMock } },
+    })
+    const nav = wrapper.get('[data-test="app-left-panel-primary-nav"]')
+    expect(nav.text()).toContain('Agent Builder')
+    expect(nav.findAll('[data-test="builder-work-rows"]')).toHaveLength(1)
+
+    wrapper.findComponent({ name: 'BuilderWorkRows' }).vm.$emit('run-selected', { type: 'team', runId: 'built-team' })
+    await nextTick()
     expect(routerMock.push).toHaveBeenCalledWith('/workspace')
   })
 

@@ -85,6 +85,8 @@
 
               <!-- Kept New chats with typed text, directly under the Chat row (REQ-002). -->
               <ChatDraftRows v-if="item.key === 'chat'" @open="openChatDraft" />
+              <!-- autobyteus-927: the conversations of the Agent Builder directly under its row. -->
+              <BuilderWorkRows v-if="item.key === 'agentBuilder'" @run-selected="onRunningRunSelected" />
               <!-- autobyteus-732: running applications directly under the Applications row (REQ-005). -->
               <RunningApplicationRows v-if="item.key === 'applications'" />
             </li>
@@ -148,6 +150,7 @@ import { useRunStart } from '~/composables/runSettings/useRunStart';
 import { useChatDraftRows } from '~/composables/chat/useChatDraftRows';
 import ChatDraftRows from '~/components/chat/ChatDraftRows.vue';
 import RunningApplicationRows from '~/components/applications/RunningApplicationRows.vue';
+import BuilderWorkRows from '~/components/builder/BuilderWorkRows.vue';
 import { useAppLayoutStore } from '~/stores/appLayoutStore';
 import { resolveSelectionRoute, type RunSelectionRouteInput } from '~/services/workspace/workspaceNavigationService';
 

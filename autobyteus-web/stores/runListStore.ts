@@ -17,8 +17,9 @@ export const useRunListStore = defineStore('runList', () => {
   const runHistory = useRunHistoryStore();
 
   const entries = computed<RunListEntry[]>(() => {
-    // The navigation projection's top-level runs (CR-461-053): no retired run, no delegated run opened from its view.
-    const topLevel = topLevelRunSources(runHistory.workspaceGroups);
+    // The navigation projection's top-level runs (CR-461-053): no retired run, no delegated run opened from its view, and
+    // none of the Agent Builder's (autobyteus-927).
+    const topLevel = topLevelRunSources(runHistory.workspaceGroups).ordinary;
     return buildRunListEntries({
       workspaceGroups: topLevel.workspaceGroups,
       agentContexts: topLevel.agentContexts,

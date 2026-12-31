@@ -73,27 +73,33 @@ export const useWorkspaceHistoryMutations = (params: {
     } finally { clearPending(deletingRunIds, runId); }
   };
 
-  const onTerminateTeam = async (teamRunId: string): Promise<void> => {
+  /** Stops the Team run and says whether it stopped; a failure is shown. */
+  const onTerminateTeam = async (teamRunId: string): Promise<boolean> => {
     const terminateErrorMessage = 'Failed to terminate team. Please try again.';
-    if (stopPendingTeamIds.value[teamRunId]) return;
+    if (stopPendingTeamIds.value[teamRunId]) return false;
     try {
-      if (!await params.terminateTeamRun(teamRunId)) params.addToast(terminateErrorMessage, 'error');
+      if (await params.terminateTeamRun(teamRunId)) return true;
+      params.addToast(terminateErrorMessage, 'error');
     } catch (error) {
       console.error('Failed to terminate team:', error);
       params.addToast(terminateErrorMessage, 'error');
     }
+    return false;
   };
 
-  const onTerminateRun = async (runId: string): Promise<void> => {
+  /** Stops the Agent run and says whether it stopped; a failure is shown. */
+  const onTerminateRun = async (runId: string): Promise<boolean> => {
     const terminateErrorMessage = 'Failed to terminate run. Please try again.';
-    if (terminatingRunIds.value[runId]) return;
+    if (terminatingRunIds.value[runId]) return false;
     markPending(terminatingRunIds, runId);
     try {
-      if (!await params.terminateRun(runId)) params.addToast(terminateErrorMessage, 'error');
+      if (await params.terminateRun(runId)) return true;
+      params.addToast(terminateErrorMessage, 'error');
     } catch (error) {
       console.error('Failed to terminate run:', error);
       params.addToast(terminateErrorMessage, 'error');
     } finally { clearPending(terminatingRunIds, runId); }
+    return false;
   };
 
   const onDeleteRun = (run: RunTreeRow): void => {
@@ -177,11 +183,8 @@ export const useWorkspaceHistoryMutations = (params: {
 
   const closeDeleteConfirmation = (): void => { pendingDeleteTarget.value = null; };
 
-  const confirmDeleteRun = async (): Promise<void> => {
-    const target = pendingDeleteTarget.value;
-    closeDeleteConfirmation();
-    if (!target) return;
-
+  /** Deletes a stored run he confirmed, and says how it went. */
+  const deleteStored = async (target: PendingHistoryDeleteTarget): Promise<void> => {
     if (target.kind === 'agent') {
       const { runId } = target;
       if (deletingRunIds.value[runId] || archivingRunIds.value[runId]) return;
@@ -226,6 +229,12 @@ export const useWorkspaceHistoryMutations = (params: {
     } finally { clearPending(deletingAgentOrgIds, orgRunId); }
   };
 
+  const confirmDeleteRun = async (): Promise<void> => {
+    const target = pendingDeleteTarget.value;
+    closeDeleteConfirmation();
+    if (target) await deleteStored(target);
+  };
+
   return {
     terminatingRunIds,
     stopPendingTeamIds,
@@ -249,5 +258,6 @@ export const useWorkspaceHistoryMutations = (params: {
     onDeleteAgentOrg,
     closeDeleteConfirmation,
     confirmDeleteRun,
+    deleteStored,
   };
 };

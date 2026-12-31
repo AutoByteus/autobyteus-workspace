@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import { applyRunNavigationEffectToProjection } from '../../runHistoryNavigationPatches';
 import { buildRunHistoryNavigationProjection } from '../../runHistoryNavigationProjection';
+import { FIXTURE_ROOT, historyGroup, historyTeamRun } from '~/test-support/agentBuilderHistoryFixtures';
 
 const projectionWithHistoryRun = (summary: string) => buildRunHistoryNavigationProjection({
   workspaceGroups: [{
@@ -50,5 +51,35 @@ describe('a local submission on a history row with a stored title', () => {
     expect(submitLocally('')).toMatchObject({
       summary: 'You have a new task from Planner on node alpha. Task: Write the report',
     });
+  });
+});
+
+// autobyteus-927: a Team run started with a subject is titled with it; a member's message must not replace that.
+describe('a member\'s message in a Team run row with a stored title', () => {
+  const afterMemberMessage = (storedTitle: string) => {
+    const projection = buildRunHistoryNavigationProjection({
+      workspaceGroups: [historyGroup([], [historyTeamRun('team-a', { summary: storedTitle })])],
+      agentAvatarByDefinitionId: {},
+      allWorkspaces: [{ workspaceId: 'fixture-ws', workspaceRootPath: FIXTURE_ROOT, name: 'Fixture' }],
+      workspacesById: {},
+      agentContexts: new Map(),
+      teamContexts: [],
+      agentOrgHistory: [],
+    });
+    return applyRunNavigationEffectToProjection(projection, {
+      kind: 'team_member',
+      teamRunId: 'team-a',
+      agentRunId: 'team-a-lead',
+      currentStatus: AgentStatus.Running,
+      summary: 'Please check the new version',
+    }, { kind: 'PRESENTATION' }).state.teamNodes[0]!.summary;
+  };
+
+  it('keeps the stored title', () => {
+    expect(afterMemberMessage('Documentation Writer')).toBe('Documentation Writer');
+  });
+
+  it('takes the message while the row has no stored title', () => {
+    expect(afterMemberMessage('')).toBe('Please check the new version');
   });
 });

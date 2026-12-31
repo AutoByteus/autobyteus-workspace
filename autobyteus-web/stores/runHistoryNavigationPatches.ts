@@ -123,7 +123,8 @@ const patchTeamMember = (
   const row = rowIndex === undefined ? null : team.executionRows[rowIndex] ?? null;
   const nextRow = row ? patchExecutionRowStatus(row, target.currentStatus) : null;
   const rowChanged = Boolean(row && nextRow && JSON.stringify(nextRow) !== JSON.stringify(row));
-  const summaryChanged = target.summary !== undefined && target.summary !== team.summary;
+  // A history row's stored title wins over a member's live first message, as for an Agent run (SR-004).
+  const summaryChanged = !team.titleStored && target.summary !== undefined && target.summary !== team.summary;
   if (!rowChanged && !summaryChanged) return state;
   const executionRows = rowChanged ? [...team.executionRows] : team.executionRows;
   if (rowChanged && rowIndex !== undefined && nextRow) executionRows[rowIndex] = nextRow;

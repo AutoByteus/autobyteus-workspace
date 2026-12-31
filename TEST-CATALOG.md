@@ -516,11 +516,13 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/utils/catalog/__tests__/agent-definitions/`
 
 ### `agent-builder`: Agent Builder
-- Proves: Which runs were started on the Agent Builder page (the stored record).
+- Proves: Which runs were started on the Agent Builder page (the stored record), how the web keeps them apart from the other runs, and their rows below the menu item: which stand, members, deleting.
 - Needed when: Changes to the Agent Builder page, its record, its conversations or its rows.
-- Code: `autobyteus-server-ts/src/agent-builder`
+- Code: `autobyteus-server-ts/src/agent-builder`; autobyteus-web/{components,services,composables,utils,stores}/ named agentBuilder, builder
 - Folders:
   - `autobyteus-server-ts/tests/unit/agent-builder/`
+  - `autobyteus-web/components/builder/__tests__/`
+  - `autobyteus-web/stores/__tests__/agent-builder/`
 
 ### `agent-packages`: Agent packages
 - Proves: Agent packages and package definitions: import, reload, listing.

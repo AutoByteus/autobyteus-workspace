@@ -1,5 +1,6 @@
 import { computed, type ComputedRef } from 'vue';
 import { useRoute, type LocationQuery, type RouteLocationRaw } from 'vue-router';
+import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
 import {
@@ -14,6 +15,7 @@ export type ShellPrimaryNavKey =
   | 'agents'
   | 'agentTeams'
   | 'agentOrgs'
+  | 'agentBuilder'
   | 'applications'
   | 'skills'
   | 'integrations'
@@ -34,6 +36,7 @@ const allShellPrimaryNavItems: readonly ShellPrimaryNavItem[] = [
   { key: 'agents', labelKey: 'shell.navigation.agents', icon: 'heroicons:users' },
   { key: 'agentTeams', labelKey: 'shell.navigation.agentTeams', icon: 'heroicons:user-group' },
   { key: 'agentOrgs', labelKey: 'shell.navigation.agentOrgs', icon: 'heroicons:building-office-2' },
+  { key: 'agentBuilder', labelKey: 'shell.navigation.agentBuilder', icon: 'heroicons:wrench-screwdriver' },
   { key: 'projects', labelKey: 'shell.navigation.projects', icon: 'heroicons:briefcase' },
   { key: 'applications', labelKey: 'shell.navigation.applications', icon: 'heroicons:squares-2x2' },
   { key: 'skills', labelKey: 'shell.navigation.skills', icon: 'heroicons:sparkles' },
@@ -52,6 +55,8 @@ export function resolveShellPrimaryRoute(key: ShellPrimaryNavKey): RouteLocation
       return { path: '/agent-teams', query: { view: 'team-list' } };
     case 'agentOrgs':
       return { path: '/agent-orgs', query: { view: 'org-list' } };
+    case 'agentBuilder':
+      return '/agent-builder';
     case 'applications':
       return '/applications';
     case 'skills':
@@ -83,6 +88,9 @@ export function isShellPrimaryRouteActive(key: ShellPrimaryNavKey, { path, query
       return path.startsWith('/agent-teams');
     case 'agentOrgs':
       return path.startsWith('/agent-orgs');
+    case 'agentBuilder':
+      // Its main page: an open conversation of it lights its row, as a run does under Workspaces.
+      return path.startsWith('/agent-builder');
     case 'applications':
       return path.startsWith('/applications');
     case 'skills':
@@ -103,22 +111,34 @@ export function useShellPrimaryNavigation(): {
   resolvePrimaryRoute: (key: ShellPrimaryNavKey) => RouteLocationRaw;
   isPrimaryNavActive: (key: ShellPrimaryNavKey) => boolean;
   isWorkspacesActive: ComputedRef<boolean>;
+  agentBuilderRunId: ComputedRef<string | null>;
 } {
   const route = useRoute();
   const agentContextsStore = useAgentContextsStore();
   const selectionStore = useAgentSelectionStore();
+  const builderRuns = useAgentBuilderRunsStore();
 
-  // Workspaces is lit while the center shows a run (DEC-005): a registered Agent run on `/chat`,
-  // or an Org run or selected Team run on `/workspace`. Not New chat, the Org launch page, an empty
-  // `/workspace`, or a run that is still opening.
-  const isWorkspacesActive = computed(() => {
+  /** The Agent or Team run the center shows: a registered Agent run on `/chat`, a selected Team run on `/workspace`. */
+  const shownRunId = computed<string | null>(() => {
     if (route.path.startsWith('/chat')) {
       const runId = chatRouteRunId(route.query);
-      return Boolean(runId && agentContextsStore.getRun(runId));
+      return runId && agentContextsStore.getRun(runId) ? runId : null;
     }
-    if (!route.path.startsWith('/workspace') || isAgentOrgLaunchRoute(route.query)) return false;
-    return isAgentOrgRunRoute(route.query)
-      || (selectionStore.selectedType === 'team' && Boolean(selectionStore.selectedRunId));
+    if (!route.path.startsWith('/workspace') || isAgentOrgLaunchRoute(route.query) || isAgentOrgRunRoute(route.query)) return null;
+    return selectionStore.selectedType === 'team' ? selectionStore.selectedRunId || null : null;
+  });
+
+  /** The open conversation of the Agent Builder (autobyteus-927); null when the center shows none. */
+  const agentBuilderRunId = computed(() => (shownRunId.value
+    && isFeatureAvailableInRuntime('agentBuilder') && builderRuns.has(shownRunId.value)
+    ? shownRunId.value
+    : null));
+
+  // Workspaces is lit while the center shows one of its runs (DEC-005): an Agent, Team or Org run. Not New chat, the Org
+  // launch page, an empty `/workspace`, a run that is still opening, or a conversation of the Agent Builder.
+  const isWorkspacesActive = computed(() => {
+    if (route.path.startsWith('/workspace') && !isAgentOrgLaunchRoute(route.query) && isAgentOrgRunRoute(route.query)) return true;
+    return Boolean(shownRunId.value) && !agentBuilderRunId.value;
   });
 
   const primaryNavItems = computed(() => {
@@ -130,6 +150,9 @@ export function useShellPrimaryNavigation(): {
       if (item.key === 'projects') {
         return isFeatureAvailableInRuntime('projects');
       }
+      if (item.key === 'agentBuilder') {
+        return isFeatureAvailableInRuntime('agentBuilder');
+      }
       return true;
     });
   });
@@ -139,5 +162,6 @@ export function useShellPrimaryNavigation(): {
     resolvePrimaryRoute: resolveShellPrimaryRoute,
     isPrimaryNavActive: (key: ShellPrimaryNavKey) => isShellPrimaryRouteActive(key, route),
     isWorkspacesActive,
+    agentBuilderRunId,
   };
 }

@@ -14,6 +14,7 @@ export type MobileFeatureId =
   | 'desktopUpdates'
   | 'localFolderPicker'
   | 'projects'
+  | 'agentBuilder'
   | 'browser';
 
 const supportedMobileFeatures = new Set<MobileFeatureId>([
@@ -56,6 +57,9 @@ export function mobileFeatureForRouteLocation(input: {
   }
   if (path.startsWith('/projects')) {
     return 'projects';
+  }
+  if (path.startsWith('/agent-builder')) {
+    return 'agentBuilder';
   }
   if (path.startsWith('/settings')) {
     const section = String(input.query?.section ?? '').toLowerCase();

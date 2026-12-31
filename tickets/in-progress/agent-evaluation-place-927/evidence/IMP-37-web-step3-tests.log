@@ -1,0 +1,34 @@
+Check: IMP-37
+Command: NUXT_TEST=true vitest run stores composables components/{runList,workspace,layout,__tests__,chat,mobile} layouts graphql utils --maxWorkers=2 (first run), then the fixed and new specs (two later runs, appended in order)
+Commit: f590847da4 (dirty: 50 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 11:43:41 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T//927-tools/web-step3-all.log
+---
+ FAIL  components/__tests__/AppLeftPanel.navigation.spec.ts > AppLeftPanel Component > Workspaces navigation > lights the Chat row only on New chat, not on an open run (AC-007, AC-011)
+ FAIL  components/__tests__/AppLeftPanel.navigation.spec.ts > AppLeftPanel Component > Workspaces navigation > tells the tree whether a run is shown, so a stale selection is not revealed off a run
+ FAIL  components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > preserves the personal strip inventory without a leading menu control
+ FAIL  components/layout/__tests__/LeftSidebarStrip.spec.ts > LeftSidebarStrip Component > always shows the Applications link with the other destinations
+ FAIL  composables/__tests__/web-shell/useShellPrimaryNavigation.capabilities.spec.ts > useShellPrimaryNavigation > always shows Projects and Applications on desktop
+ FAIL  components/workspace/history/__tests__/TaskWorkerTaskSummaryRow.spec.ts > WorkspaceDelegatedRunRow Task summary > click, Enter or Space on the summary locates the Task and never opens, selects or toggles the row (AC-004, AC-014)
+ Test Files  4 failed | 490 passed (494)
+      Tests  6 failed | 4489 passed (4495)
+   Duration  437.04s (transform 11.58s, setup 632.05s, collect 39.61s, tests 44.13s, environment 62.65s, prepare 36.86s)
+ FAIL  components/builder/__tests__/BuilderWorkRows.spec.ts > BuilderWorkRows: the conversations of the Agent Builder (autobyteus-927) > unfolds a team conversation to its members with its arrow
+ FAIL  stores/__tests__/agent-builder/agentBuilderMembership.spec.ts > a run started in the Agent Builder is listed there and not in Workspaces or Runs (autobyteus-927) > after the full history read
+ FAIL  stores/__tests__/agent-builder/agentBuilderMembership.spec.ts > a run started in the Agent Builder is listed there and not in Workspaces or Runs (autobyteus-927) > after the read of one folder, which he unfolds in Workspaces
+ FAIL  stores/__tests__/agent-builder/agentBuilderMembership.spec.ts > a run started in the Agent Builder is listed there and not in Workspaces or Runs (autobyteus-927) > on the phone, which has no such page, with every other run
+ FAIL  stores/__tests__/agent-builder/agentBuilderMembership.spec.ts > a live change of a listed Agent Builder run (autobyteus-927) > patches its row, without rebuilding the lists for a run that Workspaces does not have
+ FAIL  components/workspace/history/__tests__/TaskWorkerTaskSummaryRow.spec.ts > WorkspaceDelegatedRunRow Task summary > click, Enter or Space on the summary locates the Task and never opens, selects or toggles the row (AC-004, AC-014)
+ Test Files  3 failed | 15 passed (18)
+      Tests  6 failed | 112 passed (118)
+   Duration  21.47s (transform 4.74s, setup 33.16s, collect 2.42s, tests 1.11s, environment 2.30s, prepare 1.39s)
+ Test Files  3 passed (3)
+      Tests  16 passed (16)
+   Duration  8.64s (transform 4.39s, setup 13.85s, collect 767ms, tests 133ms, environment 379ms, prepare 281ms)
+---
+Reading: run 1's failures in AppLeftPanel, LeftSidebarStrip and the menu list were this change (two specs updated, one
+source fault fixed: the waiting marks built a list although nothing waited). Run 2 is the fixed and the new specs; its
+failures other than TaskWorkerTaskSummaryRow were faults in the new specs' own set-up and assertions. Run 3 is those
+new specs again. TaskWorkerTaskSummaryRow is red on the base (follow-ups.md, FU-012).
+Not shown: the other files of run 1 were not run again after the fixes; the final web run covers them.

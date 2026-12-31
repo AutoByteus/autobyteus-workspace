@@ -126,4 +126,24 @@ describe('retiring runs a read no longer lists', () => {
     retired.reconcileHistoryRead(historyOf(sixNewest), 6)
     expect([...retired.retiredRunIds]).toEqual([])
   })
+
+  // autobyteus-927: the server lists every run of the Agent Builder, outside the window.
+  const builderRun = (runId: string, createdAt: string) => ({ ...agentRun(runId, createdAt), startedInAgentBuilder: true })
+
+  it('takes no place of the window for a run of the Agent Builder', () => {
+    const retired = useRunHistoryRetiredRunsStore()
+    const older = agentRun('run-old', '2026-01-01T00:00:00.000Z')
+    const newer = [...sixNewest.slice(1), builderRun('built', '2026-11-20T00:00:00.000Z')]
+    retired.reconcileHistoryRead(historyOf([older, ...newer]), 6)
+    // Five ordinary runs are listed, so the read would have listed the older one: it has left.
+    retired.reconcileHistoryRead(historyOf(newer), 6)
+    expect([...retired.retiredRunIds]).toEqual(['run-old'])
+  })
+
+  it('retires a run of the Agent Builder that a windowed read no longer lists, however old', () => {
+    const retired = useRunHistoryRetiredRunsStore()
+    retired.reconcileHistoryRead(historyOf([builderRun('built', '2026-01-01T00:00:00.000Z'), ...sixNewest]), 6)
+    retired.reconcileHistoryRead(historyOf(sixNewest), 6)
+    expect([...retired.retiredRunIds]).toEqual(['built'])
+  })
 })

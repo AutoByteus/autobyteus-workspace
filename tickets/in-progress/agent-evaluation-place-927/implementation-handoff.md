@@ -172,6 +172,70 @@ would mean a port for each of them with one implementation, which forwards only.
 
 ## Test Impact Plan
 
+### Part 3, the page Agent Builder (IR-004)
+
+Written 2026-12-31 before the first source change of part 3, at `d32360cd5f`, from the worktree's `TEST-CATALOG.md`.
+
+Picked groups:
+
+| Group | Reason | Cross-cutting kind (or `—`) |
+| --- | --- | --- |
+| `agent-builder` (new) | The feature: the stored fact, the page, its stores and rows | — |
+| `agent-runs`, `teams` | Run creation records the fact; a Team run takes a title; the web run stores carry the mark | 3, 5 |
+| `run-history`, `run-list` | A new row field, the listing limit, "Archive all", two projections, a stored Team title wins | 3, 5, 6 |
+| `composer`, `run-settings`, `model-routing` | New chat's draft rules and field are taken apart; its types move | 3 |
+| `conversation-view` | The launch service changes; a missing builder shows in place of the field | 3 |
+| `web-shell`, `agent-packages`, `user-action-requests`, `workspaces` | Menu item, rows, right side, tab row, `?source=`, the hand's marks, ＋ | — |
+| `projects`, `server-lifecycle`, `migrations`, `nodes`, `remote-collaboration`, `app-runtime` | One more call in the server composition | 9 |
+| `collaboration`, `team-org-definitions`, `user-files`, `orgs` | Their tests construct a changed server owner or ask the changed history queries | 5 |
+| `streaming`, `compaction`, `restart-resume`, `settings`, `person-profile`, `phone` | Their specs import a changed store, query or view; the phone must list as before | — |
+| `build-release` | A new icon name, if one is added, and the demo's row shape (demo operation coverage) | — |
+| `others` | Always | — |
+
+Unaffected areas: the other groups. The runtime, tool, skill, memory, account, node-access, Key Vault, app and library groups
+build no run with the two new optional inputs, assert no changed list, menu or field, and none of their code changes.
+
+Because the changed web stores are imported by specs of most web groups, the whole web unit suite runs once rather than only
+the picked folders.
+
+Search (names that move or go, and owners whose behavior changes; `git grep -lP` over tracked tests):
+
+| Name Or Owner | Command | Tests Found |
+| --- | --- | --- |
+| `markStarting`, `clearStarting` (leave the store) | `\b(markStarting\|clearStarting)\b` | `ChatDraftRows.spec.ts`, `chatDraftStore.spec.ts`, `chatLaunchService.spec.ts` |
+| `launchAgentChat`, `launchTeamChat` (new deps) | `\blaunch(Agent\|Team)Chat\b` | `chatLaunchService.spec.ts`, `tests/integration/run-history/workspace-history-draft-send.integration.test.ts` |
+| Moved draft types | `ChatDraft`, `ChatTarget`, project-choice names | `chatDraftStore.spec.ts`, `chatLaunchService.spec.ts`, `chatDraftProjectChoice.spec.ts` |
+| `topLevelRunSources` (answers two sets) | by name | a comment in one browser probe only |
+| `patchTeamMember`, `buildTeamNodes` | by name | none |
+| Create inputs | `PrepareAgentRun\b\|CreateAgentTeamRun\b` | `agentRunStore.spec.ts`, `TeamCanonicalPlus.spec.ts`, two live probes |
+| Changed server owners | `new (TeamRunService\|AgentRunProvisioningService\|AgentRunService)\(`, history services, `composeCollaboration` | 40 files of `agent-runs`, `teams`, `run-history`, `app-runtime`, `collaboration`, `remote-collaboration`, `server-lifecycle`, `team-org-definitions`, `user-action-requests`, `user-files` |
+
+Coverage decisions:
+
+| Test Path Or Case | Group | Decision | Behavior / AC IDs | Reason |
+| --- | --- | --- | --- | --- |
+| Server: the store and service of the fact | agent-builder | Add | REQ-010, AC-014 | Missing file, unreadable file moved aside, invalid entry, repeated record, not composed |
+| `agent-run-provisioning-service.test.ts` | agent-runs | Needs Update | UC-002 | Recorded before the run's records; a failed record refuses the start; not recorded without the field |
+| `team-run-service.test.ts` | teams | Needs Update | UC-002 | The same, and the given title |
+| `agent-run-history-service.test.ts`, `team-run-history-service.test.ts` | run-history | Needs Update | AC-014, AC-019 | The flag; page runs neither use up nor suffer the limit; "Archive all" skips them |
+| `waiting-runs-stay-listed.test.ts`, the other history tests | run-history, user-action-requests | Still Valid | — | Nothing is recorded there, so every run is ordinary |
+| `chatDraftStore.spec.ts`: members of a team draft he left | composer | Add | UC-012 (MP-007) | Written and seen green before the extraction |
+| `chatDraftStore.spec.ts`, `ChatDraftRows.spec.ts` (the two marks) | composer | Needs Update | — | They call the functions; same expectations |
+| `chatLaunchService.spec.ts` | conversation-view | Needs Update | UC-012 | The replaced store loses the marks; the deps are passed in |
+| `workspace-history-draft-send.integration.test.ts` | run-history | Needs Update | — | Passes the deps |
+| `chatDraftProjectChoice.spec.ts` | projects | Still Valid | — | Calls the same functions; only type names move |
+| `agentRunStore.spec.ts`, `TeamCanonicalPlus.spec.ts` | agent-runs, teams | Still Valid | — | No field is sent without the mark |
+| Page: order text, store (builder found, subject, first model, send), membership, rows shown, delete | agent-builder | Add | AC-001, 003, 007, 008, 011, 015, 016, 021, 022 | New owners |
+| Lists: both reads tell membership; two projections; a stored Team title stays | run-history, run-list, agent-builder | Add | AC-014, AC-019 | New behavior of existing owners |
+| Menu, strip, right-side tab, tools open state, tab pinned, `?source=`, ＋, missing builder, phone | web-shell, agent-packages, conversation-view, workspaces, teams, phone, user-action-requests | Needs Update / Add | AC-001, 016 | One case where each behavior is added |
+| the rest of the picked groups | as picked | Still Valid | — | Guard that New chat, lists and views behave as before |
+
+- Selected to run: from IMP-34.
+
+Group Evaluation: filled when the tests are in place.
+
+### Part 1, the evaluation instance tools (IR-001 to IR-003)
+
 Written 2026-12-29 before the first code change, from `TEST-CATALOG.md` at `91535cd232`.
 
 Picked groups:

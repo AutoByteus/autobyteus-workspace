@@ -27,13 +27,14 @@ describe('useShellPrimaryNavigation', () => {
   });
 
   // projects-always-on (AC-001) and autobyteus-774 (REQ-001): Projects and Applications need no setting; both are always
-  // shown on desktop, Projects directly after Agent Orgs and Applications after Projects.
+  // shown on desktop, Projects directly after Agent Builder (which follows Agent Orgs, autobyteus-927) and Applications
+  // after Projects.
   it('always shows Projects and Applications on desktop', () => {
-    expect(navKeys()).toEqual(['chat', 'agents', 'agentTeams', 'agentOrgs', 'projects', 'applications', 'skills', 'memory', 'nodes', 'integrations']);
+    expect(navKeys()).toEqual(['chat', 'agents', 'agentTeams', 'agentOrgs', 'agentBuilder', 'projects', 'applications', 'skills', 'memory', 'nodes', 'integrations']);
   });
 
   // autobyteus-781: Applications is no longer gated; the phone's `/applications` opens its own Applications screen.
-  it('keeps Projects hidden in the mobile remote-access runtime (AC-004); Applications stays', () => {
+  it('keeps Projects and Agent Builder hidden in the mobile remote-access runtime (AC-004); Applications stays', () => {
     runtime.mobile = true;
 
     expect(navKeys()).toEqual(['chat', 'agents', 'agentTeams', 'agentOrgs', 'applications', 'skills', 'memory']);

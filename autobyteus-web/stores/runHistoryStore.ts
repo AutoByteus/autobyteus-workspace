@@ -81,6 +81,7 @@ export const useRunHistoryStore = defineStore('runHistory', {
     selectedTeamMemberAddress: null as string | null,
     teamMemberInspectionByIdentity: {} as Record<string, TeamMemberInspectionAttempt | undefined>,
     navigationProjection: null as RunHistoryNavigationProjectionState | null,
+    agentBuilderNavigationProjection: null as RunHistoryNavigationProjectionState | null,
     navigationTopologyRevision: 0,
     navigationPatchRevision: 0,
     loading: false,
@@ -462,6 +463,12 @@ export const useRunHistoryStore = defineStore('runHistory', {
       return this.navigationProjection?.teamNodesByWorkspaceRoot[workspaceRootPath] ?? [];
     },
 
+    /** The Team rows of the Agent Builder (autobyteus-927). */
+    getAgentBuilderTeamNodes(): import('~/stores/runHistoryTypes').TeamTreeNode[] {
+      if (!this.agentBuilderNavigationProjection) this.refreshRunNavigationTopology('lazy-builder-team-read');
+      return this.agentBuilderNavigationProjection?.teamNodes ?? [];
+    },
+
     getAgentNavigationAncestry(runId: string): RunHistoryAgentNavigationAncestry | null {
       if (!this.navigationProjection) this.refreshRunNavigationTopology('lazy-agent-ancestry-read');
       return this.navigationProjection?.runAncestryById[runId] ?? null;
@@ -485,9 +492,11 @@ export const useRunHistoryStore = defineStore('runHistory', {
       const delegated = teamRowsAboveAgent(useRunTreeStore().rowsOf({ kind: 'agent_team', runId: teamRunId }), agentRunId, `team:${teamRunId}`);
       if (delegated.length) return delegated;
       if (!this.navigationProjection) this.refreshRunNavigationTopology('lazy-member-ancestry-read');
-      const keys = this.navigationProjection?.memberAncestorExecutionKeysByIdentity[
-        runHistoryMemberIndexKey(teamRunId, agentRunId)
-      ] ?? [];
+      const identity = runHistoryMemberIndexKey(teamRunId, agentRunId);
+      // The Team stands in one of the two projections: Workspaces and Runs, or the Agent Builder.
+      const keys = this.navigationProjection?.memberAncestorExecutionKeysByIdentity[identity]
+        ?? this.agentBuilderNavigationProjection?.memberAncestorExecutionKeysByIdentity[identity]
+        ?? [];
       return [...keys];
     },
 
