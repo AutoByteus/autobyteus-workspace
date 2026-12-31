@@ -7,6 +7,7 @@
 | IR-001 | Architecture reviewer, `design-review-report.md`, round 3 (pass) | `N/A` (`AR-006` handled) | `Initial Baseline` | `SR-005`, `SR-006`, `ARCH-REV-003` | Implemented; ready for code review |
 | IR-002 | Code reviewer, `code-review-report.md`, round 1 (`CRR-001`, fail) | `CR-001` | `Local Fix` | `SR-005`, `ARCH-REV-003`, `CRR-001` | Fixed; returns to code review |
 | IR-003 | Code reviewer, `code-review-report.md`, round 2 (`CRR-002`, fail) | `CR-002` | `Local Fix`; one `Design Impact` found | `SR-005`, `ARCH-REV-003`, `CRR-002` | Fixed, returns to code review; the design question goes to the Solution Designer |
+| IR-004 | Architecture reviewer, `design-review-report.md`, round 4 (pass of `SR-008`, which answers `CR-003`) | `CR-003` | `Design Impact`, answered upstream | `SR-008`, `ARCH-REV-004`, `CRR-003` | Built; returns to code review |
 
 ## Revision Entries
 
@@ -66,4 +67,24 @@
 - Local validation and result: `implementation-handoff.md`, "Checks Run", IMP-50 to IMP-60
 - Found while doing it, not part of `CR-002`: `Design Impact`, login shells on macOS 12 and 13 do not find `commands/` (`path_helper` there does not read `PATH_HELPER_ROOT`; IMP-54). The module document's Known Limits say it
 - Next recipient or routing: code reviewer for the change; Solution Designer for the design question
+- Remaining limitations or risks: `implementation-handoff.md`, "Known Risks"
+
+### IR-004 — Login shells on the Mac keep the `PATH` they were given
+
+- Triggering role, report path, and round: architecture reviewer, `design-review-report.md`, round 4; the finding is the code reviewer's, `code-review-report.md`, round 3
+- Triggering finding IDs: `CR-003`
+- Classification: `Design Impact`, answered by the design change `SR-008`
+- Prior authoritative result: `IR-003` fixed `CR-002`; `CRR-003` `CR-002` resolved, `CR-003` open (Design Impact)
+- Current authoritative result: built; `task_size` Medium, `architectural_risk` High, unchanged
+- Related solution revision IDs: `SR-008` (on `SR-005`)
+- Related architecture-review revision IDs: `ARCH-REV-004`
+- Related code-review, API/E2E, delivery revision IDs: `CRR-003`; `N/A`; `N/A`
+- Why this change is recorded: on macOS 12 and 13 a login shell inside an instance did not find `commands/`, because their `path_helper` reads no `PATH_HELPER_ROOT`
+- Approved behavior or requirement IDs affected: REQ-002, REQ-006, AC-004, UC-002, UC-003
+- Implementation delta (`e84ecc8df1`): the Mac profile refuses `/usr/libexec/path_helper`; `PATH` is the commands, the environment's folders, then what `/etc/paths` and `/etc/paths.d` name and it does not; `PATH_HELPER_ROOT`, `writePaths`, `pathsFolder` and the folder `paths/` are removed
+- Changed files or areas: `macos-sandbox.ts`, `evaluation-instance-folder.ts`, the sandbox unit test, module document. The module document also gained, in the documents commit, a Known Limit for a shell file of the user's own that puts a system folder first
+- The finding's points: the four commands and `mktemp` are found in `sh`, `bash` and `zsh` login shells without any reliance on the macOS release; the limit for macOS 12 and 13 is gone from the module document
+- Local validation and result: `implementation-handoff.md`, "Checks Run", IMP-61 to IMP-71
+- Seen while validating: without the rule `zsh`, refused the system's `ps` or `top`, goes on down `PATH` to the stand-in, so only `pgrep`, `pkill`, `mktemp` and `command -v` show a wrong order there (IMP-64)
+- Next recipient or routing: code reviewer, for the change only
 - Remaining limitations or risks: `implementation-handoff.md`, "Known Risks"

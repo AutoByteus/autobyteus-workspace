@@ -1,6 +1,6 @@
 # Solution handoff: autobyteus-1050, evaluation instances in a light sandbox
 
-- Result: `Architecture Design Complete`. Package `evaluation-instance-sandbox-1050`, `SR-005`, 2026-12-31
+- Result: `Architecture Design Complete`. Package `evaluation-instance-sandbox-1050`, `SR-008`, 2026-12-31
 - `task_size`: `Medium`; `architectural_risk`: `High` (what an instance's programs may see and reach, process start on three systems, a tool's answer)
 - Route: `get_handoff_rules`, rule "Architecture Design Complete with … architectural_risk=High" -> `/architecture_reviewer`
 - Requirements: approved by the Solution Designer within the direction, the user informed 2026-12-31. No decision waits for the user; FU-002 is a later question for him.
@@ -12,7 +12,7 @@ Run each whole evaluation instance (server, agents, all their commands) in a lig
 
 ## Workspace
 
-- Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/evaluation-instance-sandbox-1050`, branch `codex/autobyteus-1050-evaluation-instance-sandbox`, base and target `origin/personal` (`7ef7b6757b`). The ticket folder is not committed yet; no production code is changed.
+- Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/evaluation-instance-sandbox-1050`, branch `codex/autobyteus-1050-evaluation-instance-sandbox`, base and target `origin/personal` (`7ef7b6757b`). The SR-005 design is built (last source change `e181f71074`) and reviewed up to CRR-003; nothing is pushed.
 - Ticket folder: `tickets/in-progress/evaluation-instance-sandbox-1050/` in the worktree.
 
 ## The solution in five lines
@@ -25,7 +25,7 @@ Run each whole evaluation instance (server, agents, all their commands) in a lig
 
 ## Evidence
 
-Proven with a prototype: two whole instances at once on the Mac with real Claude, Codex, Grok and Antigravity agents; the Linux form in our Docker image, in WSL on a runner and with our installed Ubuntu app's permission. See the investigation notes, P-1 to P-16.
+Proven with a prototype: two whole instances at once on the Mac with real Claude, Codex, Grok and Antigravity agents; the Linux form in our Docker image, in WSL on a runner and with our installed Ubuntu app's permission. See the investigation notes, P-1 to P-19.
 
 ## Open risks
 
@@ -41,4 +41,10 @@ Proven with a prototype: two whole instances at once on the Mac with real Claude
 
 ## Expected next action
 
-Implementation of the SR-005 design, which passed the architecture review (ARCH-REV-003). SR-006 only adds evidence: an instance started inside an instance is a real case and stays in scope as AC-006 says.
+Architecture review of SR-008 only: how login shells on the Mac find our commands. The rest is SR-005, which passed ARCH-REV-003.
+
+- Why: on macOS 12 and 13 `path_helper` does not read `PATH_HELPER_ROOT`, so a login shell found the system's `ps`, `pgrep`, `top` and `mktemp` (CR-003 in `code-review-report.md`, P-18).
+- Now: the profile refuses `path_helper`, the shell keeps the `PATH` it was given, and that `PATH` also holds the folders of `/etc/paths` and `/etc/paths.d` (P-19). `PATH_HELPER_ROOT` and `paths/` go.
+- Where: `design-spec.md`, "Mac" (profile, environment, "Login shells"), file list, walk of UC-002, Guidance; `requirements-doc.md`, DEC-007 and DEC-008.
+- Also brought up to what is built: point 5 of the folders rule (C-2), `macos-commands/mktemp`.
+- After a pass: implementation of this change, then the code review checks it and closes CR-003.

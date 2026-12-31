@@ -4,7 +4,7 @@ Paths are in `autobyteus-server-ts/` unless said otherwise.
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-006` (evidence only; the design is SR-005, which passed ARCH-REV-003)
+- Current solution revision ID: `SR-008` (how login shells on the Mac find our commands; the rest is SR-005, which passed ARCH-REV-003)
 - Approved requirements: `requirements-doc.md` at `SR-001`, approved by the Solution Designer within the direction, the user informed on 2026-12-31
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -27,7 +27,7 @@ Paths are in `autobyteus-server-ts/` unless said otherwise.
 | Source | Observation | Decision supported |
 | --- | --- | --- |
 | P-1, P-2 | The Mac form works with four runtimes | Mac profile, environment names |
-| P-3, P-4 | `ps` replaced by own small programs, first on `PATH` also in login shells | `macos-commands/`, `PATH_HELPER_ROOT` |
+| P-3, P-19 | `ps` replaced by own small programs, first on `PATH` also in login shells | `macos-commands/`; `path_helper` may not run |
 | P-5 | A sandbox inside: let `sandbox-exec` through | Profile rule; Codex full access on the Mac |
 | P-6 | Reopened folder in a closed one | "open again" list, metadata of the folders above |
 | P-7 | The log must be inside the instance | `logFile` stays where it is |
@@ -207,7 +207,7 @@ EvaluationInstances, EvaluationInstanceProcess: existing, modified by one step a
 | `evaluation-instances.ts` | `evaluation-instance-sandbox.ts` (type; the object comes from the composition) | Yes |
 | `evaluation-instance-sandbox.ts` | `sandbox-folders.ts`, `macos-sandbox.ts`, `linux-sandbox.ts`; `evaluation-instance-folder.ts` (the folder); `evaluation-instance-process.ts` (type `InstanceProgram`) | Yes |
 | `macos-sandbox.ts`, `linux-sandbox.ts` | `sandbox-folders.ts` (type of its result), `evaluation-instance-folder.ts` (the folder, `shellWord`, the name patterns) | Yes |
-| `sandbox-folders.ts` | `evaluation-instance-process.ts` (type `InstanceProgram`) | Yes |
+| `sandbox-folders.ts` | `evaluation-instance-process.ts` (type `InstanceProgram`); `evaluation-instance-folder.ts` (the name patterns, the folder's type) | Yes |
 | the four sandbox files | `WorkspaceManager`, `AppConfig` | No: the composition gives the values |
 | `evaluation-instance-process.ts`, `-folder.ts`, `-model-access.ts` | the four sandbox files | No |
 
@@ -254,8 +254,8 @@ Each is about one instance, given by its folder; no ambiguous selector.
 | `src/evaluation-instances/sandbox-folders.ts` | Add | The folders rule |
 | `src/evaluation-instances/macos-sandbox.ts` | Add | Profile, commands, environment |
 | `src/evaluation-instances/linux-sandbox.ts` | Add | `bwrap` arguments, environment |
-| `src/evaluation-instances/macos-commands/{ps,pgrep,top}` | Add | From `probes/macos/commands/`; `pkill` is the copy of `pgrep` under that name |
-| `src/evaluation-instances/evaluation-instance-folder.ts` | Modify | `workFolder`, `temporaryFolder`, `launcher`, `sandboxFile`, `commandsFolder`, `pathsFolder`; the two name patterns of all instances; `create` makes work and temporary folder; `remove` deletes both |
+| `src/evaluation-instances/macos-commands/{ps,pgrep,top,mktemp}` | Add | From `probes/macos/commands/`; `pkill` is the copy of `pgrep` under that name. `mktemp` (CR-001, CR-002): the system's passes over `TMPDIR` when a call names no template |
+| `src/evaluation-instances/evaluation-instance-folder.ts` | Modify | `workFolder`, `temporaryFolder`, `launcher`, `sandboxFile`, `commandsFolder`; the two name patterns of all instances; `create` makes work and temporary folder; `remove` deletes both |
 | `src/evaluation-instances/evaluation-instance-process.ts` | Modify | `launcher` input |
 | `src/evaluation-instances/evaluation-instances.ts` | Modify | One step in `bringUp`, two answer fields |
 | `src/evaluation-instances/evaluation-instance-calls.ts` | Modify | Two fields |
@@ -298,7 +298,7 @@ On the Mac, "a closed folder" below also means every folder of an instance: what
 2. Tool folders: every folder in the environment's `PATH`, and every value of a name ending in `_HOME` or of `GOPATH`. A `PATH` folder named `bin`, `sbin`, `.bin` or `condabin` counts as the folder above it. This also opens the node-managed runtimes, whose `bin` is on `PATH`.
 3. Files named by a setting: every value of the environment that is the absolute path of an existing file, such as `NODE_EXTRA_CA_CERTS`; for a program (executable) also its folder, as in 2, such as `CODEX_APP_SERVER_COMMAND`. The same for `programFiles`. Never a file in AutoByteus data: on this Mac `DB_NAME` names the app's own database. Values that are other folders are not opened: `PWD` and the like would open projects.
 4. Settings that are links: links directly in the home folder whose name starts with a dot (`~/.gitconfig` to `~/dotfiles/gitconfig`), and links directly in such a folder (`~/.config/nvim`). Not deeper: a deep link can lead to a whole project.
-5. This node's program: the program file's folder, or the one above when it is named `bin` or `MacOS`; and for the server file the outermost folder below the closed one that holds a `node_modules`.
+5. This node's program: the program file's folder, or the one above when it is named `bin` or `MacOS`; and for the server file: nothing more when it lies in that folder, as in a packaged app; the checkout when the node runs from source; otherwise the outermost folder below the closed one that holds a `node_modules`. Data in such a folder stays closed (as built, code review C-2).
 6. `<data folder>/agent-runtime-accounts`.
 7. On Linux: `/tmp/.X11-unix` and the folder of `SSH_AUTH_SOCK`.
 
@@ -326,6 +326,8 @@ Examples. A node started from a worktree: closed `~/autobyteus_org`; opened agai
   (require-any (literal "/bin/ps") (literal "/usr/bin/pgrep") (literal "/usr/bin/top"))))
 ; a program's own sandbox (Codex, swift) can't be made inside this one
 (allow process-exec* (with no-sandbox) (literal "/usr/bin/sandbox-exec"))
+; it would put the system's program folders before ours in a login shell (P-19)
+(deny process-exec* (literal "/usr/libexec/path_helper"))
 (deny file-read* file-write* (subpath "<closed>") … (regex #"/autobyteus-evaluation-[^/]*-ei_[0-9a-f]+(/|$)") (regex #"^/private/tmp/(.*/)?ei_[0-9a-f]+(/|$)"))
 (allow file-read-metadata (literal "<each folder above an opened one, a link or the instance's own two, within a closed one>") …)
 (allow file-read* (literal "<link>") …)
@@ -336,7 +338,9 @@ The two patterns name every instance's folders wherever they lie, so they also h
 
 `<folder>/launch`: `#!/bin/sh` / `exec /usr/bin/sandbox-exec -f '<folder>/sandbox' "$@"`.
 
-Environment: `PATH` = `<folder>/commands:` + the environment's; `PATH_HELPER_ROOT` = `<folder>/paths` (its `etc/paths`: the commands folder, then the lines of `/etc/paths`; links to `/etc/paths.d`, `manpaths`, `manpaths.d` where they exist); `TMPDIR`, `CLAUDE_CODE_TMPDIR`, `TMUX_TMPDIR` = the own temporary folder; `CODEX_APP_SERVER_SANDBOX=danger-full-access` (DEC-004).
+Environment: `PATH` = `<folder>/commands:` + the environment's + every folder that `/etc/paths` and the files of `/etc/paths.d` (by name) name and the environment does not, at the end; `TMPDIR`, `CLAUDE_CODE_TMPDIR`, `TMUX_TMPDIR` = the own temporary folder; `CODEX_APP_SERVER_SANDBOX=danger-full-access` (DEC-004).
+
+Login shells (P-19). `/etc/zprofile` and `/etc/profile` run `path_helper` when it is executable, and it puts the system's program folders first. In the sandbox it is not executable, so the shell skips it and keeps the `PATH` it was given, on every macOS version. The folders only `path_helper` would have added are therefore already in `PATH`. In a login shell the node's order then holds instead of "the system's folders first", as in every other shell of the instance. `PATH_HELPER_ROOT`, which only macOS 14 and later read, and the folder `paths/` are not used.
 
 Own temporary folder: `/private/tmp/<instanceId>`, not inside the instance's folder: a Unix socket's path may have only 104 bytes there. When this node's own temporary folder already lies in `/private/tmp`, as it does inside an instance, the folder is made in that one, because the outer sandbox closes the other place. Mode 0700.
 
@@ -390,7 +394,7 @@ A list of every setting that can name a program: it goes out of date with the ne
 | --- | --- | --- |
 | UC-001, from inside an instance | The Creator is tested: its own node makes the new instance's folders in its temporary folder -> own sandbox -> check -> start | Pass (P-14). Changed after AR-004: the place of the temporary folder, patterns that do not depend on a place, the folders above the own two, and signals to children; a real server becomes healthy there and reads a package from the first one's work folder (P-16) |
 | UC-001 | folder -> environment -> prepare -> launcher -> healthy -> packages load from a reopened folder -> answer with `workFolder` | Pass. Changed by the walk: the folder owner makes the temporary folder at `create`, so a removal during `prepare` leaves nothing behind |
-| UC-002 | `ps` in a plain, a login and a Node shell; the server's own `ps -A -o pid=,ppid=,pgid=` | Pass. A shell setup that sets `PATH` without our folder finds the system's `ps`: refused, never open |
+| UC-002 | `ps` in a plain, a login and a Node shell; the server's own `ps -A -o pid=,ppid=,pgid=` | Pass. Changed after CR-003: login shells no longer depend on the macOS version (P-19). A shell setup that sets `PATH` without our folder finds the system's `ps`: refused, never open |
 | UC-003, UC-008, links and settings | `git` with a linked `~/.gitconfig`; a tool, a program and a certificate named by a setting; a package through a link | Pass (P-14). Changed after AR-002, AR-003 |
 | UC-003 | clone in `work/shop`, worktree at `work/worktrees/x`, npm install, `$TMPDIR`, browser | Pass |
 | UC-004, programs | A's agent lists and signals programs, while B's server and the app are in A's process group | Pass (P-15). Changed: the profile denies the group as well |
@@ -409,6 +413,7 @@ Ownership and dependencies: settled as above; every dependency is used by a spin
 - Unit tests: the folders rule (each numbered point, with the cases of `probes/try-folders.sh`, a workspace `/`, and a setting that names the database); both forms' text; the launcher input of the process; the two answer fields; both folders deleted. Automatic tests that need the real sandbox run where it can be made and say so where not; on a Linux runner without the permission the existing cases run without it and prove UC-006.
 - On the Mac, test signals and `ps` against a program outside the sandbox **in the same process group**, as a server starts its instances (`probes/macos/try-group.sh`), and `nohup` and `lsof` with them.
 - AC-006 on the Mac starts a real instance inside an instance, with a package from the first one's work folder, and stops it. A shell command in place of the server does not prove it: that is how the first correction looked right and was not.
+- Login shells (SR-008): remove `writePaths`, `pathsFolder` and `PATH_HELPER_ROOT`; the module document loses its limit for macOS 12 and 13 and the words "from macOS 14". Tests: the rule and the joined `PATH` as text; in the real sandbox `sh`, `bash` and `zsh` with `-lc` find the four commands and an own `mktemp`. Start from `probes/macos/login-shell-rule.mjs`.
 - The check of at most 5 s must not block the node.
 - Known limits for the module document: those of R-3, and two more. A program that makes its own sandbox on the Mac (Codex, Swift, Claude's command sandbox) runs outside ours. `sudo` as a normal user is refused on Linux too, because `bwrap` stops programs from gaining rights; API/E2E tries it once in the Ubuntu virtual machine.
 - Extend the existing EVI cases (`tests/e2e/evaluation-instances/`) for AC-004 to AC-006, AC-008, AC-009 rather than adding a second harness.

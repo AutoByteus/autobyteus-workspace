@@ -2,12 +2,12 @@
 
 ## Review Round Meta
 
-- Upstream: `requirements-doc.md` (baseline `SR-001`; `SR-003` to `SR-005` change only the verification), `investigation-notes.md`, `solution-revision-record.md`, `solution-handoff.md`, `follow-ups.md`
-- Reviewed design: `design-spec.md`, `SR-005`
+- Upstream: `requirements-doc.md` (baseline `SR-001`; `SR-003` to `SR-008` change only the verification and the decisions' record), `investigation-notes.md`, `solution-revision-record.md`, `solution-handoff.md`, `follow-ups.md`
+- Reviewed design: `design-spec.md`, `SR-008`: how login shells on the Mac find our commands. The rest is `SR-005`, passed in round 3 and built (last source change `e181f71074`)
 - Supplements reviewed: `probes/macos/`, `probes/linux/`; `probes/trial-927/` as context
-- Revision record: `architecture-review-revision-record.md`; current `ARCH-REV-003`, round 3, the latest authoritative one. Prior rounds: `ARCH-REV-001`, `ARCH-REV-002` (both Fail)
-- Trigger: `/solution_designer`, revision after AR-004 and AR-005
-- Current-state basis: worktree at `7ef7b6757b`, production code unchanged; own trials on this Mac (rounds 1 to 3) and in a throwaway container of `autobyteus-server:beta` (round 1). Base unchanged since round 1
+- Revision record: `architecture-review-revision-record.md`; current `ARCH-REV-004`, round 4, the latest authoritative one. Prior rounds: `ARCH-REV-001`, `ARCH-REV-002` (both Fail), `ARCH-REV-003` (Pass)
+- Trigger: `/solution_designer`, revision after CR-003 of the code review (login shells on macOS 12 and 13)
+- Current-state basis: worktree at `7ef7b6757b`, production code unchanged; own trials on this Mac (rounds 1 to 3) and in a throwaway container of `autobyteus-server:beta` (round 1). Round 4: the built code at `9500dee11a`, own trials on macOS 26. `origin/personal` moved to `ccaac1c5e4`; it changes nothing in this area's source, tests or module document
 
 ## Routing Classification Review
 
@@ -27,6 +27,23 @@
 | UC-004, 005, 006, 007 | New / Changed | Pass | Pass | Pass | Confirmed | - |
 | UC-008 | Passing through | Pass | Pass | Pass | Confirmed | - |
 | UC-009 | Passing through | Pass | Pass | Pass | Confirmed | - |
+
+## Round 4: The Change Of SR-008
+
+Every other section keeps its verdict of round 3; `SR-008` changes no data, spine, owner, interface or import.
+
+| Question | Result | Evidence |
+| --- | --- | --- |
+| Does the shell really skip `path_helper`? | Yes. In the sandbox `[ -x /usr/libexec/path_helper ]` is false (1), and `/etc/zprofile`, `/etc/profile` and `/etc/csh.login` all ask that first | Own trial |
+| Do login shells find our commands? | Yes: `sh`, `bash`, `zsh`, login and interactive. The designer's trial, repeated, gave the same result line by line | `probes/macos/login-shell-rule.mjs` |
+| Does it hold on macOS 12 and 13? | By its mechanism: `path_helper` never runs, so what it can read does not matter. If an older system called it executable, it would be refused at its start and `PATH` would stay. Not run there; the requirements say so (DEC-007) | Design, "Login shells"; P-19 |
+| Is a program folder lost? | No. With the lists joined to `PATH` a node with a small `PATH` now finds Homebrew in a login shell; the built version did not | Own trial, "plain" |
+| Who else calls `path_helper`? | Homebrew 4.3.19 to 6 in `brew shellenv`. It asks `[[ -x … ]]` itself and then sets `PATH` directly, so it works | Homebrew's history, `d6fe073d4b`, `6dc90cbf83` |
+| Is the removal complete? | Yes: `writePaths`, `pathsFolder`, `PATH_HELPER_ROOT`, the unit test's two lines and three places of the module document are all covered by the Guidance. No other use in source, tests or scripts | Search |
+| Owner | `macos-sandbox.ts` reads the system's lists, as it already does with `/etc/paths`; the folder owner loses a duty | Built code |
+| Point 5 and `mktemp` | Match the built code and code review C-2 | Read |
+
+Candidate not raised: a user's own shell file that calls `path_helper` without asking `-x`. Each login shell then prints one line, "operation not permitted", and goes on with the right `PATH` and exit code. No such file on this Mac, and Apple's and Homebrew's texts all ask first. Evidence: `probes/architecture-review/login-shell-files-mac.mjs` and its result.
 
 ## Supplemental Artifacts And Task Design Health
 
@@ -108,11 +125,11 @@ Planned graph explicit: `Pass`, with one `Low` (AR-006: one new import is missin
 
 ## Unresolved Gaps
 
-None. No question for the user.
+None. No question for the user: the one of SR-007 is withdrawn, since REQ-002, REQ-006 and AC-004 hold as approved.
 
 ## Review Decision
 
-`Pass`. The design is ready for implementation. No High or Medium finding is open; one `Low` goes to implementation.
+`Pass`. The change of `SR-008` is ready for implementation. No High or Medium finding is open and there is no new one; AR-006 (`Low`) remains in the design's table only.
 
 ## Findings
 
@@ -123,8 +140,9 @@ Resolved: AR-001 to AR-005 (see the revision record).
 - Type: `Design Impact` in the document only. Protects: UC-001. Scope: `Within Approved Scope`; approved behavior changes: `No`.
 - `sandbox-folders.ts` now needs the two name patterns, which `evaluation-instance-folder.ts` owns ("The folders rule", the paragraph on the Mac). The table allows `sandbox-folders.ts` only the import from `evaluation-instance-process.ts`.
 - Why it matters: without that row, someone could write the patterns a second time to follow the table. The rule and the profile have to use the same ones.
+- Status in round 4: done in the code (`sandbox-folders.ts:4`; code review, AR-006), the table still lacks the row. Nothing is left for implementation.
 - Update: read the table with this row added: `sandbox-folders.ts` -> `evaluation-instance-folder.ts` (the name patterns), allowed. No new review round.
-- Recipient: `/implementation_engineer`, in passing.
+- Recipient: `/solution_designer`, at his next edit of the design.
 
 ## Review Scorecard
 
@@ -142,7 +160,7 @@ Resolved: AR-001 to AR-005 (see the revision record).
 | 10 | Removal And Legacy | 10 | - |
 | 11 | Design Walk | 10 | - |
 
-Categories 2, 3, 4, 7, 8, 9 and 10 are carried from ARCH-REV-002. Overall 9.95/10. The pass bar, 9.5 in every category, is met.
+Categories 1, 9, 10 and 11 were checked again for `SR-008`; the others are carried from ARCH-REV-003. Overall 9.95/10. The pass bar, 9.5 in every category, is met.
 
 ## Classification And Recipient
 
@@ -150,6 +168,7 @@ Categories 2, 3, 4, 7, 8, 9 and 10 are carried from ARCH-REV-002. Overall 9.95/1
 
 ## Residual Risks (not needed for a pass)
 
+- The Mac's sandbox has only run on macOS 26. DEC-007 asks for one run on the oldest macOS runner. GitHub announced the end of `macos-14` for 2026-11-02, so that is probably `macos-15`, which this repository already uses. macOS 12 to 14 then stay untried.
 - R-1 (real Linux app image) and R-2 (added account) stay open for validation, as the design says.
 - The two known limits of round 1 (a program's own sandbox on the Mac, `sudo` as a normal user on Linux) are now in the guidance for the module document.
 - Codex with full access on the Mac (DEC-004) also applies when tools are not approved automatically; it may then ask less often than in the app.
@@ -159,6 +178,6 @@ Categories 2, 3, 4, 7, 8, 9 and 10 are carried from ARCH-REV-002. Overall 9.95/1
 
 ## Latest Authoritative Result
 
-- Decision: `Pass` (`ARCH-REV-003`, round 3, `SR-005`)
+- Decision: `Pass` (`ARCH-REV-004`, round 4, `SR-008`)
 - Material-premise gate: `Pass` (P-A and P-B reachable)
 - Score: 9.95/10; Dependency Graph 9.5 (AR-006 Low); all other categories 10

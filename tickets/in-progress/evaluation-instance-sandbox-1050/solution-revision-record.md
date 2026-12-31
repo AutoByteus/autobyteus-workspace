@@ -11,6 +11,7 @@
 | SR-005 | Design | ARCH-REV-002, round 2: Fail, Design Impact | AR-004, AR-005; own finding in P-16 | Ready | Ready | REQ-004; AC-006 | Both corrected; one more gap closed |
 | SR-006 | Evidence | The user's question of 2026-12-31: does an evaluation inside an evaluation ever happen? | AR-004 | Ready | Ready | AC-006 | It does happen (P-17); requirements and design unchanged from SR-005 |
 | SR-007 | Evidence, question to the user | Implementation, IR-003: Design Impact | IMP-54 | Ready | Ready; DEC-008 waits for the user | REQ-002, REQ-006; AC-004 | Login shells on macOS 12 and 13 don't find our commands; recommended as a known limit, no code |
+| SR-008 | Design | Code review, CRR-003: Fail, Design Impact | CR-003 | Ready; DEC-008 waits for the user | Ready | REQ-002, REQ-006; AC-004 | Solved for every macOS version; the question to the user is withdrawn |
 
 ## Revision Entries
 
@@ -74,3 +75,14 @@
 - Evidence: P-18. The separation holds there; the convenience of the commands does not, in login shells only.
 - Proposed: DEC-008, a known limit. No code and no change of the design; the module document already says it. If the user answers otherwise, the design changes and is reviewed again.
 - Approval: asked in the designer's conversation, 2026-12-31. Until his answer REQ-002, REQ-006 and AC-004 stay as approved, and the ticket is not finalized. Implementation and code review go on.
+
+### SR-008: login shells find our commands on every macOS version
+
+- Classification: Design Impact. Trigger: `code-review-report.md`, CRR-003, CR-003, with a lead by the code reviewer. It replaces SR-007, whose question the user had not answered.
+- Changed in `design-spec.md`: the Mac profile refuses `path_helper`; `PATH` also gets the folders that only the system's lists name; `PATH_HELPER_ROOT` and `paths/` go. Also brought up to what is built: point 5 of the folders rule (C-2) and `macos-commands/mktemp`.
+- Not changed: what is closed, open, seen or signalled. REQ-002, REQ-006 and AC-004 hold as approved.
+- Verification: the sandbox tests also run once on the oldest macOS runner (DEC-007).
+- Approval impact: none. Size and risk unchanged: `Medium` / `High`; the changed part goes to architecture review.
+- Evidence: P-19.
+
+**Review result for SR-008:** Pass, ARCH-REV-004 (2026-12-31), `design-review-report.md`. AR-006 (Low) is closed by a row in the Dependency Rules, as built. No new solution round.

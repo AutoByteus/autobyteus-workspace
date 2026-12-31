@@ -1,0 +1,19 @@
+==== excerpt of /tmp/check-logs/1050/IMP-71-final-gates-1722.log
+# check: IMP-71
+# command: (cd <repository root>; caffeinate -i bash /tmp/check-logs/1050/join/final-gates.sh)
+# commit: dac1f9ef9c
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 17:22 CET, load 4.30 5.42 7.10
+check:test-catalog: 3813 test files in 82 groups, 769 folder lines; OK
+check:test-catalog exit 0
+Licensing is consistent.
+Tracked files scanned: 10314
+check_licensing exit 0
+Repository artifact hygiene check passed.
+Tracked files scanned: 136654
+check_repository_artifact_hygiene exit 0
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+check:module-cycles exit 0
+exit 0

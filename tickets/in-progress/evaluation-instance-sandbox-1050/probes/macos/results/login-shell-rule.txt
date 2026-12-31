@@ -1,0 +1,65 @@
+== as shipped (control)
+zsh -lc: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+bash -lc: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: /bin/bash: line 4: 42892 Terminated: 15          sleep 5
+sh -lc: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: /bin/sh: line 4: 43535 Terminated: 15          sleep 5
+zsh -lic: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+bash -lic: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: bash: no job control in this shell | [1] 45253
+zsh -c: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+== as shipped, without PATH_HELPER_ROOT (what macOS 12 and 13 do)
+zsh -lc: ps=/bin/ps pgrep=/usr/bin/pgrep top=/usr/bin/top mktemp=/usr/bin/mktemp ps=0(2 lines) pgrep-own=1 top=0 mktemp=shared brew=yes git=yes
+   missing against outside: none; errors: sysmon request failed with error: sysmond service not found | pgrep: Cannot get process list
+bash -lc: ps=/bin/ps pgrep=/usr/bin/pgrep top=/usr/bin/top mktemp=/usr/bin/mktemp ps=126(0 lines) pgrep-own=1 top=126 mktemp=shared brew=yes git=yes
+   missing against outside: none; errors: /bin/bash: line 2: /bin/ps: Operation not permitted | sysmon request failed with error: sysmond service not found | pgrep: Cannot get process list
+sh -lc: ps=/bin/ps pgrep=/usr/bin/pgrep top=/usr/bin/top mktemp=/usr/bin/mktemp ps=126(0 lines) pgrep-own=1 top=126 mktemp=shared brew=yes git=yes
+   missing against outside: none; errors: /bin/sh: line 2: /bin/ps: Operation not permitted | sysmon request failed with error: sysmond service not found | pgrep: Cannot get process list
+zsh -lic: ps=/bin/ps pgrep=/usr/bin/pgrep top=/usr/bin/top mktemp=/usr/bin/mktemp ps=0(2 lines) pgrep-own=1 top=0 mktemp=shared brew=yes git=yes
+   missing against outside: none; errors: sysmon request failed with error: sysmond service not found | pgrep: Cannot get process list
+bash -lic: ps=/bin/ps pgrep=/usr/bin/pgrep top=/usr/bin/top mktemp=/usr/bin/mktemp ps=126(0 lines) pgrep-own=1 top=126 mktemp=shared brew=yes git=yes
+   missing against outside: none; errors: bash: no job control in this shell | bash: /bin/ps: Operation not permitted | [1] 48606
+zsh -c: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+== with the rule
+zsh -lc: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+bash -lc: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: /bin/bash: line 4: 49926 Terminated: 15          sleep 5
+sh -lc: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: /bin/sh: line 4: 50563 Terminated: 15          sleep 5
+zsh -lic: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+bash -lic: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: bash: no job control in this shell | [1] 51977
+zsh -c: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+== with the rule, a node with a small PATH, lists not added
+zsh -lc: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: /usr/local/bin /System/Cryptexes/App/usr/bin /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin /pkg/env/global/bin /Library/Apple/usr/bin; errors: none
+bash -lc: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=no git=yes
+   missing against outside: /usr/local/bin /System/Cryptexes/App/usr/bin /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin /pkg/env/global/bin /Library/Apple/usr/bin /opt/homebrew/bin; errors: /bin/bash: line 4: 53287 Terminated: 15          sleep 5
+sh -lc: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=no git=yes
+   missing against outside: /usr/local/bin /System/Cryptexes/App/usr/bin /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin /pkg/env/global/bin /Library/Apple/usr/bin /opt/homebrew/bin; errors: /bin/sh: line 4: 53920 Terminated: 15          sleep 5
+zsh -lic: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: /usr/local/bin /System/Cryptexes/App/usr/bin /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin /pkg/env/global/bin /Library/Apple/usr/bin; errors: none
+bash -lic: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=no git=yes
+   missing against outside: /usr/local/bin /System/Cryptexes/App/usr/bin /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin /var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin /pkg/env/global/bin /Library/Apple/usr/bin /opt/homebrew/bin; errors: bash: no job control in this shell | [1] 55372
+zsh -c: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=no git=yes
+   missing against outside: none; errors: none
+== with the rule, a node with a small PATH, lists added
+zsh -lc: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+bash -lc: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: /bin/bash: line 4: 56989 Terminated: 15          sleep 5
+sh -lc: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: /bin/sh: line 4: 57659 Terminated: 15          sleep 5
+zsh -lic: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+bash -lic: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: bash: no job control in this shell | [1] 59356
+zsh -c: ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps=0(2 lines) pgrep-own=0 top=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none

@@ -7,6 +7,7 @@
 | ARCH-REV-001 | Round 1, design complete | SR-001, SR-002, SR-003 | N/A | Fail (`Design Impact`) | 9.5; Design Walk 7 | AR-001, AR-002, AR-003, AR-004 |
 | ARCH-REV-002 | Round 2, revision after ARCH-REV-001 | SR-004 | Fail | Fail (`Design Impact`) | 9.8; Design Walk 8 | AR-004 (open), AR-005 (new); AR-001, AR-002, AR-003 resolved |
 | ARCH-REV-003 | Round 3, revision after ARCH-REV-002 | SR-005 | Fail | Pass | 9.95; Dependency Graph 9.5 | AR-006 (new, Low); AR-004, AR-005 resolved |
+| ARCH-REV-004 | Round 4, one design change after code review CR-003 | SR-006, SR-007, SR-008 | Pass | Pass | 9.95; Dependency Graph 9.5 | AR-006 (done in code, table row open) |
 
 ## Revision Entries
 
@@ -65,3 +66,22 @@ None.
 - Score: 9.8 to 9.95; Design Walk 8 to 10 (AR-004, AR-005), Dependency Graph 10 to 9.5 (AR-006)
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks: R-1, R-2 and the known limits
+
+### ARCH-REV-004: pass, login shells on the Mac
+
+- Canonical report: `design-review-report.md`, "Round 4"
+- Trigger: `/solution_designer`, SR-008 (from code review CR-003)
+- Prior decision: `Pass`. Current decision: `Pass`
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-006 | Open (Low) | Open in the design's table only (Low) | SR-008 | `sandbox-folders.ts:4` imports the patterns from their owner; the Dependency Rules still lack the row |
+
+- New findings: none
+- Classification changes: none (`Medium` / `High`)
+- Score: unchanged, 9.95
+- Evidence: `login-shell-rule.mjs` repeated with the same result; `probes/architecture-review/login-shell-files-mac.mjs` (shell files that call `path_helper` themselves)
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks: macOS 12 to 15 not yet run (DEC-007); R-1, R-2 and the known limits

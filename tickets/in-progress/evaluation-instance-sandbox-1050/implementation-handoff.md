@@ -6,7 +6,7 @@ in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/evaluation-ins
 
 ## Upstream Artifact Package
 
-- Upstream review applicability and handoff-rule result: independent architecture review selected (Medium / High) and passed (ARCH-REV-003, round 3, SR-005, 9.95/10)
+- Upstream review applicability and handoff-rule result: independent architecture review selected (Medium / High) and passed (ARCH-REV-004, round 4, SR-008, 9.95/10)
 - Requirements doc: `requirements-doc.md`
 - Investigation notes: `investigation-notes.md`
 - Solution revision record: `solution-revision-record.md`
@@ -14,7 +14,7 @@ in the worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/evaluation-ins
 - Supplemental task artifacts: `probes/`, `solution-handoff.md`, `follow-ups.md`
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report: `code-review-report.md`, round 2 (`CRR-002`)
+- Triggering rework report: `code-review-report.md`, round 3 (`CRR-003`, `CR-003`)
 
 ## Current Implementation Summary
 
@@ -30,23 +30,19 @@ own, so those calls used the user's shared temporary folder. The stand-in `macos
 template in `TMPDIR` (`e181f71074`). Round 2's version added `--tmpdir` instead, which exists from macOS 14 only; the app
 runs from macOS 12.
 
-**Open, sent to the Solution Designer as `Design Impact` (found in round 3):** on macOS 12 and 13 a login shell inside an
-instance does not find `commands/`. Their `path_helper` (Apple's source of 12.4 and 13) reads `/etc/paths` by a fixed name; `PATH_HELPER_ROOT`, on which
-the design rests (investigation P-4), came with macOS 14. There `ps`, `pgrep` and `top` fail and `mktemp` uses the shared
-folder, so REQ-002, REQ-006 and AC-004 are not met in login shells on those two releases (IMP-54). Nothing outside the
-instance is shown or signalled. CR-002's fix does not depend on the answer.
+**Login shells on the Mac (round 4, CR-003, `SR-008`, `e84ecc8df1`):** `path_helper` would put the system's program
+folders before `commands/`, so the profile refuses to run it. The system's shell files ask `[ -x ]` first and skip it, and
+a login shell keeps the `PATH` it was given. The folders only `path_helper` would have added are at the end of that `PATH`.
+`PATH_HELPER_ROOT`, which only macOS 14 and later read, and the folder `paths/` are gone, and so is the limit for macOS 12
+and 13. The requirements stay as approved (`DEC-008`).
 
-**Answer so far (`SR-007`, `DEC-008`):** the Solution Designer accepts the finding (P-18), recommends a known limit on
-those two releases and has put it to the user. No code change; review goes on. The requirements stay as approved until he
-answers, and the ticket is not finalized before that.
-
-- Implementation cycle: `Rework` (round 3, `Local Fix`)
+- Implementation cycle: `Rework` (round 4, the design change `SR-008` that answers `CR-003`)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-003`
-- Related solution revision IDs: `SR-005` (built), `SR-006` (adds evidence only), `SR-007` (the open question, `DEC-008`)
-- Related architecture-review revision IDs: `ARCH-REV-003`
-- Related code-review, API/E2E, delivery revision IDs: `CRR-002`; `N/A`; `N/A`
-- Triggering finding IDs: `CR-002` (round 3), `CR-001` (round 2); round 1 had none, and `AR-006` (Low) is handled: the two name patterns are declared once, in `evaluation-instance-folder.ts`, and `sandbox-folders.ts` imports them
+- Current implementation revision ID: `IR-004`
+- Related solution revision IDs: `SR-005` (built in rounds 1 to 3), `SR-008` (built in round 4)
+- Related architecture-review revision IDs: `ARCH-REV-004`
+- Related code-review, API/E2E, delivery revision IDs: `CRR-003`; `N/A`; `N/A`
+- Triggering finding IDs: `CR-003` (round 4), `CR-002` (round 3), `CR-001` (round 2); round 1 had none, and `AR-006` (Low) is handled: the two name patterns are declared once, in `evaluation-instance-folder.ts`, and `sandbox-folders.ts` imports them
 
 ## Routing Classification (Mandatory)
 
@@ -59,15 +55,15 @@ answers, and the ticket is not finalized before that.
   instance's programs may see and reach.
 - Selected route: `Code Review`
 - Lightweight implementation self-review completed for the direct route: `Not Applicable`
-- New design impact or escalation trigger: `Design Impact`: login shells on macOS 12 and 13 (above); size and risk unchanged
+- New design impact or escalation trigger: `None`
 
 ## Reviewed Behavior Implementation Trace
 
 | UC ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
 | UC-001 | Start gives a sandboxed instance; answer adds `workFolder` | `evaluation-instances.ts` `bringUp` -> `EvaluationInstanceSandbox.prepare` -> `EvaluationInstanceProcess.start` through `launcher` | Done; E2E EVI-1, EVI-6 |
-| UC-002 | A tested agent's `ps` lists its own programs | Mac: `macos-sandbox.ts`, `macos-commands/`; Linux: own process list (`linux-sandbox.ts`) | Done; unit "inside the sandbox", EVI-6. Not in login shells on macOS 12 and 13 (`Design Impact`, IMP-54; `DEC-008`, open with the user) |
-| UC-003, UC-004 | No reach into other instances, projects, node data | `sandbox-folders.ts`, the two forms; `macos-commands/mktemp` | Done; unit, EVI-6, IMP-21, IMP-29. Own temporary folder on the Mac (CR-001, CR-002): IMP-50 to 52, 55, 56; not in login shells on macOS 12 and 13 |
+| UC-002 | A tested agent's `ps` lists its own programs | Mac: `macos-sandbox.ts`, `macos-commands/`; Linux: own process list (`linux-sandbox.ts`) | Done; unit "inside the sandbox", EVI-6. Login shells (CR-003): IMP-61 (fails without the rule), 62, 64; seen on macOS 26 only |
+| UC-003, UC-004 | No reach into other instances, projects, node data | `sandbox-folders.ts`, the two forms; `macos-commands/mktemp` | Done; unit, EVI-6, IMP-21, IMP-29. Own temporary folder on the Mac (CR-001, CR-002): IMP-50 to 52, 55, 56; in login shells: IMP-62, 64, 69 |
 | UC-005 | Evaluator reads the instance folder; stop removes it | `evaluation-instance-folder.ts` (`workFolder`, `temporaryFolder`, removal of both) | Done; EVI-1, EVI-6 |
 | UC-006 | No sandbox possible: start anyway, say why | `evaluation-instance-sandbox.ts` | Done; unit cases with a fake `bwrap` (refused, silent, unreadable list, other system) |
 | UC-007 | Sweep, close, next start remove both folders | `evaluation-instance-folder.ts` `remove` | Done; EVI-3 |
@@ -114,16 +110,21 @@ Where the implementation differs from or adds to the design:
 
 ## Known Risks
 
-- **On macOS 12 and 13, login shells inside an instance have the system's `ps`, `pgrep`, `top` and `mktemp`** (the open
-  `Design Impact` above; IMP-54, with their `path_helper` compiled from Apple's source; the module document's Known
-  Limits say it).
-- **Every Mac check ran on macOS 26.** The `mktemp` and `path_helper` of macOS 13 were tried in compiled form (IMP-52,
-  54); the profile's rules on macOS 12 to 15 are not tried (a system that refuses them starts the instance without a
-  sandbox), and no check ran on a real macOS 12 or 13.
+- **Every Mac check ran on macOS 26.** That `[ -x /usr/libexec/path_helper ]` is false under the rule was seen only there.
+  That the shell files of macOS 12 and 13 ask it before they run `path_helper` was read in Apple's source, not run
+  (IMP-70). The `mktemp` of macOS 13 was tried
+  in compiled form (IMP-52). The profile's rules on macOS 12 to 15 are not tried (a system that refuses them starts the
+  instance without a sandbox), and no check ran on a real macOS 12 or 13.
+- **A shell file of the user's own can still change `PATH`** (module document, Known Limits). One that puts `/bin` or
+  `/usr/bin` before `commands/` gets what IMP-64's control shows: `pgrep`, `pkill` fail, `mktemp` uses the shared folder,
+  `ps` and `top` are refused (`zsh` goes on to ours). This computer's files do not (IMP-64 ran with them). The design says
+  it for a `PATH` without our folder (UC-002); the line in the module document is mine.
 - **On the Mac, any command run by `dash` reaches the real `ps`, `pgrep` and `top` and sees every program of the computer**
   (IMP-39: `sh`, `bash`, `zsh` and Node are refused; signals stay refused). This is the approved profile's rule, which lets
   the `dash` stand-ins out of the sandbox and cannot tell them from another `dash` script. AC-004 names `sh`, `bash`, `zsh`,
   login shells and Node, not `dash`. The module document's Known Limits say it.
+- Bare `ps` in a shell without a terminal prints the header and exits 1: no own program has a terminal (IMP-64; the
+  stand-in was not changed in this round).
 - **On the Mac, a program that asks the system itself for the temporary folder still gets the user's shared one:** Java,
   Swift's `NSTemporaryDirectory()` and `/usr/bin/mktemp` by its full path (IMP-45: inside and, as control, outside).
   `mktemp` by name, Node, Python, Ruby and Perl get the instance's own. The module document's Known Limits say it.
@@ -143,7 +144,7 @@ Where the implementation differs from or adds to the design:
 - Reviewed root-cause classification: `No Design Issue Found`
 - Reviewed refactor decision: `No Refactor Needed`
 - Implementation matched the reviewed assessment: `Yes`
-- If challenged, routed as `Design Impact`: the assessment no; the design's login-shell mechanism yes (above)
+- If challenged, routed as `Design Impact`: the assessment no; the login-shell mechanism was in round 3 (`SR-008` answers it)
 - Evidence / notes: `bringUp` gained one step and no sandbox knowledge; the process owner knows only a launcher.
 
 ## Legacy / Compatibility Removal Check
@@ -256,6 +257,25 @@ macOS 12 does not know (`-d`, `-q`, `-t`, `-u` and a template).
   it found `PATH_HELPER_ROOT` (above), so the round also tries a login shell with the `path_helper` of macOS 13.
 - Selected to run in round 3: IMP-51, 55, 56, 58, 60
 
+### Round 4 (SR-008, login shells)
+
+Written before the first source change of the round. Groups: `evaluation-instances` and `others` (always). Removed names:
+`writePaths`, `pathsFolder`, `PATH_HELPER_ROOT` and the folder `paths/`; a search outside `tickets`, `node_modules` and
+`dist` finds them only in the two source files, one unit case and the module document. No test file is added or moved.
+AC-004 names the commands of a login shell: `ps` in its forms, `pgrep`, `pkill`, `top` in `sh`, `bash`, `zsh`.
+
+| Test Path Or Case | Group | Decision | Behavior / AC IDs | Reason |
+| --- | --- | --- | --- | --- |
+| `tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts`, "on the Mac writes the profile, the commands …" | evaluation-instances | Needs Update | AC-004, REQ-004 | No list of its own; the rule; `PATH` = the commands, the environment's, then what `/etc/paths` and `/etc/paths.d` name and it does not |
+| same file, a login shell in `sh`, `bash`, `zsh` | evaluation-instances | Add, with a control that leaves the rule out | REQ-002, REQ-006, AC-004 | Finds the five commands and an own `mktemp`, without a message |
+| same file, "shows programs only their own", "leads mktemp and Node …" | evaluation-instances | Needs Update | AC-004, REQ-006 | `sh -lc` joins `bash` and `zsh` |
+| `tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts` | evaluation-instances | Still Valid | — | Its probe runs a plain `sh`; the commands stay first on `PATH` |
+| every other test of the two groups | as named | Still Valid | — | No assertion depends on the lists or the variable |
+
+- Also in the round: the shell files of macOS 12 and 13 in Apple's source (all ask `[ -x /usr/libexec/path_helper ]`
+  first, IMP-70), and login shells with the real home folder and this Mac's own lists.
+- Selected to run in round 4: IMP-62, 65, 67, 68, 69
+
 ## Checks Run
 
 "Mac": macOS (Darwin 25.6.0, arm64), Node 22.23.1, `env -i` with `PATH HOME TMPDIR`. "Linux": the released server image
@@ -308,9 +328,20 @@ repository (`/tmp/check-logs/1050/` on this Mac, gone at a restart).
 | IMP-58 | `vitest run tests/architecture/others` | `e181f71074` | Mac | source rules | — | `Pass` | `IMP-58-architecture-others.log` | `18 passed (18)`, `85 passed (85)` |
 | IMP-59 | `check:test-catalog`, `check_licensing.py`, `check_repository_artifact_hygiene.py`, `check:module-cycles --ticket` | `e181f71074` | Mac | the repository (ticket documents staged) | — | `Pass` | `IMP-59-final-gates.log` | each `exit 0`; `no new reciprocal folder pair`, `review: no finding` |
 | IMP-60 | install, build, unit tests and lifecycle E2E in a fresh copy (the script of IMP-49) | `e181f71074` | Linux, real `bwrap` | the Linux form, the new `mktemp` cases on Linux's `dash` | AC-004, 005, 009; REQ-006 | `Pass` | `IMP-60-linux-container.log`, `IMP-60-linux-inside.sh` | `82 passed \| 1 skipped` (a Mac-only case), `6 passed (6)` |
+| IMP-61 | the new login-shell case, with the deny rule taken out of the source | `9500dee11a` + the case, without the rule | Mac, real `sandbox-exec` | the Mac's profile | AC-004; REQ-002, 006 | `Fail`, as it must | `IMP-61-login-shell-without-rule.log` | received `/bin/ps`, `/usr/bin/pgrep` … and a `mktemp` in the system's temporary folder |
+| IMP-62 | `vitest run tests/unit/evaluation-instances tests/unit/agent-tools/evaluation-instances` | the change, then committed as `e84ecc8df1` | Mac, real `sandbox-exec` | `src/evaluation-instances/` | AC-004, 005, 006, 009; REQ-004, 006 | `Pass` | `IMP-62-unit-evaluation.log` | `84 passed (84)` |
+| IMP-63 | `pnpm build` (server) | `e84ecc8df1` | Mac | build, asset copy | — | `Pass` | `IMP-63-server-build.log` | `exit 0` |
+| IMP-64 | built modules with the real home and this Mac's lists: `zsh`, `bash`, `sh` as login shells and plain run the forms of AC-004 and `mktemp` beside a program outside; control without the rule | `e84ecc8df1` | Mac, real `sandbox-exec` | the built sandbox, the system's and the user's shell files | AC-004; REQ-002, 006 | `Pass` | `IMP-64-login-shells.log`, `IMP-64-login-shells.mjs` | each shell: `commands/…`, `outsider-seen=0`, `mktemp=own`, `missing against outside: none`; control: `/bin/ps`, `pgrep=3`, `mktemp=shared`, `ps` 126 in `bash` and `sh` (`zsh` goes on to the stand-in) |
+| IMP-65 | `vitest run tests/e2e/evaluation-instances` | `e84ecc8df1` | Mac | built server, real sandbox | AC-004 to AC-009; REQ-006 | `Pass` | `IMP-65-e2e-evaluation.log` | `6 passed (6)` |
+| IMP-66 | `pnpm -C autobyteus-server-ts typecheck` | `dac1f9ef9c` | Mac | server gate, tests included | — | `Pass` | `IMP-66-server-typecheck.log` | `production errors: 0; test-file errors: 711 … (baseline 711 …)` |
+| IMP-67 | `vitest run tests/architecture/others` | `dac1f9ef9c` | Mac | source rules | — | `Pass` | `IMP-67-architecture-others.log` | `18 passed (18)`, `85 passed (85)` |
+| IMP-68 | install, build, unit tests and lifecycle E2E in a fresh copy (the script of IMP-49) | `dac1f9ef9c` | Linux, real `bwrap` | the Linux form, the changed test file | AC-004, 005, 009; REQ-006 | `Pass` | `IMP-68-linux-container.log`, `IMP-60-linux-inside.sh` | `82 passed \| 2 skipped` (the two Mac-only cases), `6 passed (6)` |
+| IMP-69 | built modules with the real home: where each way to ask for a temporary folder leads (the probe of IMP-45) | `dac1f9ef9c` | Mac, real `sandbox-exec` | the built stand-in, login shells with the user's profile | REQ-006 | `Pass`; Java, Swift and the full path stay shared | `IMP-69-temporary-folder-ways.log`, `IMP-45-temporary-folder-ways.mjs` | inside `bash-login-finds=commands/mktemp … zsh-login-finds=commands/mktemp`, control `/usr/bin/mktemp` |
+| IMP-70 | Apple's release lists of macOS 12.0.1 to 13.5, and the lines before `path_helper` in those releases' `zprofile` and `profile` (files downloaded by tag) | — | Apple's source | the system's shell files the fix relies on | AC-004; REQ-002, 006 | `Pass` | `IMP-70-old-shell-files.log`, `IMP-70-old-shell-files.sh` | every file: `if [ -x /usr/libexec/path_helper ]` |
+| IMP-71 | `check:test-catalog`, `check_licensing.py`, `check_repository_artifact_hygiene.py`, `check:module-cycles --ticket` | `dac1f9ef9c` | Mac | the repository (ticket documents staged) | — | `Pass` | `IMP-71-final-gates.log` | each `exit 0`; `no new reciprocal folder pair`, `review: no finding` |
 
 - Base merged this round: `No`. `origin/personal` moved by one documentation commit (`ccaac1c5e4`), no file in common
-  with this ticket; `autobyteus-927` was not merged (fetched 2026-12-31, last at 16:48).
+  with this ticket; `autobyteus-927` was not merged (fetched 2026-12-31, last at 17:13).
 - Reused after a later change: IMP-21 ran before `9debbd0313`, whose new branch is taken only when the server lies in the
   program's folder, never for that check's source-run node. IMP-22 ran before it too; it changes no build input. `42a5530953`
   changes two documents only, so no result before it was rerun apart from IMP-40.
@@ -323,9 +354,15 @@ repository (`/tmp/check-logs/1050/` on this Mac, gone at a restart).
 - Round 3 changed the Mac's `mktemp` stand-in, the sandbox unit test and the module document. IMP-51, 53 and 55 to 60
   replace IMP-42 to 49. The rest stands as after round 2; IMP-22 also, because the changed program lies in the folder
   that check showed to be packaged.
+- Round 4 changed the Mac's profile and `PATH`, the instance folder's class, the sandbox unit test and the module
+  document. IMP-62, 63 and 65 to 69 replace IMP-51, 53, 55 to 58 and 60; IMP-71 replaces IMP-59. The rest stands: the
+  change does not reach the folders rule, the rules that let the stand-ins out (IMP-39), the `mktemp` stand-in (IMP-50,
+  52), the composition, runtime accounts, web, core or a build input (IMP-10, 11, 22 to 24, 29 to 36, 39, 40). IMP-54
+  showed the finding `CR-003` answers.
 - Not run, and why:
-  - A real macOS 12 or 13: none here, and none was tried on a runner; the `mktemp` and `path_helper` of 13 ran compiled
-    from source (IMP-52, 54).
+  - A real macOS 12 to 15: none here. The oldest hosted macOS runner is `macos-15` (`macos-14` was retired on 2026-11-02),
+    and a runner needs the pushed branch: API/E2E. So 12 to 14 cannot be run on hosted runners; the `mktemp` of 13 ran
+    compiled from source (IMP-52).
   - Live runs with real agent runtimes and providers, and the real Linux app image (R-1, AC-010): API/E2E.
   - Windows (the app's Linux environment): needs a runner; the user's PC stays untouched.
   - An installed desktop app, and a start from inside the running desktop app.
@@ -349,8 +386,9 @@ repository (`/tmp/check-logs/1050/` on this Mac, gone at a restart).
 - The real Linux app image (AC-010, R-1): its program lies in a mounted folder under `/tmp`, which the Linux form replaces,
   so only point 5 brings it back.
 - The desktop app as a user runs it, installed and as a worktree build: an agent starts an instance with the tool.
-- On the Mac, `ps` and `mktemp` from each real runtime's own shell tool: a runtime that builds its own `PATH` would miss
-  `commands/`, and so does a runtime's login shell on macOS 12 and 13.
+- On the Mac, `ps` and `mktemp` from each real runtime's own shell tool, login shells among them: a runtime that builds its
+  own `PATH` would miss `commands/`. To see a wrong order ask `command -v` or `pgrep`: in `zsh` a system `ps` or `top` is
+  refused and the stand-in further down `PATH` answers (IMP-64).
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
