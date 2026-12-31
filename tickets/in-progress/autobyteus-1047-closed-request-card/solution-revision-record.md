@@ -112,3 +112,10 @@
 - Trigger: the user: "what you wrote earlier is already good enough ... let's do not make changes now ... the most important thing is that this tool is a normal tool, it's no longer a default"
 - Changed: the line added in SR-015 is out again, with its two cases in AC-009. REQ-012 (an ordinary tool, never by default) is confirmed as the most important point
 - Status: the tool and its text settled; the rest `Draft` until he confirms the design; route unchanged
+
+## SR-017 (2026-12-31): two requests in a row pass my review
+
+- Trigger: the Product Team's result (design commit 2db41cb2)
+- My review: pass, tried in the running page in both widths, recorded frame by frame. At the same moment: the first is a card from the start, the second becomes the form after about half a second, nothing jumps. While a form is open: its card stands where the form stood, the new form under it, his typed words are in the message box before what he had written there. Answers by form and by message go to the second only; the first opens with its questions. Not checked: a real phone with its keyboard, a screen reader
+- Decided on their open points: (1) an answer already on its way when a second request arrives closes the second, as today: a moment of a fraction of a second, the agent gets the answer with its question and can ask again, so the node is not changed for it, and the design's sentence on it goes; (2) how far apart real calls of one turn arrive is measured in the live check; (3) words in a form are not kept over a reload, as today; a Windows node in its own Linux is checked in the architecture
+- Status: requirements `Draft`: only the user's word on the design is missing
