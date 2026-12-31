@@ -119,7 +119,7 @@ does not change Team coordinator/focus semantics.
 
 Every Team start that does not copy a run's member settings seeds each member
 from its own agent default (`utils/runSettings/memberLaunchDefaults.ts`,
-`seedMemberLaunchDefaults`, run by `chatDraftStore.seedTeamMembers`):
+`seedMemberLaunchDefaults`, run by `runDraftEditing.seedTeamMembers`):
 
 | Start | Root | Members |
 | --- | --- | --- |
@@ -471,7 +471,7 @@ settings whose `resourceKind` is `AGENT_TEAM`.
 - `stores/agentTeamContextsStore.ts`
 - `services/agentStreaming/TeamStreamingService.ts`
 - `services/chat/chatLaunchService.ts`, `services/chat/chatTeamLaunchConfig.ts`
-- `components/chat/ChatNewSurface.vue`, `components/run-settings/RunMembersLine.vue`,
+- `components/chat/{ChatNewSurface,RunDraftComposer}.vue`, `components/run-settings/RunMembersLine.vue`,
   `RunMemberSettingsDrawer.vue`
 - `components/workspace/history/AgentTeamRunHistoryPanel.vue`
 

@@ -48,6 +48,7 @@ vi.mock('~/stores/llmProviderConfig', () => ({
 }))
 
 import { chatDraftHasText, chatDraftText, useChatDraftStore, type ChatDraft } from '../../chatDraftStore'
+import { clearDraftStarting, markDraftStarting } from '../../runDraftEditing'
 import { useAgentContextsStore } from '../../agentContextsStore'
 import { writeChatLastModel } from '~/utils/chat/chatLastModelPreference'
 import { applyModelConfigSchemaDefaults } from '~/utils/llmConfigSchema'
@@ -475,7 +476,7 @@ describe('chatDraftStore', () => {
       const store = useChatDraftStore()
       const sending = store.startNewChat()
       sending.context.contextFilePaths = image()
-      store.markStarting(sending)
+      markDraftStarting(sending)
 
       store.discardDraft(sending.id)
       expect(ids()).toEqual([sending.id])
@@ -489,7 +490,7 @@ describe('chatDraftStore', () => {
       type(other, 'other')
       const sent = store.startNewChat()
       type(sent, 'send me')
-      store.markStarting(sent)
+      markDraftStarting(sent)
 
       // The user opens another draft while the send is in flight; it stays open.
       store.openDraft(other.id)
@@ -506,7 +507,7 @@ describe('chatDraftStore', () => {
       const store = useChatDraftStore()
       const sent = store.startNewChat()
       type(sent, 'send me')
-      store.markStarting(sent)
+      markDraftStarting(sent)
       // The agent first send clears the composer while the draft is still open.
       type(sent, '')
       expect(chatDraftText(sent)).toBe('send me')
@@ -519,7 +520,7 @@ describe('chatDraftStore', () => {
       store.openDraft(other.id)
       expect(ids()).toContain(sent.id)
 
-      store.clearStarting(sent)
+      clearDraftStarting(sent)
       expect(sent.sentText).toBeNull()
       expect(chatDraftText(sent)).toBe('')
     })

@@ -35,6 +35,7 @@ vi.mock('~/stores/llmProviderConfig', () => ({
 
 import ChatDraftRows from '../../ChatDraftRows.vue'
 import { useChatDraftStore } from '~/stores/chatDraftStore'
+import { clearDraftStarting, markDraftStarting } from '~/stores/runDraftEditing'
 import { useChatDraftRows } from '~/composables/chat/useChatDraftRows'
 
 // The rows sit under the Chat row inside the Chat item, as in AppLeftPanel.
@@ -123,7 +124,7 @@ describe('ChatDraftRows', () => {
     const store = useChatDraftStore()
     const sent = draftWith('ship   the fix')
     const wrapper = mountRows()
-    store.markStarting(sent)
+    markDraftStarting(sent)
     // The agent first send clears the composer while the draft is still open on /chat.
     sent.context.requirement = ''
     await nextTick()
@@ -148,8 +149,8 @@ describe('ChatDraftRows', () => {
     const store = useChatDraftStore()
     const draft = draftWith('keep me')
     const wrapper = mountRows()
-    store.markStarting(draft)
-    store.clearStarting(draft)
+    markDraftStarting(draft)
+    clearDraftStarting(draft)
     await nextTick()
     expect(rowTexts(wrapper)).toEqual(['keep me'])
     expect(draft.context.requirement).toBe('keep me')

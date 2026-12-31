@@ -1,6 +1,8 @@
 import type { ComposerTarget } from '~/composables/agentInput/useComposerTarget'
-import type { ChatDraft } from '~/stores/chatDraftStore'
-import { launchAgentChat, launchTeamChat, type ChatLaunchNavigate } from '~/services/chat/chatLaunchService'
+import { useChatDraftStore, type ChatDraft } from '~/stores/chatDraftStore'
+import { launchAgentChat, launchTeamChat, type ChatLaunchNavigate, type DraftLaunchDeps } from '~/services/chat/chatLaunchService'
+import { draftMessage } from '~/services/runSubmission/draftMessage'
+import { writeChatLastModel } from '~/utils/chat/chatLastModelPreference'
 import { buildAgentDraftContextFileOwner } from '~/utils/contextFiles/contextFileOwner'
 
 /**
@@ -10,16 +12,24 @@ import { buildAgentDraftContextFileOwner } from '~/utils/contextFiles/contextFil
 export const createChatDraftComposerTarget = (
   draft: ChatDraft,
   deps: { navigate: ChatLaunchNavigate },
-): ComposerTarget => Object.freeze({
-  key: draft.context.state.runId,
-  context: draft.context,
-  draftOwner: buildAgentDraftContextFileOwner(draft.context.state.runId),
-  access: 'draft',
-  send: async () => {
-    if (draft.target.kind === 'team') {
-      await launchTeamChat(draft, deps)
-      return
-    }
-    await launchAgentChat(draft, deps)
-  },
-})
+): ComposerTarget => {
+  const launch: DraftLaunchDeps = {
+    navigate: deps.navigate,
+    message: draftMessage,
+    rememberModel: writeChatLastModel,
+    finishSent: (sent) => useChatDraftStore().finishSentDraft(sent),
+  }
+  return Object.freeze({
+    key: draft.context.state.runId,
+    context: draft.context,
+    draftOwner: buildAgentDraftContextFileOwner(draft.context.state.runId),
+    access: 'draft',
+    send: async () => {
+      if (draft.target.kind === 'team') {
+        await launchTeamChat(draft, launch)
+        return
+      }
+      await launchAgentChat(draft, launch)
+    },
+  })
+}

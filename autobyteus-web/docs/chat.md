@@ -39,8 +39,13 @@ Clicking the Chat row or its pencil still opens a fresh New chat.
 
 `stores/chatDraftStore.ts` owns the New chat drafts (`drafts`, in start order)
 and the one open draft (`openDraftId`; `draft` is the open one). Each `ChatDraft`
+is a `RunDraft` (`types/chat/RunDraft.ts`: a run not started yet) with a `listed`
+mark for its row. The rules that change a run draft (its model and defaults,
+workspace, Project, approval, target, Team members, the starting marks) are
+`stores/runDraftEditing.ts`, which holds no draft: each rule takes the draft it is
+for, open or not, and the store's actions apply them to the open draft. A draft
 has a stable `id` (`chat-draft-<n>`, never the context run id, which changes on
-promotion), `listed`, an unregistered `temp-*` `AgentContext` (text, files,
+promotion), an unregistered `temp-*` `AgentContext` (text, files,
 skills, mentions, runtime, model, model config) plus the chat-only choices: the
 target (an agent or a team; never an Org), a `RunWorkspaceChoice`, auto-approve,
 a Team's member overrides (`teamAgentOverrides`, by member address), `starting`
@@ -73,7 +78,7 @@ delegated child copy alike, with no lookup by run id.
 A draft can start its run **under a Project** (see
 [Projects mode](./projects.md#projects-mode-in-the-left-panel)). The draft holds
 `projectChoice: { projectId, folderPicked }` (`stores/chatDraftProjectChoice.ts`;
-`chatDraftStore` only stores the field and calls it):
+`runDraftEditing` offers its two rules as `setWorkspace` and `setProject`):
 
 - **The chip.** New chat's workspace control is one chip. When the node has at
   least one Project its menu has the left panel's **Workspaces | Projects** tabs
@@ -117,7 +122,7 @@ mentions, target and settings alone do not make a Draft. The store sets
   "Empty draft"; it is dropped once left. Off the New chat surface, rows without
   text are hidden.
 - **Open.** Clicking a row calls `useRunStart().openChatDraft(id)` (`openDraft`,
-  then `/chat`) and closes the narrow left drawer. `ChatNewSurface` keys the
+  then `/chat`) and closes the narrow left drawer. `RunDraftComposer` keys the
   composer by `draft.id`, so the draft's text, attachments, skills and mentions
   come back as they were.
 - **Discard.** The row's × (`discardDraft`) removes the draft without
@@ -278,8 +283,8 @@ workspace (path on hover). While starting, the line under the composer reads
 
 ### New chat placement
 
-`ChatNewSurface.vue` keeps the heading, composer and the line under it
-flex-centred in a column with `pt-[14vh] pb-10` padding (previously
+`ChatNewSurface.vue` keeps the heading, and the composer with the line under it
+(`RunDraftComposer.vue`), flex-centred in a column with `pt-[14vh] pb-10` padding (previously
 `pt-10 pb-[6vh]`). The larger top padding moves the group down by 10vh − 40px
 (about 56px in a 952px-tall window), which leaves room above the composer for
 its menus.
@@ -368,7 +373,12 @@ Chat names models the same way on every surface that uses the chat model menu (D
 
 ## Launch
 
-`services/chat/chatLaunchService.ts` owns launch.
+`services/chat/chatLaunchService.ts` owns launch. It starts the run of a
+`RunDraft`; what belongs to the page that asks comes with the call as
+`DraftLaunchDeps`: where to go (`navigate`), the first message (`message`), where
+the model is remembered (`rememberModel`) and what happens to the sent draft
+(`finishSent`). New chat's are set in `createChatDraftComposerTarget`
+(`composables/chat/chatDraftComposerTarget.ts`).
 
 Agent launch order: mark the draft `starting` → resolve the workspace →
 `agentContextsStore.registerDraftRun(context)` (registers and selects without
@@ -385,7 +395,7 @@ New chat only if that draft is still the open one; a draft the user opened
 during the send stays open. While a draft is `starting`, `sentText` holds the
 text being sent (the agent send clears the composer first), so its row keeps
 that text until the draft is finished. A launch failure that keeps the draft
-(`clearStarting`) clears `sentText`, and the draft returns to its typed text.
+(`clearDraftStarting`) clears `sentText`, and the draft returns to its typed text.
 
 Team launch (`launchTeamChat`): a team config with the draft's runtime, model,
 model config, auto-approve and workspace for every member, plus each customized
@@ -631,6 +641,7 @@ The message composer (`ContextFilePathInputArea.vue`, on desktop and the phone) 
 ## Tests
 
 - `stores/__tests__/composer/chatDraftStore.spec.ts`
+- `components/chat/__tests__/composer/RunDraftComposer.spec.ts`
 - `services/chat/__tests__/chatLaunchService.spec.ts`
 - `composables/runSettings/__tests__/useRunStart.spec.ts`, `useRunStopAction.spec.ts`;
   `utils/runSettings/__tests__/launchReadiness.spec.ts`, `modelOptions.spec.ts`,
