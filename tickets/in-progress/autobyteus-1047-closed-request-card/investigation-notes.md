@@ -32,6 +32,18 @@ Second part (2026-12-31, for REQ-005 to REQ-014; paths from the repository's roo
 | 19 | `tests/e2e/user-action-requests/request-user-action-live.e2e.test.ts:85` | The live measurement uses an agent with `toolNames: []`; it needs the tool listed, and one case without it |
 | 20 | `autobyteus-web/stores/activeContextStore.ts:282-332` | One open request per run comes from the server's list; a chat message takes along what is filled in |
 
+Third part (2026-12-31, for the design):
+
+| # | Source | Finding |
+| --- | --- | --- |
+| 21 | `autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.ts:64-160` | The native runtime creates every requested name the shared registry knows and does not read `requestUserActionEnabled`. An application's agent that lists the tool would get ours there (its call is refused in `ask`); an application's own tool of the name is taken out first (`application-agent-tool-composer.ts:49-60`) |
+| 22 | `autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-catalog.ts:104-165` | Over MCP the adapter's `isAvailable` decides, also when the name is requested |
+| 23 | `autobyteus-web/stores/userActionRequestsStore.ts`; `user-action-requests.ts:145` | A replacement reaches the window as one list: the old request gone, a new one of the same agent. `applyMessage` then deletes the old draft |
+| 24 | `autobyteus-web/electron/windows/windowsPortHolder.ts:4-5` | On Windows, WSL's own relay (`wslrelay.exe`) makes ports of the node's Linux listen on Windows' `localhost`; the app reaches its node that way. So a `localhost` address of such an agent opens in the Windows browser. Read in the code, not tried on Windows |
+| 25 | `autobyteus-agent-presentation-contracts/dist` | Built output is committed; the web and the server read it |
+| 26 | `origin/personal` `f942368f1d` merged on 2026-12-31 | Changes none of the files of this design |
+| 27 | Design reference, commit `36b4e7f3`, run in the browser | Phone and computer: links, description, two requests in a row, recommended answers behave as its specification says |
+
 ## Supplements
 
 | Artifact | Purpose | Owner | Status |
