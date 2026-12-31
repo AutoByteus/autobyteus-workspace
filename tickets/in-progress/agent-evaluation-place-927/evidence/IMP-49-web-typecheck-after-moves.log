@@ -1,0 +1,15 @@
+Check: IMP-49
+Command: pnpm -C autobyteus-web typecheck in the checkout outside /Users/normy/autobyteus_org, detached at 8c4d4a098e
+Commit: 8c4d4a098e (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 13:24:25 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/web-typecheck-8c4d4a098e-132206.log
+---
+HEAD 8c4d4a098e
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 62.3s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.8s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 37.7s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+exit 0

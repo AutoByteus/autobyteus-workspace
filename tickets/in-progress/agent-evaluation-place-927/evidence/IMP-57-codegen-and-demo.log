@@ -1,0 +1,15 @@
+Check: IMP-57
+Command: web-generated-graphql-current.test.ts, mobileBuildChecks.spec.ts, prepare-demo-web.sh --build (same source as 8c4d4a098e)
+Commit: 0da040dee7 (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 14:22:53 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/codegen-demo-full.log
+---
+== web-generated-graphql-current.test.ts
+ Test Files  1 passed (1)
+== mobileBuildChecks.spec.ts
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+== autobyteus-ios/scripts/prepare-demo-web.sh --build (outside checkout at 8c4d4a098e)
+The demo answers all 285 compiled operations (handled or listed as unreachable).
+Demo web content copied to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/checkout/autobyteus-ios/DemoWeb ( 13M).

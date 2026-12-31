@@ -1,0 +1,40 @@
+Check: IMP-63
+Command: page-phone.mjs on the same build: a headless Chrome paired as a phone; no pairing code or credential is printed
+Commit: 0da040dee7 (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 14:40:53 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/final-page-phone.clean.log
+---
+    0.2s desktop, below Agent Builder: [
+  'Say only hello. Do nothing else.',
+  'Say only hello.',
+  'Meeting Task Keeper',
+  'I want an agent that turns my meeting notes into tasks',
+  'Content Reviewer'
+]
+    0.3s PASS Phone Access on (test instance) 
+    0.3s PASS a pairing session 201
+    6.3s phone after opening the pairing link: AutoByteus AutoByteus Desktop Connect this phone to use its runs. Connect to AutoByteus Desktop Get the Android app
+   15.3s PASS the phone lists “Say only hello. Do nothing else.” "AutoByteus Desktop Connected MT Meeting Task Keeper Write the tasks to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/tasks-final/meeting... now Agent Package Creator Say only hello. Do nothing else. 7m SB Second Builder Say only hello. 7m Agent Package Creator Team Meeting Task Keeper 17m Agent Package Creator Team 
+   15.3s PASS the phone lists “Say only hello.” "AutoByteus Desktop Connected MT Meeting Task Keeper Write the tasks to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/tasks-final/meeting... now Agent Package Creator Say only hello. Do nothing else. 7m SB Second Builder Say only hello. 7m Agent Package Creator Team Meeting Task Keeper 17m Agent Package Creator Team I want an agent t
+   15.3s PASS the phone lists “Meeting Task Keeper” "AutoByteus Desktop Connected MT Meeting Task Keeper Write the tasks to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/tasks-final/meeting... now Agent Package Creator Say only hello. Do nothing else. 7m SB Second Builder Say only hello. 7m Agent Package Creator Team Meeting Task Keeper 17m Agent Package Creator Team I want an age
+   15.3s PASS the phone lists “I want an agent that turns my meeting no” "AutoByteus Desktop Connected MT Meeting Task Keeper Write the tasks to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/tasks-final/meeting... now Agent Package Creator Say only hello. Do nothing else. 7m SB Second Builder Say only hello. 7m Agent Package Creator Team Meeting Task Keeper 17m Agent Package Creat
+   15.3s PASS the phone lists “Content Reviewer” "AutoByteus Desktop Connected MT Meeting Task Keeper Write the tasks to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/tasks-final/meeting... now Agent Package Creator Say only hello. Do nothing else. 7m SB Second Builder Say only hello. 7m Agent Package Creator Team Meeting Task Keeper 17m Agent Package Creator Team I want an agent 
+   15.3s PASS the phone is connected "AutoByteus Desktop Connected MT Meeting Task Keeper Write the tasks to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/tasks-final/meeting... now Agent Package Creator Say only hello. Do nothing else. 7m SB Second Builder Say only hello. 7m Agent Package Creator Team Meeting Task Keeper 17m Agent Package Creator Team I want an agent that turns my me
+   15.3s PASS the phone has no Agent Builder entry "AutoByteus Desktop Connected MT Meeting Task Keeper Write the tasks to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/tasks-final/meeting... now Agent Package Creator Say only hello. Do nothing else. 7m SB Second Builder Say only hello. 7m Agent Package Creator Team Meeting Task Keeper 1"
+   15.4s phone buttons: [
+  'AutoByteus Desktop, Connected.',
+  'Menu',
+  'Meeting Task Keeper, Write the',
+  'Agent Package Creator, Say onl',
+  'Second Builder, Say only hello',
+  'Agent Package Creator Team, Me',
+  'Show members of Agent Package ',
+  'Agent Package Creator Team, I ',
+  'Show members of Agent Package ',
+  'Agent Package Creator Team, Co',
+  'Show members of Agent Package ',
+  'Show fewer'
+]
+   16.6s console errors seen: 0 []
+   16.6s checks: 9 passed, 0 failed

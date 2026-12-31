@@ -1,0 +1,27 @@
+Check: IMP-50
+Command: node probes/implementation/page-1-no-package.mjs, on the desktop app built from b0a69cf9ee
+Commit: d32cc5e860 (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 13:26:32 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/page-1-131642.log
+---
+    0.2s packages before: [ 'BUILT_IN' ]
+    0.3s PASS no builder: one sentence names the package "Agent Builder needs the AutoByteus agent package. Add it in Settings."
+    0.3s PASS the link to the package is its GitHub page 
+    0.3s PASS no message field 
+    0.3s PASS no tab Builder, the right tools are closed at first 
+    0.7s shot 101-no-builder
+    3.7s PASS opening the page installs nothing ["BUILT_IN"]
+    4.6s PASS Add it in Settings: Agent Packages with the address filled in "https://github.com/AutoByteus/autobyteus-agents"
+    4.6s PASS the field has the cursor 
+    4.6s PASS following the link installs nothing ["BUILT_IN"]
+    5.1s shot 107-agent-packages-address-filled-in
+    8.1s PASS Import Package imports it ["BUILT_IN","GITHUB_REPOSITORY"]
+    8.2s PASS back on the page the message field is there, without a restart 
+    8.2s PASS the builder is named below the title "by Agent Package Creator Team"
+    8.2s PASS one builder: no choice of a builder (AC-011) 
+    8.3s PASS the tab Builder is there, first and open 
+    8.3s PASS AC-001: the page says how to create and how to improve "Create Describe your task and get an agent or agent team. Improve Drag and drop an agent or agent team. Say what bothers you, or let it decide."
+    8.7s shot 101-main-page
+    8.7s console errors seen: 0 []
+    8.7s checks: 14 passed, 0 failed

@@ -1,0 +1,19 @@
+Check: IMP-47
+Command: node scripts/module-cycles/check.mjs --ticket
+Commit: 8c4d4a098e (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 13:21:59 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/cycles-final-132147.log
+---
+base:      92f0f92b86572a9932bee61361369606845c289b
+candidate: 8c4d4a098e894ca5e033537252dab4cc36656cee (HEAD)
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (5)
+  folders at depth 1 of autobyteus-server-ts/src: enlarged or merged, 83 members; prior groups [82]; members that were in no cyclic group: agent-builder
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 253 members; prior groups [251]; members that were in no cyclic group: agent-builder/services, agent-builder/stores
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 285 members; prior groups [283]; members that were in no cyclic group: agent-builder/services, agent-builder/stores
+  folders at depth 2 of autobyteus-web: enlarged or merged, 99 members; prior groups [98]; members that were in no cyclic group: types/chat
+  folders at depth 3 of autobyteus-web: enlarged or merged, 116 members; prior groups [115]; members that were in no cyclic group: types/chat
+result: no new reciprocal folder pair (exit 0)
+review: 5 finding(s) above need a recorded disposition; they do not change the exit status

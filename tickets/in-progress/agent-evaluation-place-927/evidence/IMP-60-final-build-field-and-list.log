@@ -1,0 +1,43 @@
+Check: IMP-60
+Command: page-2-field-and-list.mjs on the same instance
+Commit: 0da040dee7 (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 14:40:50 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/final-page-2.clean.log
+---
+    0.3s node: 12 agents, 17 teams
+    0.3s PASS AC-003: every agent of the node is in the list, the Daily Assistant not {"shown":12,"node":12}
+    0.4s PASS AC-003: every team of the node is in the list {"shown":17,"node":17}
+    0.8s shot 103-agent-teams
+    1.0s PASS nothing has run 
+    1.0s PASS AC-021: four sentences for creating ["Create a video producer for short product videos.","Create a team that researches a topic and writes a report.","Create an assistant that sorts my email and drafts answers.","I do the same task every week: …"]
+    1.3s PASS a click writes the sentence, with the cursor behind it {"first":"Create a video producer for short product videos.","atEnd":true}
+    1.7s shot 124-sentence-clicked
+    1.7s PASS another sentence replaces it while it is unchanged "Create a team that researches a topic and writes a report."
+    1.8s PASS his own words stay and the sentence is added below them "It is for our sales calls.\nCreate a video producer for short product videos."
+    2.2s shot 132-own-words-and-a-sentence
+    2.2s PASS a sentence with a colon waits for his words "\"I do the same task every week: \""
+    2.2s PASS sending is not offered with an empty field and nobody in it 
+    2.5s PASS a click puts the agent into the field "Agent Package Creator"
+    2.5s PASS it is marked in the list 
+    2.5s PASS AC-003: it can be sent without typing 
+    2.5s PASS the sentences are now those for improving ["Learn from the feedback I gave it in the past.","Find where it struggled, and make it work the first time.","Are its instructions clean? Remove what is not needed.","It asks me too many questions."]
+    2.5s PASS the placeholder asks what bothers him "What bothers you?"
+    2.9s shot 102-agent-in-the-field
+    3.0s PASS another agent takes its place, and the unchanged sentence goes {"chip":"Chemistry Teaching Assistant","sentence":"Learn from the feedback I gave it in the past.","value":""}
+    3.2s PASS a changed sentence stays when he takes the agent out "Find where it struggled, and make it work the first time. Really."
+    3.2s PASS taking it out brings back the sentences for creating 
+    3.7s PASS a drag onto the page puts the agent into the field "Agent Package Creator"
+    3.8s PASS More shows the other sentences for improving ["Its answers are too long.","It is too slow and costs too much.","I want to teach it something new: …","How good is it? Only test it, change nothing."]
+    4.2s shot 137-more-sentences
+    4.3s PASS a team in the field has its own sentences ["Learn from the feedback I gave it in the past.","Find where it struggled, and make it work the first time.","Are its instructions clean? Remove what is not needed.","Do the members work well together?"]
+    4.7s shot 125-team-in-the-field
+    4.7s PASS still nothing has run 
+    5.2s PASS AC-022: the tab Files works beside Builder 
+    5.6s PASS AC-022: the tab Terminal works beside Builder 
+    6.0s PASS AC-022: the tab Activity works beside Builder 
+    6.5s shot 133-another-tab-chosen
+    7.0s PASS AC-022: no tab Builder elsewhere 
+    7.1s PASS each visit opens on the tab Builder 
+    7.1s console errors seen: 0 []
+    7.1s checks: 26 passed, 0 failed

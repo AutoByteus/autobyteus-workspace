@@ -1,0 +1,39 @@
+Check: IMP-58
+Command: page-builders.mjs second, agent-instead, none, restore on the desktop app built from b0a69cf9ee; package files edited in the instance's own data folder stand for a package update
+Commit: 0da040dee7 (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 14:25:29 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/builders.log
+---
+== second (AC-011)
+    0.4s PASS AC-011: with a second builder there is a choice 
+    0.4s PASS AC-011: ours is chosen "by Agent Package Creator Team"
+    0.5s PASS the menu names both, ours first ["Agent Package Creator Team\nCreates, analyzes, updates and evaluates skills, Agents, Agent Teams and Agent Orgs, with a reviewer who checks the analysis before anything is changed and judges every changed sentence afterwards.","SB\nSecond Builder\nA second builder, for a test."]
+    0.9s shot ac-011-choice-menu
+    1.5s PASS the page names the chosen one "by Second Builder"
+    2.5s PASS AC-011: the first message goes to the chosen one, as a conversation of the Agent Builder {"id":"second_builder_2d088e4394a04bc7b916e4a7b8d104b6","definition":"second-builder","kind":"agent","builder":true}
+    2.9s shot ac-011-sent-to-second
+    3.6s PASS ours is chosen again "by Agent Package Creator Team"
+    5.6s PASS the second one is a builder no more: the choice goes away "by Agent Package Creator Team"
+    5.6s console errors seen: 0 []
+    5.6s checks: 7 passed, 0 failed
+== agent-instead (AC-016, AC-014)
+    1.3s builder named: by Agent Package Creator
+    1.3s PASS AC-016: the page takes up the agent that the package now names "by Agent Package Creator"
+    1.7s shot ac-016-agent-instead-of-team
+    2.8s PASS AC-016: the next piece of work goes to the agent {"id":"agent_package_creator_cfceda316d654fff973e484132bfbdca","definition":"agent-package-creator","kind":"agent","builder":true}
+    4.8s PASS AC-014: the next conversation follows the changed text "Say only hello. Do nothing else.\nIdle\nYou\nSay only hello. Do nothing else.\nAgent Package Creator\n\nMARMALADE Hello.\n\nContext Files (0)\n(drag, paste, or upload)"
+    5.2s shot ac-014-changed-text
+    7.9s PASS AC-016: an earlier conversation with the team still opens {"characters":66027}
+    7.9s console errors seen: 0 []
+    7.9s checks: 4 passed, 0 failed
+== none (VIS-116)
+    1.3s PASS without a builder the page says which package is needed 
+    3.8s PASS VIS-116: an earlier conversation still opens, the sentence in place of the field {"notices":1,"textareas":0}
+    4.3s shot 116-conversation-without-builder
+    4.3s console errors seen: 0 []
+    4.3s checks: 2 passed, 0 failed
+== restore
+    2.3s PASS the team is the builder again "by Agent Package Creator Team"
+    2.3s console errors seen: 0 []
+    2.3s checks: 1 passed, 0 failed

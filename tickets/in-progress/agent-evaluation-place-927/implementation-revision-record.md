@@ -1,4 +1,4 @@
-# Implementation Revision Record — autobyteus-927, part 1
+# Implementation Revision Record — autobyteus-927
 
 ## Revision Index
 
@@ -7,6 +7,7 @@
 | IR-001 | architecture reviewer, `design-review-report.md`, round 3 (`Pass`) | N/A | `Initial Baseline` | `SR-047`, `SR-049`, `ARCH-REV-003` | Implemented; ready for source review |
 | IR-002 | code reviewer, `code-review-report.md`, rounds 1 and 2; architecture reviewer, `design-review-report.md`, round 5 | CR-001..004, AR-017 | `Design Impact` (CRR-002), answered by SR-053 | `SR-053`, `ARCH-REV-005`, `CRR-001`, `CRR-002`, `API-REV-001` | Implemented; held for `SR-054`, replaced in part by IR-003 |
 | IR-003 | architecture reviewer, `design-review-report.md`, round 6 (`Pass`) | AR-018 (and DEC-040) | Changed approved design | `SR-054`, `ARCH-REV-006` | Implemented; source review with IR-002: `Pass`, `CRR-003`, 10/10, no open finding |
+| IR-004 | architecture reviewer, `design-review-report.md` (`ARCH-REV-008`, `Pass`); Solution Designer, DEC-065 | AR-024 (Low), IMP-43 | `Initial Baseline` of part 3 | `SR-084`..`SR-087`, `ARCH-REV-007`, `ARCH-REV-008` | Part 3 implemented; ready for source review |
 
 ## Revision Entries
 
@@ -95,3 +96,29 @@
 - Next recipient or routing: `/code_reviewer`
 - Remaining limitations or risks: not run with a vendor runtime or in the built desktop app; `probes/api-e2e/` still
   expects chats to go; Windows untried (DEC-038: a condition of part 2); the force quit stays FU-004 (DEC-039)
+
+### IR-004 — part 3, the page Agent Builder, with the words of a full node (DEC-065)
+
+- Triggering role, report path, and round: architecture reviewer, `design-review-report.md`, `ARCH-REV-008` (`Pass`);
+  during implementation the Solution Designer's decision DEC-065 on the implementation finding IMP-43
+- Triggering finding IDs: AR-024 (Low: `AgentEventMonitor` also asks `agentBuilderStore`); IMP-43
+- Classification: `Initial Baseline` of part 3 (parts 1 and 2 are delivered)
+- Prior authoritative result: `N/A` for the page
+- Current authoritative result: implemented; `Large` / `High`; route: code review
+- Related solution revision IDs: `SR-084`, `SR-085`, `SR-086`, `SR-087`
+- Related architecture-review revision IDs: `ARCH-REV-007`, `ARCH-REV-008`
+- Related code-review revision IDs: `N/A`
+- Related API/E2E revision IDs: `N/A`
+- Related delivery revision IDs: `N/A`
+- Why this baseline or implementation revision is recorded: first implementation handoff of part 3
+- Approved behavior or requirement IDs affected: UC-001, 002, 003, 004, 007, 009, 011, 016 (UC-012 preserved);
+  AC-001, 002, 003, 005, 007, 008, 011, 014, 015, 016, 019, 021, 022
+- Implementation delta: the server records which runs were started in the Agent Builder; New chat's draft rules and
+  field are one owner for two pages; the history lists those runs below the menu item only; the page, its right side and
+  the notice for a missing builder; the full node's refusal and the start tool's description (DEC-065)
+- Changed files or areas: `d32360cd5f..` commits `e62dce6e05`, `4010828b91`, `f3652e391c`, `468622aa84`, `6e5c98b3a3`,
+  `6dc4d93367`, `3a8b21b587`, `b0a69cf9ee`, `8c4d4a098e`
+- Local validation and result: `implementation-handoff.md`, Checks Run (IMP-34 on)
+- Next recipient or routing: `/code_reviewer`
+- Remaining limitations or risks: `implementation-handoff.md`, Known Risks
+
