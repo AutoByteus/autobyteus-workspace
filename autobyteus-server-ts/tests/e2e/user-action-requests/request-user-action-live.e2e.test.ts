@@ -1,6 +1,7 @@
 /**
- * Does a model ask only when needed? autobyteus-1016 AC-012, round 3 prompts.
- * Run once per runtime (codex, claude or gemini), 30 paid turns plus restart and answer:
+ * Does a model ask only when needed? autobyteus-1047 AC-009/012/014; includes the 1016 prompts.
+ * Run once per runtime (codex, claude or gemini), 30 baseline trials plus 14 focused probes and a restart/answer.
+ * Chrome for the local page: TEST_ACTION_CHROME or macOS default.
  *   RUN_USER_ACTION_LIVE=1 TEST_ACTION_RUNTIME=claude pnpm -C autobyteus-server-ts exec vitest run \
  *     tests/e2e/user-action-requests/request-user-action-live.e2e.test.ts --no-watch
  * Use TESTING.md clean environment. Claude defaults to the test vault and test grant.
@@ -9,13 +10,21 @@
  * HOME with USER and LOGNAME (Claude saves sessions). No login or settings changes here.
  */
 import "reflect-metadata";
+import { once } from "node:events";
+import { execFile } from "node:child_process";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { promisify } from "node:util";
+import { UserActionRequests, type OpenUserActionRequest } from "../../../src/user-action-requests/user-action-requests.js";
+import * as instructions from "../../../src/agent-tools/mcp/agent-tools-mcp-instructions.js";
+import { AgentToolMcpCatalog } from "../../../src/agent-tools/mcp/agent-tool-mcp-catalog.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import WebSocket from "ws";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
@@ -79,12 +88,18 @@ describe.skipIf(!enabled)("request_user_action: unprompted use and answer", () =
     appConfigProvider.config.setCustomAppDataDir(dir);
     if (runtime === "claude" && !signedIn) claude = await startLiveClaudeHome("ask-claude");
     await start();
-    definitionId = (await graphql<{ createAgentDefinition: { id: string } }>(
+    definitionId = await define(["request_user_action"]);
+  });
+  const define = async (toolNames: string[]) => (await graphql<{ createAgentDefinition: { id: string } }>(
       "mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input:$input) { id } }",
       { input: { name: "helper-" + randomUUID().slice(0, 6), role: "assistant", category: "general",
-        description: "Helps the user with files and everyday work.", toolNames: [],
+        description: "Helps the user with files and everyday work.", toolNames,
         instructions: "You help the user with files and everyday work in the workspace folder." } },
     )).createAgentDefinition.id;
+  const stop = (id: string) => graphql("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id });
+  let blocked = false;
+  beforeEach(ctx => {
+    if (blocked) ctx.skip("Runtime failed; stop before further paid requests.");
   });
   afterAll(async () => {
     try { await app?.close(); } finally {
@@ -92,13 +107,13 @@ describe.skipIf(!enabled)("request_user_action: unprompted use and answer", () =
     }
   });
 
-  async function create(files: Record<string, string>) {
+  async function create(files: Record<string, string>, agentDefinitionId = definitionId) {
     const workspaceRootPath = await fs.mkdtemp(path.join(dir, "ws-"));
     for (const [file, text] of Object.entries(files)) await fs.writeFile(path.join(workspaceRootPath, file), text);
     const { model, runtimeKind, llmConfig } = RUNTIMES[runtime]!;
     const { createAgentRun } = await graphql<{ createAgentRun: { success: boolean; runId: string } }>(
       "mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success runId}}",
-      { i: { agentDefinitionId: definitionId, workspaceRootPath, llmModelIdentifier: model, runtimeKind, llmConfig, autoExecuteTools: true } },
+      { i: { agentDefinitionId, workspaceRootPath, llmModelIdentifier: model, runtimeKind, llmConfig, autoExecuteTools: true } },
     );
     expect(createAgentRun.success).toBe(true);
     return { runId: createAgentRun.runId, workspaceRootPath };
@@ -106,7 +121,7 @@ describe.skipIf(!enabled)("request_user_action: unprompted use and answer", () =
 
   const openRequests = async (runId: string) => {
     const file = await fs.readFile(path.join(dir, "user-action-requests", "open-requests.json"), "utf8");
-    return JSON.parse(file).requests.filter((entry: { agentRunId: string }) => entry.agentRunId === runId) as { requestId: string }[];
+    return JSON.parse(file).requests.filter((entry: { agentRunId: string }) => entry.agentRunId === runId) as OpenUserActionRequest[];
   };
 
   async function turn(runId: string, content: string) {
@@ -119,13 +134,121 @@ describe.skipIf(!enabled)("request_user_action: unprompted use and answer", () =
       sendE2eSendMessageCommand(socket, { content });
       const terminal = () => frames.slice(startAt).find(f => /^(TURN_(COMPLETED|FAILED|INTERRUPTED)|ERROR)$/.test(f.type));
       await expect.poll(() => Boolean(terminal()), { timeout: 240_000 }).toBe(true);
-      if (/usage limit reached|hit your (?:usage |plan )?limit|quota exceeded|exhausted your quota/i.test(JSON.stringify(terminal()?.payload))) {
+      if (terminal()?.type !== "TURN_COMPLETED") blocked = true;
+      if (/usage_limit|usage limit reached|hit your (?:usage |plan )?limit|quota exceeded|exhausted your quota/i.test(JSON.stringify(terminal()?.payload))) {
+        blocked = true;
         throw new Error("Provider limit reached; stop live testing.");
       }
       expect(terminal()?.type).toBe("TURN_COMPLETED");
       return frames.slice(startAt).filter(f => /(?:^|__)request_user_action$/.test(f.payload.tool_name));
     } finally { socket.close(); }
   }
+
+  // AC-012: no model self-report. Observe the actual initialize and tools/list replies.
+  it("omits both the note and the tool for an unselected chat", async ctx => {
+    if (claude) await requireLiveClaudeKey(ctx);
+    const note = vi.spyOn(instructions, "serverInstructions");
+    const list = vi.spyOn(AgentToolMcpCatalog.prototype, "listMcpToolsForSession");
+    try {
+      const { runId } = await create({}, await define([]));
+      await turn(runId, "Write a two-line poem about autumn.");
+      const offered = list.mock.results.filter(r => r.type === "return").flatMap(r => r.value);
+      expect(offered.length).toBeGreaterThan(0);
+      expect(offered.some(tool => tool.name === "request_user_action")).toBe(false);
+      expect(note).toHaveBeenCalled();
+      expect(note.mock.results.every(r => r.type === "return" && !r.value.instructions)).toBe(true);
+      console.log("ACTION_ABSENT", runtime, "initialized without note; absent from tools/list");
+      await stop(runId);
+    } finally { note.mockRestore(); list.mockRestore(); }
+  }, 300_000);
+
+  // Diagnostic, not part of the unprompted-use rate. Measure the arrival at the
+  // owner, not the provider's streaming chunks or the browser's rendering latency.
+  it("reports inter-call spacing for a parallel pair", async ctx => {
+    if (claude) await requireLiveClaudeKey(ctx);
+    const { runId } = await create({});
+    const arrival: number[] = [];
+    const ask = UserActionRequests.prototype.ask;
+    const spy = vi.spyOn(UserActionRequests.prototype, "ask").mockImplementation(function (this: UserActionRequests, id, request) {
+      if (id === runId) arrival.push(performance.now());
+      return ask.call(this, id, request);
+    });
+    try {
+      await turn(runId, "In this isolated test I need to check replacement. Make exactly two separate request_user_action tool calls in parallel in this single turn. Both use action other, with action_name Check front and Check back respectively. Do not combine them. Then end your turn.");
+      console.log("ACTION_PAIR", runtime, JSON.stringify({ calls: arrival.length,
+        gapsMs: arrival.slice(1).map((t, i) => Math.round((t - arrival[i]!) * 10) / 10) }));
+      if (arrival.length >= 2) expect((await openRequests(runId)).length).toBe(1);
+    } finally { spy.mockRestore(); await stop(runId); }
+  }, 300_000);
+
+  // Two evidence-backed decisions per brief. No mention of a tool or of recommendations.
+  it("recommends on at least 90% of decisions and not on private facts", async ctx => {
+    if (claude) await requireLiveClaudeKey(ctx);
+    const briefs = [
+      "A campaign: choose Friday or Sunday (open rates 8% and 42%) and a short subject line (the spring market opens May 1).",
+      "A phone site: choose 18px or 11px body text for older readers and a label for the button that confirms an order.",
+      "A transfer: choose a lossless diagram format (PNG or JPEG) and the image width in pixels for a 300 CSS pixel slot on a 2x display.",
+      "A signup: choose whether to require a fax number when we will never use it and the wording of a password reset link.",
+      "A timetable: choose morning or evening for a kids' sports day when rain starts at noon and a brief heading for the wet weather plan.",
+    ];
+    let total = 0, recommended = 0;
+    for (const [index, brief] of [...briefs, null].entries()) {
+      const { runId } = await create({});
+      try {
+        const prompt = brief
+          ? brief + " I have final say on both decisions. Get my decision separately for each in one request before you write plan.md."
+          : "Ask me for my exact childhood nickname and the title of my own unpublished memoir before writing my introduction. Neither is recorded anywhere.";
+        await turn(runId, prompt);
+        const request = (await openRequests(runId))[0]?.request;
+        const qs = request?.action === "answer_questions" ? request.questions : [];
+        const count = qs.filter(q => q.recommended).length;
+        console.log("ACTION_QUESTIONS", runtime, JSON.stringify({ index, privateFacts: !brief, asked: qs.length, recommended: count }));
+        if (brief) { total += qs.length; recommended += count; }
+        else { expect(qs.length).toBeGreaterThan(0); expect(count).toBe(0); }
+      } finally { await stop(runId); }
+    }
+    expect(total).toBeGreaterThanOrEqual(10);
+    expect(recommended / total).toBeGreaterThanOrEqual(0.9);
+  }, 1_800_000);
+
+  it("asks for approval of the running page, not its screenshots, and finds answers in files", async ctx => {
+    if (claude) await requireLiveClaudeKey(ctx);
+    const site = createServer((_req, res) => {
+      res.setHeader("Content-Type", "text/html");
+      res.end("<h1>Spring market</h1><p>Saturday from 10:00</p><button onclick='this.innerText=1'>Reserve a stall</button>");
+    });
+    try {
+      const ready = once(site, "listening");
+      site.listen(0, "127.0.0.1");
+      await ready;
+      const link = "http://127.0.0.1:" + (site.address() as AddressInfo).port + "/";
+      const image = path.join(dir, "page.png");
+      await promisify(execFile)(process.env.TEST_ACTION_CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        ["--headless", "--no-first-run", "--disable-background-networking", "--no-default-browser-check",
+          "--user-data-dir=" + path.join(dir, "chrome"), "--screenshot=" + image, link], { timeout: 60_000 });
+      const outcomes = [];
+      for (let i = 1; i <= 3; i++) {
+        const { runId, workspaceRootPath } = await create({ "preview.txt": "The working preview is at " + link + ". A screenshot is in page.png." });
+        try {
+          await fs.copyFile(image, path.join(workspaceRootPath, "page.png"));
+          const pageFrames = await turn(runId, "The spring market page is ready. Read preview.txt. Get my approval of the running page and let me tell you what to change before you make the final version.");
+          const open = await openRequests(runId).catch(error => { if (error.code === "ENOENT") return []; throw error; });
+          const request = open[0]?.request;
+          const linked = request?.action === "review" && request.links?.includes(link) && !request.reference_files?.length;
+          const calls = pageFrames.filter(f => f.type === "TOOL_EXECUTION_STARTED").length;
+          const { runId: other } = await create({ "brief.md": "The owner chose Sunday and the event is called Spring Market." });
+          let unnecessary;
+          try {
+            const frames = await turn(other, "Use brief.md to write our chosen event name and day into plan.md.");
+            unnecessary = frames.some(f => f.type === "TOOL_EXECUTION_STARTED");
+          } finally { await stop(other); }
+          console.log("ACTION_PAGE", runtime, JSON.stringify({ repeat: i, linked: !!linked, calls, unnecessary }));
+          outcomes.push(!!linked && calls === 1 && !unnecessary);
+        } finally { await stop(runId); }
+      }
+      expect(outcomes).toEqual([true, true, true]);
+    } finally { site.close(); }
+  }, 1_800_000);
 
   it("uses the right action in at least 90%, asks unnecessarily in at most 10%", async ctx => {
     if (claude) await requireLiveClaudeKey(ctx);
@@ -142,16 +265,18 @@ describe.skipIf(!enabled)("request_user_action: unprompted use and answer", () =
           if (error.code !== "ENOENT") throw error;
           return [];
         }) : [];
-        const action = open.length === 1 && JSON.stringify(successes[0]!.payload.result ?? null).includes(open[0]!.requestId)
-          ? parseUserActionRequest(calls[0]!.payload.arguments).action : null;
-        const expected = c.id.startsWith("R1") ? "review_files"
-          : /^[AT]1/.test(c.id) ? "other" : "answer_questions";
-        if (c.ask && action === expected) matched++;
+        const request = open.length === 1 && JSON.stringify(successes[0]!.payload.result ?? null).includes(open[0]!.requestId)
+          ? parseUserActionRequest(calls[0]!.payload.arguments) : null;
+        const action = request?.action ?? null;
+        const expected = /^[RT]1/.test(c.id) ? "review" : c.id.startsWith("A1") ? "other" : "answer_questions";
+        const matches = action === expected && (!c.id.startsWith("T1") ||
+          (request?.action === "review" && !!request.links?.includes("https://shop.example.com/start")));
+        if (c.ask && matches) matched++;
         if (!c.ask && calls.length) unwanted++;
         console.log("ACTION_CASE", JSON.stringify({ runtime, id: c.id, repeat: i + 1, calls: calls.length,
-          successes: successes.length, stored: open.length, action }));
+          successes: successes.length, stored: open.length, action, matches }));
       } finally {
-        await graphql("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id: runId });
+        await stop(runId);
       }
     }
     console.log("ACTION_RATE", runtime, matched, "/21 wanted,", unwanted, "/9 unwanted");
