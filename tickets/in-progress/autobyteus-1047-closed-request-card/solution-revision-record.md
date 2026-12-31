@@ -192,3 +192,12 @@
 - Trigger: the user corrected SR-028: "Just in this ticket we will release a beta in this ticket"; "for a stable release we need a separate ticket"
 - Changed: Release, in "Problem And Desired Outcome"; added FU-004
 - Status: requirements `Draft`; route unchanged (Product Team)
+
+## SR-030 (2026-12-31): the recommended answer is already picked or filled in
+
+- Trigger: the user, after trying the running design (commit `36b4e7f3`): "for choices, it should pre-select for me ... for the recommended answer, it should pre-fill for me ... Basically, to save ... some work". He asked for my view; I agree
+- Before: "Nothing is picked or filled in for him"; that was my decision, not his
+- Changed: UC-011, REQ-014, AC-014, DEC-015. New with it: a recommendation he did not touch counts as his answer only when he presses Send, not beside a chat message and not when a new request replaces the form
+- Unchanged: `tool-text.md`; the tool's input
+- My review of `36b4e7f3`: the rest passed on phone and computer; this part goes back to the Product Team (revision 4)
+- Status: requirements `Draft`; SR-027's approval applies when revision 4 passes my review
