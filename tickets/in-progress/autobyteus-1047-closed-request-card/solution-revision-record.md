@@ -173,3 +173,9 @@
 - Trigger: my proposal, after the user asked whether the text now works like a thoughtful person; the user: "maybe you're right ... the text is the question itself"
 - Changed: the words of `questions[].text` and the first example call in `tool-text.md`. No new field; the design does not change
 - Status: requirements `Draft`; route unchanged (Product Team)
+
+## SR-027 (2026-12-31): my pass on the UI is the user's approval
+
+- Trigger: the user: "after you finish reviewing the UI, the logic and the cleanliness of the UI, if it's a pass from you, it's automatically a pass from me, then you don't need me anymore"
+- Approval: the tool and its text by the user; the UI by my review, on the logic and on how clean it looks, in the running page on phone and computer
+- Route: Product Team (revision 3), my review, integration, then design and architecture review without another question to him. A release still needs his word

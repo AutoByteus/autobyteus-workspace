@@ -2,14 +2,14 @@
 
 ## Document Status
 
-- Status: `Draft` until the user confirms the UI design. Settled with him already (2026-12-31): the tool itself, that is REQ-005, REQ-008 to REQ-010, REQ-012, REQ-013 and `tool-text.md`
-- Current solution revision ID: `SR-026`
+- Status: `Draft` until my review of the UI design passes, which is then the user's approval. Settled with him already (2026-12-31): the tool itself, that is REQ-005, REQ-008 to REQ-010, REQ-012, REQ-013 and `tool-text.md`
+- Current solution revision ID: `SR-027`
 - Package identifier: `autobyteus-1047-closed-request-card`
 - Request / ticket: autobyteus-1047, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`; follows autobyteus-1016
 - Requested by: `/project_task_manager`, with the user's words
 - Requirements owner: Solution Designer
 - Date: 2026-12-30
-- Approved by and reference: the tool and its text: the user, 2026-12-31: "I think now this is more meaningful", "absolutely links description that's correct", "write down in the requirement ... what we decided, because the later implementation engineer can directly implement it". The rest: `N/A` while Draft
+- Approved by and reference: the tool and its text: the user, 2026-12-31: "I think now this is more meaningful", "absolutely links description that's correct", "write down in the requirement ... what we decided, because the later implementation engineer can directly implement it". The UI: the user, 2026-12-31: "after you finish reviewing the UI, the logic and the cleanliness of the UI, if it's a pass from you, it's automatically a pass from me, then you don't need me anymore." So it is approved when my review of the Product Team's last part (REQ-014) passes
 - Exact approved requirements baseline: `N/A`
 - Behavior-defining supplements: `tool-text.md` (every word an agent reads of this tool; binding word for word); the Product Team's specification, linked here when the user has confirmed the design
 
