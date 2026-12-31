@@ -79,3 +79,9 @@
 - Trigger: the user took out the sentence on asking in the reply, and asked for a check of the arguments "from the agent, because consider the agent as a person"
 - Changed: `tool-text.md`: description, arguments, results and refusals. Found: `choices` did not say that it needs two; a missing argument was refused in a parser's words; `computer_id` was unclear to an agent without a computer
 - Status: requirements `Draft`; route unchanged
+
+## SR-012 (2026-12-31): the text follows a person doing a task
+
+- Trigger: the user: "thought of from a person perspective, when a person is ... doing a task ... It says that in certain cases it needs the user to step in"
+- Changed: the description in `tool-text.md`: the task reaches a point that needs the user, and each action is such a point
+- Status: requirements `Draft`; route unchanged

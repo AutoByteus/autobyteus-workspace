@@ -7,11 +7,11 @@ and what comes back. No product name, and no word for our screen (form, card, ch
 ## Description
 
 ```text
-Ask the user to step in. Call this only when the task you are doing requires it: the user has to answer questions, review something or do something before the task can go on. In any other case, don't use this tool: go on with the task yourself.
-Choose one action:
-- answer_questions: ask for facts or a decision. Put everything you need to know in one call.
-- review: ask the user to try or look at something and say whether it is good or what to change. Give links, reference_files or both. For something that runs, such as a website, give its link, not screenshots or files of it.
-- other: ask for anything else, such as a sign-in. The user tells you when it is done; check it yourself.
+Ask the user to step in. Call this when the task you are doing reaches a point where it needs the user, and only then. Otherwise go on with the task yourself.
+Choose what the task needs from the user:
+- answer_questions: it needs facts or a decision from the user. Put all your questions in one call.
+- review: it needs the user to try or look at something and say whether it is good or what to change. Give links, reference_files or both. For something that runs, such as a website, give its link, not screenshots or files of it.
+- other: it needs the user to do something else, such as sign in. The user tells you when it is done; check it yourself.
 Only your latest request stays open: a new one replaces it.
 The call returns at once, and the answer is the user's next message, so end your turn after calling.
 Never ask for a password or a code.
@@ -40,7 +40,7 @@ Each text starts with the action it belongs to, since an agent sees all argument
 
 | Argument | Text |
 | --- | --- |
-| `action` | What the user has to do: answer_questions (give questions), review (give links, reference_files or both) or other (give action_name). |
+| `action` | What the task needs from the user: answer_questions (give questions), review (give links, reference_files or both) or other (give action_name). |
 | `questions` | For answer_questions: one to ten questions, in the order to answer them. |
 | `questions[].text` | One question in plain words, about one thing. |
 | `questions[].choices` | Two or more answers to choose from. Leave it out when the user should answer in their own words. |
