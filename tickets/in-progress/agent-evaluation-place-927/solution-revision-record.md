@@ -657,3 +657,9 @@
 
 - Trigger: `/project_task_manager`, 2026-12-31. `origin/personal` has the sandbox (`e787c92280`), this ticket merges second. Evidence only; requirements, design and approval unchanged.
 - Added to the design: the two conflicts and how they are resolved, the two lines of the release notes, what to check where both meet, and that the builder's skill needs an update for the sandbox (1050's FU-001).
+
+### SR-089: the test outputs in the builder's answer come after the beta
+
+- Trigger: CRR-007 on R4-09, `Requirement Gap` on AC-006. The builder's skill, not the page, keeps outputs as archives and did not link them.
+- The user decided (DEC-066): no change of the skill here; a follow-up (FU-020) for the Agent Package Creator Team after the beta. AC-006 is accepted as met in part for this beta. Its text, the design and the classification are unchanged.
+- The release notes should say it as a known limit.

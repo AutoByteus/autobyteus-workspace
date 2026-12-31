@@ -371,7 +371,7 @@ autobyteus-1050 (evaluation instances run in a light sandbox) is in `origin/pers
 
 - **Release notes:** two lines are out of date: "not a locked box … with your rights" and "not tried on Windows". 1050's `release-notes.md` and `handoff-summary.md` have the right words.
 - **Where the two meet, to be checked after the merge:** one real evaluation from the page, on macOS, in a sandboxed instance; and two at once with a full node (IMP-43). The page itself does not touch the sandbox.
-- **The builder's skill does not know the sandbox yet** (1050's FU-001). It puts a run's folder outside the home folder. On macOS that folder can still be reached. On Linux and in the Windows app the instance does not see the caller's `/tmp`, so a test that needs files there would fail. The skill has to be changed right after the release that has the sandbox. That is the Agent Package Creator's work, not this ticket's; the user is told before the beta.
+- **The builder's skill does not know the sandbox yet** (1050's FU-001). It puts a run's folder outside the home folder. On macOS that folder can still be reached. On Linux and in the Windows app the instance does not see the caller's `/tmp`, so a test that needs files there would fail. The skill has to be changed right after the release that has the sandbox. That is the Agent Package Creator's work, not this ticket's: FU-020, decided by the user (DEC-066).
 
 ## Options Not Taken
 
