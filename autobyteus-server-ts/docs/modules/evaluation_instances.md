@@ -106,8 +106,8 @@ in Docker and in the Windows app's Linux environment. The server is started thro
 **Programs.** `ps`, `pgrep`, `pkill`, `top` and `lsof` show only the instance's own programs, and a signal to another one is
 refused. On Linux the sandbox has its own list of programs. macOS can't give a program its own list: the system's list is closed to
 the instance, and `commands/` holds small programs named `ps`, `pgrep`, `pkill` and `top`, first on `PATH` and in the list a login
-shell reads. Only they may start the real ones outside the sandbox, and they keep what can be signalled from inside. `top` shows the
-computer's load and memory without a list of programs.
+shell reads. They are `dash` scripts, and the rule that lets them start the real ones outside the sandbox names `dash`. They keep
+what can be signalled from inside. `top` shows the computer's load and memory without a list of programs.
 
 **Closed** (refused on macOS, empty on Linux; nothing written there reaches the disk):
 
@@ -142,6 +142,8 @@ that refuses it, or what has to be closed can't be read), the instance starts wi
 - macOS: `killall` and `sudo` are refused. A literal `/tmp/x` is the computer's shared folder. A browser needs `--no-sandbox`. The
   names of other instances' folders can be listed, not opened. `launchctl list` still works. A program that makes its own sandbox
   (Codex, Swift, Claude's command sandbox) runs outside this one.
+- macOS: any command run by `dash` reaches the real `ps`, `pgrep` and `top` (`dash -c '/bin/ps -ax'`), so it sees every program of
+  the computer. A signal to them stays refused. `sh`, `bash`, `zsh` and Node are refused.
 - Linux: `sudo` as a normal user is refused, because `bwrap` stops programs from gaining rights.
 - Everywhere: `docker ps` and the ports on `127.0.0.1` are the computer's.
 - The visible entries of the home folder are read once, at the start: a folder made there later is open to a running instance.
