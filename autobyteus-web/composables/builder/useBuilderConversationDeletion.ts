@@ -49,7 +49,7 @@ export const useBuilderConversationDeletion = (params: {
     try {
       const { runId } = entry;
       if (entry.isActive) {
-        const stopped = entry.kind === 'team' ? await mutations.onTerminateTeam(runId) : await mutations.onTerminateRun(runId);
+        const stopped = entry.kind === 'team' ? await mutations.stopTeam(runId) : await mutations.stopRun(runId);
         if (!stopped) return;
       }
       // Leaving first, so the run view never sees its run vanish.

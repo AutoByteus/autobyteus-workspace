@@ -45,7 +45,8 @@ describe('a delegated run opened from its delegator\'s view (CR-461-044)', () =>
     useAgentContextsStore().runs.set('own-run', context('own-run'))
     useDelegatedRunsStore().ensureOpen({ kind: 'agent', agentRunId: 'worker-run' })
     useWorkspaceStore().workspaces = { ws: { workspaceId: 'ws', name: 'ws', workspaceConfig: {}, absolutePath: '/tmp/ws', workspaceRootPath: '/tmp/ws' } }
-    const store = { workspaceGroups: [], agentAvatarByDefinitionId: {}, navigationProjection: null, navigationTopologyRevision: 0,
+    const store = { workspaceGroups: [], agentAvatarByDefinitionId: {}, navigationProjection: null, agentBuilderNavigationProjection: null,
+      navigationTopologyRevision: 0,
       navigationPatchRevision: 0, agentOrgHistory: [] } as RunHistoryNavigationStoreState
     refreshRunNavigationTopologyForStore(store, 'test')
     expect(store.navigationProjection!.runIndexById['own-run']).toBeDefined()

@@ -74,7 +74,7 @@ export const useWorkspaceHistoryMutations = (params: {
   };
 
   /** Stops the Team run and says whether it stopped; a failure is shown. */
-  const onTerminateTeam = async (teamRunId: string): Promise<boolean> => {
+  const stopTeam = async (teamRunId: string): Promise<boolean> => {
     const terminateErrorMessage = 'Failed to terminate team. Please try again.';
     if (stopPendingTeamIds.value[teamRunId]) return false;
     try {
@@ -88,7 +88,7 @@ export const useWorkspaceHistoryMutations = (params: {
   };
 
   /** Stops the Agent run and says whether it stopped; a failure is shown. */
-  const onTerminateRun = async (runId: string): Promise<boolean> => {
+  const stopRun = async (runId: string): Promise<boolean> => {
     const terminateErrorMessage = 'Failed to terminate run. Please try again.';
     if (terminatingRunIds.value[runId]) return false;
     markPending(terminatingRunIds, runId);
@@ -101,6 +101,10 @@ export const useWorkspaceHistoryMutations = (params: {
     } finally { clearPending(terminatingRunIds, runId); }
     return false;
   };
+
+  // What a row's stop button calls: it only asks. A failure is shown above, and the row follows the run.
+  const onTerminateTeam = async (teamRunId: string): Promise<void> => { await stopTeam(teamRunId); };
+  const onTerminateRun = async (runId: string): Promise<void> => { await stopRun(runId); };
 
   const onDeleteRun = (run: RunTreeRow): void => {
     if (run.source === 'draft') { void removeDraftRun(run.runId); return; }
@@ -248,6 +252,8 @@ export const useWorkspaceHistoryMutations = (params: {
     archivingRunIds,
     archivingTeamIds,
     archivingAgentOrgIds,
+    stopRun,
+    stopTeam,
     onTerminateRun,
     onTerminateTeam,
     onArchiveRun,
