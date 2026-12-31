@@ -7,6 +7,7 @@ The latest `design-review-report.md` is authoritative; this is its short history
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, handoff of SR-031 | SR-031 | N/A | Fail (Design Impact) | 9.2; category 5: 7 | AR-001 to AR-005 |
+| ARCH-REV-002 | Round 2, handoff of SR-032 | SR-032 | Fail (Design Impact) | Fail (Design Impact) | 9.7; category 5: 7 | AR-001 to AR-005 resolved; AR-006 new |
 
 ## Revision Entries
 
@@ -30,3 +31,29 @@ None
 - Score change and the findings behind it: baseline 9.2
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: how agents use the new texts is known only from the live check (AC-009)
+
+### ARCH-REV-002: the five findings are resolved; an Org's chat that can't take a message empties an open form
+
+- Canonical design review report: `design-review-report.md` in this folder
+- Review round and trigger: round 2, the Solution Designer's handoff of SR-032
+- Triggering role, report path, and finding IDs: `/solution_designer`, `handoffs/solution-to-architecture-review.md`; AR-001 to AR-005
+- Relevant solution revision IDs: SR-032
+- Prior authoritative decision: Fail (ARCH-REV-001)
+- Current authoritative decision: Fail (Design Impact)
+- What changed in the review result: categories 3, 6 and 11 are at 10. Category 5 stays at 7 for another reason: the new rule for ending a draft reads `openRequestId`, which is also empty while an Org's run can't take a message
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Open | Resolved | SR-032 | DS-006: a row stands only when its call resolved to this ID; `requestRow`; `settling` begins when F gets a value |
+| AR-002 | Open | Resolved | SR-032 | "When a draft ends": the list message no longer ends a replaced draft; rows 5 to 7. The condition of the new rule is AR-006 |
+| AR-003 | Open | Resolved | SR-032 | Dependency Rules and file mapping hold the three moves; `check.mjs` on stubs in my clone: exit 0 |
+| AR-004 | Open | Resolved | SR-032 | `useRequestInFeed` notes the focus before the change and sets it after it |
+| AR-005 | Open | Resolved | SR-032 | No undefined label is left in `design-spec.md` |
+
+- New or remaining finding IDs: AR-006 (High)
+- Material classification changes: none; Large, High
+- Score change and the findings behind it: 9.2 to 9.7; AR-001 to AR-005 resolved, AR-006 new
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: AR-006 is read from the code, not run; how agents use the new texts is known only from the live check (AC-009)

@@ -1,6 +1,6 @@
 # Handoff: architecture review of autobyteus-1047
 
-- Result: `Architecture Design Complete`, SR-032 (round 2, after ARCH-REV-001)
+- Result: `Architecture Design Complete`, SR-033 (round 3, after ARCH-REV-002)
 - Package: `autobyteus-1047-closed-request-card`; Task autobyteus-1047, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`; requested by `/project_task_manager`
 - Size and risk: `Large`, `High`. Evidence: a changed tool contract that every agent uses, a stored shape, two sockets that meet in one form, opt-in on every runtime, both shells of the chat
 - Workspace: worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1047-closed-request-card`, branch `codex/autobyteus-1047-closed-request-card`, base `origin/personal` at `f942368f1d` (merged 2026-12-31). Finalization target: `personal`
@@ -25,7 +25,12 @@
 | `solution-revision-record.md` | History |
 | `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/closed-request-card-1047/ui-ux-spec.md` | Look and interaction, with `visual-references/` beside it (integrated, `dd0bcd9e`). The page's own files and stores are not to be copied |
 
-## Round 2: what changed
+## Round 3: what changed
+
+AR-006: DS-006 ("O is open", rows 1 to 8 in a new order), "When a draft ends" (first two rows), the overlap row on "Open", the Ownership Map and file mapping of `activeContextStore`, two walks and one test. One difference from your proposal: the form store does not read the list itself;
+`openRequestId` loses its `read_only` condition instead. So "open" stays one fact with one owner, and whether he can answer now is read from the target's `access`, as `ToolCallIndicator` does.
+
+## Round 2: what changed (row numbers of that round)
 
 | Finding | Where in `design-spec.md` |
 | --- | --- |

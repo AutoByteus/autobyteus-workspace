@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` (2026-12-31)
-- Current solution revision ID: `SR-032` (design only; this document is unchanged since SR-031)
+- Current solution revision ID: `SR-033` (design only; this document is unchanged since SR-031)
 - Package identifier: `autobyteus-1047-closed-request-card`
 - Request / ticket: autobyteus-1047, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`; follows autobyteus-1016
 - Requested by: `/project_task_manager`, with the user's words

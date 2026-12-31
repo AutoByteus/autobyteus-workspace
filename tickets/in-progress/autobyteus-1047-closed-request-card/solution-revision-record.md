@@ -225,3 +225,12 @@
 - Taken from the review's suggestions: "delivered, and the new request is still open"
 - Requirements, `tool-text.md` and the UI specification: unchanged, approval holds
 - Classification: `Large`, `High`; route: `/architecture_reviewer`, round 2
+
+## SR-033 (2026-12-31): a request stays open while the chat can't take a message
+
+- Trigger: architecture review round 2 (ARCH-REV-002, Fail, Design Impact), AR-006. Accepted: a lost connection is ordinary, above all on the phone, and my SR-032 would have undone his picks
+- Changed: `openRequestId` says only what is open (the list; for another node the chat's rows). The form stays on the screen with all he entered and only its buttons wait. "On its way" now comes first in DS-006, so "Sending…" shows in an Org's chat too
+- Which holds, when the list empties while something is on its way: the draft stays until the outcome, and `deliver` ends it
+- Walks and a test for "connection lost and back" added
+- Requirements, `tool-text.md` and the UI specification: unchanged, approval holds
+- Classification: `Large`, `High`; route: `/architecture_reviewer`, round 3

@@ -5,8 +5,8 @@ Server paths are under `autobyteus-server-ts/`, web paths under `autobyteus-web/
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-032`
-- Approved requirements baseline: `requirements-doc.md` at SR-031, `Approved` (see its Document Status); SR-032 changes only the design
+- Current solution revision ID: `SR-033`
+- Approved requirements baseline: `requirements-doc.md` at SR-031, `Approved` (see its Document Status); SR-032 and SR-033 change only the design
 - Behavior-defining supplements: `tool-text.md` (binding word for word, the user, 2026-12-31); the Product Team's `ui-ux-spec.md` (revision 4, approved with my pass of 2026-12-31; path in the requirements' Document Status)
 - User approval of the design: `Not required`
 - Design status: `Ready for review`
@@ -169,8 +169,8 @@ when he emptied it (`''`). No entry means that he has not touched the question, 
 
 | Case | Owner | Moment | His own words |
 | --- | --- | --- | --- |
-| His answer or message was delivered | `activeContextStore.deliver` | the outcome, before `sending` is cleared; also when the request is no longer listed | sent, or his to leave out |
-| The request is gone from the list, and its run has no other one (answered on another device, run ended) | `userActionRequestsStore.applyMessage` | the list message | end with it, as today |
+| Something of his was on its way, and it was delivered, or it was not but the run has no open request any more (the node closed it meanwhile, so it arrived) | `activeContextStore.deliver` | the outcome, before `sending` is cleared; also when the request is no longer listed | sent, or his to leave out |
+| The request is gone from the list, its run has no other one, and nothing of his is on its way (answered on another device, run ended) | `userActionRequestsStore.applyMessage` | the list message. With `sending` set the draft stays for the row above | end with it, as today |
 | Another request of the same run replaced it | `userActionFormStore` | its form goes from the chat; for a chat that is not on the screen, when it is opened | go into the message box |
 | The window's node changes | `userActionRequestsStore.reset` | as today | end |
 
@@ -223,25 +223,31 @@ So a draft that is still there for a request that is no longer open is one that 
 
 DS-006, for the chat on the screen, in `userActionFormStore`. F is the request that stands as a form, O the open one (`activeContextStore.openRequestId`).
 
+**O is open** as long as the node lists it for this run (`userActionRequestsStore.requests`), or, for a run on another node, as the chat's rows say. Whether the chat can take a message now plays no part: `openRequestId` loses its `read_only` condition. While the target is `read_only` (an Org's chat whose
+connection returns, a stop, a settings save), the form stands with all he entered, he can go on filling it in, and its buttons wait as while something is being sent.
+
 **O's row stands** when the chat holds the call that resolved to this ID (`askedUserActionOf(segment)?.id === O`), because only then can the row show a form. A call that still runs does not count: the list tells of a request before its call has returned. `requestRow(state, id)` in
 `askedUserAction.ts` reads the rows once and says `stands`, `running` or `missing`; `useShownOpenRequest` takes the first two as `shown`, as today, and only the form store asks for `stands`.
 
+The first row that fits holds:
+
 | # | F | O | Then |
 | --- | --- | --- | --- |
-| 1 | any | none | F goes at once |
-| 2 | none; the chat was just opened or switched | open | F = O as soon as its row stands |
-| 3 | none; the chat was open already | open, new | O stands as a card. F = O when 500 ms are over, it is still the open one, and its row stands |
-| 4 | A | A | nothing |
-| 5 | A, something of his on its way (`sending`) | B | nothing until the outcome. Delivered: F goes; if B is still open, row 3. Not delivered: row 6 or 7 |
-| 6 | A | B, its row does not stand yet | A's form stays with its draft; it takes no answer (`submit` compares with `openRequestId`, as today) |
-| 7 | A | B, its row stands | F = B, in one step: A becomes the card, B the form |
+| 1 | A, something of his on its way (`sending`) | any | nothing until the outcome; then the rows below |
+| 2 | A, and its draft has ended: it was delivered | any | F goes. If a request is open, row 5 |
+| 3 | A | none | F goes |
+| 4 | none; the chat was just opened or switched | open | F = O as soon as its row stands |
+| 5 | none; the chat was open already | open | O stands as a card. F = O when it has been open for 500 ms, it is still the open one, and its row stands |
+| 6 | A | A | nothing |
+| 7 | A | B, its row does not stand yet | A's form stays with its draft; its buttons wait, and `submit` compares with `openRequestId`, as today |
+| 8 | A | B, its row stands | F = B, in one step: A becomes the card, B the form |
 
-After every step the store ends the replaced drafts of this run: each entry whose request is neither F nor O and has nothing on its way. Its own words go into the message box, in the order of the questions, one line for each field, before what stands there. So in row 6 nothing
-is taken yet, in row 7 it happens with the swap, and what he types until then goes along. A chat that is opened later has its replaced drafts ended in row 2.
+After every step the store ends the replaced drafts of this run: each entry whose request is neither F nor O and has nothing on its way. Its own words go into the message box, in the order of the questions, one line for each field, before what stands there. So in row 7 nothing
+is taken yet, in row 8 it happens with the swap, and what he types until then goes along. A chat that is opened later has its replaced drafts ended in row 4. A step runs before the page changes, so a form whose draft has ended is gone before it could ask for a new one.
 
 `settling`: from the moment F gets a value, for 500 ms, the form takes no click or tap, because its Send can be ready at once (TR-020). As F gets a value only when the row stands, the time begins when the form is there.
 
-**A run on another node.** There O comes from the chat's rows (`requestOpenInChat`), so B's row always stands and row 6 does not occur. No list tells how A closed, so the store reads it from the rows, when it ends A's draft: O is none, or a message of his follows A's row -> he answered it
+**A run on another node.** There O comes from the chat's rows (`requestOpenInChat`), so B's row always stands and row 7 does not occur. No list tells how A closed, so the store reads it from the rows, when it ends A's draft: O is none, or a message of his follows A's row -> he answered it
 elsewhere, and the draft ends without words; else B replaced it, and its words go into the message box. This replaces the `watchEffect` in `UserRequestSegment.vue`.
 
 **Place and focus of a swap** belong to `useRequestInFeed`, which has the feed and lives longer than both rows. It watches `formRequestId`. Before the page changes it notes where A's form began and whether the focus is in it. After the change it puts A's card there, moves the chat only
@@ -250,7 +256,7 @@ not in view, nothing moves.
 
 **The cursor in the message box.** Words are put in front while he may write there: the message box keeps his cursor at the same distance from the end when its text is changed from outside.
 
-Accepted: after a page reload the list can arrive after the chat is open, and the form then follows row 3 instead of row 2, half a second late.
+Accepted: after a page reload the list can arrive after the chat is open, and the form then follows row 5 instead of row 4, half a second late.
 
 ## Spine Narratives (Mandatory)
 
@@ -306,7 +312,7 @@ userActionFormStore (stores/userActionFormStore.ts; planned)
 - Does not own: which request is open (activeContextStore.openRequestId)
 
 activeContextStore (stores/activeContextStore.ts:282-345; existing, modified)
-- Decides: the open request of the chat; sends answers and messages. After: a message takes only the questions he touched; `deliver` sets and clears `sending` of the request's draft and ends the draft when delivered, for form and message box alike
+- Decides: the open request of the chat; sends answers and messages. After: `openRequestId` says only what is open, also while the chat can't take a message; a message takes only the questions he touched; `deliver` sets and clears `sending` of the request's draft and ends the draft when delivered, for form and message box alike
 - Publishes to: the run's stream
 
 useRequestInFeed (composables/userActionRequests/useRequestInFeed.ts; existing, modified)
@@ -363,7 +369,7 @@ GLOSSARY.md, "User action request": the text names answers, a review of links or
 | 1 | How a finished request looks | `UserRequestSegment` gray line; `ToolCallIndicator` | One owner | `ToolCallIndicator` | Gray line removed |
 | 1 | What was asked, read from arguments | `askedUserActionOf`; journal; new summary and details | One owner | `parseUserActionRequest`; `askedUserActionOf` only adds the ID of a successful call | No second reading as in the design reference |
 | 1 | One-line text | `askedLine`; `getToolDisplaySummary`; journal `askUser` | One owner in the web; the journal separate | `getToolDisplaySummary`. The journal writes a sentence for a file (`discovery-tool-converters.ts:80`), full paths and addresses, no numbers; a new card style changes only the web | `askedLine` removed |
-| 1 | "Open" of a request | `openRequestId`; form store | Separate owners | Open is the node's fact (`activeContextStore.ts:282`), the form is time and rows on this screen. A new way of closing changes only the first, another delay only the second | - |
+| 1 | "Open" of a request | `openRequestId`; whether the chat can take a message now; form store | Three facts, one owner each | Open is the node's fact: the list, for a run of another node the chat's rows. `openRequestId` holds only this; today it is also empty while the target is `read_only` (`activeContextStore.ts:284`), for example when an Org's chat has lost its connection. Whether he can answer now is the target's `access`. The form is time and rows on this screen | The access condition leaves `openRequestId`; the form's buttons read `access` |
 | 1 | When a draft ends | list message, delivery, the form store, today also the segment | Separate cases, one owner each | Table "When a draft ends" (Data Contract D) | The list message no longer ends a replaced draft; the segment ends none |
 | 1 | Something of his is on its way | `draft.sending`; `context.submissionPending` | Separate owners | `sending` belongs to one request and lasts until its outcome is known; `submissionPending` to the chat's box, also without a request. A new way of sending an answer changes only the first | `deliver` sets `sending`, not the form |
 | 1 | The tool may be used | exposure flag; native resolver | One owner | The resolver reads the flag | - |
@@ -476,8 +482,8 @@ As in the final mapping; the draft put the 500 ms rule into `UserRequestSegment.
 | `stores/userActionAnswersStore.ts` | Modify | Entries with their run; ends one and returns his own words | - |
 | `stores/userActionRequestsStore.ts` | Modify | Leaves the draft of a replaced request; `markAnswered` no longer ends a draft; `forgetPeerRequest` goes | `userActionFormStore`, `deliver` |
 | `stores/userActionFormStore.ts` | Add | DS-006 | - |
-| `stores/activeContextStore.ts` | Modify | A message takes only the questions he touched; `deliver` owns `sending` and the end of a delivered draft | - |
-| `composables/userActionRequests/useUserActionCard.ts` | Modify | Links, description, recommendation (shown, emptied, taken back), `settling`; no longer sets `sending` | - |
+| `stores/activeContextStore.ts` | Modify | `openRequestId` without the `read_only` condition; a message takes only the questions he touched; `deliver` owns `sending` and the end of a delivered draft | - |
+| `composables/userActionRequests/useUserActionCard.ts` | Modify | Links, description, recommendation (shown, emptied, taken back), `settling`; its buttons wait while something is being sent, the target is `read_only`, or another request is open; no longer sets `sending` | - |
 | `composables/userActionRequests/useShownOpenRequest.ts` | Modify | Asks `requestRow` | - |
 | `composables/userActionRequests/useRequestInFeed.ts` | Modify | Also place and focus of a swap | - |
 | `components/agentInput/AgentUserInputTextArea.vue` | Modify | Keeps the cursor when its text is changed from outside | - |
@@ -566,11 +572,13 @@ A small state machine in `userActionFormStore` (DS-006).
 | Walk | Result | What failed and what changed |
 | --- | --- | --- |
 | UC-001, one request answered | Pass | - |
-| UC-001, two in one turn | Pass | Rows 3 and 1; the first never becomes a form |
-| UC-001, second while he types: list, then B's row runs, then its result | Fixed (AR-001, AR-002) | Row 6 until the result: A's form with his text, and what he still types. Row 7: words taken, B's form, `settling` begins. A running call no longer counts; the list message no longer deletes the draft |
-| The same, the chat not on the screen | Pass | The draft stays; row 2 ends it when the chat is opened, words into that chat's box |
-| UC-001, second while his answer or his chat message travels | Fixed (AR-002) | Row 5. Delivered: the draft ends before `sending` is cleared, so no word reaches the box. Not delivered: row 7, his words into the box. The list empties before the outcome: row 1, and the draft waits for the outcome |
-| A message of his was waiting before B was asked, so B stays open | Pass | Row 5, then row 3 |
+| UC-001, two in one turn | Pass | Row 5; the first never becomes a form |
+| UC-001, second while he types: list, then B's row runs, then its result | Fixed (AR-001, AR-002) | Row 7 until the result: A's form with his text, and what he still types. Row 8: words taken, B's form, `settling` begins. A running call no longer counts; the list message no longer deletes the draft |
+| The same, the chat not on the screen | Pass | The draft stays; row 4 ends it when the chat is opened, words into that chat's box |
+| UC-001, second while his answer or his chat message travels | Fixed (AR-002) | Row 1. Delivered: row 2, no word reaches the box. Not delivered: rows 7 and 8, his words into the box. The list empties before the outcome: still row 1; `deliver` ends the draft with the outcome, whatever it is |
+| A message of his was waiting before B was asked, so B stays open | Pass | Row 2, then row 5 |
+| UC-006, 011: an Org's chat loses its connection and gets it back, with a changed pick and typed words in the form; the same while the Org's settings are saved | Fixed (AR-006) | A stays listed, so O and F stay: the form with all he entered stands, only its buttons wait. Nothing is taken, nothing starts anew |
+| UC-006: his answer to an Org's agent travels; the connection is lost meanwhile | Fixed (AR-006) | Row 1: the form says "Sending…". Not delivered and still listed: row 6, the form with the notice, as in every other chat |
 | Focus in A's form, in the message box, elsewhere; phone's keyboard | Fixed (AR-004) | `useRequestInFeed` |
 | UC-002, all rows of table C | Fixed | Left-out questions beside a message -> marker instead of a missing block |
 | UC-003, 005; reload on the details | Pass | Back without an entry below goes to `screen=run` |
@@ -588,7 +596,7 @@ A small state machine in `userActionFormStore` (DS-006).
 - Reproduction to start from: `None` (behavior change). The running UI reference is the picture to meet.
 - `tool-text.md` is copied, not rephrased. A test reads the example calls out of the description and parses them; another checks that no text has a product or screen word (REQ-010).
 - Tests to change or add: contract test; `tests/unit/user-action-requests/{request-user-action,tool-visibility}.test.ts`; `runtime-agent-tool-exposure.test.ts` (listed by the agent, by the Team, by neither, application); native resolver and factory tests; MCP catalog
-  and host tests; `agy-run-capsule.test.ts`; web `card.spec.ts`, `requests.spec.ts` (each row of DS-006 and of "When a draft ends", with the list before, during and after B's call), `ToolCallIndicator.spec.ts`, `toolCardPresentation.spec.ts`, `UserMessage.spec.ts`, `MobileActivityDetail.spec.ts`, `MobileRunScreen.spec.ts`; e2e `mobile-request-cases.mjs`.
+  and host tests; `agy-run-capsule.test.ts`; web `card.spec.ts`, `requests.spec.ts` (each row of DS-006 and of "When a draft ends", with the list before, during and after B's call), `activeContextStore.spec.ts` (an Org's chat with a half-filled form: connection lost and back, before and during Send; the picks, the words and the empty message box are as before), `ToolCallIndicator.spec.ts`, `toolCardPresentation.spec.ts`, `UserMessage.spec.ts`, `MobileActivityDetail.spec.ts`, `MobileRunScreen.spec.ts`; e2e `mobile-request-cases.mjs`.
 - The live check (`request-user-action-live.e2e.test.ts`): its agent lists the tool; one agent without it has neither tool nor note; the cases of AC-009 and AC-014 (recommendation on at least 9 of 10 questions); it records how far apart two calls of one turn arrive. Use the
   runtimes the user is signed in to on this Mac (Codex, Claude, Antigravity).
 - Not seen in the UI review: a phone's own keyboard and a screen reader. The web validation covers them as far as a simulator or emulator on this Mac allows, above all the cross in a field: it empties the field and the keyboard stays open. What stays
