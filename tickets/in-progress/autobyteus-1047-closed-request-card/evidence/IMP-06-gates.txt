@@ -1,0 +1,53 @@
+IMP-06 · gates · 2026-12-31 · 36a4cf866b · macOS 26.7.5 arm64, Node 22.23.1 / pnpm 10.28.2
+pnpm check:module-cycles --ticket
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 92f0f92b86572a9932bee61361369606845c289b
+base:      f942368f1d2db3837f7223e8d24f415ba907096e
+candidate: 36a4cf866b755e299002eb9b11c7e1900c8b9191 (HEAD)
+inputs:    4884 source files in 17 scopes (base), 4889 in 17 (candidate); the working tree and the index are not read
+  autobyteus-web: files 1772 -> 1777; depth 1 21/73/11; depth 2 174/1042/70 -> 175/1052/70; depth 3 222/1327/79 -> 223/1337/79
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+  folders at depth 2 of autobyteus-web: enlarged or merged, 99 members; prior groups [98]; members that were in no cyclic group: components/userAction
+    new edge inside the group: components/conversation -> components/userAction  T/V/D 0/2/0  autobyteus-web/components/conversation/userAction/RequestCard.vue:118 -> autobyteus-web/components/userAction/AddressText.vue (V)
+    new edge inside the group: components/mobile -> components/userAction  T/V/D 0/1/0  autobyteus-web/components/mobile/views/MobileActivityDetail.vue:79 -> autobyteus-web/components/userAction/AskedRequest.vue (V)
+    new edge inside the group: components/mobile -> utils/userActionRequests  T/V/D 0/1/0  autobyteus-web/components/mobile/views/MobileActivityDetail.vue:80 -> autobyteus-web/utils/userActionRequests/askedUserAction.ts (V)
+    new edge inside the group: components/progress -> components/userAction  T/V/D 0/1/0  autobyteus-web/components/progress/ToolActivityItem.vue:132 -> autobyteus-web/components/userAction/AskedRequest.vue (V)
+    new edge inside the group: components/progress -> utils/userActionRequests  T/V/D 0/1/0  autobyteus-web/components/progress/ToolActivityItem.vue:133 -> autobyteus-web/utils/userActionRequests/askedUserAction.ts (V)
+    new edge inside the group: components/userAction -> composables  T/V/D 0/2/0  autobyteus-web/components/userAction/AddressText.vue:21 -> autobyteus-web/composables/useLocalization.ts (V)
+    new edge inside the group: components/userAction -> composables/userActionRequests  T/V/D 0/1/0  autobyteus-web/components/userAction/AddressText.vue:20 -> autobyteus-web/composables/userActionRequests/useAddressReach.ts (V)
+    new edge inside the group: components/userAction -> utils  T/V/D 0/1/0  autobyteus-web/components/userAction/AddressText.vue:22 -> autobyteus-web/utils/externalLink.ts (V)
+    new edge inside the group: components/userAction -> utils/remoteAccess  T/V/D 0/2/0  autobyteus-web/components/userAction/AddressText.vue:23 -> autobyteus-web/utils/remoteAccess/mobileRuntime.ts (V)
+    new edge inside the group: composables/userActionRequests -> composables/remoteRuns  T/V/D 0/1/0  autobyteus-web/composables/userActionRequests/useAddressReach.ts:5 -> autobyteus-web/composables/remoteRuns/remoteRunFile.ts (V)
+  folders at depth 3 of autobyteus-web: enlarged or merged, 116 members; prior groups [115]; members that were in no cyclic group: components/userAction
+    new edge inside the group: components/conversation/userAction -> components/conversation  T/V/D 0/1/0  autobyteus-web/components/conversation/userAction/UserRequestSegment.vue:18 -> autobyteus-web/components/conversation/ToolCallIndicator.vue (V)
+    new edge inside the group: components/conversation/userAction -> components/userAction  T/V/D 0/2/0  autobyteus-web/components/conversation/userAction/RequestCard.vue:118 -> autobyteus-web/components/userAction/AddressText.vue (V)
+    new edge inside the group: components/conversation/userAction -> utils  T/V/D 1/0/0  autobyteus-web/components/conversation/userAction/UserRequestSegment.vue:11 -> autobyteus-web/utils/toolCardPresentation.ts (T)
+    new edge inside the group: components/mobile/runScreen -> components/mobile/views  T/V/D 0/1/0  autobyteus-web/components/mobile/runScreen/MobileRunTargetView.vue:62 -> autobyteus-web/components/mobile/views/MobileActivityDetail.vue (V)
+    new edge inside the group: components/mobile/views -> components/userAction  T/V/D 0/1/0  autobyteus-web/components/mobile/views/MobileActivityDetail.vue:79 -> autobyteus-web/components/userAction/AskedRequest.vue (V)
+    new edge inside the group: components/mobile/views -> utils/userActionRequests  T/V/D 0/1/0  autobyteus-web/components/mobile/views/MobileActivityDetail.vue:80 -> autobyteus-web/utils/userActionRequests/askedUserAction.ts (V)
+    new edge inside the group: components/progress -> components/userAction  T/V/D 0/1/0  autobyteus-web/components/progress/ToolActivityItem.vue:132 -> autobyteus-web/components/userAction/AskedRequest.vue (V)
+    new edge inside the group: components/progress -> utils/userActionRequests  T/V/D 0/1/0  autobyteus-web/components/progress/ToolActivityItem.vue:133 -> autobyteus-web/utils/userActionRequests/askedUserAction.ts (V)
+    new edge inside the group: components/userAction -> composables  T/V/D 0/2/0  autobyteus-web/components/userAction/AddressText.vue:21 -> autobyteus-web/composables/useLocalization.ts (V)
+    new edge inside the group: components/userAction -> composables/userActionRequests  T/V/D 0/1/0  autobyteus-web/components/userAction/AddressText.vue:20 -> autobyteus-web/composables/userActionRequests/useAddressReach.ts (V)
+  ... and 3 more (not shown)
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+pnpm check:contract-dist
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit 0
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10301
+exit 0
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 136298
+Path-length threshold: 200
+exit 0
+git diff --check ac5d771386
+exit 0

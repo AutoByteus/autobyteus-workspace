@@ -1,0 +1,22 @@
+IMP-01 · contract · 2026-12-31 · 36a4cf866b · macOS 26.7.5 arm64, Node 22.23.1 / pnpm 10.28.2
+pnpm -C autobyteus-agent-presentation-contracts test
+# Subtest: normalizes links, description and recommended answers and reads its own output
+# Subtest: refuses the old name, misplaced fields, empty actions, invalid links and recommendations in plain words
+# tests 37
+# pass 37
+# fail 0
+# skipped 0
+# duration_ms 206.426833
+
+Compare tool-text.md against the description literal, schema descriptions in order, initialize literal,
+both result sentences, the two run rejection sites and the computer rejection. Parse missing arguments,
+a misplaced argument, bad link, bad recommendation and long description using the built contract.
+Approved description, 12 ordered argument texts, initialize note (222 characters), both results and run and computer refusals: exact match.
+Parser runtime refusals match the table:
+answer_questions needs questions.
+review needs links, reference_files or both.
+other needs action_name.
+links does not belong to other.
+links[0]: Give an address that starts with http:// or https://.
+questions[0].recommended: Give one of the choices.
+description: Use at most 300 characters.
