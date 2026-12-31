@@ -170,6 +170,28 @@ describe("starting an evaluation instance", () => {
     await instances.close();
   });
 
+  it("tells a full node's caller how many are its conversation's, and that it waits when it has none", async () => {
+    const roots: Record<string, string> = { [RUN]: RUN, run_reviewer: RUN, run_other: "run_other", run_third: "run_third" };
+    rootAnswers = async (runId) => createAgentRootExecutionIdentity(roots[runId]!);
+    const instances = build();
+    for (const runId of [RUN, RUN, RUN, RUN, "run_other", "run_other"]) await instances.start(runId, [packageFolder]);
+    const full = (own: number) => ({
+      code: "EVALUATION_INSTANCE_LIMIT_REACHED",
+      message: `This node already has 6 evaluation instances, ${own} of them from this conversation. `
+        + "Stop one of those when its test is done. If you have none to stop, wait: the others go when their tests are done. "
+        + "Try again every few minutes, for up to an hour, and tell the user that you are waiting. "
+        + "A full node is no reason to give up the test.",
+    });
+
+    await expect(instances.start(RUN, [packageFolder])).rejects.toMatchObject(full(4));
+    // Another run of the same conversation counts them too: the count is the conversation's, not the run's.
+    await expect(instances.start("run_reviewer", [packageFolder])).rejects.toMatchObject(full(4));
+    await expect(instances.start("run_other", [packageFolder])).rejects.toMatchObject(full(2));
+    await expect(instances.start("run_third", [packageFolder])).rejects.toMatchObject(full(0));
+    expect(folders()).toHaveLength(6);
+    await instances.close();
+  });
+
   it("refuses a package the instance can't load and leaves nothing behind", async () => {
     api.importPackage = async () => { throw new Error("agent.md has no name."); };
     await expect(build().start(RUN, [packageFolder])).rejects.toMatchObject({

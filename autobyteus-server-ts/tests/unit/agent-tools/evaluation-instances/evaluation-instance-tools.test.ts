@@ -75,10 +75,10 @@ describe("the evaluation instance tools", () => {
   });
 
   it("give a refusal as an error with its code and words", async () => {
-    bind({ start: async () => { throw new EvaluationInstanceRefusal("EVALUATION_INSTANCE_LIMIT_REACHED", "Stop one first."); } });
+    bind({ start: async () => { throw new EvaluationInstanceRefusal("EVALUATION_INSTANCE_LIMIT_REACHED", "The node is full."); } });
     const answer = await mcp("start_evaluation_instance", { agentPackages: ["/p"] });
-    expect(answer).toMatchObject({ isError: true, content: [{ type: "text", text: "EVALUATION_INSTANCE_LIMIT_REACHED: Stop one first." }] });
-    await expect(native("start_evaluation_instance", { agentPackages: ["/p"] })).rejects.toThrow("EVALUATION_INSTANCE_LIMIT_REACHED: Stop one first.");
+    expect(answer).toMatchObject({ isError: true, content: [{ type: "text", text: "EVALUATION_INSTANCE_LIMIT_REACHED: The node is full." }] });
+    await expect(native("start_evaluation_instance", { agentPackages: ["/p"] })).rejects.toThrow("EVALUATION_INSTANCE_LIMIT_REACHED: The node is full.");
   });
 
   it("do not pass on the words of an error that is no refusal", async () => {

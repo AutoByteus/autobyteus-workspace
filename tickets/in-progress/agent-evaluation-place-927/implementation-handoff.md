@@ -232,6 +232,12 @@ Coverage decisions:
 
 - Selected to run: from IMP-34.
 
+Added with SR-087 (DEC-065, a full node tells the builder to wait), before its source edit:
+
+| Group | Reason | Test And Decision |
+| --- | --- | --- |
+| `evaluation-instances` | The refusal's text counts the calling conversation's instances; the start tool's description changes | `evaluation-instances.test.ts`: Add, instances of two conversations and a third with none, the whole sentence (AC-007, UC-007). `evaluation-instance-tools.test.ts`: Still Valid, its own stand-in text moves off the old words. The `e2e/evaluation-instances` suites assert no text of this refusal |
+
 Group Evaluation: filled when the tests are in place.
 
 ### Part 1, the evaluation instance tools (IR-001 to IR-003)

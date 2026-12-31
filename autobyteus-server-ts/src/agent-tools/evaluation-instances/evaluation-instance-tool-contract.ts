@@ -14,7 +14,8 @@ export const START_EVALUATION_INSTANCE_TOOL_DESCRIPTION = [
   "Start an evaluation instance: a second, temporary AutoByteus server on this computer with its own empty data, for testing agents and agent teams.",
   "It loads the agent packages you give and has the model keys, custom providers and runtime accounts this node uses; a runtime without a login or key is no refusal, the tested agent's first message says what is missing.",
   "The answer has the instance's ID and address; credentialFile, a file with the credential of the instance's API, sent as `Authorization: Bearer <content>`; nodeJsProgram, which runs a JavaScript file with nothing to install; memoryFolder, the run records of the tests, where a script waits for an answer, finds the members of a team and reads a run; the agents and teams the packages brought, with the IDs that start a run (loadIssue when a file of theirs is broken); and keysNotCopied when a key or custom provider could not be put into the instance, to tell the user when the tested agent needs it.",
-  "At most 6 instances can run on a node. Stop it with stop_evaluation_instance when the test is done; it is also removed when your conversation is stopped, archived or deleted, or the app closes.",
+  "At most 6 instances can run on a node, for all conversations together, so start only those you use now. When the node is full, wait and try again.",
+  "Stop an instance with stop_evaluation_instance when its test is done; it is also removed when your conversation is stopped, archived or deleted, or the app closes.",
   EVERYTHING_IS_DELETED,
 ].join(" ");
 

@@ -1,5 +1,7 @@
 import { randomBytes } from "node:crypto";
-import type { RootExecutionIdentity } from "../agent-collaboration/execution/domain/root-execution-identity.js";
+import {
+  sameRootExecutionIdentity, type RootExecutionIdentity,
+} from "../agent-collaboration/execution/domain/root-execution-identity.js";
 import {
   EVALUATION_INSTANCE_LIMITS, EvaluationInstanceRefusal,
   type EvaluationInstanceLimits, type StartedEvaluationInstance,
@@ -89,10 +91,7 @@ export class EvaluationInstances {
     const packages = checkedPackages(agentPackages);
     const nodeId = await this.dependencies.nodeId();
     // Checked and registered in one step, so calls at the same time can't pass the limit.
-    if (this.instances.size >= this.limits.atOnce) {
-      throw new EvaluationInstanceRefusal("EVALUATION_INSTANCE_LIMIT_REACHED",
-        `This node already has ${this.limits.atOnce} evaluation instances. Stop one first.`);
-    }
+    if (this.instances.size >= this.limits.atOnce) throw this.full(root);
     const instance: Instance = {
       id: `ei_${randomBytes(5).toString("hex")}`, runId, root, state: "starting", readyAt: 0, endedSweeps: 0,
     };
@@ -119,6 +118,19 @@ export class EvaluationInstances {
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  /**
+   * The refusal of a full node says what to do, and how many are the caller's conversation's: one that has none must
+   * learn that waiting is the way, not that its test can't run.
+   */
+  private full(root: RootExecutionIdentity): EvaluationInstanceRefusal {
+    const own = [...this.instances.values()].filter((each) => sameRootExecutionIdentity(each.root, root)).length;
+    return new EvaluationInstanceRefusal("EVALUATION_INSTANCE_LIMIT_REACHED",
+      `This node already has ${this.limits.atOnce} evaluation instances, ${own} of them from this conversation. `
+      + "Stop one of those when its test is done. If you have none to stop, wait: the others go when their tests are done. "
+      + "Try again every few minutes, for up to an hour, and tell the user that you are waiting. "
+      + "A full node is no reason to give up the test.");
   }
 
   async stop(runId: string, instanceId: string): Promise<void> {

@@ -42,7 +42,7 @@ Refusals, as `CODE: message`:
 | Code | When |
 | --- | --- |
 | `EVALUATION_INSTANCE_UNAVAILABLE` | The message names the reason: this node takes its models from another node's relay; it runs without the Studio; the calling run has no conversation to stop or delete (an application's agent, or no live root of this node runs it); or the app is closing |
-| `EVALUATION_INSTANCE_LIMIT_REACHED` | The node has 6 instances |
+| `EVALUATION_INSTANCE_LIMIT_REACHED` | The node has 6 instances, for all conversations together. The message says how many of them are the calling conversation's: stop one of those when its test is done, and otherwise wait and try again for up to an hour. There is no queue and no limit per conversation |
 | `EVALUATION_INSTANCE_PACKAGE_INVALID` | A folder is missing, is no agent package, or the instance can't load it |
 | `EVALUATION_INSTANCE_START_FAILED` | The start failed or took over 50 s; with the last lines of the instance's log |
 | `EVALUATION_INSTANCE_NOT_FOUND` | Unknown, another run's, or already removed |
