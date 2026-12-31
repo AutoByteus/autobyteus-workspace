@@ -2,9 +2,9 @@
 
 autobyteus-1049: on Windows the program goes into its own `App` folder, and the person's data stays beside it.
 
-**Result: Fail, for one small clean-up (CR-001).** Two texts that nothing uses anymore are still in the two text files
-this ticket edits. The installer and the app code have no finding: every run I traced through electron-builder's
-templates keeps the data out of the uninstaller's reach. No installer behaviour has been run on Windows yet.
+**Result: Pass.** CR-001 is resolved: the two unused texts are gone. No finding is open. Every run I traced through
+electron-builder's templates keeps the data out of the uninstaller's reach. No installer behaviour has been run on
+Windows yet; that is the next stage's work.
 
 ## Review Round Meta
 
@@ -15,12 +15,13 @@ templates keeps the data out of the uninstaller's reach. No installer behaviour 
 - Design Spec: `design-spec.md` (SR-004)
 - Supplemental Task Artifacts: `evidence/control/` (reproduction), `follow-ups.md`
 - Design Review Report: `design-review-report.md` (ARCH-REV-002, pass)
-- Implementation Handoff and Revision Record: `implementation-handoff.md`, `implementation-revision-record.md` (IR-001)
+- Implementation Handoff and Revision Record: `implementation-handoff.md`, `implementation-revision-record.md` (IR-001, IR-002)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1. Prior round: none
-- Review Scope: `Full Review`
-- Trigger: `implementation_engineer`, IR-001, branch head `4a551eac19`
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2. Prior round reviewed: 1 (CRR-001, `Fail`)
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence: outside `tickets/`, `4a551eac19..4bd03cd39e` is one commit, `1abceaca61`: four lines deleted in the two files CR-001 names, nothing added
+- Trigger: `implementation_engineer`, IR-002, branch head `4bd03cd39e`
 - Failure-origin and delivery fields: `N/A`
 
 ## Routing Classification Review
@@ -31,14 +32,15 @@ templates keeps the data out of the uninstaller's reach. No installer behaviour 
 
 ## Review Scope
 
-- Reviewed: the whole diff `origin/personal...4a551eac19` outside `tickets/` (21 files), the ticket's documents, the evidence, and the installed electron-builder 25.1.8 templates the hooks depend on (`installer.nsi`, `installSection.nsh`, `multiUser.nsh`, `multiUserUi.nsh`, `assistedInstaller.nsh`, `uninstaller.nsh`, `common.nsh`, and those in `include/`), plus electron-updater's `NsisUpdater`
-- Base: 0 commits behind `origin/personal` (fetched)
+- Round 2 reviewed: the four deleted lines, IR-002, the corrected handoff, and the rerun checks IMP-02, IMP-04 and IMP-07 on `1abceaca61`. The rest of this report is carried from round 1; none of its code changed
+- Round 1 reviewed: the whole diff `origin/personal...4a551eac19` outside `tickets/` (21 files), the ticket's documents, the evidence, and the installed electron-builder 25.1.8 templates the hooks depend on (`installer.nsi`, `installSection.nsh`, `multiUser.nsh`, `multiUserUi.nsh`, `assistedInstaller.nsh`, `uninstaller.nsh`, `common.nsh`, and those in `include/`), plus electron-updater's `NsisUpdater`
+- Base: 0 commits behind `origin/personal` (fetched again in round 2)
 - Excluded: running anything on Windows (needs a pushed branch and a runner; the user's PC is off limits)
-- Recorded checks IMP-01 to IMP-06 were read, not repeated; the code they exercise hasn't changed since
+- Recorded checks IMP-01 to IMP-07 were read, not repeated; the code they exercise hasn't changed since they ran
 - Own checks:
   - a model of the folder rules of installer and app over 2222 chosen folders, 0 bad: a second run never nests, the app's data folder is always the installer's install folder, and data is never inside the program folder. It is a model in Python, not a run of the installer
   - the old program's file names against the Electron 38.8.2 win32 package and the folder listing of 1.5.21 on the runner: all named
-  - a search for unused texts, exports and members in the touched files: CR-001
+  - a search for unused texts, exports and members in the touched files: CR-001 in round 1; in round 2 the two keys are found nowhere in the web source
   - secret gate and a private-data scan of the ticket: clean
 
 ## Use Cases And Behavior Basis
@@ -81,7 +83,7 @@ templates keeps the data out of the uninstaller's reach. No installer behaviour 
 
 | Candidate ID | Observation | Scenario | Reality Check | Path / Consequence | Evidence | Disposition | Scope | Reason / Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-1 | Two texts in the edited text files are unused | S-5 | Structural; no journey needed | The next reader takes them for live | See CR-001 | `Promote` | `This ticket` | CR-001 |
+| C-1 | Two texts in the edited text files are unused | S-5 | Structural; no journey needed | The next reader takes them for live | See CR-001 | `Promote` | `This ticket` | CR-001, resolved in IR-002 |
 | C-2 | An older release put into the folder that now holds the data, then a newer one by hand: that old uninstaller deletes the data when the folder isn't `X:\AutoByteus` | S-2 | First setup with this version, uninstall with Keep, install a release from before this ticket into the same folder (that app then refuses the data's place), then a new one by hand. Going back to an older release isn't a supported way | Data loss | `installer.nsh:55-68` tests only `X:\AutoByteus`, as approved | `Reject` | - | No supported journey. Named under Residual Risks |
 | C-3 | In the elevated all-users run nothing closes a running app: the template skips its check there, and the old uninstaller, which closed it, no longer runs | S-1 | The app stops its server first, starts the installer and quits at once. Windows' permission question and the unpacking come after | At worst an old file stays | `appUpdateInstallAttempt.ts:44-49`; `installSection.nsh` | `Reject` | - | The app is gone by then; a file that stays is accepted |
 | C-4 | "Nothing was changed" is untrue when HKLM's entry was removed and HKCU's can't be | S-1 | Needs both copies, and a registry value of one's own that can't be deleted | A wrong sentence; the data is safe | `installer.nsh:140,160-165` | `Reject` | - | No one gets there |
@@ -137,8 +139,8 @@ templates keeps the data out of the uninstaller's reach. No installer behaviour 
 | `electron/windows/windowsSetup.ts` | 204 | 208 | `Pass` | 22 | `Pass` | None | None |
 | `electron/windows/windowsSharedFolders.ts` | 145 | 151 | `Pass` | 21 | `Pass` | None | None |
 | `electron/windows/wslHost.ts` | 85 | 83 | `Pass` | 12 | `Pass` | None | None |
-| `localization/messages/en/windowsSetup.ts` | 117 | 116 | `Pass` | 5 | `Pass` | `Local Fix` | CR-001 |
-| `localization/messages/zh-CN/windowsSetup.ts` | 116 | 115 | `Pass` | 5 | `Pass` | `Local Fix` | CR-001 |
+| `localization/messages/en/windowsSetup.ts` | 117 | 114 | `Pass` | 7 | `Pass` | None | None |
+| `localization/messages/zh-CN/windowsSetup.ts` | 116 | 113 | `Pass` | 7 | `Pass` | None | None |
 | `shared/windows.ts` | 48 | 49 | `Pass` | 3 | `Pass` | None | None |
 
 ## Legacy / Backward-Compatibility Verdict
@@ -147,13 +149,11 @@ templates keeps the data out of the uninstaller's reach. No installer behaviour 
 | --- | --- | --- |
 | No backward-compatibility mechanisms | `Pass` | The entry section and the deletion of old files are the approved one-time path for copies of 1.5.22 and earlier (REQ-004) |
 | No old behavior kept | `Pass` | None found |
-| Dead code removed in the touched files | `Fail` | CR-001 |
+| Dead code removed in the touched files | `Pass` | CR-001 resolved; every key of both text files has a reader (IMP-07) |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
-| Item / Path | Type | Evidence | Why | Required Action |
-| --- | --- | --- | --- | --- |
-| `settings.agentRuntimes.signIn.waitingYourAutoByteus` and `settings.agentRuntimes.signIn.openScreen` in `autobyteus-web/localization/messages/en/windowsSetup.ts` and `zh-CN/windowsSetup.ts` | `DeadCode` | CR-001 | Principle 17 | Delete the four lines |
+None. The two texts of CR-001 are removed (`1abceaca61`).
 
 ## Docs-Impact Verdict
 
@@ -176,20 +176,15 @@ templates keeps the data out of the uninstaller's reach. No installer behaviour 
 | 7 | `Separation Of Concerns And File Placement` | 10 | - |
 | 8 | `Naming Quality And Local Readability` | 10 | - |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | - |
-| 10 | `Cleanup Completeness` | 8 | CR-001 |
+| 10 | `Cleanup Completeness` | 10 | - |
 | 11 | `Tests And API/E2E Readiness` | 10 | - |
 
-Overall: 9.8.
+Overall: 10.0. Category 10 is scored again after CR-001 was resolved; the others are carried from CRR-001.
 
 ## Findings
 
-### CR-001 — Two unused texts stay in the text files this ticket edits
-
-- Severity and category: `Medium`, category 10 (dead code left in the touched files)
-- Protects: design principle 17; the design's removal plan ("Dead code in the touched files"); the handoff's "Dead code in the touched files and modules removed: `Yes`". Candidate C-1, `This ticket`
-- Problem: `settings.agentRuntimes.signIn.waitingYourAutoByteus` and `settings.agentRuntimes.signIn.openScreen` are defined in `autobyteus-web/localization/messages/en/windowsSetup.ts:92-93` and `zh-CN/windowsSetup.ts:91-92`. Nothing reads them: `git grep` finds only these four lines, no code builds a key under `settings.agentRuntimes.signIn.`, and commit `e1411a36ce` (2026-12-21) removed the lines that used them. They were dead before this ticket, but the ticket removes `waitsForSpace` from the same files for the same reason
-- Required action: delete the four lines, run the message catalog tests and the localization guards, and correct the handoff's line. Nothing else needs a change
-- Classification and owner: `Local Fix`, implementation
+None open. CR-001 (`Medium`, category 10: two unused sign-in texts in the edited text files) is resolved; see `CRR-002`
+in `code-review-revision-record.md`.
 
 ## Follow-ups
 
@@ -197,11 +192,11 @@ Overall: 9.8.
 
 ## Classification
 
-- `Local Fix`, owned by implementation
+- `Pass`; no failure classification
 
 ## Recommended Recipient
 
-- `/implementation_engineer`
+- `/api_e2e_engineer`; `/implementation_engineer` is informed
 
 ## Residual Risks
 
@@ -211,11 +206,11 @@ Overall: 9.8.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.8; category 10: 8 (CR-001)
+- Score: overall 10.0; no category below 10
 - Failure Origin: `N/A`
-- Recommended Recipient: `/implementation_engineer`
-- Notes: the fix touches texts only, so the next round is a delta review of those files
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: the score is for the source as read. What the installer does on Windows is unproven until API/E2E runs it
