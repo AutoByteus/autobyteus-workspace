@@ -4,7 +4,7 @@ Large / High · independent review · DR-001. Approved SR-031, evidence/notes th
 
 Agents now need request_user_action selected on their definition or Team. They can ask for website and file reviews and recommend answers. Closed requests open like other tool calls, answers no longer repeat the questions, and phone Back restores the chat. The three live model samples each asked when needed in 21/21, avoided all 9 controls and linked the running page in 3/3 additional trials. No spoken TalkBack or physical iOS claim. No migration. Prior open review_files is skipped with warning.
 
-Beta authorized; stable is a separate Task. Send FU-004 promptly after the beta, plus FU-001, 003 and 005; FU-002 was absorbed here. Earlier evidence paths refer to their original execution locations; the archived evidence/ holds the files.
+Released [v1.5.23-beta.1](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.23-beta.1) from 0b988123e1, including Windows data protection. All four workflows passed; 30 assets and the published notes verified. No stable release; that is a separate Task. Send FU-004 promptly after the beta, plus FU-001, 003 and 005; FU-002 was absorbed here. Earlier evidence paths refer to their original execution locations; the archived evidence/ holds the files.
 
 ## Pre-publication revision map
 
