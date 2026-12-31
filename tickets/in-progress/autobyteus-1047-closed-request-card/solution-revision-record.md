@@ -61,3 +61,9 @@
 - Trigger: the user: "the agent is just like a person. The agent doesn't know our product ... why our product terms are inside the description"; he also confirmed SR-007
 - Changed: REQ-010, DEC-011, `tool-text.md` (description, arguments and results rewritten); added FU-003 for other tools
 - Status: requirements `Draft`; route unchanged
+
+## SR-009 (2026-12-31): the text opens with when to call the tool, and when not
+
+- Trigger: the user's wording: "Only call this tool when the business requires the user to step in ... In any other cases, there is no need to use this tool."
+- Changed: the opening of `tool-text.md`; AC-009 measures both sides, needed and not needed
+- Status: requirements `Draft`; route unchanged
