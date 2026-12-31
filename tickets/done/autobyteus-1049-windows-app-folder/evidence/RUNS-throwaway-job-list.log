@@ -1,0 +1,73 @@
+Case: all runner cases
+Command: gh run list --branch e2e/1049-app-folder; gh run view <id> --json headSha,conclusion,jobs (saved before the runs were deleted)
+Commit under test: 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd
+Environment: GitHub Actions, throwaway branch
+Date: 2026-12-31 08:22 UTC
+
+run 52921088351 harness=a7d3909 status=completed conclusion=failure
+  plan | success | 2026-12-31T07:08:40Z -> 2026-12-31T07:08:44Z
+  PRB-01 | success | 2026-12-31T07:08:46Z -> 2026-12-31T07:10:42Z
+  WIN-01 | success | 2026-12-31T07:08:46Z -> 2026-12-31T07:11:35Z
+  TST-01 app tests on Windows | failure | 2026-12-31T07:08:46Z -> 2026-12-31T07:12:59Z
+run 52921724129 harness=0ac6102 status=completed conclusion=failure
+  plan | success | 2026-12-31T07:13:36Z -> 2026-12-31T07:13:40Z
+  PRB-02 | success | 2026-12-31T07:13:42Z -> 2026-12-31T07:14:45Z
+  WIN-03-C | failure | 2026-12-31T07:13:42Z -> 2026-12-31T07:16:44Z
+  WIN-03-D | success | 2026-12-31T07:13:42Z -> 2026-12-31T07:16:54Z
+  WIN-07 | failure | 2026-12-31T07:13:42Z -> 2026-12-31T07:16:47Z
+  WIN-08 | success | 2026-12-31T07:13:42Z -> 2026-12-31T07:19:49Z
+  WIN-12 | failure | 2026-12-31T07:13:43Z -> 2026-12-31T07:16:28Z
+  WIN-03-stopped | success | 2026-12-31T07:13:42Z -> 2026-12-31T07:17:13Z
+  WIN-11 | failure | 2026-12-31T07:13:42Z -> 2026-12-31T07:17:32Z
+  WIN-14 | failure | 2026-12-31T07:13:42Z -> 2026-12-31T07:17:51Z
+  WIN-04 | failure | 2026-12-31T07:13:43Z -> 2026-12-31T07:16:03Z
+  WIN-13-user | success | 2026-12-31T07:13:42Z -> 2026-12-31T07:16:49Z
+  WIN-03-running | success | 2026-12-31T07:13:42Z -> 2026-12-31T07:17:27Z
+run 52922558184 harness=37d5fa9 status=completed conclusion=failure
+  plan | success | 2026-12-31T07:20:04Z -> 2026-12-31T07:20:08Z
+  TST-01 app tests on Windows | failure | 2026-12-31T07:20:10Z -> 2026-12-31T07:24:12Z
+  WIN-16-new | failure | 2026-12-31T07:20:10Z -> 2026-12-31T07:31:27Z
+  WIN-05-chinese | success | 2026-12-31T07:20:10Z -> 2026-12-31T07:27:21Z
+  WIN-05-droot | success | 2026-12-31T07:20:10Z -> 2026-12-31T07:26:23Z
+  WIN-14 | success | 2026-12-31T07:20:12Z -> 2026-12-31T07:23:37Z
+  WIN-05-proposed | success | 2026-12-31T07:20:09Z -> 2026-12-31T07:26:33Z
+  WIN-16-released | failure | 2026-12-31T07:20:10Z -> 2026-12-31T07:30:48Z
+  WIN-12 | success | 2026-12-31T07:20:09Z -> 2026-12-31T07:22:47Z
+  WIN-11 | failure | 2026-12-31T07:20:09Z -> 2026-12-31T07:23:56Z
+  WIN-07 | success | 2026-12-31T07:20:09Z -> 2026-12-31T07:23:40Z
+  WIN-03-C | success | 2026-12-31T07:20:09Z -> 2026-12-31T07:23:36Z
+  WIN-02-D | failure | 2026-12-31T07:20:09Z -> 2026-12-31T07:46:53Z
+  WIN-05-progfiles | success | 2026-12-31T07:20:10Z -> 2026-12-31T07:27:59Z
+  WIN-02-C | success | 2026-12-31T07:20:09Z -> 2026-12-31T07:51:48Z
+  PRB-03 | success | 2026-12-31T07:20:10Z -> 2026-12-31T07:21:00Z
+  WIN-04 | success | 2026-12-31T07:20:09Z -> 2026-12-31T07:22:51Z
+run 52924166230 harness=56fd637 status=completed conclusion=failure
+  plan | success | 2026-12-31T07:32:39Z -> 2026-12-31T07:32:44Z
+  TST-02 the failing app test on the base commit | success | 2026-12-31T07:32:45Z -> 2026-12-31T07:36:45Z
+  WIN-09-granted | success | 2026-12-31T07:32:45Z -> 2026-12-31T07:36:01Z
+  WIN-10-both | success | 2026-12-31T07:32:46Z -> 2026-12-31T07:36:04Z
+  WIN-10-byhand | success | 2026-12-31T07:32:45Z -> 2026-12-31T07:35:21Z
+  WIN-09-refused | failure | 2026-12-31T07:32:46Z -> 2026-12-31T07:35:25Z
+  WIN-10-elsewhere | success | 2026-12-31T07:32:46Z -> 2026-12-31T07:34:08Z
+  WIN-13-machine | success | 2026-12-31T07:32:45Z -> 2026-12-31T07:35:29Z
+  WIN-11 | success | 2026-12-31T07:32:46Z -> 2026-12-31T07:37:59Z
+run 52924960762 harness=ec1a67f status=completed conclusion=failure
+  plan | success | 2026-12-31T07:38:45Z -> 2026-12-31T07:38:50Z
+  WIN-09-refused | failure | 2026-12-31T07:38:52Z -> 2026-12-31T07:42:15Z
+run 52925293768 harness=dcca8fc status=completed conclusion=success
+  plan | success | 2026-12-31T07:41:24Z -> 2026-12-31T07:41:29Z
+  WIN-05-chinese | success | 2026-12-31T07:41:31Z -> 2026-12-31T07:48:24Z
+  WIN-05-progfiles | success | 2026-12-31T07:41:31Z -> 2026-12-31T07:48:31Z
+run 52925511178 harness=d5567b9 status=completed conclusion=failure
+  plan | success | 2026-12-31T07:43:05Z -> 2026-12-31T07:43:09Z
+  WIN-09-refused | failure | 2026-12-31T07:43:11Z -> 2026-12-31T07:46:26Z
+run 52926396413 harness=851d919 status=completed conclusion=success
+  plan | success | 2026-12-31T07:50:13Z -> 2026-12-31T07:50:20Z
+  WIN-02-D | success | 2026-12-31T07:50:22Z -> 2026-12-31T08:08:16Z
+  WIN-09-refused | success | 2026-12-31T07:50:21Z -> 2026-12-31T07:53:36Z
+run 52927185868 harness=fcdc240 status=completed conclusion=cancelled
+  plan | success | 2026-12-31T07:56:20Z -> 2026-12-31T07:56:24Z
+  WIN-09-asked | cancelled | 2026-12-31T07:56:27Z -> 2026-12-31T08:19:17Z
+run 52929570999 harness=297b269 status=completed conclusion=success
+  plan | success | 2026-12-31T08:14:28Z -> 2026-12-31T08:14:32Z
+  WIN-09-asked | success | 2026-12-31T08:14:34Z -> 2026-12-31T08:19:34Z

@@ -265,7 +265,8 @@ const options: Configuration = {
     artifactName: `${artifactBaseName}_windows-\${version}.\${ext}`
   },
   nsis: {
-    // The installer's hooks: silent updates (840), the current user only, the folder check, the all-users refusal (843).
+    // The installer's hooks: silent updates (840), the current user only, the folder check, the all-users refusal (843),
+    // and the program in its own App folder, apart from the data (1049).
     include: 'build/windows/installer.nsh',
     oneClick: false,                    // Allow user to customize installation
     allowToChangeInstallationDirectory: true, // Allow user to change installation directory

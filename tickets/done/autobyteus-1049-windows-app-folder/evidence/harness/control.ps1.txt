@@ -1,0 +1,18 @@
+# WIN-01, the control: released 1.5.21 updated to released 1.5.22 over data in the same folder, disk released.
+# The checks of this harness must see the data go.
+function Invoke-Case($variant) {
+  $folder = 'D:\AutoByteus'
+  $code = Invoke-Setup (Get-Released '1.5.21') "/S /D=$folder"
+  Check 'old 1.5.21 installed into the data folder' ($code -eq 0 -and (Test-Path "$folder\AutoByteus.exe")) "exit $code"
+  New-Data $folder
+  Wait-Released $folder
+  $before = Get-Fingerprint $folder
+  Show-State 'before the update' @($folder)
+  $code = Invoke-Setup (Get-Released '1.5.22') '--updated /S'
+  Show-State 'after the update to released 1.5.22' @($folder)
+  Wait-Released $folder
+  $after = Get-Fingerprint $folder
+  Check 'control: the released update deletes the Linux disk' ($before.disk -and -not $after.disk) "$($before.disk) -> $($after.disk)"
+  Check 'control: the released update deletes the file in downloads' ($before.download -and -not $after.download)
+  Log "marker inside the Linux afterwards: $(Get-Marker)"
+}

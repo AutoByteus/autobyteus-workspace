@@ -21,7 +21,10 @@ vi.mock('~/stores/windowsSharedFoldersStore', () => ({
 
 const state = (): WindowsSetupState => ({
   step: 'wsl', status: 'needsUser', drive: 'D', freshlySetUp: false, failure: null,
-  drives: [{ letter: 'D', fits: true, freeBytes: 44e9 }, { letter: 'C', fits: false, freeBytes: 11e9, reason: 'C_WOULD_KEEP_LESS_THAN_10_GB' }],
+  drives: [
+    { letter: 'D', folder: 'D:\\Apps\\AutoByteus', fits: true, freeBytes: 44e9 },
+    { letter: 'C', folder: 'C:\\AutoByteus', fits: false, freeBytes: 11e9, reason: 'C_WOULD_KEEP_LESS_THAN_10_GB' },
+  ],
   steps: { wsl: 'running', download: 'waiting', setUp: 'waiting', start: 'waiting' },
   progress: { doneBytes: 0, totalBytes: 2e9 },
 })
@@ -55,6 +58,26 @@ it('pauses while choosing; one action when the drive panel closes', async () => 
   await view.get('[data-testid="windows-drive-done"]').trigger('click')
   await vi.advanceTimersByTimeAsync(1500)
   expect(act).toHaveBeenCalledExactlyOnceWith('turnOnWsl')
+})
+
+it('names the folder the data goes to, for the chosen drive and for each drive, in both languages (AC-013)', async () => {
+  const { setPreference } = useLocalization()
+  view = mount(WindowsFirstStartView, { props: { state: state() } })
+  const line = () => view.get('[data-testid="windows-drive-line"] span').text()
+  expect(line()).toBe('Needs about 10 GB of free space. Goes to D:\\Apps\\AutoByteus.')
+  await view.get('[data-testid="windows-drive-change"]').trigger('click')
+  expect(view.get('[data-testid="windows-drive-D"]').text()).toContain('D:\\Apps\\AutoByteus')
+  expect(view.get('[data-testid="windows-drive-C"]').text()).toContain('C:\\AutoByteus')
+  await view.get('[data-testid="windows-drive-done"]').trigger('click')
+  const locked: WindowsSetupState = { ...state(), step: 'download', status: 'running' }
+  await view.setProps({ state: locked })
+  expect(line()).toBe('Setting up in D:\\Apps\\AutoByteus (about 10 GB).')
+  await setPreference('zh-CN')
+  try {
+    expect(line()).toBe('正在设置到 D:\\Apps\\AutoByteus（约 10 GB）。')
+    await view.setProps({ state: state() })
+    expect(line()).toBe('需要约 10 GB 可用空间，将放在 D:\\Apps\\AutoByteus。')
+  } finally { await setPreference('en') }
 })
 
 it.each(['NOT_X64', 'WINDOWS_TOO_OLD', 'VIRTUALIZATION_OFF'] as const)('shows %s instead of starting any step', code => {
@@ -91,7 +114,7 @@ it('waits for Check again when neither drive fits (AC-B4)', async () => {
   view = mount(WindowsFirstStartView, { props: { state: {
     ...state(), step: 'check', drive: null, status: 'needsUser', failure: { code: 'NO_DRIVE_FITS', detail: '' },
     steps: { wsl: 'waiting', download: 'waiting', setUp: 'waiting', start: 'waiting' },
-    drives: [{ letter: 'C', freeBytes: 11e9, fits: false }, { letter: 'D', freeBytes: 1e9, fits: false }],
+    drives: [{ letter: 'C', folder: 'C:\\AutoByteus', freeBytes: 11e9, fits: false }, { letter: 'D', folder: 'D:\\AutoByteus', freeBytes: 1e9, fits: false }],
   } } })
   const alert = view.get('[data-testid="windows-no-space"]')
   expect(alert.text()).toContain('Not enough free space')

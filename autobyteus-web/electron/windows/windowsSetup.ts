@@ -22,12 +22,13 @@ const initial = (): WindowsSetupState => ({
   progress: { doneBytes: 0, totalBytes: 0 },
 })
 
-// `missingBytes`: what of the archive this drive doesn't hold yet. What it holds needs no more space.
-export function setupDrives(disks: (Disk & { missingBytes: number })[], description: ArchiveDescription): WindowsDrive[] {
-  return disks.map(({ letter, freeBytes, missingBytes }): WindowsDrive => {
+// `folder`: where the data would go on this drive. `missingBytes`: what of the archive the drive doesn't hold yet;
+// what it holds needs no more space.
+export function setupDrives(disks: (Disk & { folder: string; missingBytes: number })[], description: ArchiveDescription): WindowsDrive[] {
+  return disks.map(({ letter, folder, freeBytes, missingBytes }): WindowsDrive => {
     const left = freeBytes - diskSpace(description) - missingBytes
     const reason = left < 0 ? 'NOT_ENOUGH_SPACE' : letter === 'C' && left < 10 * GB ? 'C_WOULD_KEEP_LESS_THAN_10_GB' : undefined
-    return { letter, freeBytes, fits: !reason, ...(reason && { reason }) }
+    return { letter, folder, freeBytes, fits: !reason, ...(reason && { reason }) }
   }).sort((a, b) => Number(a.letter === 'C') - Number(b.letter === 'C') || b.freeBytes - a.freeBytes)
 }
 
@@ -90,8 +91,10 @@ export class WindowsSetup {
   // The drives setup may use, each with what of the archive it still misses.
   private async candidates(disks: Disk[], description: ArchiveDescription) {
     const only = this.host.target.drive
-    return Promise.all(disks.filter(d => !only || d.letter === only).map(async d => (
-      { ...d, missingBytes: await this.archive.missingBytes(this.downloads(d.letter), description) })))
+    return Promise.all(disks.filter(d => !only || d.letter === only).map(async d => ({
+      ...d, folder: this.host.target.directory(d.letter),
+      missingBytes: await this.archive.missingBytes(this.downloads(d.letter), description),
+    })))
   }
 
   private query(read: () => string): string {
@@ -130,14 +133,15 @@ export class WindowsSetup {
     this.send({ status: 'needsUser', steps: { ...this.state.steps, wsl: on ? 'done' : 'running' } })
   }
 
-  // The drive already chosen if it fits; else the one that holds most of an unfinished download;
-  // else the first that fits.
+  // The drive already chosen; else the one that holds most of an unfinished download; else the drive the person
+  // installed onto; else the first that fits. Each only if it fits.
   private preselect(drives: WindowsDrive[], candidates: { letter: string; missingBytes: number }[],
     chosen: string | undefined, total: number) {
     const fitting = drives.filter(d => d.fits)
+    const fit = (letter: string | null | undefined) => fitting.find(d => d.letter === letter)
     const missing = (drive: WindowsDrive) => candidates.find(c => c.letter === drive.letter)!.missingBytes
     const holding = fitting.filter(d => missing(d) < total).sort((a, b) => missing(a) - missing(b))[0]
-    return (fitting.find(d => d.letter === chosen) ?? holding ?? fitting[0])?.letter ?? null
+    return (fit(chosen) ?? holding ?? fit(this.host.target.installDrive) ?? fitting[0])?.letter ?? null
   }
 
   private safeSystemDisk(disks: Disk[], growth: number) {

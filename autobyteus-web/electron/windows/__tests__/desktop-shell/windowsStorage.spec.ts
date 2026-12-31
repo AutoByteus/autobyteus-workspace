@@ -109,7 +109,7 @@ it.each([
   ['D:\\code\\..\\Windows', 'NOT_A_FOLDER'], ['\\\\other\\c$', 'NOT_A_FOLDER'], ['D:\\code ', 'NOT_A_FOLDER'],
   [folder.windowsPath.toLowerCase(), 'ALREADY_SHARED'], ['D:\\Code', 'OVERLAPS_SHARED'],
 ])('refuses %s', (value, code) => {
-  expect(refusal(value, [folder, { ...folder, windowsPath: 'D:\\Code\\one' }], places)).toBe(code)
+  expect(refusal(value, [folder, { ...folder, windowsPath: 'D:\\Code\\one' }], places, 'D:\\AutoByteus')).toBe(code)
 })
 
 it('round trips drive paths and the fixed home share; the picker only returns granted descendants', () => {
@@ -124,12 +124,36 @@ it('round trips drive paths and the fixed home share; the picker only returns gr
     expect(windowsPathOf(path, profile)).toBeNull()
   }
 })
+const data = 'D:\\Apps\\AutoByteus'
 function service() {
   const asRoot = vi.fn().mockResolvedValue('{"lazy":true}')
+  const distribution = vi.fn().mockResolvedValue({ drive: 'D', folder: data, diskBytes: 1 })
   const log = vi.fn(), inspect = vi.fn().mockResolvedValue(null)
-  const folders = new WindowsSharedFolders(dir, places, { asRoot }, log, inspect, vi.fn())
-  return { folders, asRoot, log, inspect }
+  const folders = new WindowsSharedFolders(dir, places, { asRoot, distribution }, log, inspect, vi.fn())
+  return { folders, asRoot, distribution, log, inspect }
 }
+
+it('refuses the folder with the data, everything in it and everything around it (AC-012)', async () => {
+  const { folders } = service()
+  for (const windowsPath of ['D:\\Apps', 'd:\\apps\\autobyteus', data + '\\Linux']) {
+    expect(await folders.pick(windowsPath)).toEqual({ outcome: 'refused', code: 'OURS', windowsPath })
+  }
+  for (const windowsPath of ['D:\\Work', data + ' copy', 'E:\\Apps']) {
+    expect(await folders.pick(windowsPath)).toMatchObject({ outcome: 'picked' })
+  }
+})
+it('grants nothing when it cannot read where the data is; removing and starting do not depend on it', async () => {
+  const { folders, distribution } = service()
+  await folders.pick(folder.windowsPath)
+  await folders.record(folder)
+  await folders.pick('D:\\Work')
+  distribution.mockRejectedValue(new Error('registration unreadable'))
+  await expect(folders.record({ windowsPath: 'D:\\Work', writable: true })).rejects.toThrow('registration unreadable')
+  await expect(folders.pick('D:\\Other')).rejects.toThrow('registration unreadable')
+  expect(await folders.shareArguments()).toEqual([...rootArgs, '--share', 'ro', folder.windowsPath, linuxPath])
+  await folders.record({ windowsPath: folder.windowsPath, remove: true })
+  expect(await folders.list()).toEqual([])
+})
 it('missing and unreadable mean only AutoByteus-Shared; opening never rewrites an unreadable record', async () => {
   const { folders, log } = service()
   const path = join(dir, 'windows-shared-folders.json')

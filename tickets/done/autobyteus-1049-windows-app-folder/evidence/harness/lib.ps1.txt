@@ -1,0 +1,321 @@
+# Shared helpers of the autobyteus-1049 runner checks. Runs on a throwaway GitHub windows-2025 machine only.
+$ErrorActionPreference = 'Continue'
+$ProgressPreference = 'SilentlyContinue'
+$env:WSL_UTF8 = '1'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$Work = Join-Path $env:RUNNER_TEMP 'abt1049'
+$Evidence = Join-Path (Get-Location) 'evidence'
+New-Item -ItemType Directory -Force $Work, $Evidence | Out-Null
+$Guid = 'dc8484ba-e1ad-585d-a994-df4004c55b37'   # electron-builder's key for com.autobyteus.app
+$script:Checks = [System.Collections.ArrayList]@()
+
+function Log([string]$m) {
+  $line = '[{0:HH:mm:ss}] {1}' -f (Get-Date).ToUniversalTime(), $m
+  Write-Host $line
+  Add-Content -LiteralPath (Join-Path $Evidence 'log.txt') -Value $line -Encoding utf8
+}
+function Check([string]$name, $ok, $detail = '') {
+  [void]$script:Checks.Add([ordered]@{ name = $name; passed = [bool]$ok; detail = "$detail" })
+  Log ('{0} {1}{2}' -f $(if ($ok) { 'PASS' } else { 'FAIL' }), $name, $(if ("$detail") { " ($detail)" }))
+}
+function Complete-Case {
+  $failed = @($script:Checks | Where-Object { -not $_.passed }).Count
+  Log "checks: $($script:Checks.Count - $failed) passed, $failed failed"
+  ConvertTo-Json -InputObject @($script:Checks) -Depth 4 | Set-Content -LiteralPath (Join-Path $Evidence 'checks.json') -Encoding utf8
+  if ($failed -or $script:Checks.Count -eq 0) { exit 1 } else { exit 0 }
+}
+
+# ---- installers
+function Get-Released([string]$version) {
+  $dir = Join-Path $Work "release-$version"
+  if (-not (Test-Path $dir)) {
+    gh release download "v$version" --repo $env:GITHUB_REPOSITORY --pattern 'AutoByteus_personal_windows-*.exe' --dir $dir | Out-Null
+    if ($LASTEXITCODE) { throw "download of release $version failed" }
+  }
+  $f = Get-ChildItem $dir -Filter *.exe | Select-Object -First 1
+  Log "released installer $version : $($f.Name) $($f.Length) bytes sha256 $((Get-FileHash $f.FullName).Hash)"
+  $f.FullName
+}
+function Get-NewInstaller {
+  $f = Get-ChildItem (Join-Path (Get-Location) 'installer') -Recurse -Filter 'AutoByteus_personal_windows-*.exe' | Select-Object -First 1
+  if (-not $f) { throw 'the build run artifact has no installer' }
+  Log "new installer (build run $env:BUILD_RUN): $($f.Name) $($f.Length) bytes sha256 $((Get-FileHash $f.FullName).Hash)"
+  $f.FullName
+}
+function Start-Setup([string]$exe, [string]$arguments = '') {
+  Log "run: $(Split-Path $exe -Leaf) $arguments"
+  $info = @{ FilePath = $exe; PassThru = $true }
+  if ($arguments) { $info.ArgumentList = $arguments }
+  $script:LastStart = $info
+  $p = Start-Process @info
+  $null = $p.Handle   # without it ExitCode stays empty
+  $p
+}
+function Stop-Tree([int]$id) { taskkill /F /T /PID $id 2>&1 | Out-Null }
+function Wait-Setup($p, [int]$seconds = 600) {
+  $sw = [Diagnostics.Stopwatch]::StartNew()
+  if (-not $p.WaitForExit($seconds * 1000)) {
+    Log "still running after $seconds s; its windows:"
+    Show-Windows
+    Stop-Tree $p.Id
+    return 'still running'
+  }
+  Log "exit code $($p.ExitCode) after $([int]$sw.Elapsed.TotalSeconds) s"
+  if ($p.ExitCode -lt 0) { Show-Crashes (Get-Date).AddSeconds(-$sw.Elapsed.TotalSeconds - 5) }
+  $p.ExitCode
+}
+function Show-Crashes([datetime]$since) {
+  Start-Sleep 3
+  Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000; StartTime = $since } -ErrorAction SilentlyContinue |
+    ForEach-Object { Log ('  crash record: ' + (($_.Message -split "`n" | Select-String 'Faulting application name|Faulting module name|Exception code|Fault offset') -join ' ; ').Replace("`r", '')) }
+}
+# The installer can crash at its start on a fresh install (System.dll, also released 1.5.22: WIN-16). Run it once more
+# then, and say so.
+$StartCrash = -1073741819
+function Invoke-Setup([string]$exe, [string]$arguments = '', [int]$seconds = 600) {
+  $code = Wait-Setup (Start-Setup $exe $arguments) $seconds
+  if ($code -eq $StartCrash) { Log 'KNOWN START CRASH: running the installer once more'; $code = Wait-Setup (Start-Setup $exe $arguments) $seconds }
+  $code
+}
+
+# What Windows' Apps list runs: the registered command line itself.
+function Split-Command([string]$command) {
+  if ($command -match '^\s*"([^"]+)"\s*(.*)$') { return @($Matches[1], $Matches[2]) }
+  throw "unexpected command line: $command"
+}
+function Get-UninstallerProcesses {
+  @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(Au_|Un_[A-Z])$' -or $_.ProcessName -like 'Uninstall AutoByteus' })
+}
+function Start-Registered([string]$command) {
+  $exe, $arguments = Split-Command $command
+  Log "run the registered command: $command"
+  if (-not (Test-Path -LiteralPath $exe)) { throw "the registered uninstaller does not exist: $exe" }
+  Start-Setup $exe $arguments
+}
+function Wait-Uninstaller([int]$seconds = 300) {
+  $sw = [Diagnostics.Stopwatch]::StartNew(); $quiet = 0
+  while ($sw.Elapsed.TotalSeconds -lt $seconds) {
+    if ((Get-UninstallerProcesses).Count -eq 0) { $quiet++ } else { $quiet = 0 }
+    if ($quiet -ge 5) { Log "uninstaller ended after $([int]$sw.Elapsed.TotalSeconds) s"; return $true }
+    Start-Sleep 1
+  }
+  Log "uninstaller still running after $seconds s"; Show-Windows
+  return $false
+}
+
+# ---- what Windows knows about the installed app
+function Get-Entry([string]$hive) {
+  $u = Get-ItemProperty "${hive}:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$Guid" -ErrorAction SilentlyContinue
+  $i = Get-ItemProperty "${hive}:\Software\$Guid" -ErrorAction SilentlyContinue
+  [pscustomobject]@{
+    listed = [bool]$u
+    DisplayName = $u.DisplayName; DisplayVersion = $u.DisplayVersion
+    UninstallString = $u.UninstallString; QuietUninstallString = $u.QuietUninstallString
+    InstallLocation = $i.InstallLocation; KeepShortcuts = $i.KeepShortcuts
+  }
+}
+function Get-Links {
+  $places = @{
+    'user start menu' = [Environment]::GetFolderPath('Programs'); 'user desktop' = [Environment]::GetFolderPath('Desktop')
+    'all-users start menu' = [Environment]::GetFolderPath('CommonPrograms'); 'all-users desktop' = [Environment]::GetFolderPath('CommonDesktopDirectory')
+  }
+  foreach ($name in ($places.Keys | Sort-Object)) {
+    $link = Join-Path $places[$name] 'AutoByteus.lnk'
+    if (Test-Path -LiteralPath $link) { [pscustomobject]@{ place = $name; target = [Abt.Link]::Target($link) } }
+  }
+}
+function Get-Names([string]$dir) {
+  if (-not (Test-Path -LiteralPath $dir)) { return '<absent>' }
+  $names = @(Get-ChildItem -LiteralPath $dir -Force | ForEach-Object { if ($_.PSIsContainer) { "$($_.Name)\" } else { $_.Name } })
+  if ($names.Count -eq 0) { '<empty>' } else { $names -join ', ' }
+}
+function Show-State([string]$label, [string[]]$folders) {
+  Log "--- state: $label"
+  foreach ($h in 'HKCU', 'HKLM') {
+    $e = Get-Entry $h
+    if ($e.listed -or $e.InstallLocation) { Log "  $h $($e | ConvertTo-Json -Compress)" } else { Log "  $h : no entry" }
+  }
+  foreach ($l in @(Get-Links)) { Log "  shortcut, $($l.place) -> $($l.target)" }
+  foreach ($f in $folders) { Log "  $f : $(Get-Names $f)" }
+}
+
+# Every part of a normal per-user or all-users install of the new layout.
+function Assert-NewLayout([string]$label, [string]$folder, [string]$hive = 'HKCU', [switch]$OldFilesMayStay) {
+  $app = Join-Path $folder 'App'
+  Check "$label : the program is in $app" (Test-Path -LiteralPath (Join-Path $app 'AutoByteus.exe'))
+  Check "$label : no App inside App" (-not (Test-Path -LiteralPath (Join-Path $app 'App')))
+  if (-not $OldFilesMayStay) { Check "$label : $folder itself holds no program" (-not (Test-Path -LiteralPath (Join-Path $folder 'AutoByteus.exe')) -and -not (Test-Path -LiteralPath (Join-Path $folder 'resources'))) (Get-Names $folder) }
+  $e = Get-Entry $hive
+  Check "$label : InstallLocation is $app" ($e.InstallLocation -eq $app) $e.InstallLocation
+  Check "$label : UninstallString and QuietUninstallString name the uninstaller in App" (
+    $e.UninstallString -like "`"$app\Uninstall AutoByteus.exe`"*" -and $e.QuietUninstallString -like "`"$app\Uninstall AutoByteus.exe`"*/S*") "$($e.UninstallString) ; $($e.QuietUninstallString)"
+  $links = @(Get-Links)
+  $want = Join-Path $app 'AutoByteus.exe'
+  Check "$label : Start menu and desktop shortcuts open App\AutoByteus.exe" ($links.Count -ge 2 -and -not ($links | Where-Object { $_.target -ne $want })) (($links | ForEach-Object { "$($_.place) -> $($_.target)" }) -join '; ')
+}
+
+# ---- data as the criteria define it: a real WSL 2 distribution named AutoByteus with a marker, plus a file in downloads
+function Get-Alpine {
+  $f = Join-Path $Work 'alpine.tar.gz'
+  if (-not (Test-Path $f)) {
+    curl.exe -fsSL -o $f https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/x86_64/alpine-minirootfs-3.22.0-x86_64.tar.gz
+    if ($LASTEXITCODE) { throw 'no small Linux' }
+  }
+  $f
+}
+function New-Data([string]$folder) {
+  New-Item -ItemType Directory -Force (Join-Path $folder 'Linux'), (Join-Path $folder 'downloads') | Out-Null
+  Set-Content -LiteralPath (Join-Path $folder 'downloads\abt1049-download.bin') -Value 'half a download'
+  $out = wsl.exe --import AutoByteus (Join-Path $folder 'Linux') (Get-Alpine) --version 2 2>&1
+  Log "wsl --import into $folder\Linux : exit $LASTEXITCODE $out"
+  if ($LASTEXITCODE) { throw 'wsl import failed' }
+  wsl.exe -d AutoByteus -- sh -c 'echo abt1049-marker > /root/marker; sync'
+  if ((Get-Marker) -ne 'abt1049-marker') { throw 'the marker did not arrive' }
+  wsl.exe --terminate AutoByteus | Out-Null
+}
+function Get-Marker { ((wsl.exe -d AutoByteus -u root -- cat /root/marker 2>&1) -join ' ').Trim() }
+function Get-Distro {
+  Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss' -ErrorAction SilentlyContinue |
+    ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object DistributionName -eq 'AutoByteus' | Select-Object -First 1
+}
+function Get-DistroFolder { $d = Get-Distro; if ($d) { $d.BasePath -replace '^\\\\\?\\', '' } }
+function Get-Disk([string]$folder) { Join-Path $folder 'Linux\ext4.vhdx' }
+function Test-Held([string]$file) {
+  try { $s = [IO.File]::Open($file, 'Open', 'ReadWrite', 'None'); $s.Close(); $false } catch { $true }
+}
+# Windows keeps the disk open for a while after the Linux stops (about 83 to 93 s); a check before that shows nothing.
+function Wait-Released([string]$folder) {
+  $disk = Get-Disk $folder
+  if (-not (Test-Path -LiteralPath $disk)) { Log "no disk at $disk"; return }
+  $sw = [Diagnostics.Stopwatch]::StartNew()
+  while ((Test-Held $disk) -and $sw.Elapsed.TotalSeconds -lt 360) { Start-Sleep 2 }
+  Log "disk: waited $([int]$sw.Elapsed.TotalSeconds) s for Windows to release it; still held: $(Test-Held $disk)"
+}
+function Get-Fingerprint([string]$folder) {
+  $disk = Get-Disk $folder
+  $file = Join-Path $folder 'downloads\abt1049-download.bin'
+  $there = Test-Path -LiteralPath $disk
+  $print = [ordered]@{
+    disk = $there
+    diskId = if ($there) { ((fsutil file queryfileid $disk | Out-String) -replace '(?s).*?(0x[0-9a-fA-F]+).*', '$1').Trim() }
+    diskHash = if ($there -and -not (Test-Held $disk)) { (Get-FileHash -LiteralPath $disk).Hash } elseif ($there) { 'held' }
+    download = if (Test-Path -LiteralPath $file) { (Get-FileHash -LiteralPath $file).Hash }
+    registered = Get-DistroFolder
+  }
+  Log "data fingerprint of $folder : $($print | ConvertTo-Json -Compress)"
+  $print
+}
+function Assert-DataKept([string]$label, $before, [string]$folder, [switch]$NoHash) {
+  Wait-Released $folder
+  $after = Get-Fingerprint $folder
+  Check "$label : the disk is the same file, still there" ($after.disk -and $after.diskId -eq $before.diskId) "$($before.diskId) -> $($after.diskId)"
+  if (-not $NoHash) { Check "$label : the disk content is unchanged" ($after.diskHash -eq $before.diskHash) "$($before.diskHash) -> $($after.diskHash)" }
+  Check "$label : the file in downloads is unchanged" ($after.download -and $after.download -eq $before.download)
+  Check "$label : the Linux is still registered at the same place" ($after.registered -and $after.registered -eq $before.registered) $after.registered
+}
+function Assert-Marker([string]$label) {
+  $m = Get-Marker
+  Check "$label : the marker inside the Linux reads back" ($m -eq 'abt1049-marker') $m
+  wsl.exe --terminate AutoByteus 2>&1 | Out-Null
+}
+
+# ---- the app's own processes
+function Get-AppProcesses { @(Get-Process AutoByteus -ErrorAction SilentlyContinue) }
+function Wait-AppFrom([string]$exe, [int]$seconds = 60) {
+  $sw = [Diagnostics.Stopwatch]::StartNew()
+  while ($sw.Elapsed.TotalSeconds -lt $seconds) {
+    $hit = Get-AppProcesses | Where-Object { $_.Path -eq $exe }
+    if ($hit) { return $true }
+    Start-Sleep -Milliseconds 500
+  }
+  Log "app processes: $((Get-AppProcesses | ForEach-Object Path) -join ', ')"
+  return $false
+}
+function Stop-App { Get-AppProcesses | ForEach-Object { Stop-Tree $_.Id }; Start-Sleep 2 }
+
+# ---- shared steps
+# An installed released copy with data in the same folder: the old layout.
+function New-OldCopy([string]$version, [string]$folder, [string]$extra = '') {
+  $code = Invoke-Setup (Get-Released $version) "/S $extra /D=$folder".Replace('  ', ' ')
+  Check "old copy $version installed into $folder" ($code -eq 0 -and (Test-Path -LiteralPath "$folder\AutoByteus.exe")) "exit $code"
+}
+function Install-ByHand([string]$exe, [string]$label, [string]$chosen, [string]$folder, [string]$tag) {
+  $seen = Invoke-Wizard (Start-Setup $exe) $tag -Folder $chosen
+  Check "$label : installed through the pages into $folder" ($seen.finished -and $seen.boxes.Count -eq 0 -and ((Test-Path -LiteralPath "$folder\App\AutoByteus.exe") -or (Test-Path -LiteralPath "$folder\AutoByteus.exe"))) ($seen.folders -join '; ')
+}
+function Assert-OldGone([string]$label, [string]$folder) {
+  $left = @('AutoByteus.exe', 'Uninstall AutoByteus.exe', 'resources', 'locales', 'ffmpeg.dll', 'icudtl.dat') | Where-Object { Test-Path -LiteralPath (Join-Path $folder $_) }
+  Check "$label : the old program files are gone from $folder itself" (-not $left) (Get-Names $folder)
+}
+# Runs the registered command of Windows' Apps list, silent.
+function Invoke-SilentUninstall([string]$label, [string]$hive = 'HKCU') {
+  $command = (Get-Entry $hive).QuietUninstallString
+  Check "$label : Windows lists a silent uninstaller" ([bool]$command) $command
+  if (-not $command) { return }
+  $null = Start-Registered $command
+  Check "$label : the uninstaller ends" (Wait-Uninstaller)
+}
+function Assert-Uninstalled([string]$label, [string]$folder, [string]$hive = 'HKCU') {
+  Check "$label : App is gone" (-not (Test-Path -LiteralPath (Join-Path $folder 'App'))) (Get-Names $folder)
+  $e = Get-Entry $hive
+  Check "$label : the entry in Windows' list is gone" (-not $e.listed)
+  Check "$label : no shortcut is left" (@(Get-Links).Count -eq 0) ((@(Get-Links) | ForEach-Object target) -join ', ')
+}
+# The app asks autobyteus.com where to download from; on these machines it gets no answer and uses GitHub (DEC-007).
+function Block-Website { Add-Content -LiteralPath "$env:SystemRoot\System32\drivers\etc\hosts" -Value "`n127.0.0.1 autobyteus.com www.autobyteus.com" }
+function Invoke-App([string]$command, [string]$exe, [string]$tag, [hashtable]$options = @{}) {
+  $env:APP_OPTIONS = ($options | ConvertTo-Json -Compress)
+  node (Join-Path $PSScriptRoot 'app.mjs') $command $exe $Evidence $tag | Out-Host
+  $code = $LASTEXITCODE
+  $file = Join-Path $Evidence "app-$tag.json"
+  $answer = if (Test-Path $file) { Get-Content $file -Raw -Encoding utf8 | ConvertFrom-Json }
+  [pscustomobject]@{ code = $code; data = $answer }
+}
+
+# ---- other accounts on the runner (no password is written anywhere)
+$Share = 'C:\abt-share'
+function New-Account([string]$name, [switch]$Admin) {
+  $password = 'Abt1!' + [guid]::NewGuid().ToString('N').Substring(0, 16)
+  $secure = ConvertTo-SecureString $password -AsPlainText -Force
+  New-LocalUser -Name $name -Password $secure | Out-Null
+  Add-LocalGroupMember -Group 'Users' -Member $name -ErrorAction SilentlyContinue
+  if ($Admin) { Add-LocalGroupMember -Group 'Administrators' -Member $name }
+  New-Item -ItemType Directory -Force $Share | Out-Null
+  icacls.exe $Share /grant "${name}:(OI)(CI)F" | Out-Null
+  Log "made the local account $name ($(if ($Admin) { 'administrator, ordinary token until elevated' } else { 'standard user' }))"
+  New-Object System.Management.Automation.PSCredential($name, $secure)
+}
+function Start-As($credential, [string]$exe, [string]$arguments = '') {
+  Log "run as $($credential.UserName): $(Split-Path $exe -Leaf) $arguments"
+  $info = @{ FilePath = $exe; Credential = $credential; WorkingDirectory = $Share; LoadUserProfile = $true; PassThru = $true }
+  if ($arguments) { $info.ArgumentList = $arguments }
+  $script:LastStart = $info
+  Start-Process @info
+}
+# Every installer or app process seen, once: who runs it, with or without administrator rights, with which arguments.
+function Watch-Processes([hashtable]$seen, [string]$like = 'AutoByteus%') {
+  foreach ($p in @(Get-CimInstance Win32_Process -Filter "Name like '$like'")) {
+    if ($seen.ContainsKey($p.ProcessId) -or $p.CommandLine -match '--type=') { continue }
+    $owner = (Invoke-CimMethod -InputObject $p -MethodName GetOwner -ErrorAction SilentlyContinue).User
+    $seen[$p.ProcessId] = [pscustomobject]@{ name = $p.Name; user = $owner; elevated = [Abt.Win]::Elevated([uint32]$p.ProcessId); command = $p.CommandLine }
+    Log "  process $($p.ProcessId) $($p.Name): user $owner, administrator rights $($seen[$p.ProcessId].elevated), $($p.CommandLine)"
+  }
+}
+
+# Answers Windows' permission prompt with "No", as a person does: a helper with system rights (Sysinternals PsExec) in
+# the runner's own session, with the prompt on the normal desktop instead of the protected one. Runner only.
+function Start-ClickNo([string]$Button = 'No') {
+  $tools = Join-Path $Share 'pstools'
+  if (-not (Test-Path "$tools\PsExec64.exe")) {
+    curl.exe -fsSL -o "$Work\pstools.zip" https://download.sysinternals.com/files/PSTools.zip
+    if ($LASTEXITCODE) { throw 'no PsExec' }
+    Expand-Archive "$Work\pstools.zip" $tools -Force
+  }
+  Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' -Name PromptOnSecureDesktop -Value 0
+  Copy-Item "$PSScriptRoot\click-no.ps1" $Share -Force
+  $session = (Get-Process -Id $PID).SessionId
+  & "$tools\PsExec64.exe" -accepteula -nobanner -d -i $session -s (Get-Process -Id $PID).Path -NoProfile -File "$Share\click-no.ps1" -Out "$Share\click-no.log" -Button $Button 2>&1 |
+    Where-Object { "$_" -match 'started|error' } | ForEach-Object { Log "  PsExec: $_" }
+}
+function Show-ClickNo { Copy-Item "$Share\click-no-screen.png" $Evidence -ErrorAction SilentlyContinue; Show-ClickNoLog }
+function Show-ClickNoLog { Get-Content "$Share\click-no.log" -ErrorAction SilentlyContinue | ForEach-Object { Log "  helper: $_" } }

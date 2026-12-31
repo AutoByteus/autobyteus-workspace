@@ -1,0 +1,14 @@
+// The update feed for one machine: latest.yml and the installer of this change, on 127.0.0.1 only.
+import { createReadStream, statSync, appendFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { basename, join } from 'node:path'
+const [folder, port, log] = process.argv.slice(2)
+createServer((request, response) => {
+  appendFileSync(log, `${new Date().toISOString()} ${request.method} ${request.url} ${request.headers.range ?? ''}\n`)
+  try {
+    const file = join(folder, basename(decodeURIComponent(new URL(request.url, 'http://feed').pathname)))
+    response.writeHead(200, { 'content-length': statSync(file).size, 'content-type': 'application/octet-stream' })
+    if (request.method === 'HEAD') return response.end()
+    createReadStream(file).pipe(response)
+  } catch { response.writeHead(404); response.end() }
+}).listen(Number(port), '127.0.0.1')

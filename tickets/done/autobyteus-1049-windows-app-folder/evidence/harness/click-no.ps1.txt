@@ -1,0 +1,61 @@
+# Runs with system rights in the same desktop: reads Windows' permission prompt and clicks "No" or "Yes".
+param([string]$Out, [string]$Button = 'No')
+function Say($m) { Add-Content -LiteralPath $Out -Value $m -Encoding utf8 }
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms
+$all = [Windows.Automation.Condition]::TrueCondition
+function Get-Windows { [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', $all) }
+function Describe($w) { $p = Get-Process -Id $w.Current.ProcessId -ErrorAction SilentlyContinue; "$($p.Name)($($w.Current.ProcessId)) '$($w.Current.Name)' $($w.Current.ClassName)" }
+$end = (Get-Date).AddSeconds(90)
+$seen = $false
+while ((Get-Date) -lt $end) {
+  if (Get-Process consent -ErrorAction SilentlyContinue) {
+    $seen = $true
+    Start-Sleep 2
+    Say ('consent processes: ' + ((Get-Process consent | ForEach-Object { "$($_.Id) session $($_.SessionId) from $($_.StartTime.ToString('HH:mm:ss'))" }) -join ', '))
+    $look = (Get-Date).AddSeconds(25)
+    $clicked = $false
+    while (-not $clicked -and (Get-Date) -lt $look) {
+      $ids = @((Get-Process consent -ErrorAction SilentlyContinue).Id)
+      foreach ($window in Get-Windows) {
+        if ($clicked -or ($window.Current.ProcessId -notin $ids -and $window.Current.Name -ne 'User Account Control')) { continue }
+        $parts = $window.FindAll('Descendants', $all)
+        Say ('the prompt shows: ' + (($parts | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) -join ' | '))
+        foreach ($e in $parts) {
+          if (-not $clicked -and $e.Current.Name -eq $Button) {
+            try { $e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); $clicked = $true; Say "clicked $Button" } catch { Say "could not click ${Button}: $_" }
+          }
+        }
+      }
+      if (-not $clicked) { Start-Sleep -Milliseconds 500 }
+    }
+    if (-not $clicked) {
+      # Look at the screen itself, and at whatever has the keyboard.
+      Add-Type -AssemblyName System.Drawing
+      try {
+        $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+        $bitmap = New-Object Drawing.Bitmap $b.Width, $b.Height
+        [Drawing.Graphics]::FromImage($bitmap).CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size)
+        $bitmap.Save((Join-Path (Split-Path $Out) 'click-no-screen.png'), [Drawing.Imaging.ImageFormat]::Png)
+        Say 'took a picture of the screen'
+      } catch { Say "no picture: $_" }
+      try {
+        $top = [Windows.Automation.AutomationElement]::FocusedElement
+        $walk = [Windows.Automation.TreeWalker]::ControlViewWalker
+        while (($up = $walk.GetParent($top)) -and $up -ne [Windows.Automation.AutomationElement]::RootElement) { $top = $up }
+        Say ('keyboard is in: ' + (Describe $top))
+        $parts = $top.FindAll('Descendants', $all)
+        Say ('it shows: ' + (($parts | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) -join ' | '))
+        foreach ($e in $parts) {
+          if (-not $clicked -and $e.Current.Name -eq $Button) { $e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); $clicked = $true; Say "clicked $Button" }
+        }
+      } catch { Say "keyboard window: $_" }
+    }
+    if (-not $clicked) {
+      Get-Windows | ForEach-Object { Say ('on screen: ' + (Describe $_)) }
+      [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Say 'pressed Escape'
+    }
+    break
+  }
+  Start-Sleep -Milliseconds 300
+}
+Say "system-rights helper done (consent seen: $seen)"

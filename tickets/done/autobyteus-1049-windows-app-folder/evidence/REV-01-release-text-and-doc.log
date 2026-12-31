@@ -1,0 +1,36 @@
+Case: REV-01 (AC-019, REQ-012)
+Command: read autobyteus-web/docs/electron_packaging.md and the proposed release text in design-spec.md / implementation-handoff.md
+Commit: 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd
+Environment: ticket worktree
+Date: 2026-12-31 07:40 UTC
+
+--- packaging doc: layout and advice (line numbers in the file)
+345:#### Where the program and the data are
+346-
+347-```text
+348-D:\AutoByteus\        the install folder: the folder chosen in setup
+349-   App\               the program; updates and uninstall only touch this
+350-   Linux\             WSL's disk: agents, chats, settings and sign-ins
+351-   downloads\         only during the first setup
+352-```
+353-
+380:**Copies from before autobyteus-1049** can have their program in
+381-`<drive>:\AutoByteus`, where their data is too. Their uninstaller removes that
+382-folder whole, so **update such a copy before you uninstall it**. Setup never
+383-runs that uninstaller. On an update, or run by hand over a per-user copy, it
+384-removes the copy's uninstall entry, installs into `<drive>:\AutoByteus\App` (or
+385-the folder chosen on the folder page) like a first install, and then deletes the
+386-old program files by name. Nothing is moved, and files it doesn't name stay.
+387-Copies in any other folder update in place.
+388-
+
+--- release text handed on for delivery
+409:- Text for the release notes (for the delivery engineer): "Windows: if AutoByteus is installed in a folder such as `D:\AutoByteus`, update to this version before you uninstall. In earlier versions, uninstalling or updating could delete your agents, chats and settings from that folder. From this version on, the app is in its own `App` folder and your data stays."
+282:- Release text for delivery (REQ-012, AC-019), from the design: "Windows: if AutoByteus is installed in a folder such
+283-  as `D:\AutoByteus`, update to this version before you uninstall. In earlier versions, uninstalling or updating could
+284-  delete your agents, chats and settings from that folder. From this version on, the app is in its own `App` folder and
+285-  your data stays." It asks the user to act, so it belongs under `## What you need to do` in `release-notes.md`
+286-  (`RELEASE.md`). The packaging doc carries the advice and layout. No release without the user's word.
+
+--- release notes file for this ticket
+ls: tickets/in-progress/autobyteus-1049-windows-app-folder/release-notes.md: No such file or directory

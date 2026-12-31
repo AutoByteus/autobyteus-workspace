@@ -6,13 +6,16 @@ import { WindowsSetup, setupDrives } from '../../windowsSetup'
 
 const GB = 1e9
 const disks = (c = 30, d = 14) => [{ letter: 'C', freeBytes: c * GB }, { letter: 'D', freeBytes: d * GB }]
-const nothingHeld = (list: { letter: string; freeBytes: number }[]) => list.map(d => ({ ...d, missingBytes: GB }))
+const nothingHeld = (list: { letter: string; freeBytes: number }[]) =>
+  list.map(d => ({ ...d, folder: d.letter + ':\\AutoByteus', missingBytes: GB }))
 const description = { version: '1.5.17', format: 'tar.gz', bytes: GB, unpackedBytes: 5 * GB, sha256: '0'.repeat(64), parts: [] } as const
+// A program that is not in an `App` folder names no install folder: every drive gets X:\AutoByteus.
+const program = 'C:\\Programs\\AutoByteus'
 function fixture() {
   const system = { machine: vi.fn(() => 'x86_64'), release: vi.fn(() => '10.0.22000') }
   const disk = { mkdir: vi.fn().mockResolvedValue('D:\\AutoByteus\\Linux'), rmdir: vi.fn().mockResolvedValue(undefined) }
   const host = {
-    target: windowsDistribution({ name: 'production' } as any),
+    target: windowsDistribution({ name: 'production' } as any, program),
     distribution: vi.fn().mockResolvedValue(null),
     powershell: vi.fn(async (script: string) => script.includes('Win32_Computer') ? 'True' : JSON.stringify(disks())),
     command: vi.fn().mockResolvedValue(''),
@@ -62,6 +65,30 @@ it.each([
   await proceed()
   expect(archive.fetch.mock.calls[0][0]).toBe(drive + ':\\AutoByteus\\downloads')
   expect(setup.snapshot()).toMatchObject({ step: 'start', drive })
+})
+
+// 1049: the program is in `App` inside the folder the person chose.
+it.each([
+  ['it fits, although another data drive has more room', 'D:\\Apps\\AutoByteus', {}, { C: 30, D: 14, E: 20 }, 'D', 'D:\\Apps\\AutoByteus'],
+  ['it is C:, although a data drive fits', 'C:\\Users\\me\\AutoByteus', {}, { C: 30, D: 14 }, 'C', 'C:\\Users\\me\\AutoByteus'],
+  ['it has no room, so another drive takes it', 'D:\\Apps\\AutoByteus', {}, { C: 30, D: 5, E: 14 }, 'E', 'E:\\AutoByteus'],
+  ['another drive holds an unfinished download', 'D:\\Apps\\AutoByteus', { E: 0.2 }, { C: 30, D: 14, E: 14 }, 'E', 'E:\\AutoByteus'],
+])('proposes the drive the person installed onto when %s', async (_name, installed, missing, free, drive, folder) => {
+  const { setup, host, archive, open, proceed } = held(missing, free)
+  host.target = windowsDistribution({ name: 'production' } as any, installed + '\\App')
+  await open()
+  expect(setup.snapshot()).toMatchObject({ drive, failure: null })
+  expect(setup.snapshot().drives.find(d => d.letter === drive)?.folder).toBe(folder)
+  await proceed()
+  expect(archive.fetch.mock.calls[0][0]).toBe(folder + '\\downloads')
+  expect(host.import.mock.calls[0][0]).toBe(folder + '\\Linux')
+})
+
+it('names the folder of every drive: the install folder on its own drive, X:\\AutoByteus on the others', async () => {
+  const { setup, host, open } = fixture()
+  host.target = windowsDistribution({ name: 'production' } as any, 'D:\\Apps\\AutoByteus\\App')
+  await open()
+  expect(setup.snapshot().drives.map(d => d.folder)).toEqual(['D:\\Apps\\AutoByteus', 'C:\\AutoByteus'])
 })
 
 it('lists no drive as fitting when none has room for what is missing', async () => {
@@ -204,7 +231,7 @@ it.each(['NO_DRIVE_FITS', 'C_BELOW_5_GB', 'ARCHIVE_MISMATCH', 'DOWNLOAD_FAILED',
 it('limits the test profile to its root drive and keeps the archive and import under that root', async () => {
   const { setup, host, open, proceed, archive } = fixture()
   const root = 'D:\\autobyteus-test\\run'
-  host.target = windowsDistribution({ name: 'e2e', paths: { root }, clientEndpoint: { port: 34567 } } as any)
+  host.target = windowsDistribution({ name: 'e2e', paths: { root }, clientEndpoint: { port: 34567 } } as any, program)
   await open()
   expect(setup.snapshot().drives.map(d => d.letter)).toEqual(['D'])
   await setup.chooseDrive('C')

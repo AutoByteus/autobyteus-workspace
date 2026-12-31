@@ -1,0 +1,12 @@
+param([string]$Script, [string]$Variant)
+. "$PSScriptRoot\lib.ps1"
+. "$PSScriptRoot\win.ps1"
+$os = Get-CimInstance Win32_OperatingSystem
+Log "case $env:CASE_ID ($Script $Variant) on $($os.Caption) $($os.Version), commit $env:TICKET_COMMIT, harness $env:GITHUB_SHA, run $env:GITHUB_RUN_ID"
+try {
+  . "$PSScriptRoot\$Script.ps1"
+  Invoke-Case $Variant
+} catch {
+  Check 'the case ran to its end' $false "$_ at $($_.InvocationInfo.ScriptName | Split-Path -Leaf):$($_.InvocationInfo.ScriptLineNumber)"
+}
+Complete-Case

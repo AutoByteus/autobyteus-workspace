@@ -29,17 +29,23 @@ describe('Windows installer for the current user only (autobyteus-843)', () => {
   })
 
   it('refuses a copy for all users unless it is an update or the update\'s elevated inner run', () => {
-    expect(body('!macro customInit', '!macroend').slice(3)).toEqual([
+    expect(body('!macro customInit', '!macroend').slice(3, 18)).toEqual([
       '${If} $hasPerMachineInstallation == "1"',
       '${AndIfNot} ${isUpdated}',
       '${AndIfNot} ${UAC_IsInnerInstance}',
       '${If} ${Silent}',
       'SetErrorLevel 2',
       '${Else}',
+      '!insertmacro abtFindOldFolder HKLM $R3',
+      '!insertmacro abtFindOldFolder HKCU $R4',
+      '${If} "$R3$R4" == ""',
       expect.stringMatching(/^MessageBox MB_OK\|MB_ICONINFORMATION ".*first uninstall it in Settings > Apps \(choose Keep.*run this installer again\."$/),
+      '${Else}',
+      // 1049: with a copy from before on the PC, uninstalling first could delete its data.
+      expect.stringMatching(/^MessageBox MB_OK\|MB_ICONEXCLAMATION ".*Don't uninstall it.*install the update from there\."$/),
+      '${EndIf}',
       '${EndIf}',
       'Quit',
-      '${EndIf}',
     ])
   })
 
@@ -57,14 +63,14 @@ describe('Windows installer for the current user only (autobyteus-843)', () => {
     expect(check.filter((line) => line.startsWith('FileOpen'))).toEqual(['FileOpen $0 "$abtTarget\\.autobyteus-write-check" w'])
   })
 
-  it('removes only what its probe made and leaves the chosen folder as it is', () => {
+  it('removes only what its probe made, and leaves a refused folder as it was chosen', () => {
     const check = body('Function abtFolderCheck', 'FunctionEnd')
     const removals = check.filter((line) => line.startsWith('RMDir'))
     expect(removals).toEqual(['RMDir "$abtTarget"', 'RMDir "$abtTarget"'])
     for (const [index, line] of check.entries()) {
       if (line.startsWith('RMDir')) expect(check[index - 1]).toBe('${If} $abtExisted == "0"')
     }
-    expect(include()).not.toMatch(/^\s*StrCpy \$INSTDIR/m)
+    expect(check.slice(check.indexOf('abtRefuse:')).filter((line) => line.startsWith('StrCpy $INSTDIR'))).toEqual([])
   })
 
   it('is built with its include and the options the hooks rely on', () => {
