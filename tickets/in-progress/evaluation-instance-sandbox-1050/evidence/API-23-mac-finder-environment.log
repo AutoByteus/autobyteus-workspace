@@ -1,0 +1,23 @@
+Case: API-23 (UC-001) - an installed Mac app, started as Finder starts it, starts evaluation instances
+Commit: 86f04f640e (signed build of run 53000262168, Developer ID, TeamIdentifier 7Y86YBQ7B4)
+Date: 2026-12-31 17:52-17:58 UTC
+Environment: macOS 26.7 arm64. The signed build unpacked in its own folder, isolated data root, Claude Code signed in.
+Command: env -i HOME USER LOGNAME SHELL=/bin/zsh TMPDIR PATH=/usr/bin:/bin:/usr/sbin:/sbin node
+  autobyteus-web/scripts/isolated-app/cli.mjs start --app <app folder>/AutoByteus.app --data-root <run root>/data
+
+== The app that came up
+{"instanceId": "iso-56568-a2e0", "pid": "82651", "executablePath": "<app folder>/AutoByteus.app/Contents/MacOS/AutoByteus", "backendUrl": "http://127.0.0.1:56569"}
+
+== PATH of the app's main process and of its server (ps eww, the PATH entry only)
+app main process: PATH=/usr/bin:/bin:/usr/sbin:/sbin
+its server: PATH=<home>/.local/bin:<home>/.antigravity/antigravity/bin:/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home/bin:<home>/.nvm/versions/node/v22.21.1/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/pkg/env/global/bin:/Library/Apple/usr/bin:<home>/.lmstudio/bin   (its login shell's; 18 entries, repeats of 26 left out)
+
+== Claude Code's models as this app lists them (signed in)
+claude_agent_sdk Anthropic: claude-fable-5,claude-fable-5-1,fable,claude-haiku-4-5-20251001,haiku,claude-opus-4-6,claude-opus-4-7,claude-opus-4-8,claude-opus-5,claude-opus-5-5,opus,claude-sonnet-5,claude-sonnet-5-5,sonnet
+
+== First PATH entry of the two instance servers this app started (ps eww)
+instance server pid 91562: first PATH entry <tmp>/autobyteus-evaluation-srv_...-ei_54e33c0d24/commands
+instance server pid 91592: first PATH entry <tmp>/autobyteus-evaluation-srv_...-ei_72c75cc9f9/commands
+
+The journeys that ran in this app: API-13 (an instance, and one started inside it) and API-15 (two at once, kill,
+start again). Each instance started without withoutSandbox.

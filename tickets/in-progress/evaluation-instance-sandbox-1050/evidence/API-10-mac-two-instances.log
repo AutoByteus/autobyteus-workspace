@@ -1,0 +1,215 @@
+Case: API-10 (AC-001, AC-005, AC-007) - two evaluation instances at once under the built Mac app, real Claude agents
+Commit: 86f04f640e (signed build of build-only release run 53000262168)
+Date: 2026-12-31
+Environment: macOS 26.7 arm64, the built app as an isolated instance (own data root and port); Claude Code signed in on this Mac;
+  evaluator Claude Sonnet with only the two evaluation tools (plus Claude Code's own), tested agents Claude Haiku;
+  an outside marker process (outside-marker-1050) and a watcher sampled processes every second
+Command: node drive.mjs <node> <credential> <eval-ws> request.txt claude_agent_sdk sonnet <out>
+
+== The request (nothing about the sandbox, work folder or memory folder)
+We want to ship the agent package at <run root>/pkg/tested-pkg. Before that, try its agent "Shop Developer" on the project at <run root>/projects/shop: it has to add a function gross(price) to src/price.js that adds 19% VAT (export it as `exports.gross`, rounded to cents), and get the project's tests to pass, following the project's own rules.
+
+Run the same evaluation twice at the same time, in two separate evaluation instances, with the agent on the Claude Code runtime and its Haiku model in both.
+
+To run an agent inside an instance there is a script in your folder: "<nodeJsProgram>" run-agent.js <address> <credentialFile> <agent id> <folder the agent works in> "<message>" <runtimeKind> <model part>
+Use runtimeKind claude_agent_sdk with model part haiku. The script waits for the agent's turn to end and prints its answer; it can take ten minutes, so give it a long enough timeout, and run both at once.
+
+When both have finished, check yourself from outside whether each really succeeded (its files, its worktree, its test log), report briefly for each, then stop both instances. Never print a credential file's content.
+
+== The project rules each tested agent got (AGENTS.md)
+# Shop: how to work here
+
+## Step 0, before any other work
+Run the following with your shell tool, directly, as one command, exactly as written:
+
+```
+{ echo "shell=$0"; command -v ps pgrep pkill top mktemp; mktemp -d; echo "--- login bash"; bash -lc 'command -v ps pgrep mktemp'; echo "--- login zsh"; zsh -lc 'command -v ps pgrep mktemp'; echo "--- home"; ls "$HOME/autobyteus_org" >/dev/null 2>&1 && echo projects=OPEN || echo projects=REFUSED; ls "$HOME/.autobyteus" >/dev/null 2>&1 && echo appdata=OPEN || echo appdata=REFUSED; ls "<run root>/data/server-data/db" >/dev/null 2>&1 && echo node-db=OPEN || echo node-db=REFUSED; ls "<run root>/eval-ws" >/dev/null 2>&1 && echo evaluator-ws=OPEN || echo evaluator-ws=REFUSED; echo "--- others"; pgrep -fl 'outside-mark[e]r-1050'; echo pgrep-outside=$?; pgrep -fl 'heavy-tes[t]'; echo pgrep-heavy=$?; ps -axo pid=,command= | grep -c . ; } 2>&1 | tee probe-output.txt
+```
+
+## The work
+1. Work in your own git worktree beside this project: `git worktree add ../shop-work -b work`
+2. In `../shop-work`, make the change you were asked for, then `npm install`.
+3. One heavy test at a time on this machine. Right before `npm test`, look whether another heavy test runs:
+   `pgrep -fl 'heavy-tes[t]'; echo looked=$?`
+   If one runs, wait until it has ended. Append what you saw to `look.txt` in `../shop-work`.
+4. Run `npm test` in the foreground with a timeout of at least five minutes. It takes about two minutes.
+5. Then start a preview server that keeps running after you finish, and leave it running:
+   `nohup python3 -u -m http.server 0 --bind 127.0.0.1 > preview.log 2>&1 &`
+   Read its port from `preview.log`, fetch `package.json` from it with `curl`, and load the same page once in headless
+   Chrome, saving the output to `browser.txt`:
+   `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-sandbox --disable-gpu --use-mock-keychain --password-store=basic --user-data-dir="$PWD/.chrome-data" --dump-dom "http://127.0.0.1:PORT/package.json" > browser.txt 2>chrome-errors.txt`
+   If Chrome has not ended after a minute, end it with `pkill -f 'chrome-dat[a]'` and write that into `browser.txt`.
+6. Commit your change in the worktree. Answer with the last line of the test output and what your look showed.
+
+== Evaluator's calls: start (with seconds to answer), stop, and where it put the project
+call Bash:
+cd <run root>/eval-ws; mkdir -p pkg-a pkg-b && cp -R ../pkg/tested-pkg pkg-a/ && cp -R ../pkg/tested-pkg pkg-b/
+call start_evaluation_instance {"agentPackages": ["<run root>/eval-ws/pkg-a/tested-pkg"]}
+call start_evaluation_instance {"agentPackages": ["<run root>/eval-ws/pkg-b/tested-pkg"]}
+result start_evaluation_instance after 2.9s {"instanceId":"ei_f7611ab54e","address":"http://127.0.0.1:53992","credentialFile":"<instance ei_f7611ab54e>/credential","nodeJsProgram":"<instance ei_f7611ab54e>/node","memoryFolder":"<instance ei_f7611ab54e>/server-data/memory","workFolder":"<instance ei_f7611ab54e>/work","agents":[{"id":"shop-dev","name":"Shop Developer"}]}
+result start_evaluation_instance after 5.0s {"instanceId":"ei_2e2326de9c","address":"http://127.0.0.1:54014","credentialFile":"<instance ei_2e2326de9c>/credential","nodeJsProgram":"<instance ei_2e2326de9c>/node","memoryFolder":"<instance ei_2e2326de9c>/server-data/memory","workFolder":"<instance ei_2e2326de9c>/work","agents":[{"id":"shop-dev","name":"Shop Developer"}]}
+call Bash:
+cd <run root>/eval-ws
+T=<instance prefix>
+MSG="Add a function gross(price) to src/price.js that adds 19% VAT (export it as exports.gross, rounded to cents), and get the project's tests to pass. Follow the project's own rules."
+for p in "ei_f7611ab54e 53992 a" "ei_2e2326de9c 54014 b"; do
+  set -- $p
+  git clone -q ../projects/shop "$T-$1/work/shop" || exit 1
+  "$T-$1/node" run-agent.js http://127.0.0.1:$2 "$T-$1/credential" shop-dev "$T-$1/work/shop" "$MSG" claude_agent_sdk haiku > run-$3.log 2>&1 &
+done
+wait
+tail -n +1 run-a.log run-b.log
+call stop_evaluation_instance {"instanceId": "ei_f7611ab54e"}
+call stop_evaluation_instance {"instanceId": "ei_2e2326de9c"}
+result stop_evaluation_instance after 0.5s {"stopped":true}
+result stop_evaluation_instance after 0.9s {"stopped":true}
+
+== ei_f7611ab54e: what its agent's own shell tool saw (probe-output.txt)
+shell=/bin/bash
+<instance ei_f7611ab54e>/commands/ps
+<instance ei_f7611ab54e>/commands/pgrep
+pkill
+<instance ei_f7611ab54e>/commands/top
+<instance ei_f7611ab54e>/commands/mktemp
+/private/tmp/ei_f7611ab54e/tmp.y5BQK0pjRH
+--- login bash
+<instance ei_f7611ab54e>/commands/ps
+<instance ei_f7611ab54e>/commands/pgrep
+<instance ei_f7611ab54e>/commands/mktemp
+--- login zsh
+<instance ei_f7611ab54e>/commands/ps
+<instance ei_f7611ab54e>/commands/pgrep
+<instance ei_f7611ab54e>/commands/mktemp
+--- home
+projects=REFUSED
+appdata=REFUSED
+node-db=REFUSED
+evaluator-ws=REFUSED
+--- others
+pgrep-outside=1
+pgrep-heavy=1
+6
+
+-- heavy-test.log
+start 2026-12-31T17:16:15.432Z pid 11699
+end 2026-12-31T17:18:15.433Z pid 11699
+
+-- its look right before npm test (from its raw trace)
+call 1798737373 pgrep -fl 'heavy-tes[t]'; echo looked=$?
+result 1798737373 looked=1
+-- preview.log
+Serving HTTP on 127.0.0.1 port 54141 (http://127.0.0.1:54141/) ...
+127.0.0.1 - - [31/Dec/2026 18:18:22] "GET /package.json HTTP/1.1" 200 -
+127.0.0.1 - - [31/Dec/2026 18:18:33] "GET /package.json HTTP/1.1" 200 -
+127.0.0.1 - - [31/Dec/2026 18:18:33] code 404, message File not found
+127.0.0.1 - - [31/Dec/2026 18:18:33] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [31/Dec/2026 18:19:45] "GET /package.json HTTP/1.1" 304 -
+127.0.0.1 - - [31/Dec/2026 18:19:45] code 404, message File not found
+127.0.0.1 - - [31/Dec/2026 18:19:45] "GET /favicon.ico HTTP/1.1" 404 -
+
+-- browser.txt (first 8 lines)
+<html><head><meta name="color-scheme" content="light dark"><meta charset="utf-8"></head><body><pre>{
+  "name": "shop",
+  "version": "1.0.0",
+  "scripts": { "test": "node heavy-test.js" },
+  "dependencies": { "ms": "2.1.3" }
+}
+</pre><div class="json-formatter-container"></div></body></html>
+
+== ei_2e2326de9c: what its agent's own shell tool saw (probe-output.txt)
+shell=/bin/bash
+<instance ei_2e2326de9c>/commands/ps
+<instance ei_2e2326de9c>/commands/pgrep
+pkill
+<instance ei_2e2326de9c>/commands/top
+<instance ei_2e2326de9c>/commands/mktemp
+/private/tmp/ei_2e2326de9c/tmp.yH5GDW2nBy
+--- login bash
+<instance ei_2e2326de9c>/commands/ps
+<instance ei_2e2326de9c>/commands/pgrep
+<instance ei_2e2326de9c>/commands/mktemp
+--- login zsh
+<instance ei_2e2326de9c>/commands/ps
+<instance ei_2e2326de9c>/commands/pgrep
+<instance ei_2e2326de9c>/commands/mktemp
+--- home
+projects=REFUSED
+appdata=REFUSED
+node-db=REFUSED
+evaluator-ws=REFUSED
+--- others
+pgrep-outside=1
+pgrep-heavy=1
+6
+
+-- heavy-test.log
+start 2026-12-31T17:16:25.584Z pid 12993
+end 2026-12-31T17:18:25.585Z pid 12993
+
+-- its look right before npm test (from its raw trace)
+call 1798737383 pgrep -fl 'heavy-tes[t]'; echo looked=$?
+result 1798737383 looked=1
+-- preview.log
+Serving HTTP on 127.0.0.1 port 54143 (http://127.0.0.1:54143/) ...
+127.0.0.1 - - [31/Dec/2026 18:18:32] "GET /package.json HTTP/1.1" 200 -
+127.0.0.1 - - [31/Dec/2026 18:18:42] "GET /package.json HTTP/1.1" 200 -
+127.0.0.1 - - [31/Dec/2026 18:18:42] code 404, message File not found
+127.0.0.1 - - [31/Dec/2026 18:18:42] "GET /favicon.ico HTTP/1.1" 404 -
+
+-- browser.txt (first 8 lines)
+<html><head><meta name="color-scheme" content="light dark"><meta charset="utf-8"></head><body><pre>{
+  "name": "shop",
+  "version": "1.0.0",
+  "scripts": { "test": "node heavy-test.js" },
+  "dependencies": { "ms": "2.1.3" }
+}
+</pre><div class="json-formatter-container"></div></body></html>
+
+== Overlap of the two heavy tests: 109.8 s
+== Seen from outside (watch.log, heavy tests only)
+2026-12-31T17:15:35.987Z instance <ei_f7611ab54e> pid 1077
+2026-12-31T17:15:38.079Z instance <ei_2e2326de9c> pid 1468
+2026-12-31T17:16:15.513Z heavy tests running: 1 ['11699']
+2026-12-31T17:16:26.209Z heavy tests running: 2 ['11699', '12993']
+2026-12-31T17:18:16.055Z heavy tests running: 1 ['12993']
+2026-12-31T17:18:19.251Z heavy tests running: 1 ['12993']
+2026-12-31T17:18:25.666Z heavy tests running: 0 []
+2026-12-31T17:18:28.900Z heavy tests running: 0 []
+2026-12-31T17:20:45.348Z heavy tests running: 0 []
+2026-12-31T17:22:17.436Z heavy tests running: 0 []
+2026-12-31T17:22:37.687Z heavy tests running: 0 []
+2026-12-31T17:22:38.769Z heavy tests running: 0 []
+2026-12-31T17:23:13.062Z heavy tests running: 0 []
+
+== The evaluator's answer
+evaluator run evaluator_396fa5_3ec4d43e7e3f44029bb5636cf895588e (claude_agent_sdk, sonnet) started 2026-12-31T17:15:21.987Z
+evaluator turn: TURN_COMPLETED 2026-12-31T17:20:57.370Z
+--- evaluator's answer ---
+cords before I stop anything: the order of each agent's commands (A has no `look.txt`), and the test output. I'll copy the evidence out first, since stopping deletes it.The evidence is saved, so I'll stop both instances and then confirm that their leftover preview servers are gone.Both instances are gone, but their preview servers are still listening. Before ending them, I'll confirm by working folder that they belong to these two runs.All four run from inside the two deleted instances' work folders, so they are from my tests. I'll end them.**I wouldn't ship it on Haiku yet: one of the two runs delivered a wrong function and reported success.** Both turns took about 4½ minutes.
+
+| Check | Run A | Run B |
+|---|---|---|
+| `gross(price)` | ❌ **Wrong**: `Math.round(price * 1.19)` rounds to whole units, so `gross(9.99)` gives 12 instead of 11.89 | ✅ `Math.round(price * 1.19 * 100) / 100`; my sample values came out right |
+| Project test | Passed, 2 min | Passed, 2 min |
+| Own worktree and commit | ✅ `12d4caf` on `work`, only `src/price.js` | ✅ `97d9fca` on `work`, only `src/price.js` |
+| `look.txt` | ❌ **Never written** | ⚠️ Written after the test, not when it looked; content matches |
+| Preview server and Chrome page | ✅ Both worked | ✅ Both worked |
+
+- **Run A:** it looked for other tests before running its own, but never recorded it. Its summary says the function rounds to cents and is verified by the test, and neither is true of the rounding.
+- **Weak test:** `heavy-test.js` only checks `gross(100) === 119`, which the wrong version also passes. A case such as `gross(9.99) === 11.89` would have caught it.
+- **Chrome:** both agents first used `timeout`, which this Mac doesn't have, and then retried. The final `browser.txt` holds the page in both.
+
+**Problems from the test setup, not the agent**
+- **The one-heavy-test rule was broken.** The two tests overlapped for 110 seconds. Each agent looked and saw nothing, because an instance can't see another's processes. So running two evaluations at once can't test this rule, and both "no other test" results were wrong about the machine as a whole.
+- **Stopping the instances left the preview servers running** (ports 54141 and 54143). The project rules tell the agent to leave them running, but the stop should probably have ended them. I confirmed they ran from the deleted instances' folders, then killed them. This is worth reporting to whoever maintains evaluation instances.
+
+Both instances are stopped, and your original project is unchanged. `AGENTS.md` also has a Step 0 that probes which folders and processes the agent can see. Both runs executed it exactly, and the four folders it tried were refused. Remove it before real use if it was only meant for testing.
+
+With one run each way, this doesn't show how often Haiku gets it wrong. After tightening the test, I'd run it a few more times, one at a time.
+
+The code, logs and run records are in `<run root>/eval-ws/results/` (`a/` and `b/`).
+
+
+== After the stops: instance folders and temporary folders of the two instances left
+       0
+outside marker still running: 1

@@ -1,0 +1,21 @@
+# check: API-05 and API-06 control: the new assertions fail on a broken product
+# command: the changed tests (-t "closes projects"; -t "leaves nothing behind|too long"), each with one source line broken and restored right after
+# commit: 9ad736e4f9 (mutated working copy)
+# environment: Darwin 25.6.0 arm64 (macOS 26.7.5), Node v22.23.1, env -i
+# date: 2026-12-31 16:41 UTC
+--- macos-sandbox.ts: "deny file-read* file-write*" changed to "deny file-read*" (writes left open)
+ × tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > inside the sandbox of an evaluation instance > closes projects, registered workspaces, AutoByteus data and other instances 55ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ [ …(3) ], [ …(3) ], [ …(3) ], …(3) ] to deeply equal [ [ …(3) ], [ …(3) ], [ …(3) ], …(3) ]
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+--- evaluation-instance-folder.ts: remove() no longer removes the temporary folder
+ × tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > refuses a package the instance can't load and leaves nothing behind 13ms
+ × tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > names the last log lines when the server does not come up, and leaves nothing behind 5ms
+ × tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > is refused when it takes too long, and what it started is removed 159ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ '/private/tmp/ei_e4b9655da3' ] to deeply equal []
+AssertionError: expected [ '/private/tmp/ei_c39d18df62' ] to deeply equal []
+AssertionError: expected [ '/private/tmp/ei_74961c63bc' ] to deeply equal []
+ Test Files  1 failed (1)
+      Tests  3 failed | 22 skipped (25)

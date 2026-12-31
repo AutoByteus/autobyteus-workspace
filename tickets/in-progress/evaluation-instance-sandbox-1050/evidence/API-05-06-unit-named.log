@@ -1,0 +1,47 @@
+# check: API-05, API-06
+# command: (cd autobyteus-server-ts; vitest run tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts tests/unit/evaluation-instances/evaluation-instances.test.ts --reporter=verbose)
+# commit: 9ad736e4f9
+# environment: Darwin 25.6.0 arm64 (macOS 26.7.5), Node v22.23.1, env -i with a disposable HOME, PATH, TMPDIR, LANG
+# date: 2026-12-31 16:41 UTC
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > preparing the sandbox of an evaluation instance > on Linux writes what bwrap is told into a file, and the launch file that reads it 433ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > preparing the sandbox of an evaluation instance > answers why, in the system's last words, when the sandbox is refused 549ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > preparing the sandbox of an evaluation instance > gives up after 5 seconds, and does not block the node while it asks 5017ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > preparing the sandbox of an evaluation instance > answers why when what it has to close can't be read 5ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > preparing the sandbox of an evaluation instance > has none for another system 5ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > preparing the sandbox of an evaluation instance > on the Mac writes the profile, the commands and the PATH 303ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > the mktemp of an evaluation instance on the Mac > gives a call without a template one in its own folder, with options macOS 12 knows 729ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > the mktemp of an evaluation instance on the Mac > asks what is named by a template or a folder of its own, or can't be read, as it was asked 64ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > inside the sandbox of an evaluation instance > closes projects, registered workspaces, AutoByteus data and other instances 48ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > inside the sandbox of an evaluation instance > opens what the instance needs from closed folders, and not its neighbours 1168ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > inside the sandbox of an evaluation instance > shows programs only their own, in the usual forms, shells and Node 1897ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > inside the sandbox of an evaluation instance > leads mktemp and Node to its own temporary folder, and leaves a call with a place of its own 538ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > inside the sandbox of an evaluation instance > keeps the instance's commands in a login shell, which the system's lists would put behind its own 82ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > inside the sandbox of an evaluation instance > lets a program end its own, and refuses a signal to another one 419ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > inside the sandbox of an evaluation instance > lists only its own network programs 136ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > answers where the instance is and only what the packages brought 9ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > starts the server in the sandbox, answers the work folder and says nothing about the sandbox 5ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > starts without a sandbox when none can be made, and says why 3ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > gives the sandbox the program an added Antigravity account runs 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > starts no server when the app closes while the sandbox is prepared 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > gives a program file that runs a script with this node's program 348ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > refuses as not available, and says why, when this node takes its models from another node's relay 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > refuses as not available, and says why, when the agent has no conversation here 1ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > refuses package folders that are no agent packages, before anything is made 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > refuses the seventh instance, also when all are asked for at the same time 10ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > refuses a package the instance can't load and leaves nothing behind 3ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > names the last log lines when the server does not come up, and leaves nothing behind 3ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > is refused when it takes too long, and what it started is removed 156ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > does nothing more for a start that was already refused, when a slow step ends later 160ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > starts no server when the app closes while it prepares one 8ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > is refused when the conversation ended while it started 4ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > the keys of an instance > puts keys in one after another, then loads the packages, then asks the providers that answer slowly 4ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > removing an instance > is stopped by the run that started it: process and folder go 3ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > removing an instance > goes when its server ends by itself 57ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > removing an instance > goes when two sweeps in a row find the conversation ended 6ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > removing an instance > stays while the question about its conversation fails 6ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > removing an instance > goes when nothing was written in it for the idle time, not before 5ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > removing an instance > all go when the app closes, and a closed app starts none 6ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > removing an instance > does not hold up a closing app for an instance that will not end 106ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > removing an instance > removes at the next start what an earlier run of this node left, and nothing of another node 9ms
+ Test Files  2 passed (2)
+      Tests  40 passed (40)

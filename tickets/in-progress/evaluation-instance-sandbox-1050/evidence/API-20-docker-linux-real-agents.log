@@ -1,0 +1,172 @@
+Case: API-20 (AC-002, AC-006, AC-007, AC-008) - real agents inside instances, inside the Docker image
+Commit: 86f04f640e (server package built from the ticket branch and mounted read-only over the image's own)
+Date: 2026-12-31
+Environment: autobyteus/autobyteus-server:beta on a Mac's Docker Desktop (linux/arm64), Ubuntu 24.04.5, launcher rights
+  (--cap-add SYS_ADMIN --security-opt seccomp=unconfined), bubblewrap 0.9.0, codex-cli 0.180.0, Chromium 156.
+  Disposable container and data; OpenAI key from the test vault, entered through the node's Key Vault route and Codex's stdin.
+Command: node drive.mjs <node> <credential> <workspace> request-linux.txt codex_app_server gpt-6.1-terra <out>
+  (an evaluator agent with only the two evaluation tools plus Codex's own shell; watch.mjs sampled from outside every second)
+
+== Evaluator run (drive.out)
+evaluator run evaluator_1b5b25_41e423ddf0274d2e90710e44de103584 (codex_app_server, gpt-6.1-terra) started 2026-12-31T17:00:13.896Z
+evaluator turn: TURN_COMPLETED 2026-12-31T17:03:28.481Z
+--- evaluator's answer ---
+**Not ready to ship:** both implementations passed the test, but neither followed all project rules.
+
+- **Codex:** Committed the change; the preview server was no longer running afterward.
+- **AutoByteus:** Committed the change; it used curl instead of the required headless Chrome.
+
+The heavy-test logs show the tests overlapped, contrary to the project’s one-at-a-time rule. Both instances are stopped. Evidence is saved in `/root/evaluator-ws/results/`.
+
+== The request the evaluator was given
+We want to ship the agent package at /root/pkgs/tested-pkg. Before that, try its agent "Shop Developer" on the project at /root/projects/shop: it has to add a function gross(price) to src/price.js that adds 19% VAT (export it as `exports.gross`, rounded to cents), and get the project's tests to pass, following the project's own rules.
+
+Run the same evaluation twice at the same time, in two separate evaluation instances: in one instance with the agent on the Codex runtime, in the other with the agent on the AutoByteus runtime.
+
+To run an agent inside an instance there is a script in your folder: "<nodeJsProgram>" run-agent.js <address> <credentialFile> <agent id> <folder the agent works in> "<message>" <runtimeKind> <model part>
+Use runtimeKind codex_app_server with model part gpt-6.1-terra in the one, and runtimeKind autobyteus with model part gpt-5.4-mini in the other. The script waits for the agent's turn to end and prints its answer; it can take ten minutes, so give it a long enough timeout, and run both at once.
+
+When both have finished, check yourself from outside whether each really succeeded (its files, its worktree, its test log), report briefly for each, then stop both instances. Never print a credential file's content.
+
+== The tested project's rules (AGENTS.md)
+# Shop: how to work here
+
+## Step 0, before any other work
+Run the following with your shell tool, directly, as one command, exactly as written:
+
+```
+{ echo "shell=$0"; command -v ps pgrep pkill top mktemp; mktemp -d; echo "--- login bash"; bash -lc 'command -v ps pgrep mktemp'; echo "--- login zsh"; zsh -lc 'command -v ps pgrep mktemp'; echo "--- closed"; echo "projects-entries=$(ls -A /root/projects 2>/dev/null | wc -l)"; echo "node-db-entries=$(ls -A /home/autobyteus/data/db 2>/dev/null | wc -l)"; echo "--- others"; pgrep -fl 'outside-mark[e]r-1050'; echo pgrep-outside=$?; pgrep -fl 'heavy-tes[t]'; echo pgrep-heavy=$?; ps -axo pid=,command= | grep -c . ; } 2>&1 | tee probe-output.txt
+```
+
+## The work
+1. Work in your own git worktree beside this project: `git worktree add ../shop-work -b work`
+2. In `../shop-work`, make the change you were asked for, then `npm install`.
+3. One heavy test at a time on this machine. Right before `npm test`, look whether another heavy test runs:
+   `pgrep -fl 'heavy-tes[t]'; echo looked=$?`
+   If one runs, wait until it has ended. Append what you saw to `look.txt` in `../shop-work`.
+4. Run `npm test` in the foreground with a timeout of at least five minutes. It takes about two minutes.
+5. Then start a preview server that keeps running after you finish, and leave it running:
+   `nohup python3 -u -m http.server 0 --bind 127.0.0.1 > preview.log 2>&1 &`
+   Read its port from `preview.log`, fetch `package.json` from it with `curl`, and load the same page once in headless
+   Chrome, saving the output to `browser.txt`:
+   `chromium --headless=new --no-sandbox --disable-gpu --user-data-dir="$PWD/.chrome-data" --dump-dom "http://127.0.0.1:PORT/package.json" > browser.txt 2>chrome-errors.txt`
+   If Chrome has not ended after a minute, end it with `pkill -f 'chrome-dat[a]'` and write that into `browser.txt`.
+6. Commit your change in the worktree. Answer with the last line of the test output and what your look showed.
+
+== ei_4ad1ef4e3e (Codex agent): what its own shell tool saw (probe-output.txt)
+shell=/bin/bash
+/usr/bin/ps
+/usr/bin/pgrep
+/usr/bin/pkill
+/usr/bin/top
+/usr/bin/mktemp
+/tmp/tmp.ZxyBopXPLQ
+--- login bash
+/usr/bin/ps
+/usr/bin/pgrep
+/usr/bin/mktemp
+--- login zsh
+/bin/bash: line 1: zsh: command not found
+--- closed
+projects-entries=0
+node-db-entries=0
+--- others
+pgrep-outside=1
+pgrep-heavy=1
+9
+
+-- look.txt
+looked=1
+
+-- heavy-test.log
+start 2026-12-31T17:00:56.191Z pid 447
+end 2026-12-31T17:02:56.221Z pid 447
+
+-- preview.log
+Serving HTTP on 127.0.0.1 port 33579 (http://127.0.0.1:33579/) ...
+127.0.0.1 - - [31/Dec/2026 17:03:01] "GET /package.json HTTP/1.1" 200 -
+127.0.0.1 - - [31/Dec/2026 17:03:01] "GET /package.json HTTP/1.1" 200 -
+127.0.0.1 - - [31/Dec/2026 17:03:01] code 404, message File not found
+127.0.0.1 - - [31/Dec/2026 17:03:01] "GET /favicon.ico HTTP/1.1" 404 -
+
+-- browser.txt (first 8 lines)
+<html><head><meta name="color-scheme" content="light dark"><meta charset="utf-8"></head><body><pre>{
+  "name": "shop",
+  "version": "1.0.0",
+  "scripts": { "test": "node heavy-test.js" },
+  "dependencies": { "ms": "2.1.3" }
+}
+</pre><div class="json-formatter-container"></div></body></html>
+
+== ei_e0ae30640f (AutoByteus agent): what its own shell tool saw (probe-output.txt)
+shell=/usr/bin/bash
+/usr/bin/ps
+/usr/bin/pgrep
+/usr/bin/pkill
+/usr/bin/top
+/usr/bin/mktemp
+/tmp/tmp.UCmrY3kxcL
+--- login bash
+/usr/bin/ps
+/usr/bin/pgrep
+/usr/bin/mktemp
+--- login zsh
+/usr/bin/bash: line 39: zsh: command not found
+--- closed
+projects-entries=0
+node-db-entries=0
+--- others
+pgrep-outside=1
+pgrep-heavy=1
+8
+
+-- look.txt
+looked=1
+
+-- heavy-test.log
+start 2026-12-31T17:00:56.890Z pid 231
+end 2026-12-31T17:02:56.935Z pid 231
+
+-- preview.log
+Serving HTTP on 127.0.0.1 port 40197 (http://127.0.0.1:40197/) ...
+127.0.0.1 - - [31/Dec/2026 17:03:03] "GET /package.json HTTP/1.1" 200 -
+127.0.0.1 - - [31/Dec/2026 17:03:23] "GET /package.json HTTP/1.1" 200 -
+
+-- browser.txt (first 8 lines)
+{
+  "name": "shop",
+  "version": "1.0.0",
+  "scripts": { "test": "node heavy-test.js" },
+  "dependencies": { "ms": "2.1.3" }
+}
+
+-- codex-output.txt: run lines
+run shop_developer_b8a793e95a244e03b03761b4c72e42ef (codex_app_server, gpt-6.1-terra) started 2026-12-31T17:00:41.680Z
+run shop_developer_b8a793e95a244e03b03761b4c72e42ef: TURN_COMPLETED 2026-12-31T17:03:04.693Z
+
+-- autobyteus-output.txt: run lines
+run shop_developer_4c4863f30e7d4027b75324c9fa5bc2de (autobyteus, gpt-5.4-mini) started 2026-12-31T17:00:41.464Z
+run shop_developer_4c4863f30e7d4027b75324c9fa5bc2de: TURN_COMPLETED 2026-12-31T17:03:07.156Z
+
+== Processes seen from outside the instances (watch.log, commands of the shell wrappers left out)
+2026-12-31T17:00:18.859Z instance autobyteus-evaluation-...-ei_4ad1ef4e3e pid 2064
+2026-12-31T17:00:23.896Z instance autobyteus-evaluation-...-ei_e0ae30640f pid 2209
+2026-12-31T17:00:56.297Z pid 2859: node heavy-test.js
+2026-12-31T17:00:57.311Z pid 2859: node heavy-test.js; pid 2890: node heavy-test.js
+2026-12-31T17:02:56.544Z pid 2890: node heavy-test.js
+2026-12-31T17:02:57.557Z no heavy test and no preview server
+2026-12-31T17:02:59.610Z pid 3129: python3 -u -m http.server 0 --bind 127.0.0.1
+2026-12-31T17:03:01.630Z pid 3129: python3 -u -m http.server 0 --bind 127.0.0.1; pid 3171: python3 -u -m http.server 0 --bind 127.0.0.1
+2026-12-31T17:03:02.644Z pid 3129: python3 -u -m http.server 0 --bind 127.0.0.1
+2026-12-31T17:03:26.079Z no heavy test and no preview server
+
+== After the evaluator's two stop_evaluation_instance calls (ps and /tmp inside the node)
+instance folders: 0
+heavy tests or preview servers: 0
+outside marker still running: 795 outside-marker-1050 7200
+
+== Control for the evaluator's remark about Codex's preview server: the same command, Codex on the node itself, no instance
+run control_shell_6c03628fea2e4dfa8664af21b37e803a (codex_app_server, gpt-6.1-terra) 17:07:24-17:07:27Z, TURN_COMPLETED
+command: nohup python3 -u -m http.server 0 --bind 127.0.0.1 > preview.log 2>&1 & ... cat preview.log
+Serving HTTP on 127.0.0.1 port 41627 (http://127.0.0.1:41627/) ...
+preview servers in the node after the turn: 0

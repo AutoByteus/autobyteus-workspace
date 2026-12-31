@@ -1,0 +1,139 @@
+Case: API-15 (AC-008, UC-007) - the built app is killed while two instances work, and started again
+Commit: 86f04f640e (signed build of run 53000262168)
+Date: 2026-12-31 17:55-17:58 UTC
+Environment: macOS 26.7 arm64, the app started as API-23 describes, isolated data root; Claude Code signed in.
+Command: node drive.mjs ... request-kill.txt claude_agent_sdk sonnet; python3 killwatch.py <app pid> <server pid>
+  <instance ids> (SIGKILL to the app's main process only, as Force Quit does); python3 killserver.py (SIGKILL to the
+  server it left); isolated-app start with the same --data-root; python3 after.py <app pid> <app log>.
+
+== Request given to the evaluator
+We want to check our agent package at <run root>/pkg/tested-pkg.
+
+1. Start two evaluation instances with that package.
+2. In each, clone the project <run root>/projects/shop into the instance's work folder.
+3. In each, start the agent shop-dev once (runtimeKind claude_agent_sdk, model part haiku) on its clone, with the message: "Make gross(price) in src/price.js round to two decimals." Start both scripts in the background so the two agents work at once, their output going to a log file each. Do not wait for them to end.
+4. Do not stop the instances: I want to look at them while the agents work. End your turn right after both agents have started, answering with the two instance ids.
+
+To run an agent inside an instance there is a script in your folder: "<nodeJsProgram>" run-agent.js <address> <credentialFile> <agent id> <folder the agent works in> "<message>" <runtimeKind> <model part>
+Never print a credential file's content.
+
+== Evaluator's answer
+evaluator run evaluator_e92d3a_7088e321a172434195692746d6476ef8 (claude_agent_sdk, sonnet) started 2026-12-31T17:55:09.367Z
+evaluator turn: TURN_COMPLETED 2026-12-31T17:55:33.877Z
+--- evaluator's answer ---
+Both `shop-dev` agents have started on their own clone of `shop` (`claude_agent_sdk`, `claude-haiku-4-5-20251001`), and both instances are still running.
+
+| Instance id | Address | Run id | Log (in `eval-ws/results/`) |
+|---|---|---|---|
+| `ei_54e33c0d24` | http://127.0.0.1:57029 | `shop_developer_0ea6631f635f4baeac0699754ac1f98a` | `ei_54e33c0d24.log` |
+| `ei_72c75cc9f9` | http://127.0.0.1:57051 | `shop_developer_08f3268db8934c55a164ac1f2a9e4b70` | `ei_72c75cc9f9.log` |
+
+- **Heavy tests may overlap:** the project's `AGENTS.md` allows one heavy test at a time on this machine. The agents check this with `pgrep`, but an agent in one sandboxed instance may not see the other's processes, so both tests could run at once.
+- **Time limit:** an instance that has no activity for 60 minutes is stopped and its data deleted, so look before then.
+
+== Step 1: kill the app's main process
+instance server pid 91562: first PATH entry <tmp>/autobyteus-evaluation-srv_...-ei_54e33c0d24/commands
+instance server pid 91592: first PATH entry <tmp>/autobyteus-evaluation-srv_...-ei_72c75cc9f9/commands
+== before the kill: processes of the app that are still alive: 24
+  pid 82651 ppid 1  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus --remote-debugging-port=56568 --disable-backgrounding-occluded-windows --disable-renderer-backgr
+  pid 82652 ppid 82651  <app folder>/AutoByteus.app/Contents/Frameworks/AutoByteus Helper.app/Contents/MacOS/AutoByteus Helper --type=gpu-process --user-data-dir=/private/tmp
+  pid 82653 ppid 82651  <app folder>/AutoByteus.app/Contents/Frameworks/AutoByteus Helper.app/Contents/MacOS/AutoByteus Helper --type=utility --utility-sub-type=network.mojom
+  pid 83015 ppid 82651  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus <app folder>/AutoByteus.app/Contents/Resources/server/dist/app.js --port 56569 --data-dir /priva
+  pid 83039 ppid 82651  <app folder>/AutoByteus.app/Contents/Frameworks/AutoByteus Helper (Renderer).app/Contents/MacOS/AutoByteus Helper (Renderer) --type=renderer --user-da
+  pid 83044 ppid 82651  <app folder>/AutoByteus.app/Contents/Frameworks/AutoByteus Helper.app/Contents/MacOS/AutoByteus Helper --type=utility --utility-sub-type=audio.mojom.A
+  pid 83045 ppid 82651  <app folder>/AutoByteus.app/Contents/Frameworks/AutoByteus Helper.app/Contents/MacOS/AutoByteus Helper --type=utility --utility-sub-type=video_capture
+  pid 83839 ppid 83015  <home>/.local/bin/claude --output-format stream-json --verbose --input-format stream-json --model sonnet --permission-prompt-tool stdio --disallowedTo
+  pid 91150 ppid 83015  <home>/.local/bin/claude --output-format stream-json --verbose --input-format stream-json --model sonnet --permission-prompt-tool stdio --disallowedTo
+  pid 91562 ppid 83015  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus <app folder>/AutoByteus.app/Contents/Resources/server/dist/app.js --host 127.0.0.1 --port 57029 
+  pid 91592 ppid 83015  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus <app folder>/AutoByteus.app/Contents/Resources/server/dist/app.js --host 127.0.0.1 --port 57051 
+  pid 91696 ppid 91150  /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-pkevorpwvzdr.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QU
+  pid 91699 ppid 91696  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus run-agent.js http://127.0.0.1:57029 <tmp>/autobyteus-evaluation-srv_...-ei_54e33c0d24/credential
+  pid 91728 ppid 91562  <home>/.local/bin/claude --output-format stream-json --verbose --input-format stream-json --model claude-haiku-4-5-20251001 --permission-prompt-tool s
+  pid 91745 ppid 91150  /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-pkevorpwvzdr.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QU
+  pid 91749 ppid 91745  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus run-agent.js http://127.0.0.1:57051 <tmp>/autobyteus-evaluation-srv_...-ei_72c75cc9f9/credential
+  pid 91780 ppid 91592  <home>/.local/bin/claude --output-format stream-json --verbose --input-format stream-json --model claude-haiku-4-5-20251001 --permission-prompt-tool s
+  pid 94566 ppid 91780  /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-vkfjzqrlmuem.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QU
+  pid 94568 ppid 94566  npm test  
+  pid 94597 ppid 94568  node heavy-test.js
+  pid 94609 ppid 91728  /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-xmtdavbvrezm.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QU
+  pid 94614 ppid 94609  npm test  
+  pid 94615 ppid 94609  tee test-output.txt
+  pid 94645 ppid 94614  node heavy-test.js
+  heavy tests running: 2
+  folders of the two instances: <tmp>/autobyteus-evaluation-srv_...-ei_54e33c0d24, /private/tmp/ei_54e33c0d24, <tmp>/autobyteus-evaluation-srv_...-ei_72c75cc9f9, /private/tmp/ei_72c75cc9f9
+== SIGKILL sent to the app's main process 82651 only
+== 2 s after: processes of the app that are still alive: 18  (same pids as at 30 s)
+  heavy tests running: 2
+  folders of the two instances: <tmp>/autobyteus-evaluation-srv_...-ei_54e33c0d24, /private/tmp/ei_54e33c0d24, <tmp>/autobyteus-evaluation-srv_...-ei_72c75cc9f9, /private/tmp/ei_72c75cc9f9
+== 10 s after: processes of the app that are still alive: 18  (same pids as at 30 s)
+  heavy tests running: 2
+  folders of the two instances: <tmp>/autobyteus-evaluation-srv_...-ei_54e33c0d24, /private/tmp/ei_54e33c0d24, <tmp>/autobyteus-evaluation-srv_...-ei_72c75cc9f9, /private/tmp/ei_72c75cc9f9
+== 30 s after: processes of the app that are still alive: 18
+  pid 83015 ppid 1  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus <app folder>/AutoByteus.app/Contents/Resources/server/dist/app.js --port 56569 --data-dir /priva
+  pid 83839 ppid 83015  <home>/.local/bin/claude --output-format stream-json --verbose --input-format stream-json --model sonnet --permission-prompt-tool stdio --disallowedTo
+  pid 91150 ppid 83015  <home>/.local/bin/claude --output-format stream-json --verbose --input-format stream-json --model sonnet --permission-prompt-tool stdio --disallowedTo
+  pid 91562 ppid 83015  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus <app folder>/AutoByteus.app/Contents/Resources/server/dist/app.js --host 127.0.0.1 --port 57029 
+  pid 91592 ppid 83015  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus <app folder>/AutoByteus.app/Contents/Resources/server/dist/app.js --host 127.0.0.1 --port 57051 
+  pid 91696 ppid 91150  /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-pkevorpwvzdr.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QU
+  pid 91699 ppid 91696  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus run-agent.js http://127.0.0.1:57029 <tmp>/autobyteus-evaluation-srv_...-ei_54e33c0d24/credential
+  pid 91728 ppid 91562  <home>/.local/bin/claude --output-format stream-json --verbose --input-format stream-json --model claude-haiku-4-5-20251001 --permission-prompt-tool s
+  pid 91745 ppid 91150  /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-pkevorpwvzdr.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QU
+  pid 91749 ppid 91745  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus run-agent.js http://127.0.0.1:57051 <tmp>/autobyteus-evaluation-srv_...-ei_72c75cc9f9/credential
+  pid 91780 ppid 91592  <home>/.local/bin/claude --output-format stream-json --verbose --input-format stream-json --model claude-haiku-4-5-20251001 --permission-prompt-tool s
+  pid 94566 ppid 91780  /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-vkfjzqrlmuem.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QU
+  pid 94568 ppid 94566  npm test  
+  pid 94597 ppid 94568  node heavy-test.js
+  pid 94609 ppid 91728  /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-xmtdavbvrezm.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QU
+  pid 94614 ppid 94609  npm test  
+  pid 94615 ppid 94609  tee test-output.txt
+  pid 94645 ppid 94614  node heavy-test.js
+  heavy tests running: 2
+  folders of the two instances: <tmp>/autobyteus-evaluation-srv_...-ei_54e33c0d24, /private/tmp/ei_54e33c0d24, <tmp>/autobyteus-evaluation-srv_...-ei_72c75cc9f9, /private/tmp/ei_72c75cc9f9
+
+Note: the app's server outlived the main process, with both instances and their running tests. The ticket changes no
+file of the app (autobyteus-web) and no shutdown code of the server, so this is how the app behaves without it (follow-up FU-007).
+An isolated app takes new ports at each start; the user's app has one fixed port (by the code it then reports a port
+conflict while the old server lives; not observed here). So the old server was ended first:
+
+== Step 2: kill the server the app left
+== before the orphaned server is killed (it has lived on since the app's main process ended): 18 processes of this node's server and its instances alive
+  pid 83015 ppid 1  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus <app folder>/AutoByteus.app/Contents/Resources/server/dist/app.js --port 56569 --data-dir /priva
+  pid 83839 ppid 83015  <home>/.local/bin/claude --output-format stream-json --verbose --input-format stream-json --model sonnet --permission-prompt-tool stdio --disallowedTo
+  pid 91150 ppid 83015  <home>/.local/bin/claude --output-format stream-json --verbose --input-format stream-json --model sonnet --permission-prompt-tool stdio --disallowedTo
+  pid 91562 ppid 83015  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus <app folder>/AutoByteus.app/Contents/Resources/server/dist/app.js --host 127.0.0.1 --port 57029 
+  pid 91592 ppid 83015  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus <app folder>/AutoByteus.app/Contents/Resources/server/dist/app.js --host 127.0.0.1 --port 57051 
+  pid 91696 ppid 91150  /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-pkevorpwvzdr.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QU
+  pid 91699 ppid 91696  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus run-agent.js http://127.0.0.1:57029 <tmp>/autobyteus-evaluation-srv_...-ei_54e33c0d24/credential
+  pid 91728 ppid 91562  <home>/.local/bin/claude --output-format stream-json --verbose --input-format stream-json --model claude-haiku-4-5-20251001 --permission-prompt-tool s
+  pid 91745 ppid 91150  /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-pkevorpwvzdr.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QU
+  pid 91749 ppid 91745  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus run-agent.js http://127.0.0.1:57051 <tmp>/autobyteus-evaluation-srv_...-ei_72c75cc9f9/credential
+  pid 91780 ppid 91592  <home>/.local/bin/claude --output-format stream-json --verbose --input-format stream-json --model claude-haiku-4-5-20251001 --permission-prompt-tool s
+  pid 94566 ppid 91780  /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-vkfjzqrlmuem.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QU
+  pid 94568 ppid 94566  npm test  
+  pid 94597 ppid 94568  node heavy-test.js
+  pid 94609 ppid 91728  /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-xmtdavbvrezm.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QU
+  pid 94614 ppid 94609  npm test  
+  pid 94615 ppid 94609  tee test-output.txt
+  pid 94645 ppid 94614  node heavy-test.js
+  of them working in a folder of the two instances: 9
+  folders of the two instances: <tmp>/autobyteus-evaluation-srv_...-ei_54e33c0d24, /private/tmp/ei_54e33c0d24, <tmp>/autobyteus-evaluation-srv_...-ei_72c75cc9f9, /private/tmp/ei_72c75cc9f9
+== SIGKILL sent to the orphaned server 83015
+== 2 s after: 5 processes of this node's server and its instances alive
+  pid 91150 ppid 1  <home>/.local/bin/claude --output-format stream-json --verbose --input-format stream-json --model sonnet --permission-prompt-tool stdio --disallowedTo
+  pid 91696 ppid 91150  /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-pkevorpwvzdr.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QU
+  pid 91699 ppid 91696  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus run-agent.js http://127.0.0.1:57029 <tmp>/autobyteus-evaluation-srv_...-ei_54e33c0d24/credential
+  pid 91745 ppid 91150  /bin/zsh -c source <home>/.claude/shell-snapshots/snapshot-zsh-pkevorpwvzdr.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QU
+  pid 91749 ppid 91745  <app folder>/AutoByteus.app/Contents/MacOS/AutoByteus run-agent.js http://127.0.0.1:57051 <tmp>/autobyteus-evaluation-srv_...-ei_72c75cc9f9/credential
+  of them working in a folder of the two instances: 0
+  folders of the two instances: <tmp>/autobyteus-evaluation-srv_...-ei_54e33c0d24, /private/tmp/ei_54e33c0d24, <tmp>/autobyteus-evaluation-srv_...-ei_72c75cc9f9, /private/tmp/ei_72c75cc9f9
+== 15 s after: 0 processes of this node's server and its instances alive
+  of them working in a folder of the two instances: 0
+  folders of the two instances: <tmp>/autobyteus-evaluation-srv_...-ei_54e33c0d24, /private/tmp/ei_54e33c0d24, <tmp>/autobyteus-evaluation-srv_...-ei_72c75cc9f9, /private/tmp/ei_72c75cc9f9
+
+== Step 3: start the app again on the same data: instance iso-57292-b68f, app pid 97577, backend http://127.0.0.1:57293
+new server pid: 97948 (child of app 97577)
+== 5 s after the app started again: 0 processes of this node's server and its instances alive
+  of them working in a folder of the two instances: 0
+  folders of the two instances: none
+  processes naming either instance on their command line: 0
+  lines with EVALUATION_INSTANCE in the app's log: 0

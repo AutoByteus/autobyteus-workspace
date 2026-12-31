@@ -1,0 +1,16 @@
+# check: API-04 (Linux part)
+# command: node prepare-time.mjs in the released server image with this branch's server package (times EvaluationInstanceSandbox.prepare, six times)
+# commit: 9ad736e4f9 (server package built from it)
+# environment: Docker Desktop linux/arm64, image autobyteus-server:beta, launcher rights (SYS_ADMIN, seccomp unconfined), root
+# date: 2026-12-31 16:59 UTC
+load averages: 5.90 6.82 7.61
+home folder entries: 12; PATH entries: 6
+run 1: 9.3 ms, sandbox made
+run 2: 5.1 ms, sandbox made
+run 3: 5.4 ms, sandbox made
+run 4: 4.5 ms, sandbox made
+run 5: 5.8 ms, sandbox made
+run 6: 4.5 ms, sandbox made
+median 5.4 ms, worst 9.3 ms
+bubblewrap 0.9.0
+6.12.54-linuxkit

@@ -1,0 +1,135 @@
+# check: API-03 (AC-009 on a plain Ubuntu runner; unit and lifecycle E2E on Ubuntu 24.04 x64)
+# command: GitHub Actions run 53001937122, job ubuntu-2404 (throwaway branch e2e/1050-sandbox at 456f4480d5; its probe case PROBE-AC009 and workflow are in that commit)
+# commit: 9ad736e4f9 plus the probe case
+# environment: ubuntu-24.04 hosted runner, x64, Node v22.23.5
+# date: 2026-12-31 16:43-16:51 UTC
+Ubuntu
+Ubuntu 24.04.5 LTS
+v22.23.5
+no bwrap
+kernel.apparmor_restrict_unprivileged_userns = 1
+echo "no bwrap on PATH"
+no bwrap on PATH
+PROBE-AC009 withoutSandbox="/tmp/evi-skssgL/own-tmp/autobyteus-evaluation-srv_fkrseDlrfS8Ci3TEer-AYt2E7Fjo6pYJ-ei_bfe0c85bca/launch: 2: exec: bwrap: not found" answerNamesIt=true
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > PROBE-AC009 says whether this system could make the sandbox 3537ms
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-1 gives the instance every key in use, runs a tested agent with it, and removes it at the stop 4290ms
+ ↓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-2 removes the instance of a conversation that was stopped
+ ↓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-3 leaves no instance running after the node is killed, deletes its folder at the next start and goes on
+ ↓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-4 hands the instance the keys of the node that shares them, and names them when that node is off
+ ↓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-5 refuses an instance on a node that takes its models from another node's relay, naming that reason
+ ↓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-6 keeps a tested agent to its own programs and folders, also in an instance it starts there
+ Test Files  1 passed (1)
+      Tests  2 passed | 5 skipped (7)
+if bwrap --ro-bind / / true; then echo "bwrap allowed"; else echo "bwrap refused, exit $?"; fi
+bubblewrap 0.9.0
+kernel.apparmor_restrict_unprivileged_userns = 1
+bwrap refused, exit 1
+PROBE-AC009 withoutSandbox="bwrap: setting up uid map: Permission denied" answerNamesIt=true
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > PROBE-AC009 says whether this system could make the sandbox 3543ms
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-1 gives the instance every key in use, runs a tested agent with it, and removes it at the stop 4286ms
+ ↓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-2 removes the instance of a conversation that was stopped
+ ↓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-3 leaves no instance running after the node is killed, deletes its folder at the next start and goes on
+ ↓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-4 hands the instance the keys of the node that shares them, and names them when that node is off
+ ↓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-5 refuses an instance on a node that takes its models from another node's relay, naming that reason
+ ↓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-6 keeps a tested agent to its own programs and folders, also in an instance it starts there
+ Test Files  1 passed (1)
+      Tests  2 passed | 5 skipped (7)
+bwrap --ro-bind / / true && echo "bwrap allowed"
+kernel.apparmor_restrict_unprivileged_userns = 0
+bwrap allowed
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > preparing the sandbox of an evaluation instance > on Linux writes what bwrap is told into a file, and the launch file that reads it 12ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > preparing the sandbox of an evaluation instance > answers why, in the system's last words, when the sandbox is refused 5ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > preparing the sandbox of an evaluation instance > gives up after 5 seconds, and does not block the node while it asks 5005ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > preparing the sandbox of an evaluation instance > answers why when what it has to close can't be read 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > preparing the sandbox of an evaluation instance > has none for another system 1ms
+ ↓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > preparing the sandbox of an evaluation instance > on the Mac writes the profile, the commands and the PATH
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > the mktemp of an evaluation instance on the Mac > gives a call without a template one in its own folder, with options macOS 12 knows 24ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > the mktemp of an evaluation instance on the Mac > asks what is named by a template or a folder of its own, or can't be read, as it was asked 21ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > inside the sandbox of an evaluation instance > closes projects, registered workspaces, AutoByteus data and other instances 14ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > inside the sandbox of an evaluation instance > opens what the instance needs from closed folders, and not its neighbours 12ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > inside the sandbox of an evaluation instance > shows programs only their own, in the usual forms, shells and Node 273ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > inside the sandbox of an evaluation instance > leads mktemp and Node to its own temporary folder, and leaves a call with a place of its own 77ms
+ ↓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > inside the sandbox of an evaluation instance > keeps the instance's commands in a login shell, which the system's lists would put behind its own
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > inside the sandbox of an evaluation instance > lets a program end its own, and refuses a signal to another one 115ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > inside the sandbox of an evaluation instance > lists only its own network programs 59ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > answers where the instance is and only what the packages brought 13ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > starts the server in the sandbox, answers the work folder and says nothing about the sandbox 5ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > starts without a sandbox when none can be made, and says why 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > gives the sandbox the program an added Antigravity account runs 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > starts no server when the app closes while the sandbox is prepared 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > gives a program file that runs a script with this node's program 32ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > refuses as not available, and says why, when this node takes its models from another node's relay 1ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > refuses as not available, and says why, when the agent has no conversation here 1ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > refuses package folders that are no agent packages, before anything is made 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > refuses the seventh instance, also when all are asked for at the same time 6ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > refuses a package the instance can't load and leaves nothing behind 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > names the last log lines when the server does not come up, and leaves nothing behind 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > is refused when it takes too long, and what it started is removed 152ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > does nothing more for a start that was already refused, when a slow step ends later 153ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > starts no server when the app closes while it prepares one 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > starting an evaluation instance > is refused when the conversation ended while it started 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > the keys of an instance > puts keys in one after another, then loads the packages, then asks the providers that answer slowly 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > removing an instance > is stopped by the run that started it: process and folder go 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > removing an instance > goes when its server ends by itself 53ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > removing an instance > goes when two sweeps in a row find the conversation ended 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > removing an instance > stays while the question about its conversation fails 3ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > removing an instance > goes when nothing was written in it for the idle time, not before 3ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > removing an instance > all go when the app closes, and a closed app starts none 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > removing an instance > does not hold up a closing app for an instance that will not end 101ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts > removing an instance > removes at the next start what an earlier run of this node left, and nothing of another node 2ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts > what the sandbox closes > is the home folder's visible entries, AutoByteus data, and registered workspaces outside the home folder 7ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts > what the sandbox closes > is named by real path, so a home entry that is a link closes what it leads to 2ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts > what the sandbox opens again > is the packages given to the start, also through a link, which then works too 2ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts > what the sandbox opens again > is the tool folders of PATH and of names ending in _HOME or GOPATH, a bin with what lies beside it 3ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts > what the sandbox opens again > is never the home folder, a data folder, or a folder a setting only mentions 2ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts > what the sandbox opens again > is the files a setting names, with a program's folder 4ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts > what the sandbox opens again > is what the settings in the home folder link to, directly or one folder down, and no deeper 3ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts > what the sandbox opens again > is this node's program and the outermost folder of its server that holds a node_modules 4ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts > what the sandbox opens again > is a whole checkout that lies directly in the home folder, when it is a pnpm workspace 3ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts > what the sandbox opens again > stops at the server's own checkout: never a folder of projects around it, a pnpm workspace or not 3ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts > what the sandbox opens again > opens nothing around a packaged app for its server, which lies in the program's folder 3ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts > what the sandbox opens again > is the added runtime accounts of the node 2ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts > what the sandbox opens again > closes a source-run node's data once more inside its own program folder, and opens its accounts in it again 5ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts > the folders rule for an instance started inside an instance, and on Linux > opens a package from another instance's work folder, which the Mac closes by its name 3ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts > the folders rule for an instance started inside an instance, and on Linux > replaces the temporary folders on Linux and opens what is needed from them 3ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-model-access.test.ts > the environment of an evaluation instance > keeps the node's environment and saved settings, without what is the app's own or a saved secret 3ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-model-access.test.ts > the environment of an evaluation instance > runs the program as Node when this node runs inside Electron 0ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-model-access.test.ts > the environment of an evaluation instance > applies the account in use of Claude, Codex and Grok 1ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-model-access.test.ts > the environment of an evaluation instance > leaves Antigravity's program as this node has it with the default account 0ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-model-access.test.ts > the environment of an evaluation instance > gives an added Antigravity account to Antigravity's program alone, through a program file 5ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-model-access.test.ts > the keys an evaluation instance gets > copies the keyrings with a key in use and the custom providers, never the keys of our live tests 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-model-access.test.ts > the keys an evaluation instance gets > names what can't be read, and what does not answer in time, without failing 102ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-model-access.test.ts > the keys an evaluation instance gets > names the node whose keys it takes when that node can't be reached 0ms
+ ✓ tests/unit/agent-tools/evaluation-instances/evaluation-instance-tools.test.ts > the evaluation instance tools > are offered in both forms, and both say that a stop deletes everything 4ms
+ ✓ tests/unit/agent-tools/evaluation-instances/evaluation-instance-tools.test.ts > the evaluation instance tools > say what the start gives a tested agent: a work folder, a sandbox, and what to do without one 1ms
+ ✓ tests/unit/agent-tools/evaluation-instances/evaluation-instance-tools.test.ts > the evaluation instance tools > start for the calling run and answer where the instance is 2ms
+ ✓ tests/unit/agent-tools/evaluation-instances/evaluation-instance-tools.test.ts > the evaluation instance tools > stop for the calling run 1ms
+ ✓ tests/unit/agent-tools/evaluation-instances/evaluation-instance-tools.test.ts > the evaluation instance tools > give a refusal as an error with its code and words 2ms
+ ✓ tests/unit/agent-tools/evaluation-instances/evaluation-instance-tools.test.ts > the evaluation instance tools > do not pass on the words of an error that is no refusal 1ms
+ ✓ tests/unit/agent-tools/evaluation-instances/evaluation-instance-tools.test.ts > the evaluation instance tools > refuse arguments that name no package folder or no instance 1ms
+ ✓ tests/unit/agent-tools/evaluation-instances/evaluation-instance-tools.test.ts > the evaluation instance tools > say that evaluation instances are not available where no node composed them 0ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-process.test.ts > the process of an evaluation instance > is this node's program and server file on 127.0.0.1, with the given data folder and environment only 238ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-process.test.ts > the process of an evaluation instance > is started through the launch file when one is given, which gets the program and its arguments 217ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-process.test.ts > the process of an evaluation instance > says so when the server ends before it answers 206ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-process.test.ts > the process of an evaluation instance > gives up at the deadline 412ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-process.test.ts > the process of an evaluation instance > ends a server that does not stop by itself, with what it started 472ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-process.test.ts > a process an earlier run of this server left > is ended when its command shows the instance's folder 68ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-process.test.ts > a process an earlier run of this server left > is left alone when the process of that ID is another one 10ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-caller.test.ts > the conversation of an evaluation instance > is the run or Team the calling agent runs in 2ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-caller.test.ts > the conversation of an evaluation instance > is the Org around it for a unit of an Org 0ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-caller.test.ts > the conversation of an evaluation instance > is none for an application's agent, or an agent no live root runs 0ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-caller.test.ts > the conversation of an evaluation instance > has ended when the run history no longer has it as present 0ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-run-records.test.ts > the newest change of an instance's run records > is the latest write below the run folders of agents, teams and organizations 7ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-run-records.test.ts > the newest change of an instance's run records > does not move with writes that are no run records 3ms
+ Test Files  8 passed (8)
+      Tests  82 passed | 2 skipped (84)
+PROBE-AC009 withoutSandbox=null answerNamesIt=false
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > PROBE-AC009 says whether this system could make the sandbox 3560ms
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-1 gives the instance every key in use, runs a tested agent with it, and removes it at the stop 4279ms
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-2 removes the instance of a conversation that was stopped 111899ms
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-3 leaves no instance running after the node is killed, deletes its folder at the next start and goes on 24453ms
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-4 hands the instance the keys of the node that shares them, and names them when that node is off 30272ms
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-5 refuses an instance on a node that takes its models from another node's relay, naming that reason 3145ms
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-6 keeps a tested agent to its own programs and folders, also in an instance it starts there 10019ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
