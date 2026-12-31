@@ -8,6 +8,7 @@
 | SR-002 | Design | Design completed | N/A | N/A | Superseded | DS-001 to DS-006 | Medium / High; review stopped before a result |
 | SR-003 | Mixed | The user's feedback on SR-002 | N/A | Approved / Ready | Approved / Ready | REQ-004, REQ-006, REQ-011, REQ-013; DS-003, DS-004 | Simpler: nothing is moved; Medium / High; review ARCH-REV-001 Fail |
 | SR-004 | Design | ARCH-REV-001 | F-001, F-002 | Needs Revision | Ready | DS-001, DS-003, DS-004, DS-006; AC-004, AC-009, AC-015 | Both findings fixed; Medium / High, architecture review |
+| SR-005 | Evidence | API/E2E's request for an evidence decision | N/A | Approved / Ready | Approved / Ready | DEC-007; AC-001 to AC-007, AC-009 to AC-011, AC-014 to AC-018 | Windows runs on GitHub approved; requirements and design unchanged |
 
 ## Revision Entries
 
@@ -51,3 +52,11 @@
 - Intended behavior changed: `No`. Acceptance criteria are sharper; REQ-006's text now also covers a second, per-user copy.
 - Classification: unchanged, `Medium` / `High`
 - Next action: architecture review, round 2
+
+### SR-005 — Evidence decision: Windows runs on GitHub
+
+- Phase and classification: Evidence, evidence decision requested by API/E2E on 2026-12-31
+- Decision: DEC-007. The ticket branch and a throwaway test branch may be pushed for GitHub's Windows runners.
+- Basis: the Task's own text, `RELEASE.md` "Build-only release run", `TESTING.md`
+- Intended behavior changed: `No`; approval, design and classification stand
+- Next action: API/E2E continues
