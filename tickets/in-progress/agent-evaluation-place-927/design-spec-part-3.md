@@ -5,11 +5,11 @@ conversations below its menu item. The tools (part 1) are in [design-spec.md](de
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-085
+- Current solution revision ID: SR-086 (SR-085 with the five findings of ARCH-REV-007 corrected: AR-019 to AR-023)
 - Approved requirements baseline: part 3 of [requirements-doc.md](requirements-doc.md) at SR-084, approved by the user on 2026-12-31 (DEC-064)
 - Behavior-defining supplement, approved with it: the Product Team's `ui-ux-spec.md` and 59 pictures, `autobyteus-web-design`, `personal` at `623d5625`, `tickets/done/evaluations-927/`. Called "the UI spec" below. Pixels, words and motion are there and are not repeated here
-- Design status: `Ready for Review`
-- Investigation notes: [investigation-notes.md](investigation-notes.md), E-59 to E-68
+- Design status: `Ready for Review`, round 2
+- Investigation notes: [investigation-notes.md](investigation-notes.md), E-59 to E-70
 - Authorities read (2026-12-31): `references/design-principles.md`, headings of `design-examples.md` with Cases 6, 9, 10, 11; project `DESIGN.md`; both `AGENTS.md`; `docs/design/data_migration_guideline.md`; `docs/design-cases.md` 98 to 101
 - Conflicts with project principles: none
 
@@ -26,12 +26,12 @@ launch as New chat, shown by the same views, stopped and deleted by the same cal
 - **Derived consumers of the changed facts:** every reader of the run history rows. Listed in "Who reads the lists" with a verdict each.
 - **Deliberately left alone:** how a run is stored, streamed, opened, stopped, deleted; `build-studio-server.ts`; the phone app; the Projects view; Agents and Agent Teams pages; New chat's behavior and storage keys; the builder's package (FU-011); evaluation instances.
 - **Found while designing:** a Team's title in the left list is overwritten by the open member's first message (`patchTeamMember`). Part of this ticket, because without the fix a conversation loses its name when it is opened.
-- **Project documents:** none changed. A case for `docs/design-cases.md` only if the review finds a mistake.
+- **Project documents:** `docs/design-cases.md` gets the case of AR-019 and AR-020.
 - **Follow-ups:** none new.
 
 ## Task Size And Architectural Risk
 
-- Task size: `Large`. One new page with eight components, a second user of New chat's draft and launch, the left lists, and a small server part. About 25 new and 45 changed files, tests not counted
+- Task size: `Large`. One new page with eight components, a second user of New chat's draft and launch, the left lists, and a small server part. About 27 new and 53 changed files, tests not counted
 - Architectural risk: `High`. A new stored file, new API fields, and a refactor of the path on which every New chat starts
 - Escalation trigger: a needed change in how runs are stored or opened, or a changed behavior of New chat
 
@@ -45,7 +45,7 @@ launch as New chat, shown by the same views, stopped and deleted by the same cal
 
 - New chat: `chatDraftStore` (545 lines) holds several drafts and also all rules for editing one: model defaults, member settings, workspace, Project. `chatLaunchService` starts the run of a draft, but calls that store and writes New chat's last model itself. `ChatNewSurface.vue` holds the field with its controls and the members line. None of it can serve a second page as it is.
 - A run's title is the first non-empty `summary` in its history row; later messages never replace it (E-59). An Agent run can already be created with one (`initialSummary`); a Team run cannot.
-- The rows in the left panel come from one history read (`runHistoryStore.workspaceGroups`), through `topLevelRunSources`, into the navigation projection (Workspaces) and `runListStore` (Runs).
+- The rows in the left panel come from two history reads, all folders and one folder (both into `runHistoryStore.workspaceGroups`), through `topLevelRunSources`, into the navigation projection (Workspaces) and `runListStore` (Runs).
 - Precedent for "a run was started from X": the runs started under a Project (`project_runs.json`, `ProjectRunService`, the port `run-project-context.ts`).
 - The category is stored, served and kept by the app today (E-22); nothing reads it.
 
@@ -60,8 +60,9 @@ launch as New chat, shown by the same views, stopped and deleted by the same cal
 | E-63 | A mention sent from the page would delegate; the page passes no mention source | DEC-060 |
 | E-64 | `patchTeamMember` replaces a Team's title with the open member's first message; `patchStandalone` keeps a stored one | The fix in the lists |
 | E-65 | A definition of the API does not say which package it is from; the builder's ID is `agent-package-creator-team` | "Ours first" |
-| E-66 | A removed folder leaves every view; its runs stay stored | Limit 2 |
+| E-66 | A removed folder leaves Workspaces; its runs stay stored, and the Runs view lists them still | A conversation stays in the list (REQ-010), as in the Runs view |
 | E-68 | A message that did not reach the run comes back from `message.draft.requirement` (`localUserSubmission.ts:172`) | The composed text is also the draft |
+| E-70 | The planned imports, tried with stub files: no web file joins an import circle | The two stores without imports |
 | E-67 | The UI reference's own store and `isBuilderRun` prefix are stand-ins for the facts of this design | What not to copy |
 
 ## Data Contract
@@ -150,7 +151,8 @@ DS-102  field → agentBuilderStore (subject, own words → order, title) → ch
              → agentRunStore | agentTeamRunStore → prepareAgentRun | createAgentTeamRun (startedInAgentBuilder, initialSummary)
              → run service → AgentBuilderRunService.recordStart → run records, history row with the title → run ID
              → agentBuilderRunsStore.noteStarted(run ID) → the context appears → first message → route of the run
-DS-103  listWorkspaceRunHistory (rows with the flag) → runHistoryStore → topLevelRunSources
+DS-103  listWorkspaceRunHistory | workspaceRunHistory (rows with the flag) → load action: rows into runHistoryStore
+             → agentBuilderRunsStore.noteListed(rows) → lists rebuilt: topLevelRunSources
              → ordinary    → navigation projection → Workspaces, Runs
              → of the page → second projection, same builder → agentBuilderRunListStore → BuilderWorkRows
 ```
@@ -166,16 +168,21 @@ interface DraftLaunchDeps {               // every field required; both pages pa
                                           // `text` and as `draft.requirement`, and no mentions
   agentBuilder: { title: string | null } | null   // New chat: null
   rememberModel(choice): void
-  finishSent(draft): void
+  finishSent(draft): void                 // the draft that was sent, which need not be the open one any more
 }
 ```
+
+The marks for "is being sent" are not New chat's own: `chatLaunchService` sets them on the draft it was given, through `markDraftStarting(draft)` and `clearDraftStarting(draft)` of `runDraftEditing.ts`. It calls neither page's store.
 
 `agentBuilder` goes into the run config (`AgentRunConfig`, `TeamRunConfig`) exactly like `projectId`, and from there into the create call. On the page the field holds only his own words; the message is the composed text. It is also the message's `draft`, because a message that was not delivered comes back into the conversation's field from there: he gets the whole order back and can send it again. The Agent path takes the title from `agentBuilder.title`, and only without one from the message as today.
 The run store notes the new ID in `agentBuilderRunsStore` right after the create answer and before the context is registered under it, so that the run never shows in Workspaces while the history has not been read again. For the short time before, an Agent run's temporary context has a `temp-*` ID; the launch notes that ID as well.
 Recording comes first on the server. If it fails, the run is refused with the error, as with a Project; a run is never started without its mark.
 
-**Listing.** `topLevelRunSources` answers two sets instead of one: `{ ordinary, agentBuilder }`. A run is in the second when `agentBuilderRunsStore.has(runId)`: the row's flag, or noted in this window. Where the page is not available (`isFeatureAvailableInRuntime('agentBuilder')` is false: the phone), the second set is empty and every run is ordinary, so the phone lists them as today.
-`runHistoryStore` builds a projection from each set with the one existing builder. Folder rule, order, team rows and ancestors come out right in both without a filter in any reader. A live change goes to the projection that holds the run; a standalone run held by neither rebuilds both, as today.
+**Editing a draft.** Each rule of `runDraftEditing` gets the draft it is for. This matters to New chat, which works on drafts that are not the open one: the defaults of a draft he left are still filled in, and one draft can be on its way while he writes another. After each wait a rule asks the holder `isKept(draft)`, and stops when the draft is gone or its model was chosen meanwhile. New chat answers from its list; the page compares with its one draft. The actions of New chat's store keep their names and work on the open draft, by calling the rules with it.
+
+**Listing.** History rows come from two reads: the full one (`fetchRunHistoryTree`) and the one of a folder he unfolds in Workspaces (`fetchWorkspaceHistoryForStore`). Both ask for the flag. Right after either has written its rows, and before the lists are rebuilt, it calls `agentBuilderRunsStore.noteListed(rows)`, as the full read calls `reconcileHistoryRead` today. The store is told and asks nobody, so it imports no other store. A run once known as the page's stays so: where it was started never changes.
+`topLevelRunSources` answers two sets instead of one: `{ ordinary, agentBuilder }`. A run is in the second when `agentBuilderRunsStore.has(runId)`. Where the page is not available (`isFeatureAvailableInRuntime('agentBuilder')` is false: the phone), the second set is empty and every run is ordinary, so the phone lists them as today.
+`runHistoryStore` builds a projection from each set with the one existing builder; the page's gets an empty list of Org runs, since a builder is an agent or a team. Folder rule, order, team rows and ancestors come out right in both without a filter in any reader. A live change goes to the projection that holds the run; a standalone run held by neither rebuilds both, as today.
 `agentBuilderRunListStore` gives `BuilderWorkRows` its entries through the existing `buildRunListEntries`, and which of them stand (UI spec): on the page the newest five, the working, the waiting and the open one, the rest behind "Earlier"; elsewhere the working, the waiting and those of the last 24 hours. "Working" is what the row's dot shows. It has the shape `useRunListDisclosure` and `useWorkspaceHistorySelectionActions` need, so opening, folding and members are the app's own code.
 
 **Opening.** A conversation opens at the address every conversation has (`/chat?id=…`, `/workspace`), not at `/agent-builder/<id>` as in the UI reference. The user sees no difference: menu, title, right side and rows follow from the run, not from the address. The reference's `[id]` page would be a second way to open, select and leave a run.
@@ -183,7 +190,7 @@ Recording comes first on the server. If it fails, the run is refused with the er
 
 **Delete.** Ask (UI spec) → if active, stop and wait for the answer → if it is the open one, go to `/agent-builder` → delete by the existing store action. A refusal of the server (for example, delegated work still runs) is shown as today and the row stays. Going first means `pages/chat.vue` and the Team view never see their run vanish.
 
-**Right side.** The tab Builder exists only while the main page is open and has a builder. The page says so in `agentBuilderStore.page` (`closed`, `missing`, `ready`), set when it is mounted and left; `useRightSideTabs` and `useStartSurfaceTools` read this one value. It replaces the reference's two loose refs in `utils/builderRuns.ts`.
+**Right side.** The tab Builder exists only while the main page is open and has a builder. That is one value, `closed`, `missing` or `ready`, in a store of its own, `agentBuilderPageStore`, which imports no other store. Only `pages/agent-builder.vue` writes it: when it is mounted, when a builder appears or goes, and when it is left. `useRightSideTabs` and `useStartSurfaceTools` read only this store; the store of the draft would tie the tabs of every run view to the draft and run code. It replaces the reference's two loose refs in `utils/builderRuns.ts`.
 
 **No builder.** Known only after both definition lists were read; until then the field's place is empty (UI spec). Definitions already arrive live when a package is imported (E-14), so the page turns ready by itself.
 In an old conversation the same sentence stands where he would write: `AgentEventMonitor` shows it when the run is one of this page and no builder is there.
@@ -197,19 +204,22 @@ AgentBuilderRunService (autobyteus-server-ts/src/agent-builder/services/agent-bu
 - Does not own: that the run exists, its title, its list
 
 agentBuilderStore (web; planned)
-- Decides: which definitions are builders, which one is chosen; the page's one draft with its subject and sentence; what is dragged; whether the page is open
+- Decides: which definitions are builders, which one is chosen; the page's one draft with its subject and sentence; what is dragged
 - Does not own: how a draft is edited (runDraftEditing), sent (chatLaunchService), listed
 
+agentBuilderPageStore (web; planned)
+- Decides: nothing; holds what the page shows now: closed, missing or ready. Only writer: the page
+
 agentBuilderRunsStore (web; planned)
-- Decides: is this run one of the Agent Builder: flag of the history row, or noted here at its start
-- Does not own: rows, order
+- Decides: is this run one of the Agent Builder. Told by the two history reads (noteListed) and by the run stores at a start (noteStarted)
+- Does not own: rows, order. Imports no other store
 
 agentBuilderRunListStore (web; planned)
 - Decides: which rows stand below the menu item now
 
 runDraftEditing (web; planned, taken out of chatDraftStore)
 - Decides: the rules for one draft: model and its defaults, members, workspace, Project, approval, starting
-- Works on the draft it is given; holds none
+- Every rule takes the draft it is for, open or not; it holds none and asks the holder whether the draft is still kept
 
 chatDraftStore (web; existing)
 - Before: many drafts, their rows, and all editing rules. After: only the drafts of New chat, which one is open, their rows
@@ -251,9 +261,11 @@ topLevelRunSources (web; existing)
 | Interface | Responsibility | Identity |
 | --- | --- | --- |
 | `recordAgentBuilderRunStart({ kind, runId })` | record before the run's records; throws when no Agent Builder is composed or the write fails | kind and run ID |
-| `isAgentBuilderRun(runId)` | the answer from memory; false when none is composed, true there because recording is refused there | run ID |
-| `createRunDraftEditing({ current, modelOrder })` | the editing rules for the page's current draft | the draft |
-| `agentBuilderRunsStore.noteStarted(runId)`, `.has(runId)` | membership | run ID |
+| `isAgentBuilderRun(runId)` | the answer from memory; false when none is composed (tests, tools), which is right because nothing can be recorded there | run ID |
+| `createRunDraftEditing({ isKept })` | the editing rules. Each takes the draft first: `setModel(draft, …)`, `retarget(draft, …)`, `seedTeamMembers(draft)`; `fillStartModel(draft, order)` takes also the page's own order of models ("Two Rules Of The Page") | the draft |
+| `createRunDraft(…)`, `markDraftStarting(draft)`, `clearDraftStarting(draft)` | a new draft; the marks of the launch. Plain functions of the same file | the draft |
+| `agentBuilderRunsStore.noteListed(rows)`, `.noteStarted(runId)`, `.has(runId)` | membership; the first takes the rows of a history read as they came | run ID |
+| `agentBuilderPageStore.state` | `closed`, `missing`, `ready` | - |
 | `builderOrder({ subject, ownText }, t)` | the first message (UI spec, "What is sent") | - |
 
 | From | To | |
@@ -262,7 +274,11 @@ topLevelRunSources (web; existing)
 | `compositions/agent-builder-runs-composition.ts` | `agent-builder/*`, the port | Allowed: the only binding |
 | `agent-builder/*` | run execution, run history services, definitions | Forbidden: it is a list of IDs |
 | `components/chat`, `services/chat`, `stores/chatDraft*`, `runDraftEditing` | `agentBuilder*` | Forbidden: New chat must not know the page |
-| `stores/{topLevelRunSources,agentRunStore,agentTeamRunStore}` | `agentBuilderRunsStore` | Allowed |
+| `types/chat/RunDraft`, `runDraftEditing`, `chatDraftProjectChoice`, `chatLaunchService` | `chatDraftStore` | Forbidden: the shared part must not know its first user. `RunDraft` with its target and Project choice is a type file |
+| `stores/{topLevelRunSources,agentRunStore,agentTeamRunStore,runHistoryLoadActions,runHistoryWorkspaceHistoryActions}`, `useShellPrimaryNavigation`, `AgentEventMonitor` | `agentBuilderRunsStore` | Allowed |
+| `agentBuilderRunsStore`, `agentBuilderPageStore` | any other store | Forbidden: both are asked from code that the run stores import |
+| `useRightSideTabs`, `useStartSurfaceTools` | `agentBuilderPageStore` | Allowed; `agentBuilderStore` forbidden |
+| `useWaitingMarks` and the menu | `agentBuilderRunListStore` | Allowed |
 | any | the category as a way to tell a conversation of the page | Forbidden (UC-012) |
 
 The recording points: `AgentRunProvisioningService.prepareAgentRun`, beside the Project's; `TeamRunService.createTeamRun`, after the plan has the run ID and before the manager creates it (`agent-team-run-manager.ts` has 501 lines and needs nothing).
@@ -278,7 +294,7 @@ Team recording outside the manager's lock is safe: the ID is new.
 | `src/agent-builder/services/agent-builder-run-service.ts` | Add | the owner, in memory after the start |
 | `src/run-history/domain/agent-builder-runs.ts` | Add | the port |
 | `src/compositions/agent-builder-runs-composition.ts` | Add | load, bind, release |
-| `src/compositions/collaboration-composition.ts` | Modify | one call beside `composeProjectRunLinks` |
+| `src/compositions/collaboration-composition.ts` | Modify | one call beside `composeProjectRunLinks`. Both hosts run it, the app's server and the standalone application host |
 | `src/agent-execution/services/{agent-run-service,agent-run-provisioning-service}.ts` | Modify | input field; record |
 | `src/agent-team-execution/services/team-run-service.ts` | Modify | input fields; record; title into `recordTeamRunCreated` |
 | `src/run-history/domain/{agent-run-history-index-types,team-run-history-index-types}.ts` | Modify | the item's flag (not the stored row) |
@@ -290,19 +306,23 @@ Team recording outside the manager's lock is safe: the ID is new.
 
 | File | Change | Responsibility |
 | --- | --- | --- |
-| `pages/agent-builder.vue` | Add | the page in the tool shell; `agentBuilderStore.page` |
+| `pages/agent-builder.vue` | Add | the page in the tool shell; only writer of `agentBuilderPageStore` |
 | `components/builder/{BuilderMain,BuilderTitle,BuilderInfo,BuilderIdeas,BuilderList,BuilderPackage,BuilderWorkRows,BuilderDeleteDialog,BuilderAvatar}.vue` | Add | as the UI reference, with the owners of this design |
-| `stores/{agentBuilderStore,agentBuilderRunsStore,agentBuilderRunListStore}.ts` | Add | see Ownership Map |
+| `stores/{agentBuilderStore,agentBuilderPageStore,agentBuilderRunsStore,agentBuilderRunListStore}.ts` | Add | see Ownership Map |
 | `composables/builder/{useBuilderSide,useBuilderConversationDeletion,agentBuilderComposerTarget}.ts` | Add | right side of the page; DS-105; send |
 | `utils/builder/{builderIdeas,builderOrder}.ts` | Add | sentences; the order |
 | `localization/messages/{en,zh-CN}/agentBuilder.ts`, `assets/fonts/fraunces-latin.woff2`, `public/THIRD_PARTY_NOTICES/fraunces.txt` | Add | from the reference |
 | `types/chat/RunDraft.ts`, `stores/runDraftEditing.ts` | Add | taken out of `chatDraftStore.ts` |
-| `stores/chatDraftStore.ts` | Modify | loses the editing rules; same public actions |
+| `stores/chatDraftStore.ts` | Modify | loses the editing rules and the two marks for starting; its other public actions stay |
+| `stores/chatDraftProjectChoice.ts` | Modify | works on `RunDraft`; its types move into `RunDraft.ts`. `startDraftUnderProject` stays New chat's |
+| importers of the moved types: `composables/{chat/useChatDraftRows,runSettings/useRunStart}.ts`, `components/chat/ChatModelMenu.vue`, `components/settings/model-routing/modelRouterLaunchControls.ts` | Modify | import only |
 | `components/chat/RunDraftComposer.vue` | Add | taken out of `ChatNewSurface.vue`: field, controls, members line |
 | `components/chat/{ChatNewSurface,ChatComposer,ChatMessageInput}.vue`, `components/chat/chatDraftModelControls.ts`, `composables/chat/chatDraftComposerTarget.ts`, `services/chat/chatLaunchService.ts` | Modify | use the above; `sendable`, `focusEnd`; `DraftLaunchDeps` |
 | `utils/chat/chatLastModelPreference.ts` | Modify | a preference per key |
 | `types/agent/{AgentRunConfig,TeamRunConfig}.ts`, `stores/{agentRunStore,agentTeamRunStore}.ts` | Modify | carry the mark; note the new run |
-| the history query in `graphql/`, `generated/graphql.ts` | Modify | `startedInAgentBuilder`; the create mutations take the new inputs without a change of their text |
+| `graphql/queries/runHistoryQueries.ts` (`ListWorkspaceRunHistory` and `GetWorkspaceRunHistory`), `generated/graphql.ts`, `demo/graphql/runHistory.ts` | Modify | `startedInAgentBuilder` in both reads (the row types are written by hand, so no compiler finds a missing one); the create mutations take the new inputs without a change of their text |
+| `stores/{runHistoryLoadActions,runHistoryWorkspaceHistoryActions}.ts` | Modify | `noteListed` after the rows are written |
+| `stores/runHistoryTeamHelpers.ts` | Modify | `buildTeamNodes` says in the Team's node whether its title is stored; `patchTeamMember` then leaves it. Applies to every Team |
 | `stores/{topLevelRunSources,runHistoryNavigationStoreActions,runHistoryStore,runListStore,runHistoryRetiredRuns,runHistoryNavigationPatches,runHistoryTypes}.ts` | Modify | two sets, two projections; window; a stored Team title wins |
 | `composables/userActionRequests/useWaitingMarks.ts`, `components/layout/LeftSidebarStrip.vue`, `composables/useShellPrimaryNavigation.ts`, `components/AppLeftPanel.vue`, `utils/mobileFeatureGates.ts` | Modify | menu item, rows, marks, highlighting |
 | `composables/{useRightSideTabs,layout/useStartSurfaceTools}.ts`, `utils/layout/workspaceSurfaceOrder.ts`, `components/layout/{RightSideTabs,WorkspaceToolShell,WorkspaceRightToolDrawer}.vue`, `components/tabs/TabList.vue` | Modify | tab Builder, pinned; the page's own open or closed; the drawer steps aside while he drags (a prop from the shell, not the store) |
@@ -310,6 +330,7 @@ Team recording outside the manager's lock is safe: the ID is new.
 | `components/settings/AgentPackagesManager.vue` | Modify | `?source=` fills the address in |
 | `docs/agent_builder.md`; `docs/{chat,workspace_layout}.md`; root `GLOSSARY.md` | Add; Modify | the page; draft and launch; the terms above |
 
+The two marks leave `chatDraftStore` because only the launch sets them; the tests that call them there call the functions instead, and expect the same.
 `runHistoryStore.ts` has 557 lines: the second projection's code goes into `runHistoryNavigationStoreActions.ts`, the store gets only the state and one getter.
 
 **Not taken from the reference:** `plugins/`, `prototype/`, `HtmlPreviewer.vue`, `utils/builderRuns.ts` (prefix and loose refs), the store's invented data, `pages/agent-builder/[id].vue`, `useWaitingForYou`, and its older spacing of the field's buttons (the app's is newer, autobyteus-848).
@@ -338,14 +359,13 @@ Team recording outside the manager's lock is safe: the ID is new.
 ## Limits To Tell The User
 
 1. When a single-agent builder's first message fails before the app has made the conversation (for example, the server is not reachable), its page shows the error and his message is back in the field, but it has no row until it is sent, as a New chat in the Runs view. With a team he stays on the main page with his text.
-2. When he removes a folder in the app's folder chooser, conversations that work in it leave this list as they leave Workspaces; they come back with the folder.
-3. An older app version on the same data shows these conversations in Workspaces.
+2. An older app version on the same data shows these conversations in Workspaces.
 
 ## Risks
 
 | Risk | Handling |
 | --- | --- |
-| The extraction changes New chat | First step, alone, with New chat's existing tests unchanged in what they expect; then the page |
+| The extraction changes New chat | First step, alone, with New chat's existing tests unchanged in what they expect. Written before it, because it is missing: a team draft he left still gets its members' defaults (`seedTeamMembers`, MP-007). Then the page |
 | Two projections cost time on nodes with many runs | The second holds only the page's runs. Measure the build with the 1233 rows of E-61 before and after |
 | The builder's skill is written for Git repositories | Not the page. Tried with the finished page (AC-002, AC-005, AC-018); DEC-048, FU-011 |
 
@@ -365,15 +385,18 @@ Team recording outside the manager's lock is safe: the ID is new.
 | UC-009 | Builder now a single agent; old Team conversations | Rows follow the run's kind, not the builder's |
 | UC-011 | Delete the open one while it works; delete another one; stop fails; delete refused | Stop, leave, delete; stay; a message and nothing deleted; back on the page, row still there |
 | UC-011 | Archive or delete from another client | Leaves the list with the next read; the open page goes to `/workspace`, as today |
+| UC-007 | He unfolds a folder in Workspaces that holds conversations | The folder's own read brings the flag too and tells `agentBuilderRunsStore` first: none shows there (AR-019) |
+| UC-009 | He removes the folder a conversation works in | It stays in the list, as in the Runs view |
+| UC-012 | New chat: he leaves a draft while its defaults load, or writes another while one is sent | The rules and the marks work on the draft they were given; `isKept` says whether it still counts (AR-021) |
 | UC-012 | A normal chat with the builder, a Task delegated to it | No flag: unchanged |
-| UC-016 | Import in Settings, back | Definitions arrive live; `page` turns from `missing` to `ready`, the tab Builder appears |
+| UC-016 | Import in Settings, back | Definitions arrive live; the page's state turns from `missing` to `ready`, the tab Builder appears |
 | UC-016 | The package goes while a conversation is open | Sentence in place of the field; Stop still works from the row's bin |
-| all | The server's standalone application host | Nothing composed: no page, recording refused, `isAgentBuilderRun` false |
+| all | The server's standalone application host | Composes it as well, with its own data folder: no file there, so no run has the mark. It has no page that would start one |
 
 ## Guidance For Implementation
 
 1. Server with its tests: store (missing, broken file, broken entry, repeated), recording before the run's records for both kinds, failed recording refuses the start, title of a Team run, flag, limit with more than six, group archive.
-2. Extraction in the web (`runDraftEditing`, `RunDraftComposer`, `DraftLaunchDeps`) without any change of behavior. Commit it alone.
-3. Membership, two sets, two projections, the title fix; rows and menu.
+2. First the missing test for the members of a draft he left. Then the extraction in the web (`runDraftEditing`, `RunDraftComposer`, `DraftLaunchDeps`) without any change of behavior. Commit it alone.
+3. Membership with its test for both reads, two sets, two projections, the title fix; rows and menu.
 4. The page, from the UI reference: take look and words, replace its data. Then right side, Settings, missing builder.
 5. Proof with the built app and the real package: every journey UXJ-101 to UXJ-110 as far as the page carries it; AC-001, 003, 007, 008, 011, 014, 015, 016, 019, 021, 022; New chat and Workspaces unchanged; both languages; the phone still lists the conversations. AC-002, 005, 018 once with a real model in an isolated app. Compare the page with the 59 pictures.

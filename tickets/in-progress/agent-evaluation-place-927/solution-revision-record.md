@@ -637,3 +637,11 @@
 - Decided within the direction: a conversation keeps the app's normal address; one started under a Project also stands in that Project; the waiting mark of the closed strip stands at Agent Builder; on the phone these conversations stand in the normal list.
 - The design walk found two holes, both closed: a Team's name was lost when a member was opened, and the page's order was lost when the first message was not delivered.
 - `Large`, `High`: to the architecture review.
+
+### SR-086: the five findings of the architecture review
+
+- Trigger: ARCH-REV-007, `Fail`, `Design Impact` (AR-019 to AR-023). Each checked in the code and accepted (E-69). Requirements, data contract, approval and classification (`Large`, `High`) unchanged.
+- AR-019: both history reads tell `agentBuilderRunsStore` which runs are the page's before the lists are rebuilt; both queries ask for the flag. AR-020: what the page shows now has a small store of its own. AR-021: the editing rules and the marks for starting take the draft they are for; `isKept` answers whether it still counts; `chatDraftProjectChoice.ts` and the importers of the moved types are in the File Mapping.
+- AR-022: the standalone application host composes the part too; walk and reason corrected. AR-023: the limit about removed folders was wrong and is gone.
+- From the review's notes: an empty list of Org runs for the page; the Team's node says whether its title is stored. Found while correcting: the demo server's history rows need the field.
+- The corrected imports were tried with stub files: no web file joins a circle (E-70). Design case 102 added. Back to the architecture review, round 2.

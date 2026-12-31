@@ -6,9 +6,9 @@
 - Worktree / branch: `autobyteus-worktrees/agent-evaluation-place-927`, `codex/autobyteus-927-agent-evaluation-place`
 - Base and finalization target: `origin/personal` at `8a5a843427`
 - Bootstrap result: done
-- Current solution revision ID: SR-085
+- Current solution revision ID: SR-086
 - Authorities read: 2026-12-23 `requirements-engineering.md`, `ticket-scope.md`, the project's `DESIGN.md`; 2026-12-29 also `design-principles.md`, `finding-the-cause.md`, `reality-check.md`, `docs/design/node_access_model.md`
-- Investigation status: complete for the requirements draft and for the architecture of part 1; part 3: complete on 2026-12-31 (E-59 to E-68)
+- Investigation status: complete for the requirements draft and for the architecture of part 1; part 3: complete on 2026-12-31 (E-59 to E-70)
 
 ## Initial Request
 
@@ -86,9 +86,11 @@ Everything below was read, except E-11, which was measured from records. No eval
 | E-63 | `autobyteus-web/docs/chat.md`; `ChatComposer.vue` (`mentionSource`) | A mention tells the receiver to delegate. With `mentionSource` null the field opens no menu |
 | E-64 | `autobyteus-web/stores/runHistoryNavigationPatches.ts`, read at `8257f207da` | `patchStandalone` keeps a stored title; `patchTeamMember` replaces a Team's title with the first message of the member that changed |
 | E-65 | GraphQL types of agent and team definitions; `git grep` in `autobyteus-agents`; the user's team rows | No field says from which package a shared definition is. One definition has the category: `agent-teams/agent-package-creator-team/team.md`; its ID is `agent-package-creator-team` |
-| E-66 | `GLOSSARY.md`, "Remove" (a folder) | A removed folder leaves every view; files, memories and run history stay |
+| E-66 | `GLOSSARY.md`, "Remove" (a folder); `utils/runListProjection.ts`; `workspace-run-history-service.ts` | A removed folder leaves Workspaces and the choosers. The history read still has its runs, and the Runs view lists them (corrected in SR-086, AR-023) |
 | E-67 | The approved UI reference, `autobyteus-web-design` at `623d5625`: its store, pages and the changes of shared parts | Its conversations are told by an ID prefix and invented data; field and editing rules are copied from New chat; a conversation has an address of its own. The app's parts replace all three |
 | E-68 | `autobyteus-web/services/runSubmission/localUserSubmission.ts`, `stores/{agentRunStore,agentTeamRunStore}.ts`, read at `8257f207da` | A message that was not delivered comes back into the field from `message.draft.requirement`, not from its text. Text and attachments are sent as given |
+| E-69 | Read for ARCH-REV-007 at `b108efa9a4`: `runHistoryLoadActions.ts`, `runHistoryWorkspaceHistoryActions.ts`, `chatDraftStore.ts`, `chatLaunchService.ts`, `chatDraftProjectChoice.ts`, both hosts' use of `composeCollaboration`, all importers of `chatDraftStore` | Two reads replace history rows. New chat's rules and marks work on drafts that are not open. Both hosts compose the collaboration. The demo server (`demo/graphql/runHistory.ts`) writes history rows by hand |
+| E-70 | `evidence/part-3/planned-imports-2.sh`, run on 2026-12-31 in a throwaway clone of `b108efa9a4` with `scripts/module-cycles/check.mjs`, and an own count of files in circles | The corrected imports: no new pair of folders that import each other, and no web file joins a circle |
 
 ## Unknowns
 
