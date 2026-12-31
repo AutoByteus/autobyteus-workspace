@@ -12,6 +12,8 @@ The latest [design-review-report.md](design-review-report.md) is authoritative. 
 | ARCH-REV-004 | Round 4, new rule for test chats | SR-051 | Pass | Fail | 9.4; 7 (category 1) | AR-013 resolved; AR-014 and AR-015 new (`Medium`); AR-016 new (`High`) |
 | ARCH-REV-005 | Round 5, the user's decision on what stays | SR-053 | Fail | Pass | 9.95; 9.5 (category 1) | AR-014 to AR-016 closed; AR-017 new (`Low`) |
 | ARCH-REV-006 | Round 6, test chats stay too | SR-054 | Pass | Pass | 9.95; 9.5 (category 10) | AR-017 closed; AR-018 new (`Low`) |
+| ARCH-REV-007 | Round 1 of part 3, the page Agent Builder | SR-085 | Pass (part 1) | Fail | 9.5; 8 (categories 6, 7) | AR-019 to AR-021 new (`Medium`); AR-022, AR-023 new (`Low`) |
+| ARCH-REV-008 | Round 2 of part 3 | SR-086 | Fail | Pass | 9.95; 9.5 (category 6) | AR-019 to AR-023 resolved; AR-024 new (`Low`) |
 
 ## Revision Entries
 
@@ -156,3 +158,51 @@ None.
 - Score change and the findings behind it: 9.95, unchanged. Category 1 rose to 10 (AR-017), category 10 fell to 9.5 (AR-018)
 - Recommended recipient: `/implementation_engineer`, with a note to `/solution_designer`
 - Remaining risks or uncertainty: the code without these parts does not exist yet; no build, test suite or live vendor call was run in this review
+
+### ARCH-REV-007 — First review of part 3: the web edges and the shared draft interfaces are not finished
+
+- Canonical design review report: [design-review-report.md](design-review-report.md), rewritten for part 3
+- Review round and trigger: round 1 of [design-spec-part-3.md](design-spec-part-3.md), Solution Designer's handoff
+- Triggering role, report path, and finding IDs: Solution Designer, [handoff-architecture-review-part-3.md](handoff-architecture-review-part-3.md), none
+- Relevant solution revision IDs: SR-085
+- Prior authoritative decision: `Pass` for part 1 (ARCH-REV-006); none for this design
+- Current authoritative decision: `Fail`, `Design Impact`
+- What baseline was established: the behavior basis is confirmed. The own file, the two sets of runs, the shared launch, the normal addresses and the order of Delete hold. Open are how the web store learns the mark, where the page's state stands, and what the shared draft interfaces do for a draft that is not open.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-018 | Open (`Low`, part 1) | Left with part 1 | - | Belongs to the delivered part 1; not checked again here |
+
+- New or remaining finding IDs: AR-019 to AR-021 (`Medium`), AR-022 and AR-023 (`Low`)
+- Material classification changes: part 3 is `Large` / `High`; confirmed
+- Score change and the findings behind it: first scorecard for this design, 9.5
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: no build, test suite, live vendor call, phone, Linux or Windows run in this review; the UI pictures were not compared
+
+### ARCH-REV-008 — Pass: the web edges and the draft interfaces are finished
+
+- Canonical design review report: [design-review-report.md](design-review-report.md)
+- Review round and trigger: round 2 of [design-spec-part-3.md](design-spec-part-3.md), corrected after ARCH-REV-007
+- Triggering role, report path, and finding IDs: Solution Designer, [handoff-architecture-review-part-3.md](handoff-architecture-review-part-3.md), AR-019 to AR-023
+- Relevant solution revision IDs: SR-086
+- Prior authoritative decision: `Fail`, `Design Impact`
+- Current authoritative decision: `Pass`
+- What changed in the review result: the two history reads tell the web store, the page's state has its own store, every editing rule takes its draft. The marks for starting leave New chat's store; only the launch sets them, so this holds.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-019 | Open | Resolved | SR-086 | Listing, DS-103, both queries and load actions; no other place writes rows from the server |
+| AR-020 | Open | Resolved | SR-086 | `agentBuilderPageStore`; check for import circles repeated, also with the edges the stub files left out |
+| AR-021 | Open | Resolved | SR-086 | `createRunDraftEditing({ isKept })`, the marks, the File Mapping, compared with `chatDraftStore.ts` and `chatLaunchService.ts` |
+| AR-022 | Open | Resolved | SR-086 | Walk, interface table, File Mapping |
+| AR-023 | Open | Resolved | SR-086 | Limits, E-66, walk |
+
+- New or remaining finding IDs: AR-024 (`Low`)
+- Material classification changes: none; `Large` / `High` confirmed
+- Score change and the findings behind it: 9.5 to 9.95. Categories 1, 7 and 11 rose to 10 (AR-023, AR-021, AR-022); category 6 to 9.5 (AR-019, AR-020 resolved, AR-024 new)
+- Recommended recipient: `/implementation_engineer`, with a note to `/solution_designer`
+- Remaining risks or uncertainty: no build, test suite, live vendor call, phone, Linux or Windows run in this review; the UI pictures were not compared

@@ -1,151 +1,163 @@
 # Design Review Report
 
-**Result of round 6: Pass, overall 9.95/10.** The app now deletes nothing in the folders of Claude, Codex, Grok and Antigravity, by the user's decision (DEC-040). The revision only takes parts out, and nothing that stays needs them. One Low is new: a tool description still promises that the chats go (AR-018). The design is ready for implementation.
+**Part 3, the page Agent Builder, round 2: Pass, overall 9.95/10.** All five findings of round 1 are resolved. The two history reads now tell the web store which conversations are the page's. The state of the page has a small store of its own. Every rule for editing a draft gets the draft it is for. I ran the check for import circles again with the corrected plan and with the edges its stub files left out: no circle grows. One Low is left, a missing row in the table of dependencies (AR-024). Implementation can start.
+
+This report replaces the one of part 1, which passed as ARCH-REV-006 and is delivered. Its history is in the [revision record](architecture-review-revision-record.md).
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: [requirements-doc.md](requirements-doc.md), part 1 only
-- Upstream Investigation Notes: [investigation-notes.md](investigation-notes.md), E-28 to E-58
+- Upstream Requirements Doc: [requirements-doc.md](requirements-doc.md), part 3, SR-084, approved by the user on 2026-12-31 (DEC-064)
+- Upstream Investigation Notes: [investigation-notes.md](investigation-notes.md), E-59 to E-70
 - Upstream Solution Revision Record: [solution-revision-record.md](solution-revision-record.md)
-- Reviewed Design Spec: [design-spec.md](design-spec.md)
-- Supplemental Task Artifacts Reviewed: [handoff-architecture-review.md](handoff-architecture-review.md), [code-review-report.md](code-review-report.md) (CR-001 to CR-004), `probes/revision/`
-- Relevant Solution Revision IDs: SR-054
+- Reviewed Design Spec: [design-spec-part-3.md](design-spec-part-3.md)
+- Supplemental Task Artifacts Reviewed: [handoff-architecture-review-part-3.md](handoff-architecture-review-part-3.md); the UI spec `autobyteus-web-design/tickets/done/evaluations-927/ui-ux-spec.md`; `evidence/part-3/contract-probe.test.ts.txt`; `evidence/part-3/planned-imports-2.sh`; `docs/design-cases.md`, Case 102
+- Relevant Solution Revision IDs: SR-085, SR-086
 - Architecture Review Revision Record: [architecture-review-revision-record.md](architecture-review-revision-record.md)
-- Current Architecture Review Revision ID: `ARCH-REV-006`
-- Current Review Round: 6
-- Trigger: the user's decision that test chats stay too (SR-054)
-- Prior Review Round Reviewed: 5
-- Latest Authoritative Round: 6
-- Current-State Evidence Basis: documents at `4beefcb3d0`, compared with the version passed in round 5 (`f707d33dde`); the built code of SR-053 (`6a9c931d61`, `562f897c63`), every use of the parts that go searched. No product build, test suite, live vendor call, Linux or Windows run.
+- Current Architecture Review Revision ID: `ARCH-REV-008`
+- Current Review Round: 2 for this design (the ticket's eighth)
+- Trigger: the design corrected after ARCH-REV-007
+- Prior Review Round Reviewed: ARCH-REV-007 (`Fail`)
+- Latest Authoritative Round: 8 (ARCH-REV-008)
+- Current-State Evidence Basis: design at `40fd33cc48`; the product code is that of round 1. Read again in full: `chatDraftStore.ts`, `chatLaunchService.ts`, both load actions, the Team rows and their patches, and every writer of history rows. The planned imports were tried twice as stub files with the project's checker. From round 1 still valid: server run creation, both history services, both hosts, right side, left panel. No product build, test suite, live vendor call, phone, Linux or Windows run. The pictures of the UI spec were not compared.
 
-Paths below are relative to `autobyteus-server-ts/src` unless they start with `docs/` or another package. Verdicts not touched by the revision are carried from ARCH-REV-003.
+Web paths are relative to `autobyteus-web`, server paths to `autobyteus-server-ts/src`.
 
 ## Routing Classification Review
 
-- Task size: `Medium`. Architectural risk: `High`
-- Classification rationale reviewed: yes. Keys go to a second server, processes are started and ended. Files in the user's home are no longer deleted
+- Task size: `Large`. Architectural risk: `High`
+- Classification rationale reviewed: yes. A new stored file, new API fields, and a refactor of the path on which every New chat starts
 - Independent Architecture Review required by the classification: `Yes`
-- Classification evidence or correction required: none
+- Classification evidence or correction required: none. The user approved requirements and UI and was not asked to approve the technical design, so nothing is pending
 
 ## Use Cases And Behavior Basis
 
 - Overall Basis Status: `Confirmed`
-- Approved requirements / intended behavior understood: REQ-007, 012, 013, 016, the instance part of REQ-009 and 023; AC-012, 013, 023, 025
-- Relevant existing behavior and evidence confirmed: server shutdown, key resolution, runtime accounts, temporary computers, tool wiring, run records
-- Scope guardrail confirmed: yes. DEC-024 and DEC-032 to DEC-035 were not reopened. `keysNotCopied` follows from REQ-012
-- Approved change, preserved behavior, and outside scope understood: yes. Parts 2 and 3 were not reviewed
+- Approved requirements / intended behavior understood: REQ-001, 004, 009, 010, 014, 015, 018 to 022, 024, 026; AC-001, 003, 007, 008, 011, 014 to 016, 019, 021, 022; the UI spec
+- Relevant existing behavior and evidence confirmed: titles (E-59), rows and limits, launch and its ways back, stop and delete, right side, folder rule
+- Scope guardrail confirmed: yes. The builder's own work, the phone and evaluation instances are outside
+- Approved change, preserved behavior, and outside scope understood: yes. New chat keeps its behavior
 - Every prospective blocking `Design Impact` finding is traceable to an approved ID: `Yes`
-- Remaining material ambiguity: none. DEC-039 and DEC-040 are decided
+- Remaining material ambiguity: none
 - Use cases missing from the design: none
-- Statements about existing code, opened at their lines: hold. The product deletes a runtime's chat only in `vendor-chat-removal.ts` (E-58)
+- Statements about existing code, opened at their lines: hold; the two wrong ones of round 1 are corrected
 
 | UC ID | UC Status | Alignment With Approved Intent | Trigger And Current-State Evidence | Spines And Target Outcome | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-014 | New | Pass | Pass | Pass | Confirmed | - |
-| UC-008 | New | Pass | Pass | Pass | Confirmed | - |
-| UC-007 | New | Pass | Pass | Pass | Confirmed | - |
+| UC-001 | New | Pass | Pass | Pass | Confirmed | - |
+| UC-002, UC-003 | New | Pass | Pass | Pass | Confirmed | - |
+| UC-004, UC-007 | New | Pass | Pass | Pass | Confirmed | - |
 | UC-009 | New | Pass | Pass | Pass | Confirmed | - |
 | UC-011 | New | Pass | Pass | Pass | Confirmed | - |
+| UC-016 | New | Pass | Pass | Pass | Confirmed | - |
 | UC-012 | Passing through | Pass | Pass | Pass | Confirmed | - |
+| UC-005, 006, 008, 010, 015 | New (builder) | Pass | Pass | Pass | Confirmed | - |
 
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Purpose Clear? | Linked? | Complete? | Consistent? | Status Clear? | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `probes/instance/`, `probes/revision/` | Pass | Pass | Pass | Pass | Pass | - |
+| UI spec | Pass | Pass | Pass | Pass | Pass | The address `/agent-builder/<id>` is replaced, with a reason the user can't see |
+| Contract probe | Pass | Pass | Pass | Pass | Pass | - |
 | `investigation-notes.md` | Pass | Pass | Pass | Pass | Pass | - |
-| `docs/design-cases.md`, Case 97 | Pass | Pass | Pass | Pass | Pass | - |
-| `code-review-report.md` | Pass | Pass | Pass | Pass | Pass | CR-001 to CR-003 are taken up in the design |
+| `planned-imports-2.sh` | Pass | Pass | Pass | Pass | Pass | Result repeated in this review |
 
 ## Task Design Health Assessment Verdict
 
 | Assessment Area | Result | Evidence | Required Action |
 | --- | --- | --- | --- |
-| Assessment is present | Pass | Design, Task Design Health Assessment | - |
-| Root cause is explicit and backed | Pass | `shutdown/server-process-shutdown.ts` has no reaction to a broken channel (E-42 confirmed) | - |
-| Refactor decision is explicit | Pass | `No` | - |
-| Refactor decision is supported | Pass | New area with one owner; the composition gets its own file | - |
+| Assessment is present | Pass | Design, Current-State Read | - |
+| Root cause is explicit and backed | Pass | New chat's store and launch serve one page only; read and confirmed | - |
+| Refactor decision is explicit | Pass | Yes, now, as its own first step (Guidance 2) | - |
+| Refactor decision is supported | Pass | Ownership Map and Interfaces | - |
 
 ## Data Contract Verdict
 
 | Record / Message | Fields: meaning, writer, reader | Identity and lifecycle | Flows walked | Checked against real dependencies | Followed above | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| Two tools | Pass | Pass | Pass | Pass | Pass | Pass |
-| `instance.json` | Pass | Pass | Pass | Pass | Pass | Pass |
-| `keysNotCopied` | Pass | Pass | Pass | Pass | Pass | Pass |
-| The instance's environment | Pass | Pass | Pass | Pass | Pass | Pass |
-| `vendorFolders`, chat IDs and `antigravityHome` leave | Pass | Pass | Pass | Pass | Pass | Pass |
+| `agent_builder_runs.json` | Pass | Pass | Pass | Pass | Pass | Pass |
+| `startedInAgentBuilder` in both create inputs | Pass | Pass | Pass | Pass | Pass | Pass |
+| `initialSummary` for a Team run | Pass | Pass | Pass | Pass | Pass | Pass |
+| `startedInAgentBuilder` in both history items | Pass | Pass | Pass | Pass | Pass | Pass |
+| Storage on this device | Pass | Pass | Pass | N/A | Pass | Pass |
+
+The own file is right: E-60 shows what one unknown key does to the two history files. Run IDs carry a UUID, so an entry left over never meets a later run.
 
 ## Persisted-Data Transition Verdict
 
 | Area | Decision | Evidence sufficient? | Choice proportionate? | Migration safety | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| This node's data | `Not Affected` | Pass | Pass | N/A | Pass | The new folder is temporary data only |
+| The new file | `No Migration` | Pass | Pass | N/A | Pass | New data only (E-61). An older app ignores the file |
 
 ## Spine Inventory Verdict
 
 | Spine | Readable? | Narrative? | Governing owner? | Naming? | One owner per node? | Off-spine stays off? | Attached? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| DS-001 | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
-| DS-002 | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
-| DS-003 | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
-| DS-004 | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
+| DS-101 | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
+| DS-102 | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
+| DS-103 | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
+| DS-104 | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
+| DS-105 | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
+| DS-106 | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 
 ## Boundary Encapsulation Verdict
 
 | Boundary | Entry point clear? | Internals stay internal? | Bypass controlled? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `EvaluationInstances` | Pass | Pass | Pass | Pass | The tools have one way in |
-| The instance's owner API | Pass | Pass | Pass | Pass | Keys and packages use existing routes |
+| `AgentBuilderRunService` | Pass | Pass | Pass | Pass | Reached through the port only |
+| `chatLaunchService` | Pass | Pass | Pass | Pass | Stays the one way from a draft to a run |
+| `topLevelRunSources` | Pass | Pass | Pass | Pass | Both its callers take the set they need |
 
 ## Existing Capability / Subsystem Reuse Verdict
 
 | Need | Existing area checked? | Decision sound? | New piece justified? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Account in use | Pass | Pass | N/A | Pass | `RuntimeAccounts.launchFor(kind).build(base)` |
-| Keys in use | Pass | Pass | N/A | Pass | `NodeKeyrings.resolve` |
-| End of a server | Pass | Pass | N/A | Pass | One reaction in the existing owner |
-| Lifecycle | Pass | Pass | Pass | Pass | Computers have containers, pairing and a relay |
-| `newestChange` for the 60-minute rule | Pass | Pass | N/A | Pass | Stays; it uses none of the readers that go |
-| Was this conversation stopped, archived or deleted? | Pass | Pass | N/A | Pass | `RootHistory.stateOf`, asked by `InstanceCaller` |
+| "Started from a certain place" | Pass | Pass | Pass | Pass | `ProjectRunService` keeps runs per Project, with a check and a context for prompts |
+| Title of a run | Pass | Pass | N/A | Pass | The app's own `summary` |
+| Rows, folding, members, opening | Pass | Pass | N/A | Pass | Existing builder, disclosure and selection code; both take their stores as parameters |
+| Stop and delete | Pass | Pass | Pass | Pass | Existing store actions, in a new order |
 
 ## Ownership Overlap Verdict
 
 | Item | Owners | Design's verdict | Holds? | Problem |
 | --- | --- | --- | --- | --- |
-| Create, remove, sweep | `computers/`, `EvaluationInstances` | Separate | Pass | - |
-| Server environment | `serverRuntimeEnv.ts`, `ModelAccess` | Separate | Pass | - |
-| Account of a runtime | `RuntimeAccounts` | One | Pass | - |
-| Ending what a server started | `ServerProcessShutdown` | One | Pass | - |
-| Checking a package folder | `computers`, the instance's import | Separate | Pass | - |
-| Whether a conversation has ended | `restart-resume/root-history.ts:32` | One | Pass | - |
-| Which setting holds a secret | `services/server-setting-secret-names.ts` | One | Pass | - |
+| Which runs are the page's | file on the node, `agentBuilderRunsStore` in the web | One owner each side | Pass | - |
+| Rules for one draft | `chatDraftStore` → `runDraftEditing` | One | Pass | - |
+| Field with its controls | `RunDraftComposer.vue` | One | Pass | - |
+| Which run is listed at all | `ApplicationRunVisibility`, internal agents | Separate | Pass | Decided on the node; here only the place differs |
+| What the page shows now | `agentBuilderPageStore`, one writer | One | Pass | - |
+| Last model on this device | `chatLastModelPreference` | One, two keys | Pass | - |
 
 ## Dependency Graph Verdict
 
-Module graph: SR-054 only takes imports out (the Codex client, `run-history/store`). The check of ARCH-REV-003 stands: no new pair of folders that import each other.
+Module graph at `40fd33cc48`, checked with `scripts/module-cycles/check.mjs` and stub files:
 
-The planned graph is explicit: `Pass`. `RunningAgents`, `RootHistory` and the Org containers come in as functions, as in `runtime-account-restart-composition.ts`.
+- With `planned-imports-2.sh`: exit 0, no new pair of folders that import each other, and no web file joins a circle. On the server the new area imports only `persistence`, and only the composition imports it.
+- With the edges that the script leaves out (`AgentEventMonitor` to `agentBuilderStore` and `agentBuilderRunsStore`, both workspace views, left panel, strip, `RightSideTabs` with the list of the page, `BuilderWorkRows` with the deletion): the same result.
+
+The planned graph is explicit: `Pass`, with one row missing (AR-024).
 
 | Common Dependency Break | Added? | Evidence | Cause and move | Verdict |
 | --- | --- | --- | --- | --- |
-| Cycle between modules | No | Graph check above | - | Pass |
-| Edge against a spine | No | - | - | Pass |
-| Lower level depends on a feature | No | - | - | Pass |
+| Cycle between modules | No | Both runs above. `agentBuilderRunsStore` and `agentBuilderPageStore` import no store | - | Pass |
+| Edge against a spine | No | The load actions tell the store, before the lists are built | - | Pass |
+| Lower level depends on a feature | No | New chat never imports the page; the shared part never imports `chatDraftStore` | - | Pass |
 | Boundary bypass | No | - | - | Pass |
-| Hidden dependency | No | Same binding as `findAvailableAgentRuntimesService`; unset gives a clear answer | - | Pass |
-| Unused or missing edge | No | Every edge names its spine step | - | Pass |
+| Hidden dependency | No | The port follows `run-project-context.ts`: recording throws when unbound | - | Pass |
+| Unused or missing edge | Yes, on paper | `AgentEventMonitor` → `agentBuilderStore` | AR-024 | Pass |
 
-Claims about imports: `Pass`.
+Claims about imports: `Pass` (New chat does not know the page; `agent-builder/*` knows no run code; the two small stores are leaves).
 
 ## Interface Boundary Verdict
 
 | Interface | Subject clear? | Singular? | Identity explicit? | Generic risk | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `start(runId, agentPackages)`, `stop(runId, instanceId)` | Pass | Pass | Pass | Low | Pass |
-| `sweepAtStart()`, `close()` | Pass | Pass | Pass | Low | Pass |
-| `VendorChats.remove`, `RunRecords.chats` | - | - | - | - | Removed |
-| `InstanceCaller.rootOf`, `.hasEnded`; `RunRecords.newestChange` | Pass | Pass | Pass | Low | Pass |
+| `recordAgentBuilderRunStart`, `isAgentBuilderRun` | Pass | Pass | Pass | Low | Pass |
+| `createRunDraftEditing({ isKept })` | Pass | Pass | Pass | Low | Pass |
+| `createRunDraft`, `markDraftStarting`, `clearDraftStarting` | Pass | Pass | Pass | Low | Pass |
+| `DraftLaunchDeps` | Pass | Pass | Pass | Low | Pass |
+| `agentBuilderRunsStore.noteListed`, `.noteStarted`, `.has` | Pass | Pass | Pass | Low | Pass |
+| `agentBuilderPageStore.state` | Pass | Pass | N/A | Low | Pass |
+| `builderOrder` | Pass | Pass | Pass | Low | Pass |
 
 Empty indirection check: `Pass`.
 
@@ -153,29 +165,30 @@ Empty indirection check: `Pass`.
 
 | Area | Ownership clear? | Decision sound? | Supports the owners? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `evaluation-instances/` | Pass | Pass | Pass | Pass | - |
-| `agent-tools/evaluation-instances/` | Pass | Pass | Pass | Pass | - |
+| `src/agent-builder/` | Pass | Pass | Pass | Pass | A list of IDs, nothing about runs |
+| `components/builder/`, `composables/builder/`, `utils/builder/` | Pass | Pass | Pass | Pass | - |
 
 ## Reusable Owned Structures Verdict
 
 | Structure | Evaluated? | File sound? | Ownership clear? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Tool names, limits, refusals | Pass | Pass | Pass | Pass | One contract file, one calls file |
+| Draft type, editing rules, field | Pass | Pass | Pass | Pass | One file each instead of a copy |
 
 ## Shared Structure Tightness Verdict
 
 | Structure | One meaning per field? | No redundancy? | No overlap? | Core or variant? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `instance.json` | Pass | Pass | Pass | N/A | Pass | Two fields, both needed after a crash |
+| Entry of the file | Pass | Pass | Pass | N/A | Pass | `subjectName` and `linkedAt` were rightly dropped |
+| `config.agentBuilder` | Pass | Pass | Pass | N/A | Pass | A wish for the create call, like `projectId` |
 
-Derived consumers: `N/A`. Domain words: `Pass`.
+Derived consumers: `Pass`. I searched every reader of `workspaceGroups`, of the projection and of `topLevelRunSources`; "Who Reads The Lists" covers them. Domain words: `Pass`.
 
 ## File Responsibility Mapping Verdict
 
 | File | Singular? | Matches owner? | Re-tightened? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Files in `evaluation-instances/` | Pass | Pass | N/A | Pass | - |
-| Documents to change | Pass | Pass | N/A | Pass | - |
+| Server files | Pass | Pass | N/A | Pass | - |
+| Web files | Pass | Pass | Pass | Pass | All importers of the moved types are named; compared with my own search |
 
 ## Subsystem / Folder / File Placement Verdict
 
@@ -187,7 +200,8 @@ Derived consumers: `N/A`. Domain words: `Pass`.
 
 | Item | Named? | Replacement? | Scope explicit? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `vendor-chat-removal.ts` with the Codex client; `RunRecords.chats`; `vendorFolders`; `antigravityHome` | Pass | N/A | Pass | Pass | Complete for the code. One text is missing: AR-018 |
+| The moved rules and the two marks for starting leave `chatDraftStore.ts` and `ChatNewSurface.vue` | Pass | Pass | Pass | Pass | - |
+| Parts of the reference that are not taken | Pass | N/A | Pass | Pass | - |
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -199,102 +213,49 @@ Derived consumers: `N/A`. Domain words: `Pass`.
 
 | Area | Sequence realistic? | Seams explicit? | Cleanup explicit? | Verdict |
 | --- | --- | --- | --- | --- |
-| Shutdown first, then area, tools, proof | Pass | Pass | Pass | Pass |
-| SR-054 on the built code | Pass | Pass | Pass | Pass |
+| Server, then the extraction alone, then lists, then the page | Pass | Pass | Pass | Pass |
 
 ## Example Adequacy Verdict
 
 | Topic | Needed? | Present? | Avoided shape? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Tool calls | Yes | Pass | Pass | Pass | - |
-| The instance's environment | Yes | Pass | Pass | Pass | - |
+| Stored file, create call | Yes | Pass | Pass | Pass | - |
 
 ## Design Walk Verdict
 
-`Pass`. Walked for SR-054:
+`Pass`. My own walk:
 
 | Situation | Result |
 | --- | --- |
-| Stop | Process ends, then the folder goes; the chats in the runtimes' folders stay |
-| The app was killed; next start | `pid` is enough: the left process ends, then the folder goes |
-| The app ended before the process was started | No `instance.json`; the folder goes |
-| 60 minutes without activity | `newestChange` reads only the instance's own files; unchanged |
-| An added Antigravity account | The `agy` file is still written; only the returned home goes |
-| DeepSeek Harness, AutoByteus | Their chats lie in the instance's data and go with it |
+| Start with an agent in the field, team as builder | Recorded, created with the title, noted, context registered, history read, first message, `/workspace` |
+| The record can't be written | No run is made; the error is shown |
+| Creating the Team fails | He stays on the page. The composed text went to the Team's draft, so his own words and the agent are still in the field |
+| The Team exists, its first message fails | He is in the conversation and gets the whole order back (`localUserSubmission.ts`, `restoreDraft`) |
+| Single agent, server not reachable | The error and the order stand in the unsent conversation. Sending again still carries mark and title, because both are in the run's config |
+| Delete while it works; stop fails; delete refused | Stop, leave, delete; nothing deleted; he is on the page and the row stays |
+| Seven conversations of one agent in one folder | All listed; the six others of Workspaces are not pushed out |
+| "Archive all" in Workspaces | The server skips the page's runs, also when it checks for active ones |
+| He leaves the page with Builder in front | `RightSideTabs` falls back to the first visible tab |
+| Conversation in a folder he removed | It stays in the list, as in the Runs view |
+| He unfolds a folder in Workspaces | The second read asks for the flag too and tells the store before the lists are rebuilt: none shows there |
+| New chat: he leaves a draft while its defaults load; he opens another draft while one is sent | The rules and marks work on the draft they were given; `isKept` and the model choice decide whether a late answer still counts |
+| An older history answer comes after a newer one | It is dropped before the store is told, as today; the mark of a run never changes, so an extra note could do no harm |
+| A new Team run, its row not read again yet | No stored title: the first message names it, as today. With a stored one it stays |
+| The standalone application host | Composes it, has no such file: no run has the mark |
 
 ## Material Premise Validation
 
-### MP-001 — A run that nobody stopped or deleted has no active run
+### MP-007 — A draft of New chat is worked on while it is not the open one
 
-- Related requirement: REQ-016, AC-023
-- Relevant use case: UC-011
-- Initiating basis kind: `System`
-- Independent trigger: the idle shutdown of delegated runs, after 10 minutes by default
-- Support evidence: `docs/modules/agent_team_execution.md:606` ("Every delegated run has its own"); `config/task-execution-idle-shutdown-setting.ts`
-- Forward path: an agent delegates work to an agent that has the tools → it starts an instance → it ends its turn, for example with a question or an interim result → 10 quiet minutes → `DelegatedRunIdleShutdown.shutDownIfQuiet` ends the live run → the minute sweep runs twice
-- Preconditions and consequence: no running background task is reported. The next message restores the conversation, but its instance and unsaved results may be gone after about 12 minutes instead of 60
-- Reachability: `Reachable`
-- Review consequence: AR-006, resolved
-
-### MP-002 — An instance needs more than 10 s to stop
-
-- Related requirement: REQ-016, AC-012
-- Relevant use case: UC-014
-- Initiating basis kind: `Contract`
-- Independent governing contract: "Bounded server shutdown", `docs/modules/agent_execution.md:365`: 10 s for the cleanup, then always a process sweep; worst case about 14.5 s
-- Support evidence: the instance is this same server, so the contract applies to it
-- Forward path: `stop_evaluation_instance` → stop request → cleanup uses its full 10 s → the design's force comes at the same moment, before the sweep
-- Preconditions and consequence: normally a stop takes about a second. When the cleanup hangs, programs in their own process group stay, such as Codex's app-server (`runtime-management/codex/client/codex-app-server-client.ts:113`, `detached: true`)
-- Reachability: `Reachable`
-- Review consequence: AR-005, resolved
-
-### MP-003 — A key in use cannot be put into the instance
-
-- Related requirement: REQ-012, AC-025
-- Relevant use case: UC-008
-- Initiating basis kind: `System`
-- Independent trigger: a start while a provider or the connected key node does not answer, or after a saved Qwen key expired
-- Support evidence: `key-vault/key-vault.ts:176` asks Qwen before it stores a key; `secret-management/keyrings/node-keyrings.ts:106` asks the connected node
-- Forward path: the user has a Qwen key and a Claude subscription → `start_evaluation_instance` for a Claude agent → the Qwen key is put in → the check fails
-- Preconditions and consequence: the test needs no Qwen key, but the design does not say whether the start fails
-- Reachability: `Reachable`
-- Review consequence: AR-007, resolved; AR-011, resolved
-
-### MP-004 — The user saved a setting of his own that agents need
-
-- Related requirement: REQ-013, AC-025
-- Relevant use case: UC-014
+- Related requirement: the approved scope keeps New chat as it is; REQ-001
+- Relevant use case: UC-012 and every normal New chat
 - Initiating basis kind: `User`
-- Independent trigger: Settings, the list of raw server settings, "Enter new setting key"
-- Support evidence: `autobyteus-web/components/settings/ServerSettingsManager.vue:121`; `services/server-settings-service.ts` keeps it as "Custom user-defined setting"
-- Forward path: the user saves `HTTPS_PROXY` → `AppConfig.set` writes the settings file and `process.env` → agents of the app start with it → an evaluation instance starts
-- Preconditions and consequence: step 2 of the design's table removes every saved name, and step 3 does not bring this one back. The tested agent can't reach its model, although the runtime works in the app
+- Independent trigger: he writes a New chat to a team and clicks New chat, or a Draft row, before the members' defaults are read or while the first message is on its way
+- Support evidence: the rows of kept drafts under Chat; `stores/__tests__/composer/chatDraftStore.spec.ts:527` ("keeps resolving a kept draft's default model after another chat starts"), `:474` and `:486` (a draft being sent)
+- Forward path: `startForDefinition` → `seedTeamMembers` waits for definitions → he opens another draft → `drafts.value.includes(target)` (`chatDraftStore.ts:330`) still finds the first one → its members get their defaults
+- Preconditions and consequence: with a rule that only knows the current draft, the kept team draft would start its members with the wrong model
 - Reachability: `Reachable`
-- Review consequence: AR-012, resolved
-
-### MP-005 — The user runs Grok with a sandbox profile
-
-- Related requirement: REQ-013, AC-025
-- Relevant use case: UC-014
-- Initiating basis kind: `User`
-- Independent trigger: `[sandbox] profile` in Grok's `config.toml`, or `GROK_SANDBOX`; both documented
-- Support evidence: Grok's guide, `18-sandbox.md`; own trial `probes/architecture-review/grok-links.mjs`
-- Forward path: the user sets the profile `workspace` → Grok agents of the app start with it → an instance gets a Grok home with a linked `config.toml` → Grok refuses to start
-- Preconditions and consequence: tried on macOS with `workspace`. Every Grok test fails, although Grok starts with the same settings as real files
-- Reachability: `Reachable`
-- Review consequence: AR-014. It no longer applies: SR-053 has no private Grok home
-
-### MP-006 — A tested agent on Codex makes an image
-
-- Related requirement: REQ-016, AC-012
-- Relevant use case: UC-014
-- Initiating basis kind: `User`
-- Independent trigger: a test task that asks for an image; Codex has an image tool
-- Support evidence: `~/.codex/generated_images` here holds 22 folders named by a chat ID; 3 belong to chats that AutoByteus started. The installed Codex 0.180.0 still names this folder
-- Forward path: the agent makes an image → Codex saves it in `generated_images/<chat ID>/` → stop → `thread/delete` answers without an error → the folder is still there
-- Preconditions and consequence: output of the tested agent stays in the user's home for good
-- Reachability: `Reachable`
-- Review consequence: AR-015, closed. The image and the chat stay by the user's decision (DEC-040)
+- Review consequence: AR-021, now resolved. The missing test is written first (Guidance 2)
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -302,20 +263,29 @@ None.
 
 ## Review Decision
 
-`Pass`
+`Pass`. Every category is at least 9.5.
 
 ## Findings
 
-AR-001 to AR-017 are closed ([record](architecture-review-revision-record.md)).
+### AR-024 — One edge of the event monitor is not in the table
 
-### AR-018 — The stop tool still tells the agent that the test chats go
+- Severity and category: `Low`, 6 Dependency Graph
+- Protects: UC-016, "an old conversation without a builder"
+- Problem: the table allows `AgentEventMonitor` only `agentBuilderRunsStore`. The sentence in place of the field also needs "is a builder there", which `agentBuilderStore` decides. `agentBuilderPageStore` can't answer it: it is `closed` while a conversation is open.
+- Evidence: Narratives, "No builder"; Ownership Map; the second run of the check, in which this edge closes no circle
+- Required update: none before implementation. Import `agentBuilderStore` there, and add the edge to the table when the design is next touched.
 
-- Type, severity and category: `Design Impact`, `Low`, 10. Protects: AC-012
-- Scope status: `Within Approved Scope`. Changes approved behavior: `No`
-- Where: `src/agent-tools/evaluation-instances/evaluation-instance-tool-contract.ts:22`: "delete it: its server, its data and the chats its test runs made."
-- Problem: after SR-054 this is wrong, and every agent that has the tool reads it. Guidance 5 names the code and "the text in the documents", but not this description.
-- Required update: end the sentence after "its data", and add the file to Guidance 5. The implementation can do it now; no new round is needed.
-- Recommended recipient: `/implementation_engineer`
+### Findings of round 1
+
+| Finding | Status | Checked at |
+| --- | --- | --- |
+| AR-019 | Resolved | Narratives "Listing", DS-103, Ownership Map, both queries and both load actions in the File Mapping. No third place writes rows from the server |
+| AR-020 | Resolved | `agentBuilderPageStore`, one writer, no imports; check repeated |
+| AR-021 | Resolved | Every rule takes its draft, `isKept`, the marks, `chatDraftProjectChoice.ts`, the first test |
+| AR-022 | Resolved | File Mapping, interface table and walk now say that both hosts compose it |
+| AR-023 | Resolved | Limit 2 is gone; E-66 and the walk are corrected |
+
+**The marks for starting** may leave `chatDraftStore`: in the product code only `chatLaunchService` calls them, and they change nothing but the draft they are given. Three test files use them: `chatDraftStore.spec.ts` (four calls), `ChatDraftRows.spec.ts` (three) and the replaced store in `chatLaunchService.spec.ts:25-26`.
 
 ## Review Scorecard
 
@@ -323,43 +293,41 @@ AR-001 to AR-017 are closed ([record](architecture-review-revision-record.md)).
 | --- | --- | --- | --- |
 | 1 | `Use Cases And Behavior Basis` | 10 | - |
 | 2 | `Data Contract And Persisted Data` | 10 | - |
-| 3 | `Data-Flow Spines` | 10 | - (carried from ARCH-REV-003) |
-| 4 | `Boundary Encapsulation` | 10 | - (carried from ARCH-REV-003) |
+| 3 | `Data-Flow Spines` | 10 | - |
+| 4 | `Boundary Encapsulation` | 10 | - |
 | 5 | `Ownership Overlap And Reuse` | 10 | - |
-| 6 | `Dependency Graph` | 10 | - |
-| 7 | `Interface Boundaries` | 10 | - (carried from ARCH-REV-003) |
-| 8 | `Shared Structures` | 10 | - (carried from ARCH-REV-003) |
+| 6 | `Dependency Graph` | 9.5 | AR-024 |
+| 7 | `Interface Boundaries` | 10 | - |
+| 8 | `Shared Structures` | 10 | - |
 | 9 | `Owner-To-File Mapping` | 10 | - |
-| 10 | `Removal And Legacy` | 9.5 | AR-018 |
+| 10 | `Removal And Legacy` | 10 | - |
 | 11 | `Design Walk` | 10 | - |
 
 Overall: 9.95/10 (109.5 of 110).
 
 ## Classification
 
-`Pass`. The one Low is one sentence in a tool description.
+N/A, passed
 
 ## Recommended Recipient
 
-`/implementation_engineer`, and a short note to `/solution_designer`
+`/implementation_engineer`, with a note to `/solution_designer`
 
 ## Residual Risks
 
 Not findings.
 
-- **The proof "no code of the app writes or deletes in a runtime's folder"** (Guidance 5) is meant for this feature. Runtime accounts write there today, for example.
-- **DEC-039** rests on one "Yeah" to two questions. The Solution Designer told the user how he read it.
-- **No root:** when `RunningAgents.rootOf` answers `null` for an agent that is not an application's, the design does not say what happens. No supported case is known. Refuse the start with `EVALUATION_INSTANCE_UNAVAILABLE`; an instance without a known owner could never be seen as ended.
-- **Settings without the prefix:** I went through all names the server reads and found none that must be stopped and has no row. `APP_ENV` only names the database file in the instance's own folder. The debug switches of the runtimes go along and may write to the folder a developer named.
-- **Proxy:** the user's proxy setting reaches the instance; that a vendor program then uses it was not tried.
-- **Comments:** the texts at the top of `evaluation-instance-folder.ts`, `evaluation-instance-run-records.ts` and at `remove` in `evaluation-instances.ts` still speak of test chats.
-- **Long paths:** the instance's data path is too long for the local control socket. The code logs that and goes on.
-- **File size:** `build-studio-server.ts` has 503 lines, 498 of them not empty. The planned line keeps it at the limit.
-- **Linux and Windows** are untried, and so are real added accounts in an instance. Linux is a condition of delivering part 1, a real Windows PC one of part 2 (DEC-038).
+- **The extraction is the riskiest step.** A late answer has two conditions today: the draft is still kept, and its model was not chosen meanwhile. Members check the draft and its target, but not the model. Keep the difference.
+- **Teams in Workspaces** keep their stored title from now on too, instead of taking the open member's first message. Intended, and visible outside the page.
+- **Name in the first seconds:** until the next history read, at most about five seconds, a single agent's new row shows the first words of the order. It begins with the same name.
+- **Closed left panel:** the history is read while the left panel is shown. After a page reload with the panel closed, the page's icon and hand know nothing until it is opened, as the run section today.
+- **Folded rows:** folding is kept while the left panel is shown, as in Workspaces.
+- **Time:** two projections are built where one was. The design measures it (Risks).
+- **Not tried:** real models with the finished page, the pictures, the phone, Linux, Windows.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (ARCH-REV-006)
-- Material-Premise Gate: `Pass`
-- Score: overall 9.95/10; below 10: category 10 at 9.5 (AR-018)
-- Notes: ready for implementation. No question to the user is open for part 1. Parts 2 and 3 were not reviewed and are not approved.
+- Review Decision: `Pass` (ARCH-REV-008)
+- Material-Premise Gate: `Pass` (MP-007 is `Reachable`)
+- Score: overall 9.95/10; below 10: category 6 at 9.5 (AR-024)
+- Notes: requirements, data contract and main decisions are unchanged. No question to the user is open
