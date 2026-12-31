@@ -53,6 +53,11 @@ The user's idea: "make the sandbox only able to access those folders … everyth
 
 Trap: rules for `file-read-data` win over later ones for `file-read*`, so use the same word in both.
 
+## Fourth trial: private worktrees (macOS)
+
+Two sandboxes with the first profile, each with a full copy (`git clone`, 206 MB here) of one real repository in its own folder. In each, a shell made a worktree beside the copy with the same branch name, and committed. Both worked. Neither could reach the other's folder or the real repository, whose worktrees and branches were unchanged. The results could be read from outside.
+It must be a full copy, not a worktree of the real repository: that would write into the user's own `.git`. The copy's `origin` was removed, so nothing can be pushed by accident; the network and the user's GitHub sign-in are open.
+
 ## The same on Linux: the parts work
 
 `linux.sh` in the AutoByteus image, with `bwrap` (already in the image) and an invented Claude sign-in: own process list, the other folder empty, sign-in file found, own web server reachable. It needs the right to make namespaces: refused in a container with Docker's default rights, fine with `--privileged`. So a Docker node with default rights needs another answer. Not tried: a real Linux desktop, the Windows app's WSL, a real sign-in, a whole instance.
@@ -75,4 +80,7 @@ No network, read-only mounts, no model call.
 
 ## Recommendation
 
-A light sandbox around the whole instance, `sandbox-exec` on macOS, `bwrap` on Linux and in the Windows app, built the way of the third trial: closed by default, opened for the sign-ins, the programs and the own folder, with `ps` from the second trial. It covers every runtime at once and keeps "one call to start, nothing to set up".
+Step by step, as the user prefers (2026-12-31), one light sandbox around the whole instance (`sandbox-exec` on macOS, `bwrap` on Linux and in the Windows app):
+
+1. **First: block what disturbs** (first and second trial). Other programs, with a working `ps`; the other instances; the user's projects and AutoByteus data. The sign-ins and all tools work as today. The agent's workspace is in the instance's own folder, with a full copy of a repository when it needs one.
+2. **Later, if needed: closed by default** (third trial). Better separated, but each tool that needs a folder of the home breaks until that is opened.
