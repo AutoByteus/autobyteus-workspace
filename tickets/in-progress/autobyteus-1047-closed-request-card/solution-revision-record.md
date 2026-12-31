@@ -125,3 +125,9 @@
 - Trigger: the user, with a screenshot of a form with two choices: "it should give recommendations. For example, what is recommended?"
 - Added: UC-011, REQ-014, AC-014, DEC-015; the field `recommended` in "The Tool's Input" and `tool-text.md`, with the first example call
 - Status: requirements `Draft`; route: Product Team (`handoffs/product-design-revision-3.md`)
+
+## SR-019 (2026-12-31): every question can carry a recommended answer
+
+- Trigger: the user: "if you ask a user a certain question, it should give recommended answer ... if it has multiple choices ... it should also give a recommended answer"
+- Changed: UC-011, REQ-014, AC-014, `tool-text.md`: `recommended` is for every question, not only for one with choices
+- Status: requirements `Draft`; route: Product Team (`handoffs/product-design-revision-3.md`, updated)

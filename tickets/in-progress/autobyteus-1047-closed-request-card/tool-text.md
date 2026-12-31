@@ -67,7 +67,7 @@ Each text starts with the action it belongs to, since an agent sees all argument
 | `questions` | For answer_questions: one to ten questions, in the order to answer them. |
 | `questions[].text` | One question in plain words, about one thing. |
 | `questions[].choices` | Two or more answers to choose from. Leave it out when the user should answer in their own words. |
-| `questions[].recommended` | With choices: the choice you recommend, in the same words. Give it whenever you have a view, and put that choice first. |
+| `questions[].recommended` | The answer you recommend. With choices, one of them in the same words, and put it first. Give it whenever you have a view. |
 | `questions[].multiple` | With choices: true when the user may pick more than one. |
 | `questions[].optional` | True when the user may skip this question. |
 | `links` | For review: web addresses to open, starting with http:// or https://. A localhost address opens only on the computer you run on, so give one that also opens on the user's phone when you have it. |
@@ -91,7 +91,7 @@ Each says what to give instead, in the same plain words.
 | An argument of another action | `<argument> does not belong to <action>.` |
 | A run that can't ask (today "Only an agent in a user chat can ask the user.") | `The user can't be asked from here. Say in your reply what you need.` |
 | `links[0]` is not a web address | `links[0]: Give an address that starts with http:// or https://.` |
-| `recommended` is none of the choices, or there are no choices | `questions[0].recommended: Give one of the choices.` |
+| There are choices, and `recommended` is none of them | `questions[0].recommended: Give one of the choices.` |
 | `description` is too long | `description: Use at most 300 characters.` |
 | `computer_id` names no computer of this agent | As today: `computer_id must name a computer you can use.` |
 | Any other: a path, no file at a path, the name's length, the choices, an unknown `action` | As today |
