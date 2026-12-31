@@ -36,7 +36,7 @@ const Composer = defineComponent({
   },
 })
 
-const side = { width: { value: 0 }, over: { value: false }, drawer: { value: false }, open: vi.fn(), closeDrawer: vi.fn() }
+const side = { width: { value: 0 }, closeDrawer: vi.fn() }
 const wrappers: VueWrapper[] = []
 const keep = <T extends VueWrapper>(wrapper: T): T => { wrappers.push(wrapper); return wrapper }
 const global = {

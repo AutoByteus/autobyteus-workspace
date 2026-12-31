@@ -77,15 +77,11 @@ describe('the tool shell of the Agent Builder page (autobyteus-927)', () => {
     expect(window.localStorage.getItem('autobyteus.chat.startToolsOpen')).toBe('0')
   })
 
-  it('tells the page that the tools open over it, and lets it close them', async () => {
+  it('takes no width from the page while the tools are over it, and lets the page close them', async () => {
     const { wrapper, side } = mountNarrowShell({ startToolsOf: 'builder' })
-    expect(side().over.value).toBe(true)
-    expect(side().width.value).toBe(0)
-
-    side().open()
-    await nextTick()
-    expect(side().drawer.value).toBe(true)
+    await wrapper.get('[data-test="open-tools"]').trigger('click')
     expect(wrapper.find('[data-test="drawer"]').exists()).toBe(true)
+    expect(side().width.value).toBe(0)
 
     side().closeDrawer()
     await nextTick()

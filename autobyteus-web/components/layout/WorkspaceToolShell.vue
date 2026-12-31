@@ -236,9 +236,6 @@ const openRightDrawer = (): void => {
 
 provide(START_SURFACE_SIDE, {
   width: computed(() => (showDockedRightPanel.value ? responsiveWorkspaceShellState.value.rightPanel.preferredWidth : 0)),
-  over: computed(() => isRightPanelVisible.value && responsiveWorkspaceShellState.value.rightPanel.presentation !== 'docked'),
-  drawer: isRightDrawerOpen,
-  open: openStartTools,
   closeDrawer: closeRightDrawer,
 });
 

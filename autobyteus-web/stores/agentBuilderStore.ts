@@ -199,7 +199,6 @@ export const useAgentBuilderStore = defineStore('agentBuilder', () => {
     writeIdea,
     finishSent,
     focusRequests,
-    focusField,
     dragged,
     carrying,
   }

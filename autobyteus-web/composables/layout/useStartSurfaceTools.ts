@@ -54,11 +54,7 @@ export function useStartSurfaceTools(of: StartToolsOf = 'chat') {
 export interface StartSurfaceSide {
   /** What the docked tools take from the window; 0 when they are not beside the page. */
   width: Ref<number>
-  /** There is no room beside the page: the tools open over it. */
-  over: Ref<boolean>
-  /** They are open over the page now. */
-  drawer: Ref<boolean>
-  open: () => void
+  /** Closes the tools when they are open over the page. */
   closeDrawer: () => void
 }
 export const START_SURFACE_SIDE: InjectionKey<StartSurfaceSide> = Symbol('startSurfaceSide')
