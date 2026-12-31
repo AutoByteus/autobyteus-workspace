@@ -1,9 +1,9 @@
-# Requirements: a closed request looks like any tool call, and "You" shows only his answer
+# Requirements: a closed request looks like any tool call; an agent can ask the user to try a website
 
 ## Document Status
 
-- Status: `Draft`: the user wants the Product Team to design the UI first (2026-12-30). The look in REQ-001 and REQ-002 is my proposal until then
-- Current solution revision ID: `SR-002`
+- Status: `Draft`: the user wants the Product Team to design the UI first (2026-12-30). The first part is designed and passed my review (its differences are taken over when he has confirmed it); the second part, REQ-005 to REQ-007, was added by him on 2026-12-31 and goes to the Product Team now
+- Current solution revision ID: `SR-003`
 - Package identifier: `autobyteus-1047-closed-request-card`
 - Request / ticket: autobyteus-1047, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`; follows autobyteus-1016
 - Requested by: `/project_task_manager`, with the user's words
@@ -24,6 +24,11 @@ The user, 2026-12-30, on his phone:
 
 Wanted: the call stays a tool call card, which holds what the agent asked. Under "You" is only what he answered.
 
+3. Of a request in which I had him review four screenshots although a running website existed (2026-12-31): "Why do you ask me to review the files instead of asking me to try
+   the website? ... Is it because our request your user action is not good enough?", "If the tool is not good enough, we should improve the tool", "it should be done in this ticket".
+
+Wanted: an agent can ask him to try a website. He opens it from the form and says there whether it is good or what to change.
+
 - **Success:** the Task's "Done when": on the phone and the computer, after Send the call is a card like the others, and opening it shows what was asked.
 
 ## Use Cases
@@ -36,12 +41,14 @@ Wanted: the call stays a tool call card, which holds what the agent asked. Under
 | UC-004 | User | He clicks a tool call card on the computer | The Activity shows the call | | Passing through | `ToolCallIndicator.vue` `goToActivity` | Same as current | Supported Normal Scenario |
 | UC-005 | User | He opens a call from the phone's Activity list | Its details; Back returns to the list | | Passing through | `MobileActivity.vue` | Same as current | Supported Normal Scenario |
 | UC-006 | User | He fills in and sends an open request | As in autobyteus-1016 | | Passing through | `RequestCard.vue` | Same as current | Supported Normal Scenario |
+| UC-007 | User | An agent wants him to try a website and calls the tool with its address | The form names the address; he opens it, comes back, and says that it is good or what to change; the agent gets his verdict | A call without a web address is refused with a reason, and an open request stays | New | No current supported behavior: `review_files` takes only files; `other` has only Done and no address | REQ-005, REQ-006 | Supported Normal Scenario (it happened in this ticket) |
+| UC-008 | User | The address belongs to the computer the agent runs on (`localhost`, `127.0.0.1`), and he reads the form on his phone or another computer | He reads that it opens only there, instead of a page that fails | He can still answer or write | New | No current supported behavior | REQ-007 | Supported Normal Scenario (agents mostly start pages on `localhost`) |
 
 Rejected scenarios: none.
 
 ## Scope Guardrail
 
-- **Out of scope:** the open form; the hands; when a request opens and closes; the details screen's own look; the other tools' summaries.
+- **Out of scope:** the open form of the three existing actions; the hands; when a request opens and closes; the details screen's own look; the other tools' summaries.
 - **Non-goals:** a special details page for a request; showing his answer in the card a second time.
 - **Preserved:** UC-004 to UC-006; how the agent receives the answers, apart from REQ-003; autobyteus-1016's other requirements.
 - **Prerequisites:** none.
@@ -55,6 +62,9 @@ Rejected scenarios: none.
 | REQ-002 | Under "You" stands only what he gave: his answers, then his own words when he wrote a chat message. Not the question, the file request or the act. Answers of a request with several questions carry the question's number. | UC-002 | Must | His second point | `N/A` | User; DEC-002 |
 | REQ-003 | Answers to several questions keep their numbers when he left some empty: as soon as one is answered, his message names each empty one as "No answer". | UC-002 | Must | Otherwise answer 2 could stand for question 3 | The words exist already | DEC-003 |
 | REQ-004 | A tap on a tool call card in the phone's chat opens that call's details over the chat, for every tool. Back returns to the chat where he was reading. | UC-003 | Must | "opening it shows what was asked", on the phone too; a card with an arrow must open | The details screen exists (autobyteus-590) | Task; DEC-004 |
+| REQ-005 | `request_user_action` has a fourth action, `try_website`, with one `url` (http or https). Its form shows the address and opens it as a link in the chat opens. He answers "Looks good" or "Ask for changes" with what to change, as for files. On the phone and the computer. The other three actions stay as they are. | UC-007 | Must | He should judge the thing itself, not pictures of it | Prototype not needed: same shape as `review_files` | User; DEC-007 |
+| REQ-006 | The finished call and his answer follow REQ-001 and REQ-002: the gray text and the opened card show the address; under "You" stands "Looks good" or what to change. `get_agent_status` and the work journal name the address. | UC-007 | Must | One behavior for all actions | `N/A` | REQ-001, REQ-002 |
+| REQ-007 | The agent is told to give an address that also opens on his phone. For an address that opens only on the agent's computer, the form says so everywhere else. | UC-008 | Must | He often reads on his phone | `N/A` | DEC-008 |
 
 ## Acceptance Criteria
 
@@ -66,6 +76,9 @@ Rejected scenarios: none.
 | AC-004 | 004 | 003 | On the phone he scrolls up and taps the closed request, then a card of another tool | The details with what was asked (or that call's arguments); Back: the chat at the same place | The page is reloaded on the details: Back leads to the chat | Component test; phone browser |
 | AC-005 | 001, 002 | 001, 002 | The chat is reopened after a restart; an answer sent before this change | Same card and message as live. Old answers show without the questions | | Unit test |
 | AC-006 | - | 004-006 | Existing tests of cards, form and Activity | Pass, changed only where they name the gray line, the gray question or a left-out empty answer | | Existing suites |
+| AC-007 | 005, 006 | 007 | An agent calls `try_website`; on the computer and on the phone | The address opens from the form; back in the chat the form is as he left it; "Looks good" reaches the agent; the call is a normal card with the address | "Ask for changes" with his words reaches the agent. Refused with a reason: no `url`, not a web address, a `url` with another action | Server test; browser, both |
+| AC-008 | 007 | 008 | `http://localhost:3000` on the phone, and in the app on the agent's own computer | The phone's form says that it opens only on that computer; the app on the computer opens it | | Component test; browser |
+| AC-009 | 005 | 007 | The live measurement of autobyteus-1016 with the changed tool text, plus cases that need a website tried, on Codex, Claude and Gemini | The new cases use `try_website`; the earlier wanted and unwanted cases stay within autobyteus-1016's limits | | Live, with the user's sign-ins |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -92,10 +105,12 @@ None.
 | DEC-003 | A skipped question | "No answer" for it, in the words that an all-empty form already sends. Every question then has its line, the agent reads plainly what was left out, and no number has to be stored or guessed. | Solution Designer | Decided |
 | DEC-004 | The phone's tap: only for this tool, or for all? | All: it is one card, and an arrow that opens only for one tool is worse than today. The details exist since autobyteus-590, so FU-003 of autobyteus-1016 ("the phone shows only a tool's name") was wrong; only the way from the chat is missing. Over the chat, so that a tap does not cost him his place. | Solution Designer | Decided |
 | DEC-005 | A Product design round? | Yes, before anything is built. The user, 2026-12-30: "I think you can delegate to the product team to work on the UI first." This replaces my decision to build without one. | User | Decided |
+| DEC-007 | Files and websites in one action, or a new one? | A new one. Each action has its own arguments, which was the user's idea for this tool, and a model picks an action by its name. One address, as his verdict is about one thing; more can stand in the agent's words. | User (that the tool can do it); shape: Solution Designer | Decided |
+| DEC-008 | An address on `localhost` | Refusing it would block the common case that he sits at that computer. So: tell the agent, and say it on the form where it can't open. | Solution Designer | Decided |
 
 ## Traceability
 
-REQ-001: UC-001, AC-001, 005. REQ-002: UC-002, AC-002, 005. REQ-003: UC-002, AC-003. REQ-004: UC-003, AC-004.
+REQ-001: UC-001, AC-001, 005. REQ-002: UC-002, AC-002, 005. REQ-003: UC-002, AC-003. REQ-004: UC-003, AC-004. REQ-005: UC-007, AC-007, 009. REQ-006: UC-007, AC-007. REQ-007: UC-008, AC-008.
 
 ## Readiness Check
 

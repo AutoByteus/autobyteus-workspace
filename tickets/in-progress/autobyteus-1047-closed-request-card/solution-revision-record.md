@@ -18,3 +18,13 @@
 - Approval: none valid until the UI design is approved
 - Route: Product Team (`handoffs/product-design-request.md`), then requirements and design again
 - Remaining gaps: the look of the closed call, of his message, and of what a tap opens
+
+## SR-003 (2026-12-31): the design of the first part passed my review; the tool can offer a website
+
+- Triggers: the Product Team's result (design commit dce3a857); the user: "it should be done in this ticket. Ask the project task manager to merge it into the current ticket."
+- Prior status: requirements `Draft`. Status now: `Draft`, extended
+- First part: my review passed on the screens and in the running page. Accepted: answers beside a message of his show only what he filled in (their difference 2), the request written
+  out in the opened card, the clicked call always in view on the computer. His confirmation is open; the documents take these over then
+- Added: UC-007, UC-008; REQ-005 to REQ-007; AC-007 to AC-009; DEC-007, DEC-008. FU-002 is now part of this ticket
+- Design impact: the tool's input changes for every agent, so the classification will be new (likely High risk, with architecture review)
+- Route: Product Team (`handoffs/product-design-revision-1.md`)
