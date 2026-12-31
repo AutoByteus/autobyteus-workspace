@@ -21,7 +21,7 @@ and what comes back. No product name, and no word for our screen (form, card, ch
 
 ```text
 Ask the user to step in. Call this when the task you are doing reaches a point where it needs the user, and only then. Otherwise go on with the task yourself.
-Before you ask, try hard to find the answer yourself, for example in the files, in your memory or on the web. Ask only for what you can't find out.
+Before you ask, try hard to find and reason out the answer yourself, for example from the files, your memory or the web. Ask only for what you can't find or work out.
 Choose what the task needs from the user:
 - answer_questions: it needs facts or a decision from the user, such as which date to use or whether to send an email. Put all your questions in one call, and recommend an answer where you can.
 - review: it needs the user to try or look at something, such as a website, a document or a picture, and say whether it is good or what to change. Give links, reference_files or both. For something that runs, such as a website, give its link, not screenshots or files of it.

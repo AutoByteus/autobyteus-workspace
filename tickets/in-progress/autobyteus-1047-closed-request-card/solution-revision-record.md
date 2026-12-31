@@ -155,3 +155,9 @@
 - Trigger: the user: "if the agent is able to find out, then it should also not ask any question ... the agent should work hard"
 - Changed: a line in the description and the words of `recommended` in `tool-text.md`; REQ-013; an unwanted case in AC-009
 - Status: requirements `Draft`; route unchanged (Product Team)
+
+## SR-024 (2026-12-31): find and reason out
+
+- Trigger: the user, after reading the whole tool: "Before you ask, try hard to find and reason the answer yourself."
+- Changed: that line in the description in `tool-text.md`; REQ-013
+- Status: requirements `Draft`; route unchanged (Product Team)
