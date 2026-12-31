@@ -1,0 +1,26 @@
+Check: IMP-41
+Command: pnpm -C autobyteus-web typecheck; pnpm -C autobyteus-server-ts typecheck (separate checkout, uncommitted diff applied = 3a8b21b587 source)
+Commit: 3a8b21b587 (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 12:42:59 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T//927-proof/gates.log
+---
+== web type gate
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 44.9s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.0s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.7s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+== server type gate
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 9.7s
+[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 32.9s
+[typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+[typecheck] PASS
+== the failed build's gate, before the fix (6e5c98b3a3 source)
+[typecheck] new test file with errors: stores/__tests__/collaboration/delegatedRunsNotListed.spec.ts (1)
+[typecheck] more errors than the baseline: tests/e2e/fixtures/standalone-agent-error-stop.page.vue (3, baseline 2)
+[typecheck] production errors: 8; test-file errors: 86 in 35 files (baseline 84 in 34 files)
+[typecheck] FAIL
+== unused-declaration compile after the first removals (--noUnusedLocals --noUnusedParameters), hits in touched files
+web: 5 (2 are template refs of AppLeftPanel; the other 3 removed); server: 2 (removed)
