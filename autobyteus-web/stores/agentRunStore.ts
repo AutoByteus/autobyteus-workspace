@@ -7,6 +7,7 @@ import { toCollaboratorMentionDtos } from '~/utils/collaborators/collaboratorMen
 import { getApolloClient } from '~/utils/apolloClient'
 import { CancelPreparedAgentRun, PrepareAgentRun, TerminateAgentRun } from '~/graphql/mutations/agentMutations';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
+import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
 import {
   AgentStreamingService,
   type InterruptOutcome,
@@ -139,8 +140,12 @@ export const useAgentRunStore = defineStore('agentRun', {
       }
       const userText = message.draft?.requirement ?? '';
       const messageContent = skillRequestInstruction.compose(message.draft?.requestedSkillNames ?? [], message.text);
-      // The run summary reads from the user's own words; only a tags-only message uses the instruction.
-      const initialSummary = userText.trim() ? userText : messageContent;
+      // The run summary reads from the user's own words; only a tags-only message uses the instruction. A run of the
+      // Agent Builder is titled by who it is about, and by the message when it is about nobody (autobyteus-927).
+      const initialSummary = config.agentBuilder?.title || (userText.trim() ? userText : messageContent);
+      // Noted before it is listed anywhere, so it never stands in Workspaces (autobyteus-927): the temporary ID now, the
+      // run's own when the node answers.
+      if (isNewAgent && config.agentBuilder) useAgentBuilderRunsStore().noteStarted(runId);
       const draftAttachments = [...message.attachments];
       const draftOwner = buildAgentDraftContextFileOwner(runId);
       const messageId = createClientMessageId();
@@ -177,6 +182,7 @@ export const useAgentRunStore = defineStore('agentRun', {
                 runtimeKind: config.runtimeKind,
                 initialSummary,
                 projectId: config.projectId ?? undefined,
+                startedInAgentBuilder: config.agentBuilder ? true : undefined,
               }
             }
           });
@@ -203,6 +209,7 @@ export const useAgentRunStore = defineStore('agentRun', {
           dedupeKey = `agent_run_input:${permanentRunId}:${messageId}`;
           localSubmission.message.dedupeKey = dedupeKey;
           preparedRunId = permanentRunId;
+          if (config.agentBuilder) useAgentBuilderRunsStore().noteStarted(permanentRunId);
           agentContextsStore.promoteTemporaryId(runId, permanentRunId);
           activationPendingRunId = permanentRunId;
           this.markActivationPending(permanentRunId);

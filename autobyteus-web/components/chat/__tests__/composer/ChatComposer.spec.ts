@@ -92,6 +92,25 @@ describe('ChatComposer', () => {
     expect(target.send).toHaveBeenCalledTimes(1)
   })
 
+  it('sends with an empty field when the page holds something to send, and takes the cursor behind the text (autobyteus-927)', async () => {
+    const target = buildTarget()
+    const wrapper = mountComposer(target, { sendable: true })
+    const send = wrapper.get('[data-test="chat-primary-action"]')
+    expect(send.attributes('disabled')).toBeUndefined()
+    await send.trigger('click')
+    expect(target.send).toHaveBeenCalledTimes(1)
+
+    target.context.requirement = 'behind me'
+    await flushPromises()
+    const field = wrapper.get('textarea').element as HTMLTextAreaElement
+    document.body.append(wrapper.element)
+    field.setSelectionRange(0, 0)
+    ;(wrapper.vm as unknown as { focusEnd(): void }).focusEnd()
+    expect(document.activeElement).toBe(field)
+    expect([field.selectionStart, field.selectionEnd]).toEqual([9, 9])
+    wrapper.unmount()
+  })
+
   it('labels a blocked send with its reason', async () => {
     const target = buildTarget()
     target.context.requirement = 'hello'

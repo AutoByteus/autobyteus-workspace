@@ -48,6 +48,7 @@
       :title="rightDrawerTitle"
       :width="rightDrawerWidth"
       :backdrop-style="rightDrawerBackdropStyle"
+      :aside="toolsAside"
       :return-focus-target="getRightStripFocusTarget"
       @close="closeRightDrawer"
     />
@@ -64,7 +65,7 @@ import RightSideTabs from './RightSideTabs.vue';
 import RightSidebarStrip from './RightSidebarStrip.vue';
 import WorkspaceRightToolDrawer from './WorkspaceRightToolDrawer.vue';
 import StartSurfaceToolsToggle from './StartSurfaceToolsToggle.vue';
-import { useStartSurfaceTools } from '~/composables/layout/useStartSurfaceTools';
+import { START_SURFACE_SIDE, useStartSurfaceTools, type StartToolsOf } from '~/composables/layout/useStartSurfaceTools';
 import { LEFT_PANEL_RESIZE_HANDLE_WIDTH_PX } from '~/utils/layout/responsiveLayoutPolicy';
 import { useTaskLocatorStore } from '~/stores/taskLocatorStore';
 import { useComputerFocus } from '~/composables/useComputerFocus';
@@ -75,8 +76,14 @@ import { useComputerFocus } from '~/composables/useComputerFocus';
  * A start surface (New chat, the Org launch page) shows no strip: its tools open from one icon,
  * docked when there is room, otherwise as the drawer (REQ-020).
  */
-const props = defineProps<{ startSurface?: boolean }>();
-const startTools = useStartSurfaceTools();
+const props = defineProps<{
+  startSurface?: boolean;
+  /** Whose open or closed choice counts on this start surface; fixed while mounted. */
+  startToolsOf?: StartToolsOf;
+  /** Something is being dragged out of the tools onto the page: a drawer over the page makes way. */
+  toolsAside?: boolean;
+}>();
+const startTools = useStartSurfaceTools(props.startToolsOf);
 
 const { t } = useLocalization();
 const {
@@ -203,7 +210,8 @@ const rightDrawerBackdropStyle = computed(() => ({
 }));
 
 const closeRightDrawer = (): void => {
-  if (props.startSurface && isRightDrawerOpen.value) startTools.closeTools();
+  // The Agent Builder's tools closed over the page say nothing about beside it: they are open again when there is room.
+  if (props.startSurface && props.startToolsOf !== 'builder' && isRightDrawerOpen.value) startTools.closeTools();
   isRightDrawerOpen.value = false;
 };
 
@@ -225,6 +233,14 @@ const openRightDrawer = (): void => {
 
   isRightDrawerOpen.value = true;
 };
+
+provide(START_SURFACE_SIDE, {
+  width: computed(() => (showDockedRightPanel.value ? responsiveWorkspaceShellState.value.rightPanel.preferredWidth : 0)),
+  over: computed(() => isRightPanelVisible.value && responsiveWorkspaceShellState.value.rightPanel.presentation !== 'docked'),
+  drawer: isRightDrawerOpen,
+  open: openStartTools,
+  closeDrawer: closeRightDrawer,
+});
 
 const redockRightPanel = (): void => {
   setRightPanelVisible(true);

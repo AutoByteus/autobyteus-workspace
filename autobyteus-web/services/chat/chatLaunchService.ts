@@ -10,6 +10,7 @@ import { useLLMProviderConfigStore } from '~/stores/llmProviderConfig'
 import { clearDraftStarting, markDraftStarting } from '~/stores/runDraftEditing'
 import type { ChatModelSelection, RunDraft } from '~/types/chat/RunDraft'
 import type { AgentContext } from '~/types/agent/AgentContext'
+import type { AgentBuilderStart } from '~/types/agent/AgentRunConfig'
 import type { OutgoingUserMessage } from '~/types/workspace/outgoingUserMessage'
 import { useProjectRunsStore } from '~/stores/projectRunsStore'
 import { useRuntimeAvailabilityStore } from '~/stores/runtimeAvailabilityStore'
@@ -39,6 +40,8 @@ export interface DraftLaunchDeps {
   navigate: ChatLaunchNavigate
   /** The first message the run gets. */
   message(context: AgentContext): OutgoingUserMessage
+  /** The mark of a run started in the Agent Builder; null from New chat. */
+  agentBuilder: AgentBuilderStart | null
   /** The model the run started with, for the page's next draft. */
   rememberModel(choice: ChatModelSelection): void
   /** The sent draft belongs to its run now; it need not be the draft the page shows any more. */
@@ -126,6 +129,7 @@ export const launchAgentChat = async (
     context.config.isLocked = false
     // projects-left-navigation (REQ-004): the run is started under the chosen Project.
     context.config.projectId = draft.projectChoice.projectId
+    context.config.agentBuilder = deps.agentBuilder
     selectionStore.beginSelectionIntent()
     agentContextsStore.registerDraftRun(context)
   } catch (error) {
@@ -188,7 +192,7 @@ export const launchTeamChat = async (
       autoExecuteTools: effectiveAutoExecuteTools(context.config.runtimeKind, draft.autoExecuteTools),
     }
     const config = { ...buildChatTeamLaunchConfig(definition, { ...root, workspaceId, workspaceMetadata }, draft.teamAgentOverrides),
-      projectId: draft.projectChoice.projectId }
+      projectId: draft.projectChoice.projectId, agentBuilder: deps.agentBuilder }
     // Team launch readiness checks every effective runtime's catalog on the team config owner.
     const catalogs = useLLMProviderConfigStore()
     const runtimeKinds = new Set([root.runtimeKind, ...Object.values(draft.teamAgentOverrides)

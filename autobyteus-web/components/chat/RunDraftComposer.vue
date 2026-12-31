@@ -2,6 +2,7 @@
   <ChatComposer
     :key="draft.id"
     ref="composerRef"
+    :class="fieldClass"
     :target="target"
     :placeholder="placeholder"
     :skill-options="team ? null : options.skillOptions.value"
@@ -9,8 +10,12 @@
     :mention-source="mentionSource"
     :starting="draft.starting"
     :send-blocked-reason="sendBlockedReason"
+    :sendable="sendable"
     autofocus
   >
+    <template v-if="$slots.chips" #chips>
+      <slot name="chips" />
+    </template>
     <template #footer-left>
       <!-- One chip for where the run works: the folder, or the Project it starts under (REQ-004). -->
       <ChatWorkspaceMenu
@@ -104,7 +109,7 @@ import { useLocalization } from '~/composables/useLocalization'
  * The composer of a draft that has not started a run yet: the field, its footer controls, and below it the starting line
  * or a Team's members. The page that holds the draft says what sending does (`target`) and applies the edits (`actions`).
  */
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   draft: RunDraft
   actions: RunDraftActions
   target: ComposerTarget
@@ -112,7 +117,11 @@ const props = defineProps<{
   name: string
   placeholder: string
   mentionSource: MentionCandidateSource | null
-}>()
+  /** The page has something to send with an empty field. */
+  sendable?: boolean
+  /** Classes of the field's box, such as its outline while something is dragged over the page. */
+  fieldClass?: string
+}>(), { sendable: false, fieldClass: '' })
 /** The members drawer docks on the right; on wide screens the page makes room for it. */
 const emit = defineEmits<{ layout: [layout: { open: boolean; width: number; resizing: boolean }] }>()
 
@@ -164,7 +173,7 @@ const teamMembers = computed(() => {
 })
 
 const sendBlockedReason = computed(() => {
-  if (!hasSendableDraft(props.draft.context)) return null
+  if (!props.sendable && !hasSendableDraft(props.draft.context)) return null
   const readiness = resolveChatLaunchReadiness(props.draft)
   return readiness.ready ? null : readiness.reason
 })
@@ -175,5 +184,5 @@ onMounted(() => {
   void projectStore.fetchProjects().catch(() => undefined)
 })
 
-defineExpose({ focus: () => composerRef.value?.focus() })
+defineExpose({ focus: () => composerRef.value?.focus(), focusEnd: () => composerRef.value?.focusEnd() })
 </script>

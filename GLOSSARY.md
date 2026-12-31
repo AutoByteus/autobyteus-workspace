@@ -298,7 +298,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Listed run:** a run a view shows: a non-archived Agent, Team or Org run of
   any status, a prepared or just-started run included; not an unsent New chat
   draft, nor an internal agent's run. The Workspaces and Projects views list a
-  folder or Project only while it has a listed run.
+  folder or Project only while it has a listed run. A **conversation of the Agent
+  Builder** is shown below its menu item and by the Projects view, not by Runs or
+  Workspaces.
 - **Last activity** (`lastActivityAt`): when a run was last active, its
   delegated work included: the newest memory file of the run's own agents and
   of every run delegated from it; its creation time before any.
@@ -863,6 +865,24 @@ The Shared File System extension (autobyteus-834,
   it. It is no node of the user's: no other node finds it. Not a **computer**
   (a container with its own desktop) and not the **isolated app** (the software
   tests' own app). Module: `autobyteus-server-ts/docs/modules/evaluation_instances.md`.
+
+## Agent Builder
+
+- **Agent Builder** (autobyteus-927): the page (`/agent-builder`) and its menu
+  item, where the user creates an agent or team, or has one evaluated and
+  improved, by talking to a builder. The name is the same in every language.
+  Module docs: `autobyteus-web/docs/agent_builder.md`,
+  `autobyteus-server-ts/docs/modules/agent_builder.md`.
+- **Builder:** an agent or team of the node's top level with the category
+  `agent-builder`: whom the user talks to on that page. Not a definition's
+  authoring form.
+- **Conversation of the Agent Builder:** a top-level Agent or Team run started on
+  the page, as the node records it (`startedInAgentBuilder`,
+  `agent-builder/agent_builder_runs.json`). A normal chat with a builder is not
+  one. Not an application's **Conversation**.
+- **Subject:** the agent or team the user put into the page's field, to have it
+  evaluated or improved.
+- **Ordinary runs:** every other top-level run.
 
 ## Context Files
 

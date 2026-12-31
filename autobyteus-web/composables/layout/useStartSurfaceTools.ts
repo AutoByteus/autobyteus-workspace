@@ -1,6 +1,7 @@
-import { computed, ref, watch, type ComputedRef, type InjectionKey } from 'vue'
+import { computed, ref, watch, type ComputedRef, type InjectionKey, type Ref } from 'vue'
 import { useRightPanel } from '~/composables/useRightPanel'
 import { knownRunWorkspaceOf } from '~/services/workspace/runWorkspaceChoice'
+import { useAgentBuilderPageStore } from '~/stores/agentBuilderPageStore'
 import type { RunWorkspaceChoice } from '~/types/runSettings/RunWorkspaceChoice'
 import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata'
 
@@ -8,30 +9,59 @@ import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata'
  * REQ-020: the start surfaces (New chat, the Org launch page) keep the right tools (Files,
  * Terminal, …) behind one small icon. Closed until opened; the choice is remembered, holds across
  * switches, and opening also opens the shared panel, so a run started from the page keeps it.
+ * The Agent Builder's page keeps its own choice, and its tools are open at first (autobyteus-927).
  */
-const STORAGE_KEY = 'autobyteus.chat.startToolsOpen'
+export type StartToolsOf = 'chat' | 'builder'
 
-const readStored = (): boolean => {
-  try { return localStorage.getItem(STORAGE_KEY) === '1' } catch { return false }
-}
-const startToolsOpen = ref(readStored())
-const writeStored = (open: boolean) => {
-  startToolsOpen.value = open
-  try { localStorage.setItem(STORAGE_KEY, open ? '1' : '0') } catch { /* private mode */ }
+const PLACES: Record<StartToolsOf, { key: string; openAtFirst: boolean }> = {
+  chat: { key: 'autobyteus.chat.startToolsOpen', openAtFirst: false },
+  builder: { key: 'autobyteus.agentBuilder.toolsOpen', openAtFirst: true },
 }
 
-export function useStartSurfaceTools() {
+const readStored = ({ key, openAtFirst }: { key: string; openAtFirst: boolean }): boolean => {
+  try {
+    const value = localStorage.getItem(key)
+    return value === '1' || (openAtFirst && value !== '0')
+  } catch { return openAtFirst }
+}
+const stored: Record<StartToolsOf, Ref<boolean>> = {
+  chat: ref(readStored(PLACES.chat)),
+  builder: ref(readStored(PLACES.builder)),
+}
+
+export function useStartSurfaceTools(of: StartToolsOf = 'chat') {
   const { isRightPanelVisible, setRightPanelVisible } = useRightPanel()
+  const page = useAgentBuilderPageStore()
+  const startToolsOpen = stored[of]
+  const writeStored = (open: boolean) => {
+    startToolsOpen.value = open
+    try { localStorage.setItem(PLACES[of].key, open ? '1' : '0') } catch { /* private mode */ }
+  }
   const toolsOpen = computed(() => startToolsOpen.value && isRightPanelVisible.value)
-  // The panel's own close button hides the shared panel; the start surface remembers it closed.
-  watch(isRightPanelVisible, (visible) => { if (!visible && startToolsOpen.value) writeStored(false) })
+  // The panel's own close button hides the shared panel; the start surface it was closed on remembers that.
+  watch(isRightPanelVisible, (visible) => {
+    if (!visible && startToolsOpen.value && (page.state !== 'closed') === (of === 'builder')) writeStored(false)
+  })
   const openTools = () => {
     writeStored(true)
     setRightPanelVisible(true)
   }
   const closeTools = () => writeStored(false)
-  return { toolsOpen, openTools, closeTools }
+  return { toolsOpen, startToolsOpen, writeStored, openTools, closeTools }
 }
+
+/** What a start surface knows of the tools beside it. */
+export interface StartSurfaceSide {
+  /** What the docked tools take from the window; 0 when they are not beside the page. */
+  width: Ref<number>
+  /** There is no room beside the page: the tools open over it. */
+  over: Ref<boolean>
+  /** They are open over the page now. */
+  drawer: Ref<boolean>
+  open: () => void
+  closeDrawer: () => void
+}
+export const START_SURFACE_SIDE: InjectionKey<StartSurfaceSide> = Symbol('startSurfaceSide')
 
 /** The workspace Files and Terminal use on a start surface: the one chosen there. */
 export type StartSurfaceWorkspace = Readonly<{ workspaceId: string | null; workspaceMetadata: WorkspaceMetadata | null }>

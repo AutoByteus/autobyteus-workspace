@@ -6,6 +6,7 @@ import AgentWorkspaceView from '../../AgentWorkspaceView.vue'
 import { AgentContext } from '~/types/agent/AgentContext'
 import { AgentRunState } from '~/types/agent/AgentRunState'
 import { AgentStatus } from '~/types/agent/AgentStatus'
+import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore'
 
 const mocks = vi.hoisted(() => ({
   target: null as any,
@@ -71,6 +72,18 @@ describe('AgentWorkspaceView (the chat run view, D-17)', () => {
   it('keeps the product title for a draft without messages', () => {
     mocks.target = buildTarget('temp-1', null)
     expect(mountView().get('[data-test="agent-workspace-title"]').text()).toBe('New - Daily Assistant')
+  })
+
+  it('＋ in a conversation of the Agent Builder leads to its page, not to New chat (autobyteus-927)', async () => {
+    mocks.target = buildTarget('run-built', 'hello')
+    useAgentBuilderRunsStore().noteStarted('run-built')
+    const wrapper = mountView()
+
+    await wrapper.get('[data-test="new-agent"]').trigger('click')
+    await flushPromises()
+
+    expect(mocks.push).toHaveBeenCalledWith('/agent-builder')
+    expect(mocks.copyAgentFromConfig).not.toHaveBeenCalled()
   })
 
   it('＋ opens New chat copied from this run (REQ-013); ⚙ opens the run settings', async () => {

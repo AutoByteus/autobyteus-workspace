@@ -1,6 +1,7 @@
 import { ref, computed, onBeforeUnmount, watch } from 'vue';
 import { useBrowserShellStore } from '~/stores/browserShellStore';
 import { useActiveContextStore } from '~/stores/activeContextStore';
+import { useAgentBuilderPageStore } from '~/stores/agentBuilderPageStore';
 import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates';
 import {
   getWorkspaceToolOrder,
@@ -12,6 +13,8 @@ export type TabName = WorkspaceToolName;
 interface RightSideTabDefinition {
   name: TabName
   label: string
+  /** Stays in sight while the others scroll. */
+  pinned?: boolean
   ariaLabel?: string
   requires: 'any' | 'messages'
 }
@@ -33,12 +36,17 @@ const pendingExplicitTab = ref<TabName | null>(null);
 /** The user chose a tab while no run was shown: it holds for the next scope that arrives (REQ-H1). */
 let pickHeldForNextScope = false;
 let mountedTabHosts = 0;
+/** The scope of the Agent Builder's page, which opens on its own tab each time (autobyteus-927). */
+const BUILDER_PAGE_SCOPE = 'agent-builder';
 
 export function useRightSideTabs() {
   const browserShellStore = useBrowserShellStore();
   const activeContextStore = useActiveContextStore();
   const { t, resolvedLocale } = useLocalization();
+  const builderPage = useAgentBuilderPageStore();
   const messages = computed(() => {
+    // On the Agent Builder's page there is no conversation yet, whatever was open before.
+    if (builderPage.state !== 'closed') return null;
     const target = activeContextStore.activeWorkspaceTarget;
     return target && 'collaborationMessages' in target ? target.collaborationMessages : null;
   });
@@ -47,6 +55,7 @@ export function useRightSideTabs() {
     resolvedLocale.value;
 
     return {
+      builder: t('agentBuilder.tab'),
       projects: t('shell.rightTabs.projects'),
       files: t('shell.rightTabs.files'),
       // A standalone run has no team: its tab is its agent's messages (autobyteus-565 DEC-003).
@@ -64,8 +73,12 @@ export function useRightSideTabs() {
 
   const allTabs = computed<RightSideTabDefinition[]>(() => {
     // Projects is on desktop only; the mobile runtime has no Projects (mobileFeatureGates).
-    return getWorkspaceToolOrder({ includeProjects: isFeatureAvailableInRuntime('projects') }).map((name) => ({
+    return getWorkspaceToolOrder({
+      includeBuilder: builderPage.state === 'ready',
+      includeProjects: isFeatureAvailableInRuntime('projects'),
+    }).map((name) => ({
       name,
+      pinned: name === 'builder',
       label: tabLabels.value[name],
       ariaLabel: name === 'teamMembers' && messages.value?.rootKind === 'agent_org'
         ? t('shell.rightTabs.agentOrg')
@@ -91,6 +104,7 @@ export function useRightSideTabs() {
    * selected under it (its Messages tab is the run's, autobyteus-565: it no longer implies a collaboration scope); else null.
    */
   const contextualScopeKey = computed<string | null>(() => {
+    if (builderPage.state !== 'closed') return builderPage.state === 'ready' ? BUILDER_PAGE_SCOPE : null;
     const target = activeContextStore.activeWorkspaceTarget;
     if (messages.value?.rootKind === 'agent') return `standalone:${messages.value.rootRunId}`;
     if (messages.value) return `${messages.value.rootKind}:${messages.value.rootRunId}`;
@@ -121,6 +135,8 @@ export function useRightSideTabs() {
     if (scopeKey === lastAppliedScopeKey.value) return;
     lastAppliedScopeKey.value = scopeKey;
     if (!scopeKey) return;
+    // The Agent Builder's page; a tab chosen while no run was shown still waits for a run.
+    if (scopeKey === BUILDER_PAGE_SCOPE) { activeTab.value = 'builder'; return; }
     // A tab chosen while no run was shown stays for this scope (REQ-H1).
     if (pickHeldForNextScope) { pickHeldForNextScope = false; return; }
     // Projects is not tied to a conversation scope: opening a worker from it keeps it (REQ-009).

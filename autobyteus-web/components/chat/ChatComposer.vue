@@ -86,12 +86,15 @@ const props = withDefaults(defineProps<{
   /** Why the draft cannot be sent (e.g. its runtime is unavailable); labels the disabled send button. */
   sendBlockedReason?: string | null
   autofocus?: boolean
+  /** The page has something to send with an empty field, such as an agent put into it (autobyteus-927). */
+  sendable?: boolean
 }>(), {
   skillsAllInstalled: false,
   mentionSource: null,
   starting: false,
   sendBlockedReason: null,
   autofocus: false,
+  sendable: false,
 })
 
 const slots = useSlots()
@@ -110,8 +113,8 @@ const primaryAction = computed(() => {
     submissionPending: context?.submissionPending ?? false,
     interruptPending: context?.interruptPending ?? false,
     isUploading: contextFileUploadStore.isUploading,
-    // Send is enabled by text or a skill tag; context files alone are not sendable.
-    hasDraft: context ? hasSendableDraft(context) : false,
+    // Send is enabled by text, a skill tag or what the page holds; context files alone are not sendable.
+    hasDraft: context ? props.sendable || hasSendableDraft(context) : false,
   })
 })
 const primaryKind = computed(() => (primaryAction.value.kind === 'interrupt' ? 'interrupt' : 'send'))
@@ -143,6 +146,6 @@ const activatePrimaryAction = async () => {
   }
 }
 
-defineExpose({ focus: () => inputRef.value?.focus() })
+defineExpose({ focus: () => inputRef.value?.focus(), focusEnd: () => inputRef.value?.focusEnd() })
 const voiceTarget = useComposerVoiceTarget(() => props.target);
 </script>

@@ -1568,8 +1568,10 @@ inferred file type is an image or another supported viewer family.
 ### Start Surfaces And Run Workspace Choice
 
 New chat (`/chat`, Agents and Agent Teams) and the Org launch page
-(`/workspace?…mode=configuration`, Agent Orgs) are the only start surfaces.
-Every Run, **+** and heading-switch intent goes through
+(`/workspace?…mode=configuration`, Agent Orgs) are the start surfaces for what the
+user picks; the [Agent Builder](./agent_builder.md)'s page (`/agent-builder`, its
+own draft) starts its builders. Every Run, **+** and heading-switch intent, except
+the **+** of an Agent Builder conversation, goes through
 `composables/runSettings/useRunStart.ts`, which picks the draft owner
 (`chatDraftStore` or `agentOrgLaunchDraftStore`), its initial settings and the
 route. It owns no draft state and launches nothing. The two draft owners never
@@ -1888,7 +1890,9 @@ setup and definition launch preferences.
 
 ### New Run From Existing Run
 
-**+** on a run starts another run like it, through `useRunStart`:
+**+** on a run starts another run like it, through `useRunStart` (a conversation of
+the [Agent Builder](./agent_builder.md) is the exception: its **+** opens that
+page):
 
 - **Agent** (the Chat run view, including a delegated child's view):
   `copyAgentFromConfig(displayed config)` opens New chat for the agent on

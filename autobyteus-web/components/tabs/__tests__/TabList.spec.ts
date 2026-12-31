@@ -109,4 +109,33 @@ describe('TabList.vue', () => {
     expect(wrapper.emitted().select[0]).toEqual(['Tab2']);
   });
 
+  it('keeps a pinned tab in sight and brings the others out from behind it (autobyteus-927)', async () => {
+    const wrapper = mount(TabList, {
+      attachTo: document.body,
+      props: { tabs: [{ name: 'builder', pinned: true }, { name: 'files' }], selectedTab: 'builder' },
+    });
+    const [pinned, other] = wrapper.findAll('.tab-stub');
+    expect(pinned!.classes()).toContain('sticky');
+    expect(other!.classes()).not.toContain('sticky');
+
+    const list = wrapper.get('[role="tablist"]').element as HTMLElement;
+    const scrolled: number[] = [];
+    list.scrollTo = ((options: ScrollToOptions) => { scrolled.push(options.left!); }) as typeof list.scrollTo;
+    Object.defineProperties(list, { scrollWidth: { value: 600 }, clientWidth: { value: 300 } });
+    list.scrollLeft = 120;
+    const box = (left: number, width: number) => ({ left, right: left + width, width } as DOMRect);
+    list.getBoundingClientRect = () => box(0, 300);
+    Object.defineProperty(pinned!.element, 'offsetWidth', { value: 80 });
+    // The other tab stands under the pinned one.
+    other!.element.getBoundingClientRect = () => box(40, 60);
+
+    await wrapper.setProps({ selectedTab: 'files' });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(scrolled.at(-1)).toBe(120 + 40 - 84);
+
+    await wrapper.setProps({ selectedTab: 'builder' });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(scrolled.at(-1)).toBe(0);
+    wrapper.unmount();
+  });
 });
