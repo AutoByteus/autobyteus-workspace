@@ -1,6 +1,6 @@
 # IMP-04: the first-start screen with the data folder (AC-013).
 # Command (from autobyteus-web, scratch HOME and TMPDIR): node ../tickets/in-progress/autobyteus-1049-windows-app-folder/evidence/IMP-04-first-start-view.mjs
-# Date: 2026-12-31T06:25:35Z
+# Date: 2026-12-31T06:50:03Z
 PASS [
   'line-en',
   'choice-en',
@@ -10,7 +10,7 @@ PASS [
   'locked-zh-narrow'
 ]
 {
-  commit: '5fdaf4445bb909543abe33879e8fe71b251be06d',
+  commit: '1abceaca61d57b715510ca530d54eab2ca8cc2e2',
   uncommitted: '',
   checks: [
     'line-en',

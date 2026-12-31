@@ -1,8 +1,8 @@
 # IMP-02: web tests of desktop-shell, build-release, updates, computers and web-shell, plus ExtensionsManager.spec
 # Command: pnpm -C autobyteus-web test:nuxt <122 files listed below> --run --maxWorkers=2
-# Commit: 5324621805
+# Commit: 1abceaca61 (rerun after CR-001)
 # Environment: macOS 26.7.5 arm64, Node v22.23.1
-# Date: 2026-12-31T06:33Z
+# Date: 2026-12-31T06:48Z
 # Excerpt: the summary lines. The full log was not committed.
 
  Test Files  122 passed (122)

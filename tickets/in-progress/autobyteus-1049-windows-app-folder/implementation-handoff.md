@@ -6,7 +6,8 @@ autobyteus-1049: on Windows the program goes into its own `App` folder, and the 
 their source is checked against electron-builder's templates. What they do on a PC is unproven.
 
 Branch `codex/autobyteus-1049-windows-app-folder`, base and target `origin/personal`, not pushed. Code commits:
-`be58de5db5` (app), `9530cb48ce` (installer), `5fdaf4445b` (folder wrapping), `c354bc124d` (docs).
+`be58de5db5` (app), `9530cb48ce` (installer), `5fdaf4445b` (folder wrapping), `c354bc124d` (docs), `1abceaca61`
+(unused texts, CR-001).
 
 ## Upstream Artifact Package
 
@@ -31,16 +32,17 @@ All in `tickets/in-progress/autobyteus-1049-windows-app-folder/`.
   uninstaller follow.
 - **App**: on the program's drive the data folder is the install folder, else `X:\AutoByteus`. The registered folder
   may be any `…\Linux`. Sharing refuses the data folder. The first-start screen names it.
-- **Texts and docs**: two size lines in both languages, one unused key removed, `docs/electron_packaging.md`.
+- **Texts and docs**: two size lines in both languages, three unused keys removed, `docs/electron_packaging.md`.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (see `IR-002` in the revision record)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: `SR-004`
 - Related architecture-review revision IDs: `ARCH-REV-001`, `ARCH-REV-002`
-- Related code-review, API/E2E and delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`. The review's open Low finding F-003 (SR-003 named as baseline) is corrected in
-  `requirements-doc.md` and `design-spec.md`. The reviewer's two documents are committed (`be58de5db5`).
+- Related code-review revision IDs: `CRR-001`
+- Related API/E2E and delivery revision IDs: `N/A`
+- Triggering finding IDs: `CR-001`. In `IR-001`, the architecture review's Low finding F-003 (SR-003 named as
+  baseline) was corrected in `requirements-doc.md` and `design-spec.md`.
 
 ## Routing Classification (Mandatory)
 
@@ -131,8 +133,11 @@ Under `autobyteus-web/`:
 - Backward-compatibility mechanisms introduced: `None` in app code. The installer's handling of old copies (one
   section, old-file deletion) is the design's stated one-time path, needed while copies of 1.5.22 or earlier exist.
 - Legacy old-behavior retained in scope: `No`
-- Dead code in the touched files and modules removed: `Yes` (unused `win32` import, unused key
-  `windowsFirstStart.waitsForSpace`, the uninstaller's fixed path; each installer macro has a caller, IMP-05)
+- Dead code in the touched files and modules removed: `Yes` (unused `win32` import; unused keys
+  `windowsFirstStart.waitsForSpace`, `settings.agentRuntimes.signIn.waitingYourAutoByteus` and
+  `settings.agentRuntimes.signIn.openScreen`; the uninstaller's fixed path). At `IR-001` this line was wrong: the two
+  `signIn` texts, unread since `e1411a36ce`, were still there (CR-001), because I looked only at what my change made
+  unused. Now every key of both message files has a reader (IMP-07) and each installer macro a caller (IMP-05).
 - Dead code found elsewhere, added to `follow-ups.md`: `None`
 - Shared structures remain tight: `Yes`
 - Shared design guidance reapplied: `Yes`
@@ -165,7 +170,7 @@ Written before the first code change (base `f942368f1d`).
 | `desktop-shell` | Folder rule, registration reading, first-start setup and screen, sharing rule, node info | 3: the fixed-folder refusal and the "outside its setup folder" error are replaced |
 | `build-release` | The installer include and its static checks; a comment in `build.ts` | — |
 | `updates` | The hooks an app update runs; `windowsInstallerUpdate.spec.ts` reads the include | — |
-| `web-shell` | Two first-start texts change and one unused key goes, in both languages | — |
+| `web-shell` | Two first-start texts change and three unused keys go, in both languages | — |
 | `computers` | It owns the Shared folders page; which folders are refused changes. Its web tests only (see below) | 3 |
 | `others` | Every ticket | — |
 
@@ -210,6 +215,8 @@ Coverage decisions:
 | `localization/messages/__tests__/` | `web-shell` | `Still Valid` | — | Catalog-wide checks; no key they name changes |
 
 - Selected to run: IMP-01 (all Electron main tests), IMP-02 (web tests of the picked groups).
+- `IR-002` (two keys removed): `git grep -e waitingYourAutoByteus -e signIn.openScreen` finds no test or source
+  naming them. No group added and no test added, changed or moved; IMP-02 reruns with the catalog tests.
 
 ### Group Evaluation
 
@@ -225,12 +232,15 @@ Evidence files are in `evidence/`, committed with this handoff.
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | IMP-01 | `pnpm -C autobyteus-web test:electron --run --maxWorkers=2` | `5324621805` | macOS 26.7.5 arm64, Node 22.23.1 | `autobyteus-web/electron/**` | REQ-002, REQ-003, REQ-008, REQ-010; UC-009 to UC-013 | Pass | `IMP-01-electron-tests.log` | `Tests  772 passed (772)` |
-| IMP-02 | `test:nuxt` on the 122 web test files of the picked groups | `5324621805` | same | `components/windowsSetup`, `localization`, `build/` (through the installer specs) | REQ-001, REQ-004 to REQ-007, REQ-009 to REQ-011; AC-013 | Pass | `IMP-02-web-tests.log` | `Tests  888 passed \| 2 skipped (890)` |
+| IMP-02 | `test:nuxt` on the 122 web test files of the picked groups | `1abceaca61` | same | `components/windowsSetup`, `localization`, `build/` (through the installer specs) | REQ-001, REQ-004 to REQ-007, REQ-009 to REQ-011; AC-013 | Pass | `IMP-02-web-tests.log` | `Tests  888 passed \| 2 skipped (890)` |
 | IMP-03 | Real installer and uninstaller compiled around a dummy app, then one broken copy per hook | `9530cb48ce` (`build/` unchanged since) | same, electron-builder 25.1.8, Electron 42.11.16 | `build/windows/installer.nsh`, `build.ts` `nsis` options | design Guidance (compile) | Pass | `IMP-03-installer-compile.sh`, `.log` | `real exit 0`; six `ctl-… exit 1`; `customHeader` at line 120 before `Section "install"` at 168 |
-| IMP-04 | First-start screen rendered with its real components and messages | `5fdaf4445b` (components and texts unchanged since) | headless Chrome 159 | `WindowsSetup.vue`, `WindowsFirstStartView.vue`, `windowsSetup` texts | REQ-010, AC-013 | Pass | `IMP-04-first-start-view.mjs`, `.log`, six `IMP-04-*.png` | `PASS [` with six states; `errors: []` |
+| IMP-04 | First-start screen rendered with its real components and messages | `1abceaca61` (same screenshots, byte for byte) | headless Chrome 159 | `WindowsSetup.vue`, `WindowsFirstStartView.vue`, `windowsSetup` texts | REQ-010, AC-013 | Pass | `IMP-04-first-start-view.mjs`, `.log`, six `IMP-04-*.png` | `PASS [` with six states; `errors: []` |
 | IMP-05 | Typecheck, test catalog, module cycles, licensing, artifact hygiene, secrets, three web guards, unused symbols | `5324621805` | macOS 26.7.5 arm64, Node 22.23.1 | whole change | — | Pass | `IMP-05-static-checks.log` | `[typecheck] PASS` (84 test-file errors = baseline); `no new reciprocal folder pair`; `secret gate: PASS` |
 | IMP-06 | Break what the new tests guard, one rule at a time | app: `be58de5db5`; installer: `9530cb48ce` | same as IMP-01 | the new and changed specs | REQ-002, REQ-003, REQ-005, REQ-008, REQ-011 | Pass | `IMP-06-test-controls.log` | each break fails a test; the first `app-word` line shows the gap that was then fixed |
+| IMP-07 | Readers of every key of both `windowsSetup` message files; localization and web guards; typecheck | `1abceaca61` | same as IMP-01 | `localization/messages/{en,zh-CN}/windowsSetup.ts` | CR-001 | Pass | `IMP-07-unused-texts.log` | before: `2 with no reader`; after: `0 with no reader`; three guards `Passed`; `[typecheck] PASS` |
 
+- Rerun after CR-001: IMP-02, IMP-04, IMP-07. The others stand: no Electron file imports the web messages (IMP-01,
+  IMP-06), `build/` is unchanged (IMP-03), and IMP-05's other checks don't read what two removed lines change.
 - Base merged this round: `No` (0 commits behind the local `origin/personal`; not fetched).
 - Not run, and why:
   - **Any installer or uninstaller behaviour on Windows.** This includes the design's reproduction
