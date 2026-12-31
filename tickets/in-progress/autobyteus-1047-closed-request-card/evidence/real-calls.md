@@ -13,8 +13,8 @@
 | 1, designer | `review_files` with four screenshots of a page that was running | Yes, but for the page | `review` with the link |
 | 7, designer | The same question seven times: "Shall we build it like this?" with yes or no, and "What should change?" | Yes, once | One `review` with the link: "Looks good" or what to change is exactly this pair. The repeats came after he wrote about something else, which closes the request: "answer that, and ask again only when the task can't go on without it" (new) |
 
-- Of the 14 calls that needed an answer from him, he answered most by writing in the message box, not in the form. So the
-  card after a typed message matters as much as after Send.
+- Three calls were answered with the form. Most of the others were closed by what he wrote in the message box, an answer or
+  another topic. So the card after a typed message matters more than the one after Send.
 - Asked in the reply without the tool: two short questions of the designer in the middle of a talk with him. He was there
   and answered. No case where he was away and not told.
 - No call had a wrong shape; none was refused.
