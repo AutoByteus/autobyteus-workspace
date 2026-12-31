@@ -1,0 +1,76 @@
+# IMP-03: the real Windows installer and uninstaller compiled, plus one broken control per hook.
+# Command: env -i PATH="$PATH" HOME="$HOME" /bin/bash IMP-03-installer-compile.sh <empty scratch dir>  (script exit 0)
+# 2026-12-31T06:17:46Z macOS 26.7.5 arm64 Node v22.23.1 electron-builder 25.1.8 electron 42.11.16
+# commit 9530cb48ce9b3eb67745ceea8faf1f68a3837241; uncommitted source:
+# control customInit differs from the real include by:
+<   ${AndIfNot} ${UAC_IsInnerInstance}
+>   ${AndIfNot} ${UAC_IsInnerInstanceTypo}
+# control entry-section differs from the real include by:
+<         ${IfNot} ${UAC_IsAdmin}
+>         ${IfNot} ${UAC_IsAdminTypo}
+# control customInstall differs from the real include by:
+<   RMDir /r "${DIR}\locales"
+>   RMDir /r "$abtTypo\locales"
+# control customInstallMode differs from the real include by:
+<     StrCpy $isForceCurrentInstall "1"
+>     StrCpy $isForceCurrentInstallTypo "1"
+# control folder-page differs from the real include by:
+<   Page custom abtFolderCheck
+>   Page custom abtFolderCheckTypo
+# control customUnInstall differs from the real include by:
+<     SetOutPath $TEMP
+>     SetOutPath $abtTypo
+• building        target=nsis file=out/AutoByteus Setup 1.5.23-beta.1.exe archs=x64 oneClick=false perMachine=false
+real exit 0
+real: uninstaller pass compiled
+AutoByteus Setup 1.5.23-beta.1.exe
+• building        target=nsis file=out/AutoByteus Setup 1.5.23-beta.1.exe archs=x64 oneClick=false perMachine=false
+Error in macro customInit on macroline 7
+Error in script "<stdin>" on line 152 -- aborting creation process
+⨯ /private/tmp/claude-501/-Users-normy-autobyteus-org-autobyteus-workspace-superrepo/b5588f9d-8217-4cb0-956e-16106261a09e/scratchpad/compile-9530/cache/nsis/nsis-3.0.4.1/mac/makensis process failed 
+ctl-customInit exit 1
+ctl-customInit: uninstaller pass compiled
+ctl-customInit: no installer
+• building        target=nsis file=out/AutoByteus Setup 1.5.23-beta.1.exe archs=x64 oneClick=false perMachine=false
+Error in macro customHeader on macroline 9
+Error in script "<stdin>" on line 118 -- aborting creation process
+⨯ /private/tmp/claude-501/-Users-normy-autobyteus-org-autobyteus-workspace-superrepo/b5588f9d-8217-4cb0-956e-16106261a09e/scratchpad/compile-9530/cache/nsis/nsis-3.0.4.1/mac/makensis process failed 
+ctl-entry-section exit 1
+ctl-entry-section: uninstaller pass compiled
+ctl-entry-section: no installer
+• building        target=nsis file=out/AutoByteus Setup 1.5.23-beta.1.exe archs=x64 oneClick=false perMachine=false
+warning 6000: unknown variable/constant "abtTypo\locales" detected, ignoring (macro:abtDeleteOldProgram:21)
+Error: warning treated as error
+⨯ /private/tmp/claude-501/-Users-normy-autobyteus-org-autobyteus-workspace-superrepo/b5588f9d-8217-4cb0-956e-16106261a09e/scratchpad/compile-9530/cache/nsis/nsis-3.0.4.1/mac/makensis process failed 
+ctl-customInstall exit 1
+ctl-customInstall: uninstaller pass compiled
+ctl-customInstall: no installer
+• building        target=nsis file=out/AutoByteus Setup 1.5.23-beta.1.exe archs=x64 oneClick=false perMachine=false
+Error in macro customInstallMode on macroline 2
+Error in macro FUNCTION_INSTALL_MODE_PAGE_FUNCTION on macroline 12
+Error in macro PAGE_INSTALL_MODE on macroline 11
+Error in script "<stdin>" on line 112 -- aborting creation process
+⨯ /private/tmp/claude-501/-Users-normy-autobyteus-org-autobyteus-workspace-superrepo/b5588f9d-8217-4cb0-956e-16106261a09e/scratchpad/compile-9530/cache/nsis/nsis-3.0.4.1/mac/makensis process failed 
+ctl-customInstallMode exit 1
+ctl-customInstallMode: uninstaller pass compiled
+ctl-customInstallMode: no installer
+• building        target=nsis file=out/AutoByteus Setup 1.5.23-beta.1.exe archs=x64 oneClick=false perMachine=false
+Error: resolving create-page function "abtFolderCheckTypo" in install pages
+Error - aborting creation process
+⨯ /private/tmp/claude-501/-Users-normy-autobyteus-org-autobyteus-workspace-superrepo/b5588f9d-8217-4cb0-956e-16106261a09e/scratchpad/compile-9530/cache/nsis/nsis-3.0.4.1/mac/makensis process failed 
+ctl-folder-page exit 1
+ctl-folder-page: uninstaller pass compiled
+ctl-folder-page: no installer
+• building        target=nsis file=out/AutoByteus Setup 1.5.23-beta.1.exe archs=x64 oneClick=false perMachine=false
+warning 6000: unknown variable/constant "abtTypo" detected, ignoring (macro:customUnInstall:39)
+Error: warning treated as error
+⨯ /private/tmp/claude-501/-Users-normy-autobyteus-org-autobyteus-workspace-superrepo/b5588f9d-8217-4cb0-956e-16106261a09e/scratchpad/compile-9530/cache/nsis/nsis-3.0.4.1/mac/makensis process failed 
+ctl-customUnInstall exit 1
+ctl-customUnInstall: uninstaller pass did not finish
+ctl-customUnInstall: no installer
+
+# The script NSIS compiled (real/out/builder-debug.yml): customHeader, which holds the section "-abtOldCopy", stands before section "install".
+builder-debug.yml:119:    !ifmacrodef customHeader
+builder-debug.yml:120:      !insertmacro customHeader
+builder-debug.yml:154:          !insertmacro customInit
+builder-debug.yml:168:    Section "install" INSTALL_SECTION_ID

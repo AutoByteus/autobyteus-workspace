@@ -1,0 +1,34 @@
+# WIN-08 (AC-004): the new installer run by hand while the released app is open: Cancel; later again, OK.
+function Invoke-Case($variant) {
+  $folder = 'D:\AutoByteus'; $app = "$folder\App"
+  New-OldCopy '1.5.22' $folder
+  New-Data $folder
+  Wait-Released $folder
+  Start-Process "$folder\AutoByteus.exe" | Out-Null
+  Check 'the released app is open' (Wait-AppFrom "$folder\AutoByteus.exe" 60)
+  Start-Sleep 20
+  $new = Get-NewInstaller
+  $beforeEntry = Get-Entry 'HKCU'
+  $seen = Invoke-Wizard (Start-Setup $new) 'appopen-cancel' -Answers @(@{ match = 'is running|running'; click = 'Cancel' })
+  Check 'the installer says the app is running' (@($seen.boxes | Where-Object { $_.text -match 'running' }).Count -ge 1) (($seen.boxes | ForEach-Object text) -join ' / ')
+  Show-State 'after Cancel' @($folder, $app)
+  Check 'after Cancel: the app is still open' (@(Get-AppProcesses | Where-Object Path -eq "$folder\AutoByteus.exe").Count -ge 1)
+  Check 'after Cancel: the old program is all there and nothing new' ((Test-Path "$folder\resources\app.asar") -and -not (Test-Path "$app\AutoByteus.exe")) (Get-Names $folder)
+  $e = Get-Entry 'HKCU'
+  Log "after Cancel, the entry of the old copy: before $($beforeEntry | ConvertTo-Json -Compress) ; after $($e | ConvertTo-Json -Compress)"
+  Stop-App
+  wsl.exe --terminate AutoByteus 2>&1 | Out-Null
+  Wait-Released $folder
+  $before = Get-Fingerprint $folder
+
+  Start-Process "$folder\AutoByteus.exe" | Out-Null
+  Check 'the released app opens again after Cancel' (Wait-AppFrom "$folder\AutoByteus.exe" 60)
+  Start-Sleep 20
+  $seen = Invoke-Wizard (Start-Setup $new) 'appopen-ok' -Answers @(@{ match = 'is running|running'; click = 'OK' })
+  Check 'the second run asks again and finishes after OK' ($seen.finished -and @($seen.boxes | Where-Object click -eq 'OK').Count -ge 1)
+  Show-State 'after OK' @($folder, $app)
+  Assert-NewLayout 'after OK' $folder
+  Assert-OldGone 'after OK' $folder
+  Assert-DataKept 'after OK' $before $folder -NoHash
+  Assert-Marker 'at the end'
+}

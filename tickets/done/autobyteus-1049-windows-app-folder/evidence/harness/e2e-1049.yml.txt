@@ -1,0 +1,151 @@
+# Throwaway checks for autobyteus-1049 (evidence decision DEC-007). Deleted with its branch, runs, artifacts and caches
+# after the evidence is saved. Read-only: no secrets, no environment, no release, no tag.
+name: e2e-1049 app folder (throwaway)
+
+on:
+  push:
+    branches: [e2e/1049-app-folder]
+
+permissions:
+  contents: read
+  actions: read # to fetch the installer of the build-only run
+
+env:
+  TICKET_COMMIT: 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd
+  BUILD_RUN: '52919485170'
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      cases: ${{ steps.read.outputs.cases }}
+      tests: ${{ steps.read.outputs.tests }}
+      base: ${{ steps.read.outputs.base }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: read
+        run: |
+          echo "cases=$(jq -c .cases e2e/cases.json)" >> "$GITHUB_OUTPUT"
+          echo "tests=$(jq -r .tests e2e/cases.json)" >> "$GITHUB_OUTPUT"
+          echo "base=$(jq -r .base e2e/cases.json)" >> "$GITHUB_OUTPUT"
+
+  case:
+    needs: plan
+    if: needs.plan.outputs.cases != '[]'
+    name: ${{ matrix.id }}
+    runs-on: windows-2025
+    timeout-minutes: ${{ matrix.minutes }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.cases) }}
+    env:
+      CASE_ID: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        if: matrix.new
+        with:
+          name: windows-x64
+          run-id: ${{ env.BUILD_RUN }}
+          github-token: ${{ github.token }}
+          path: installer
+      - name: Run the case
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./e2e/run.ps1 -Script '${{ matrix.script }}' -Variant '${{ matrix.variant }}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-${{ matrix.id }}
+          path: evidence
+          retention-days: 3
+
+  tests:
+    needs: plan
+    if: needs.plan.outputs.tests == 'true'
+    name: TST-01 app tests on Windows
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TICKET_COMMIT }}
+          submodules: recursive
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run the app tests of the Windows parts and the installer specs
+        working-directory: autobyteus-web
+        shell: bash
+        run: |
+          set +e
+          mkdir -p ../evidence
+          log=../evidence/windows-tests.log
+          { echo "commit $(git rev-parse HEAD)"; echo "node $(node -v)"; cmd //c ver; } | tee $log
+          pnpm exec nuxt prepare > ../evidence/nuxt-prepare.log 2>&1
+          b=$?
+          pnpm test:electron --run windows/__tests__ launch-profile updater/__tests__/windowsInstallerUpdate --reporter=verbose 2>&1 | tee -a $log
+          a=${PIPESTATUS[0]}
+          NUXT_TEST=true pnpm exec vitest --run scripts/__tests__/build-release/windowsInstaller --reporter=verbose 2>&1 | tee -a $log
+          c=${PIPESTATUS[0]}
+          echo "exit codes: app tests $a, nuxt prepare $b, installer specs $c" | tee -a $log
+          [ $a -eq 0 ] && [ $b -eq 0 ] && [ $c -eq 0 ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-TST-01
+          path: evidence
+          retention-days: 3
+
+  base-control:
+    needs: plan
+    if: needs.plan.outputs.base == 'true'
+    name: TST-02 the failing app test on the base commit
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f942368f1d2db3837f7223e8d24f415ba907096e
+          submodules: recursive
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run that test file on the base commit
+        working-directory: autobyteus-web
+        shell: bash
+        run: |
+          set +e
+          mkdir -p ../evidence
+          log=../evidence/base-test.log
+          { echo "commit $(git rev-parse HEAD) (merge base with origin/personal)"; echo "node $(node -v)"; cmd //c ver; } | tee $log
+          pnpm exec nuxt prepare > ../evidence/nuxt-prepare.log 2>&1
+          pnpm test:electron --run launch-profile/__tests__/electronLaunchProfile --reporter=verbose 2>&1 | tee -a $log
+          echo "exit code ${PIPESTATUS[0]}" | tee -a $log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-TST-02
+          path: evidence
+          retention-days: 3

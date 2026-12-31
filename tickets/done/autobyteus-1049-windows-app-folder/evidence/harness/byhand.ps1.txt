@@ -1,0 +1,44 @@
+# WIN-07 (AC-004, 005): the new installer run by hand over an old copy in the data folder, twice; then uninstall
+# from Windows' entry, keeping the data; then installed by hand once more.
+function Invoke-Case($variant) {
+  $folder = 'D:\AutoByteus'; $app = "$folder\App"
+  New-OldCopy '1.5.21' $folder
+  New-Data $folder
+  Set-Content -LiteralPath "$folder\abt1049-own-file.txt" -Value 'a file of the person'
+  Wait-Released $folder
+  $before = Get-Fingerprint $folder
+  $new = Get-NewInstaller
+  Show-State 'old copy' @($folder)
+
+  $seen = Invoke-Wizard (Start-Setup $new) 'byhand-first' -RunApp $true
+  Check 'first run by hand: the pages finish with no message' ($seen.finished -and $seen.boxes.Count -eq 0) ($seen.folders -join '; ')
+  Check 'first run by hand: "Run AutoByteus" opens App\AutoByteus.exe' (Wait-AppFrom "$app\AutoByteus.exe" 60)
+  Stop-App
+  Show-State 'after the first run by hand' @($folder, $app)
+  Assert-NewLayout 'first run by hand' $folder
+  Assert-OldGone 'first run by hand' $folder
+  Assert-DataKept 'first run by hand' $before $folder -NoHash
+  $before = Get-Fingerprint $folder
+
+  $seen = Invoke-Wizard (Start-Setup $new) 'byhand-second'
+  Check 'second run by hand: the pages finish with no message' ($seen.finished -and $seen.boxes.Count -eq 0) ($seen.folders -join '; ')
+  Show-State 'after the second run by hand' @($folder, $app)
+  Assert-NewLayout 'second run by hand' $folder
+  Assert-DataKept 'second run by hand' $before $folder
+
+  $command = (Get-Entry 'HKCU').UninstallString
+  $seen = Invoke-Wizard (Start-Registered $command) 'byhand-uninstall' -Answers @(@{ match = 'Remove Your AutoByteus'; click = 'No' })
+  $question = @($seen.boxes | Where-Object { $_.text -match 'Remove Your AutoByteus' })[0]
+  Check 'uninstall: the question names the data folder' ($question.text -match [regex]::Escape("The data is in $folder.")) $question.text
+  Check 'uninstall: the default answer is No' ($question.default -eq 'No') $question.default
+  Show-State 'after uninstall with Keep' @($folder, $app)
+  Assert-Uninstalled 'uninstall with Keep' $folder
+  Assert-DataKept 'uninstall with Keep' $before $folder
+  Check "the person's own file stays" (Test-Path -LiteralPath "$folder\abt1049-own-file.txt")
+
+  $seen = Invoke-Wizard (Start-Setup $new) 'byhand-again' -Folder $folder
+  Check 'installed by hand again: the pages finish' ($seen.finished -and $seen.boxes.Count -eq 0)
+  Assert-NewLayout 'installed by hand again' $folder
+  Assert-DataKept 'installed by hand again' $before $folder
+  Assert-Marker 'at the end'
+}

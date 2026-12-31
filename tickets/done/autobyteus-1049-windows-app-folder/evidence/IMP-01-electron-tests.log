@@ -1,0 +1,9 @@
+# IMP-01: the whole Electron main-process suite
+# Command: pnpm -C autobyteus-web test:electron --run --maxWorkers=2
+# Commit: 5324621805
+# Environment: macOS 26.7.5 arm64, Node v22.23.1
+# Date: 2026-12-31T06:28Z
+# Excerpt: the summary lines. The full log was not committed.
+
+ Test Files  82 passed (82)
+      Tests  772 passed (772)

@@ -1,0 +1,16 @@
+# WIN-16: the installer crashed once (0xC0000005) on a fresh silent install. How often, and does the released one too?
+function Invoke-Case($variant) {
+  $exe = if ($variant -eq 'released') { Get-Released '1.5.22' } else { Get-NewInstaller }
+  $codes = @()
+  $start = Get-Date
+  for ($i = 1; $i -le 40; $i++) {
+    $code = Invoke-Setup $exe '/S /D=C:\AutoByteus' 300
+    $codes += $code
+    $entry = Get-Entry 'HKCU'
+    if ($entry.UninstallString) { $null = Start-Registered $entry.QuietUninstallString; $null = Wait-Uninstaller }
+  }
+  $bad = @($codes | Where-Object { $_ -ne 0 })
+  Log "$variant : $($codes.Count) fresh installs, $($bad.Count) did not end with 0: $($bad -join ', ')"
+  Show-Crashes $start
+  Check "$variant : every one of $($codes.Count) fresh installs ends with exit code 0" ($bad.Count -eq 0) "$($bad.Count) of $($codes.Count): $($bad -join ', ')"
+}

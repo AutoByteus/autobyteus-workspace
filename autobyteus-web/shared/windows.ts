@@ -15,7 +15,8 @@ export type WindowsSetupStep = 'wsl' | 'download' | 'setUp' | 'start'
 export type WindowsSetupFailure = 'WINDOWS_TOO_OLD' | 'NOT_X64' | 'VIRTUALIZATION_OFF' | 'WSL_PROMPT_REFUSED'
   | 'RESTART_PENDING' | 'NO_DRIVE_FITS' | 'DOWNLOAD_FAILED' | 'ARCHIVE_MISMATCH' | 'IMPORT_FAILED'
   | 'C_BELOW_5_GB' | 'START_FAILED'
-export type WindowsDrive = { letter: string; freeBytes: number; fits: boolean; reason?: 'C_WOULD_KEEP_LESS_THAN_10_GB' | 'NOT_ENOUGH_SPACE' }
+/** `folder` is where setup on this drive puts the data. */
+export type WindowsDrive = { letter: string; folder: string; freeBytes: number; fits: boolean; reason?: 'C_WOULD_KEEP_LESS_THAN_10_GB' | 'NOT_ENOUGH_SPACE' }
 export type WindowsSetupState = {
   step: WindowsSetupStep | 'check' | 'ready'
   status: 'running' | 'needsUser' | 'failed' | 'done'

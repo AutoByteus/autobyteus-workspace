@@ -1,0 +1,211 @@
+Case: WIN-16-released
+Command: GitHub Actions run 52922558184 (throwaway test branch): e2e/run.ps1 -Script repeat -Variant released (copy: evidence/harness/repeat.ps1.txt)
+Commit under test: 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd
+Environment: GitHub-hosted windows-2025 runner (Windows Server 2025)
+Date: 2026-12-31
+
+[07:20:28] case WIN-16-released (repeat released) on Microsoft Windows Server 2025 Datacenter 10.0.26100, commit 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd, harness 37d5fa999f4fc8e1cab11b2e6e9903c2e77a3eec, run 52922558184
+[07:20:33] released installer 1.5.22 : AutoByteus_personal_windows-1.5.22.exe 144339752 bytes sha256 DF0EF0E20374535C72D0194F160631BE63A784D1B2443E06E33FCDD06AAB390A
+[07:20:33] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:20:48] exit code 0 after 15 s
+[07:20:48] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:20:48] run: Uninstall AutoByteus.exe /currentuser /S
+[07:20:53] uninstaller ended after 5 s
+[07:20:53] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:21:03] exit code 0 after 10 s
+[07:21:03] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:21:03] run: Uninstall AutoByteus.exe /currentuser /S
+[07:21:08] uninstaller ended after 5 s
+[07:21:08] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:21:18] exit code 0 after 10 s
+[07:21:18] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:21:18] run: Uninstall AutoByteus.exe /currentuser /S
+[07:21:23] uninstaller ended after 5 s
+[07:21:23] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:21:33] exit code 0 after 10 s
+[07:21:33] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:21:33] run: Uninstall AutoByteus.exe /currentuser /S
+[07:21:38] uninstaller ended after 5 s
+[07:21:38] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:21:48] exit code 0 after 10 s
+[07:21:48] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:21:48] run: Uninstall AutoByteus.exe /currentuser /S
+[07:21:54] uninstaller ended after 5 s
+[07:21:54] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:22:07] exit code 0 after 13 s
+[07:22:07] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:22:07] run: Uninstall AutoByteus.exe /currentuser /S
+[07:22:12] uninstaller ended after 5 s
+[07:22:12] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:22:22] exit code 0 after 10 s
+[07:22:22] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:22:22] run: Uninstall AutoByteus.exe /currentuser /S
+[07:22:28] uninstaller ended after 5 s
+[07:22:28] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:22:37] exit code 0 after 10 s
+[07:22:37] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:22:37] run: Uninstall AutoByteus.exe /currentuser /S
+[07:22:42] uninstaller ended after 5 s
+[07:22:42] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:22:52] exit code 0 after 10 s
+[07:22:52] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:22:52] run: Uninstall AutoByteus.exe /currentuser /S
+[07:22:57] uninstaller ended after 5 s
+[07:22:57] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:23:07] exit code 0 after 10 s
+[07:23:07] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:23:07] run: Uninstall AutoByteus.exe /currentuser /S
+[07:23:12] uninstaller ended after 5 s
+[07:23:12] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:23:22] exit code 0 after 10 s
+[07:23:22] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:23:22] run: Uninstall AutoByteus.exe /currentuser /S
+[07:23:27] uninstaller ended after 5 s
+[07:23:27] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:23:37] exit code 0 after 10 s
+[07:23:37] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:23:37] run: Uninstall AutoByteus.exe /currentuser /S
+[07:23:42] uninstaller ended after 5 s
+[07:23:42] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:23:52] exit code 0 after 10 s
+[07:23:52] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:23:52] run: Uninstall AutoByteus.exe /currentuser /S
+[07:23:57] uninstaller ended after 5 s
+[07:23:57] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:24:07] exit code 0 after 10 s
+[07:24:07] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:24:07] run: Uninstall AutoByteus.exe /currentuser /S
+[07:24:12] uninstaller ended after 5 s
+[07:24:12] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:24:22] exit code 0 after 10 s
+[07:24:22] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:24:22] run: Uninstall AutoByteus.exe /currentuser /S
+[07:24:27] uninstaller ended after 5 s
+[07:24:27] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:24:37] exit code 0 after 10 s
+[07:24:37] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:24:37] run: Uninstall AutoByteus.exe /currentuser /S
+[07:24:42] uninstaller ended after 5 s
+[07:24:42] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:24:52] exit code 0 after 10 s
+[07:24:52] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:24:52] run: Uninstall AutoByteus.exe /currentuser /S
+[07:24:57] uninstaller ended after 5 s
+[07:24:57] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:25:07] exit code 0 after 10 s
+[07:25:07] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:25:07] run: Uninstall AutoByteus.exe /currentuser /S
+[07:25:12] uninstaller ended after 5 s
+[07:25:12] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:25:22] exit code 0 after 10 s
+[07:25:22] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:25:22] run: Uninstall AutoByteus.exe /currentuser /S
+[07:25:27] uninstaller ended after 5 s
+[07:25:27] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:25:36] exit code 0 after 10 s
+[07:25:36] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:25:36] run: Uninstall AutoByteus.exe /currentuser /S
+[07:25:41] uninstaller ended after 5 s
+[07:25:41] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:25:51] exit code 0 after 10 s
+[07:25:51] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:25:51] run: Uninstall AutoByteus.exe /currentuser /S
+[07:25:56] uninstaller ended after 5 s
+[07:25:56] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:26:06] exit code 0 after 10 s
+[07:26:06] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:26:06] run: Uninstall AutoByteus.exe /currentuser /S
+[07:26:11] uninstaller ended after 5 s
+[07:26:11] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:26:21] exit code 0 after 10 s
+[07:26:21] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:26:21] run: Uninstall AutoByteus.exe /currentuser /S
+[07:26:26] uninstaller ended after 5 s
+[07:26:26] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:26:38] exit code 0 after 11 s
+[07:26:38] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:26:38] run: Uninstall AutoByteus.exe /currentuser /S
+[07:26:43] uninstaller ended after 5 s
+[07:26:43] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:26:53] exit code 0 after 11 s
+[07:26:53] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:26:53] run: Uninstall AutoByteus.exe /currentuser /S
+[07:26:58] uninstaller ended after 5 s
+[07:26:58] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:27:08] exit code 0 after 10 s
+[07:27:08] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:27:08] run: Uninstall AutoByteus.exe /currentuser /S
+[07:27:13] uninstaller ended after 5 s
+[07:27:13] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:27:27] exit code 0 after 13 s
+[07:27:27] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:27:27] run: Uninstall AutoByteus.exe /currentuser /S
+[07:27:32] uninstaller ended after 5 s
+[07:27:32] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:27:46] exit code 0 after 14 s
+[07:27:46] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:27:46] run: Uninstall AutoByteus.exe /currentuser /S
+[07:27:52] uninstaller ended after 5 s
+[07:27:52] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:28:02] exit code 0 after 10 s
+[07:28:02] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:28:02] run: Uninstall AutoByteus.exe /currentuser /S
+[07:28:07] uninstaller ended after 5 s
+[07:28:07] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:28:16] exit code 0 after 10 s
+[07:28:16] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:28:16] run: Uninstall AutoByteus.exe /currentuser /S
+[07:28:22] uninstaller ended after 5 s
+[07:28:22] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:28:31] exit code 0 after 10 s
+[07:28:31] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:28:31] run: Uninstall AutoByteus.exe /currentuser /S
+[07:28:36] uninstaller ended after 5 s
+[07:28:36] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:28:46] exit code 0 after 10 s
+[07:28:46] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:28:46] run: Uninstall AutoByteus.exe /currentuser /S
+[07:28:51] uninstaller ended after 5 s
+[07:28:51] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:29:01] exit code 0 after 10 s
+[07:29:01] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:29:01] run: Uninstall AutoByteus.exe /currentuser /S
+[07:29:06] uninstaller ended after 5 s
+[07:29:06] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:29:16] exit code 0 after 10 s
+[07:29:16] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:29:16] run: Uninstall AutoByteus.exe /currentuser /S
+[07:29:21] uninstaller ended after 5 s
+[07:29:21] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:29:23] exit code -1073741819 after 1 s
+[07:29:26]   crash record: Faulting application name: AutoByteus_personal_windows-1.5.22.exe, version: 1.5.22.0, time stamp: 0x5c157f86 ; Faulting module name: System.dll, version: 0.0.0.0, time stamp: 0x5c157efa ; Exception code: 0xc0000005 ; Fault offset: 0x00001581
+[07:29:26] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:29:36] exit code 0 after 10 s
+[07:29:36] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:29:36] run: Uninstall AutoByteus.exe /currentuser /S
+[07:29:41] uninstaller ended after 5 s
+[07:29:41] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:29:51] exit code 0 after 10 s
+[07:29:51] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:29:51] run: Uninstall AutoByteus.exe /currentuser /S
+[07:29:56] uninstaller ended after 5 s
+[07:29:56] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:30:06] exit code 0 after 10 s
+[07:30:06] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:30:06] run: Uninstall AutoByteus.exe /currentuser /S
+[07:30:11] uninstaller ended after 5 s
+[07:30:11] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:30:21] exit code 0 after 10 s
+[07:30:21] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:30:21] run: Uninstall AutoByteus.exe /currentuser /S
+[07:30:26] uninstaller ended after 5 s
+[07:30:26] run: AutoByteus_personal_windows-1.5.22.exe /S /D=C:\AutoByteus
+[07:30:36] exit code 0 after 10 s
+[07:30:36] run the registered command: "C:\AutoByteus\Uninstall AutoByteus.exe" /currentuser /S
+[07:30:36] run: Uninstall AutoByteus.exe /currentuser /S
+[07:30:41] uninstaller ended after 5 s
+[07:30:41] released : 40 fresh installs, 1 did not end with 0: -1073741819
+[07:30:44]   crash record: Faulting application name: AutoByteus_personal_windows-1.5.22.exe, version: 1.5.22.0, time stamp: 0x5c157f86 ; Faulting module name: System.dll, version: 0.0.0.0, time stamp: 0x5c157efa ; Exception code: 0xc0000005 ; Fault offset: 0x00001581
+[07:30:44]   crash record: 
+[07:30:44] FAIL released : every one of 40 fresh installs ends with exit code 0 (1 of 40: -1073741819)
+[07:30:44] checks: 0 passed, 1 failed

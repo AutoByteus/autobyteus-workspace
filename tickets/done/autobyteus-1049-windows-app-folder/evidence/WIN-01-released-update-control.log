@@ -1,0 +1,35 @@
+Case: WIN-01
+Command: GitHub Actions run 52921088351 (throwaway test branch): e2e/run.ps1 -Script control -Variant d (copy: evidence/harness/control.ps1.txt)
+Commit under test: 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd
+Environment: GitHub-hosted windows-2025 runner (Windows Server 2025)
+Date: 2026-12-31
+
+[07:09:04] case WIN-01 (control d) on Microsoft Windows Server 2025 Datacenter 10.0.26100, commit 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd, harness a7d39092bdaffc20c59ac72225f408932bba4cb6, run 52921088351
+[07:09:12] released installer 1.5.21 : AutoByteus_personal_windows-1.5.21.exe 144326851 bytes sha256 45F7CA26E330CCE1024C316E433227B8EF1ABB13581635BCC083459819FBAF35
+[07:09:12] run: AutoByteus_personal_windows-1.5.21.exe /S /D=D:\AutoByteus
+[07:09:25] exit code 0 after 13 s
+[07:09:25] PASS old 1.5.21 installed into the data folder (exit 0)
+[07:09:30] wsl --import into D:\AutoByteus\Linux : exit 0 The operation completed successfully. 
+[07:10:59] disk: waited 84 s for Windows to release it; still held: False
+[07:11:01] data fingerprint of D:\AutoByteus : {"disk":true,"diskId":"0x00000000000000000002000000000311","diskHash":"C7ADF79CE541EA4CD3BF856C3AC9E5089063730C199E7640D54E200BB6EE7F1A","download":"8EC445E8B020C334AF3C18778262150784C52414AD604ED45BF510F4525E94CD","registered":"D:\\AutoByteus\\Linux"}
+[07:11:01] --- state: before the update
+[07:11:01]   HKCU {"listed":true,"DisplayName":"AutoByteus 1.5.21","DisplayVersion":"1.5.21","UninstallString":"\"D:\\AutoByteus\\Uninstall AutoByteus.exe\" /currentuser","QuietUninstallString":"\"D:\\AutoByteus\\Uninstall AutoByteus.exe\" /currentuser /S","InstallLocation":"D:\\AutoByteus","KeepShortcuts":"true"}
+[07:11:01]   HKLM : no entry
+[07:11:01]   shortcut, user desktop -> D:\AutoByteus\AutoByteus.exe
+[07:11:01]   shortcut, user start menu -> D:\AutoByteus\AutoByteus.exe
+[07:11:01]   D:\AutoByteus : downloads\, Linux\, locales\, resources\, AutoByteus.exe, chrome_100_percent.pak, chrome_200_percent.pak, d3dcompiler_47.dll, dxcompiler.dll, dxil.dll, ffmpeg.dll, icudtl.dat, libEGL.dll, libGLESv2.dll, LICENSE.electron.txt, LICENSES.chromium.html, resources.pak, snapshot_blob.bin, Uninstall AutoByteus.exe, uninstallerIcon.ico, v8_context_snapshot.bin, vk_swiftshader_icd.json, vk_swiftshader.dll, vulkan-1.dll
+[07:11:06] released installer 1.5.22 : AutoByteus_personal_windows-1.5.22.exe 144339752 bytes sha256 DF0EF0E20374535C72D0194F160631BE63A784D1B2443E06E33FCDD06AAB390A
+[07:11:06] run: AutoByteus_personal_windows-1.5.22.exe --updated /S
+[07:11:19] exit code 0 after 13 s
+[07:11:19] --- state: after the update to released 1.5.22
+[07:11:19]   HKCU {"listed":true,"DisplayName":"AutoByteus 1.5.22","DisplayVersion":"1.5.22","UninstallString":"\"D:\\AutoByteus\\Uninstall AutoByteus.exe\" /currentuser","QuietUninstallString":"\"D:\\AutoByteus\\Uninstall AutoByteus.exe\" /currentuser /S","InstallLocation":"D:\\AutoByteus","KeepShortcuts":"true"}
+[07:11:19]   HKLM : no entry
+[07:11:19]   shortcut, user desktop -> D:\AutoByteus\AutoByteus.exe
+[07:11:19]   shortcut, user start menu -> D:\AutoByteus\AutoByteus.exe
+[07:11:19]   D:\AutoByteus : locales\, resources\, AutoByteus.exe, chrome_100_percent.pak, chrome_200_percent.pak, d3dcompiler_47.dll, dxcompiler.dll, dxil.dll, ffmpeg.dll, icudtl.dat, libEGL.dll, libGLESv2.dll, LICENSE.electron.txt, LICENSES.chromium.html, resources.pak, snapshot_blob.bin, Uninstall AutoByteus.exe, uninstallerIcon.ico, v8_context_snapshot.bin, vk_swiftshader_icd.json, vk_swiftshader.dll, vulkan-1.dll
+[07:11:19] no disk at D:\AutoByteus\Linux\ext4.vhdx
+[07:11:19] data fingerprint of D:\AutoByteus : {"disk":false,"diskId":null,"diskHash":null,"download":null,"registered":"D:\\AutoByteus\\Linux"}
+[07:11:19] PASS control: the released update deletes the Linux disk (True -> False)
+[07:11:19] PASS control: the released update deletes the file in downloads
+[07:11:29] marker inside the Linux afterwards: Failed to attach disk 'D:\AutoByteus\Linux\ext4.vhdx' to WSL2: The system cannot find the path specified.  Error code: Wsl/Service/CreateInstance/MountDisk/ERROR_PATH_NOT_FOUND If this error was unexpected, please consider searching for existing issues or filing a new issue at https://github.com/microsoft/WSL/issues.
+[07:11:29] checks: 3 passed, 0 failed

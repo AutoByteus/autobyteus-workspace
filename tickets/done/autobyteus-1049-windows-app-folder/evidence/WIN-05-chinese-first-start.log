@@ -1,0 +1,61 @@
+Case: WIN-05-chinese
+Command: GitHub Actions run 52922558184 (throwaway test branch): e2e/run.ps1 -Script setup -Variant chinese (copy: evidence/harness/setup.ps1.txt)
+Commit under test: 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd
+Environment: GitHub-hosted windows-2025 runner (Windows Server 2025)
+Date: 2026-12-31
+
+[07:20:34] case WIN-05-chinese (setup chinese) on Microsoft Windows Server 2025 Datacenter 10.0.26100, commit 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd, harness 37d5fa999f4fc8e1cab11b2e6e9903c2e77a3eec, run 52922558184
+[07:20:35] new installer (build run 52919485170): AutoByteus_personal_windows-1.5.22.exe 144346062 bytes sha256 858FAFCE94272F633B96DD7A40D673382FA603CE73D7657DC4A0BA97065D4DA9
+[07:20:35] run: AutoByteus_personal_windows-1.5.22.exe 
+[07:20:36]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | C:\Users\runneradmin\AppData\Local\Programs\AutoByteus | B&rowse... | Space available: 27.6 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:20:37]   folder page proposes C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+[07:20:37]   typed D:\我的 软件
+[07:20:38]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | D:\我的 软件 | B&rowse... | Space available: 146.9 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:20:39]   clicked Next >
+[07:20:40]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Installing | Please wait while AutoByteus is being installed.
+[07:20:53]   window: AutoByteus Setup  :: < &Back | &Finish | Cancel | Completing AutoByteus Setup | AutoByteus has been installed on your computer. Click Finish to close Setup. | &Run AutoByteus
+[07:20:53]   clicked Finish
+[07:20:57] exit code 0
+[07:20:57] PASS install (chinese) : installed through the pages into D:\我的 软件\AutoByteus (proposed: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus)
+[07:20:57] PASS install : the program is in D:\我的 软件\AutoByteus\App
+[07:20:57] PASS install : no App inside App
+[07:20:57] PASS install : D:\我的 软件\AutoByteus itself holds no program (App\)
+[07:20:57] PASS install : InstallLocation is D:\我的 软件\AutoByteus\App (D:\我的 软件\AutoByteus\App)
+[07:20:57] PASS install : UninstallString and QuietUninstallString name the uninstaller in App ("D:\我的 软件\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser ; "D:\我的 软件\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S)
+[07:20:57] PASS install : Start menu and desktop shortcuts open App\AutoByteus.exe (user desktop -> D:\我的 软件\AutoByteus\App\AutoByteus.exe; user start menu -> D:\我的 软件\AutoByteus\App\AutoByteus.exe)
+07:20:57 [chinese] start D:\我的 软件\AutoByteus\App\AutoByteus.exe
+07:20:58 [chinese] setup: check/running
+07:21:28 [chinese] setup: download/failed/DOWNLOAD_FAILED
+07:21:28 [chinese] failure DOWNLOAD_FAILED: Error: Command failed: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo -NoProfile -NonInteractive -EncodedCommand WwBDAG8AbgBzAG8AbABlAF0AOgA6AE8AdQB0AHAAdQB0AEUAbgBjAG8AZABpAG4AZwAgAD0AIABbAFMAeQBzAHQAZQBtAC4AVABlAHgAdAAuAEUAbgBjAG8AZABpAG4AZwBdADoAOgBVAFQARgA4ADsAIAAkAEUAcgByAG8A
+07:21:28 [chinese] pressed Try again: true
+07:21:31 [chinese] setup: check/running
+07:22:43 [chinese] setup: wsl/needsUser drive D
+07:22:43 [chinese] first screen: drive D; drives [{"letter":"D","folder":"D:\\我的 软件\\AutoByteus","freeBytes":156952961024,"fits":true},{"letter":"C","folder":"C:\\AutoByteus","freeBytes":29592846336,"fits":true}]
+07:22:45 [chinese] setup: wsl/running drive D
+07:23:07 [chinese] setup: download/running drive D
+07:23:07 [chinese] downloading; drive D; drives [{"letter":"D","folder":"D:\\我的 软件\\AutoByteus","freeBytes":156952961024,"fits":true},{"letter":"C","folder":"C:\\AutoByteus","freeBytes":29592846336,"fits":true}]
+07:24:12 [chinese] setup: setUp/running drive D
+07:25:42 [chinese] setup: start/running drive D
+07:26:04 [chinese] setup: ready/done drive D
+07:26:05 [chinese] server answers; agents: 1
+07:26:06 [chinese] made the agent "abt1049-made-after-install": true ""
+[07:26:20] PASS the first setup finishes and the server answers
+[07:26:20] first screen or download: {"drive":"D","drives":[{"letter":"D","folder":"D:\\我的 软件\\AutoByteus","freeBytes":156952961024,"fits":true},{"letter":"C","folder":"C:\\AutoByteus","freeBytes":29592846336,"fits":true}]}
+[07:26:20] PASS the setup proposes the program's drive and folder (drive D, folder D:\我的 软件\AutoByteus)
+[07:26:20] PASS the first screen names that folder
+[07:26:20] PASS the data is in D:\我的 软件\AutoByteus\Linux (D:\我的 软件\AutoByteus\Linux)
+[07:26:20] PASS the download went beside it (07:23:09 D:\我的 软件\AutoByteus\downloads\autobyteus-wsl-1.5.22-x64.tar.gz)
+[07:26:22] --- state: after the first setup
+[07:26:22]   HKCU {"listed":true,"DisplayName":"AutoByteus 1.5.22","DisplayVersion":"1.5.22","UninstallString":"\"D:\\我的 软件\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser","QuietUninstallString":"\"D:\\我的 软件\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser /S","InstallLocation":"D:\\我的 软件\\AutoByteus\\App","KeepShortcuts":"true"}
+[07:26:22]   HKLM : no entry
+[07:26:22]   shortcut, user desktop -> D:\我的 软件\AutoByteus\App\AutoByteus.exe
+[07:26:22]   shortcut, user start menu -> D:\我的 软件\AutoByteus\App\AutoByteus.exe
+[07:26:22]   D:\我的 软件\AutoByteus : App\, downloads\, Linux\
+[07:26:22]   D:\我的 软件\AutoByteus\App : locales\, resources\, AutoByteus.exe, chrome_100_percent.pak, chrome_200_percent.pak, d3dcompiler_47.dll, dxcompiler.dll, dxil.dll, ffmpeg.dll, icudtl.dat, libEGL.dll, libGLESv2.dll, LICENSE.electron.txt, LICENSES.chromium.html, resources.pak, snapshot_blob.bin, Uninstall AutoByteus.exe, uninstallerIcon.ico, v8_context_snapshot.bin, vk_swiftshader_icd.json, vk_swiftshader.dll, vulkan-1.dll
+07:26:22 [chinese-again] start D:\我的 软件\AutoByteus\App\AutoByteus.exe
+07:26:23 [chinese-again] setup: check/running
+07:26:48 [chinese-again] setup: start/running
+07:27:00 [chinese-again] setup: ready/done
+07:27:00 [chinese-again] server answers; "abt1049-made-after-install" found: true; downloaded or set up again: false
+[07:27:13] PASS a later start goes straight to the server and has the data (check/running > start/running > ready/done)
+[07:27:15] checks: 13 passed, 0 failed

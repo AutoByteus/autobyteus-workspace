@@ -1,0 +1,50 @@
+# PRB-01: what this runner can do. Installs only released 1.5.22 and a small Linux.
+function Invoke-Case($variant) {
+  Log '--- rights'
+  reg.exe query 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 2>&1 |
+    Where-Object { $_ -match 'EnableLUA|ConsentPrompt|PromptOnSecureDesktop|FilterAdministratorToken' } | ForEach-Object { Log "  $($_.Trim())" }
+  $me = [Security.Principal.WindowsIdentity]::GetCurrent()
+  Log "user $($me.Name); token is administrator: $((New-Object Security.Principal.WindowsPrincipal($me)).IsInRole('Administrators'))"
+  Log "session $((Get-Process -Id $PID).SessionId); interactive $([Environment]::UserInteractive)"
+  whoami /groups | Select-String 'Mandatory Label' | ForEach-Object { Log "  $($_.Line.Trim())" }
+  Log '--- drives'
+  Get-PSDrive -PSProvider FileSystem | ForEach-Object { Log ('  {0}: free {1:N1} GB, used {2:N1} GB' -f $_.Name, ($_.Free / 1GB), ($_.Used / 1GB)) }
+
+  Log '--- the window driver, on released 1.5.22: install by hand, then uninstall by hand and keep'
+  $p = Start-Setup (Get-Released '1.5.22')
+  $seen = Invoke-Wizard $p 'probe-install' -Folder 'D:\abtprobe'
+  Check 'the installer can be driven through its windows' ($seen.finished -and (Test-Path 'D:\abtprobe\AutoByteus\AutoByteus.exe')) (Get-Names 'D:\abtprobe\AutoByteus')
+  Show-State 'after 1.5.22 by hand' @('D:\abtprobe', 'D:\abtprobe\AutoByteus')
+  $command = (Get-Entry 'HKCU').UninstallString
+  if ($command) {
+    $p = Start-Registered $command
+    $seen = Invoke-Wizard $p 'probe-uninstall' -Answers @(@{ match = 'Remove Your AutoByteus'; click = 'No' })
+    Check 'the uninstaller can be driven through its windows' ($seen.finished -and -not (Get-Entry 'HKCU').listed) (Get-Names 'D:\abtprobe')
+  }
+
+  Log '--- a WSL import into a folder with a space and Chinese characters'
+  $dir = 'D:\abt 探测 目录\AutoByteus'
+  New-Data $dir
+  Check 'wsl.exe imports into a path with a space and Chinese characters' ((Get-DistroFolder) -eq "$dir\Linux") (Get-DistroFolder)
+  Assert-Marker 'that path'
+  wsl.exe --unregister AutoByteus | Out-Null
+
+  Log '--- a standard account'
+  $password = 'Abt1!' + [guid]::NewGuid().ToString('N').Substring(0, 16)
+  $secure = ConvertTo-SecureString $password -AsPlainText -Force
+  New-LocalUser -Name 'abtstd' -Password $secure | Out-Null
+  Add-LocalGroupMember -Group 'Users' -Member 'abtstd' -ErrorAction SilentlyContinue
+  $share = 'C:\abt-std'; New-Item -ItemType Directory -Force $share | Out-Null
+  icacls.exe $share /grant 'abtstd:(OI)(CI)F' | Out-Null
+  Copy-Item "$PSScriptRoot\win.ps1", "$PSScriptRoot\std-probe.ps1" $share
+  $credential = New-Object System.Management.Automation.PSCredential('abtstd', $secure)
+  try {
+    $child = Start-Process (Get-Process -Id $PID).Path -Credential $credential -WorkingDirectory $share -LoadUserProfile -PassThru `
+      -ArgumentList '-NoProfile', '-File', "$share\std-probe.ps1"
+    if (-not $child.WaitForExit(120000)) { Log 'the standard account process did not end in 120 s'; Stop-Tree $child.Id }
+  } catch { Log "Start-Process with the standard account failed: $_" }
+  if (Test-Path "$share\std.log") { Get-Content "$share\std.log" -Encoding utf8 | ForEach-Object { Log "  std: $_" } } else { Log '  the standard account wrote nothing' }
+  Log '--- windows visible to the administrator afterwards'
+  [Abt.Win]::Dialogs() | ForEach-Object { Log "  $((Get-Process -Id $_.Pid -ErrorAction SilentlyContinue).ProcessName): $($_.Text)" }
+  Get-Process consent, CredentialUIBroker -ErrorAction SilentlyContinue | ForEach-Object { Log "  prompt process: $($_.ProcessName)" }
+}

@@ -1,0 +1,141 @@
+Case: WIN-11
+Command: GitHub Actions run 52924166230 (throwaway test branch): e2e/run.ps1 -Script remove -Variant x (copy: evidence/harness/remove.ps1.txt)
+Commit under test: 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd
+Environment: GitHub-hosted windows-2025 runner (Windows Server 2025)
+Date: 2026-12-31
+
+[07:33:07] case WIN-11 (remove x) on Microsoft Windows Server 2025 Datacenter 10.0.26100, commit 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd, harness 56fd6375774ff11bf53716b41344aa97fd545cec, run 52924166230
+[07:33:07] new installer (build run 52919485170): AutoByteus_personal_windows-1.5.22.exe 144346062 bytes sha256 858FAFCE94272F633B96DD7A40D673382FA603CE73D7657DC4A0BA97065D4DA9
+[07:33:07] run: AutoByteus_personal_windows-1.5.22.exe 
+[07:33:09] KNOWN START CRASH: running the installer once more
+[07:33:13]   crash record: Faulting application name: AutoByteus_personal_windows-1.5.22.exe, version: 1.5.22.0, time stamp: 0x5c157f86 ; Faulting module name: System.dll, version: 0.0.0.0, time stamp: 0x5c157efa ; Exception code: 0xc0000005 ; Fault offset: 0x00001581
+[07:33:15]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | C:\Users\runneradmin\AppData\Local\Programs\AutoByteus | B&rowse... | Space available: 24.7 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:33:15]   folder page proposes C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+[07:33:15]   typed D:\我的 数据
+[07:33:16]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | D:\我的 数据 | B&rowse... | Space available: 219.7 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:33:17]   clicked Next >
+[07:33:18]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Installing | Please wait while AutoByteus is being installed.
+[07:33:28]   window: AutoByteus Setup  :: < &Back | &Finish | Cancel | Completing AutoByteus Setup | AutoByteus has been installed on your computer. Click Finish to close Setup. | &Run AutoByteus
+[07:33:29]   clicked Finish
+[07:33:33] exit code 0
+[07:33:33] PASS with a file of the person : installed through the pages into D:\我的 数据\AutoByteus (proposed: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus)
+[07:33:37] wsl --import into D:\我的 数据\AutoByteus\Linux : exit 0 The operation completed successfully. 
+[07:35:23] disk: waited 102 s for Windows to release it; still held: False
+[07:35:24] data fingerprint of D:\我的 数据\AutoByteus : {"disk":true,"diskId":"0x00000000000000000001000000000446","diskHash":"B94B39F91E0E07A2A7CE0C9152E09ABB8BD6FC06B2901AAD5D86B7D2DDEC4E5E","download":"8EC445E8B020C334AF3C18778262150784C52414AD604ED45BF510F4525E94CD","registered":"D:\\我的 数据\\AutoByteus\\Linux"}
+[07:35:24] run the registered command: "D:\我的 数据\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser
+[07:35:24] run: Uninstall AutoByteus.exe /currentuser
+[07:35:25]   window: AutoByteus Uninstall :: &Next > | Cancel | Welcome to AutoByteus Uninstall | Setup will guide you through the uninstallation of AutoByteus. Before starting the uninstallation, make sure AutoByteus is not running. Click Next to continue.
+[07:35:25]   clicked Next >
+[07:35:26]   window: AutoByteus Uninstall :: &Yes | &No | Remove Your AutoByteus and all its data? The data is in D:\我的 数据\AutoByteus. Yes: Remove it permanently. No: Keep it for the next install.
+[07:35:27]   clicked No on the message (default button: No)
+[07:35:28]   window: AutoByteus Uninstall  :: < &Back | &Finish | Cancel | Completing AutoByteus Uninstall | AutoByteus has been uninstalled from your computer. Click Finish to close Setup.
+[07:35:28]   clicked Finish
+[07:35:32] exit code 0
+[07:35:32] PASS with a file of the person, No : App is gone (downloads\, Linux\, abt1049-own-file.txt)
+[07:35:32] PASS with a file of the person, No : the entry in Windows' list is gone
+[07:35:32] PASS with a file of the person, No : no shortcut is left
+[07:35:32] disk: waited 0 s for Windows to release it; still held: False
+[07:35:32] data fingerprint of D:\我的 数据\AutoByteus : {"disk":true,"diskId":"0x00000000000000000001000000000446","diskHash":"B94B39F91E0E07A2A7CE0C9152E09ABB8BD6FC06B2901AAD5D86B7D2DDEC4E5E","download":"8EC445E8B020C334AF3C18778262150784C52414AD604ED45BF510F4525E94CD","registered":"D:\\我的 数据\\AutoByteus\\Linux"}
+[07:35:32] PASS with a file of the person, No : the disk is the same file, still there (0x00000000000000000001000000000446 -> 0x00000000000000000001000000000446)
+[07:35:32] PASS with a file of the person, No : the disk content is unchanged (B94B39F91E0E07A2A7CE0C9152E09ABB8BD6FC06B2901AAD5D86B7D2DDEC4E5E -> B94B39F91E0E07A2A7CE0C9152E09ABB8BD6FC06B2901AAD5D86B7D2DDEC4E5E)
+[07:35:32] PASS with a file of the person, No : the file in downloads is unchanged
+[07:35:32] PASS with a file of the person, No : the Linux is still registered at the same place (D:\我的 数据\AutoByteus\Linux)
+[07:35:32] run: AutoByteus_personal_windows-1.5.22.exe 
+[07:35:33]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | C:\Users\runneradmin\AppData\Local\Programs\AutoByteus | B&rowse... | Space available: 24.6 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:35:33]   folder page proposes C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+[07:35:33]   typed D:\我的 数据
+[07:35:34]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | D:\我的 数据 | B&rowse... | Space available: 219.6 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:35:35]   clicked Next >
+[07:35:36]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Installing | Please wait while AutoByteus is being installed.
+[07:35:47]   window: AutoByteus Setup  :: < &Back | &Finish | Cancel | Completing AutoByteus Setup | AutoByteus has been installed on your computer. Click Finish to close Setup. | &Run AutoByteus
+[07:35:48]   clicked Finish
+[07:35:51] exit code 0
+[07:35:51] PASS with a file of the person, again : installed through the pages into D:\我的 数据\AutoByteus (proposed: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus)
+[07:35:51] run the registered command: "D:\我的 数据\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser
+[07:35:51] run: Uninstall AutoByteus.exe /currentuser
+[07:35:52]   window: AutoByteus Uninstall :: &Next > | Cancel | Welcome to AutoByteus Uninstall | Setup will guide you through the uninstallation of AutoByteus. Before starting the uninstallation, make sure AutoByteus is not running. Click Next to continue.
+[07:35:52]   clicked Next >
+[07:35:54]   window: AutoByteus Uninstall :: &Yes | &No | Remove Your AutoByteus and all its data? The data is in D:\我的 数据\AutoByteus. Yes: Remove it permanently. No: Keep it for the next install.
+[07:35:54]   clicked Yes on the message (default button: No)
+[07:35:55]   window: AutoByteus Uninstall  :: < &Back | &Finish | Cancel | Completing AutoByteus Uninstall | AutoByteus has been uninstalled from your computer. Click Finish to close Setup.
+[07:35:55]   clicked Finish
+[07:35:59] exit code 0
+[07:35:59] PASS with a file of the person, Yes: the question names the data folder (AutoByteus Uninstall :: &Yes | &No | Remove Your AutoByteus and all its data? The data is in D:\我的 数据\AutoByteus. Yes: Remove it permanently. No: Keep it for the next install.)
+[07:35:59] --- state: with a file of the person, after Yes
+[07:35:59]   HKCU : no entry
+[07:35:59]   HKLM : no entry
+[07:35:59]   D:\我的 数据 : AutoByteus\
+[07:35:59]   D:\我的 数据\AutoByteus : abt1049-own-file.txt
+[07:35:59] PASS with a file of the person, Yes : App is gone (abt1049-own-file.txt)
+[07:35:59] PASS with a file of the person, Yes : the entry in Windows' list is gone
+[07:35:59] PASS with a file of the person, Yes : no shortcut is left
+[07:35:59] PASS with a file of the person, Yes: the Linux is removed from Windows
+[07:35:59] PASS with a file of the person, Yes: the Linux folder and downloads are gone (abt1049-own-file.txt)
+[07:35:59] PASS with a file of the person, Yes: the record of shared folders is gone
+[07:35:59] PASS with a file of the person, Yes: only the person's file is left (abt1049-own-file.txt)
+[07:35:59] run: AutoByteus_personal_windows-1.5.22.exe 
+[07:36:00]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | C:\Users\runneradmin\AppData\Local\Programs\AutoByteus | B&rowse... | Space available: 24.5 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:36:00]   folder page proposes C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+[07:36:00]   typed D:\我的 数据
+[07:36:01]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | D:\我的 数据 | B&rowse... | Space available: 219.7 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:36:02]   clicked Next >
+[07:36:03]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Installing | Please wait while AutoByteus is being installed.
+[07:36:10]   window: AutoByteus Setup  :: < &Back | &Finish | Cancel | Completing AutoByteus Setup | AutoByteus has been installed on your computer. Click Finish to close Setup. | &Run AutoByteus
+[07:36:11]   clicked Finish
+[07:36:15] exit code 0
+[07:36:15] PASS without one : installed through the pages into D:\我的 数据\AutoByteus (proposed: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus)
+[07:36:17] wsl --import into D:\我的 数据\AutoByteus\Linux : exit 0 The operation completed successfully. 
+[07:37:20] disk: waited 62 s for Windows to release it; still held: False
+[07:37:21] data fingerprint of D:\我的 数据\AutoByteus : {"disk":true,"diskId":"0x00000000000000000001000000000454","diskHash":"8EC9EB3E7C52D2B75FF993D6F07256D549B8FCC51ADD400E06A7AE838080CD1A","download":"8EC445E8B020C334AF3C18778262150784C52414AD604ED45BF510F4525E94CD","registered":"D:\\我的 数据\\AutoByteus\\Linux"}
+[07:37:21] run the registered command: "D:\我的 数据\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser
+[07:37:21] run: Uninstall AutoByteus.exe /currentuser
+[07:37:22]   window: AutoByteus Uninstall :: &Next > | Cancel | Welcome to AutoByteus Uninstall | Setup will guide you through the uninstallation of AutoByteus. Before starting the uninstallation, make sure AutoByteus is not running. Click Next to continue.
+[07:37:22]   clicked Next >
+[07:37:23]   window: AutoByteus Uninstall :: &Yes | &No | Remove Your AutoByteus and all its data? The data is in D:\我的 数据\AutoByteus. Yes: Remove it permanently. No: Keep it for the next install.
+[07:37:24]   clicked No on the message (default button: No)
+[07:37:25]   window: AutoByteus Uninstall  :: < &Back | &Finish | Cancel | Completing AutoByteus Uninstall | AutoByteus has been uninstalled from your computer. Click Finish to close Setup.
+[07:37:25]   clicked Finish
+[07:37:29] exit code 0
+[07:37:29] PASS without one, No : App is gone (downloads\, Linux\)
+[07:37:29] PASS without one, No : the entry in Windows' list is gone
+[07:37:29] PASS without one, No : no shortcut is left
+[07:37:29] disk: waited 0 s for Windows to release it; still held: False
+[07:37:29] data fingerprint of D:\我的 数据\AutoByteus : {"disk":true,"diskId":"0x00000000000000000001000000000454","diskHash":"8EC9EB3E7C52D2B75FF993D6F07256D549B8FCC51ADD400E06A7AE838080CD1A","download":"8EC445E8B020C334AF3C18778262150784C52414AD604ED45BF510F4525E94CD","registered":"D:\\我的 数据\\AutoByteus\\Linux"}
+[07:37:29] PASS without one, No : the disk is the same file, still there (0x00000000000000000001000000000454 -> 0x00000000000000000001000000000454)
+[07:37:29] PASS without one, No : the disk content is unchanged (8EC9EB3E7C52D2B75FF993D6F07256D549B8FCC51ADD400E06A7AE838080CD1A -> 8EC9EB3E7C52D2B75FF993D6F07256D549B8FCC51ADD400E06A7AE838080CD1A)
+[07:37:29] PASS without one, No : the file in downloads is unchanged
+[07:37:29] PASS without one, No : the Linux is still registered at the same place (D:\我的 数据\AutoByteus\Linux)
+[07:37:29] run: AutoByteus_personal_windows-1.5.22.exe 
+[07:37:30]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | C:\Users\runneradmin\AppData\Local\Programs\AutoByteus | B&rowse... | Space available: 24.5 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:37:30]   folder page proposes C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+[07:37:30]   typed D:\我的 数据
+[07:37:32]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | D:\我的 数据 | B&rowse... | Space available: 219.7 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:37:32]   clicked Next >
+[07:37:33]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Installing | Please wait while AutoByteus is being installed.
+[07:37:41]   window: AutoByteus Setup  :: < &Back | &Finish | Cancel | Completing AutoByteus Setup | AutoByteus has been installed on your computer. Click Finish to close Setup. | &Run AutoByteus
+[07:37:42]   clicked Finish
+[07:37:45] exit code 0
+[07:37:45] PASS without one, again : installed through the pages into D:\我的 数据\AutoByteus (proposed: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus)
+[07:37:45] run the registered command: "D:\我的 数据\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser
+[07:37:45] run: Uninstall AutoByteus.exe /currentuser
+[07:37:46]   window: AutoByteus Uninstall :: &Next > | Cancel | Welcome to AutoByteus Uninstall | Setup will guide you through the uninstallation of AutoByteus. Before starting the uninstallation, make sure AutoByteus is not running. Click Next to continue.
+[07:37:46]   clicked Next >
+[07:37:47]   window: AutoByteus Uninstall :: &Yes | &No | Remove Your AutoByteus and all its data? The data is in D:\我的 数据\AutoByteus. Yes: Remove it permanently. No: Keep it for the next install.
+[07:37:48]   clicked Yes on the message (default button: No)
+[07:37:49]   window: AutoByteus Uninstall  :: < &Back | &Finish | Cancel | Completing AutoByteus Uninstall | AutoByteus has been uninstalled from your computer. Click Finish to close Setup.
+[07:37:49]   clicked Finish
+[07:37:53] exit code 0
+[07:37:53] PASS without one, Yes: the question names the data folder (AutoByteus Uninstall :: &Yes | &No | Remove Your AutoByteus and all its data? The data is in D:\我的 数据\AutoByteus. Yes: Remove it permanently. No: Keep it for the next install.)
+[07:37:53] --- state: without one, after Yes
+[07:37:53]   HKCU : no entry
+[07:37:53]   HKLM : no entry
+[07:37:53]   D:\我的 数据 : <empty>
+[07:37:53]   D:\我的 数据\AutoByteus : <absent>
+[07:37:53] PASS without one, Yes : App is gone (<absent>)
+[07:37:53] PASS without one, Yes : the entry in Windows' list is gone
+[07:37:53] PASS without one, Yes : no shortcut is left
+[07:37:53] PASS without one, Yes: the Linux is removed from Windows
+[07:37:53] PASS without one, Yes: the Linux folder and downloads are gone (<absent>)
+[07:37:53] PASS without one, Yes: the record of shared folders is gone
+[07:37:53] PASS without one, Yes: the empty folder is gone (<absent>)
+[07:37:53] checks: 34 passed, 0 failed
