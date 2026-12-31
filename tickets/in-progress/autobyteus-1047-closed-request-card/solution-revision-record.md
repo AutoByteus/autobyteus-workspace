@@ -201,3 +201,14 @@
 - Unchanged: `tool-text.md`; the tool's input
 - My review of `36b4e7f3`: the rest passed on phone and computer; this part goes back to the Product Team (revision 4)
 - Status: requirements `Draft`; SR-027's approval applies when revision 4 passes my review
+
+## SR-031 (2026-12-31): the UI passed my review; requirements approved; design complete
+
+- Trigger: the Product Team's revision 4 (commit `d348c35e`)
+- My review, in the running page: phone 390x844: one question with a recommended answer (emptied, taken back, changed, sent), one with choices (Send alone), six questions, a second request while he writes; computer 1440x900: one question, six
+  questions with a chat message beside the form. Several picks, Chinese and the largest text by the pictures. Result: Pass. Not checked: a real phone, a screen reader
+- Approval: the user, 2026-12-31 (SR-027): "if it's a pass from you, it's automatically a pass from me". Requirements `Approved`, the UI specification included
+- Changed in the requirements: REQ-011 and REQ-014 say what happens to recommendations he did not touch and what "touched" means; both as in the UI specification
+- Design: `design-spec.md` for the whole ticket. A draft holds only what he touched (my earlier rule, comparing with the recommendation, lost "another choice and back"); every new form takes no tap for half a second
+- Classification: `Large`, `High`
+- Route: `/architecture_reviewer`, when the Product Team has integrated the design
