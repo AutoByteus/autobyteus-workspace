@@ -624,3 +624,8 @@
 ### SR-083: the design passes the logic review
 
 - Design `92af6daf`: both corrections of SR-082 are in; the whole click-through repeated on this state. Passed. Shown to the user for his final yes; nothing merged.
+
+### SR-084: requirements and design say the same; part 3 approved
+
+- The user made the start depend on consistency. Every requirement and decision compared with the design `92af6daf`: the design is consistent, its 59 pictures match its text. In the requirements seven old passages described earlier stages of the design (the drawings, steps and results at the right, the look of the sentences, the name of the own copy, asking the user, what Delete keeps, the input list for the architecture); corrected. No intended behavior changed.
+- DEC-064: part 3 approved by the user on 2026-12-31, with a new beta after it. The designer finalizes the design; architecture design of part 3 begins.
