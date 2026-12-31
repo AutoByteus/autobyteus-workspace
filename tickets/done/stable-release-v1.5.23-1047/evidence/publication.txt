@@ -1,0 +1,87 @@
+ok   not a prerelease, not a draft
+ok   GitHub Latest is v1.5.23 | v1.5.23
+ok   30 assets, all uploaded | 30
+ok   same set of file names as v1.5.22 | missing [] extra []
+ok   four latest*.yml, six server package files
+ok   latest*.yml newer than every server file | first yml 12:58:41, last server file 12:35:40
+ok   latest-linux-arm64.yml names 1.5.23 and its files are on the release | AutoByteus_personal_linux-arm64-1.5.23.AppImage
+ok   latest-linux.yml names 1.5.23 and its files are on the release | AutoByteus_personal_linux-x64-1.5.23.AppImage
+ok   latest-mac.yml names 1.5.23 and its files are on the release | AutoByteus_personal_macos-arm64-1.5.23.zip, AutoByteus_personal_macos-arm64-1.5.23.dmg, AutoByteus_personal_macos-x64-1.5.23.zip, AutoByteus_personal_macos-x64-1.5.23.dmg
+ok   latest.yml names 1.5.23 and its files are on the release | AutoByteus_personal_windows-1.5.23.exe
+ok   release text is the curated notes | 1993 / 1993 chars
+published_at 2026-12-31T12:31:43Z
+RESULT PASS
+== release
+draft=False prerelease=False assets=30
+ok   stable, not a draft
+ok   30 assets, all uploaded
+ok   same set of names as v1.5.22 | missing [] extra []
+ok   GitHub 'Latest' is v1.5.23 | v1.5.23
+== assets (created, name, bytes)
+2026-12-31T12:31:42Z	AutoByteus_personal_android-1.5.23-release.apk	4696056
+2026-12-31T12:31:42Z	AutoByteus_personal_android-1.5.23-release.apk.sha256	113
+2026-12-31T12:34:54Z	autobyteus-server-1.5.23-linux-x64.tar.gz	153578130
+2026-12-31T12:35:07Z	autobyteus-server-1.5.23-linux-x64.json	2443
+2026-12-31T12:35:09Z	autobyteus-server-1.5.23-linux-x64.json.sig	88
+2026-12-31T12:35:17Z	autobyteus-server-1.5.23-linux-arm64.tar.gz	152750646
+2026-12-31T12:35:39Z	autobyteus-server-1.5.23-linux-arm64.json	2447
+2026-12-31T12:35:40Z	autobyteus-server-1.5.23-linux-arm64.json.sig	88
+2026-12-31T12:57:10Z	AutoByteus_personal_linux-arm64-1.5.23.AppImage	354548276
+2026-12-31T12:57:10Z	AutoByteus_personal_linux-arm64-1.5.23.AppImage.release.json	248
+2026-12-31T12:57:10Z	AutoByteus_personal_linux-arm64-1.5.23.AppImage.release.json.sig	88
+2026-12-31T12:57:10Z	AutoByteus_personal_linux-x64-1.5.23.AppImage	363856374
+2026-12-31T12:57:10Z	AutoByteus_personal_linux-x64-1.5.23.AppImage.release.json	246
+2026-12-31T12:57:10Z	AutoByteus_personal_linux-x64-1.5.23.AppImage.release.json.sig	88
+2026-12-31T12:57:10Z	AutoByteus_personal_macos-arm64-1.5.23.dmg	408252886
+2026-12-31T12:57:10Z	AutoByteus_personal_macos-arm64-1.5.23.dmg.blockmap	425827
+2026-12-31T12:57:10Z	AutoByteus_personal_macos-arm64-1.5.23.zip	406872610
+2026-12-31T12:57:10Z	AutoByteus_personal_macos-arm64-1.5.23.zip.blockmap	415964
+2026-12-31T12:57:10Z	AutoByteus_personal_macos-x64-1.5.23.dmg	432914279
+2026-12-31T12:57:10Z	AutoByteus_personal_macos-x64-1.5.23.dmg.blockmap	450183
+2026-12-31T12:57:10Z	AutoByteus_personal_macos-x64-1.5.23.zip	430638319
+2026-12-31T12:57:10Z	AutoByteus_personal_macos-x64-1.5.23.zip.blockmap	437374
+2026-12-31T12:57:10Z	AutoByteus_personal_windows-1.5.23.exe	144347660
+2026-12-31T12:57:10Z	autobyteus-wsl-1.5.23-x64.json	552
+2026-12-31T12:57:10Z	autobyteus-wsl-1.5.23-x64.tar.gz.001	1900000000
+2026-12-31T12:57:10Z	autobyteus-wsl-1.5.23-x64.tar.gz.002	925091829
+2026-12-31T12:58:41Z	latest-linux-arm64.yml	417
+2026-12-31T12:58:41Z	latest-linux.yml	413
+2026-12-31T12:58:41Z	latest-mac.yml	897
+2026-12-31T12:58:41Z	latest.yml	354
+ok   6 server package files, 4 updater files, every latest*.yml newer than all server files
+== server packages and APK
+ok   autobyteus-server-1.5.23-linux-x64 signature verifies, version and level | version 1.5.23 level 3
+ok   autobyteus-server-1.5.23-linux-x64 archive digest and size match GitHub
+ok   autobyteus-server-1.5.23-linux-arm64 signature verifies, version and level | version 1.5.23 level 3
+ok   autobyteus-server-1.5.23-linux-arm64 archive digest and size match GitHub
+ok   apk .sha256 matches GitHub digest
+== updater manifests and Windows Linux archive
+ok   latest-linux-arm64.yml version 1.5.23, 1 files present, 1 stated sizes match
+ok   latest-linux.yml version 1.5.23, 1 files present, 1 stated sizes match
+ok   latest-mac.yml version 1.5.23, 4 files present, 4 stated sizes match
+ok   latest.yml version 1.5.23, 1 files present, 0 stated sizes match
+ok   autobyteus-wsl-1.5.23-x64.tar.gz.001 bytes and sha256 match GitHub
+ok   autobyteus-wsl-1.5.23-x64.tar.gz.002 bytes and sha256 match GitHub
+ok   WSL parts add up to the total | 2 parts
+== Docker Hub index digests (autobyteus/autobyteus-server)
+1.5.23 sha256:070494eaa9c068937025804f189faa7327fa97294214750c82489bfbbbf121ee linux/amd64,linux/arm64 2026-12-31T12:32:12.299832Z
+beta sha256:070494eaa9c068937025804f189faa7327fa97294214750c82489bfbbbf121ee linux/amd64,linux/arm64 2026-12-31T12:32:22.060189Z
+latest sha256:070494eaa9c068937025804f189faa7327fa97294214750c82489bfbbbf121ee linux/amd64,linux/arm64 2026-12-31T12:32:13.786411Z
+latest-zh sha256:dc3efc572f201984cb34779671c69d8c137e475b1b509bedbddd4645d739aa01 linux/amd64,linux/arm64 2026-09-25T08:33:51.29669Z
+1.5.22 sha256:3501d099feea7d99aeb73bc07467f9a70906ebf0caf16464e885728d1ed6c6cd linux/amd64,linux/arm64 2026-12-30T20:30:11.301799Z
+1.5.23-beta.1 sha256:92fb8c7e25fd9cf7cbef618b8174db2bc58383c6e70dbe786733522b1e4e16e4 linux/amd64,linux/arm64 2026-12-31T10:28:14.295005Z
+ok   :beta is the new image, amd64 and arm64
+ok   :latest is 1.5.23
+ok   prior version pins unchanged
+== result: PASS
+Thu Dec 31 13:12:27 UTC 2026
+pending autobyteus-wsl-1.5.23-x64.json status and length 404 162
+pending autobyteus-wsl-1.5.23-x64.tar.gz.001 status and length 404 162
+pending autobyteus-wsl-1.5.23-x64.tar.gz.002 status and length 404 162
+pending AutoByteus_personal_android-1.5.23-release.apk status and length 404 162
+pending AutoByteus_personal_linux-arm64-1.5.23.AppImage status and length 404 162
+pending AutoByteus_personal_linux-x64-1.5.23.AppImage status and length 404 162
+pending AutoByteus_personal_macos-arm64-1.5.23.dmg status and length 404 162
+pending AutoByteus_personal_macos-x64-1.5.23.dmg status and length 404 162
+pending AutoByteus_personal_windows-1.5.23.exe status and length 404 162
+notAfter=Mar 30 14:25:06 2027 GMT
