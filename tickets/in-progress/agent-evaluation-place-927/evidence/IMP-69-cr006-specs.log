@@ -1,0 +1,22 @@
+Check: IMP-69
+Command: env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run components/chat/__tests__/composer components/builder/__tests__ components/layout/__tests__/WorkspaceToolShell.agentBuilder.spec.ts pages/__tests__/web-shell/chat.spec.ts composables/__tests__/web-shell/useRightSideTabs.spec.ts tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts --maxWorkers=2 ; run in a detached checkout outside the repository; the fixed state is the content of 27b9c9fb92
+Commit: 27b9c9fb92 (dirty: 0 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 20:07:40 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/cr006-specs.log
+---
+ ✓ components/builder/__tests__/BuilderPageParts.spec.ts (14 tests) 71ms
+ ✓ pages/__tests__/web-shell/chat.spec.ts (13 tests) 45ms
+ ✓ components/builder/__tests__/BuilderWorkRows.spec.ts (7 tests) 83ms
+ ✓ components/chat/__tests__/composer/ChatDraftRows.spec.ts (8 tests) 47ms
+ ✓ components/chat/__tests__/composer/RunDraftComposer.spec.ts (3 tests) 21ms
+ ✓ components/chat/__tests__/composer/ChatComposer.spec.ts (7 tests) 63ms
+ ✓ components/chat/__tests__/composer/ChatMessageInput.spec.ts (4 tests) 36ms
+ ✓ composables/__tests__/web-shell/useRightSideTabs.spec.ts (8 tests) 8ms
+ ✓ components/builder/__tests__/AgentBuilderPage.spec.ts (6 tests) 28ms
+ ✓ components/layout/__tests__/WorkspaceToolShell.agentBuilder.spec.ts (4 tests) 38ms
+ ✓ tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts (2 tests) 11ms
+ ✓ components/builder/__tests__/BuilderConversation.spec.ts (4 tests) 34ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts (11 tests) 3ms
+ Test Files  13 passed (13)
+      Tests  91 passed (91)

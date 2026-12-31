@@ -1,7 +1,7 @@
 # Implementation Handoff
 
 Part 3 of autobyteus-927: the page **Agent Builder**, with the words of a full node (DEC-065). Back for source review
-after CR-005.
+after CR-006.
 Part 1's handoff (delivered) is in git history: `git show d32360cd5f:tickets/in-progress/agent-evaluation-place-927/implementation-handoff.md`.
 
 ## Upstream Artifact Package
@@ -29,22 +29,22 @@ below the menu item and nowhere else. Without a builder on the node the page say
 draft rules and field were first taken apart from New chat so both pages use one of each. The refusal of a full node of
 evaluation instances now says what to do.
 
-- Implementation cycle: `Local Fix` after source review round 1 of part 3 (CRR-005)
+- Implementation cycle: `Local Fix` after API/E2E round 4 (API-REV-004) and its failure-origin review (CRR-007)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-005`
+- Current implementation revision ID: `IR-006`
 - Related solution revision IDs: `SR-084`, `SR-085`, `SR-086`, `SR-087`
 - Related architecture-review revision IDs: `ARCH-REV-007`, `ARCH-REV-008`
-- Related code-review revision IDs: `CRR-005` (part 3)
-- Related API/E2E revision IDs: `N/A` (part 3)
+- Related code-review revision IDs: `CRR-005`, `CRR-006`, `CRR-007` (part 3)
+- Related API/E2E revision IDs: `API-REV-004` (part 3)
 - Related delivery revision IDs: `N/A` (part 3)
-- Triggering finding IDs: CR-005 (this round: four unused pieces removed); before it AR-024 (`AgentEventMonitor` asks
-  `agentBuilderStore`) and IMP-43 (DEC-065)
+- Triggering finding IDs: CR-006 (this round: the web app did not open on the development server; evidence
+  `evidence/R4-15-dev-server-module-error.log`); before it CR-005, AR-024 and IMP-43 (DEC-065)
 - Code: worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927`, branch
   `codex/autobyteus-927-agent-evaluation-place`, not pushed. Part 3 is `d32360cd5f..HEAD`. In reading order:
   `e62dce6e05` (server), `4010828b91` (the missing New chat test), `f3652e391c` (extraction, alone), `468622aa84`
   (lists), `6e5c98b3a3` (page), `6dc4d93367` (row stop buttons' type), `3a8b21b587` (dead code), `b0a69cf9ee`
-  (DEC-065), `8c4d4a098e` (two pieces moved so no import circle), `311d46d559` (CR-005). The other commits are ticket
-  documents.
+  (DEC-065), `8c4d4a098e` (two pieces moved so no import circle), `311d46d559` (CR-005), `27b9c9fb92` (CR-006). The
+  other commits are ticket documents and API/E2E's tests (`5ccd9b7c6b`).
 
 ## Routing Classification (Mandatory)
 
@@ -257,7 +257,17 @@ Added for CR-005 (IR-005), before its source edit (four unused pieces go, no beh
 | `web-shell` | `StartSurfaceSide` loses `over`, `drawer` and `open` | `WorkspaceToolShell.agentBuilder.spec.ts`: Needs Update, the steps on these members go; `width` and `closeDrawer` stay, the drawer is opened with its button. `WorkspaceToolShell.taskLocate.spec.ts`: Still Valid, it uses `useStartSurfaceTools` only |
 | `agent-builder` | `focusField` leaves the store's returned object; `BuilderAvatar`'s `size` becomes required | `BuilderPageParts.spec.ts`: Needs Update, its stand-in for the side drops the three members. `AgentBuilderPage.spec.ts`, `agentBuilderStore.spec.ts`: Still Valid |
 
-- Selected to run: IMP-34 to IMP-65 (below).
+Added for CR-006 (IR-006), before its source edit (one parameter renamed, no behavior change):
+
+| Group | Reason | Test And Decision |
+| --- | --- | --- |
+| `composer` | the parameter `actions` of `useChatDraftModelControls` is renamed | `RunDraftComposer.spec.ts`: Still Valid, it gives the composer its `actions` prop, which keeps its name. `test:e2e:send-delivery` (SDD-10) runs on the development server: API/E2E's rerun |
+| `agent-builder`, `web-shell` | the page and New chat load that composer | `AgentBuilderPage.spec.ts`, `BuilderPageParts.spec.ts`, `chat.spec.ts`: Still Valid. `test:e2e:agent-builder`: API/E2E's, added in `5ccd9b7c6b` |
+
+No new test: a unit spec is compiled without the development server's export scan, and the two probes above already run
+on that server.
+
+- Selected to run: IMP-34 to IMP-69 (below).
 
 ### Group Evaluation
 
@@ -283,9 +293,9 @@ Test files per group (`*.spec.*`, `*.test.*`) at `d32360cd5f` and now. 11 files 
 ## Checks Run
 
 "Mac" = this Mac, macOS 25.6.0 arm64, Node 22.23.1. "Built app" = the desktop app built from the named commit, in an
-isolated instance, real models on the host's sign-ins. `311d46d559` (CR-005) is the last commit that changes source.
-The built-app rows ran before it; it removes only code nothing uses. Evidence files are in `evidence/`. Rows of part 1
-are in part 1's handoff.
+isolated instance, real models on the host's sign-ins. `27b9c9fb92` (CR-006) is the last commit that changes source.
+The built-app rows ran before it and `311d46d559`: one removes code nothing uses, the other renames a parameter.
+Evidence files are in `evidence/`. Rows of part 1 are in part 1's handoff.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -315,13 +325,20 @@ are in part 1's handoff.
 | IMP-63 | a paired phone lists the conversations | built app, `8c4d4a098e` | Mac, headless Chrome | run lists | — | Pass | `IMP-63-final-build-phone.log` | 9 passed; no Agent Builder entry on the phone |
 | IMP-64 | the 32 specs that name a CR-005 file or the files around them | `311d46d559` content | Mac | shell, builder, event monitor | — | Pass, one base red | `IMP-64-cr005-related-specs.log` | 288 passed; the 3 failures are FU-014 |
 | IMP-65 | web type gate | `311d46d559` content | Mac, outside checkout | web | — | Pass | `IMP-65-cr005-web-typecheck.log` | 84 test errors, the baseline; 0 production |
+| IMP-66 | `probes/implementation/devserver-pages.mjs`, before and after the fix | `27b9c9fb92` content | Mac, outside checkout, headless Chrome, `nuxi dev` with no node | `/`, `/chat`, `/agent-builder` | UC-012, UC-001 | Pass (before: Fail on all three) | `IMP-66-cr006-dev-server-pages.log` | the injected import of `actions` is gone |
+| IMP-67 | `generate:electron`, lines with `is not exported by`, before and after | `27b9c9fb92` content | Mac, outside checkout | the desktop web build | — | Pass | `IMP-67-cr006-build-warning.log` | 1 line before, 0 after |
+| IMP-68 | web type gate | `27b9c9fb92` content | Mac, outside checkout | web | — | Pass | `IMP-68-cr006-web-typecheck.log` | 84 test errors, the baseline; 0 production |
+| IMP-69 | composer and builder specs and the others that load the composer | `27b9c9fb92` content | Mac, outside checkout | composer, page, shell | UC-012 | Pass | `IMP-69-cr006-specs.log` | 91 passed |
 
 - Base merged this round: `No`
 - Superseded and left out: IMP-36 by IMP-57; IMP-37 and IMP-38 by IMP-54; IMP-39 (the base's reds) stands behind FU-012
-  and FU-014; IMP-48 (specs after the two moves) by IMP-54; IMP-50 by IMP-59; IMP-49 by IMP-65.
+  and FU-014; IMP-48 (specs after the two moves) by IMP-54; IMP-50 by IMP-59; IMP-49 and IMP-65 by IMP-68.
 - After `b0a69cf9ee` only two pieces moved (`8c4d4a098e`), so IMP-51, 52, 55, 56 and 58 were not repeated. The run
   view's notice, which moved, was seen in the built app before the move (IMP-58) and by its spec after it (IMP-54).
 - After CR-005 only its specs and the web type gate were run again, as CRR-005 asks.
+- After CR-006 the checks CRR-007 asks for were run (IMP-66 to IMP-69). A build only warns when a module imports a
+  name that does not exist, and the development server fails on it: read a build log for `is not exported by`.
+  My own app build logs of part 3 already held this warning, and I did not look for it.
 - Not run, and why:
   - server E2E suites and browser probes as a whole: API/E2E's (the E2E and integration files the removals edited ran, IMP-42)
   - Windows and Linux builds: no machine; no platform code changed
@@ -351,6 +368,8 @@ are in part 1's handoff.
 - Issues found and corrected: no visual or interaction defect that needed a code change.
 - Not rendered again after CR-005: every caller of `BuilderAvatar` passes `small` or `header`, so the classes drawn are
   the same, and the other three removals draw nothing.
+- After CR-006: the three pages were opened on the development server with no node (IMP-66), each with the message
+  field. A renamed parameter draws nothing different, so the built app was not looked at again.
 
 ## Downstream Coverage Hints / Suggested Scenarios
 

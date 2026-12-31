@@ -9,6 +9,7 @@
 | IR-003 | architecture reviewer, `design-review-report.md`, round 6 (`Pass`) | AR-018 (and DEC-040) | Changed approved design | `SR-054`, `ARCH-REV-006` | Implemented; source review with IR-002: `Pass`, `CRR-003`, 10/10, no open finding |
 | IR-004 | architecture reviewer, `design-review-report.md` (`ARCH-REV-008`, `Pass`); Solution Designer, DEC-065 | AR-024 (Low), IMP-43 | `Initial Baseline` of part 3 | `SR-084`..`SR-087`, `ARCH-REV-007`, `ARCH-REV-008` | Part 3 implemented; ready for source review |
 | IR-005 | code reviewer, `code-review-report.md`, source review round 1 of part 3 (`Fail`, `CRR-005`) | CR-005 (Medium) | `Local Fix` | `CRR-005`, `SR-087`, `ARCH-REV-008` | Four unused pieces removed; back for source review of this delta |
+| IR-006 | code reviewer, `code-review-report.md`, failure-origin review of API/E2E round 4 (`Fail`, `CRR-007`) | CR-006 (High) | `Local Fix` | `CRR-006`, `CRR-007`, `API-REV-004` | The app opens on the development server again; back for source review of this delta |
 
 ## Revision Entries
 
@@ -149,3 +150,29 @@
 - Next recipient or routing: `/code_reviewer`
 - Remaining limitations or risks: the built app was not run again. Why the earlier search missed these: it took a name
   used anywhere, its own file or a test included, as used
+
+### IR-006 — the web app opens on the development server again (CR-006)
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md`, failure-origin review (`CRR-007`)
+  of API/E2E round 4 (`API-REV-004`, finding F-1)
+- Triggering finding IDs: CR-006 (High)
+- Classification: `Local Fix`; `Large` / `High` unchanged
+- Prior authoritative result: source review `Pass` (`CRR-006`); API/E2E `Fail`
+- Current authoritative result: fixed; route: code review of this delta, then API/E2E reruns R4-15, R4-06 and R4-05
+- Related solution revision IDs: `SR-087`
+- Related architecture-review revision IDs: `ARCH-REV-008`
+- Related code-review revision IDs: `CRR-006`, `CRR-007`
+- Related API/E2E revision IDs: `API-REV-004`
+- Related delivery revision IDs: `N/A`
+- Why this baseline or implementation revision is recorded: a defect found on the development server
+- Approved behavior or requirement IDs affected: UC-012, UC-001 (restored on `pnpm dev`; no behavior change in a build)
+- Implementation delta: the parameter `actions` of `useChatDraftModelControls` is `draftActions`, with a comment why.
+  Nuxt's export scanner took stores' `actions:` properties for an export and injected an import of it here
+- Changed files or areas: `27b9c9fb92`: `autobyteus-web/components/chat/chatDraftModelControls.ts`
+- Local validation and result: IMP-66 (three pages on `nuxi dev`: Fail before, Pass after), IMP-67 (build warning
+  gone), IMP-68 (web type gate at its baseline), IMP-69 (91 specs passed)
+- Next recipient or routing: `/code_reviewer`
+- Remaining limitations or risks: the built app and the two browser probes on the development server were not run
+  again (API/E2E's reruns). The trap itself stays: FU-019
+- Correction to IR-005: its last line says the earlier search took a test's use as use. The search left tests out; it
+  took a use inside the declaring file as use, and never looked at members of a provided object or at prop values

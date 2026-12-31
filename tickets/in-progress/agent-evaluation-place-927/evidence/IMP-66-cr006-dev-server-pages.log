@@ -1,0 +1,21 @@
+Check: IMP-66
+Command: node probes/implementation/devserver-pages.mjs <checkout>/autobyteus-web ; run in a detached checkout outside the repository; the fixed state is the content of 27b9c9fb92
+Commit: 27b9c9fb92 (dirty: 0 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 20:07:38 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/cr006-dev-both.log
+---
+## unfixed: detached checkout at f7c531334c
+{"route":"/","landed":"/","showsApp":false,"messageFields":0,"moduleErrors":["pageerror: The requested module '/_nuxt/stores/semanticMemoryFolderStore.ts' does not provide an export named 'actions'"],"bodyStart":"Opening Chat..."}
+{"route":"/chat","landed":"/chat","showsApp":false,"messageFields":0,"moduleErrors":["SyntaxError: The requested module '/_nuxt/stores/semanticMemoryFolderStore.ts' does not provide an export named 'actions'","[nuxt] error caught during app initialization H3Error: The requested module '/_nuxt/stores/semanticMemoryFolderStore.ts' does not provide an export named 'actions'"],"bodyStart":"Error 500 The requested module '/_nuxt/stores/semanticMemoryFolderStore.ts' does not provide an export named '"}
+{"route":"/agent-builder","landed":"/agent-builder","showsApp":false,"messageFields":0,"moduleErrors":["SyntaxError: The requested module '/_nuxt/stores/semanticMemoryFolderStore.ts' does not provide an export named 'actions'","[nuxt] error caught during app initialization H3Error: The requested module '/_nuxt/stores/semanticMemoryFolderStore.ts' does not provide an export named 'actions'"],"bodyStart":"Error 500 The requested module '/_nuxt/stores/semanticMemoryFolderStore.ts' does not provide an export named '"}
+injected imports of "actions" in the served module: [
+  'import { actions } from "/_nuxt/stores/semanticMemoryFolderStore.ts";'
+]
+RESULT Fail
+## the same checkout with the fix applied
+{"route":"/","landed":"/chat","showsApp":true,"messageFields":1,"moduleErrors":[],"bodyStart":"Chat Agents Agent Teams Agent Orgs Agent Builder Projects Applications Skills Memory Nodes Integrations Worksp"}
+{"route":"/chat","landed":"/chat","showsApp":true,"messageFields":1,"moduleErrors":[],"bodyStart":"Chat Agents Agent Teams Agent Orgs Agent Builder Projects Applications Skills Memory Nodes Integrations Worksp"}
+{"route":"/agent-builder","landed":"/agent-builder","showsApp":true,"messageFields":1,"moduleErrors":[],"bodyStart":"Chat Agents Agent Teams Agent Orgs Agent Builder Projects Applications Skills Memory Nodes Integrations Worksp"}
+injected imports of "actions" in the served module: []
+RESULT Pass
