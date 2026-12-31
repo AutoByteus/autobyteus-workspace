@@ -76,7 +76,11 @@ export const useUserActionCard = ({ request, runId, root, openFile: emitFile }: 
   const pick = (index: number, choice: string, keep = false) => {
     const { choices = [], multiple } = questions.value[index]!
     const before = choices.filter((item) => isPicked(index, item))
-    if (keep && before.includes(choice)) return
+    if (keep && before.includes(choice)) {
+      // Confirming the suggested choice makes it the user's answer even though the pick looks the same.
+      draft.value.answers[index] = before
+      return
+    }
     const next = before.includes(choice) ? before.filter((item) => item !== choice) : multiple ? [...before, choice] : [choice]
     // In the order the agent listed them, whatever the order he picked them in.
     draft.value.answers[index] = choices.filter((item) => next.includes(item))
@@ -113,16 +117,24 @@ export const useUserActionCard = ({ request, runId, root, openFile: emitFile }: 
   const grow = (field: HTMLTextAreaElement) => { field.style.height = 'auto'; if (field.scrollHeight) field.style.height = `${field.scrollHeight}px` }
   const vAutoGrow = { mounted: grow, updated: grow }
   let cleared: { index: number; at: number } | null = null
+  const fieldAt = (index: number) => root.value?.querySelector<HTMLTextAreaElement>(`textarea[data-question="${index}"]`)
   const clear = (index: number) => {
     draft.value.answers[index] = ''
     answered(index)
     cleared = { index, at: Date.now() }
-    root.value?.querySelector<HTMLTextAreaElement>(`textarea[data-question="${index}"]`)?.focus({ preventScroll: true })
+    fieldAt(index)?.focus({ preventScroll: true })
   }
-  const restore = (index: number, event: MouseEvent) => {
+  const restore = async (index: number, event: MouseEvent) => {
     if (event.detail && cleared?.index === index && Date.now() - cleared.at < 500) return
     delete draft.value.answers[index]
     answered(index)
+    if (phone) return
+    await nextTick()
+    const field = fieldAt(index)
+    if (field) {
+      field.focus({ preventScroll: true })
+      field.setSelectionRange(field.value.length, field.value.length)
+    }
   }
 
   /** To the next question, and from the last one Send. */

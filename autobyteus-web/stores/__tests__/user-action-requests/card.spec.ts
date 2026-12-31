@@ -7,6 +7,7 @@ import UserRequestSegment from '~/components/conversation/userAction/UserRequest
 import type { AskedUserAction } from '~/types/userActionRequests'
 import type { ToolCallSegment } from '~/types/segments'
 
+import { partsToSend } from '~/utils/userActionRequests/requestAnswers'
 import { buildToolCardPresentation } from '~/utils/toolCardPresentation'
 import { useUserActionFormStore } from '~/stores/userActionFormStore'
 import { useUserActionAnswersStore } from '~/stores/userActionAnswersStore'
@@ -114,13 +115,31 @@ it('clears without losing focus, ignores the next tap of a double tap, restores 
   await view.get('[aria-label=Clear]').trigger('click')
   expect(field.element.value).toBe('')
   expect(document.activeElement).toBe(field.element)
-  const restore = view.get('button[type=button]')
+  const restore = view.get<HTMLButtonElement>('button[type=button]')
   expect(restore.text()).toBe('Use recommended')
   await restore.trigger('click', { detail: 2 })
   expect(draft.answers[0]).toBe('')
+  restore.element.focus()
   await restore.trigger('click')
   expect(field.element.value).toBe('Here')
+  expect(document.activeElement).toBe(field.element)
+  expect([field.element.selectionStart, field.element.selectionEnd]).toEqual([4, 4])
   expect(draft.answers).toEqual({})
+  view.unmount()
+})
+
+it('counts an explicit click on the preselected choice as an answer alongside a chat message', async () => {
+  const request: AskedUserAction = { id, action: 'answer_questions', questions: [
+    { text: 'Which?', choices: ['A', 'B'], recommended: 'A' },
+  ] }
+  const view = show(request)
+  const draft = useUserActionAnswersStore().entries.get(id)!.draft
+  const own = () => partsToSend(request, draft, () => ', ', 'own')
+  expect(own()).toEqual([])
+  const choice = view.get('[role=radio][aria-checked=true]')
+  await choice.trigger('click')
+  expect(choice.attributes('aria-checked')).toBe('true')
+  expect(own()).toEqual([{ question: 'Which?', answer: 'A' }])
   view.unmount()
 })
 
