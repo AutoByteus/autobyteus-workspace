@@ -286,16 +286,6 @@ export interface GetWorkspaceRunHistoryQueryData {
   workspaceRunHistory: RunHistoryWorkspaceGroup;
 }
 
-export interface GetTeamRunResumeConfigQueryData {
-  getTeamRunResumeConfig: {
-    teamRunId: string;
-    isActive: boolean;
-    executionTree: unknown;
-    modelConfigEditability: RunModelConfigEditability;
-    application?: RunOwnerApplication | null;
-  };
-}
-
 export interface GetTeamRunExecutionCheckpointQueryData {
   getTeamRunExecutionCheckpoint: TeamRunExecutionCheckpointPayload;
 }

@@ -43,7 +43,6 @@ import { hydrateLiveRunContext } from '~/services/runHydration/runContextHydrati
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata';
 import {
-  applyMemberOrHistoryStatusSnapshot,
   applyOfflineOrTerminalCleanup,
 } from '~/services/runStatus/agentRuntimeStatusState';
 

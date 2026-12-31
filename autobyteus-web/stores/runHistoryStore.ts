@@ -18,7 +18,6 @@ import type { WorkspaceSelectionIntent, WorkspaceSelectionOutcome } from './agen
 import { openTeamMemberRunFromHistory, selectTreeRunFromHistory } from '~/stores/runHistorySelectionActions';
 import {
   type RunTreeRow,
-  type RunTreeWorkspaceNode,
 } from '~/utils/runTreeProjection';
 import {
   ensureRunHistoryWorkspaceByRootPath,
@@ -149,38 +148,6 @@ export const useRunHistoryStore = defineStore('runHistory', {
       return result;
     },
 
-    markRunAsActive(runId: string): void {
-      const resumeConfig = this.resumeConfigByRunId[runId];
-      if (resumeConfig) {
-        this.resumeConfigByRunId[runId] = {
-          ...resumeConfig,
-          isActive: true,
-          modelConfigEditability: {
-            ...resumeConfig.modelConfigEditability,
-            editable: false,
-            reason: 'RUN_ACTIVE',
-          },
-        };
-      }
-
-      this.workspaceGroups = this.workspaceGroups.map((workspace) => ({
-        ...workspace,
-        agentDefinitions: workspace.agentDefinitions.map((agent) => ({
-          ...agent,
-          runs: agent.runs.map((run) =>
-            run.runId === runId
-              ? {
-                  ...run,
-                  isActive: true,
-                  status: AgentStatus.Running,
-                }
-              : run,
-          ),
-        })),
-      }));
-      this.refreshRunNavigationTopology('run-active');
-    },
-
     markRunAsInactive(runId: string): void {
       const resumeConfig = this.resumeConfigByRunId[runId];
       if (resumeConfig) {
@@ -213,40 +180,6 @@ export const useRunHistoryStore = defineStore('runHistory', {
       this.refreshRunNavigationTopology('run-inactive');
     },
 
-    reconcileActiveRunIds(activeRunIds: Iterable<string>): void {
-      const activeSet = new Set(
-        Array.from(activeRunIds).map((runId) => runId.trim()).filter(Boolean),
-      );
-
-      const nextResumeConfigs: Record<string, RunResumeConfigPayload> = {};
-      for (const [runId, resumeConfig] of Object.entries(this.resumeConfigByRunId)) {
-        nextResumeConfigs[runId] = {
-          ...resumeConfig,
-          isActive: activeSet.has(runId),
-          modelConfigEditability: activeSet.has(runId)
-            ? { ...resumeConfig.modelConfigEditability, editable: false, reason: 'RUN_ACTIVE' }
-            : resumeConfig.modelConfigEditability,
-        };
-      }
-      this.resumeConfigByRunId = nextResumeConfigs;
-
-      this.workspaceGroups = this.workspaceGroups.map((workspace) => ({
-        ...workspace,
-        agentDefinitions: workspace.agentDefinitions.map((agent) => ({
-          ...agent,
-          runs: agent.runs.map((run) => {
-            const isActive = activeSet.has(run.runId);
-            return {
-              ...run,
-              isActive,
-              status: isActive ? AgentStatus.Running : AgentStatus.Offline,
-            };
-          }),
-        })),
-      }));
-      this.refreshRunNavigationTopology('run-reconcile');
-    },
-
     applyAgentOrgActivity(orgRunId: string, isActive: boolean): void {
       const row = this.agentOrgHistory.find(run => run.rootRunId === orgRunId);
       if (!row || row.isActive === isActive) return;
@@ -254,32 +187,6 @@ export const useRunHistoryStore = defineStore('runHistory', {
       this.agentOrgRequestSequenceById[orgRunId] = (this.agentOrgRequestSequenceById[orgRunId] ?? 0) + 1;
       this.agentOrgHistory = this.agentOrgHistory.map(run => run === row ? { ...run, isActive } : run);
       this.refreshRunNavigationTopology('agent-org-activity');
-    },
-
-    markTeamAsActive(teamRunId: string): void {
-      this.workspaceGroups = this.workspaceGroups.map((workspace) => ({
-        ...workspace,
-        teamDefinitions: workspace.teamDefinitions.map((teamDefinition) => ({
-          ...teamDefinition,
-          runs: teamDefinition.runs.map((team) =>
-            team.teamRunId !== teamRunId
-              ? team
-              : {
-                  ...team,
-                  isActive: true,
-                }),
-        })),
-      }));
-
-      const existing = this.teamResumeConfigByTeamRunId[teamRunId];
-      if (existing) {
-        this.teamResumeConfigByTeamRunId[teamRunId] = {
-          ...existing,
-          isActive: true,
-          modelConfigEditability: { ...existing.modelConfigEditability, editable: false, reason: 'RUN_ACTIVE' },
-        };
-      }
-      this.refreshRunNavigationTopology('team-active');
     },
 
     markTeamAsInactive(teamRunId: string): void {
@@ -310,43 +217,6 @@ export const useRunHistoryStore = defineStore('runHistory', {
         };
       }
       this.refreshRunNavigationTopology('team-inactive');
-    },
-
-    reconcileActiveTeamRunIds(activeTeamRunIds: Iterable<string>): void {
-      const activeSet = new Set(
-        Array.from(activeTeamRunIds).map((teamRunId) => teamRunId.trim()).filter(Boolean),
-      );
-
-      const nextTeamResumeConfigs: Record<string, TeamRunResumeConfigPayload> = {};
-      for (const [teamRunId, resumeConfig] of Object.entries(this.teamResumeConfigByTeamRunId)) {
-        nextTeamResumeConfigs[teamRunId] = {
-          ...resumeConfig,
-          isActive: activeSet.has(teamRunId),
-          modelConfigEditability: activeSet.has(teamRunId)
-            ? { ...resumeConfig.modelConfigEditability, editable: false, reason: 'RUN_ACTIVE' }
-            : resumeConfig.modelConfigEditability,
-        };
-      }
-      this.teamResumeConfigByTeamRunId = nextTeamResumeConfigs;
-
-      this.workspaceGroups = this.workspaceGroups.map((workspace) => ({
-        ...workspace,
-        teamDefinitions: workspace.teamDefinitions.map((teamDefinition) => ({
-          ...teamDefinition,
-          runs: teamDefinition.runs.map((team) => {
-            const isActive = activeSet.has(team.teamRunId);
-            return {
-              ...team,
-              isActive,
-              members: team.members.map((member) => ({
-                ...member,
-                status: isActive ? member.status : AgentStatus.Offline,
-              })),
-            };
-          }),
-        })),
-      }));
-      this.refreshRunNavigationTopology('team-reconcile');
     },
 
     async refreshAgentResumeConfig(runId: string): Promise<RunResumeConfigPayload> {

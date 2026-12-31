@@ -280,10 +280,6 @@ export class AgentRunService {
     return this.provisioningService.prepareAgentRun(input);
   }
 
-  async activatePreparedRun(runId: string): Promise<AgentRun> {
-    return (await this.activate(normalizeRequiredRunId(runId))).run;
-  }
-
   /** A run no root holds: stopped when it is on an outdated account; `false` when it could not be. */
   stopForAccountChange(runId: string) { return this.lifecycleService.stopForAccountChange(runId); }
 

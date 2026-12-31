@@ -330,9 +330,6 @@ const startHarness = async (input: {
       activeRuns.set(runId, run);
       return run;
     }),
-    activatePreparedRun: vi.fn(async () => {
-      throw new Error("Prepared activation is not used by this e2e scenario.");
-    }),
     recordRunActivity: vi.fn(async (run: AgentRun, activity: { lastKnownStatus?: "ACTIVE" | "IDLE" | "ERROR" | "TERMINATED" }) => {
       const metadata = metadataByRunId.get(run.runId);
       if (metadata) {

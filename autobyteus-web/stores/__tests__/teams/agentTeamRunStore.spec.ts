@@ -61,7 +61,6 @@ const {
     replaceTeamContext: vi.fn(),
   },
   runHistoryStoreMock: {
-    markTeamAsActive: vi.fn(),
     markTeamAsInactive: vi.fn(),
     refreshTeamResumeConfig: vi.fn().mockResolvedValue(undefined),
     refreshTreeQuietly: vi.fn().mockResolvedValue(undefined),
@@ -572,8 +571,6 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     expect(coordinator.requirement).toBe('')
     expect(coordinator.contextFilePaths).toEqual([])
     expect(coordinator.submissionPending).toBe(false)
-    // The Team's activity comes from its stream, never from a send (a child's message leaves it stopped, SR-045).
-    expect(runHistoryStoreMock.markTeamAsActive).not.toHaveBeenCalled()
   })
 
   it('finalizes attachments from an explicit source owner (a Team started from a New chat)', async () => {
@@ -652,7 +649,6 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     )
     // The server starts the Team on its member's first input; its in-band snapshot and lifecycle mark it active.
     expect(stopped.view.isRootTeamActive()).toBe(false)
-    expect(runHistoryStoreMock.markTeamAsActive).not.toHaveBeenCalled()
   })
 
   it('keeps a stopped Team\'s submission pending until exact Team admission is confirmed', async () => {

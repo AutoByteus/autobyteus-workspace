@@ -31,12 +31,6 @@ export function isMobileFeatureSupported(featureId: MobileFeatureId): boolean {
   return supportedMobileFeatures.has(featureId);
 }
 
-export function assertMobileFeatureSupported(featureId: MobileFeatureId): void {
-  if (!isMobileFeatureSupported(featureId)) {
-    throw new Error(`Feature '${featureId}' is not available in the current mobile client context.`);
-  }
-}
-
 export function isFeatureAvailableInRuntime(
   featureId: MobileFeatureId,
   mobileRuntime = isMobileRemoteAccessRuntime(),

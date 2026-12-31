@@ -227,7 +227,7 @@ const startAgentWsHarness = async (options: {
   activeRun?: FakeRuntimeRun | null;
   metadata?: AgentRunMetadata | null;
   restoreAgentRun?: ReturnType<typeof vi.fn>;
-  activatePreparedRun?: ReturnType<typeof vi.fn>;
+  activatePrepared?: ReturnType<typeof vi.fn>;
 }) => {
   const activeRuns = new Map<string, FakeRuntimeRun>();
   if (options.activeRun) {
@@ -243,7 +243,7 @@ const startAgentWsHarness = async (options: {
     activeRuns.set(runId, restored);
     return { run: restored, metadata: metadataByRunId.get(runId) ?? buildMetadata(runId) };
   });
-  const activatePreparedRun = options.activatePreparedRun ?? vi.fn(async (runId: string) => {
+  const activatePrepared = options.activatePrepared ?? vi.fn(async (runId: string) => {
     const activated = new FakeRuntimeRun(runId, { initialStatus: "idle" });
     activeRuns.set(runId, activated);
     return activated;
@@ -259,7 +259,7 @@ const startAgentWsHarness = async (options: {
     }
     // Activation and restore publish the run in the AgentRunManager, which the status projection reads.
     const run = metadata.activationState === "PREPARED"
-      ? await activatePreparedRun(runId)
+      ? await activatePrepared(runId)
       : (await restoreAgentRun(runId)).run;
     activeRuns.set(runId, run);
     return run;
@@ -268,7 +268,6 @@ const startAgentWsHarness = async (options: {
     getAgentRun: vi.fn((runId: string) => activeRuns.get(runId) ?? null),
     getRunMetadata: vi.fn(async (runId: string) => metadataByRunId.get(runId) ?? null),
     restoreAgentRun,
-    activatePreparedRun,
     resolveInputReadyAgentRun,
     recordRunActivity: vi.fn(async (run: { runId: string }, activity: { summary?: string | null }) => {
       recordActivities.push({ runId: run.runId, summary: activity.summary });
@@ -327,6 +326,7 @@ const startAgentWsHarness = async (options: {
     metadataByRunId,
     recordActivities,
     agentRunService,
+    activatePrepared,
     registry,
     overlayStore,
   };
@@ -448,7 +448,7 @@ describe("Agent websocket backend-owned command lifecycle integration", () => {
       });
       expect(activeRun.messages).toHaveLength(1);
       expect(harness.agentRunService.restoreAgentRun).not.toHaveBeenCalled();
-      expect(harness.agentRunService.activatePreparedRun).not.toHaveBeenCalled();
+      expect(harness.activatePrepared).not.toHaveBeenCalled();
     } finally {
       socket.close();
       await harness.app.close();
@@ -468,8 +468,8 @@ describe("Agent websocket backend-owned command lifecycle integration", () => {
     const activationPromise = new Promise<FakeRuntimeRun>((resolve) => {
       resolveActivation = resolve;
     });
-    const activatePreparedRun = vi.fn(() => activationPromise);
-    const harness = await startAgentWsHarness({ runId, metadata, activatePreparedRun });
+    const activatePrepared = vi.fn(() => activationPromise);
+    const harness = await startAgentWsHarness({ runId, metadata, activatePrepared });
     const socket = new WebSocket(`${harness.baseUrl}/ws/agent/${runId}`);
     const messages = captureMessages(socket);
     try {
@@ -479,7 +479,7 @@ describe("Agent websocket backend-owned command lifecycle integration", () => {
         type: "AGENT_STATUS",
         payload: { status: "offline", background_tasks_running: 0, last_turn_failed: false, agent_id: runId, recoverableBlock: null },
       });
-      expect(activatePreparedRun).not.toHaveBeenCalled();
+      expect(activatePrepared).not.toHaveBeenCalled();
 
       socket.send(JSON.stringify(createSendCommand("first prepared message", "msg-prepared-1")));
       await waitForMessageMatching(
@@ -487,7 +487,7 @@ describe("Agent websocket backend-owned command lifecycle integration", () => {
         (message) => message.type === "AGENT_STATUS" && message.payload.status === "initializing",
         2,
       );
-      expect(activatePreparedRun).toHaveBeenCalledWith(runId);
+      expect(activatePrepared).toHaveBeenCalledWith(runId);
       expect(harness.agentRunService.restoreAgentRun).not.toHaveBeenCalled();
 
       resolveActivation(activatedRun);
@@ -574,10 +574,10 @@ describe("Agent websocket backend-owned command lifecycle integration", () => {
       preparedAt: "2026-05-18T00:00:00.000Z",
       preparedExpiresAt: "2026-05-19T00:00:00.000Z",
     });
-    const activatePreparedRun = vi.fn(async () => {
+    const activatePrepared = vi.fn(async () => {
       throw genericFailure;
     });
-    const harness = await startAgentWsHarness({ runId, metadata, activatePreparedRun });
+    const harness = await startAgentWsHarness({ runId, metadata, activatePrepared });
     const socket = new WebSocket(`${harness.baseUrl}/ws/agent/${runId}`);
     const messages = captureMessages(socket);
     try {
@@ -732,7 +732,7 @@ describe("Agent websocket backend-owned command lifecycle integration", () => {
       );
 
       expect(harness.agentRunService.restoreAgentRun).not.toHaveBeenCalled();
-      expect(harness.agentRunService.activatePreparedRun).not.toHaveBeenCalled();
+      expect(harness.activatePrepared).not.toHaveBeenCalled();
       expect(ack.payload).toEqual({
         command_type: "INTERRUPT_GENERATION",
         command_id: "client_interrupt_inactive",

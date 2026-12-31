@@ -504,8 +504,8 @@ New standalone first-message flow uses `prepareAgentRun(...)`, not
 durable run identity, V2 history catalog row, run metadata, and memory directory
 with `preparedAt`, `preparedExpiresAt`, `platformAgentRunId: null`, and no active
 runtime. The first accepted `SEND_MESSAGE` activates that prepared identity
-through `activatePreparedRun(...)` and records `startedAt` plus the platform run
-id when one exists. Prepared runs can be explicitly cancelled before activation.
+(through the root that holds the run, else `resolveInputReadyAgentRun(...)`) and
+records `startedAt` plus the platform run id when one exists. Prepared runs can be explicitly cancelled before activation.
 Standalone `activationState` is not persisted; the `prepareAgentRun` response may
 still return `activationState: "PREPARED"` as a launch API response field.
 

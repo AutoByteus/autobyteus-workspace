@@ -42,7 +42,6 @@ const {
   },
   runHistoryStoreMock: {
     getResumeConfig: vi.fn().mockReturnValue(null),
-    markRunAsActive: vi.fn(),
     markRunAsInactive: vi.fn(),
     refreshAgentResumeConfig: vi.fn().mockResolvedValue(undefined),
     refreshTreeQuietly: vi.fn(),
@@ -470,7 +469,6 @@ describe('agentRunStore', () => {
         expect(mutateMock).not.toHaveBeenCalled();
         expect(mockContextsStore.promoteTemporaryId).not.toHaveBeenCalled();
         expect(mockContextsStore.lockConfig).toHaveBeenCalledWith('run-1');
-        expect(runHistoryStoreMock.markRunAsActive).not.toHaveBeenCalled();
         expect(mockSendMessage).toHaveBeenCalledWith(
           'do something',
           [],

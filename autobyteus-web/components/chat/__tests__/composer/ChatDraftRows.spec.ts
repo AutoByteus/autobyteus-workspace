@@ -146,7 +146,6 @@ describe('ChatDraftRows', () => {
   })
 
   it('a failed send returns the row to its normal state (D06)', async () => {
-    const store = useChatDraftStore()
     const draft = draftWith('keep me')
     const wrapper = mountRows()
     markDraftStarting(draft)

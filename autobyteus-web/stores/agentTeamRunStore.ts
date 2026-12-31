@@ -255,10 +255,6 @@ export const useAgentTeamRunStore = defineStore('agentTeamRun', {
       }
       finally { const next = { ...this.stopPendingTeamIds }; delete next[rootTeamRunId]; this.stopPendingTeamIds = next; }
     },
-    async terminateActiveTeam() {
-      const team = useAgentTeamContextsStore().activeTeamContext;
-      if (team) await this.terminateTeamRun(team.view.getRootTeamRunId());
-    },
     /**
      * Send to the focused member of the selected Team run or launch draft.
      * `attachmentDraftOwner` names where the attachments were uploaded when that is not the

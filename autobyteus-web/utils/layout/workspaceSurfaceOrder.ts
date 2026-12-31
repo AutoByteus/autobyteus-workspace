@@ -39,7 +39,3 @@ export const getWorkspaceToolOrder = ({
     return true
   })
 }
-
-export const compareWorkspaceToolOrder = (left: WorkspaceToolName, right: WorkspaceToolName): number => {
-  return WORKSPACE_TOOL_ORDER.indexOf(left) - WORKSPACE_TOOL_ORDER.indexOf(right)
-}

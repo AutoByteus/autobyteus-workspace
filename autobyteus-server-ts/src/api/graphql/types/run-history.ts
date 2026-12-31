@@ -1,7 +1,6 @@
 import {
   Arg,
   Field,
-  InputType,
   Int,
   Mutation,
   ObjectType,
@@ -10,7 +9,6 @@ import {
 } from "type-graphql";
 import { GraphQLJSON } from "graphql-scalars";
 import { getAgentRunHistoryService } from "../../../run-history/services/agent-run-history-service.js";
-import { getAgentRunViewProjectionService } from "../../../run-history/services/agent-run-view-projection-service.js";
 import { getStudioRunModelConfigService } from "../studio-application-api-services.js";
 import { getWorkspaceRunHistoryService } from "../../../run-history/services/workspace-run-history-service.js";
 import { getWorkspaceManager } from "../../../workspaces/workspace-manager.js";
@@ -299,7 +297,6 @@ export class RunHistoryResolver {
   private agentRunHistoryService = getAgentRunHistoryService();
   private workspaceRunHistoryService = getWorkspaceRunHistoryService();
   private workspaceManager = getWorkspaceManager();
-  private agentRunProjectionService = getAgentRunViewProjectionService();
   private runModelConfigService = getStudioRunModelConfigService();
 
   /** Omitted: the newest 6 runs per agent and folder; an explicit `null`: every run (the Runs view's window). */
