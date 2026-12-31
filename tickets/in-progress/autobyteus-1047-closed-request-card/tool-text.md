@@ -8,7 +8,6 @@ and what comes back. No product name, and no word for our screen (form, card, ch
 
 ```text
 Ask the user to step in. Call this only when the task you are doing requires it: the user has to answer questions, review something or do something before the task can go on. In any other case, don't use this tool: go on with the task yourself.
-When the task does require the user, use this instead of asking in your reply: the user is notified and sees that you are waiting.
 Choose one action:
 - answer_questions: ask for facts or a decision. Put everything you need to know in one call.
 - review: ask the user to try or look at something and say whether it is good or what to change. Give links, reference_files or both. For something that runs, such as a website, give its link, not screenshots or files of it.
@@ -25,6 +24,10 @@ example, doing some task and the task business requires that the users to step i
 "the business", so that it fits every agent. What requires the user is the task: a step of it that names him, or a point
 where it can't go on without him. That the agent could ask something is no reason.
 
+He then took out "When the task does require the user, use this instead of asking in your reply ...". I agree: the first
+line says when, the last lines say what follows. The note below keeps the idea in a few words, for Codex and Claude. If
+AC-009 shows that agents ask in their reply instead, a short clause comes back, with that result as the reason.
+
 ## The note beside the tools (`agent-tools-mcp-instructions.ts`, under 250 characters)
 
 `When your task requires the user to answer, review or do something, call request_user_action instead of asking in your reply; only then do they see that you wait. Other tools: search memory, message agents, delegate tasks.`
@@ -33,21 +36,34 @@ Only agents that have the tool get it (REQ-012).
 
 ## Arguments
 
+Each text starts with the action it belongs to, since an agent sees all arguments in one list.
+
 | Argument | Text |
 | --- | --- |
-| `action` | What you need: answer_questions (give questions), review (give links, reference_files or both) or other (give action_name). |
-| `questions` | Only with answer_questions: one to ten questions, in the order to answer them. |
-| `questions[].text` | The question in plain words. One fact each. |
-| `questions[].choices` | The possible answers, when the user should choose. Leave it out for an answer in their own words. |
-| `questions[].multiple` | With choices: true when the user may pick several. |
-| `questions[].optional` | True when the user may leave it out. |
-| `links` | Only with review: web addresses to open, starting with http:// or https://. Give one that also opens on the user's phone when there is one; localhost opens only on the computer you run on. |
-| `reference_files` | Only with review: absolute paths of the files to look at. |
-| `action_name` | Only with other: what the user has to do, in a few words, at most 60 characters, such as Sign in to LinkedIn. |
-| `description` | Only with review or other: what to look at or how to do it, in one or two sentences, at most 300 characters. |
-| `computer_id` | Only with other: the ID of the computer you created, when it has to be done on its screen. |
+| `action` | What the user has to do: answer_questions (give questions), review (give links, reference_files or both) or other (give action_name). |
+| `questions` | For answer_questions: one to ten questions, in the order to answer them. |
+| `questions[].text` | One question in plain words, about one thing. |
+| `questions[].choices` | Two or more answers to choose from. Leave it out when the user should answer in their own words. |
+| `questions[].multiple` | With choices: true when the user may pick more than one. |
+| `questions[].optional` | True when the user may skip this question. |
+| `links` | For review: web addresses to open, starting with http:// or https://. A localhost address opens only on the computer you run on, so give one that also opens on the user's phone when you have it. |
+| `reference_files` | For review: absolute paths of the files to look at. |
+| `action_name` | For other: what the user has to do, in at most 60 characters, such as Sign in to LinkedIn. |
+| `description` | For review or other: what to look at or how to do it, in one or two sentences, at most 300 characters. |
+| `computer_id` | For other, only if you created a computer: its computerId, when the user has to act on that computer's screen. |
 
 ## Results
 
 - Asked: `The user is asked. Their answer is their next message. End your turn now.`
 - It replaced an open request (REQ-011), added: `This replaced your earlier request, which the user has not answered. If you still need it, ask it again after this answer.`
+
+## Refusals
+
+Each says what to give instead, in the same plain words.
+
+| Case | Text |
+| --- | --- |
+| The argument of the action is missing (today a parser's words: "expected array, received undefined") | `answer_questions needs questions.` / `review needs links, reference_files or both.` / `other needs action_name.` |
+| An argument of another action | `<argument> does not belong to <action>.` |
+| A run that can't ask (today "Only an agent in a user chat can ask the user.") | `The user can't be asked from here. Say in your reply what you need.` |
+| A path, an address, a length, a choice | As today: the argument, then what it must be; `links[0]: Give an address that starts with http:// or https://.` |

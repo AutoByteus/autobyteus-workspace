@@ -73,3 +73,9 @@
 - Trigger: the user: "only when the business says that, when the agent is performing some business ... and the task business requires that the users to step in"
 - Added: REQ-013; changed: AC-009, the opening of `tool-text.md`, the note beside the tools
 - Status: requirements `Draft`; route unchanged
+
+## SR-011 (2026-12-31): every text an agent reads of this tool
+
+- Trigger: the user took out the sentence on asking in the reply, and asked for a check of the arguments "from the agent, because consider the agent as a person"
+- Changed: `tool-text.md`: description, arguments, results and refusals. Found: `choices` did not say that it needs two; a missing argument was refused in a parser's words; `computer_id` was unclear to an agent without a computer
+- Status: requirements `Draft`; route unchanged
