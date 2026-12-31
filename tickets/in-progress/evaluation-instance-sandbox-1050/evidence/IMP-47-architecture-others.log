@@ -1,0 +1,28 @@
+==== excerpt of /tmp/check-logs/1050/IMP-47-architecture-others-1627.log
+# check: IMP-47
+# command: (cd autobyteus-server-ts; caffeinate -i pnpm exec vitest run --maxWorkers=2 tests/architecture/others)
+# commit: 71505af026
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 16:27 CET, load 6.37 8.03 7.08
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 6461ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 3683ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 2825ms
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 2144ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1015ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 804ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts (5 tests) 551ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts (2 tests) 146ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 126ms
+ ✓ tests/architecture/others/phone-permissions-match-phone-page.test.ts (1 test) 89ms
+ ✓ tests/architecture/others/application-database-opens.test.ts (2 tests) 83ms
+ ✓ tests/architecture/others/user-file-replies.test.ts (3 tests) 76ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 71ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts (4 tests) 42ms
+ ✓ tests/architecture/others/application-required-extensions-dependency-rules.test.ts (2 tests) 32ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts (5 tests) 25ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 15ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts (2 tests) 2ms
+ Test Files  18 passed (18)
+      Tests  85 passed (85)
+   Duration  27.20s (transform 3.95s, setup 820ms, import 6.44s, tests 18.19s, environment 1ms)
+exit 0
