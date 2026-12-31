@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-006` (evidence only)
+- Current solution revision ID: `SR-007` (one question open for the user, DEC-008; the approved baseline is unchanged until he answers)
 - Package identifier: `evaluation-instance-sandbox-1050`
 - Request / ticket: Project Task autobyteus-1050
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), carrying the user's decisions of 2026-12-31
@@ -134,7 +134,7 @@ None open that change behavior; R-1 and R-2 of the investigation notes are check
 
 ## Decisions
 
-All by the Solution Designer within the direction; status `Decided`.
+All by the Solution Designer within the direction, status `Decided`, except DEC-008: `Needs user`.
 
 | ID | Question | Reasoning and decision |
 | --- | --- | --- |
@@ -145,6 +145,7 @@ All by the Solution Designer within the direction; status `Decided`.
 | DEC-005 | Docker nodes on a Linux host with AppArmor | They would need a right that opens the container to its host, for every node. Not given here: such a node uses DEC-002. Whether to give it is the user's decision (FU-002) |
 | DEC-006 | How does a project get in? | A folder in the answer, not a new parameter: one call stays, and the evaluator copies with the tools it has |
 | DEC-007 | Where is each system tested? | The user, 2026-12-31: test on the different systems where we can; a virtual machine also works. Mac: this Mac, real agents. Linux: an Ubuntu virtual machine on this Mac with the real desktop app, and our Docker image, both with real agents; keys only from the test vault. Windows: his only Windows PC reachable over SSH stays untouched until he releases it (his word of 2026-12-30; today's message did not clearly lift it). WSL can't run in a virtual machine on this Mac, so the Windows app runs on a windows-2025 runner, which is a virtual machine. No key goes there: a stand-in model gives the same commands. If he releases the PC in time, AC-003 runs there with real agents. Otherwise unproven: a vendor's program in the sandbox in WSL; low risk, as the same programs run in the same kind of sandbox on Linux |
+| DEC-008 | Login shells on macOS 12 and 13 (`Needs user`, asked 2026-12-31) | There a login shell finds the system's `ps`, `pgrep`, `top` and `mktemp`: the first three end with an error, `mktemp` uses the user's shared temporary folder. Nothing outside is shown or can be stopped, and the closed folders stay closed (P-18). Other shells and Node work. Recommended: accept it as a known limit of these two old versions; REQ-002, REQ-006 and AC-004 then say "in login shells from macOS 14". Not recommended: no sandbox there at all, which would open the user's projects and the other instances again; or changing how the user's shell starts, for which no clean way is known. It needs the user because he asked that usual commands do not break |
 
 ## Traceability
 

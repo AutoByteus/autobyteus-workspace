@@ -8,7 +8,7 @@
 - Repository mode: `Git`
 - Resolved base: `origin/personal` at `7ef7b6757b` (fetched again 2026-12-31: unchanged). Finalization target: `origin/personal`
 - Bootstrap result: done, no blocker
-- Current solution revision ID: `SR-006`
+- Current solution revision ID: `SR-007`
 - Authorities read (2026-12-31): `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `reality-check.md`, `design-principles.md`, `handoff.md`, repository `DESIGN.md`, `TESTING.md`
 - Investigation status: complete
 
@@ -72,6 +72,7 @@ All with invented projects; real agents where said. "Measured" means it was run 
 | P-15 | Mac: programs outside the sandbox in the same process group, as a server starts its instances | With `(target others)` alone they were listed and could be ended: a gap in the first profile, not seen in P-1 because agents' shells had their own group. With `(target others) (target pgrp)`: refused. A plain deny breaks `nohup` and `lsof`. All command forms repeated with the final profile | `probes/macos/try-group.sh`, `probes/macos/results/process-group.txt`, `commands.txt` |
 | P-16 | Mac: a real server as an instance started inside an instance | With the rule of P-14 it ended at its start: the folders above its own two could not be looked at, and a package in the first one's work folder was closed (found by the reviewer; P-14 had run only a shell there). With "closed" including the name patterns: healthy, reads the package. Also: a program can't end a child that has a sandbox of its own (`kill` gives EPERM); with `(target children)` it can, and outside programs stay refused. All Mac and Linux trials repeated with this rule and profile | `probes/architecture-review/inner-instance-mac.sh`, `probes/macos/results/inner-instance.txt` |
 | P-17 | Does an evaluation ever start another one? Read in the agent-package-creator's evaluation reports; its journals only searched in part | Yes, when the agent-package-creator itself is tested. 2026-11-07: in 4 runs the tested Creator, itself in an isolated instance, started instances of its own, between 1 and 10 running at once. 2026-12-30: in 4 runs (N1 to N4) the tested Creator started 11 instances with `start_evaluation_instance` and left none. There the outer place was a test node made from an app copy, not an instance of the tool; an instance of the tool inside another one was not found. No case found when another agent was evaluated | `autobyteus-agents`: `tickets/done/creator-evaluation-instances/evaluation/evaluation-report.md`; the report of 2026-11-07 is local to the user's computer |
+| P-18 | Mac: login shells on macOS 12 and 13 (found in implementation, IR-003) | `path_helper` reads `PATH_HELPER_ROOT` only from macOS 14, so P-4 holds from there. With the macOS 13 program compiled from Apple's source, in the real sandbox: `ps` and `top` refused (126), `pgrep` ends with 3 and lists nothing, `mktemp` leads to the shared temporary folder; the control with this Mac's program works. Not tried on a real macOS 12 or 13 | `evidence/IMP-54-old-login-shell.log`, `.mjs` |
 
 - Temporary diagnostics: a throwaway branch and its two workflow runs on GitHub, probe folders in `/private/tmp`, two leftover instance folders of a first failed run. All removed. Server logs and agent traces of the runs were deleted, not committed.
 - Reproduction for implementation to start from: `probes/macos/two-instances.mjs` (the whole target on the Mac), `probes/linux/try.sh`.
@@ -83,7 +84,7 @@ All with invented projects; real agents where said. "Measured" means it was run 
 | --- | --- | --- |
 | macOS `sandbox-exec` | Later rules win; the operation word must be the same in the deny and the allow; marked deprecated by Apple for years, still used by Codex and Swift | Could go in a later macOS: then the start says so (REQ-008) |
 | `bwrap` (bubblewrap) | In our Docker image and so in WSL through the image's own packages; part of a normal Ubuntu desktop | Missing on a minimal Linux: REQ-008 |
-| macOS `path_helper` | Reads `PATH_HELPER_ROOT/etc/paths` | Undocumented by our own tests; if ignored, a login shell finds the system's `ps`, which is refused, not open |
+| macOS `path_helper` | Reads `PATH_HELPER_ROOT/etc/paths` | Undocumented by our own tests; if ignored, a login shell finds the system's `ps`, which is refused, not open. Ignored on macOS 12 and 13 (P-18) |
 
 ## Persisted Data And State Facts
 

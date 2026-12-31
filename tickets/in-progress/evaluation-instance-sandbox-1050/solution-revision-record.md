@@ -10,6 +10,7 @@
 | SR-004 | Design | ARCH-REV-001, round 1: Fail, Design Impact | AR-001..004; own finding P-15 | Ready | Ready | REQ-002, 004, 009; AC-004, 006 | All four accepted and corrected; one more gap closed |
 | SR-005 | Design | ARCH-REV-002, round 2: Fail, Design Impact | AR-004, AR-005; own finding in P-16 | Ready | Ready | REQ-004; AC-006 | Both corrected; one more gap closed |
 | SR-006 | Evidence | The user's question of 2026-12-31: does an evaluation inside an evaluation ever happen? | AR-004 | Ready | Ready | AC-006 | It does happen (P-17); requirements and design unchanged from SR-005 |
+| SR-007 | Evidence, question to the user | Implementation, IR-003: Design Impact | IMP-54 | Ready | Ready; DEC-008 waits for the user | REQ-002, REQ-006; AC-004 | Login shells on macOS 12 and 13 don't find our commands; recommended as a known limit, no code |
 
 ## Revision Entries
 
@@ -65,3 +66,11 @@
 - The user, 2026-12-31: "if we are able to solve such cases, then that's perfect", and he would also accept it if we could not. It is solved in SR-005 and proven on the Mac with a real server (P-16), so it stays.
 - For a short time on 2026-12-31 the working copy of the design had this case taken out and named itself `SR-006`. That text was never handed off and is withdrawn.
 - Added to AC-006's verification after the user asked whether our technology could make an inner evaluation hang: one live run with a real agent in the inner instance. Until now only its server was run (P-16). Behavior and design unchanged.
+
+### SR-007: login shells on macOS 12 and 13
+
+- Classification: Requirement Gap. Trigger: `/implementation_engineer`, IR-003, `implementation-revision-record.md`.
+- My gap: P-4 was tried on macOS 26 only, though the app runs from macOS 12.
+- Evidence: P-18. The separation holds there; the convenience of the commands does not, in login shells only.
+- Proposed: DEC-008, a known limit. No code and no change of the design; the module document already says it. If the user answers otherwise, the design changes and is reviewed again.
+- Approval: asked in the designer's conversation, 2026-12-31. Until his answer REQ-002, REQ-006 and AC-004 stay as approved, and the ticket is not finalized. Implementation and code review go on.

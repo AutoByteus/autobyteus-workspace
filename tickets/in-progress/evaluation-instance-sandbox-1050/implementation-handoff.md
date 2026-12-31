@@ -36,10 +36,14 @@ the design rests (investigation P-4), came with macOS 14. There `ps`, `pgrep` an
 folder, so REQ-002, REQ-006 and AC-004 are not met in login shells on those two releases (IMP-54). Nothing outside the
 instance is shown or signalled. CR-002's fix does not depend on the answer.
 
+**Answer so far (`SR-007`, `DEC-008`):** the Solution Designer accepts the finding (P-18), recommends a known limit on
+those two releases and has put it to the user. No code change; review goes on. The requirements stay as approved until he
+answers, and the ticket is not finalized before that.
+
 - Implementation cycle: `Rework` (round 3, `Local Fix`)
 - Implementation revision record: `implementation-revision-record.md`
 - Current implementation revision ID: `IR-003`
-- Related solution revision IDs: `SR-005` (built), `SR-006` (adds evidence only)
+- Related solution revision IDs: `SR-005` (built), `SR-006` (adds evidence only), `SR-007` (the open question, `DEC-008`)
 - Related architecture-review revision IDs: `ARCH-REV-003`
 - Related code-review, API/E2E, delivery revision IDs: `CRR-002`; `N/A`; `N/A`
 - Triggering finding IDs: `CR-002` (round 3), `CR-001` (round 2); round 1 had none, and `AR-006` (Low) is handled: the two name patterns are declared once, in `evaluation-instance-folder.ts`, and `sandbox-folders.ts` imports them
@@ -62,7 +66,7 @@ instance is shown or signalled. CR-002's fix does not depend on the answer.
 | UC ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
 | UC-001 | Start gives a sandboxed instance; answer adds `workFolder` | `evaluation-instances.ts` `bringUp` -> `EvaluationInstanceSandbox.prepare` -> `EvaluationInstanceProcess.start` through `launcher` | Done; E2E EVI-1, EVI-6 |
-| UC-002 | A tested agent's `ps` lists its own programs | Mac: `macos-sandbox.ts`, `macos-commands/`; Linux: own process list (`linux-sandbox.ts`) | Done; unit "inside the sandbox", EVI-6. Not in login shells on macOS 12 and 13 (`Design Impact`, IMP-54) |
+| UC-002 | A tested agent's `ps` lists its own programs | Mac: `macos-sandbox.ts`, `macos-commands/`; Linux: own process list (`linux-sandbox.ts`) | Done; unit "inside the sandbox", EVI-6. Not in login shells on macOS 12 and 13 (`Design Impact`, IMP-54; `DEC-008`, open with the user) |
 | UC-003, UC-004 | No reach into other instances, projects, node data | `sandbox-folders.ts`, the two forms; `macos-commands/mktemp` | Done; unit, EVI-6, IMP-21, IMP-29. Own temporary folder on the Mac (CR-001, CR-002): IMP-50 to 52, 55, 56; not in login shells on macOS 12 and 13 |
 | UC-005 | Evaluator reads the instance folder; stop removes it | `evaluation-instance-folder.ts` (`workFolder`, `temporaryFolder`, removal of both) | Done; EVI-1, EVI-6 |
 | UC-006 | No sandbox possible: start anyway, say why | `evaluation-instance-sandbox.ts` | Done; unit cases with a fake `bwrap` (refused, silent, unreadable list, other system) |

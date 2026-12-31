@@ -57,6 +57,7 @@
 - Related solution revision IDs: `SR-005`
 - Related architecture-review revision IDs: `ARCH-REV-003`
 - Related code-review, API/E2E, delivery revision IDs: `CRR-002`; `N/A`; `N/A`
+- The design question's state: `SR-007` records it; `DEC-008` (known limit recommended) is open with the user
 - Why this change is recorded: on macOS 12 and 13 every `mktemp` without a template ended with "illegal option" inside an instance, because the stand-in added `--tmpdir`, which exists from macOS 14
 - Approved behavior or requirement IDs affected: REQ-004, REQ-006, UC-003
 - Implementation delta (`e181f71074`): `macos-commands/mktemp` gives a call without a template or a folder of its own a template in `TMPDIR` (`<TMPDIR>/<prefix or tmp>.XXXXXXXXXX`), keeping `-d`, `-q`, `-u`; every other call runs as it was asked
