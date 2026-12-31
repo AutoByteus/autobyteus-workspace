@@ -1,42 +1,24 @@
 # API/E2E Execution Coverage Report
 
-autobyteus-927. The current round is **round 4, part 3, the page Agent Builder**. Rounds 1 to 3 (part 1, the evaluation
-instance tools) follow it under "Earlier rounds", as they stood.
-
-## Round 5, paused (no result yet)
-
-Stopped on the user's word so that the branch can first be based on the newest `origin/personal`. Results so far are on
-`ba389c5d47`, before that merge. The full round 4 report follows and stays the latest result (`Fail`, `API-REV-004`); its F-1
-is fixed in `27b9c9fb92`.
-
-| Case ID | State on `ba389c5d47` | Evidence Files | Look For |
-| --- | --- | --- | --- |
-| R4-15 | Pass | `R4-15-round5-dev-server.log`, `R4-15-round5-chat-on-dev-server.png`, `R4-15-round5-agent-builder-on-dev-server.png` | `moduleErrors` `[]` on five routes; "SDD-10 Pass" |
-| R4-06 | Pass, ABP-001 to ABP-008, on the committed code | `R4-06-round5-agent-builder-page-probe.log` | eight "Pass" lines |
-| R4-05 | Not finished: scripted probes done (dock stale, FU-017; 4/4 with stand-ins), live draft-rows done, chat-entry stopped after C14, polish and menus not run | `R4-05-round5-browser-probes.log` | live reds are the known ones (FU-018) |
-| R5-01 | Not started (Linux run of the builder's server tests) | — | — |
-
-AC-006: decided during the round (DEC-066, SR-089). Proven by R4-09: verdict, model, report. `Accepted Unverified Risk`:
-reaching each test's output from the answer, old next to new (FU-020). For delivery, as a known limit in the release notes: "The
-answer names the report of a test. The outputs of the single test runs are kept as archives in the conversation's folder, which
-the app can't open yet."
+autobyteus-927. The current round is **round 5, part 3, the page Agent Builder, on the merged code**. It carries the round 4
+cases that still stand. Rounds 1 to 3 (part 1, the evaluation instance tools) follow under "Earlier rounds".
 
 ## Round
 
-- Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`, section
-  "Round 4"
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-004`
-- Test progress log (when used): `api-e2e-test-progress.md`
-- Round and trigger: 4; `/code_reviewer`: source review of part 3 passes (CRR-006), ready for API/E2E
-- Prior round reviewed: 3 (`API-REV-003`, `Pass`, 96%). It concerns part 1; none of its cases is rerun.
-- Base merged since the prior round: `No`. `origin/personal` (`ccaac1c5e4`) is not merged into the branch yet; the code
-  reviewer reports one conflict, in `AgentEventMonitor.vue`, where both sides' lines stay.
-- Deviations from the investigation's plan, and why: R4-15 added (finding F-1). F-1 stops the development server, so
-  R4-05 and R4-06 ran a second time in a disposable clone with the one parameter renamed. Those runs are diagnostic and
-  are not sign-off.
+- Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`, sections "Round 4",
+  "Round 5" and "Round 5 resumed" (with the merge rerun plan)
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-005`
+- Test progress log: `api-e2e-test-progress.md`
+- Round and trigger: 5; `/code_reviewer`: source review passes again (CRR-008) after the fix of F-1; resumed by the Solution
+  Designer on the merged code (SR-090)
+- Prior round reviewed: 4 (`API-REV-004`, `Fail`, 91%): F-1 is resolved (R4-15, R4-06 pass on the committed code)
+- Base merged since the prior round: `Yes`. `origin/personal` `bca32134ed` (autobyteus-1047, autobyteus-1050, release 1.5.23);
+  the branch was 0 commits behind when tested
+- Deviations from the plan, and why: R5-01 to R5-04 added. The first try of R5-03 sent the second request after the first
+  conversation had released its instances (I sat in a fixed pause while the node filled); it was repeated with the second
+  request sent by a script the moment all 6 instances existed
 - Evidence folder (absolute path; the handoff message gives the commit that holds it):
   `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/tickets/in-progress/agent-evaluation-place-927/evidence/`
-  (round 4 files start with `R4-`)
 
 ## Routing Classification
 
@@ -44,138 +26,116 @@ the app can't open yet."
 - Architectural risk (`Low`/`High`): `High`
 - Input route (`Reviewed`/`Direct Low-Risk`): `Reviewed`
 - Successful-output route (`Code Review`/`Delivery`): `Code Review`
-- Proportional test-code review decision: `Not Applicable` (the round fails; failure-origin review is requested)
+- Proportional test-code review decision: `Requested`
 
 ## Tested Builds And Environments
 
 | Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter (data, identity, locale, viewport) |
 | --- | --- | --- | --- | --- |
-| ENV-1 | `4d3e9e19fb` (source `311d46d559`), fresh clone outside `autobyteus_org` | macOS 25.6.0 arm64, Node 22.23.1 | server built from the clone; Nuxt development server; headless Google Chrome | `env -i` allowlist, own HOME, TMPDIR and data per run, loopback; scripted AGY agent and LM Studio stand-in |
-| ENV-2 | ENV-1 with one parameter of `chatDraftModelControls.ts` renamed in the clone (diagnostic, not committed) | same | same | same; live composer probes use this Mac's Claude sign-in (haiku), no API key |
-| ENV-3 | `4d3e9e19fb` unmodified | same | desktop app built from the clone, personal flavor, mac arm64, unsigned (version 1.5.22) | `isolated-app start`, own data folders, clean environment, this Mac's Claude sign-in (Claude Sonnet 5.6), no provider key; real `AutoByteus/autobyteus-agents` package from GitHub (`1a98f08`) |
-| ENV-4 | ENV-3's build | same | ENV-3 started inside `sandbox-exec` with `--no-sandbox` | the app and everything it starts cannot read or run Git, `gh`, Node, npm, npx, pnpm, yarn, Docker, ripgrep, Homebrew; `python3` and Claude Code run |
-| ENV-5 | released `1.5.23` (`/Applications/AutoByteus.app`, run with its own data folder) and ENV-3's build | same | both desktop apps on one test data folder | the user's running app and data are not used |
+| ENV-1 | `bd54d4d0b7` (merged), fresh clone outside `autobyteus_org` | macOS 25.6.0 arm64, Node 22 | server built from the clone; Nuxt development server; headless Google Chrome | `env -i` allowlist, temporary HOME, own data per run, loopback; live composer probes use this Mac's Claude sign-in (haiku), no API key |
+| ENV-2 | `bd54d4d0b7` | same | desktop app built from the clone, personal flavor, mac arm64, unsigned (1.5.23) | `isolated-app start`, own data folder, clean environment, this Mac's Claude sign-in (Claude Sonnet), no provider key; real `AutoByteus/autobyteus-agents` package from GitHub; 1440x900 |
+| ENV-3 | `bd54d4d0b7`, tracked files only | Linux arm64 (`node:22-bookworm` container, disposable) | server built in the container | no keys, no shell variables |
+| ENV-4 | `4d3e9e19fb` (round 4) | macOS 25.6.0 arm64 | fresh clone; desktop app built from it, also under a `sandbox-exec` restriction; released 1.5.23 | for the cases that stand from round 4 |
+| ENV-5 | `ba389c5d47` (before the merge) | same as ENV-1 | same as ENV-1 | early round 5 runs, superseded by the merged runs |
 
 ## Cases
 
-`T` is the ticket folder. `<work>` in evidence files is the disposable folder of this round.
-
 | Case ID | Use Case And Criteria (UC / AC / Requirement IDs) | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| R4-01 | build inputs | release build | fresh clone; `pnpm install --frozen-lockfile`; hygiene, licensing, Prisma, terminal runtime; `pnpm -C autobyteus-web build:electron:mac` (personal, arm64) | ENV-1 | Pass | `R4-01-fresh-clone-build.log` | exit 0 lines | signing and notarizing not run (runner secrets); the build leaves untracked `dist` folders of the application SDK, as on base |
-| R4-02 | gates | types, codegen, catalog, cycles | `check:module-cycles --ticket`, both `typecheck`, `codegen:check`, `check:test-catalog` | ENV-1 | Pass | `R4-02-gates.log` | "no new reciprocal folder pair"; "production errors: 0"; "3820 test files in 83 groups ... OK" | test-file type errors at baseline (711 server, 84 web) |
-| R4-03 | UC-012, UC-004, UC-009 | server over HTTP | server E2E of the picked groups, 43 files, `env -i`; scripted-AGY files again with `ANTIGRAVITY_CLI_COMMAND` | ENV-1 | Pass | `R4-03-server-e2e-picked-groups.log` | "30 passed \| 1 skipped" for the AGY files; no failure left | first pass failed to load the scripted files (my environment); live-model and timing suites stay off |
-| R4-04 | UC-002, 003, 004, 007, 009, 011, 012; AC-007, AC-008 | built server: GraphQL, history reads, store file | `vitest run tests/e2e/agent-builder --reporter=verbose` | ENV-1 | Pass | `R4-04-agent-builder-server-e2e.log` | "Tests  5 passed (5)" | new durable test, AB-E2E-001 to 005 |
-| R4-05 | UC-012 | New chat and run list in a browser | `test:e2e` probes of `composer` and `run-list` | ENV-2 (diagnostic) | Next Round | `R4-05-existing-browser-probes.log` | scripted probes all Pass except `dock`; live reds are red on base too | rerun on the fixed commit. `dock` stale on base too (FU-017); live composer reds on base too (FU-018) |
-| R4-06 | UC-001 to 004, 009, 011, 016; AC-001, 003, 008, 011, 015, 019, 021, 022 | page in a browser, real server, scripted model | `pnpm -C autobyteus-web test:e2e:agent-builder` | ENV-1: Fail; ENV-2: 8/8 (diagnostic) | Next Round | `R4-06-agent-builder-page-probe.log`, `R4-06-two-runtimes-reopened.png`, `R4-06-workspaces-and-builder-rows.png` | part 1 of the log: "does not provide an export named 'actions'"; part 5: ABP-001..008 Pass; part 4: the control mutation fails ABP-004..007 | new durable probe; waits for the F-1 fix |
-| R4-07 | UC-016, UC-001; AC-015, AC-001, AC-011, AC-021, AC-022 | built app, real GitHub package | `page-1-no-package.mjs`, `page-2-field-and-list.mjs` on a fresh instance | ENV-3 | Pass | implementation probes' output, summarized in the progress log | "checks: 14 passed, 0 failed", "26 passed, 0 failed" | |
-| R4-08 | UC-001; AC-001 | built app, no key | first send on a fresh node; same in New chat | ENV-3 | Pass | `R4-08-first-send-no-key.log`, `.png` | "No Anthropic key in use"; Continue, Switch model, Open Key Vault | same words as New chat |
-| R4-09 | UC-002, UC-006; AC-003, AC-004, AC-005, AC-006 | built app, real model | own agent used once before; dragged in, sent with nothing typed; fingerprints before, at the question, after Yes; report and an archive opened | ENV-3 | Pass for AC-003, 004, 005; AC-006 partly | `R4-09-evaluate-own-agent.log`, `R4-09-*.png` | "identical (14 lines..."; after Yes only `agent.md` changes; "Preview not available for this file type." | the answer links the report, not the outputs (OB-3) |
-| R4-10 | UC-009; AC-009 | built app, real model | user edits the agent, then "I changed it, test it again." | ENV-3 | Pass | `R4-10-test-again.log` | "Old: the previous version's runs (`../runs/`)"; "identical" | 14 instance starts, 14 stops, none left |
-| R4-11 | UC-008; AC-010 | built app, real model | "Test it once with DeepSeek Harness too." (no DeepSeek key) | ENV-3 | Pass | `R4-11-missing-key.log`, `.png` | "there's no DeepSeek key in use"; "Settings → Key Vault" | agent not touched |
-| R4-12 | UC-002, UC-003; AC-018, AC-002 | built app without developer tools | create an agent, chat with it, drag it in with a wish, keep the new version; audit of the commands | ENV-4 | Pass | `R4-12-no-developer-tools.log`, `R4-12-new-agent-answers.png`, `R4-12-keep-question.png` | "git: not found", "node: not found"; three "git: command not found"; after Yes only `agent.md` differs | the builder tried `git` three times while creating and went on without it; the Node it used is the app's own program; evaluation instances ran inside the same restriction |
-| R4-13 | UC-001, UC-009; AC-019 | built app, two runtimes | Team builder, reviewer on another runtime, sent from the page, app restarted, reopened | ENV-3 | Pass | `R4-13-two-runtimes-restart.log`, `R4-13-members-chosen.png`, `R4-13-reviewer-settings-after-restart.png`, `R4-13-reviewer-answers-after-restart.png` | "Not all members use these settings"; "/agent_package_reviewer: codex_app_server gpt-6-luna"; after the restart "GPT-6-Luna Codex App Server" | after the restart the reviewer answered "ready" in its own conversation and did not send it back (the model's choice) |
-| R4-14 | UC-009; design limit 2 | released 1.5.23 and this build on one data folder | old makes runs; new reads them and makes a builder conversation; old; new | ENV-5 | Pass | `R4-14-older-app-and-this-build.log`, `R4-14-1.5.23-lists-and-continues-builder-run.png`, `R4-14-this-build-again.png` | "builder true" again after the return; 1.5.23 lists the builder run under Workspaces | as design limit 2 says; no run lost in either direction |
-| R4-15 | UC-012, UC-001 | web app on `pnpm dev` | open `/`, New chat, Agent Builder, Agents, Workspaces; counter-check with the parameter renamed; `test:e2e:send-delivery --cases SDD-10` on both | ENV-1, ENV-2 | **Fail** | `R4-15-dev-server-module-error.log`, `R4-15-new-chat-on-dev-server.png` | "Error 500 ... does not provide an export named 'actions'"; "SDD-10 Fail" as committed, "SDD-10 Pass" renamed | finding F-1 |
-| R4-R1 | AC-007, AC-002, AC-005, AC-014, AC-016 | built app | Reused `IMP-52`, `IMP-55`, `IMP-58`, `IMP-62` | — | Pass | — | — | the later commits only moved two pieces and removed unused members |
-
-### F-1: the app does not start on the development server
-
-- Where: `autobyteus-web/components/chat/chatDraftModelControls.ts`, added in `f3652e391c`. The parameter is named
-  `actions` and is used as `actions: Pick<RunDraftActions, 'setModel' | 'setModelConfig'>`. Nuxt's auto-import adds
-  `import { actions } from "/_nuxt/stores/semanticMemoryFolderStore.ts"` to the module; that store has no export
-  `actions`, so the browser refuses the module.
-- Seen: `/`, `/chat` and `/agent-builder` show "Error 500"; starting a chat fails with "Failed to start a chat:
-  SyntaxError ..." (existing probe `send-delivery`, case SDD-10).
-- Not seen in the desktop app: the production build only warns (two `"actions" is not exported` lines) and the built
-  app worked in R4-07 to R4-11. So a release would not show it, but no developer and no browser probe can use the
-  development server.
-- The base `92f0f92b86` file has no `actions`. Renaming only that parameter (to `draftActions`) removes the error.
+| R4-01 | build inputs | release build | new clone; `pnpm install --frozen-lockfile`; `pnpm -C autobyteus-web build:electron:mac` (personal, arm64); Prisma and terminal runtime checks; `pnpm check:test-catalog`; `codegen:check` | ENV-1 | Pass | `R4-01-round5-fresh-build.log` | "warnings 'is not exported by' in the build log: 0"; the four sandbox commands executable | signing and notarizing not run (runner secrets) |
+| R4-02 | gates | types, cycles | Reused: module cycles, server typecheck, web typecheck | — | Pass | SR-090 (`solution-revision-record.md`); logs were not kept | "no new module circles" | recorded by the Solution Designer on the merged code; also SR-090: 483 server unit tests, web suite 8142 passed, 10 known reds (FU-012, FU-014, FU-021) |
+| R4-03 | UC-012, UC-004, UC-009 | server over HTTP | server E2E of the picked groups, 43 files, `env -i`; scripted-AGY files again with `ANTIGRAVITY_CLI_COMMAND` | ENV-4 | Pass | `R4-03-server-e2e-picked-groups.log` | "30 passed \| 1 skipped" for the AGY files; no failure left | stands: the base tests its own changes; the files this round reran are under R4-04 |
+| R4-04 | UC-002, 003, 004, 007, 009, 011, 012; AC-007, AC-008, AC-012, AC-013 | built server: GraphQL, history reads, store file, evaluation instances | `vitest run tests/e2e/agent-builder tests/e2e/evaluation-instances --reporter=verbose` | ENV-1 | Pass | `R4-04-round5-server-e2e.log` | "Tests  11 passed (11)"; EVI-6 (sandbox) not skipped | |
+| R4-05 | UC-012 | New chat composer in a browser | `test:e2e`: composer-mention-discoverability, stop-generation, send-delivery; live chat-draft-rows, chat-entry, chat-composer-polish, chat-composer-menus-open-upward | ENV-1 | Pass, apart from five outdated test steps (FU-018) | `R4-05-round5-merged-composer-probes.log` | every scripted line Pass, "20" send-delivery cases; D02/D03 Pass; only D11, C06, C09, C16, C22 fail, at the steps FU-018 names | run-expand, unlisted-open-run and dock stand from before the merge (`R4-05-round5-browser-probes.log`): run tree code unchanged by the merge; dock is stale (FU-017) |
+| R4-06 | UC-001 to 004, 009, 011, 016; AC-001, 003, 008, 011, 015, 019, 021, 022 | page in a browser, real server, scripted model | `pnpm -C autobyteus-web test:e2e:agent-builder` | ENV-1 | Pass | `R4-06-round5-merged-page-probe.log` | ABP-001 to ABP-008 Pass | first valid run without a patch was on `ba389c5d47` (`R4-06-round5-agent-builder-page-probe.log`) |
+| R4-07 | UC-016, UC-001; AC-015, AC-001, AC-011, AC-021, AC-022 | built app, real GitHub package | `page-1-no-package.mjs`, `page-2-field-and-list.mjs` on a fresh instance | ENV-4 | Pass | implementation probes' output, summarized in the progress log | "checks: 14 passed, 0 failed", "26 passed, 0 failed" | stands; its first page checks ran again inside R5-02 (14 of 14) |
+| R4-08 | UC-001; AC-001 | built app, no key | first send on a fresh node; same in New chat | ENV-4 | Pass | `R4-08-first-send-no-key.log`, `.png` | "No Anthropic key in use"; Continue, Switch model, Open Key Vault | stands |
+| R4-09 | UC-002, UC-006; AC-003, AC-004, AC-005, AC-006 | built app, real model | own agent used once before; dragged in, sent with nothing typed; fingerprints before, at the question, after Yes; report and an archive opened | ENV-4 | Pass for AC-003, 004, 005; AC-006 partly | `R4-09-evaluate-own-agent.log`, `R4-09-*.png` | "identical (14 lines..."; after Yes only `agent.md` changes; "Preview not available for this file type." | AC-003, 004, 005 ran again on the merged build (R5-02); AC-006 see below |
+| R4-10 | UC-009; AC-009 | built app, real model | user edits the agent, then "I changed it, test it again." | ENV-4 | Pass | `R4-10-test-again.log` | "Old: the previous version's runs (`../runs/`)"; "identical" | stands |
+| R4-11 | UC-008; AC-010 | built app, real model | "Test it once with DeepSeek Harness too." (no DeepSeek key) | ENV-4 | Pass | `R4-11-missing-key.log`, `.png` | "there's no DeepSeek key in use"; "Settings → Key Vault" | stands |
+| R4-12 | UC-002, UC-003; AC-018, AC-002 | built app without developer tools | create an agent, chat with it, drag it in with a wish, keep the new version; audit of the commands | ENV-4 | Pass | `R4-12-no-developer-tools.log`, `R4-12-new-agent-answers.png`, `R4-12-keep-question.png` | "git: not found", "node: not found"; three "git: command not found"; after Yes only `agent.md` differs | stands: the Mac sandbox of autobyteus-1050 uses only programs macOS ships (read in its sources), so no developer tool is needed; a nested `sandbox-exec` cannot rerun it |
+| R4-13 | UC-001, UC-009; AC-019 | built app, two runtimes | Team builder, reviewer on another runtime, sent from the page, app restarted, reopened | ENV-4 | Pass | `R4-13-two-runtimes-restart.log`, `R4-13-members-chosen.png`, `R4-13-reviewer-settings-after-restart.png`, `R4-13-reviewer-answers-after-restart.png` | "Not all members use these settings"; "/agent_package_reviewer: codex_app_server gpt-6-luna"; after the restart "GPT-6-Luna Codex App Server" | stands |
+| R4-14 | UC-009; design limit 2 | released 1.5.23 and this build on one data folder | old makes runs; new reads them and makes a builder conversation; old; new | ENV-4 | Pass | `R4-14-older-app-and-this-build.log`, `R4-14-1.5.23-lists-and-continues-builder-run.png`, `R4-14-this-build-again.png` | "builder true" again after the return; 1.5.23 lists the builder run under Workspaces | stands: the builder record and run history formats are unchanged by the merge |
+| R4-15 | UC-012, UC-001 | web app on `pnpm dev` | open `/agents`, `/`, `/chat`, `/agent-builder`, `/workspace`; `test:e2e:send-delivery` case SDD-10 | ENV-1 | Pass | `R4-15-round5-merged-dev-server.log` | `moduleErrors` `[]`; "SDD-10 Pass" | F-1 resolved |
+| R4-R1 | AC-007, AC-002, AC-005, AC-014, AC-016 | built app | Reused `IMP-52`, `IMP-55`, `IMP-58`, `IMP-62` | — | Pass | — | — | stands (reused implementation checks) |
+| R5-01 | UC-012 | server on Linux (a Docker node) | `node:22-bookworm` container: frozen install of the server, build, `vitest run tests/e2e/agent-builder tests/unit/agent-builder` | ENV-3 | Pass | `R5-01-linux-server-tests.log` | "Tests  13 passed (13)" on Linux aarch64 | the page itself not run on Linux |
+| R5-02 | UC-002, UC-006; AC-003, AC-004, AC-005; meets autobyteus-1050 | built app, real model, sandboxed instances | own agent dragged in and sent with no words; instances checked with `sandbox_check` while running; answer "Yes, keep the new version." | ENV-2 | Pass | `R5-02-evaluation-sandboxed.log`, `R5-02-answer-on-the-page.png` | `sandboxed=1` for each instance, `0` for the app's server; "identical" at the question; only `agent.md` differs after yes; "Verdict ... Better" | the builder keeps its test folders in `/private/tmp`, not in the instance's `workFolder` (FU-020) |
+| R5-03 | UC-007, AC-007, DEC-065; meets autobyteus-1050 | built app, real model, two conversations | first: compare old and new on three examples, each run in its own instance; second: asks while all 6 exist | ENV-2 | Pass | `R5-03-full-node-two-conversations.log`, `R5-03-second-conversation-after-waiting.png` | "EVALUATION_INSTANCE_LIMIT_REACHED" with "wait"; "I'm waiting to start the second run"; the retry 4 minutes later returns an instance; 16 starts and 16 stops in the first conversation | first try mistimed by me, nothing refused; repeated |
+| R5-04 | phone run list | phone web build in a browser | `test:e2e:mobile-shell --cases=MSP-1047-1..6,MSP-1016-1..14` (incoming with the merge) | ENV-1 | Pass | `R5-04-incoming-phone-cases.log` | 20 "Pass" lines | |
 
 ### Observed on the way (true, but not cases)
 
-- OB-1: a conversation of a single-agent builder shows no rows for runs it delegates
-  (`components/builder/BuilderWorkRows.vue`). No builder that exists can delegate. Read in code, not run.
-- OB-3 (AC-006, builder package, not app code): the builder's answer names the runs and links the report, but links no
-  test output. The outputs are kept as `.tgz` archives, and the app cannot preview an archive. The builder's skill says
-  "Give the user the paths of the outputs". The text of the builder lives in `AutoByteus/autobyteus-agents` (part 2,
-  REQ-019), so no change of this repository fixes it.
-- OB-4: a new node with only a Claude sign-in offers an AutoByteus model that needs a key, on the builder's page as on
-  New chat. The error names the fix (R4-08).
+- OB-1 (round 4): a conversation of a single-agent builder shows no rows for runs it delegates. No builder that exists delegates.
+- OB-4 (round 4): a new node with only a Claude sign-in offers an AutoByteus model that needs a key; the error names the fix.
+- OB-5: since the merge a builder asks "keep?" in its reply, not with a request card: the package's agents do not opt in to `request_user_action` (autobyteus-1047), as intended there.
 
 ## Acceptance-Criteria Proof
 
-"On the development server" means the criterion is met in the built app but the same page cannot be opened on
-`pnpm dev` (F-1).
-
 | Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
 | --- | --- | --- | --- | --- |
-| AC-001 | Yes | R4-07, R4-08; R4-06 (diagnostic) | Proven (built app). Whether a first-time reader "can say at a glance" is a judgement; the page's two columns were read on screenshots | |
+| AC-001 | Yes | R4-07, R4-08, R4-06, R5-02 | Proven. Whether a first-time reader "can say at a glance" is a judgement; the page's two columns were read on screenshots | |
 | AC-002 | Yes | R4-12, R4-R1 | Proven | |
-| AC-003 | Yes | R4-07, R4-09 | Proven | |
-| AC-004 | Yes | R4-09, R4-10 | Proven | |
-| AC-005 | Yes | R4-09, R4-R1 | Proven | |
-| AC-006 | Yes | R4-09 | **Not Proven** for "the user reaches every test run's output": the report and the model are reached, the outputs are not linked (OB-3) | |
-| AC-007 | Yes | R4-R1 (two tests side by side), R4-04 (states and lists) | Proven | |
-| AC-008 | Yes | R4-04, R4-13 | Proven | |
+| AC-003 | Yes | R4-07, R4-09, R5-02 | Proven | |
+| AC-004 | Yes | R4-09, R4-10, R5-02 | Proven | |
+| AC-005 | Yes | R4-09, R4-R1, R5-02 | Proven | |
+| AC-006 | Yes | R4-09, R5-02 | Proven for verdict, model and report. `Accepted Unverified Risk` for reaching each test's output from the answer, old next to new | DEC-066 (SR-089), FU-020, after the beta. Known limit for the release notes: "The answer names the report of a test. The outputs of the single test runs are kept as archives in the conversation's folder, which the app can't open yet." |
+| AC-007 | Yes | R4-R1, R4-04, R5-03 | Proven: two tests side by side (R4-R1); with a full node the second conversation waits, then runs (R5-03) | |
+| AC-008 | Yes | R4-04, R4-13, R4-06 | Proven | |
 | AC-009 | Yes | R4-10 | Proven | |
 | AC-010 | Yes | R4-11 | Proven (the runtime tried: DeepSeek Harness without a key) | |
-| AC-011 | No | R4-07; R4-06 (diagnostic, second builder) | Proven | |
+| AC-011 | No | R4-07, R4-06 | Proven | |
 | AC-014 | Yes | R4-R1 | Proven (reused) | |
-| AC-015 | Yes | R4-07, R4-08, R4-09 | Proven | |
+| AC-015 | Yes | R4-07, R4-08, R4-09, R4-06 | Proven | |
 | AC-016 | No | R4-R1 | Proven (reused) | |
 | AC-018 | Yes | R4-12 | Proven, with the developer tools hidden by a restriction on this Mac (not a clean computer) | |
-| AC-019 | Yes | R4-13; R4-06 (diagnostic) | Proven (built app: two runtimes; the single-agent line is the diagnostic browser probe) | |
-| AC-021 | No | R4-07; R4-06 (diagnostic) | Proven | |
-| AC-022 | No | R4-07; R4-06 (diagnostic) | Proven | |
+| AC-019 | Yes | R4-13, R4-06 | Proven | |
+| AC-021 | No | R4-07, R4-06 | Proven | |
+| AC-022 | No | R4-07, R4-06 | Proven | |
 
-AC-012, AC-013, AC-023 and AC-025 are part 1 (rounds 1 to 3). AC-020 and AC-024 are not in this ticket (DEC-048).
+AC-012, AC-013, AC-023 and AC-025 are part 1 (rounds 1 to 3); R4-04's evaluation instance cases ran them again on the merged
+server. AC-020 and AC-024 are not in this ticket (DEC-048).
 
 ## Validation Confidence Scorecard (Mandatory)
 
 | Confidence Category | Post-Repository Score | Final Score | What Supports It (Case IDs) | Residual Uncertainty | What Could Improve It |
 | --- | --- | --- | --- | --- | --- |
-| Requirement and acceptance-criteria proof | 50% | 85% | R4-07 to R4-14 | AC-006: outputs are not linked; on `pnpm dev` the page does not open | F-1 fixed; a decision on OB-3 |
-| Changed-boundary execution directness | 75% | 95% | R4-04, R4-07 to R4-14 | none material in the built app | — |
-| Cross-boundary integration realism and mock gap | 75% | 95% | real package, real builder, Claude and Codex | one builder package exists | — |
-| Environment, configuration, identity, and fixture fidelity | 75% | 90% | R4-01, R4-12, R4-14 | Windows, Linux, a clean computer and a signed build not run | release pipeline and a clean machine |
-| Failure, edge-case, lifecycle, and recovery evidence | 90% | 95% | R4-04, R4-08, R4-11, R4-13, R4-14 | a full node from the page is checked after the 1050 merge | the meeting-point check |
-| User-surface, browser, and desktop-shell confidence | 50% | 90% | R4-07 to R4-14; R4-06 diagnostic | the browser probes have no valid run on the committed code | rerun after the fix |
-| Durable regression coverage quality and relevance | 75% | 85% | R4-04; R4-06 (8/8 patched, and its control fails) | the page probe cannot pass until F-1 is fixed | rerun after the fix |
+| Requirement and acceptance-criteria proof | 90% | 95% | R4-07 to R4-14, R5-02, R5-03 | AC-006's open part is accepted; AC-001's readability judged on screenshots | a first-time reader |
+| Changed-boundary execution directness | 95% | 95% | R4-04, R4-06, R4-15, R5-02, R5-03 | R4-08 and R4-10 to R4-14 ran before the merge and stand | — |
+| Cross-boundary integration realism and mock gap | 75% | 95% | real package and builder on Claude, sandboxed instances (R5-02, R5-03), Codex (R4-13) | one builder package exists | — |
+| Environment, configuration, identity, and fixture fidelity | 90% | 95% | R4-01, R5-01, R5-02, R4-14 | Windows not run (part 3 adds no platform-dependent code); a clean computer is emulated; the signed build is the release pipeline's | the release pipeline |
+| Failure, edge-case, lifecycle, and recovery evidence | 90% | 95% | R4-04, R4-08, R4-11, R4-13, R4-14, R5-03 | none material | — |
+| User-surface, browser, and desktop-shell confidence | 90% | 95% | R4-05, R4-06, R4-15, R5-02 to R5-04 | the page not run in a Windows or Linux build | the release pipeline |
+| Durable regression coverage quality and relevance | 95% | 95% | R4-04, R4-06 (its control mutation fails it, round 4) | the test code is not yet reviewed | the test-code review |
 
-- Overall post-repository confidence: 70%
-- Overall final confidence: 91%
+- Overall post-repository confidence: 89% (round 5, before the built-app journeys)
+- Overall final confidence: 95%
 - Calculation method: simple average of the seven categories
-- Every critical acceptance criterion directly proven, apart from parts only the user can check or accepted as unverified risk: `No` (AC-006 in part)
-- Any final applicable category below `90%`: `Yes` — requirement proof (F-1, AC-006), durable coverage (F-1)
-- Default final confidence target of `95%` met: `No`
-- Confidence-limiting residual risks: F-1; OB-3; platforms other than this Mac
+- Every critical acceptance criterion directly proven, apart from parts only the user can check or accepted as unverified risk: `Yes` (AC-006's open part is accepted, DEC-066)
+- Any final applicable category below `90%`: `No`
+- Default final confidence target of `95%` met: `Yes`
+- Confidence-limiting residual risks: Windows and a clean computer not run; five outdated live probe steps (FU-018); the builder's skill does not yet use the sandbox's work folder throughout (FU-020)
 
 ## Broader Validation Decision (Mandatory)
 
 - Decision: `Required`, and run.
-- Execution mode: built desktop app with a real model (R4-07 to R4-14), browser on a built server (R4-05, R4-06).
-- Confidence gap it addresses: the page had no browser test, New chat's draft rules were taken apart, and several
-  criteria had no run with a real builder.
-- Browser validation needed, and why: yes; the page, the drag, the lists and the menu are the change.
+- Execution mode: built desktop app with a real model (R5-02, R5-03), Linux container (R5-01), browser probes on the built server.
+- Confidence gap it addresses: the two places where the merged sandbox meets this feature, and the server on Linux.
+- Browser validation needed, and why: yes; the merge changed the message field, the send path and the conversation view.
 
 ## Desktop Application Validation (When Applicable)
 
-- Approach executed: `isolated-app start` on builds from the fresh clone, one data folder per instance, driven over the
-  loopback control port.
-- Web-equivalent behavior: R4-07 to R4-12. Shell-specific or lifecycle behavior: R4-13 (restart), R4-14 (older and
-  newer app on one data folder).
+- Approach executed: `isolated-app start` on the build from the fresh clone, one own data folder, driven over the loopback
+  control port with the implementation's `probes/implementation/page-app.mjs`.
+- Web-equivalent behavior: R5-02, R5-03. Shell-specific or lifecycle behavior: R4-13, R4-14 (stand).
 - Effect on any already-running desktop application: `None`.
-- Behavior not directly proven: Windows and Linux; a computer that never had developer tools (ENV-4 hides them from the
-  app, which is not the same as a clean machine); a signed and notarized build.
+- Behavior not directly proven: Windows; a computer that never had developer tools; a signed and notarized build.
 
 ## Persisted-Data Transition Checks (When Applicable)
 
-- Approved persisted-data decision: no migration; a new file `agent-builder/agent_builder_runs.json`, and existing run
-  data is read as it is.
+- Approved persisted-data decision: no migration; a new file `agent-builder/agent_builder_runs.json`, existing run data read as it is.
 - Representative existing data used: runs written by released 1.5.23 (R4-14).
 - Approved transition followed without an unnecessary migration: `Yes`
-- Cases proving the outcome: R4-14, R4-04 (unreadable record is moved aside).
+- Cases proving the outcome: R4-14, R4-04.
 - Version-specific runtime branch, dual read/write, or compatibility fallback observed: `No`
 - Residual untested persisted-data risk: data of releases older than 1.5.23.
 
@@ -187,63 +147,51 @@ AC-012, AC-013, AC-023 and AC-025 are part 1 (rounds 1 to 3). AC-020 and AC-024 
 
 ## Durable Coverage Changed In The Codebase
 
-- Repository-resident durable coverage added, updated, moved, or removed this round: `Yes`
+- Repository-resident durable coverage added, updated, moved, or removed this ticket round (4 and 5): `Yes`
 
 | Path / Test | Change | Case IDs | For A Removal |
 | --- | --- | --- | --- |
-| `autobyteus-server-ts/tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts` | Added | R4-04 | |
-| `autobyteus-web/tests/e2e/agent-builder/agent-builder-page-probe.mjs` | Added | R4-06 | |
-| `autobyteus-web/package.json` (script `test:e2e:agent-builder`) | Updated | R4-06 | |
-| `TEST-CATALOG.md` (the two e2e folders in group `agent-builder`) | Updated | R4-02 | |
+| `autobyteus-server-ts/tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts` | Added (`5ccd9b7c6b`) | R4-04 | |
+| `autobyteus-web/tests/e2e/agent-builder/agent-builder-page-probe.mjs` | Added (`5ccd9b7c6b`) | R4-06 | |
+| `autobyteus-web/package.json` (script `test:e2e:agent-builder`) | Updated (`5ccd9b7c6b`) | R4-06 | |
+| `TEST-CATALOG.md` (the two e2e folders in group `agent-builder`) | Updated (`5ccd9b7c6b`) | R4-01 | |
 
-- Added, updated or moved paths attached for proportional test-code review: `Not Applicable` (failure-origin review
-  first; they are review material after the fix). The page probe cannot pass on the committed code until F-1 is fixed.
+- Added, updated or moved paths attached for proportional test-code review: `Yes`. No test code changed in round 5.
 
 ## Dependencies Mocked Or Emulated
 
 | Dependency | Method | Why Real Dependency Was Not Used | Confidence Limitation |
 | --- | --- | --- | --- |
-| model in R4-04, R4-06 | scripted AGY agent, LM Studio stand-in | deterministic durable tests | real builders are covered by R4-07 to R4-14 |
-| computer without developer tools | `sandbox-exec` profile | no clean Mac at hand | a clean Mac also lacks what the profile does not name; its `python3` is assumed (DEC-047) |
+| model in R4-04, R4-06, R5-01 | scripted AGY agent, LM Studio and provider stand-ins | deterministic durable tests | real builders are covered by R4-07 to R4-13, R5-02, R5-03 |
+| computer without developer tools (round 4) | `sandbox-exec` profile | no clean Mac at hand | a clean Mac also lacks what the profile does not name |
 
 ## Temporary Methods And Cleanup
 
 | Item | Owned By This Run | Cleanup Action | Result |
 | --- | --- | --- | --- |
-| Test instances of the built app and of 1.5.23 (own data folders and ports) | Yes | `isolated-app stop` | none running |
-| Evaluation instances made by the test builders | Yes | the builders removed them; checked | no folder and no process left |
-| Claude Code chats of the test runs (43 project folders, 47 temporary folders, 266 session entries) | Yes | removed; only folders named after this round's run folders | none left that match |
-| Four Codex chats of the test runs | Yes | `codex delete` by ID | gone |
-| Disposable clone, base clone, scripts and data in `<work>` | Yes | deleted after the evidence was committed | see the revision record |
-| Diagnostic edits in the clone | Yes | reverted; no source file of the branch changed | — |
-| The user's running app and its data; another ticket's test instance | No | not touched | — |
+| Test instance of the built app (own data folder) | Yes | `isolated-app stop` | none running |
+| 20 evaluation instances made by the builders in R5-02 and R5-03 | Yes | each builder stopped its own; folders and processes checked | none left |
+| Claude Code chats of the live probes and of R5-02/R5-03 (and the run folders they named) | Yes | removed by the names of this run's folders and node | none left that match |
+| Linux container and the `node:22-bookworm` image downloaded for it | Yes | removed | — |
+| First image downloads hung in Docker's login helper, which reads the keychain | Yes | stopped; downloaded with an empty Docker configuration | no helper of mine left |
+| Fresh clone, scripts and data in `<work>` | Yes | deleted after the evidence was committed | see the revision record |
+| The user's running app and data; the two Docker containers already running; a login helper waiting since 17:47 | No | not touched | — |
 
 ## Preliminary Classification (On `Fail`)
 
-- What the failing case's test really held, delayed or scripted: R4-15 held nothing and scripted nothing: `pnpm dev`
-  and a browser that opens the routes. The dev server pointed at a backend address with nothing behind it, which does
-  not matter for loading a module.
-- `Local Fix` (implementation): rename the parameter `actions` in `chatDraftModelControls.ts` (and keep the call site
-  in step). Then R4-05, R4-06 and R4-15 run again on the fixed commit.
-- AC-006 (OB-3) is a separate matter for the reviewer to place: it concerns the text of the builder in
-  `autobyteus-agents`, which this round did not change.
+N/A.
 
 ## Latest Authoritative Result
 
-- Result: `Fail`
-- Criteria not proven, parts only the user can check, or accepted as unverified risk: AC-006 in part (OB-3).
-  Not run: Windows and Linux.
-- Evidence decisions requested: none.
-- Preliminary classification and recommended owner: `Local Fix`, implementation engineer (F-1).
-- Next recipient from `get_handoff_rules`: `/code_reviewer` (failure-origin review).
-- Notes: the built app behaves as required in every journey that ran, apart from AC-006's output links; the failure is on
-  the development server.
-- For the merge (Solution Designer, SR-088, `design-spec-part-3.md` "Meeting autobyteus-1050 At The Merge"; for the
-  delivery engineer): autobyteus-1050 (evaluation instances in a light sandbox) is in `origin/personal` (`e787c92280`)
-  and this ticket merges second. Two files conflict and both keep both sides: `evaluation-instance-tool-contract.ts` and
-  `AgentEventMonitor.vue`. Two lines of `release-notes.md` are out of date ("not a locked box", "not tried on Windows").
-  To check after the merge, where the two meet: one real evaluation started from the page, in a sandboxed instance, and
-  two at once with a full node (IMP-43). This round's real evaluations ran on the branch as it is, without 1050.
+- Result: `Pass`
+- Criteria not proven, parts only the user can check, or accepted as unverified risk: AC-006 in part (DEC-066).
+  Not run: Windows; a clean computer; signing and notarizing.
+- Evidence decisions requested: none (DEC-066 was the Solution Designer's, CRR-007).
+- Preliminary classification and recommended owner: N/A.
+- Next recipient from `get_handoff_rules`: `/code_reviewer` (proportional test-code review of the durable tests)
+- Notes: for delivery: two lines of the release notes are out of date since the merge ("not a locked box", "not tried on
+  Windows"; `design-spec-part-3.md`, "Meeting autobyteus-1050 At The Merge"), and AC-006's known limit above belongs in them.
+  autobyteus-1050's sandbox is in no release yet, so this ticket's beta is the first with it (SR-090).
 
 ## Earlier rounds
 

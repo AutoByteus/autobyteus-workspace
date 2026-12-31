@@ -108,3 +108,22 @@
 | 2026-12-31 19:43:33 | R4-05 | Checkpoint | scripted probes done: mention, run-expand, stop-generation, send-delivery 20/20, unlisted Pass; dock Fail as committed (FU-017), 4/4 with stand-ins answered | live probes running |
 | 2026-12-31 19:49:37 | R4-05 | Paused | stopped on the user's word for the rebase: scripted probes done; live draft-rows done (D11 known red), chat-entry stopped after C14, polish and menus not run | processes, chats of the live probes removed |
 | 2026-12-31 19:49:37 | R5-01 | Paused | planned, not started (only the Linux image download had begun and was stopped) |  |
+| 2026-12-31 20:04:19 | (round 5 resumed) | Planned |  | merged code bd54d4d0b7; merge rerun plan and cases R5-02 to R5-04 in the plan |
+| 2026-12-31 20:12:25 | R4-01 | Completed | Pass on merged bd54d4d0b7: fresh install and desktop build, no import warnings, sandbox commands packaged; catalog OK | evidence R4-01-round5-fresh-build.log |
+| 2026-12-31 20:13:20 | R4-04 | Started |  | merged code: tests/e2e/agent-builder and tests/e2e/evaluation-instances, env -i, temporary HOME |
+| 2026-12-31 20:16:14 | R4-04 | Completed | Pass: 11 of 11 on merged code (AB-E2E-001..005, EVI-1..6) | evidence R4-04-round5-server-e2e.log |
+| 2026-12-31 20:16:14 | R4-06 | Started |  | merged code: test:e2e:agent-builder |
+| 2026-12-31 20:17:11 | R4-06 | Completed | Pass: ABP-001 to ABP-008 on merged code | evidence R4-06-round5-merged-page-probe.log |
+| 2026-12-31 20:17:11 | R4-15 | Started |  | merged code: dev server routes and send-delivery SDD-10 (inside the send-delivery run) |
+| 2026-12-31 20:23:41 | R4-05 | Started |  | merged code: mention, stop-generation, send-delivery; then live draft-rows, chat-entry, polish, menus |
+| 2026-12-31 20:34:53 | R4-15 | Completed | Pass on merged code: five routes load without module errors; SDD-10 Pass | evidence R4-15-round5-merged-dev-server.log |
+| 2026-12-31 20:34:53 | R4-05 | Checkpoint | merged code: mention, stop-generation, send-delivery 20/20 Pass | live probes running |
+| 2026-12-31 20:47:21 | R4-05 | Completed | Pass on merged code apart from the known stale steps: scripted all pass; live D11, C06, C09, C16, C22 (FU-018); polish 9/9, menus 6/6 | evidence R4-05-round5-merged-composer-probes.log |
+| 2026-12-31 20:47:21 | R5-04 | Started |  | incoming phone cases MSP-1047-1..6 and MSP-1016-1..14 |
+| 2026-12-31 20:53:37 | R5-04 | Completed | Pass: 20 of 20 incoming phone cases | evidence R5-04-incoming-phone-cases.log |
+| 2026-12-31 20:53:37 | R5-02 | Started |  | built app from bd54d4d0b7, fresh data folder i1, real GitHub builder package, Claude Sonnet: one evaluation from the page, sandboxed instances |
+| 2026-12-31 21:10:05 | R5-02 | Completed | Pass: verdict Better, report, models; instances sandboxed; installed agent unchanged until yes, then only agent.md | evidence R5-02-evaluation-sandboxed.log |
+| 2026-12-31 21:10:20 | R5-03 | Started |  | two builder conversations: the first asks for three examples, old against new, one instance per run; the second asks while it holds them |
+| 2026-12-31 21:28:56 | R5-03 | Completed | Pass: refused with 6 held, said it is waiting, retried after 4 min, got an instance, finished; 16 of 16 stopped | evidence R5-03-full-node-two-conversations.log; first try mistimed by me |
+| 2026-12-31 21:29:27 | R5-01 | Started |  | node:22-bookworm arm64 container: tracked files of bd54d4d0b7, frozen install, server build, agent-builder e2e and unit tests |
+| 2026-12-31 21:35:26 | R5-01 | Completed | Pass: 13 of 13 on Linux arm64 (5 e2e, 8 unit) | evidence R5-01-linux-server-tests.log |

@@ -573,3 +573,42 @@ beta). No check of this round changes it. For delivery: the release notes name i
 **Paused** (the user's word, relayed by the Solution Designer): the branch is to be based on the newest `origin/personal` before
 testing goes on. After the merge, this plan is redone for the merged commit: what to rerun comes from the merge's rerun plan, and
 the checks where 927 meets autobyteus-1050 (SR-088) become part of the round.
+
+## Round 5 resumed: merged code `bd54d4d0b7` (merge `e2ee412ae7`, brought in as `febb2ee0db`; 0 behind `origin/personal` `bca32134ed`)
+
+### Merge rerun plan (the four groups of `reusing-test-results.md`)
+
+Base `92f0f92b86`; the branch changed 163 files, `personal` 116, 11 in both. `personal` brought autobyteus-1047 (opt-in user
+requests in the chat) and autobyteus-1050 (evaluation instances in a light sandbox).
+
+| Group | What reruns | What is reused |
+| --- | --- | --- |
+| 1. Cheap whole-tree checks | `check:test-catalog`, `codegen:check`; fresh-start desktop build from a new clone (the merge changed `package.json` and the server's asset copy step); `pnpm dev` route load (R4-15: F-1 was a module fault only the development server showed, and the merge adds web modules) | SR-090: module cycles, server typecheck, web typecheck |
+| 2. Files resolved by hand (`evaluation-instance-tool-contract.ts`, `AgentEventMonitor.vue`) | — | SR-090: 483 server unit tests; the whole web suite (8142 passed, 10 known reds) |
+| 3. This ticket's tests whose code the base changed | R4-04 (`tests/e2e/agent-builder`), R4-06 (page probe), `tests/e2e/evaluation-instances` (this ticket's part-1 test, also changed by 1050); R4-05 probes that type and send through the composer (the base changed `AgentUserInputTextArea.vue` and `activeContextStore.ts`): mention, send-delivery, stop-generation, and live draft-rows, chat-entry, composer polish, menus | R4-05's run-expand, unlisted-open-run and dock probes: the run tree code did not change |
+| 4. Incoming tests that reach code this ticket changed | `evaluation-instances` e2e (in group 3); the incoming phone cases that show run-list rows (this ticket moved an import in `mobileRunListRows.ts` and added a phone gate) → R5-04 | live suites of `user-action-requests` and real-runtime team tools: they test 1047's tool, which no builder asks for |
+
+Where the two sides meet in behaviour (asked by the Solution Designer, `design-spec-part-3.md` "Meeting autobyteus-1050 At The
+Merge"): R5-02 and R5-03.
+
+**Stands:** R4-07, R4-08, R4-11, R4-13, R4-14, R4-R1 (their paths are reached by the reruns above or unchanged); R4-12 (AC-018):
+the Mac sandbox uses only programs macOS ships (`sandbox-exec`, `dash`, `ps`, `pgrep`, `top`, `mktemp`; read in
+`macos-sandbox.ts` and `macos-commands/`), so it adds no need for developer tools. A nested `sandbox-exec` cannot rerun it.
+
+### Planned cases added or changed
+
+| Case ID | UC / AC | Reality check | Kind | What runs |
+| --- | --- | --- | --- | --- |
+| R5-02 | UC-002, UC-006; AC-003, AC-004, AC-005; 927 meets 1050 | UC-002, as written | Journey, built app, real model | One evaluation started from the Agent Builder page: own agent dragged in and sent; while it runs, the instance processes are asked whether they are sandboxed; report; a follow-up answer to the keep question |
+| R5-03 | UC-007, AC-007, DEC-065; 927 meets 1050 | Passed | Journey, built app, real model | Two builder conversations; the first is asked for a test on three example tasks (6 instances); the second asks for a test while it runs; the refusal, and that the second waits, tells the user and then runs |
+| R5-01 | UC-012 | Passed | Existing Test on Linux | as planned before the merge, on the merged code |
+| R5-04 | phone run list | No user sequence | Existing Test | `test:e2e:mobile-shell --cases=<the incoming request and archive cases>` |
+
+Reality check of R5-03: a user starts an evaluation of one agent, which takes about twenty minutes, and meanwhile opens a second
+conversation to have another agent tested; asking for three example tasks, old against new, is an ordinary request. IMP-43 saw
+one conversation take all 6. 0 coincidences; nothing held or scripted, only the two requests. Passed.
+
+**Changed while running (round 5):** the first try of R5-03 sent the second request after the first conversation had released its
+6 instances (I was in a fixed pause while the node filled), so nothing was refused. Repeated: the second conversation's request
+is sent by a script the moment 6 instance folders exist, after the first conversation was asked to compare again. Same requests
+a user would type; only their timing is automated.

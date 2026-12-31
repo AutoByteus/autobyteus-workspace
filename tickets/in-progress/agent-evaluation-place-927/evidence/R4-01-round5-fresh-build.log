@@ -1,0 +1,22 @@
+# R4-01 round 5: fresh-start desktop build of the merged code. Commit bd54d4d0b7, new clone outside autobyteus_org, 2026-12-31.
+# env -i. pnpm install --frozen-lockfile; AUTOBYTEUS_BUILD_FLAVOR=personal pnpm -C autobyteus-web build:electron:mac --arm64 (release-desktop.yml).
+# Not run: signing and notarizing (release secrets). pnpm check:test-catalog on the same clone.
+== 20:06:26 pnpm install --frozen-lockfile
+== 20:06:34 build:electron:mac --arm64
+== 20:12:06 verify Prisma and packaged terminal runtime
+== 20:12:11 done: autobyteus-web/electron-dist/mac-arm64/AutoByteus.app
+tracked files changed by the build:
+?? autobyteus-application-backend-sdk/dist/
+?? autobyteus-application-sdk-contracts/dist/
+warnings 'is not exported by' in the build log: 0
+[terminal-runtime] ok target helper: <fresh-clone>/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: <fresh-clone>/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok target helper: <fresh-clone>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok selected helper: <fresh-clone>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-p
+[terminal-runtime] ok: node-pty spawn probe
+packaged sandbox commands:
+  -rwxr-xr-x@ mktemp
+  -rwxr-xr-x@ pgrep
+  -rwxr-xr-x@ ps
+  -rwxr-xr-x@ top
+check:test-catalog: 3826 test files in 83 groups, 775 folder lines; OK

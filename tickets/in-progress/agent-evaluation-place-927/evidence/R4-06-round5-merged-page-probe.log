@@ -1,0 +1,11 @@
+# R4-06 round 5 (merged bd54d4d0b7): page probe. pnpm -C autobyteus-web test:e2e:agent-builder --output-dir=<fresh> (env -i, temporary HOME).
+# Look for: ABP-001 to ABP-008 Pass.
+Pass ABP-001 no builder: the sentence, its two links, nothing installed
+Pass ABP-002 the package imported in Settings: the page is ready without a reload
+Pass ABP-003 sample sentences write into the field and never send
+Pass ABP-004 an agent in the field, sent without typing, is listed below the menu item only
+Pass ABP-005 two runtimes for the builder's members, and the conversation reopened after a reload
+Pass ABP-006 a second builder: a choice, ours chosen at first, the message goes to the chosen one
+Pass ABP-007 a normal chat with the builder stays under Workspaces, the builder conversations of its folder do not
+Pass ABP-008 a working conversation is deleted from its row
+Pass: <work>/probes/merged/agent-builder/result.json

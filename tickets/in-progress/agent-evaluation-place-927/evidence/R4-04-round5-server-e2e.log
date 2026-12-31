@@ -1,0 +1,17 @@
+# R4-04 round 5 (merged bd54d4d0b7): server E2E of the builder record and of the evaluation instances, on the built server.
+# cd autobyteus-server-ts; env -i with a temporary HOME; pnpm exec vitest run tests/e2e/agent-builder tests/e2e/evaluation-instances --no-watch --reporter=verbose
+# Look for: 'Tests  11 passed (11)', EVI-6 (the Mac sandbox) not skipped.
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-1 gives the instance every key in use, runs a tested agent with it, and removes it at the stop 4213ms
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-2 removes the instance of a conversation that was stopped 115925ms
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-3 leaves no instance running after the node is killed, deletes its folder at the next start and goes on 7305ms
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-4 hands the instance the keys of the node that shares them, and names them when that node is off 10540ms
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-5 refuses an instance on a node that takes its models from another node's relay, naming that reason 1938ms
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts > evaluation instances of a built server > EVI-6 keeps a tested agent to its own programs and folders, also in an instance it starts there 11313ms
+ ✓ tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts > runs started in the Agent Builder, on a built node (autobyteus-927) > AB-E2E-001: the server records the runs started in the Agent Builder and marks them in both history reads 1505ms
+ ✓ tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts > runs started in the Agent Builder, on a built node (autobyteus-927) > AB-E2E-002: the limit of newest runs counts ordinary runs only, so no run of the Agent Builder drops out 2026ms
+ ✓ tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts > runs started in the Agent Builder, on a built node (autobyteus-927) > AB-E2E-003: "Archive all" of a folder's agent archives its ordinary runs and leaves the Agent Builder's 369ms
+ ✓ tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts > runs started in the Agent Builder, on a built node (autobyteus-927) > AB-E2E-004: after a restart the marks are there and a conversation goes on; a deleted one leaves both reads 2050ms
+ ✓ tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts > runs started in the Agent Builder, on a built node (autobyteus-927) > AB-E2E-005: a record that can't be read is moved aside; its conversations are ordinary runs and new ones are record
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+   Duration  165.10s (transform 206ms, setup 218ms, import 100ms, tests 163.73s, environment 0ms)

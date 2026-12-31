@@ -1,0 +1,103 @@
+# R4-05 round 5 (merged bd54d4d0b7): composer probes that type and send. env -i, temporary HOME, headless Google Chrome.
+-- composer-mention-discoverability
+B01 Pass: capability gating and native exact copy across supported scope shapes
+B02 Pass: chosen-only selection, caret, native deletion/undo/whole-token/name-edit and paste
+B03 Pass: keyboard dismissal/no-match, slash skills and completed upload held rejection/acceptance
+B04 Pass: layout at 1512/1024/300 panel, scroll/resize, locale, forced colors and context isolation
+-- stop-generation
+[stop-generation] SGD-01 Pass
+[stop-generation] SGD-03 Pass
+[stop-generation] SGD-05 Pass
+[stop-generation] SGD-07 Pass
+[stop-generation] SGD-02 Pass
+[stop-generation] SGD-04 Pass
+[stop-generation] SGD-06 Pass
+[stop-generation] SGD-08 Pass
+[stop-generation] SGD-09 Pass
+[stop-generation] result Pass; evidence <work>/probes/merged/stop-generation
+-- send-delivery
+[send-delivery] SDD-01 Pass
+[send-delivery] SDD-03 Pass
+[send-delivery] SDD-04 Pass
+[send-delivery] SDD-05 Pass
+[send-delivery] SDD-06 Pass
+[send-delivery] SDD-13 Pass
+[send-delivery] SDD-07 Pass
+[send-delivery] SDD-10 Pass
+[send-delivery] SDD-11 Pass
+[send-delivery] SDD-18 Pass
+[send-delivery] SDD-20 Pass
+[send-delivery] SDD-02 Pass
+[send-delivery] SDD-08 Pass
+[send-delivery] SDD-12 Pass
+[send-delivery] SDD-09 Pass
+[send-delivery] SDD-14 Pass
+[send-delivery] SDD-15 Pass
+[send-delivery] SDD-16 Pass
+[send-delivery] SDD-17 Pass
+[send-delivery] SDD-19 Pass
+[send-delivery] result Pass; evidence <work>/probes/merged/send-delivery
+-- live probes on the merged code (claude_agent_sdk haiku, this Mac's sign-in). Look for: the only failures are D11, C06, C09, C16, C22,
+-- each at the step FU-018 names; D02/D03 (a model and a thinking level clicked in New chat) Pass; menus 6/6 (U03 failed before the merge).
+-- draft-rows
+D00 Pass Seed: a real New chat send leaves no row (REQ-006) and records the run to visit
+D01 Pass AC-001 alternates + VIS-001: attachment, lone /command, skill chip and settings alone make no row; a textless New chat is not kept
+D02 Pass SCN-001 Team (AC-001/002, VIS-002/004): row at the first character; leave to a run; the row restores target, image, text, workspace, model, thinking, Ask first a
+D03 Pass SCN-001 Agent (AC-002): skill chip, @ mention, image, model and thinking restored after another page; editing does not reorder
+D04 Pass SCN-002 (AC-003/004): Chat, pencil, catalog Run, Team Run, run header + and tree + start fresh and keep both drafts
+D05 Pass SCN-005 (AC-007, VIS-005) + retarget keeps the same draft: Empty draft until left, via a row, Chat or another page
+D06 Pass AC-005 alternate + RU-4: a Team launch failure and an agent failure before registration keep the user on New chat with the draft and row
+D07 Pass SCN-003 (AC-005, RU-2): real Team and Agent sends from re-entered drafts; only the sent row goes; attachments, skill and mention reach the runs
+D08 Pass REQ-006 mapping: an agent first send that fails after registration shows its error in the temp run and the row goes; other rows stay
+D09 Pass RU-1: opening another draft while a send is in flight keeps it open; the launch still lands in its run and removes only the sent row
+D10 Pass SCN-004 (AC-006): × without confirmation; focus to the next row, else previous, else Chat; discarding the open draft shows a blank New chat
+D11 Fail AC-008/009 (VIS-003/006/007): seven long drafts, one line each, geometry and colours, scroll and resize, keyboard order, focus ring, motion and reduced motion, c
+D12 Pass VIS-008 / TR-010: narrow drawer (390×844, touch): same rows, × always visible, tapping a row opens the draft and closes the drawer
+D13 Pass AC-010 / REQ-011: reload → no rows, a blank New chat, no draft text in browser storage
+D14 Pass Localization zh-CN: 草稿 list, 草稿: row name, 丢弃草稿 ×, 空草稿
+-- chat-entry
+C01 Pass Fresh data root seeds Daily Assistant (ALL_INSTALLED); pre-existing config reads as CONFIGURED
+C02 Pass Landing: / → /chat, Chat first with pencil, New chat defaults
+C03 Pass Menus: model search/runtime rows, thinking, / skills (bundled in, disabled out), @ targets, folder validation
+C04 Pass Send with two skill tags: D-13 permanent URL, server content, ALL_INSTALLED exposure, reply, reload chips, last-used model
+C05 Pass Live run view (D-17): product header and box; ⚙ run settings locked while live (REQ-011 R3, VIS-026)
+C06 Fail Terminate → Offline → ⚙ save → reload → ⚙ save → resume uses the saved model (D-08 via run settings) — locator.waitFor: Timeout 60000ms exceeded.
+C07 Pass Failed first send → /chat?id=temp-* with the error → resend → permanent URL, reply streams (D-04/D-13); folder + Ask first applied
+C08 Pass Catalog Run → New chat for the agent → first send → permanent URL and streamed reply
+C09 Fail switcher-chosen agent scopes /, switcher back to Daily Assistant, tree + preset — locator.waitFor: Timeout 30000ms exceeded.
+C10 Pass Team quick path with an attachment: uniform member config, coordinator reads the file, Team view with the unchanged box
+C11 Pass RSK-005 redirects, missing and unregistered ids, tool strip collapsed
+C12 Pass Narrow 390×844: no horizontal overflow; model menu is a bottom sheet with drill-in
+C14 Pass D-15 Rule 1 (V-D): a user-owned workspace skill wins for the Daily Assistant; a configured agent still fails fast
+C15 Pass D-19: configured agent with an on-disk duplicate uses the catalog copy — same link and marker as the Daily Assistant, no Rule 2/3 dispositions, private copy un
+C16 Fail D-16 / AC-018: Chat model labels follow the launch-form policy (rows, trigger, search, fixed list, launch-form parity, 390×844) — locator.waitFor: Timeout 600
+C17 Pass D-17 frame: chat run view geometry equals the Team view; strip Files/Terminal open exact tabs in Chat and Team; defaults; reopen keeps its tab; collapsed state i
+C18 Pass AR-003 (run-settings-ui-unification): catalog Run starts in New chat (the draft ⚙ is removed) and its first send uses the chosen model; a failed first send lan
+C19 Pass CR-005: ⚙ stays with its run — New chat (success, failed first send) and Team quick path land on their conversation; header ＋ opens a preset New chat
+C20 Pass V-F under D-19 (UF-04): a configured agent naming a skill bundled in another agent resolves the catalog copy and starts next to a live Daily Assistant chat; one 
+C21 Pass AC-021: out-of-band duplicate → amber Skills banner "Some skills share a name…"; Show details lists the used and ignored paths
+C22 Fail AC-020 UI: add folder / Create skill / package import / package reload with a duplicate → "Duplicate skill names" pop-up with both paths, nothing changes; tier
+C23 Pass DEC-017a: Agent Org agents use their own skills — org skills on the Skills page and in /, org agent and org team-local agent reply with their skill markers, li
+C13 Pass Daily Assistant platform-owned restart lifecycle: edited prompt overwritten; deleted config restored
+-- polish
+T01 Pass AutoByteus-runtime Claude row with a thinking switch: merged menu at desktop width; untouched = On at the default effort (autobyteus-9 AC-003), then Off, High, O
+T02 Pass Launch a chat at High: the created run records thinking_enabled:true + reasoning_effort:high (AC-001)
+T03 Pass Launch Off → recorded Off → ⚙ run settings: choosing an effort turns Thinking on → save keeps effort (AC-010)
+T04 Pass A model without an on/off switch keeps the per-parameter thinking menu (AC-006)
+T08 Pass Claude Agent SDK runtime: the effort-only thinking menu on the real Claude CLI catalog: no Off/On choice, nothing written until a level is chosen (autobyteus-9 A
+T09 Pass Every AutoByteus-runtime Claude row on the real catalog: switch rows (Opus 5, Sonnet 5, Sonnet 5.5, Haiku 5.5) default to On with an Off choice; always-on rows (
+T05 Pass Workspace search at desktop width with 14 workspaces: focus, filter, path, empty state, keys, IME guard, Escape, reset (AC-007, AC-008)
+T06 Pass Layout at 1440×1000 and 1280×700: pt-[14vh] pb-10; no overlap/clipping; menus inside viewport (AC-009)
+T07 Pass Narrow bottom sheet (413×738): merged thinking list and workspace search still work
+-- menus
+U01 Pass Layout at four wide viewports: pt-[14vh] pb-10, centered, 10vh−40px lower, hint under the composer (AC-003)
+U02 Pass @ and / open above the composer card at four wide viewports; scroll, keyboard, choose, Escape, outside click (AC-001, AC-004, AC-005)
+U03 Pass Workspace, Model (flyout, search) and Thinking open above their trigger at four wide viewports (AC-002, AC-004)
+U04 Pass Very short window, page scrolled: menus still open above and stay on screen; a Thinking menu taller than its limit scrolls (REQ-003)
+U05 Pass Narrow 390x844: @, /, Workspace, Model and Thinking are the unchanged bottom sheet (AC-005)
+U06 Pass Running conversation at 1512x952: / opens the skill menu above the run composer, placement policy unchanged (AC-005)
+-- failing steps (chat-entry)
+C06 | locator.waitFor: Timeout 60000ms exceeded. Call log: - waiting for locator('[data-test="chat-model-menu"] button[role="menuitemradio"][data-test^="chat-model-option-"]').first() to be visible 
+C09 | locator.waitFor: Timeout 30000ms exceeded. Call log: - waiting for locator('[data-test="chat-new"]') to be visible 
+C16 | locator.waitFor: Timeout 60000ms exceeded. Call log: - waiting for locator('[data-test="chat-model-menu"] button[role="menuitemradio"][data-test^="chat-model-option-"]').first() to be visible 
+C22 | locator.fill: Timeout 30000ms exceeded. Call log: - waiting for locator('input[placeholder="/absolute/path/to/skills/folder"]') 

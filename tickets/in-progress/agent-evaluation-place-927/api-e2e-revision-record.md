@@ -1,7 +1,7 @@
 # API/E2E Revision Record
 
 autobyteus-927. API-REV-001 to 003: part 1, the tools `start_evaluation_instance` and `stop_evaluation_instance`.
-API-REV-004: part 3, the page Agent Builder.
+API-REV-004 and 005: part 3, the page Agent Builder.
 
 ## Revision Index
 
@@ -11,6 +11,7 @@ API-REV-004: part 3, the page Agent Builder.
 | API-REV-002 | Code review / `code-review-report.md` / round 3 | SR-054, ARCH-REV-006, IR-002, IR-003, CRR-002, CRR-003 | Fail / 91% | Pass / 96% |
 | API-REV-003 | Solution Designer / `handoff-windows-pc-check.md` / round 3 | SR-060 to SR-063 (DEC-038, DEC-044, DEC-045; DEC-046 withdrawn) | Pass / 96% | Pass / 96% |
 | API-REV-004 | Code review / `code-review-report.md` (CRR-006) / round 4 | SR-087, SR-088, ARCH-REV-008, IR-004, IR-005, CRR-006 | N/A for part 3 | Fail / 91% |
+| API-REV-005 | Code review / `code-review-report.md` (CRR-008), then Solution Designer (merge, SR-090) / round 5 | SR-089, SR-090, IR-006, CRR-007, CRR-008 | Fail / 91% | Pass / 95% |
 
 ## Revision Entries
 
@@ -132,3 +133,35 @@ None.
 - Cleanup: instances stopped, the test chats in the Claude and Codex folders removed, the disposable folder deleted
   after the commit.
 
+### API-REV-005 — the fix of F-1, on the code merged with the newest personal
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md`, source review passes again (CRR-008),
+  round 5; paused for a rebase at the user's word, resumed by the Solution Designer on the merged code.
+- Triggering finding or case IDs: F-1 (CR-006); R4-15, R4-06, R4-05; the two meeting points with autobyteus-1050.
+- Related upstream revision IDs: DEC-066, SR-089, SR-090, IR-006, CRR-007, CRR-008.
+- Why this was recorded: completed result of round 5.
+- Coverage decisions or durable test paths changed: none; no test code changed since `5ccd9b7c6b`.
+- Cases added, changed, removed, or rechecked: rechecked R4-01, R4-04, R4-05, R4-06, R4-15; added R5-01 (Linux), R5-02 (one
+  evaluation from the page, sandboxed), R5-03 (full node, two conversations), R5-04 (incoming phone cases).
+- Commands, environment, fixture, or broader-validation delta: all on `bd54d4d0b7` (0 behind `origin/personal`): fresh
+  desktop build, built app with real builders, a Linux container.
+
+#### Prior Failure Resolution
+
+| Failure | Resolution | Evidence |
+| --- | --- | --- |
+| F-1: the app did not start on the development server (R4-15, R4-06) | Resolved by `27b9c9fb92`: five routes load, send-delivery SDD-10 passes, the page probe passes 8/8 without a patch | `R4-15-round5-merged-dev-server.log`, `R4-06-round5-merged-page-probe.log` |
+| AC-006 not proven in part (OB-3) | `Requirement Gap` (CRR-007); decided by the user: accepted as open for this beta (DEC-066, FU-020) | `requirements-doc.md`, DEC-066 |
+
+- Canonical artifacts and sections updated: investigation (sections "Round 5" and "Round 5 resumed"), execution coverage
+  report, test progress log, `follow-ups.md` (FU-018: U03 passes on the merged code).
+- Prior result and confidence: `Fail`, 91%.
+- Current result and confidence: `Pass`, 95%.
+- New or remaining failure IDs: none. Five outdated live probe steps remain (FU-018), and the stale dock probe (FU-017).
+- Recommended owner: none; test-code review next.
+- Remaining risks, blocked evidence, or untested scope: Windows; a computer that never had developer tools; a signed and
+  notarized build.
+- My own mistakes this round, with no effect on the result: the first try of R5-03 was mistimed and repeated; two image
+  downloads hung in Docker's login helper before I used an empty Docker configuration.
+- Cleanup: instance stopped, evaluation instances gone, the runs' Claude chats removed, Linux container and image removed,
+  the disposable folder deleted after the commit.
