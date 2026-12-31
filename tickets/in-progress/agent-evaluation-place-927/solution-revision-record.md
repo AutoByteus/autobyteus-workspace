@@ -663,3 +663,10 @@
 - Trigger: CRR-007 on R4-09, `Requirement Gap` on AC-006. The builder's skill, not the page, keeps outputs as archives and did not link them.
 - The user decided (DEC-066): no change of the skill here; a follow-up (FU-020) for the Agent Package Creator Team after the beta. AC-006 is accepted as met in part for this beta. Its text, the design and the classification are unchanged.
 - The release notes should say it as a known limit.
+
+### SR-090: the latest `personal` is in the ticket's branch
+
+- Trigger: the user, 2026-12-31. `origin/personal` (`bca32134ed`, after v1.5.23) merged as `febb2ee0db`; the branch is 0 commits behind. Evidence only: requirements, design, approval and classification unchanged.
+- The two files expected in the design (Meeting autobyteus-1050 At The Merge) were the only conflicts; both sides kept.
+- Checked on the merged code: no new module circles; server typecheck; 483 server unit tests (evaluation instances, their tools, agent builder, run history); web typecheck; the whole web suite, 8142 passed and 10 failed. None of the 10 comes from this ticket: 4 are FU-012 and FU-014, 6 are red on `personal` alone (FU-021).
+- The sandbox of autobyteus-1050 is in no release yet (v1.5.23 does not have it), so this ticket's beta is the first with it.
