@@ -20,13 +20,25 @@ What the earlier trial with "allow default" missed: `pgrep` asks the system serv
 
 Open points for the design:
 
-1. `ps` and `pgrep` fail also for the agent's own programs. A tested agent sees an error, not a short list.
+1. `ps` and `pgrep` fail also for the agent's own programs. A tested agent sees an error, not a short list. **A way was found, see "Second trial".**
 2. The other instance's address on `127.0.0.1` is still reachable. A rule per port worked (other blocked, own open).
-3. A program can still read the bare list of process numbers, without a name or command line (checked with `sysctl` and `proc_pidpath`).
+3. **Corrected:** with `profile.sb` a program that asks the system directly (`sysctl kern.proc.all`) still gets the numbers and short names of all programs, without command lines. Denying `kern.proc.` closes it, see "Second trial".
 4. No sandbox inside the sandbox: `sandbox-exec` within it is refused. The Codex runs worked with the instance's settings. "Codex full access" off, Claude Code's own command sandbox and Grok's profiles would probably fail; not tried.
 5. Claude Code keeps chats of all instances in `~/.claude/projects` and `/private/tmp/claude-<user>`. They were not blocked here; the profile can name them, as folder names hold the workspace path.
 6. Apple calls `sandbox-exec` deprecated, but it is still there, and Codex uses it on macOS.
 7. The profile lists what is forbidden. It stops instances disturbing each other; it is not a wall against a hostile agent.
+
+## Second trial: `ps` shows the own programs only (macOS)
+
+The user's aim: an agent feels alone on its own, signed-in computer, and no usual command breaks. Tried in a shell, with `profile-own-programs.sb` and `own-programs.py`:
+
+- The profile also denies `sysctl` `kern.proc.`, so no program names can be read. It lets the real `/bin/ps` and `/usr/bin/pgrep` run without the sandbox.
+- Small programs named `ps` and `pgrep`, first in the `PATH`, ask the real ones and give back only programs of the own sandbox.
+- Result: `ps`, `ps aux`, `ps -ef`, `ps -axo pid,command` and `pgrep -fl` show the own programs and nothing of a server outside. An outside program can't be stopped. `git`, `node` and Claude's sign-in work.
+
+It is a prototype. Open: `/bin/ps` by its full path shows everything; not every option of `ps` is covered; `top` is still refused; not tried with real agents, whose shells may set their own `PATH`. A copy of `/bin/ps` without its special rights is killed by macOS.
+
+The file system: on macOS a forbidden folder answers "Operation not permitted"; it is not invisible. On Linux `bwrap` gives an own process list and an own view of the files, and the usual `ps` works unchanged.
 
 ## The same on Linux: the parts work
 
