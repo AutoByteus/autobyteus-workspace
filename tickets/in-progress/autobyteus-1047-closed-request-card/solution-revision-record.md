@@ -161,3 +161,9 @@
 - Trigger: the user, after reading the whole tool: "Before you ask, try hard to find and reason the answer yourself."
 - Changed: that line in the description in `tool-text.md`; REQ-013
 - Status: requirements `Draft`; route unchanged (Product Team)
+
+## SR-025 (2026-12-31): what a recommendation is based on
+
+- Trigger: the user: "when you're giving recommendations follow common sense reasoning or industry practices"
+- Changed: the words of `recommended` in `tool-text.md`; REQ-014
+- Status: requirements `Draft`; route unchanged (Product Team)
