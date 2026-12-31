@@ -534,9 +534,11 @@ or use `--no-cache` to force acquisition.
 "Latest" means the version resolved when the image is built. A running node
 keeps its agent runtimes up to date itself (see
 [Agent Runtimes On A Node](#agent-runtimes-on-a-node)); a newer image brings
-newer copies too. The image with Grok 2.x is **system level 4**. To use
-a server package that requires level 4 on an older node, recreate the
-container with this image. Keep the root-home, server data and Chromium volumes. User shell PATH customizations can still deliberately select a
+newer copies too. The image with Grok 2.x provides **system level 4**.
+The server needs only level 3: updating it in place leaves the image and
+the Grok channel alone. To get Grok 2.x, use **Switch** or recreate the
+container with the new image, keeping the root-home, server data and
+Chromium volumes. User shell PATH customizations can still deliberately select a
 different executable; check `command -v agy`, `command -v grok`, `agy --version`
 and `grok --version` when troubleshooting. Do not delete auth volumes to refresh
 the commands.
@@ -664,15 +666,33 @@ The **system level** is a whole number naming what an image provides beyond
 Node and the architecture: the base image and the runtime stage of
 `Dockerfile.monorepo` up to the line
 `# ---- end of the system part (system-level.json) ----` (system tools and agent
-CLIs). `system-level.json` records the level, the base image digests and the
-SHA-256 of these inputs. Any change to them needs a new level:
+CLIs). `system-level.json` answers two different questions:
+
+- **What does the image provide?** `level` (now 4) goes into
+  `/opt/autobyteus/system-level`. Whenever those inputs change, raise
+  `level` and update `systemInputsSha256`. The check below prints both.
+- **What does the server need?** `serverPackage.needsLevel` (now 3) goes
+  into the package and its signed description as `systemLevel`. A starter
+  refuses a package that needs more than the image provides. Raise the
+  minimum only if the server actually depends on a newer system part,
+  including tools it calls after startup. Set `serverPackage.checkedOn`
+  to the first stable image of the needed level, pinned by digest.
+  Windows keeps the Linux from first setup. The check blocks a minimum
+  above 3 until the app can replace that Linux.
+
+Run the release's pre-build check from the repository root, then test the
+package folder built above on the minimum image with Docker:
 
 ```bash
 node scripts/server-package/check-system-level.mjs
+node scripts/server-package/check-package-on-needed-level.mjs --package-dir <new folder>
 ```
 
-fails and prints the new level and hash to put into `system-level.json`. The
-release workflow runs the same check before it builds.
+The second check mounts only the package, read-only. It verifies the image's
+actual level, checks the package version and server PID reported by the
+starter, and requires two
+successful health requests ten seconds apart from the same server process.
+It publishes no ports and removes its test container and anonymous volumes.
 
 ## CLI Packaging Regression Checks
 
@@ -721,7 +741,7 @@ What it does:
 - Runs the licensing release gate `python3 scripts/check_licensing.py` right after checking out the release ref. The release fails before any build if it fails.
 - Checks the system level (`scripts/server-package/check-system-level.mjs`) and takes the base image digest of the run's variant from `system-level.json`. A release ref without `system-level.json` (from before server packages) is refused: re-publish it with that ref's own workflow (`gh workflow run release-server-docker.yml --ref <tag> -f release_tag=<tag>`, plus `-f publish_zh=true` for the `zh` variant; without it, that run publishes the default variant again).
 - Builds `autobyteus-server-ts/docker/Dockerfile.monorepo` from the repository root, each architecture natively on its own runner at the same time (`linux/amd64` on `ubuntu-latest`, `linux/arm64` on `ubuntu-24.04-arm`), with no layer cache (a release never reused one). Each architecture's image is pushed untagged, by digest. When both have built, "Publish Server Image" checks that the multi-arch index of those two digests lists exactly `linux/amd64` and `linux/arm64`, pushes the tags, and checks the pushed version tag's index again. When one architecture fails, nothing is tagged; `gh run rerun <run-id> --failed` rebuilds only that architecture and completes the publish (RELEASE.md, Recovery). The runtime image contains `/app/LICENSE`, `/app/LICENSING.md` and `/app/NOTICE` and carries the label `org.opencontainers.image.licenses="AGPL-3.0-only"`. The same files and label are declared in the separate `autobyteus-message-gateway/docker/Dockerfile`.
-- For the default variant, publishes the image's built-in server package for each architecture on the GitHub release of the tag. Per architecture (`x64`, `arm64`) it takes `/opt/autobyteus/server-package` out of the pushed image whose digest the version tag's index lists for that architecture, refuses a package whose `arch` differs, and uploads three files:
+- For the default variant, the package job also runs natively (`x64` on `ubuntu-latest`, `arm64` on `ubuntu-24.04-arm`). Each runner extracts `/opt/autobyteus/server-package` from its image by the checked digest, runs that folder on the minimum image (1.5.16 for level 3) and checks the package's `arch` before signing, including in build-only runs. On a release it uploads three files per architecture to the GitHub release:
   - `autobyteus-server-<version>-linux-<arch>.tar.gz`: the package folder;
   - `autobyteus-server-<version>-linux-<arch>.json`: the package description (`server-package.json` plus the archive's name, SHA-256, size and unpacked size);
   - `autobyteus-server-<version>-linux-<arch>.json.sig`: the base64 Ed25519 signature of the description, made with the `SERVER_PACKAGE_SIGNING_KEY` secret and checked against `server-package-signing-key.pem` before upload.
@@ -742,7 +762,7 @@ What it does:
     run is re-run.
   - The `zh` variant has no `beta` tag.
 - Manual `workflow_dispatch` runs can publish only the `zh` runtime variant by enabling `publish_zh`.
-- A manual build-only run (`build_only=true`) proves a change to this workflow or to `autobyteus-server-ts/docker/**` before the merge, publishing nothing: `gh workflow run release-server-docker.yml --ref <branch> -f build_only=true`. It builds and pushes both architectures untagged, checks the multi-arch index without pushing a tag, and takes out, describes and signs both server packages under the package's own version, without uploading them. It refuses `release_tag` and runs in its own concurrency group, so it never waits for or blocks a release. Its job and step timings: `gh run view <run-id> --json jobs`.
+- A manual build-only run (`build_only=true`) proves a change to this workflow or to `autobyteus-server-ts/docker/**` before the merge, publishing nothing: `gh workflow run release-server-docker.yml --ref <branch> -f build_only=true`. It builds and pushes both architectures untagged, checks the multi-arch index without pushing a tag, then extracts, tests, describes and signs both server packages under the package's own version, without uploading them. It refuses `release_tag` and runs in its own concurrency group, so it never waits for or blocks a release. Its job and step timings: `gh run view <run-id> --json jobs`.
 - Stable manual `zh` publishes use:
   - `<image>:<version>-zh`
   - `<image>:latest-zh`

@@ -70,7 +70,7 @@ describe("an application's run whose saved Claude session is lost", () => {
       agentProviderFactoryBuilder: { createForExecution: vi.fn(() => providerFactoriesWith(UNUSED_GENERAL_CLAUDE)) },
       agentToolMcpSessionAuthorities: authorities,
       integrationRunAccess: null, providerRelayAccess: null, runPasses: null,
-      remoteChannel: () => null, receivedFiles: NO_FILES_RECEIVED as never, peerDiscovery: OFF_DISCOVERY,
+      remoteChannel: () => null, receivedFiles: NO_FILES_RECEIVED as never, runsPutAway: async () => {}, peerDiscovery: OFF_DISCOVERY,
       modelSelectionValidator: { validate: vi.fn(), validateMany: vi.fn(), listOptions: vi.fn(), listOptionsMany: vi.fn(), storedModelOffer: OFFERED_STORED_MODEL_OFFER } as never,
       taskRecords: openTaskRecords(), delegationIndex: noDelegations(), viewStreams: testViewStreams(),
       episodicCatalog: { runDeleted: vi.fn() }, definitionChanges: { subscribe: vi.fn(() => () => undefined) },

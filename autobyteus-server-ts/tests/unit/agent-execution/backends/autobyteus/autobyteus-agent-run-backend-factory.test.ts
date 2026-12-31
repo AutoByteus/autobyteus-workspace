@@ -1,3 +1,4 @@
+import { registerUserActionTools } from "../../../../../src/agent-tools/user-action/request-user-action-tool.js";
 import { SendMessageToDispatcher } from "../../../../../src/agent-communication/services/send-message-to-dispatcher.js";
 import { NO_APPLICATION_RUNS_RUNNING } from "../../../../helpers/run-routing-fakes.js";
 import { GlobalAgentRunMessageRouter } from "../../../../../src/agent-communication/services/global-agent-run-message-router.js";
@@ -117,6 +118,7 @@ describe("AutoByteusAgentRunBackendFactory", () => {
     defaultToolRegistry.clear();
     registerTools();
     registerAgentCommunicationTools();
+    registerUserActionTools();
     defaultToolRegistry.registerTool(createToolDefinition(AssignTaskTool, ToolCategory.TASK_MANAGEMENT));
   });
 
@@ -362,6 +364,7 @@ describe("AutoByteusAgentRunBackendFactory", () => {
       }),
       "run-professor", () => undefined
     );
+    expect(built.agentConfig.listedToolNames).toContain("request_user_action");
 
     expect(built.agentConfig).toBeInstanceOf(AgentConfig);
     expect(built.agentConfig.tools.map((tool: BaseTool) => tool.definition?.name)).toEqual([
@@ -372,6 +375,7 @@ describe("AutoByteusAgentRunBackendFactory", () => {
       "send_message_to",
       "get_handoff_rules",
       "delegate_task",
+      "request_user_action",
     ]);
     expect(built.agentConfig.systemPrompt).toContain("## Agent Identity");
     // autobyteus-649 AC-001: no Long-Running Commands section; File And Directory Practice ends the Carpenter prompt.
@@ -534,6 +538,7 @@ describe("AutoByteusAgentRunBackendFactory", () => {
       "send_message_to",
       "get_handoff_rules",
       "delegate_task",
+      "request_user_action",
     ]);
     expect(built.agentConfig.systemPrompt).toContain("filesystem-like logical addresses");
     expect(built.agentConfig.systemPrompt).not.toContain("\n/professor\n");
@@ -751,6 +756,7 @@ describe("AutoByteusAgentRunBackendFactory", () => {
       "send_message_to",
       "get_handoff_rules",
       "delegate_task",
+      "request_user_action",
     ]);
     expect(built.agentConfig.systemPrompt).not.toContain("For logical Team recipients");
     const sendMessageTool = built.agentConfig.tools.find(

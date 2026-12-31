@@ -1,0 +1,19 @@
+# Run as a standard account: can it show windows here, and what happens when it asks for administrator rights?
+$out = 'C:\abt-std\std.log'
+function Say($m) { Add-Content -LiteralPath $out -Value $m -Encoding utf8 }
+$me = [Security.Principal.WindowsIdentity]::GetCurrent()
+Say "user $($me.Name); administrator: $((New-Object Security.Principal.WindowsPrincipal($me)).IsInRole('Administrators'))"
+Say "session $((Get-Process -Id $PID).SessionId); interactive $([Environment]::UserInteractive)"
+try {
+  . 'C:\abt-std\win.ps1'
+  $box = Start-Process (Get-Process -Id $PID).Path -PassThru -ArgumentList '-NoProfile', '-Command', "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.MessageBox]::Show('abt window','abt')"
+  Start-Sleep 8
+  Say ("windows it can read: " + (([Abt.Win]::Dialogs() | ForEach-Object { $_.Text }) -join ', '))
+  Stop-Process -Id $box.Id -Force -ErrorAction SilentlyContinue
+} catch { Say "windows: $_" }
+$ask = "try { `$p = Start-Process cmd.exe -Verb RunAs -ArgumentList '/c whoami /groups > C:\abt-std\elevated.txt' -PassThru -ErrorAction Stop; Set-Content C:\abt-std\ask.txt 'started' } catch { Set-Content C:\abt-std\ask.txt `$_.Exception.Message }"
+$asker = Start-Process (Get-Process -Id $PID).Path -PassThru -ArgumentList '-NoProfile', '-Command', $ask
+if (-not $asker.WaitForExit(20000)) { Say 'asking for administrator rights: still waiting after 20 s'; try { Say ("windows then: " + (([Abt.Win]::Dialogs() | ForEach-Object { $_.Text }) -join ', ')) } catch {}; Stop-Process -Id $asker.Id -Force }
+if (Test-Path C:\abt-std\ask.txt) { Say "asking for administrator rights: $((Get-Content C:\abt-std\ask.txt) -join ' ')" }
+Start-Sleep 2
+if (Test-Path C:\abt-std\elevated.txt) { Say ("the started program ran with: " + ((Get-Content C:\abt-std\elevated.txt | Select-String 'Mandatory Label') -join ' ')) }

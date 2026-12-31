@@ -9,7 +9,7 @@ import { createMobileTestRouter } from '~/composables/mobile/__tests__/mobileTes
 
 const row = (patch: Partial<MobileRunTreeRow>): MobileRunTreeRow => ({
   key: 'agent:a', depth: 0, avatar: 'agent', avatarUrl: null, name: 'Project Task Manager', title: 'Dispatch the approved Task', status: 'running', backgroundTasksRunning: 0, remote: null,
-  hasChildren: false, expanded: false, fold: null, open: { kind: 'agentRun', run: { runId: 'a' } as never }, lastActivityAt: '2026-11-06T10:00:00.000Z', ...patch,
+  waitingRunIds: ['a'], hasChildren: false, expanded: false, fold: null, open: { kind: 'agentRun', run: { runId: 'a' } as never }, lastActivityAt: '2026-11-06T10:00:00.000Z', ...patch,
 });
 
 // autobyteus-277 UIS-001, QR-001: the list is a tree of treeitems with levels, expansion and the open run.

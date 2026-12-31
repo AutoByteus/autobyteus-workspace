@@ -1,3 +1,5 @@
+import { useUserActionRequestsStore } from '~/stores/userActionRequestsStore';
+import { useWaitingMarks } from '~/composables/userActionRequests/useWaitingMarks';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { nextTick } from 'vue';
@@ -15,6 +17,21 @@ const historyOf = (count: number): RunHistoryWorkspaceGroup[] => [{
 
 describe('runListStore: the newest five and the fold (UIS-004)', () => {
   beforeEach(() => setActivePinia(createPinia()));
+
+  it('keeps waiting runs in view and lights the way back only for a listed, different agent', () => {
+    useRunHistoryStore().workspaceGroups = historyOf(8);
+    const list = useRunListStore();
+    const marks = useWaitingMarks();
+    useUserActionRequestsStore().applyMessage({ type: 'USER_ACTION_REQUESTS', payload: { requests: [
+      { requestId: 'r', agentRunId: 'child', runIds: ['child', 'run-8'] },
+    ] } });
+    expect(list.shownEntries.map(entry => entry.runId)).toContain('run-8');
+    expect(list.olderEntries.map(entry => entry.runId)).toEqual(['run-6', 'run-7']);
+    expect(marks.anyWaits('child')).toBe(false);
+    expect(marks.anyWaits('run-8')).toBe(true);
+    useRunHistoryStore().workspaceGroups = historyOf(5);
+    expect(marks.anyWaits('run-8')).toBe(false);
+  });
 
   it('shows the newest five and keeps the rest behind the fold', async () => {
     useRunHistoryStore().workspaceGroups = historyOf(8);

@@ -42,7 +42,7 @@ const memoryDir = (root: Root, runId: string): string => path.join(root.base, `m
 const create = (root: Root, bindings: ConfiguredAgentSkillBinding[], policy: WorkspaceCollisionPolicy, runId = "run") => {
   // The capsule checks the user-level AGY MCP config for a name collision: keep it in the fixture.
   vi.spyOn(os, "homedir").mockReturnValue(root.base);
-  return createAgyRunCapsule({ agentDefinitionId: "test-agent", runId, memoryDir: memoryDir(root, runId),
+  return createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "test-agent", runId, memoryDir: memoryDir(root, runId),
     workspacePath: root.workspace, identity: "Identity", configuredSkillBindings: bindings,
     workspaceCollisionPolicy: policy, mcpDescriptor: stubAgentToolMcpDescriptor(runId) });
 };

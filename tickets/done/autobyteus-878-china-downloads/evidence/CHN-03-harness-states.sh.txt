@@ -1,0 +1,26 @@
+#!/bin/bash
+# CHN-03: the two states in which the name leads to the server but not to the mirror.
+. "$(dirname "$0")/env.sh"
+for state in off removed; do
+  {
+  echo "=== state: $state"
+  d exec ab878-mirror sh /setup/nginx-state.sh $state
+  since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  d restart ab878-web >/dev/null && wait_web
+  echo "--- what www.niuzhirui.tech answers"
+  d run --rm --network ab878-int -v "$V/tls/ca.pem:/ca.pem:ro" -e NODE_EXTRA_CA_CERTS=/ca.pem node:24-bookworm-slim node -e '
+    const show = url => fetch(url, { method: "HEAD", redirect: "manual" }).then(r => console.log(url, "->", r.status), e => console.log(url, "-> fails:", e.cause?.code || e.name))
+    ;(async () => { await show("http://www.niuzhirui.tech/v1.5.21/x"); await show("https://www.niuzhirui.tech/v1.5.21/x"); await show("https://existing.test/") })()'
+  echo "--- website, a client in mainland China"
+  echo "question: $(curl -s -H 'X-Real-IP: 114.114.114.114' http://127.0.0.1:3878/rest/download-mirror)"
+  curl -s -o /dev/null -H 'X-Real-IP: 114.114.114.114' -w 'download: %{http_code} -> %{redirect_url} after %{time_total} s\n' http://127.0.0.1:3878/rest/download/autobyteus/windows/1.5.22
+  node "$H/visit.mjs" "$OUT" china-$state 114.114.114.114
+  echo "--- the website's own log"; d logs --since "$since" ab878-web 2>&1 | grep -E 'did not answer|ERR_|code:' | sed 's/^ *//' | sort | uniq -c | head -8
+  echo "--- the app in mainland China, GitHub slow there (stand-in held to 2 MB/s)"
+  d run --rm --net container:ab878-github --cap-add NET_ADMIN ab878-mirror tc qdisc add dev eth0 root tbf rate 16mbit burst 256kbit latency 400ms
+  run_app 1.5.21 114.114.114.114 0 -
+  d run --rm --net container:ab878-github --cap-add NET_ADMIN ab878-mirror tc qdisc del dev eth0 root
+  } > "$OUT/state-$state.log" 2>&1
+  cat "$OUT/state-$state.log" | cut -c1-200
+done
+d exec ab878-mirror sh /setup/nginx-state.sh installed

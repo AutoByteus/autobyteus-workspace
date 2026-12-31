@@ -1,0 +1,7 @@
+API-18 | 2026-12-30 | e1a61d4eb5 | macOS arm64 Node 22.23.1 | pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1016-7 --output-dir=<fresh> (mobile2)
+{
+  "result": "Pass",
+  "seconds": 6.4,
+  "notice": "Not sent: not connected to the node. Try again.",
+  "input": "[Answers to your request_user_action]\n> Which day?\nTuesday\n\n> Where?\nTerrace"
+}

@@ -47,7 +47,7 @@ import { composeNativeAutoByteusPrompt } from "../../prompt/carpenter-prompt-com
 import { episodicCatalogOfRun } from "../../../agent-episodic-catalog/services/run-episodic-catalog.js";
 import { getAgentSemanticMemory, type AgentSemanticMemory } from "../../../agent-memory/services/agent-semantic-memory.js";
 import {
-  AUTOBYTEUS_DEFAULT_TOOL_NAMES,
+  listedToolNames,
   resolveAutoByteusRuntimeAgentToolExposure,
 } from "./autobyteus-runtime-tool-exposure.js";
 import { createAvailableLlm, type NativeLlmRun } from "./available-llm-construction.js";
@@ -321,7 +321,7 @@ export class AutoByteusAgentRunBackendFactory implements AgentRunBackendFactory 
 
     const runtimeToolExposure = await resolveAutoByteusRuntimeAgentToolExposure(
       agentDef,
-      options.memberExecutionContext,
+      options,
     );
 
     const { tools } = resolveApplicationAwareAgentTools({
@@ -487,8 +487,7 @@ export class AutoByteusAgentRunBackendFactory implements AgentRunBackendFactory 
         null,
         memoryCompaction,
         this.options.nativeCommandProcessScope,
-        // Native policy: the base tools are listed; every other tool is searchable (tool search).
-        AUTOBYTEUS_DEFAULT_TOOL_NAMES,
+        listedToolNames(runtimeToolExposure),
       ),
     };
   }
@@ -505,7 +504,7 @@ export class AutoByteusAgentRunBackendFactory implements AgentRunBackendFactory 
       pendingSystemInstructionCapture,
       tools: {
         exposureOf: (agentDefinition) =>
-          resolveAutoByteusRuntimeAgentToolExposure(agentDefinition, config.memberExecutionContext),
+          resolveAutoByteusRuntimeAgentToolExposure(agentDefinition, config),
         // The run's tools from a definition, built exactly as at activation.
         build: (agentDefinition, exposure) => resolveApplicationAwareAgentTools({
           agentDefinition,

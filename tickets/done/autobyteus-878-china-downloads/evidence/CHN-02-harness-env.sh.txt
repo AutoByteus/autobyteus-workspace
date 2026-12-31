@@ -1,0 +1,12 @@
+W=/tmp/ab878r2.wiNeVJ
+H=$W/share/harness
+OUT=$W/share/out
+V=/host/w/private/tmp/ab878r2.wiNeVJ/share
+export DOCKER_HOST=unix:///tmp/ab878vm/c/sock/docker.sock
+export DOCKER_CONFIG=$W/dockercfg
+D=$W/engine/docker/docker
+d() { "$D" "$@"; }
+wait_web() { for i in $(seq 1 90); do curl -sf -o /dev/null http://127.0.0.1:3878/api/health && return 0; sleep 1; done; echo "WEBSITE DID NOT COME UP"; d logs --tail 20 ab878-web; return 1; }
+question() { for ip in none 8.8.8.8 114.114.114.114; do echo "as $ip:"; if [ $ip = none ]; then curl -s -D - http://127.0.0.1:3878/rest/download-mirror; else curl -s -D - -H "X-Real-IP: $ip" http://127.0.0.1:3878/rest/download-mirror; fi | tr -d '\r' | grep -iE 'cache-control|url'; echo; done; }
+clear_log() { d exec ab878-mirror sh -c ': > /var/log/nginx/access.log'; }
+run_app() { d run --rm --network ab878-int -v "$V/app:/app:ro" -v "$V/out:/out" -v "$V/tls/ca.pem:/ca.pem:ro" -e NODE_EXTRA_CA_CERTS=/ca.pem node:24-bookworm-slim node /app/download.cjs "$@"; }

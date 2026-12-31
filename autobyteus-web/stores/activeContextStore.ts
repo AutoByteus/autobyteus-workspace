@@ -1,3 +1,11 @@
+import { useUserActionAnswersStore } from './userActionAnswersStore';
+import { useUserActionRequestsStore } from './userActionRequestsStore';
+import { requestOpenInChat } from '~/utils/userActionRequests/askedUserAction';
+import { withAnswers } from '~/utils/userActionRequests/answerMessage';
+import { filledIn } from '~/utils/userActionRequests/requestAnswers';
+import { useLocalization } from '~/composables/useLocalization';
+import { draftMessage } from '~/services/runSubmission/draftMessage'
+import type { OutgoingUserMessage } from '~/types/workspace/outgoingUserMessage'
 import { defineStore } from 'pinia';
 import { computed } from 'vue';
 import { useWorkspaceStore } from './workspace';
@@ -75,7 +83,7 @@ export const useActiveContextStore = defineStore('activeContext', () => {
             : null) || null,
         ...(collaborationMessages ? { collaborationMessages } : {}),
         interaction: Object.freeze({
-          send: async () => { await agentRunStore.sendUserInputAndSubscribe(); },
+          send: (message: OutgoingUserMessage) => agentRunStore.sendUserInputAndSubscribe(message),
           interrupt: () => agentRunStore.interruptGeneration(context.state.runId),
           decideTool: async (invocationId: string, approved: boolean, reason: string | null) => {
             await agentRunStore.postToolExecutionApproval(context.state.runId, invocationId, approved, reason);
@@ -113,9 +121,7 @@ export const useActiveContextStore = defineStore('activeContext', () => {
         ? Object.freeze({ ...target, access: 'read_only' })
         : Object.freeze({ ...target, access: 'live',
           interaction: Object.freeze({
-            send: async (content: string, paths: readonly ContextFilePath[]) => {
-              await agentTeamRunStore.sendMessageToFocusedMember(content, [...paths]);
-            },
+            send: (message: OutgoingUserMessage) => agentTeamRunStore.sendMessageToFocusedMember(message),
             interrupt: () => agentTeamRunStore.interruptFocusedMemberGeneration({
               teamRunId: team.view.getRootTeamRunId(), agentRunId: context.state.runId,
             }),
@@ -268,6 +274,38 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     await target.interaction.decideTool(invocationId, isApproved, reason, approvalTarget);
   };
 
+  const { t } = useLocalization();
+  const answers = useUserActionAnswersStore();
+  const requests = useUserActionRequestsStore();
+  const peer = computed(() => activeWorkspaceTarget.value?.browse.kind === 'peerRun');
+  const peerRequest = computed(() => peer.value ? requestOpenInChat(activeWorkspaceTarget.value!.context.state) : null);
+  const openRequestId = computed(() => {
+    const target = activeWorkspaceTarget.value;
+    if (!target || target.access === 'read_only') return null;
+    if (peer.value) return peerRequest.value && !requests.answeredHere.has(peerRequest.value) ? peerRequest.value : null;
+    return requests.requests.find(r => r.agentRunId === target.context.state.runId)?.requestId ?? null;
+  });
+
+  const deliver = async (target: ActiveAgentWorkspaceTarget, message: OutgoingUserMessage, id: string | null) => {
+    if (target.access === 'read_only') throw new Error('Cannot send: No active workspace target.');
+    const revision = windowNodeContextStore.bindingRevision;
+    const port = target.access === 'continuable' ? target.continuation : target.interaction;
+    const outcome = await port.send(message);
+    if (id && outcome === 'delivered' && revision === windowNodeContextStore.bindingRevision &&
+        (target.browse.kind === 'peerRun' || requests.requests.some(r => r.requestId === id))) {
+      requests.markAnswered(id);
+    }
+    return outcome;
+  };
+
+  const sendAnswer = async (agentRunId: string, text: string) => {
+    const target = activeWorkspaceTarget.value;
+    if (!target || target.context.state.runId !== agentRunId || !openRequestId.value || submissionPending.value) {
+      return 'not_delivered' as const;
+    }
+    return deliver(target, { text, attachments: [], draft: null }, openRequestId.value);
+  };
+
   const send = async () => {
     const context = activeAgentContext.value;
     _assertContext(context);
@@ -288,8 +326,11 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     try {
       const target = activeWorkspaceTarget.value;
       if (!target || target.access === 'read_only') throw new Error('Cannot send: No active workspace target.');
-      const port = target.access === 'continuable' ? target.continuation : target.interaction;
-      await port.send(context.requirement, context.contextFilePaths);
+      const id = openRequestId.value;
+      const entry = id && answers.entries.get(id);
+      const message = draftMessage(context);
+      const text = entry ? withAnswers(message.text, filledIn(entry.request, entry.draft, t)) : message.text;
+      await deliver(target, { ...message, text }, id);
     } catch (error) {
       console.error('Failed to send message via activeContextStore:', error);
       throw error;
@@ -342,6 +383,10 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     canContinueFailedTurn,
     activeRunRoot,
     send,
+    sendAnswer,
+    openRequestId,
+    peer,
+    peerRequest,
     interruptGeneration,
   };
 });

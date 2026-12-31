@@ -1,0 +1,22 @@
+API-02 / Run 52749921609 / 2026-12-30 / 1ceb0ee68f / Linux ARM64 test-engine-host
+By-digest extraction and comparison, commands in API-02-method.txt; workflow in DEL-hosted-run.txt.
+Same checkout as hosted; all 14 tree IDs verified across rewrite in DEL-commit-id-map.txt.
+IMAGE linux/arm64 autobyteus/autobyteus-server@sha256:ee9970e2795d0dc00cbe42e094910c821e9ec5ded335e836f6844d4c650f999c
+docker.io/autobyteus/autobyteus-server@sha256:ee9970e2795d0dc00cbe42e094910c821e9ec5ded335e836f6844d4c650f999c
+/opt/autobyteus/system-level=4
+Wrote autobyteus-server-1.5.22-beta.9-linux-arm64.json: autobyteus-server-1.5.22-beta.9-linux-arm64.tar.gz, 152743301 bytes, sha256 cbb2440b97c1379eca0b8f5035fb1e62586743db436ea7007e0fe3432309d5a6
+server-package.json 1.5.22-beta.9 arm64 systemLevel 3
+description 1.5.22-beta.9 arm64 systemLevel 3
+PASS identical except archive
+IMAGE linux/amd64 autobyteus/autobyteus-server@sha256:0ef29368a6efacba2611cb87c0289958c7addf32cb5abf09c458102df1980d24
+docker.io/autobyteus/autobyteus-server@sha256:0ef29368a6efacba2611cb87c0289958c7addf32cb5abf09c458102df1980d24
+/opt/autobyteus/system-level=4
+Wrote autobyteus-server-1.5.22-beta.9-linux-x64.json: autobyteus-server-1.5.22-beta.9-linux-x64.tar.gz, 153547625 bytes, sha256 7de7810b7cbee6c07cf143c1c0721443206cd2e00c7cfe0f2311ff6986e6e186
+server-package.json 1.5.22-beta.9 x64 systemLevel 3
+description 1.5.22-beta.9 x64 systemLevel 3
+PASS identical except archive
+PASS arm64: commit; digest build/index/package; 4/3/3; pin; two healthy before signing; description filename, archive filename, size and SHA-256 identical to hosted output; upload skipped
+PASS amd64: commit; digest build/index/package; 4/3/3; pin; two healthy before signing; description filename, archive filename, size and SHA-256 identical to hosted output; upload skipped
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+DRIVER    VOLUME NAME
+2026-12-30T12:47:25.812Z removed /tmp/ab1037.wMAJbY/v and /tmp/ab1037.wMAJbY/engine

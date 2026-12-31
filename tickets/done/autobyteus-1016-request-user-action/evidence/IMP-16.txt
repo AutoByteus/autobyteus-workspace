@@ -1,0 +1,18 @@
+IMP-16 | 2026-12-30 | 4295d2fe09 + local changes committed as e597300efe
+macOS 26.7.5 arm64, Node 22.23.1, pnpm 10.28.2 | ticket worktree, isolated HOME
+
+$ nice -n 15 pnpm -C autobyteus-web test:nuxt services/agentStreaming/__tests__/agentStreamSendDelivery.spec.ts stores/__tests__/agent-runs/activeContextStore.spec.ts stores/__tests__/collaboration/delegatedRunsStore.spec.ts stores/__tests__/teams/agentTeamRunStore.spec.ts stores/__tests__/orgs/agentOrgRetainedRecovery.spec.ts --run --maxWorkers=1
+✓ stores/__tests__/teams/agentTeamRunStore.spec.ts (39 tests) 175ms
+✓ stores/__tests__/orgs/agentOrgRetainedRecovery.spec.ts (22 tests) 79ms
+✓ stores/__tests__/agent-runs/activeContextStore.spec.ts (31 tests) 67ms
+✓ services/agentStreaming/__tests__/agentStreamSendDelivery.spec.ts (18 tests) 65ms
+✓ stores/__tests__/collaboration/delegatedRunsStore.spec.ts (14 tests) 16ms
+Test Files  5 passed (5)
+Tests  124 passed (124)
+
+CR-002: each sender gets a card message with draft: null. Delivered, not_sent, unknown and refused.
+Single agent: real store and stream with fake socket, actual ACKs, socket send error and disconnect.
+Team, Org, peer: real sending method with stubbed sendMessage, sendPrepared, sendMessageAwaitingAdmission respectively.
+For each: outcome or thrown error, other draft including attachment, skill, mention, existing notice and pending flag.
+The three local senders also check the tray and absence of an error row; a peer has no optimistic row here.
+The active-context spec checks that a box send returning not_delivered leaves the request and its answers open.

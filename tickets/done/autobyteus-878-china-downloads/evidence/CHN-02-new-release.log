@@ -1,0 +1,42 @@
+Case: CHN-02 (a release the mirror does not hold yet, then the script's next run; the website image's files)
+Commit: workspace 8144a5b016 (app code and mirror script); website 21168c4
+Environment: macOS arm64; a private engine of its own (Lima VM, Docker 29.10.2), Docker Desktop off; internal network with no way out, www.niuzhirui.tech = my nginx 1.24.0 (ubuntu:24.04) with the shipped site file; website image built from its Dockerfile, DOWNLOAD_MIRROR_URL unset; test certificates; GitHub replaced by a stand-in
+Date: 2026-12-30 (times are UTC)
+Command: CHN-02-harness-legs.sh.txt, last parts
+
+{"published":"v1.5.22"}
+visitor: china-new-release; X-Real-IP 114.114.114.114
+answer of /rest/download-mirror: {"url":"https://www.niuzhirui.tech/"}
+version offered: v1.5.22
+saved: AutoByteus_personal_windows-1.5.22.exe; came from http://ab878-github:8000/download/v1.5.22/AutoByteus_personal_windows-1.5.22.exe; sha256 b9ba0cd5e81131363423602ce5b8606e259da5dd48d2840dc96edb32b6484824
+lines of the browser's network log naming "niuzhirui": 0
+hosts in the network log: 127.0.0.1:3878, ab878-github:8000
+requests:
+    302 -> /zh/
+  GET http://127.0.0.1:3878/images/download-on-the-app-store-zh-cn.svg
+  GET http://127.0.0.1:3878/rest/download-mirror
+  GET http://127.0.0.1:3878/rest/downloads/count
+  GET http://127.0.0.1:3878/rest/downloads
+  GET http://127.0.0.1:3878/rest/download/autobyteus/windows/1.5.22
+    307 -> http://ab878-github:8000/download/v1.5.22/AutoByteus_personal_windows-1.5.22.exe
+  GET http://ab878-github:8000/download/v1.5.22/AutoByteus_personal_windows-1.5.22.exe
+--- mirror's log during this visit
+172.30.78.4 - - [30/Dec/2026:15:06:52 +0000] "HEAD /v1.5.22/AutoByteus_personal_windows-1.5.22.exe HTTP/1.1" 404 0 "-" "node"
+--- next run of mirror_releases.py
+published v1.5.22/AutoByteus_personal_windows-1.5.22.exe: 1000000 bytes in 0 s
+published v1.5.22/AutoByteus_personal_macos-arm64-1.5.22.dmg: 1000000 bytes in 0 s
+published v1.5.22/AutoByteus_personal_macos-x64-1.5.22.dmg: 1000000 bytes in 0 s
+published v1.5.22/AutoByteus_personal_linux-x64-1.5.22.AppImage: 1000000 bytes in 0 s
+published v1.5.22/AutoByteus_personal_linux-arm64-1.5.22.AppImage: 1000000 bytes in 0 s
+published v1.5.22/AutoByteus_personal_android-1.5.22-release.apk: 1000000 bytes in 0 s
+published v1.5.22/autobyteus-wsl-1.5.22-x64.json: 449 bytes in 0 s
+published v1.5.22/autobyteus-wsl-1.5.22-x64.tar.gz.001: 60000000 bytes in 0 s
+published v1.5.22/autobyteus-wsl-1.5.22-x64.tar.gz.002: 20000000 bytes in 0 s
+removed v1.5.19: newer releases replace it
+--- public/ afterwards
+v1.5.20
+v1.5.21
+v1.5.22
+client files naming niuzhirui (.output/public): 0 of 80
+server files naming it (.output/server, node_modules aside):
+.output/server/chunks/_/download-service.mjs

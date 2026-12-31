@@ -711,9 +711,11 @@ through the same execution model and exact serialized address.
 A run that left the server's history is not a top-level row, even when this session still holds its context (it
 was deleted or archived from another window or client). `runHistoryRetiredRuns` holds the retired run ids, and the
 navigation projection builds top-level rows without them (`withoutRetiredRuns`): a run a history read listed is
-retired when a later read no longer lists it although it would have (agent history lists only the newest runs per
-agent, so a run that merely fell out of that window stays). A run listed again is shown again; runs no read has listed
-yet (drafts, runs created this session) keep their local rows.
+retired when a later read no longer lists it although it would have. The Workspaces window is the newest six per
+agent. Extra older waiting rows do not widen it. A missing older run may have been answered and simply fallen
+outside that window, so an open local row can stay. The independent request feed removes the hand and form on
+archive, even in that case. Runs view and the phone read all runs. A run listed again is shown again; runs no
+read has listed yet (drafts, runs created this session) keep their local rows.
 
 Delegated children are shown only in the global Workspaces/run-history tree,
 as ordinary rows. That tree composes stable history rows with pure
@@ -1483,14 +1485,18 @@ owns the UI policy:
   run count.
 - While the group is being archived its header is pending, and a second
   request is ignored.
-- One summary toast reports the result: "Archived N runs.", "Archived N runs.
-  M failed.", or "Archive failed. Try again.".
+- One toast reports the archive and failure counts, followed by each distinct
+  refusal reason once. If all runs were refused with reasons, the reasons
+  alone are the message. An unexplained failure shows "Archive failed. Try again.".
 
 The composable dispatches by group kind to `runHistoryStore`:
 
 - `archiveAgentRunGroup(workspaceRootPath, agentDefinitionId)` calls the
   server `archiveStoredAgentRunGroup` mutation, which selects the runs itself.
   If the server returns `activeRunIds`, the UI shows the same blocked toast.
+  Otherwise only `archivedRunIds` are cleaned up. The mutation requests
+  `failureReasons` for `failedRunIds` so the user can see which delegated
+  agent is still working.
 - `archiveTeamRuns(teamRunIds)` and `archiveAgentOrgRuns(orgRunIds)` reuse the
   per-run archive cores (mutation and local cleanup) for each listed root.
   After a successful Org archive, the open Org route is left.
@@ -2550,3 +2556,14 @@ physical containment are enforced when the requested attachment is accessed;
 a missing attachment fails that operation, not the otherwise valid conversation
 or unrelated new work. Structurally invalid roots remain preserved and excluded.
 Runtime provides no old-format address fallback.
+
+## Requests in chat
+
+A successful `request_user_action` segment with valid arguments and request ID renders a card while open,
+then an activity link (plain text on the phone). Failed calls stay ordinary tool lines.
+The feed retrieves earlier pages as needed and opens at the card unless the user has scrolled or sent.
+Card Send uses the shown writable target with no returnable draft. The composer instead adds filled answers
+to its own words, keeping skills, mentions and attachments. Both use the normal message command. Only delivery
+hides that request locally. A refusal goes to the card, not to a second error row.
+`presentSentUserMessage` reads the skill prefix, mention note and quoted question blocks; the chat shows
+answers before the user's words even though the wire text has the words first.

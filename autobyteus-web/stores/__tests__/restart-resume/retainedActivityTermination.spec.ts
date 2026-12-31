@@ -1,3 +1,4 @@
+import { outgoing } from '~/test-support/outgoingMessage'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { mount, flushPromises } from '@vue/test-utils'
@@ -151,7 +152,7 @@ it('BEH-003: a later Send goes over the kept stream; the Team starts on it and c
     t.snapshotOf('live-2', 'idle'); t.emit('TEAM_RUN_LIFECYCLE', { is_active: true })
     t.emit('MEMBER_INPUT_MESSAGE', { change_sequence: 1, recipient_agent_run_id: payload.agent_run_id, message_id: payload.message_id, dedupe_key: payload.dedupe_key, content: payload.content, input_origin: 'user_message', received_at: '2026-09-14T10:00:00Z', context_file_paths: [], sender_agent_run_id: null, parent_communication_message_id: null })
   })
-  await t.store.sendMessageToFocusedMember('deliberate next work', [])
+  await t.store.sendMessageToFocusedMember(outgoing('deliberate next work'))
   await flushPromises()
   const adopted = useAgentTeamContextsStore().getTeamContextById(ROOT)!
   expect(adopted).toBe(team)

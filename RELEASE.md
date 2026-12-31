@@ -389,7 +389,8 @@ gh run view <run-id> --json jobs          # job and step timings
 
 It builds both architectures as a release does and pushes them untagged, by
 digest; checks the multi-arch index of those two digests without pushing a
-tag; and takes out, describes and signs both server packages. It publishes
+tag; and runs each extracted server package on the minimum image before
+describing and signing it. It publishes
 nothing: no Docker Hub tag, no `:beta` or `:latest` move, no GitHub release
 change. It has its own concurrency group, so it never waits for or blocks a
 release run. It refuses `release_tag`; add `-f publish_zh=true` to build the
@@ -522,6 +523,9 @@ gh release view vX.Y.Z[-beta.N] --json assets --jq '.assets[] | [.createdAt, .na
 
 Every `latest*.yml` is newer than all six `autobyteus-server-*` files.
 
+A stable release also reaches the [download mirror](#download-mirror) by itself,
+some hours later; it doesn't hold up the release.
+
 A release is done only when all four have succeeded. Watch the four runs
 together, not one after another, and act on the first failure. Desktop builds
 can fail within minutes while Docker is still running (watching them one after
@@ -646,7 +650,8 @@ run, removed on the user's decision ([`tickets/done/beta-release-v1.5.12-beta.2/
 
 ## Deployment
 
-This repository deploys no hosted service. A server rollout is the published
+The one thing this repository runs on a server of ours is the
+[download mirror](#download-mirror). A server rollout is the published
 Docker image and the signed server packages on the GitHub release. Users
 upgrade with the public launcher (`autobyteus-docker upgrade --all --tag
 latest|beta`, a new image), update a Docker node's server in place
@@ -659,6 +664,169 @@ The public launcher scripts (`scripts/public/docker/`) are not part of a release
 so finalizing a change to them on `personal` publishes it at once, with no tag. An
 installed launcher is a local copy: users get the change by running the install command
 again, which downloads every module over the installed copy.
+
+## Download mirror
+
+A copy of the release files on our server in mainland China, for people there, where
+GitHub is slow. It is no part of a release run: the server fetches the files itself
+and nothing is pushed to it. A merge does not update it; installing a changed file
+from [`scripts/release/download-mirror/`](scripts/release/download-mirror/) does.
+The server's address, login and keys are never written into this repository.
+
+**What it offers.** `https://www.niuzhirui.tech/v<version>/<file name as on the
+GitHub release>`, for the newest three complete stable releases: the Windows `.exe`,
+both macOS `.dmg`, both Linux `.AppImage`, the Android `-release.apk`, and the
+Windows app's Linux archive (`.json` and parts). Complete means not a draft or
+prerelease, with `latest.yml` and all of these files uploaded. A file is offered
+only when it is whole and has GitHub's SHA-256; when GitHub's digest changes, it is
+withdrawn at the next run. `HEAD` and `GET` answer 200 with `Content-Length`, a
+range answers 206, and 404 means "not here, use GitHub".
+
+**Who uses it.** The website redirects a download from a mainland China address to
+the mirror when the mirror holds that file (setting `DOWNLOAD_MIRROR_URL` of
+autobyteus.com). The Windows app asks `GET https://autobyteus.com/rest/download-mirror`
+before each part and after every break, before it picks a source, and uses the mirror
+only when the answer names it, which it does for mainland China addresses only. One
+yes covers the speed test and the download from the source that wins, so a network
+record shows two connections to the mirror after one question. Outside mainland China,
+or without a clear answer, nothing contacts the mirror. Without a mirror, both use
+GitHub by themselves.
+
+**How it works.** A timer starts `mirror_releases.py` every 15 minutes as the user
+`autobyteus-downloads`. It writes only below `/var/lib/autobyteus-downloads`, which
+nginx serves as static files. One release takes about 1.3 to 4.5 hours to copy.
+
+### Install the mirror
+
+As root on the server, in a copy of `scripts/release/download-mirror/`. Before
+installing or removing it, note the listening ports and services and how every
+other site on the server, an unknown name (both ports) and every other service
+behind the same nginx answer; they must be the same afterwards, and only
+`www.niuzhirui.tech` answers differently. Run the commands one at a time and stop at
+the first that fails or prints `STOP`. Run `nginx -t` before every reload and never
+restart nginx. The site file goes into `sites-enabled/`, never `conf.d/`: the first
+file nginx loads answers unknown names, so this one must sort after it (`nginx -T`
+shows the order).
+
+The bare domain's site file on the server also names `www.niuzhirui.tech`, on both
+ports, and nginx reads it first. The install takes that name out of its two
+`server_name` lines and the removal puts it back; nothing else in that file changes.
+
+```bash
+getent hosts www.niuzhirui.tech             # it must lead to this server
+
+adduser --system --group --no-create-home autobyteus-downloads
+install -d -m 755 /opt/autobyteus-download-mirror /var/www/autobyteus-download-mirror
+install -m 644 mirror_releases.py /opt/autobyteus-download-mirror/
+install -m 644 autobyteus-download-mirror.service autobyteus-download-mirror.timer /etc/systemd/system/
+systemctl daemon-reload
+
+# For two files that name one host, nginx -t only warns and succeeds. No reload then.
+reload_nginx() {
+  if nginx -t 2>&1 | grep 'conflicting server name "www\.niuzhirui\.tech"'; then
+    echo STOP; return 1
+  fi
+  nginx -t && systemctl reload nginx
+}
+
+# Take www out of the bare domain's file. Edit the file itself, not the link in
+# sites-enabled/ (sed -i would turn the link into a copy). The kept copy stays out of
+# sites-enabled/, where nginx would load it.
+bare=$(grep -lE '^[[:space:]]*server_name.*[[:space:]]www\.niuzhirui\.tech([[:space:];])' \
+  /etc/nginx/sites-enabled/* | grep -v '/www\.niuzhirui\.tech\.conf$')
+bare=$(readlink -f "$bare")
+cp -a "$bare" /root/niuzhirui.tech.site.before-mirror
+sed -i -E '/^[[:space:]]*server_name[[:space:]]/s/[[:space:]]+www\.niuzhirui\.tech([[:space:];])/\1/' "$bare"
+diff /root/niuzhirui.tech.site.before-mirror "$bare" || true   # two server_name lines, without www
+
+# Port 80 first: the certificate check needs it.
+site=/etc/nginx/sites-available/www.niuzhirui.tech.conf
+sed '/^# HTTPS/,$d' www.niuzhirui.tech.conf > "$site"
+ln -s "$site" /etc/nginx/sites-enabled/
+reload_nginx
+
+# The deploy hook is stored with this certificate, so a renewal reloads nginx by itself.
+certbot certonly --webroot -w /var/www/autobyteus-download-mirror -d www.niuzhirui.tech \
+  --deploy-hook 'nginx -t && systemctl reload nginx'
+
+cp www.niuzhirui.tech.conf "$site"          # now with HTTPS
+reload_nginx
+
+# The first copy, by hand. It can take longer than the 12 hours a run may last, so the
+# timer is enabled at once: it goes on with what has arrived. Follow the log until every
+# file is published.
+systemctl start --no-block autobyteus-download-mirror.service
+systemctl enable --now autobyteus-download-mirror.timer
+journalctl -fu autobyteus-download-mirror.service
+```
+
+Then prove the renewal, and that it reloads nginx. certbot reports what `nginx -t`
+prints as the hook's "error output"; those lines must say the test is successful.
+
+```bash
+certbot renew --cert-name www.niuzhirui.tech --dry-run --run-deploy-hooks
+journalctl -u nginx --since '-5 min' | grep Reload   # "Reloaded nginx.service"
+```
+
+### Check the mirror
+
+After a stable release, from any computer (`gh` and `curl`):
+
+```bash
+tag=vX.Y.Z
+gh release view "$tag" --json assets --jq '.assets[] | "\(.size) \(.name)"' |
+  grep -E ' (AutoByteus_personal_.*(\.exe|\.dmg|\.AppImage|-release\.apk)|autobyteus-wsl-.*-x64\.(json|tar\.gz\.[0-9]{3}))$' |
+  while read -r size name; do
+    got=$(curl -sfI "https://www.niuzhirui.tech/$tag/$name" | tr -d '\r' |
+      awk 'tolower($1) == "content-length:" { print $2 }')
+    if [ "$got" = "$size" ]; then echo "ok      $name"; else echo "MISSING $name"; fi
+  done
+echo | openssl s_client -connect www.niuzhirui.tech:443 -servername www.niuzhirui.tech 2>/dev/null |
+  openssl x509 -noout -enddate              # the certificate is current
+```
+
+On the server, whether a run failed and why:
+
+```bash
+systemctl status autobyteus-download-mirror.service autobyteus-download-mirror.timer
+journalctl -u autobyteus-download-mirror.service --since '2 days ago' | grep -E 'failed|not readable|published|removed'
+```
+
+### When something is wrong
+
+- **A file failed, or the release list was not readable.** The next run tries again
+  and keeps what has arrived; `systemctl start --no-block
+  autobyteus-download-mirror.service` tries at once. GitHub allows 60 anonymous
+  list requests an hour for one address.
+- **"not enough disk space".** A file starts only while 10 GB stay free beside twice
+  its size. Free space on the server; nothing is removed to make room.
+- **The mirror must stop offering files now.** `rm
+  /etc/nginx/sites-enabled/www.niuzhirui.tech.conf`, then `nginx -t &&
+  systemctl reload nginx`. The first site then answers the name, as it does any
+  unknown name, with no certificate for it: the app uses GitHub, and so does the
+  website within 5 minutes, as long as it remembers a yes. Deleting a file in
+  `public/` is not enough: the next run fetches it again.
+- **A changed script or unit.** Install it as above (`systemctl daemon-reload` for a
+  unit). The next run uses it.
+
+### Remove the mirror
+
+```bash
+systemctl disable --now autobyteus-download-mirror.timer
+systemctl stop autobyteus-download-mirror.service
+rm -f /etc/nginx/sites-enabled/www.niuzhirui.tech.conf /etc/nginx/sites-available/www.niuzhirui.tech.conf
+# Put www back into the bare domain's file.
+bare=$(grep -lE '^[[:space:]]*server_name.*[[:space:]]niuzhirui\.tech([[:space:];])' /etc/nginx/sites-enabled/*)
+bare=$(readlink -f "$bare")
+sed -i -E '/^[[:space:]]*server_name[[:space:]]/s/([[:space:]])niuzhirui\.tech([[:space:];])/\1niuzhirui.tech www.niuzhirui.tech\2/' "$bare"
+diff /root/niuzhirui.tech.site.before-mirror "$bare" && rm /root/niuzhirui.tech.site.before-mirror   # prints nothing: as before
+nginx -t && systemctl reload nginx
+certbot delete --non-interactive --cert-name www.niuzhirui.tech
+rm -rf /var/lib/autobyteus-downloads /opt/autobyteus-download-mirror /var/www/autobyteus-download-mirror
+rm /etc/systemd/system/autobyteus-download-mirror.service /etc/systemd/system/autobyteus-download-mirror.timer
+systemctl daemon-reload
+deluser autobyteus-downloads
+```
 
 ## Application SDK packages (npm)
 
@@ -853,7 +1021,9 @@ What the release workflows build, validate and need.
 - Required GitHub repository secret for server package publish:
   - `SERVER_PACKAGE_SIGNING_KEY`: the Ed25519 private key that signs server packages. Created once with `node scripts/server-package/generate-signing-key.mjs`, which sets the secret through `gh` and writes the matching public key to `autobyteus-server-ts/docker/server-package-signing-key.pem`. The package job checks each signature against that public key and fails when they do not match. A new key pair (`--replace`) makes every older image refuse newer packages.
 - Server Docker system level:
-  - the workflow runs `node scripts/server-package/check-system-level.mjs` before it builds; it fails when the image's system part (the pinned base images or the Dockerfile runtime stage up to its end-of-system-part marker) changed without a new level in `autobyteus-server-ts/docker/system-level.json`. Raise the level and the hash it prints in the same change.
+  - Before the build, `node scripts/server-package/check-system-level.mjs` checks `autobyteus-server-ts/docker/system-level.json`. When the pinned base images or the Dockerfile runtime stage through the end-of-system-part marker change, raise the provided `level` (now 4) and set the hash the check prints.
+  - Raise `serverPackage.needsLevel` (now 3, the package's `systemLevel`) only when the server requires the newer system part. Pin `serverPackage.checkedOn` to the first stable image of that level by digest. A minimum above 3 is blocked until Windows can replace the Linux installed at first setup.
+  - Before signing, each native runner starts the extracted package on that image (1.5.16 for level 3). If this check fails, the image tags are already published, but no desktop is offered the version and the failed architecture has no package. The other architecture can still publish its package independently. If the package itself did not run, fix the cause and release the next version. If the image could not be downloaded, rerun the failed job (see Recovery).
 - Optional GitHub repository variable:
   - `DOCKERHUB_IMAGE_NAME`
   - use this if the image repo should not be `autobyteus/autobyteus-server`

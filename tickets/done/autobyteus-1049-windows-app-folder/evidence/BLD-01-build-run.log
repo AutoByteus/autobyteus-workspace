@@ -1,0 +1,16 @@
+Case: BLD-01
+Command: pnpm release:test --ref codex/autobyteus-1049-windows-app-folder (build-only run, nothing published); read back with gh run view 52919485170 --json status,conclusion,headSha,jobs
+Commit: 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd
+Environment: GitHub Actions, repository release workflow
+Date: 2026-12-31 07:40 UTC
+
+run status=completed conclusion=success headSha=192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd
+Resolve Release Metadata | success | 2026-12-31T06:56:14Z -> 2026-12-31T06:58:17Z
+Build Linux x64 | success | 2026-12-31T06:58:24Z -> 2026-12-31T07:10:04Z
+Build Windows x64 | success | 2026-12-31T06:58:19Z -> 2026-12-31T07:09:27Z
+Build and verify Windows Linux archive | success | 2026-12-31T06:58:19Z -> 2026-12-31T07:11:23Z
+Build macOS ARM64 | success | 2026-12-31T07:03:19Z -> 2026-12-31T07:22:59Z
+Build macOS Intel x64 | success | 2026-12-31T07:03:19Z -> 2026-12-31T07:27:34Z
+Build Linux ARM64 | success | 2026-12-31T06:58:21Z -> 2026-12-31T07:09:17Z
+Sign authenticated Linux desktop releases | skipped | 2026-12-31T07:10:05Z -> 2026-12-31T07:10:04Z
+Publish GitHub Release | skipped | 2026-12-31T07:27:35Z -> 2026-12-31T07:27:35Z

@@ -1,0 +1,193 @@
+# The installer's windows, read and operated with Win32 messages, as a person reads and clicks them.
+Add-Type -AssemblyName System.Drawing
+Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Runtime.InteropServices;
+namespace Abt {
+  [ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  public interface IShellLinkW { void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder file, int chars, IntPtr data, uint flags); }
+  [ComImport, Guid("00021401-0000-0000-C000-000000000046")] public class ShellLink { }
+  public static class Link {
+    public static string Target(string path) {
+      var link = (IShellLinkW)new ShellLink();
+      ((System.Runtime.InteropServices.ComTypes.IPersistFile)link).Load(path, 0);
+      var s = new StringBuilder(1024); link.GetPath(s, s.Capacity, IntPtr.Zero, 0); return s.ToString();
+    }
+  }
+  public class W { public IntPtr Handle; public int Id; public uint Pid; public string Class; public string Text; public bool Visible; public bool Enabled; }
+  public static class Win {
+    delegate bool Proc(IntPtr h, IntPtr l);
+    [DllImport("user32.dll")] static extern bool EnumWindows(Proc f, IntPtr l);
+    [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr p, Proc f, IntPtr l);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "SendMessageTimeoutW")] static extern IntPtr GetTextMessage(IntPtr h, uint m, IntPtr w, StringBuilder l, uint flags, uint ms, out IntPtr r);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "SendMessageTimeoutW")] static extern IntPtr SetTextMessage(IntPtr h, uint m, IntPtr w, string l, uint flags, uint ms, out IntPtr r);
+    [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW")] static extern IntPtr Message(IntPtr h, uint m, IntPtr w, IntPtr l, uint flags, uint ms, out IntPtr r);
+    [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] static extern int GetDlgCtrlID(IntPtr h);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr h);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
+    [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+    [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+    [DllImport("advapi32.dll")] static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+    [DllImport("advapi32.dll")] static extern bool GetTokenInformation(IntPtr token, int cls, out int info, int length, out int returned);
+    // "yes", "no" or "unknown": does the process run with administrator rights.
+    public static string Elevated(uint pid) {
+      IntPtr p = OpenProcess(0x1000, false, pid); if (p == IntPtr.Zero) return "unknown";
+      IntPtr t; if (!OpenProcessToken(p, 0x0008, out t)) { CloseHandle(p); return "unknown"; }
+      int v, n; bool ok = GetTokenInformation(t, 20, out v, 4, out n); CloseHandle(t); CloseHandle(p);
+      return ok ? (v != 0 ? "yes" : "no") : "unknown";
+    }
+    static W Info(IntPtr h) {
+      var c = new StringBuilder(256); GetClassName(h, c, 256);
+      var t = new StringBuilder(4096); IntPtr r; GetTextMessage(h, 0x000D, (IntPtr)4096, t, 2, 1000, out r);
+      uint pid; GetWindowThreadProcessId(h, out pid);
+      return new W { Handle = h, Id = GetDlgCtrlID(h), Pid = pid, Class = c.ToString(), Text = t.ToString(), Visible = IsWindowVisible(h), Enabled = IsWindowEnabled(h) };
+    }
+    public static W[] Dialogs() {
+      var list = new List<W>();
+      EnumWindows((h, l) => { if (IsWindowVisible(h)) { var c = new StringBuilder(256); GetClassName(h, c, 256); if (c.ToString() == "#32770") list.Add(Info(h)); } return true; }, IntPtr.Zero);
+      return list.ToArray();
+    }
+    public static W[] Children(IntPtr p) {
+      var list = new List<W>();
+      EnumChildWindows(p, (h, l) => { list.Add(Info(h)); return true; }, IntPtr.Zero);
+      return list.ToArray();
+    }
+    public static void Press(IntPtr dialog, IntPtr button) { PostMessage(dialog, 0x0111, (IntPtr)(GetDlgCtrlID(button) & 0xFFFF), button); }
+    public static void Click(IntPtr button) { PostMessage(button, 0x00F5, IntPtr.Zero, IntPtr.Zero); }
+    public static void SetText(IntPtr h, string s) { IntPtr r; SetTextMessage(h, 0x000C, IntPtr.Zero, s, 2, 2000, out r); }
+    public static void SetCheck(IntPtr h, bool on) { IntPtr r; Message(h, 0x00F1, (IntPtr)(on ? 1 : 0), IntPtr.Zero, 2, 2000, out r); }
+    [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int index);
+    public static bool IsDefault(IntPtr button) { return (GetWindowLong(button, -16) & 0xF) == 1; }
+    // DM_GETDEFID: the button Enter would press.
+    public static int DefaultId(IntPtr dialog) { IntPtr r; Message(dialog, 0x0400, IntPtr.Zero, IntPtr.Zero, 2, 2000, out r); return (int)(r.ToInt64() & 0xFFFF); }
+    public static bool IsChecked(IntPtr h) { IntPtr r; Message(h, 0x00F0, IntPtr.Zero, IntPtr.Zero, 2, 2000, out r); return r.ToInt64() == 1; }
+  }
+}
+'@
+
+# The dialogs of the installer and the uninstaller, not the app's.
+function Get-SetupWindows {
+  @([Abt.Win]::Dialogs() | Where-Object {
+      $name = (Get-Process -Id $_.Pid -ErrorAction SilentlyContinue).ProcessName
+      $name -match '^(AutoByteus_personal_windows|Au_|Un_|Uninstall AutoByteus)' -or $_.Text -match '^AutoByteus (Setup|Uninstall)'
+    })
+}
+function Get-Shown($window) { @([Abt.Win]::Children($window.Handle) | Where-Object Visible) }
+function Get-WindowText($window, $children) {
+  $texts = @($children | Where-Object { $_.Text.Trim() } | ForEach-Object { ($_.Text -replace '\s+', ' ').Trim() })
+  "$($window.Text) :: $($texts -join ' | ')"
+}
+function Show-Windows {
+  foreach ($w in Get-SetupWindows) { Log "  window: $(Get-WindowText $w (Get-Shown $w))" }
+}
+function Save-Window($window, [string]$name) {
+  try {
+    $r = New-Object Abt.Win+RECT
+    [void][Abt.Win]::GetWindowRect($window.Handle, [ref]$r)
+    $width = $r.Right - $r.Left; $height = $r.Bottom - $r.Top
+    if ($width -le 0 -or $height -le 0) { return }
+    $bitmap = New-Object Drawing.Bitmap $width, $height
+    $graphics = [Drawing.Graphics]::FromImage($bitmap)
+    $hdc = $graphics.GetHdc()
+    [void][Abt.Win]::PrintWindow($window.Handle, $hdc, 2)
+    $graphics.ReleaseHdc($hdc); $graphics.Dispose()
+    $bitmap.Save((Join-Path $Evidence "$name.png"), [Drawing.Imaging.ImageFormat]::Png); $bitmap.Dispose()
+  } catch { Log "no picture of the window: $_" }
+}
+
+# Goes through the installer's or the uninstaller's windows as a person would.
+#   -Folder      typed on the folder page (left as proposed when empty)
+#   -Answers     @{ match = 'regex of the dialog text'; click = 'OK' } for every message box expected
+#   -RunApp      the finish page's "Run AutoByteus" box
+#   -StopAtFolderAfterMessage   after a refusal, cancel when the folder page is back
+# Returns what it saw: the message boxes (text, button clicked) and the folder page's value each time it was shown.
+function Invoke-Wizard {
+  param($Process, [string]$Name, [string]$Folder = '', [hashtable[]]$Answers = @(), [bool]$RunApp = $false,
+    [switch]$StopAtFolderAfterMessage, [string]$Radio = '', [int]$Seconds = 600)
+  $seen = [ordered]@{ boxes = @(); folders = @(); pages = @(); unexpected = @(); finished = $false }
+  $clock = [Diagnostics.Stopwatch]::StartNew()
+  $typed = $false; $chose = $false; $again = $false; $clicked = @{}; $pictures = 0; $quiet = 0; $refused = $false; $cancelled = $false
+  while ($clock.Elapsed.TotalSeconds -lt $Seconds) {
+    $windows = @(Get-SetupWindows)
+    if ($windows.Count -eq 0) {
+      if (-not $again -and $seen.pages.Count -eq 0 -and $Process.HasExited -and $Process.ExitCode -eq $StartCrash) {
+        Log 'KNOWN START CRASH: running the installer once more'; Show-Crashes (Get-Date).AddMinutes(-1)
+        $start = $script:LastStart; $Process = Start-Process @start; $null = $Process.Handle; $again = $true; continue
+      }
+      if ($Process.HasExited -and (Get-UninstallerProcesses).Count -eq 0) { $quiet++; if ($quiet -ge 6) { $seen.finished = $seen.pages.Count -gt 0; break } } else { $quiet = 0 }
+      Start-Sleep -Milliseconds 500; continue
+    }
+    $quiet = 0
+    foreach ($window in $windows) {
+      $children = Get-Shown $window
+      if ($children.Count -eq 0) { continue }
+      $text = Get-WindowText $window $children
+      if ($seen.pages -notcontains $text) {
+        $seen.pages += $text; Log "  window: $text"
+        Start-Sleep -Milliseconds 400
+        Save-Window $window ('{0}-{1:d2}' -f $Name, ($pictures++))
+      }
+      $buttons = @($children | Where-Object Class -eq 'Button')
+      if (-not ($children | Where-Object Class -eq '#32770')) {
+        # A message box.
+        if ($clicked[$window.Handle]) { continue }
+        $answer = $Answers | Where-Object { $text -match $_.match } | Select-Object -First 1
+        $want = if ($answer) { $answer.click } else { $null }
+        if (-not $answer) {
+          $seen.unexpected += $text; Log "  UNEXPECTED message box"
+          $want = @('Cancel', 'No', 'OK') | Where-Object { $w2 = $_; $buttons | Where-Object { ($_.Text -replace '&', '') -eq $w2 } } | Select-Object -First 1
+        }
+        $button = $buttons | Where-Object { ($_.Text -replace '&', '') -eq $want } | Select-Object -First 1
+        if (-not $button) { continue }
+        [Abt.Win]::Press($window.Handle, $button.Handle); $clicked[$window.Handle] = $true
+        $defaultText = (@($buttons | Where-Object { [Abt.Win]::IsDefault($_.Handle) }) | ForEach-Object { $_.Text -replace '&', '' }) -join ','
+        $seen.boxes += [ordered]@{ text = $text; click = $want; default = $defaultText }; Log "  clicked $want on the message (default button: $defaultText)"
+        $refused = $true
+        Start-Sleep 1
+        continue
+      }
+      $edit = $children | Where-Object { $_.Class -eq 'Edit' -and $_.Id -eq 1019 } | Select-Object -First 1
+      if ($edit) {
+        if ($StopAtFolderAfterMessage -and $refused) {
+          $seen.folders += "after the message: $($edit.Text)"; Log "  folder page is back, showing $($edit.Text)"
+          Save-Window $window "$Name-back-on-folder-page"
+          $cancel = $buttons | Where-Object { $_.Id -eq 2 } | Select-Object -First 1
+          if ($cancel -and -not $cancelled) { [Abt.Win]::Press($window.Handle, $cancel.Handle); $cancelled = $true; Log '  clicked Cancel' }
+          Start-Sleep 1; continue
+        }
+        if (-not $typed) {
+          $seen.folders += "proposed: $($edit.Text)"; Log "  folder page proposes $($edit.Text)"
+          if ($Folder) { [Abt.Win]::SetText($edit.Handle, $Folder); Log "  typed $Folder" }
+          $typed = $true; Start-Sleep -Milliseconds 700; continue
+        }
+      }
+      if ($Radio -and -not $chose) {
+        $choice = $buttons | Where-Object { ($_.Text -replace '&', '') -match $Radio } | Select-Object -First 1
+        if ($choice) { [Abt.Win]::Click($choice.Handle); $chose = $true; Log "  chose '$($choice.Text -replace '&','')'"; Start-Sleep -Milliseconds 700; continue }
+      }
+      $run = $buttons | Where-Object { $_.Text -match 'Run AutoByteus' } | Select-Object -First 1
+      if ($run) { [Abt.Win]::SetCheck($run.Handle, $RunApp) }
+      $next = $buttons | Where-Object { $_.Id -eq 1 -and $_.Enabled } | Select-Object -First 1
+      if ($next) {
+        $key = "$($window.Handle) $text"
+        if (-not $clicked[$key] -or ($clock.Elapsed.TotalSeconds - $clicked[$key]) -gt 20) {
+          [Abt.Win]::Press($window.Handle, $next.Handle); $clicked[$key] = $clock.Elapsed.TotalSeconds
+          Log "  clicked $($next.Text -replace '&','')"
+          Start-Sleep -Milliseconds 800
+        }
+      }
+    }
+    Start-Sleep -Milliseconds 400
+  }
+  if (-not $seen.finished) { Log "windows did not end within $Seconds s"; Show-Windows; if (-not $Process.HasExited) { Stop-Tree $Process.Id }; Get-UninstallerProcesses | ForEach-Object { Stop-Tree $_.Id } }
+  else { try { Log "exit code $($Process.ExitCode)" } catch {} }
+  $seen
+}

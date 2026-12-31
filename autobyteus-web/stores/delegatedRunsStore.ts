@@ -1,3 +1,4 @@
+import type { OutgoingUserMessage, SendOutcome } from '~/types/workspace/outgoingUserMessage'
 import { defineStore } from 'pinia'
 import { reactive, watch } from 'vue'
 import { openAgentRun } from '~/services/runOpen/agentRunOpenCoordinator'
@@ -8,7 +9,6 @@ import { showTeamMember } from '~/services/teamExecution/teamMemberStreams'
 import type { DelegatedRunSubject } from '~/services/delegatedRuns/delegatedRunSubjects'
 import type { AgentContext } from '~/types/agent/AgentContext'
 import type { AgentRunReadSubject } from '~/types/agent/agentRunReadSubject'
-import type { ContextFilePath } from '~/types/conversation'
 import type { ToolApprovalTarget } from '~/types/segments'
 import type { AgentInteractionPort } from '~/types/workspace/activeAgentWorkspaceTarget'
 import { useAgentContextsStore } from './agentContextsStore'
@@ -134,8 +134,7 @@ export const useDelegatedRunsStore = defineStore('delegatedRuns', () => {
     if (subject.kind === 'agent') {
       const runs = useAgentRunStore()
       return Object.freeze({
-        // The composer writes the draft on the run's own context; its own send reads it there.
-        send: async () => { await runs.sendUserInputAndSubscribe(subject.agentRunId) },
+        send: (message: OutgoingUserMessage) => runs.sendUserInputAndSubscribe(message, subject.agentRunId),
         interrupt: () => runs.interruptGeneration(subject.agentRunId),
         decideTool: async (invocationId: string, approved: boolean, reason: string | null) => {
           await runs.postToolExecutionApproval(subject.agentRunId, invocationId, approved, reason)
@@ -146,9 +145,7 @@ export const useDelegatedRunsStore = defineStore('delegatedRuns', () => {
     const teams = useAgentTeamRunStore()
     const member = Object.freeze({ teamRunId: subject.teamRunId, agentRunId: subject.agentRunId })
     return Object.freeze({
-      send: async (content: string, paths: readonly ContextFilePath[]) => {
-        await teams.sendMessageToFocusedMember(content, [...paths], { member })
-      },
+      send: (message: OutgoingUserMessage) => teams.sendMessageToFocusedMember(message, { member }),
       interrupt: () => teams.interruptFocusedMemberGeneration(member),
       decideTool: async (invocationId: string, approved: boolean, reason: string | null, target?: ToolApprovalTarget | null) => {
         // The decision names the member this view shows (autobyteus-688 C-6).
@@ -161,21 +158,28 @@ export const useDelegatedRunsStore = defineStore('delegatedRuns', () => {
   /** A peer's run: a message and an interrupt go to its node through its stream; no tool approval, as at base. */
   const peerInteractionOf = (subject: PeerSubject): AgentInteractionPort => Object.freeze({
     // The draft stays in the box until the node takes the message; nothing is shown before (autobyteus-540 D-1, D-4).
-    send: async (content: string) => {
+    send: async ({ text, draft }: OutgoingUserMessage): Promise<SendOutcome> => {
       const stream = peers.streamOf(subject)
       if (!stream) throw new Error('This peer run is not open.')
       const messageId = `peer_msg_${createRandomId()}`
-      stream.context.messageNotDelivered = null
+      if (draft) stream.context.messageNotDelivered = null
+      stream.context.submissionPending = true
       try {
         await stream.service.whenBound(10_000)
-        await stream.service.sendMessageAwaitingAdmission(content, [], [], { messageId, dedupeKey: messageId })
+        const command = { messageId, dedupeKey: messageId }
+        if (draft) await stream.service.sendMessageAwaitingAdmission(text, [], [], command)
+        else await stream.service.sendMessageAwaitingAdmission(text, [], [], command, { refusalFor: 'sender' })
       } catch (error) {
-        if (!(error instanceof MessageNotDeliveredError)) throw error
+        if (!draft) throw error
+        if (!(error instanceof MessageNotDeliveredError)) return 'not_delivered'
         console.warn(`Message to a peer run not delivered (${error.certainty}): ${error.message}`)
         showMessageNotDelivered(stream.context, error.certainty)
-        return
+        return 'not_delivered'
+      } finally {
+        stream.context.submissionPending = false
       }
-      stream.context.requirement = ''
+      if (draft) stream.context.requirement = ''
+      return 'delivered'
     },
     interrupt: async () => {
       const stream = peers.streamOf(subject)

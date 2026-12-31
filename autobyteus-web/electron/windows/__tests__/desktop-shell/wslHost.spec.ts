@@ -7,8 +7,10 @@ import { WslHost } from '../../wslHost'
 const { spawn } = vi.hoisted(() => ({ spawn: vi.fn() }))
 vi.mock('node:child_process', () => ({ spawn, execFile: vi.fn() }))
 
+const program = 'C:\\Programs\\AutoByteus'
+
 it('crosses WSLENV by exact name, without parent secrets, Node mode, or bridge', () => {
-  const host = new WslHost(windowsDistribution({ name: 'production' } as any))
+  const host = new WslHost(windowsDistribution({ name: 'production' } as any, program))
   const args = ['--share', 'ro', 'D:\\a & b', '/mnt/d/a & b']
   host.hold(args, { AUTOBYTEUS_DESKTOP_EMBEDDED_NODE: '1', AUTOBYTEUS_SERVER_HOST: 'http://localhost:54321', AUTOBYTEUS_SERVER_PORT: '54321' })
   const [file, argv, options] = spawn.mock.calls[0]
@@ -24,7 +26,7 @@ it('gives Windows programs the computer name, which shutdown.exe needs, and keep
   const parent = process.env.COMPUTERNAME
   process.env.COMPUTERNAME = 'DESKTOP-FIXTURE'
   try {
-    const host = new WslHost(windowsDistribution({ name: 'production' } as any))
+    const host = new WslHost(windowsDistribution({ name: 'production' } as any, program))
     vi.mocked(execFile).mockImplementation(((...args: any[]) => args.at(-1)(null, { stdout: '' })) as any)
     await host.run('shutdown.exe', ['/r', '/t', '0'])
     host.hold([], { AUTOBYTEUS_DESKTOP_EMBEDDED_NODE: '1', AUTOBYTEUS_SERVER_HOST: 'http://localhost:54321', AUTOBYTEUS_SERVER_PORT: '54321' })
@@ -39,30 +41,36 @@ it('gives Windows programs the computer name, which shutdown.exe needs, and keep
   }
 })
 
-it('imports into the selected folder; only the setup-owned registry location is a later opening', async () => {
-  const host = new WslHost(windowsDistribution({ name: 'production' } as any))
+it('imports into the selected folder; a later opening is a disk registered in a Linux folder, wherever that is', async () => {
+  const host = new WslHost(windowsDistribution({ name: 'production' } as any, program))
   const command = vi.spyOn(host, 'command').mockResolvedValue('')
   await host.import('D:\\AutoByteus\\Linux', 'D:\\checked file')
   expect(command.mock.calls[0][0]).toEqual(['--import', 'AutoByteus', 'D:\\AutoByteus\\Linux', 'D:\\checked file', '--version', '2'])
   const probe = vi.spyOn(host, 'powershell').mockResolvedValueOnce('')
   expect(await host.distribution()).toBeNull()
   probe.mockResolvedValueOnce(JSON.stringify({ base: '\\\\?\\D:\\AutoByteus\\Linux', diskBytes: 5 }))
-  expect(await host.distribution()).toEqual({ drive: 'D', diskBytes: 5 })
-  probe.mockResolvedValueOnce(JSON.stringify({ base: 'D:\\Other\\Linux', diskBytes: 5 }))
+  expect(await host.distribution()).toEqual({ drive: 'D', folder: 'D:\\AutoByteus', diskBytes: 5 })
+  probe.mockResolvedValueOnce(JSON.stringify({ base: 'e:\\Apps\\AutoByteus\\Linux\\', diskBytes: 5 }))
+  expect(await host.distribution()).toEqual({ drive: 'E', folder: 'e:\\Apps\\AutoByteus', diskBytes: 5 })
+  for (const base of ['D:\\Other\\Stuff', 'D:\\Linux', '\\\\server\\share\\Linux', '\\\\?\\UNC\\server\\share\\Linux']) {
+    probe.mockResolvedValueOnce(JSON.stringify({ base, diskBytes: 5 }))
+    await expect(host.distribution()).rejects.toThrow(/outside/)
+  }
+  probe.mockResolvedValueOnce(JSON.stringify({ base: 'D:\\AutoByteus\\Linux', diskBytes: null }))
   await expect(host.distribution()).rejects.toThrow(/outside/)
 })
 
 it('isolates every distribution-specific action and re-enters the test profile on RunOnce', async () => {
   const root = 'D:\\autobyteus-test\\run 1'
   const profile = { name: 'e2e', paths: { root }, clientEndpoint: { port: 34000 } } as const
-  const target = windowsDistribution(profile as any)
+  const target = windowsDistribution(profile as any, program)
   expect(target.name).toMatch(/^AutoByteus-E2E-[a-f0-9]{20}$/)
-  expect(windowsDistribution({ ...profile, paths: { root: root.toLowerCase() } } as any).name).toBe(target.name)
+  expect(windowsDistribution({ ...profile, paths: { root: root.toLowerCase() } } as any, program).name).toBe(target.name)
   const host = new WslHost(target)
   const linux = root + '\\' + target.name + '\\Linux'
   const command = vi.spyOn(host, 'command').mockResolvedValue('')
   const probe = vi.spyOn(host, 'powershell').mockResolvedValue(JSON.stringify({ base: linux, diskBytes: 123 }))
-  expect(await host.distribution()).toEqual({ drive: 'D', diskBytes: 123 })
+  expect(await host.distribution()).toEqual({ drive: 'D', folder: root + '\\' + target.name, diskBytes: 123 })
   expect(probe.mock.calls[0][0]).toContain("-eq '" + target.name + "'")
   await host.import(linux, 'part')
   spawn.mockClear()
@@ -89,7 +97,7 @@ it('isolates every distribution-specific action and re-enters the test profile o
 })
 
 it('feeds a root script its input on stdin and reports a failure with its exit code and output', async () => {
-  const host = new WslHost(windowsDistribution({ name: 'production' } as any))
+  const host = new WslHost(windowsDistribution({ name: 'production' } as any, program))
   const sent: Buffer[] = []
   let stdin = new PassThrough()
   let done: (error: Error | null, stdout: string, stderr: string) => void = () => {}

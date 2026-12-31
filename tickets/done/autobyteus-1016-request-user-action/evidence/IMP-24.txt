@@ -1,0 +1,19 @@
+IMP-24 | 2026-12-30 | 88f20f66b7 + IR-003 changes committed as df04640a72
+macOS 26.7.5 arm64, Node 22.23.1, pnpm 10.28.2 | ticket worktree, isolated HOME
+
+$ nice -n 15 pnpm -C autobyteus-web test:nuxt stores/__tests__/run-history/runHistoryReadWindow.spec.ts stores/__tests__/run-history/runHistoryOpenRunRemoval.integration.spec.ts stores/__tests__/run-history/runHistoryStore.spec.ts composables/__tests__/run-list/useWorkspaceHistoryGroupArchive.spec.ts components/workspace/history/__tests__/WorkspaceHistoryGroupArchiveHeaders.spec.ts composables/__tests__/run-list/useRunListArchiveOlder.spec.ts stores/__tests__/user-action-requests/requests.spec.ts stores/__tests__/projects/projectRunsProjection.spec.ts --run --maxWorkers=2
+✓ composables/__tests__/run-list/useWorkspaceHistoryGroupArchive.spec.ts (13 tests) 33ms
+✓ stores/__tests__/run-history/runHistoryStore.spec.ts (65 tests) 400ms
+✓ components/workspace/history/__tests__/WorkspaceHistoryGroupArchiveHeaders.spec.ts (6 tests) 62ms
+✓ stores/__tests__/run-history/runHistoryOpenRunRemoval.integration.spec.ts (7 tests) 33ms
+✓ stores/__tests__/run-history/runHistoryReadWindow.spec.ts (8 tests) 27ms
+✓ stores/__tests__/projects/projectRunsProjection.spec.ts (5 tests) 5ms
+✓ composables/__tests__/run-list/useRunListArchiveOlder.spec.ts (8 tests) 7ms
+✓ stores/__tests__/user-action-requests/requests.spec.ts (8 tests) 6ms
+Test Files  8 passed (8)
+Tests  120 passed (120)
+
+Group archive reads failureReasons from the GraphQL selection through the store,
+removes only successful rows and reports the working agent once. With the limited
+window, an older missing row is not retired from a separately arriving request list.
+The unbounded read retires it. Includes answer draft cleanup on a new snapshot.

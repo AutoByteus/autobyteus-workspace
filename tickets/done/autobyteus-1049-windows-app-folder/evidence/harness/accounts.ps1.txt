@@ -1,0 +1,27 @@
+# PRB-02: can the permission step be run both ways here: granted (an administrator with an ordinary token) and refused
+# (a standard account whose prompt is taken away, as a person clicking No).
+function Invoke-Case($variant) {
+  $admin = New-Account 'abtadm' -Admin
+  $standard = New-Account 'abtstd'
+  Copy-Item "$PSScriptRoot\as-probe.ps1" $Share
+  $shell = (Get-Process -Id $PID).Path
+  foreach ($who in @(@{ c = $admin; n = 'adm' }, @{ c = $standard; n = 'std' })) {
+    $out = "$Share\$($who.n).log"
+    $p = Start-As $who.c $shell "-NoProfile -File $Share\as-probe.ps1 -Out $out"
+    $sw = [Diagnostics.Stopwatch]::StartNew(); $asked = $false
+    while (-not $p.HasExited -and $sw.Elapsed.TotalSeconds -lt 90) {
+      $consent = Get-Process consent -ErrorAction SilentlyContinue
+      if ($consent) {
+        $asked = $true; Log "$($who.n): Windows asks for permission (consent.exe) after $([int]$sw.Elapsed.TotalSeconds) s"
+        Start-Sleep 3
+        $consent | Stop-Process -Force
+        Log "$($who.n): the prompt was taken away"
+        Start-Sleep 3
+      }
+      Start-Sleep -Milliseconds 300
+    }
+    Get-Content $out -ErrorAction SilentlyContinue | ForEach-Object { Log "  $($who.n): $_" }
+    Log "$($who.n): a permission prompt appeared: $asked"
+    Check "$($who.n): the probe ran" (Test-Path $out)
+  }
+}

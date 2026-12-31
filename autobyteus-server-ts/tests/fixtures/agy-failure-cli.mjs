@@ -326,6 +326,31 @@ if (arg === "--version") {
       if (result.isError) throw new Error(`${ToolName} refused`);
       return result.structuredContent;
     };
+    // ASK_USER_STEPS: one or more requests from this turn. Use the genuine MCP result
+    // and AGY's eager step shape. No request_id, stored record or feed entry is fabricated.
+    const asks = /ASK_USER_STEPS:(\[.*\])/.exec(content);
+    if (asks && !content.includes("CALL_TOOL:")) {
+      const config = JSON.parse(readFileSync(path.join(process.cwd(), ".agents", "mcp_config.json"), "utf8"));
+      if (!config.mcpServers.autobyteus_agent_tools.tools?.request_user_action?.eager) throw new Error("not eager");
+      let index = turns * 10;
+      for (const args of JSON.parse(asks[1])) {
+        const tool_name = "mcp_autobyteus_agent_tools_request_user_action";
+        const frame = { conversation_id, step_index: ++index, step_type: "tool", tool_name };
+        const tool = { name: tool_name, parameters: { ...args, toolSummary: "Ask user" } };
+        emit({ event: "step_update", step_update: { ...frame, state: "ACTIVE", tool_info: tool } });
+        const result = await callAgentTool("request_user_action", args);
+        if (result.isError) throw new Error("request refused: " + result.content[0].text);
+        emit({ event: "step_update", step_update: { ...frame, state: "DONE",
+          tool_info: { ...tool, output: result.content[0].text } } });
+      }
+      if (content.includes("KEEP_WORKING ASK_USER_STEPS:")) {
+        await new Promise(resolve => setTimeout(resolve, 12_000));
+      }
+      const text = "Waiting for your input.";
+      reply(++index, text);
+      emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: text } });
+      return;
+    }
     // autobyteus-771: stream a real delegation and its own-MCP result, including a held launch.
     const streamed = /DELEGATION_STEP:(\{.*\})/.exec(content);
     if (streamed) {

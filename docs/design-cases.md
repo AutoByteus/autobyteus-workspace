@@ -1183,3 +1183,52 @@ A premise that was tried, but too narrowly. Principle 19 (walk the use case as i
 - **The first two corrections made it worse:** a private home for one vendor's program with 20 copied or linked settings, then longer lists of folders. Each review found the next gap, because the design tried to control what four other programs save.
 - **The fix adopted:** the user asked for clean code and no logic for what we do not control. Asked once more, he let the deleting of the chats go too: the app never deletes a runtime's chat elsewhere, so tests had been the only special case. In the end the app deletes nothing in those folders and says so.
 - **How to notice it:** "all files of X are named Y", or "nothing stays", about a program that is not ours. Make it do the largest normal thing and search the whole computer area for its text before promising anything. If something stays, first ask what harm it does and whether the promise is needed, and only then how to remove it.
+
+### Case 98: One Number For Two Questions (autobyteus-884, autobyteus-1037)
+
+Principle 3 (one meaning per field).
+
+- **The design said:** the image's system part changed for Grok, so its level rose from 3 to 4. Users could recreate their containers.
+- **What it missed:** the same number told every installed node that the new server needed level 4. It ran on level 3, and Windows could not replace its Linux.
+- **Why the checks passed:** the change followed the rule exactly. Tests got past the refusal by setting the level file to 4.
+- **How it was found:** the user asked, “The OS is the OS, right? The server package is server package. Why do we need to reinstall the complete OS?”
+- **The fix:** separate what the image provides from what the package needs. Before signing, start each package on the oldest stable image of the needed level, with that image's unchanged level and starter.
+- **How to notice it:** a rule raises a requirement because a file changed, or a test overrides a refusal. Ask who is refused by it, and whether the refusal is true.
+
+### Case 99: Three Of Four Senders Threw (autobyteus-1016, ARCH-REV-001 AR-001, AR-002)
+
+Cited as Case 98 in autobyteus-1016’s pre-merge records.
+
+Principles 3 (one meaning per answer) and 19 (walk every way back, for each owner on the way).
+
+- **The design said:** a new card in the chat sends his answer through the existing senders; when the node refuses it, the error is thrown to the card, which keeps his answers and says why.
+- **What it missed:** there are four senders, one per kind of run. Three reject a refused message. The one for a single agent, the most used, resolves, because its refusal is shown elsewhere: another file turns the message into a failed row. The card would have taken "resolved" for "delivered" and closed, with the request still open on the node.
+- **Why it looked right:** the design had read the function that handles failures and all four callers, but only the failures that reach that function. The way back stood in one sentence for "the sender", not in a row per sender.
+- **The fix adopted:** the way back is a table with one row per sender: taken, refused, and the same from the card. `send` answers "delivered" or "not delivered" for every message, and who shows a failure follows from where the message came from.
+- **How to notice it:** "the error is thrown to the caller" about more than one implementation of an interface. Open each and look for the case where a failure resolves, and search who else reads the same answer of the server.
+
+### Case 100: A Mark Without Its Row (autobyteus-54 SR-006 and SR-007, ARCH-REV-001 and 002)
+
+Cited as Case 99 in autobyteus-1016’s pre-merge records.
+
+Principle 10 (one owner per fact), Principle 19 (walk every use case); see also Case 62.
+
+- **The design said (SR-005):** a mark on the reduced side panel is lit while any agent waits for the user. A request ends by the user's message, a delete or a closed Task, and the node tells application runs apart with a field of its own.
+- **What it missed:** other owners also take a run out of the user's list: archiving, a Task closed by another node, the rule for application runs, and a change of the Team's definition. Each left a mark with no row behind it. The requirement named archiving, but the design walk checked only the cases the design had written down.
+- **The fix (SR-006):** the mark outside the list is lit only when a listed run is marked. The run list stays the one owner of what the user sees. The node hides only what would mark a row above that is still listed.
+- **What the fix missed:** the list in memory is not the list on screen. It is not read while it is hidden, and its older runs are folded away or not read at all. A waiting agent does nothing, so it is the first to go there.
+- **The second fix (SR-007):** a waiting run is always read and shown, and the list stays fresh while anything waits.
+- **Notice it by:** when something points to a row, ask who can take that row away, whether it is among the rows on screen, and how old the list may be. Derive the pointer from the list instead of repeating its rules. In the walk, take every noun of the requirement, not the design's own list.
+
+### Case 101: The Row Went, The Open Chat Stayed (autobyteus-1016, API-F-001, CR-005)
+
+Cited as Case 100 in autobyteus-1016’s pre-merge records.
+
+Principle 19 (walk every use case to its end, on every screen that shows it); see also Case 100.
+
+- **The design said:** archiving a run keeps an agent's open request. "The row goes, and strip and way back look only at listed runs."
+- **What it missed:** the request is also shown in the chat itself, and a chat can be open on another device. There the form stayed, and sending it would have started a run that he had put away.
+- **Why it looked right:** Case 100 had taught to derive marks from the list. The walk asked only what happens to the marks, although the criterion said "the marks and the form".
+- **How it was found:** a test with two devices, the phone in the chat while the computer archived the run. Delete closed the form in 2 ms, archive not in 20 s.
+- **The fix adopted:** the act ends the request. Every archive and delete passes one guard, so that guard tells which runs were put away, the runs below an archived one included. The same question about each way out of the list found one more: a Task closed by another node.
+- **How to notice it:** for a thing shown in several places, list the places (row, badge, open chat, another device, another agent's tool) and walk each way it ends through every one of them. When two similar acts, such as archive and delete, take different paths, ask why.

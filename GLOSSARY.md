@@ -237,6 +237,11 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   given only to the main frame of the open node's origin: the page tells the
   app it paired, or asks it to show its node list or its scanner, or to save a
   PDF or image to the phone's Downloads (`saveFile`). It carries no credential.
+- **Download mirror:** our server's copy of the release files of the newest three
+  stable releases, at `https://www.niuzhirui.tech/`, for people in mainland
+  China. Our website says who may use it
+  ([RELEASE.md](RELEASE.md#download-mirror)). It is not called a CDN, OSS or China
+  server.
 - **Server package:** one release's server for one architecture: a
   self-contained folder with `server-package.json`, `package.json`, `dist/`,
   `prisma/`, `node_modules/` and `mobile-web/`. A release publishes it as
@@ -256,8 +261,10 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (`autobyteus-docker upgrade`).
 - **System level:** a whole number naming what a Docker image provides beyond
   Node and the architecture: its base image, system tools and agent CLIs
-  (`system-level.json`). An image provides one level; a server package needs
-  one.
+  (`system-level.json`). Raise the provided `level` (now 4) when the image's
+  system part changes. Raise `serverPackage.needsLevel` (now 3, published
+  as `systemLevel`) only when the server cannot run on the previous level.
+  The oldest Windows installations provide 3 and cannot replace their Linux yet.
 - **Node file:** a file on the node's computer (a Docker node: inside its
   container) addressed by its absolute path, not through a workspace: the phone
   and the desktop window open one read-only when a conversation names a path
@@ -1213,6 +1220,12 @@ The Shared File System extension (autobyteus-834,
   setting" removes one. The user's own definitions in the app's storage have no
   personal settings: edits go into their files. Contract and rules:
   [personal_settings.md](autobyteus-server-ts/docs/modules/personal_settings.md).
+
+## User action request
+
+An agent asks the user for answers, a file review or another action through `request_user_action`.
+A raised hand marks where the agent waits. The answer is an ordinary message in that agent's chat.
+Waiting for the user is independent of whether the agent is working, idle or stopped.
 
 ## Delegation launches
 

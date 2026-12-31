@@ -53,7 +53,7 @@ async function run(input: { name: string; prompt: string; skillSource?: string;
     skill: new Skill({ name: "software-engineering-workflow-skill",
       description: "Software engineering workflow", content: "", rootPath: source }),
   }] : [];
-  const capsule = await createAgyRunCapsule({ runId: input["name"], memoryDir: path.join(base, "memory"),
+  const capsule = await createAgyRunCapsule({ eagerTools: [], runId: input["name"], memoryDir: path.join(base, "memory"),
     workspacePath: workspace, identity: "You are an AutoByteus agent. Follow the user's request using your available tools and configured skills.",
     agentDefinitionId: "codex", configuredSkillBindings: [...bindings, ...(input.extraSkillBindings ?? [])],
     workspaceCollisionPolicy: input.workspaceCollisionPolicy ?? "fail",

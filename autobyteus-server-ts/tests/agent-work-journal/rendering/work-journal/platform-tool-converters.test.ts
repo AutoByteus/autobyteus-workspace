@@ -159,3 +159,7 @@ describe("the same line on every runtime and a user's own tool of the same name 
     expect(lines("mcp__acme__list_projects", {}, "x", null, RuntimeKind.ANTIGRAVITY_CLI)[0]).toBe("Tool: list_projects (via acme) → ok");
   });
 });
+
+it("names the user action instead of dumping the tool arguments", () => {
+  expect(lines("request_user_action", { action: "other", action_name: "Confirm" }, "{}")[0]).toBe("Ask the user: Confirm → ok");
+});

@@ -1,0 +1,122 @@
+API-22 / macOS arm64 Node 22.23.1 / API-09 b85169a0db fresh package, e1a61d4eb5 owned B and test fixture / pnpm isolated-app start --from-worktree, attach to test CDP endpoint only, open window on own fresh node, stop by instance ID, list after each
+Desktop via playwright-core. Checks 11/12/13 read storedWindowEntries user then OK after card removed; expected block prefixed by [Answers to your request_user_action]. File contents Evidence number 100, Evidence number 101. Check missing-file message. Show: RFB connection and visible canvas. Screenshots API-22-*.png.
+Attempt 1
+{
+  "startedAt": "2026-12-30T14:24:53.098Z",
+  "finishedAt": "2026-12-30T14:25:42.319Z",
+  "app": {
+    "executable": "../../../../../private/tmp/ua1016-api.4oRB1R/start/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+    "dataRootIsOwn": true
+  },
+  "checks": {
+    "11": {
+      "ok": true,
+      "detail": {
+        "expected": "> Which day?\nMonday\n\n> Where?\nGarden"
+      }
+    },
+    "API-09 the window is bound to the other node": {
+      "ok": true,
+      "detail": {
+        "entryIdMatches": true,
+        "nodeSharesThisComputer": true
+      }
+    },
+    "12 viewer 0": {
+      "ok": true
+    }
+  },
+  "stopped": {
+    "dataRootRemoved": true,
+    "controlPortReleased": true,
+    "serverPortReleased": true
+  },
+  "otherNodeStopped": true,
+  "rootRemoved": true
+}
+Harness errors: ['locator.click: Timeout 30000ms exceeded.']
+Console errors: []
+isolated-app list: empty = True
+Attempt 2
+{
+  "startedAt": "2026-12-30T14:26:08.780Z",
+  "finishedAt": "2026-12-30T14:26:56.720Z",
+  "app": {
+    "executable": "../../../../../private/tmp/ua1016-api.4oRB1R/start/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+    "dataRootIsOwn": true
+  },
+  "checks": {
+    "API-09 the window is bound to the other node": {
+      "ok": true,
+      "detail": {
+        "entryIdMatches": true,
+        "nodeSharesThisComputer": true
+      }
+    },
+    "12 viewer 0": {
+      "ok": true
+    }
+  },
+  "stopped": {
+    "dataRootRemoved": true,
+    "controlPortReleased": true,
+    "serverPortReleased": true
+  },
+  "otherNodeStopped": true,
+  "rootRemoved": true
+}
+Harness errors: ['locator.click: Timeout 30000ms exceeded.']
+Console errors: []
+isolated-app list: empty = True
+Attempt 3
+{
+  "startedAt": "2026-12-30T14:29:56.958Z",
+  "finishedAt": "2026-12-30T14:30:15.512Z",
+  "app": {
+    "executable": "../../../../../private/tmp/ua1016-api.4oRB1R/start/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+    "dataRootIsOwn": true
+  },
+  "checks": {
+    "13": {
+      "ok": true,
+      "detail": {
+        "expected": "> Check desktop\nDone"
+      }
+    },
+    "API-09 the window is bound to the other node": {
+      "ok": true,
+      "detail": {
+        "entryIdMatches": true,
+        "nodeSharesThisComputer": true
+      }
+    },
+    "12 viewer 0": {
+      "ok": true
+    },
+    "12 viewer 1": {
+      "ok": true
+    },
+    "12 approve": {
+      "ok": true,
+      "detail": {
+        "expected": "> Review 2 files\nLooks good"
+      }
+    },
+    "12 revise": {
+      "ok": true,
+      "detail": {
+        "expected": "> Review 1 file\nRestore the file."
+      }
+    }
+  },
+  "stopped": {
+    "dataRootRemoved": true,
+    "controlPortReleased": true,
+    "serverPortReleased": true
+  },
+  "otherNodeStopped": true,
+  "rootRemoved": true
+}
+Harness errors: []
+Console errors: ['Failed to fetch file content ApolloError: File not found: /private/tmp/ua1016-api.4oRB1R/tmp/api1016-desk-U6Tnrc/node/workspace/Removed.md']
+isolated-app list: empty = True

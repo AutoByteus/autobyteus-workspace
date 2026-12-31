@@ -1,0 +1,56 @@
+# WIN-03: a released 1.5.21 copy with data in the same folder, updated by this change's installer as the app does it.
+#   d, c    : disk released; then the next update, a silent uninstall and a new install (AC-001, 002, 005, 017, 018)
+#   running : the Linux runs during the update; stopped : right after it stopped (AC-003)
+function Invoke-Case($variant) {
+  $drive = if ($variant -eq 'c') { 'C' } else { 'D' }
+  $folder = "${drive}:\AutoByteus"; $app = "$folder\App"
+  New-OldCopy '1.5.21' $folder
+  New-Data $folder
+  Set-Content -LiteralPath "$folder\abt1049-own-file.txt" -Value 'a file of the person'
+  $new = Get-NewInstaller
+  Wait-Released $folder
+  $before = Get-Fingerprint $folder
+  Show-State 'old copy, before the update' @($folder)
+
+  $linux = $null
+  if ($variant -eq 'running') {
+    $linux = Start-Process wsl.exe -ArgumentList '-d AutoByteus -- sleep 900' -PassThru -WindowStyle Hidden
+    Start-Sleep 5
+    Check 'the Linux runs when the update starts' ((wsl.exe --list --running) -join ' ' -match 'AutoByteus')
+    Check 'Windows holds the disk' (Test-Held (Get-Disk $folder))
+  }
+  if ($variant -eq 'stopped') {
+    wsl.exe -d AutoByteus -- true; wsl.exe --terminate AutoByteus | Out-Null
+    Check 'Windows still holds the disk right after the Linux stopped' (Test-Held (Get-Disk $folder))
+  }
+  $code = Invoke-Setup $new '--updated /S --force-run' 300
+  Check 'the update ends without a window that waits, exit code 0' ($code -eq 0) "exit $code"
+  Check 'the installer starts the new app (--force-run)' (Wait-AppFrom "$app\AutoByteus.exe" 60)
+  Stop-App
+  Show-State 'after the update' @($folder, $app)
+  Assert-NewLayout 'after the update' $folder
+  Assert-OldGone 'after the update' $folder
+  Check "the person's own file stays" (Test-Path -LiteralPath "$folder\abt1049-own-file.txt")
+  if ($linux) { Stop-Tree $linux.Id; wsl.exe --terminate AutoByteus | Out-Null }
+  $booted = $variant -in 'running', 'stopped'
+  Assert-DataKept 'after the update' $before $folder -NoHash:$booted
+  if ($booted) { Assert-Marker 'after the update'; return }
+
+  $code = Invoke-Setup $new '--updated /S --force-run' 300
+  Check 'the next update: exit code 0' ($code -eq 0) "exit $code"
+  Check 'the next update: the app starts' (Wait-AppFrom "$app\AutoByteus.exe" 60)
+  Stop-App
+  Assert-NewLayout 'after the next update' $folder
+  Assert-DataKept 'after the next update' $before $folder
+
+  Invoke-SilentUninstall 'silent uninstall'
+  Show-State 'after the silent uninstall' @($folder, $app)
+  Assert-Uninstalled 'silent uninstall' $folder
+  Assert-DataKept 'silent uninstall' $before $folder
+
+  $code = Invoke-Setup $new "/S /D=$folder"
+  Check 'a new install into the same folder: exit code 0' ($code -eq 0) "exit $code"
+  Assert-NewLayout 'new install after the uninstall' $folder
+  Assert-DataKept 'new install after the uninstall' $before $folder
+  Assert-Marker 'at the end'
+}

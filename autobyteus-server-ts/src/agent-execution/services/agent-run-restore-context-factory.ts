@@ -44,7 +44,7 @@ export const buildAgentRunRestoreRuntimeContext = (
         autoExecuteTools: config.autoExecuteTools,
       }),
       carpenterSystemPrompt: "Pending runtime bootstrap.",
-      runtimeToolExposure: buildRuntimeAgentToolExposure([], config.memberExecutionContext),
+      runtimeToolExposure: buildRuntimeAgentToolExposure([], config),
       // A restore binding: the bootstrapper prepares the run's workspace skills.
       workspaceSkills: null,
       sessionId: platformAgentRunId,

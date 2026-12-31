@@ -281,6 +281,9 @@ class ArchiveStoredAgentRunGroupMutationResult {
 
   @Field(() => [String])
   failedRunIds!: string[];
+
+  @Field(() => [String], { description: "One message per failed run, in failedRunIds order." })
+  failureReasons!: string[];
 }
 
 @Resolver()

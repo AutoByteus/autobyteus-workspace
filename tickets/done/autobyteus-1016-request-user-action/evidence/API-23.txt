@@ -1,0 +1,30 @@
+2026-12-30 macOS arm64 Node 22.23.1 / product df04640a72. pnpm -C autobyteus-server-ts build, pnpm -C autobyteus-web build:mobile-web, pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1016-13 --output-dir=<fresh>
+{
+  "cases": {
+    "MSP-1016-13": {
+      "result": "Pass",
+      "seconds": 15.8,
+      "partial": {
+        "text": "Archived 2 runs. 1 failed. This run can't be archived while a run it delegated to is working (/release_notes_writer). Try again when it has finished, or stop it first.",
+        "countArchived": 2,
+        "countRefused": 1
+      },
+      "all": {
+        "text": "This run can't be archived while a run it delegated to is working (/release_notes_writer). Try again when it has finished, or stop it first.",
+        "countArchived": 0,
+        "countRefused": 1
+      }
+    }
+  },
+  "summary": {
+    "cases": {
+      "MSP-1016-13": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  }
+}

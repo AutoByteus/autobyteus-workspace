@@ -1,0 +1,40 @@
+# WIN-11 (AC-011): uninstall from Windows' entry: No first, then, after a new install, Yes. Data in a chosen folder
+# whose name has a space and Chinese characters.
+function Invoke-Case($variant) {
+  $folder = 'D:\我的 数据\AutoByteus'; $app = "$folder\App"
+  $new = Get-NewInstaller
+  $shared = Join-Path $env:APPDATA 'AutoByteus\windows-shared-folders.json'
+  foreach ($round in 'with a file of the person', 'without one') {
+    Install-ByHand $new "$round" 'D:\我的 数据' $folder "install-$($round.Split(' ')[0])"
+    New-Data $folder
+    if ($round -eq 'with a file of the person') { Set-Content -LiteralPath "$folder\abt1049-own-file.txt" -Value 'a file of the person' }
+    New-Item -ItemType Directory -Force (Split-Path $shared) | Out-Null
+    Set-Content -LiteralPath $shared -Value '{}'
+    Wait-Released $folder
+    $before = Get-Fingerprint $folder
+
+    $command = (Get-Entry 'HKCU').UninstallString
+    $seen = Invoke-Wizard (Start-Registered $command) "remove-no-$($round.Split(' ')[0])" -Answers @(@{ match = 'Remove Your AutoByteus'; click = 'No' })
+    Assert-Uninstalled "$round, No" $folder
+    Assert-DataKept "$round, No" $before $folder
+
+    Install-ByHand $new "$round, again" 'D:\我的 数据' $folder "reinstall-$($round.Split(' ')[0])"
+    Remove-Item -LiteralPath "$folder\downloads\abt1049-download.bin"   # an empty downloads folder, as after a setup
+    $command = (Get-Entry 'HKCU').UninstallString
+    $seen = Invoke-Wizard (Start-Registered $command) "remove-yes-$($round.Split(' ')[0])" -Answers @(@{ match = 'Remove Your AutoByteus'; click = 'Yes' })
+    $question = @($seen.boxes | Where-Object { $_.text -match 'Remove Your AutoByteus' })[0]
+    Check "$round, Yes: the question names the data folder" ($question.text -match [regex]::Escape("The data is in $folder.")) $question.text
+    Show-State "$round, after Yes" @((Split-Path $folder), $folder)
+    Assert-Uninstalled "$round, Yes" $folder
+    Check "$round, Yes: the Linux is removed from Windows" (-not (Get-Distro)) ((wsl.exe --list --quiet) -join ',')
+    Check "$round, Yes: the Linux folder and downloads are gone" (-not (Test-Path -LiteralPath "$folder\Linux") -and -not (Test-Path -LiteralPath "$folder\downloads")) (Get-Names $folder)
+    Check "$round, Yes: the record of shared folders is gone" (-not (Test-Path -LiteralPath $shared))
+    if ($round -eq 'with a file of the person') {
+      Check "$round, Yes: only the person's file is left" ((Get-Names $folder) -eq 'abt1049-own-file.txt') (Get-Names $folder)
+      Remove-Item -LiteralPath "$folder\abt1049-own-file.txt"
+      Remove-Item -LiteralPath $folder
+    } else {
+      Check "$round, Yes: the empty folder is gone" (-not (Test-Path -LiteralPath $folder)) (Get-Names $folder)
+    }
+  }
+}

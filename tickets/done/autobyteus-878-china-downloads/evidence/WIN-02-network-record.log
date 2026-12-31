@@ -1,0 +1,84 @@
+Check: WIN-02 network record (AC-016, AC-017)
+Commit: ticket code 11b3663f9b (installer of build-only run 52733338964, 1.5.22-beta.9); harness 10e6b29941
+Environment: GitHub runner windows-2025 (Windows 10.0.26100, WSL 3.0.5), installed app with its production profile; run 52749858581
+Date: 2026-12-30 (times below are UTC)
+Command: python3 -I WIN-02-harness-read-capture.py.txt WIN-02-capture.pcapng app-connections.log <address of the domain>
+
+packets: 1485 | link types: [1]
+
+Names asked on the wire (first .. last, times asked, UTC):
+  12:28:03.360 .. 12:41:11.053  x6  download.niuzhirui.tech
+  12:28:04.215 .. 12:40:05.097  x10  hosted-compute-watchdog-prod-iad-02.githubapp.com
+  12:28:05.651 .. 12:28:05.652  x4  ab878-window-start.invalid
+  12:28:24.994 .. 12:41:18.868  x40  wpad.ek5mltcntmpedmyzbpbgj0wxse.gx.internal.cloudapp.net
+  12:28:32.932 .. 12:40:47.298  x38  github.com
+  12:28:33.691 .. 12:40:47.632  x18  release-assets.githubusercontent.com
+  12:29:05.919 .. 12:41:05.918  x18  hosted-compute-request-orchestrator-prod-iad-02.githubapp.com
+  12:30:37.336 .. 12:30:37.336  x2  autobyteus.com
+  12:34:45.361 .. 12:34:45.361  x2  fe2cr.update.microsoft.com
+  12:38:48.071 .. 12:38:49.829  x6  _ldap._tcp.dc._msdcs.ek5mltcntmpedmyzbpbgj0wxse.gx.internal.cloudapp.net
+  12:38:53.673 .. 12:38:53.694  x8  www.msftconnecttest.com
+  12:39:48.358 .. 12:39:48.358  x2  time.windows.com
+  12:40:45.357 .. 12:40:45.357  x4  checkpoint.prisma.io
+  12:41:06.137 .. 12:41:06.137  x4  ab878-window-end.invalid
+
+TCP connections opened (address:port, first .. last SYN, SYNs, names that answered with the address):
+  12:28:04.219 .. 12:28:04.219  x2  140.82.112.23:443  hosted-compute-watchdog-prod-iad-02.githubapp.com
+  12:28:05.145 .. 12:41:50.750  x674  168.63.129.16:80  (no name seen)
+  12:28:32.935 .. 12:36:27.307  x4  140.82.113.3:443  github.com
+  12:28:33.703 .. 12:40:47.639  x22  185.199.109.133:443  release-assets.githubusercontent.com
+  12:29:05.923 .. 12:38:05.922  x4  140.82.112.24:443  hosted-compute-request-orchestrator-prod-iad-02.githubapp.com
+  12:29:18.987 .. 12:41:19.127  x12  169.254.169.254:80  (no name seen)
+  12:29:44.654 .. 12:40:47.418  x14  140.82.114.4:443  github.com
+  12:30:34.229 .. 12:41:05.936  x10  140.82.114.24:443  hosted-compute-request-orchestrator-prod-iad-02.githubapp.com,hosted-compute-watchdog-prod-iad-02.githubapp.com
+  12:30:37.393 .. 12:37:37.478  x24  68.183.210.24:443  autobyteus.com
+  12:30:38.236 .. 12:35:30.240  x12  140.82.114.3:443  github.com
+  12:32:05.918 .. 12:40:05.122  x6  140.82.113.24:443  hosted-compute-request-orchestrator-prod-iad-02.githubapp.com,hosted-compute-watchdog-prod-iad-02.githubapp.com
+  12:33:35.917 .. 12:34:04.233  x4  140.82.113.23:443  hosted-compute-request-orchestrator-prod-iad-02.githubapp.com,hosted-compute-watchdog-prod-iad-02.githubapp.com
+  12:33:56.037 .. 12:33:56.037  x2  185.199.111.133:443  release-assets.githubusercontent.com
+  12:34:45.365 .. 12:34:45.365  x2  134.33.185.102:443  fe2cr.update.microsoft.com
+  12:37:04.243 .. 12:37:04.243  x2  140.82.114.23:443  hosted-compute-watchdog-prod-iad-02.githubapp.com
+  12:37:17.448 .. 12:37:37.966  x4  140.82.112.3:443  github.com
+  12:38:53.680 .. 12:38:53.680  x6  23.220.206.44:80  www.msftconnecttest.com
+  12:38:53.694 .. 12:38:53.694  x2  23.219.87.72:80  www.msftconnecttest.com
+  12:40:45.506 .. 12:40:45.506  x6  45.77.190.27:443  checkpoint.prisma.io
+  12:40:47.640 .. 12:40:47.640  x6  185.199.110.133:443  release-assets.githubusercontent.com
+
+Window (from the marker lookup before the install to the marker after the app was closed): 12:28:05.651 .. 12:41:06.137
+every time a name with "niuzhirui" was asked on the wire: 12:28:03.360, 12:41:11.053
+of these inside the window: []
+UDP 443 (QUIC) destinations: none
+connections to the address of the domain niuzhirui.tech (not written here): none
+
+Connections held by AutoByteus processes (12 process ids over the run), by address:
+  140.82.113.3:443  github.com
+  185.199.109.133:443  release-assets.githubusercontent.com
+  140.82.114.4:443  github.com
+  140.82.114.3:443  github.com
+  68.183.210.24:443  autobyteus.com
+  185.199.111.133:443  release-assets.githubusercontent.com
+  140.82.112.3:443  github.com
+names behind the app's connections: autobyteus.com, github.com, release-assets.githubusercontent.com
+
+--- DNS client log (WIN-02-dns-client.csv): events naming the mirror, with the process that asked
+events in the log: 4769 | naming the mirror: 37
+  12:28:03 UTC  process 8648  2 events
+  12:28:03 UTC  process 1132  18 events
+  12:41:11 UTC  process 6000  4 events
+  12:41:11 UTC  process 1132  13 events
+process 6000 is the app's main process in control B (see WIN-02-installed-app.log); the others are PowerShell's lookup of control A and Windows' DNS service
+
+--- connections as the app processes held them (time, process, address, port)
+2026-12-30T12:28:33.352Z 7708 140.82.113.3 443
+2026-12-30T12:28:35.192Z 7708 185.199.109.133 443
+2026-12-30T12:29:46.478Z 6508 185.199.109.133 443
+2026-12-30T12:29:46.478Z 6508 140.82.114.4 443
+2026-12-30T12:30:39.235Z 6508 140.82.114.3 443
+2026-12-30T12:30:39.235Z 6508 68.183.210.24 443
+2026-12-30T12:33:55.454Z 3868 140.82.114.3 443
+2026-12-30T12:33:57.192Z 3868 185.199.111.133 443
+2026-12-30T12:34:36.627Z 2940 185.199.109.133 443
+2026-12-30T12:34:36.627Z 2940 140.82.114.3 443
+2026-12-30T12:35:30.643Z 2940 68.183.210.24 443
+2026-12-30T12:36:28.041Z 2940 140.82.113.3 443
+2026-12-30T12:37:17.705Z 2940 140.82.112.3 443

@@ -1,0 +1,76 @@
+API-02 / Run 52749921609 / 2026-12-30 / 1ceb0ee68f / Linux ARM64 on Mac test-engine-host
+The by-digest proof supplements DEL-hosted-run.txt's authenticated workflow log excerpts.
+No app, starter, emulator or level override is used here. Both sources are stopped containers;
+the digest-specific packages and level files are copied to a native Linux helper. The hosted
+jobs, not this extraction, start the actual package on each native architecture.
+Run test-engine-host.mjs as API-06, with --remove, omitting all host shares. Docker 29.10.2,
+node:22-bookworm (sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63)
+Node v22.24.0, GNU tar 1.34, gzip 1.12. VM endpoint and empty Docker config; no user login.
+From repository root, bash extract02 <arm64 or amd64> <digest from DEL-hosted-run.txt>.
+Save output as $D/ex02-<platform>; python3 join02.py <path to DEL-hosted-run.txt>.
+=== extract02 ===
+set -eu -o pipefail
+: "${DOCKER_HOST:?}" "${DOCKER_CONFIG:?}"
+platform="$1"; digest="$2"
+case "$platform" in amd64) arch=x64;; arm64) arch=arm64;; *) exit 2;; esac
+[[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+ref=autobyteus/autobyteus-server@"$digest"
+echo "IMAGE linux/$platform $ref"
+docker pull -q --platform linux/"$platform" "$ref"
+test "$(docker image inspect "$ref" --format '{{.Os}}/{{.Architecture}}')" = "linux/$platform"
+source=src-"$platform"; dest=desc-"$platform"
+docker create --platform linux/"$platform" --network none --name "$source" "$ref" >/dev/null
+trap 'docker rm -fv "$source" "$dest" >/dev/null' EXIT
+docker create --name "$dest" --network none node:22-bookworm sleep 600 >/dev/null
+docker cp scripts/server-package/describe-server-package.mjs "$dest":/tmp/describe-server-package.mjs
+docker cp "$source":/opt/autobyteus/system-level - | docker cp - "$dest":/tmp/
+docker cp "$source":/opt/autobyteus/server-package - | docker cp - "$dest":/tmp/
+docker start "$dest" >/dev/null
+docker exec -i -e EXPECT_ARCH="$arch" -w /tmp "$dest" bash -seu -o pipefail <<'CHECK'
+echo "/opt/autobyteus/system-level=$(cat system-level)"
+test "$(cat system-level)" = 4
+PACKAGE_DIR=/tmp/server-package
+ARCH="$(node -p 'require(process.argv[1]).arch' "${PACKAGE_DIR}/server-package.json")"
+VERSION="$(node -p 'require(process.argv[1]).version' "${PACKAGE_DIR}/server-package.json")"
+test "$ARCH" = "$EXPECT_ARCH"
+ASSET_BASE="/tmp/autobyteus-server-${VERSION}-linux-${ARCH}"
+tar --sort=name --owner=0 --group=0 --numeric-owner -C "${PACKAGE_DIR}" -cf - . | gzip -n > "${ASSET_BASE}.tar.gz"
+node describe-server-package.mjs description --package-dir "${PACKAGE_DIR}" --archive "${ASSET_BASE}.tar.gz" --version "${VERSION}" --out "${ASSET_BASE}.json"
+node - "${PACKAGE_DIR}/server-package.json" "${ASSET_BASE}.json" <<'NODE'
+const assert = require('node:assert/strict')
+const meta = require(process.argv[2])
+const {archive,...desc} = require(process.argv[3])
+console.log('server-package.json',meta.version,meta.arch,'systemLevel',meta.systemLevel)
+console.log('description',desc.version,desc.arch,'systemLevel',desc.systemLevel)
+assert.equal(meta.systemLevel,3)
+assert.deepEqual(meta,desc)
+console.log('PASS identical except archive')
+NODE
+CHECK
+=== join02.py ===
+import os,sys,pathlib,re,json,subprocess
+root=pathlib.Path(os.environ['D'])
+hosted=pathlib.Path(sys.argv[1]).read_text()
+pin=json.loads(pathlib.Path('autobyteus-server-ts/docker/system-level.json').read_text())['serverPackage']['checkedOn']
+assert 'INPUT_BUILD_ONLY: true' in hosted
+commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+assert 'completed success' in hosted
+assert hosted.count('| success | GitHub Actions ')==6
+assert 'Move beta tag | skipped' in hosted
+for platform,arch in [('arm64','arm64'),('amd64','x64')]:
+ data=(root/f'ex02-{platform}').read_text()
+ img=data.splitlines()[0].split('@')[-1]
+ build=hosted.split(f'Build Server Image (linux/{platform})')[1].split('\n\n')[0]
+ index=hosted.split('Publish Server Image |')[1].split('\n\n')[0]
+ package=hosted.split(f'Publish Server Package (linux/{platform})')[1].split('\n\n')[0]
+ assert 'Image provides level 4; server package needs level 3' in build
+ assert f'Wrote server-package.json: 1.5.22-beta.9 linux-{arch}, Node modules 127, system level 3' in build
+ assert commit in build and commit in package and img in build and img in index and img in package
+ assert f'/opt/autobyteus/system-level=4' in data
+ assert f'server-package.json 1.5.22-beta.9 {arch} systemLevel 3' in data
+ assert f'description 1.5.22-beta.9 {arch} systemLevel 3' in data
+ assert 'PASS identical except archive' in data
+ wrote=next(s for s in data.splitlines() if s.startswith('Wrote '))
+ assert package.index('Checking package 1.5.22-beta.9 on level 3: '+pin)<package.index('healthy twice, 10 s apart')<package.index(wrote)<package.index('the signature verifies with')
+ assert 'Upload the server package to the release | skipped' in package
+ print(f'PASS {platform}: commit; digest build/index/package; 4/3/3; pin; two healthy before signing; description filename, archive filename, size and SHA-256 identical to hosted output; upload skipped')

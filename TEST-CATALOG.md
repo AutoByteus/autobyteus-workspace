@@ -376,6 +376,16 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/stores/__tests__/token-usage/`
   - `autobyteus-web/tests/e2e/token-usage/`
 
+### `user-action-requests`: Asking the user in an agent's chat
+- Proves: Availability, asking, replacing and closing requests, the list feed, answer messages and the card.
+- Needed when: Changes to `request_user_action`, waiting for user input, sending answers or marking waiting agents.
+- Code: `autobyteus-server-ts/src/{agent-tools/user-action,user-action-requests}`; `autobyteus-web/{components/conversation/userAction,composables/userActionRequests,services/userActionRequests,utils/userActionRequests}`; the user action stores
+- Folders:
+  - `autobyteus-server-ts/tests/e2e/user-action-requests/`
+  - `autobyteus-server-ts/tests/unit/user-action-requests/`
+  - `autobyteus-web/stores/__tests__/user-action-requests/`
+  - `autobyteus-web/tests/e2e/user-action-requests/`
+
 ### `agent-tools`: Agent tools: host and shared rules
 - Proves: How the server gives agents its tools: the tool host and sessions, results, long command limits, the browser tools.
 - Needed when: Changes to the tool host, to the form of tool results or to the browser tools. A tool of one feature is in that feature's group.
@@ -1179,7 +1189,7 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-android/app/src/test/`
 
 ### `desktop-shell`: Desktop app shell
-- Proves: The Electron shell: launch profiles, embedded browser, local files, server process, the server start and stop screens; on Windows, the app's own AutoByteus in WSL (first-start setup, start, stop, port check).
+- Proves: The Electron shell: launch profiles, embedded browser, local files, server process, the server start and stop screens; on Windows, the app's own AutoByteus in WSL (first-start setup and the download of its Linux system, start, stop, port check).
 - Needed when: Changes to the desktop app outside applications and updates, including the Windows setup and start screens.
 - Code: autobyteus-web/{components,services,composables,utils,stores}/ named browser, launch-profile, local-file-protocol, server, shell; autobyteus-web/electron (outside updater and application windows); `autobyteus-web/components/windowsSetup`
 - Folders:
@@ -1290,7 +1300,7 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-team-stream-contracts/`
 
 ### `build-release`: Build, packaging and release
-- Proves: Desktop packaging, server package contents, release checks, module cycles, development scripts.
+- Proves: Desktop packaging, server package contents, release checks, the download mirror, module cycles, development scripts.
 - Needed when: Changes to builds, packaging or release scripts.
 - Code: `autobyteus-server-ts/src/distribution`; `scripts/`; `autobyteus-web/scripts`; release workflows
 - Folders:

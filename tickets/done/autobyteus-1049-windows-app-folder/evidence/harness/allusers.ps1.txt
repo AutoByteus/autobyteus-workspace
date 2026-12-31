@@ -1,0 +1,158 @@
+# Copies installed for all users (only versions up to 1.5.17 offered that).
+#   granted  (WIN-09, AC-009): an administrator with an ordinary token updates as the app does it; Windows' permission step runs
+#   refused  (WIN-09, AC-009): a standard account does, and clicks No
+#   byhand   (WIN-10, AC-010): the new installer by hand and silent over the copy in D:\AutoByteus
+#   elsewhere(WIN-10, AC-010): the same over a copy in Program Files
+#   both     (WIN-10, AC-010; WIN-15): a copy for all users and a second one for one user in D:\AutoByteus
+$AllUsersEntry = { (Get-Entry 'HKLM') | ConvertTo-Json -Compress }
+function Get-ProgramState([string]$folder) {
+  $files = 'AutoByteus.exe', 'resources\app.asar', 'Uninstall AutoByteus.exe' | ForEach-Object {
+    $f = Join-Path $folder $_; if (Test-Path -LiteralPath $f) { "$_=$((Get-FileHash -LiteralPath $f).Hash)" } else { "$_=absent" } }
+  "names: $(Get-Names $folder) ; $($files -join ' ; ') ; links: $((@(Get-Links) | ForEach-Object { "$($_.place)>$($_.target)" }) -join ',') ; HKLM: $(& $AllUsersEntry) ; HKCU: $((Get-Entry 'HKCU') | ConvertTo-Json -Compress)"
+}
+function Wait-Installer([int]$seconds = 300) {
+  $seen = @{}
+  $sw = [Diagnostics.Stopwatch]::StartNew(); $quiet = 0
+  while ($sw.Elapsed.TotalSeconds -lt $seconds -and $quiet -lt 8) {
+    Watch-Processes $seen
+    if (@(Get-Process -ErrorAction SilentlyContinue | Where-Object ProcessName -like 'AutoByteus_personal_windows*').Count) { $quiet = 0 } else { $quiet++ }
+    Start-Sleep -Milliseconds 300
+  }
+  Log "installer processes ended after $([int]$sw.Elapsed.TotalSeconds) s (quiet: $($quiet -ge 8))"
+  $seen
+}
+function Invoke-Case($variant) {
+  $folder = 'D:\AutoByteus'; $app = "$folder\App"
+  $new = Get-NewInstaller
+  New-Item -ItemType Directory -Force $Share | Out-Null
+  $shared = Join-Path $Share (Split-Path $new -Leaf); Copy-Item $new $shared
+
+  if ($variant -eq 'elsewhere') {
+    $program = Join-Path $env:ProgramFiles 'AutoByteus'
+    $code = Invoke-Setup (Get-Released '1.5.17') '/S /allusers'
+    Check 'old 1.5.17 installed for all users in Program Files' ((Get-Entry 'HKLM').listed -and (Test-Path "$program\AutoByteus.exe")) "exit $code, $((Get-Entry 'HKLM').InstallLocation)"
+    $user = New-Account 'abtadm' -Admin
+    $state = Get-ProgramState $program
+    $seen = Invoke-Wizard (Start-As $user $shared) 'elsewhere' -Answers @(@{ match = 'installed for all users'; click = 'OK' })
+    Check "today's message for an all-users copy elsewhere" (@($seen.boxes | Where-Object { $_.text -match 'To install it just for you, first uninstall it in Settings > Apps' }).Count -eq 1 -and -not ($seen.boxes | Where-Object { $_.text -match "Don't uninstall it" })) (($seen.boxes | ForEach-Object text) -join ' / ')
+    Check 'by hand: nothing changed' ((Get-ProgramState $program) -eq $state)
+    $p = Start-As $user $shared '/S'; $code = Wait-Setup $p 120
+    Check 'silent: exit code 2' ($code -eq 2) "exit $code"
+    Check 'silent: nothing changed' ((Get-ProgramState $program) -eq $state)
+    return
+  }
+
+  if ($variant -eq 'both') {
+    $code = Invoke-Setup (Get-Released '1.5.17') '/S /allusers'
+    $program = Join-Path $env:ProgramFiles 'AutoByteus'
+    Check 'old 1.5.17 installed for all users in Program Files' ((Get-Entry 'HKLM').listed) "exit $code, $((Get-Entry 'HKLM').InstallLocation)"
+    $seen = Invoke-Wizard (Start-Setup (Get-Released '1.5.17')) 'own-copy' -Radio 'only for me' -Folder $folder
+    Show-State 'a copy for all users and a second one for one user' @($program, $folder)
+    Check 'a second copy for this user is installed in the data folder' ((Get-Entry 'HKCU').InstallLocation -eq $folder -and (Test-Path "$folder\AutoByteus.exe") -and (Get-Entry 'HKLM').listed) "$((Get-Entry 'HKCU').InstallLocation)"
+    New-Data $folder
+    Wait-Released $folder
+    $before = Get-Fingerprint $folder
+    $state = Get-ProgramState $folder
+    $seen = Invoke-Wizard (Start-Setup $new) 'both-byhand' -Answers @(@{ match = 'installed for all users'; click = 'OK' })
+    Check "by hand: the message says to update from the app and not to uninstall" (@($seen.boxes | Where-Object { $_.text -match "already installed for all users.*Don't uninstall it" }).Count -eq 1) (($seen.boxes | ForEach-Object text) -join ' / ')
+    Check 'by hand: nothing changed' ((Get-ProgramState $folder) -eq $state)
+    $code = Invoke-Setup $new '/S' 120
+    Check 'silent: exit code 2' ($code -eq 2) "exit $code"
+    Check 'silent: nothing changed' ((Get-ProgramState $folder) -eq $state)
+    Assert-DataKept 'by hand and silent' $before $folder
+    # WIN-15: either app updates itself.
+    $code = Invoke-Setup $new '--updated /S --force-run' 300
+    $null = Wait-Installer
+    Check 'update: exit code 0' ($code -eq 0) "exit $code"
+    Stop-App
+    Show-State 'after the update with two copies' @($program, "$program\App", $folder, $app)
+    Assert-DataKept 'update with two copies' $before $folder
+    Check 'update: the copy for all users still works from its folder' ((Test-Path "$program\AutoByteus.exe") -or (Test-Path "$program\App\AutoByteus.exe")) "$((Get-Entry 'HKLM').InstallLocation)"
+    Check "update: the second copy's old program is gone from the data folder" (-not (Test-Path "$folder\AutoByteus.exe")) (Get-Names $folder)
+    Assert-Marker 'at the end'
+    return
+  }
+
+  $code = Invoke-Setup (Get-Released '1.5.17') "/S /allusers /D=$folder"
+  Check 'old 1.5.17 installed for all users into the data folder' ((Get-Entry 'HKLM').InstallLocation -eq $folder -and (Test-Path "$folder\AutoByteus.exe")) "exit $code, $((Get-Entry 'HKLM').InstallLocation)"
+  New-Data $folder
+  Wait-Released $folder
+  $before = Get-Fingerprint $folder
+  Show-State 'old copy for all users' @($folder)
+
+  if ($variant -eq 'byhand') {
+    $user = New-Account 'abtadm' -Admin
+    $state = Get-ProgramState $folder
+    foreach ($who in 'an ordinary double-click', 'run as administrator') {
+      $p = if ($who -eq 'an ordinary double-click') { Start-As $user $shared } else { Start-Setup $new }
+      $seen = Invoke-Wizard $p "byhand-$($who.Split(' ')[-1])" -Answers @(@{ match = 'installed for all users'; click = 'OK' })
+      Check "$who : the message says to update from the app and not to uninstall" (@($seen.boxes | Where-Object { $_.text -match "already installed for all users.*Don't uninstall it: that could delete your agents, chats and settings\. Open AutoByteus and install the update from there\." }).Count -eq 1) (($seen.boxes | ForEach-Object text) -join ' / ')
+      Check "$who : nothing changed" ((Get-ProgramState $folder) -eq $state)
+    }
+    $code = Wait-Setup (Start-As $user $shared '/S') 120
+    Check 'silent: exit code 2' ($code -eq 2) "exit $code"
+    Check 'silent: nothing changed' ((Get-ProgramState $folder) -eq $state)
+    Assert-DataKept 'by hand and silent' $before $folder
+    Assert-Marker 'at the end'
+    return
+  }
+
+  if ($variant -eq 'refused') {
+    $standard = New-Account 'abtstd'
+    $state = Get-ProgramState $folder
+    Start-ClickNo
+    $p = Start-As $standard $shared '--updated /S --force-run'
+    $seen = Wait-Installer
+    Show-ClickNo
+    Check 'Windows asked for permission and No was clicked' ((Get-Content "$Share\click-no.log" -Raw) -match 'clicked No')
+    Check 'the installer ran without administrator rights and ended' ($p.HasExited -and -not ($seen.Values | Where-Object { $_.name -like 'AutoByteus_personal_windows*' -and $_.elevated -eq 'yes' })) "exit $(if ($p.HasExited) { $p.ExitCode })"
+    Show-Windows
+    Check 'no window stays open' (@(Get-SetupWindows).Count -eq 0)
+    Show-State 'after the refusal' @($folder, $app)
+    Check 'refused: nothing changed (files, shortcuts, entry)' ((Get-ProgramState $folder) -eq $state -and -not (Test-Path $app))
+    Assert-DataKept 'refused' $before $folder
+    Assert-Marker 'at the end'
+    return
+  }
+
+  # granted; 'asked' also has Windows ask the administrator, as Windows 11 does, and clicks Yes
+  $user = New-Account 'abtadm' -Admin
+  if ($variant -eq 'asked') {
+    Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' -Name ConsentPromptBehaviorAdmin -Value 5
+    Start-ClickNo 'Yes'
+  }
+  $p = Start-As $user $shared '--updated /S --force-run'
+  $seen = Wait-Installer
+  if ($variant -eq 'asked') {
+    Show-ClickNo
+    Check 'Windows asked the administrator for permission and Yes was clicked' ((Get-Content "$Share\click-no.log" -Raw) -match 'clicked Yes')
+  }
+  $mine = @($seen.Values | Where-Object { $_.name -like 'AutoByteus_personal_windows*' })
+  Check 'the installer started without administrator rights and asked for them' (@($mine | Where-Object elevated -eq 'no').Count -ge 1 -and @($mine | Where-Object elevated -eq 'yes').Count -ge 1) (($mine | ForEach-Object { "$($_.user): rights $($_.elevated)" }) -join '; ')
+  Check 'the new app starts from App' (Wait-AppFrom "$app\AutoByteus.exe" 60)
+  $apps = @{}; Watch-Processes $apps 'AutoByteus.exe'
+  Stop-App
+  Show-State 'after the update' @($folder, $app)
+  Assert-NewLayout 'update for all users' $folder 'HKLM'
+  Assert-OldGone 'update for all users' $folder
+  Assert-DataKept 'update for all users' $before $folder
+  if ($variant -eq 'asked') {
+    # Windows asks again at every update.
+    Remove-Item "$Share\click-no.log" -ErrorAction SilentlyContinue
+    Start-ClickNo 'Yes'
+  }
+  $code = Wait-Setup (Start-As $user $shared '--updated /S --force-run') 300
+  $null = Wait-Installer
+  if ($variant -eq 'asked') {
+    Show-ClickNo
+    Check 'the next update asked again and Yes was clicked' ((Get-Content "$Share\click-no.log" -Raw) -match 'clicked Yes')
+  }
+  Stop-App
+  Assert-NewLayout 'the next update' $folder 'HKLM'
+  Assert-DataKept 'the next update' $before $folder
+  Invoke-SilentUninstall 'silent uninstall for all users' 'HKLM'
+  Show-State 'after the uninstall' @($folder, $app)
+  Assert-Uninstalled 'silent uninstall for all users' $folder 'HKLM'
+  Assert-DataKept 'silent uninstall for all users' $before $folder
+  Assert-Marker 'at the end'
+}

@@ -1,0 +1,94 @@
+Back to Workspace
+Profile
+Key Vault
+Agent Runtimes
+Model Routing
+Token Statistics
+Display
+Language
+Local Tools
+MCP Servers
+Agent Packages
+Server Settings
+Extensions
+Updates
+Optional capabilities
+
+Extensions add capabilities to a node. AutoByteus offers only extensions it has signed, and each one says what it needs before you install it.
+
+Extensions of
+Embedded Node
+· this computer
+
+Voice Input
+2.0.2
+Not installed
+
+Dictate instead of typing, with built-in transcription (up to 1.8 GB, downloaded once) or another server.
+
+Install
+Computer Engine
+2.0.0
+Failed
+
+Runs computers for you and your agents in a small Linux virtual machine on this computer, without Docker Desktop. An agent with Computer Engine ticked under Extensions gets the computer tools and their skill. Downloads about 1 GB on Mac or 0.90 GiB on Linux when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (about 1.2 GB, or 2.3 GB with AutoByteus). No administrator password is needed on Mac. On Linux you need QEMU and KVM. Install shows what’s missing and how to add it. Remove leaves QEMU packages installed. You can uninstall them separately with your distribution’s package manager.
+
+The Computer Engine needs hardware virtualization (/dev/kvm is missing). Turn on virtualization (Intel VT-x or AMD-V) in this computer's firmware settings, and Install again.
+Install again
+View log
+Remove
+Shared folders
+
+Folders computers can use.
+
+Add folder
+AutoByteus-Shared
+
+C:\Users\runneradmin\AutoByteus-Shared · always shared
+
+Put files or folders here, then tell your agent: “Use my folder …”.
+
+Read
+Open
+
+Your AutoByteus
+used by this app
+
+Open
+Shared File System
+1.0.0
+Not installed
+
+Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own computers can use it; it is never opened to the internet. Asks for the administrator password once on each computer.
+
+Install
+Desktop Control
+2.0.1
+Not available on this computer
+
+Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download.
+
+Works on GNOME 48 or newer with Wayland. This computer runs Windows.
+
+NETWORK PROVIDERS
+Tailscale
+1.1.0
+Not installed
+
+Connect your AutoByteus nodes through your Tailscale account. This computer needs no Tailscale app: AutoByteus joins as a machine of its own. AutoByteus is never opened to the internet. Needs no administrator password; downloads about 30 MB on install.
+
+Install
+Your VPN
+1.0.0
+Not installed
+
+Use the VPN this computer is already on, such as WireGuard or OpenVPN. Your VPN app keeps the connection; AutoByteus only uses it and is never opened to the internet. Nothing to download.
+
+Install
+AutoByteus VPN
+1.1.1
+Not installed
+
+Your own VPN between your computers and phones. Start it on one computer; the others join with a code. No other server software and no administrator password. Downloads about 5 MB on install.
+
+Install

@@ -1,0 +1,76 @@
+param([string]$InstallerFolder, [string]$Evidence)
+$ErrorActionPreference = 'Continue'
+$out = (New-Item -ItemType Directory -Force $Evidence).FullName
+function Note($text) { "$((Get-Date).ToUniversalTime().ToString('o')) $text" | Tee-Object -FilePath "$out\environment.log" -Append }
+function Lookup($name) {
+  $answer = try { (Resolve-DnsName $name -ErrorAction Stop | Out-String).Trim() } catch { $_.Exception.Message }
+  Note "lookup $name -> $($answer -replace '\s+', ' ')"
+}
+
+$installer = Get-ChildItem $InstallerFolder -Filter '*windows-*.exe' | Select-Object -First 1
+$version = $installer.BaseName -replace '^.*windows-', ''
+Note "installer $($installer.Name) version $version sha256 $((Get-FileHash $installer.FullName).Hash.ToLower())"
+Note "Windows $([System.Environment]::OSVersion.Version)"
+Note "drives: $((Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | ForEach-Object { "$($_.DeviceID) free $($_.FreeSpace)" }) -join '; ')"
+$env:WSL_UTF8 = '1'
+Note "wsl --status: $((wsl.exe --status 2>&1) -join ' | ') (exit $LASTEXITCODE)"
+Note "wsl --version: $((wsl.exe --version 2>&1) -join ' | ') (exit $LASTEXITCODE)"
+
+# The record: DNS client log (name, process), and packets: DNS, every TCP connection opened, UDP 443.
+wevtutil set-log Microsoft-Windows-DNS-Client/Operational /enabled:false /quiet:true
+wevtutil set-log Microsoft-Windows-DNS-Client/Operational /maxsize:134217728
+wevtutil set-log Microsoft-Windows-DNS-Client/Operational /enabled:true /quiet:true
+Clear-DnsClientCache
+pktmon filter remove | Out-Null
+pktmon filter add DNS -p 53 | Out-Null
+pktmon filter add SYN -t TCP SYN | Out-Null
+pktmon filter add QUIC -t UDP -p 443 | Out-Null
+Note "pktmon start: $((pktmon start --capture --comp nics --pkt-size 0 --file-name "$out\capture.etl" --file-size 512 2>&1 | Out-String) -replace '\s+', ' ')"
+Note "capture started; filters: $((pktmon filter list | Out-String).Trim() -replace '\s+', ' ')"
+
+$driverExit = 1
+try {
+  # CONTROL A: a deliberate lookup of the mirror's name, which the record must show.
+  Note 'CONTROL A begins'
+  Lookup 'download.niuzhirui.tech'
+  Clear-DnsClientCache
+  Start-Sleep 2
+
+  Lookup 'ab878-window-start.invalid'
+  Start-Process $installer.FullName -ArgumentList '/S' -Wait
+  $app = Get-ChildItem "$env:LOCALAPPDATA\Programs", $env:ProgramFiles -Recurse -Filter AutoByteus.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $app) { throw 'AutoByteus.exe not found after install' }
+  Note "installed $($app.FullName)"
+  Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True
+  netsh advfirewall firewall add rule name=ab878block dir=out action=block program="$($app.FullName)" enable=no | Out-Null
+  node "$PSScriptRoot\drive.mjs" $app.FullName $out $version
+  Note "driver exit $LASTEXITCODE"
+  $driverExit = $LASTEXITCODE
+}
+finally {
+  netsh advfirewall firewall set rule name=ab878block new enable=no | Out-Null
+  pktmon stop | Out-Null
+  pktmon etl2pcap "$out\capture.etl" --out "$out\capture.pcapng" | Out-Null
+  Remove-Item "$out\capture.etl" -ErrorAction SilentlyContinue
+  Get-WinEvent -LogName 'Microsoft-Windows-DNS-Client/Operational' -Oldest -ErrorAction SilentlyContinue |
+    ForEach-Object { [pscustomobject]@{ time = $_.TimeCreated.ToUniversalTime().ToString('o'); event = $_.Id; process = $_.ProcessId; name = [string]$_.Properties[0].Value } } |
+    Export-Csv "$out\dns-client.csv" -NoTypeInformation
+  # From the app's own log only the lines about setup and downloading; the whole log is only searched.
+  Get-ChildItem $env:APPDATA, "$env:USERPROFILE\.autobyteus" -Recurse -Filter app.log -ErrorAction SilentlyContinue -Force | ForEach-Object {
+    Note "app log $($_.FullName): lines naming the mirror: $((Select-String -Path $_.FullName -Pattern 'niuzhirui' | Measure-Object).Count)"
+    Select-String -Path $_.FullName -Pattern 'windows-setup|WindowsSetup|download|archive|mismatch|HTTP [0-9]{3}|--import|WSL' |
+      Select-Object -First 200 | ForEach-Object { ($_.Line -replace '\?[^\s"'']+', '?<query removed>') } | Add-Content "$out\app-log-excerpt.txt"
+  }
+  $env:WSL_UTF8 = '1'
+  Note "wsl -l -v at the end: $((wsl.exe -l -v 2>&1) -join ' | ')"
+
+  # A first reading here; the capture is read again on another computer.
+  $rows = Import-Csv "$out\dns-client.csv"
+  $start = ($rows | Where-Object name -eq 'ab878-window-start.invalid' | Select-Object -First 1).time
+  $end = ($rows | Where-Object name -eq 'ab878-window-end.invalid' | Select-Object -First 1).time
+  Note "window $start .. $end"
+  $inside = $rows | Where-Object { $start -and $_.time -ge $start -and (-not $end -or $_.time -le $end) }
+  $inside | Group-Object name | Sort-Object Name | ForEach-Object { Note "  looked up in window: $($_.Name) ($($_.Count) events, processes $(($_.Group.process | Sort-Object -Unique) -join ','))" }
+  Note "mirror name in the window: $(($inside | Where-Object name -like '*niuzhirui*' | Measure-Object).Count) events; in the whole record: $(($rows | Where-Object name -like '*niuzhirui*' | Measure-Object).Count) events"
+}
+exit $driverExit

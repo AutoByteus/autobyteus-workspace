@@ -1,0 +1,10 @@
+IMP-07 | 75fb95f12e | 2026-12-30 | Darwin arm64 Node v22.23.1 pnpm 10.28.2 Python 3.9.6
+actionlint -shellcheck='' .github/workflows/release-server-docker.yml && pnpm check:test-catalog && python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py && pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web guard:localization-boundary && pnpm -C autobyteus-web audit:localization-literals
+Excerpt; full local output: /tmp/abt1037-imp.Lzfdgi/IMP-07.txt
+check:test-catalog: 3792 test files in 81 groups, 765 folder lines; OK
+Licensing is consistent.
+Repository artifact hygiene check passed.
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+exit: 0

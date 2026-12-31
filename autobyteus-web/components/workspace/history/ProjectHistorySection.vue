@@ -34,6 +34,7 @@
       >
         <Icon icon="heroicons:briefcase" class="mr-1.5 h-4 w-4 flex-shrink-0 text-gray-500" aria-hidden="true" />
         <span class="truncate">{{ entry.project.name }}</span>
+        <WaitingMark :waiting="!expanded && sectionWaits(entry.node, entry.teams)" />
       </button>
       <button
         type="button"
@@ -62,6 +63,8 @@
 </template>
 
 <script setup lang="ts">
+import WaitingMark from '~/components/workspace/common/WaitingMark.vue'
+import { useWaitingMarks } from '~/composables/userActionRequests/useWaitingMarks'
 import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import RunDefinitionGroups from '~/components/workspace/history/RunDefinitionGroups.vue'
@@ -73,6 +76,8 @@ import type {
 } from '~/components/workspace/history/workspaceHistorySectionContracts'
 import type { ProjectRunsEntry } from '~/stores/projectRunsProjection'
 import { useLocalization } from '~/composables/useLocalization'
+
+const { sectionWaits } = useWaitingMarks()
 
 const props = defineProps<{
   entry: ProjectRunsEntry

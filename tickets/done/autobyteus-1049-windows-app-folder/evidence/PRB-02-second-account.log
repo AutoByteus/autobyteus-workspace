@@ -1,0 +1,27 @@
+Case: PRB-02
+Command: GitHub Actions run 52921724129 (throwaway test branch): e2e/run.ps1 -Script accounts -Variant x (copy: evidence/harness/accounts.ps1.txt)
+Commit under test: 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd
+Environment: GitHub-hosted windows-2025 runner (Windows Server 2025)
+Date: 2026-12-31
+
+[07:13:57] case PRB-02 (accounts x) on Microsoft Windows Server 2025 Datacenter 10.0.26100, commit 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd, harness 0ac6102fad768e4735a36dc80dfad8ca8249238b, run 52921724129
+[07:13:57] made the local account abtadm (administrator, ordinary token until elevated)
+[07:13:57] made the local account abtstd (standard user)
+[07:13:57] run as abtadm: pwsh.EXE -NoProfile -File C:\abt-share\as-probe.ps1 -Out C:\abt-share\adm.log
+[07:14:14] adm: Windows asks for permission (consent.exe) after 1 s
+[07:14:17] adm: the prompt was taken away
+[07:14:21]   adm: user runnervm8z2it\abtadm; token is administrator: False
+[07:14:21]   adm: integrity: Mandatory Label\Medium Mandatory Level                        Label            S-1-16-8192
+[07:14:21]   adm: asking for administrator rights: granted, the program started
+[07:14:21]   adm: the started program: Mandatory Label\High Mandatory Level                          Label            S-1-16-12288
+[07:14:21] adm: a permission prompt appeared: True
+[07:14:21] PASS adm: the probe ran
+[07:14:21] run as abtstd: pwsh.EXE -NoProfile -File C:\abt-share\as-probe.ps1 -Out C:\abt-share\std.log
+[07:14:34] std: Windows asks for permission (consent.exe) after 1 s
+[07:14:37] std: the prompt was taken away
+[07:14:40]   std: user runnervm8z2it\abtstd; token is administrator: False
+[07:14:40]   std: integrity: Mandatory Label\Medium Mandatory Level Label            S-1-16-8192
+[07:14:40]   std: asking for administrator rights: This command cannot be run due to the error: An error occurred trying to start process 'C:\Windows\system32\cmd.exe' with working directory 'C:\abt-share'. Unknown error (0xffffffff)
+[07:14:40] std: a permission prompt appeared: True
+[07:14:40] PASS std: the probe ran
+[07:14:40] checks: 2 passed, 0 failed

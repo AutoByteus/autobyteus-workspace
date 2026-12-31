@@ -1,0 +1,34 @@
+name: e2e-1049-windows-control
+on:
+  push:
+    branches: [e2e/1049-windows-control]
+permissions:
+  contents: read
+jobs:
+  control:
+    name: ${{ matrix.scenario }} in ${{ matrix.root }}
+    runs-on: windows-2025
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { scenario: update-cold, root: 'D:\AutoByteus' }
+          - { scenario: update-cold, root: 'C:\AutoByteus' }
+          - { scenario: update-warm, root: 'D:\AutoByteus' }
+          - { scenario: uninstall-keep-cold, root: 'D:\AutoByteus' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the two published versions and a small Linux
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.5.21 --repo $env:GITHUB_REPOSITORY --pattern 'AutoByteus_personal_windows-*.exe' --dir old
+          gh release download v1.5.22 --repo $env:GITHUB_REPOSITORY --pattern 'AutoByteus_personal_windows-*.exe' --dir new
+          curl.exe -fsSL -o alpine.tar.gz https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/x86_64/alpine-minirootfs-3.22.0-x86_64.tar.gz
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, Free
+          Get-ChildItem old, new, alpine.tar.gz | Format-Table Name, Length
+      - name: Run
+        shell: pwsh
+        run: ./control.ps1 -Scenario '${{ matrix.scenario }}' -Root '${{ matrix.root }}'

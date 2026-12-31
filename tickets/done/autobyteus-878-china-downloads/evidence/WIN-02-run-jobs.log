@@ -1,0 +1,60 @@
+Case: WIN-01, WIN-02
+Command: gh run view <run> --json ... (saved before the runs of the throwaway branch were deleted, DEC-007)
+Date: 2026-12-30T12:45:54Z
+
+run 52749858581  branch codex/autobyteus-878-windows-check  commit 10e6b2994159200e61e962a72107af51d223b1da  created 2026-12-30T12:27:34Z  conclusion success
+  job Windows app tests on Windows: success  2026-12-30T12:27:37Z .. 2026-12-30T12:33:03Z
+    step 1 Set up job: success
+    step 2 Run actions/checkout@v4: success
+    step 3 Run pnpm/action-setup@v4: success
+    step 4 Run actions/setup-node@v4: success
+    step 5 Run pnpm install --frozen-lockfile: success
+    step 6 Run electron/windows tests: success
+    step 7 Run actions/upload-artifact@v4: success
+    step 12 Post Run actions/setup-node@v4: success
+    step 13 Post Run pnpm/action-setup@v4: success
+    step 14 Post Run actions/checkout@v4: success
+    step 15 Complete job: success
+  job Installed app, network record: success  2026-12-30T12:27:37Z .. 2026-12-30T12:42:01Z
+    step 1 Set up job: success
+    step 2 Run actions/checkout@v4: success
+    step 3 Run actions/setup-node@v4: success
+    step 4 Run actions/download-artifact@v4: success
+    step 5 Record the installed app from its first start: success
+    step 6 Run actions/upload-artifact@v4: success
+    step 11 Post Run actions/setup-node@v4: success
+    step 12 Post Run actions/checkout@v4: success
+    step 13 Complete job: success
+  job The app's first PowerShell call, timed: success  2026-12-30T12:27:37Z .. 2026-12-30T12:28:59Z
+    step 1 Set up job: success
+    step 2 Run actions/checkout@v4: success
+    step 3 Run actions/setup-node@v4: success
+    step 4 Time it: success
+    step 5 Run actions/upload-artifact@v4: success
+    step 9 Post Run actions/setup-node@v4: success
+    step 10 Post Run actions/checkout@v4: success
+    step 11 Complete job: success
+
+run 52735181752  branch codex/autobyteus-878-windows-check  commit 847f8f1c6efa0132d22ffe8dc1f8637c85b6207c  created 2026-12-30T10:55:04Z  conclusion cancelled
+  job Windows app tests on Windows: success  2026-12-30T10:55:07Z .. 2026-12-30T10:59:45Z
+    step 1 Set up job: success
+    step 2 Run actions/checkout@v4: success
+    step 3 Run pnpm/action-setup@v4: success
+    step 4 Run actions/setup-node@v4: success
+    step 5 Run pnpm install --frozen-lockfile: success
+    step 6 Run electron/windows tests: success
+    step 7 Run actions/upload-artifact@v4: success
+    step 12 Post Run actions/setup-node@v4: success
+    step 13 Post Run pnpm/action-setup@v4: success
+    step 14 Post Run actions/checkout@v4: success
+    step 15 Complete job: success
+  job Installed app, network record: cancelled  2026-12-30T10:55:07Z .. 2026-12-30T12:25:20Z
+    step 1 Set up job: success
+    step 2 Run actions/checkout@v4: success
+    step 3 Run actions/setup-node@v4: success
+    step 4 Run actions/download-artifact@v4: success
+    step 5 Record the installed app from its first start: cancelled
+    step 6 Run actions/upload-artifact@v4: success
+    step 11 Post Run actions/setup-node@v4: skipped
+    step 12 Post Run actions/checkout@v4: success
+    step 13 Complete job: success

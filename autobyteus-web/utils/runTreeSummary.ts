@@ -1,5 +1,5 @@
 import type { Conversation, UserMessage } from '~/types/conversation';
-import { parseCollaboratorMentionNote } from '@autobyteus/agent-presentation-contracts';
+import { presentSentUserMessage } from '~/utils/conversation/sentUserMessage';
 import { skillRequestInstruction } from '~/utils/skills/skillRequestInstruction';
 
 /**
@@ -16,12 +16,11 @@ export const resolveFirstUserMessageSummary = (
   if (firstUserMessage?.type !== 'user') {
     return null;
   }
-  const note = parseCollaboratorMentionNote(firstUserMessage.text.trim());
-  const content = note
-    ? note.text.trim() || note.collaborators.map((entry) => `@${entry.name}`).join(' ')
-    : firstUserMessage.text.trim();
-  const userText = skillRequestInstruction.parse(content)?.text.trim();
-  return userText || content;
+  const shown = presentSentUserMessage(firstUserMessage.text.trim());
+  if (shown.text.trim()) return shown.text.trim();
+  if (shown.answers.length) return null;
+  if (shown.mentionNames.length) return shown.mentionNames.map(name => `@${name}`).join(' ');
+  return firstUserMessage.text.trim();
 };
 
 /**

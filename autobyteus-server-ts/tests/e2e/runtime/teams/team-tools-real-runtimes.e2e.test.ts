@@ -83,7 +83,7 @@ const FIXTURE = fileURLToPath(new URL("../../../../../autobyteus-ts/tests/fixtur
 const AGY_ACCOUNT_STAND_IN = fileURLToPath(new URL("../../../fixtures/agy-failure-cli.mjs", import.meta.url));
 const ECHO = "cmr_echo";
 const OWN = ["list_projects", "create_task"];
-const NAMED = [ECHO, "create_task", "update_task", "list_projects"];
+const NAMED = [ECHO, "request_user_action", "create_task", "update_task", "list_projects"];
 const GROK_MODELS = ["grok-4.5", "grok-4.7"].map((id) => ({ id, object: "model", name: id, context_window: 256_000,
   supports_reasoning_effort: true, reasoning_effort: "high",
   reasoning_efforts: ["low", "high"].map((effort) => ({ id: effort, value: effort, label: effort, default: effort === "high" })) }));
@@ -331,6 +331,12 @@ describe.runIf(enabled)("Team tools on every runtime (real programs on the real 
     evidence.steps[`${runtime}:start`] = { offeredInRequest: request.tools, has: tools, echoResult: result.slice(0, 300) };
     expect(result).toContain(`echo-${runtime}-${after.turn!.seq}`);
     for (const tool of [ECHO, ...OWN]) expect(count(tools, tool), `${tool} in ${tools.join(", ")}`).toBe(1);
+    // autobyteus-1016 AC-013: not configured on either definition. Native lists it directly
+    // (not in search); AGY offers it eagerly, not just in the MCP server instructions.
+    const action = "request_user_action";
+    if (runtime === "native") expect(count(request.tools, action)).toBe(1);
+    else if (runtime === "antigravity") expect(count(request.tools, `mcp_${AGENT_TOOLS_SERVER}_${action}`)).toBe(1);
+    else expect(count(tools, action)).toBe(1);
     expect(count(tools, "update_task")).toBe(0);
   }, 420_000);
 

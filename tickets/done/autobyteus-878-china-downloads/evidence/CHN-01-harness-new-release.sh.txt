@@ -1,0 +1,12 @@
+D=/tmp/ab878-chain.E7dDQR
+curl -s http://127.0.0.1:8879/control/publish; echo
+docker restart ab878-web >/dev/null && sleep 12
+curl -s -o /dev/null -w 'website health %{http_code}\n' http://127.0.0.1:3878/api/health
+docker exec ab878-mirror sh -c ': > /var/log/nginx/access.log'
+node "$D/browser/visit.mjs" "$D/out" china-new-release 114.114.114.114
+echo "--- mirror's log during this visit"
+docker exec ab878-mirror cut -c1-160 /var/log/nginx/access.log | tee "$D/out/nginx-new-release.log"
+echo "--- next run of the script"
+docker exec ab878-mirror su -s /bin/sh autobyteus-downloads -c "python3 /opt/autobyteus-download-mirror/mirror_releases.py --folder /var/lib/autobyteus-downloads --releases-url http://ab878-github:8000/repos/AutoByteus/autobyteus-workspace/releases" > "$D/out/mirror-second-run.log" 2>&1; echo "script exit $?"
+cat "$D/out/mirror-second-run.log"
+docker exec ab878-mirror sh -c 'ls /var/lib/autobyteus-downloads/public'

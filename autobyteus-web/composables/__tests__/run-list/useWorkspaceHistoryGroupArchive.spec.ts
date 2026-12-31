@@ -33,7 +33,7 @@ const deferred = <T>() => {
 const buildHarness = () => {
   const params = {
     archiveAgentRunGroup: vi.fn(async (): Promise<AgentRunGroupArchiveOutcome> =>
-      ({ archivedRunIds: ['run-1', 'run-2'], activeRunIds: [], failedRunIds: [] })),
+      ({ archivedRunIds: ['run-1', 'run-2'], activeRunIds: [], failedRunIds: [], failureReasons: [] })),
     archiveTeamRuns: vi.fn(async (ids: string[]) => ({ archivedRunIds: ids, failedRunIds: [] as string[] })),
     archiveRuns: vi.fn(async (targets: { agentRunIds: readonly string[] }) => ({ archivedRunIds: [...targets.agentRunIds], failedRunIds: [] as string[], failureReasons: [] as string[] })),
     archiveAgentOrgRuns: vi.fn(async (ids: string[]) => ({ archivedRunIds: ids, failedRunIds: [] as string[] })),
@@ -109,9 +109,21 @@ describe('useWorkspaceHistoryGroupArchive', () => {
     expect(groupArchive.showGroupArchiveConfirmation.value).toBe(false);
   });
 
+  it.each([true, false])('names the working delegate once when the server refuses an agent group archive (partial: %s)', async partial => {
+    const reason = "This run can't be archived while a run it delegated to is working (/editor).";
+    const { params, groupArchive } = buildHarness();
+    params.archiveAgentRunGroup.mockResolvedValueOnce({
+      archivedRunIds: partial ? ['done'] : [], activeRunIds: [], failedRunIds: ['first', 'second'], failureReasons: [reason, reason],
+    });
+    const runs = partial ? ['done', 'first', 'second'] : ['first', 'second'];
+    groupArchive.onArchiveAgentGroup(workspaceNode, agentNode(runs.map(id => agentRun(id))));
+    await groupArchive.confirmGroupArchive();
+    expect(params.addToast).toHaveBeenCalledExactlyOnceWith(partial ? `Archived 1 run. 2 failed. ${reason}` : reason, 'error');
+  });
+
   it('shows the blocked message when the server finds a running run beyond the visible list', async () => {
     const { params, groupArchive } = buildHarness();
-    params.archiveAgentRunGroup.mockResolvedValueOnce({ archivedRunIds: [], activeRunIds: ['run-hidden'], failedRunIds: [] });
+    params.archiveAgentRunGroup.mockResolvedValueOnce({ archivedRunIds: [], activeRunIds: ['run-hidden'], failedRunIds: [], failureReasons: [] });
     groupArchive.onArchiveAgentGroup(workspaceNode, agentNode([agentRun('run-1')]));
 
     await groupArchive.confirmGroupArchive();

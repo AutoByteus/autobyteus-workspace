@@ -498,8 +498,10 @@ Task entry names the run, closed otherwise. The node that runs it (B) records it
 - **B: `ClosedDelegations`** (`<appDataDir>/remote-collaboration/closed-delegations.json`, a list of `{kind, runId,
   nodeId, closedAt}`). Loaded once at start; each change written whole and atomically; read tolerantly (an
   unreadable file is empty, with `CLOSED_DELEGATIONS_UNREADABLE`). Absence means open. The run list leaves out a run
-  it holds (`WorkspaceRunHistoryService`, in memory, desktop and phone alike, on their next list read). An accepted
-  linked message or work packet from the run's delegating node removes it (`RemoteMessageReceiver`), and so does
+  it holds (`WorkspaceRunHistoryService`, in memory, desktop and phone alike, on their next list read).
+  `UserActionRequestsFeed` also follows changes to this set. It hides open requests from that run and its
+  descendants without ending them. When the record is removed, still-open requests can appear again.
+  An accepted linked message or work packet from the run's delegating node removes it (`RemoteMessageReceiver`), and so does
   the run's delete on B. The application host takes no delegations, so it holds none.
 - **The assigner's continuation** (DN-9, as locally). Every `send_message_to(run ID)` from this node, with or without
   `node`, first passes `CrossRunMessageDelivery.admitPeerRun` in `GlobalAgentRunMessageRouter.deliver`, once,

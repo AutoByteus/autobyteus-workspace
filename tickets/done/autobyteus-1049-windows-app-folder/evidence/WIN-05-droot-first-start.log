@@ -1,0 +1,57 @@
+Case: WIN-05-droot
+Command: GitHub Actions run 52922558184 (throwaway test branch): e2e/run.ps1 -Script setup -Variant droot (copy: evidence/harness/setup.ps1.txt)
+Commit under test: 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd
+Environment: GitHub-hosted windows-2025 runner (Windows Server 2025)
+Date: 2026-12-31
+
+[07:20:31] case WIN-05-droot (setup droot) on Microsoft Windows Server 2025 Datacenter 10.0.26100, commit 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd, harness 37d5fa999f4fc8e1cab11b2e6e9903c2e77a3eec, run 52922558184
+[07:20:31] new installer (build run 52919485170): AutoByteus_personal_windows-1.5.22.exe 144346062 bytes sha256 858FAFCE94272F633B96DD7A40D673382FA603CE73D7657DC4A0BA97065D4DA9
+[07:20:31] run: AutoByteus_personal_windows-1.5.22.exe 
+[07:20:33]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | C:\Users\runneradmin\AppData\Local\Programs\AutoByteus | B&rowse... | Space available: 24.7 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:20:33]   folder page proposes C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+[07:20:33]   typed D:\AutoByteus
+[07:20:34]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | D:\AutoByteus | B&rowse... | Space available: 219.7 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:20:35]   clicked Next >
+[07:20:36]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Installing | Please wait while AutoByteus is being installed.
+[07:20:46]   window: AutoByteus Setup  :: < &Back | &Finish | Cancel | Completing AutoByteus Setup | AutoByteus has been installed on your computer. Click Finish to close Setup. | &Run AutoByteus
+[07:20:47]   clicked Finish
+[07:20:51] exit code 0
+[07:20:51] PASS install (droot) : installed through the pages into D:\AutoByteus (proposed: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus)
+[07:20:51] PASS install : the program is in D:\AutoByteus\App
+[07:20:51] PASS install : no App inside App
+[07:20:51] PASS install : D:\AutoByteus itself holds no program (App\)
+[07:20:51] PASS install : InstallLocation is D:\AutoByteus\App (D:\AutoByteus\App)
+[07:20:51] PASS install : UninstallString and QuietUninstallString name the uninstaller in App ("D:\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser ; "D:\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S)
+[07:20:51] PASS install : Start menu and desktop shortcuts open App\AutoByteus.exe (user desktop -> D:\AutoByteus\App\AutoByteus.exe; user start menu -> D:\AutoByteus\App\AutoByteus.exe)
+07:20:51 [droot] start D:\AutoByteus\App\AutoByteus.exe
+07:20:52 [droot] setup: check/running
+07:22:01 [droot] setup: wsl/needsUser drive D
+07:22:01 [droot] first screen: drive D; drives [{"letter":"D","folder":"D:\\AutoByteus","freeBytes":235185246208,"fits":true},{"letter":"C","folder":"C:\\AutoByteus","freeBytes":26389540864,"fits":true}]
+07:22:02 [droot] setup: wsl/running drive D
+07:22:21 [droot] setup: download/running drive D
+07:22:21 [droot] downloading; drive D; drives [{"letter":"D","folder":"D:\\AutoByteus","freeBytes":235185246208,"fits":true},{"letter":"C","folder":"C:\\AutoByteus","freeBytes":26389540864,"fits":true}]
+07:23:43 [droot] setup: setUp/running drive D
+07:25:04 [droot] setup: start/running drive D
+07:25:20 [droot] setup: ready/done drive D
+07:25:20 [droot] server answers; agents: 1
+07:25:20 [droot] made the agent "abt1049-made-after-install": true ""
+[07:25:33] PASS the first setup finishes and the server answers
+[07:25:33] first screen or download: {"drive":"D","drives":[{"letter":"D","folder":"D:\\AutoByteus","freeBytes":235185246208,"fits":true},{"letter":"C","folder":"C:\\AutoByteus","freeBytes":26389540864,"fits":true}]}
+[07:25:33] PASS the setup proposes the program's drive and folder (drive D, folder D:\AutoByteus)
+[07:25:33] PASS the first screen names that folder
+[07:25:33] PASS the data is in D:\AutoByteus\Linux (D:\AutoByteus\Linux)
+[07:25:33] PASS the download went beside it (07:22:21 D:\AutoByteus\downloads\autobyteus-wsl-1.5.22-x64.tar.gz)
+[07:25:35] --- state: after the first setup
+[07:25:35]   HKCU {"listed":true,"DisplayName":"AutoByteus 1.5.22","DisplayVersion":"1.5.22","UninstallString":"\"D:\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser","QuietUninstallString":"\"D:\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser /S","InstallLocation":"D:\\AutoByteus\\App","KeepShortcuts":"true"}
+[07:25:35]   HKLM : no entry
+[07:25:35]   shortcut, user desktop -> D:\AutoByteus\App\AutoByteus.exe
+[07:25:35]   shortcut, user start menu -> D:\AutoByteus\App\AutoByteus.exe
+[07:25:35]   D:\AutoByteus : App\, downloads\, Linux\
+[07:25:35]   D:\AutoByteus\App : locales\, resources\, AutoByteus.exe, chrome_100_percent.pak, chrome_200_percent.pak, d3dcompiler_47.dll, dxcompiler.dll, dxil.dll, ffmpeg.dll, icudtl.dat, libEGL.dll, libGLESv2.dll, LICENSE.electron.txt, LICENSES.chromium.html, resources.pak, snapshot_blob.bin, Uninstall AutoByteus.exe, uninstallerIcon.ico, v8_context_snapshot.bin, vk_swiftshader_icd.json, vk_swiftshader.dll, vulkan-1.dll
+07:25:35 [droot-again] start D:\AutoByteus\App\AutoByteus.exe
+07:25:36 [droot-again] setup: check/running
+07:25:54 [droot-again] setup: start/running
+07:26:03 [droot-again] setup: ready/done
+07:26:03 [droot-again] server answers; "abt1049-made-after-install" found: true; downloaded or set up again: false
+[07:26:16] PASS a later start goes straight to the server and has the data (check/running > start/running > ready/done)
+[07:26:18] checks: 13 passed, 0 failed

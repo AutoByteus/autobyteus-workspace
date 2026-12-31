@@ -1,0 +1,53 @@
+Case: CHN-02 (web server with the renamed site file, and the website's question)
+Commit: workspace 8144a5b016 (app code and mirror script); website 21168c4
+Environment: macOS arm64; a private engine of its own (Lima VM, Docker 29.10.2), Docker Desktop off; internal network with no way out, www.niuzhirui.tech = my nginx 1.24.0 (ubuntu:24.04) with the shipped site file; website image built from its Dockerfile, DOWNLOAD_MIRROR_URL unset; test certificates; GitHub replaced by a stand-in
+Date: 2026-12-30 (times are UTC)
+Command: CHN-02-harness-legs.sh.txt, first part
+
+--- nginx
+nginx version: nginx/1.24.0 (Ubuntu)
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+--- HEAD
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 30 Dec 2026 15:06:11 GMT
+Content-Type: application/octet-stream
+Content-Length: 1000000
+Last-Modified: Wed, 30 Dec 2026 15:06:03 GMT
+Connection: keep-alive
+ETag: "6b351ddb-f4240"
+X-Content-Type-Options: nosniff
+Content-Disposition: attachment
+Accept-Ranges: bytes
+
+--- Range
+HTTP/1.1 206 Partial Content
+Server: nginx/1.24.0 (Ubuntu)
+Date: Wed, 30 Dec 2026 15:06:11 GMT
+Content-Type: application/octet-stream
+Content-Length: 1000
+Last-Modified: Wed, 30 Dec 2026 15:06:03 GMT
+Connection: keep-alive
+ETag: "6b351ddb-f4240"
+X-Content-Type-Options: nosniff
+Content-Disposition: attachment
+Content-Range: bytes 1000-1999/1000000
+
+--- unknown file, POST, folder
+404
+403
+404
+--- GET /rest/download-mirror on the local website, by client address (X-Real-IP from its trusted proxy)
+as none:
+Cache-Control: private, no-store
+{"url":null}
+
+as 8.8.8.8:
+Cache-Control: private, no-store
+{"url":null}
+
+as 114.114.114.114:
+Cache-Control: private, no-store
+{"url":"https://www.niuzhirui.tech/"}
+

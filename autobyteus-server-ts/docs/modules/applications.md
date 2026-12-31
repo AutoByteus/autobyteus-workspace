@@ -229,9 +229,10 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
 - Bundle validation checks UI asset paths, backend manifest integrity, and application-owned team integrity including nested `agent-teams/<team-id>/agents/*` members before a bundle reaches the catalog.
 - Application-tool declaration parsing is strict and import-safe. Every name
   registered by a platform/static Agent Tools MCP adapter is reserved from
-  applications, including adapters that are unavailable in the current host;
-  an invalid collision quarantines the application rather than shadowing the
-  platform tool.
+  applications, including adapters unavailable on the current host, **except**
+  `request_user_action`. Application agents do not get that platform tool;
+  an application may supply its own tool of that name. Other collisions
+  quarantine the application rather than shadowing a platform tool.
 - GraphQL exposes the transport-neutral icon asset path (`iconAssetPath`), not a host-usable absolute URL, and no launch-time runtime state. What a bundle contains (`bundleResources[]`, `executionResourceSlots[]`) stays on the node.
 - An application's page is not in the catalog: Studio asks `GET /rest/applications/:applicationId/page` for its page path and entry file (`{ pagePath, entryAssetPath }`), and the node serves the page under `/rest/application-pages/<applicationId>/<pageToken>/assets/*` with the application page sandbox policy (autobyteus-39; [Node Access Model, Application pages](../design/node_access_model.md#application-pages)). `/rest/application-bundles/:applicationId/assets/*` stays for catalog icons and sends the same policy. Both send `Referrer-Policy: no-referrer`. A paired phone gets its phone page pass in the page path instead of the token (autobyteus-781; [Node Access Model, Application pages](../design/node_access_model.md#application-pages)).
 - The catalog does not carry the agents and teams an application uses; the setup view (`GET …/execution-resource-configurations`) names each with `resourceName` (autobyteus-774).

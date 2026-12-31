@@ -93,7 +93,7 @@ export type ApplicationPlatformBuildInput = Readonly<{
   /** What the host adds to the applications' runs: the team change notice, and the studio's usage-limit detector. */
   platformNoticeSources: readonly AgentRunPlatformNoticeSource[];
   selectedApplicationIds?: ReadonlySet<string> | null;
-  staticAdapterToolNames: ReadonlySet<string>;
+  reservedToolNames: ReadonlySet<string>;
   /** autobyteus-752: Studio's computers (its `ComputerManager`), or none (the standalone host). */
   computers: ApplicationComputersHost;
   /** autobyteus-72: Studio's extensions (its `ExtensionManager`), or none (the standalone host). */
@@ -210,7 +210,7 @@ export const buildApplicationPlatformRuntime = (
     selectedApplicationIds: input.selectedApplicationIds,
     applicationAgentToolCatalog,
     applicationAgentToolCallLifecycle,
-    staticAdapterToolNames: input.staticAdapterToolNames,
+    reservedToolNames: input.reservedToolNames,
     applicationConfiguration,
     computers,
     workerStderrEcho: input.workerStderrEcho,

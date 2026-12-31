@@ -232,8 +232,9 @@ directly. Each implements `launchServerProcess()`.
 
 On Windows 11 x64 the app installs no server and runs none natively
 (autobyteus-792). Its node lives in a WSL 2 distribution of its own, named
-`AutoByteus`, on the drive chosen at the first start
-(`<drive>:\AutoByteus\Linux`). The window reaches it at
+`AutoByteus`, whose disk is in `Linux` inside the data folder chosen at the
+first start ([Where the program and the data are](#where-the-program-and-the-data-are)).
+The window reaches it at
 `http://localhost:29695` and treats it as the app's own node, except that it does
 not share this PC's files: agents see Windows folders only through the Shared
 folders list. macOS and Linux are unchanged.
@@ -254,7 +255,10 @@ back to loopback TCP, and WSL's mirrored networking does not refuse a closed
 
 1. Checks: Windows 11, x64, virtualization on, and a drive with room. C: must
    keep at least 10 GB free after the setup, and the setup stops when C: would
-   keep less than 5 GB. Another drive is preferred when one fits.
+   keep less than 5 GB. It proposes the drive that holds an unfinished download,
+   else the program's drive, else the first drive that fits, preferring one other
+   than C:. A drive you choose goes first. The screen names the data folder, also
+   for each drive in the list.
 2. Turns on WSL when it is off (`wsl --install --no-distribution`, with Windows's
    permission prompt), then asks for one restart. A `RunOnce` entry reopens the
    app after it. **Restart now** restarts the PC; if Windows refuses, the screen
@@ -262,10 +266,22 @@ back to loopback TCP, and WSL's mirrored networking does not refuse a closed
    details and keeps Restart now to try again. Windows programs are started with
    a reduced environment (`wslHost.ts`), which must keep `COMPUTERNAME`:
    `shutdown.exe` exits 203 without it.
-3. Downloads the archive of the app's own version from the GitHub release:
+3. Downloads the archive of the app's own version:
    `autobyteus-wsl-<version>-x64.json` and the parts it lists
-   (`.tar.gz.001`, …). Each part and the joined file are checked against their
-   SHA-256; a stopped download continues from the last whole part
+   (`.tar.gz.001`, …). Before each part and after every break, before it picks
+   a source, the app asks our website,
+   `GET https://autobyteus.com/rest/download-mirror`, whether it may use the
+   [download mirror](../../RELEASE.md#download-mirror) (`releaseFiles.ts`). One
+   yes covers the speed test and the download from the source that wins. The
+   website says so in mainland China only. Anywhere else, and without a clear
+   answer, everything comes from the GitHub release and nothing contacts the
+   mirror. In mainland China the app loads the same 4 MB from both and goes on
+   with the faster one; it takes the description from GitHub, and from the mirror
+   only when GitHub's can't be read. After a break or 30 seconds without a byte it
+   goes on by itself at the same byte. After 2 minutes of trying without one (time
+   the PC sleeps is not counted) setup says the download didn't finish; **Try
+   again** and the next start of the app go on where it stopped, on the same
+   drive. Each part and the joined file are checked against their SHA-256
    (`wslArchive.ts`).
 4. Imports it (`wsl --import … --version 2`), removes the download and starts
    the server.
@@ -302,12 +318,23 @@ window uses it, with the same signed server packages (`linux-x64`) and the same
 starter rollback as a Docker node
 (`windowsServerManager.ts`, `afterHealth`).
 
+The app cannot yet replace the Linux it set up. A change to the Docker
+image's system part raises the level the image provides (`level`, now 4),
+not the level a server package needs (`serverPackage.needsLevel`, now 3).
+Raise the latter only for a real dependency. The release blocks a package
+that needs more than the oldest installations provide (3), and runs the
+package on a level 3 image before signing. If the starter still refuses an
+update with `NEEDS_NEW_IMAGE`, Windows explains that this version cannot
+run on the PC yet. **Continue** opens the previous version; the original
+starter message stays in the log.
+
 **Shared folders.** `%USERPROFILE%\AutoByteus-Shared` is always mounted, at
 `/home/vncuser/AutoByteus-Shared`. Another Windows folder is mounted at
 `/mnt/<drive>/…` with Read or Read, write, only after the user picks it. The app
 keeps the list in `windows-shared-folders.json` in its `userData` and refuses a
 drive root, the user profile, system and application data folders, folders that
-hold sign-in keys and AutoByteus's own folder (`windowsSharedFolders.ts`,
+hold sign-in keys and the folder that holds AutoByteus's data, wherever it is,
+with everything inside and around it (`windowsSharedFolders.ts`,
 `windowsPaths.ts`). Only local drive paths are accepted.
 
 **Other devices.** Under WSL's default NAT networking only this PC reaches the
@@ -315,10 +342,28 @@ node, so the app offers the two `.wslconfig` lines for mirrored networking, the
 Hyper-V firewall command and a WSL restart. It changes neither file nor firewall
 itself.
 
+#### Where the program and the data are
+
+```text
+D:\AutoByteus\        the install folder: the folder chosen in setup
+   App\               the program; updates and uninstall only touch this
+   Linux\             WSL's disk: agents, chats, settings and sign-ins
+   downloads\         only during the first setup
+```
+
+The data is never inside `App`: the uninstaller electron-builder makes removes
+the program's folder whole, on an uninstall and on every update
+(autobyteus-1049). On the program's drive the data folder is the install
+folder. On another drive, or for a program that is not in an `App` folder, it
+is `<drive>:\AutoByteus` (`windowsDistribution.ts`). Once the Linux is set up,
+the app takes the data folder from WSL's registration.
+
 **Installing on Windows.** Setup installs for the signed-in user (HKCU)
 without requesting administrator rights. The first page lets you choose
-the folder, not who can use the app. Before copying files, setup tests
-whether you can write to the destination. If you can't, it returns to the
+the folder, not who can use the app. The program goes into `App` inside that
+folder; `AutoByteus` is added first when the path lacks it. A silent first
+install does the same with the folder it is given. Before copying files, setup
+tests whether you can write to the destination. If you can't, it returns to the
 folder page. Choose a writable location, for example `D:\Program Files`
 if your account can write there. Enabling WSL on first start is a separate
 Windows permission request.
@@ -328,12 +373,26 @@ by hand stops before making changes. To switch, uninstall it once in
 **Settings > Apps**. Choose **No** when asked to remove Your AutoByteus
 and its data, then run setup again. This keeps your agents, chats and
 settings. Silent setup without `--updated` exits with code 2 in this case.
+When that copy, or one for the signed-in user, is in `<drive>:\AutoByteus`
+itself, setup says instead not to uninstall it and to install the update from
+the app.
+
+**Copies from before autobyteus-1049** can have their program in
+`<drive>:\AutoByteus`, where their data is too. Their uninstaller removes that
+folder whole, so **update such a copy before you uninstall it**. Setup never
+runs that uninstaller. On an update, or run by hand over a per-user copy, it
+removes the copy's uninstall entry, installs into `<drive>:\AutoByteus\App` (or
+the folder chosen on the folder page) like a first install, and then deletes the
+old program files by name. Nothing is moved, and files it doesn't name stay.
+Copies in any other folder update in place.
 
 The assisted NSIS installer uses `customInstallMode` to skip the scope
-choice and `customPageAfterChangeDir` for the write check. The scope
-override does not apply to the uninstaller. The all-users refusal in
-`customInit` exempts updates and their elevated inner process so existing
-all-users copies can still update without switching scope.
+choice, `customPageAfterChangeDir` for the write check and the `App` folder,
+and `customHeader` for a section that runs before the template's own and takes
+an old copy's uninstall entry away. The scope override does not apply to the
+uninstaller. The all-users refusal in `customInit` exempts updates and their
+elevated inner process so existing all-users copies can still update without
+switching scope.
 
 **Installing an update.** The update installs without the installer's pages and
 reopens the app: the app calls `quitAndInstall(true, true)`, and the installer
@@ -346,8 +405,10 @@ automatic update, nothing is installed and the app stays closed until it is
 opened again.
 
 **Uninstall** (`build/windows/installer.nsh`). An interactive uninstall asks
-whether to remove **Your AutoByteus** and all its data; the default is to keep
-it for the next install. A silent or update uninstall always keeps it.
+whether to remove **Your AutoByteus** and all its data and names the data
+folder; the default is to keep it for the next install. A silent or update
+uninstall always keeps it. Removing it unregisters the Linux and removes only
+empty folders, never other files.
 
 ### ServerStatusManager
 

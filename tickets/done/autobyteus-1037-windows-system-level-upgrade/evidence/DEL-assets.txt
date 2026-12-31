@@ -1,0 +1,62 @@
+== release
+draft=False prerelease=True assets=30
+ok   pre-release, not a draft
+ok   30 assets, all uploaded
+ok   same set of names as v1.5.22-beta.9 | missing [] extra []
+ok   GitHub 'Latest' is still v1.5.21 | v1.5.21
+== assets (created, name, bytes)
+2026-12-30T13:16:01Z	AutoByteus_personal_android-1.5.22-beta.10-release.apk	4696060
+2026-12-30T13:16:01Z	AutoByteus_personal_android-1.5.22-beta.10-release.apk.sha256	121
+2026-12-30T13:18:56Z	autobyteus-server-1.5.22-beta.10-linux-arm64.tar.gz	152728186
+2026-12-30T13:19:03Z	autobyteus-server-1.5.22-beta.10-linux-x64.tar.gz	153541448
+2026-12-30T13:19:04Z	autobyteus-server-1.5.22-beta.10-linux-arm64.json	2463
+2026-12-30T13:19:05Z	autobyteus-server-1.5.22-beta.10-linux-arm64.json.sig	88
+2026-12-30T13:19:26Z	autobyteus-server-1.5.22-beta.10-linux-x64.json	2459
+2026-12-30T13:19:27Z	autobyteus-server-1.5.22-beta.10-linux-x64.json.sig	88
+2026-12-30T14:08:05Z	AutoByteus_personal_linux-arm64-1.5.22-beta.10.AppImage	354490731
+2026-12-30T14:08:05Z	AutoByteus_personal_linux-arm64-1.5.22-beta.10.AppImage.release.json	254
+2026-12-30T14:08:05Z	AutoByteus_personal_linux-arm64-1.5.22-beta.10.AppImage.release.json.sig	88
+2026-12-30T14:08:05Z	AutoByteus_personal_linux-x64-1.5.22-beta.10.AppImage	363802556
+2026-12-30T14:08:05Z	AutoByteus_personal_linux-x64-1.5.22-beta.10.AppImage.release.json	252
+2026-12-30T14:08:05Z	AutoByteus_personal_macos-arm64-1.5.22-beta.10.dmg	408687283
+2026-12-30T14:08:05Z	AutoByteus_personal_macos-x64-1.5.22-beta.10.dmg.blockmap	449318
+2026-12-30T14:08:05Z	AutoByteus_personal_macos-x64-1.5.22-beta.10.zip.blockmap	437849
+2026-12-30T14:08:05Z	autobyteus-wsl-1.5.22-beta.10-x64.json	576
+2026-12-30T14:08:06Z	AutoByteus_personal_linux-x64-1.5.22-beta.10.AppImage.release.json.sig	88
+2026-12-30T14:08:06Z	AutoByteus_personal_macos-arm64-1.5.22-beta.10.dmg.blockmap	427789
+2026-12-30T14:08:06Z	AutoByteus_personal_macos-arm64-1.5.22-beta.10.zip	406805194
+2026-12-30T14:08:06Z	AutoByteus_personal_macos-arm64-1.5.22-beta.10.zip.blockmap	415902
+2026-12-30T14:08:06Z	AutoByteus_personal_macos-x64-1.5.22-beta.10.dmg	432782919
+2026-12-30T14:08:06Z	AutoByteus_personal_macos-x64-1.5.22-beta.10.zip	430571049
+2026-12-30T14:08:06Z	AutoByteus_personal_windows-1.5.22-beta.10.exe	144303353
+2026-12-30T14:08:06Z	autobyteus-wsl-1.5.22-beta.10-x64.tar.gz.001	1900000000
+2026-12-30T14:08:06Z	autobyteus-wsl-1.5.22-beta.10-x64.tar.gz.002	924791459
+2026-12-30T14:10:07Z	latest-linux-arm64.yml	441
+2026-12-30T14:10:07Z	latest-linux.yml	437
+2026-12-30T14:10:07Z	latest-mac.yml	945
+2026-12-30T14:10:07Z	latest.yml	378
+ok   6 server package files, 4 updater files, every latest*.yml newer than all server files
+== server packages and APK
+ok   autobyteus-server-1.5.22-beta.10-linux-x64 signature verifies, version and level | version 1.5.22-beta.10 level 3
+ok   autobyteus-server-1.5.22-beta.10-linux-x64 archive digest and size match GitHub
+ok   autobyteus-server-1.5.22-beta.10-linux-arm64 signature verifies, version and level | version 1.5.22-beta.10 level 3
+ok   autobyteus-server-1.5.22-beta.10-linux-arm64 archive digest and size match GitHub
+ok   apk .sha256 matches GitHub digest
+== updater manifests and Windows Linux archive
+ok   latest-linux-arm64.yml version 1.5.22-beta.10, 1 files present, 1 stated sizes match
+ok   latest-linux.yml version 1.5.22-beta.10, 1 files present, 1 stated sizes match
+ok   latest-mac.yml version 1.5.22-beta.10, 4 files present, 4 stated sizes match
+ok   latest.yml version 1.5.22-beta.10, 1 files present, 0 stated sizes match
+ok   autobyteus-wsl-1.5.22-beta.10-x64.tar.gz.001 bytes and sha256 match GitHub
+ok   autobyteus-wsl-1.5.22-beta.10-x64.tar.gz.002 bytes and sha256 match GitHub
+ok   WSL parts add up to the total | 2 parts
+== Docker Hub index digests (autobyteus/autobyteus-server)
+1.5.22-beta.10 sha256:fd1a83149efa21b99cd1e2972b9ac221a85701de29a08cb7d08393a337e1174c linux/amd64,linux/arm64 2026-12-30T13:16:21.878948Z
+beta sha256:fd1a83149efa21b99cd1e2972b9ac221a85701de29a08cb7d08393a337e1174c linux/amd64,linux/arm64 2026-12-30T13:16:29.826785Z
+latest sha256:ac3a7793daab99d00133ce609f24fe94beda73e7fe9dab6262039e5c13b26f00 linux/amd64,linux/arm64 2026-12-27T06:55:57.076711Z
+latest-zh sha256:dc3efc572f201984cb34779671c69d8c137e475b1b509bedbddd4645d739aa01 linux/amd64,linux/arm64 2026-09-25T08:33:51.29669Z
+1.5.22-beta.9 sha256:b4f8fb818c335c7e8eedb2404a9c59922ab0d8138fd3930172fd475e692ade72 linux/amd64,linux/arm64 2026-12-30T06:48:27.984557Z
+1.5.21 sha256:ac3a7793daab99d00133ce609f24fe94beda73e7fe9dab6262039e5c13b26f00 linux/amd64,linux/arm64 2026-12-27T06:55:55.650975Z
+ok   :beta is the new image, amd64 and arm64
+ok   :latest is still 1.5.21
+== result: PASS

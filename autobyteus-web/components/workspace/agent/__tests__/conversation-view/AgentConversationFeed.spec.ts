@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { defineComponent, h, nextTick } from 'vue';
+import { defineComponent, h, nextTick, reactive } from 'vue';
 import { Icon } from '@iconify/vue';
 import AgentConversationFeed from '../../AgentConversationFeed.vue';
 import { createPinia, setActivePinia } from 'pinia';
@@ -880,3 +880,112 @@ describe('AgentConversationFeed', () => {
   });
 });
 
+describe('opening the chat at a user request', () => {
+  const id = 'ua_1234567890';
+  const shown = { id, row: 'shown' } as const;
+  const missing = { id, row: 'missing' } as const;
+  // Row rendering is not under test. Model the card 240px into the content and the feed 60px below the viewport top.
+  const open = (request: typeof shown | typeof missing) => {
+    vi.useFakeTimers();
+    mockAnimationFramesWithTimers();
+    const row = defineComponent({
+      props: ['item'],
+      template: '<div />',
+      mounted() {
+        const content = this.$el as HTMLElement;
+        const visual = content.parentElement!;
+        const key = this.item.message.text;
+        if (key === id) {
+          content.dataset.userActionRequest = id;
+          content.getBoundingClientRect = () => new DOMRect(0, 60 + 240 - feed.scrollTop, 280, 160);
+        }
+        visual.getBoundingClientRect = () => {
+          const top = key === 'latest' ? 500 + extraHeight() : visual.previousElementSibling ? 300 : 0;
+          return new DOMRect(0, 60 + top - feed.scrollTop, 280, key === 'latest' ? 500 : 300);
+        };
+      },
+    });
+    const conversation = reactive(conversationOfUsers('agent', request.row === 'shown' ? [id, 'latest'] : ['latest']));
+    const wrapper = mount(AgentConversationFeed, {
+      props: { conversation, canLoadEarlier: true, openRequest: request },
+      global: { stubs: { EventMonitorLatestRow: row, Icon: iconStub } },
+    });
+    const feed = wrapper.get('.conv-feed').element as HTMLElement;
+    defineFeedGeometry(feed, 600);
+    feed.getBoundingClientRect = () => new DOMRect(0, 60, 300, 400);
+    const extraHeight = () => (feed.querySelectorAll('.conv-row').length - 1) * 300;
+    Object.defineProperty(feed, 'scrollHeight', { get: () => 1_000 + extraHeight() });
+    // As in putEarlierPageFirst, keep the same objects for existing rows: a new last user row means a send.
+    const prepend = (key: string) => {
+      const earlier = conversationOfUsers('agent', [key]);
+      conversation.messages = [...earlier.messages, ...conversation.messages];
+      return wrapper.setProps({ historyState: 'idle', earlierPagesLoaded: true, openRequest: key === id ? shown : missing });
+    };
+    return { wrapper, feed, prepend };
+  };
+
+  it('aligns the loaded card with the top of the feed once, not again when the conversation updates', async () => {
+    const { wrapper, feed } = open(shown);
+    await vi.runAllTimersAsync();
+    expect(feed.scrollTop).toBe(240);
+    feed.scrollTop = 315;
+    await wrapper.setProps({ presentationRevision: 1, openRequest: { ...shown } });
+    await vi.runAllTimersAsync();
+    expect(feed.scrollTop).toBe(315);
+    expect(wrapper.emitted('load-earlier')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('finds the card two pages back and jumps to latest without discarding those pages', async () => {
+    const { wrapper, feed, prepend } = open(missing);
+    await vi.runAllTimersAsync();
+    expect(wrapper.emitted('load-earlier')).toHaveLength(1);
+    await wrapper.setProps({ historyState: 'loading' });
+    await prepend('middle');
+    await vi.runAllTimersAsync();
+    expect(wrapper.emitted('load-earlier')).toHaveLength(2);
+    await wrapper.setProps({ historyState: 'loading' });
+    await prepend(id);
+    await vi.runAllTimersAsync();
+    expect(wrapper.emitted('load-earlier')).toHaveLength(2);
+    expect(feed.scrollTop).toBe(240);
+
+    await wrapper.get('[data-testid="event-monitor-jump-to-latest"]').trigger('click');
+    await vi.runAllTimersAsync();
+    expect(wrapper.emitted('back-to-latest')).toBeUndefined();
+    expect(feed.scrollTop).toBe(feed.scrollHeight);
+    wrapper.unmount();
+  });
+
+  it('keeps the row in place if the reader scrolled before the page with the card arrived', async () => {
+    const { wrapper, feed, prepend } = open(missing);
+    await vi.runAllTimersAsync();
+    expect(wrapper.emitted('load-earlier')).toHaveLength(1);
+    await wrapper.setProps({ historyState: 'loading' });
+    dispatchTrusted(feed, 'wheel', { deltaY: -20 });
+    feed.scrollTop = 410;
+    feed.dispatchEvent(new Event('scroll'));
+    await prepend(id);
+    await vi.runAllTimersAsync();
+    expect(feed.scrollTop).toBe(410 + 300); // Still looking at the same row, below the new page.
+    wrapper.unmount();
+  });
+});
+
+it('seeks a missing request one page at a time, pausing for an error and stopping at its row', async () => {
+  const wrapper = mount(AgentConversationFeed, {
+    props: { conversation: emptyConversation('agent'), canLoadEarlier: true, openRequest: { id: 'ua_1234567890', row: 'missing' } },
+  });
+  await nextTick();
+  expect(wrapper.emitted('load-earlier')).toHaveLength(1);
+  await wrapper.setProps({ historyState: 'loading' });
+  await wrapper.setProps({ historyState: 'error' });
+  await nextTick();
+  expect(wrapper.emitted('load-earlier')).toHaveLength(1);
+  await wrapper.get('[data-testid="event-monitor-retry-earlier"]').trigger('click');
+  await wrapper.setProps({ historyState: 'loading' });
+  await wrapper.setProps({ historyState: 'idle', openRequest: { id: 'ua_1234567890', row: 'shown' } });
+  await nextTick();
+  expect(wrapper.emitted('load-earlier')).toHaveLength(2);
+  wrapper.unmount();
+});

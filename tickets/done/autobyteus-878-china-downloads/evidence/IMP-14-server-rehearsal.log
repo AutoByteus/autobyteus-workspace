@@ -1,0 +1,398 @@
+IMP-14 rehearsal of RELEASE.md "Download mirror": install, renewal, checks, emergency-off and removal blocks as written, with the bare domain's site in its present form and controls for the reload guard
+commit: c660b66e87; run on its staged tree before the commit, same tree hash (588d71ae74cc51569454273cde6edc622721e219)
+environment: Ubuntu 24.04 container with systemd on an internal Docker network; Pebble for Let's Encrypt, a local fake for GitHub, /etc/hosts for DNS. Driver: IMP-14-rehearsal-driver.sh.txt
+the only change to the blocks: 'journalctl -fu' waits for the run to end instead of following
+date: 2026-12-30 15:42:19 +0100; tree: 588d71ae74cc51569454273cde6edc622721e219; 15:42  up 4 days, 21:25, 8 users, load averages: 33.72 32.43 31.77
+
+== versions
+Ubuntu 24.04.5 LTS
+nginx version: nginx/1.24.0 (Ubuntu)
+certbot 2.9.0
+Python 3.12.3
+systemd 255 (255.4-1ubuntu8.19)
+install-1.sh: 45 lines
+install-2.sh: 2 lines
+check-1.sh: 10 lines
+check-2.sh: 2 lines
+remove-1.sh: 14 lines
+
+== the server as it is before: a first site that answers unknown names, the bare domain's site that also names www, one certbot account
+Account registered.
+http://existing.test/ -> existing site 200
+https://existing.test/ -> existing site 200
+http://unknown.test/ -> existing site 200
+https://unknown.test/ -> existing site 200
+http://niuzhirui.tech/ ->  410 Gone 410 Gone nginx/1.24.0 (Ubuntu) 410
+https://niuzhirui.tech/ ->  000
+http://www.niuzhirui.tech/ ->  410 Gone 410 Gone nginx/1.24.0 (Ubuntu) 410
+https://www.niuzhirui.tech/ ->  000
+listening: 0.0.0.0:443 0.0.0.0:80 
+services: getty@tty1.service getty@tty2.service getty@tty3.service getty@tty4.service getty@tty5.service getty@tty6.service nginx.service systemd-journald.service 
+the bare domain's file: 41f9f293367af233 644 root:root enabled by a link
+
+== stand-in for GitHub; a drop-in points the service at it (rehearsal only)
+
+== INSTALL: the block of RELEASE.md (only 'journalctl -f' is replaced by waiting for the run to end)
++ getent hosts www.niuzhirui.tech
+127.0.0.1       www.niuzhirui.tech niuzhirui.tech existing.test unknown.test
++ adduser --system --group --no-create-home autobyteus-downloads
+info: Selecting UID from range 100 to 999 ...
+
+info: Selecting GID from range 100 to 999 ...
+info: Adding system user `autobyteus-downloads' (UID 100) ...
+info: Adding new group `autobyteus-downloads' (GID 101) ...
+info: Adding new user `autobyteus-downloads' (UID 100) with group `autobyteus-downloads' ...
+info: Not creating `/nonexistent'.
++ install -d -m 755 /opt/autobyteus-download-mirror /var/www/autobyteus-download-mirror
++ install -m 644 mirror_releases.py /opt/autobyteus-download-mirror/
++ install -m 644 autobyteus-download-mirror.service autobyteus-download-mirror.timer /etc/systemd/system/
++ systemctl daemon-reload
+++ grep -lE '^[[:space:]]*server_name.*[[:space:]]www\.niuzhirui\.tech([[:space:];])' /etc/nginx/sites-enabled/aaa-existing /etc/nginx/sites-enabled/niuzhirui.tech
+++ grep -v '/www\.niuzhirui\.tech\.conf$'
++ bare=/etc/nginx/sites-enabled/niuzhirui.tech
+++ readlink -f /etc/nginx/sites-enabled/niuzhirui.tech
++ bare=/etc/nginx/sites-available/niuzhirui.tech
++ cp -a /etc/nginx/sites-available/niuzhirui.tech /root/niuzhirui.tech.site.before-mirror
++ sed -i -E '/^[[:space:]]*server_name[[:space:]]/s/[[:space:]]+www\.niuzhirui\.tech([[:space:];])/\1/' /etc/nginx/sites-available/niuzhirui.tech
++ diff /root/niuzhirui.tech.site.before-mirror /etc/nginx/sites-available/niuzhirui.tech
+3c3
+<     server_name niuzhirui.tech www.niuzhirui.tech;
+---
+>     server_name niuzhirui.tech;
+9c9
+<     server_name niuzhirui.tech www.niuzhirui.tech;
+---
+>     server_name niuzhirui.tech;
++ true
++ site=/etc/nginx/sites-available/www.niuzhirui.tech.conf
++ sed '/^# HTTPS/,$d' www.niuzhirui.tech.conf
++ ln -s /etc/nginx/sites-available/www.niuzhirui.tech.conf /etc/nginx/sites-enabled/
++ reload_nginx
++ nginx -t
++ grep 'conflicting server name "www\.niuzhirui\.tech"'
++ nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
++ systemctl reload nginx
++ certbot certonly --webroot -w /var/www/autobyteus-download-mirror -d www.niuzhirui.tech --deploy-hook 'nginx -t && systemctl reload nginx'
+Saving debug log to /var/log/letsencrypt/letsencrypt.log
+Requesting a certificate for www.niuzhirui.tech
+Hook 'deploy-hook' ran with error output:
+ nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+ nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+Successfully received certificate.
+Certificate is saved at: /etc/letsencrypt/live/www.niuzhirui.tech/fullchain.pem
+Key is saved at:         /etc/letsencrypt/live/www.niuzhirui.tech/privkey.pem
+This certificate expires on 2027-03-30.
+These files will be updated when the certificate renews.
+NEXT STEPS:
+- The certificate will need to be renewed before it expires. Certbot can automatically renew the certificate in the background, but you may need to take steps to enable that functionality. See https://certbot.org/renewal-setup for instructions.
+
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+If you like Certbot, please consider supporting our work by:
+ * Donating to ISRG / Let's Encrypt:   https://letsencrypt.org/donate
+ * Donating to EFF:                    https://eff.org/donate-le
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
++ cp www.niuzhirui.tech.conf /etc/nginx/sites-available/www.niuzhirui.tech.conf
++ reload_nginx
++ nginx -t
++ grep 'conflicting server name "www\.niuzhirui\.tech"'
++ nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
++ systemctl reload nginx
++ systemctl start --no-block autobyteus-download-mirror.service
++ systemctl enable --now autobyteus-download-mirror.timer
+Created symlink /etc/systemd/system/timers.target.wants/autobyteus-download-mirror.timer → /etc/systemd/system/autobyteus-download-mirror.timer.
++ sleep 2
+++ systemctl is-active autobyteus-download-mirror.service
++ '[' inactive = activating ']'
++ journalctl -u autobyteus-download-mirror.service --no-pager -o cat
+Starting autobyteus-download-mirror.service - AutoByteus download mirror: copy the newest stable release files...
+published v1.5.21/AutoByteus_personal_windows-1.5.21.exe: 5242880 bytes in 0 s
+published v1.5.21/AutoByteus_personal_macos-arm64-1.5.21.dmg: 5242880 bytes in 0 s
+published v1.5.21/AutoByteus_personal_macos-x64-1.5.21.dmg: 5242880 bytes in 0 s
+published v1.5.21/AutoByteus_personal_linux-x64-1.5.21.AppImage: 5242880 bytes in 0 s
+published v1.5.21/AutoByteus_personal_linux-arm64-1.5.21.AppImage: 5242880 bytes in 0 s
+published v1.5.21/AutoByteus_personal_android-1.5.21-release.apk: 5242880 bytes in 0 s
+published v1.5.21/autobyteus-wsl-1.5.21-x64.json: 5242880 bytes in 0 s
+published v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.001: 5242880 bytes in 0 s
+published v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.002: 5242880 bytes in 0 s
+published v1.5.20/AutoByteus_personal_windows-1.5.20.exe: 5242880 bytes in 0 s
+published v1.5.20/AutoByteus_personal_macos-arm64-1.5.20.dmg: 5242880 bytes in 0 s
+published v1.5.20/AutoByteus_personal_macos-x64-1.5.20.dmg: 5242880 bytes in 0 s
+published v1.5.20/AutoByteus_personal_linux-x64-1.5.20.AppImage: 5242880 bytes in 0 s
+published v1.5.20/AutoByteus_personal_linux-arm64-1.5.20.AppImage: 5242880 bytes in 0 s
+published v1.5.20/AutoByteus_personal_android-1.5.20-release.apk: 5242880 bytes in 0 s
+published v1.5.20/autobyteus-wsl-1.5.20-x64.json: 5242880 bytes in 0 s
+published v1.5.20/autobyteus-wsl-1.5.20-x64.tar.gz.001: 5242880 bytes in 0 s
+published v1.5.20/autobyteus-wsl-1.5.20-x64.tar.gz.002: 5242880 bytes in 0 s
+published v1.5.19/AutoByteus_personal_windows-1.5.19.exe: 5242880 bytes in 0 s
+published v1.5.19/AutoByteus_personal_macos-arm64-1.5.19.dmg: 5242880 bytes in 0 s
+published v1.5.19/AutoByteus_personal_macos-x64-1.5.19.dmg: 5242880 bytes in 0 s
+published v1.5.19/AutoByteus_personal_linux-x64-1.5.19.AppImage: 5242880 bytes in 0 s
+published v1.5.19/AutoByteus_personal_linux-arm64-1.5.19.AppImage: 5242880 bytes in 0 s
+published v1.5.19/AutoByteus_personal_android-1.5.19-release.apk: 5242880 bytes in 0 s
+published v1.5.19/autobyteus-wsl-1.5.19-x64.json: 5242880 bytes in 0 s
+published v1.5.19/autobyteus-wsl-1.5.19-x64.tar.gz.001: 5242880 bytes in 0 s
+published v1.5.19/autobyteus-wsl-1.5.19-x64.tar.gz.002: 5242880 bytes in 0 s
+autobyteus-download-mirror.service: Deactivated successfully.
+Finished autobyteus-download-mirror.service - AutoByteus download mirror: copy the newest stable release files.
+install block exit 0
+
+== the bare domain's file after installing
+d30537adbef72a93 644 root:root enabled by a link
+3c3
+<     server_name niuzhirui.tech www.niuzhirui.tech;
+---
+>     server_name niuzhirui.tech;
+9c9
+<     server_name niuzhirui.tech www.niuzhirui.tech;
+---
+>     server_name niuzhirui.tech;
+kept copy equals the original: yes
+
+== the run: result, user, what was published, owners
+Result=success
+ExecMainStatus=0
+User=autobyteus-downloads
+v1.5.19
+v1.5.20
+v1.5.21
+drwxr-xr-x autobyteus-downloads:autobyteus-downloads /var/lib/autobyteus-downloads
+-rw-r--r-- autobyteus-downloads:autobyteus-downloads /var/lib/autobyteus-downloads/state.json
+drwxr-xr-x autobyteus-downloads:autobyteus-downloads /var/lib/autobyteus-downloads/incoming
+drwxr-xr-x autobyteus-downloads:autobyteus-downloads /var/lib/autobyteus-downloads/public
+drwxr-xr-x autobyteus-downloads:autobyteus-downloads /var/lib/autobyteus-downloads/public/v1.5.19
+-rw-r--r-- autobyteus-downloads:autobyteus-downloads /var/lib/autobyteus-downloads/public/v1.5.19/AutoByteus_personal_linux-x64-1.5.19.AppImage
+-rw-r--r-- autobyteus-downloads:autobyteus-downloads /var/lib/autobyteus-downloads/public/v1.5.19/AutoByteus_personal_macos-arm64-1.5.19.dmg
+-rw-r--r-- autobyteus-downloads:autobyteus-downloads /var/lib/autobyteus-downloads/public/v1.5.19/AutoByteus_personal_macos-x64-1.5.19.dmg
+-rw-r--r-- autobyteus-downloads:autobyteus-downloads /var/lib/autobyteus-downloads/public/v1.5.19/AutoByteus_personal_windows-1.5.19.exe
+public files: 27, left in incoming: 0
+
+== HTTPS contract (C-1) with the certificate certbot obtained
+-- HEAD
+HTTP/1.1 200 OK
+Content-Type: application/octet-stream
+Content-Length: 5242880
+X-Content-Type-Options: nosniff
+Content-Disposition: attachment
+Accept-Ranges: bytes
+-- GET whole
+f3006389ad06369a2f346b1de959d4d9fe2df01256f35e0c86b4a6292e7a6401
+   GitHub's digest:
+sha256:f3006389ad06369a2f346b1de959d4d9fe2df01256f35e0c86b4a6292e7a6401
+-- Range 100-199
+HTTP/1.1 206 Partial Content
+Content-Length: 100
+Content-Range: bytes 100-199/5242880
+bytes received: 100 of a file of 5242880
+-- not offered
+/v1.5.21/latest.yml -> 404
+/v1.5.18/AutoByteus_personal_windows-1.5.18.exe -> 404
+/v1.5.21 -> 404
+/v1.5.21/ -> 404
+/ -> 404
+/state.json -> 404
+/incoming/ -> 404
+/../state.json (as typed) -> 400
+-- other methods
+POST -> 403
+PUT -> 403
+DELETE -> 403
+OPTIONS -> 403
+-- port 80
+301 https://www.niuzhirui.tech/v1.5.21/AutoByteus_personal_windows-1.5.21.exe
+probe-ok  200 
+
+== the other sites, the bare name, unknown names, ports and services after installing (the two www lines aside)
+unchanged
+www before:
+http://www.niuzhirui.tech/ ->  410 Gone 410 Gone nginx/1.24.0 (Ubuntu) 410
+https://www.niuzhirui.tech/ ->  000
+www after:
+http://www.niuzhirui.tech/ ->  301 Moved Permanently 301 Moved Permanently nginx/1.24.0 (Ubuntu) 301
+https://www.niuzhirui.tech/ ->  404 Not Found 404 Not Found nginx/1.24.0 (Ubuntu) 404
+nginx -T order: aaa-existing niuzhirui.tech www.niuzhirui.tech.conf 
+
+== CONTROL: the guide's reload_nginx when a file still names www (the bare domain's original put back)
+-- plain nginx -t:
+2026/12/30 14:42:26 [warn] 698#698: conflicting server name "www.niuzhirui.tech" on 0.0.0.0:80, ignored
+2026/12/30 14:42:26 [warn] 698#698: conflicting server name "www.niuzhirui.tech" on 0.0.0.0:443, ignored
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+exit 0
+-- reload_nginx:
+2026/12/30 14:42:26 [warn] 704#704: conflicting server name "www.niuzhirui.tech" on 0.0.0.0:80, ignored
+2026/12/30 14:42:26 [warn] 704#704: conflicting server name "www.niuzhirui.tech" on 0.0.0.0:443, ignored
+STOP
+exit 1
+not reloaded (same workers)
+-- what the plain 'nginx -t && systemctl reload nginx' would have done:
+https://www.niuzhirui.tech/v1.5.21/AutoByteus_personal_windows-1.5.21.exe -> 000 (curl exit 35), http -> 410
+-- the edited file back:
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+exit 0
+reloaded
+https://www.niuzhirui.tech/v1.5.21/AutoByteus_personal_windows-1.5.21.exe -> 200
+
+== CONTROL: a conflict between other sites' names does not stop it
+2026/12/30 14:42:32 [warn] 761#761: conflicting server name "existing.test" on 0.0.0.0:80, ignored
+2026/12/30 14:42:32 [warn] 770#770: conflicting server name "existing.test" on 0.0.0.0:80, ignored
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+exit 0
+reloaded
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+== RENEWAL: the block of RELEASE.md
++ certbot renew --cert-name www.niuzhirui.tech --dry-run --run-deploy-hooks
+Saving debug log to /var/log/letsencrypt/letsencrypt.log
+
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+Processing /etc/letsencrypt/renewal/www.niuzhirui.tech.conf
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+Simulating renewal of an existing certificate for www.niuzhirui.tech
+Hook 'deploy-hook' ran with error output:
+ nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+ nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+Congratulations, all simulated renewals succeeded: 
+  /etc/letsencrypt/live/www.niuzhirui.tech/fullchain.pem (success)
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
++ journalctl -u nginx --since '-5 min'
++ grep Reload
+Dec 30 14:42:21 6853461d31b0 systemd[1]: Reloading nginx.service - A high performance web server and a reverse proxy server...
+Dec 30 14:42:21 6853461d31b0 systemd[1]: Reloaded nginx.service - A high performance web server and a reverse proxy server.
+Dec 30 14:42:23 6853461d31b0 systemd[1]: Reloading nginx.service - A high performance web server and a reverse proxy server...
+Dec 30 14:42:23 6853461d31b0 systemd[1]: Reloaded nginx.service - A high performance web server and a reverse proxy server.
+Dec 30 14:42:23 6853461d31b0 systemd[1]: Reloading nginx.service - A high performance web server and a reverse proxy server...
+Dec 30 14:42:23 6853461d31b0 systemd[1]: Reloaded nginx.service - A high performance web server and a reverse proxy server.
+Dec 30 14:42:28 6853461d31b0 systemd[1]: Reloading nginx.service - A high performance web server and a reverse proxy server...
+Dec 30 14:42:28 6853461d31b0 systemd[1]: Reloaded nginx.service - A high performance web server and a reverse proxy server.
+Dec 30 14:42:30 6853461d31b0 systemd[1]: Reloading nginx.service - A high performance web server and a reverse proxy server...
+Dec 30 14:42:30 6853461d31b0 systemd[1]: Reloaded nginx.service - A high performance web server and a reverse proxy server.
+Dec 30 14:42:32 6853461d31b0 systemd[1]: Reloading nginx.service - A high performance web server and a reverse proxy server...
+Dec 30 14:42:32 6853461d31b0 systemd[1]: Reloaded nginx.service - A high performance web server and a reverse proxy server.
+Dec 30 14:42:34 6853461d31b0 systemd[1]: Reloading nginx.service - A high performance web server and a reverse proxy server...
+Dec 30 14:42:34 6853461d31b0 systemd[1]: Reloaded nginx.service - A high performance web server and a reverse proxy server.
+Dec 30 14:44:39 6853461d31b0 systemd[1]: Reloading nginx.service - A high performance web server and a reverse proxy server...
+Dec 30 14:44:39 6853461d31b0 systemd[1]: Reloaded nginx.service - A high performance web server and a reverse proxy server.
+renewal block exit 0
+
+== a real renewal (not a dry run): does the stored hook reload nginx?
+Hook 'deploy-hook' ran with error output:
+ nginx: configuration file /etc/nginx/nginx.conf test is successful
+Congratulations, all renewals succeeded: 
+  /etc/letsencrypt/live/www.niuzhirui.tech/fullchain.pem (success)
+served before: serial=700898D2E552DE2D
+served after:  serial=37D10BFC34E89D79
+renew_hook = nginx -t && systemctl reload nginx
+
+== CHECK: the block of RELEASE.md (tag set to v1.5.21; 'gh' is a stand-in listing that release)
+ok      AutoByteus_personal_windows-1.5.21.exe
+ok      AutoByteus_personal_macos-arm64-1.5.21.dmg
+ok      AutoByteus_personal_macos-x64-1.5.21.dmg
+ok      AutoByteus_personal_linux-x64-1.5.21.AppImage
+ok      AutoByteus_personal_linux-arm64-1.5.21.AppImage
+ok      AutoByteus_personal_android-1.5.21-release.apk
+ok      autobyteus-wsl-1.5.21-x64.json
+ok      autobyteus-wsl-1.5.21-x64.tar.gz.001
+ok      autobyteus-wsl-1.5.21-x64.tar.gz.002
+notAfter=Mar 30 14:50:01 2027 GMT
+
+== CHECK on the server: the block of RELEASE.md
+○ autobyteus-download-mirror.service - AutoByteus download mirror: copy the newest stable release files
+     Loaded: loaded (/etc/systemd/system/autobyteus-download-mirror.service; static)
+    Drop-In: /etc/systemd/system/autobyteus-download-mirror.service.d
+             └─rehearsal.conf
+     Active: inactive (dead) since Wed 2026-12-30 14:45:35 UTC; 4min 29s ago
+TriggeredBy: ● autobyteus-download-mirror.timer
+    Process: 832 ExecStart=/usr/bin/python3 -I /opt/autobyteus-download-mirror/mirror_releases.py --folder /var/lib/autobyteus-downloads --releases-url http://127.0.0.1:34907/releases (code=exited, status=0/SUCCESS)
+   Main PID: 832 (code=exited, status=0/SUCCESS)
+        CPU: 62ms
+Dec 30 14:45:35 6853461d31b0 systemd[1]: Starting autobyteus-download-mirror.service - AutoByteus download mirror: copy the newest stable release files...
+Dec 30 14:45:35 6853461d31b0 systemd[1]: autobyteus-download-mirror.service: Deactivated successfully.
+Dec 30 14:45:35 6853461d31b0 systemd[1]: Finished autobyteus-download-mirror.service - AutoByteus download mirror: copy the newest stable release files.
+● autobyteus-download-mirror.timer - Look for new AutoByteus release files every 15 minutes
+     Loaded: loaded (/etc/systemd/system/autobyteus-download-mirror.timer; enabled; preset: enabled)
+     Active: active (waiting) since Wed 2026-12-30 14:42:24 UTC; 7min ago
+    Trigger: Wed 2026-12-30 15:00:00 UTC; 9min left
+   Triggers: ● autobyteus-download-mirror.service
+Dec 30 14:42:24 6853461d31b0 systemd[1]: Started autobyteus-download-mirror.timer - Look for new AutoByteus release files every 15 minutes.
+Dec 30 14:42:24 6853461d31b0 python3[332]: published v1.5.21/AutoByteus_personal_windows-1.5.21.exe: 5242880 bytes in 0 s
+Dec 30 14:42:24 6853461d31b0 python3[332]: published v1.5.21/AutoByteus_personal_macos-arm64-1.5.21.dmg: 5242880 bytes in 0 s
+Dec 30 14:42:24 6853461d31b0 python3[332]: published v1.5.21/AutoByteus_personal_macos-x64-1.5.21.dmg: 5242880 bytes in 0 s
+Dec 30 14:42:24 6853461d31b0 python3[332]: published v1.5.21/AutoByteus_personal_linux-x64-1.5.21.AppImage: 5242880 bytes in 0 s
+Dec 30 14:42:24 6853461d31b0 python3[332]: published v1.5.21/AutoByteus_personal_linux-arm64-1.5.21.AppImage: 5242880 bytes in 0 s
+Dec 30 14:42:24 6853461d31b0 python3[332]: published v1.5.21/AutoByteus_personal_android-1.5.21-release.apk: 5242880 bytes in 0 s
+Dec 30 14:42:24 6853461d31b0 python3[332]: published v1.5.21/autobyteus-wsl-1.5.21-x64.json: 5242880 bytes in 0 s
+Dec 30 14:42:24 6853461d31b0 python3[332]: published v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.001: 5242880 bytes in 0 s
+Dec 30 14:42:24 6853461d31b0 python3[332]: published v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.002: 5242880 bytes in 0 s
+Dec 30 14:42:24 6853461d31b0 python3[332]: published v1.5.20/AutoByteus_personal_windows-1.5.20.exe: 5242880 bytes in 0 s
+Dec 30 14:42:24 6853461d31b0 python3[332]: published v1.5.20/AutoByteus_personal_macos-arm64-1.5.20.dmg: 5242880 bytes in 0 s
+Dec 30 14:42:24 6853461d31b0 python3[332]: published v1.5.20/AutoByteus_personal_macos-x64-1.5.20.dmg: 5242880 bytes in 0 s
+
+== a second run downloads nothing
+Result=success
+published lines: 27 before, 27 after
+
+== units and timer
+systemd-analyze verify: no complaint
+enabled
+NEXT                        LEFT LAST                              PASSED UNIT                             ACTIVATES
+Wed 2026-12-30 15:00:00 UTC 9min Wed 2026-12-30 14:45:35 UTC 4min 30s ago autobyteus-download-mirror.timer autobyteus-download-mirror.service
+
+
+== 'must stop offering files now': the words of RELEASE.md
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+curl https://www.niuzhirui.tech/v1.5.21/AutoByteus_personal_windows-1.5.21.exe exit 60 (60 = the certificate is not for this name)
+certificate answered for www.niuzhirui.tech: subject=CN = existing.test
+without checking it: 404; port 80: 404
+linked again: 200
+
+== REMOVE: the block of RELEASE.md
++ systemctl disable --now autobyteus-download-mirror.timer
+Removed "/etc/systemd/system/timers.target.wants/autobyteus-download-mirror.timer".
++ systemctl stop autobyteus-download-mirror.service
++ rm -f /etc/nginx/sites-enabled/www.niuzhirui.tech.conf /etc/nginx/sites-available/www.niuzhirui.tech.conf
+++ grep -lE '^[[:space:]]*server_name.*[[:space:]]niuzhirui\.tech([[:space:];])' /etc/nginx/sites-enabled/aaa-existing /etc/nginx/sites-enabled/niuzhirui.tech
++ bare=/etc/nginx/sites-enabled/niuzhirui.tech
+++ readlink -f /etc/nginx/sites-enabled/niuzhirui.tech
++ bare=/etc/nginx/sites-available/niuzhirui.tech
++ sed -i -E '/^[[:space:]]*server_name[[:space:]]/s/([[:space:]])niuzhirui\.tech([[:space:];])/\1niuzhirui.tech www.niuzhirui.tech\2/' /etc/nginx/sites-available/niuzhirui.tech
++ diff /root/niuzhirui.tech.site.before-mirror /etc/nginx/sites-available/niuzhirui.tech
++ rm /root/niuzhirui.tech.site.before-mirror
++ nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
++ systemctl reload nginx
++ certbot delete --non-interactive --cert-name www.niuzhirui.tech
+Saving debug log to /var/log/letsencrypt/letsencrypt.log
+Deleted all files relating to certificate www.niuzhirui.tech.
++ rm -rf /var/lib/autobyteus-downloads /opt/autobyteus-download-mirror /var/www/autobyteus-download-mirror
++ rm /etc/systemd/system/autobyteus-download-mirror.service /etc/systemd/system/autobyteus-download-mirror.timer
++ systemctl daemon-reload
++ deluser autobyteus-downloads
+warn: `/usr/bin/crontab' not executed. Skipping crontab removal. Package `cron' required.
+info: Removing user `autobyteus-downloads' ...
+removal block exit 0
+
+== after removing: everything, the www lines included
+unchanged from before the install
+the bare domain's file: 41f9f293367af233 644 root:root enabled by a link
+as before the install, byte for byte
+gone: '/root/niuzhirui.tech.site.before-mirror'
+no user autobyteus-downloads
+gone: '/var/lib/autobyteus-downloads'
+gone: '/opt/autobyteus-download-mirror'
+gone: '/var/www/autobyteus-download-mirror'
+gone: '/etc/letsencrypt/live/www.niuzhirui.tech'
+gone: '/etc/nginx/sites-available/www.niuzhirui.tech.conf'
+
+== END
+== driver exit 0 15:50:14

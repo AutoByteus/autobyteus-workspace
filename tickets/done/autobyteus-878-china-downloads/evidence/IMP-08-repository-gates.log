@@ -1,0 +1,21 @@
+Check: IMP-08 (repository gates)
+Commit: d90d7f3fdd
+Environment: macOS 26.7.5, node v22.23.1, pnpm 10.28.2, Python 3.9.6
+Date: 2026-12-30 11:06 +0100
+
+$ node scripts/test-catalog/check.mjs
+check:test-catalog: 3794 test files in 81 groups, 765 folder lines; OK
+
+$ bash scripts/check_secrets.sh
+secret gate: scanning 4 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 135867
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10239

@@ -1,0 +1,14 @@
+Check: CHN-01 (the app's download code (compiled from the branch, Node 24) from outside mainland China)
+Commit: workspace 11b3663f9b (app code and mirror script); website 80c9c444ff
+Environment: macOS arm64, Docker 29.0.1; nginx 1.24.0 in ubuntu:24.04 with the shipped site file unchanged; website image built from its Dockerfile, DOWNLOAD_MIRROR_URL unset; test certificate; GitHub replaced by a stand-in
+Date: 2026-12-30 11:58:46 +0100
+Command: CHN-01-harness-app-legs.sh.txt, leg A
+
+2026-12-30T10:57:12.721Z get http://ab878-github:8000/download/v1.5.21/autobyteus-wsl-1.5.21-x64.json  200 
+2026-12-30T10:57:12.730Z ask (as 8.8.8.8) http://ab878-web:3000/rest/download-mirror  200 {"url":null}
+2026-12-30T10:57:12.732Z get http://ab878-github:8000/download/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.001  206 
+2026-12-30T10:57:12.927Z ask (as 8.8.8.8) http://ab878-web:3000/rest/download-mirror  200 {"url":null}
+2026-12-30T10:57:12.934Z get http://ab878-github:8000/download/v1.5.21/autobyteus-wsl-1.5.21-x64.tar.gz.002  206 
+2026-12-30T10:57:13.125Z complete and checked: /tmp/downloads/autobyteus-wsl-1.5.21-x64.tar.gz 80000000 bytes (last progress 80000000)
+
+requests nginx (the mirror) received during this leg: 0

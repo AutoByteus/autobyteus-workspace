@@ -1,0 +1,22 @@
+# WIN-14 (AC-016): a copy in another folder is updated where it is; the data is elsewhere.
+function Invoke-Case($variant) {
+  $program = 'D:\Program Files\AutoByteus'; $data = 'D:\AutoByteus'
+  Install-ByHand (Get-Released '1.5.21') 'old copy 1.5.21' 'D:\Program Files' $program 'old-install'
+  New-Data $data
+  Wait-Released $data
+  $before = Get-Fingerprint $data
+  $code = Invoke-Setup (Get-NewInstaller) '--updated /S --force-run' 300
+  Check 'exit code 0' ($code -eq 0) "exit $code"
+  Check 'the app starts from the same program folder' (Wait-AppFrom "$program\AutoByteus.exe" 60)
+  Stop-App
+  Show-State 'after the update' @($program, $data)
+  Check 'same program folder, no App' ((Test-Path "$program\AutoByteus.exe") -and -not (Test-Path "$program\App"))
+  $e = Get-Entry 'HKCU'
+  Check 'InstallLocation unchanged' ($e.InstallLocation -eq $program) $e.InstallLocation
+  Check 'UninstallString and QuietUninstallString name the uninstaller there' ($e.UninstallString -like "`"$program\Uninstall AutoByteus.exe`"*" -and $e.QuietUninstallString -like "`"$program\Uninstall AutoByteus.exe`"*") "$($e.UninstallString)"
+  Assert-DataKept 'after the update' $before $data
+  Invoke-SilentUninstall 'the listed uninstaller'
+  Check 'the listed uninstaller removes the program' (-not (Test-Path "$program\AutoByteus.exe") -and -not (Get-Entry 'HKCU').listed)
+  Assert-DataKept 'after the uninstall' $before $data
+  Assert-Marker 'at the end'
+}

@@ -1,0 +1,19 @@
+IMP-03 | 93533162a5 | 2026-12-30 | Darwin arm64 Node v22.23.1 pnpm 10.28.2 Python 3.9.6
+cp "$D/package/server-package.json" "$D/original.json" &&
+node scripts/server-package/describe-server-package.mjs package-json --package-dir "$D/package" --version 1.5.21-beta.9 --system-level-file autobyteus-server-ts/docker/system-level.json &&
+node -e 'const {deepStrictEqual}=require("assert");const [a,b]=process.argv.slice(1).map(f=>require(f));deepStrictEqual(b,{...a,systemLevel:3});console.log("Only change in server-package.json: systemLevel",a.systemLevel,"->",b.systemLevel)' "$D/original.json" "$D/package/server-package.json" &&
+bash "$E/check-oldest-node-prototype.sh" "$(cat "$D/image")" "$D/package" &&
+node scripts/server-package/check-package-on-needed-level.mjs --package-dir "$D/package"
+Wrote server-package.json: 1.5.21-beta.9 linux-arm64, Node modules 127, system level 3, 77 migrations
+Only change in server-package.json: systemLevel 4 -> 3
+{"status":"ok","message":"Server is running"} healthy after 10 s
+Checking package 1.5.21-beta.9 on level 3: autobyteus/autobyteus-server:1.5.16@sha256:f4b4ddb919ff5e4356b7fb20aab81ea000424a83507cf5f5283cebdaa090b506
+Server 1.5.21-beta.9 (pid 134) healthy twice, 10 s apart
+exit: 0
+docker ps: unchanged
+docker vol: unchanged
+Untagged: autobyteus/autobyteus-server@sha256:f4b4ddb919ff5e4356b7fb20aab81ea000424a83507cf5f5283cebdaa090b506
+D is a scratch dir. D/package was docker cp from a new, never started source container
+(image 3e329f831b31, see IMP-01). D/image holds the printed image reference. E is the ticket's
+evidence folder. No user's node data, no level or starter override. Removed test pkg, test
+containers, anonymous volumes and newly pulled reference; inventories compared by ID/name.

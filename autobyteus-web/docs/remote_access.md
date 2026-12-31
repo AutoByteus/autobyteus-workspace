@@ -439,3 +439,8 @@ Installing a new native wrapper build does not update the desktop-served `/mobil
 - **The Tailscale HTTPS name is not used:** it answers with another node's ID (for example another AutoByteus on the same computer took the Serve mapping) or does not answer; the Tailscale address is used meanwhile. Run the Advanced command for this node and press **Check again**.
 - **Fresh Docker `/mobile` returns missing assets:** upgrade/recreate from a current server Docker image. Current public launcher, remote-server, and all-in-one image paths package `autobyteus-server-ts/mobile-web` during the image build.
 - **Desktop-only screen on phone:** use the mobile shell link or supported mobile route; unsupported desktop features should render an explanatory mobile notice rather than a desktop shell.
+
+The paired shell follows `/ws/user-action-requests` like the desktop. Each `USER_ACTION_REQUESTS` frame replaces
+the bound node's list of `{ requestId, agentRunId, runIds }`. Rebinding clears the window's answers and marks.
+For a delegated run on a peer, only its own chat determines whether the latest request is open; a pending user
+message also closes it. No list hand or computer shortcut is supplied across nodes.

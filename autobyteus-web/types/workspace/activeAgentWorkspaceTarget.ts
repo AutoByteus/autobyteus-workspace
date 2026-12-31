@@ -1,6 +1,6 @@
 import type { AgentContext } from '~/types/agent/AgentContext'
 import type { AgentTeamAddress } from '~/types/agent/AgentTeamAddress'
-import type { ContextFilePath } from '~/types/conversation'
+import type { OutgoingUserMessage, SendOutcome } from './outgoingUserMessage'
 import type { ToolApprovalTarget } from '~/types/segments'
 import type { AgentRunReadSubject } from '~/types/agent/agentRunReadSubject'
 import type { CollaborationMessagesContextView } from './collaborationMessagesContextView'
@@ -8,7 +8,7 @@ import type { InterruptOutcome } from '~/services/agentStreaming/protocol/agentC
 import type { ContinueTurnSwitchTo } from '~/services/runContinuation/continueTurnTypes'
 
 export interface AgentInteractionPort {
-  send(content: string, contextPaths: readonly ContextFilePath[]): Promise<void>
+  send(message: OutgoingUserMessage): Promise<SendOutcome>
   /** Sends one Stop for this target's run; resolves with its outcome. */
   interrupt(): Promise<InterruptOutcome>
   decideTool(

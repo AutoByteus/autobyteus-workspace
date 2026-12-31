@@ -1,4 +1,5 @@
 import { AGY_DEFAULT_BRAIN_ROOT, isAgyConversationId, scanAgyBrainJsonLinesReverse } from "./agy-brain-file.js";
+import { isAgyMcpToolCall } from "./agy-mcp-tool-call.js";
 import { agyRecord } from "./agy-stream-message.js";
 
 /**
@@ -29,7 +30,7 @@ export const identifyAgyToolCall = async (
   options: { signal?: AbortSignal; brainRoot?: string; requireRow?: boolean } = {},
 ): Promise<AgyTranscriptStepIdentification> => {
   if (!isAgyConversationId(conversationId) || !Number.isSafeInteger(lookup.stepIndex) || lookup.stepIndex < 1 ||
-      !lookup.toolName.trim() || lookup.toolName === "call_mcp_tool") return { status: "invalid_identity" };
+      !lookup.toolName.trim() || isAgyMcpToolCall(lookup.toolName)) return { status: "invalid_identity" };
   let previous = Infinity;
   let row: Record<string, unknown> | null = null;
   let call: Record<string, unknown> | null = null;

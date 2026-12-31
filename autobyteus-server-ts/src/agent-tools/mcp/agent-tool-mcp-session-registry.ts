@@ -131,6 +131,7 @@ const cloneRuntimeExposure = (
   enabledMediaToolNames: [...exposure.enabledMediaToolNames],
   enabledTaskDelegationToolNames: [...exposure.enabledTaskDelegationToolNames],
   enabledProjectTaskToolNames: [...exposure.enabledProjectTaskToolNames],
+  requestUserActionEnabled: exposure.requestUserActionEnabled,
   sendMessageToEnabled: exposure.sendMessageToEnabled,
   getHandoffRulesEnabled: exposure.getHandoffRulesEnabled,
   publishArtifactsEnabled: exposure.publishArtifactsEnabled,

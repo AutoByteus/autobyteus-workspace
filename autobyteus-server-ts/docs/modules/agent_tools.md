@@ -749,6 +749,8 @@ Use exactly one of `target_agent_run_id` (individual) and `target_team_run_id`. 
 that last delegated that run can use it. A team member is named under its team, not by its run ID.
 
 - `get_agent_status` returns running, idle, error or stopped, with each member for a team.
+  An agent or member waiting for the user also has `waiting_for_user`: its request arguments.
+  This is independent of its status. It is not a request for the delegator to answer.
   Background work counts as running. An agent or member that is stopped or in error carries `reason`, the
   runtime's own message, when its last turn failed and it has not started a new turn since, also after a
   server restart. A team's reasons are on its members. `get_agent_runtime_model` reads the saved choices.
@@ -765,3 +767,16 @@ The node does not ask the user before delivering a message to a stopped Team.
 If a delegator should ask first, have it read status and the saved choices,
 show them to the user and wait for confirmation before sending. This is an
 instruction for the delegator, not an enforced restriction on message delivery.
+
+## Asking the user
+
+`request_user_action` is automatic for an agent in a user chat, including a member or delegated agent.
+It is not a system or application tool. An application can supply its own tool of this name.
+Agent Tools MCP advertises the instruction only to sessions with the platform tool; native agents receive the tool directly.
+
+- `answer_questions`: one to ten questions with `text`, optionally `choices` (at least two), `multiple` with choices and `optional`.
+- `review_files`: `reference_files`, absolute paths to existing files on this node.
+- `other`: `action_name` (at most 60 characters) and optionally a usable `computer_id`.
+
+The tool returns a `request_id` immediately. Finish the turn. The user's reply is ordinary input to the agent.
+A new successful request replaces that agent's previous one. A refused call does not.

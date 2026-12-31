@@ -1,3 +1,4 @@
+import { serverInstructions } from "./agent-tools-mcp-instructions.js";
 import type { AgentToolsMcpToolListReads } from "./agent-tools-mcp-tool-list-reads.js";
 import type { AgentToolMcpSession } from "./agent-tool-mcp-session.js";
 import type { AgentToolMcpCatalog } from "./agent-tool-mcp-catalog.js";
@@ -56,7 +57,7 @@ export class AgentToolsMcpMethodDispatcher {
     const { id, request } = envelope;
     switch (request.method) {
       case "initialize":
-        return this.dispatchInitialize(id, request, input.protocolVersion);
+        return this.dispatchInitialize(id, request, input.protocolVersion, input.session);
       case "tools/list":
         return this.dispatchToolsList(id, request, input.session, input.protocolVersion);
       case "tools/call":
@@ -72,13 +73,14 @@ export class AgentToolsMcpMethodDispatcher {
     }
   }
 
-  private dispatchInitialize(id: JsonRpcId, request: JsonRpcObject, protocolVersion: string): AgentToolsMcpDispatchResult {
+  private dispatchInitialize(id: JsonRpcId, request: JsonRpcObject, protocolVersion: string, session: AgentToolMcpSession): AgentToolsMcpDispatchResult {
     if (!areParamsObjectLike(request.params)) {
       return this.invalidParams(id, "initialize params must be an object when provided.");
     }
     return this.json(200, this.resultMapper.jsonRpcSuccess(id, {
       protocolVersion,
       capabilities: { tools: { listChanged: true }, resources: {} },
+      ...serverInstructions(session.runtimeExposure),
       serverInfo: { name: AGENT_TOOLS_MCP_SERVER_NAME, version: "0.1.0" },
     }));
   }

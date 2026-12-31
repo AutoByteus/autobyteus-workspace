@@ -25,16 +25,32 @@ it('pins the version, part order, lengths, checksums and safe filenames of the C
     expect(() => parseArchive({ ...item, ...bad }, version)).toThrow(ArchiveMismatch)
   }
 })
-it('resumes verified parts only and independently checks the complete archive', async () => {
-  const request = vi.fn().mockResolvedValueOnce(Response.json(item))
-    .mockResolvedValueOnce(new Response('first')).mockResolvedValueOnce(new Response('damage')).mockResolvedValueOnce(new Response('second'))
-  const archive = new WslArchive(version, request)
+// A stand-in for ReleaseFiles (releaseFiles.spec.ts): each request is answered with the next chunks,
+// and an Error among them is a connection that fails there.
+function sources(...answers: (string | Error)[][]) {
+  return {
+    json: async <T>(_name: string, parse: (raw: unknown) => T) => parse(item),
+    wrongBytes: vi.fn(),
+    bytes: vi.fn(async function* (_name: string, _start: number, _total: number) {
+      for (const chunk of answers.shift()!) {
+        if (chunk instanceof Error) throw chunk
+        yield Buffer.from(chunk)
+      }
+    }),
+  }
+}
+const archiveFile = () => join(dir, 'autobyteus-wsl-' + version + '-x64.tar.gz')
+
+it('refuses a wrong part, cuts only that part and independently checks the complete archive', async () => {
+  const files = sources(['first'], ['damage'], ['second'])
+  const archive = new WslArchive(version, files)
   const manifest = await archive.describe()
   const progress = vi.fn()
   await expect(archive.fetch(dir, manifest, progress)).rejects.toThrow(ArchiveMismatch)
-  expect(await readFile(join(dir, 'autobyteus-wsl-' + version + '-x64.tar.gz'), 'utf8')).toBe('first')
+  expect(await readFile(archiveFile(), 'utf8')).toBe('first')
+  expect(files.wrongBytes).toHaveBeenCalledExactlyOnceWith(part(2))
   const file = await archive.fetch(dir, manifest, progress)
-  expect(request.mock.calls.slice(1).map(call => call[0].split('/').pop())).toEqual([part(1), part(2), part(2)])
+  expect(files.bytes.mock.calls).toEqual([[part(1), 0, 5], [part(2), 0, 6], [part(2), 0, 6]])
   expect(await readFile(file, 'utf8')).toBe('firstsecond')
   expect(progress).toHaveBeenLastCalledWith(11)
   await expect(archive.fetch(dir, { ...manifest, sha256: 'a'.repeat(64) }, progress)).rejects.toThrow(/Joined/)
@@ -42,23 +58,38 @@ it('resumes verified parts only and independently checks the complete archive', 
   await expect(readFile(file)).rejects.toMatchObject({ code: 'ENOENT' })
 })
 
-it('replaces a stale archive tail at the verified offset across multiple chunks', async () => {
-  const file = join(dir, 'autobyteus-wsl-' + version + '-x64.tar.gz')
-  await writeFile(file, 'firstBROKENstale')
-  const body = new ReadableStream<Uint8Array>({
-    start(controller) {
-      controller.enqueue(Buffer.from('se'))
-      controller.enqueue(Buffer.from('cond'))
-      controller.close()
-    },
-  })
-  const request = vi.fn().mockResolvedValueOnce(new Response(body))
+it('goes on inside a part and keeps what arrived when the connection fails', async () => {
+  const files = sources(['first'], ['se', new Error('network')], ['con', 'd'])
+  const archive = new WslArchive(version, files)
+  expect(await archive.missingBytes(dir, item)).toBe(11)
+  await expect(archive.fetch(dir, item, () => {})).rejects.toThrow('network')
+  expect(await readFile(archiveFile(), 'utf8')).toBe('firstse')
+  expect(await archive.missingBytes(dir, item)).toBe(4)
   const progress = vi.fn()
-  const archive = new WslArchive(version, request)
+  expect(await readFile(await archive.fetch(dir, item, progress), 'utf8')).toBe('firstsecond')
+  expect(files.bytes.mock.calls.at(-1)).toEqual([part(2), 2, 6])
+  expect(progress.mock.calls.map(([bytes]) => bytes)).toEqual([5, 7, 10, 11])
+  expect(files.wrongBytes).not.toHaveBeenCalled()
+})
+
+it('cuts a part from before once the rest proves it wrong', async () => {
+  await writeFile(archiveFile(), 'firstBR')
+  const files = sources(['cond'])
+  await expect(new WslArchive(version, files).fetch(dir, item, () => {})).rejects.toThrow(ArchiveMismatch)
+  expect(await readFile(archiveFile(), 'utf8')).toBe('first')
+  expect(files.wrongBytes).toHaveBeenCalledExactlyOnceWith(part(2))
+})
+
+it('replaces a stale archive tail at the verified offset across multiple chunks', async () => {
+  const file = archiveFile()
+  await writeFile(file, 'firstBROKENstale')
+  const files = sources(['se', 'cond'])
+  const progress = vi.fn()
+  const archive = new WslArchive(version, files)
+  expect(await archive.missingBytes(dir, item)).toBe(0) // by size; the hashes decide
   expect(await archive.fetch(dir, item, progress)).toBe(file)
-  expect(request).toHaveBeenCalledOnce()
-  expect(request).toHaveBeenCalledWith(expect.stringContaining('/' + part(2)))
-  expect(progress.mock.calls.map(([bytes]) => bytes)).toEqual([5, 7, 11])
+  expect(files.bytes).toHaveBeenCalledExactlyOnceWith(part(2), 0, 6)
+  expect(progress.mock.calls.map(([bytes]) => bytes)).toEqual([5, 5, 7, 11])
   expect(await readFile(file, 'utf8')).toBe('firstsecond')
 })
 
@@ -78,7 +109,7 @@ it.each([
   ['D:\\code\\..\\Windows', 'NOT_A_FOLDER'], ['\\\\other\\c$', 'NOT_A_FOLDER'], ['D:\\code ', 'NOT_A_FOLDER'],
   [folder.windowsPath.toLowerCase(), 'ALREADY_SHARED'], ['D:\\Code', 'OVERLAPS_SHARED'],
 ])('refuses %s', (value, code) => {
-  expect(refusal(value, [folder, { ...folder, windowsPath: 'D:\\Code\\one' }], places)).toBe(code)
+  expect(refusal(value, [folder, { ...folder, windowsPath: 'D:\\Code\\one' }], places, 'D:\\AutoByteus')).toBe(code)
 })
 
 it('round trips drive paths and the fixed home share; the picker only returns granted descendants', () => {
@@ -93,12 +124,36 @@ it('round trips drive paths and the fixed home share; the picker only returns gr
     expect(windowsPathOf(path, profile)).toBeNull()
   }
 })
+const data = 'D:\\Apps\\AutoByteus'
 function service() {
   const asRoot = vi.fn().mockResolvedValue('{"lazy":true}')
+  const distribution = vi.fn().mockResolvedValue({ drive: 'D', folder: data, diskBytes: 1 })
   const log = vi.fn(), inspect = vi.fn().mockResolvedValue(null)
-  const folders = new WindowsSharedFolders(dir, places, { asRoot }, log, inspect, vi.fn())
-  return { folders, asRoot, log, inspect }
+  const folders = new WindowsSharedFolders(dir, places, { asRoot, distribution }, log, inspect, vi.fn())
+  return { folders, asRoot, distribution, log, inspect }
 }
+
+it('refuses the folder with the data, everything in it and everything around it (AC-012)', async () => {
+  const { folders } = service()
+  for (const windowsPath of ['D:\\Apps', 'd:\\apps\\autobyteus', data + '\\Linux']) {
+    expect(await folders.pick(windowsPath)).toEqual({ outcome: 'refused', code: 'OURS', windowsPath })
+  }
+  for (const windowsPath of ['D:\\Work', data + ' copy', 'E:\\Apps']) {
+    expect(await folders.pick(windowsPath)).toMatchObject({ outcome: 'picked' })
+  }
+})
+it('grants nothing when it cannot read where the data is; removing and starting do not depend on it', async () => {
+  const { folders, distribution } = service()
+  await folders.pick(folder.windowsPath)
+  await folders.record(folder)
+  await folders.pick('D:\\Work')
+  distribution.mockRejectedValue(new Error('registration unreadable'))
+  await expect(folders.record({ windowsPath: 'D:\\Work', writable: true })).rejects.toThrow('registration unreadable')
+  await expect(folders.pick('D:\\Other')).rejects.toThrow('registration unreadable')
+  expect(await folders.shareArguments()).toEqual([...rootArgs, '--share', 'ro', folder.windowsPath, linuxPath])
+  await folders.record({ windowsPath: folder.windowsPath, remove: true })
+  expect(await folders.list()).toEqual([])
+})
 it('missing and unreadable mean only AutoByteus-Shared; opening never rewrites an unreadable record', async () => {
   const { folders, log } = service()
   const path = join(dir, 'windows-shared-folders.json')

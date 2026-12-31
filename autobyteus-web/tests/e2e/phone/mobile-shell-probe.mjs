@@ -279,6 +279,10 @@
 //                  list, the card's Open, View and Control, Start with its download and refusal, a computer that stops or is
 //                  removed while viewed: `mobile-computers-996-cases.mjs` (its own node computers996, stand-in computers).
 //                  MSP-996-7 (same stack): a computer's full screen reopened with no history under it, and each step back.
+//   MSP-1016-1…14 autobyteus-1016  Answer requests, review files, follow waiting marks and recover after disconnect or
+//                  restart: `mobile-request-cases.mjs` (1…4, 6…11). Show and Done: `mobile-computers-996-cases.mjs`
+//                  (5, first on computers996). Peer Task visibility, group and subtree archive: `mobile-archive-cases.mjs`
+//                  (12…14). The request and archive modules are in `../user-action-requests/`.
 //   MSP-39-1 autobyteus-39 AC-012  Dictation in an application's agent chat: the microphone notice in the phone's application
 //                  bar, its Cancel, ⋮ and ←: `mobile-applications-39-cases.mjs`, on the 781 stack after MSP-789-2.
 //   MSP-789-1…2 autobyteus-789  Phone Configure for an application's settings (Lead Radar's own: help text, the choice and
@@ -316,6 +320,8 @@ import { caseModulesOf, duplicateCaseIds } from '../helpers/mobile-shell-case-id
 import { openRunStatus } from '../fixtures/run-status-client.mjs';
 import { readRunTree, asTaskExecutions } from '../fixtures/run-tree.mjs';
 import { runClosedTaskRowsCases } from './mobile-closed-task-rows-cases.mjs';
+import { runArchiveCases } from '../user-action-requests/mobile-archive-cases.mjs';
+import { runRequestCases } from '../user-action-requests/mobile-request-cases.mjs';
 import { runFileOpenCases } from './mobile-file-open-cases.mjs';
 // MSP-56, MSP-57, MSP-58 (autobyteus-461 AC-007, SCN-005, O-1): a stopped delegator's run on the phone (MSP-53…55 before the
 // base merge; those IDs are autobyteus-workspace-6's context-file size cases).
@@ -371,6 +377,7 @@ import { runMobileApplications98Cases } from './mobile-applications-98-cases.mjs
 // MSP-986-1..11 (autobyteus-986): an application's computers on the phone, with the sample application (its own node apps986).
 import { runMobileApplications986Cases } from './mobile-applications-986-cases.mjs';
 // MSP-996-1..5 and -7 (autobyteus-996): the computers agents make, in the phone's Computers (its own node computers996).
+// MSP-1016-5 (autobyteus-1016): Show and Done run first on the same computers996 stack.
 import { runMobileComputers996Cases } from './mobile-computers-996-cases.mjs';
 // MSP-902-1..15 (autobyteus-902): Accounts on the phone, on its own node golf with stand-in runtime programs.
 import { runAccountsCases } from './mobile-accounts-902-cases.mjs';
@@ -551,7 +558,7 @@ const setUp = async () => {
 
   // Alpha.
   const ids = {};
-  ids.ptm = await def(alpha, 'Project Task Manager', { tools: ['list_projects', 'list_project_tasks', 'create_task', 'update_task'], launch: agy });
+  ids.ptm = await def(alpha, 'Project Task Manager', { tools: ['list_projects', 'list_project_tasks', 'create_task', 'update_task', 'get_agent_status'], launch: agy });
   ids.writer = await def(alpha, 'Release Notes Writer', { launch: agy });
   ids.checker = await def(alpha, 'Fact Checker');
   ids.helper = await def(alpha, 'Changelog Helper', { launch: agy });
@@ -719,6 +726,7 @@ const EXPECTED_BY_CASE = {
   // autobyteus-540: a standalone run's not-delivered send still logs its detail with the agent store's existing
   // `console.error` before the notice (implementation handoff, Known Risks); the case loses a message on purpose.
   'MSP-86': /Error sending user input: MessageNotDeliveredError/,
+  'MSP-1016-7': /Error sending user input: MessageNotDeliveredError: .* was not in the stream's snapshot after the connection was lost/,
   // The three refused folder paths (autobyteus-426 D-08): the workspace store logs each refused registration.
   'MSP-07': /Error creating workspace metadata: ApolloError: (No folder exists at the workspace path|The workspace path is a file, not a folder|Workspace path must be an absolute path)\./,
   // autobyteus-436 AC-004: the missing node file (404 NODE_FILE_NOT_FOUND) and the folder (400 NODE_FILE_IS_FOLDER).
@@ -2826,6 +2834,13 @@ const runCases = async () => {
 
   // autobyteus-896: the Team member switch there and back restarts alpha, so it runs after the cases of the shared phone.
   await runMemberSwitchBack?.();
+
+  // MSP-1016-1 restarts alpha and leaves the shared phone paired.
+  await runRequestCases({ runCase, page, stack, alpha, beta, browser, desktopRunsView, sendOver,
+    startFromRunList, openRow, composerSend, waitFor, assert, shot, rowsOf, toList, phoneWire, showOlder, childRow, ensureUnfolded });
+
+  await runArchiveCases({ runCase, page, stack, alpha, beta, browser, desktopRunsView, sendOver, pickId, peer: PEER,
+    startFromRunList, openRow, waitFor, assert, shot, rowsOf, toList, childRow, ensureUnfolded });
 
   await runCase('MSP-13', async () => {
     // A credential the node does not know (401, REMOTE_ACCESS_AUTH_INVALID: the node's pairing data was reset): the next

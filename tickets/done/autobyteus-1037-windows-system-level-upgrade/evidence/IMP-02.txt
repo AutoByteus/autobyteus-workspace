@@ -1,0 +1,33 @@
+IMP-02 | 93533162a5 | 2026-12-30 | Darwin arm64 Node v22.23.1 pnpm 10.28.2 Python 3.9.6
+node scripts/server-package/check-system-level.mjs && python3 -m unittest -v scripts/tests/test_{server_package_release,release_channel_workflow_steps,server_docker_cli_latest_defaults,docker_build_context_sources,desktop_release_server_package_wait,server_docker_dsh_layer,public_docker_launcher_update}.py
+Excerpt; full local output: /tmp/abt1037-imp.Lzfdgi/IMP-02.txt
+Image provides level 4; server package needs level 3. System inputs: c56265a29bef0a5cdfd5c1bb488e84f56d159b9b43471201d9d213f944ca121a
+test_each_variant_builds_from_its_recorded_base_digest (scripts.tests.test_server_package_release.CheckSystemLevelStepTest) ... ok
+test_refuses_unknown_variants_changed_system_parts_and_refs_before_packages (scripts.tests.test_server_package_release.CheckSystemLevelStepTest) ... ok
+test_a_base_image_change_needs_a_new_level (scripts.tests.test_server_package_release.CheckSystemLevelTest) ... ok
+test_a_system_part_change_needs_a_new_level (scripts.tests.test_server_package_release.CheckSystemLevelTest) ... ok
+test_changes_after_the_system_part_need_no_new_level (scripts.tests.test_server_package_release.CheckSystemLevelTest) ... ok
+test_check_image_requires_a_digest (scripts.tests.test_server_package_release.CheckSystemLevelTest) ... ok
+test_needed_level_must_fit_the_image_and_every_installed_windows_linux (scripts.tests.test_server_package_release.CheckSystemLevelTest) ... ok
+test_repository_system_level_matches_its_inputs (scripts.tests.test_server_package_release.CheckSystemLevelTest) ... ok
+test_the_dockerfile_default_base_must_be_the_recorded_default (scripts.tests.test_server_package_release.CheckSystemLevelTest) ... ok
+test_description_is_the_package_json_plus_its_archive (scripts.tests.test_server_package_release.DescribeServerPackageTest) ... ok
+test_description_refuses_another_version_or_archive_name (scripts.tests.test_server_package_release.DescribeServerPackageTest) ... ok
+test_package_json_never_defaults_to_the_image_level (scripts.tests.test_server_package_release.DescribeServerPackageTest) ... ok
+test_package_json_records_this_build_and_its_migration_folders (scripts.tests.test_server_package_release.DescribeServerPackageTest) ... ok
+test_package_json_refuses_a_link_that_points_outside_the_package (scripts.tests.test_server_package_release.DescribeServerPackageTest) ... ok
+test_package_json_refuses_a_package_without_its_migration_folders (scripts.tests.test_server_package_release.DescribeServerPackageTest) ... ok
+test_package_json_refuses_versions_nodes_cannot_order (scripts.tests.test_server_package_release.DescribeServerPackageTest) ... ok
+test_a_mislabelled_package_fails_before_docker (scripts.tests.test_server_package_release.PackageJobTest) ... FAIL
+test_a_package_of_another_architecture_is_refused (scripts.tests.test_server_package_release.PackageJobTest) ... FAIL
+test_a_release_that_never_appears_fails_the_job_after_60_minutes (scripts.tests.test_server_package_release.PackageJobTest) ... ok
+test_a_wrong_image_refusal_unhealthy_or_restarting_server_stops_the_job_and_cleans_up (scripts.tests.test_server_package_release.PackageJobTest) ... FAIL
+test_build_only_signs_the_package_under_its_own_version_and_uploads_nothing (scripts.tests.test_server_package_release.PackageJobTest) ... FAIL
+test_job_extracts_from_the_digest_publish_image_checked (scripts.tests.test_server_package_release.PackageJobTest) ... ok
+test_job_runs_for_the_default_variant_only_and_alone_may_write_contents (scripts.tests.test_server_package_release.PackageJobTest) ... ok
+test_runs_the_extracted_package_before_signing_even_in_build_only (scripts.tests.test_server_package_release.PackageJobTest) ... FAIL
+test_steps_publish_the_images_package_signed_in_upload_order (scripts.tests.test_server_package_release.PackageJobTest) ... FAIL
+test_wait_and_upload_run_only_when_publishing (scripts.tests.test_server_package_release.PackageJobTest) ... ok
+Ran 100 tests in 49.264s
+FAILED (failures=6)
+exit: 1

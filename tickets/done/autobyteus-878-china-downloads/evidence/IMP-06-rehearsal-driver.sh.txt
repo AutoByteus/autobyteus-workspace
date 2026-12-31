@@ -1,0 +1,130 @@
+Check: IMP-06 driver. Commit: d90d7f3fdd. Run as: bash run.sh inside the server container.
+
+===== run.sh
+#!/bin/bash
+# Rehearsal of RELEASE.md "Download mirror" on Ubuntu 24.04 with systemd, nginx and certbot.
+# Stand-ins: Pebble for Let's Encrypt, a local fake for GitHub, /etc/hosts for DNS.
+R=/root/rehearsal; H=download.niuzhirui.tech; D=/repo/scripts/release/download-mirror
+say() { printf '\n== %s\n' "$*"; }
+export REQUESTS_CA_BUNDLE=$R/pebble.minica.pem PYTHONDONTWRITEBYTECODE=1
+echo "127.0.0.1 $H existing.test unknown.test" >> /etc/hosts
+say "versions"; . /etc/os-release; echo "$PRETTY_NAME"; nginx -v 2>&1; certbot --version; python3 --version; systemctl --version | head -1
+python3 $R/blocks.py /repo/RELEASE.md $R
+
+say "the server as it is before: another site that answers unknown names, one certbot account"
+rm -f /etc/nginx/sites-enabled/default
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=existing.test -keyout /etc/ssl/private/existing.key -out /etc/ssl/certs/existing.pem 2>/dev/null
+mkdir -p /var/www/existing; echo "existing site" > /var/www/existing/index.html
+cat > /etc/nginx/sites-available/aaa-existing <<'SITE'
+server { listen 80; server_name existing.test; root /var/www/existing; }
+server { listen 443 ssl; server_name existing.test; root /var/www/existing;
+  ssl_certificate /etc/ssl/certs/existing.pem; ssl_certificate_key /etc/ssl/private/existing.key; }
+SITE
+ln -s /etc/nginx/sites-available/aaa-existing /etc/nginx/sites-enabled/
+systemctl restart nginx
+echo "server = https://pebble:14000/dir" > /etc/letsencrypt/cli.ini
+certbot register --agree-tos --register-unsafely-without-email --non-interactive 2>&1 | tail -1
+snapshot() {
+  for url in http://existing.test/ https://existing.test/ http://unknown.test/ https://unknown.test/; do
+    echo "$url -> $(curl -sk -w ' %{http_code}' "$url" | tr '\n' ' ')"
+  done
+  echo "listening: $(ss -ltnH | awk '{print $4}' | grep -vE '127\.0\.0\.(1|11|53|54):' | sort | tr '\n' ' ')"
+  echo "services: $(systemctl list-units --type=service --state=running --no-legend --plain | awk '{print $1}' | sort | tr '\n' ' ')"
+}
+snapshot | tee $R/before.txt
+
+say "stand-in for GitHub; a drop-in points the service at it (rehearsal only)"
+python3 $R/standin.py /repo/scripts/tests/test_download_mirror.py > $R/standin.url &
+while [ ! -s $R/standin.url ]; do sleep 1; done; GH=$(cat $R/standin.url)
+mkdir -p /etc/systemd/system/autobyteus-download-mirror.service.d
+printf '[Service]\nExecStart=\nExecStart=/usr/bin/python3 -I /opt/autobyteus-download-mirror/mirror_releases.py --folder /var/lib/autobyteus-downloads --releases-url %s/releases\n' "$GH" \
+  > /etc/systemd/system/autobyteus-download-mirror.service.d/rehearsal.conf
+
+say "INSTALL: the block of RELEASE.md (only 'journalctl -f' is replaced by waiting for the run to end)"
+sed 's/^journalctl -fu .*/sleep 2; while [ "$(systemctl is-active autobyteus-download-mirror.service)" = activating ]; do sleep 1; done; journalctl -u autobyteus-download-mirror.service --no-pager -o cat/' $R/install-1.sh > $R/install.sh
+(cd $D && bash -ex $R/install.sh 2>&1)
+
+say "the run: result, user, what was published, owners"
+systemctl show -p Result,ExecMainStatus,User autobyteus-download-mirror.service
+ls /var/lib/autobyteus-downloads/public
+find /var/lib/autobyteus-downloads -maxdepth 3 -printf '%M %u:%g %p\n' | head -9
+echo "public files: $(find /var/lib/autobyteus-downloads/public -type f | wc -l), left in incoming: $(find /var/lib/autobyteus-downloads/incoming -mindepth 1 | wc -l)"
+
+say "HTTPS contract (C-1) with the certificate certbot obtained"
+curl -sk https://pebble:15000/roots/0 > $R/issuer.pem; export CURL_CA_BUNDLE=$R/issuer.pem
+F=v1.5.21/AutoByteus_personal_windows-1.5.21.exe; SIZE=$((5 * 1024 * 1024))
+echo "-- HEAD";  curl -sI https://$H/$F | tr -d '\r' | grep -iE '^(HTTP|content-|x-content|location|accept-ranges)'
+echo "-- GET whole"; curl -sf https://$H/$F | sha256sum | cut -d' ' -f1
+echo "   GitHub's digest:"; curl -s "$GH/releases?per_page=50&page=1" | python3 -c 'import json,sys; print(next(a["digest"] for r in json.load(sys.stdin) for a in r["assets"] if a["name"]=="AutoByteus_personal_windows-1.5.21.exe"))'
+echo "-- Range 100-199"; curl -s -r 100-199 -D - -o $R/range.bin https://$H/$F | tr -d '\r' | grep -iE '^(HTTP|content-range|content-length)'; echo "bytes received: $(stat -c %s $R/range.bin) of a file of $SIZE"
+echo "-- not offered"
+for path in v1.5.21/latest.yml v1.5.18/AutoByteus_personal_windows-1.5.18.exe v1.5.21 v1.5.21/ "" state.json incoming/; do
+  echo "/$path -> $(curl -s -o /dev/null -w '%{http_code}' "https://$H/$path")"
+done
+echo "/../state.json (as typed) -> $(curl -s --path-as-is -o /dev/null -w '%{http_code}' https://$H/../state.json)"
+echo "-- other methods"
+for method in POST PUT DELETE OPTIONS; do echo "$method -> $(curl -s -X $method -o /dev/null -w '%{http_code}' https://$H/$F)"; done
+echo "-- port 80"; curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://$H/$F
+mkdir -p /var/www/autobyteus-download-mirror/.well-known/acme-challenge; echo probe-ok > /var/www/autobyteus-download-mirror/.well-known/acme-challenge/probe
+curl -s -w ' %{http_code}\n' http://$H/.well-known/acme-challenge/probe | tr '\n' ' '; echo; rm /var/www/autobyteus-download-mirror/.well-known/acme-challenge/probe
+
+say "the other site, unknown names, ports and services after installing"
+snapshot > $R/after.txt; diff $R/before.txt $R/after.txt && echo "unchanged"
+echo "nginx -T order: $(nginx -T 2>/dev/null | grep -oE 'configuration file /etc/nginx/sites-enabled/[^:]+' | awk '{print $3}' | xargs -n1 basename | tr '\n' ' ')"
+
+say "RENEWAL: the block of RELEASE.md"
+(bash -ex $R/install-2.sh 2>&1)
+say "a real renewal (not a dry run): does the stored hook reload nginx?"
+serial() { echo | openssl s_client -connect $H:443 -servername $H 2>/dev/null | openssl x509 -noout -serial; }
+a=$(serial); certbot renew --cert-name $H --force-renewal 2>&1 | grep -iE 'hook|success|congrat|fail'; sleep 2; b=$(serial)
+echo "served before: $a"; echo "served after:  $b"; grep -E '^renew_hook' /etc/letsencrypt/renewal/$H.conf
+
+say "CHECK: the block of RELEASE.md (tag set to v1.5.21; 'gh' is a stand-in listing that release)"
+gh() { curl -s "$GH/releases?per_page=50&page=1" | python3 -c 'import json,sys; [print(a["size"], a["name"]) for r in json.load(sys.stdin) if r["tag_name"]=="v1.5.21" for a in r["assets"]]'; }
+sed 's/^tag=vX.Y.Z$/tag=v1.5.21/' $R/check-1.sh > $R/check.sh; . $R/check.sh
+say "CHECK on the server: the block of RELEASE.md"
+. $R/check-2.sh 2>&1 | grep -vE '^ *$' | head -30
+
+say "a second run downloads nothing"
+before=$(journalctl -u autobyteus-download-mirror.service -o cat | grep -c '^published')
+systemctl start autobyteus-download-mirror.service; systemctl show -p Result autobyteus-download-mirror.service
+echo "published lines: $before before, $(journalctl -u autobyteus-download-mirror.service -o cat | grep -c '^published') after"
+
+say "units and timer"
+systemd-analyze verify /etc/systemd/system/autobyteus-download-mirror.service /etc/systemd/system/autobyteus-download-mirror.timer 2>&1 && echo "systemd-analyze verify: no complaint"
+systemctl is-enabled autobyteus-download-mirror.timer; systemctl list-timers autobyteus-download-mirror.timer --no-pager | head -3
+
+say "'must stop offering files now'"
+rm /etc/nginx/sites-enabled/$H.conf; nginx -t 2>&1 | tail -1; systemctl reload nginx; sleep 2
+echo "-> $(curl -sk -o /dev/null -w '%{http_code}' https://$H/$F) from the other site"
+ln -s /etc/nginx/sites-available/$H.conf /etc/nginx/sites-enabled/
+
+say "REMOVE: the block of RELEASE.md"
+rm -r /etc/systemd/system/autobyteus-download-mirror.service.d    # the rehearsal's own drop-in
+(bash -ex $R/remove-1.sh 2>&1)
+say "after removing"
+snapshot > $R/removed.txt; diff $R/before.txt $R/removed.txt && echo "unchanged from before the install"
+getent passwd autobyteus-downloads || echo "no user autobyteus-downloads"
+ls -d /var/lib/autobyteus-downloads /opt/autobyteus-download-mirror /var/www/autobyteus-download-mirror /etc/letsencrypt/live/$H 2>&1 | sed 's/^ls: cannot access/gone:/; s/: No such file or directory//'
+say "END"
+===== standin.py
+# Stand-in for GitHub's releases: the fake of the script's own tests, four releases.
+import importlib.util, sys, time
+spec = importlib.util.spec_from_file_location("t", sys.argv[1])
+t = importlib.util.module_from_spec(spec); spec.loader.exec_module(t)
+github = t.GitHub()
+for day, tag in enumerate(("v1.5.18", "v1.5.19", "v1.5.20", "v1.5.21"), 1):
+    github.release(tag, f"2026-12-0{day}T00:00:00Z", size=5 * 1024 * 1024)
+print(github.url, flush=True)
+while True:
+    time.sleep(3600)
+===== blocks.py
+# Writes the bash blocks of RELEASE.md's "Download mirror" section to files, unchanged.
+import re, sys
+text = open(sys.argv[1], encoding="utf-8").read()
+section = text.split("\n## Download mirror\n")[1].split("\n## ")[0]
+for part in section.split("\n### ")[1:]:
+    name = part.split("\n")[0].split()[0].lower()
+    for number, block in enumerate(re.findall(r"```bash\n(.*?)```", part, re.S), 1):
+        open(f"{sys.argv[2]}/{name}-{number}.sh", "w").write(block)
+        print(f"{name}-{number}.sh: {len(block.splitlines())} lines")

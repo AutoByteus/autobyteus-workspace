@@ -1,0 +1,103 @@
+Case: WIN-09-asked
+Command: GitHub Actions run 52929570999 (throwaway test branch): e2e/run.ps1 -Script allusers -Variant asked (copy: evidence/harness/allusers.ps1.txt)
+Commit under test: 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd
+Environment: GitHub-hosted windows-2025 runner (Windows Server 2025)
+Date: 2026-12-31
+
+[08:14:57] case WIN-09-asked (allusers asked) on Microsoft Windows Server 2025 Datacenter 10.0.26100, commit 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd, harness 297b269481e8ae96e5048aa9566dd8506a4fe112, run 52929570999
+[08:14:57] new installer (build run 52919485170): AutoByteus_personal_windows-1.5.22.exe 144346062 bytes sha256 858FAFCE94272F633B96DD7A40D673382FA603CE73D7657DC4A0BA97065D4DA9
+[08:15:03] released installer 1.5.17 : AutoByteus_personal_windows-1.5.17.exe 144286319 bytes sha256 B85E411B83BB37225DAB3997C66B50608A720098F13CACA0CBF45A504AF81A58
+[08:15:03] run: AutoByteus_personal_windows-1.5.17.exe /S /allusers /D=D:\AutoByteus
+[08:15:18] exit code 0 after 14 s
+[08:15:18] PASS old 1.5.17 installed for all users into the data folder (exit 0, D:\AutoByteus)
+[08:15:24] wsl --import into D:\AutoByteus\Linux : exit 0 The operation completed successfully. 
+[08:17:10] disk: waited 100 s for Windows to release it; still held: False
+[08:17:13] data fingerprint of D:\AutoByteus : {"disk":true,"diskId":"0x0000000000000000000100000000044c","diskHash":"F56DD1533C8A275F731FCC9212AFD5989241316C0A5D7021A2A4ABB737FA562D","download":"8EC445E8B020C334AF3C18778262150784C52414AD604ED45BF510F4525E94CD","registered":"D:\\AutoByteus\\Linux"}
+[08:17:13] --- state: old copy for all users
+[08:17:13]   HKCU : no entry
+[08:17:13]   HKLM {"listed":true,"DisplayName":"AutoByteus 1.5.17","DisplayVersion":"1.5.17","UninstallString":"\"D:\\AutoByteus\\Uninstall AutoByteus.exe\" /allusers","QuietUninstallString":"\"D:\\AutoByteus\\Uninstall AutoByteus.exe\" /allusers /S","InstallLocation":"D:\\AutoByteus","KeepShortcuts":"true"}
+[08:17:13]   shortcut, all-users desktop -> D:\AutoByteus\AutoByteus.exe
+[08:17:13]   shortcut, all-users start menu -> D:\AutoByteus\AutoByteus.exe
+[08:17:13]   D:\AutoByteus : downloads\, Linux\, locales\, resources\, AutoByteus.exe, chrome_100_percent.pak, chrome_200_percent.pak, d3dcompiler_47.dll, dxcompiler.dll, dxil.dll, ffmpeg.dll, icudtl.dat, libEGL.dll, libGLESv2.dll, LICENSE.electron.txt, LICENSES.chromium.html, resources.pak, snapshot_blob.bin, Uninstall AutoByteus.exe, uninstallerIcon.ico, v8_context_snapshot.bin, vk_swiftshader_icd.json, vk_swiftshader.dll, vulkan-1.dll
+[08:17:13] made the local account abtadm (administrator, ordinary token until elevated)
+[08:17:14]   PsExec: C:\Program Files\PowerShell\7\pwsh.EXE started on runnervm8z2it with process ID 1260.
+[08:17:14] run as abtadm: AutoByteus_personal_windows-1.5.22.exe --updated /S --force-run
+[08:17:40]   process 9796 AutoByteus_personal_windows-1.5.22.exe: user abtadm, administrator rights no, "C:\abt-share\AutoByteus_personal_windows-1.5.22.exe" --updated /S --force-run
+[08:18:09]   process 3380 AutoByteus_personal_windows-1.5.22.exe: user abtadm, administrator rights yes, "C:\abt-share\AutoByteus_personal_windows-1.5.22.exe" /UAC:30084 /NCRC --updated /S --force-run
+[08:18:24]   process 9516 AutoByteus.exe: user runneradmin, administrator rights yes, "D:\AutoByteus\App\AutoByteus.exe" --updated
+[08:18:29] installer processes ended after 49 s (quiet: True)
+[08:18:29]   helper: consent processes: 9904 session 2 from 08:17:41
+[08:18:29]   helper: took a picture of the screen
+[08:18:29]   helper: keyboard is in: AutoByteus_personal_windows-1.5.22(9796) '' #32770
+[08:18:29]   helper: it shows: User Account Control | User Account Control | Close | Do you want to allow this app from an unknown publisher to make changes to your device? | AutoByteus_personal_windows-1.5.22.exe | Publisher: Unknown | File origin: Hard drive on this computer | Show more details | Show more details | Yes | No
+[08:18:29]   helper: clicked Yes
+[08:18:29]   helper: system-rights helper done (consent seen: True)
+[08:18:29] PASS Windows asked the administrator for permission and Yes was clicked
+[08:18:29] PASS the installer started without administrator rights and asked for them (abtadm: rights yes; abtadm: rights no)
+[08:18:29] PASS the new app starts from App
+[08:18:29]   process 9516 AutoByteus.exe: user runneradmin, administrator rights yes, "D:\AutoByteus\App\AutoByteus.exe" --updated
+[08:18:32] --- state: after the update
+[08:18:32]   HKCU : no entry
+[08:18:32]   HKLM {"listed":true,"DisplayName":"AutoByteus 1.5.22","DisplayVersion":"1.5.22","UninstallString":"\"D:\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /allusers","QuietUninstallString":"\"D:\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /allusers /S","InstallLocation":"D:\\AutoByteus\\App","KeepShortcuts":"true"}
+[08:18:32]   shortcut, all-users desktop -> D:\AutoByteus\App\AutoByteus.exe
+[08:18:32]   shortcut, all-users start menu -> D:\AutoByteus\App\AutoByteus.exe
+[08:18:32]   D:\AutoByteus : App\, downloads\, Linux\
+[08:18:32]   D:\AutoByteus\App : locales\, resources\, AutoByteus.exe, chrome_100_percent.pak, chrome_200_percent.pak, d3dcompiler_47.dll, dxcompiler.dll, dxil.dll, ffmpeg.dll, icudtl.dat, libEGL.dll, libGLESv2.dll, LICENSE.electron.txt, LICENSES.chromium.html, resources.pak, snapshot_blob.bin, Uninstall AutoByteus.exe, uninstallerIcon.ico, v8_context_snapshot.bin, vk_swiftshader_icd.json, vk_swiftshader.dll, vulkan-1.dll
+[08:18:32] PASS update for all users : the program is in D:\AutoByteus\App
+[08:18:32] PASS update for all users : no App inside App
+[08:18:32] PASS update for all users : D:\AutoByteus itself holds no program (App\, downloads\, Linux\)
+[08:18:32] PASS update for all users : InstallLocation is D:\AutoByteus\App (D:\AutoByteus\App)
+[08:18:32] PASS update for all users : UninstallString and QuietUninstallString name the uninstaller in App ("D:\AutoByteus\App\Uninstall AutoByteus.exe" /allusers ; "D:\AutoByteus\App\Uninstall AutoByteus.exe" /allusers /S)
+[08:18:32] PASS update for all users : Start menu and desktop shortcuts open App\AutoByteus.exe (all-users desktop -> D:\AutoByteus\App\AutoByteus.exe; all-users start menu -> D:\AutoByteus\App\AutoByteus.exe)
+[08:18:32] PASS update for all users : the old program files are gone from D:\AutoByteus itself (App\, downloads\, Linux\)
+[08:18:32] disk: waited 0 s for Windows to release it; still held: False
+[08:18:32] data fingerprint of D:\AutoByteus : {"disk":true,"diskId":"0x0000000000000000000100000000044c","diskHash":"F56DD1533C8A275F731FCC9212AFD5989241316C0A5D7021A2A4ABB737FA562D","download":"8EC445E8B020C334AF3C18778262150784C52414AD604ED45BF510F4525E94CD","registered":"D:\\AutoByteus\\Linux"}
+[08:18:32] PASS update for all users : the disk is the same file, still there (0x0000000000000000000100000000044c -> 0x0000000000000000000100000000044c)
+[08:18:32] PASS update for all users : the disk content is unchanged (F56DD1533C8A275F731FCC9212AFD5989241316C0A5D7021A2A4ABB737FA562D -> F56DD1533C8A275F731FCC9212AFD5989241316C0A5D7021A2A4ABB737FA562D)
+[08:18:32] PASS update for all users : the file in downloads is unchanged
+[08:18:32] PASS update for all users : the Linux is still registered at the same place (D:\AutoByteus\Linux)
+[08:18:32]   PsExec: C:\Program Files\PowerShell\7\pwsh.EXE started on runnervm8z2it with process ID 4508.
+[08:18:32] run as abtadm: AutoByteus_personal_windows-1.5.22.exe --updated /S --force-run
+[08:19:15] exit code 0 after 43 s
+[08:19:16]   process 3308 AutoByteus.exe: user runneradmin, administrator rights yes, "D:\AutoByteus\App\AutoByteus.exe" --updated
+[08:19:18] installer processes ended after 3 s (quiet: True)
+[08:19:18]   helper: consent processes: 4204 session 2 from 08:18:33
+[08:19:18]   helper: took a picture of the screen
+[08:19:18]   helper: keyboard is in: AutoByteus_personal_windows-1.5.22(6632) '' #32770
+[08:19:18]   helper: it shows: User Account Control | User Account Control | Close | Do you want to allow this app from an unknown publisher to make changes to your device? | AutoByteus_personal_windows-1.5.22.exe | Publisher: Unknown | File origin: Hard drive on this computer | Show more details | Show more details | Yes | No
+[08:19:18]   helper: clicked Yes
+[08:19:18]   helper: system-rights helper done (consent seen: True)
+[08:19:18] PASS the next update asked again and Yes was clicked
+[08:19:21] PASS the next update : the program is in D:\AutoByteus\App
+[08:19:21] PASS the next update : no App inside App
+[08:19:21] PASS the next update : D:\AutoByteus itself holds no program (App\, downloads\, Linux\)
+[08:19:21] PASS the next update : InstallLocation is D:\AutoByteus\App (D:\AutoByteus\App)
+[08:19:21] PASS the next update : UninstallString and QuietUninstallString name the uninstaller in App ("D:\AutoByteus\App\Uninstall AutoByteus.exe" /allusers ; "D:\AutoByteus\App\Uninstall AutoByteus.exe" /allusers /S)
+[08:19:21] PASS the next update : Start menu and desktop shortcuts open App\AutoByteus.exe (all-users desktop -> D:\AutoByteus\App\AutoByteus.exe; all-users start menu -> D:\AutoByteus\App\AutoByteus.exe)
+[08:19:21] disk: waited 0 s for Windows to release it; still held: False
+[08:19:21] data fingerprint of D:\AutoByteus : {"disk":true,"diskId":"0x0000000000000000000100000000044c","diskHash":"F56DD1533C8A275F731FCC9212AFD5989241316C0A5D7021A2A4ABB737FA562D","download":"8EC445E8B020C334AF3C18778262150784C52414AD604ED45BF510F4525E94CD","registered":"D:\\AutoByteus\\Linux"}
+[08:19:21] PASS the next update : the disk is the same file, still there (0x0000000000000000000100000000044c -> 0x0000000000000000000100000000044c)
+[08:19:21] PASS the next update : the disk content is unchanged (F56DD1533C8A275F731FCC9212AFD5989241316C0A5D7021A2A4ABB737FA562D -> F56DD1533C8A275F731FCC9212AFD5989241316C0A5D7021A2A4ABB737FA562D)
+[08:19:21] PASS the next update : the file in downloads is unchanged
+[08:19:21] PASS the next update : the Linux is still registered at the same place (D:\AutoByteus\Linux)
+[08:19:21] PASS silent uninstall for all users : Windows lists a silent uninstaller ("D:\AutoByteus\App\Uninstall AutoByteus.exe" /allusers /S)
+[08:19:21] run the registered command: "D:\AutoByteus\App\Uninstall AutoByteus.exe" /allusers /S
+[08:19:21] run: Uninstall AutoByteus.exe /allusers /S
+[08:19:26] uninstaller ended after 5 s
+[08:19:26] PASS silent uninstall for all users : the uninstaller ends
+[08:19:26] --- state: after the uninstall
+[08:19:26]   HKCU : no entry
+[08:19:26]   HKLM : no entry
+[08:19:26]   D:\AutoByteus : downloads\, Linux\
+[08:19:26]   D:\AutoByteus\App : <absent>
+[08:19:26] PASS silent uninstall for all users : App is gone (downloads\, Linux\)
+[08:19:26] PASS silent uninstall for all users : the entry in Windows' list is gone
+[08:19:26] PASS silent uninstall for all users : no shortcut is left
+[08:19:26] disk: waited 0 s for Windows to release it; still held: False
+[08:19:26] data fingerprint of D:\AutoByteus : {"disk":true,"diskId":"0x0000000000000000000100000000044c","diskHash":"F56DD1533C8A275F731FCC9212AFD5989241316C0A5D7021A2A4ABB737FA562D","download":"8EC445E8B020C334AF3C18778262150784C52414AD604ED45BF510F4525E94CD","registered":"D:\\AutoByteus\\Linux"}
+[08:19:26] PASS silent uninstall for all users : the disk is the same file, still there (0x0000000000000000000100000000044c -> 0x0000000000000000000100000000044c)
+[08:19:26] PASS silent uninstall for all users : the disk content is unchanged (F56DD1533C8A275F731FCC9212AFD5989241316C0A5D7021A2A4ABB737FA562D -> F56DD1533C8A275F731FCC9212AFD5989241316C0A5D7021A2A4ABB737FA562D)
+[08:19:26] PASS silent uninstall for all users : the file in downloads is unchanged
+[08:19:26] PASS silent uninstall for all users : the Linux is still registered at the same place (D:\AutoByteus\Linux)
+[08:19:30] PASS at the end : the marker inside the Linux reads back (abt1049-marker)
+[08:19:30] checks: 36 passed, 0 failed

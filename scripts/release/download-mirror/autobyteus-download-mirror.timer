@@ -1,0 +1,8 @@
+[Unit]
+Description=Look for new AutoByteus release files every 15 minutes
+
+[Timer]
+OnCalendar=*:0/15
+
+[Install]
+WantedBy=timers.target

@@ -1,8 +1,9 @@
+import type { OutgoingUserMessage, SendOutcome } from '~/types/workspace/outgoingUserMessage'
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import { useAgentRunCollaborationStore } from '~/stores/agentRunCollaborationStore';
 import { defineStore } from 'pinia';
 import { skillRequestInstruction } from '~/utils/skills/skillRequestInstruction';
-import { mentionsPresentInText, toCollaboratorMentionDtos } from '~/utils/collaborators/collaboratorMentionText';
+import { toCollaboratorMentionDtos } from '~/utils/collaborators/collaboratorMentionText';
 import { getApolloClient } from '~/utils/apolloClient'
 import { CancelPreparedAgentRun, PrepareAgentRun, TerminateAgentRun } from '~/graphql/mutations/agentMutations';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
@@ -84,7 +85,7 @@ export const useAgentRunStore = defineStore('agentRun', {
      * WebSocket and keeps the stream connected for live updates. `runId` names a loaded run that is not the
      * selected one: a delegated run, reached by its own run ID from its delegator's view (autobyteus-461 rule 2).
      */
-    async sendUserInputAndSubscribe(runIdToSend?: string): Promise<void> {
+    async sendUserInputAndSubscribe(message: OutgoingUserMessage, runIdToSend?: string): Promise<SendOutcome> {
       const agentContextsStore = useAgentContextsStore();
       const runHistoryStore = useRunHistoryStore();
       const workspaceStore = useWorkspaceStore();
@@ -136,22 +137,21 @@ export const useAgentRunStore = defineStore('agentRun', {
       if (isNewAgent) {
         state.conversation.llmModelIdentifier = config.llmModelIdentifier;
       }
-      const userText = currentAgent.requirement;
-      const messageContent = skillRequestInstruction.compose(currentAgent.requestedSkillNames, userText);
+      const userText = message.draft?.requirement ?? '';
+      const messageContent = skillRequestInstruction.compose(message.draft?.requestedSkillNames ?? [], message.text);
       // The run summary reads from the user's own words; only a tags-only message uses the instruction.
       const initialSummary = userText.trim() ? userText : messageContent;
-      const draftAttachments = [...currentAgent.contextFilePaths];
+      const draftAttachments = [...message.attachments];
       const draftOwner = buildAgentDraftContextFileOwner(runId);
       const messageId = createClientMessageId();
       let dedupeKey = `agent_run_input:${runId}:${messageId}`;
       // `@` mentions still in the text, on the first message too (REQ-012); the server admits them.
-      const mentions = mentionsPresentInText(userText, currentAgent.requestedMentions);
+      const mentions = message.draft?.requestedMentions ?? [];
       const localSubmission = beginLocalUserSubmission(currentAgent, {
         text: messageContent, identity: { messageId, dedupeKey },
         attachments: draftAttachments,
         navigationTarget: { kind: 'standalone', runId },
-        mentions,
-        draft: { requirement: userText, requestedSkillNames: currentAgent.requestedSkillNames },
+        draft: message.draft,
       });
 
       let preparedRunId: string | null = null;
@@ -233,7 +233,9 @@ export const useAgentRunStore = defineStore('agentRun', {
           dedupeKey,
           mentions: toCollaboratorMentionDtos(userText, mentions),
         };
-        if (localSubmission.held) {
+        if (!message.draft) {
+          await service.sendMessageAwaitingAdmission(messageContent, [], [], command, { refusalFor: 'sender' });
+        } else if (localSubmission.held) {
           // A send with mentions is shown only once the run accepts it (AR-007).
           await service.sendMessageAwaitingAdmission(
             messageContent, submissionPlan.executable.contextFilePaths, submissionPlan.executable.imageUrls, command,
@@ -241,10 +243,12 @@ export const useAgentRunStore = defineStore('agentRun', {
           acceptLocalSubmission(localSubmission);
         } else {
           // Resolves at the node's answer; a message the node never took ends `MessageNotDeliveredError` (autobyteus-540).
-          await service.sendMessage(messageContent, submissionPlan.executable.contextFilePaths, submissionPlan.executable.imageUrls, command);
+          const result = await service.sendMessage(messageContent, submissionPlan.executable.contextFilePaths, submissionPlan.executable.imageUrls, command);
+          if (result === 'refused') return 'not_delivered';
         }
         preparedRunId = null;
         runHistoryStore.refreshTreeQuietly();
+        return 'delivered';
       } catch (error: any) {
         console.error('Error sending user input:', error);
         if (activationPendingRunId) this.clearActivationPending(activationPendingRunId);
@@ -261,9 +265,7 @@ export const useAgentRunStore = defineStore('agentRun', {
         // A rejected add posted nothing (the draft stays as typed); a message that did not reach the node comes back to
         // the box with its notice (autobyteus-540). Neither changes the run's status.
         failLocalSubmission(localSubmission, error, { failedStatus: AgentStatus.Error });
-
-        // We do NOT re-throw here because we've handled it by showing it in the UI.
-        // If we re-throw, parent catch blocks might try to handle it again (e.g. log it).
+        return 'not_delivered';
       }
     },
 
