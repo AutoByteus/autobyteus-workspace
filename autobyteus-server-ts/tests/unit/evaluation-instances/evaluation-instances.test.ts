@@ -77,6 +77,8 @@ const build = (overrides: Partial<EvaluationInstancesDependencies> = {}) => new 
 });
 
 const folders = () => EvaluationInstanceFolder.leftBy(NODE_ID, temporary);
+/** The own temporary folders still there, of the instances whose sandbox was prepared; on the Mac they lie elsewhere. */
+const temporaryFoldersLeft = () => prepared.map((each) => each.folder.temporaryFolder).filter((each) => fs.existsSync(each));
 const code = (value: string) => expect.objectContaining({ code: value });
 const unavailable = (reason: string) => expect.objectContaining(
   { code: "EVALUATION_INSTANCE_UNAVAILABLE", message: expect.stringContaining(reason) });
@@ -242,6 +244,8 @@ describe("starting an evaluation instance", () => {
     });
     expect(servers[0]!.stopped).toBe(true);
     expect(folders()).toEqual([]);
+    expect(prepared).toHaveLength(1);
+    expect(temporaryFoldersLeft()).toEqual([]);
   });
 
   it("names the last log lines when the server does not come up, and leaves nothing behind", async () => {
@@ -254,6 +258,8 @@ describe("starting an evaluation instance", () => {
       code: "EVALUATION_INSTANCE_START_FAILED", message: expect.stringContaining("Migration 12 failed"),
     });
     expect(folders()).toEqual([]);
+    expect(prepared).toHaveLength(1);
+    expect(temporaryFoldersLeft()).toEqual([]);
   });
 
   it("is refused when it takes too long, and what it started is removed", async () => {
@@ -263,6 +269,8 @@ describe("starting an evaluation instance", () => {
     await expect(instances.start(RUN, [packageFolder])).rejects.toEqual(code("EVALUATION_INSTANCE_START_FAILED"));
     expect(Date.now() - began).toBeLessThan(5_000);
     await vi.waitFor(() => expect(folders()).toEqual([]));
+    expect(prepared).toHaveLength(1);
+    expect(temporaryFoldersLeft()).toEqual([]);
     expect(servers[0]!.stopped).toBe(true);
   });
 

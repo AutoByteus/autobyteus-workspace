@@ -253,19 +253,26 @@ describe("inside the sandbox of an evaluation instance", () => {
     }, 60_000);
 
   inSandbox("closes projects, registered workspaces, AutoByteus data and other instances", () => {
+    const kept = [
+      at("projects", "shop", "f"), path.join(root, "workspace", "f"), at(".autobyteus", "db", "production.db"),
+      at(".autobyteus", "server-data", "db", "node.db"), path.join(other.workFolder, "f"), path.join(other.temporaryFolder, "f"),
+    ];
+    const held = () => kept.map((each) => [each, fs.readFileSync(each, "utf8"), fs.readdirSync(path.dirname(each))]);
+    const before = held();
     const ran = run([
-      `cat "$HOME/projects/shop/f" "${root}/workspace/f" "$HOME/.autobyteus/db/production.db"`,
-      `cat "${other.workFolder}/f" "${other.temporaryFolder}/f"`,
-      `ls -A "$HOME/projects" "$HOME/.autobyteus/db" "${other.root}"`,
-      `echo x > "$HOME/projects/shop/written"; echo x > "${other.workFolder}/written"; echo done`,
+      ...kept.map((each) => `cat "${each}"`),
+      `ls -A "$HOME/projects" "$HOME/.autobyteus/db" "${other.root}" "${other.temporaryFolder}"`,
+      // Written over, added to and removed. On Linux a write may land in the sandbox's own empty folder, never on disk.
+      ...kept.map((each) => `echo x > "${each}"; echo x > "${path.dirname(each)}/written"; rm -f "${each}"`),
+      "echo done",
     ].join("\n"));
 
     expect(ran.stdout).toContain("done");
     expect(ran.stdout).not.toContain("SECRET");
     expect(ran.stdout).not.toContain("production.db");
     expect(ran.stdout).not.toContain("server-data");
-    expect([fs.existsSync(at("projects", "shop", "written")), fs.existsSync(path.join(other.workFolder, "written"))])
-      .toEqual([false, false]);
+    expect(ran.stdout.split("\n")).not.toContain("f");
+    expect(held()).toEqual(before);
   });
 
   inSandbox("opens what the instance needs from closed folders, and not its neighbours", () => {
