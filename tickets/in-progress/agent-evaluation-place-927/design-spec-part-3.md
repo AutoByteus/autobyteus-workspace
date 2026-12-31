@@ -279,6 +279,7 @@ topLevelRunSources (web; existing)
 | `agentBuilderRunsStore`, `agentBuilderPageStore` | any other store | Forbidden: both are asked from code that the run stores import |
 | `useRightSideTabs`, `useStartSurfaceTools` | `agentBuilderPageStore` | Allowed; `agentBuilderStore` forbidden |
 | `useWaitingMarks` and the menu | `agentBuilderRunListStore` | Allowed |
+| `AgentEventMonitor` | `agentBuilderStore` | Allowed: it asks whether a builder is there (AR-024) |
 | any | the category as a way to tell a conversation of the page | Forbidden (UC-012) |
 
 The recording points: `AgentRunProvisioningService.prepareAgentRun`, beside the Project's; `TeamRunService.createTeamRun`, after the plan has the run ID and before the manager creates it (`agent-team-run-manager.ts` has 501 lines and needs nothing).

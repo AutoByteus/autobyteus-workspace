@@ -645,3 +645,4 @@
 - AR-022: the standalone application host composes the part too; walk and reason corrected. AR-023: the limit about removed folders was wrong and is gone.
 - From the review's notes: an empty list of Org runs for the page; the Team's node says whether its title is stored. Found while correcting: the demo server's history rows need the field.
 - The corrected imports were tried with stub files: no web file joins a circle (E-70). Design case 102 added. Back to the architecture review, round 2.
+- Review round 2: `Pass`, ARCH-REV-008 on `40fd33cc48`. AR-024 (Low): the missing row `AgentEventMonitor` to `agentBuilderStore` added to the dependency table; the reviewer checked that no circle grows. The implementation engineer has the package.
