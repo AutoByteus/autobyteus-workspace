@@ -9,6 +9,7 @@
 | CRR-003 | `code-review-report.md` | Implementation Review, IR-002 and IR-003 | `Fail`, 9.7/10 | `Pass`, 10/10 | CR-001 to CR-004 closed |
 | CRR-004 | `api-e2e-test-review-report.md` | API/E2E test-code review, API-REV-002 | `Pass`, 10/10 | `Pass` | None |
 | CRR-005 | `code-review-report.md` | Implementation Review of part 3, IR-004 | N/A for part 3 | `Fail`, 9.8/10, `Local Fix` | CR-005 |
+| CRR-006 | `code-review-report.md` | Implementation Review of part 3, IR-005 | `Fail`, 9.8/10 | `Pass`, 10/10 | CR-005 closed |
 
 ## Revision Entries
 
@@ -152,5 +153,33 @@
 - New or remaining finding IDs: CR-005 (`Medium`, category 10)
 - Material score or classification changes: `N/A`
 - Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: one merge conflict with `origin/personal` in `AgentEventMonitor.vue`; AC-004, 006, 009, 010 and 018 not
+  tried yet
+
+### CRR-006 — Part 3 passes: the four unused pieces are gone
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: `Implementation Review`, round 2 of part 3
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md`; CR-005
+- Relevant solution revision IDs: `SR-087`
+- Relevant architecture-review revision IDs: `ARCH-REV-008`
+- Relevant implementation revision IDs: `IR-005`
+- Relevant API/E2E revision IDs: `N/A`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail`, 9.8/10 (CRR-005)
+- Current authoritative result: `Pass`, 10/10
+- What changed in the review result and why: CR-005 is fixed; nothing else changed in the source
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-005 | Open, `Medium` | Resolved | `IR-005` | diff of `311d46d559`; no reader left for the removed names; IMP-64, IMP-65 |
+
+- New or remaining finding IDs: `None`
+- Material score or classification changes: category 10 from 8 to 10
+- Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: one merge conflict with `origin/personal` in `AgentEventMonitor.vue`; AC-004, 006, 009, 010 and 018 not
   tried yet

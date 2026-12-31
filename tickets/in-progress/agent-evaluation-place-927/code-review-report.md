@@ -3,8 +3,8 @@
 Part 3 of autobyteus-927, the page Agent Builder. Part 1's review results are in the
 [revision record](code-review-revision-record.md) (CRR-001 to CRR-004) and in this file's history.
 
-**Result: `Fail`, 9.8/10, one small `Local Fix`.** Every use case's path is right and the structure follows the design.
-One finding, CR-005: the change adds four small pieces that no product code uses.
+**Result: `Pass`, 10/10.** Every use case's path is right and the structure follows the design. The one finding of round 1,
+CR-005 (four unused pieces), is fixed in `311d46d559`. No finding is open.
 
 ## Review Round Meta
 
@@ -21,13 +21,15 @@ One finding, CR-005: the change adds four small pieces that no product code uses
 - Relevant Architecture Review Revision IDs: `ARCH-REV-007`, `ARCH-REV-008`
 - Implementation Handoff Reviewed As Context: [implementation-handoff.md](implementation-handoff.md)
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
-- Relevant Implementation Revision IDs: `IR-004`
+- Relevant Implementation Revision IDs: `IR-004`, `IR-005`
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-005`
-- Current Review Round: 1 of part 3
-- Review Scope: `Full Review`
-- Trigger: `/implementation_engineer`, IR-004
-- Prior Review Round Reviewed: none for part 3 (CRR-003 and CRR-004 are part 1's, both `Pass`)
+- Current Code Review Revision ID: `CRR-006`
+- Current Review Round: 2 of part 3
+- Review Scope: `Targeted Delta Review` (round 1 was the `Full Review`)
+- Review Scope Evidence (round >1): the source delta `8c4d4a098e..36def37ba7` is `311d46d559`: 6 files, +7/−19, all of them named in
+  CR-005. Checks and scores outside category 10 are carried from CRR-005
+- Trigger: `/implementation_engineer`, IR-005
+- Prior Review Round Reviewed: CRR-005, `Fail`
 - Latest Authoritative Round: this one
 
 ## Routing Classification Review
@@ -41,8 +43,8 @@ One finding, CR-005: the change adds four small pieces that no product code uses
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: `d32360cd5f..8c4d4a098e` without `tickets/`, 159 files, and DEC-065 (the
-  words of a full node)
+- Changed implementation and behavior reviewed: round 1, `d32360cd5f..8c4d4a098e` without `tickets/`, 159 files, and DEC-065
+  (the words of a full node); round 2, `311d46d559`
 - Files / areas reviewed: all changed server and web source, tests, test catalog, docs and glossary
 - Explicit exclusions: `probes/sandbox` (autobyteus-1050); generated GraphQL, checked by the codegen run (IMP-57)
 
@@ -79,7 +81,7 @@ One finding, CR-005: the change adds four small pieces that no product code uses
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Reality Check | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope, if promoted | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CG-301 | Four pieces of the change have no product reader | SC-305 | engineering contract | they stay as an interface that looks used; one is kept alive by its own test | sweep over all names the change adds, whole web and server source | Promote | This ticket | CR-005 |
+| CG-301 | Four pieces of the change have no product reader | SC-305 | engineering contract | they stay as an interface that looks used; one is kept alive by its own test | sweep over all names the change adds, whole web and server source | Promote | This ticket | CR-005, resolved |
 | CG-302 | After a send, a Team member whom the user had reset to the composer's settings gets its own default model back (`agentBuilderStore.ts:101-122`, `runDraftEditing.ts:204`) | SC-301 | needs a builder team whose member has a default model, and that the user resets just this member, and starts a second conversation. The AutoByteus package's team has no member default | the member runs with its own default; the page shows it | code, package at `1a98f08` | Reject | — | Two rare conditions; suggestion 1 |
 | CG-303 | `agentBuilder.list.other` writes `{count}` in single braces | SC-301 | — | — | the runtime replaces both forms | Reject | — | Not a defect |
 | CG-304 | A second member with the tool and no instance is told to stop "one of those", which only the starting run can (DEC-065) | UC-007 | a builder team where two members list the tool; in the package only the creator does | the stop answers "not found", and the text then says to wait | `evaluation-instances.ts` | Reject | — | Not real use now; named in Known Risks |
@@ -115,7 +117,7 @@ One finding, CR-005: the change adds four small pieces that no product code uses
 | Patch-on-patch control | 9 | Pass | extraction in its own commit, before the page | none |
 | Scenarios and assertions | 11 | Pass | assertions follow the approved behavior | none |
 | Fixtures and helpers | 11 | Pass | `agentBuilderHistoryFixtures.ts` shared by four specs | none |
-| No stale or compatibility-only tests | 11 | Pass | the case that tests the unused members goes with CR-005 | with CR-005 |
+| No stale or compatibility-only tests | 11 | Pass | the case for the tools over the page now tests only `width` and `closeDrawer` | none |
 | Test plan: tests outside the picked groups | 11 | Pass | `None` | none |
 | Test plan: folder and name of added or moved tests | 11 | Pass | 11 added, 1 moved (`run-list/runRowStatus.spec.ts`): right folder, right name | none |
 | Test plan: catalog entries and check | 11 | Pass | new group `agent-builder`, 4 folders; my run: "3818 test files in 83 groups, 773 folder lines; OK" | none |
@@ -139,16 +141,11 @@ Changed source files near the limit or with more than 220 changed lines. No chan
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | — |
 | No legacy old-behavior retention in changed scope | Pass | — |
-| Dead code removed in the touched files and modules | Fail | `3a8b21b587` removed the old dead code; the change adds four unused pieces: CR-005 |
+| Dead code removed in the touched files and modules | Pass | `3a8b21b587` removed the old dead code, `311d46d559` the four unused pieces of the change (CR-005) |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
-| Item / Path | Type | Evidence | Why It Must Be Removed | Required Action |
-| --- | --- | --- | --- | --- |
-| `StartSurfaceSide.over`, `.drawer`, `.open` (`composables/layout/useStartSurfaceTools.ts:57-61`, `components/layout/WorkspaceToolShell.vue:239-241`) | `DeadCode` | `BuilderMain.vue` and `BuilderList.vue` read `width` and `closeDrawer` only | the shell publishes facts nobody asks for | remove, with their assertions and the stubs in `BuilderPageParts.spec.ts:39` |
-| Test case "tells the page that the tools open over it, and lets it close them" (`WorkspaceToolShell.agentBuilder.spec.ts:80`) | `UnusedTest` in part | its `over`, `drawer` and `open` steps test the unused members | it is what keeps them alive | keep the part for `width` and `closeDrawer`; open with the button, as the other cases do |
-| `focusField` in what `agentBuilderStore` returns (`stores/agentBuilderStore.ts:202`) | `DeadCode` | used only inside the store | a second way to ask for the cursor | leave it out of the returned object |
-| Size `'card'` of `components/builder/BuilderAvatar.vue:9,21` | `DeadCode` | callers pass `small` (2) and `header` (1) | an unreachable branch and a default nobody uses | remove it; make `size` required |
+`None`. The four items of round 1 are gone (CR-005).
 
 ## Docs-Impact Verdict
 
@@ -178,25 +175,21 @@ New or reclassified premises: `None`.
 | 7 | `Separation Of Concerns And File Placement` | 10 | — |
 | 8 | `Naming Quality And Local Readability` | 10 | — |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | — |
-| 10 | `Cleanup Completeness` | 8 | CR-005 |
+| 10 | `Cleanup Completeness` | 10 | — |
 | 11 | `Tests And API/E2E Readiness` | 10 | — |
 
-Overall: 9.8/10. Category 10 is below the bar of 9.2.
+Overall: 10/10. Category 10 was scored again (8 → 10, CR-005 resolved); the others are carried from CRR-005.
 
 ## Findings
 
-### CR-005 — The change adds four pieces that nothing uses
+`None` open. CR-005 (`Medium`, category 10, dead code) is resolved in `311d46d559`:
 
-- Severity and category: `Medium`, category 10 (dead code in the touched files)
-- Protects: Core Principle 17; candidate CG-301
-- Problem: the four items of the table above came over from the UI reference and have no product reader. The shell's
-  three extra members are the ones that matter: they look like a contract other pages may build on, and a test keeps
-  them. No behavior is wrong.
-- Required action: remove them as the table says. Then run the specs of the touched files and the web type gate. That
-  is the whole fix; it changes no behavior and no document.
-- Classification and owner: `Local Fix`, `/implementation_engineer`
+- `StartSurfaceSide` has only `width` and `closeDrawer`, both read by the page; the shell provides only these
+- the shell's spec opens the drawer with its button and checks `width` and `closeDrawer`
+- `agentBuilderStore` no longer returns `focusField`
+- `BuilderAvatar` takes `small` or `header`, and `size` is required; all three callers pass it
 
-I looked for more of the same in every name the change adds, web and server: these four are all.
+Evidence: IMP-64, 288 passed and 3 failed (FU-014, red on the base too); IMP-65, web type gate `PASS`, 0 production errors.
 
 ## Verdicts The Handoff Asked For
 
@@ -216,26 +209,27 @@ Suggestions, not required:
 
 ## Classification
 
-`Local Fix`, implementation-owned.
+`N/A`, the review passes.
 
 ## Recommended Recipient
 
-- `/implementation_engineer`. The next round is a `Targeted Delta Review`.
+- `/api_e2e_engineer`; `/implementation_engineer` gets a short note.
 
 ## Residual Risks
 
 - **Merge with `origin/personal` (`ccaac1c5e4`, 71 commits ahead):** one conflict, in `AgentEventMonitor.vue`, where both sides add
   lines to the setup; both stay. That base makes the tool for asking the user opt-in; the builder asks in plain text
   (DEC-016), so the page does not depend on it.
+- The built app was not run after `311d46d559`; the removed code had no reader, and API/E2E builds the app anyway.
 - Not tried yet: AC-004, AC-006, AC-009, AC-010, AC-018, and a first send on a node without a provider key.
 - Known base reds in the web suite: 4 (FU-012, FU-014).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: 9.8/10; category 10 is 8 (CR-005)
-- Recommended Recipient: `/implementation_engineer`
-- Notes: a small removal; no design or requirement question is open
+- Score: 10/10; no category below 10
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: no design or requirement question is open
