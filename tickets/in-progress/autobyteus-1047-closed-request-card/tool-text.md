@@ -28,6 +28,10 @@ Choose what the task needs from the user:
 Only your latest request stays open: a new one replaces it.
 The call returns at once, and the answer is the user's next message, so end your turn after calling.
 Never ask for a password or a code.
+Examples:
+{"action": "answer_questions", "questions": [{"text": "When should the newsletter go out?", "choices": ["Friday", "Sunday"]}, {"text": "Is there a date I should leave out?", "optional": true}]}
+{"action": "review", "links": ["https://example.com/spring-market"], "description": "Open it on your phone too. Are the dates easy to find?"}
+{"action": "other", "action_name": "Sign in to LinkedIn", "description": "Use the company's account. I will then write the post."}
 ```
 
 The opening is the user's, 2026-12-31: "Only call this tool when the business requires the user to step in, for example,
@@ -41,7 +45,8 @@ He then took out "When the task does require the user, use this instead of askin
 line says when, the last lines say what follows. The note below keeps the idea in a few words, for Codex and Claude. If
 AC-009 shows that agents ask in their reply instead, a short clause comes back, with that result as the reason.
 
-The examples are his idea: they show what an action is for, above all `other`, whose name says nothing by itself.
+The examples are his idea: they show what an action is for, above all `other`, whose name says nothing by itself. "Sometimes the tool
+schema have example is really really good." The complete calls show the shape; a test parses them, so that they stay valid.
 
 ## The note beside the tools (`agent-tools-mcp-instructions.ts`, under 250 characters)
 
@@ -64,7 +69,7 @@ Each text starts with the action it belongs to, since an agent sees all argument
 | `links` | For review: web addresses to open, starting with http:// or https://. A localhost address opens only on the computer you run on, so give one that also opens on the user's phone when you have it. |
 | `reference_files` | For review: absolute paths of the files to look at. |
 | `action_name` | For other: what the user has to do, in at most 60 characters, such as Sign in to LinkedIn. |
-| `description` | For review or other: what to look at or how to do it, in one or two sentences, at most 300 characters, such as Open it on your phone too. Are the dates easy to find? |
+| `description` | For review or other: what to look at or how to do it, in one or two sentences, at most 300 characters. |
 | `computer_id` | For other, only if you created a computer: its computerId, when the user has to act on that computer's screen. |
 
 ## Results

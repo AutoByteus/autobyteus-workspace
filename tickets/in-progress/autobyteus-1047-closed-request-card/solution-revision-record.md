@@ -96,6 +96,6 @@
 ## SR-014 (2026-12-31): examples in the tool's text
 
 - Trigger: the user asked which reviews don't fit, and then for examples in the description
-- Changed: `tool-text.md`: an example for each action and for `description`. The fields stay
+- Changed: `tool-text.md`: examples in each action's line and one complete call for each action. The fields stay
 - Checked: the kinds of request I could think of fit the three actions. A thing that exists only on the screen of the agent's computer has no link or file; it goes through `other` with `computer_id`, and what to change is written in the chat. `computer_id` for `review` was considered and left out: rare, and it can be added later
 - Status: the tool and its text settled with the user; the rest `Draft`; route unchanged
