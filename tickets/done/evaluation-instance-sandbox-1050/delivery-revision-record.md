@@ -27,3 +27,8 @@
 - Next recipient/action: repository finalization, then the Solution Designer
 - Remaining blockers, rollback concerns, or untested scope: no blocker. Unverified: macOS 12 to 14 and a vendor's program
   in the sandbox inside WSL (`DEC-007`); added Claude and Grok accounts not tried
+
+#### DR-001 completion
+
+- Finalization: `personal` `e787c92280`; ticket worktree and branches removed; the user's checkout fast-forwarded
+- Terminal return to the Solution Designer: eligible; sent after this record is pushed

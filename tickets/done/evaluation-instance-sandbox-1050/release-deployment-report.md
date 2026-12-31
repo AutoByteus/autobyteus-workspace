@@ -130,3 +130,45 @@ As above.
 If an evaluation instance can no longer start, or a tested agent's ordinary commands fail inside it, revert the merge on
 `personal` before a release, or cut a new version after one. A computer that refuses the sandbox needs no rollback: its
 instances start without it and say so. No data conversion is involved.
+
+## Finalization Record
+
+### Repository Finalization
+
+- Bootstrap context source: `investigation-notes.md` (base and target `origin/personal`)
+- Ticket branch: `codex/autobyteus-1050-evaluation-instance-sandbox`
+- Ticket branch commit result: `Completed`, delivery commit `96913ffcd3` on base merge `b9ee76ce0b`
+- Ticket branch push result: `Completed`, `30c1930f96..96913ffcd3`
+- Finalization target: `origin`, `personal`
+- Target advanced after verification: `No`
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `finalize/evaluation-instance-sandbox-1050` from `origin/personal` `ccaac1c5e4`
+- Merge into target result: `Completed`, `e787c92280` (`--no-ff`, second parent `96913ffcd3`, same tree as the ticket branch)
+- Gates on the merged state: secret gate (33 commits), hygiene and licensing passed; privacy check passed
+- Push target branch result: `Completed`, `ccaac1c5e4..e787c92280`
+- User's checkout of the target branch (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): `Updated to e787c92280`
+  by fast-forward; his uncommitted changes were identical before and after
+- Repository finalization status: `Completed`
+- This record is a later commit on `personal`; the checkout is fast-forwarded to it as well
+
+### Post-Finalization Cleanup
+
+- Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/evaluation-instance-sandbox-1050`
+- Worktree cleanup result: `Completed`
+- Worktree prune result: `Completed`
+- Local ticket branch cleanup result: `Completed` (`codex/autobyteus-1050-evaluation-instance-sandbox` at `96913ffcd3`,
+  `finalize/evaluation-instance-sandbox-1050` at `e787c92280`)
+- Remote branch cleanup result: `Completed` (`codex/autobyteus-1050-evaluation-instance-sandbox` at `96913ffcd3`;
+  `ls-remote` lists no branch of this ticket; API/E2E's `e2e/1050-*` branches were already gone)
+- Blocker: none
+
+## Final Status
+
+- Verification complete (from the evidence): `Yes`
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required)
+- Applicable safe cleanup complete or not required: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: after this record is pushed
