@@ -9,22 +9,21 @@
 
 An app installed in `X:\AutoByteus` shares that folder with the person's data. Every update and uninstall then deletes the data. This is reproduced on Windows with the published 1.5.21 and 1.5.22 (`evidence/control/`).
 
-The design puts the program into `App` inside the chosen folder and the data beside it. The new installer moves an old copy into `App` once, before the old uninstaller could run.
+The design puts the program into `App` inside the chosen folder and the data beside it. For an old copy, the new installer removes its uninstall entry, so the old uninstaller can't run, and installs into `App` as for a new user. Nothing is moved; old program files are deleted by name at the end. The user asked for this simpler way (DEC-006); it replaces SR-002.
 
 ## Read
 
-1. `requirements-doc.md`: approved within the direction (SR-001).
-2. `design-spec.md` (SR-002): DS-003 is the critical part, with the order of its steps and what a power cut after each one leaves.
+1. `requirements-doc.md`: approved (SR-003).
+2. `design-spec.md` (SR-003): DS-003 is the critical part.
 3. `investigation-notes.md`: what was reproduced and what was only read.
 
 ## Please look hardest at
 
-- DS-003: every order in which the data could still be touched, for per-user and all-users copies.
-- DS-004: the installer starting itself as an update.
+- DS-003: any way an old uninstaller could still run over the data, for per-user and all-users copies.
 - The template facts IT-1 to IT-8, against `node_modules/.pnpm/app-builder-lib@25.1.8*/…/templates/nsis` in the main checkout.
 
 ## Known and accepted
 
 - A person who runs an old uninstaller by hand can't be protected; the release text says so.
-- Not proven yet: import into a folder with Chinese characters, and the pin repair. Both are acceptance criteria on Windows.
-- autobyteus-843 is paused. Its reviewed protection (DS-005) is the source of the steps reused here.
+- Not proven yet: import into a folder with Chinese characters; an acceptance criterion on Windows.
+- A few old program files and a dead taskbar pin can remain (DEC-004, DEC-006).

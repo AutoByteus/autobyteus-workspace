@@ -7,7 +7,7 @@
 - Branch: `codex/autobyteus-1049-windows-app-folder`
 - Base and finalization target: `origin/personal`, base revision f942368f1d
 - Bootstrap result: done; the team that started this Task earlier the same day left nothing behind
-- Current solution revision ID: SR-001
+- Current solution revision ID: SR-003
 - Authorities read, 2026-12-31: `references/requirements-engineering.md`, `ticket-scope.md`, `reality-check.md`, `finding-the-cause.md`, `design-principles.md`, `handoff.md`
 - Investigation status: complete for design
 
@@ -16,6 +16,7 @@
 - Original request: Task autobyteus-1049.
 - The user, relayed: "yesss. we should solve this problem immeidaltey. what if the user select D:/AutoByteus right? its very common". Asked before: "can the user install AutoByteus to E:/AutoByteus?"
 - The user, in this conversation: "by default, it should be downloaded … inside the folder where user installed it … because I installed the software into this folder and then it should be downloaded there. And when I uninstall, for example, maybe we don't just remove the downloads. Is that right?"
+- The user on SR-002, 2026-12-31: "We don't move anything … Just consider the user as a completely new user. The reason is that we still don't have many users." Then: "it's like a very simple, let's say, in the next upgrade, for example, and then I would be fine."
 - Constraints: no release without his word; his own Windows PC is off limits.
 
 ## Runtime Findings
@@ -65,7 +66,7 @@ So the loss needs the disk to be free: a PC that was just started, or a wait of 
 
 ## Earlier Work
 
-autobyteus-843 found the overlap on 2026-12-18 by reading (its PL-1 to PL-7) and designed a protection (DS-005 to DS-007, reviewed 9.95). The user paused it on 2026-12-20. Its branch is `codex/autobyteus-843-windows-leftovers`. This ticket reuses its protection steps, the wait for the first installer, and the sharing rule. It differs in where the program goes afterwards.
+autobyteus-843 found the overlap on 2026-12-18 by reading (its PL-1 to PL-7) and designed a protection (DS-005 to DS-007, reviewed 9.95). The user paused it on 2026-12-20. Its branch is `codex/autobyteus-843-windows-leftovers`. This ticket reuses its sharing rule. It doesn't use its installer protection: the user asked for a simpler way (requirements, DEC-006).
 
 ## Persisted Data And State Facts
 
@@ -78,7 +79,6 @@ autobyteus-843 found the overlap on 2026-12-18 by reading (its PL-1 to PL-7) and
 | ID | Type | Description | Resolution |
 | --- | --- | --- | --- |
 | U-1 | Unknown | WSL import into a folder with spaces and Chinese characters | API/E2E on a runner, early |
-| U-2 | Unknown | Whether a rewritten pin shortcut opens the new program | API/E2E can check the target only; a click needs a desktop session |
 | R-1 | Risk | A person runs the uninstaller of 1.5.22 or earlier | Release text; release the fix soon |
 | R-2 | Risk | Until a release carries this, updating from an older version to 1.5.22 still deletes data in this layout | The user decides on a release |
 
