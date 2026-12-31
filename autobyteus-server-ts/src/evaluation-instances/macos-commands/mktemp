@@ -1,0 +1,22 @@
+#!/bin/dash
+# mktemp for a sandboxed evaluation instance: the Mac's asks the system for the user's shared temporary folder, not
+# `TMPDIR`, when a call gives no template of its own. Only such a call is led to `TMPDIR`; every other one stays.
+[ -n "$TMPDIR" ] || exec /usr/bin/mktemp "$@"
+value= end=
+for word; do
+  # The folder of `-p`, or the prefix of `-t`, given as a word of its own.
+  if [ -n "$value" ]; then value=; continue; fi
+  if [ -z "$end" ]; then
+    case $word in
+      --) end=1; continue ;;
+      --*) continue ;;
+      -?*) letters=${word#-}
+        case ${letters#"${letters%%[!dqu]*}"} in p|t) value=1 ;; esac
+        continue ;;
+    esac
+  fi
+  # A template of its own.
+  exec /usr/bin/mktemp "$@"
+done
+# Without a folder of its own, this asks for `TMPDIR`; a `-p` of the caller comes later and so counts.
+exec /usr/bin/mktemp --tmpdir "$@"

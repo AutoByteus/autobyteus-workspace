@@ -6,8 +6,9 @@ import { inside, type SandboxFormInput } from "./sandbox-folders.js";
 
 /**
  * The Mac's form of an evaluation instance's sandbox (autobyteus-1050): the `sandbox-exec` profile, the launch file, and
- * the small programs that stand in for `ps`, `pgrep`, `pkill` and `top`. The system's list of programs is closed to the
- * instance; only those small programs may start the real ones, and they keep what can be signalled from inside.
+ * the small programs that stand in for `ps`, `pgrep`, `pkill`, `top` and `mktemp`. The system's list of programs is
+ * closed to the instance; its stand-ins may start the real ones, and they keep what can be signalled from inside. The
+ * system's `mktemp` passes over `TMPDIR`; its stand-in does not.
  */
 
 const COMMANDS = fileURLToPath(new URL("./macos-commands/", import.meta.url));
@@ -70,7 +71,7 @@ export const macosSandbox = (input: SandboxFormInput): Readonly<Record<string, s
   const { folder, env } = input;
   const command = (name: string): string => fs.readFileSync(path.join(COMMANDS, name), "utf8");
   const pgrep = command("pgrep");
-  folder.writeCommands({ ps: command("ps"), pgrep, pkill: pgrep, top: command("top") });
+  folder.writeCommands({ ps: command("ps"), pgrep, pkill: pgrep, top: command("top"), mktemp: command("mktemp") });
   // A login shell takes its `PATH` from these lists, not from the environment.
   folder.writePaths(
     [folder.commandsFolder, ...fs.readFileSync("/etc/paths", "utf8").split("\n").filter(Boolean)],

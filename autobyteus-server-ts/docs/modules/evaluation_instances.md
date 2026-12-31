@@ -109,6 +109,10 @@ the instance, and `commands/` holds small programs named `ps`, `pgrep`, `pkill` 
 shell reads. They are `dash` scripts, and the rule that lets them start the real ones outside the sandbox names `dash`. They keep
 what can be signalled from inside. `top` shows the computer's load and memory without a list of programs.
 
+**Temporary folder.** `TMPDIR` names the instance's own. The Mac's `mktemp` asks the system first, so `commands/` also holds a
+small `mktemp` that leads a call without a template of its own (`mktemp`, `-d`, `-t <prefix>`) to `TMPDIR`. Other calls run as
+they are.
+
 **Closed** (refused on macOS, empty on Linux; nothing written there reaches the disk):
 
 - every visible entry of the home folder, except `Library`, `Applications`, `snap` and `go`;
@@ -144,6 +148,8 @@ that refuses it, or what has to be closed can't be read), the instance starts wi
   (Codex, Swift, Claude's command sandbox) runs outside this one.
 - macOS: any command run by `dash` reaches the real `ps`, `pgrep` and `top` (`dash -c '/bin/ps -ax'`), so it sees every program of
   the computer. A signal to them stays refused. `sh`, `bash`, `zsh` and Node are refused.
+- macOS: a program that asks the system itself for the user's temporary folder gets the shared one, not the instance's: Java
+  (`java.io.tmpdir`), Swift's `NSTemporaryDirectory()`, and `mktemp` run by its full path (`/usr/bin/mktemp`).
 - Linux: `sudo` as a normal user is refused, because `bwrap` stops programs from gaining rights.
 - Everywhere: `docker ps` and the ports on `127.0.0.1` are the computer's.
 - The visible entries of the home folder are read once, at the start: a folder made there later is open to a running instance.

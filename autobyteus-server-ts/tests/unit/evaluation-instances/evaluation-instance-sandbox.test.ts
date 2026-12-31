@@ -124,7 +124,7 @@ describe("preparing the sandbox of an evaluation instance", () => {
     expect(profile.slice(deny, allow)).toContain("(regex #\"/autobyteus-evaluation-[^/]*-ei_[0-9a-f]+(/|$)\")");
     expect(profile.slice(allow)).toContain(`(subpath ${JSON.stringify(folder.root)})`);
     expect(profile.slice(allow)).toContain(`(subpath ${JSON.stringify(folder.temporaryFolder)})`);
-    expect(fs.readdirSync(folder.commandsFolder).sort()).toEqual(["pgrep", "pkill", "ps", "top"]);
+    expect(fs.readdirSync(folder.commandsFolder).sort()).toEqual(["mktemp", "pgrep", "pkill", "ps", "top"]);
     expect(fs.readFileSync(path.join(folder.pathsFolder, "etc", "paths"), "utf8").split("\n")[0]).toBe(folder.commandsFolder);
   });
 });
@@ -255,6 +255,36 @@ describe("inside the sandbox of an evaluation instance", () => {
     expect(ran.stdout).toContain("top=0");
     expect(ran.stdout).not.toContain(MARKER);
     expect(`${ran.stdout}${ran.stderr}`).not.toMatch(/not permitted/i);
+  });
+
+  inSandbox("leads mktemp and Node to its own temporary folder, and leaves a call with a place of its own", () => {
+    // Where `-t` takes a prefix on the Mac, the system's mktemp on Linux takes a template.
+    const name = process.platform === "linux" ? "pre.XXXXXX" : "pre";
+    const forms = ["mktemp", "mktemp -d", `mktemp -t ${name}`, `mktemp -dt ${name}`, `mktemp -d -t ${name}`];
+    const asked = forms.map((call) => `made=$(${call}) && echo "own $made"; rm -rf "$made"`).join("; ");
+    const shells = ["bash", "zsh"].filter((shell) => spawnSync("/bin/sh", ["-c", `command -v ${shell}`]).status === 0);
+    const ran = run([
+      asked,
+      ...shells.map((shell) => `${shell} -lc '${asked}'`),
+      `"${process.execPath}" -e "const cp=require('child_process'),fs=require('fs');`
+        + `for(const made of [cp.execSync('mktemp'),cp.execFileSync('mktemp',['-d'])].map((each)=>String(each).trim()))`
+        + `{console.log('own '+made);fs.rmSync(made,{recursive:true})}console.log('own '+require('os').tmpdir()+'/node')"`,
+      `made=$(mktemp here.XXXXXX) && echo "theirs $made"; rm -f "$made"`,
+      `made=$(mktemp "$PWD/named.XXXXXX") && echo "theirs $made"; rm -f "$made"`,
+      `made=$(mktemp -d -p "$PWD") && echo "theirs $made"; rm -rf "$made"`,
+      `made=$(TMPDIR= mktemp) && echo empty=works; rm -f "$made"`,
+    ].join("\n"));
+
+    const answers = (kind: string) => ran.stdout.split("\n").filter((line) => line.startsWith(`${kind} `))
+      .map((line) => line.slice(kind.length + 1));
+    expect(answers("own").filter((made) => !made.startsWith(`${env.TMPDIR}/`)), ran.stderr).toEqual([]);
+    expect(answers("own")).toHaveLength(forms.length * (shells.length + 1) + 3);
+    expect(answers("theirs")).toEqual([
+      expect.stringMatching(/^here\.\w{6}$/),
+      expect.stringContaining(`${folder.workFolder}/named.`),
+      expect.stringContaining(`${folder.workFolder}/`),
+    ]);
+    expect(ran.stdout).toContain("empty=works");
   });
 
   inSandbox("lets a program end its own, and refuses a signal to another one", () => {

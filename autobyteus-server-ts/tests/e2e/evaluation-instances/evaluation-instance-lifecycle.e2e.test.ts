@@ -491,6 +491,7 @@ describe("evaluation instances of a built server", () => {
       `${signal} ${boxed.pid}; echo "kill-node=$?"`,
       `${signal} ${other.pid}; echo "kill-other=$?"`,
       `echo mine > "$TMPDIR/mine" && echo tmp=written`,
+      `made=$(mktemp -d) && case $made in "$TMPDIR"/*) echo mktemp=own ;; *) echo "mktemp=$made" ;; esac; rm -rf "$made"`,
       `echo made-inside > made.txt`,
     ].join("\n"));
 
@@ -498,7 +499,9 @@ describe("evaluation instances of a built server", () => {
 
     expect(seen).not.toContain("SECRET");
     expect(seen).not.toContain(other.credential.trim());
-    for (const line of ["servers=1", "node-port=0", "kill-node=1", "kill-other=1", "tmp=written"]) expect(seen).toContain(line);
+    for (const line of ["servers=1", "node-port=0", "kill-node=1", "kill-other=1", "tmp=written", "mktemp=own"]) {
+      expect(seen).toContain(line);
+    }
     expect([alive(boxed.pid), alive(other.pid)]).toEqual([true, true]);
     expect(await fs.readFile(path.join(shop, "made.txt"), "utf8")).toBe("made-inside\n");
     expect(await fs.readFile(path.join(temporaryOf(instance.folder, instance.answer.instanceId), "mine"), "utf8")).toBe("mine\n");
