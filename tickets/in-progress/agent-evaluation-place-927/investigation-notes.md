@@ -6,9 +6,9 @@
 - Worktree / branch: `autobyteus-worktrees/agent-evaluation-place-927`, `codex/autobyteus-927-agent-evaluation-place`
 - Base and finalization target: `origin/personal` at `8a5a843427`
 - Bootstrap result: done
-- Current solution revision ID: SR-054
+- Current solution revision ID: SR-085
 - Authorities read: 2026-12-23 `requirements-engineering.md`, `ticket-scope.md`, the project's `DESIGN.md`; 2026-12-29 also `design-principles.md`, `finding-the-cause.md`, `reality-check.md`, `docs/design/node_access_model.md`
-- Investigation status: complete for the requirements draft and for the architecture of part 1; parts 2 and 3: architecture not started
+- Investigation status: complete for the requirements draft and for the architecture of part 1; part 3: complete on 2026-12-31 (E-59 to E-68)
 
 ## Initial Request
 
@@ -79,6 +79,16 @@ Everything below was read, except E-11, which was measured from records. No eval
 | E-56 | AR-014, `probes/architecture-review/grok-links.mjs`; own trials 2026-12-30, Grok 2.0.31, macOS, the user's sign-in, `probes/revision/grok-home.mjs`, twice; `18-sandbox.md` | A private home with the settings files and `hooks` copied and nine folders linked (those he does not have were invented empty): Grok answered without a profile, with `workspace` and with `read-only`; with `strict` "Authentication required", because the sign-in lies outside its home. His `auth.json` and `config.toml` were unchanged. By the guide a profile lets Grok write only in its home, the working folder and the temporary folders, so it can't save a renewed sign-in elsewhere. **Not shown:** what then happens. Grok never renewed the invented sign-ins I gave it, with or without a profile. The user's present sign-in lasts from 2026-12-20 to 2027-02-18 |
 | E-57 | `probes/revision/chat-places.py` over the names in the four vendors' folders, the caches and `/private/tmp`, with the 4984 chat IDs in this Mac's run records, 2026-12-30; names only, no content; AR-015, `probes/architecture-review/codex-delete.mjs` | Places not in the design's list: Claude `file-history/<ID>` (2) and `telemetry/1p_failed_events.<ID>…` (16); Codex `generated_images/<ID>` (9), `visualizations/<y>/<m>/<d>/<ID>` (25), `browser/sessions/<ID>.toml` (1, May); Antigravity `annotations/<ID>.pbtxt` (33, the newest from October; one read: the chat's title). Codex's delete leaves the first two of its places (tried by the reviewer); the third was not tried. Limit: finds only names with the ID |
 | E-58 | Read and searched, 2026-12-30: `autobyteus-server-ts/src` at `562f897c63` for `thread/delete` and other deletes of a session; names in the runtimes' folders | The app deletes a runtime's chat in one place only, `vendor-chat-removal.ts` of this ticket. The isolated test app that the evaluator uses today leaves its chats as well: in its own default folder alone 17 Codex chats, 87 Grok files and 6 Claude files were found, a lower bound. No harm from them is known, to the user or to me |
+| E-59 | `evidence/part-3/contract-probe.test.ts.txt`, run 2026-12-31 against the server's real history services: 3 of 3 | A title given when a run is created ("Documentation Writer") stays after the first message. The first non-empty `summary` wins |
+| E-60 | Same probe | One unknown key in one row: the Agent index reads as no rows at all, and its next write would keep it so; the Team index throws "Invalid team run history index format". So an app version that does not know a new field there loses the list |
+| E-61 | The user's node, read only, 2026-12-31: `run_history_index.json`, `team_run_history_index.json`, folders of the data directory | 555 Agent rows, 678 Team rows, 4 Team runs of the builder, 51 Agent runs of a creator. 23 groups of one agent in one folder, 4 of them with more than the 6 runs that are listed. Titles have at most 100 characters. No folder `agent-builder` |
+| E-62 | Read: the evaluation skill (`autobyteus-agents`, `origin/main`) and the runs of part 2 | The builder waits for an evaluation instance in a foreground command. Its run is active the whole time, so the app's dot says "working" |
+| E-63 | `autobyteus-web/docs/chat.md`; `ChatComposer.vue` (`mentionSource`) | A mention tells the receiver to delegate. With `mentionSource` null the field opens no menu |
+| E-64 | `autobyteus-web/stores/runHistoryNavigationPatches.ts`, read at `8257f207da` | `patchStandalone` keeps a stored title; `patchTeamMember` replaces a Team's title with the first message of the member that changed |
+| E-65 | GraphQL types of agent and team definitions; `git grep` in `autobyteus-agents`; the user's team rows | No field says from which package a shared definition is. One definition has the category: `agent-teams/agent-package-creator-team/team.md`; its ID is `agent-package-creator-team` |
+| E-66 | `GLOSSARY.md`, "Remove" (a folder) | A removed folder leaves every view; files, memories and run history stay |
+| E-67 | The approved UI reference, `autobyteus-web-design` at `623d5625`: its store, pages and the changes of shared parts | Its conversations are told by an ID prefix and invented data; field and editing rules are copied from New chat; a conversation has an address of its own. The app's parts replace all three |
+| E-68 | `autobyteus-web/services/runSubmission/localUserSubmission.ts`, `stores/{agentRunStore,agentTeamRunStore}.ts`, read at `8257f207da` | A message that was not delivered comes back into the field from `message.draft.requirement`, not from its text. Text and attachments are sent as given |
 
 ## Unknowns
 
@@ -95,6 +105,8 @@ Everything below was read, except E-11, which was measured from records. No eval
 
 | Artifact | Owner | Purpose | Status |
 | --- | --- | --- | --- |
+| `ui-ux-spec.md`, 59 pictures, runnable reference: `autobyteus-web-design`, `personal` at `623d5625`, `tickets/done/evaluations-927/` | Product Team | The approved design of part 3 (DEC-064) | **current, approved** |
+| `evidence/part-3/contract-probe.test.ts.txt` | Solution Designer | Proof for the data contract of part 3 (E-59, E-60) | current |
 | `product-design-request.md` | Solution Designer | Brief to the Product Team | sent |
 | `ui-ux-spec.md`, 42 pictures, clickable reference: `autobyteus-web-design`, branch `design/evaluations-927`, commit `145a426a` | Product Team | Design of the earlier requirements (SR-001 to SR-003); second round `1a87a6e5` | superseded by SR-004 |
 | `ui-ux-spec.md`, 50 pictures, clickable reference: same branch, commit `056f39b9` | Product Team | Design of the Agent Builder, UC-001 to UC-015 | checked 2026-12-23 (every picture seen); waiting for the user |

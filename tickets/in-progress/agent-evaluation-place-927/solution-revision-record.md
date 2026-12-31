@@ -629,3 +629,11 @@
 
 - The user made the start depend on consistency. Every requirement and decision compared with the design `92af6daf`: the design is consistent, its 59 pictures match its text. In the requirements seven old passages described earlier stages of the design (the drawings, steps and results at the right, the look of the sentences, the name of the own copy, asking the user, what Delete keeps, the input list for the architecture); corrected. No intended behavior changed.
 - DEC-064: part 3 approved by the user on 2026-12-31, with a new beta after it. The designer finalizes the design; architecture design of part 3 begins.
+
+### SR-085: architecture of part 3
+
+- The design is finalized by the Product Team (`623d5625`): nothing changed in look or behavior since `92af6daf`. Architecture designed in [design-spec-part-3.md](design-spec-part-3.md); evidence E-59 to E-68. Requirements unchanged.
+- Contract first: one new small file says which conversations were started on the page; the row's name is the title every run has. The validation changed the first version: no field in the history rows (an older app would show an empty list, tried), no stored name, own runs outside the limit of six.
+- Decided within the direction: a conversation keeps the app's normal address; one started under a Project also stands in that Project; the waiting mark of the closed strip stands at Agent Builder; on the phone these conversations stand in the normal list.
+- The design walk found two holes, both closed: a Team's name was lost when a member was opened, and the page's order was lost when the first message was not delivered.
+- `Large`, `High`: to the architecture review.

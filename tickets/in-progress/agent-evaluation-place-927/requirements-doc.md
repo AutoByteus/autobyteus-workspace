@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: **parts 1 and 2 delivered; part 3, the page Agent Builder (DEC-050), is `Approved`** (DEC-064). Part 1, the test tools: `Approved` and delivered, [design-spec.md](design-spec.md)
-- Current solution revision ID: SR-084 (part 3 approved; the design of part 1 is that of SR-054)
+- Current solution revision ID: SR-085 (part 3 approved in SR-084 and designed in SR-085; the design of part 1 is that of SR-054)
 - **Release of part 3: required**, a new beta after it is built and tested (the user, 2026-12-31, DEC-064). Not a stable release
 - Release of part 1: done, `v1.5.22-beta.9`, 2026-12-30. It was required: one new beta of AutoByteus with part 1, as soon as part 1 is in `personal` (the user, 2026-12-30, DEC-041). Not a stable release
 - Package identifier: `agent-evaluation-place-927`
@@ -13,7 +13,7 @@
 - Date: 2026-12-23
 - Approved by and reference: **part 1** by the user, 2026-12-29, in this conversation, after reading and questioning the design: "since you validated send for review". He had been told that sending it
   means yes to the account in use (DEC-032) and to the order of the parts. Part 2 by the user, 2026-12-30 (DEC-043, DEC-044). Part 3 by the user, 2026-12-31 (DEC-064)
-- Behavior-defining supplements: the Product Team's `ui-ux-spec.md` (design ticket `evaluations-927`, commit `92af6daf`),
+- Behavior-defining supplements: the Product Team's `ui-ux-spec.md` (design ticket `evaluations-927`, approved as `92af6daf`, finalized in `autobyteus-web-design`, `personal` at `623d5625`, `tickets/done/evaluations-927/`),
   checked against this document in SR-084. The first brief, now old: [product-design-request.md](product-design-request.md)
 
 ## The User's Direction (2026-12-23, this conversation)

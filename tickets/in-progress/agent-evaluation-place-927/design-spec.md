@@ -1,6 +1,7 @@
 # Design Spec: Evaluation Instance Tools (part 1 of autobyteus-927)
 
 Two tools of the app: one starts a separate, temporary AutoByteus to test an agent in, the other removes it.
+Part 3, the page Agent Builder: [design-spec-part-3.md](design-spec-part-3.md). Part 2 was the builder's own skill and has no design here.
 
 ## Solution And Approval Basis
 
