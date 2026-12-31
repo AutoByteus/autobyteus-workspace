@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | Implementation Review, IR-002 | Fail | Fail | CR-001 resolved, CR-002 new |
 | CRR-003 | `code-review-report.md` | Implementation Review, IR-003 | Fail | Fail | CR-002 resolved, CR-003 new |
 | CRR-004 | `code-review-report.md` | Implementation Review, IR-004 | Fail | Pass | CR-003 resolved |
+| CRR-005 | `api-e2e-test-review-report.md` | API/E2E Test-Code Review, API-REV-001 | N/A | Pass | None |
 
 ## Revision Entries
 
@@ -100,3 +101,24 @@ None
 - Material score or classification changes: category 1 from 7 to 10; `Medium` / `High` confirmed
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: no check ran on a macOS before 26; real runtimes, R-1, R-2, Windows and an installed app are not tried yet
+
+### CRR-005 — the two tests changed by API/E2E
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: successful API/E2E test-code review, round 1
+- Review scope: `9ad736e4f9`, two updated unit test files
+- Triggering role and report: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`
+- Relevant revision IDs: `SR-008`; `ARCH-REV-004`; `IR-004`; `API-REV-001`; delivery `N/A`
+- Prior authoritative result: `N/A` for this entry point; the implementation review stays `Pass` (`CRR-004`)
+- Current authoritative result: `Pass`
+- What changed and why: AC-005 and AC-008 are now asserted for every place they name
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None
+
+- New or remaining finding IDs: none
+- Material score or classification changes: `N/A`; `Medium` / `High` unchanged
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: as in the execution report (macOS 12 to 14, a vendor program inside WSL; FU-005 to FU-007)
