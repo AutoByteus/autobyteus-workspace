@@ -50,3 +50,8 @@ the other runs.
 - `src/agent-builder/`: the store and its owner
 - `src/run-history/domain/agent-builder-runs.ts`: the port
 - `src/compositions/agent-builder-runs-composition.ts`: the only binding
+
+## Tests
+
+- `tests/unit/agent-builder/`: the record
+- `tests/e2e/agent-builder/`: a built server, what it records and what the history does with those runs

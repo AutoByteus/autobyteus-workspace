@@ -87,3 +87,5 @@ Workspaces or Runs. A Project it was started under still lists it. A normal chat
 - `composables/__tests__/agent-builder/agentBuilderComposerTarget.spec.ts`
 - `components/builder/__tests__/`
 - `components/layout/__tests__/WorkspaceToolShell.agentBuilder.spec.ts`
+- `tests/e2e/agent-builder/agent-builder-page-probe.mjs` (`pnpm test:e2e:agent-builder`): the page in a browser against
+  a built server, with scripted models
