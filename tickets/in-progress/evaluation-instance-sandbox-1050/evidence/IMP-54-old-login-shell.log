@@ -1,0 +1,10 @@
+==== excerpt of /tmp/check-logs/1050/IMP-54-old-login-shell-1653.log
+# check: IMP-54
+# command: (cd <repository root>; caffeinate -i node /private/tmp/check-logs/1050/join/old-login-shell.mjs <worktree>/autobyteus-server-ts /private/tmp/check-logs/1050/old-bin/path_helper)
+# commit: e181f71074
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 16:53 CET, load 6.25 9.45 10.09
+macOS 13 path_helper: ps=/bin/ps pgrep=/usr/bin/pgrep top=/usr/bin/top mktemp=/usr/bin/mktemp ps-exit=126 pgrep-finds-own-exit=1 top-exit=126 pgrep-everything-exit=3 pgrep-everything-listed=0 pgrep-says=[sysmon request f
+this Mac's (control): ps=commands/ps pgrep=commands/pgrep top=commands/top mktemp=commands/mktemp ps-exit=0 pgrep-finds-own-exit=0 top-exit=0 pgrep-everything-exit=1 pgrep-everything-listed=0 mktemp-leads=own
+removed: folder=true temporaryFolder=true
+exit 0

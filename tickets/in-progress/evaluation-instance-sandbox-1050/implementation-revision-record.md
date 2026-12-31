@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, `design-review-report.md`, round 3 (pass) | `N/A` (`AR-006` handled) | `Initial Baseline` | `SR-005`, `SR-006`, `ARCH-REV-003` | Implemented; ready for code review |
 | IR-002 | Code reviewer, `code-review-report.md`, round 1 (`CRR-001`, fail) | `CR-001` | `Local Fix` | `SR-005`, `ARCH-REV-003`, `CRR-001` | Fixed; returns to code review |
+| IR-003 | Code reviewer, `code-review-report.md`, round 2 (`CRR-002`, fail) | `CR-002` | `Local Fix`; one `Design Impact` found | `SR-005`, `ARCH-REV-003`, `CRR-002` | Fixed, returns to code review; the design question goes to the Solution Designer |
 
 ## Revision Entries
 
@@ -44,4 +45,24 @@
 - The finding's four points: (1) the stand-in; joined letters such as `-dt` are covered and tried; (2) the unit case and the module document; (3) the Known Limits line, which also names Swift and the full path (IMP-45); (4) `implementation-handoff.md`, "Important Assumptions" 6
 - Local validation and result: `implementation-handoff.md`, "Checks Run", IMP-41 to IMP-49
 - Next recipient or routing: code reviewer, for the change only
+- Remaining limitations or risks: `implementation-handoff.md`, "Known Risks"
+
+### IR-003 — The Mac's `mktemp` stand-in asks only for what macOS 12 reads
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md`, round 2
+- Triggering finding IDs: `CR-002` (High)
+- Classification: `Local Fix`
+- Prior authoritative result: `IR-002` fixed `CR-001`; `CRR-002` `Fail`
+- Current authoritative result: fixed; `task_size` Medium, `architectural_risk` High, unchanged
+- Related solution revision IDs: `SR-005`
+- Related architecture-review revision IDs: `ARCH-REV-003`
+- Related code-review, API/E2E, delivery revision IDs: `CRR-002`; `N/A`; `N/A`
+- Why this change is recorded: on macOS 12 and 13 every `mktemp` without a template ended with "illegal option" inside an instance, because the stand-in added `--tmpdir`, which exists from macOS 14
+- Approved behavior or requirement IDs affected: REQ-004, REQ-006, UC-003
+- Implementation delta (`e181f71074`): `macos-commands/mktemp` gives a call without a template or a folder of its own a template in `TMPDIR` (`<TMPDIR>/<prefix or tmp>.XXXXXXXXXX`), keeping `-d`, `-q`, `-u`; every other call runs as it was asked
+- Changed files or areas: `macos-commands/mktemp`; the sandbox unit test (two cases with a stand-in that reads its options as macOS 12 and 13 do; the `-p` call of the real-sandbox case only where the system has `-p`); module document
+- The finding's four points: (1) the template; (2) `-p` and `--tmpdir` calls run as they are; (3) the empty-`TMPDIR` rule stays; (4) the unit cases, seen to fail on the stand-in of `IR-002` (IMP-50), and the trial with the compiled program of macOS 13 (IMP-52)
+- Local validation and result: `implementation-handoff.md`, "Checks Run", IMP-50 to IMP-60
+- Found while doing it, not part of `CR-002`: `Design Impact`, login shells on macOS 12 and 13 do not find `commands/` (`path_helper` there does not read `PATH_HELPER_ROOT`; IMP-54). The module document's Known Limits say it
+- Next recipient or routing: code reviewer for the change; Solution Designer for the design question
 - Remaining limitations or risks: `implementation-handoff.md`, "Known Risks"
