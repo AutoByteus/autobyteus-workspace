@@ -1,5 +1,7 @@
-# The text of `request_user_action` 
-**Binding, word for word.** The user settled this wording with the Solution Designer sentence by sentence on 2026-12-31.
+# The text of `request_user_action`
+
+**Binding, word for word.** The user settled the description and the arguments with the Solution Designer on 2026-12-31.
+The note, the results and the refusals are the Solution Designer's, written the same way, and just as binding.
 Copy it into the code as it stands: don't rephrase, shorten or add. If a text can't be used as written, or the measurement
 of AC-009 shows a problem, bring it to the Solution Designer; the user decides on new words (DEC-014).
 
