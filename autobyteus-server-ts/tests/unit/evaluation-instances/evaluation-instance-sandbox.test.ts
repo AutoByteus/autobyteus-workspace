@@ -2,11 +2,12 @@ import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { EvaluationInstanceFolder } from "../../../src/evaluation-instances/evaluation-instance-folder.js";
 import {
   EvaluationInstanceSandbox, type PreparedSandbox,
 } from "../../../src/evaluation-instances/evaluation-instance-sandbox.js";
+import { accountFolders } from "../../../src/runtime-management/runtime-accounts/account-folders/runtime-account-folder.js";
 
 /**
  * An evaluation instance's sandbox on an invented home: what is written for each system, every way to start without a
@@ -150,15 +151,30 @@ describe("inside the sandbox of an evaluation instance", () => {
     file(at("dotfiles", "gitconfig"), "[user]\n\tname = linked settings\n");
     file(at("dotfiles", "private"), "DOTFILE-SECRET");
     fs.symlinkSync("dotfiles/gitconfig", at(".gitconfig"));
-    file(at(".autobyteus", "server-data", "agent-runtime-accounts", "claude", "x"), "ACCOUNT");
+    // An added account, laid out as the node lays it out: its settings are links into a hidden folder of the home folder,
+    // and one of those leads on into a closed one.
+    const account = at(".autobyteus", "server-data", "agent-runtime-accounts", "claude_agent_sdk", "second");
+    fs.mkdirSync(account, { recursive: true });
+    file(at("dotfiles", "skills", "one.md"), "SKILL");
+    file(at(".claude", "settings.json"), "SETTINGS");
+    fs.symlinkSync(at("dotfiles", "skills"), at(".claude", "skills"));
+    vi.stubEnv("CLAUDE_CONFIG_DIR", "");
+    accountFolders.claude_agent_sdk!.prepare(account, home);
+    vi.unstubAllEnvs();
+    file(at(".autobyteus", "server-data", "agent-runtimes", "bin", "managed"), "#!/bin/sh\necho managed runtime works\n", 0o700);
+    file(at(".autobyteus", "server-data", "db", "node.db"), "NODE-DATA-SECRET");
+    file(at("certs", "company.pem"), "CERTIFICATE");
+    file(at("certs", "key"), "KEY-SECRET");
     other = instanceFolder();
     file(path.join(other.workFolder, "f"), "OTHER-INSTANCE-SECRET");
     file(path.join(other.temporaryFolder, "f"), "OTHER-TEMPORARY-SECRET");
 
     folder = instanceFolder();
     const base = {
-      PATH: `${at("tools", "bin")}:${process.env.PATH}`, HOME: home, MARKER, OWN_SLEEP,
-      CODEX_APP_SERVER_COMMAND: at("apps", "codex", "codex"),
+      PATH: [at("tools", "bin"), at(".autobyteus", "server-data", "agent-runtimes", "bin"), process.env.PATH].join(":"),
+      HOME: home, MARKER, OWN_SLEEP,
+      CODEX_APP_SERVER_COMMAND: at("apps", "codex", "codex"), COMPANY_CA_FILE: at("certs", "company.pem"),
+      CLAUDE_CONFIG_DIR: at(".autobyteus", "server-data", "agent-runtime-accounts", "claude_agent_sdk", "second"),
     };
     prepared = await sandbox().prepare({ folder, env: base, packages: [at("pkgs", "link")], programFiles: [] });
     env = "launcher" in prepared ? { ...base, ...prepared.env } : base;
@@ -205,12 +221,18 @@ describe("inside the sandbox of an evaluation instance", () => {
       `mytool`,
       `"$CODEX_APP_SERVER_COMMAND"`,
       `git config --global user.name`,
-      `cat "$HOME/.autobyteus/server-data/agent-runtime-accounts/claude/x"; echo`,
-      `cat "$HOME/pkgs/private" "$HOME/dotfiles/private"; echo done`,
+      `cat "$CLAUDE_CONFIG_DIR/settings.json"; echo; cat "$CLAUDE_CONFIG_DIR/skills/one.md"; echo`,
+      `echo kept > "$CLAUDE_CONFIG_DIR/history" && cat "$CLAUDE_CONFIG_DIR/history"`,
+      `managed`,
+      `cat "$COMPANY_CA_FILE"; echo`,
+      `cat "$HOME/pkgs/private" "$HOME/dotfiles/private" "$HOME/certs/key" "$HOME/.autobyteus/server-data/db/node.db"; echo done`,
       `echo mine > "$TMPDIR/t" && cat "$TMPDIR/t" && echo mine > work-file`,
     ].join("\n"));
 
-    for (const line of ["PACKAGE", "tool works", "named program works", "linked settings", "ACCOUNT", "done", "mine"]) {
+    for (const line of [
+      "PACKAGE", "tool works", "named program works", "linked settings", "SETTINGS", "SKILL", "kept", "managed runtime works",
+      "CERTIFICATE", "done", "mine",
+    ]) {
       expect(ran.stdout).toContain(line);
     }
     expect(ran.stdout).not.toContain("SECRET");
