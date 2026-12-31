@@ -88,8 +88,6 @@ const windowsSetupMessages = {
   'windowsShare.stillSeen': "已移除。你的 AutoByteus 在重启之前仍能看到此文件夹。",
   'computers.ownLine': "本应用正在使用",
   'computers.ownMenuNote': "本应用在其中运行：它保存着你的智能体和数据，并能看到“共享文件夹”中的所有文件夹。它随应用一起更新。",
-  'settings.agentRuntimes.signIn.waitingYourAutoByteus': "请在你的 AutoByteus 的浏览器中完成 {{name}} 的登录。它的屏幕在“电脑”中。",
-  'settings.agentRuntimes.signIn.openScreen': "打开它的屏幕",
   'windowsNetwork.title': '让其他设备连接到 {{name}}',
   'windowsNetwork.lead': '目前 Windows 只允许这台电脑访问它。下面的步骤只需做一次，对这台电脑上的所有 AutoByteus 都有效。',
   'windowsNetwork.step1': '在 %USERPROFILE%\\.wslconfig 中添加这两行：',

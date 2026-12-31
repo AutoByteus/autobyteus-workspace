@@ -89,8 +89,6 @@ const windowsSetupMessages = {
   'windowsShare.stillSeen': "Removed. Your AutoByteus can still see this folder until it restarts.",
   'computers.ownLine': "used by this app",
   'computers.ownMenuNote': "This app runs in it: it holds your agents and data, and sees every folder in Shared folders. It updates with the app.",
-  'settings.agentRuntimes.signIn.waitingYourAutoByteus': "Finish signing in to {{name}} in Your AutoByteus’s browser. Its screen is in Computers.",
-  'settings.agentRuntimes.signIn.openScreen': "Open its screen",
   'windowsNetwork.title': 'Let other devices reach {{name}}',
   'windowsNetwork.lead': 'For now, Windows lets only this PC reach it. Do these steps once; they work for every AutoByteus on this PC.',
   'windowsNetwork.step1': 'Add these two lines to %USERPROFILE%\\.wslconfig:',
