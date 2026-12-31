@@ -2,14 +2,14 @@
 
 ## Upstream artifact package
 
-- Branch `codex/autobyteus-1047-closed-request-card`; implementation `36a4cf866b` after `ac5d771386`. The implementation commit includes the architecture reviewer's two reports. Evidence commit `5e4834f8d4`. Target `personal`; no merge.
+- Branch `codex/autobyteus-1047-closed-request-card`; initial implementation `36a4cf866b` after `ac5d771386`, local fix `a8c6d1ba56` after `5358fac3aa`. The initial implementation commit includes the architecture reviewer's two reports. Evidence commit `5e4834f8d4`. Target `personal`; no merge.
 - [Requirements](requirements-doc.md) approved at SR-031, [investigation](investigation-notes.md), [solution history](solution-revision-record.md), [design](design-spec.md) SR-033. The earlier solution-to-implementation handoff is withdrawn.
 - [Tool text](tool-text.md) is binding. Product Team UI specification, revision 4: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/closed-request-card-1047/ui-ux-spec.md`. [Real calls](evidence/real-calls.md) are context, not a validation run.
-- Independent architecture review required and passed: [report](design-review-report.md), [record](architecture-review-revision-record.md), ARCH-REV-003, AR-001–006 resolved. No triggering rework.
+- Independent architecture review required and passed: [report](design-review-report.md), [record](architecture-review-revision-record.md), ARCH-REV-003, AR-001–006 resolved. Rework triggered by [source review](code-review-report.md) and [CRR-001](code-review-revision-record.md), CR-001 and CR-002.
 
 ## Current implementation summary
 
-Initial, [IR-001](implementation-revision-record.md), SR-033 / ARCH-REV-003. CRR, API-REV, DR and triggering findings: N/A.
+Rework, [IR-002](implementation-revision-record.md#ir-002--explicit-picks-and-desktop-restore), SR-033 / ARCH-REV-003 / CRR-001. API-REV and DR: N/A. Delta for CR-001/002: `git diff 5358fac3aa a8c6d1ba56`. Only `useUserActionCard.ts` and `card.spec.ts` changed.
 An agent can ask only where its definition or Team selects the tool and it has a user chat. Review takes links or files or both. The composer, form and Activity distinguish the request, suggestions and the person's own words. Only one request can stand as a form. Other calls use the ordinary card. The phone shows call details over the mounted chat.
 
 ## Routing classification
@@ -32,7 +32,7 @@ Paths are relative to the relevant package; results are implementation checks, n
 | 008 | `useAddressReach` checks loopback against peer, phone session and embedded window, including the Windows own-node route. A remote address is explained, not clickable. | 03, 07 |
 | 009 | Optional description for review or other, limited to 300 code points; act buttons follow it. | 01, 03, 07 |
 | 010 | `buildRuntimeAgentToolExposure` uses selected agent/Team names and chat eligibility. Native resolution checks the same flag as MCP, instructions and eager listing. App-owned names remain separate. Read the note and examples in the actual contract, not the old handoff. | 01, 02; live outcomes outstanding |
-| 011 | `requestAnswers` derives untouched recommendations without copying them into `userActionAnswersStore`. Only Send includes untouched values. The cross clears without moving focus; restore removes the edit. The details keep the recommendation, not the person's answer. | 01–03, 07; live rate outstanding |
+| 011 | `requestAnswers` derives untouched recommendations without copying them into `userActionAnswersStore`. Only Send includes untouched values. Clicking the preselected choice explicitly counts as a pick beside a chat message. Restore removes the edit and returns the desktop caret to the end of the field without refocusing the phone field. The details keep the recommendation, not the person's answer. | 01–03, 07, 10–11; live rate outstanding |
 
 Scope Guardrail and Change Scope respected. No application, editor, unrelated prompt, provider question tool, deployment or release changed. The beta is for delivery; stable is separate (FU-004).
 
@@ -54,6 +54,8 @@ macOS 26.7.5 arm64, Node 22.23.1, pnpm 10.28.2, isolated HOME and CI, no live cr
 
 ## Test Impact Plan
 
+IR-002 before edits, `5358fac3aa`: CRR-001 affects only UC-011. `pnpm --silent test-catalog:files user-action-requests`: 12 files. `rg -n 'useUserActionCard|partsToSend\(' autobyteus-web -g '*spec.ts'` plus the mounted form in `card.spec.ts`: add a direct click followed by the composer's own-parts read; update the restore test to activate the button with focus and verify the desktop caret. Rerun this group's web specs and inspect desktop and touch restore. Earlier results for other paths stand: only ticket documents changed between `36a4cf866b` and this review. No new group, contract or GraphQL scope.
+
 Before changes, ac5d771386. SR-033 / ARCH-REV-003 (Large / High), no failing reproduction supplied. Catalog rules 2, 3 and 6; `pnpm --silent test-catalog:files autobyteus-runtime codex-runtime claude-runtime antigravity-runtime acp-runtime grok-runtime deepseek-runtime app-runtime agent-tools mcp-and-tool-lists running-agent-updates collaboration projects run-history user-files context-files phone migrations agent-runs teams orgs streaming conversation-view composer work-journal user-action-requests run-list computers remote-collaboration nodes node-access remote-access web-shell build-release server-lifecycle others restart-resume skills app-config agent-definitions team-org-definitions stream-contracts ts-agent ts-tools memory compaction runtime-availability model-routing token-usage workspaces person-profile background-tasks file-explorer`. Searched across tests, helpers and gated probes for request names, old action, refusal, closed-line labels, selectors, ask, draft and answer APIs, tool list assertions and exposure, activity/navigation, composer and active target owners (166 initial candidate paths including fixtures). Recheck references as names change.
 
 | Groups | Decision and reason |
@@ -74,9 +76,11 @@ Not picked: agent-runtimes-page, runtime-accounts, runtime-installs, runtime-swi
 
 - **Needs Update / Add (implemented):** the files below. AC-001–006 and AC-011: old line and answer assertions, navigation, rows and drafts; AC-007, 008, 010, 014: link reach, description, recommendations; AC-012, 013: tool lists, instructions, results and refusals.
 - **Needs Update (API/E2E):** the live and phone cases below still encode old assumptions. They are not passing evidence for this change. All remaining hits still valid. No stale unit assertion retained.
-- Selected implementation checks: IMP-01–09. The team role boundary assigns E2E edits as well as running them to API/E2E; the design's executable cases are downstream work, not a waiver.
+- Selected implementation checks: IMP-01–09 initially, IMP-10–12 for IR-002. The team role boundary assigns E2E edits as well as running them to API/E2E; the design's executable cases are downstream work, not a waiver.
 
 ### Group evaluation
+
+IR-002: `user-action-requests` 12 → 12 (identical paths). Still one feature: the two assertions in the existing `card.spec.ts` exercise the same form lifecycle. No other owner or group changed. Initial evaluation below.
 
 | Group | Files before → after | Evaluation | Changed tests |
 | --- | --- | --- | --- |
@@ -108,8 +112,13 @@ Date/environment as above, 2026-12-31. The commit identifies the code exercised;
 | IMP-07 | Isolated Vite/Chrome component preview, `node /tmp/ua1047.OCdE/view/inspect.mjs` from web package | 36a4cf866b | AC-001–004/007/008/010/011/014 visible states | Pass, [computer OK 1080 540; phone OK 390 748](evidence/IMP-07-preview.txt) (v5) |
 | IMP-08 | Setup and earlier runs of the checks above | ac5d771386 + work in progress | Build, test harness, new fixtures, UI polish | [Initial failures and corrections](evidence/IMP-08-setup-and-iterations.txt), superseded by passes above (install, prep, nprep, ct, b1, b2, w1–3, st, wt, v1–4) |
 | IMP-09 | `scripts/check_secrets.sh` and `python3 scripts/check_repository_artifact_hygiene.py` | 5e4834f8d4 | Evidence and ticket commits | Pass, [no secrets found, hygiene passed](evidence/IMP-09-scan.txt) (scan) |
+| IMP-10 | Web `test:nuxt stores/__tests__/user-action-requests/card.spec.ts --run --maxWorkers=2` before the fix, then `pnpm -C autobyteus-web test:nuxt stores/__tests__/user-action-requests --run --maxWorkers=2` | 5358fac3aa + tests → a8c6d1ba56 | CR-001/002, AC-014 | [Two failures reproduced, then 40 passed across five files](evidence/IMP-10-recommendations.txt) (red2, green) |
+| IMP-11 | `node /tmp/ua1047.OCdE/view/check-restore.mjs` from web package | a8c6d1ba56 | UC-011, TR-018/019 | Pass, [only explicit choice counted, desktop caret 32/32, no phone refocus](evidence/IMP-11-restore.txt) (r2preview) |
+| IMP-12 | Both IMP-04 typecheck commands, `pnpm check:test-catalog` and IMP-06 gates excluding unchanged contract dist, diff from `5358fac3aa` | a8c6d1ba56 | Repository gates for TypeScript delta | Pass, [zero production errors, baselines unchanged, no new pairs](evidence/IMP-12-delta-gates.txt) (r2wt, r2st, r2gates) |
 
-No merge. Ticket comparison: origin/personal `92f0f92b86`, unique base `f942368f1d`, candidate `36a4cf866b`. Both advisory cyclic groups accepted as in design “Dependency Rules”: at depth 2 the shared `components/userAction` joins the existing web group (98 → 99) so chat, mobile and Activity use the same presentation; at depth 3 (115 → 116) the run view opens the existing mobile detail and the request segment uses the existing indicator. Shared parts depend on localization, reach and utilities, not the shells. Neither adds a reciprocal pair. No integrated gate claimed. Nonblocking runner warnings included duplicated Nuxt auto-imports, test-only injection warnings, KaTeX document mode and Node module detection during localization audit.
+IR-002 reuses IMP-01/02 and unaffected IMP-03/05/07 results. No merge, contract or GraphQL change. No new import in production. IMP-12 ticket comparison at `a8c6d1ba56`: target and base recorded in its evidence; the same two web group advisories retain the dispositions below. Live and device coverage remains with API/E2E.
+
+No merge. Initial ticket comparison: origin/personal `92f0f92b86`, unique base `f942368f1d`, candidate `36a4cf866b`. Both advisory cyclic groups accepted as in design “Dependency Rules”: at depth 2 the shared `components/userAction` joins the existing web group (98 → 99) so chat, mobile and Activity use the same presentation; at depth 3 (115 → 116) the run view opens the existing mobile detail and the request segment uses the existing indicator. Shared parts depend on localization, reach and utilities, not the shells. Neither adds a reciprocal pair. No integrated gate claimed. Nonblocking runner warnings included duplicated Nuxt auto-imports, test-only injection warnings, KaTeX document mode and Node module detection during localization audit.
 
 ## Frontend rendered-result check
 
@@ -118,6 +127,8 @@ Against UI revision 4, using the existing indicator, form, user message, phone b
 | Computer | Phone |
 | --- | --- |
 | [Open](evidence/IMP-07-computer-open.png) · [closed and Activity](evidence/IMP-07-computer-detail.png) · [review](evidence/IMP-07-computer-review.png) | [Open](evidence/IMP-07-phone-open.png) · [Chinese](evidence/IMP-07-phone-open-zh.png) · [wrap](evidence/IMP-07-phone-long.png) · [cleared](evidence/IMP-07-phone-clear.png) · [closed](evidence/IMP-07-phone-closed.png) · [details](evidence/IMP-07-phone-detail.png) · [review](evidence/IMP-07-phone-review.png) · [replacement](evidence/IMP-07-phone-swap.png) |
+
+IR-002: [desktop restore](evidence/IMP-11-computer-restored.png) and [phone restore](evidence/IMP-11-phone-restored.png). In the same Chrome fixture, clicking or tapping the already selected choice contributed just that answer to the composer. Restoring with Enter brought back desktop focus at the end of the field; typing appended and Enter advanced. Restoring by touch after leaving the phone field did not focus it. This checks DOM focus, not a native keyboard.
 
 ## Downstream coverage and executable validation still required
 
