@@ -13,7 +13,7 @@ import type { InstanceProgram } from "./evaluation-instance-process.js";
 type Link = Readonly<{ path: string; target: string }>;
 
 /** All paths are real ones. */
-export type SandboxFolders = Readonly<{
+type SandboxFolders = Readonly<{
   /** Can't be read or written. */
   closed: readonly string[];
   links: readonly Link[];
