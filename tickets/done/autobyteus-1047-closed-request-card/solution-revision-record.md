@@ -240,3 +240,11 @@
 - Trigger: `/project_task_manager`: the fix is merged but in no release yet, and the next beta or stable release must carry its notes
 - Changed: Release, in "Problem And Desired Outcome". No behavior of this ticket, no design, no approval is affected
 - Route: none; `/delivery_engineer` is told
+
+## Receipt (2026-12-31): Delivery Completed DR-001 verified, Terminal
+
+- Checked: merge `e7b28793bf` on `personal` and in `v1.5.23-beta.1`; the prerelease is public with 30 assets, stable stays 1.5.22; the four release runs succeeded on the tag's commit; `e569d8c41b` is in no earlier tag; the published notes say that agents have the tool only
+  when it is added, and carry the text of autobyteus-1049
+- Checked in the code on `personal`: description, 12 arguments and note of the tool are word for word `tool-text.md`; the tool is on only when the definition or Team lists it
+- Evidence for AC-001 to AC-014: `release-deployment-report.md` and `evidence/`. Not tested: a physical iPhone, a screen reader's spoken output
+- Follow-ups FU-001, FU-003, FU-004 (urgent) and FU-005 sent to `/project_task_manager` with the result
