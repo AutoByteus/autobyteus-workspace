@@ -589,6 +589,27 @@ describe('chatDraftStore Team member defaults (REQ-009, REQ-010, DS-006)', () =>
     expect(draft.target).toEqual({ kind: 'team', teamDefinitionId: team })
   })
 
+  it('seeds the members of a Team draft with text that he left while their defaults loaded', async () => {
+    const store = useChatDraftStore()
+    const left = store.startForDefinition({ kind: 'team', teamDefinitionId: team })
+    left.context.requirement = 'keep me'
+    store.startNewChat()
+    await flushPromises()
+    expect(store.openDraftId).not.toBe(left.id)
+    expect(Object.keys(left.teamAgentOverrides)).toEqual(['/ie'])
+    expect(left.pinnedMemberAddresses).toEqual(['/ie'])
+    expect(left.memberLaunchNotes).toEqual({ '/cr': { runtimeKind: 'grok_build', llmModelIdentifier: 'grok-4', reason: 'runtime_unavailable' } })
+  })
+
+  it('seeds the members also when he chose a model while their defaults loaded, and keeps his model', async () => {
+    const store = useChatDraftStore()
+    const draft = store.startForDefinition({ kind: 'team', teamDefinitionId: team })
+    store.setModel({ runtimeKind: 'autobyteus', llmModelIdentifier: 'gpt-5.5' })
+    await flushPromises()
+    expect(draft.context.config).toMatchObject({ runtimeKind: 'autobyteus', llmModelIdentifier: 'gpt-5.5' })
+    expect(draft.pinnedMemberAddresses).toEqual(['/ie'])
+  })
+
   it('Reset all releases every pin; a copied ("+") start is not seeded and has no pins', async () => {
     const store = useChatDraftStore()
     store.startForDefinition({ kind: 'team', teamDefinitionId: team })
