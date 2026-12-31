@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: **parts 1 and 2 delivered; part 3, the page Agent Builder (DEC-050), is `Approved`** (DEC-064). Part 1, the test tools: `Approved` and delivered, [design-spec.md](design-spec.md)
-- Current solution revision ID: SR-087 (part 3 approved in SR-084, designed in SR-085, design corrected in SR-086; the design of part 1 is that of SR-054)
+- Current solution revision ID: SR-088 (part 3 approved in SR-084, designed in SR-085, design corrected in SR-086; the design of part 1 is that of SR-054)
 - **Release of part 3: required**, a new beta after it is built and tested (the user, 2026-12-31, DEC-064). Not a stable release
 - Release of part 1: done, `v1.5.22-beta.9`, 2026-12-30. It was required: one new beta of AutoByteus with part 1, as soon as part 1 is in `personal` (the user, 2026-12-30, DEC-041). Not a stable release
 - Package identifier: `agent-evaluation-place-927`

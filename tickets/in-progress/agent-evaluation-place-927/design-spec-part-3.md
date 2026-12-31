@@ -5,7 +5,7 @@ conversations below its menu item. The tools (part 1) are in [design-spec.md](de
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-087 (words of one refusal added, DEC-065; before that SR-086: SR-085 with the five findings of ARCH-REV-007 corrected: AR-019 to AR-023)
+- Current solution revision ID: SR-088 (what to do at the merge with autobyteus-1050 added; before that SR-087: words of one refusal added, DEC-065; before that SR-086: SR-085 with the five findings of ARCH-REV-007 corrected: AR-019 to AR-023)
 - Approved requirements baseline: part 3 of [requirements-doc.md](requirements-doc.md) at SR-084, approved by the user on 2026-12-31 (DEC-064)
 - Behavior-defining supplement, approved with it: the Product Team's `ui-ux-spec.md` and 59 pictures, `autobyteus-web-design`, `personal` at `623d5625`, `tickets/done/evaluations-927/`. Called "the UI spec" below. Pixels, words and motion are there and are not repeated here
 - Design status: `Ready for Review`, round 2
@@ -359,6 +359,19 @@ The start tool's description says: "At most 6 instances can run on a node, for a
 | `docs/modules/evaluation_instances.md` | the row of the code |
 
 Proof: a unit test with instances of two roots, and the two real conversations of IMP-43 again: both tests give a result. If the second still gives up although it read this text, come back to the Solution Designer; don't tune the words further.
+
+## Meeting autobyteus-1050 At The Merge
+
+autobyteus-1050 (evaluation instances run in a light sandbox) is in `origin/personal` since `e787c92280`; this ticket merges second. Tried with `git merge-tree` on 2026-12-31: two files conflict.
+
+| File | Result |
+| --- | --- |
+| `autobyteus-server-ts/src/agent-tools/evaluation-instances/evaluation-instance-tool-contract.ts` | both sides: 1050's sentences on `workFolder` and the sandbox, then ours on the 6 for all conversations together (DEC-065) and on stopping. "So several can run at once" stays; the limit still holds |
+| `autobyteus-web/components/workspace/agent/AgentEventMonitor.vue` | both sides: 3 lines of `d50eca9062` and our sentence for a missing builder |
+
+- **Release notes:** two lines are out of date: "not a locked box … with your rights" and "not tried on Windows". 1050's `release-notes.md` and `handoff-summary.md` have the right words.
+- **Where the two meet, to be checked after the merge:** one real evaluation from the page, on macOS, in a sandboxed instance; and two at once with a full node (IMP-43). The page itself does not touch the sandbox.
+- **The builder's skill does not know the sandbox yet** (1050's FU-001). It puts a run's folder outside the home folder. On macOS that folder can still be reached. On Linux and in the Windows app the instance does not see the caller's `/tmp`, so a test that needs files there would fail. The skill has to be changed right after the release that has the sandbox. That is the Agent Package Creator's work, not this ticket's; the user is told before the beta.
 
 ## Options Not Taken
 

@@ -652,3 +652,8 @@
 - Trigger: the implementation engineer, IMP-43, `Design Impact`: with two real conversations one held all 6 instances, the other wrote "Could not run" and delivered an untested agent. Real and reachable: the user wants several at once (DEC-005, UC-007).
 - Cause: the refusal said "Stop one first", also to a conversation with none. Decided (DEC-065): better words in the refusal and in the tool's description. No limit per conversation, no change of the skill, no queue.
 - Intended behavior, approval and classification unchanged. No structure, interface or dependency changes, so no new architecture review; the source review covers it.
+
+### SR-088: the sandbox of autobyteus-1050 is merged first
+
+- Trigger: `/project_task_manager`, 2026-12-31. `origin/personal` has the sandbox (`e787c92280`), this ticket merges second. Evidence only; requirements, design and approval unchanged.
+- Added to the design: the two conflicts and how they are resolved, the two lines of the release notes, what to check where both meet, and that the builder's skill needs an update for the sandbox (1050's FU-001).
