@@ -14,15 +14,15 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-003
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: implementation engineer, IR-001 ready for source review
-- Prior Review Round Reviewed: none
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1): `git diff 5358fac3aa a8c6d1ba56` changes only `useUserActionCard.ts` (`pick`, `clear`, `restore`) and `card.spec.ts`, the place of both findings. No shared interface, data shape or spine changed. All other results are carried from CRR-001.
+- Trigger: implementation engineer, IR-002 ready for the delta review of CR-001 and CR-002
+- Prior Review Round Reviewed: 1 (CRR-001, Fail)
+- Latest Authoritative Round: 2
 - Failure-origin and delivery fields: N/A
 
 ## Routing Classification Review
@@ -35,7 +35,8 @@
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: commit `36a4cf866b` against `ac5d771386`: contract and its built `dist/`, tool text and execution, exposure flag and native guard, MCP note, journal, request store; form timing, drafts, sending, feed place and focus, form, sent answers, card, Activity, phone details, addresses, messages, docs, glossary, catalog.
+- Round 2: the local fix `a8c6d1ba56` and evidence IMP-10–12.
+- Round 1, changed implementation and behavior reviewed: commit `36a4cf866b` against `ac5d771386`: contract and its built `dist/`, tool text and execution, exposure flag and native guard, MCP note, journal, request store; form timing, drafts, sending, feed place and focus, form, sent answers, card, Activity, phone details, addresses, messages, docs, glossary, catalog.
 - Files / areas reviewed: all 40 changed source files, all changed tests, the changed documents, evidence IMP-01–09 and six of its pictures.
 - Explicit exclusions: live providers, paired phone and E2E files (API/E2E owns them); release.
 
@@ -44,7 +45,7 @@
 - Approved requirements basis understood: REQ-001–014, AC-001–014.
 - Design spec's use cases and production paths verified against the implementation: yes, DS-001–006.
 - Design review report and round confirmed: ARCH-REV-003, Pass; AR-001–006 resolved.
-- Behavior-basis status: `Confirmed`. The code departs from it in one place (CR-001).
+- Behavior-basis status: `Confirmed`
 - Changed or newly discovered behavior, if any: none
 - Remaining material ambiguity, if any: none
 
@@ -58,7 +59,7 @@
 | UC-007, UC-008 | Confirmed | `review` with links, files or both; `AddressText` and `useAddressReach` name the node instead of a dead link | |
 | UC-009 | Confirmed | `description` on `review` and `other`, 300 characters | |
 | UC-010 | Confirmed | `requestUserActionEnabled` = selected by agent or Team, in a user chat, not an application; MCP adapter, note, AGY eager list and native resolver read this one flag; an application's own tool of the name keeps its route | |
-| UC-011 | Confirmed, implemented incompletely | The recommendation is derived, never copied; Send sends it, a chat message leaves untouched ones out. A click on the recommended choice counts as untouched: CR-001 | |
+| UC-011 | Confirmed | The recommendation is derived, never copied; Send sends it, a chat message leaves untouched ones out. A click on the recommended choice makes it his answer; "Use recommended" gives the field the focus on the computer | |
 
 ## Supported Product Scenario And Reachability Gate
 
@@ -72,8 +73,8 @@
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Reality Check | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-1 | A click on the recommended choice, already picked, records nothing | S-1 | A person who clicks his choice, as in any form, and then writes to the agent instead of pressing Send. No coincidence needed. | The agent gets `(no answer)` for a question he answered, or no answers block at all; his pick is not under "You". Nothing on screen shows him that it was lost. | Probe on the mounted form: `draft.answers` `{}`, parts to send `[]` | `Promote` | This ticket | CR-001: record it, as the reference does |
-| C-2 | After "Use recommended" on the computer nothing has the focus | S-2 | A person who works with the keyboard, or clicks it and wants to go on or edit | The button leaves the page with the focus: Enter no longer goes on, typing does nothing until he enters the field again | Probe: `document.activeElement` is `BODY` | `Promote` | This ticket | CR-002: focus the field, not on the phone |
+| C-1 | A click on the recommended choice, already picked, records nothing | S-1 | A person who clicks his choice, as in any form, and then writes to the agent instead of pressing Send. No coincidence needed. | The agent gets `(no answer)` for a question he answered, or no answers block at all; his pick is not under "You". Nothing on screen shows him that it was lost. | Probe on the mounted form: `draft.answers` `{}`, parts to send `[]` | `Promote` | This ticket | CR-001, resolved in IR-002 |
+| C-2 | After "Use recommended" on the computer nothing has the focus | S-2 | A person who works with the keyboard, or clicks it and wants to go on or edit | The button leaves the page with the focus: Enter no longer goes on, typing does nothing until he enters the field again | Probe: `document.activeElement` is `BODY` | `Promote` | This ticket | CR-002, resolved in IR-002 |
 | C-3 | "Show" is now disabled while something is on its way or an Org reconnects | UC-006 | He would open the computer within those moments | A pause of moments; nothing is lost | `RequestCard.vue`, `:disabled="card.busy"` | `Reject` | | No consequence worth a change. The reference does not disable it. |
 | C-4 | The feed may not follow when a card becomes the form 500 ms later | S-3 | Normal | It follows: `formRequestId` is a prop of the feed, so its update runs `scheduleAutoScrollCheck` while he is at the end | `AgentConversationFeed.vue`, `onUpdated` | `Reject` | | Works |
 | C-5 | The half second without taps is over when he comes back from another page | S-3 | He is not on the chat when the form opens | He sees the form newly, but cannot tap it by mistake in the middle of another tap | Design spec, DS-006 | `Reject` | | Accepted by the design |
@@ -82,9 +83,9 @@
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness of each use case's changed path | 1 | Fail | CR-001, CR-002; every other path traced above | See findings |
-| Matches approved behavior-defining supplemental artifacts | 1 | Fail | Tool text: scripted comparison of the description, all arguments, the note (222 characters), results and new refusals with `tool-text.md`: identical. UI spec: "Did not touch" is not followed for one click (CR-001). | See findings |
-| Data contract followed | 2 | Pass | Contracts A–D: one parser for tool, storage and web; `replaced` only in the result text; one marker for a left-out answer; the draft holds no recommendation. The missed write of CR-001 is scored in category 1. | |
+| Runtime correctness of each use case's changed path | 1 | Pass | Every path traced above; CR-001 and CR-002 rechecked in `useUserActionCard.ts` | |
+| Matches approved behavior-defining supplemental artifacts | 1 | Pass | Tool text: scripted comparison of the description, all arguments, the note (222 characters), results and new refusals with `tool-text.md`: identical. UI spec: "Did not touch" and TR-018 are followed since IR-002. | |
+| Data contract followed | 2 | Pass | Contracts A–D: one parser for tool, storage and web; `replaced` only in the result text; one marker for a left-out answer; the draft holds no recommendation. | |
 | Approved persisted-data transition decision followed | 2 | Pass | "Directly Usable — No Migration": no reader for `review_files`; storage skips and warns | |
 | Reusable owned structures | 2 | Pass | `requestFromArguments`, `AskedRequest`, `RecommendedMark`, `AddressText` each once | |
 | Shared-structure tightness | 2 | Pass | `RequestDraft` has no "touched" list; `sending` is one value | |
@@ -105,7 +106,7 @@
 | Flat-vs-over-split layout | 7 | Pass | Three small shared parts, each used in at least two places | |
 | Naming | 8 | Pass | Glossary updated; "open" (request) and "form" (shown) are kept apart | |
 | Patch-on-patch control | 9 | Pass | The old closed line is replaced, not wrapped | |
-| Test scenarios clear and requirement-aligned | 11 | Pass | DS-006 rows, peer, Org reconnect with both outcomes, refusals. The case of CR-001 is part of that finding. | |
+| Test scenarios clear and requirement-aligned | 11 | Pass | DS-006 rows, peer, Org reconnect with both outcomes, refusals. New: a click on the picked recommendation, with the untouched case as its control; focus and cursor after "Use recommended". Both failed before the fix (IMP-10). | |
 | Fixtures and structure | 11 | Pass | | |
 | No stale or compatibility-only tests | 11 | Pass | `review_files` only in refusal tests, and in the E2E files the handoff names | |
 | Changed tests outside the picked groups | 11 | Pass | None | |
@@ -124,7 +125,7 @@ Non-empty lines. All other changed source files are under 270 lines with a small
 | `components/agentInput/AgentUserInputTextArea.vue` | 414 | 425 | Pass | Pass | Pass | Pass | None | None |
 | `stores/activeContextStore.ts` | 362 | 371 | Pass | Pass | Pass | Pass | None | None |
 | `composables/mobile/useMobileNavigation.ts` | 254 | 260 | Pass | Pass | Pass | Pass | None | None |
-| `composables/userActionRequests/useUserActionCard.ts` | 210 | 230 | Pass | Pass | Pass | Pass | None | None |
+| `composables/userActionRequests/useUserActionCard.ts` | 210 | 242 | Pass | Pass | Pass | Pass | None | None |
 | `stores/userActionFormStore.ts` (new) | 0 | 81 | Pass | Pass | Pass | Pass | None | None |
 
 ## Legacy / Backward-Compatibility Verdict
@@ -153,7 +154,7 @@ None. The upstream decisions of ARCH-REV-003 are confirmed.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-001, CR-002 |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | |
@@ -165,27 +166,11 @@ None. The upstream decisions of ARCH-REV-003 are confirmed.
 | 10 | `Cleanup Completeness` | 10 | |
 | 11 | `Tests And API/E2E Readiness` | 10 | |
 
-Overall 9.7. Category 1 is under the bar of 9.2.
+Overall 10. Category 1 was rescored in this round; the others are carried from CRR-001.
 
 ## Findings
 
-### CR-001 — A click on the recommended choice is lost when he then writes a message
-
-- Severity: `High` (approved behavior broken on a supported path), category 1
-- Protects: UC-011, REQ-014, AC-014, Data Contract D; UI spec, "Did not touch" and TR-019. Candidate C-1, scenario S-1.
-- Problem: the recommended choice opens as picked. In a required question with one pick, `clickChoice` calls `pick` with `keep`, and `autobyteus-web/composables/userActionRequests/useUserActionCard.ts:79` returns because the choice is picked already: `if (keep && before.includes(choice)) return`. The draft gets no entry, so the question counts as untouched. When he then writes in the message box, the agent gets `(no answer)` for it, or no answers block when it was the only one, and "You" does not show his pick.
-- Evidence: a temporary test on the mounted form (removed again): one click on recommended "A" gives `draft.answers` = `{}` and `partsToSend(…, 'own')` = `[]`. Before this ticket a picked choice always had an entry, so the plain return was right then. The Product reference changed this line with the recommendations (`d348c35e`, `composables/useUserRequestCard.ts`): `if (keep && before.includes(choice)) { draft.value.answers[index] = before; return }`.
-- Required action: record the picked choice as his answer in that case, as the reference does. Add the case to `card.spec.ts`: click the recommended choice, and `'own'` sends it.
-- Classification and owner: `Local Fix`, `/implementation_engineer`
-
-### CR-002 — "Use recommended" leaves nothing focused on the computer
-
-- Severity: `Low`, category 1. No approved sentence states the focus for the computer, and nothing he entered is lost.
-- Protects: UC-011; UI spec TR-018 (only the phone's keyboard stays closed) and Accessibility (Tab reaches the button). Candidate C-2, scenario S-2.
-- Problem: `restore` (`useUserActionCard.ts:122`) removes the entry, the button that had the focus leaves the page, and the focus falls to the page. Enter no longer goes on to the next question, and typing does nothing.
-- Evidence: a temporary test (removed again): after the button's click `document.activeElement` is `BODY`. The reference focuses the field, with the cursor at the end, except on the phone.
-- Required action: after `restore`, focus the field on the computer, with the cursor at its end; not on the phone. One assertion in the existing test of the field.
-- Classification and owner: `Local Fix`, `/implementation_engineer`
+None open. CR-001 and CR-002 are resolved; see CRR-002 in `code-review-revision-record.md`.
 
 ## Follow-ups
 
@@ -193,11 +178,11 @@ Overall 9.7. Category 1 is under the bar of 9.2.
 
 ## Classification
 
-`Local Fix`: two bounded corrections in one composable. No design or requirement change.
+N/A, the review passes.
 
 ## Recommended Recipient
 
-- `/implementation_engineer`. The fix comes back here, then goes to API/E2E.
+- `/api_e2e_engineer`; `/implementation_engineer` is informed.
 
 ## Residual Risks
 
@@ -205,11 +190,11 @@ Overall 9.7. Category 1 is under the bar of 9.2.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.7/10; category 1: 7 (CR-001, CR-002)
+- Score: overall 10/10; no category below 10
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer`
-- Notes: the points the implementation engineer asked about are right as built: flag and native guard with the application's own tool, tool text, first arrival and immediate swap, draft recovery, in-flight sends, peer history, Org read-only and reconnect.
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: passes with no open finding. Reviewed in detail in round 1: flag and native guard with the application's own tool, tool text, first arrival and immediate swap, draft recovery, in-flight sends, peer history, Org read-only and reconnect.

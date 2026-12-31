@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review / IR-001 | N/A | Fail, Local Fix | CR-001, CR-002 |
+| CRR-002 | `code-review-report.md` | Implementation Review / IR-002 | Fail, Local Fix | Pass | CR-001, CR-002 (both resolved) |
 
 ## Revision Entries
 
@@ -31,4 +32,32 @@ None
 - New or remaining finding IDs: CR-001, CR-002
 - Material score or classification changes: initial 9.7/10; category 1 at 7. Large / High confirmed.
 - Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: live and phone behavior, owned by API/E2E
+
+### CRR-002 — The click counts, and the field gets the focus
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md`, CR-001 and CR-002
+- Relevant solution revision IDs: SR-031, SR-033
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-001)
+- Current authoritative result: Pass
+- What changed in the review result and why: both findings are resolved in `a8c6d1ba56`. Only one composable and its spec changed.
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open, High | Resolved | IR-002, `a8c6d1ba56` | `pick` records the picked choice when it keeps it. The new case in `card.spec.ts` failed before the fix; its control shows that an untouched recommendation is still left out. IMP-10, 11. |
+| CR-002 | Open, Low | Resolved | IR-002, `a8c6d1ba56` | `restore` waits for the text, then focuses the field with the cursor at its end, and returns early on the phone. Asserted in `card.spec.ts`; seen in Chrome on both layouts, IMP-11. |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: category 1 from 7 to 10; overall 10/10. Large / High unchanged.
+- Recommended recipient: `/api_e2e_engineer`; `/implementation_engineer` informed
 - Remaining risks or uncertainty: live and phone behavior, owned by API/E2E
