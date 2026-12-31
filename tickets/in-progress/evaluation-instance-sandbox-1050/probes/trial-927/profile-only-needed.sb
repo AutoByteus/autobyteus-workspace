@@ -1,0 +1,15 @@
+(version 1)
+(allow default)
+(deny process-info* (target others))
+(allow process-info* (target same-sandbox))
+(deny mach-lookup (global-name "com.apple.sysmond"))
+(deny sysctl-read (sysctl-name-prefix "kern.proc."))
+(deny signal (target others))
+(allow signal (target same-sandbox))
+; the home folder and the temporary folder are closed
+(deny file-read-data file-write* (subpath "/Users") (subpath "/private/tmp") (subpath "/Volumes"))
+; opened again: sign-ins and the programs of the runtimes
+(allow file-read-data (subpath "HOME/.local") (subpath "HOME/.nvm") (literal "/Users") (literal "HOME"))
+(allow file-read-data file-write* (subpath "HOME/.claude") (regex #"^HOME/\.claude\.json") (subpath "HOME/.codex") (subpath "HOME/.grok") (subpath "HOME/.gemini") (subpath "HOME/Library/Keychains") (subpath "/private/tmp/claude-UID"))
+(allow file-read-data (literal "/private/tmp") (literal "DIR"))
+(allow file-read-data file-write* (subpath "DIR/inst"))

@@ -1,0 +1,57 @@
+# Solution Revision Record: autobyteus-1050
+
+## Revision Index
+
+| Revision | Phase | Trigger | Finding IDs | Prior status | Current status | Affected IDs | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SR-001 | Requirements | Initial baseline from the Task and the probes | N/A | N/A | Approved | UC-001..009, REQ-001..010, AC-001..010, DEC-001..007 | Requirements approved within the direction |
+| SR-002 | Design | Requirements approved | N/A | N/A | Ready | same | Design complete, `Medium` / `High` |
+| SR-003 | Evidence | The user's message of 2026-12-31 about testing | N/A | Ready | Ready | AC-002, AC-003, AC-010, DEC-007 | Test places changed; behavior and design unchanged |
+| SR-004 | Design | ARCH-REV-001, round 1: Fail, Design Impact | AR-001..004; own finding P-15 | Ready | Ready | REQ-002, 004, 009; AC-004, 006 | All four accepted and corrected; one more gap closed |
+| SR-005 | Design | ARCH-REV-002, round 2: Fail, Design Impact | AR-004, AR-005; own finding in P-16 | Ready | Ready | REQ-004; AC-006 | Both corrected; one more gap closed |
+
+## Revision Entries
+
+### SR-001: requirements baseline
+
+- Classification: Initial Baseline. Trigger: Task autobyteus-1050 (read again 2026-12-31) and findings P-1 to P-13.
+- Intended behavior changed: `Yes` (new behavior, see UC statuses).
+- Approval: Solution Designer within the direction, the user informed on 2026-12-31 (message "The requirements are settled"). No `Needs user` decision. One question left for the user, not blocking: FU-002.
+- Supplements: `probes/` (evidence).
+
+### SR-002: design
+
+- Classification: Refinement. `design-spec.md` created; investigation notes completed (P-6, P-8 checked for the design); requirements unchanged.
+- Contract: two fields in the start's answer.
+- Size and risk: `Medium` / `High`.
+- Approval impact: none. Remaining gaps: R-1, R-2, proven during implementation and validation.
+- Handoff: `solution-handoff.md`.
+
+### SR-003: where each system is tested
+
+- Classification: Refinement (evidence only). Trigger: the user, 2026-12-31: test on the different systems where possible, a virtual machine also works.
+- Changed: verification of AC-002, AC-003, AC-010; DEC-007. Linux moves from a runner to an Ubuntu virtual machine on the Mac with the real app and real agents. His Windows PC only if he releases it.
+- Intended behavior changed: `No`. Approval, design, size and risk unchanged.
+
+### SR-004: corrections after the architecture review
+
+- Classification: Design Impact. Trigger: `design-review-report.md`, ARCH-REV-001 (round 1, SR-003).
+- Reality check: AR-001 is about structure. AR-002 (settings kept in one folder and linked), AR-003 (a runtime's program named by its setting) and AR-004 (the agent-package-creator is tested, as on 2026-12-30) each have a user with a reason and no coincidence. All accepted.
+- AR-001: the four files lie directly in `src/evaluation-instances/`; Dependency Rules completed.
+- AR-002: the folders rule follows names and keeps the links; settings that are links are opened again, two levels at most.
+- AR-003: files and programs named by a setting are opened again. Changed against the reviewer's general form: never a file in AutoByteus data, because on this Mac a setting names the app's own database.
+- AR-004: inside `/private/tmp` the own temporary folder is made in the node's own one; the patterns that close other instances no longer depend on a place.
+- Own finding while testing the corrections (P-15): on the Mac a program in the same process group was visible and could be ended. The profile denies the group as well.
+- Verification of AC-004 and AC-006 is more exact; intended behavior changed: `No`. Approval, size and risk unchanged.
+- Evidence: P-14, P-15, and two whole instances with real agents on the final profile (`probes/macos/results/final-profile/`).
+
+### SR-005: an instance inside an instance on the Mac
+
+- Classification: Design Impact. Trigger: `design-review-report.md`, ARCH-REV-002 (round 2, SR-004). AR-001 to AR-003 are resolved.
+- AR-004 accepted: my trial for SR-004 ran a shell in the inner instance, not a server. "Closed" now includes the folders the two name patterns match, for what is opened again and for the folders above, the instance's own two included. The reviewer's patch is in `probes/sandbox-folders.mjs`.
+- AR-005 accepted: R-1 names point 5; "Opened again" says folder or file.
+- Own finding: the first instance could not end a stuck inner one, because it is in another sandbox. The profile allows signals to children.
+- Verification of AC-006 is more exact; intended behavior changed: `No`. Approval, size and risk unchanged.
+- Evidence: P-16; all trials repeated on the final rule and profile. The two-agent run of SR-004 was not repeated: the change since then only adds permissions.
+
+**Review result for SR-005:** Pass, ARCH-REV-003 (round 3, 2026-12-31), `design-review-report.md`. One Low finding, AR-006 (a missing row in the Dependency Rules), is handled in implementation. No new solution round.
