@@ -85,6 +85,7 @@ describe("the environment of an evaluation instance", () => {
     const answer = access({ environment: { ANTIGRAVITY_CLI_COMMAND: "/opt/agy", HOME: "/home/u" } }).environment(input);
     expect(answer.env.ANTIGRAVITY_CLI_COMMAND).toBe("/opt/agy");
     expect(answer.antigravityScript).toBeNull();
+    expect(answer.antigravityCommand).toBeNull();
   });
 
   it("gives an added Antigravity account to Antigravity's program alone, through a program file", () => {
@@ -101,6 +102,8 @@ describe("the environment of an evaluation instance", () => {
     const answer = access({ environment: base, accounts: { antigravity_cli } }).environment(input);
 
     expect(answer.env.ANTIGRAVITY_CLI_COMMAND).toBe("/instance/agy");
+    // The sandbox has to open it: in the environment that name means the instance's own script.
+    expect(answer.antigravityCommand).toBe(stand);
     expect(answer.env.HOME).toBe("/home/u");
     expect(answer.env.GEMINI_API_KEY).toBe("shell-key");
     const program = path.join(temporary, "program");

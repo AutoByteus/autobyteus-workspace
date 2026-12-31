@@ -13,6 +13,7 @@ import {
   endLeftInstanceProcess, EvaluationInstanceProcess, freeLocalPort, localAddress, type InstanceProgram,
 } from "./evaluation-instance-process.js";
 import type { EvaluationInstanceRunRecords } from "./evaluation-instance-run-records.js";
+import type { EvaluationInstanceSandbox } from "./evaluation-instance-sandbox.js";
 
 /**
  * The evaluation instances of this node (autobyteus-927): whether one may start, who may stop it and when a forgotten
@@ -31,6 +32,8 @@ export type EvaluationInstancesDependencies = Readonly<{
   runRecords: Pick<EvaluationInstanceRunRecords, "newestChange">;
   /** What runs this node, and so also an instance. */
   program: InstanceProgram;
+  /** What the instance runs in (autobyteus-1050). */
+  sandbox: Pick<EvaluationInstanceSandbox, "prepare">;
   launch?: (input: Parameters<typeof EvaluationInstanceProcess.start>[0]) => InstanceProcessHandle;
   connect?: (address: string, credential: string) => InstanceApi;
   endLeft?: typeof endLeftInstanceProcess;
@@ -191,15 +194,19 @@ export class EvaluationInstances {
     keysRead.catch(() => undefined);
 
     const port = await freeLocalPort();
-    const { env, antigravityScript } = dependencies.modelAccess.environment({
+    const { env, antigravityScript, antigravityCommand } = dependencies.modelAccess.environment({
       address: localAddress(port), credential, electron: dependencies.program.electron,
       antigravityProgramFile: folder.antigravityProgram,
     });
     if (antigravityScript) folder.writeAntigravityProgram(antigravityScript);
+    const sandbox = await dependencies.sandbox.prepare({
+      folder, packages, env, programFiles: antigravityCommand ? [antigravityCommand] : [],
+    });
     this.assertStarting(instance);
     const launch = dependencies.launch ?? ((input) => EvaluationInstanceProcess.start(input));
     const server = launch({
-      program: dependencies.program, port, dataFolder: folder.dataFolder, logFile: folder.logFile, env, stopMs: limits.stopMs,
+      program: dependencies.program, port, dataFolder: folder.dataFolder, logFile: folder.logFile, stopMs: limits.stopMs,
+      ...("launcher" in sandbox ? { launcher: sandbox.launcher, env: { ...env, ...sandbox.env } } : { launcher: null, env }),
     });
     instance.process = server;
     if (server.pid !== undefined) folder.writeRecord({ pid: server.pid });
@@ -222,6 +229,8 @@ export class EvaluationInstances {
       credentialFile: folder.credentialFile,
       nodeJsProgram: folder.nodeJsProgram,
       memoryFolder: folder.memoryFolder,
+      workFolder: folder.workFolder,
+      ...("withoutSandbox" in sandbox ? { withoutSandbox: sandbox.withoutSandbox } : {}),
       ...loaded,
     };
   }

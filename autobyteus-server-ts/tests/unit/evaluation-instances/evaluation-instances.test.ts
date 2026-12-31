@@ -40,6 +40,9 @@ let rootAnswers: (runId: string) => ReturnType<EvaluationInstancesDependencies["
 let ended: () => Promise<boolean>;
 let changedAt: number;
 let endedLeft: Array<{ pid: number; folder: string }>;
+let launched: Array<Parameters<NonNullable<EvaluationInstancesDependencies["launch"]>>[0]>;
+let prepared: Array<Parameters<EvaluationInstancesDependencies["sandbox"]["prepare"]>[0]>;
+let sandbox: (folder: EvaluationInstanceFolder) => ReturnType<EvaluationInstancesDependencies["sandbox"]["prepare"]>;
 
 const root = createAgentRootExecutionIdentity(RUN);
 const secret = (value: string) => SecretValue.fromString(value);
@@ -54,12 +57,15 @@ const build = (overrides: Partial<EvaluationInstancesDependencies> = {}) => new 
     environment: ({ address, credential }) => ({
       env: { AUTOBYTEUS_SERVER_HOST: address, AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL: credential },
       antigravityScript: null,
+      antigravityCommand: null,
     }),
   },
+  sandbox: { prepare: async (input) => { prepared.push(input); return await sandbox(input.folder); } },
   runRecords: { newestChange: async () => changedAt },
   program: { execPath: process.execPath, serverFile: "/unused/dist/app.js", electron: false },
   launch: (input) => {
     calls.push("launch");
+    launched.push(input);
     const server = fakeServer(`http://127.0.0.1:${input.port}`, healthy);
     servers.push(server);
     return server;
@@ -79,7 +85,8 @@ beforeEach(() => {
   temporary = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "evaluation-instances-test-")));
   packageFolder = path.join(temporary, "package");
   fs.mkdirSync(path.join(packageFolder, "agents"), { recursive: true });
-  calls = []; servers = []; endedLeft = [];
+  calls = []; servers = []; endedLeft = []; launched = []; prepared = [];
+  sandbox = async (folder) => ({ launcher: folder.launcher, env: { TMPDIR: folder.temporaryFolder } });
   healthy = async () => undefined;
   keys = { keys: [], providers: [], notCopied: [] };
   rootAnswers = async () => root;
@@ -99,6 +106,10 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  // An instance's temporary folder can lie outside `temporary`.
+  for (const nodeId of [NODE_ID, "srv_other"]) {
+    for (const folder of EvaluationInstanceFolder.leftBy(nodeId, temporary)) folder.remove();
+  }
   fs.rmSync(temporary, { recursive: true, force: true });
 });
 
@@ -122,6 +133,60 @@ describe("starting an evaluation instance", () => {
     expect(JSON.stringify(started)).not.toContain(fs.readFileSync(folder!.credentialFile, "utf8"));
     expect(folder!.readRecord()).toEqual({ pid: PID });
     await instances.close();
+  });
+
+  it("starts the server in the sandbox, answers the work folder and says nothing about the sandbox", async () => {
+    const instances = build();
+    const started = await instances.start(RUN, [packageFolder]);
+
+    const [folder] = folders();
+    expect(launched).toHaveLength(1);
+    expect(launched[0]!.launcher).toBe(folder!.launcher);
+    expect(launched[0]!.env).toMatchObject({ AUTOBYTEUS_SERVER_HOST: expect.any(String), TMPDIR: folder!.temporaryFolder });
+    expect(prepared).toEqual([expect.objectContaining({
+      packages: [packageFolder], programFiles: [], env: expect.not.objectContaining({ TMPDIR: folder!.temporaryFolder }),
+    })]);
+    expect(prepared[0]!.folder.root).toBe(folder!.root);
+    expect(started.workFolder).toBe(folder!.workFolder);
+    expect(fs.statSync(folder!.workFolder).mode & 0o777).toBe(0o700);
+    expect(fs.statSync(folder!.temporaryFolder).isDirectory()).toBe(true);
+    expect(started).not.toHaveProperty("withoutSandbox");
+    await instances.close();
+  });
+
+  it("starts without a sandbox when none can be made, and says why", async () => {
+    sandbox = async () => ({ withoutSandbox: "bwrap: not found" });
+    const instances = build();
+    const started = await instances.start(RUN, [packageFolder]);
+
+    expect(started.withoutSandbox).toBe("bwrap: not found");
+    expect(started.workFolder).toBe(folders()[0]!.workFolder);
+    expect(launched[0]!.launcher).toBeNull();
+    expect(launched[0]!.env).not.toHaveProperty("TMPDIR");
+    await instances.close();
+  });
+
+  it("gives the sandbox the program an added Antigravity account runs", async () => {
+    const instances = build({
+      modelAccess: {
+        keys: async () => keys,
+        environment: () => ({ env: {}, antigravityScript: "#!/bin/sh\n", antigravityCommand: "/opt/agy" }),
+      },
+    });
+    await instances.start(RUN, [packageFolder]);
+    expect(prepared[0]!.programFiles).toEqual(["/opt/agy"]);
+    await instances.close();
+  });
+
+  it("starts no server when the app closes while the sandbox is prepared", async () => {
+    let instances!: EvaluationInstances;
+    let closing: Promise<void> | undefined;
+    sandbox = async () => { closing = instances.close(); return { withoutSandbox: "removed meanwhile" }; };
+    instances = build();
+    await expect(instances.start(RUN, [packageFolder])).rejects.toEqual(code("EVALUATION_INSTANCE_START_FAILED"));
+    await closing;
+    expect(servers).toEqual([]);
+    expect(folders()).toEqual([]);
   });
 
   it("gives a program file that runs a script with this node's program", async () => {
@@ -208,7 +273,7 @@ describe("starting an evaluation instance", () => {
       limits: { startMs: 100 },
       modelAccess: {
         keys: () => slowKeys,
-        environment: () => ({ env: {}, antigravityScript: null }),
+        environment: () => ({ env: {}, antigravityScript: null, antigravityCommand: null }),
       },
     });
     await expect(instances.start(RUN, [packageFolder])).rejects.toEqual(code("EVALUATION_INSTANCE_START_FAILED"));
@@ -228,7 +293,7 @@ describe("starting an evaluation instance", () => {
         keys: async () => keys,
         environment: () => {
           closing = instances.close();
-          return { env: {}, antigravityScript: null };
+          return { env: {}, antigravityScript: null, antigravityCommand: null };
         },
       },
     });
@@ -288,10 +353,12 @@ describe("removing an instance", () => {
     await expect(instances.stop(RUN, "ei_0000000000")).rejects.toEqual(code("EVALUATION_INSTANCE_NOT_FOUND"));
     expect(folders()).toHaveLength(1);
     expect(servers[0]!.stopped).toBe(false);
+    const { root: folderRoot, temporaryFolder } = folders()[0]!;
 
     await instances.stop(RUN, instanceId);
     expect(servers[0]!.stopped).toBe(true);
     expect(folders()).toEqual([]);
+    expect([fs.existsSync(folderRoot), fs.existsSync(temporaryFolder)]).toEqual([false, false]);
     await expect(instances.stop(RUN, instanceId)).rejects.toEqual(code("EVALUATION_INSTANCE_NOT_FOUND"));
   });
 
@@ -369,6 +436,7 @@ describe("removing an instance", () => {
     const left = EvaluationInstanceFolder.create(NODE_ID, "ei_1111111111", temporary);
     left.writeRecord({ pid: 123 });
     const neverStarted = EvaluationInstanceFolder.create(NODE_ID, "ei_2222222222", temporary);
+    const leftTemporary = [left.temporaryFolder, neverStarted.temporaryFolder];
     const foreign = EvaluationInstanceFolder.create("srv_other", "ei_3333333333", temporary);
 
     const instances = build();
@@ -377,6 +445,7 @@ describe("removing an instance", () => {
     expect(endedLeft).toEqual([{ pid: 123, folder: left.root }]);
     expect(fs.existsSync(left.root)).toBe(false);
     expect(fs.existsSync(neverStarted.root)).toBe(false);
+    expect(leftTemporary.map((each) => fs.existsSync(each))).toEqual([false, false]);
     expect(fs.existsSync(foreign.root)).toBe(true);
     await instances.close();
   });

@@ -55,6 +55,14 @@ describe("the evaluation instance tools", () => {
     });
   });
 
+  it("say what the start gives a tested agent: a work folder, a sandbox, and what to do without one", () => {
+    const { description } = new EvaluationInstanceToolsMcpAdapterProvider().getAdapters()[0]!.definition;
+    expect(description).toContain("put a full copy (a clone, not a git worktree of yours) into a folder of its own there");
+    expect(description).toContain("The instance runs in a sandbox");
+    expect(description).toContain("When this computer can't make the sandbox, withoutSandbox says why");
+    expect(description).toContain("run one evaluation at a time");
+  });
+
   it("start for the calling run and answer where the instance is", async () => {
     bind();
     const answer = await mcp("start_evaluation_instance", { agentPackages: ["/packages/new "] });

@@ -1,0 +1,266 @@
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { EvaluationInstanceFolder } from "../../../src/evaluation-instances/evaluation-instance-folder.js";
+import {
+  EvaluationInstanceSandbox, type PreparedSandbox,
+} from "../../../src/evaluation-instances/evaluation-instance-sandbox.js";
+
+/**
+ * An evaluation instance's sandbox on an invented home: what is written for each system, every way to start without a
+ * sandbox and, where this computer can make one, what a program sees and reaches inside it.
+ */
+
+let root: string;
+let temporary: string;
+let home: string;
+let made: EvaluationInstanceFolder[];
+
+const at = (...parts: string[]): string => path.join(home, ...parts);
+const file = (target: string, content = "", mode = 0o600): string => {
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, content, { mode });
+  return target;
+};
+const instanceFolder = (): EvaluationInstanceFolder => {
+  const folder = EvaluationInstanceFolder.create("srv_sandbox", `ei_${Math.random().toString(16).slice(2, 12)}`, temporary);
+  made.push(folder);
+  return folder;
+};
+const sandbox = (overrides: Partial<ConstructorParameters<typeof EvaluationInstanceSandbox>[0]> = {}) =>
+  new EvaluationInstanceSandbox({
+    home, dataFolder: at(".autobyteus", "server-data"), workspaces: async () => [path.join(root, "workspace")],
+    program: { execPath: process.execPath, serverFile: at("app", "server", "dist", "app.js"), electron: false },
+    ...overrides,
+  });
+const nothingMore = { packages: [], programFiles: [] };
+
+const invent = (): void => {
+  root = fs.realpathSync(fs.mkdtempSync("/var/tmp/evaluation-sandbox-test-"));
+  temporary = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "evaluation-sandbox-instances-")));
+  home = path.join(root, "home");
+  made = [];
+  file(at("projects", "shop", "f"), "PROJECT-SECRET");
+  file(path.join(root, "workspace", "f"), "WORKSPACE-SECRET");
+  file(at(".autobyteus", "db", "production.db"), "DATABASE-SECRET");
+};
+const clean = (): void => {
+  for (const folder of made) folder.remove();
+  for (const each of [root, temporary]) fs.rmSync(each, { recursive: true, force: true });
+};
+
+describe("preparing the sandbox of an evaluation instance", () => {
+  beforeEach(invent);
+  afterEach(clean);
+
+  /** The Linux form, with a `bwrap` of our own on `PATH`. */
+  const linux = (bwrap: string) => {
+    file(path.join(root, "fake", "bwrap"), `#!/bin/sh\n${bwrap}\n`, 0o700);
+    const folder = instanceFolder();
+    const env = { PATH: `${path.join(root, "fake")}:/usr/bin:/bin` };
+    return { folder, prepared: sandbox({ platform: "linux" }).prepare({ folder, env, ...nothingMore }) };
+  };
+
+  it("on Linux writes what bwrap is told into a file, and the launch file that reads it", async () => {
+    const { folder, prepared } = linux("exit 0");
+
+    expect(await prepared).toEqual({ launcher: folder.launcher, env: { TMPDIR: "/tmp" } });
+    const told = fs.readFileSync(folder.sandboxFile, "utf8").split("\0");
+    const text = told.join(" ");
+    expect(told.slice(0, 3)).toEqual(["--dev-bind", "/", "/"]);
+    expect(text).toContain(`--bind ${folder.temporaryFolder} ${fs.realpathSync("/tmp")}`);
+    for (const closed of [at("projects"), at(".autobyteus"), path.join(root, "workspace")]) {
+      expect(text).toContain(`--tmpfs ${closed}`);
+    }
+    expect(text.trim().endsWith(`--bind ${folder.root} ${folder.root} --unshare-pid --proc /proc --die-with-parent`)).toBe(true);
+    expect(fs.readFileSync(folder.launcher, "utf8")).toBe(`#!/bin/sh\nexec bwrap --args 4 -- "$@" 4< '${folder.sandboxFile}'\n`);
+    expect([fs.statSync(folder.sandboxFile).mode & 0o777, fs.statSync(folder.launcher).mode & 0o777]).toEqual([0o600, 0o700]);
+  });
+
+  it("answers why, in the system's last words, when the sandbox is refused", async () => {
+    const { prepared } = linux('echo "bwrap: first" >&2; echo "bwrap: Creating new namespace failed" >&2; exit 1');
+    expect(await prepared).toEqual({ withoutSandbox: "bwrap: Creating new namespace failed" });
+  });
+
+  it("gives up after 5 seconds, and does not block the node while it asks", async () => {
+    let ticks = 0;
+    const timer = setInterval(() => { ticks += 1; }, 100);
+    const { prepared } = linux("exec sleep 60");
+    const answer = await prepared;
+    clearInterval(timer);
+
+    expect(answer).toEqual({ withoutSandbox: "The sandbox did not answer within 5 seconds." });
+    expect(ticks).toBeGreaterThan(30);
+  }, 20_000);
+
+  it("answers why when what it has to close can't be read", async () => {
+    const workspaces = async (): Promise<readonly string[]> => { throw new Error("The workspace registry can't be read."); };
+    const prepared = await sandbox({ workspaces }).prepare({ folder: instanceFolder(), env: {}, ...nothingMore });
+    expect(prepared).toEqual({ withoutSandbox: "The workspace registry can't be read." });
+  });
+
+  it("has none for another system", async () => {
+    const prepared = await sandbox({ platform: "win32" }).prepare({ folder: instanceFolder(), env: {}, ...nothingMore });
+    expect(prepared).toEqual({ withoutSandbox: "There is no sandbox for this system." });
+  });
+
+  it.skipIf(process.platform !== "darwin")("on the Mac writes the profile, the commands and the login shells' list", async () => {
+    const folder = instanceFolder();
+    const prepared = await sandbox().prepare({ folder, env: { PATH: "/usr/bin:/bin" }, ...nothingMore });
+
+    expect(prepared).toEqual({ launcher: folder.launcher, env: {
+      PATH: `${folder.commandsFolder}:/usr/bin:/bin`, PATH_HELPER_ROOT: folder.pathsFolder,
+      TMPDIR: folder.temporaryFolder, CLAUDE_CODE_TMPDIR: folder.temporaryFolder, TMUX_TMPDIR: folder.temporaryFolder,
+      CODEX_APP_SERVER_SANDBOX: "danger-full-access",
+    } });
+    const profile = fs.readFileSync(folder.sandboxFile, "utf8");
+    const deny = profile.indexOf("(deny file-read* file-write*");
+    const allow = profile.indexOf("(allow file-read* file-write*");
+    expect(profile).toContain("(deny signal (target others) (target pgrp))");
+    expect(profile.slice(deny, allow)).toContain(`(subpath ${JSON.stringify(at("projects"))})`);
+    expect(profile.slice(deny, allow)).toContain("(regex #\"/autobyteus-evaluation-[^/]*-ei_[0-9a-f]+(/|$)\")");
+    expect(profile.slice(allow)).toContain(`(subpath ${JSON.stringify(folder.root)})`);
+    expect(profile.slice(allow)).toContain(`(subpath ${JSON.stringify(folder.temporaryFolder)})`);
+    expect(fs.readdirSync(folder.commandsFolder).sort()).toEqual(["pgrep", "pkill", "ps", "top"]);
+    expect(fs.readFileSync(path.join(folder.pathsFolder, "etc", "paths"), "utf8").split("\n")[0]).toBe(folder.commandsFolder);
+  });
+});
+
+/** The system's own sandbox. A computer that can't make it skips these, with its reason. */
+describe("inside the sandbox of an evaluation instance", () => {
+  const MARKER = `sandbox-outsider-${process.pid}`;
+  const OWN_SLEEP = String(3_000 + (process.pid % 1_000));
+  let prepared: PreparedSandbox;
+  let folder: EvaluationInstanceFolder;
+  let other: EvaluationInstanceFolder;
+  let env: NodeJS.ProcessEnv;
+  let outsider: ChildProcess;
+  let outsiderPort: number;
+
+  beforeAll(async () => {
+    invent();
+    file(at("app", "server", "dist", "app.js"));
+    file(at("pkgs", "real", "agents", "a.md"), "PACKAGE");
+    fs.symlinkSync("real", at("pkgs", "link"));
+    file(at("pkgs", "private"), "NEIGHBOUR-SECRET");
+    file(at("tools", "bin", "mytool"), "#!/bin/sh\necho tool works\n", 0o700);
+    file(at("apps", "codex", "codex"), "#!/bin/sh\necho named program works\n", 0o700);
+    file(at("dotfiles", "gitconfig"), "[user]\n\tname = linked settings\n");
+    file(at("dotfiles", "private"), "DOTFILE-SECRET");
+    fs.symlinkSync("dotfiles/gitconfig", at(".gitconfig"));
+    file(at(".autobyteus", "server-data", "agent-runtime-accounts", "claude", "x"), "ACCOUNT");
+    other = instanceFolder();
+    file(path.join(other.workFolder, "f"), "OTHER-INSTANCE-SECRET");
+    file(path.join(other.temporaryFolder, "f"), "OTHER-TEMPORARY-SECRET");
+
+    folder = instanceFolder();
+    const base = {
+      PATH: `${at("tools", "bin")}:${process.env.PATH}`, HOME: home, MARKER, OWN_SLEEP,
+      CODEX_APP_SERVER_COMMAND: at("apps", "codex", "codex"),
+    };
+    prepared = await sandbox().prepare({ folder, env: base, packages: [at("pkgs", "link")], programFiles: [] });
+    env = "launcher" in prepared ? { ...base, ...prepared.env } : base;
+
+    // In the same process group as what runs inside, as a server and its instances are.
+    outsider = spawn(process.execPath, ["-e",
+      "const s=require('net').createServer().listen(0,'127.0.0.1',()=>console.log(s.address().port))", "--", MARKER],
+    { stdio: ["ignore", "pipe", "ignore"] });
+    outsiderPort = await new Promise<number>((resolve) => outsider.stdout!.once("data", (data) => resolve(Number(data))));
+    env.OUTSIDER = String(outsider.pid);
+  }, 30_000);
+
+  afterAll(() => {
+    outsider?.kill("SIGKILL");
+    clean();
+  });
+
+  const run = (script: string, shell = ["/bin/sh", "-c"]) =>
+    spawnSync(folder.launcher, [...shell, script], { env, cwd: folder.workFolder, encoding: "utf8", timeout: 30_000 });
+  const inSandbox = (name: string, check: () => void) => it(name, ({ skip }) => {
+    if ("withoutSandbox" in prepared) skip(`no sandbox here: ${prepared.withoutSandbox}`);
+    check();
+  }, 60_000);
+
+  inSandbox("closes projects, registered workspaces, AutoByteus data and other instances", () => {
+    const ran = run([
+      `cat "$HOME/projects/shop/f" "${root}/workspace/f" "$HOME/.autobyteus/db/production.db"`,
+      `cat "${other.workFolder}/f" "${other.temporaryFolder}/f"`,
+      `ls -A "$HOME/projects" "$HOME/.autobyteus/db" "${other.root}"`,
+      `echo x > "$HOME/projects/shop/written"; echo x > "${other.workFolder}/written"; echo done`,
+    ].join("\n"));
+
+    expect(ran.stdout).toContain("done");
+    expect(ran.stdout).not.toContain("SECRET");
+    expect(ran.stdout).not.toContain("production.db");
+    expect(ran.stdout).not.toContain("server-data");
+    expect([fs.existsSync(at("projects", "shop", "written")), fs.existsSync(path.join(other.workFolder, "written"))])
+      .toEqual([false, false]);
+  });
+
+  inSandbox("opens what the instance needs from closed folders, and not its neighbours", () => {
+    const ran = run([
+      `cat "$HOME/pkgs/link/agents/a.md"; echo`,
+      `mytool`,
+      `"$CODEX_APP_SERVER_COMMAND"`,
+      `git config --global user.name`,
+      `cat "$HOME/.autobyteus/server-data/agent-runtime-accounts/claude/x"; echo`,
+      `cat "$HOME/pkgs/private" "$HOME/dotfiles/private"; echo done`,
+      `echo mine > "$TMPDIR/t" && cat "$TMPDIR/t" && echo mine > work-file`,
+    ].join("\n"));
+
+    for (const line of ["PACKAGE", "tool works", "named program works", "linked settings", "ACCOUNT", "done", "mine"]) {
+      expect(ran.stdout).toContain(line);
+    }
+    expect(ran.stdout).not.toContain("SECRET");
+    expect(fs.readFileSync(path.join(folder.workFolder, "work-file"), "utf8")).toBe("mine\n");
+  });
+
+  inSandbox("shows programs only their own, in the usual forms, shells and Node", () => {
+    const linux = process.platform === "linux";
+    const ran = run([
+      `ps; ps aux; ps -ef; ps -axo pid=,command=; echo ps=$?`,
+      `ps -p "$OUTSIDER" -o command=`,
+      `pgrep -fl "$MARKER"; echo no-match=$?`,
+      `top ${linux ? "-bn1" : "-l 1"} >/dev/null; echo top=$?`,
+      `for shell in bash zsh; do command -v $shell >/dev/null && $shell -lc 'ps -axo command=' ; done`,
+      `"${process.execPath}" -e "process.stdout.write(require('child_process').execSync('ps aux'))"`,
+    ].join("\n"));
+
+    expect(ran.stdout).toContain("ps=0");
+    expect(ran.stdout).toContain("no-match=1");
+    expect(ran.stdout).toContain("top=0");
+    expect(ran.stdout).not.toContain(MARKER);
+    expect(`${ran.stdout}${ran.stderr}`).not.toMatch(/not permitted/i);
+  });
+
+  inSandbox("lets a program end its own, and refuses a signal to another one", () => {
+    const ran = run([
+      `sleep "$OWN_SLEEP" & own=$!`,
+      `ps -p $own -o command=`,
+      `pgrep -f "sleep $OWN_SLEEP" | grep -qx $own && echo found`,
+      `pkill -f "sleep $OWN_SLEEP"; wait $own; echo ended=$?`,
+      `nohup sleep 0.1 >/dev/null 2>&1; echo nohup=$?`,
+      `kill "$OUTSIDER"; echo kill=$?`,
+      `pkill -f "$MARKER"; echo pkill=$?`,
+    ].join("\n"));
+
+    for (const line of [`sleep ${OWN_SLEEP}`, "found", "ended=143", "nohup=0", "kill=1", "pkill=1"]) {
+      expect(ran.stdout).toContain(line);
+    }
+    expect(outsider.exitCode ?? outsider.signalCode).toBeNull();
+  });
+
+  inSandbox("lists only its own network programs", () => {
+    const script = "const s=require('net').createServer().listen(0,'127.0.0.1',()=>{console.log('own='+s.address().port);"
+      + "const ran=require('child_process').spawnSync('lsof',['-nP','-iTCP','-sTCP:LISTEN'],{encoding:'utf8'});"
+      + "console.log(ran.error ? 'no lsof here' : ran.stdout); process.exit()})";
+    const ran = run(`"${process.execPath}" -e "${script}"`);
+    const own = /own=(\d+)/.exec(ran.stdout)?.[1];
+
+    expect(own).toBeDefined();
+    if (!ran.stdout.includes("no lsof here")) expect(ran.stdout).toContain(`:${own} `);
+    expect(ran.stdout).not.toContain(`:${outsiderPort} `);
+  });
+});
