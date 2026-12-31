@@ -1,0 +1,23 @@
+Check: IMP-39
+Command: same vitest run of TaskWorkerTaskSummaryRow.spec.ts and agentOrgComposerSubmission.spec.ts, in a separate checkout at base 92f0f92b86
+Commit: a3a57bec86 (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 12:18:14 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T//927-proof/base-specs.log
+---
+ ❯ components/workspace/history/__tests__/TaskWorkerTaskSummaryRow.spec.ts (6 tests | 1 failed) 65ms
+   × WorkspaceDelegatedRunRow Task summary > click, Enter or Space on the summary locates the Task and never opens, selects or toggles the row (AC-004, AC-014) 9ms
+     → Target cannot be null or undefined.
+ ❯ services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts (27 tests | 3 failed) 2902ms
+   × Org shared composer -> exact interaction -> correlated stream > restores an untouched rejected draft/attachments and shows local error without history or replay 68ms
+     → promise resolved "undefined" instead of rejecting
+   × Org shared composer -> exact interaction -> correlated stream > defers view disposal until the exact pending submission finishes without touching another draft 75ms
+     → expected undefined to be an instance of Error
+   × observational Org history, exact deliberate continuation and retained stop > a rejected Send to the stopped Org keeps untouched input, keeps a deliberate discard and releases the root guard 62ms
+     → promise resolved "undefined" instead of rejecting
+ ❯ services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts:255:36
+ ❯ services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts:411:27
+ ❯ services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts:530:63
+ ❯ components/workspace/history/__tests__/TaskWorkerTaskSummaryRow.spec.ts:83:39
+ Test Files  2 failed (2)
+      Tests  4 failed | 29 passed (33)
