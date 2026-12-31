@@ -9,7 +9,9 @@ import type { UiModelConfigSchema } from '~/utils/llmConfigSchema'
  */
 export function useChatDraftModelControls(
   draft: Ref<RunDraft>,
-  actions: Pick<RunDraftActions, 'setModel' | 'setModelConfig'>,
+  // Not `actions`: Nuxt's export scanner takes the `actions:` property of some stores for an export, does not see a
+  // parameter as a declaration, and adds an import of a name that does not exist. The development server then fails.
+  draftActions: Pick<RunDraftActions, 'setModel' | 'setModelConfig'>,
 ) {
   const catalog = useChatModelCatalog()
 
@@ -21,9 +23,9 @@ export function useChatDraftModelControls(
   const thinkingSchema = computed<UiModelConfigSchema | null>(() =>
     catalog.schemaFor(runtimeKind.value, llmModelIdentifier.value))
 
-  const selectModel = (selection: ChatModelSelection) => actions.setModel(selection)
+  const selectModel = (selection: ChatModelSelection) => draftActions.setModel(selection)
   /** Thinking and the other model settings share the model config; each edit keeps the other's keys. */
-  const selectModelConfig = (nextConfig: Record<string, unknown> | null) => actions.setModelConfig(nextConfig)
+  const selectModelConfig = (nextConfig: Record<string, unknown> | null) => draftActions.setModelConfig(nextConfig)
 
   return { runtimeKind, llmModelIdentifier, llmConfig, modelLabel, thinkingSchema, selectModel, selectModelConfig }
 }
