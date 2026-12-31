@@ -153,7 +153,9 @@ that refuses it, or what has to be closed can't be read), the instance starts wi
   (Codex, Swift, Claude's command sandbox) runs outside this one.
 - macOS: any command run by `dash` reaches the real `ps`, `pgrep` and `top` (`dash -c '/bin/ps -ax'`), so it sees every program of
   the computer. A signal to them stays refused. `sh`, `bash`, `zsh` and Node are refused.
-- macOS: a shell file of the user's own that calls `path_helper` without asking first prints one line, `operation not
+- macOS: a shell file of the user's own can still change `PATH`. One that puts `/bin` or `/usr/bin` before `commands/` brings
+  the system's programs back: `pgrep` and `pkill` then fail, `mktemp` uses the user's shared temporary folder, and `ps` and `top`
+  are refused (`zsh` goes on to ours). One that calls `path_helper` without asking first prints one line, `operation not
   permitted`, in each login shell, which then goes on with the same `PATH`.
 - macOS: a program that asks the system itself for the user's temporary folder gets the shared one, not the instance's: Java
   (`java.io.tmpdir`), Swift's `NSTemporaryDirectory()`, and `mktemp` run by its full path (`/usr/bin/mktemp`).
