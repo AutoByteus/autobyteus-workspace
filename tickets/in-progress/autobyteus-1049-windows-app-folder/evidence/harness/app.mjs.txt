@@ -1,0 +1,219 @@
+// Drives the installed app on the runner over its debugging port, as a person would use it.
+//   node app.mjs setup|open|update <AutoByteus.exe> <out folder> <tag>     options: APP_OPTIONS (JSON)
+//     setup  : first start until the server answers; optional drive choice; optionally makes an agent
+//     open   : a later start; records every setup step it passes; optionally looks for the agent
+//     update : the app's own check, download and "install and restart" against the feed in resources\app-update.yml
+import { spawn } from 'node:child_process'
+import { appendFileSync, writeFileSync } from 'node:fs'
+import { setTimeout as sleep } from 'node:timers/promises'
+
+const [COMMAND, APP, OUT, TAG] = process.argv.slice(2)
+const options = JSON.parse(process.env.APP_OPTIONS || '{}')
+const result = { command: COMMAND, tag: TAG, ok: false, steps: [] }
+const note = message => { const line = `${new Date().toISOString().slice(11, 19)} [${TAG}] ${message}`; console.log(line); appendFileSync(`${OUT}/log.txt`, line + '\n') }
+const save = () => writeFileSync(`${OUT}/app-${TAG}.json`, JSON.stringify(result, null, 2))
+
+function socket(url) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(url)
+    let id = 0
+    const waiting = new Map()
+    ws.onmessage = event => { const m = JSON.parse(event.data); waiting.get(m.id)?.(m); waiting.delete(m.id) }
+    ws.onclose = () => { for (const done of waiting.values()) done({}); waiting.clear() }
+    ws.onerror = () => reject(new Error('socket error'))
+    ws.onopen = () => resolve({
+      get open() { return ws.readyState === 1 },
+      send: (method, params = {}, limit = 60_000) => new Promise(done => {
+        if (ws.readyState !== 1) return done({})
+        const n = ++id
+        const timer = setTimeout(() => { waiting.delete(n); done({}) }, limit)
+        waiting.set(n, m => { clearTimeout(timer); done(m) })
+        ws.send(JSON.stringify({ id: n, method, params }))
+      }),
+    })
+  })
+}
+async function attach(seconds = 120) {
+  for (let i = 0; i < seconds * 5; i++) {
+    try {
+      const list = await (await fetch('http://127.0.0.1:9222/json/list')).json()
+      const target = list.find(t => t.type === 'page' && !t.url.startsWith('devtools'))
+      if (target) return await socket(target.webSocketDebuggerUrl)
+    } catch { /* not listening yet */ }
+    await sleep(200)
+  }
+  throw new Error('the app opened no window with a debugging port')
+}
+let page
+const evaluate = async expression => {
+  if (!page?.open) { try { page = await attach(5) } catch { return undefined } }
+  return (await page.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.result?.value
+}
+const state = () => evaluate('window.electronAPI?.getWindowsSetupState?.()')
+const click = selector => evaluate(`(() => { const e = document.querySelector('${selector}'); if (!e) return false; e.click(); return true })()`)
+async function shot(name) {
+  const picture = await page.send('Page.captureScreenshot', { format: 'png' }, 20_000)
+  if (picture.result?.data) writeFileSync(`${OUT}/${TAG}-${name}.png`, Buffer.from(picture.result.data, 'base64'))
+  writeFileSync(`${OUT}/${TAG}-${name}.txt`, String(await evaluate('document.body.innerText')))
+}
+let last = ''
+function track(s) {
+  if (!s) return
+  const row = `${s.step}/${s.status}${s.failure ? '/' + s.failure.code : ''}`
+  if (row !== last) { last = row; result.steps.push(row); note(`setup: ${row}${s.drive ? ` drive ${s.drive}` : ''}`) }
+}
+async function until(what, condition, limit) {
+  const end = Date.now() + limit
+  while (Date.now() < end) {
+    const s = await state()
+    track(s)
+    if (await condition(s)) return s
+    await sleep(300)
+  }
+  const s = await state()
+  note(`NOT reached: ${what}; state ${JSON.stringify(s)?.slice(0, 900)}`)
+  await shot('not-reached')
+  throw new Error('not reached: ' + what)
+}
+
+async function start() {
+  note(`start ${APP}`)
+  spawn(APP, ['--remote-debugging-port=9222'], { detached: true, stdio: 'ignore' }).unref()
+  page = await attach()
+}
+async function quit() {
+  await evaluate('setTimeout(() => window.close(), 0)')
+  await sleep(8000)
+}
+
+// Waits for "ready", pressing what a person would press: Try again after a failure, the drive choice.
+async function toReady(limit) {
+  let tries = 0
+  const began = Date.now()
+  let chosen = false
+  let firstScreen = false
+  let downloadSeen = false
+  return until('setup is ready', async s => {
+    if (!s) return false
+    if (s.failure && s.status !== 'running' && s.step !== 'ready') {
+      if (tries >= 4) throw new Error(`setup failed: ${s.failure.code} ${String(s.failure.detail).slice(0, 700)}`)
+      tries++
+      note(`failure ${s.failure.code} after ${Math.round((Date.now() - began) / 1000)} s: ${String(s.failure.detail).slice(0, 120)}`)
+      const script = /-EncodedCommand (\S+)/.exec(String(s.failure.detail))?.[1]
+      writeFileSync(`${OUT}/${TAG}-failure-${tries}.log`, String(s.failure.detail) + (script ? `\n\n--- the command, decoded:\n${Buffer.from(script, 'base64').toString('utf16le')}` : ''))
+      await shot(`failed-${tries}`)
+      note(`pressed Try again: ${await click('[data-testid="windows-try-again"]')}`)
+      await sleep(3000)
+      return false
+    }
+    if (!firstScreen && s.step === 'wsl' && s.status === 'needsUser' && s.drives?.length) {
+      firstScreen = true
+      result.proposed = { drive: s.drive, drives: s.drives }
+      note(`first screen: drive ${s.drive}; drives ${JSON.stringify(s.drives)}`)
+      if (options.drive && options.drive !== s.drive) {
+        for (let i = 0; i < 20 && !(await click('[data-testid="windows-drive-change"]')); i++) await sleep(50)
+        await sleep(200)
+        const picked = await click(`[data-testid="windows-drive-${options.drive}"] input`)
+        await sleep(200)
+        await shot('drive-choice')
+        const done = await click('[data-testid="windows-drive-done"]')
+        chosen = true
+        note(`the person chose ${options.drive}: (input ${picked}, done ${done})`)
+      }
+      await shot('first-screen')
+    }
+    if (s.step === 'download' && s.status === 'running' && !downloadSeen) {
+      downloadSeen = true
+      result.download = { drive: s.drive, drives: s.drives }
+      note(`downloading; drive ${s.drive}; drives ${JSON.stringify(s.drives)}`)
+      await sleep(2000)
+      await shot('downloading')
+    }
+    if (s.status === 'needsUser' && s.step !== 'wsl') await click('[data-testid="windows-continue"]')
+    result.state = s
+    return s.step === 'ready'
+  }, limit)
+}
+
+const gql = (query, variables) => evaluate(`(async () => {
+  const s = await window.electronAPI.getServerStatus()
+  const url = s?.urls?.graphql
+  if (!url) return { error: 'no server address yet', status: s?.status }
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: ${JSON.stringify(query)}, variables: ${JSON.stringify(variables ?? {})} }) })
+    return { http: r.status, body: await r.json() }
+  } catch (e) { return { error: String(e) } }
+})()`)
+async function agentNames(limit = 300_000) {
+  const end = Date.now() + limit
+  let answer
+  while (Date.now() < end) {
+    answer = await gql('{ agentDefinitions { id name } }')
+    if (answer?.body?.data?.agentDefinitions) return answer.body.data.agentDefinitions.map(a => a.name)
+    await sleep(2000)
+  }
+  await shot('no-server')
+  throw new Error('the server did not answer: ' + JSON.stringify(answer)?.slice(0, 600))
+}
+
+async function main() {
+  await start()
+  if (COMMAND === 'setup') {
+    await toReady(40 * 60_000)
+    let names = await agentNames()
+    note(`server answers; agents: ${names.length}`)
+    if (options.agent) {
+      const made = await gql('mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id name } }',
+        { input: { name: options.agent, description: 'data made before the update', instructions: 'Kept across updates.' } })
+      names = await agentNames()
+      result.agentMade = names.includes(options.agent)
+      note(`made the agent "${options.agent}": ${result.agentMade} ${JSON.stringify(made?.body?.errors ?? '')}`)
+      if (!result.agentMade) throw new Error('the agent was not made')
+    }
+    await sleep(5000)
+    await shot('ready')
+    await quit()
+  } else if (COMMAND === 'open') {
+    await toReady(15 * 60_000)
+    const names = await agentNames()
+    result.agents = names
+    result.agentFound = options.agent ? names.includes(options.agent) : null
+    result.downloadedAgain = result.steps.some(x => x.startsWith('download') || x.startsWith('setUp'))
+    note(`server answers; "${options.agent}" found: ${result.agentFound}; downloaded or set up again: ${result.downloadedAgain}`)
+    await sleep(5000)
+    await shot('opened')
+    await quit()
+  } else if (COMMAND === 'update') {
+    await toReady(15 * 60_000)
+    await agentNames()
+    const update = () => evaluate('window.electronAPI.getAppUpdateState()')
+    await evaluate('window.electronAPI.checkForAppUpdates()')
+    const wait = async (wanted, limit) => {
+      const end = Date.now() + limit
+      let u
+      while (Date.now() < end) {
+        u = await update()
+        if (u && wanted.includes(u.status)) return u
+        if (u?.status === 'error') break
+        await sleep(1000)
+      }
+      await shot('update-not-reached')
+      throw new Error(`update state ${wanted} not reached: ${JSON.stringify(u)?.slice(0, 500)}`)
+    }
+    let u = await wait(['available', 'downloading', 'downloaded'], 180_000)
+    note(`update offered: ${u.availableVersion}`)
+    if (u.status === 'available') await evaluate('window.electronAPI.downloadAppUpdate()')
+    u = await wait(['downloaded'], 600_000)
+    note('update downloaded; "install and restart" as the button does')
+    await shot('update-ready')
+    result.ok = true
+    save()
+    await evaluate('setTimeout(() => window.electronAPI.installAppUpdateAndRestart(), 200)')
+    await sleep(5000)
+    return
+  }
+  result.ok = true
+}
+
+setTimeout(() => { note('driver stopped after 50 minutes'); save(); process.exit(3) }, 50 * 60_000).unref()
+main().then(() => { save(); process.exit(result.ok ? 0 : 1) }, error => { note(`driver stopped: ${error.message}`); result.error = error.message; save(); process.exit(1) })

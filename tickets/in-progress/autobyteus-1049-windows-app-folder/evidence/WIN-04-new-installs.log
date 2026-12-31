@@ -1,0 +1,191 @@
+Case: WIN-04
+Command: GitHub Actions run 52922558184 (throwaway test branch): e2e/run.ps1 -Script newinstall -Variant x (copy: evidence/harness/newinstall.ps1.txt)
+Commit under test: 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd
+Environment: GitHub-hosted windows-2025 runner (Windows Server 2025)
+Date: 2026-12-31
+
+[07:20:30] case WIN-04 (newinstall x) on Microsoft Windows Server 2025 Datacenter 10.0.26100, commit 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd, harness 37d5fa999f4fc8e1cab11b2e6e9903c2e77a3eec, run 52922558184
+[07:20:30] new installer (build run 52919485170): AutoByteus_personal_windows-1.5.22.exe 144346062 bytes sha256 858FAFCE94272F633B96DD7A40D673382FA603CE73D7657DC4A0BA97065D4DA9
+[07:20:30] run: AutoByteus_personal_windows-1.5.22.exe /S /D=D:\AutoByteus
+[07:20:43] exit code 0 after 13 s
+[07:20:43] PASS silent into D:\AutoByteus: exit code 0 (exit 0)
+[07:20:43] --- state: silent into D:\AutoByteus
+[07:20:43]   HKCU {"listed":true,"DisplayName":"AutoByteus 1.5.22","DisplayVersion":"1.5.22","UninstallString":"\"D:\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser","QuietUninstallString":"\"D:\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser /S","InstallLocation":"D:\\AutoByteus\\App","KeepShortcuts":"true"}
+[07:20:43]   HKLM : no entry
+[07:20:43]   shortcut, user desktop -> D:\AutoByteus\App\AutoByteus.exe
+[07:20:43]   shortcut, user start menu -> D:\AutoByteus\App\AutoByteus.exe
+[07:20:43]   D:\AutoByteus : App\
+[07:20:43]   D:\AutoByteus\App : locales\, resources\, AutoByteus.exe, chrome_100_percent.pak, chrome_200_percent.pak, d3dcompiler_47.dll, dxcompiler.dll, dxil.dll, ffmpeg.dll, icudtl.dat, libEGL.dll, libGLESv2.dll, LICENSE.electron.txt, LICENSES.chromium.html, resources.pak, snapshot_blob.bin, Uninstall AutoByteus.exe, uninstallerIcon.ico, v8_context_snapshot.bin, vk_swiftshader_icd.json, vk_swiftshader.dll, vulkan-1.dll
+[07:20:43] PASS silent into D:\AutoByteus : the program is in D:\AutoByteus\App
+[07:20:43] PASS silent into D:\AutoByteus : no App inside App
+[07:20:43] PASS silent into D:\AutoByteus : D:\AutoByteus itself holds no program (App\)
+[07:20:43] PASS silent into D:\AutoByteus : InstallLocation is D:\AutoByteus\App (D:\AutoByteus\App)
+[07:20:43] PASS silent into D:\AutoByteus : UninstallString and QuietUninstallString name the uninstaller in App ("D:\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser ; "D:\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S)
+[07:20:43] PASS silent into D:\AutoByteus : Start menu and desktop shortcuts open App\AutoByteus.exe (user desktop -> D:\AutoByteus\App\AutoByteus.exe; user start menu -> D:\AutoByteus\App\AutoByteus.exe)
+[07:20:43] PASS silent into D:\AutoByteus, remove again : Windows lists a silent uninstaller ("D:\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S)
+[07:20:43] run the registered command: "D:\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S
+[07:20:43] run: Uninstall AutoByteus.exe /currentuser /S
+[07:20:48] uninstaller ended after 5 s
+[07:20:48] PASS silent into D:\AutoByteus, remove again : the uninstaller ends
+[07:20:48] PASS silent into D:\AutoByteus, remove again : App is gone (<absent>)
+[07:20:48] PASS silent into D:\AutoByteus, remove again : the entry in Windows' list is gone
+[07:20:48] PASS silent into D:\AutoByteus, remove again : no shortcut is left
+[07:20:48] PASS silent into D:\AutoByteus: after the uninstall the folder itself is gone (<absent>)
+[07:20:48] run: AutoByteus_personal_windows-1.5.22.exe 
+[07:20:49]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | C:\Users\runneradmin\AppData\Local\Programs\AutoByteus | B&rowse... | Space available: 24.6 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:20:49]   folder page proposes C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+[07:20:50]   typed D:\Program Files
+[07:20:51]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | D:\Program Files | B&rowse... | Space available: 219.7 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:20:51]   clicked Next >
+[07:20:52]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Installing | Please wait while AutoByteus is being installed.
+[07:20:59]   window: AutoByteus Setup  :: < &Back | &Finish | Cancel | Completing AutoByteus Setup | AutoByteus has been installed on your computer. Click Finish to close Setup. | &Run AutoByteus
+[07:21:00]   clicked Finish
+[07:21:04] exit code 0
+[07:21:04] PASS pages, D:\Program Files: the pages finish with no message (proposed: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus)
+[07:21:04] --- state: pages, D:\Program Files
+[07:21:04]   HKCU {"listed":true,"DisplayName":"AutoByteus 1.5.22","DisplayVersion":"1.5.22","UninstallString":"\"D:\\Program Files\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser","QuietUninstallString":"\"D:\\Program Files\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser /S","InstallLocation":"D:\\Program Files\\AutoByteus\\App","KeepShortcuts":"true"}
+[07:21:04]   HKLM : no entry
+[07:21:04]   shortcut, user desktop -> D:\Program Files\AutoByteus\App\AutoByteus.exe
+[07:21:04]   shortcut, user start menu -> D:\Program Files\AutoByteus\App\AutoByteus.exe
+[07:21:04]   D:\Program Files\AutoByteus : App\
+[07:21:04]   D:\Program Files\AutoByteus\App : locales\, resources\, AutoByteus.exe, chrome_100_percent.pak, chrome_200_percent.pak, d3dcompiler_47.dll, dxcompiler.dll, dxil.dll, ffmpeg.dll, icudtl.dat, libEGL.dll, libGLESv2.dll, LICENSE.electron.txt, LICENSES.chromium.html, resources.pak, snapshot_blob.bin, Uninstall AutoByteus.exe, uninstallerIcon.ico, v8_context_snapshot.bin, vk_swiftshader_icd.json, vk_swiftshader.dll, vulkan-1.dll
+[07:21:04] PASS pages, D:\Program Files : the program is in D:\Program Files\AutoByteus\App
+[07:21:04] PASS pages, D:\Program Files : no App inside App
+[07:21:04] PASS pages, D:\Program Files : D:\Program Files\AutoByteus itself holds no program (App\)
+[07:21:04] PASS pages, D:\Program Files : InstallLocation is D:\Program Files\AutoByteus\App (D:\Program Files\AutoByteus\App)
+[07:21:04] PASS pages, D:\Program Files : UninstallString and QuietUninstallString name the uninstaller in App ("D:\Program Files\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser ; "D:\Program Files\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S)
+[07:21:04] PASS pages, D:\Program Files : Start menu and desktop shortcuts open App\AutoByteus.exe (user desktop -> D:\Program Files\AutoByteus\App\AutoByteus.exe; user start menu -> D:\Program Files\AutoByteus\App\AutoByteus.exe)
+[07:21:04] PASS pages, D:\Program Files, remove again : Windows lists a silent uninstaller ("D:\Program Files\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S)
+[07:21:04] run the registered command: "D:\Program Files\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S
+[07:21:04] run: Uninstall AutoByteus.exe /currentuser /S
+[07:21:09] uninstaller ended after 5 s
+[07:21:09] PASS pages, D:\Program Files, remove again : the uninstaller ends
+[07:21:09] PASS pages, D:\Program Files, remove again : App is gone (<absent>)
+[07:21:09] PASS pages, D:\Program Files, remove again : the entry in Windows' list is gone
+[07:21:09] PASS pages, D:\Program Files, remove again : no shortcut is left
+[07:21:09] PASS pages, D:\Program Files: after the uninstall the folder itself is gone (<absent>)
+[07:21:09] run: AutoByteus_personal_windows-1.5.22.exe 
+[07:21:09]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | C:\Users\runneradmin\AppData\Local\Programs\AutoByteus | B&rowse... | Space available: 24.6 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:21:10]   folder page proposes C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+[07:21:11]   clicked Next >
+[07:21:12]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Installing | Please wait while AutoByteus is being installed.
+[07:21:20]   window: AutoByteus Setup  :: < &Back | &Finish | Cancel | Completing AutoByteus Setup | AutoByteus has been installed on your computer. Click Finish to close Setup. | &Run AutoByteus
+[07:21:20]   clicked Finish
+[07:21:24] exit code 0
+[07:21:24] PASS pages, the proposed folder: the pages finish with no message (proposed: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus)
+[07:21:24] --- state: pages, the proposed folder
+[07:21:24]   HKCU {"listed":true,"DisplayName":"AutoByteus 1.5.22","DisplayVersion":"1.5.22","UninstallString":"\"C:\\Users\\runneradmin\\AppData\\Local\\Programs\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser","QuietUninstallString":"\"C:\\Users\\runneradmin\\AppData\\Local\\Programs\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser /S","InstallLocation":"C:\\Users\\runneradmin\\AppData\\Local\\Programs\\AutoByteus\\App","KeepShortcuts":"true"}
+[07:21:24]   HKLM : no entry
+[07:21:24]   shortcut, user desktop -> C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\App\AutoByteus.exe
+[07:21:24]   shortcut, user start menu -> C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\App\AutoByteus.exe
+[07:21:24]   C:\Users\runneradmin\AppData\Local\Programs\AutoByteus : App\
+[07:21:24]   C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\App : locales\, resources\, AutoByteus.exe, chrome_100_percent.pak, chrome_200_percent.pak, d3dcompiler_47.dll, dxcompiler.dll, dxil.dll, ffmpeg.dll, icudtl.dat, libEGL.dll, libGLESv2.dll, LICENSE.electron.txt, LICENSES.chromium.html, resources.pak, snapshot_blob.bin, Uninstall AutoByteus.exe, uninstallerIcon.ico, v8_context_snapshot.bin, vk_swiftshader_icd.json, vk_swiftshader.dll, vulkan-1.dll
+[07:21:24] PASS pages, the proposed folder : the program is in C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\App
+[07:21:24] PASS pages, the proposed folder : no App inside App
+[07:21:24] PASS pages, the proposed folder : C:\Users\runneradmin\AppData\Local\Programs\AutoByteus itself holds no program (App\)
+[07:21:24] PASS pages, the proposed folder : InstallLocation is C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\App (C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\App)
+[07:21:24] PASS pages, the proposed folder : UninstallString and QuietUninstallString name the uninstaller in App ("C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser ; "C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S)
+[07:21:24] PASS pages, the proposed folder : Start menu and desktop shortcuts open App\AutoByteus.exe (user desktop -> C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\App\AutoByteus.exe; user start menu -> C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\App\AutoByteus.exe)
+[07:21:24] PASS pages, the proposed folder, remove again : Windows lists a silent uninstaller ("C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S)
+[07:21:24] run the registered command: "C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S
+[07:21:24] run: Uninstall AutoByteus.exe /currentuser /S
+[07:21:30] uninstaller ended after 6 s
+[07:21:30] PASS pages, the proposed folder, remove again : the uninstaller ends
+[07:21:30] PASS pages, the proposed folder, remove again : App is gone (<absent>)
+[07:21:30] PASS pages, the proposed folder, remove again : the entry in Windows' list is gone
+[07:21:30] PASS pages, the proposed folder, remove again : no shortcut is left
+[07:21:30] PASS pages, the proposed folder: after the uninstall the folder itself is gone (<absent>)
+[07:21:30] run: AutoByteus_personal_windows-1.5.22.exe 
+[07:21:31]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | C:\Users\runneradmin\AppData\Local\Programs\AutoByteus | B&rowse... | Space available: 24.6 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:21:32]   folder page proposes C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+[07:21:32]   typed D:\我的 软件
+[07:21:33]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | D:\我的 软件 | B&rowse... | Space available: 219.7 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:21:33]   clicked Next >
+[07:21:34]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Installing | Please wait while AutoByteus is being installed.
+[07:21:42]   window: AutoByteus Setup  :: < &Back | &Finish | Cancel | Completing AutoByteus Setup | AutoByteus has been installed on your computer. Click Finish to close Setup. | &Run AutoByteus
+[07:21:42]   clicked Finish
+[07:21:46] exit code 0
+[07:21:46] PASS pages, a folder with a space and Chinese characters: the pages finish with no message (proposed: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus)
+[07:21:46] --- state: pages, a folder with a space and Chinese characters
+[07:21:46]   HKCU {"listed":true,"DisplayName":"AutoByteus 1.5.22","DisplayVersion":"1.5.22","UninstallString":"\"D:\\我的 软件\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser","QuietUninstallString":"\"D:\\我的 软件\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser /S","InstallLocation":"D:\\我的 软件\\AutoByteus\\App","KeepShortcuts":"true"}
+[07:21:46]   HKLM : no entry
+[07:21:46]   shortcut, user desktop -> D:\我的 软件\AutoByteus\App\AutoByteus.exe
+[07:21:46]   shortcut, user start menu -> D:\我的 软件\AutoByteus\App\AutoByteus.exe
+[07:21:46]   D:\我的 软件\AutoByteus : App\
+[07:21:46]   D:\我的 软件\AutoByteus\App : locales\, resources\, AutoByteus.exe, chrome_100_percent.pak, chrome_200_percent.pak, d3dcompiler_47.dll, dxcompiler.dll, dxil.dll, ffmpeg.dll, icudtl.dat, libEGL.dll, libGLESv2.dll, LICENSE.electron.txt, LICENSES.chromium.html, resources.pak, snapshot_blob.bin, Uninstall AutoByteus.exe, uninstallerIcon.ico, v8_context_snapshot.bin, vk_swiftshader_icd.json, vk_swiftshader.dll, vulkan-1.dll
+[07:21:46] PASS pages, a folder with a space and Chinese characters : the program is in D:\我的 软件\AutoByteus\App
+[07:21:46] PASS pages, a folder with a space and Chinese characters : no App inside App
+[07:21:46] PASS pages, a folder with a space and Chinese characters : D:\我的 软件\AutoByteus itself holds no program (App\)
+[07:21:46] PASS pages, a folder with a space and Chinese characters : InstallLocation is D:\我的 软件\AutoByteus\App (D:\我的 软件\AutoByteus\App)
+[07:21:46] PASS pages, a folder with a space and Chinese characters : UninstallString and QuietUninstallString name the uninstaller in App ("D:\我的 软件\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser ; "D:\我的 软件\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S)
+[07:21:46] PASS pages, a folder with a space and Chinese characters : Start menu and desktop shortcuts open App\AutoByteus.exe (user desktop -> D:\我的 软件\AutoByteus\App\AutoByteus.exe; user start menu -> D:\我的 软件\AutoByteus\App\AutoByteus.exe)
+[07:21:46] PASS pages, a folder with a space and Chinese characters, remove again : Windows lists a silent uninstaller ("D:\我的 软件\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S)
+[07:21:46] run the registered command: "D:\我的 软件\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S
+[07:21:46] run: Uninstall AutoByteus.exe /currentuser /S
+[07:21:51] uninstaller ended after 5 s
+[07:21:51] PASS pages, a folder with a space and Chinese characters, remove again : the uninstaller ends
+[07:21:51] PASS pages, a folder with a space and Chinese characters, remove again : App is gone (<absent>)
+[07:21:51] PASS pages, a folder with a space and Chinese characters, remove again : the entry in Windows' list is gone
+[07:21:51] PASS pages, a folder with a space and Chinese characters, remove again : no shortcut is left
+[07:21:51] PASS pages, a folder with a space and Chinese characters: after the uninstall the folder itself is gone (<absent>)
+[07:21:51] run: AutoByteus_personal_windows-1.5.22.exe /S /D=D:\另一个
+[07:21:59] exit code 0 after 9 s
+[07:21:59] PASS silent, a folder with Chinese characters: exit code 0 (exit 0)
+[07:21:59] --- state: silent, a folder with Chinese characters
+[07:21:59]   HKCU {"listed":true,"DisplayName":"AutoByteus 1.5.22","DisplayVersion":"1.5.22","UninstallString":"\"D:\\另一个\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser","QuietUninstallString":"\"D:\\另一个\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser /S","InstallLocation":"D:\\另一个\\AutoByteus\\App","KeepShortcuts":"true"}
+[07:21:59]   HKLM : no entry
+[07:21:59]   shortcut, user desktop -> D:\另一个\AutoByteus\App\AutoByteus.exe
+[07:21:59]   shortcut, user start menu -> D:\另一个\AutoByteus\App\AutoByteus.exe
+[07:21:59]   D:\另一个\AutoByteus : App\
+[07:21:59]   D:\另一个\AutoByteus\App : locales\, resources\, AutoByteus.exe, chrome_100_percent.pak, chrome_200_percent.pak, d3dcompiler_47.dll, dxcompiler.dll, dxil.dll, ffmpeg.dll, icudtl.dat, libEGL.dll, libGLESv2.dll, LICENSE.electron.txt, LICENSES.chromium.html, resources.pak, snapshot_blob.bin, Uninstall AutoByteus.exe, uninstallerIcon.ico, v8_context_snapshot.bin, vk_swiftshader_icd.json, vk_swiftshader.dll, vulkan-1.dll
+[07:21:59] PASS silent, a folder with Chinese characters : the program is in D:\另一个\AutoByteus\App
+[07:21:59] PASS silent, a folder with Chinese characters : no App inside App
+[07:21:59] PASS silent, a folder with Chinese characters : D:\另一个\AutoByteus itself holds no program (App\)
+[07:21:59] PASS silent, a folder with Chinese characters : InstallLocation is D:\另一个\AutoByteus\App (D:\另一个\AutoByteus\App)
+[07:21:59] PASS silent, a folder with Chinese characters : UninstallString and QuietUninstallString name the uninstaller in App ("D:\另一个\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser ; "D:\另一个\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S)
+[07:21:59] PASS silent, a folder with Chinese characters : Start menu and desktop shortcuts open App\AutoByteus.exe (user desktop -> D:\另一个\AutoByteus\App\AutoByteus.exe; user start menu -> D:\另一个\AutoByteus\App\AutoByteus.exe)
+[07:21:59] PASS silent, a folder with Chinese characters, remove again : Windows lists a silent uninstaller ("D:\另一个\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S)
+[07:21:59] run the registered command: "D:\另一个\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S
+[07:21:59] run: Uninstall AutoByteus.exe /currentuser /S
+[07:22:04] uninstaller ended after 5 s
+[07:22:04] PASS silent, a folder with Chinese characters, remove again : the uninstaller ends
+[07:22:04] PASS silent, a folder with Chinese characters, remove again : App is gone (<absent>)
+[07:22:04] PASS silent, a folder with Chinese characters, remove again : the entry in Windows' list is gone
+[07:22:04] PASS silent, a folder with Chinese characters, remove again : no shortcut is left
+[07:22:04] PASS silent, a folder with Chinese characters: after the uninstall the folder itself is gone (<absent>)
+[07:22:09] released installer 1.5.22 : AutoByteus_personal_windows-1.5.22.exe 144339752 bytes sha256 DF0EF0E20374535C72D0194F160631BE63A784D1B2443E06E33FCDD06AAB390A
+[07:22:09] run: AutoByteus_personal_windows-1.5.22.exe /S /D=D:\abt spaced folder
+[07:22:18] exit code 0 after 8 s
+[07:22:19] observation: released 1.5.22, silent with /D=D:\abt spaced folder, installed into D:\abt
+[07:22:19] PASS observation, released 1.5.22 : Windows lists a silent uninstaller ("D:\abt\Uninstall AutoByteus.exe" /currentuser /S)
+[07:22:19] run the registered command: "D:\abt\Uninstall AutoByteus.exe" /currentuser /S
+[07:22:19] run: Uninstall AutoByteus.exe /currentuser /S
+[07:22:24] uninstaller ended after 5 s
+[07:22:24] PASS observation, released 1.5.22 : the uninstaller ends
+[07:22:24] run: AutoByteus_personal_windows-1.5.22.exe /S /D=D:\abt spaced folder
+[07:22:33] exit code 0 after 9 s
+[07:22:33] observation: this change, silent with /D=D:\abt spaced folder, installed into D:\abt\AutoByteus\App
+[07:22:33] PASS observation, this change : Windows lists a silent uninstaller ("D:\abt\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S)
+[07:22:33] run the registered command: "D:\abt\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S
+[07:22:33] run: Uninstall AutoByteus.exe /currentuser /S
+[07:22:38] uninstaller ended after 5 s
+[07:22:38] PASS observation, this change : the uninstaller ends
+[07:22:38] PASS silent /D= with a space: the same chosen folder as the released installer (cut at the space) (released: D:\abt ; this change: D:\abt\AutoByteus\App)
+[07:22:38] PASS preparation: this account cannot write the folder
+[07:22:38] run: AutoByteus_personal_windows-1.5.22.exe 
+[07:22:38]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | C:\Users\runneradmin\AppData\Local\Programs\AutoByteus | B&rowse... | Space available: 24.6 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:22:39]   folder page proposes C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+[07:22:39]   typed D:\abt-locked
+[07:22:40]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | D:\abt-locked | B&rowse... | Space available: 219.6 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:22:40]   clicked Next >
+[07:22:41]   window: AutoByteus Setup :: OK | AutoByteus can't install in this folder without administrator rights. Choose a folder you can change, for example D:\Program Files or D:\Apps.
+[07:22:42]   clicked OK on the message (default button: OK)
+[07:22:43]   window: AutoByteus Setup :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | D:\abt-locked | B&rowse... | Space available: 219.6 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:22:43]   folder page is back, showing D:\abt-locked
+[07:22:43]   clicked Cancel
+[07:22:47] exit code 1
+[07:22:47] PASS no rights: the message is shown (AutoByteus Setup :: OK | AutoByteus can't install in this folder without administrator rights. Choose a folder you can change, for example D:\Program Files or D:\Apps.)
+[07:22:47] PASS no rights: back on the folder page (proposed: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus; after the message: D:\abt-locked)
+[07:22:47] PASS no rights: nothing left in the folder (<empty>)
+[07:22:47] PASS no rights: no entry, no shortcut
+[07:22:47] checks: 75 passed, 0 failed

@@ -1,0 +1,12 @@
+# Run as another account: with which rights does it run, and what does asking for administrator rights give?
+param([string]$Out)
+function Say($m) { Add-Content -LiteralPath $Out -Value $m -Encoding utf8 }
+$me = [Security.Principal.WindowsIdentity]::GetCurrent()
+Say "user $($me.Name); token is administrator: $((New-Object Security.Principal.WindowsPrincipal($me)).IsInRole('Administrators'))"
+Say "integrity: $((whoami /groups | Select-String 'Mandatory Label').Line.Trim())"
+try {
+  $p = Start-Process cmd.exe -Verb RunAs -ArgumentList "/c whoami /groups > `"$Out.elevated`"" -PassThru -ErrorAction Stop
+  Say 'asking for administrator rights: granted, the program started'
+  Start-Sleep 5
+  if (Test-Path "$Out.elevated") { Say "the started program: $((Get-Content "$Out.elevated" | Select-String 'Mandatory Label').Line.Trim())" }
+} catch { Say "asking for administrator rights: $($_.Exception.Message)" }

@@ -1,0 +1,46 @@
+# WIN-04 (AC-006): new installs, silent and through the pages, and a folder the person cannot write.
+function Invoke-Case($variant) {
+  $new = Get-NewInstaller
+  $installs = @(
+    @{ tag = 'droot'; label = 'silent into D:\AutoByteus'; silent = $true; choose = 'D:\AutoByteus'; folder = 'D:\AutoByteus' }
+    @{ tag = 'progfiles'; label = 'pages, D:\Program Files'; choose = 'D:\Program Files'; folder = 'D:\Program Files\AutoByteus' }
+    @{ tag = 'proposed'; label = 'pages, the proposed folder'; choose = ''; folder = (Join-Path $env:LOCALAPPDATA 'Programs\AutoByteus') }
+    @{ tag = 'chinese'; label = 'pages, a folder with a space and Chinese characters'; choose = 'D:\我的 软件'; folder = 'D:\我的 软件\AutoByteus' }
+    @{ tag = 'chinese-silent'; label = 'silent, a folder with Chinese characters'; silent = $true; choose = 'D:\另一个'; folder = 'D:\另一个\AutoByteus' }
+  )
+  foreach ($i in $installs) {
+    if ($i.silent) {
+      $code = Invoke-Setup $new "/S /D=$($i.choose)"
+      Check "$($i.label): exit code 0" ($code -eq 0) "exit $code"
+    } else {
+      $seen = Invoke-Wizard (Start-Setup $new) "new-$($i.tag)" -Folder $i.choose
+      Check "$($i.label): the pages finish with no message" ($seen.finished -and $seen.boxes.Count -eq 0) ($seen.folders -join '; ')
+    }
+    Show-State $i.label @($i.folder, "$($i.folder)\App")
+    Assert-NewLayout $i.label $i.folder
+    Invoke-SilentUninstall "$($i.label), remove again"
+    Assert-Uninstalled "$($i.label), remove again" $i.folder
+    Check "$($i.label): after the uninstall the folder itself is gone" (-not (Test-Path -LiteralPath $i.folder)) (Get-Names $i.folder)
+  }
+
+  # NSIS passes /D= whole; electron-builder's template then re-reads it split at spaces. The same as released?
+  $where = @{}
+  foreach ($who in @(@{ n = 'released 1.5.22'; exe = (Get-Released '1.5.22') }, @{ n = 'this change'; exe = $new })) {
+    $null = Invoke-Setup $who.exe '/S /D=D:\abt spaced folder'
+    $where[$who.n] = (Get-Entry 'HKCU').InstallLocation
+    Log "observation: $($who.n), silent with /D=D:\abt spaced folder, installed into $($where[$who.n])"
+    Invoke-SilentUninstall "observation, $($who.n)"
+  }
+  Check 'silent /D= with a space: the same chosen folder as the released installer (cut at the space)' ($where['this change'] -eq "$($where['released 1.5.22'])\App" -or $where['this change'] -eq "$($where['released 1.5.22'])\AutoByteus\App") "released: $($where['released 1.5.22']) ; this change: $($where['this change'])"
+
+  $locked = 'D:\abt-locked'
+  New-Item -ItemType Directory -Force $locked | Out-Null
+  icacls.exe $locked /deny "$($env:USERNAME):(OI)(CI)(WD,AD)" | Out-Null
+  $refused = $false; try { New-Item -ItemType Directory "$locked\probe" -ErrorAction Stop | Out-Null } catch { $refused = $true }
+  Check 'preparation: this account cannot write the folder' $refused
+  $seen = Invoke-Wizard (Start-Setup $new) 'new-refused' -Folder $locked -Answers @(@{ match = "can't install in this folder"; click = 'OK' }, @{ match = 'want to quit'; click = 'Yes' }) -StopAtFolderAfterMessage
+  Check 'no rights: the message is shown' (@($seen.boxes | Where-Object { $_.text -match "can't install in this folder without administrator rights" }).Count -ge 1) (($seen.boxes | ForEach-Object text) -join ' / ')
+  Check 'no rights: back on the folder page' (@($seen.folders | Where-Object { $_ -like 'after the message:*' }).Count -ge 1) ($seen.folders -join '; ')
+  Check 'no rights: nothing left in the folder' ((Get-Names $locked) -eq '<empty>') (Get-Names $locked)
+  Check 'no rights: no entry, no shortcut' (-not (Get-Entry 'HKCU').listed -and @(Get-Links).Count -eq 0)
+}

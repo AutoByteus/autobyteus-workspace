@@ -1,0 +1,61 @@
+Case: WIN-05-progfiles
+Command: GitHub Actions run 52925293768 (throwaway test branch): e2e/run.ps1 -Script setup -Variant progfiles (copy: evidence/harness/setup.ps1.txt)
+Commit under test: 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd
+Environment: GitHub-hosted windows-2025 runner (Windows Server 2025)
+Date: 2026-12-31
+
+[07:41:55] case WIN-05-progfiles (setup progfiles) on Microsoft Windows Server 2025 Datacenter 10.0.26100, commit 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd, harness dcca8fc2fd69bc58f8d8a501702f1e2e3aa25176, run 52925293768
+[07:41:55] new installer (build run 52919485170): AutoByteus_personal_windows-1.5.22.exe 144346062 bytes sha256 858FAFCE94272F633B96DD7A40D673382FA603CE73D7657DC4A0BA97065D4DA9
+[07:41:55] run: AutoByteus_personal_windows-1.5.22.exe 
+[07:41:57]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | C:\Users\runneradmin\AppData\Local\Programs\AutoByteus | B&rowse... | Space available: 27.5 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:41:58]   folder page proposes C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+[07:41:58]   typed D:\Program Files
+[07:41:59]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | D:\Program Files | B&rowse... | Space available: 146.9 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:41:59]   clicked Next >
+[07:42:01]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Installing | Please wait while AutoByteus is being installed.
+[07:42:16]   window: AutoByteus Setup  :: < &Back | &Finish | Cancel | Completing AutoByteus Setup | AutoByteus has been installed on your computer. Click Finish to close Setup. | &Run AutoByteus
+[07:42:17]   clicked Finish
+[07:42:20] exit code 0
+[07:42:20] PASS install (progfiles) : installed through the pages into D:\Program Files\AutoByteus (proposed: C:\Users\runneradmin\AppData\Local\Programs\AutoByteus)
+[07:42:20] PASS install : the program is in D:\Program Files\AutoByteus\App
+[07:42:20] PASS install : no App inside App
+[07:42:20] PASS install : D:\Program Files\AutoByteus itself holds no program (App\)
+[07:42:20] PASS install : InstallLocation is D:\Program Files\AutoByteus\App (D:\Program Files\AutoByteus\App)
+[07:42:20] PASS install : UninstallString and QuietUninstallString name the uninstaller in App ("D:\Program Files\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser ; "D:\Program Files\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S)
+[07:42:21] PASS install : Start menu and desktop shortcuts open App\AutoByteus.exe (user desktop -> D:\Program Files\AutoByteus\App\AutoByteus.exe; user start menu -> D:\Program Files\AutoByteus\App\AutoByteus.exe)
+07:42:21 [progfiles] start D:\Program Files\AutoByteus\App\AutoByteus.exe
+07:42:22 [progfiles] setup: check/running
+07:42:51 [progfiles] setup: download/failed/DOWNLOAD_FAILED
+07:42:51 [progfiles] failure DOWNLOAD_FAILED after 30 s: Error: Command failed: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo -NoProfile -NonInteractive -Enc
+07:42:52 [progfiles] pressed Try again: true
+07:42:55 [progfiles] setup: check/running
+07:43:55 [progfiles] setup: wsl/needsUser drive D
+07:43:55 [progfiles] first screen: drive D; drives [{"letter":"D","folder":"D:\\Program Files\\AutoByteus","freeBytes":156954046464,"fits":true},{"letter":"C","folder":"C:\\AutoByteus","freeBytes":29685198848,"fits":true}]
+07:43:56 [progfiles] setup: wsl/running drive D
+07:44:16 [progfiles] setup: download/running drive D
+07:44:16 [progfiles] downloading; drive D; drives [{"letter":"D","folder":"D:\\Program Files\\AutoByteus","freeBytes":156954046464,"fits":true},{"letter":"C","folder":"C:\\AutoByteus","freeBytes":29685198848,"fits":true}]
+07:45:17 [progfiles] setup: setUp/running drive D
+07:46:47 [progfiles] setup: start/running drive D
+07:47:18 [progfiles] setup: ready/done drive D
+07:47:19 [progfiles] server answers; agents: 1
+07:47:19 [progfiles] made the agent "abt1049-made-after-install": true ""
+[07:47:33] PASS the first setup finishes and the server answers
+[07:47:33] first screen or download: {"drive":"D","drives":[{"letter":"D","folder":"D:\\Program Files\\AutoByteus","freeBytes":156954046464,"fits":true},{"letter":"C","folder":"C:\\AutoByteus","freeBytes":29685198848,"fits":true}]}
+[07:47:33] PASS the setup proposes the program's drive and folder (drive D, folder D:\Program Files\AutoByteus)
+[07:47:33] PASS the first screen names that folder
+[07:47:33] PASS the data is in D:\Program Files\AutoByteus\Linux (D:\Program Files\AutoByteus\Linux)
+[07:47:33] PASS the download went beside it (07:44:18 D:\Program Files\AutoByteus\downloads\autobyteus-wsl-1.5.22-x64.tar.gz)
+[07:47:35] --- state: after the first setup
+[07:47:35]   HKCU {"listed":true,"DisplayName":"AutoByteus 1.5.22","DisplayVersion":"1.5.22","UninstallString":"\"D:\\Program Files\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser","QuietUninstallString":"\"D:\\Program Files\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser /S","InstallLocation":"D:\\Program Files\\AutoByteus\\App","KeepShortcuts":"true"}
+[07:47:35]   HKLM : no entry
+[07:47:35]   shortcut, user desktop -> D:\Program Files\AutoByteus\App\AutoByteus.exe
+[07:47:35]   shortcut, user start menu -> D:\Program Files\AutoByteus\App\AutoByteus.exe
+[07:47:35]   D:\Program Files\AutoByteus : App\, downloads\, Linux\
+[07:47:35]   D:\Program Files\AutoByteus\App : locales\, resources\, AutoByteus.exe, chrome_100_percent.pak, chrome_200_percent.pak, d3dcompiler_47.dll, dxcompiler.dll, dxil.dll, ffmpeg.dll, icudtl.dat, libEGL.dll, libGLESv2.dll, LICENSE.electron.txt, LICENSES.chromium.html, resources.pak, snapshot_blob.bin, Uninstall AutoByteus.exe, uninstallerIcon.ico, v8_context_snapshot.bin, vk_swiftshader_icd.json, vk_swiftshader.dll, vulkan-1.dll
+07:47:35 [progfiles-again] start D:\Program Files\AutoByteus\App\AutoByteus.exe
+07:47:36 [progfiles-again] setup: check/running
+07:47:57 [progfiles-again] setup: start/running
+07:48:09 [progfiles-again] setup: ready/done
+07:48:10 [progfiles-again] server answers; "abt1049-made-after-install" found: true; downloaded or set up again: false
+[07:48:23] PASS a later start goes straight to the server and has the data (check/running > start/running > ready/done)
+[07:48:25] checks: 13 passed, 0 failed

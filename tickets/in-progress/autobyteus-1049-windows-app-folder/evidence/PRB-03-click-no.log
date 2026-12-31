@@ -1,0 +1,18 @@
+Case: PRB-03
+Command: GitHub Actions run 52922558184 (throwaway test branch): e2e/run.ps1 -Script refuse -Variant x (copy: evidence/harness/refuse.ps1.txt)
+Commit under test: 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd
+Environment: GitHub-hosted windows-2025 runner (Windows Server 2025)
+Date: 2026-12-31
+
+[07:20:29] case PRB-03 (refuse x) on Microsoft Windows Server 2025 Datacenter 10.0.26100, commit 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd, harness 37d5fa999f4fc8e1cab11b2e6e9903c2e77a3eec, run 52922558184
+[07:20:29] made the local account abtstd (standard user)
+[07:20:31]   PsExec: C:\Program Files\PowerShell\7\pwsh.EXE started on runnervm8z2it with process ID 2012.
+[07:20:31] run as abtstd: pwsh.EXE -NoProfile -File C:\abt-share\as-probe.ps1 -Out C:\abt-share\std.log
+[07:20:55]   helper: the prompt shows: User Account Control | Close | Do you want to allow this app to make changes to your device? | Windows Command Processor | Verified publisher: Microsoft Windows | Show more details | Show more details | To continue, enter an admin username and password. | runneradmin | Password | Password | runnervm8z2it\runneradmin | Vertical | Yes | No
+[07:20:55]   helper: clicked No
+[07:20:55]   helper: system-rights helper done (consent seen: True)
+[07:20:55]   std: user runnervm8z2it\abtstd; token is administrator: False
+[07:20:55]   std: integrity: Mandatory Label\Medium Mandatory Level Label            S-1-16-8192
+[07:20:55]   std: asking for administrator rights: This command cannot be run due to the error: An error occurred trying to start process 'C:\Windows\system32\cmd.exe' with working directory 'C:\abt-share'. The operation was canceled by the user.
+[07:20:55] PASS No reaches the program that asked as "cancelled by the user"
+[07:20:55] checks: 1 passed, 0 failed

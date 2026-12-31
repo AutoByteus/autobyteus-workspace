@@ -1,0 +1,86 @@
+# WIN-02 (AC-001, 002, 005, 017): the released 1.5.22 sets itself up in <drive>:\AutoByteus, data is made in it, it
+# updates itself to this change's build, then uninstall with Keep and a new install.
+function Invoke-Case($variant) {
+  Block-Website
+  $drive = $variant.ToUpper(); $folder = "${drive}:\AutoByteus"; $app = "$folder\App"; $agent = 'abt1049-made-before-the-update'
+  New-OldCopy '1.5.22' $folder
+  $r = Invoke-App 'setup' "$folder\AutoByteus.exe" 'before' @{ drive = $drive; agent = $agent }
+  Check 'the released 1.5.22 set itself up and data was made in it' ($r.code -eq 0 -and $r.data.agentMade) $r.data.error
+  Stop-App
+  Check 'its Linux is in the program folder' ((Get-DistroFolder) -eq "$folder\Linux") (Get-DistroFolder)
+  wsl.exe -d AutoByteus -u root -- sh -c 'echo abt1049-marker > /root/marker; sync'
+  wsl.exe --terminate AutoByteus | Out-Null
+  New-Item -ItemType Directory -Force "$folder\downloads" | Out-Null
+  Set-Content -LiteralPath "$folder\downloads\abt1049-download.bin" -Value 'half a download'
+  Set-Content -LiteralPath "$folder\abt1049-own-file.txt" -Value 'a file of the person'
+  Wait-Released $folder
+  $before = Get-Fingerprint $folder
+  Show-State 'the released copy with its data' @($folder)
+
+  # The released app is pointed at a feed on this machine that offers this change's build as a later version.
+  $new = Get-NewInstaller
+  $feed = Join-Path $Work 'feed'; New-Item -ItemType Directory -Force $feed | Out-Null
+  $name = 'AutoByteus_personal_windows-1.5.99.exe'
+  Copy-Item $new (Join-Path $feed $name)
+  $bytes = [IO.File]::ReadAllBytes((Join-Path $feed $name))
+  $sha = [Convert]::ToBase64String([Security.Cryptography.SHA512]::Create().ComputeHash($bytes))
+  Set-Content -LiteralPath "$feed\latest.yml" -Value "version: 1.5.99`nfiles:`n  - url: $name`n    sha512: $sha`n    size: $($bytes.Length)`npath: $name`nsha512: $sha`nreleaseDate: '2026-12-31T00:00:00.000Z'"
+  $yml = "$folder\resources\app-update.yml"
+  Log "the released app's feed settings were: $((Get-Content $yml) -join ' ; ')"
+  $keep = @(Get-Content $yml | Where-Object { $_ -match '^updaterCacheDirName:' })
+  Set-Content -LiteralPath $yml -Value (@('provider: generic', 'url: http://127.0.0.1:8123') + $keep)
+  $server = Start-Process node -ArgumentList "`"$PSScriptRoot\feed.mjs`" `"$feed`" 8123 `"$Evidence\feed-requests.log`"" -PassThru -WindowStyle Hidden
+
+  $r = Invoke-App 'update' "$folder\AutoByteus.exe" 'update'
+  Check 'the app offered the update, downloaded it and started the install' ($r.code -eq 0 -and $r.data.ok) $r.data.error
+  $seen = @{}
+  $sw = [Diagnostics.Stopwatch]::StartNew()
+  while ($sw.Elapsed.TotalSeconds -lt 300) {
+    Watch-Processes $seen
+    $installer = @(Get-Process -ErrorAction SilentlyContinue | Where-Object ProcessName -like 'AutoByteus_personal_windows*')
+    if (-not $installer -and (@(Get-AppProcesses | Where-Object Path -eq "$app\AutoByteus.exe").Count -gt 0)) { break }
+    Start-Sleep -Milliseconds 500
+  }
+  Log "update ended after $([int]$sw.Elapsed.TotalSeconds) s"
+  Check 'the app ran the installer as an update (--updated /S --force-run)' (@($seen.Values | Where-Object { $_.command -match '--updated' -and $_.command -match '/S' -and $_.command -match '--force-run' }).Count -ge 1)
+  Check 'the new app starts by itself from App' (Wait-AppFrom "$app\AutoByteus.exe" 120)
+  Show-Windows
+  Stop-App
+  Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue
+  wsl.exe --terminate AutoByteus | Out-Null
+  Show-State 'after the app updated itself' @($folder, $app)
+  Assert-NewLayout 'after the update' $folder
+  Assert-OldGone 'after the update' $folder
+  Check "the person's own file stays" (Test-Path -LiteralPath "$folder\abt1049-own-file.txt")
+  Assert-DataKept 'after the update' $before $folder -NoHash
+  $r = Invoke-App 'open' "$app\AutoByteus.exe" 'after' @{ agent = $agent }
+  Check 'the new app opens on the data, no new setup' ($r.data.agentFound -and -not $r.data.downloadedAgain) ($r.data.steps -join ' > ')
+  Stop-App
+  wsl.exe --terminate AutoByteus | Out-Null
+  Wait-Released $folder
+  $before = Get-Fingerprint $folder
+
+  if ($variant -eq 'd') {
+    $seen = Invoke-Wizard (Start-Registered (Get-Entry 'HKCU').UninstallString) 'uninstall-keep' -Answers @(@{ match = 'Remove Your AutoByteus'; click = 'No' })
+    $question = @($seen.boxes | Where-Object { $_.text -match 'Remove Your AutoByteus' })[0]
+    Check 'the uninstall question names the data folder' ($question.text -match [regex]::Escape("The data is in $folder.")) $question.text
+  } else {
+    Invoke-SilentUninstall 'silent uninstall'
+  }
+  Show-State 'after the uninstall' @($folder, $app)
+  Assert-Uninstalled 'uninstall' $folder
+  Assert-DataKept 'after the uninstall' $before $folder
+
+  if ($variant -eq 'd') {
+    $seen = Invoke-Wizard (Start-Setup $new) 'install-again' -Folder $folder
+    Check 'installed again through the pages' ($seen.finished -and $seen.boxes.Count -eq 0)
+  } else {
+    $code = Invoke-Setup $new "/S /D=$folder"
+    Check 'installed again silently' ($code -eq 0) "exit $code"
+  }
+  Assert-NewLayout 'new install' $folder
+  $r = Invoke-App 'open' "$app\AutoByteus.exe" 'again' @{ agent = $agent }
+  Check 'the new install starts with the same data, no new setup' ($r.data.agentFound -and -not $r.data.downloadedAgain) ($r.data.steps -join ' > ')
+  Stop-App
+  Assert-Marker 'at the end'
+}

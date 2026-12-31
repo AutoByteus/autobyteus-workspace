@@ -1,0 +1,43 @@
+# WIN-05 (AC-007, UC-002): the new app's own first setup (2.8 GB download, WSL import), one machine per kind of folder.
+function Invoke-Case($variant) {
+  Block-Website
+  $choose = switch ($variant) { 'chinese' { 'D:\我的 软件' } 'droot' { 'D:\AutoByteus' } 'progfiles' { 'D:\Program Files' } default { '' } }
+  $folder = switch ($variant) { 'chinese' { 'D:\我的 软件\AutoByteus' } 'droot' { 'D:\AutoByteus' } 'progfiles' { 'D:\Program Files\AutoByteus' } default { Join-Path $env:LOCALAPPDATA 'Programs\AutoByteus' } }
+  $new = Get-NewInstaller
+  Install-ByHand $new "install ($variant)" $choose $folder 'install'
+  Assert-NewLayout 'install' $folder
+
+  $watch = Start-ThreadJob -ArgumentList "$folder\downloads", "$Evidence\downloads-seen.txt" -ScriptBlock {
+    param($d, $out)
+    $seen = @{}
+    while ($true) {
+      if (Test-Path -LiteralPath $d) {
+        Get-ChildItem -LiteralPath $d -ErrorAction SilentlyContinue | ForEach-Object {
+          if (-not $seen[$_.Name]) { $seen[$_.Name] = 1; Add-Content -LiteralPath $out -Value "$((Get-Date).ToUniversalTime().ToString('HH:mm:ss')) $($_.FullName)" -Encoding utf8 }
+        }
+      }
+      Start-Sleep 3
+    }
+  }
+  $r = Invoke-App 'setup' "$folder\App\AutoByteus.exe" $variant @{ agent = 'abt1049-made-after-install' }
+  Stop-Job $watch
+  Check 'the first setup finishes and the server answers' ($r.code -eq 0 -and $r.data.ok) $r.data.error
+  $first = if ($r.data.proposed) { $r.data.proposed } else { $r.data.download }
+  Log "first screen or download: $($first | ConvertTo-Json -Compress -Depth 5)"
+  $letter = $folder.Substring(0, 1)
+  $own = @($first.drives | Where-Object letter -eq $letter)[0]
+  $expected = if ($own.fits) { "$folder\Linux" } else { "$($first.drive):\AutoByteus\Linux" }
+  if ($own.fits) {
+    Check "the setup proposes the program's drive and folder" ($first.drive -eq $letter -and $own.folder -eq $folder) "drive $($first.drive), folder $($own.folder)"
+    $screen = Get-ChildItem $Evidence -Filter "$variant-first-screen.txt" | Get-Content -Raw -Encoding utf8
+    if ($screen) { Check 'the first screen names that folder' ($screen.Contains($folder)) }
+  }
+  Check "the data is in $expected" ((Get-DistroFolder) -eq $expected -and (Test-Path -LiteralPath "$expected\ext4.vhdx")) (Get-DistroFolder)
+  $downloads = Get-Content "$Evidence\downloads-seen.txt" -Encoding utf8 -ErrorAction SilentlyContinue
+  Check 'the download went beside it' ([bool]$downloads) ($downloads -join '; ')
+  Stop-App
+  Show-State 'after the first setup' @($folder, "$folder\App")
+  $r = Invoke-App 'open' "$folder\App\AutoByteus.exe" "$variant-again" @{ agent = 'abt1049-made-after-install' }
+  Check 'a later start goes straight to the server and has the data' ($r.data.agentFound -and -not $r.data.downloadedAgain) ($r.data.steps -join ' > ')
+  Stop-App
+}
