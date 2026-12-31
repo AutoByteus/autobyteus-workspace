@@ -1,8 +1,19 @@
-# The text of `request_user_action` (draft for the design)
+# The text of `request_user_action` 
+**Binding, word for word.** The user settled this wording with the Solution Designer sentence by sentence on 2026-12-31.
+Copy it into the code as it stands: don't rephrase, shorten or add. If a text can't be used as written, or the measurement
+of AC-009 shows a problem, bring it to the Solution Designer; the user decides on new words (DEC-014).
+
+| Text | Where it goes in `autobyteus-server-ts/src/agent-tools/` |
+| --- | --- |
+| Description, arguments | `user-action/request-user-action-tool-contract.ts` |
+| The note | `mcp/agent-tools-mcp-instructions.ts` |
+| Results, refusals | `user-action/request-user-action.ts`, and `autobyteus-agent-presentation-contracts/src/user-action-request.ts` for the shape |
+
+## Why it reads like this
 
 It is written for an agent as for a person who has never seen our app: what the tool does, when to use it, what to give
 and what comes back. No product name, and no word for our screen (form, card, chat, Done, button). The user, 2026-12-31:
-"the agent is just like a person. The agent doesn't know our product." Final after the measurement of AC-009.
+"the agent is just like a person. The agent doesn't know our product."
 
 ## Description
 
@@ -66,4 +77,7 @@ Each says what to give instead, in the same plain words.
 | The argument of the action is missing (today a parser's words: "expected array, received undefined") | `answer_questions needs questions.` / `review needs links, reference_files or both.` / `other needs action_name.` |
 | An argument of another action | `<argument> does not belong to <action>.` |
 | A run that can't ask (today "Only an agent in a user chat can ask the user.") | `The user can't be asked from here. Say in your reply what you need.` |
-| A path, an address, a length, a choice | As today: the argument, then what it must be; `links[0]: Give an address that starts with http:// or https://.` |
+| `links[0]` is not a web address | `links[0]: Give an address that starts with http:// or https://.` |
+| `description` is too long | `description: Use at most 300 characters.` |
+| `computer_id` names no computer of this agent | As today: `computer_id must name a computer you can use.` |
+| Any other: a path, no file at a path, the name's length, the choices, an unknown `action` | As today |

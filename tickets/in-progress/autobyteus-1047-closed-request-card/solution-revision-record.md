@@ -85,3 +85,10 @@
 - Trigger: the user: "thought of from a person perspective, when a person is ... doing a task ... It says that in certain cases it needs the user to step in"
 - Changed: the description in `tool-text.md`: the task reaches a point that needs the user, and each action is such a point
 - Status: requirements `Draft`; route unchanged
+
+## SR-013 (2026-12-31): what was decided is written down for the implementation
+
+- Trigger: the user: "write down in the requirement for the changes ... because the later implementation engineer can directly implement it. Otherwise ... they change the phrases"
+- Changed: `tool-text.md` is settled and binding word for word (AC-013, DEC-014); new section "The Tool's Input"; REQ-001, REQ-003, AC-001, AC-003, DEC-001, DEC-003, DEC-006 now say what he decided about the plain card, instead of my first idea
+- Approval: the user for the tool and its text; the rest waits for his word on the design
+- Design impact: `design-spec.md` still stands on SR-001 and is rewritten after that word
