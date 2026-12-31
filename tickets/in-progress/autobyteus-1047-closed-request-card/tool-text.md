@@ -29,7 +29,7 @@ Only your latest request stays open: a new one replaces it.
 The call returns at once, and the answer is the user's next message, so end your turn after calling.
 Never ask for a password or a code.
 Examples:
-{"action": "answer_questions", "questions": [{"text": "When should the newsletter go out?", "choices": ["Friday", "Sunday"]}, {"text": "Is there a date I should leave out?", "optional": true}]}
+{"action": "answer_questions", "questions": [{"text": "When should the newsletter go out?", "choices": ["Sunday", "Friday"], "recommended": "Sunday"}, {"text": "Is there a date I should leave out?", "optional": true}]}
 {"action": "review", "links": ["https://example.com/spring-market"], "description": "Open it on your phone too. Are the dates easy to find?"}
 {"action": "other", "action_name": "Sign in to LinkedIn", "description": "Use the company's account. I will then write the post."}
 ```
@@ -67,6 +67,7 @@ Each text starts with the action it belongs to, since an agent sees all argument
 | `questions` | For answer_questions: one to ten questions, in the order to answer them. |
 | `questions[].text` | One question in plain words, about one thing. |
 | `questions[].choices` | Two or more answers to choose from. Leave it out when the user should answer in their own words. |
+| `questions[].recommended` | With choices: the choice you recommend, in the same words. Give it whenever you have a view, and put that choice first. |
 | `questions[].multiple` | With choices: true when the user may pick more than one. |
 | `questions[].optional` | True when the user may skip this question. |
 | `links` | For review: web addresses to open, starting with http:// or https://. A localhost address opens only on the computer you run on, so give one that also opens on the user's phone when you have it. |
@@ -90,6 +91,7 @@ Each says what to give instead, in the same plain words.
 | An argument of another action | `<argument> does not belong to <action>.` |
 | A run that can't ask (today "Only an agent in a user chat can ask the user.") | `The user can't be asked from here. Say in your reply what you need.` |
 | `links[0]` is not a web address | `links[0]: Give an address that starts with http:// or https://.` |
+| `recommended` is none of the choices, or there are no choices | `questions[0].recommended: Give one of the choices.` |
 | `description` is too long | `description: Use at most 300 characters.` |
 | `computer_id` names no computer of this agent | As today: `computer_id must name a computer you can use.` |
 | Any other: a path, no file at a path, the name's length, the choices, an unknown `action` | As today |
