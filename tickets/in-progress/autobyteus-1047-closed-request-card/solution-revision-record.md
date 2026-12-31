@@ -55,3 +55,9 @@
 - Evidence: `runtime-agent-tool-exposure.ts:111` turns it on for every run with a member context outside an application; the tool is in the shared registry, so the Agent and Team editors can already list it
 - Design impact: server only; the Product design does not change
 - Status: requirements `Draft`; route unchanged
+
+## SR-008 (2026-12-31): the tool's text is written for someone who does not know our app
+
+- Trigger: the user: "the agent is just like a person. The agent doesn't know our product ... why our product terms are inside the description"; he also confirmed SR-007
+- Changed: REQ-010, DEC-011, `tool-text.md` (description, arguments and results rewritten); added FU-003 for other tools
+- Status: requirements `Draft`; route unchanged
