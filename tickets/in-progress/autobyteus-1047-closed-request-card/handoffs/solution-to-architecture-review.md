@@ -1,6 +1,6 @@
 # Handoff: architecture review of autobyteus-1047
 
-- Result: `Architecture Design Complete`, SR-031
+- Result: `Architecture Design Complete`, SR-032 (round 2, after ARCH-REV-001)
 - Package: `autobyteus-1047-closed-request-card`; Task autobyteus-1047, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`; requested by `/project_task_manager`
 - Size and risk: `Large`, `High`. Evidence: a changed tool contract that every agent uses, a stored shape, two sockets that meet in one form, opt-in on every runtime, both shells of the chat
 - Workspace: worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1047-closed-request-card`, branch `codex/autobyteus-1047-closed-request-card`, base `origin/personal` at `f942368f1d` (merged 2026-12-31). Finalization target: `personal`
@@ -25,9 +25,21 @@
 | `solution-revision-record.md` | History |
 | `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/closed-request-card-1047/ui-ux-spec.md` | Look and interaction, with `visual-references/` beside it (integrated, `dd0bcd9e`). The page's own files and stores are not to be copied |
 
-## Where a second look helps most
+## Round 2: what changed
 
-- D-1: the native runtime's resolver had to learn the exposure flag; is there another way a runtime gets the tool?
+| Finding | Where in `design-spec.md` |
+| --- | --- |
+| AR-001 | DS-006: "O's row stands", `requestRow` |
+| AR-002 | Data Contract D, "When a draft ends"; DS-006, rows 5 to 7 and "A run on another node"; Ownership Map |
+| AR-003 | Dependency Rules (with the check's result), file mapping, folder check |
+| AR-004 | DS-006, "Place and focus of a swap" and "The cursor in the message box" |
+| AR-005 | Evidence table: section names instead of labels |
+
+New with it, please look: `RequestDraft.sending` changes from a boolean to `'answer' | 'message' | null` and is set by `activeContextStore.deliver`.
+
+## Where a second look helps most (round 1)
+
+- DS-005: the native runtime's resolver had to learn the exposure flag; is there another way a runtime gets the tool?
 - DS-006: one form while the open-request list and the chat's rows arrive over two sockets, also for an agent on another node.
 - Data Contract C and D: the marker for a left-out question, and a draft that holds only what he touched.
 

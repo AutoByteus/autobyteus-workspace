@@ -5,8 +5,8 @@ Server paths are under `autobyteus-server-ts/`, web paths under `autobyteus-web/
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-031`
-- Approved requirements baseline: `requirements-doc.md` at SR-031, `Approved` (see its Document Status)
+- Current solution revision ID: `SR-032`
+- Approved requirements baseline: `requirements-doc.md` at SR-031, `Approved` (see its Document Status); SR-032 changes only the design
 - Behavior-defining supplements: `tool-text.md` (binding word for word, the user, 2026-12-31); the Product Team's `ui-ux-spec.md` (revision 4, approved with my pass of 2026-12-31; path in the requirements' Document Status)
 - User approval of the design: `Not required`
 - Design status: `Ready for review`
@@ -23,7 +23,8 @@ Server paths are under `autobyteus-server-ts/`, web paths under `autobyteus-web/
 - In the chat, `ToolCallSegment.vue` sends every successful request to `UserRequestSegment.vue`: the form while it is open, else a gray line of its own. Every other call is `ToolCallIndicator.vue`.
 - His message carries each question as a quote with its answer (`utils/userActionRequests/answerMessage.ts`); questions he left out are missing, so numbers can't be told.
 - The open-request list arrives over its own socket, the chat's rows over the run's stream. Neither waits for the other.
-- When a listed request disappears, `userActionRequestsStore.applyMessage` deletes its draft (`forget`), so words typed in a replaced form are lost.
+- When a listed request disappears, `userActionRequestsStore.applyMessage` deletes its draft (`forget`), so words typed in a replaced form are lost. For a run on another node a `watchEffect` in `UserRequestSegment.vue` does the same.
+- `useShownOpenRequest` says `shown` for the open request's own row, and also for any `request_user_action` call that still runs. That is right for its question (must an earlier page be loaded?), not for "can its form stand".
 
 ## Task Size And Architectural Risk (Mandatory)
 
@@ -36,15 +37,15 @@ Server paths are under `autobyteus-server-ts/`, web paths under `autobyteus-web/
 
 | Source | Observation | Decision supported | Remaining uncertainty |
 | --- | --- | --- | --- |
-| `runtime-agent-tool-exposure.ts:88-150`; readers in N-15 | One flag, five readers | D-1: one condition in the owner | None |
-| `autobyteus-agent-tool-resolver.ts:64-160`; `application-agent-tool-composer.ts:49-86` | The native runtime creates every requested name that the shared registry knows. It does not read the flag. An application's own route is taken out first | D-1: the native resolver skips the name when the flag is off, else an application's agent that lists it would get ours (AC-012) | None |
+| `runtime-agent-tool-exposure.ts:88-150`; readers in N-15 | One flag, five readers | DS-005: one condition in the owner | None |
+| `autobyteus-agent-tool-resolver.ts:64-160`; `application-agent-tool-composer.ts:49-86` | The native runtime creates every requested name that the shared registry knows. It does not read the flag. An application's own route is taken out first | DS-005: the native resolver skips the name when the flag is off, else an application's agent that lists it would get ours (AC-012) | None |
 | `agent-tool-mcp-catalog.ts:104-165`; adapter `isAvailable` | Over MCP the flag decides, also when the name is requested; an application's own tool wins | No change there | None |
 | `src/startup/agent-tool-loader.ts:53` | The registry has it as "User Action Tools" | Editors offer it already; no web change (N-18) | None |
-| `user-action-requests.ts:134-160`, `change()` | Asking is serialized, so two calls of one moment replace each other in order | D-3: `ask` can say what it replaced | None |
-| `userActionRequestsStore.applyMessage`; the server's `ask` writes one new list | A replacement is one message: the old request gone, a new one of the same `agentRunId` | D-6: a replacement is recognized there, for every chat, also one not on the screen | None |
+| `user-action-requests.ts:134-160`, `change()` | Asking is serialized, so two calls of one moment replace each other in order | Data Contract B: `ask` can say that it replaced one | None |
+| `userActionRequestsStore.applyMessage`; the server's `ask` writes one new list | A replacement is one message: the old request gone, a new one of the same `agentRunId` | DS-006: a replacement is recognized there, for every chat, also one not on the screen | None |
 | `electron/windows/windowsPortHolder.ts:4-5`; `windowNodeContextStore.ts:57-59` | On Windows, WSL's relay (`wslrelay.exe`) makes a port of the node's Linux listen on Windows' `localhost`; the app reaches its own node that way | A `localhost` address of an agent there opens in the Windows browser. The rule is `isEmbeddedWindow`, not `sharesThisComputersFiles` | None |
 | `services/agentStreaming/handlers/toolActivityProjection.ts:123` | A tool's activity ID is its invocation ID | The phone's details screen takes the card's ID | An activity older than the kept ones shows "no longer available", as today (N-8) |
-| Product reference, commits `36b4e7f3` and `d348c35e`, run in the browser on phone and computer | The two-requests rule works without a flash or a jump; recommendations are picked and filled in, and only what he touched goes with a chat message | D-6, D-7, Data Contract D | In the product two streams meet; see DS-006 |
+| Product reference, commits `36b4e7f3` and `d348c35e`, run in the browser on phone and computer | The two-requests rule works without a flash or a jump; recommendations are picked and filled in, and only what he touched goes with a chat message | DS-006, Data Contract D | In the product two streams meet; see DS-006 |
 | How far apart parallel calls arrive | Not measured | - | The live check records it; the half second stays either way |
 
 ## Intended Change
@@ -151,7 +152,7 @@ The garden room
 | One question, a review, an act | one block | the answer |
 | Sent before this change | blocks only for answers | the answers; several are numbered by place (accepted, requirements "Data Continuity") |
 
-**D. The draft of a form** (memory of the window, `userActionAnswersStore`): its shape stays. `answers[i]` exists only when he picked or wrote something in question i; then the answer is his, also when it equals the recommendation, and also
+**D. The draft of a form** (memory of the window, `userActionAnswersStore`): an entry holds the request, its run's ID (new) and the draft. `answers[i]` exists only when he picked or wrote something in question i; then the answer is his, also when it equals the recommendation, and also
 when he emptied it (`''`). No entry means that he has not touched the question, and the form shows the recommendation. "Use recommended" removes the entry. The recommendation is never copied into the draft, so nothing has to keep the two apart.
 
 | Reader | Untouched question | Touched question |
@@ -160,6 +161,20 @@ when he emptied it (`''`). No entry means that he has not touched the question, 
 | Send (`all`) | the recommendation, or left out | his entry; empty is left out |
 | Chat message (`own`) | left out | his entry; empty is left out |
 | Replaced form -> message box | nothing | text he wrote; picks go away |
+
+`sending` becomes `'answer' | 'message' | null` (today a boolean that only the form's Send sets): what of his is on its way for this request. `activeContextStore.deliver` sets it before it sends and clears it with the outcome; the form reads it for
+"Sending…" (`'answer'`), the form store for "on its way" (both).
+
+**When a draft ends.** Each case has one owner and one moment:
+
+| Case | Owner | Moment | His own words |
+| --- | --- | --- | --- |
+| His answer or message was delivered | `activeContextStore.deliver` | the outcome, before `sending` is cleared; also when the request is no longer listed | sent, or his to leave out |
+| The request is gone from the list, and its run has no other one (answered on another device, run ended) | `userActionRequestsStore.applyMessage` | the list message | end with it, as today |
+| Another request of the same run replaced it | `userActionFormStore` | its form goes from the chat; for a chat that is not on the screen, when it is opened | go into the message box |
+| The window's node changes | `userActionRequestsStore.reset` | as today | end |
+
+So a draft that is still there for a request that is no longer open is one that was replaced; no mark is needed for it.
 
 ### Data Contract Validation
 
@@ -206,20 +221,36 @@ when he emptied it (`''`). No entry means that he has not touched the question, 
 
 ## Bounded Local / Internal Spines (If Applicable)
 
-DS-006, for the chat on the screen, in `userActionFormStore`:
+DS-006, for the chat on the screen, in `userActionFormStore`. F is the request that stands as a form, O the open one (`activeContextStore.openRequestId`).
 
-| Now | Event | Next |
-| --- | --- | --- |
-| Chat just opened or switched | an open request | its form at once, `settling` |
-| No form | a new open request | card; the form after 500 ms if it is still the open one, `settling` |
-| Form of A | B is open, its row is not in the chat yet | A's form stays, but takes no answer (`submit` compares with `openRequestId`, as today) |
-| Form of A | B is open and its row is there | A becomes the card and B the form in the same update, `settling` |
-| Form of A, its answer on its way | B is open | A's form stays until the outcome: delivered -> none; not delivered -> B, as in the row above |
-| Form of A | no open request | no form |
+**O's row stands** when the chat holds the call that resolved to this ID (`askedUserActionOf(segment)?.id === O`), because only then can the row show a form. A call that still runs does not count: the list tells of a request before its call has returned. `requestRow(state, id)` in
+`askedUserAction.ts` reads the rows once and says `stands`, `running` or `missing`; `useShownOpenRequest` takes the first two as `shown`, as today, and only the form store asks for `stands`.
 
-`settling`: for 500 ms after a form appears it takes no click or tap, because its Send can be ready at once (TR-020). When it replaced another, the focus does not go into its fields (TR-003), so keys he still types do nothing.
+| # | F | O | Then |
+| --- | --- | --- | --- |
+| 1 | any | none | F goes at once |
+| 2 | none; the chat was just opened or switched | open | F = O as soon as its row stands |
+| 3 | none; the chat was open already | open, new | O stands as a card. F = O when 500 ms are over, it is still the open one, and its row stands |
+| 4 | A | A | nothing |
+| 5 | A, something of his on its way (`sending`) | B | nothing until the outcome. Delivered: F goes; if B is still open, row 3. Not delivered: row 6 or 7 |
+| 6 | A | B, its row does not stand yet | A's form stays with its draft; it takes no answer (`submit` compares with `openRequestId`, as today) |
+| 7 | A | B, its row stands | F = B, in one step: A becomes the card, B the form |
 
-The row matters because the list and the chat come over two sockets: without it, A's form would go before B's stands, and the chat would jump. An earlier page that B's row is on is loaded as today (`useRequestInFeed`).
+After every step the store ends the replaced drafts of this run: each entry whose request is neither F nor O and has nothing on its way. Its own words go into the message box, in the order of the questions, one line for each field, before what stands there. So in row 6 nothing
+is taken yet, in row 7 it happens with the swap, and what he types until then goes along. A chat that is opened later has its replaced drafts ended in row 2.
+
+`settling`: from the moment F gets a value, for 500 ms, the form takes no click or tap, because its Send can be ready at once (TR-020). As F gets a value only when the row stands, the time begins when the form is there.
+
+**A run on another node.** There O comes from the chat's rows (`requestOpenInChat`), so B's row always stands and row 6 does not occur. No list tells how A closed, so the store reads it from the rows, when it ends A's draft: O is none, or a message of his follows A's row -> he answered it
+elsewhere, and the draft ends without words; else B replaced it, and its words go into the message box. This replaces the `watchEffect` in `UserRequestSegment.vue`.
+
+**Place and focus of a swap** belong to `useRequestInFeed`, which has the feed and lives longer than both rows. It watches `formRequestId`. Before the page changes it notes where A's form began and whether the focus is in it. After the change it puts A's card there, moves the chat only
+as far as B's form needs, and, when the focus was in A's form, focuses B's form as a whole (its root takes the focus, not its fields), so the phone's keyboard closes and keys he still types do nothing. When the focus was elsewhere, such as in the message box, it stays. When A's form was
+not in view, nothing moves.
+
+**The cursor in the message box.** Words are put in front while he may write there: the message box keeps his cursor at the same distance from the end when its text is changed from outside.
+
+Accepted: after a page reload the list can arrive after the chat is open, and the form then follows row 3 instead of row 2, half a second late.
 
 ## Spine Narratives (Mandatory)
 
@@ -259,24 +290,29 @@ UserActionRequests (src/user-action-requests/user-action-requests.ts:71; existin
 - Holds or writes: open-requests.json; Creates: request IDs; Publishes to: its change listeners
 
 userActionRequestsStore (stores/userActionRequestsStore.ts; existing, modified)
-- Decides: which requests are listed; which gone one was replaced (same agentRunId, new ID)
+- Decides: which requests are listed. After: ends the draft of a gone request only when its run has no other one in the same list
 - Holds: the received list, answered here
-- Does not own: drafts (userActionAnswersStore)
+- Does not own: the drafts of replaced requests (userActionFormStore ends them), what is delivered (activeContextStore)
 
 userActionAnswersStore (stores/userActionAnswersStore.ts; existing, modified)
-- Decides: what of a replaced draft are his own words
-- Holds: drafts by request, with only what he touched; After: for each run, words of a replaced form that wait for the message box
+- Decides: what of a draft are his own words
+- Holds: drafts by request, with the run's ID and only what he touched. After: gives the drafts of a run; ends one, and returns its words
 - Does not own: the message box's text (AgentContext.requirement)
 
 userActionFormStore (stores/userActionFormStore.ts; planned)
-- Decides: which open request stands as a form in the chat on the screen, and whether it takes input yet (DS-006)
+- Decides: which open request stands as a form in the chat on the screen, whether it takes input yet, and when a replaced draft ends (DS-006)
 - Holds: that ID, the time it settles; Starts: two 500 ms timers, cleared at a change
-- Hands the waiting words of the chat's run to its message box once
+- Hands the words of a replaced draft to the message box of its chat
 - Does not own: which request is open (activeContextStore.openRequestId)
 
 activeContextStore (stores/activeContextStore.ts:282-345; existing, modified)
-- Decides: the open request of the chat; sends answers and messages. After: a message takes only the questions he touched
+- Decides: the open request of the chat; sends answers and messages. After: a message takes only the questions he touched; `deliver` sets and clears `sending` of the request's draft and ends the draft when delivered, for form and message box alike
 - Publishes to: the run's stream
+
+useRequestInFeed (composables/userActionRequests/useRequestInFeed.ts; existing, modified)
+- Decides: where the chat stands and who has the focus when a request opens or one form replaces another
+- Holds: during a swap, where the first form began and whether the focus was in it
+- Does not own: which form stands (userActionFormStore)
 
 toolDisplaySummary (utils/toolDisplaySummary.ts:130; existing, modified)
 - Decides: a call's one line. After: also for this tool, from the parsed request
@@ -299,7 +335,7 @@ useMobileNavigation (composables/mobile/useMobileNavigation.ts; existing, modifi
 | `answerMessage.ts` | DS-002 | `activeContextStore`, `UserMessage` | Writes and reads the answer text | One format, one file | Two readings of a number |
 | `requestAnswers.ts` | DS-002 | the form, the store | The form's name; the parts to send, all or only his own | One place that lays the draft over the recommendations | Recommendations sent unasked |
 | `useAddressReach.ts` | DS-002, DS-004 | link rows | Whether an address opens here, else the node's name | Form and details show the same | A dead link |
-| `useRequestInFeed.ts` | DS-006 | `AgentConversationFeed` | Where the chat stands when forms swap | The feed owns its scroll | Jumps |
+| `useRequestInFeed.ts` | DS-006 | `AgentConversationFeed` | Where the chat stands, and the focus, when forms swap | The feed owns its scroll, and it outlives both rows | Jumps; the focus lost to the page |
 
 ## Existing Capability / Subsystem Reuse Check
 
@@ -308,7 +344,7 @@ useMobileNavigation (composables/mobile/useMobileNavigation.ts; existing, modifi
 | Plain card, details | tool card, activity detail | `components/conversation`, `components/mobile` | `ToolCallIndicator`, `MobileActivityDetail`, `ToolActivityItem` | Extend | - |
 | Which node a run or window is of | nodeName, remoteRunFileNode, isEmbeddedWindow | stores, composables | `remoteRunFile.ts:14`, `windowNodeContextStore.ts:57`, `nodeStore.ts:190`, `utils/remoteAccess/nodeName.ts:5` | Reuse in `useAddressReach` | No one combines them; two users |
 | Opening a link | openExternalLink | utils | `utils/externalLink.ts` | Reuse | - |
-| Which request is the form | openRequestId, shown request | composables, stores | `useShownOpenRequest.ts` finds a request's row; nothing holds time or a swap | Create `userActionFormStore`; reuse the row search | The row component is made anew for each row, so it can't hold a rule over two rows |
+| Which request is the form | openRequestId, shown request | composables, stores | `useShownOpenRequest.ts` finds a request's row; nothing holds time or a swap | Create `userActionFormStore`; one reading of the rows (`requestRow`) for both questions | The row component is made anew for each row, so it can't hold a rule over two rows |
 
 ## Main Domain Subject Naming Check
 
@@ -328,6 +364,8 @@ GLOSSARY.md, "User action request": the text names answers, a review of links or
 | 1 | What was asked, read from arguments | `askedUserActionOf`; journal; new summary and details | One owner | `parseUserActionRequest`; `askedUserActionOf` only adds the ID of a successful call | No second reading as in the design reference |
 | 1 | One-line text | `askedLine`; `getToolDisplaySummary`; journal `askUser` | One owner in the web; the journal separate | `getToolDisplaySummary`. The journal writes a sentence for a file (`discovery-tool-converters.ts:80`), full paths and addresses, no numbers; a new card style changes only the web | `askedLine` removed |
 | 1 | "Open" of a request | `openRequestId`; form store | Separate owners | Open is the node's fact (`activeContextStore.ts:282`), the form is time and rows on this screen. A new way of closing changes only the first, another delay only the second | - |
+| 1 | When a draft ends | list message, delivery, the form store, today also the segment | Separate cases, one owner each | Table "When a draft ends" (Data Contract D) | The list message no longer ends a replaced draft; the segment ends none |
+| 1 | Something of his is on its way | `draft.sending`; `context.submissionPending` | Separate owners | `sending` belongs to one request and lasts until its outcome is known; `submissionPending` to the chat's box, also without a request. A new way of sending an answer changes only the first | `deliver` sets `sending`, not the form |
 | 1 | The tool may be used | exposure flag; native resolver | One owner | The resolver reads the flag | - |
 | 1 | What a question's answer is now | the form; Send; a chat message; words for the message box | One owner | `requestAnswers.ts`: `answerOf(question, draft, index)` for form and Send; the other two read only entries of the draft | No recommendation is written into a draft |
 | 2 | Repeated | - | Nothing new | - | - |
@@ -343,24 +381,29 @@ GLOSSARY.md, "User action request": the text names answers, a review of links or
 | Boundary | Encapsulates | Callers | Forbidden | If too thin |
 | --- | --- | --- | --- | --- |
 | `UserActionRequests` | file, IDs, order of changes | `requestUserAction`, feed, status | Reading `open-requests.json` elsewhere | Add a method |
-| `userActionFormStore` | timers, swap | `UserRequestSegment`, `AgentEventMonitor`'s feed | A timer in a row or in the form | Add a field |
+| `userActionFormStore` | timers, swap, end of replaced drafts | `UserRequestSegment`, the feed | A timer in a row or in the form; a row that ends a draft | Add a field |
 | `answerMessage.ts` | the text format | form, store, message | Matching the marker elsewhere | Add a field to `AnswerPart` |
 
 ## Dependency Rules
 
 | From | To | Used by | Allowed? |
 | --- | --- | --- | --- |
-| `utils/toolDisplaySummary.ts` | the contract's `parseUserActionRequest`, through `utils/userActionRequests/askedUserAction.ts` | DS-004 | Allowed |
-| `stores/userActionFormStore.ts` | `activeContextStore`, `userActionAnswersStore`, the row search of `useShownOpenRequest` | DS-006 | Allowed |
+| `utils/toolDisplaySummary.ts` | the contract's `parseUserActionRequest`, directly | DS-004 | Allowed |
+| `utils/toolDisplaySummary.ts` | `utils/userActionRequests/*` | - | Forbidden (closes `utils` <-> `utils/userActionRequests`) |
+| `stores/userActionFormStore.ts` | `activeContextStore`, `userActionAnswersStore`, `utils/userActionRequests/{askedUserAction,requestAnswers}.ts` | DS-006 | Allowed |
+| `stores/*` | `composables/userActionRequests/*` | - | Forbidden (closes a folder cycle) |
 | `stores/userActionRequestsStore.ts` | `userActionAnswersStore` | DS-001 | Allowed (exists) |
 | `activeContextStore`, `userActionAnswersStore`, `userActionRequestsStore` | `userActionFormStore` | - | Forbidden (back edge) |
-| `components/progress`, `components/mobile` | `components/conversation/userAction/AskedRequest.vue` | DS-004 | Allowed |
+| `components/progress`, `components/mobile`, `components/conversation/userAction` | `components/userAction/*` | DS-002, DS-004 | Allowed |
+| `components/userAction` | `components/conversation`, `components/mobile`, `components/progress` | - | Forbidden (back edge) |
 | Runtime backends | `REQUEST_USER_ACTION_TOOL_NAME` to add it | - | Forbidden |
 
 | Contract | Owner | Imported by | Spine |
 | --- | --- | --- | --- |
 | `UserActionRequest` | the contracts package | server tool, store, status, journal; web | DS-001, DS-002, DS-004 |
 | Open-request list message | `user-action-requests-feed.ts`; web type `types/userActionRequests.ts` | unchanged | DS-001 |
+
+Checked on 2026-12-31 with all these imports as stubs on a clone of the branch: `check:module-cycles` ends with exit 0, no new folder pair. Its two review findings are the new folder `components/userAction` and the edges of this table; accepted.
 
 Collaborators: `userActionFormStore` gets its stores as the other stores do (`useXStore()` in setup). `configureRequestUserAction` stays as it is (set once at start, throws when missing). No new binding.
 
@@ -397,7 +440,7 @@ As in the final mapping; the draft put the 500 ms rule into `UserRequestSegment.
 
 | Structure | File | Subsystem | Why shared | Redundant removed? | Overlap removed? | Must not become |
 | --- | --- | --- | --- | --- | --- | --- |
-| The request written out | `components/conversation/userAction/AskedRequest.vue` | user action | Phone details and Activity | Yes | Yes | A second form |
+| The request written out | `components/userAction/AskedRequest.vue` | user action | Phone details and Activity | Yes | Yes | A second form |
 | Address reach, address text | `useAddressReach.ts`, `AddressText.vue` | user action | Form and `AskedRequest` | Yes | Yes | A general link component |
 
 ## Shared Structure Tightness Check
@@ -406,7 +449,7 @@ As in the final mapping; the draft put the 500 ms rule into `UserRequestSegment.
 | --- | --- | --- | --- | --- |
 | `UserActionRequest` | Yes | Yes | Low | `links`/`reference_files` stay optional in the type; readers take an empty list for a missing one |
 | `AnswerPart` | Yes: `answer: string \| null` | Yes | Low | Null only from the marker |
-| `RequestDraft` | Yes: an entry in `answers` is what he picked or wrote | No "touched" list and no copied recommendation | Low | See Data Contract D |
+| `RequestDraft` | Yes: an entry in `answers` is what he picked or wrote; `sending` is what is on its way | No "touched" list, no copied recommendation, no "replaced" mark | Low | See Data Contract D |
 
 ## Final File Responsibility Mapping / Target Subsystem / Folder / File Mapping
 
@@ -424,23 +467,25 @@ As in the final mapping; the draft put the 500 ms rule into `UserRequestSegment.
 | `…/autobyteus-runtime-tool-exposure.ts`, `agy-agent-run-backend-factory.ts`, session registry, `agent-tool-mcp-catalog.ts` | Keep | They follow the flag | - |
 | `src/agent-work-journal/rendering/platform/discovery-tool-converters.ts` | Modify | `review`: addresses, then paths | - |
 | `src/agent-collaboration/execution/task/delegated-agent-status.ts` | Keep | Passes the request on | - |
-| `utils/userActionRequests/askedUserAction.ts` | Modify | Also: the request of any call's arguments, or null | - |
+| `utils/userActionRequests/askedUserAction.ts` | Modify | Also: the request of any call's arguments, or null; `requestRow`; whether a message of his follows a request's row | - |
 | `utils/userActionRequests/requestAnswers.ts` | Modify | Name of the form for links and files; a question's answer now, recommendation included; parts to send; `askedLine` goes | `toolDisplaySummary` |
 | `utils/userActionRequests/answerMessage.ts` | Modify | Marker, `null` | - |
 | `utils/toolDisplaySummary.ts` | Modify | The request's one line and its tooltip | - |
 | `utils/toolCardPresentation.ts` | Keep | The summary is already part of its witness values | - |
-| `types/userActionRequests.ts` | Modify | `AnswerPart.answer: string \| null` | - |
-| `stores/userActionAnswersStore.ts` | Modify | Words of replaced forms by run | - |
-| `stores/userActionRequestsStore.ts` | Modify | Tells the answers store of a replacement before it forgets | - |
+| `types/userActionRequests.ts` | Modify | `AnswerPart.answer: string \| null`; `RequestDraft.sending` | - |
+| `stores/userActionAnswersStore.ts` | Modify | Entries with their run; ends one and returns his own words | - |
+| `stores/userActionRequestsStore.ts` | Modify | Leaves the draft of a replaced request; `markAnswered` no longer ends a draft; `forgetPeerRequest` goes | `userActionFormStore`, `deliver` |
 | `stores/userActionFormStore.ts` | Add | DS-006 | - |
-| `stores/activeContextStore.ts` | Modify | A message takes only the questions he touched | - |
-| `composables/userActionRequests/useUserActionCard.ts` | Modify | Links, description, recommendation (shown, emptied, taken back), `settling`, answers of a form whose send failed after a replacement | - |
-| `composables/userActionRequests/useShownOpenRequest.ts`, `useRequestInFeed.ts` | Modify | The row search is shared with the form store; the place of a swap | - |
+| `stores/activeContextStore.ts` | Modify | A message takes only the questions he touched; `deliver` owns `sending` and the end of a delivered draft | - |
+| `composables/userActionRequests/useUserActionCard.ts` | Modify | Links, description, recommendation (shown, emptied, taken back), `settling`; no longer sets `sending` | - |
+| `composables/userActionRequests/useShownOpenRequest.ts` | Modify | Asks `requestRow` | - |
+| `composables/userActionRequests/useRequestInFeed.ts` | Modify | Also place and focus of a swap | - |
+| `components/agentInput/AgentUserInputTextArea.vue` | Modify | Keeps the cursor when its text is changed from outside | - |
 | `composables/userActionRequests/useAddressReach.ts` | Add | Where an address opens | - |
 | `components/conversation/segments/ToolCallSegment.vue` | Modify | Passes the card's presentation on | - |
-| `components/conversation/userAction/UserRequestSegment.vue` | Modify | The form when the form store names it, else `ToolCallIndicator`; one root with `data-user-action-request` | - |
+| `components/conversation/userAction/UserRequestSegment.vue` | Modify | The form when the form store names it, else `ToolCallIndicator`; one root with `data-user-action-request`; the form's root can take the focus; the `watchEffect` goes | `userActionFormStore` |
 | `components/conversation/userAction/RequestCard.vue` | Modify | As the UI specification | - |
-| `components/conversation/userAction/{AskedRequest,AddressText,RecommendedMark}.vue` | Add | As the UI specification | - |
+| `components/userAction/{AskedRequest,AddressText,RecommendedMark}.vue` | Add | As the UI specification | - |
 | `components/conversation/UserMessage.vue` | Modify | Numbered answers, no questions | - |
 | `components/conversation/ToolCallIndicator.vue` | Modify | On the phone `openCallDetails` | - |
 | `composables/mobile/useMobileNavigation.ts` | Modify | `openCallId`, `openCallDetails`, its parent for Back | - |
@@ -460,7 +505,8 @@ A small state machine in `userActionFormStore` (DS-006).
 
 | Folder | Depth | Clear? | Risk | Reason |
 | --- | --- | --- | --- | --- |
-| existing `userAction`/`userActionRequests` folders | as today | Yes | Low | No new folder |
+| existing `userAction`/`userActionRequests` folders | as today | Yes | Low | - |
+| `components/userAction` (new) | beside the shells | Yes: parts of a request that the chat, the phone's details and Activity show | Low | In `components/conversation` they would close a cycle with `components/mobile` |
 
 ## Legacy Removal Policy (Mandatory)
 
@@ -472,6 +518,7 @@ A small state machine in `userActionFormStore` (DS-006).
 | Item | Why | Replaced by | Notes |
 | --- | --- | --- | --- |
 | Gray line, `closedLine`, `openActivity` in `UserRequestSegment.vue` | One card for all calls | `ToolCallIndicator` | - |
+| The `watchEffect` of `UserRequestSegment.vue`, `forgetPeerRequest` | One owner for replaced drafts | `userActionFormStore` | Tests in `requests.spec.ts` |
 | `askedLine`, `userRequest.asked.*` | Only the gray line used them | `getToolDisplaySummary` | - |
 | `review_files` in contract, tool, web, tests, docs | Renamed | `review` | History keeps old calls |
 | The automatic add in the exposure and tests that expect it | REQ-012 | Definition or Team | - |
@@ -499,7 +546,7 @@ A small state machine in `userActionFormStore` (DS-006).
 2. Server: exposure and native resolver; tool texts, results, `ask`; journal; unit tests.
 3. Web: contract readers, answer text, message, summary, card; remove the gray line.
 4. Web: details on phone and computer, the phone's tap, Activity in view.
-5. Web: form (links, description, recommendation), then `userActionFormStore` with the swap and the message box.
+5. Web: form (links, description, recommendation), then `userActionFormStore` with the swap, the end of drafts, the focus and the message box.
 6. Docs, glossary, catalog. Live check. The beta with the release guide (his word is given); release notes: an agent has the tool only when it or its Team lists it.
 
 ## Key Tradeoffs
@@ -519,7 +566,12 @@ A small state machine in `userActionFormStore` (DS-006).
 | Walk | Result | What failed and what changed |
 | --- | --- | --- |
 | UC-001, one request answered | Pass | - |
-| UC-001, two in one turn; second while he types; second while his answer travels | Fixed | The list and the row come over two sockets -> the row condition. The store deleted the draft -> words are taken before. A chat not on the screen -> words wait for its run |
+| UC-001, two in one turn | Pass | Rows 3 and 1; the first never becomes a form |
+| UC-001, second while he types: list, then B's row runs, then its result | Fixed (AR-001, AR-002) | Row 6 until the result: A's form with his text, and what he still types. Row 7: words taken, B's form, `settling` begins. A running call no longer counts; the list message no longer deletes the draft |
+| The same, the chat not on the screen | Pass | The draft stays; row 2 ends it when the chat is opened, words into that chat's box |
+| UC-001, second while his answer or his chat message travels | Fixed (AR-002) | Row 5. Delivered: the draft ends before `sending` is cleared, so no word reaches the box. Not delivered: row 7, his words into the box. The list empties before the outcome: row 1, and the draft waits for the outcome |
+| A message of his was waiting before B was asked, so B stays open | Pass | Row 5, then row 3 |
+| Focus in A's form, in the message box, elsewhere; phone's keyboard | Fixed (AR-004) | `useRequestInFeed` |
 | UC-002, all rows of table C | Fixed | Left-out questions beside a message -> marker instead of a missing block |
 | UC-003, 005; reload on the details | Pass | Back without an entry below goes to `screen=run` |
 | UC-004 | Pass | - |
@@ -528,15 +580,15 @@ A small state machine in `userActionFormStore` (DS-006).
 | UC-008, phone, window of another node, run of another node, Windows | Fixed | `isEmbeddedWindow` instead of the file rule, because of WSL |
 | UC-010, agent, Team, neither, application's agent; native, MCP, Antigravity's eager tools | Fixed | The native resolver did not read the flag |
 | UC-011: Send alone; changed, emptied, taken back; another choice and back; several picks; a chat message beside it; replaced form; a stored recommendation that is none of the choices | Fixed | Comparing with the recommendation lost "another choice and back" -> entries of the draft. The parser refuses such a recommendation, so a stored one is not shown at all |
-| Peer run (another node runs the agent) | Pass | The open request comes from the chat's rows (`requestOpenInChat`); its swap goes through the same store, and its words are taken where the segment forgets a peer's request today |
-| Overlap, dependencies, inventory | Pass | - |
+| Peer run (another node runs the agent): replaced; answered on another device; answered there and asked again | Fixed (AR-002) | The rows say whether a message of his follows A's row |
+| Overlap, dependencies, inventory | Fixed (AR-003) | Three moves; `check:module-cycles` on stubs: exit 0 |
 
 ## Guidance For Implementation
 
 - Reproduction to start from: `None` (behavior change). The running UI reference is the picture to meet.
 - `tool-text.md` is copied, not rephrased. A test reads the example calls out of the description and parses them; another checks that no text has a product or screen word (REQ-010).
 - Tests to change or add: contract test; `tests/unit/user-action-requests/{request-user-action,tool-visibility}.test.ts`; `runtime-agent-tool-exposure.test.ts` (listed by the agent, by the Team, by neither, application); native resolver and factory tests; MCP catalog
-  and host tests; `agy-run-capsule.test.ts`; web `card.spec.ts`, `requests.spec.ts`, `ToolCallIndicator.spec.ts`, `toolCardPresentation.spec.ts`, `UserMessage.spec.ts`, `MobileActivityDetail.spec.ts`, `MobileRunScreen.spec.ts`; e2e `mobile-request-cases.mjs`.
+  and host tests; `agy-run-capsule.test.ts`; web `card.spec.ts`, `requests.spec.ts` (each row of DS-006 and of "When a draft ends", with the list before, during and after B's call), `ToolCallIndicator.spec.ts`, `toolCardPresentation.spec.ts`, `UserMessage.spec.ts`, `MobileActivityDetail.spec.ts`, `MobileRunScreen.spec.ts`; e2e `mobile-request-cases.mjs`.
 - The live check (`request-user-action-live.e2e.test.ts`): its agent lists the tool; one agent without it has neither tool nor note; the cases of AC-009 and AC-014 (recommendation on at least 9 of 10 questions); it records how far apart two calls of one turn arrive. Use the
   runtimes the user is signed in to on this Mac (Codex, Claude, Antigravity).
 - Not seen in the UI review: a phone's own keyboard and a screen reader. The web validation covers them as far as a simulator or emulator on this Mac allows, above all the cross in a field: it empties the field and the keyboard stays open. What stays

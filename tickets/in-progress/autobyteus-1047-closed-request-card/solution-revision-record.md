@@ -213,3 +213,15 @@
 - Classification: `Large`, `High`
 - Product Team: integrated as `dd0bcd9e` on `personal` of the design repository, 2026-12-31
 - Route: `/architecture_reviewer`
+
+## SR-032 (2026-12-31): one form replaces another without losing a word; imports without new cycles
+
+- Trigger: architecture review round 1 (ARCH-REV-001, Fail, Design Impact), AR-001 to AR-005. All accepted: an agent that asks again while he types is a normal case (REQ-011)
+- AR-001: a request's row counts only when its call has returned; the old search stays for loading earlier pages
+- AR-002: a table says who ends a draft and when; the list message no longer ends a replaced one. "Words that wait for each run" is gone. `sending` is set where the message is sent, so it holds for form and message box
+- AR-003: the row reading in `askedUserAction.ts`, the summary with the contract's parser, a folder `components/userAction`. Tried with stubs of all planned imports: `check:module-cycles` exit 0
+- AR-004: `useRequestInFeed` owns the focus of a swap, beside its place. Found with it: the message box keeps his cursor
+- AR-005: the labels are replaced by section names
+- Taken from the review's suggestions: "delivered, and the new request is still open"
+- Requirements, `tool-text.md` and the UI specification: unchanged, approval holds
+- Classification: `Large`, `High`; route: `/architecture_reviewer`, round 2
