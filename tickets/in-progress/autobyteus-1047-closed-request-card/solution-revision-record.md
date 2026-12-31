@@ -234,3 +234,9 @@
 - Walks and a test for "connection lost and back" added
 - Requirements, `tool-text.md` and the UI specification: unchanged, approval holds
 - Classification: `Large`, `High`; route: `/architecture_reviewer`, round 3
+
+## SR-034 (2026-12-31): the beta's notes also carry the Windows fix of autobyteus-1049
+
+- Trigger: `/project_task_manager`: the fix is merged but in no release yet, and the next beta or stable release must carry its notes
+- Changed: Release, in "Problem And Desired Outcome". No behavior of this ticket, no design, no approval is affected
+- Route: none; `/delivery_engineer` is told

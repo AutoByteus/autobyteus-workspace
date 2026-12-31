@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` (2026-12-31)
-- Current solution revision ID: `SR-033` (design only; this document is unchanged since SR-031)
+- Current solution revision ID: `SR-034` (since SR-031 only the release notes of the beta changed)
 - Package identifier: `autobyteus-1047-closed-request-card`
 - Request / ticket: autobyteus-1047, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`; follows autobyteus-1016
 - Requested by: `/project_task_manager`, with the user's words
@@ -29,7 +29,7 @@ Wanted: after his answer the call is the plain one-line card of any tool call. U
 
 Wanted: an agent can ask him to try a website. He opens it from the form and says there whether it is good or what to change.
 
-- **Release:** this ticket releases a beta after the merge, with `RELEASE.md` and its checks. The user, 2026-12-31: "Just in this ticket we will release a beta in this ticket"; "for a stable release we need a separate ticket." His word for the beta is given; nobody asks again. The stable version is FU-004. The release notes say that agents have the tool only when it is added to them.
+- **Release:** this ticket releases a beta after the merge, with `RELEASE.md` and its checks. The user, 2026-12-31: "Just in this ticket we will release a beta in this ticket"; "for a stable release we need a separate ticket." His word for the beta is given; nobody asks again. The stable version is FU-004. The release notes say that agents have the tool only when it is added to them. They also carry the text of `tickets/done/autobyteus-1049-windows-app-folder/release-notes.md` (on `personal`, merge `e569d8c41b`), because this beta is the first release with that Windows fix, which protects users' data; check before the release with `git tag --contains e569d8c41b` that no earlier one had it.
 - **Success:** the Task's "Done when": on the phone and the computer, after Send the call is a card like the others, and opening it shows what was asked.
 
 ## Use Cases
