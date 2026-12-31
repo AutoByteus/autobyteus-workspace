@@ -1,0 +1,22 @@
+==== excerpt of /tmp/check-logs/1050/IMP-37-final-gates-1655.log
+# check: IMP-37
+# command: (cd <repository root>; caffeinate -i bash /tmp/check-logs/1050/join/final-gates.sh)
+# commit: 9debbd0313
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 16:06 CET, load 6.88 8.96 8.04
+check:test-catalog: 3813 test files in 82 groups, 769 folder lines; OK
+check:test-catalog exit 0
+Licensing is consistent.
+Tracked files scanned: 10313
+check_licensing exit 0
+Repository artifact hygiene check passed.
+Tracked files scanned: 136605
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presen
+check_repository_artifact_hygiene exit 0
+candidate: 9debbd0313723ff9c44ec5c202ead4521f5c2096 (HEAD)
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+check:module-cycles exit 0
+exit 0

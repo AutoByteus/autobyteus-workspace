@@ -1,0 +1,12 @@
+==== excerpt of /tmp/check-logs/1050/IMP-33-others-core-1645.log
+# check: IMP-33
+# command: (cd <repository root>; caffeinate -i pnpm -C autobyteus-ts exec vitest run tests/unit/others --maxWorkers=2)
+# commit: 9debbd0313
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 16:01 CET, load 9.34 9.77 7.86
+ ✓ tests/unit/others/test-setup-credential-isolation.test.ts (2 tests) 3ms
+ ✓ tests/unit/others/setup.test.ts (2 tests) 3ms
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Duration  189ms (transform 104ms, setup 111ms, import 50ms, tests 6ms, environment 0ms)
+exit 0

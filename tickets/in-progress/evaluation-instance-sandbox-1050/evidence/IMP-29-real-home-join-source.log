@@ -1,0 +1,12 @@
+==== excerpt of /tmp/check-logs/1050/IMP-29-real-home-join-source-1636.log
+# check: IMP-29
+# command: (cd autobyteus-server-ts; caffeinate -i node /tmp/check-logs/1050/join/real-home-join.mjs <worktree>/autobyteus-server-ts <home>/.hermes/node/bin/node no <home>/autobyteus_org <home>/autobyteus_org/autobyteus-workspace-superrepo <home>/autobyteus_org/autobyteus-workspace-superrepo/package.json)
+# commit: 9debbd0313
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 16:01 CET, load 7.92 9.67 7.75
+{"step":"prepare","ms":468,"withoutSandbox":null}
+{"step":"healthy","ms":1860,"runsAsElectron":false}
+{"step":"inTheSandbox","result":"projectsFolder=refused otherProject=refused otherFile=refused autobyteusData=refused ownServer=open"}
+{"step":"control","result":"projectsFolder=open otherProject=open otherFile=open autobyteusData=open ownServer=open"}
+{"step":"removed","folder":true,"temporaryFolder":true}
+exit 0

@@ -1,0 +1,13 @@
+==== excerpt of /tmp/check-logs/1050/IMP-24-folders-packaged-before-fix-1632.log
+# check: IMP-24
+# command: (cd autobyteus-server-ts; pnpm exec vitest run tests/unit/evaluation-instances/sandbox-folders.test.ts --no-watch --maxWorkers=2)
+# commit: afb5225935
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 15:56 CET, load 6.40 5.70 5.77
+     × opens nothing around a packaged app for its server, which lies in the program's folder 8ms
+ FAIL  tests/unit/evaluation-instances/sandbox-folders.test.ts > what the sandbox opens again > opens nothing around a packaged app for its server, which lies in the program's folder
+AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Duration  798ms (transform 174ms, setup 211ms, import 16ms, tests 55ms, environment 0ms)
+exit 1

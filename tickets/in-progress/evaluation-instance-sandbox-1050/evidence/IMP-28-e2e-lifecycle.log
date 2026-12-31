@@ -1,0 +1,17 @@
+==== excerpt of /tmp/check-logs/1050/IMP-28-e2e-lifecycle-1636.log
+# check: IMP-28
+# command: (cd autobyteus-server-ts; caffeinate -i pnpm exec vitest run tests/e2e/evaluation-instances --no-watch --maxWorkers=1)
+# commit: 9debbd0313
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 15:58 CET, load 15.34 8.77 6.94
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts (6 tests) 158345ms
+     ✓ EVI-1 gives the instance every key in use, runs a tested agent with it, and removes it at the stop  4094ms
+     ✓ EVI-2 removes the instance of a conversation that was stopped  116472ms
+     ✓ EVI-3 leaves no instance running after the node is killed, deletes its folder at the next start and goes on  8296ms
+     ✓ EVI-4 hands the instance the keys of the node that shares them, and names them when that node is off  11620ms
+     ✓ EVI-5 refuses an instance on a node that takes its models from another node's relay, naming that reason  2104ms
+     ✓ EVI-6 keeps a tested agent to its own programs and folders, also in an instance it starts there  12796ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Duration  159.02s (transform 169ms, setup 176ms, import 56ms, tests 158.35s, environment 0ms)
+exit 0

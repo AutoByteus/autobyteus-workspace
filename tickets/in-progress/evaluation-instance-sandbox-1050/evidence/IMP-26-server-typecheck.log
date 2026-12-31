@@ -1,0 +1,11 @@
+==== excerpt of /tmp/check-logs/1050/IMP-26-server-typecheck-1636.log
+# check: IMP-26
+# command: (cd <repository root>; caffeinate -i pnpm -C autobyteus-server-ts typecheck)
+# commit: 9debbd0313
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 15:57 CET, load 6.27 5.72 5.77
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.5s
+[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 33.1s
+[typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+[typecheck] PASS
+exit 0
