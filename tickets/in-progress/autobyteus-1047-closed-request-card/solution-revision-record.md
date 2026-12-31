@@ -149,3 +149,9 @@
 - Trigger: the user: "the agent should try to give the user recommendations ... in any cases ... only it doesn't give you the recommendation when they don't know it"
 - Changed: the words of `recommended` in `tool-text.md`; REQ-014. Still an optional field
 - Status: requirements `Draft`; route unchanged (Product Team)
+
+## SR-023 (2026-12-31): an agent finds out what it can before it asks
+
+- Trigger: the user: "if the agent is able to find out, then it should also not ask any question ... the agent should work hard"
+- Changed: a line in the description and the words of `recommended` in `tool-text.md`; REQ-013; an unwanted case in AC-009
+- Status: requirements `Draft`; route unchanged (Product Team)

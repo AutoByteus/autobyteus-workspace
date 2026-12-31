@@ -21,6 +21,7 @@ and what comes back. No product name, and no word for our screen (form, card, ch
 
 ```text
 Ask the user to step in. Call this when the task you are doing reaches a point where it needs the user, and only then. Otherwise go on with the task yourself.
+Before you ask, try hard to find the answer yourself, for example in the files, in your memory or on the web. Ask only for what you can't find out.
 Choose what the task needs from the user:
 - answer_questions: it needs facts or a decision from the user, such as which date to use or whether to send an email. Put all your questions in one call, and recommend an answer where you can.
 - review: it needs the user to try or look at something, such as a website, a document or a picture, and say whether it is good or what to change. Give links, reference_files or both. For something that runs, such as a website, give its link, not screenshots or files of it.
@@ -51,6 +52,10 @@ schema have example is really really good." The complete calls show the shape; a
 I held the text against the real calls so far (`evidence/real-calls.md`) and proposed one more line. He keeps the text as it
 is: "what you wrote is already good enough ... it's very natural".
 
+"Before you ask, try hard ..." is his too, 2026-12-31: "if the agent is able to find out, then it should also not ask any
+question ... the agent should work hard". The tool of autobyteus-1016 said it ("find out yourself what you can"); it got
+lost in the rewrite.
+
 ## The note beside the tools (`agent-tools-mcp-instructions.ts`, under 250 characters)
 
 `When your task requires the user to answer, review or do something, call request_user_action instead of asking in your reply; only then do they see that you wait. Other tools: search memory, message agents, delegate tasks.`
@@ -67,7 +72,7 @@ Each text starts with the action it belongs to, since an agent sees all argument
 | `questions` | For answer_questions: one to ten questions, in the order to answer them. |
 | `questions[].text` | One question in plain words, about one thing. |
 | `questions[].choices` | Two or more answers to choose from. Leave it out when the user should answer in their own words. |
-| `questions[].recommended` | The answer you recommend. Try to give one for every question, above all for a decision or a solution you have looked into. Leave it out only when you can't know the answer, such as the user's name or phone number. With choices, it is one of them in the same words; put it first. |
+| `questions[].recommended` | The answer you recommend. Try to give one for every question, above all for a decision or a solution you have looked into. Leave it out only when just the user can know the answer. With choices, it is one of them in the same words; put it first. |
 | `questions[].multiple` | With choices: true when the user may pick more than one. |
 | `questions[].optional` | True when the user may skip this question. |
 | `links` | For review: web addresses to open, starting with http:// or https://. A localhost address opens only on the computer you run on, so give one that also opens on the user's phone when you have it. |
