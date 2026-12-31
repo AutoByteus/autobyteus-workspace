@@ -1,13 +1,13 @@
 # Handoff summary — autobyteus-927
 
-**All three parts are delivered with this round.** Part 1, the two test tools, and part 2, the builder's skill, were
+**All three parts are delivered.** Part 1, the two test tools, and part 2, the builder's skill, were
 delivered before. Part 3 is the page Agent Builder.
 
 | Part | What | State |
 | --- | --- | --- |
 | 1 | Tools `start_evaluation_instance` and `stop_evaluation_instance` | Merged `1d6604be06`, released `v1.5.22-beta.9` (DR-001), in stable `v1.5.22` |
 | 2 | The Agent Package Creator's evaluation skill uses the two tools | Merge `1a98f08` in `autobyteus-agents` (pull request 250), by the Agent Package Creator Team |
-| 3 | The page Agent Builder | This delivery (DR-003); release state in `release-deployment-report.md` |
+| 3 | The page Agent Builder | Merged `e065727eab`, released as beta `v1.5.24-beta.1` (`e190949772`, DR-003) |
 
 ## What a user gets (part 3)
 
@@ -43,5 +43,5 @@ branch was 0 commits behind, so delivery reran no tests.
 
 ## After this delivery
 
-- FU-020 starts when the beta is out: the Project Task Manager creates its Task, and the Agent Package Creator Team
+- The beta is out, so FU-020 can start: the Project Task Manager creates its Task, and the Agent Package Creator Team
   changes its own skill. The other follow-ups go out through the Solution Designer.

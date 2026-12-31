@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- |
 | DR-001 | Part 1: package from `/code_reviewer`; beta request from `/solution_designer` | N/A | Delivery Completed (part 1) | docs sync report, handoff summary, release/deployment report, release notes |
 | DR-002 | Ticket close asked by `/solution_designer`, then withdrawn the same day | Delivery Completed (part 1) | Records of parts 1 and 2 in `personal`; part 3 open | handoff summary, release/deployment report, docs sync report |
-| DR-003 | Part 3: package from `/code_reviewer`, with a beta (DEC-064) | Records of parts 1 and 2; part 3 open | See the report's Final Status | docs sync report, handoff summary, release/deployment report, release notes |
+| DR-003 | Part 3: package from `/code_reviewer`, with a beta (DEC-064) | Records of parts 1 and 2; part 3 open | Delivery Completed | docs sync report, handoff summary, release/deployment report, release notes |
 
 ## Revision Entries
 
@@ -54,7 +54,7 @@
 - Triggering upstream report, verification, or evidence: API-REV-005 `Pass` (95%), CRR-008, CRR-009; DEC-064 (beta),
   DEC-066 (AC-006 in part)
 - Prior authoritative result: parts 1 and 2 delivered, part 3 open (DR-002)
-- Current authoritative result: recorded in `release-deployment-report.md`, "Final Status"
+- Current authoritative result: `Delivery Completed`; merged `e065727eab`, beta `v1.5.24-beta.1`, cleanup done
 - Docs sync report: `docs-sync-report.md`
 - Handoff summary: `handoff-summary.md`
 - Release/publication/deployment report: `release-deployment-report.md`

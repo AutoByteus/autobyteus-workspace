@@ -85,19 +85,56 @@ whose licence is in `autobyteus-web/public/THIRD_PARTY_NOTICES/fraunces.txt`.
 
 ## Version / Tag / Release Commit
 
-Recorded after the release.
+- Release commit `e190949772` (version bump only), annotated tag `v1.5.24-beta.1`, both pushed
 
 ## Repository Finalization
 
-Recorded after the merge.
+- Bootstrap context source: investigation notes; `RELEASE.md` "Finalization Target"
+- Ticket branch: `codex/autobyteus-927-agent-evaluation-place`, committed and pushed as `89986640e8`
+- Finalization target: `origin` / `personal`
+- Target advanced after verification: `No` (`bca32134ed`)
+- Merge into target result: `Completed`, `--no-ff`, `e065727eab` (second parent `89986640e8`, same tree)
+- Push target branch result: `Completed`, after hygiene, licensing, secret gate and privacy check
+- User's checkout of the target branch: `Updated to e190949772` (`--ff-only --no-overwrite-ignore`, from
+  `bca32134ed`); his uncommitted files are byte-identical. The commit that holds this report follows the same way
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
-Recorded after the release.
+- Applicable: `Yes`
+- Method: `Project Release Guide`; `bash scripts/desktop-release.sh beta --branch finalize/agent-evaluation-place-927
+  --no-push`, with a process-only HTTPS form of `origin` for its signing check, then push of the branch and the tag
+- Pre-tag checks on `e065727eab`: all pass (`evidence/DEL-07-pretag-checks.log`): install, licensing, hygiene, secret
+  gate since `v1.5.23`, extensions catalog, applications listing (`verified`, 2 entries), release smoke 15 of 15 rows,
+  separate signed-in Grok 2.x turn; desktop signing readiness by the release script
+
+| Run | ID | Attempts | Result |
+| --- | --- | --- | --- |
+| Desktop Release | 53044705449 | 2 | success |
+| Android APK Release | 53044705524 | 1 | success |
+| iOS App Store Connect Release | 53044705433 | 1 | success |
+| Server Docker Release | 53044705451 | 1 | success |
+
+| Failed Run And Job | Classification | Log Lines That Show The Cause | Action | Result |
+| --- | --- | --- | --- | --- |
+| Desktop Release `53044705449`, Build macOS Intel x64 | `Platform` | 0 steps; "The job was not acquired by Runner of type hosted even after multiple attempts" | rerun of the failed job | success |
+
+- Published artifacts checked (`evidence/DEL-08-release.log`): pre-release, 30 assets with the same names as `v1.5.23`,
+  server package signatures, APK and Windows archive digests, updater files, Docker `:beta` moved (amd64, arm64),
+  `:latest` and GitHub Latest still `v1.5.23`. This checks the published files, not the page in an installed beta
+- Release notes handoff result: `Used`, above the generated notes;
+  https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.24-beta.1
+- What the beta carries since `v1.5.23`: autobyteus-927 part 3 and autobyteus-1050 (the sandbox)
+- Release/publication/deployment result: `Completed`
 
 ## Post-Finalization Cleanup
 
-Recorded after the release.
+- Dedicated ticket worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927`
+- Worktree cleanup result: `Completed` (no process used it; nothing uncommitted)
+- Local ticket branch and `finalize/` branch: `Completed` (deleted)
+- Remote ticket branch: `Completed` (deleted; its tip `89986640e8` is in `personal`)
+- Temporary checkout of this delivery: removed after this report is pushed
+- Not touched: the design worktree `evaluations-927` of the Product Team and its design server
 
 ## Environment Or Persisted-Data Transition Notes
 
@@ -115,3 +152,13 @@ the earlier composer probes cover. An older version on the same data lists the p
 
 - Round 1 (DR-001): part 1 merged (`1d6604be06`), released as `v1.5.22-beta.9` (`9ed7d842ee`), 30 assets checked.
 - Round 2 (DR-002): the records of parts 1 and 2 merged into `personal` (`8f83fdd355`); no release.
+
+## Final Status
+
+- Verification complete: `Yes`
+- Repository finalization complete: `Yes`
+- Applicable release complete or not required: `Yes`
+- Applicable safe cleanup complete or not required: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal message/reference: `delivery-revision-record.md`, DR-003
