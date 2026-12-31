@@ -114,7 +114,8 @@ computer's load and memory without a list of programs.
 - every visible entry of the home folder, except `Library`, `Applications`, `snap` and `go`;
 - `~/.autobyteus` and this node's data folder;
 - registered workspaces outside the home folder;
-- the folders of other instances: on macOS by their names, on Linux because the whole temporary folder is replaced.
+- the folders of other instances: on macOS by their names, on Linux because the whole temporary folder is replaced. So on
+  Linux a caller's own folder in `/tmp` is not there either: a run's folder belongs in `workFolder`.
 
 **Opened again**, by name, with the links on the way:
 
