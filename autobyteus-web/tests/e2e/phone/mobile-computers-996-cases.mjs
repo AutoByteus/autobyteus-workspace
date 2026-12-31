@@ -67,7 +67,7 @@ export const runMobileComputers996Cases = async (probe) => {
     const workspaceRootPath = path.join(ownDir, 'workspace');
     await fs.mkdir(workspaceRootPath, { recursive: true });
     const definition = (await node.gql('mutation($i:CreateAgentDefinitionInput!){createAgentDefinition(input:$i){id}}', { i: {
-      name: 'Researcher', role: 'assistant', description: 'uses computers', instructions: 'Use the computer.', category: 'test', toolNames: [], skillNames: [] } })).createAgentDefinition.id;
+      name: 'Researcher', role: 'assistant', description: 'uses computers', instructions: 'Use the computer.', category: 'test', toolNames: ['request_user_action'], skillNames: [] } })).createAgentDefinition.id;
     const run = (await node.gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}', { i: {
       agentDefinitionId: definition, workspaceRootPath, llmModelIdentifier: 'gemini-3.8-flash-low', autoExecuteTools: true, runtimeKind: 'antigravity_cli', llmConfig: null } })).createAgentRun;
     assert(run.success, 'computers996: a run', run.message);
