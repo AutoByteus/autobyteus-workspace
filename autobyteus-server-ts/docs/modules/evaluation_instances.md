@@ -118,6 +118,10 @@ end of that `PATH`.
 small `mktemp` that gives a call without a template or a folder of its own (`mktemp`, `-d`, `-t <prefix>`) a template in
 `TMPDIR`. Other calls run as they are.
 
+**Codex** (macOS). A command sandbox of Codex's own would take its commands out of this one, and `ps` is refused inside it. So in a
+sandboxed instance the Codex runtime runs with full access (`CODEX_APP_SERVER_SANDBOX=danger-full-access`), whatever this node's
+setting says, and the instance's sandbox is around it. On Linux both work together and the setting is passed on.
+
 **Closed** (refused on macOS, empty on Linux; nothing written there reaches the disk):
 
 - every visible entry of the home folder, except `Library`, `Applications`, `snap` and `go`;
@@ -159,7 +163,11 @@ that refuses it, or what has to be closed can't be read), the instance starts wi
   permitted`, in each login shell, which then goes on with the same `PATH`.
 - macOS: a program that asks the system itself for the user's temporary folder gets the shared one, not the instance's: Java
   (`java.io.tmpdir`), Swift's `NSTemporaryDirectory()`, and `mktemp` run by its full path (`/usr/bin/mktemp`).
+- macOS: a program an agent left running in the background, such as a preview server, goes on after the instance is stopped or
+  removed, still in its sandbox, until somebody ends it. On Linux it ends with the sandbox.
 - Linux: `sudo` as a normal user is refused, because `bwrap` stops programs from gaining rights.
+- A Docker node on a Linux host with AppArmor (Ubuntu, Debian) can't make the sandbox, also with the launcher's rights: its
+  instances start without one and say so.
 - Everywhere: `docker ps` and the ports on `127.0.0.1` are the computer's.
 - The visible entries of the home folder are read once, at the start: a folder made there later is open to a running instance.
 - A setting that is a link two or more levels below a hidden folder of the home folder is not opened.
