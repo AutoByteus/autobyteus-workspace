@@ -1,0 +1,38 @@
+IMP-08 · setup-and-iterations · 2026-12-31 · 36a4cf866b · macOS 26.7.5 arm64, Node 22.23.1 / pnpm 10.28.2
+Earlier checks on ac5d771386 plus work in progress, superseded by IMP-01–07. Commands for repeats
+are in the corresponding check. These are implementation corrections, not downstream case results.
+pnpm install --offline --frozen-lockfile --store-dir ~/Library/pnpm/store
+Done in 7.4s using pnpm v10.28.2
+pnpm -C autobyteus-server-ts prepare:source
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 129ms
+pnpm -C autobyteus-web exec nuxt prepare
+◆  Types generated in .nuxt.
+
+First Nuxt unit attempt prior to prepare: missing .nuxt/tsconfig.json, no tests. After prepare:
+ FAIL  stores/__tests__/user-action-requests/card.spec.ts > sends recommendations unchanged with Send, but not during settling or read-only, even with Enter
+ FAIL  stores/__tests__/user-action-requests/card.spec.ts > keeps recommendations marked on choices as the user changes single and multiple picks
+      Tests  2 failed | 65 passed (67)
+Use the product localization composable for the recommendation rather than the test harness $t.
+ FAIL  components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts > MobileRunScreen > keeps the same chat mounted under details even for an unavailable call, and on Back
+ FAIL  components/mobile/views/__tests__/MobileActivityDetail.spec.ts > writes the original request out, including the recommended choices and text; folds the raw arguments
+      Tests  2 failed | 265 passed (267)
+Check the mounted conversation's actual test ID (attributes fall through to the root), and the disclosure's
+aria-expanded instead of DOM absence for v-show. Corrected and extended in IMP-03. No product assertion removed.
+First server typecheck:
+[typecheck] more errors than the baseline: tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.test.ts (3, baseline 2)
+[typecheck] FAIL: fix the new type errors in the test files above
+New native resolver fixture required instructions; supplied them. No baseline edit. See IMP-04.
+First Vite fixture builds reached Nuxt #app through unmocked store imports; isolate those ports. A first
+render exposed a missing space before the field mark. Made the space explicit; rechecked with phone CSS.
+Initial narrower checks passed (before the final fixture, link validation and UI polish):
+pnpm -C autobyteus-agent-presentation-contracts test
+# pass 37
+
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/user-action-requests  --no-watch
+      Tests  28 passed (28)
+
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/user-action-requests tests/unit/agent-tools/mcp/agent-tool-mcp-catalog.test.ts tests/unit/agent-tools/mcp/agent-tools-mcp-host.test.ts tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts tests/unit/agent-team-execution/teams/member-collaboration-instruction-provider-parity.test.ts tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.test.ts tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.test.ts tests/unit/agent-execution/backends/autobyteus/autobyteus-runtime-tool-exposure.test.ts tests/unit/agent-execution/backends/antigravity/agy-run-capsule.test.ts tests/unit/agent-execution/shared/agent-runs/runtime-agent-tool-exposure.test.ts tests/agent-work-journal/rendering/work-journal/platform-tool-converters.test.ts --no-watch
+      Tests  189 passed (189)
+
+env GOMAXPROCS=1 UV_THREADPOOL_SIZE=1 NODE_OPTIONS=--v8-pool-size=1 pnpm -C autobyteus-web typecheck
+[typecheck] PASS

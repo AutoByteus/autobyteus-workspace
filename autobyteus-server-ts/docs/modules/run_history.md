@@ -1220,7 +1220,9 @@ therefore agree. This replaced the history poll `runCollaborationStatuses` and i
 The node stores `{ requests: [{ requestId, agentRunId, run, request }] }` atomically under
 `user-action-requests/open-requests.json` in its data directory. `run` is the execution root;
 `request` is the validated tool input. No file means no open requests. Invalid entries are skipped with a warning.
-Stopping or restarting is not an answer. The IDs of already queued user messages are held in memory only.
+The old `review_files` action is invalid. Its history stays available as an ordinary tool call.
+An open request with valid arguments is still answered by the next message even if the agent or Team
+no longer lists the tool. Stopping or restarting is not an answer. The IDs of already queued user messages are held in memory only.
 After a successful archive, `DelegatedWorkGuard` tells the owner to end requests in the run and its entire
 local delegation subtree. An Org also guards each unit. A successful delete ends only the deleted run's
 requests: its delegates can now be listed separately. A failed or refused operation ends no requests.

@@ -31,6 +31,8 @@ type ModelEnvironment = Readonly<{
   env: NodeJS.ProcessEnv;
   /** The `agy` program of an added Antigravity account; `null` with the default account. */
   antigravityScript: string | null;
+  /** What that script runs; no setting of the instance's environment names it. */
+  antigravityCommand: string | null;
 }>;
 
 export type ModelAccessDependencies = Readonly<{
@@ -91,9 +93,11 @@ export class EvaluationInstanceModelAccess {
     }
     const antigravity = accounts.launchFor(RuntimeKind.ANTIGRAVITY_CLI);
     let script: string | null = null;
+    let command: string | null = null;
     if (antigravity.accountId !== "default") {
       const built = antigravity.build(env);
-      script = antigravityScript(env.ANTIGRAVITY_CLI_COMMAND?.trim() || "agy", env, built);
+      command = env.ANTIGRAVITY_CLI_COMMAND?.trim() || "agy";
+      script = antigravityScript(command, env, built);
       env.ANTIGRAVITY_CLI_COMMAND = input.antigravityProgramFile;
     }
 
@@ -104,7 +108,7 @@ export class EvaluationInstanceModelAccess {
     env.AUTOBYTEUS_SERVER_HOST = input.address;
     env.AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL = input.credential;
     if (input.electron) env.ELECTRON_RUN_AS_NODE = "1";
-    return { env, antigravityScript: script };
+    return { env, antigravityScript: script, antigravityCommand: command };
   }
 
   /** The keys in use and the custom providers, read all at once within one limit; what can't be read is named. */

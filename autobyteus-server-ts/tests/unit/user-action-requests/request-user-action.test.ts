@@ -1,3 +1,4 @@
+import { parseUserActionRequest } from "@autobyteus/agent-presentation-contracts";
 import { RequestUserActionTool } from "../../../src/agent-tools/user-action/request-user-action-tool.js";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -38,7 +39,7 @@ afterEach(async () => {
 });
 
 it("persists one request, follows the run after release and closes on the next user message", async () => {
-  await expect(ask(questions)).rejects.toThrow("user chat");
+  await expect(ask(questions)).rejects.toThrow("The user can't be asked from here. Say in your reply what you need.");
   const agent = live();
   const first = await ask(questions);
   expect(await read()).toEqual(questions);
@@ -71,7 +72,7 @@ it("ignores an earlier queued message read after the question", async () => {
 it("checks local files and computer access; refused calls leave the earlier request alone", async () => {
   live();
   await ask(act);
-  const files = (path: string) => ({ action: "review_files", reference_files: [path] });
+  const files = (path: string) => ({ action: "review", reference_files: [path] });
   await expect(ask(files(dir))).rejects.toThrow("reference_files[0]");
   await expect(ask(files(path.join(dir, "missing")))).rejects.toThrow("reference_files[0]");
   await expect(ask({ ...act, computer_id: "another" })).rejects.toThrow("computer_id");
@@ -81,6 +82,9 @@ it("checks local files and computer access; refused calls leave the earlier requ
   expect(await read()).toEqual(act);
   const report = path.join(dir, "report.md");
   await fs.writeFile(report, "Report");
+  await ask({ action: "review", links: ["https://example.com"], description: "Try it." });
+  expect(await read()).toMatchObject({ links: ["https://example.com"] });
+  await expect(ask({ action: "review_files", reference_files: [report] })).rejects.toThrow("action must be");
   await ask(files(report));
   expect(await read()).toEqual(files(report));
   await requests.runsPutAway([{ rootSubjectKind: "agent", rootRunId: name }]);
@@ -112,4 +116,21 @@ it("takes the same array-as-text call through the native tool and refuses invali
   await expect(native.execute({}, { action: "other", questions: [{ text: "Wrong action" }] }))
     .rejects.toThrow("USER_ACTION_REQUEST_REFUSED");
   expect(await read()).toEqual(questions);
+});
+
+it("reports replacement inside the serialized write, even for simultaneous calls", async () => {
+  live();
+  const [first, second] = await Promise.all([ask(questions), ask(act)]);
+  expect(first.message).toBe("The user is asked. Their answer is their next message. End your turn now.");
+  expect(second.message).toBe(first.message + " This replaced your earlier request, which the user has not answered. If you still need it, ask it again after this answer.");
+  expect(await read()).toEqual(act);
+});
+
+it("uses valid examples and describes the task, not the product or its UI", () => {
+  const description = RequestUserActionTool.getDescription();
+  const examples = description.split("Examples:\n")[1]!.split("\n");
+  expect(examples.map(line => parseUserActionRequest(JSON.parse(line)).action)).toEqual(["answer_questions", "review", "other"]);
+  const texts = description + JSON.stringify(RequestUserActionTool.getArgumentSchema().parameters);
+  expect(texts).not.toMatch(/\b(autobyteus|form|card|chat|button)\b/i);
+  expect(texts).not.toMatch(/\bDone\b/); // The approved description also uses the ordinary verb “done”.
 });

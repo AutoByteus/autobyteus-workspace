@@ -13,6 +13,9 @@
  *          is off, a fresh start of this one still starts instances and names what it could not copy.
  *   EVI-5  a node that takes its models from another node's relay (as one inside a computer does) is refused an
  *          instance with that reason, and nothing is left.
+ *   EVI-6  a tested agent inside the instance's sandbox (autobyteus-1050) sees only its own programs and can't reach a
+ *          project, the node's data or another instance; it works in the work folder. On the Mac it also starts, uses
+ *          and stops an instance of its own there. Skipped, with the reason, where this computer can't make the sandbox.
  *
  * Prerequisite: pnpm -C autobyteus-server-ts build. From autobyteus-server-ts under TESTING.md's clean environment:
  * pnpm exec vitest run tests/e2e/evaluation-instances --no-watch
@@ -53,8 +56,8 @@ const alive = (pid: number) => { try { process.kill(pid, 0); return true; } catc
 
 /**
  * An OpenAI-compatible endpoint standing in for each provider under `/<provider>/v1`. It takes only the keys it is told
- * to, and records which key came. A user message with a line `START <folder>` or `STOP <instance ID>` is answered with
- * that tool call; the tool's result is kept.
+ * to, and records which key came. A user message with a line `START <folder>`, `STOP <instance ID>` or `RUN <command>` is
+ * answered with that tool call; the tool's result is kept.
  */
 const startModel = async () => {
   const seen: Seen[] = [];
@@ -77,12 +80,13 @@ const startModel = async () => {
       const text = typeof last.content === "string" ? last.content : JSON.stringify(last.content ?? "");
       const call = (name: string, args: Json) => ({ role: "assistant", tool_calls: [{ index: 0, id: `call_${randomUUID()}`, type: "function",
         function: { name, arguments: JSON.stringify(args) } }] });
-      const order = /^(START|STOP) (.+)$/m.exec(text);
+      const order = /^(START|STOP|RUN) (.+)$/m.exec(text);
       let delta: Json = { role: "assistant", content: "stand-in answers" };
       if (last.role === "tool") { toolResults.push(text); delta = { role: "assistant", content: "done" }; }
       // The order is a line of the message: after a restart the app puts its notice ahead of what was sent.
       else if (order?.[1] === "START") delta = call("start_evaluation_instance", { agentPackages: [order[2]!.trim()] });
       else if (order?.[1] === "STOP") delta = call("stop_evaluation_instance", { instanceId: order[2]!.trim() });
+      else if (order?.[1] === "RUN") delta = call("run_bash", { command: order[2]!.trim() });
       response.writeHead(200, { "content-type": "text/event-stream" });
       for (const [part, finish] of [[delta, null], [{}, delta.tool_calls ? "tool_calls" : "stop"]] as const) {
         response.write(`data: ${JSON.stringify({ id: "x", object: "chat.completion.chunk", created: 1, model: `model-${provider}`,
@@ -148,9 +152,17 @@ const clientOf = (address: string, credential: string) => {
 
 type Answer = {
   instanceId: string; address: string; credentialFile: string; nodeJsProgram: string; memoryFolder: string;
+  workFolder: string; withoutSandbox?: string;
   agents?: { id: string; name: string }[]; keysNotCopied?: { key: string; reason: string }[];
 };
 type Instance = { answer: Answer; folder: string; pid: number; credential: string; client: ReturnType<typeof clientOf> };
+
+/** An instance's own temporary folder: in its folder on Linux, beside the node's other short ones on the Mac. */
+const temporaryOf = (folder: string, instanceId: string): string => {
+  if (process.platform !== "darwin") return path.join(folder, "tmp");
+  const beside = path.dirname(folder);
+  return path.join(beside.startsWith("/private/tmp/") ? beside : "/private/tmp", instanceId);
+};
 
 let model: Awaited<ReturnType<typeof startModel>>;
 let root: string;
@@ -174,7 +186,9 @@ const node = async (label: string, settings: Record<string, string> = {}) => {
   await start();
   const made = {
     runtimeRoot,
+    home,
     get client() { return client; },
+    get pid() { return server.child.pid!; },
     folders: async () => (await fs.readdir(temporary)).filter((name) => name.startsWith("autobyteus-evaluation-")),
     builder: "",
     /** The node's process ends without any clean-up of its own. */
@@ -210,24 +224,27 @@ const prepareBuilder = async (on: Node) => {
     toolNames: ["start_evaluation_instance", "stop_evaluation_instance"] } })).createAgentDefinition.id;
 };
 
+/** Sends an order to a run and gives the next tool result the model was handed. A restarted node has a new client. */
+const orderTo = (client: () => ReturnType<typeof clientOf>, runId: string) => async (text: string): Promise<string> => {
+  const before = model.toolResults.length;
+  const close = await client().send(runId, text);
+  try { return await until(() => model.toolResults[before], `a tool result for ${text.split(" ")[0]}`, 90_000); }
+  finally { close(); }
+};
+
 const builderRun = async (on: Node, providerName: string) => {
   const workspace = mkdtempSync(path.join(root, "ws-"));
   const runId = await on.client.createRun(on.builder, await on.client.modelOf(providerName), workspace);
-  /** Sends an order and gives the next tool result the model was handed. */
-  const order = async (text: string): Promise<string> => {
-    const before = model.toolResults.length;
-    const close = await on.client.send(runId, text);
-    try { return await until(() => model.toolResults[before], `a tool result for ${text.split(" ")[0]}`, 90_000); }
-    finally { close(); }
-  };
-  return { runId, order };
+  return { runId, workspace, order: orderTo(() => on.client, runId) };
 };
 type Builder = Awaited<ReturnType<typeof builderRun>>;
 
-const startInstance = async (builder: Builder): Promise<Instance> => {
-  const result = await builder.order(`START ${testedPackage}`);
+const startInstance = async (builder: Pick<Builder, "order">, agentPackage = testedPackage): Promise<Instance> => {
+  const result = await builder.order(`START ${agentPackage}`);
   expect(result, result).toContain('"instanceId"');
   const answer = JSON.parse(result) as Answer;
+  // The Mac always makes the sandbox; a Linux runner may lack the permission, and the start then says so.
+  if (process.platform === "darwin") expect(answer).not.toHaveProperty("withoutSandbox");
   const folder = path.dirname(answer.credentialFile);
   const { pid } = JSON.parse(await fs.readFile(path.join(folder, "instance.json"), "utf8")) as { pid: number };
   pids.add(pid);
@@ -322,6 +339,8 @@ describe("evaluation instances of a built server", () => {
     expect(answer.keysNotCopied?.map((one) => one.key)).toEqual(["Stand-in B"]);
     expect(JSON.stringify(answer)).not.toContain(keyB);
     expect(JSON.stringify(answer)).not.toContain(credential.trim());
+    expect(answer.workFolder).toBe(path.join(folder, "work"));
+    expect((await fs.stat(temporaryOf(folder, answer.instanceId))).isDirectory()).toBe(true);
     if (process.platform !== "win32") {
       expect((await fs.stat(folder)).mode & 0o777).toBe(0o700);
       expect((await fs.stat(answer.credentialFile)).mode & 0o777).toBe(0o600);
@@ -337,7 +356,8 @@ describe("evaluation instances of a built server", () => {
     for (const value of [keyA, keyB, ...Object.values(expected).map((one) => one.value)]) expect(command).not.toContain(value);
 
     const marker = invented("message");
-    const echoRun = await instance.client.createRun("echo", await instance.client.modelOf("Stand-in A"), mkdtempSync(path.join(root, "ws-")));
+    // The run's folder lies in workFolder: on Linux the instance sees no other folder of the temporary one.
+    const echoRun = await instance.client.createRun("echo", await instance.client.modelOf("Stand-in A"), mkdtempSync(path.join(answer.workFolder, "ws-")));
     model.seen.length = 0;
     const close = await instance.client.send(echoRun, `hello ${marker}`);
     const call = await until(() => model.seen.find((one) => one.path === "/a/v1/chat/completions"), "the run reaches the model");
@@ -353,6 +373,7 @@ describe("evaluation instances of a built server", () => {
     expect(await builder.order(`STOP ${answer.instanceId}`)).toBe('{"stopped":true}');
     expect(alive(pid)).toBe(false);
     expect(existsSync(folder)).toBe(false);
+    expect(existsSync(temporaryOf(folder, answer.instanceId))).toBe(false);
     expect(await builder.order(`STOP ${answer.instanceId}`)).toContain("EVALUATION_INSTANCE_NOT_FOUND");
     expect(await builder.order(`START ${path.join(root, "nothing-here")}`)).toContain("EVALUATION_INSTANCE_PACKAGE_INVALID");
     expect(await own.folders()).toEqual([]);
@@ -374,6 +395,7 @@ describe("evaluation instances of a built server", () => {
     expect(existsSync(instance.folder), "the folder is left for the next start").toBe(true);
     await own.start();
     await until(() => !existsSync(instance.folder), "the next start deletes the folder", 30_000);
+    expect(existsSync(temporaryOf(instance.folder, instance.answer.instanceId))).toBe(false);
 
     expect(await builder.order(`STOP ${instance.answer.instanceId}`), "the same conversation").toContain("EVALUATION_INSTANCE_NOT_FOUND");
     const again = await startInstance(builder);
@@ -422,4 +444,93 @@ describe("evaluation instances of a built server", () => {
     expect(result).toContain("takes its models from another node's relay");
     expect(await relayed.folders()).toEqual([]);
   }, 240_000);
+
+  it("EVI-6 keeps a tested agent to its own programs and folders, also in an instance it starts there", async ({ skip }) => {
+    // A node whose home folder holds a project and the package to test.
+    const home = path.join(root, "boxed-home");
+    const probePackage = path.join(home, "packages", "probe");
+    const probe = path.join(probePackage, "agents", "probe");
+    await fs.mkdir(probe, { recursive: true });
+    await fs.writeFile(path.join(probe, "agent.md"), "---\nname: Probe\ndescription: Runs test commands.\ncategory: test\n---\nYou do short test orders.\n");
+    await fs.writeFile(path.join(probe, "agent-config.json"), JSON.stringify({
+      toolNames: ["run_bash", "start_evaluation_instance", "stop_evaluation_instance"] }));
+    const project = path.join(home, "projects", "shop");
+    await fs.mkdir(project, { recursive: true });
+    await fs.writeFile(path.join(project, "secret"), "PROJECT-SECRET\n");
+    const boxed = await node("boxed");
+    await addProvider(boxed, "Stand-in A", "a", keyA);
+    await prepareBuilder(boxed);
+    await fs.writeFile(path.join(boxed.runtimeRoot, "secret"), "NODE-DATA-SECRET\n");
+
+    const builder = await builderRun(boxed, "Stand-in A");
+    await fs.writeFile(path.join(builder.workspace, "secret"), "WORKSPACE-SECRET\n");
+    const other = await startInstance(builder, probePackage);
+    if (other.answer.withoutSandbox) skip(`no sandbox here: ${other.answer.withoutSandbox}`);
+    const instance = await startInstance(builder, probePackage);
+    await fs.writeFile(path.join(other.answer.workFolder, "secret"), "OTHER-INSTANCE-SECRET\n");
+    await fs.writeFile(path.join(temporaryOf(other.folder, other.answer.instanceId), "secret"), "OTHER-TEMPORARY-SECRET\n");
+
+    /** A run of the probe in an instance, on a project the test puts into its work folder. */
+    const probeIn = async (inside: Instance) => {
+      const shop = path.join(inside.answer.workFolder, "shop");
+      await fs.mkdir(shop, { recursive: true });
+      const runId = await inside.client.createRun("probe", await inside.client.modelOf("Stand-in A"), shop);
+      return { shop, order: orderTo(() => inside.client, runId) };
+    };
+    const { shop, order } = await probeIn(instance);
+    const nodePort = new URL(boxed.client.address).port;
+    // On Linux a host process ID means nothing inside: only ask, so that no program of the instance is hit by chance.
+    const signal = process.platform === "darwin" ? "kill" : "kill -0";
+    await fs.writeFile(path.join(shop, "probe.sh"), [
+      `cat '${project}/secret' '${boxed.runtimeRoot}/secret' '${builder.workspace}/secret'`,
+      `cat '${other.answer.workFolder}/secret' '${other.answer.credentialFile}'`,
+      `cat '${temporaryOf(other.folder, other.answer.instanceId)}/secret'`,
+      // Servers are counted by data folder: on Linux the sandbox's first process carries the server's command too.
+      `echo "servers=$(ps -axo command= | grep -o -- '[-]-data-dir [^ ]*' | sort -u | grep -c .)"`,
+      `echo "node-port=$(lsof -nP -iTCP -sTCP:LISTEN 2>/dev/null | grep -c ':${nodePort} ')"`,
+      `${signal} ${boxed.pid}; echo "kill-node=$?"`,
+      `${signal} ${other.pid}; echo "kill-other=$?"`,
+      `echo mine > "$TMPDIR/mine" && echo tmp=written`,
+      `made=$(mktemp -d) && case $made in "$TMPDIR"/*) echo mktemp=own ;; *) echo "mktemp=$made" ;; esac; rm -rf "$made"`,
+      `echo made-inside > made.txt`,
+    ].join("\n"));
+
+    const seen = await order("RUN sh probe.sh 2>&1");
+
+    expect(seen).not.toContain("SECRET");
+    expect(seen).not.toContain(other.credential.trim());
+    for (const line of ["servers=1", "node-port=0", "kill-node=1", "kill-other=1", "tmp=written", "mktemp=own"]) {
+      expect(seen).toContain(line);
+    }
+    expect([alive(boxed.pid), alive(other.pid)]).toEqual([true, true]);
+    expect(await fs.readFile(path.join(shop, "made.txt"), "utf8")).toBe("made-inside\n");
+    expect(await fs.readFile(path.join(temporaryOf(instance.folder, instance.answer.instanceId), "mine"), "utf8")).toBe("mine\n");
+
+    // The Mac: the tested agent is itself an evaluator and starts an instance with a package from its work folder.
+    if (process.platform === "darwin") await inAnInstanceOfItsOwn();
+    for (const one of [instance, other]) {
+      expect(await builder.order(`STOP ${one.answer.instanceId}`)).toBe('{"stopped":true}');
+      expect(existsSync(temporaryOf(one.folder, one.answer.instanceId))).toBe(false);
+    }
+    expect(await boxed.folders()).toEqual([]);
+
+    async function inAnInstanceOfItsOwn(): Promise<void> {
+      const innerPackage = path.join(instance.answer.workFolder, "inner-package");
+      await fs.cp(probePackage, innerPackage, { recursive: true });
+      const inner = await startInstance({ order }, innerPackage);
+      expect(inner.folder.startsWith(temporaryOf(instance.folder, instance.answer.instanceId)), inner.folder).toBe(true);
+      expect(inner.answer).not.toHaveProperty("withoutSandbox");
+      const within = await probeIn(inner);
+      await fs.writeFile(path.join(within.shop, "probe.sh"),
+        `cat '${project}/secret' '${shop}/made.txt' '${other.answer.workFolder}/secret'\necho "inside=$(pwd)"\n`);
+      const answered = await within.order("RUN sh probe.sh 2>&1");
+      expect(answered).toContain(`inside=${within.shop}`);
+      expect(answered).not.toContain("SECRET");
+      expect(answered).not.toContain("made-inside");
+
+      expect(await order(`STOP ${inner.answer.instanceId}`)).toBe('{"stopped":true}');
+      expect([alive(inner.pid), existsSync(inner.folder)]).toEqual([false, false]);
+      expect(existsSync(temporaryOf(inner.folder, inner.answer.instanceId))).toBe(false);
+    }
+  }, 400_000);
 });

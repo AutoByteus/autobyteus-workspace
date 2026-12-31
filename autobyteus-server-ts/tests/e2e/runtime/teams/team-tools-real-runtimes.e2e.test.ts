@@ -284,7 +284,7 @@ describe.runIf(enabled)("Team tools on every runtime (real programs on the real 
     }
     teamId = (await graphql("mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}",
       { input: { name: "Runtime Crew", description: "One member per runtime", instructions: "Coordinate.", coordinatorMemberName: selected[0],
-        handoffs: [], toolNames: [ECHO, "create_task"], nodes: selected.map((runtime) => ({ memberName: runtime, ref: agents[runtime], refScope: "SHARED" })) } }))
+        handoffs: [], toolNames: [ECHO, "create_task", "request_user_action"], nodes: selected.map((runtime) => ({ memberName: runtime, ref: agents[runtime], refScope: "SHARED" })) } }))
       .createAgentTeamDefinition.id;
     const runConfig = async (runtime: Runtime) => ({ workspaceRootPath: workspace, llmModelIdentifier: await modelFor(runtime),
       llmConfig: null, autoExecuteTools: true, runtimeKind: RUNTIMES[runtime].kind });
@@ -331,7 +331,7 @@ describe.runIf(enabled)("Team tools on every runtime (real programs on the real 
     evidence.steps[`${runtime}:start`] = { offeredInRequest: request.tools, has: tools, echoResult: result.slice(0, 300) };
     expect(result).toContain(`echo-${runtime}-${after.turn!.seq}`);
     for (const tool of [ECHO, ...OWN]) expect(count(tools, tool), `${tool} in ${tools.join(", ")}`).toBe(1);
-    // autobyteus-1016 AC-013: not configured on either definition. Native lists it directly
+    // autobyteus-1047 AC-012: selected by the Team, not the agent. Native lists it directly
     // (not in search); AGY offers it eagerly, not just in the MCP server instructions.
     const action = "request_user_action";
     if (runtime === "native") expect(count(request.tools, action)).toBe(1);

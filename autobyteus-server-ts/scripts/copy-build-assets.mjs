@@ -8,6 +8,11 @@ const directoryAssets = [
     source: path.join(rootDir, "src", "built-in-agents", "templates"),
     target: path.join(rootDir, "dist", "built-in-agents", "templates"),
   },
+  // Mac: the programs an evaluation instance's sandbox puts in the place of `ps`, `pgrep`, `pkill`, `top` and `mktemp`.
+  {
+    source: path.join(rootDir, "src", "evaluation-instances", "macos-commands"),
+    target: path.join(rootDir, "dist", "evaluation-instances", "macos-commands"),
+  },
 ];
 
 const copyDirectoryAsset = async ({ source, target }) => {

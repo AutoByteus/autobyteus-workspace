@@ -1,0 +1,18 @@
+==== excerpt of /tmp/check-logs/1050/IMP-62-unit-evaluation-1706.log
+# check: IMP-62
+# command: (cd autobyteus-server-ts; caffeinate -i pnpm exec vitest run --maxWorkers=2 tests/unit/evaluation-instances tests/unit/agent-tools/evaluation-instances)
+# commit: 9500dee11a
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 17:06 CET, load 6.31 5.81 7.10
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts (15 tests) 16145ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-process.test.ts (7 tests) 2215ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts (25 tests) 1206ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-model-access.test.ts (8 tests) 675ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts (15 tests) 55ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-run-records.test.ts (2 tests) 8ms
+ ✓ tests/unit/agent-tools/evaluation-instances/evaluation-instance-tools.test.ts (8 tests) 7ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-caller.test.ts (4 tests) 2ms
+ Test Files  8 passed (8)
+      Tests  84 passed (84)
+   Duration  22.10s (transform 338ms, setup 480ms, import 246ms, tests 20.31s, environment 0ms)
+exit 0

@@ -1,0 +1,21 @@
+uid=1000(vnc) gid=1000(vnc) groups=1000(vnc)
+6.18.58.1-microsoft-standard-WSL2
+bubblewrap 0.9.0
+== inside
+UID          PID    PPID  C STIME TTY          TIME CMD
+vnc            1       0  0 12:47 pts/0    00:00:00 bwrap --args 9 -- bash -c echo "== inside"; ps -ef; ls -la /tmp "$HOME/projects"; pgrep -fl sleep; kill -0 1 && echo ok
+vnc            2       1  0 12:47 pts/0    00:00:00 bash -c echo "== inside"; ps -ef; ls -la /tmp "$HOME/projects"; pgrep -fl sleep; kill -0 1 && echo ok
+vnc            3       2  0 12:47 pts/0    00:00:00 ps -ef
+/home/vnc/projects:
+total 4
+drwxr-xr-x 2 vnc vnc   40 Dec 31 12:47 .
+drwxr-x--- 3 vnc vnc 4096 Dec 31 12:47 ..
+/tmp:
+total 12
+drwxr-xr-x  3 vnc    vnc     4096 Dec 31 12:47 .
+drwxr-xr-x 18 nobody nogroup 4096 Dec 31 12:47 ..
+drwxr-xr-x  3 vnc    vnc     4096 Dec 31 12:47 autobyteus-evaluation-n-a
+1 bwrap
+2 bash
+ok
+bwrap ended with 0

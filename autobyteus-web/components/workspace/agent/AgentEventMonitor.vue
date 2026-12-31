@@ -20,6 +20,7 @@
       :presentation-revision="presentationRevision"
       :history-state="earlier.state.value"
       :open-request="openRequest"
+      :form-request-id="form.formRequestId"
       :can-load-earlier="earlier.canLoadEarlier.value"
       :earlier-pages-loaded="historyContext?.state.earlierPagesLoaded === true"
       :enable-event-monitor-file-actions="true"
@@ -74,6 +75,7 @@ import type { RunOwnerApplication } from '~/stores/runHistoryTypes';
 import CollaboratorAddFailureNotice from '~/components/agentInput/CollaboratorAddFailureNotice.vue';
 import MessageNotDeliveredNotice from '~/components/agentInput/MessageNotDeliveredNotice.vue';
 import type { SkillTaggingCapability } from '~/composables/agentInput/useSkillTagMenu';
+import { useUserActionFormStore } from '~/stores/userActionFormStore';
 import { useShownOpenRequest } from '~/composables/userActionRequests/useShownOpenRequest';
 import AgentConversationFeed from '~/components/workspace/agent/AgentConversationFeed.vue';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
@@ -110,6 +112,7 @@ const props = defineProps<{
 const activityStore = useAgentActivityStore();
 const windowNodeContextStore = useWindowNodeContextStore();
 const effectiveRunId = computed(() => props.runId || props.conversation.id);
+const form = useUserActionFormStore();
 // A Team's member belongs to its Team's run, which is what was started in the Agent Builder.
 const builderRuns = useAgentBuilderRunsStore();
 const ofBuilder = computed(() => isFeatureAvailableInRuntime('agentBuilder')

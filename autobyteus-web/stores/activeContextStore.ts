@@ -2,7 +2,7 @@ import { useUserActionAnswersStore } from './userActionAnswersStore';
 import { useUserActionRequestsStore } from './userActionRequestsStore';
 import { requestOpenInChat } from '~/utils/userActionRequests/askedUserAction';
 import { withAnswers } from '~/utils/userActionRequests/answerMessage';
-import { filledIn } from '~/utils/userActionRequests/requestAnswers';
+import { partsToSend } from '~/utils/userActionRequests/requestAnswers';
 import { useLocalization } from '~/composables/useLocalization';
 import { draftMessage } from '~/services/runSubmission/draftMessage'
 import type { OutgoingUserMessage } from '~/types/workspace/outgoingUserMessage'
@@ -281,7 +281,7 @@ export const useActiveContextStore = defineStore('activeContext', () => {
   const peerRequest = computed(() => peer.value ? requestOpenInChat(activeWorkspaceTarget.value!.context.state) : null);
   const openRequestId = computed(() => {
     const target = activeWorkspaceTarget.value;
-    if (!target || target.access === 'read_only') return null;
+    if (!target) return null;
     if (peer.value) return peerRequest.value && !requests.answeredHere.has(peerRequest.value) ? peerRequest.value : null;
     return requests.requests.find(r => r.agentRunId === target.context.state.runId)?.requestId ?? null;
   });
@@ -290,12 +290,22 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     if (target.access === 'read_only') throw new Error('Cannot send: No active workspace target.');
     const revision = windowNodeContextStore.bindingRevision;
     const port = target.access === 'continuable' ? target.continuation : target.interaction;
-    const outcome = await port.send(message);
-    if (id && outcome === 'delivered' && revision === windowNodeContextStore.bindingRevision &&
-        (target.browse.kind === 'peerRun' || requests.requests.some(r => r.requestId === id))) {
-      requests.markAnswered(id);
+    const draft = id ? answers.entries.get(id)?.draft : null;
+    if (draft) draft.sending = message.draft ? 'message' : 'answer';
+    let delivered = false;
+    try {
+      const outcome = await port.send(message);
+      delivered = outcome === 'delivered';
+      return outcome;
+    } finally {
+      if (id && revision === windowNodeContextStore.bindingRevision) {
+        const remote = target.browse.kind === 'peerRun';
+        const listed = requests.requests.find(r => r.agentRunId === target.context.state.runId);
+        if (delivered && (remote || listed?.requestId === id)) requests.markAnswered(id);
+        if (delivered || (!remote && !listed)) answers.end(id);
+      }
+      if (draft) draft.sending = null;
     }
-    return outcome;
   };
 
   const sendAnswer = async (agentRunId: string, text: string) => {
@@ -329,7 +339,7 @@ export const useActiveContextStore = defineStore('activeContext', () => {
       const id = openRequestId.value;
       const entry = id && answers.entries.get(id);
       const message = draftMessage(context);
-      const text = entry ? withAnswers(message.text, filledIn(entry.request, entry.draft, t)) : message.text;
+      const text = entry ? withAnswers(message.text, partsToSend(entry.request, entry.draft, t, 'own')) : message.text;
       await deliver(target, { ...message, text }, id);
     } catch (error) {
       console.error('Failed to send message via activeContextStore:', error);
@@ -386,7 +396,6 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     sendAnswer,
     openRequestId,
     peer,
-    peerRequest,
     interruptGeneration,
   };
 });

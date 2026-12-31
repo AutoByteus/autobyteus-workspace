@@ -10,6 +10,9 @@ import {
 } from "./runtime-account-types.js";
 export type { RuntimeAccountEnvironment, ProcessAccount } from "./runtime-account-types.js";
 
+/** Where the added accounts lie in a node's data folder. */
+export const RUNTIME_ACCOUNTS_FOLDER = "agent-runtime-accounts";
+
 function find(entry: AccountList, id: string) {
   const account = entry.accounts.find(a => a.id === id);
   if (!account) throw new RuntimeAccountError("ACCOUNT_NOT_FOUND");
@@ -23,7 +26,7 @@ export class RuntimeAccounts {
   private outdatedListener: ((kind: string) => void) | null = null;
 
   constructor(dataFolder: string, private readonly home = os.homedir(), private readonly platform = process.platform) {
-    this.file = new RuntimeAccountsFile(path.resolve(dataFolder, "agent-runtime-accounts"), Object.keys(accountFolders));
+    this.file = new RuntimeAccountsFile(path.resolve(dataFolder, RUNTIME_ACCOUNTS_FOLDER), Object.keys(accountFolders));
   }
 
   supports(kind: string) {

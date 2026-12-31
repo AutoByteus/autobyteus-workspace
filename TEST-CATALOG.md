@@ -377,9 +377,9 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/tests/e2e/token-usage/`
 
 ### `user-action-requests`: Asking the user in an agent's chat
-- Proves: Availability, asking, replacing and closing requests, the list feed, answer messages and the card.
+- Proves: Tool selection, asking, replacing and closing requests, the list feed, recommendations, reviews, answer messages and the form.
 - Needed when: Changes to `request_user_action`, waiting for user input, sending answers or marking waiting agents.
-- Code: `autobyteus-server-ts/src/{agent-tools/user-action,user-action-requests}`; `autobyteus-web/{components/conversation/userAction,composables/userActionRequests,services/userActionRequests,utils/userActionRequests}`; the user action stores
+- Code: `autobyteus-server-ts/src/{agent-tools/user-action,user-action-requests}`; `autobyteus-web/{components/conversation/userAction,components/userAction,composables/userActionRequests,services/userActionRequests,utils/userActionRequests}`; the user action stores
 - Folders:
   - `autobyteus-server-ts/tests/e2e/user-action-requests/`
   - `autobyteus-server-ts/tests/unit/user-action-requests/`
@@ -920,8 +920,8 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/utils/__tests__/computers/`
 
 ### `evaluation-instances`: Evaluation instances
-- Proves: A temporary second server for testing agents: the two tools, who may start and stop one, its folder, environment and keys, and every way it is removed.
-- Needed when: Changes to evaluation instances, or to what an instance gets from the node: the environment rules, runtime accounts, keys, the run records or the run history it reads.
+- Proves: A temporary second server for testing agents: the two tools, who may start and stop one, its folder, environment, keys and sandbox, and every way it is removed.
+- Needed when: Changes to evaluation instances, or to what an instance gets from the node: the environment rules, runtime accounts, keys, the run records or the run history it reads, and what the sandbox closes and opens (registered workspaces, where the node's program and data lie).
 - Code: `autobyteus-server-ts/src/evaluation-instances`; `autobyteus-server-ts/src/agent-tools/evaluation-instances`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/evaluation-instances/`

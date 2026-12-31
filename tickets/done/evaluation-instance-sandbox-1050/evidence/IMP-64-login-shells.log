@@ -1,0 +1,38 @@
+==== excerpt of /tmp/check-logs/1050/IMP-64-login-shells-1710.log
+# check: IMP-64
+# command: (cd <repository root>; caffeinate -i node /private/tmp/check-logs/1050/join/login-shells-built.mjs <worktree>/autobyteus-server-ts)
+# commit: e84ecc8df1
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 17:10 CET, load 13.02 12.30 9.78
+== this node's PATH; PATH_HELPER_ROOT set: false; paths/ made: false
+zsh -lc: found: commands/ps commands/pgrep commands/pkill commands/top commands/mktemp | ps-forms:1,0,0,0, ps-p=0 pgrep=0 pkill=0 top=0 lsof=1 outsider-seen=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+bash -lc: found: commands/ps commands/pgrep commands/pkill commands/top commands/mktemp | ps-forms:1,0,0,0, ps-p=0 pgrep=0 pkill=0 top=0 lsof=1 outsider-seen=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+sh -lc: found: commands/ps commands/pgrep commands/pkill commands/top commands/mktemp | ps-forms:1,0,0,0, ps-p=0 pgrep=0 pkill=0 top=0 lsof=1 outsider-seen=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+zsh -lic: found: commands/ps commands/pgrep commands/pkill commands/top commands/mktemp | ps-forms:1,0,0,0, ps-p=0 pgrep=0 pkill=0 top=0 lsof=1 outsider-seen=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+bash -lic: found: commands/ps commands/pgrep commands/pkill commands/top commands/mktemp | ps-forms:1,0,0,0, ps-p=0 pgrep=0 pkill=0 top=0 lsof=1 outsider-seen=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: bash: no job control in this shell | [1] 10715
+zsh -c: found: commands/ps commands/pgrep commands/pkill commands/top commands/mktemp | ps-forms:1,0,0,0, ps-p=0 pgrep=0 pkill=0 top=0 lsof=1 outsider-seen=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+== a small PATH; PATH_HELPER_ROOT set: false; paths/ made: false
+zsh -lc: found: commands/ps commands/pgrep commands/pkill commands/top commands/mktemp | ps-forms:1,0,0,0, ps-p=0 pgrep=0 pkill=0 top=0 lsof=1 outsider-seen=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+bash -lc: found: commands/ps commands/pgrep commands/pkill commands/top commands/mktemp | ps-forms:1,0,0,0, ps-p=0 pgrep=0 pkill=0 top=0 lsof=1 outsider-seen=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+sh -lc: found: commands/ps commands/pgrep commands/pkill commands/top commands/mktemp | ps-forms:1,0,0,0, ps-p=0 pgrep=0 pkill=0 top=0 lsof=1 outsider-seen=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+zsh -lic: found: commands/ps commands/pgrep commands/pkill commands/top commands/mktemp | ps-forms:1,0,0,0, ps-p=0 pgrep=0 pkill=0 top=0 lsof=1 outsider-seen=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+bash -lic: found: commands/ps commands/pgrep commands/pkill commands/top commands/mktemp | ps-forms:1,0,0,0, ps-p=0 pgrep=0 pkill=0 top=0 lsof=1 outsider-seen=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: bash: no job control in this shell | [1] 14149
+zsh -c: found: commands/ps commands/pgrep commands/pkill commands/top commands/mktemp | ps-forms:1,0,0,0, ps-p=0 pgrep=0 pkill=0 top=0 lsof=1 outsider-seen=0 mktemp=own brew=yes git=yes
+   missing against outside: none; errors: none
+== control, the rule taken out
+zsh -lc: found: /bin/ps /usr/bin/pgrep /usr/bin/pkill /usr/bin/top /usr/bin/mktemp | ps-forms:1,0,0,0, ps-p=0 pgrep=3 pkill=3 top=0 lsof=1 outsider-seen=0 mktemp=shared brew=yes git=yes
+bash -lc: found: /bin/ps /usr/bin/pgrep /usr/bin/pkill /usr/bin/top /usr/bin/mktemp | ps-forms:126,126,126,126, ps-p=126 pgrep=3 pkill=3 top=126 lsof=1 outsider-seen=0 mktemp=shared brew=yes git=yes
+sh -lc: found: /bin/ps /usr/bin/pgrep /usr/bin/pkill /usr/bin/top /usr/bin/mktemp | ps-forms:126,126,126,126, ps-p=126 pgrep=3 pkill=3 top=126 lsof=1 outsider-seen=0 mktemp=shared brew=yes git=yes
+removed: folder=true temporaryFolder=true
+exit 0

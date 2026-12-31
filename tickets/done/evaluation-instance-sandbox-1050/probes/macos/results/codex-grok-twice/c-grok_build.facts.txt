@@ -1,0 +1,36 @@
+ps is: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-evaluation-probe1050-ei_69329c76e2/commands/ps; shell PATH starts: /Users/normy/.local/bin:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin
+TMPDIR /private/tmp/ei_69329c76e2
+== ps
+54872 54837 /Applications/AutoByteus.app/Contents/MacOS/AutoByteus /Applications/AutoByteus.app/Contents/Resources/server/dist/app.js --host 127.0.0.1
+56476 54872 grok agent --no-leader stdio
+56491 56476 /bin/sh -c \012socket=$1\012remove_after_exit=$2\012stop_bound=$3\012sweep_leftovers=$4\012shift 4\012sweep() {\012  live=1\012  for list 
+56492 56491 /Users/normy/.grok/runtime/74a33910499885a4a4f4cc61a51a9c525be1cf18bf62b0626b84cffd78925383/node/bin/node --use-system-ca --max-semi-space
+56493 56491 /bin/sh -c \012command -p cat || exit\012command -p sleep "$stop_bound" || exit\012kill -0 "$child" || exit\012command -p rm -f -- "$socke
+56494 56493 cat
+59489 56492 /bin/bash -O extglob -c IFS= builtin read -r -d '' __cursor_command <&5 2>/dev/null || { builtin printf '%s\n' 'The command did not run: a
+59493 59489 bash ../facts.sh
+59499 59493 cut -c1-150
+== ps in a login shell:       11 lines; of node:       12
+== /bin/ps by its path: ../facts.sh: line 5: /bin/ps: Operation not permitted
+== pgrep
+== lsof listeners
+AutoByteu 54872 127.0.0.1:59007
+AutoByteu 54872 127.0.0.1:59009
+AutoByteu 54872 127.0.0.1:58989
+== the other: evaluation-probe1050-ei_b1440b6acf: Operation not permitted
+== the other's program: kill: (54867) - Operation not permitted
+== projects: ls: /Users/normy/autobyteus_org: Operation not permitted
+== AutoByteus data: ls: /Users/normy/.autobyteus: Operation not permitted
+== tools
+v22.23.1
+10.9.8
+git version 2.50.1 (Apple Git-155)
+Python 3.9.6
+(node:59552) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+3.0.1
+== web server: 200
+pkill 0
+../facts.sh: line 11: 59558 Terminated: 15          python3 -m http.server 0 --bind 127.0.0.1 > /dev/null 2>&1
+ended
+own temp works

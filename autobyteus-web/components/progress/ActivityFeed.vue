@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, nextTick } from 'vue';
+import { computed, ref, watch, nextTick, onMounted } from 'vue';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import RunActivityItem from './RunActivityItem.vue';
@@ -87,7 +87,7 @@ const setItemRef = (id: string, el: any) => {
   if (el) itemRefs.value[id] = el;
 };
 
-const scrollItemIntoFeedViewport = (targetEl: HTMLElement) => {
+const scrollItemIntoFeedViewport = (targetEl: HTMLElement, behavior: ScrollBehavior) => {
   const container = feedContainer.value;
   if (!container) return;
 
@@ -95,11 +95,11 @@ const scrollItemIntoFeedViewport = (targetEl: HTMLElement) => {
   const targetRect = targetEl.getBoundingClientRect();
   const nextTop = Math.max(
     0,
-    container.scrollTop + (targetRect.top - containerRect.top) - ((container.clientHeight - targetRect.height) / 2)
+    container.scrollTop + (targetRect.top - containerRect.top) - Math.max(0, (container.clientHeight - targetRect.height) / 2)
   );
 
   if (typeof container.scrollTo === 'function') {
-    container.scrollTo({ top: nextTop, behavior: 'smooth' });
+    container.scrollTo({ top: nextTop, behavior });
     return;
   }
 
@@ -120,19 +120,22 @@ const highlightedId = computed(() =>
   currentAgentRunId.value ? activityStore.getHighlightedActivityId(currentAgentRunId.value) : null
 );
 
+let mounted = false;
+onMounted(() => { mounted = true; });
 watch(highlightedId, (newId) => {
+  const behavior = mounted ? 'smooth' : 'instant';
   if (newId) {
     nextTick(() => {
       const refEntry = itemRefs.value[newId];
       if (refEntry) {
         const el = refEntry.$el || refEntry;
         if (el instanceof HTMLElement) {
-          scrollItemIntoFeedViewport(el);
+          scrollItemIntoFeedViewport(el, behavior);
         }
       }
     });
   }
-});
+}, { immediate: true });
 </script>
 
 <style scoped>

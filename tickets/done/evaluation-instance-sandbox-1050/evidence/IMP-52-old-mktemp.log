@@ -1,0 +1,35 @@
+==== excerpt of /tmp/check-logs/1050/IMP-52-old-mktemp-1641.log
+# check: IMP-52
+# command: (cd <repository root>; caffeinate -i /bin/bash /private/tmp/check-logs/1050/join/old-mktemp-trial.sh <worktree> /private/tmp/check-logs/1050/old-bin/mktemp)
+# commit: df423d42c0
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 16:41 CET, load 8.76 5.14 5.24
+== macOS 13 program: alone | behind the stand-in of IR-002 | behind this stand-in
+mktemp                   | shared                                       | exit 1 (illegal option -- -)                 | own
+mktemp -d                | shared                                       | exit 1 (illegal option -- -)                 | own
+mktemp -q                | shared                                       | exit 1 (illegal option -- -)                 | own
+mktemp -u                | shared                                       | exit 1 (illegal option -- -)                 | own
+mktemp --                | shared                                       | exit 1 (illegal option -- -)                 | own
+mktemp -t foo            | shared                                       | exit 1 (illegal option -- -)                 | own
+mktemp -tfoo             | shared                                       | exit 1 (illegal option -- -)                 | own
+mktemp -dt foo           | shared                                       | exit 1 (illegal option -- -)                 | own
+mktemp -d -t foo         | shared                                       | exit 1 (illegal option -- -)                 | own
+mktemp -t foo.XXXXXX     | shared                                       | exit 1 (illegal option -- -)                 | own
+mktemp here.XXXXXX       | here                                         | here                                         | here
+mktemp $TMPDIR/x.XXXXXX  | own                                          | own                                          | own
+mktemp -t                | exit 1 (option requires an argument -- t)    | exit 1 (illegal option -- -)                 | exit 1 (option requires an argument -- t)
+== this Mac (26.7.5): alone | behind this stand-in
+mktemp                   | shared                                       | own
+mktemp -d                | shared                                       | own
+mktemp -q                | shared                                       | own
+mktemp -u                | shared                                       | own
+mktemp --                | shared                                       | own
+mktemp -t foo            | shared                                       | own
+mktemp -tfoo             | shared                                       | own
+mktemp -dt foo           | shared                                       | own
+mktemp -d -t foo         | shared                                       | own
+mktemp -t foo.XXXXXX     | shared                                       | own
+mktemp here.XXXXXX       | here                                         | here
+mktemp $TMPDIR/x.XXXXXX  | own                                          | own
+mktemp -t                | exit 1 (option requires an argument -- t)    | exit 1 (option requires an argument -- t)
+exit 0

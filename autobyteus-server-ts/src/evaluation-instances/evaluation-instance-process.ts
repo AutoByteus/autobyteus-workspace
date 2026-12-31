@@ -8,7 +8,8 @@ import { terminateServerProcessTree } from "../shutdown/server-process-tree-swee
 /**
  * The process of an evaluation instance (autobyteus-927): this node's own program and server file, on 127.0.0.1, with a
  * parent channel, so it ends itself when this server is gone. It is asked to stop; one that does not is ended with
- * everything it started.
+ * everything it started. A sandbox is a program file it is started through (autobyteus-1050): that file replaces itself,
+ * so the process and its channel stay the same.
  */
 
 /** What runs this node, and so also an instance. */
@@ -55,17 +56,19 @@ export class EvaluationInstanceProcess {
 
   static start(input: Readonly<{
     program: InstanceProgram;
+    /** The program file to start the server through; `null` starts it directly. */
+    launcher: string | null;
     port: number;
     dataFolder: string;
     logFile: string;
     env: NodeJS.ProcessEnv;
     stopMs: number;
   }>): EvaluationInstanceProcess {
-    const { program, port, dataFolder, logFile, env, stopMs } = input;
+    const { program, launcher, port, dataFolder, logFile, env, stopMs } = input;
+    const serve = [program.serverFile, "--host", HOST, "--port", String(port), "--data-dir", dataFolder];
     const log = fs.openSync(logFile, "a", 0o600);
     try {
-      const child = spawn(program.execPath,
-        [program.serverFile, "--host", HOST, "--port", String(port), "--data-dir", dataFolder],
+      const child = spawn(launcher ?? program.execPath, launcher ? [program.execPath, ...serve] : serve,
         { cwd: path.dirname(path.dirname(program.serverFile)), env, stdio: ["ignore", log, log, "ipc"] });
       return new EvaluationInstanceProcess(child, localAddress(port), stopMs);
     } finally {

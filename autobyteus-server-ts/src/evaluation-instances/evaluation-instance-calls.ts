@@ -51,6 +51,10 @@ export type StartedEvaluationInstance = Readonly<{
   nodeJsProgram: string;
   /** The instance's run records. */
   memoryFolder: string;
+  /** A folder inside the instance for the projects the tested agent works on. */
+  workFolder: string;
+  /** Present only when the instance has no sandbox: why. */
+  withoutSandbox?: string;
   agents: readonly LoadedDefinition[];
   teams: readonly LoadedDefinition[];
   /** Present only when there is one. */

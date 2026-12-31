@@ -1,0 +1,29 @@
+API-03 2026-12-31 macOS arm64 Node 22.23.1 clean environment. Source a8c6d1ba56, tests 1f4140f574. Real programs on local scripted endpoint; loopback AGY sandbox. Tool names from RTT-01 observed arrays, no request bodies.
+RUN_TEAM_TOOLS_REAL_RUNTIMES_E2E=1 TEAM_TOOLS_RUNTIMES=<pair> AGY_SANDBOX_PROFILE=<local.sb> TEAM_TOOLS_E2E_EVIDENCE_DIR=<fresh> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts --no-watch
+{'codex': 'codex-cli 0.180.0'}
+native:start [('offeredInRequest', 'request_user_action')]
+codex:start [('has', 'request_user_action')]
+{'claude': '2.1.358 (Claude Code)', 'antigravity': '1.6.7'}
+claude:start [('offeredInRequest', 'mcp__autobyteus_agent_tools__request_user_action'), ('has', 'request_user_action')]
+antigravity:start [('offeredInRequest', 'mcp_autobyteus_agent_tools_request_user_action'), ('has', 'request_user_action')]
+{'grok': 'grok 2.0.31 (6601fc1d2a9d, public 1.0.122) [unified]', 'deepseek': '0.4.0-rc.2'}
+grok:start [('has', 'request_user_action')]
+deepseek:start [('offeredInRequest', 'mcp__autobyteus_agent_tools__request_user_action'), ('has', 'request_user_action')]
+     ✓ RTT-01 (AC-002): native is offered the Team's tools and its own, each once, and runs the Team's MCP tool  639ms
+     ✓ RTT-01 (AC-002): codex is offered the Team's tools and its own, each once, and runs the Team's MCP tool  2626ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+     ✓ RTT-01 (AC-002): claude is offered the Team's tools and its own, each once, and runs the Team's MCP tool  629ms
+     ✓ RTT-01 (AC-002): antigravity is offered the Team's tools and its own, each once, and runs the Team's MCP tool  1624ms
+     ✓ RTT-02 (AC-003): claude takes an added and a removed Team tool while running, and hears of it  867ms
+     ✓ RTT-03 (AC-004): claude keeps its own tool and loses the other Team tools  449ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+     ✓ RTT-01 (AC-002): grok is offered the Team's tools and its own, each once, and runs the Team's MCP tool  8071ms
+     ✓ RTT-01 (AC-002): deepseek is offered the Team's tools and its own, each once, and runs the Team's MCP tool  2833ms
+     ✓ RTT-02 (AC-003): grok takes an added and a removed Team tool while running, and hears of it  1650ms
+     ✓ RTT-02 (AC-003): deepseek takes an added and a removed Team tool while running, and hears of it  1009ms
+     ✓ RTT-03 (AC-004): grok keeps its own tool and loses the other Team tools  1631ms
+     ✓ RTT-03 (AC-004): deepseek keeps its own tool and loses the other Team tools  1009ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)

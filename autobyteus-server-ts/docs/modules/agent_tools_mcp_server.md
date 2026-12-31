@@ -310,8 +310,9 @@ one canonical AutoByteus tool name. The default adapter set
 The catalog filters by the session's resolved effective tool names. That set is
 the configured Agent tool set, plus the automatic Team collaboration trio when a
 valid `MemberTeamContext` exists, plus `search_memory` for every session.
-`request_user_action` is automatic for agents the user can message (a member
-execution context and no application execution context). A supported tool outside that effective set is
+`request_user_action` and its `initialize` instructions require both selection
+(by the agent or its Team) and a user chat (a member execution context and no
+application execution context). A supported tool outside that effective set is
 absent from `tools/list` and rejected by `tools/call`.
 
 Configured MCP-origin tools are resolved from the shared `defaultToolRegistry`

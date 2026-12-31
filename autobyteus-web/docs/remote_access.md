@@ -444,3 +444,9 @@ The paired shell follows `/ws/user-action-requests` like the desktop. Each `USER
 the bound node's list of `{ requestId, agentRunId, runIds }`. Rebinding clears the window's answers and marks.
 For a delegated run on a peer, only its own chat determines whether the latest request is open; a pending user
 message also closes it. No list hand or computer shortcut is supplied across nodes.
+
+On the phone, tapping an ordinary tool card opens `MobileActivityDetail` over the mounted chat
+(`screen=run&activityItem=<id>`). Back returns to the chat. A readable request shows the questions and
+recommended answers, review or action, with Arguments initially folded.
+Review links open in the browser. A loopback link opens only in the embedded desktop for its own node.
+Elsewhere the form and details show the address as text and name the node where it opens.

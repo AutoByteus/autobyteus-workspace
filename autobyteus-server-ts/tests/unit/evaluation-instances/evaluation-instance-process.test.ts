@@ -42,14 +42,14 @@ const alive = (pid: number): boolean => {
   try { process.kill(pid, 0); return true; } catch { return false; }
 };
 
-const start = async (behaviour: string, stopMs = 5_000) => {
+const start = async (behaviour: string, stopMs = 5_000, launcher: string | null = null) => {
   const serverFile = path.join(folder, "dist", "app.mjs");
   fs.mkdirSync(path.dirname(serverFile), { recursive: true });
   fs.writeFileSync(serverFile, standIn(behaviour));
   const dataFolder = path.join(folder, "server-data");
   fs.mkdirSync(dataFolder, { recursive: true });
   return EvaluationInstanceProcess.start({
-    program: { execPath: process.execPath, serverFile, electron: false },
+    program: { execPath: process.execPath, serverFile, electron: false }, launcher,
     port: await freeLocalPort(), dataFolder, logFile: path.join(folder, "server.log"),
     env: { PATH: process.env.PATH, MARKER: "given" }, stopMs,
   });
@@ -70,6 +70,19 @@ describe("the process of an evaluation instance", () => {
       args: ["--host", "127.0.0.1", "--port", new URL(server.address).port, "--data-dir", path.join(folder, "server-data")],
       cwd: folder, marker: "given",
     });
+    await server.stop();
+    await server.ended;
+    expect(alive(server.pid!)).toBe(false);
+  });
+
+  it("is started through the launch file when one is given, which gets the program and its arguments", async () => {
+    const launcher = path.join(folder, "launch");
+    fs.writeFileSync(launcher, '#!/bin/sh\nMARKER="through the launch file" exec "$@"\n', { mode: 0o700 });
+    const server = await start(OBEYS, 5_000, launcher);
+    await server.healthy(Date.now() + 10_000);
+    const given = JSON.parse(fs.readFileSync(path.join(folder, "server-data", "args.json"), "utf8"));
+    expect(given.marker).toBe("through the launch file");
+    expect(given.args.slice(-2)).toEqual(["--data-dir", path.join(folder, "server-data")]);
     await server.stop();
     await server.ended;
     expect(alive(server.pid!)).toBe(false);

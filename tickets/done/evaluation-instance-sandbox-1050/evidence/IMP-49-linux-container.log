@@ -1,0 +1,26 @@
+==== excerpt of /tmp/check-logs/1050/IMP-49-linux-container-1628.log
+# check: IMP-49
+# command: (cd <repository root>; caffeinate -i docker run --rm --name evsandbox-1050-linux --cap-add SYS_ADMIN --security-opt seccomp=unconfined -v /private/tmp/check-logs/1050/linux-src-N6EhKr:/src:ro -v /private/tmp/check-logs/1050/join:/join:ro --entrypoint sh autobyteus/autobyteus-server:beta /join/linux-inside-r2.sh)
+# commit: af02bc57a0
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 16:28 CET, load 4.33 7.14 6.82
+system: Linux 6.12.54-linuxkit aarch64, uid 0, bubblewrap 0.9.0, node v22.23.5
+installed and built
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts (25 tests) 569ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts (12 tests | 1 skipped) 5594ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts (15 tests) 33ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-model-access.test.ts (8 tests) 112ms
+ ✓ tests/unit/agent-tools/evaluation-instances/evaluation-instance-tools.test.ts (8 tests) 8ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-process.test.ts (7 tests) 1680ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-caller.test.ts (4 tests) 3ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-run-records.test.ts (2 tests) 6ms
+ Test Files  8 passed (8)
+      Tests  80 passed | 1 skipped (81)
+   Duration  10.32s (transform 419ms, setup 610ms, import 283ms, tests 8.00s, environment 0ms)
+unit exit 0
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts (6 tests) 168053ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Duration  169.42s (transform 239ms, setup 240ms, import 82ms, tests 168.05s, environment 0ms)
+e2e exit 0
+exit 0

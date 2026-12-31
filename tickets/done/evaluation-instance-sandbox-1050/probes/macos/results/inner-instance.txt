@@ -1,0 +1,6 @@
+real path of the own folder:      /private/tmp/ei_00000000aa/autobyteus-evaluation-n-ei_00000000bb
+real path of the own temporary:   /private/tmp/ei_00000000aa/ei_00000000bb
+package in the outer work folder: agent
+server: healthy
+Server process-tree sweep could not read the process table: Error: ps could not start (EPERM)
+Server process-tree sweep unconfirmed (0 target(s)): process table unreadable: Error: ps could not start (EPERM)

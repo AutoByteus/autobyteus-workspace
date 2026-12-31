@@ -1,4 +1,5 @@
 import { isDelegatedAgentTool, registerDelegatedAgentsTools } from "../../../agent-tools/delegated-agents/register-delegated-agents-tools.js";
+import { REQUEST_USER_ACTION_TOOL_NAME } from "../../../agent-tools/user-action/request-user-action-tool-contract.js";
 import type { BaseTool } from "autobyteus-ts/tools/base-tool.js";
 import type { PeerDiscoveryAccess } from "../../../agent-collaboration/execution/remote/peer-discovery-channel.js";
 import { ToolConfig } from "autobyteus-ts/tools/tool-config.js";
@@ -62,6 +63,7 @@ export const resolveAutoByteusAgentTools = (input: {
   const actualToolNames: string[] = [];
 
   for (const name of input.runtimeToolExposure.requestedToolNames) {
+    if (name === REQUEST_USER_ACTION_TOOL_NAME && !input.runtimeToolExposure.requestUserActionEnabled) continue;
     if (isSendMessageToToolName(name) || isGetHandoffRulesToolName(name)) {
       if (isSendMessageToToolName(name)) ensureAutoByteusSendMessageToToolRegistered();
       else ensureAutoByteusGetHandoffRulesToolRegistered();

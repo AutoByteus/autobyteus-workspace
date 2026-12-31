@@ -362,7 +362,7 @@ export const buildStudioServer = async (input: {
     releaseApplicationHost = applicationRuns.bind(currentApplicationRuntime.hostManagement);
     // autobyteus-752 DS-009: the computer sweeps start once the application side listens to the computers.
     void computers.manager.start();
-    await composeEvaluationInstances({ appConfig: input.appConfig, running: running.runningAgents, containers: taskSide.containers, history: restartResume.history });
+    await composeEvaluationInstances({ appConfig: input.appConfig, workspaces: workspaceManager, running: running.runningAgents, containers: taskSide.containers, history: restartResume.history });
     const runModelConfigService = new StudioRunModelConfigService({
       modelSelectionService: modelSelectionValidator,
       applicationRunOwnership: currentApplicationRuntime.hostManagement.runOwnership,

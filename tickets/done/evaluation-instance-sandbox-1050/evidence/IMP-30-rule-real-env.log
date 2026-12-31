@@ -1,0 +1,5 @@
+==== excerpt of /tmp/check-logs/1050/IMP-30-rule-real-env-1636.log
+# check: IMP-30 (the folders rule with the real home and the environment of an agent shell of this node)
+# commit: 9debbd0313
+{"closed":61,"openedAgain":2,"closedFoldersOpenedWhole":0}
+exit 0

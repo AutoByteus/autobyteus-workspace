@@ -1,4 +1,4 @@
-import { TOOL_SUMMARY_ARGUMENT_KEYS } from '@autobyteus/agent-presentation-contracts';
+import { parseUserActionRequest, TOOL_SUMMARY_ARGUMENT_KEYS } from '@autobyteus/agent-presentation-contracts';
 
 export type ToolDisplaySummaryKind = 'command' | 'file' | 'text';
 
@@ -133,6 +133,20 @@ export const getToolDisplaySummary = (
   options: ToolDisplaySummaryOptions = {},
 ): ToolDisplaySummary | null => {
   const args = normalizeToolArguments(rawArgs);
+  if (toolName === 'request_user_action') {
+    try {
+      const request = parseUserActionRequest(args);
+      if (request.action === 'review') {
+        const { links = [], reference_files: files = [] } = request;
+        const addresses = links.map(link => link.replace(/^https?:\/\//i, '').replace(/^([^/?#]+)\/$/, '$1'));
+        const names = files.map(file => file.split(/[\\/]/).at(-1));
+        return { kind: links.length ? 'text' : 'file', text: [...addresses, ...names].join(', '), title: [...links, ...files].join('\n') };
+      }
+      const text = request.action === 'other' ? request.action_name : request.questions
+        .map((q, i, all) => all.length === 1 ? q.text : `${i + 1}. ${q.text}`).join(' ');
+      return { kind: 'text', text, title: text };
+    } catch { return null; }
+  }
   const fallbackText = normalizeFallbackText(options.fallbackText, toolName);
 
   const commandText = pickFirstString(args, KEYS.command)

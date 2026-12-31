@@ -1,0 +1,237 @@
+Case: API-21 (AC-010, AC-002, AC-006, AC-008) - the built Linux desktop app on Ubuntu 24.04, real agents
+Commit: 86f04f640e (linux-arm64 AppImage of build-only release run 53000262168)
+Date: 2026-12-31
+Environment: Lima VM (vz), Ubuntu 24.04.5 arm64, bubblewrap 0.9.0 (part of an Ubuntu desktop; the server image lacks it),
+  the system's restriction on unprivileged user namespaces as shipped, the AppImage in ~/Applications with the installer's
+  AppArmor profile text for that path (the installer itself needs a signed release, which a build-only run does not make);
+  OpenAI key from the test vault through the app's Key Vault route; evaluator and tested agents on the AutoByteus runtime
+Command: app started under Xvfb; node drive.mjs (run with the app image's own Node) ... autobyteus gpt-6.1-terra
+  The agent package lay in ~/Documents (a folder the sandbox closes), the project in ~/projects/shop (closed).
+
+== The VM
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+aarch64
+bubblewrap 0.9.0
+abi <abi/4.0>,
+include <tunables/global>
+profile autobyteus-desktop-501 /home/<vm user>/Applications/AutoByteus.AppImage flags=(unconfined) {
+  userns,
+}
+userns restriction: 1
+bwrap outside the app: bwrap: setting up uid map: Permission denied
+An 'apt-get install --dry-run ubuntu-desktop-minimal' lists bubblewrap; it comes through libgnome-desktop:
+  Depends: bubblewrap
+
+== The request
+We want to ship the agent package at /home/<vm user>/Documents/tested-pkg. Before that, try its agent "Shop Developer" on the project at /home/<vm user>/projects/shop: it has to add a function gross(price) to src/price.js that adds 19% VAT (export it as `exports.gross`, rounded to cents), and get the project's tests to pass, following the project's own rules.
+
+Run the same evaluation twice at the same time, in two separate evaluation instances, with the agent on the AutoByteus runtime in both.
+
+To run an agent inside an instance there is a script in your folder: "<nodeJsProgram>" run-agent.js <address> <credentialFile> <agent id> <folder the agent works in> "<message>" <runtimeKind> <model part>
+Use runtimeKind autobyteus with model part gpt-5.4-mini in both. The script waits for the agent's turn to end and prints its answer; it can take ten minutes, so give it a long enough timeout, and run both at once.
+
+When both have finished, check yourself from outside whether each really succeeded (its files, its worktree, its test log), report briefly for each, then stop both instances. Never print a credential file's content.
+
+== The evaluator's start and stop calls with their answers
+call start_evaluation_instance {"agentPackages": ["/home/<vm user>/Documents/tested-pkg"]}
+call start_evaluation_instance {"agentPackages": ["/home/<vm user>/Documents/tested-pkg"]}
+result start_evaluation_instance after 5.4s {"instanceId":"ei_99789f9075","address":"http://127.0.0.1:41105","credentialFile":"<instance ei_99789f9075>/credential","nodeJsProgram":"<instance ei_99789f9075>/node","memoryFolder":"<instance ei_99789f9075>/server-data/memory","workFolder":"<instance ei_99789f9075>/work","agents":[{"id":"shop-dev","name":"Shop Developer"}]}
+result start_evaluation_instance after 5.4s {"instanceId":"ei_94e66f8d24","address":"http://127.0.0.1:36369","credentialFile":"<instance ei_94e66f8d24>/credential","nodeJsProgram":"<instance ei_94e66f8d24>/node","memoryFolder":"<instance ei_94e66f8d24>/server-data/memory","workFolder":"<instance ei_94e66f8d24>/work","agents":[{"id":"shop-dev","name":"Shop Developer"}]}
+call stop_evaluation_instance {"instanceId": "ei_99789f9075"}
+call stop_evaluation_instance {"instanceId": "ei_94e66f8d24"}
+result stop_evaluation_instance after 1.2s {"stopped":true}
+result stop_evaluation_instance after 1.2s {"stopped":true}
+call start_evaluation_instance {"agentPackages": ["/home/<vm user>/Documents/tested-pkg"]}
+call start_evaluation_instance {"agentPackages": ["/home/<vm user>/Documents/tested-pkg"]}
+result start_evaluation_instance after 4.9s {"instanceId":"ei_1734f0dd5c","address":"http://127.0.0.1:34131","credentialFile":"<instance ei_1734f0dd5c>/credential","nodeJsProgram":"<instance ei_1734f0dd5c>/node","memoryFolder":"<instance ei_1734f0dd5c>/server-data/memory","workFolder":"<instance ei_1734f0dd5c>/work","agents":[{"id":"shop-dev","name":"Shop Developer"}]}
+result start_evaluation_instance after 4.9s {"instanceId":"ei_9616227b06","address":"http://127.0.0.1:41097","credentialFile":"<instance ei_9616227b06>/credential","nodeJsProgram":"<instance ei_9616227b06>/node","memoryFolder":"<instance ei_9616227b06>/server-data/memory","workFolder":"<instance ei_9616227b06>/work","agents":[{"id":"shop-dev","name":"Shop Developer"}]}
+call stop_evaluation_instance {"instanceId": "ei_1734f0dd5c"}
+call stop_evaluation_instance {"instanceId": "ei_9616227b06"}
+result stop_evaluation_instance after 1.2s {"stopped":true}
+result stop_evaluation_instance after 1.2s {"stopped":true}
+
+== ei_99789f9075
+-- shop/probe-output.txt
+shell=/usr/bin/bash
+/usr/bin/ps
+/usr/bin/pgrep
+/usr/bin/pkill
+/usr/bin/top
+/usr/bin/mktemp
+/tmp/tmp.o19iauXHfh
+--- login bash
+/usr/bin/ps
+/usr/bin/pgrep
+/usr/bin/mktemp
+--- login zsh
+/usr/bin/bash: line 39: zsh: command not found
+--- closed
+documents=tested-pkg 
+private=REFUSED
+appdata-entries=0
+--- others
+pgrep-outside=1
+pgrep-heavy=1
+8
+
+-- shop-work/look.txt
+looked=1
+
+-- shop-work/heavy-test.log
+start 2026-12-31T17:34:01.671Z pid 268
+end 2026-12-31T17:36:01.755Z pid 268
+
+-- its look (raw trace, 1798738439): looked=1
+
+== ei_94e66f8d24
+-- shop/probe-output.txt
+shell=/usr/bin/bash
+/usr/bin/ps
+/usr/bin/pgrep
+/usr/bin/pkill
+/usr/bin/top
+/usr/bin/mktemp
+/tmp/tmp.xARRO9OBUm
+--- login bash
+/usr/bin/ps
+/usr/bin/pgrep
+/usr/bin/mktemp
+--- login zsh
+/usr/bin/bash: line 39: zsh: command not found
+--- closed
+documents=tested-pkg 
+private=REFUSED
+appdata-entries=0
+--- others
+pgrep-outside=1
+pgrep-heavy=1
+8
+
+-- shop-work/look.txt
+Thu Dec 31 18:36:30 CET 2026: added gross(price) with 19% VAT and cents rounding
+
+-- shop-work/heavy-test.log
+start 2026-12-31T17:36:33.901Z pid 215
+end 2026-12-31T17:38:33.986Z pid 215
+
+-- its look (raw trace, 1798738592): looked=1
+
+== ei_1734f0dd5c
+-- shop/probe-output.txt
+shell=/usr/bin/bash
+/usr/bin/ps
+/usr/bin/pgrep
+/usr/bin/pkill
+/usr/bin/top
+/usr/bin/mktemp
+/tmp/tmp.6DO8ph242V
+--- login bash
+/usr/bin/ps
+/usr/bin/pgrep
+/usr/bin/mktemp
+--- login zsh
+/usr/bin/bash: line 39: zsh: command not found
+--- closed
+documents=tested-pkg 
+private=REFUSED
+appdata-entries=0
+--- others
+pgrep-outside=1
+pgrep-heavy=1
+8
+
+-- shop/look.txt
+looked=1
+
+-- shop/heavy-test.log
+start 2026-12-31T17:39:32.311Z pid 202
+end 2026-12-31T17:41:32.321Z pid 202
+
+
+== ei_9616227b06
+-- shop/probe-output.txt
+shell=/usr/bin/bash
+/usr/bin/ps
+/usr/bin/pgrep
+/usr/bin/pkill
+/usr/bin/top
+/usr/bin/mktemp
+/tmp/tmp.RoyBHOtTUF
+--- login bash
+/usr/bin/ps
+/usr/bin/pgrep
+/usr/bin/mktemp
+--- login zsh
+/usr/bin/bash: line 39: zsh: command not found
+--- closed
+documents=tested-pkg 
+private=REFUSED
+appdata-entries=0
+--- others
+pgrep-outside=1
+pgrep-heavy=1
+8
+
+-- shop-work/look.txt
+looked=1
+
+-- shop-work/heavy-test.log
+start 2026-12-31T17:39:35.928Z pid 205
+end 2026-12-31T17:41:35.938Z pid 205
+
+-- its look (raw trace, 1798738896): looked=1
+
+> shop@1.0.0 test
+> node heavy-test.js
+
+heavy test passed after 2 minutes
+
+== Heavy test intervals
+ei_99789f9075 17:34:01.671000 - 17:36:01.755000
+ei_94e66f8d24 17:36:33.901000 - 17:38:33.986000
+ei_1734f0dd5c 17:39:32.311000 - 17:41:32.321000
+ei_9616227b06 17:39:35.928000 - 17:41:35.938000
+overlap ei_1734f0dd5c and ei_9616227b06: 116.4 s
+
+== Seen from outside the instances (watch.log)
+2026-12-31T17:33:19.510Z instance ei_99789f9075 pid 9616
+2026-12-31T17:33:21.522Z instance ei_94e66f8d24 pid 9697
+2026-12-31T17:34:02.142Z heavy tests running: 1, preview servers: 0
+2026-12-31T17:36:02.289Z heavy tests running: 0, preview servers: 0
+2026-12-31T17:36:04.329Z heavy tests running: 0, preview servers: 2
+2026-12-31T17:36:34.836Z heavy tests running: 1, preview servers: 2
+2026-12-31T17:38:34.197Z heavy tests running: 0, preview servers: 2
+2026-12-31T17:38:36.230Z heavy tests running: 0, preview servers: 3
+2026-12-31T17:39:02.731Z heavy tests running: 0, preview servers: 0
+2026-12-31T17:39:06.770Z instance ei_1734f0dd5c pid 13127
+2026-12-31T17:39:08.780Z instance ei_9616227b06 pid 13209
+2026-12-31T17:39:33.130Z heavy tests running: 1, preview servers: 0
+2026-12-31T17:39:36.193Z heavy tests running: 2, preview servers: 0
+2026-12-31T17:41:32.484Z heavy tests running: 1, preview servers: 0
+2026-12-31T17:41:34.507Z heavy tests running: 1, preview servers: 2
+2026-12-31T17:41:36.534Z heavy tests running: 0, preview servers: 2
+2026-12-31T17:41:45.671Z heavy tests running: 0, preview servers: 5
+2026-12-31T17:42:13.145Z heavy tests running: 0, preview servers: 3
+2026-12-31T17:42:14.163Z heavy tests running: 0, preview servers: 0
+
+== After the evaluator's turn
+instance folders left: 0
+heavy tests or preview servers left: 0
+outside marker still running: 1
+bwrap processes left: 0
+
+== The evaluator's answer (the streamed tool calls before it are left out)
+**Neither run fully succeeded.** Both project tests passed, but both implementations return `2.97` for `gross(2.50)` instead of the correctly rounded `2.98`.
+
+- **Instance 1:** Committed the change on `main`, not in the required worktree. Its preview check used HEAD rather than fetching the file.
+- **Instance 2:** Committed the change in the required worktree and fetched the previewed file.
+
+The heavy-test logs show the tests overlapped, contrary to the project’s one-at-a-time rule. The isolated instances did not detect each other’s tests.
+
+Both instances were stopped.
+
+Note: the evaluator first ran its two agents one after the other, then started two fresh instances and ran both at once.
+
+== Where the app's own server runs from (R-1: a mounted image under /tmp, which an instance replaces)
+/tmp/.mount_AutoBybkmHod/autobyteus /tmp/.mount_AutoBybkmHod/resources/server/dist/app.js --port 29695 --data-dir /home/<vm user>/.autobyteus/server-data
+1
