@@ -16,3 +16,18 @@ Repository artifact hygiene check passed.
 Tracked files scanned: 136328
 Path-length threshold: 200
 Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+Final repository gates after committing evidence: pnpm check:module-cycles --ticket; pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; bash scripts/check_secrets.sh
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 92f0f92b86572a9932bee61361369606845c289b
+base:      f942368f1d2db3837f7223e8d24f415ba907096e
+candidate: c5ccd9af3476ae09880f8a44903655b9bae03491 (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+  folders at depth 2 of autobyteus-web: enlarged or merged, 99 members; prior groups [98]; members that were in no cyclic group: components/userAction
+  folders at depth 3 of autobyteus-web: enlarged or merged, 116 members; prior groups [115]; members that were in no cyclic group: components/userAction
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+check:test-catalog: 3809 test files in 82 groups, 769 folder lines; OK
+Licensing is consistent.
+Repository artifact hygiene check passed.
+secret gate: scanning 60 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)

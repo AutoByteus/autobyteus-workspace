@@ -30,14 +30,14 @@ Criticality: primary contract, ratings, visibility, UX and recovery are critical
 |002|Yes|01 IMP-03; 05a 1047-1/3/4, 05b 1047-2|Proven: answer only, including Done and Looks good; own words after answers.|
 |003|Yes|01 IMP-03; 05a 1047-1/3|Proven: visible 2. No answer, 3. Spring market. With chat: answers 1 and 3 only, marker for the missing second in the agent input. All empty in web tests.|
 |004|Yes|01 IMP-03; 05a 1047-1|Proven: closed request and different tool, details, 325 px before and after, Back from reloaded details returns to chat.|
-|005|Yes|01 IMP-03 UserMessage and requests, 04 resume, 05a 1047-1, 05b 1016-1|Proven by current reader tests incl older answers; live restart preserves ID and answer; browser reopens details. Not an old release binary run.|
+|005|Yes|01 IMP-03 UserMessage and requests, 10, 04 resume, 05a 1047-1, 05b 1016-1|Proven by current reader tests incl older answers; live restart preserves ID and answer; browser reopens details. Not an old release binary run.|
 |006|No|01 IMP-03/10, 05a/b incl 94 and 1016 series|Proven: Activity list navigation, existing forms, files, retry, older chat, delegation, peer, archive and computers.|
 |007|Yes|01 IMP-01/02, 04 pages and T1, 05b 1047-2, 05a 1016-2|Proven: link plus screenshots in workspace, two links with file; approval and changes reach agent; refusals in contract/server.|
 |008|Yes|01 IMP-03 addresses; 05b 1047-2; 08|Proven: remote phone shows explanation, local desktop opens exact address.|
 |009|Yes|04-C/CL/G API-04-*.txt|Proven: each 21/21 wanted, 0/9 unwanted, 3/3 additional linked approvals with screenshots available and 0/3 extra calls when answer in file.|
 |010|Yes|01 IMP-01/02; 05a 1047-4, 05b 1047-2|Proven: description in form and details, both actions; 1016 no description and negative parser tests.|
 |011|Yes|01 IMP-02/03; 04 pair; 05a 1016-3, 1047-4|Proven: replacement result only on second call. Two calls in one real model turn arrived 28, 391.9 and 18.8 ms apart respectively. During typing, next form took over, only Street market moved to composer; desktop Done closed it on phone.|
-|012|Yes|01 IMP-02, 03, 04 ACTION_ABSENT, 06|Proven: six-runtime Team exposure plus server inclusion and exclusion matrices, application exclusion, new chats after editor changes, no tool or note for unselected chats.|
+|012|Yes|01 IMP-02, 03, 04 ACTION_ABSENT, 06, 10|Proven: six-runtime Team exposure plus server inclusion and exclusion matrices, application exclusion, new chats after editor changes, no tool or note for unselected chats.|
 |013|Yes|01 CRR-002, IMP-01 contract|Proven: reviewed texts plus parsed examples, not re-scored as live model behavior.|
 |014|Yes|01 IMP-01/02/03/10/11, 04 ACTION_QUESTIONS, 05a 1047-1/3/4/5, 07|Proven: 10/10 decisions per runtime, 0/2 private facts each. Two languages, both clients; untouched Send vs chat, deliberate choice back, clear, replacement and ownership.|
 
@@ -65,3 +65,5 @@ Relative to worktree. No deleted paths; replace only changed assumptions (AC-001
 - W/tests/e2e/user-action-requests/mobile-closed-request-cases.mjs added 05/06: six grouped journeys with case headers.
 ## State and cleanup
 Directly usable without migration. 10, 01 and 04/05 cover persistence. Prior text reads in original order (cannot infer numbering of omitted old optional answers). DEC-009: retired open action ignored with warning; no compatibility fallback. No version shim or migration. No product edits. Own phone/desktop sessions, generated SDK/server/mobile outputs and test data cleaned; preexisting W/dist restored. Test profiles, AVD and private scratch clone disposable; only selected, credential-free extracts here. No merge, push or release. No other user action needed.
+
+**Dependency disposition:** API-09 repeats IMP-06/12 and CRR-002: 0 new reciprocal pairs. The two advisory components/userAction enlargements at depths 2 (98→99) and 3 (115→116) are the reviewed shared presentation path for chat, mobile and Activity; accepted under design Dependency Rules. No further source edges in API round. Secrets gate passed on c5ccd9af34.
