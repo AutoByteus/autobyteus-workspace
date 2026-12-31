@@ -107,12 +107,19 @@ describe("preparing the sandbox of an evaluation instance", () => {
     expect(prepared).toEqual({ withoutSandbox: "There is no sandbox for this system." });
   });
 
-  it.skipIf(process.platform !== "darwin")("on the Mac writes the profile, the commands and the login shells' list", async () => {
+  it.skipIf(process.platform !== "darwin")("on the Mac writes the profile, the commands and the PATH", async () => {
     const folder = instanceFolder();
-    const prepared = await sandbox().prepare({ folder, env: { PATH: "/usr/bin:/bin" }, ...nothingMore });
+    // The system's lists name `/usr/bin` too, and `PATH` does not name it twice.
+    const given = ["/opt/own/bin", "/usr/bin"];
+    const prepared = await sandbox().prepare({ folder, env: { PATH: given.join(":") }, ...nothingMore });
+    const more = "/etc/paths.d";
+    const lists = ["/etc/paths", ...fs.readdirSync(more).sort().map((name) => path.join(more, name))];
+    const listed = lists.flatMap((list) => fs.readFileSync(list, "utf8").split("\n").filter(Boolean));
+    const unnamed = [...new Set(listed)].filter((each) => !given.includes(each));
 
+    expect(unnamed).toContain("/bin");
     expect(prepared).toEqual({ launcher: folder.launcher, env: {
-      PATH: `${folder.commandsFolder}:/usr/bin:/bin`, PATH_HELPER_ROOT: folder.pathsFolder,
+      PATH: [folder.commandsFolder, ...given, ...unnamed].join(":"),
       TMPDIR: folder.temporaryFolder, CLAUDE_CODE_TMPDIR: folder.temporaryFolder, TMUX_TMPDIR: folder.temporaryFolder,
       CODEX_APP_SERVER_SANDBOX: "danger-full-access",
     } });
@@ -120,12 +127,12 @@ describe("preparing the sandbox of an evaluation instance", () => {
     const deny = profile.indexOf("(deny file-read* file-write*");
     const allow = profile.indexOf("(allow file-read* file-write*");
     expect(profile).toContain("(deny signal (target others) (target pgrp))");
+    expect(profile).toContain('(deny process-exec* (literal "/usr/libexec/path_helper"))');
     expect(profile.slice(deny, allow)).toContain(`(subpath ${JSON.stringify(at("projects"))})`);
     expect(profile.slice(deny, allow)).toContain("(regex #\"/autobyteus-evaluation-[^/]*-ei_[0-9a-f]+(/|$)\")");
     expect(profile.slice(allow)).toContain(`(subpath ${JSON.stringify(folder.root)})`);
     expect(profile.slice(allow)).toContain(`(subpath ${JSON.stringify(folder.temporaryFolder)})`);
     expect(fs.readdirSync(folder.commandsFolder).sort()).toEqual(["mktemp", "pgrep", "pkill", "ps", "top"]);
-    expect(fs.readFileSync(path.join(folder.pathsFolder, "etc", "paths"), "utf8").split("\n")[0]).toBe(folder.commandsFolder);
   });
 });
 
@@ -239,10 +246,11 @@ describe("inside the sandbox of an evaluation instance", () => {
 
   const run = (script: string, shell = ["/bin/sh", "-c"]) =>
     spawnSync(folder.launcher, [...shell, script], { env, cwd: folder.workFolder, encoding: "utf8", timeout: 30_000 });
-  const inSandbox = (name: string, check: () => void) => it(name, ({ skip }) => {
-    if ("withoutSandbox" in prepared) skip(`no sandbox here: ${prepared.withoutSandbox}`);
-    check();
-  }, 60_000);
+  const inSandbox = (name: string, check: () => void, only?: NodeJS.Platform) =>
+    it.skipIf(only !== undefined && process.platform !== only)(name, ({ skip }) => {
+      if ("withoutSandbox" in prepared) skip(`no sandbox here: ${prepared.withoutSandbox}`);
+      check();
+    }, 60_000);
 
   inSandbox("closes projects, registered workspaces, AutoByteus data and other instances", () => {
     const ran = run([
@@ -291,7 +299,7 @@ describe("inside the sandbox of an evaluation instance", () => {
       `ps -p "$OUTSIDER" -o command=`,
       `pgrep -fl "$MARKER"; echo no-match=$?`,
       `top ${linux ? "-bn1" : "-l 1"} >/dev/null; echo top=$?`,
-      `for shell in bash zsh; do command -v $shell >/dev/null && $shell -lc 'ps -axo command=' ; done`,
+      `for shell in sh bash zsh; do command -v $shell >/dev/null && $shell -lc 'ps -axo command=' ; done`,
       `"${process.execPath}" -e "process.stdout.write(require('child_process').execSync('ps aux'))"`,
     ].join("\n"));
 
@@ -307,7 +315,7 @@ describe("inside the sandbox of an evaluation instance", () => {
     const name = process.platform === "linux" ? "pre.XXXXXX" : "pre";
     const forms = ["mktemp", "mktemp -d", `mktemp -t ${name}`, `mktemp -dt ${name}`, `mktemp -d -t ${name}`];
     const asked = forms.map((call) => `made=$(${call}) && echo "own $made"; rm -rf "$made"`).join("; ");
-    const shells = ["bash", "zsh"].filter((shell) => spawnSync("/bin/sh", ["-c", `command -v ${shell}`]).status === 0);
+    const shells = ["sh", "bash", "zsh"].filter((shell) => spawnSync("/bin/sh", ["-c", `command -v ${shell}`]).status === 0);
     // The Mac's program has `-p` from macOS 14 on.
     const folderOption = spawnSync("mktemp", ["-u", "-p", "/tmp"]).status === 0;
     const ran = run([
@@ -333,6 +341,18 @@ describe("inside the sandbox of an evaluation instance", () => {
     ]);
     expect(ran.stdout).toContain("empty=works");
   });
+
+  inSandbox("keeps the instance's commands in a login shell, which the system's lists would put behind its own", () => {
+    const names = ["ps", "pgrep", "pkill", "top", "mktemp"];
+    const asked = `for name in ${names.join(" ")}; do command -v $name; done; made=$(mktemp); echo "$made"; rm -f "$made"`;
+    for (const shell of ["sh", "bash", "zsh"]) {
+      const ran = run(asked, [`/bin/${shell}`, "-lc"]);
+      expect(ran.stdout.trim().split("\n"), shell).toEqual([
+        ...names.map((name) => path.join(folder.commandsFolder, name)), expect.stringContaining(`${env.TMPDIR}/`),
+      ]);
+      expect(ran.stderr, shell).toBe("");
+    }
+  }, "darwin");
 
   inSandbox("lets a program end its own, and refuses a signal to another one", () => {
     const ran = run([

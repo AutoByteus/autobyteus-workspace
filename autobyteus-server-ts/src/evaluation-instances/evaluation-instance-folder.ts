@@ -73,8 +73,6 @@ export class EvaluationInstanceFolder {
   get sandboxFile(): string { return path.join(this.root, "sandbox"); }
   /** Mac: the programs that stand in for the system's. */
   get commandsFolder(): string { return path.join(this.root, "commands"); }
-  /** Mac: the lists of program folders a login shell reads. */
-  get pathsFolder(): string { return path.join(this.root, "paths"); }
 
   /** The instance's own temporary folder; on Linux the sandbox puts it in the place of /tmp. */
   get temporaryFolder(): string {
@@ -104,22 +102,12 @@ export class EvaluationInstanceFolder {
     fs.writeFileSync(this.launcher, launcher, { mode: 0o700 });
   }
 
-  // The folders below are made one level at a time: a removal that came meanwhile must not be undone.
-
+  // Made without its parents: a removal that came meanwhile must not be undone.
   writeCommands(commands: Readonly<Record<string, string>>): void {
     fs.mkdirSync(this.commandsFolder, { mode: 0o700 });
     for (const [name, script] of Object.entries(commands)) {
       fs.writeFileSync(path.join(this.commandsFolder, name), script, { mode: 0o700 });
     }
-  }
-
-  /** `etc/paths` with the program folders, and links to the system's other lists. */
-  writePaths(programFolders: readonly string[], otherLists: readonly string[]): void {
-    const etc = path.join(this.pathsFolder, "etc");
-    fs.mkdirSync(this.pathsFolder, { mode: 0o700 });
-    fs.mkdirSync(etc, { mode: 0o700 });
-    fs.writeFileSync(path.join(etc, "paths"), programFolders.map((each) => `${each}\n`).join(""), { mode: 0o600 });
-    for (const list of otherLists) fs.symlinkSync(list, path.join(etc, path.basename(list)));
   }
 
   writeRecord(record: EvaluationInstanceRecord): void {

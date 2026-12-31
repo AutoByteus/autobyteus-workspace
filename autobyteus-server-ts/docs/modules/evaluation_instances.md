@@ -60,8 +60,8 @@ nothing behind.
 `<temporary folder>/autobyteus-evaluation-<node ID>-<instance ID>/`, new, owner-only (0700), never inside this node's data folder. It
 holds `credential` (0600), `node` (the JavaScript program file), `server-data/` (the instance's data folder, with an empty `.env`),
 `server.log`, `instance.json` (`{pid}`), `work/` (`workFolder`) and, with an added Antigravity account, `agy`. For the sandbox it
-also holds `sandbox` (what the system is told), `launch` (the program file that starts the server in it) and, on macOS, `commands/`
-and `paths/`. Everything else (the calling conversation, the port) is in memory only.
+also holds `sandbox` (what the system is told), `launch` (the program file that starts the server in it) and, on macOS,
+`commands/`. Everything else (the calling conversation, the port) is in memory only.
 
 The instance also has a temporary folder of its own, removed with it: on Linux `tmp/` in its folder, which the instance sees as
 `/tmp`; on macOS `/private/tmp/<instance ID>/`, outside its folder because a Unix socket's path may have only 104 bytes there.
@@ -84,7 +84,7 @@ in this order; the last entry wins:
 | 6 | `ENABLE_UPDATE_CHECKS`, `AUTO_UPDATE_AGENT_PACKAGES`, `AUTO_UPDATE_SKILL_SOURCES`, `AUTO_UPDATE_AGENT_RUNTIMES` | `false` | A test runs on the versions the app has |
 | 7 | `PRIVATE_NETWORK_VISIBLE`, `OWNER_RUN_NETWORK_VISIBLE`, `LOCAL_NETWORK_VISIBLE` | `false` | No other node may find an instance |
 | 8 | `AUTOBYTEUS_SERVER_HOST`, `AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL`; `ELECTRON_RUN_AS_NODE` under Electron | set | The start itself |
-| 9 | With a sandbox: on macOS `PATH` (with `commands/` first), `PATH_HELPER_ROOT`, `TMPDIR`, `CLAUDE_CODE_TMPDIR`, `TMUX_TMPDIR`, `CODEX_APP_SERVER_SANDBOX`; on Linux `TMPDIR` | set | See [Sandbox](#sandbox) |
+| 9 | With a sandbox: on macOS `PATH` (`commands/` first; at the end the folders only `/etc/paths` and `/etc/paths.d` name), `TMPDIR`, `CLAUDE_CODE_TMPDIR`, `TMUX_TMPDIR`, `CODEX_APP_SERVER_SANDBOX`; on Linux `TMPDIR` | set | See [Sandbox](#sandbox) |
 
 A setting is passed on unless a step says otherwise. A new setting that must not reach an instance needs the prefix `AUTOBYTEUS_`,
 or a row here.
@@ -105,9 +105,14 @@ in Docker and in the Windows app's Linux environment. The server is started thro
 
 **Programs.** `ps`, `pgrep`, `pkill`, `top` and `lsof` show only the instance's own programs, and a signal to another one is
 refused. On Linux the sandbox has its own list of programs. macOS can't give a program its own list: the system's list is closed to
-the instance, and `commands/` holds small programs named `ps`, `pgrep`, `pkill` and `top`, first on `PATH` and, from macOS 14, in
-the list a login shell reads. They are `dash` scripts, and the rule that lets them start the real ones outside the sandbox names
-`dash`. They keep what can be signalled from inside. `top` shows the computer's load and memory without a list of programs.
+the instance, and `commands/` holds small programs named `ps`, `pgrep`, `pkill` and `top`, first on `PATH`. They are `dash`
+scripts, and the rule that lets them start the real ones outside the sandbox names `dash`. They keep what can be signalled from
+inside. `top` shows the computer's load and memory without a list of programs.
+
+**Login shells** (macOS). A login shell would put the system's program folders before `commands/`, through `path_helper`, so the
+profile refuses to run it. The system's shell files ask first whether it may run and skip it, and the shell keeps the `PATH` it
+was given, in the node's order, not with the system's folders first. The folders only `path_helper` would have added are at the
+end of that `PATH`.
 
 **Temporary folder.** `TMPDIR` names the instance's own. The Mac's `mktemp` asks the system first, so `commands/` also holds a
 small `mktemp` that gives a call without a template or a folder of its own (`mktemp`, `-d`, `-t <prefix>`) a template in
@@ -148,9 +153,8 @@ that refuses it, or what has to be closed can't be read), the instance starts wi
   (Codex, Swift, Claude's command sandbox) runs outside this one.
 - macOS: any command run by `dash` reaches the real `ps`, `pgrep` and `top` (`dash -c '/bin/ps -ax'`), so it sees every program of
   the computer. A signal to them stays refused. `sh`, `bash`, `zsh` and Node are refused.
-- macOS 12 and 13: a login shell (`bash -l`, `zsh -l`) finds the system's `ps`, `pgrep`, `top` and `mktemp`, not the ones in
-  `commands/`: their `path_helper` does not read `PATH_HELPER_ROOT`. `ps`, `pgrep` and `top` fail there, and `mktemp` uses
-  the user's shared temporary folder. Nothing outside the instance is shown or signalled.
+- macOS: a shell file of the user's own that calls `path_helper` without asking first prints one line, `operation not
+  permitted`, in each login shell, which then goes on with the same `PATH`.
 - macOS: a program that asks the system itself for the user's temporary folder gets the shared one, not the instance's: Java
   (`java.io.tmpdir`), Swift's `NSTemporaryDirectory()`, and `mktemp` run by its full path (`/usr/bin/mktemp`).
 - Linux: `sudo` as a normal user is refused, because `bwrap` stops programs from gaining rights.

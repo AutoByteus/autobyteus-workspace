@@ -8,7 +8,8 @@ import { inside, type SandboxFormInput } from "./sandbox-folders.js";
  * The Mac's form of an evaluation instance's sandbox (autobyteus-1050): the `sandbox-exec` profile, the launch file, and
  * the small programs that stand in for `ps`, `pgrep`, `pkill`, `top` and `mktemp`. The system's list of programs is
  * closed to the instance; its stand-ins may start the real ones, and they keep what can be signalled from inside. The
- * system's `mktemp` passes over `TMPDIR`; its stand-in does not.
+ * system's `mktemp` passes over `TMPDIR`; its stand-in does not. A login shell keeps the `PATH` it was given, so the
+ * stand-ins stay first in it: `path_helper`, which would put the system's program folders before them, may not run.
  */
 
 const COMMANDS = fileURLToPath(new URL("./macos-commands/", import.meta.url));
@@ -29,6 +30,8 @@ const PROGRAM_RULES = `(version 1)
   (require-all (process-path "/bin/dash") (require-any (literal "/bin/ps") (literal "/usr/bin/pgrep") (literal "/usr/bin/top"))))
 ; a program's own sandbox (Codex, swift) can't be made inside this one
 (allow process-exec* (with no-sandbox) (literal "/usr/bin/sandbox-exec"))
+; a login shell's files ask whether it may run, and keep the PATH they were given when not
+(deny process-exec* (literal "/usr/libexec/path_helper"))
 `;
 
 /** A rule without a filter would cover everything, so an empty one is left out. */
@@ -66,22 +69,29 @@ const profile = (input: SandboxFormInput): string => {
       : "");
 };
 
+/** The program folders the system's lists name, in the order `path_helper` puts them into a login shell's `PATH`. */
+const listedFolders = (): string[] => {
+  const more = "/etc/paths.d";
+  const added = fs.existsSync(more)
+    ? fs.readdirSync(more, { withFileTypes: true }).filter((entry) => entry.isFile())
+      .map((entry) => path.join(more, entry.name)).sort()
+    : [];
+  return ["/etc/paths", ...added].flatMap((list) => fs.readFileSync(list, "utf8").split("\n").filter(Boolean));
+};
+
 /** Writes the sandbox's files into the instance's folder; answers what the instance's environment gets on top. */
 export const macosSandbox = (input: SandboxFormInput): Readonly<Record<string, string>> => {
   const { folder, env } = input;
   const command = (name: string): string => fs.readFileSync(path.join(COMMANDS, name), "utf8");
   const pgrep = command("pgrep");
   folder.writeCommands({ ps: command("ps"), pgrep, pkill: pgrep, top: command("top"), mktemp: command("mktemp") });
-  // A login shell takes its `PATH` from these lists, not from the environment.
-  folder.writePaths(
-    [folder.commandsFolder, ...fs.readFileSync("/etc/paths", "utf8").split("\n").filter(Boolean)],
-    ["/etc/paths.d", "/etc/manpaths", "/etc/manpaths.d"].filter((list) => fs.existsSync(list)),
-  );
   folder.writeSandbox(profile(input),
     `#!/bin/sh\nexec /usr/bin/sandbox-exec -f ${shellWord(folder.sandboxFile)} "$@"\n`);
+  // Without `path_helper` a login shell gets no folder from the lists, so `PATH` already holds what only they name.
+  const given = env.PATH?.split(":") ?? [];
+  const unnamed = [...new Set(listedFolders())].filter((each) => !given.includes(each));
   return {
-    PATH: [folder.commandsFolder, env.PATH].filter(Boolean).join(":"),
-    PATH_HELPER_ROOT: folder.pathsFolder,
+    PATH: [folder.commandsFolder, env.PATH, ...unnamed].filter(Boolean).join(":"),
     TMPDIR: folder.temporaryFolder,
     CLAUDE_CODE_TMPDIR: folder.temporaryFolder,
     TMUX_TMPDIR: folder.temporaryFolder,
