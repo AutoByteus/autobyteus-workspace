@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Draft`: the user wants the Product Team to design the UI first (2026-12-30). The first part is designed and passed my review (its differences are taken over when he has confirmed it); the second part, REQ-005 to REQ-007, was added by him on 2026-12-31 and goes to the Product Team now
-- Current solution revision ID: `SR-004`
+- Current solution revision ID: `SR-005`
 - Package identifier: `autobyteus-1047-closed-request-card`
 - Request / ticket: autobyteus-1047, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`; follows autobyteus-1016
 - Requested by: `/project_task_manager`, with the user's words
@@ -42,6 +42,7 @@ Wanted: an agent can ask him to try a website. He opens it from the form and say
 | UC-005 | User | He opens a call from the phone's Activity list | Its details; Back returns to the list | | Passing through | `MobileActivity.vue` | Same as current | Supported Normal Scenario |
 | UC-006 | User | He fills in and sends an open request | As in autobyteus-1016 | | Passing through | `RequestCard.vue` | Same as current | Supported Normal Scenario |
 | UC-007 | User | An agent wants him to try a website and calls the tool with its address | The form names the address; he opens it, comes back, and says that it is good or what to change; the agent gets his verdict | A call without a web address is refused with a reason, and an open request stays | New | No current supported behavior: `review_files` takes only files; `other` has only Done and no address | REQ-005, REQ-006 | Supported Normal Scenario (it happened in this ticket) |
+| UC-009 | User | An agent asks for an act (`other`) that needs a word on how | He reads the title and the description in the form, does it, presses Done | More than 300 characters, or a description with `answer_questions`: refused with a reason | Changed | Only `action_name`; the rest stands in the chat, often out of view | REQ-009 | Supported Normal Scenario |
 | UC-008 | User | The address belongs to the computer the agent runs on (`localhost`, `127.0.0.1`), and he reads the form on his phone or another computer | He reads that it opens only there, instead of a page that fails | He can still answer or write | New | No current supported behavior | REQ-007 | Supported Normal Scenario (agents mostly start pages on `localhost`) |
 
 Rejected scenarios: none.
@@ -62,8 +63,9 @@ Rejected scenarios: none.
 | REQ-002 | Under "You" stands only what he gave: his answers, then his own words when he wrote a chat message. Not the question, the file request or the act. Answers of a request with several questions carry the question's number. | UC-002 | Must | His second point | `N/A` | User; DEC-002 |
 | REQ-003 | Answers to several questions keep their numbers when he left some empty: as soon as one is answered, his message names each empty one as "No answer". | UC-002 | Must | Otherwise answer 2 could stand for question 3 | The words exist already | DEC-003 |
 | REQ-004 | A tap on a tool call card in the phone's chat opens that call's details over the chat, for every tool. Back returns to the chat where he was reading. | UC-003 | Must | "opening it shows what was asked", on the phone too; a card with an arrow must open | The details screen exists (autobyteus-590) | Task; DEC-004 |
-| REQ-005 | The action `review_files` becomes `review`, with `reference_files` (absolute paths), `links` (http or https), or both; at least one entry. The form lists files and links; a link opens as one in the chat does. He answers "Looks good" or "Ask for changes" with what to change, once for all of it. On the phone and the computer. The other two actions stay as they are. The old name is no longer accepted. | UC-007 | Must | He should judge the thing itself, not pictures of it | Prototype not needed: the form and the answers exist | User; DEC-007 |
+| REQ-005 | The action `review_files` becomes `review`, with `reference_files` (absolute paths), `links` (http or https), or both; at least one entry. The form lists files and links; a link opens as one in the chat does. He answers "Looks good" or "Ask for changes" with what to change, once for all of it. On the phone and the computer. `answer_questions` stays as it is; `other` gets only REQ-009. The old name is no longer accepted. | UC-007 | Must | He should judge the thing itself, not pictures of it | Prototype not needed: the form and the answers exist | User; DEC-007 |
 | REQ-008 | The tool tells agents: when the user should judge something with a user interface that is running, ask him to try it, not to review screenshots or files of it. | UC-007 | Must | The user, 2026-12-31: people understand files poorly, "but they are able to read the UI really well" | Measured with AC-009: a case where both screenshots and an address exist gives the link | User |
+| REQ-009 | `review` and `other` take an optional `description`: one or two sentences, at most 300 characters, on what to look at or how to do it. He reads it in the form, under its name, and in the opened card afterwards. `answer_questions` has none. | UC-007, UC-009 | Must | His screenshot of 2026-12-31: the explanation stood below the form, out of view; some agents write none | `N/A` | User; DEC-010 |
 | REQ-006 | The finished call and his answer follow REQ-001 and REQ-002: the gray text and the opened card show the address; under "You" stands "Looks good" or what to change. `get_agent_status` and the work journal name the address. | UC-007 | Must | One behavior for all actions | `N/A` | REQ-001, REQ-002 |
 | REQ-007 | The agent is told to give an address that also opens on his phone. For an address that opens only on the agent's computer, the form says so everywhere else. | UC-008 | Must | He often reads on his phone | `N/A` | DEC-008 |
 
@@ -78,6 +80,7 @@ Rejected scenarios: none.
 | AC-005 | 001, 002 | 001, 002 | The chat is reopened after a restart; an answer sent before this change | Same card and message as live. Old answers show without the questions | | Unit test |
 | AC-006 | - | 004-006 | Existing tests of cards, form and Activity | Pass, changed only where they name the gray line, the gray question or a left-out empty answer | | Existing suites |
 | AC-007 | 005, 006 | 007 | An agent calls `review` with a link, and with two links and a file; on the computer and on the phone | Links and file open from the form; back in the chat the form is as he left it; "Looks good" reaches the agent; the call is a normal card with the address | "Ask for changes" with his words reaches the agent. Refused with a reason: neither files nor links, not a web address, `links` with another action, `review_files` | Server test; browser, both |
+| AC-010 | 009 | 007, 009 | An agent calls `review` and `other` with a description; on the computer and on the phone | It stands in the form and in the opened card | Without one the form looks as before; too long, or with `answer_questions`: refused | Server test; component test; browser |
 | AC-008 | 007 | 008 | `http://localhost:3000` on the phone, and in the app on the agent's own computer | The phone's form says that it opens only on that computer; the app on the computer opens it | | Component test; browser |
 | AC-009 | 005 | 007 | The live measurement of autobyteus-1016 with the changed tool text, plus cases that need a website tried, on Codex, Claude and Gemini | The new cases use `review` with `links`, also the one where screenshots exist beside the address (REQ-008); the earlier wanted and unwanted cases stay within autobyteus-1016's limits | | Live, with the user's sign-ins |
 
@@ -107,12 +110,13 @@ None.
 | DEC-004 | The phone's tap: only for this tool, or for all? | All: it is one card, and an arrow that opens only for one tool is worse than today. The details exist since autobyteus-590, so FU-003 of autobyteus-1016 ("the phone shows only a tool's name") was wrong; only the way from the chat is missing. Over the chat, so that a tap does not cost him his place. | Solution Designer | Decided |
 | DEC-005 | A Product design round? | Yes, before anything is built. The user, 2026-12-30: "I think you can delegate to the product team to work on the UI first." This replaces my decision to build without one. | User | Decided |
 | DEC-007 | Files and links in one action, or a new one? | One. The user, 2026-12-31: "for review I think not only we are able to review files but we should also be review links right?" The three actions differ in what he gives back (answers, a verdict, Done), and files and links both get a verdict. A list, because one request can need an address for the phone and one for the computer, or a page and a file. It replaces my proposal of a fourth action `try_website`. | User | Decided |
+| DEC-010 | A description in the form? | Yes, optional, for `review` and `other`. autobyteus-1016 left everything else to the chat, to keep the form short; in use it is not where he looks. A question explains itself. 300 characters keep it to two sentences. The user, 2026-12-31: "yes let's do it". | User; limit: Solution Designer | Decided |
 | DEC-009 | What happens to calls of `review_files` made before? | Nothing special. A finished one is a normal card without its gray text; its arguments are in the opened card. One that is open during the update loses its form, and he can write in the chat. The tool is a day old; a second name for ever is not worth it. | Solution Designer | Decided |
 | DEC-008 | An address on `localhost` | Refusing it would block the common case that he sits at that computer. So: tell the agent, and say it on the form where it can't open. | Solution Designer | Decided |
 
 ## Traceability
 
-REQ-001: UC-001, AC-001, 005. REQ-002: UC-002, AC-002, 005. REQ-003: UC-002, AC-003. REQ-004: UC-003, AC-004. REQ-005: UC-007, AC-007, 009. REQ-006: UC-007, AC-007. REQ-007: UC-008, AC-008. REQ-008: UC-007, AC-009.
+REQ-001: UC-001, AC-001, 005. REQ-002: UC-002, AC-002, 005. REQ-003: UC-002, AC-003. REQ-004: UC-003, AC-004. REQ-005: UC-007, AC-007, 009. REQ-006: UC-007, AC-007. REQ-007: UC-008, AC-008. REQ-008: UC-007, AC-009. REQ-009: UC-007, UC-009, AC-010.
 
 ## Readiness Check
 

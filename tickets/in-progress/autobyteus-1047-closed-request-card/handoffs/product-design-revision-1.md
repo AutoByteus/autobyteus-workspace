@@ -39,6 +39,12 @@ Real examples: "http://192.0.2.1:4047/mobile?row=agent:mx-rua-newsletter&screen=
 
 Constraints: as in the first brief. The other three forms stay as they are; the look follows them.
 
+## 3. New: a description in the form (SR-005)
+
+The user agreed on 2026-12-31. `review` and `other` can have a `description`: one or two sentences, at most 300 characters, plain text. For example, for a review: "Answer the form, press Send,
+then tap the small card."; for "Sign in to LinkedIn": "Use your work account. I will then read your new messages." It stands in the form under its name, so that he reads it before he opens or
+does anything, and in the opened card afterwards. Without one the form is as today.
+
 ## Expected back
 
 The same running address with an agent that asks him to try a website, on the computer and the phone, the new screens and the extended specification. Then I review, and he tries all of it.

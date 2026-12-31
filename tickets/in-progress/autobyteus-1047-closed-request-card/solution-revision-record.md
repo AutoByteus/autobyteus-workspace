@@ -34,3 +34,9 @@
 - Trigger: the user, on my proposal of a fourth action: "So basically for review I think not only we are able to review files but we should also be review links right?"
 - Changed: REQ-005, REQ-008, AC-007, AC-009, DEC-007; added DEC-009. `try_website` in SR-003 and in the Product brief is replaced
 - Status: requirements `Draft`; route unchanged (Product Team first)
+
+## SR-005 (2026-12-31): an optional `description` for `review` and `other`
+
+- Trigger: the user asked whether `other` can have a description; on my proposal for both actions: "yes let's do it"
+- Added: UC-009, REQ-009, AC-010, DEC-010. It changes autobyteus-1016's rule that everything else stands in the chat
+- Status: requirements `Draft`; route unchanged (Product Team first)
