@@ -116,19 +116,24 @@ export async function runClosedRequestCases(options) {
       for (const client of [page, desktop]) {
         const ctx = client.context();
         const serve = route => route.fulfill({ contentType: 'text/html', body: '<button>Join the market</button>' });
-        await ctx.route(link, serve);
-        try {
-          await card(client).getByText(description, { exact: true }).waitFor();
+        await card(client).getByText(description, { exact: true }).waitFor();
+        if (client === page) {
           await card(client).getByText(/This address opens only on/).waitFor();
-          assert(!await card(client).locator('a[href="' + local + '"]').count(), 'no loopback link in remote browser');
-          const tab = ctx.waitForEvent('page');
-          await card(client).getByRole('link', { name: 'Open ' + link }).click();
-          const preview = await tab;
-          await preview.getByText('Join the market').waitFor();
-          assert(preview.url() === link && await preview.evaluate(() => !window.opener), 'exact link in independent tab');
-          await preview.close();
-          await client.bringToFront();
-        } finally { await ctx.unroute(link, serve); }
+          assert(!await card(client).locator('a[href="' + local + '"]').count(), 'no loopback link on phone');
+        }
+        // Desktop opens the node's own loopback. Intercept both destinations, including the first tab request.
+        for (const address of client === page ? [link] : [link, local]) {
+          const url = new URL(address).href;
+          await ctx.route(url, serve);
+          try {
+            const tab = ctx.waitForEvent('page', { timeout: 15_000 });
+            const [preview] = await Promise.all([tab, card(client).getByRole('link', { name: 'Open ' + address }).click()]);
+            await preview.getByText('Join the market').waitFor();
+            assert(preview.url() === url && await preview.evaluate(() => !window.opener), 'exact link in independent tab');
+            await preview.close();
+            await client.bringToFront();
+          } finally { await ctx.unroute(url, serve); }
+        }
       }
       await card(page).getByRole('button', { name: 'Open README.md' }).tap();
       await page.getByTestId('mobile-file-viewer').getByText(/launch workspace/).first().waitFor();
@@ -144,7 +149,7 @@ export async function runClosedRequestCases(options) {
         await client.getByTestId('asked-request').getByText(description, { exact: true }).waitFor();
       }
       await back();
-      return { input, opened: link, unavailable: local, description };
+      return { input, opened: link, phoneOnlyNotice: local, desktopOpened: local, description };
     });
   });
 

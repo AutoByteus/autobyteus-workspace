@@ -180,14 +180,17 @@ export async function runArchiveCases({
           const phoneRow = page.getByTestId('mobile-run-row-' + key);
           await row.waitFor();
           await ensureUnfolded(page, key);
-          const target = kind === 'team' ? childRow(await rowsOf(page), key, 'mate', 1)?.key : key + '/agent:' + agent;
-          assert(target, 'waiting row');
+          let target = key + '/agent:' + agent;
+          if (kind === 'team') {
+            // The parent expands before its list of members is ready.
+            await waitFor('waiting member row', async () => (target = childRow(await rowsOf(page), key, 'mate', 1)?.key));
+          }
           const hand = page.getByTestId('mobile-run-row-' + target).locator(mark);
           await hand.waitFor();
           await openRow(page, target);
           const card = page.getByTestId('user-request-card');
           await card.waitFor();
-          const requestId = await card.getAttribute('data-user-action-request');
+          const requestId = await card.evaluate(el => el.closest('[data-user-action-request]')?.dataset.userActionRequest);
           assert(requestId && requestId === feed.listed(agent)?.requestId, 'open phone matches server');
           await row.hover();
           await row.locator('[data-test="run-list-stop"]').click();

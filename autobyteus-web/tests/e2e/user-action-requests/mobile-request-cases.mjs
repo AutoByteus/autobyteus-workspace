@@ -137,6 +137,7 @@ export async function runRequestCases(options) {
       assert(await card(page).getByTestId('user-request-show').count() === 0, 'no local computer');
     };
     await startFromRunList(page);
+    await showOlder(page);
     await openRow(page, 'agent:' + stack.ptm);
     await toList(page);
     const remote = (await rowsOf(page)).find(r => r.key.endsWith(id));
@@ -427,8 +428,8 @@ export async function runRequestCases(options) {
     const child = async (k, name, depth) => {
       await ensureUnfolded(page, k);
       await hand(k, false);
-      const entry = childRow(await rowsOf(page), k, name, depth);
-      assert(entry, 'next row ' + name);
+      let entry;
+      await waitFor('next row ' + name, async () => (entry = childRow(await rowsOf(page), k, name, depth)));
       if (entry.expanded === 'true') await row(entry.key).getByTestId('mobile-run-toggle').tap();
       await hand(entry.key, true);
       return entry.key;
@@ -469,14 +470,14 @@ export async function runRequestCases(options) {
       { text: 'Note?', optional: true },
     ] });
     await open(id);
-    const before = await card(page).getAttribute('data-user-action-request');
+    const before = await card(page).evaluate(el => el.closest('[data-user-action-request]')?.dataset.userActionRequest);
     await page.goto('about:blank');
     const oldPid = alpha.child.pid;
     await alpha.stop();
     await alpha.start();
     assert(alpha.child.pid !== oldPid, 'new server process');
     await open(id);
-    assert(before && before === await card(page).getAttribute('data-user-action-request'), 'same request restored');
+    assert(before && before === await card(page).evaluate(el => el.closest('[data-user-action-request]')?.dataset.userActionRequest), 'same request restored');
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US' });
     try {
       await attachToBrowserContext(context);
