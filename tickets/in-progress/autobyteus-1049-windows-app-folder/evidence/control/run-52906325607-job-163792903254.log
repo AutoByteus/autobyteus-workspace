@@ -1,0 +1,241 @@
+﻿2026-12-31T05:08:45.5376967Z Current runner version: '2.338.2'
+2026-12-31T05:08:45.5397463Z ##[group]Runner Image Provisioner
+2026-12-31T05:08:45.5398234Z Hosted Compute Agent
+2026-12-31T05:08:45.5398668Z Version: 20261207.648
+2026-12-31T05:08:45.5399392Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-31T05:08:45.5400212Z Build Date: 2026-12-07T12:11:09Z
+2026-12-31T05:08:45.5400954Z Worker ID: {3e673e31-38e9-4016-bbcf-e593d2824b1b}
+2026-12-31T05:08:45.5401694Z Region: centralus
+2026-12-31T05:08:45.5402297Z Cloud: Azure
+2026-12-31T05:08:45.5402828Z ##[endgroup]
+2026-12-31T05:08:45.5404366Z ##[group]Operating System
+2026-12-31T05:08:45.5405093Z Microsoft Windows Server 2025
+2026-12-31T05:08:45.5405775Z 10.0.26100
+2026-12-31T05:08:45.5406353Z Datacenter
+2026-12-31T05:08:45.5406913Z ##[endgroup]
+2026-12-31T05:08:45.5407499Z ##[group]Runner Image
+2026-12-31T05:08:45.5408121Z Image: windows-2025-vs2026
+2026-12-31T05:08:45.5408775Z Version: 20261213.340.1
+2026-12-31T05:08:45.5410448Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261213.340/images/windows/Windows2025-VS2026-Readme.md
+2026-12-31T05:08:45.5412450Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261213.340
+2026-12-31T05:08:45.5413564Z ##[endgroup]
+2026-12-31T05:08:45.5414998Z ##[group]GITHUB_TOKEN Permissions
+2026-12-31T05:08:45.5417705Z Contents: read
+2026-12-31T05:08:45.5418241Z Metadata: read
+2026-12-31T05:08:45.5418729Z ##[endgroup]
+2026-12-31T05:08:45.5420447Z Secret source: Actions
+2026-12-31T05:08:45.5421208Z Cache mode: write
+2026-12-31T05:08:45.5421796Z Prepare workflow directory
+2026-12-31T05:08:45.5729317Z Prepare all required actions
+2026-12-31T05:08:45.5808695Z Getting action download info
+2026-12-31T05:08:45.9019068Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-31T05:08:46.0993964Z Complete job name: update in D:\AutoByteus
+2026-12-31T05:08:46.2274786Z ##[group]Run actions/checkout@v4
+2026-12-31T05:08:46.2276116Z with:
+2026-12-31T05:08:46.2276658Z   repository: AutoByteus/autobyteus-workspace
+2026-12-31T05:08:46.2280747Z   token: ***
+2026-12-31T05:08:46.2281469Z   ssh-strict: true
+2026-12-31T05:08:46.2281949Z   ssh-user: git
+2026-12-31T05:08:46.2282518Z   persist-credentials: true
+2026-12-31T05:08:46.2283021Z   clean: true
+2026-12-31T05:08:46.2283478Z   sparse-checkout-cone-mode: true
+2026-12-31T05:08:46.2284039Z   fetch-depth: 1
+2026-12-31T05:08:46.2284496Z   fetch-tags: false
+2026-12-31T05:08:46.2284959Z   show-progress: true
+2026-12-31T05:08:46.2285426Z   lfs: false
+2026-12-31T05:08:46.2285858Z   submodules: false
+2026-12-31T05:08:46.2286313Z   set-safe-directory: true
+2026-12-31T05:08:46.2286839Z   allow-unsafe-pr-checkout: false
+2026-12-31T05:08:46.2287647Z ##[endgroup]
+2026-12-31T05:08:46.3595974Z Syncing repository: AutoByteus/autobyteus-workspace
+2026-12-31T05:08:46.3597758Z ##[group]Getting Git version info
+2026-12-31T05:08:46.3598494Z Working directory is 'D:\a\autobyteus-workspace\autobyteus-workspace'
+2026-12-31T05:08:46.4315182Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-31T05:08:46.7906529Z git version 2.56.1.windows.2
+2026-12-31T05:08:46.7946221Z ##[endgroup]
+2026-12-31T05:08:46.7964364Z Temporarily overriding HOME='D:\a\_temp\c5140f18-3d79-40d5-adc7-01b47adfce7b' before making global git config changes
+2026-12-31T05:08:46.7973529Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-31T05:08:46.7974941Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\autobyteus-workspace\autobyteus-workspace
+2026-12-31T05:08:46.8614451Z Deleting the contents of 'D:\a\autobyteus-workspace\autobyteus-workspace'
+2026-12-31T05:08:46.8620331Z ##[group]Initializing the repository
+2026-12-31T05:08:46.8627678Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\autobyteus-workspace\autobyteus-workspace
+2026-12-31T05:08:46.9388935Z Initialized empty Git repository in D:/a/autobyteus-workspace/autobyteus-workspace/.git/
+2026-12-31T05:08:46.9428893Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/AutoByteus/autobyteus-workspace
+2026-12-31T05:08:47.0273488Z ##[endgroup]
+2026-12-31T05:08:47.0275019Z ##[group]Disabling automatic garbage collection
+2026-12-31T05:08:47.0279890Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-31T05:08:47.0578095Z ##[endgroup]
+2026-12-31T05:08:47.0579528Z ##[group]Setting up auth
+2026-12-31T05:08:47.0587507Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-31T05:08:47.0892818Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-31T05:08:48.6076041Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-31T05:08:48.6384974Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-31T05:08:49.1110601Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-31T05:08:49.1414507Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-31T05:08:49.6167920Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-31T05:08:49.6482018Z ##[endgroup]
+2026-12-31T05:08:49.6483067Z ##[group]Fetching the repository
+2026-12-31T05:08:49.6495847Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a99d851dd276fb6c9a5e6afc5ce07aa9412558f6:refs/remotes/origin/e2e/1049-windows-control
+2026-12-31T05:08:50.7101060Z From https://github.com/AutoByteus/autobyteus-workspace
+2026-12-31T05:08:50.7102178Z  * [new ref]         a99d851dd276fb6c9a5e6afc5ce07aa9412558f6 -> origin/e2e/1049-windows-control
+2026-12-31T05:08:50.7135501Z ##[endgroup]
+2026-12-31T05:08:50.7136167Z ##[group]Determining the checkout info
+2026-12-31T05:08:50.7137865Z ##[endgroup]
+2026-12-31T05:08:50.7151765Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-31T05:08:50.7650923Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-31T05:08:50.7981807Z ##[group]Checking out the ref
+2026-12-31T05:08:50.7989734Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B e2e/1049-windows-control refs/remotes/origin/e2e/1049-windows-control
+2026-12-31T05:08:50.8536463Z Switched to a new branch 'e2e/1049-windows-control'
+2026-12-31T05:08:50.8600510Z branch 'e2e/1049-windows-control' set up to track 'origin/e2e/1049-windows-control'.
+2026-12-31T05:08:50.8632922Z ##[endgroup]
+2026-12-31T05:08:50.9038253Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-31T05:08:50.9309674Z a99d851dd276fb6c9a5e6afc5ce07aa9412558f6
+2026-12-31T05:08:50.9694745Z ##[group]Run gh release download v1.5.21 --repo $env:GITHUB_REPOSITORY --pattern 'AutoByteus_personal_windows-*.exe' --dir old
+2026-12-31T05:08:50.9695732Z [36;1mgh release download v1.5.21 --repo $env:GITHUB_REPOSITORY --pattern 'AutoByteus_personal_windows-*.exe' --dir old[0m
+2026-12-31T05:08:50.9696440Z [36;1mgh release download v1.5.22 --repo $env:GITHUB_REPOSITORY --pattern 'AutoByteus_personal_windows-*.exe' --dir new[0m
+2026-12-31T05:08:50.9697241Z [36;1mcurl.exe -fsSL -o alpine.tar.gz https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/x86_64/alpine-minirootfs-3.22.0-x86_64.tar.gz[0m
+2026-12-31T05:08:50.9697926Z [36;1mGet-PSDrive -PSProvider FileSystem | Format-Table Name, Free[0m
+2026-12-31T05:08:50.9698932Z [36;1mGet-ChildItem old, new, alpine.tar.gz | Format-Table Name, Length[0m
+2026-12-31T05:08:51.0257257Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-31T05:08:51.0257724Z env:
+2026-12-31T05:08:51.0260315Z   GH_TOKEN: ***
+2026-12-31T05:08:51.0260731Z ##[endgroup]
+2026-12-31T05:09:00.8975846Z 
+2026-12-31T05:09:00.8993190Z [32;1mName[0m[32;1m         Free[0m
+2026-12-31T05:09:00.8994056Z [32;1m----[0m [32;1m        ----[0m
+2026-12-31T05:09:00.8994581Z C     26534080512
+2026-12-31T05:09:00.8994848Z D    235805327360
+2026-12-31T05:09:00.8995138Z Temp  26534080512
+2026-12-31T05:09:00.8998337Z 
+2026-12-31T05:09:00.9052433Z 
+2026-12-31T05:09:00.9068504Z [32;1mName                                  [0m[32;1m    Length[0m
+2026-12-31T05:09:00.9069316Z [32;1m----                                  [0m [32;1m   ------[0m
+2026-12-31T05:09:00.9069834Z AutoByteus_personal_windows-1.5.21.exe 144326851
+2026-12-31T05:09:00.9070563Z AutoByteus_personal_windows-1.5.22.exe 144339752
+2026-12-31T05:09:00.9071061Z alpine.tar.gz                            3655173
+2026-12-31T05:09:00.9071428Z 
+2026-12-31T05:09:00.9669721Z ##[group]Run ./control.ps1 -Scenario 'update' -Root 'D:\AutoByteus'
+2026-12-31T05:09:00.9670308Z [36;1m./control.ps1 -Scenario 'update' -Root 'D:\AutoByteus'[0m
+2026-12-31T05:09:00.9727950Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-31T05:09:00.9728429Z ##[endgroup]
+2026-12-31T05:09:01.3764892Z [05:09:01] scenario update, program folder D:\AutoByteus, Microsoft Windows Server 2025 Datacenter
+2026-12-31T05:09:14.6326219Z [05:09:14] exit code of AutoByteus_personal_windows-1.5.21.exe /S /D=D:\AutoByteus : 0
+2026-12-31T05:09:14.6356443Z [05:09:14] --- after installing the old version
+2026-12-31T05:09:14.6510740Z [05:09:14] installed version: 1.5.21
+2026-12-31T05:09:14.6548247Z [05:09:14] program folder has AutoByteus.exe: True
+2026-12-31T05:09:14.6611643Z [05:09:14]    locales
+2026-12-31T05:09:14.6622792Z [05:09:14]    resources
+2026-12-31T05:09:14.6647630Z [05:09:14]    AutoByteus.exe
+2026-12-31T05:09:14.6658780Z [05:09:14]    chrome_100_percent.pak
+2026-12-31T05:09:14.6669618Z [05:09:14]    chrome_200_percent.pak
+2026-12-31T05:09:14.6680211Z [05:09:14]    d3dcompiler_47.dll
+2026-12-31T05:09:14.6689760Z [05:09:14]    dxcompiler.dll
+2026-12-31T05:09:14.6697421Z [05:09:14]    dxil.dll
+2026-12-31T05:09:14.6706170Z [05:09:14]    ffmpeg.dll
+2026-12-31T05:09:14.6715256Z [05:09:14]    icudtl.dat
+2026-12-31T05:09:14.6723793Z [05:09:14]    libEGL.dll
+2026-12-31T05:09:14.6733596Z [05:09:14]    libGLESv2.dll
+2026-12-31T05:09:14.6743540Z [05:09:14]    LICENSE.electron.txt
+2026-12-31T05:09:14.6752848Z [05:09:14]    LICENSES.chromium.html
+2026-12-31T05:09:14.6762138Z [05:09:14]    resources.pak
+2026-12-31T05:09:14.6772035Z [05:09:14]    snapshot_blob.bin
+2026-12-31T05:09:14.6782873Z [05:09:14]    Uninstall AutoByteus.exe
+2026-12-31T05:09:14.6792412Z [05:09:14]    uninstallerIcon.ico
+2026-12-31T05:09:14.6803658Z [05:09:14]    v8_context_snapshot.bin
+2026-12-31T05:09:14.6810726Z [05:09:14]    vk_swiftshader_icd.json
+2026-12-31T05:09:14.6821232Z [05:09:14]    vk_swiftshader.dll
+2026-12-31T05:09:14.6828761Z [05:09:14]    vulkan-1.dll
+2026-12-31T05:09:14.6840517Z [05:09:14] Linux disk exists: False
+2026-12-31T05:09:14.6851456Z [05:09:14] half download exists: False
+2026-12-31T05:09:14.8639224Z [05:09:14] registered with Windows: 
+2026-12-31T05:09:19.6163722Z The operation completed successfully. 
+2026-12-31T05:09:24.4324120Z [05:09:24] marker inside the Linux: my-agents-and-chats
+2026-12-31T05:09:24.4729488Z The operation completed successfully. 
+2026-12-31T05:09:29.4854167Z [05:09:29] WSL state:
+2026-12-31T05:09:29.5220121Z   NAME          STATE           VERSION
+2026-12-31T05:09:29.5220718Z * AutoByteus    Stopped         2
+2026-12-31T05:09:29.5274053Z [05:09:29] --- before
+2026-12-31T05:09:29.5307770Z [05:09:29] installed version: 1.5.21
+2026-12-31T05:09:29.5319676Z [05:09:29] program folder has AutoByteus.exe: True
+2026-12-31T05:09:29.5338786Z [05:09:29]    downloads
+2026-12-31T05:09:29.5346782Z [05:09:29]    Linux
+2026-12-31T05:09:29.5357688Z [05:09:29]    locales
+2026-12-31T05:09:29.5366656Z [05:09:29]    resources
+2026-12-31T05:09:29.5376189Z [05:09:29]    AutoByteus.exe
+2026-12-31T05:09:29.5384531Z [05:09:29]    chrome_100_percent.pak
+2026-12-31T05:09:29.5393426Z [05:09:29]    chrome_200_percent.pak
+2026-12-31T05:09:29.5400686Z [05:09:29]    d3dcompiler_47.dll
+2026-12-31T05:09:29.5408081Z [05:09:29]    dxcompiler.dll
+2026-12-31T05:09:29.5416382Z [05:09:29]    dxil.dll
+2026-12-31T05:09:29.5424792Z [05:09:29]    ffmpeg.dll
+2026-12-31T05:09:29.5433060Z [05:09:29]    icudtl.dat
+2026-12-31T05:09:29.5441709Z [05:09:29]    libEGL.dll
+2026-12-31T05:09:29.5451774Z [05:09:29]    libGLESv2.dll
+2026-12-31T05:09:29.5460264Z [05:09:29]    LICENSE.electron.txt
+2026-12-31T05:09:29.5467083Z [05:09:29]    LICENSES.chromium.html
+2026-12-31T05:09:29.5475193Z [05:09:29]    resources.pak
+2026-12-31T05:09:29.5482411Z [05:09:29]    snapshot_blob.bin
+2026-12-31T05:09:29.5489058Z [05:09:29]    Uninstall AutoByteus.exe
+2026-12-31T05:09:29.5498828Z [05:09:29]    uninstallerIcon.ico
+2026-12-31T05:09:29.5503406Z [05:09:29]    v8_context_snapshot.bin
+2026-12-31T05:09:29.5510748Z [05:09:29]    vk_swiftshader_icd.json
+2026-12-31T05:09:29.5518604Z [05:09:29]    vk_swiftshader.dll
+2026-12-31T05:09:29.5526994Z [05:09:29]    vulkan-1.dll
+2026-12-31T05:09:29.5535904Z [05:09:29] Linux disk exists: True
+2026-12-31T05:09:29.5576465Z [05:09:29] Linux disk bytes: 79691776
+2026-12-31T05:09:29.5585373Z [05:09:29] half download exists: True
+2026-12-31T05:09:29.5913724Z [05:09:29] registered with Windows: AutoByteus
+2026-12-31T05:24:29.5995162Z [05:24:29] TIMEOUT after 15 minutes
+2026-12-31T05:24:29.6141219Z [05:24:29]    window: AutoByteus_personal_windows-1.5.22 AutoByteus Setup
+2026-12-31T05:24:29.6173018Z [05:24:29]    window: WindowsTerminal C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+2026-12-31T05:24:29.6181984Z [05:24:29]    window: wslsettings Welcome to Windows Subsystem for Linux
+2026-12-31T05:24:29.6192625Z [05:24:29] --- after
+2026-12-31T05:24:29.6218465Z [05:24:29] installed version: 1.5.21
+2026-12-31T05:24:29.6226402Z [05:24:29] program folder has AutoByteus.exe: True
+2026-12-31T05:24:29.6240548Z [05:24:29]    downloads
+2026-12-31T05:24:29.6247238Z [05:24:29]    Linux
+2026-12-31T05:24:29.6252968Z [05:24:29]    locales
+2026-12-31T05:24:29.6258479Z [05:24:29]    resources
+2026-12-31T05:24:29.6265526Z [05:24:29]    AutoByteus.exe
+2026-12-31T05:24:29.6271018Z [05:24:29]    chrome_100_percent.pak
+2026-12-31T05:24:29.6277686Z [05:24:29]    chrome_200_percent.pak
+2026-12-31T05:24:29.6284109Z [05:24:29]    d3dcompiler_47.dll
+2026-12-31T05:24:29.6289178Z [05:24:29]    dxcompiler.dll
+2026-12-31T05:24:29.6294892Z [05:24:29]    dxil.dll
+2026-12-31T05:24:29.6300699Z [05:24:29]    ffmpeg.dll
+2026-12-31T05:24:29.6306769Z [05:24:29]    icudtl.dat
+2026-12-31T05:24:29.6312766Z [05:24:29]    libEGL.dll
+2026-12-31T05:24:29.6318672Z [05:24:29]    libGLESv2.dll
+2026-12-31T05:24:29.6324254Z [05:24:29]    LICENSE.electron.txt
+2026-12-31T05:24:29.6329310Z [05:24:29]    LICENSES.chromium.html
+2026-12-31T05:24:29.6335205Z [05:24:29]    resources.pak
+2026-12-31T05:24:29.6341199Z [05:24:29]    snapshot_blob.bin
+2026-12-31T05:24:29.6346639Z [05:24:29]    Uninstall AutoByteus.exe
+2026-12-31T05:24:29.6352225Z [05:24:29]    uninstallerIcon.ico
+2026-12-31T05:24:29.6358140Z [05:24:29]    v8_context_snapshot.bin
+2026-12-31T05:24:29.6363610Z [05:24:29]    vk_swiftshader_icd.json
+2026-12-31T05:24:29.6369133Z [05:24:29]    vk_swiftshader.dll
+2026-12-31T05:24:29.6375133Z [05:24:29]    vulkan-1.dll
+2026-12-31T05:24:29.6382980Z [05:24:29] Linux disk exists: True
+2026-12-31T05:24:29.6391634Z [05:24:29] Linux disk bytes: 73400320
+2026-12-31T05:24:29.6399575Z [05:24:29] half download exists: True
+2026-12-31T05:24:29.6775865Z [05:24:29] registered with Windows: AutoByteus
+2026-12-31T05:24:32.2799687Z [05:24:32] marker inside the Linux afterwards: my-agents-and-chats
+2026-12-31T05:24:32.4046096Z [05:24:32] temporary copies: 
+2026-12-31T05:24:32.4657020Z Post job cleanup.
+2026-12-31T05:24:32.6500249Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-31T05:24:32.6842111Z git version 2.56.1.windows.2
+2026-12-31T05:24:32.6907056Z Temporarily overriding HOME='D:\a\_temp\211a1df9-e6e6-4a05-8e5e-0f7869afb0fe' before making global git config changes
+2026-12-31T05:24:32.6908131Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-31T05:24:32.6917024Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\autobyteus-workspace\autobyteus-workspace
+2026-12-31T05:24:32.7315938Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-31T05:24:32.7654881Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-31T05:24:33.2908666Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-31T05:24:33.3189930Z http.https://github.com/.extraheader
+2026-12-31T05:24:33.3227739Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-31T05:24:33.3540793Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-31T05:24:33.9362725Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-31T05:24:33.9693871Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-31T05:24:34.4899705Z Cleaning up orphan processes
+2026-12-31T05:24:34.5530263Z Terminate orphan process: pid (9896) (AutoByteus_personal_windows-1.5.22)
+2026-12-31T05:24:34.6660412Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
