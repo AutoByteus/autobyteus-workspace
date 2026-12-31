@@ -1,0 +1,42 @@
+Pre-tag checks for v1.5.22, 2026-12-30 UTC, on 4af47f6a83 (origin/personal 8121047481 plus the request document)
+
+licensing                         PASS
+repository artifact hygiene       PASS
+Secret Gate v1.5.21..HEAD         PASS (855 commits)
+privacy check, outgoing           PASS
+desktop signing readiness         PASS (check-release-trust.mjs exit 0)
+extensions catalog                PASS (built-in key equals the repository's; lists voice-input)
+applications listing              PASS (built-in key equals the repository's; built server: verified, 2 entries)
+Grok plan headroom before, after  PASS; on-demand use unchanged
+signed-in Grok 2.x turn (2.0.31)  PASS (1 passed, 6 skipped; marker present, one list_available_agents, totals equal)
+
+== python3 scripts/release_smoke.py: exit 0, 20:08:43 to 20:18:12
+Release smoke check
+runtime     scenario                                      result  reason
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.31)  PASS
+grok        brand-new team member (2.0.31)                PASS
+grok        different same-named skill (2.0.31)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.122)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.31)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    4af47f6a836d311383d8189d45f69ae8d67c0901
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 109s, antigravity 22s, autobyteus 8s, grok-versions 429s
+result    PASS
+
+== applications listing
+url: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json
+status: verified entries: 2
+  autobyteus/proofline 0.3.1
+  autobyteus/lead-radar 1.4.0
+PASS: a built node verifies the released listing
