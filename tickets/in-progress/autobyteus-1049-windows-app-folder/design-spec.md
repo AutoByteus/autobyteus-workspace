@@ -3,7 +3,7 @@
 ## Solution And Approval Basis
 
 - Current solution revision ID: SR-004
-- Approved requirements: SR-003, from the user's own words on 2026-12-31 (requirements, DEC-006)
+- Approved requirements: SR-004; the user's decisions are from SR-003, in his own words on 2026-12-31 (requirements, DEC-006)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
 - Design status: `Ready`

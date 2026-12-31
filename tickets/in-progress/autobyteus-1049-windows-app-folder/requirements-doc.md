@@ -10,7 +10,7 @@
 - Requirements owner: Solution Designer
 - Date: 2026-12-31
 - Approved by and reference: `User`, 2026-12-31, for the way old copies are updated ("We don't move anything", DEC-006) and for the default place of the data (DEC-002); the rest by the Solution Designer within the direction, user informed.
-- Exact approved requirements baseline / solution revision: SR-003
+- Exact approved requirements baseline / solution revision: SR-004 (the user's decisions are from SR-003; SR-004 sharpened the acceptance criteria and extended REQ-006 to a second, per-user copy)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
