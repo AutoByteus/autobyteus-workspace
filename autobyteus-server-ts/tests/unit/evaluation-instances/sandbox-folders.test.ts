@@ -167,6 +167,20 @@ describe("what the sandbox opens again", () => {
     expect(openedAgain).toEqual([checkout]);
   });
 
+  it("opens nothing around a packaged app for its server, which lies in the program's folder", () => {
+    // As an app built inside a checkout: the checkout stays closed.
+    const contents = at("code", "checkout", "out", "App.app", "Contents");
+    const execPath = file(path.join(contents, "MacOS", "App"), "", 0o700);
+    const serverFile = file(path.join(contents, "Resources", "server", "dist", "app.js"));
+    for (const each of [at("code", "checkout"), path.join(contents, "Resources", "server")]) {
+      folder(path.join(each, "node_modules"));
+    }
+
+    const { openedAgain } = rule({ program: { execPath, serverFile, electron: true } });
+
+    expect(openedAgain).toEqual([contents]);
+  });
+
   it("is the added runtime accounts of the node", () => {
     const accounts = folder(path.join(data, "agent-runtime-accounts"));
     expect(rule().openedAgain).toEqual([accounts]);

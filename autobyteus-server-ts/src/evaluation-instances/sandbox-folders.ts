@@ -142,11 +142,13 @@ export const sandboxFolders = (input: Readonly<{
   };
 
   /**
-   * The server's package. A source checkout, `<checkout>/<package>/dist/app.js` in a pnpm workspace, is taken as it is:
-   * its packages link to their neighbours, and nothing around it is needed, also when it lies directly in the home
-   * folder. Otherwise it is the outermost folder below a closed one that holds a `node_modules`.
+   * The server's package. A packaged app holds its server in its program's folder: nothing more. A source checkout,
+   * `<checkout>/<package>/dist/app.js` in a pnpm workspace, is taken as it is: its packages link to their neighbours,
+   * and nothing around it is needed, also when it lies directly in the home folder. Otherwise it is the outermost folder
+   * below a closed one that holds a `node_modules`.
    */
-  const serverPackage = (serverFile: string): string => {
+  const serverPackage = (serverFile: string, programAt: string | null): string => {
+    if (programAt && !opensTooMuch(programAt) && inside(programAt, serverFile)) return programAt;
     const holds = (folder: string, name: string): boolean => fs.existsSync(path.join(folder, name));
     const checkout = path.dirname(path.dirname(path.dirname(serverFile)));
     if (holds(checkout, "pnpm-workspace.yaml")) return checkout;
@@ -175,9 +177,10 @@ export const sandboxFolders = (input: Readonly<{
     }
   }
   // 5. This node's program and server.
-  open(input.program.execPath,
-    (real) => withNeighbours(path.dirname(real), PROGRAM_BINARIES, opensTooMuch), opensTooMuch);
-  open(input.program.serverFile, serverPackage, opensTooMuch);
+  const programFolder = (real: string): string => withNeighbours(path.dirname(real), PROGRAM_BINARIES, opensTooMuch);
+  open(input.program.execPath, programFolder, opensTooMuch);
+  const program = follow(input.program.execPath);
+  open(input.program.serverFile, (real) => serverPackage(real, program && programFolder(program.real)), opensTooMuch);
   // 6. The added runtime accounts.
   open(path.join(input.dataFolder, RUNTIME_ACCOUNTS_FOLDER), undefined, opensTooMuch);
   // 7. Linux: the display's socket and the SSH agent's.
