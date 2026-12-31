@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, IR-001 | N/A | Fail | CR-001 |
 | CRR-002 | `code-review-report.md` | Implementation Review, IR-002 | Fail | Fail | CR-001 resolved, CR-002 new |
 | CRR-003 | `code-review-report.md` | Implementation Review, IR-003 | Fail | Fail | CR-002 resolved, CR-003 new |
+| CRR-004 | `code-review-report.md` | Implementation Review, IR-004 | Fail | Pass | CR-003 resolved |
 
 ## Revision Entries
 
@@ -76,3 +77,26 @@ None
 - Material score or classification changes: from `Local Fix` to `Design Impact`; `Medium` / `High` confirmed
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: no check ran on a real macOS 12 to 15; the lead in CR-003 was tried on this Mac only
+
+### CRR-004 — login shells keep the instance's commands on every macOS version
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review` of `9500dee11a..0580966099`
+- Triggering role and report: `/implementation_engineer`, `implementation-handoff.md`, IR-004
+- Relevant revision IDs: `SR-008` (replaces `SR-007`); `ARCH-REV-004`; `IR-004`; API/E2E and delivery `N/A`
+- Prior authoritative result: `Fail` (`CRR-003`)
+- Current authoritative result: `Pass`, 10/10
+- What changed and why: the profile refuses `path_helper`, and `PATH` holds the folders only the system's lists name. The mechanism that needed macOS 14 is removed
+- Supported product scenario / material-premise basis changes: P-19 replaces P-4
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-003 | Open (High) | Resolved | `SR-008`, `IR-004`, `e84ecc8df1` | Code read; IMP-61 (fails without the rule), 62, 64; the shell files of macOS 12 and 13 ask `[ -x ]` first (IMP-70); own comparison of `listedFolders` with Apple's `path_helper` source of 12.4 and 14.0 |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 1 from 7 to 10; `Medium` / `High` confirmed
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: no check ran on a macOS before 26; real runtimes, R-1, R-2, Windows and an installed app are not tried yet
