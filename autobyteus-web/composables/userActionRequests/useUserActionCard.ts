@@ -5,7 +5,8 @@ import { useActiveContextStore } from '~/stores/activeContextStore'
 import { useUserActionAnswersStore } from '~/stores/userActionAnswersStore'
 import { MessageNotDeliveredError } from '~/services/runSubmission/messageNotDelivered'
 import { withAnswers } from '~/utils/userActionRequests/answerMessage'
-import { filledIn, requestName } from '~/utils/userActionRequests/requestAnswers'
+import { useUserActionFormStore } from '~/stores/userActionFormStore'
+import { answerOf, partsToSend, requestName } from '~/utils/userActionRequests/requestAnswers'
 import { useLocalization } from '~/composables/useLocalization'
 import { useRightSideTabs } from '~/composables/useRightSideTabs'
 import { useComputerFocus } from '~/composables/useComputerFocus'
@@ -38,20 +39,29 @@ export const useUserActionCard = ({ request, runId, root, openFile: emitFile }: 
   const missingId = (index: number) => `${titleId}-m${index}`
 
   const questions = computed<RequestQuestion[]>(() => (request.value.action === 'answer_questions' ? request.value.questions : []))
-  const files = computed<string[]>(() => (request.value.action === 'review_files' ? request.value.reference_files : []))
+  const review = computed(() => request.value.action === 'review')
+  const files = computed(() => request.value.action === 'review' ? request.value.reference_files ?? [] : [])
+  const links = computed(() => request.value.action === 'review' ? request.value.links ?? [] : [])
+  const description = computed(() => request.value.action === 'answer_questions' ? null : request.value.description)
   const computerId = computed(() => (!active.peer && request.value.action === 'other' ? request.value.computer_id ?? null : null))
   const name = computed(() => requestName(request.value, t))
   const single = computed(() => questions.value.length === 1)
-  const draft = computed(() => answers.draftOf(request.value))
-  const busy = computed(() => draft.value.sending || active.submissionPending)
+  const form = useUserActionFormStore()
+  const draft = computed(() => answers.draftOf(request.value, runId()))
+  const sending = computed(() => draft.value.sending === 'answer')
+  const busy = computed(() => Boolean(draft.value.sending || active.submissionPending || active.activeWorkspaceTarget?.access === 'read_only'
+    || active.openRequestId !== request.value.id))
+  const valueOf = (index: number) => answerOf(questions.value[index]!, draft.value, index)
+  const suggested = (index: number) => questions.value[index]?.recommended && !(index in draft.value.answers)
+  const markId = (index: number) => `${titleId}-recommended${index}`
 
   const isMissing = (index: number) => draft.value.missing.includes(index)
   const isAnswered = (index: number) => {
-    const answer = draft.value.answers[index]
+    const answer = valueOf(index)
     return Array.isArray(answer) ? answer.length > 0 : Boolean(answer?.trim())
   }
   const isPicked = (index: number, choice: string) => {
-    const answer = draft.value.answers[index]
+    const answer = valueOf(index)
     return Array.isArray(answer) && answer.includes(choice)
   }
   const missing = computed(() => questions.value.flatMap((question, index) => (question.optional || isAnswered(index) ? [] : [index])))
@@ -101,7 +111,19 @@ export const useUserActionCard = ({ request, runId, root, openFile: emitFile }: 
     buttons[next]?.focus()
   }
   const grow = (field: HTMLTextAreaElement) => { field.style.height = 'auto'; if (field.scrollHeight) field.style.height = `${field.scrollHeight}px` }
-  const vAutoGrow = { mounted: grow }
+  const vAutoGrow = { mounted: grow, updated: grow }
+  let cleared: { index: number; at: number } | null = null
+  const clear = (index: number) => {
+    draft.value.answers[index] = ''
+    answered(index)
+    cleared = { index, at: Date.now() }
+    root.value?.querySelector<HTMLTextAreaElement>(`textarea[data-question="${index}"]`)?.focus({ preventScroll: true })
+  }
+  const restore = (index: number, event: MouseEvent) => {
+    if (event.detail && cleared?.index === index && Date.now() - cleared.at < 500) return
+    delete draft.value.answers[index]
+    answered(index)
+  }
 
   /** To the next question, and from the last one Send. */
   const goOn = (index: number) => {
@@ -130,15 +152,15 @@ export const useUserActionCard = ({ request, runId, root, openFile: emitFile }: 
     const stop = Math.max(0, choices.findIndex((item) => isPicked(index, item)))
     return {
       'type': 'button' as const, 'role': multiple ? 'checkbox' : 'radio', 'aria-checked': isPicked(index, choice), 'aria-describedby': describedBy(index),
-      'tabindex': multiple || choices[stop] === choice ? 0 : -1, 'disabled': draft.value.sending, 'data-question': index, 'data-testid': 'user-request-choice',
+      'tabindex': multiple || choices[stop] === choice ? 0 : -1, 'disabled': Boolean(draft.value.sending), 'data-question': index, 'data-testid': 'user-request-choice',
       'onClick': (event: MouseEvent) => clickChoice(event, index, choice), 'onKeydown': (event: KeyboardEvent) => onChoiceKey(event, index, choice),
     }
   }
   const fieldAttrs = (index: number) => {
     const review = !questions.value.length
     return {
-      'id': fieldId(index), 'rows': 1, 'value': review ? draft.value.review : String(draft.value.answers[index] ?? ''), 'disabled': draft.value.sending,
-      'aria-invalid': isMissing(index) || undefined, 'aria-describedby': describedBy(index), 'aria-required': questions.value[index]?.optional ? undefined : true,
+      'id': fieldId(index), 'rows': 1, 'value': review ? draft.value.review : String(valueOf(index)), 'disabled': Boolean(draft.value.sending),
+      'aria-invalid': isMissing(index) || undefined, 'aria-describedby': suggested(index) ? markId(index) : describedBy(index), 'aria-required': questions.value[index]?.optional ? undefined : true,
       'data-question': index, 'data-testid': 'user-request-field',
       'onInput': (event: Event) => {
         const field = event.target as HTMLTextAreaElement
@@ -191,14 +213,12 @@ export const useUserActionCard = ({ request, runId, root, openFile: emitFile }: 
   }
   const submit = async () => {
     const asked = request.value
-    if (busy.value || active.openRequestId !== asked.id) return
-    const parts = filledIn(asked, draft.value, t)
-    draft.value.missing = asked.action === 'review_files' && draft.value.changing && !parts.length ? [0] : missing.value
+    if (form.settling || busy.value) return
+    const parts = partsToSend(asked, draft.value, t, 'all')
+    draft.value.missing = asked.action === 'review' && draft.value.changing && !parts.length ? [0] : missing.value
     if (draft.value.missing.length) { void focusQuestion(draft.value.missing[0]!); return }
-    // Nothing filled in: every question was optional, the files are fine, or the thing is done.
-    if (!parts.length) parts.push({ question: name.value, answer: t({ answer_questions: 'userRequest.noAnswer', review_files: 'userRequest.looksGood', other: 'userRequest.done' }[asked.action]) })
+    if (!parts.length) parts.push({ question: name.value, answer: t(review.value ? 'userRequest.looksGood' : 'userRequest.done') })
     const mine = draft.value
-    mine.sending = true
     mine.failed = null
     try {
       const outcome = await active.sendAnswer(runId(), withAnswers('', parts))
@@ -208,12 +228,12 @@ export const useUserActionCard = ({ request, runId, root, openFile: emitFile }: 
         ? t(error.certainty === 'unknown' ? 'userRequest.unknown' : 'userRequest.notSent')
         : error instanceof Error && error.message || t('userRequest.notSent')
     } finally {
-      mine.sending = false
       if (mine.failed) void keepSendInView()
     }
   }
 
   return reactive({
+    settling: computed(() => form.settling), sending, suggested, clear, restore, markId, valueOf, review, links, description,
     t, phone, busy, titleId, questionId, fieldId, missingId, request, questions, files, computerId, name, single, draft, missing, ready,
     isMissing, isAnswered, isPicked, pick, groupAttrs, choiceAttrs, fieldAttrs, fileAttrs, fileName, vAutoGrow, focusQuestion, show, toggleChange, submit,
   })

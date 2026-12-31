@@ -770,13 +770,15 @@ instruction for the delegator, not an enforced restriction on message delivery.
 
 ## Asking the user
 
-`request_user_action` is automatic for an agent in a user chat, including a member or delegated agent.
-It is not a system or application tool. An application can supply its own tool of this name.
+To let an agent ask for help in a user chat, list `request_user_action` on the agent definition or its Team.
+This also applies to delegated agents. It is not a system or application tool. An application can supply its own tool of this name.
 Agent Tools MCP advertises the instruction only to sessions with the platform tool; native agents receive the tool directly.
 
 - `answer_questions`: one to ten questions with `text`, optionally `choices` (at least two), `multiple` with choices and `optional`.
-- `review_files`: `reference_files`, absolute paths to existing files on this node.
+  An optional `recommended` answer is shown initially. With choices it must match one of them.
+- `review`: `links` (HTTP or HTTPS), `reference_files` (absolute paths to existing files on this node), or both.
 - `other`: `action_name` (at most 60 characters) and optionally a usable `computer_id`.
 
+Both `review` and `other` take a `description` of up to 300 characters.
 The tool returns a `request_id` immediately. Finish the turn. The user's reply is ordinary input to the agent.
-A new successful request replaces that agent's previous one. A refused call does not.
+A new successful request replaces that agent's previous one and says so in the result. A refused call does not.

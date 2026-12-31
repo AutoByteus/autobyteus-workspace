@@ -77,8 +77,8 @@ const askUser: PlatformToolConverter = (call, result) => {
   let request;
   try { request = parseUserActionRequest(call.args); }
   catch { return actionLine("Ask the user", result); }
-  const summary = request.action === "other" ? request.action_name : request.action === "review_files"
-    ? "review " + request.reference_files.join(", ") : request.questions.map(q => q.text).join(" ");
+  const summary = request.action === "other" ? request.action_name : request.action === "review"
+    ? "review " + [...request.links ?? [], ...request.reference_files ?? []].join(", ") : request.questions.map(q => q.text).join(" ");
   return actionLine("Ask the user: " + summary, result);
 };
 

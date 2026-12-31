@@ -83,6 +83,7 @@ export function useMobileNavigation() {
   });
 
   /** The Activity row whose details are open (autobyteus-590 D-6), or null. */
+  const openCallId = computed(() => screen.value === 'run' ? one(route.query.activityItem) || null : null);
   const openActivityItemId = computed(() => (screen.value === 'activity' ? one(route.query.activityItem) || null : null));
 
   /** The open application (autobyteus-781), and whether its Configure is open over it. */
@@ -130,6 +131,7 @@ export function useMobileNavigation() {
       // A computer's viewer goes to the list; the node desktop's, like the list itself, to the run.
       : openDesktopTarget.value?.kind === 'computer' ? computersQuery()
       : openReference.value ? { ...subjectKeys(), screen: 'messages' }
+      : openCallId.value ? { ...subjectKeys(), screen: 'run' }
       : openActivityItemId.value ? { ...subjectKeys(), screen: 'activity' }
       : applicationConfigureOpen.value ? { ...subjectKeys(), screen: 'app', app: openApplicationId.value }
       : screen.value === 'app' ? { ...subjectKeys(), screen: 'applications' }
@@ -212,6 +214,10 @@ export function useMobileNavigation() {
     push({ ...subjectKeys(), screen: 'files', contextFile: input.locator, contextFileName: input.name });
   const openMessageReference = (input: { messageId: string; referenceId: string }) =>
     push({ ...subjectKeys(), screen: 'messages', message: input.messageId, reference: input.referenceId });
+  /** The call opens over the chat; keep its subject and leave the chat mounted. */
+  const openCallDetails = (activityId: string) => {
+    if (!openCallId.value) return push({ ...subjectKeys(), screen: 'run', activityItem: activityId });
+  };
   /** Opens an Activity row's details over the Activity list (a history entry; Back returns to the list). */
   const openActivityItem = (input: { activityId: string }) =>
     push({ ...subjectKeys(), screen: 'activity', activityItem: input.activityId });
@@ -261,7 +267,7 @@ export function useMobileNavigation() {
 
   return {
     screen, openRowKey, openFilePath, openFileWorkspaceId, openNodeFilePath, openContextFileEntry, openReference, desktopFullScreen,
-    openDesktopTarget, openActivityItemId, openApplicationId, applicationConfigureOpen, applicationComputerOpen,
+    openDesktopTarget, openActivityItemId, openCallId, openCallDetails, openApplicationId, applicationConfigureOpen, applicationComputerOpen,
     back, toList, replaceRowKey, openRun, openView, openNewRun, openFile, openNodeFile, openContextFile, openMessageReference,
     openDesktopFullScreen, openActivityItem, openApplications, openApplication, openApplicationConfigure, openAccounts,
     openApplicationComputer, closeApplicationComputer, openComputer, openNodeDesktop, toComputersList,

@@ -441,3 +441,12 @@ describe('useMobileNavigation', () => {
     expect(queryOf(router)).toEqual({ row: ROW, screen: 'desktop' });
   });
 });
+
+it('after a direct entry to call details Back leaves the subject and the chat in place', async () => {
+  const router = await createMobileTestRouter({ row: ROW, screen: 'run', activityItem: 'item' });
+  const { result: nav } = withSetup(router, useMobileNavigation);
+  expect(nav.openCallId.value).toBe('item');
+  await nav.back();
+  await flushPromises();
+  expect(queryOf(router)).toEqual({ row: ROW, screen: 'run' });
+});

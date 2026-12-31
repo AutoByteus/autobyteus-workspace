@@ -191,6 +191,17 @@ const syncInternalRequirement = (nextRequirement: string) => {
     return;
   }
 
+  const field = textarea.value;
+  if (field && field === document.activeElement) {
+    const delta = nextRequirement.length - field.value.length;
+    const start = field.selectionStart + delta;
+    const end = field.selectionEnd + delta;
+    void nextTick(() => {
+      if (field === document.activeElement && field.value === nextRequirement) {
+        field.setSelectionRange(Math.max(0, start), Math.max(0, end));
+      }
+    });
+  }
   internalRequirement.value = nextRequirement;
   nextTick(adjustTextareaHeight);
 };

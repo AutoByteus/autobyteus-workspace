@@ -1223,7 +1223,8 @@ The Shared File System extension (autobyteus-834,
 
 ## User action request
 
-An agent asks the user for answers, a file review or another action through `request_user_action`.
+An agent can ask for answers, a review of links or files, or another action through `request_user_action`
+only when its definition or Team lists the tool.
 A raised hand marks where the agent waits. The answer is an ordinary message in that agent's chat.
 Waiting for the user is independent of whether the agent is working, idle or stopped.
 

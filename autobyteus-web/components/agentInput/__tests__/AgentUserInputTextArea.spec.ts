@@ -197,6 +197,20 @@ describe('AgentUserInputTextArea', () => {
     expect(wrapper.find('button[title="Stop recording"]').exists()).toBe(true)
   })
 
+  it('keeps the focused selection the same distance from the end when a replaced form gives back words', async () => {
+    const context = activeContextStoreMock.activeAgentContext
+    context.requirement = activeContextStoreMock.currentRequirement = 'Some text'
+    const wrapper = mount(withActiveComposerTarget(AgentUserInputTextArea), { attachTo: document.body })
+    await flushPromises()
+    const field = wrapper.get('textarea').element
+    field.focus()
+    field.setSelectionRange(2, 4)
+    context.requirement = activeContextStoreMock.currentRequirement = 'first\nSome text'
+    await flushPromises()
+    expect([field.selectionStart, field.selectionEnd]).toEqual([8, 10])
+    wrapper.unmount()
+  })
+
   it('shows immediate starting feedback, guards duplicate activation, and cancels only composer on unmount', async () => {
     voiceInputStoreMock.isAvailable = true
     voiceInputStoreMock.isStarting = true

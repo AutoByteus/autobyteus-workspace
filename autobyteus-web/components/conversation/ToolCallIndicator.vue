@@ -219,7 +219,8 @@ const goToActivity = () => {
 
 const handleCardClick = () => {
   if (isNavigable.value) {
-    goToActivity();
+    if (phoneNavigation) void phoneNavigation.openCallDetails(props.presentation.invocationId);
+    else goToActivity();
   }
 };
 </script>

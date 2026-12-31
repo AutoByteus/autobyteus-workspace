@@ -78,6 +78,7 @@ import { provideKeepPlace } from '~/composables/workspace/useKeepPlace';
 
 const props = withDefaults(defineProps<{
   conversation: Conversation;
+  formRequestId?: string | null;
   openRequest?: ShownOpenRequest | null;
   /** The run's pending tray (autobyteus-688 C-3): shown after the rows, never among them. */
   pendingMessages?: readonly UserMessage[];
@@ -478,16 +479,11 @@ onBeforeUnmount(() => {
   clearTimer(loadingDelayTimer);
 });
 
-const requestView = useRequestInFeed(props, () => !!pendingAnchor.value, dispatchEarlierPage, id => {
-  const feed = getConversationScrollContainer();
-  const card = feed?.querySelector<HTMLElement>(`[data-user-action-request="${id}"]`);
-  if (!feed || !card) return false;
-  writeScrollTop(el => {
-    el.scrollTop += card.getBoundingClientRect().top - el.getBoundingClientRect().top;
+const requestView = useRequestInFeed(props, () => !!pendingAnchor.value, dispatchEarlierPage, getConversationScrollContainer,
+  move => writeScrollTop(el => {
+    move(el);
     shouldStickToBottom.value = getDistanceFromBottom(el) <= 1;
-  });
-  return true;
-});
+  }));
 watch(() => [props.conversation.id, props.runId], () => { resetForSubject(); requestView.reset(); });
 useOwnSendFollow(() => [...props.conversation.messages, ...props.pendingMessages], () => { requestView.stop(); followLatest(); }); // DC-007
 watch(() => props.presentationRevision, revision => {
@@ -499,7 +495,7 @@ watch(() => props.presentationRevision, revision => {
   revisionBaseline.value = revision;
   // A loaded earlier page is not new activity: the anchor keeps what the person reads in place.
   if (pendingAnchor.value) return;
-  if (shouldStickToBottom.value) void nextTick(scrollToBottom);
+  if (shouldStickToBottom.value) void nextTick(() => { if (shouldStickToBottom.value) scrollToBottom(); });
   else hasUnseenActivity.value = true;
 });
 watch(readingHistory, reading => {

@@ -319,7 +319,7 @@ for the saved-data boundary and the
 for deterministic transport/restore coverage and the separate real-provider
 and rendered-validation requirements.
 
-AGY loads `request_user_action` eagerly for user chats at start and restore. Its step
+AGY loads `request_user_action` eagerly at start and restore only for user chats whose agent or Team lists it. Its step
 `mcp_autobyteus_agent_tools_request_user_action` carries direct arguments; the projection
 removes AGY's `toolSummary` and presents the canonical name.
 AGY carries non-eager MCP calls through its own `call_mcp_tool` step with wrapper

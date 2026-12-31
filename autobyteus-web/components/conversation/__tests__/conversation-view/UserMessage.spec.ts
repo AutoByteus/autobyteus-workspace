@@ -227,3 +227,22 @@ describe('UserMessage', () => {
     expect(prose.find('.whitespace-pre-wrap').classes()).not.toContain('long-unbroken-text');
   });
 });
+
+it.each([
+  ['', ['Bath', null, 'May'], ['1.Bath','2.No answer','3.May']],
+  ['Also', ['Bath', null, 'May'], ['1.Bath','3.May']],
+  ['', [null, null], ['No answer']],
+  ['', ['Bath'], ['Bath']],
+] as const)('shows just the answers with their original places beside "%s": %j', (words, parts, expected) => {
+  const blocks = parts.map(answer => '> Original question?\n' + (answer ?? '(no answer)'));
+  const text = (words ? words + '\n\n' : '') + '[Answers to your request_user_action]\n' + blocks.join('\n\n');
+  const wrapper = mount(UserMessage, {
+    props: { message: { type: 'user', text, timestamp: new Date() }, userDisplayName: 'You' },
+    global: { stubs: { PersonAvatar: true } },
+  });
+  const result = wrapper.get('[data-testid=user-request-answer]');
+  expect(result.findAll('li,p').map(row => row.text())).toEqual(expected);
+  expect(wrapper.text()).not.toContain('Original question');
+  expect(wrapper.text()).not.toContain('request_user_action');
+  if (words) expect(wrapper.text().endsWith(words)).toBe(true);
+});

@@ -4,6 +4,7 @@ import { useUserActionAnswersStore } from '~/stores/userActionAnswersStore'
 import { useUserActionRequestsStore } from '~/stores/userActionRequestsStore'
 import { useWaitingMarks } from '~/composables/userActionRequests/useWaitingMarks'
 import { parseUserActionRequestsMessage } from '~/services/userActionRequests/userActionRequestsFeed'
+import { partsToSend } from '~/utils/userActionRequests/requestAnswers'
 import { withAnswers, readAnswers } from '~/utils/userActionRequests/answerMessage'
 import { askedUserActionOf, requestOpenInChat } from '~/utils/userActionRequests/askedUserAction'
 import { presentSentUserMessage } from '~/utils/conversation/sentUserMessage'
@@ -39,15 +40,14 @@ it('retires drafts by authority, never dropping a peer draft for a local list', 
   const store = useUserActionRequestsStore()
   const answers = useUserActionAnswersStore()
   store.applyMessage(list([request.id]))
-  answers.draftOf(request).review = 'local'
-  answers.draftOf({ ...request, id: 'peer' }).review = 'still here'
+  answers.draftOf(request, 'agent').review = 'local'
+  answers.draftOf({ ...request, id: 'peer' }, 'remote').review = 'still here'
   store.applyMessage(list([]))
   expect(answers.entries.has(request.id)).toBe(false)
   expect(answers.entries.get('peer')?.draft.review).toBe('still here')
-  store.forgetPeerRequest('peer')
-  expect(answers.entries.size).toBe(0)
   store.markAnswered('peer')
   store.reset()
+  expect(answers.entries.size).toBe(0)
   expect(store.answeredHere.size).toBe(0)
 })
 
@@ -81,3 +81,20 @@ it('reads the ordinary sent message, including quoted-looking lines and blank li
 it.each(['prefix\n[Answers to your request_user_action]\n> q\nA', '[Answers to your request_user_action]\ntext',
   '[Answers to your request_user_action]\n> q\nA\n\n> empty', '[Answers to your request_user_action]\n> q\nA\n> bad'])(
   'leaves malformed or misplaced answers alone: %s', text => expect(readAnswers(text)).toEqual({ text, answers: [] }))
+
+it('keeps places in sent answers, excludes untouched suggestions beside other words and preserves literal quotes', () => {
+  const questions = [{ text: 'City?', recommended: 'Bath' }, { text: 'When?', recommended: 'Now' }, { text: 'Why?', optional: true }]
+  const ask = { id: request.id, action: 'answer_questions' as const, questions }
+  const draft = useUserActionAnswersStore().draftOf(ask, 'agent')
+  const parts = (scope: 'all' | 'own') => partsToSend(ask, draft, k => k, scope)
+  expect(parts('own')).toEqual([])
+  draft.answers[1] = ''
+  expect(parts('own')).toEqual([])
+  draft.answers[2] = '> That works'
+  expect(parts('all').map(p => p.answer)).toEqual(['Bath', null, '> That works'])
+  const words = withAnswers('Also', parts('own'))
+  expect(words).toContain('> City?\n(no answer)\n\n> When?\n(no answer)')
+  expect(readAnswers(words)).toEqual({ text: 'Also', answers: parts('own') })
+  draft.answers[0] = 'Bath'
+  expect(parts('own')[0]?.answer).toBe('Bath')
+})

@@ -92,17 +92,19 @@ export class UserActionRequests implements AgentRunPlatformNoticeSource {
   }
 
   /** Records a live agent's request and returns at once; refused when the run is not live or the request is not stored. */
-  async ask(agentRunId: string, request: UserActionRequest): Promise<string> {
+  async ask(agentRunId: string, request: UserActionRequest): Promise<{ requestId: string; replaced: boolean }> {
     const run = this.runs.get(agentRunId)?.run;
     const root = run?.config.memberExecutionContext?.identity.root;
     if (!run || !root || run.config.applicationExecutionContext) {
-      throw new Error("Only an agent in a user chat can ask the user.");
+      throw new Error("The user can't be asked from here. Say in your reply what you need.");
     }
     const queued = new Set(run.getInputStateSnapshot().entries.flatMap(entry =>
       entry.sender_type === "user" && entry.state === "queued" && entry.message_id ? [entry.message_id] : []));
     const requestId = `ua_${randomBytes(5).toString("hex")}`;
     const open = Object.freeze({ requestId, agentRunId, run: root, request });
+    let replaced = false;
     await this.change(async () => {
+      replaced = this.openRequestOf(agentRunId) !== null;
       const requests = [...this.requests.filter(other => other.agentRunId !== agentRunId), open];
       try {
         await atomicWriteJsonFile(this.filePath, { requests });
@@ -114,7 +116,7 @@ export class UserActionRequests implements AgentRunPlatformNoticeSource {
       this.queuedAtAsk.set(agentRunId, queued);
       this.tellChanged();
     });
-    return requestId;
+    return { requestId, replaced };
   }
 
   openRequestOf(agentRunId: string): UserActionRequest | null {

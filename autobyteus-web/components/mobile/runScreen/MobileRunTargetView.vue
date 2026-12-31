@@ -40,6 +40,8 @@
       class="min-h-0 flex-1 !overflow-clip"
       data-testid="mobile-run-conversation"
     />
+    <MobileActivityDetail v-if="navigation.openCallId.value" :run-id="target.context.state.runId"
+      :activity-id="navigation.openCallId.value" @back="navigation.back()" />
   </section>
 </template>
 
@@ -57,7 +59,8 @@ import MobileRunMenu from '~/components/mobile/runScreen/MobileRunMenu.vue';
 import WorkspaceRecoveryNotice from '~/components/workspace/common/WorkspaceRecoveryNotice.vue';
 import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore';
 import { useAgentRunStreamReachabilityStore } from '~/stores/agentRunStreamReachabilityStore';
-import type { MobileView } from '~/composables/mobile/useMobileNavigation';
+import MobileActivityDetail from '~/components/mobile/views/MobileActivityDetail.vue';
+import { useMobileNavigation, type MobileView } from '~/composables/mobile/useMobileNavigation';
 import { useTargetConversation } from '~/composables/workspace/useTargetConversation';
 import type { ActiveAgentWorkspaceTarget } from '~/types/workspace/activeAgentWorkspaceTarget';
 import { useLocalization } from '~/composables/useLocalization';
@@ -66,6 +69,7 @@ import { mobileRunSubjectLine } from '~/utils/mobile/mobileRunSubjectLine';
 const props = defineProps<{ target: ActiveAgentWorkspaceTarget; parentName: string | null }>();
 defineEmits<{ (event: 'back'): void; (event: 'open-view', view: MobileView): void }>();
 /** iPad landscape (autobyteus-279): the list is beside the run, so the run has no ←. */
+const navigation = useMobileNavigation();
 const split = useMobileSplitLayout();
 
 const { displayName, readOnly, senderNameByAgentRunId, remoteView } = useTargetConversation(() => props.target);

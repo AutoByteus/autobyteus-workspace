@@ -1,8 +1,7 @@
 # Design Review Report: closed request card, `review` with links, recommended answers, an opt-in tool
 
-**Result: Fail, 9.7 / 10 (Design Impact), one finding.** AR-001 to AR-005 are resolved. The table of DS-006 and "When a draft ends" are sound for every case in which a request really closed. One thing is left: they take "no open request" from
-`openRequestId`, which is also empty while an Org's chat can't take a message, for example while its connection returns. Then his half-filled form is emptied although the request is still open (AR-006). The fix is one condition and a sentence.
-No requirement, no word of `tool-text.md` and nothing in the UI specification has to change.
+**Result: Pass, 10 / 10, no open finding.** AR-006 is resolved: "open" now follows the node's list, or the chat's rows for a run on another node, and an Org's chat that can't take a message keeps the form with all he entered. AR-001 to AR-005 stay resolved.
+The package is ready for implementation. Two hints for it stand under Residual Risks.
 
 `T` = this ticket's folder. `S` = `autobyteus-server-ts/src`, `W` = `autobyteus-web`. "The first form" is request A, "the second" is request B.
 
@@ -11,16 +10,16 @@ No requirement, no word of `tool-text.md` and nothing in the UI specification ha
 - Upstream Requirements Doc: `T/requirements-doc.md` (approved; content of SR-031)
 - Upstream Investigation Notes: `T/investigation-notes.md`
 - Upstream Solution Revision Record: `T/solution-revision-record.md`
-- Reviewed Design Spec: `T/design-spec.md` (SR-032)
+- Reviewed Design Spec: `T/design-spec.md` (SR-033)
 - Supplemental Task Artifacts Reviewed: `T/tool-text.md`; the Product Team's `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/closed-request-card-1047/ui-ux-spec.md` (text, not every picture); `T/evidence/real-calls.md`; `T/follow-ups.md`; `T/handoffs/solution-to-architecture-review.md`
-- Relevant Solution Revision IDs: SR-032 (before it SR-031)
+- Relevant Solution Revision IDs: SR-033 (before it SR-031, SR-032)
 - Architecture Review Revision Record: `T/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: ARCH-REV-002
-- Current Review Round: 2
-- Trigger: the Solution Designer's handoff of SR-032, which answers AR-001 to AR-005
-- Prior Review Round Reviewed: 1 (ARCH-REV-001)
-- Latest Authoritative Round: 2
-- Current-State Evidence Basis: branch `codex/autobyteus-1047-closed-request-card` at `b9ed6cb434`; its product code is that of the base `f942368f1d`. The cited code was read at its lines. The planned imports were tried in a throwaway clone (deleted). No product test was run. Reviewed again: Data Contract D, DS-006, ownership, dependencies, file mapping, design walk. The rest is carried from ARCH-REV-001; the design did not change there
+- Current Architecture Review Revision ID: ARCH-REV-003
+- Current Review Round: 3
+- Trigger: the Solution Designer's handoff of SR-033, which answers AR-006
+- Prior Review Round Reviewed: 2 (ARCH-REV-002)
+- Latest Authoritative Round: 3
+- Current-State Evidence Basis: branch `codex/autobyteus-1047-closed-request-card` at `ac5d771386`; its product code is that of the base `f942368f1d`. The cited code was read at its lines. The planned imports were tried in a throwaway clone (deleted). No product test was run. Reviewed again in this round: DS-006, "When a draft ends", ownership of "open", the file mapping of `activeContextStore` and `useUserActionCard`, the design walk. The rest is carried from ARCH-REV-001 and ARCH-REV-002; the design did not change there
 
 ## Routing Classification Review
 
@@ -40,7 +39,7 @@ No requirement, no word of `tool-text.md` and nothing in the UI specification ha
 - Every prospective blocking `Design Impact` finding is traceable: `Yes`
 - Remaining material ambiguity: none
 - Use cases missing from the design: none
-- Statements about existing code, opened at their lines: true, except "Open is the node's fact (`activeContextStore.ts:282`)": the code there also asks whether the run can take a message now (AR-006)
+- Statements about existing code, opened at their lines: true
 
 | UC ID | UC Status | Alignment | Trigger And Evidence | Spines / Outcome | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -48,10 +47,10 @@ No requirement, no word of `tool-text.md` and nothing in the UI specification ha
 | UC-001 two in a row | Changed | Pass | Pass | Pass | Confirmed | |
 | UC-002 | Changed | Pass | Pass | Pass | Confirmed | |
 | UC-003, 004, 005 | Changed / passing | Pass | Pass | Pass | Confirmed | |
-| UC-006 | Passing through | Pass | Pass | Fail | Needs Correction | AR-006 |
+| UC-006 | Passing through | Pass | Pass | Pass | Confirmed | |
 | UC-007, 008, 009 | New / changed | Pass | Pass | Pass | Confirmed | |
 | UC-010 | Changed | Pass | Pass | Pass | Confirmed | |
-| UC-011 | Changed | Pass | Pass | Fail: his changed picks go back to the recommendations | Needs Correction | AR-006 |
+| UC-011 | Changed | Pass | Pass | Pass | Confirmed | |
 
 **Is there another way a runtime gets the opt-in tool?** None found (round 1). `buildRuntimeAgentToolExposure` is the only place that sets the flag. `resolveAutoByteusAgentTools` is the only place that creates the tool for a native run, with or without
 an application (`application-agent-tool-composer.ts:30,60`). Over MCP the adapter's `isAvailable` decides (`request-user-action-mcp-adapter-provider.ts:21`). The note, the native listed names and Antigravity's eager tools read the flag.
@@ -82,7 +81,7 @@ The restore context's empty exposure (`agent-run-restore-context-factory.ts:47`)
 | A the request | Pass | Pass | Pass, refusals included | Pass: 15 real calls | Pass | Pass |
 | B the result | Pass | Pass: `replaced` is read inside the serialized change | Pass | Pass | Pass | Pass |
 | C the answer text | Pass | Pass: a question's number is its place | Pass | Pass: an answer he types as `(no answer)` means the same | Pass | Pass |
-| D the draft | Pass: an entry means "his" | Fields pass, with the run ID and the new `sending`. "Replaced" is read from the wrong fact: AR-006 | Pass | Pass | Pass | Pass |
+| D the draft | Pass: an entry means "his" | Fields pass, with the run ID and the new `sending`. "Open" and "replaced" follow the list | Pass | Pass | Pass | Pass |
 
 ## Persisted-Data Transition Verdict (When Applicable)
 
@@ -100,7 +99,7 @@ The restore context's empty exposure (`agent-run-restore-context-factory.ts:47`)
 | DS-003 | Return-Event | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 | DS-004 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-005 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
-| DS-006 | Bounded local | Pass | Pass: seven rows, in order; a row counts when its call has returned | Pass | Pass | Pass | Pass | Pass | Pass |
+| DS-006 | Bounded local | Pass | Pass: eight rows, the first that fits holds; a row counts when its call has returned | Pass | Pass | Pass | Pass | Pass | Pass |
 
 ## Boundary Encapsulation Verdict
 
@@ -124,14 +123,14 @@ The restore context's empty exposure (`agent-run-restore-context-factory.ts:47`)
 | --- | --- | --- | --- | --- |
 | Finished request | `ToolCallIndicator` | One owner | Pass | |
 | What was asked; one-line text | `parseUserActionRequest`; `getToolDisplaySummary` | One owner | Pass | |
-| "Open", and "he can answer it now" | both in `activeContextStore.openRequestId` | "Open is the node's fact" | Fail | AR-006: two facts under one name |
+| "Open"; "he can answer it now" | `activeContextStore.openRequestId`; the target's `access` | Separate owners | Pass | The `read_only` condition leaves `openRequestId`; the form's buttons read `access` |
 | Shown as a form; place and focus of a swap | form store; `useRequestInFeed` | Separate owners | Pass | |
 | A question's answer now | `requestAnswers.ts` | One owner | Pass | |
-| When a draft ends | delivery, list message, form store: one case each | One owner per case | Pass for the owners | The condition of the third case is AR-006 |
+| When a draft ends | delivery, list message, form store: one case each | One owner per case | Pass | With something of his on its way the list message leaves the draft to `deliver` |
 
 ## Dependency Graph Verdict
 
-Module graph: `scripts/module-cycles/check.mjs`, base `b9ed6cb434` against the same commit with stub files and the planned imports of SR-032. Exit 0, no new folder pair. Its two notes are the new folder `components/userAction`; the design accepts them with a reason.
+Module graph: `scripts/module-cycles/check.mjs`, base `b9ed6cb434` against the same commit with stub files and the planned imports of SR-032 (run in round 2). SR-033 adds no import and changes no product code, so the result holds. Exit 0, no new folder pair. Its two notes are the new folder `components/userAction`; the design accepts them with a reason.
 
 The planned graph is explicit: `Pass`.
 
@@ -215,16 +214,21 @@ Derived consumers listed with a decision: `Pass`. One name per concept: `Pass`
 
 ## Design Walk Verdict
 
-`Fail`. Every walk of a second request passes now: list before the row, while he types, while his answer or his chat message travels, delivered or not, chat not on the screen, a run on another node, focus in either place. For a run on another node the new rule
-is safe too: its chat keeps its rows when he leaves it, a new snapshot replaces them in one step (`W/services/agentStreaming/agentStreamSnapshotApplication.ts:36-55`), and only a person's message can wait there (`userMessageProjection.ts:108`).
+`Pass`. Every walk of a second request passes: list before the row, while he types, while his answer or his chat message travels, delivered or not, chat not on the screen, a run on another node, focus in either place.
+For a run on another node the rule of the rows is safe: its chat keeps its rows when he leaves it, a new snapshot replaces them in one step (`W/services/agentStreaming/agentStreamSnapshotApplication.ts:36-55`), and only a person's message can wait there (`userMessageProjection.ts:108`).
 
-One walk does not pass, a single request in the chat of an Org's agent:
+A single request in the chat of an Org's agent, walked again:
 
 | Step | What the design gives | What he sees |
 | --- | --- | --- |
-| 1. He has picked another choice than the recommended one and typed an answer. The connection drops | `openRequestId` becomes empty; the list still holds A | - |
-| 2. | Row 1: "O none -> F goes at once". Then: "each entry whose request is neither F nor O and has nothing on its way" ends | The form becomes a card. His typed words stand in the message box, his picks are gone |
-| 3. The connection returns; `openRequestId` is A again | Row 3: after 500 ms A stands as a form, with a new draft | A form that looks untouched: the recommendations are picked again. "Send" sends them |
+| 1. A changed pick and typed words in the form; the connection drops | A stays listed, so O = A and F = A (row 6). `access` is `read_only` | The same form; its buttons wait, he can go on filling it in |
+| 2. The connection returns; the Org's view is built anew | O and F are unchanged; the draft belongs to the request, not to the view | The same form with all he entered; Send works again |
+| 3. He presses Send and the connection drops | Row 1 until the outcome | "Sending..." |
+| 4a. Not delivered, A still listed | Row 6 | His form with the notice |
+| 4b. Not delivered, but the list has no request of the run any more | `deliver` ends the draft; row 2 or 3 | The card; nothing reaches the message box |
+| 4c. Delivered | `deliver` ends the draft; row 2 | The card and his message |
+
+A message from the message box needs a target that can take one (`activeContextStore.ts:328`), so the wider `openRequestId` lets nothing more through there.
 
 ## Material Premise Validation (Only When Needed)
 
@@ -234,8 +238,8 @@ One walk does not pass, a single request in the chat of an Org's agent:
 - Relevant use case(s): UC-006, UC-011
 - Initiating basis kind: `Operational`
 - Independent product-supported trigger: the network of the phone or the computer drops, or the node restarts, while the chat of an Org's agent is on the screen. The product supports it: the stream recovers by itself (`agentOrgStreamingService.ts:131-145`, `attemptTransparentRecovery`)
-- Production path: `socket.onclose` -> `context.requireReopen` sets `phase = 'reopen_required'` (`:138`; `agentOrgExecutionContext.ts:279-282`) -> the target stays (`:135`), `accessFor` says `read_only` (`agentOrgContextsStore.ts:313-321`) -> `openRequestId` is `null` (`activeContextStore.ts:284`) -> DS-006 row 1
-- Lifecycle state reached: O is none, A is listed and open. Consequence: as walked above. Today the entry stays in `userActionAnswersStore`, so the form returns with his answers
+- Production path: `socket.onclose` -> `context.requireReopen` sets `phase = 'reopen_required'` (`:138`; `agentOrgExecutionContext.ts:279-282`) -> the target stays (`:135`), `accessFor` says `read_only` (`agentOrgContextsStore.ts:313-321`) -> `openRequestId` is `null` (`activeContextStore.ts:284`) -> in SR-032, DS-006 row 1
+- Lifecycle state reached: in SR-032 O was none while A was open, and the draft ended. In SR-033 O stays A
 - Reachability: `Reachable`, read from the code, not run
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
@@ -244,27 +248,11 @@ None.
 
 ## Review Decision
 
-`Fail`
+`Pass`
 
 ## Findings
 
-### AR-006: a request that is still open counts as closed while an Org's chat can't take a message
-
-- Type: `Design Impact`. Severity: `High` (preserved behavior breaks on a supported path); lowers category 5
-- Protects: UC-006 (preserved), UC-011, REQ-014, AC-014. Scope: `Within Approved Scope`. Changes approved behavior: `No`. Premise: MP-001
-- Problem: the overlap check says "Open is the node's fact (`activeContextStore.ts:282`)". That line holds two facts: the request is listed, and the run can take a message now. `openRequestId` is `null` whenever the target is `read_only`, and for an Org's agent that is so
-  (`agentOrgContextsStore.ts:313-321`) while its connection returns, while the Org is being stopped or its settings are saved, and while a message to that agent is on its way. Until now this only hid the form. SR-032 lets the same value end a draft, so his picks are lost, his words move
-  to the message box, and the form comes back with the recommendations picked, as if he had never touched it.
-- Two smaller effects of the same cause:
-  1. While his answer to an Org's agent travels, O is none, so row 1 ("any") comes before row 5: the form goes at once, and "Sending…" is never seen. If the connection was lost, `sending` ends with O still none, and the draft is taken as replaced.
-  2. When O returns, row 3 may read A as "new" and let him wait 500 ms for a form he already had.
-- Required update: in DS-006 let F and the end of a draft follow whether the request is open, not whether he can answer now. For a run of this node that is the list: `userActionRequestsStore.requests`, by run, which the form store then reads. "Replaced" is: the entry's request is no
-  longer listed, or another one of its run is. While A is listed and `openRequestId` is empty, its draft stays, and A does not come back as a new request. `openRequestId` stays what `submit` and a chat message compare with. Whether the form stays on the screen meanwhile or
-  goes and returns as today is yours to say; nothing he entered may change. For a run on another node the rule of the rows is right as it is.
-- In the same table: `applyMessage` ends a draft at the list message when its run has no other request; the design walk says "the draft waits for the outcome" when something of his is on its way. Say which holds (the entry with `sending` stays).
-- Add the walk "connection lost and back with a half-filled form, chat of an Org's agent", and the test for it.
-- Proportionate: one other source for one condition; no new piece.
-- Recommended recipient: `/solution_designer`
+None open. AR-001 to AR-006 are resolved; `architecture-review-revision-record.md` names the evidence for each.
 
 ## Review Scorecard
 
@@ -274,29 +262,30 @@ None.
 | 2 | `Data Contract And Persisted Data` | 10 | |
 | 3 | `Data-Flow Spines` | 10 | |
 | 4 | `Boundary Encapsulation` | 10 | carried from ARCH-REV-001 |
-| 5 | `Ownership Overlap And Reuse` | 7 | AR-006 |
-| 6 | `Dependency Graph` | 10 | |
+| 5 | `Ownership Overlap And Reuse` | 10 | |
+| 6 | `Dependency Graph` | 10 | carried from ARCH-REV-002 |
 | 7 | `Interface Boundaries` | 10 | carried from ARCH-REV-001 |
 | 8 | `Shared Structures` | 10 | carried from ARCH-REV-001 |
 | 9 | `Owner-To-File Mapping` | 10 | |
 | 10 | `Removal And Legacy` | 10 | carried from ARCH-REV-001 |
-| 11 | `Design Walk` | 10 | (the failing walk is AR-006) |
+| 11 | `Design Walk` | 10 | |
 
-Overall: 9.7 / 10
+Overall: 10 / 10
 
 ## Classification
 
-`Design Impact`
+`N/A` (Pass)
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`
 
 ## Residual Risks
 
 Suggestions; none has to be answered:
 
-- Row 5: how the form store learns "delivered" is only implied (the entry is gone when `sending` ends). A sentence helps, because `draftOf` makes a new entry when a form still asks for it.
+- For implementation, DS-006 row 2: "its draft has ended" must not be read as "there is no entry". A form's entry is made only when the form is first drawn (`draftOf`), so in the moment after F gets a value there is none yet, and the form would go again. Read it from the delivery, or make the entry together with F.
+- For implementation, "its buttons wait" while the target is `read_only`: Enter in the last field also sends (`useUserActionCard.ts`, `goOn` -> `submit`), so the condition belongs in `busy`, which `submit` checks, not only on the buttons.
 - With `forgetPeerRequest` gone, the ID of an answered request of another node stays in `answeredHere` until the node changes. A few bytes; `requests.spec.ts:47-51` expects it gone and has to change.
 - `UserMessage` tells "Send" from "beside a chat message" by whether there are words of his. A message that has only a skill tag and no words would list "No answer" lines.
 - FU-005: a function in `toolCardPresentation.ts` that only tests use.
@@ -304,7 +293,7 @@ Suggestions; none has to be answered:
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.7 / 10; category 5: 7 (AR-006); all others 10
-- Notes: only DS-006, "When a draft ends" and the overlap row on "Open" need a third look
+- Score: overall 10 / 10; no category below 10
+- Notes: the two hints for implementation under Residual Risks are not conditions

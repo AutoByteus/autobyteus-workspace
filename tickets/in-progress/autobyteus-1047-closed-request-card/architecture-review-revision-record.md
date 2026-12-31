@@ -8,6 +8,7 @@ The latest `design-review-report.md` is authoritative; this is its short history
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, handoff of SR-031 | SR-031 | N/A | Fail (Design Impact) | 9.2; category 5: 7 | AR-001 to AR-005 |
 | ARCH-REV-002 | Round 2, handoff of SR-032 | SR-032 | Fail (Design Impact) | Fail (Design Impact) | 9.7; category 5: 7 | AR-001 to AR-005 resolved; AR-006 new |
+| ARCH-REV-003 | Round 3, handoff of SR-033 | SR-033 | Fail (Design Impact) | Pass | 10; none below 10 | AR-006 resolved |
 
 ## Revision Entries
 
@@ -57,3 +58,25 @@ None
 - Score change and the findings behind it: 9.2 to 9.7; AR-001 to AR-005 resolved, AR-006 new
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: AR-006 is read from the code, not run; how agents use the new texts is known only from the live check (AC-009)
+
+### ARCH-REV-003: Pass; "open" follows the list, not whether he can answer now
+
+- Canonical design review report: `design-review-report.md` in this folder
+- Review round and trigger: round 3, the Solution Designer's handoff of SR-033
+- Triggering role, report path, and finding IDs: `/solution_designer`, `handoffs/solution-to-architecture-review.md`; AR-006
+- Relevant solution revision IDs: SR-033
+- Prior authoritative decision: Fail (ARCH-REV-002)
+- Current authoritative decision: Pass
+- What changed in the review result: category 5 is at 10. The designer's variant is better than my proposal: `openRequestId` loses the access condition, so "open" keeps one owner
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-006 | Open | Resolved | SR-033 | DS-006 "O is open" and its eight rows; "When a draft ends", first two cases; overlap row on "Open"; my walk of a lost connection before and during Send |
+
+- New or remaining finding IDs: none
+- Material classification changes: none; Large, High
+- Score change and the findings behind it: 9.7 to 10; AR-006 resolved
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: two hints for implementation in the report's Residual Risks; how agents use the new texts is known only from the live check (AC-009)

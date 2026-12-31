@@ -19,11 +19,14 @@
           :skill-names="presentation.skillNames"
           :sent-text="message.text"
         />
-        <div v-if="presentation.answers.length" class="space-y-2 break-words leading-6 text-gray-900" :class="{ 'mb-2': displayText }" data-testid="user-request-answer">
-          <div v-for="(part, index) in presentation.answers" :key="index">
-            <p class="whitespace-pre-wrap text-gray-500">{{ part.question }}</p>
-            <p class="whitespace-pre-wrap">{{ part.answer }}</p>
-          </div>
+        <div v-if="presentation.answers.length" class="break-words leading-6 text-gray-900" :class="{ 'mb-3': displayText }" data-testid="user-request-answer">
+          <ol v-if="numbered" class="space-y-1">
+            <li v-for="part in shownAnswers" :key="part.number" :value="part.number" class="flex gap-2">
+              <span class="tabular-nums">{{ part.number }}.</span>
+              <span class="min-w-0 whitespace-pre-wrap">{{ part.answer }}</span>
+            </li>
+          </ol>
+          <p v-else class="whitespace-pre-wrap">{{ presentation.answers[0]?.answer ?? t('userRequest.noAnswer') }}</p>
         </div>
         <div v-if="displayText" class="whitespace-pre-wrap break-words text-gray-900 leading-6" :class="{ 'long-unbroken-text': hasLongUnbrokenRun(displayText) }"><template
           v-for="(part, index) in displayParts"
@@ -121,6 +124,9 @@ const runViewFiles = useRunViewFiles();
 // `@` mentions: the server appends a `[Mentioned agents]` note (earlier messages carry `[Mentioned collaborators]`); show the words with inline `@Name` chips.
 const presentation = computed(() => presentSentUserMessage(props.message.text ?? '', props.message.mentionNames ?? []));
 const displayText = computed(() => presentation.value.text);
+const numbered = computed(() => presentation.value.answers.length > 1 && presentation.value.answers.some(part => part.answer !== null));
+const shownAnswers = computed(() => presentation.value.answers.flatMap(({ answer }, index) =>
+  answer === null && displayText.value ? [] : [{ number: index + 1, answer: answer ?? t('userRequest.noAnswer') }]));
 const displayParts = computed(() => splitMentionText(displayText.value, presentation.value.mentionNames));
 
 /**
