@@ -1,37 +1,41 @@
 # API/E2E Test Review Report
 
-**Result: Pass (CRR-004).** The five lifecycle tests of autobyteus-927 part 1 prove what they claim. No finding; one small suggestion.
+Part 3 of autobyteus-927, the page Agent Builder. Part 1's test review (CRR-004, `Pass`) is in the
+[revision record](code-review-revision-record.md) and in this file's history.
 
 ## Review Meta
 
-- Review Round: 1 (first review of these tests)
-- Trigger: API/E2E result `Pass` (API-REV-002, commit `d64b6d8f88`)
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (part 1, SR-054)
-- Investigation Notes Reviewed As Context: `investigation-notes.md`, unchanged for this review
-- Solution Revision Record Reviewed As Context: `solution-revision-record.md`
-- Design Spec Reviewed As Context: `design-spec.md` (SR-054)
-- Supplemental Task Artifacts Reviewed As Context: `evidence/` DUR-01, IMP-30, R2-DUR-01, R2-API-04, R2-API-23-25, R2-API-26
-- Architecture Review Revision Record Reviewed As Context: `ARCH-REV-006`
-- Implementation Revision Record Reviewed As Context: `IR-001` to `IR-003`
-- Original Code Review Report: `code-review-report.md` (CRR-003, Pass)
-- Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-004`
-- Coverage Investigation: `api-e2e-coverage-investigation.md`
-- Execution Coverage Report: `api-e2e-execution-coverage-report.md`
-- API/E2E Revision Record Reviewed As Context: `API-REV-001`, `API-REV-002`
-- Delivery Revision Record Reviewed As Context: `N/A`
-- API/E2E Result: `Pass`
-- Final Validation Confidence: 96%
-- Prior unresolved test-review findings rechecked: `None`
-- Project testing guideline(s) applied: `TESTING.md`, "Keeping the catalog true" and rules 4, 5, 9 and 12; no conflict
+- Review Round: 1 of part 3
+- Trigger: `/api_e2e_engineer`, `API-REV-005`, API/E2E round 5 `Pass`
+- Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md)
+- Investigation Notes Reviewed As Context: `N/A`, not needed for this review
+- Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md), SR-088 to SR-090
+- Design Spec Reviewed As Context: [design-spec-part-3.md](design-spec-part-3.md)
+- Supplemental Task Artifacts Reviewed As Context: `None`
+- Architecture Review Revision Record Reviewed As Context: [architecture-review-revision-record.md](architecture-review-revision-record.md), ARCH-REV-008
+- Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md), IR-004 to IR-006
+- Original Code Review Report: [code-review-report.md](code-review-report.md), CRR-008, `Pass`, 10/10
+- Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
+- Current Code Review Revision ID: `CRR-009`
+- Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
+- Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md)
+- API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md), API-REV-004 and API-REV-005
+- API/E2E Result: `Pass`, on the merged code `bd54d4d0b7`
+- Final Validation Confidence: 95%
+- Prior unresolved test-review findings rechecked: none
+- Project testing guideline(s) applied: `TESTING.md` with `TEST-CATALOG.md`; no conflict
 - Supported Product Scenario Basis Confirmed: `Yes`
 
 ## Changed Durable Test Scope
 
+All from `5ccd9b7c6b`; the two test files are unchanged since.
+
 | Durable Test Path | Change | Related Use Case / Requirement | Coherent Test Responsibility | Notes |
 | --- | --- | --- | --- | --- |
-| `autobyteus-server-ts/tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts` | Added in this ticket; whole file reviewed | UC-014, UC-009, UC-011, UC-008; AC-012, AC-013, AC-023, AC-025, REQ-012 | evaluation instances on the built server: start, keys, use, removal, refusal | EVI-1 to EVI-5 |
-| `TEST-CATALOG.md`, group `evaluation-instances` | Updated | — | the folder line of the E2E test | — |
+| `autobyteus-server-ts/tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts` | Added | UC-002, UC-004, UC-009, UC-011, UC-012; REQ-010, REQ-014, AC-008 | the server's record of which runs were started on the page, and what the history does with them | built server, 5 cases, 5/5 on macOS and Linux |
+| `autobyteus-web/tests/e2e/agent-builder/agent-builder-page-probe.mjs` | Added | UC-001 to UC-004, UC-011, UC-012, UC-016; AC-001, 003, 008, 011, 015, 019, 021, 022 | the page in a browser, from "no builder" to deleting a working conversation | built server and development web server, 8 cases, 8/8 |
+| `autobyteus-web/package.json` | Updated | — | script `test:e2e:agent-builder` | |
+| `TEST-CATALOG.md` | Updated | — | the two new folders in group `agent-builder` | |
 
 - No durable test file changed: `No`
 
@@ -39,44 +43,40 @@
 
 | Check | Result | Evidence / Notes |
 | --- | --- | --- |
-| Scenario grouping and names make intent clear | `Pass` | One case per use case; the file header says what each proves |
-| Assertions prove approved requirements instead of incidental implementation details | `Pass` | The process is gone, the folder is gone, exactly the invented key reaches the model, the same conversation goes on, the refusal names its reason. EVI-1 searches the node's data folder for the content of the test, not for file names |
-| Fixtures, setup, helpers, and data builders reuse meaningful repetition | `Pass` | Uses the shared server and Key Vault helpers. Its own model stand-in is justified: it must refuse keys and record which key came, which the shared stand-ins do not |
-| Test isolation and determinism are appropriate for the exercised boundary | `Pass` | Own data folder, home and temporary folder per node; loopback only; bounded and labelled waits. See the suggestion below for a pause that comes by chance |
-| Large files remain coherent and navigable rather than mixing unrelated scenarios | `Pass` | 425 lines, one surface |
-| No stale, duplicated, disabled-without-reason, or compatibility-only tests remain | `Pass` | Nothing of the removed chat deletion is left |
-| Coverage agrees with the coverage investigation and execution evidence | `Pass` | 5 of 5 passed after the last change (R2-DUR-01); typecheck at the baseline (R2-API-04). The investigation names UC-007 and REQ-013 for EVI-5; UC-008 and REQ-012 fit better. The test itself cites neither |
-| Each test passes the reality check and enters through its scenario's real trigger | `Pass` | An agent's own tool calls, a stopped conversation, a killed server. EVI-5 uses the setting that a computer's node has, so it also proves that the composition passes it on, which the unit test could not |
-| Catalog: folder and name | `Pass` | In the group's folder; the name fits |
-| Catalog: changed tests stay within the Independent Group Pick | `Pass` | `None` outside |
-| Catalog: check | `Pass` | `pnpm check:test-catalog`: 81 groups, 765 folder lines, OK (R2-API-04) |
-| Catalog: Group Evaluation | `Pass` | Round 2: `evaluation-instances`, 6 unit and 1 E2E, one feature. Right: I counted the files. `server-lifecycle` and `others` as in round 1, right |
+| Scenario grouping and names make intent clear | Pass | each case has an ID and a sentence that says what holds; the file header lists them |
+| Assertions prove approved requirements instead of incidental implementation details | Pass | who is listed where, the order's exact words, the title, what is installed or sent. The record's file is read because its shape is the design's contract |
+| Fixtures, setup, helpers, and data builders reuse meaningful repetition | Pass | shared launch credential, command and output-folder helpers. The small model stand-in is written in each file, as in the project's other built-server tests |
+| Test isolation and determinism are appropriate for the exercised boundary | Pass | own data folder, ports, HOME and database; waits for a state, with a limit; every process and folder is removed, on Ctrl+C too. The browser probe fails on any page or console error |
+| Large files remain coherent and navigable rather than mixing unrelated scenarios | Pass | one subject each |
+| No stale, duplicated, disabled-without-reason, or compatibility-only tests remain | Pass | the server file skips only without a built server, which its header names. It ran, none skipped |
+| Added, updated, moved, and removed coverage agrees with the coverage investigation and execution evidence | Pass | R4-04 and R4-06, both on the merged code. The probe can fail: with `topLevelRunSources.ts` broken on purpose, ABP-004 to ABP-007 failed |
+| Each test passes the reality check and enters through its scenario's real trigger | Pass | menu, list, field, Settings, rows and dialogs in the browser; the API calls the page makes, on the server. Only the model is scripted. AB-E2E-005 damages the record's file: the design's own case, and it asserts that no conversation is lost |
+| With a test catalog: folder and name | Pass | both in `tests/e2e/agent-builder/`; both names say what they prove |
+| With a test catalog: within the Independent Group Pick | Pass | `None` outside |
+| With a test catalog: the catalog's check passes | Pass | `node scripts/test-catalog/check.mjs`: "3826 test files in 83 groups, 775 folder lines; OK" |
+| With a test catalog: Group Evaluation | Pass | this round's tests are all in `agent-builder`: one feature, right. The round 4 table leaves out `workspaces`, where the implementation changed one spec; the implementation's plan has its answer, and I checked it in CRR-005 |
 
-## Focused Check
+Cases of the server file build on each other, in order. That is right here: they are one conversation's life, and a failure names its case.
 
-EVI-3 took 7 s in two runs and 31 s in the last one. I timed its steps on a fresh build, six runs, load 90 to 137 on 10 cores. All six
-passed. In one of them, 15 s went into the helper `kill()`, not into the product: once the server is killed, the instance ended in less
-than 0.6 s in every run without that pause.
+## The Merge
 
-The reason: `kill()` waits for the process's `exit` event and then calls `server.stop()`, which waits for its `close` event. When `close`
-has already come, `stop()` waits its full 15 s, and the error is swallowed.
+`febb2ee0db` brings in `origin/personal` (`bca32134ed`) after my source review. I looked at what it changed: every file that differs since the
+review comes from the base, and in the two conflicting files both sides are kept, with nothing else added
+(`evaluation-instance-tool-contract.ts`, `AgentEventMonitor.vue`). The source review's result stands.
 
 ## Findings
 
 `None`
 
-**Suggestion, not a finding** (it changes no result, only the duration of EVI-3 and EVI-4): in `kill()`, send the signal and call
-`server.stop()` at once, without waiting for `exit` first. Then it always sees `close`. Take it along when the file is next changed.
-
 ## Follow-ups
 
-- Follow-ups this review added: `None`
+- Follow-ups this review added: None
 
 ## Latest Authoritative Result
 
 - Result: `Pass`
-- Changed durable test paths reviewed: `autobyteus-server-ts/tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts`,
-  `TEST-CATALOG.md`
+- Changed durable test paths reviewed: the four of the scope table
 - Unresolved finding IDs: `None`
 - Recommended Recipient: `/delivery_engineer`
-- Notes: part 1 only
+- Notes: AC-006 is met in part, accepted by the user for this beta (DEC-066, FU-020). Not run: Windows, a computer that never had developer
+  tools, a signed build
