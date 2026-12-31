@@ -178,4 +178,11 @@
 
 - Trigger: the user: "after you finish reviewing the UI, the logic and the cleanliness of the UI, if it's a pass from you, it's automatically a pass from me, then you don't need me anymore"
 - Approval: the tool and its text by the user; the UI by my review, on the logic and on how clean it looks, in the running page on phone and computer
-- Route: Product Team (revision 3), my review, integration, then design and architecture review without another question to him. A release still needs his word
+- Route: Product Team (revision 3), my review, integration, then design and architecture review without another question to him. A release still needs his word (given with SR-028)
+
+## SR-028 (2026-12-31): the ticket ends with a stable version
+
+- Trigger: the user: "Some agents are asking so many questions"; "Just write in your requirements, this ticket needs a stable version."
+- Changed: Release, in "Problem And Desired Outcome". I had offered a separate first release for REQ-012 alone; his word is one stable version for the ticket
+- Until then: a rule in the memory that all agents of this computer share asks them to ask him only when the task needs him
+- Status: requirements `Draft`; route unchanged (Product Team)
