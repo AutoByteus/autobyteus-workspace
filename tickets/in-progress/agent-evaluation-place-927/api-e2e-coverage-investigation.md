@@ -532,3 +532,44 @@ with this round's two files (R4-02).
 | `streaming` | 62 | One feature | a renamed fake in an existing case | still one feature | none |
 | `teams` | 81 | One feature | team creation, store and view | still one feature | none |
 | `web-shell` | 63 | One feature | menu, strip, tabs and texts of the shell; the added spec is the tool shell with the page's tab | still one feature | none |
+
+## Round 5: rerun after the F-1 fix (source `27b9c9fb92`, HEAD `ba389c5d47`; source review Pass, CRR-008)
+
+**Changed since round 4's commit** (`git diff --name-only 4d3e9e19fb..ba389c5d47`, outside `tickets/`): one source file,
+`autobyteus-web/components/chat/chatDraftModelControls.ts` (IR-006: parameter `actions` renamed `draftActions`, one comment);
+the rest is round 4's own test files and `TEST-CATALOG.md`. No server file, no build-input path, no new import.
+
+**Independent group pick** (from the importers of the changed file): `composer` (the model and effort choice of a chat draft, used
+by New chat and the page's field) and `agent-builder` (the page shows that field). IR-006's IMP-69 runs both groups' specs; no difference.
+
+**Prior failure:** F-1 (R4-15 `Fail`, R4-06 `Fail`; R4-05 ran only as a diagnostic on a patched copy). These three run first, on the
+committed code. Case IDs are reused; no new case.
+
+| Case ID | Reality check | What runs this round |
+| --- | --- | --- |
+| R4-15 | Passed (round 4) | Fresh clone, `pnpm dev`: `/agents`, `/`, `/chat`, `/agent-builder`, `/workspace` and the served module's imports; `test:e2e:send-delivery --cases SDD-10` |
+| R4-06 | UC-*, as written | `test:e2e:agent-builder` on the committed code |
+| R4-05 | UC-012, as written | Browser probes: mention, run-expand, stop-generation, send-delivery (all cases), unlisted-open-run, dock; live: draft-rows, chat-entry, composer polish, menus |
+| R5-01 | Passed | Added during the round: the builder's server tests (`tests/e2e/agent-builder`, unit tests of `agent-builder`) in a disposable `node:22` Linux container. Why: part 3 had run on this Mac only (environment fidelity 90% in round 4), and a Docker node is a Linux server |
+
+Reality check of R5-01: a user who runs a node in Docker (the server release image is Linux) uses Agent Builder on that node; the
+server there records and lists the builder's conversations. 0 coincidences, nothing held. Passed. No page run on Linux: the page is
+the same renderer code in the desktop app's Chromium, and part 3 adds no platform switch, process start or platform path handling
+to its 92 product source files (checked in the added lines).
+
+**Reused, and why each still holds:**
+
+- R4-01 (fresh-clone desktop build): no build input changed; IMP-67 ran `generate:electron` at `27b9c9fb92` with the warning gone.
+- R4-02 (gates): web type gate IMP-68 and specs IMP-69 ran at `27b9c9fb92`; IMP-69 includes `RunDraftComposer.spec.ts`, which drives
+  the model and effort choice that the renamed parameter serves. Server gates, catalog and cycles: nothing they read changed.
+- R4-03, R4-04: no server file changed.
+- R4-07 to R4-14 (built app), R4-R1: the source differs by one parameter name, with no behaviour change.
+- Base results of the live probes that are red (FU-018): the base `92f0f92b86` is unchanged.
+
+**AC-006** (`Requirement Gap`, CRR-007): decided during this round (DEC-066, SR-089, `505fbd85fd`, documents only). Proven by R4-09:
+verdict, model, report. `Accepted Unverified Risk`: reaching each test's output from the answer, old next to new (FU-020, after the
+beta). No check of this round changes it. For delivery: the release notes name it as a known limit.
+
+**Paused** (the user's word, relayed by the Solution Designer): the branch is to be based on the newest `origin/personal` before
+testing goes on. After the merge, this plan is redone for the merged commit: what to rerun comes from the merge's rerun plan, and
+the checks where 927 meets autobyteus-1050 (SR-088) become part of the round.

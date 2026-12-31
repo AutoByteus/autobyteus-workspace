@@ -99,3 +99,12 @@
 | 2026-12-31 18:21:49 | R4-12 | Completed | Pass | created, chatted, improved and kept without git/gh/node/npm/docker/rg/brew; builder's 3 git calls got 'command not found' and it carried on; only agent.md changed after Yes |
 | 2026-12-31 18:34:25 | R4-13 | Completed | Pass | reviewer on Codex gpt-6-luna, creator on Claude sonnet, before and after an app restart; rows below Agent Builder, none under Workspaces |
 | 2026-12-31 18:45:04 | R4-14 | Completed | Pass | 1.5.23 runs read and continued here; 1.5.23 lists the builder run under Workspaces and continues it (design limit 2); back here it is below Agent Builder again |
+| 2026-12-31 19:11:29 | (round 5) | Planned |  | rerun after the F-1 fix (27b9c9fb92): R4-15, R4-06, R4-05 on committed HEAD ba389c5d47 |
+| 2026-12-31 19:14:05 | R4-15 | Started |  | round 5: pnpm dev on fresh clone of ba389c5d47, then send-delivery SDD-10 |
+| 2026-12-31 19:21:28 | R4-15 | Completed | Pass: five routes open with no module errors; message field on / and /chat; SDD-10 Pass | evidence R4-15-round5-dev-server.log |
+| 2026-12-31 19:21:28 | R4-06 | Started |  | test:e2e:agent-builder on committed ba389c5d47 (round 4 was diagnostic only) |
+| 2026-12-31 19:22:30 | R4-06 | Completed | Pass: ABP-001 to ABP-008 on committed ba389c5d47 | evidence R4-06-round5-agent-builder-page-probe.log |
+| 2026-12-31 19:22:30 | R4-05 | Started |  | round 5: mention, run-expand, stop-generation, send-delivery, unlisted, dock; then live draft-rows, chat-entry, polish, menus |
+| 2026-12-31 19:43:33 | R4-05 | Checkpoint | scripted probes done: mention, run-expand, stop-generation, send-delivery 20/20, unlisted Pass; dock Fail as committed (FU-017), 4/4 with stand-ins answered | live probes running |
+| 2026-12-31 19:49:37 | R4-05 | Paused | stopped on the user's word for the rebase: scripted probes done; live draft-rows done (D11 known red), chat-entry stopped after C14, polish and menus not run | processes, chats of the live probes removed |
+| 2026-12-31 19:49:37 | R5-01 | Paused | planned, not started (only the Linux image download had begun and was stopped) |  |

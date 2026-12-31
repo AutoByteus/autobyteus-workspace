@@ -3,6 +3,24 @@
 autobyteus-927. The current round is **round 4, part 3, the page Agent Builder**. Rounds 1 to 3 (part 1, the evaluation
 instance tools) follow it under "Earlier rounds", as they stood.
 
+## Round 5, paused (no result yet)
+
+Stopped on the user's word so that the branch can first be based on the newest `origin/personal`. Results so far are on
+`ba389c5d47`, before that merge. The full round 4 report follows and stays the latest result (`Fail`, `API-REV-004`); its F-1
+is fixed in `27b9c9fb92`.
+
+| Case ID | State on `ba389c5d47` | Evidence Files | Look For |
+| --- | --- | --- | --- |
+| R4-15 | Pass | `R4-15-round5-dev-server.log`, `R4-15-round5-chat-on-dev-server.png`, `R4-15-round5-agent-builder-on-dev-server.png` | `moduleErrors` `[]` on five routes; "SDD-10 Pass" |
+| R4-06 | Pass, ABP-001 to ABP-008, on the committed code | `R4-06-round5-agent-builder-page-probe.log` | eight "Pass" lines |
+| R4-05 | Not finished: scripted probes done (dock stale, FU-017; 4/4 with stand-ins), live draft-rows done, chat-entry stopped after C14, polish and menus not run | `R4-05-round5-browser-probes.log` | live reds are the known ones (FU-018) |
+| R5-01 | Not started (Linux run of the builder's server tests) | — | — |
+
+AC-006: decided during the round (DEC-066, SR-089). Proven by R4-09: verdict, model, report. `Accepted Unverified Risk`:
+reaching each test's output from the answer, old next to new (FU-020). For delivery, as a known limit in the release notes: "The
+answer names the report of a test. The outputs of the single test runs are kept as archives in the conversation's folder, which
+the app can't open yet."
+
 ## Round
 
 - Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`, section
