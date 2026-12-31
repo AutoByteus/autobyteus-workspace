@@ -65,7 +65,7 @@ import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime'
 import '~/assets/css/phone-conversation.css';
 import type { Conversation } from '~/types/conversation';
 import AgentUserInputForm from '~/components/agentInput/AgentUserInputForm.vue';
-import BuilderPackage from '~/components/builder/BuilderPackage.vue';
+import BuilderPackage from '~/components/workspace/agent/BuilderPackage.vue';
 import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
 import { useAgentBuilderStore } from '~/stores/agentBuilderStore';
 import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates';

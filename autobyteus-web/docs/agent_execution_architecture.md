@@ -661,7 +661,7 @@ No Team row calls the shared fold directly. Where the client folds (an Org's
 mounted Team, a group row, a Team run's own rows), it passes the statuses and the
 liveness to the rule:
 
-- Team runs (`workspaceHistoryTeamBranchStatus.ts`): `teamRunStatus` is a Team
+- Team runs (`stores/runRowStatus.ts`): `teamRunStatus` is a Team
   run's row status, its own (`runStatusStore.runStateOf({ kind: 'agent_team' })`;
   offline until answered); `teamDefinitionGroupStatus` gives a TEAMS group row the
   highest status among its listed runs; `teamBranchStatus` folds the Agent rows
@@ -2503,7 +2503,7 @@ always means not live.
   (red dot, "Error") when one of its units is offline with its failure open and none
   is working, live or stopped; a working unit keeps it Running, and otherwise it shows
   Running or Stopped as before (`agentOrgRunShowsError`,
-  `components/workspace/history/workspaceHistoryTeamBranchStatus.ts`); it has no
+  `stores/runRowStatus.ts`); it has no
   background-work presentation of its own. The desktop run list and the phone's run
   list (`utils/mobile/mobileRunListRows.ts`) read the same helpers.
 - A newer turn clears the flag (Continue starts one, so does a typed message); a

@@ -4,6 +4,12 @@ import { displayedTeamStatus, resolveTeamStatus, type TeamStatus } from '~/utils
 import { useRunStatusStore } from '~/stores/runStatusStore';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
 
+/**
+ * What the row of a run shows of its state: a Team's or Org's status over its own agents, and the running background
+ * tasks. Read by the Workspaces tree, the Runs view, the phone's list and the Agent Builder's rows. It lives with the
+ * stores it reads, so a store can ask it without importing from the components (autobyteus-927).
+ */
+
 /** The Agent rows among `rows` (a Team row counts through its own Agent rows). */
 const agentRowsOf = (rows: readonly RunHistoryTeamExecutionRow[]) => rows.flatMap((row) => {
   if (row.memberKind !== 'agent') return [];

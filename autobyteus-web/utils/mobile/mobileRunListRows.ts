@@ -6,7 +6,7 @@ import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { agentOrgFirstMemberAddress } from '~/utils/agentOrgFirstMemberAddress';
 import type { RunListEntry } from '~/utils/runListProjection';
 import type { RunTreeRow } from '~/utils/runTreeProjection';
-import { agentOrgRunShowsError, agentRunBackgroundTasks, teamRunBackgroundTasks, teamRunStatus } from '~/components/workspace/history/workspaceHistoryTeamBranchStatus';
+import { agentOrgRunShowsError, agentRunBackgroundTasks, teamRunBackgroundTasks, teamRunStatus } from '~/stores/runRowStatus';
 import { teamActivityOf, type TeamStatus } from '~/utils/workspaceTeamAggregateStatus';
 import { formatRunLabel, formatTeamRunLabel } from '~/components/workspace/history/workspaceHistoryRunLabels';
 import { isTeamRow, runTreeDisplayRows, type RunTreeDisplayRow } from '~/utils/runTree/runTreeDisplayRows';

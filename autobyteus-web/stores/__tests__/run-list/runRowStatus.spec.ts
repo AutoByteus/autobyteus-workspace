@@ -13,7 +13,7 @@ import {
   teamBranchStatus,
   teamDefinitionGroupStatus,
   teamRunStatus,
-} from '../workspaceHistoryTeamBranchStatus';
+} from '~/stores/runRowStatus';
 
 const memberTreeRow = (
   kind: TeamMemberTreeRow['kind'],

@@ -328,7 +328,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Icon } from '@iconify/vue';
 import StatusDot from '~/components/workspace/common/StatusDot.vue';
 import TeamAggregateStatusDot from '~/components/workspace/history/TeamAggregateStatusDot.vue';
-import { agentRunBackgroundTasks, teamDefinitionGroupBackgroundTasks, teamDefinitionGroupStatus, teamRunBackgroundTasks, teamRunStatus } from '~/components/workspace/history/workspaceHistoryTeamBranchStatus';
+import { agentRunBackgroundTasks, teamDefinitionGroupBackgroundTasks, teamDefinitionGroupStatus, teamRunBackgroundTasks, teamRunStatus } from '~/stores/runRowStatus';
 import { useHeldRunStates } from '~/composables/useHeldRunStates';
 import WorkspaceTeamExecutionTree from '~/components/workspace/history/WorkspaceTeamExecutionTree.vue';
 import WorkspaceAgentOrgHistoryCollection from '~/components/workspace/history/WorkspaceAgentOrgHistoryCollection.vue';

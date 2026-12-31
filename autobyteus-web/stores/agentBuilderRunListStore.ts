@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { computed } from 'vue';
-import { agentRunBackgroundTasks, teamRunBackgroundTasks, teamRunStatus } from '~/components/workspace/history/workspaceHistoryTeamBranchStatus';
+import { agentRunBackgroundTasks, teamRunBackgroundTasks, teamRunStatus } from '~/stores/runRowStatus';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import { topLevelRunSources } from '~/stores/topLevelRunSources';
 import { useUserActionRequestsStore } from '~/stores/userActionRequestsStore';
