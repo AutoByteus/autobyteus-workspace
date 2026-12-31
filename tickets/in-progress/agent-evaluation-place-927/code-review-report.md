@@ -3,9 +3,8 @@
 Part 3 of autobyteus-927, the page Agent Builder. Part 1's review results are in the
 [revision record](code-review-revision-record.md) (CRR-001 to CRR-004) and in this file's history.
 
-**Latest result: `Fail`, 9.7/10 (CRR-007), after API/E2E round 4.** One defect of the change, CR-006: a parameter's name stops the web
-app on the development server. It is a `Local Fix` for the implementation engineer. AC-006, partly not proven, is no defect of the app's
-code; it goes to the Solution Designer. The source review's sections below stay as they were at CRR-006, except where CR-006 is named.
+**Latest result: `Pass`, 10/10 (CRR-008).** CR-006, the defect API/E2E round 4 found, is fixed in `27b9c9fb92`. No finding is open. AC-006,
+which no code of this repository can meet, waits for the user's decision (DEC-066); it does not concern the source.
 
 ## API/E2E Failure-Origin Review (CRR-007)
 
@@ -65,15 +64,15 @@ own browser probes do the same. It needs no coincidence and happens each time. T
 - Relevant Architecture Review Revision IDs: `ARCH-REV-007`, `ARCH-REV-008`
 - Implementation Handoff Reviewed As Context: [implementation-handoff.md](implementation-handoff.md)
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
-- Relevant Implementation Revision IDs: `IR-004`, `IR-005`
+- Relevant Implementation Revision IDs: `IR-004`, `IR-005`, `IR-006`
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-007`; this section describes CRR-006
-- Current Review Round: 2 of part 3
+- Current Code Review Revision ID: `CRR-008`
+- Current Review Round: 3 of part 3
 - Review Scope: `Targeted Delta Review` (round 1 was the `Full Review`)
-- Review Scope Evidence (round >1): the source delta `8c4d4a098e..36def37ba7` is `311d46d559`: 6 files, +7/−19, all of them named in
-  CR-005. Checks and scores outside category 10 are carried from CRR-005
-- Trigger: `/implementation_engineer`, IR-005
-- Prior Review Round Reviewed: CRR-005, `Fail`
+- Review Scope Evidence (round >1): the source delta since the last source review is `27b9c9fb92`, one file, the one CR-006 names. Checks and
+  scores outside category 1 are carried from CRR-005 and CRR-006
+- Trigger: `/implementation_engineer`, IR-006
+- Prior Review Round Reviewed: CRR-007, `Fail`
 - Latest Authoritative Round: this one
 
 ## Routing Classification Review
@@ -88,7 +87,7 @@ own browser probes do the same. It needs no coincidence and happens each time. T
 ## Review Scope
 
 - Changed implementation and behavior reviewed: round 1, `d32360cd5f..8c4d4a098e` without `tickets/`, 159 files, and DEC-065
-  (the words of a full node); round 2, `311d46d559`
+  (the words of a full node); round 2, `311d46d559`; round 3, `27b9c9fb92`
 - Files / areas reviewed: all changed server and web source, tests, test catalog, docs and glossary
 - Explicit exclusions: `probes/sandbox` (autobyteus-1050); generated GraphQL, checked by the codegen run (IMP-57)
 
@@ -210,7 +209,7 @@ New or reclassified premises: `None`.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-006 |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | — |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | — |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | — |
@@ -222,21 +221,18 @@ New or reclassified premises: `None`.
 | 10 | `Cleanup Completeness` | 10 | — |
 | 11 | `Tests And API/E2E Readiness` | 10 | — |
 
-Overall: 9.7/10. Category 1 was scored again after API-REV-004 (10 → 7, CR-006). At CRR-006, category 10 was scored again (8 → 10, CR-005 resolved); the others are carried from CRR-005.
+Overall: 10/10. Category 1 was scored again (7 → 10, CR-006 resolved); the others are carried from CRR-005 and CRR-006.
 
 ## Findings
 
-### CR-006 — The web app does not open on the development server
+`None` open.
 
-- Severity and category: `High`, category 1: preserved behavior on a supported path is broken. Developers and browser probes, not users of
-  a release
-- Protects: UC-012, UC-001; the project's development setup. Basis: the failure-origin review above
-- Problem: `components/chat/chatDraftModelControls.ts:12` names a parameter `actions`; the framework then imports a name that does not exist
-- Required action: rename the parameter there (for example `draftActions`), with a short comment why the name `actions` does not work.
-  Changing a store would not help: the scanner finds the name in several. No new test is needed, because `test:e2e:agent-builder` and
-  `test:e2e:send-delivery` run on the development server
-- Check: open `/`, `/chat` and `/agent-builder` on `pnpm dev`, and see that a build log has no `is not exported by` line
-- Classification and owner: `Local Fix`, `/implementation_engineer`
+CR-006 (`High`, category 1, the web app does not open on the development server) is resolved in `27b9c9fb92`:
+
+- `chatDraftModelControls.ts` names the parameter `draftActions`, and a comment says why `actions` does not work there
+- IMP-66: `/`, `/chat` and `/agent-builder` fail before the fix and open with the message field after it; no import of `actions` is added
+- IMP-67: one build line with `is not exported by` before, none after
+- IMP-68, IMP-69: web type gate `PASS`, 0 production errors; 91 specs passed
 
 CR-005 (`Medium`, category 10, dead code) is resolved in `311d46d559`:
 
@@ -265,12 +261,11 @@ Suggestions, not required:
 
 ## Classification
 
-- CR-006: `Local Fix`, implementation-owned
-- AC-006: `Requirement Gap`, Solution Designer
+`N/A`, the review passes. AC-006 stays a `Requirement Gap` with the Solution Designer (DEC-066, open).
 
 ## Recommended Recipient
 
-- `/implementation_engineer` for CR-006; `/solution_designer` for AC-006
+- `/api_e2e_engineer`; `/implementation_engineer` gets a short note
 
 ## Residual Risks
 
@@ -279,16 +274,16 @@ Suggestions, not required:
   real evaluation started from the page in a sandboxed instance, and two at once with a full node (SR-088, `design-spec-part-3.md`,
   "Meeting autobyteus-1050 At The Merge").
 - Not run: Windows and Linux; AC-018 on a clean computer (its tools were only hidden on this Mac).
-- The durable tests of `5ccd9b7c6b` get their test review after the fix.
+- AC-006 in part: DEC-066 is open; the ticket cannot be delivered before it is decided.
+- The durable tests of `5ccd9b7c6b` get their test review after API/E2E passes.
 - Known base reds: FU-012, FU-014, FU-017, FU-018.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Review Entry Point: `API/E2E Failure-Origin Review`
+- Review Decision: `Pass`
+- Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: 9.7/10; category 1 is 7 (CR-006)
-- Failure Origin: implementation defect (F-1); for AC-006, the builder's package outside this repository
-- Recommended Recipient: `/implementation_engineer`; for AC-006 `/solution_designer`
-- Notes: after the fix, source review of the delta, then API/E2E: R4-15, R4-06, R4-05
+- Score: 10/10; no category below 10
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: API/E2E runs R4-15, R4-06 and R4-05 again

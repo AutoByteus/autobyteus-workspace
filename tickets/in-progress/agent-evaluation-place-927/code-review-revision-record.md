@@ -11,6 +11,7 @@
 | CRR-005 | `code-review-report.md` | Implementation Review of part 3, IR-004 | N/A for part 3 | `Fail`, 9.8/10, `Local Fix` | CR-005 |
 | CRR-006 | `code-review-report.md` | Implementation Review of part 3, IR-005 | `Fail`, 9.8/10 | `Pass`, 10/10 | CR-005 closed |
 | CRR-007 | `code-review-report.md` | API/E2E Failure-Origin Review of part 3, API-REV-004 (R4-15, R4-09) | `Pass`, 10/10 | `Fail`, 9.7/10, `Local Fix`; AC-006 `Requirement Gap` | CR-006 |
+| CRR-008 | `code-review-report.md` | Implementation Review of part 3, IR-006 | `Fail`, 9.7/10 | `Pass`, 10/10 | CR-006 closed |
 
 ## Revision Entries
 
@@ -210,3 +211,30 @@
 - Material score or classification changes: category 1 from 10 to 7
 - Recommended recipient: `/implementation_engineer` (CR-006); `/solution_designer` (AC-006)
 - Remaining risks or uncertainty: the merge with autobyteus-1050 (SR-088); Windows and Linux not run
+
+### CRR-008 — The app opens on the development server again
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: `Implementation Review`, round 3 of part 3
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md`; CR-006
+- Relevant solution revision IDs: `SR-088`
+- Relevant architecture-review revision IDs: `ARCH-REV-008`
+- Relevant implementation revision IDs: `IR-006`
+- Relevant API/E2E revision IDs: `API-REV-004`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail`, 9.7/10 (CRR-007)
+- Current authoritative result: `Pass`, 10/10
+- What changed in the review result and why: the parameter has another name; one file changed
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-006 | Open, `High` | Resolved | `IR-006` | diff of `27b9c9fb92`; IMP-66 and IMP-67, each red before and green after; IMP-68, IMP-69 |
+
+- New or remaining finding IDs: `None`
+- Material score or classification changes: category 1 from 7 to 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: AC-006 waits for the user's decision (DEC-066); the merge with autobyteus-1050 (SR-088)
