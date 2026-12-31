@@ -4,7 +4,8 @@ Part 3 of autobyteus-927, the page Agent Builder. Part 1's review results are in
 [revision record](code-review-revision-record.md) (CRR-001 to CRR-004) and in this file's history.
 
 **Latest result: `Pass`, 10/10 (CRR-008).** CR-006, the defect API/E2E round 4 found, is fixed in `27b9c9fb92`. No finding is open. AC-006,
-which no code of this repository can meet, waits for the user's decision (DEC-066); it does not concern the source.
+which no code of this repository can meet, is accepted as met in part for the beta (the user, DEC-066); the builder's skill changes
+afterwards (FU-020).
 
 ## API/E2E Failure-Origin Review (CRR-007)
 
@@ -261,7 +262,7 @@ Suggestions, not required:
 
 ## Classification
 
-`N/A`, the review passes. AC-006 stays a `Requirement Gap` with the Solution Designer (DEC-066, open).
+`N/A`, the review passes. The `Requirement Gap` of AC-006 is decided (DEC-066, SR-089).
 
 ## Recommended Recipient
 
@@ -274,7 +275,7 @@ Suggestions, not required:
   real evaluation started from the page in a sandboxed instance, and two at once with a full node (SR-088, `design-spec-part-3.md`,
   "Meeting autobyteus-1050 At The Merge").
 - Not run: Windows and Linux; AC-018 on a clean computer (its tools were only hidden on this Mac).
-- AC-006 in part: DEC-066 is open; the ticket cannot be delivered before it is decided.
+- AC-006 is met in part, accepted by the user for the beta (DEC-066); the rest is FU-020.
 - The durable tests of `5ccd9b7c6b` get their test review after API/E2E passes.
 - Known base reds: FU-012, FU-014, FU-017, FU-018.
 
