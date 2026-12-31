@@ -25,7 +25,6 @@ Choose what the task needs from the user:
 - answer_questions: it needs facts or a decision from the user, such as which date to use or whether to send an email. Put all your questions in one call.
 - review: it needs the user to try or look at something, such as a website, a document or a picture, and say whether it is good or what to change. Give links, reference_files or both. For something that runs, such as a website, give its link, not screenshots or files of it.
 - other: it needs the user to do anything else, such as sign in to an account, confirm a payment on their phone or try a program on the screen of a computer you created. Say what in action_name and how in description. The user tells you when it is done; check it yourself.
-Don't ask for what the user has already decided. If the user writes about something else first, answer that, and ask again only when the task can't go on without it.
 Only your latest request stays open: a new one replaces it.
 The call returns at once, and the answer is the user's next message, so end your turn after calling.
 Never ask for a password or a code.
@@ -49,7 +48,8 @@ AC-009 shows that agents ask in their reply instead, a short clause comes back, 
 The examples are his idea: they show what an action is for, above all `other`, whose name says nothing by itself. "Sometimes the tool
 schema have example is really really good." The complete calls show the shape; a test parses them, so that they stay valid.
 
-The line "Don't ask for what the user has already decided ..." comes from the real calls (`evidence/real-calls.md`).
+I held the text against the real calls so far (`evidence/real-calls.md`) and proposed one more line. He keeps the text as it
+is: "what you wrote is already good enough ... it's very natural".
 
 ## The note beside the tools (`agent-tools-mcp-instructions.ts`, under 250 characters)
 

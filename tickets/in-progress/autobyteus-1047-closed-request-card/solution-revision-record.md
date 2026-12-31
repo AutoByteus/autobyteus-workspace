@@ -106,3 +106,9 @@
 - Evidence: `evidence/real-calls.md`, 15 calls
 - Changed: one line added to `tool-text.md` (nothing already decided; no repeat after another topic); AC-009 gets three cases from real use
 - Status: the tool and its text settled, this line told to the user; the rest `Draft`; route unchanged
+
+## SR-016 (2026-12-31): the text stays as settled in SR-014
+
+- Trigger: the user: "what you wrote earlier is already good enough ... let's do not make changes now ... the most important thing is that this tool is a normal tool, it's no longer a default"
+- Changed: the line added in SR-015 is out again, with its two cases in AC-009. REQ-012 (an ordinary tool, never by default) is confirmed as the most important point
+- Status: the tool and its text settled; the rest `Draft` until he confirms the design; route unchanged
