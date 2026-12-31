@@ -14,7 +14,9 @@ choices asked the user to select, it should also give a recommended answer."
 
 ## What it must show
 
-Every question can carry `recommended`, the answer the agent advises (REQ-014).
+Agents give `recommended`, the answer they advise, with almost every question (REQ-014): "every question, whenever it's
+asking a question, it should give recommended answers." Only what he alone can know, such as his phone number, comes without.
+So a form with several questions usually has one in each. It must stay calm and not become a row of labels.
 
 **A question without choices:** the recommended answer stands at the field. One tap puts it into the field, where he can
 still change it. It must not look as if it were already his answer. It can be a word, or a sentence or two.

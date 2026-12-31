@@ -22,14 +22,14 @@ and what comes back. No product name, and no word for our screen (form, card, ch
 ```text
 Ask the user to step in. Call this when the task you are doing reaches a point where it needs the user, and only then. Otherwise go on with the task yourself.
 Choose what the task needs from the user:
-- answer_questions: it needs facts or a decision from the user, such as which date to use or whether to send an email. Put all your questions in one call.
+- answer_questions: it needs facts or a decision from the user, such as which date to use or whether to send an email. Put all your questions in one call, each with the answer you recommend.
 - review: it needs the user to try or look at something, such as a website, a document or a picture, and say whether it is good or what to change. Give links, reference_files or both. For something that runs, such as a website, give its link, not screenshots or files of it.
 - other: it needs the user to do anything else, such as sign in to an account, confirm a payment on their phone or try a program on the screen of a computer you created. Say what in action_name and how in description. The user tells you when it is done; check it yourself.
 Only your latest request stays open: a new one replaces it.
 The call returns at once, and the answer is the user's next message, so end your turn after calling.
 Never ask for a password or a code.
 Examples:
-{"action": "answer_questions", "questions": [{"text": "When should the newsletter go out?", "choices": ["Sunday", "Friday"], "recommended": "Sunday"}, {"text": "Is there a date I should leave out?", "optional": true}]}
+{"action": "answer_questions", "questions": [{"text": "When should the newsletter go out?", "choices": ["Sunday", "Friday"], "recommended": "Sunday"}, {"text": "Which phone number should stand in it?", "optional": true}]}
 {"action": "review", "links": ["https://example.com/spring-market"], "description": "Open it on your phone too. Are the dates easy to find?"}
 {"action": "other", "action_name": "Sign in to LinkedIn", "description": "Use the company's account. I will then write the post."}
 ```
@@ -67,7 +67,7 @@ Each text starts with the action it belongs to, since an agent sees all argument
 | `questions` | For answer_questions: one to ten questions, in the order to answer them. |
 | `questions[].text` | One question in plain words, about one thing. |
 | `questions[].choices` | Two or more answers to choose from. Leave it out when the user should answer in their own words. |
-| `questions[].recommended` | The answer you recommend. With choices, one of them in the same words, and put it first. Give it whenever you have a view. |
+| `questions[].recommended` | The answer you recommend. Give one for every question; leave it out only when you can't know it, such as the user's phone number. With choices, it is one of them in the same words; put it first. |
 | `questions[].multiple` | With choices: true when the user may pick more than one. |
 | `questions[].optional` | True when the user may skip this question. |
 | `links` | For review: web addresses to open, starting with http:// or https://. A localhost address opens only on the computer you run on, so give one that also opens on the user's phone when you have it. |

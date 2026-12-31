@@ -131,3 +131,9 @@
 - Trigger: the user: "if you ask a user a certain question, it should give recommended answer ... if it has multiple choices ... it should also give a recommended answer"
 - Changed: UC-011, REQ-014, AC-014, `tool-text.md`: `recommended` is for every question, not only for one with choices
 - Status: requirements `Draft`; route: Product Team (`handoffs/product-design-revision-3.md`, updated)
+
+## SR-020 (2026-12-31): a recommended answer is the rule
+
+- Trigger: the user: "every question, whenever it's asking a question, it should give recommended answers"
+- Changed: REQ-014, AC-014, DEC-015, UC-011 and `tool-text.md`: agents are told to give one for every question, and leave it out only when they can't know an answer
+- Status: requirements `Draft`; route: Product Team (`handoffs/product-design-revision-3.md`, updated)
