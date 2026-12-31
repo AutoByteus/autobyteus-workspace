@@ -22,9 +22,9 @@ and what comes back. No product name, and no word for our screen (form, card, ch
 ```text
 Ask the user to step in. Call this when the task you are doing reaches a point where it needs the user, and only then. Otherwise go on with the task yourself.
 Choose what the task needs from the user:
-- answer_questions: it needs facts or a decision from the user. Put all your questions in one call.
-- review: it needs the user to try or look at something and say whether it is good or what to change. Give links, reference_files or both. For something that runs, such as a website, give its link, not screenshots or files of it.
-- other: it needs the user to do something else, such as sign in. The user tells you when it is done; check it yourself.
+- answer_questions: it needs facts or a decision from the user, such as which date to use or whether to send an email. Put all your questions in one call.
+- review: it needs the user to try or look at something, such as a website, a document or a picture, and say whether it is good or what to change. Give links, reference_files or both. For something that runs, such as a website, give its link, not screenshots or files of it.
+- other: it needs the user to do anything else, such as sign in to an account, confirm a payment on their phone or try a program on the screen of a computer you created. Say what in action_name and how in description. The user tells you when it is done; check it yourself.
 Only your latest request stays open: a new one replaces it.
 The call returns at once, and the answer is the user's next message, so end your turn after calling.
 Never ask for a password or a code.
@@ -40,6 +40,8 @@ where it can't go on without him. That the agent could ask something is no reaso
 He then took out "When the task does require the user, use this instead of asking in your reply ...". I agree: the first
 line says when, the last lines say what follows. The note below keeps the idea in a few words, for Codex and Claude. If
 AC-009 shows that agents ask in their reply instead, a short clause comes back, with that result as the reason.
+
+The examples are his idea: they show what an action is for, above all `other`, whose name says nothing by itself.
 
 ## The note beside the tools (`agent-tools-mcp-instructions.ts`, under 250 characters)
 
@@ -62,7 +64,7 @@ Each text starts with the action it belongs to, since an agent sees all argument
 | `links` | For review: web addresses to open, starting with http:// or https://. A localhost address opens only on the computer you run on, so give one that also opens on the user's phone when you have it. |
 | `reference_files` | For review: absolute paths of the files to look at. |
 | `action_name` | For other: what the user has to do, in at most 60 characters, such as Sign in to LinkedIn. |
-| `description` | For review or other: what to look at or how to do it, in one or two sentences, at most 300 characters. |
+| `description` | For review or other: what to look at or how to do it, in one or two sentences, at most 300 characters, such as Open it on your phone too. Are the dates easy to find? |
 | `computer_id` | For other, only if you created a computer: its computerId, when the user has to act on that computer's screen. |
 
 ## Results

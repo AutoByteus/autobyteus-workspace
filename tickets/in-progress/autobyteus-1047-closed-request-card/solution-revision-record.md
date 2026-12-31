@@ -92,3 +92,10 @@
 - Changed: `tool-text.md` is settled and binding word for word (AC-013, DEC-014); new section "The Tool's Input"; REQ-001, REQ-003, AC-001, AC-003, DEC-001, DEC-003, DEC-006 now say what he decided about the plain card, instead of my first idea
 - Approval: the user for the tool and its text; the rest waits for his word on the design
 - Design impact: `design-spec.md` still stands on SR-001 and is rewritten after that word
+
+## SR-014 (2026-12-31): examples in the tool's text
+
+- Trigger: the user asked which reviews don't fit, and then for examples in the description
+- Changed: `tool-text.md`: an example for each action and for `description`. The fields stay
+- Checked: the kinds of request I could think of fit the three actions. A thing that exists only on the screen of the agent's computer has no link or file; it goes through `other` with `computer_id`, and what to change is written in the chat. `computer_id` for `review` was considered and left out: rare, and it can be added later
+- Status: the tool and its text settled with the user; the rest `Draft`; route unchanged
