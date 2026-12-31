@@ -11,7 +11,7 @@
 - Date: 2026-12-30
 - Approved by and reference: the tool and its text: the user, 2026-12-31: "I think now this is more meaningful", "absolutely links description that's correct", "write down in the requirement ... what we decided, because the later implementation engineer can directly implement it". The UI: the user, 2026-12-31: "after you finish reviewing the UI, the logic and the cleanliness of the UI, if it's a pass from you, it's automatically a pass from me, then you don't need me anymore." My review of the Product Team's last revision (commit `d348c35e`) passed on 2026-12-31 on the phone and the computer, so it is approved
 - Exact approved requirements baseline: this document at SR-031
-- Behavior-defining supplements: `tool-text.md` (every word an agent reads of this tool; binding word for word); the Product Team's specification, `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/closed-request-card-1047/tickets/in-progress/closed-request-card-1047/ui-ux-spec.md`, with its `visual-references/`
+- Behavior-defining supplements: `tool-text.md` (every word an agent reads of this tool; binding word for word); the Product Team's specification, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/closed-request-card-1047/ui-ux-spec.md`, with its `visual-references/`
 
 ## Problem And Desired Outcome
 

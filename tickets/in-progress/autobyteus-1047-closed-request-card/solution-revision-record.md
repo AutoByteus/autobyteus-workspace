@@ -211,4 +211,5 @@
 - Changed in the requirements: REQ-011 and REQ-014 say what happens to recommendations he did not touch and what "touched" means; both as in the UI specification
 - Design: `design-spec.md` for the whole ticket. A draft holds only what he touched (my earlier rule, comparing with the recommendation, lost "another choice and back"); every new form takes no tap for half a second
 - Classification: `Large`, `High`
-- Route: `/architecture_reviewer`, when the Product Team has integrated the design
+- Product Team: integrated as `dd0bcd9e` on `personal` of the design repository, 2026-12-31
+- Route: `/architecture_reviewer`

@@ -23,7 +23,7 @@
 | `design-spec.md` | The design under review |
 | `investigation-notes.md` | Evidence, N-1 to N-27 |
 | `solution-revision-record.md` | History |
-| Product Team's `ui-ux-spec.md` | Look and interaction; path in the requirements' Document Status |
+| `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/closed-request-card-1047/ui-ux-spec.md` | Look and interaction, with `visual-references/` beside it (integrated, `dd0bcd9e`). The page's own files and stores are not to be copied |
 
 ## Where a second look helps most
 

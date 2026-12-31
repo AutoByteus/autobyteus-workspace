@@ -80,7 +80,7 @@ questions' numbers. A recommended answer is there when the form opens.
 | Artifact | Purpose | IDs | Relationship | Status |
 | --- | --- | --- | --- | --- |
 | `tool-text.md` | Every word an agent reads of this tool | REQ-008, 010, 013; AC-013 | Copied word for word (DEC-014) | Binding |
-| Product `ui-ux-spec.md`, `visual-references/`, running reference | Look, words, order, keys | REQ-001 to 007, 009, 011, 014 | Normative for the web; its files and stores are not | Approved (`d348c35e`) |
+| Product `ui-ux-spec.md`, `visual-references/`, running reference | Look, words, order, keys | REQ-001 to 007, 009, 011, 014 | Normative for the web; its files and stores are not | Approved (`d348c35e`), integrated (`dd0bcd9e`) |
 | `evidence/real-calls.md` | 15 real calls | AC-009 | One case of the live check | Evidence |
 
 ## Task Design Health Assessment (Mandatory)
@@ -539,4 +539,6 @@ A small state machine in `userActionFormStore` (DS-006).
   and host tests; `agy-run-capsule.test.ts`; web `card.spec.ts`, `requests.spec.ts`, `ToolCallIndicator.spec.ts`, `toolCardPresentation.spec.ts`, `UserMessage.spec.ts`, `MobileActivityDetail.spec.ts`, `MobileRunScreen.spec.ts`; e2e `mobile-request-cases.mjs`.
 - The live check (`request-user-action-live.e2e.test.ts`): its agent lists the tool; one agent without it has neither tool nor note; the cases of AC-009 and AC-014 (recommendation on at least 9 of 10 questions); it records how far apart two calls of one turn arrive. Use the
   runtimes the user is signed in to on this Mac (Codex, Claude, Antigravity).
+- Not seen in the UI review: a phone's own keyboard and a screen reader. The web validation covers them as far as a simulator or emulator on this Mac allows, above all the cross in a field: it empties the field and the keyboard stays open. What stays
+  unproven is reported; the user is not asked to test.
 - Committed files name no private application and don't say that something was taken from another product.
