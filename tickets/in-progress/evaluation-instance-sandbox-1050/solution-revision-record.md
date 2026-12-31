@@ -64,3 +64,4 @@
 - Found (P-17): two evaluations where it happened, both when the agent-package-creator itself was tested after a change to it. No case was found in the evaluation of another agent.
 - The user, 2026-12-31: "if we are able to solve such cases, then that's perfect", and he would also accept it if we could not. It is solved in SR-005 and proven on the Mac with a real server (P-16), so it stays.
 - For a short time on 2026-12-31 the working copy of the design had this case taken out and named itself `SR-006`. That text was never handed off and is withdrawn.
+- Added to AC-006's verification after the user asked whether our technology could make an inner evaluation hang: one live run with a real agent in the inner instance. Until now only its server was run (P-16). Behavior and design unchanged.
