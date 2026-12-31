@@ -71,7 +71,7 @@
             @click="choosing = true"
           >{{ t('windowsFirstStart.changeDrive') }}</button>
         </p>
-        <fieldset v-else class="mt-8" data-testid="windows-drive-choice">
+        <fieldset v-else class="mt-8 min-w-0" data-testid="windows-drive-choice">
           <legend class="text-xs font-medium text-slate-600">{{ t('windowsFirstStart.drive.legend', { gb: 10 }) }}</legend>
           <div class="mt-2 divide-y divide-slate-100 rounded-lg border border-slate-200">
             <label
@@ -92,7 +92,7 @@
               >
               <span class="min-w-0 flex-1" :class="d.fits ? 'text-slate-900' : 'text-slate-400'">
                 {{ d.letter }}
-                <span class="block break-all text-xs text-slate-500">{{ d.folder }}</span>
+                <span class="block break-words text-xs text-slate-500">{{ d.folder }}</span>
                 <span v-if="!d.fits" class="block text-xs text-slate-500">{{ t(d.reason === 'NOT_ENOUGH_SPACE' ? 'windowsFirstStart.drive.small' : 'windowsFirstStart.drive.windows') }}</span>
               </span>
               <span class="flex-shrink-0 tabular-nums text-slate-500">{{ t('windowsFirstStart.drive.free', { gb: Math.floor(d.freeBytes / 1e9) }) }}</span>
