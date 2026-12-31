@@ -859,8 +859,11 @@ The Shared File System extension (autobyteus-834,
   node's server, with its own empty data folder in the computer's temporary
   folder, that an agent starts to test agents (`start_evaluation_instance`) and
   removes (`stop_evaluation_instance`). It loads the given agent packages and
-  gets this node's keys and runtime accounts in use. Everything in it goes with
-  it. It is no node of the user's: no other node finds it. Not a **computer**
+  gets this node's keys and runtime accounts in use. It runs in a light sandbox
+  of the system (autobyteus-1050): its agents see only the instance's own
+  programs and can't reach other instances, the user's projects or AutoByteus
+  data; the project to work on is put into its **work folder**. Everything in it
+  goes with it. It is no node of the user's: no other node finds it. Not a **computer**
   (a container with its own desktop) and not the **isolated app** (the software
   tests' own app). Module: `autobyteus-server-ts/docs/modules/evaluation_instances.md`.
 
