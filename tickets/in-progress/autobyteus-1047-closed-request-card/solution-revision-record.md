@@ -47,3 +47,11 @@
 - Added: REQ-010, REQ-011, AC-011, DEC-011, DEC-012; supplement `tool-text.md`
 - My review of design commit 26d3a3a0 in the running page, phone and computer: pass for what it shows. It had no sample of two requests in a row
 - Status: requirements `Draft`; route: Product Team (`handoffs/product-design-revision-2.md`)
+
+## SR-007 (2026-12-31): the tool is no longer given to every agent
+
+- Trigger: the user, with a screenshot of an agent that asked him for "none" by mistake: "I want to remove the tool as a default tool for every agent ... it should be like a normal tool."
+- Added: UC-010, REQ-012, AC-012, DEC-013. This replaces REQ-001 and DEC-001 of autobyteus-1016
+- Evidence: `runtime-agent-tool-exposure.ts:111` turns it on for every run with a member context outside an application; the tool is in the shared registry, so the Agent and Team editors can already list it
+- Design impact: server only; the Product design does not change
+- Status: requirements `Draft`; route unchanged
