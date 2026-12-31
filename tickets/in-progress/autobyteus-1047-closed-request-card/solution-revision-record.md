@@ -99,3 +99,10 @@
 - Changed: `tool-text.md`: examples in each action's line and one complete call for each action. The fields stay
 - Checked: the kinds of request I could think of fit the three actions. A thing that exists only on the screen of the agent's computer has no link or file; it goes through `other` with `computer_id`, and what to change is written in the chat. `computer_id` for `review` was considered and left out: rare, and it can be added later
 - Status: the tool and its text settled with the user; the rest `Draft`; route unchanged
+
+## SR-015 (2026-12-31): the text held against the real calls
+
+- Trigger: the user: look in the Work Journals when the tool was called, and check whether the description is good enough
+- Evidence: `evidence/real-calls.md`, 15 calls
+- Changed: one line added to `tool-text.md` (nothing already decided; no repeat after another topic); AC-009 gets three cases from real use
+- Status: the tool and its text settled, this line told to the user; the rest `Draft`; route unchanged
