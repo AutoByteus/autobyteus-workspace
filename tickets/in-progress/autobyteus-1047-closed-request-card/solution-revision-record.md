@@ -67,3 +67,9 @@
 - Trigger: the user's wording: "Only call this tool when the business requires the user to step in ... In any other cases, there is no need to use this tool."
 - Changed: the opening of `tool-text.md`; AC-009 measures both sides, needed and not needed
 - Status: requirements `Draft`; route unchanged
+
+## SR-010 (2026-12-31): the task decides whether the user is asked
+
+- Trigger: the user: "only when the business says that, when the agent is performing some business ... and the task business requires that the users to step in"
+- Added: REQ-013; changed: AC-009, the opening of `tool-text.md`, the note beside the tools
+- Status: requirements `Draft`; route unchanged
