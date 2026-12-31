@@ -25,10 +25,10 @@
 None.
 
 - Canonical artifacts: `api-e2e-coverage-investigation.md`, `api-e2e-execution-coverage-report.md`,
-  `api-e2e-test-progress.md`, `evidence/API-*`, `follow-ups.md` (FU-005 to FU-007).
+  `api-e2e-test-progress.md`, `evidence/API-*`, `follow-ups.md` (FU-006; FU-005 and FU-007 withdrawn as repeats of autobyteus-927's FU-009 and FU-004).
 - Prior result and confidence: `N/A`.
 - Current result and confidence: `Pass`, 95%.
 - New or remaining failure IDs: none.
 - Recommended owner: `/code_reviewer` for the proportional review of the changed tests.
 - Remaining risks or untested scope: a vendor's program in the sandbox inside WSL and macOS 12 to 14 (accepted,
-  `DEC-007`); added Claude and Grok accounts not tried; FU-005, FU-006, FU-007.
+  `DEC-007`); added Claude and Grok accounts not tried; FU-006; seen again, known before: FU-004 and FU-009 of autobyteus-927.

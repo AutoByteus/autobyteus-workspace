@@ -91,7 +91,7 @@ instance server pid 91592: first PATH entry <tmp>/autobyteus-evaluation-srv_...-
   folders of the two instances: <tmp>/autobyteus-evaluation-srv_...-ei_54e33c0d24, /private/tmp/ei_54e33c0d24, <tmp>/autobyteus-evaluation-srv_...-ei_72c75cc9f9, /private/tmp/ei_72c75cc9f9
 
 Note: the app's server outlived the main process, with both instances and their running tests. The ticket changes no
-file of the app (autobyteus-web) and no shutdown code of the server, so this is how the app behaves without it (follow-up FU-007).
+file of the app (autobyteus-web) and no shutdown code of the server, so this is how the app behaves without it (known: FU-004 of autobyteus-927).
 An isolated app takes new ports at each start; the user's app has one fixed port (by the code it then reports a port
 conflict while the old server lives; not observed here). So the old server was ended first:
 

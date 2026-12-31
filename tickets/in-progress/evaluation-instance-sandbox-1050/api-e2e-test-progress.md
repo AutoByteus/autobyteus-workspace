@@ -44,3 +44,4 @@
 | 2026-12-31 17:55:09 | API-15 | Started | - | two instances with heavy tests in flight, then SIGKILL of the app's main process, start again |
 | 2026-12-31 17:59:17 | API-23 | Completed | Pass | signed build started with Finder's bare PATH: server took the login shell's PATH, Claude listed, instances sandboxed with commands/ first on PATH |
 | 2026-12-31 17:59:17 | API-15 | Completed | Pass | app killed with two heavy tests in flight: folders removed at the next start, no process left; the server outlives a kill of the main process (no app code changed) -> FU-007 |
+| 2026-12-31 18:20:00 | API-15 | Checkpoint | - | correction: FU-007 and FU-005 are withdrawn, they repeat FU-004 and FU-009 of autobyteus-927 |
