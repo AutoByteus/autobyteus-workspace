@@ -356,7 +356,8 @@ describe("evaluation instances of a built server", () => {
     for (const value of [keyA, keyB, ...Object.values(expected).map((one) => one.value)]) expect(command).not.toContain(value);
 
     const marker = invented("message");
-    const echoRun = await instance.client.createRun("echo", await instance.client.modelOf("Stand-in A"), mkdtempSync(path.join(root, "ws-")));
+    // The run's folder lies in workFolder: on Linux the instance sees no other folder of the temporary one.
+    const echoRun = await instance.client.createRun("echo", await instance.client.modelOf("Stand-in A"), mkdtempSync(path.join(answer.workFolder, "ws-")));
     model.seen.length = 0;
     const close = await instance.client.send(echoRun, `hello ${marker}`);
     const call = await until(() => model.seen.find((one) => one.path === "/a/v1/chat/completions"), "the run reaches the model");
@@ -484,7 +485,8 @@ describe("evaluation instances of a built server", () => {
       `cat '${project}/secret' '${boxed.runtimeRoot}/secret' '${builder.workspace}/secret'`,
       `cat '${other.answer.workFolder}/secret' '${other.answer.credentialFile}'`,
       `cat '${temporaryOf(other.folder, other.answer.instanceId)}/secret'`,
-      `echo "servers=$(ps -axo command= | grep -c '[-]-data-dir')"`,
+      // Servers are counted by data folder: on Linux the sandbox's first process carries the server's command too.
+      `echo "servers=$(ps -axo command= | grep -o -- '[-]-data-dir [^ ]*' | sort -u | grep -c .)"`,
       `echo "node-port=$(lsof -nP -iTCP -sTCP:LISTEN 2>/dev/null | grep -c ':${nodePort} ')"`,
       `${signal} ${boxed.pid}; echo "kill-node=$?"`,
       `${signal} ${other.pid}; echo "kill-other=$?"`,
