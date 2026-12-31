@@ -130,7 +130,7 @@ const equalTeamExecution = (a: RunHistoryTeamExecutionRow, b: RunHistoryTeamExec
 const equalTeam = (a: TeamTreeNode, b: TeamTreeNode): boolean =>
   a.teamRunId === b.teamRunId && a.teamDefinitionId === b.teamDefinitionId
   && a.teamDefinitionName === b.teamDefinitionName && a.workspaceRootPath === b.workspaceRootPath
-  && a.summary === b.summary && a.lastActivityAt === b.lastActivityAt && a.isActive === b.isActive
+  && a.summary === b.summary && a.titleStored === b.titleStored && a.lastActivityAt === b.lastActivityAt && a.isActive === b.isActive
   && a.deleteLifecycle === b.deleteLifecycle && a.focusedAgentRunId === b.focusedAgentRunId
   && equalTeamMember(a.rootTeam, b.rootTeam) && equalRows(a.members, b.members, equalTeamMember)
   && equalRows(a.executionRows, b.executionRows, equalTeamExecution);

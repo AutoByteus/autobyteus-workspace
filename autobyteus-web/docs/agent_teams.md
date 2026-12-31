@@ -99,7 +99,8 @@ mutates the Team's local handoffs.
 On desktop, a Team starts from **New chat**: **Run** on an Agent Team (list or
 detail) opens New chat addressed to the Team, and **+** on a Team run opens it
 prefilled with that run's settings and member overrides (team defaults if the
-run cannot be read). The composer's workspace, approval, model and thinking (and
+run cannot be read; for a conversation of the [Agent Builder](./agent_builder.md)
+**+** opens that page instead). The composer's workspace, approval, model and thinking (and
 other model settings such as Codex Fast mode) are the Team's settings. The
 members line under the composer opens the **Member settings** drawer, where a
 member can override model + runtime, thinking, other model settings and tool
@@ -119,7 +120,7 @@ does not change Team coordinator/focus semantics.
 
 Every Team start that does not copy a run's member settings seeds each member
 from its own agent default (`utils/runSettings/memberLaunchDefaults.ts`,
-`seedMemberLaunchDefaults`, run by `chatDraftStore.seedTeamMembers`):
+`seedMemberLaunchDefaults`, run by `runDraftEditing.seedTeamMembers`):
 
 | Start | Root | Members |
 | --- | --- | --- |
@@ -471,7 +472,7 @@ settings whose `resourceKind` is `AGENT_TEAM`.
 - `stores/agentTeamContextsStore.ts`
 - `services/agentStreaming/TeamStreamingService.ts`
 - `services/chat/chatLaunchService.ts`, `services/chat/chatTeamLaunchConfig.ts`
-- `components/chat/ChatNewSurface.vue`, `components/run-settings/RunMembersLine.vue`,
+- `components/chat/{ChatNewSurface,RunDraftComposer}.vue`, `components/run-settings/RunMembersLine.vue`,
   `RunMemberSettingsDrawer.vue`
 - `components/workspace/history/AgentTeamRunHistoryPanel.vue`
 

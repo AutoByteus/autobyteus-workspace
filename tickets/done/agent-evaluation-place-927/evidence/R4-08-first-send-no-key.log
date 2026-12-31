@@ -1,0 +1,13 @@
+R4-08 first send on a fresh node without a provider key (built app from 4d3e9e19fb, fresh data folder, 2026-12-31).
+Offered on Agent Builder and on New chat alike: claude-fable-5, AutoByteus, thinking High.
+Agent Builder: send accepted; a builder conversation opens (team, startedInAgentBuilder true); the creator answers:
+  'No Anthropic key in use. Key Vault: this node. Choose a key in the Key Vault, then continue.' [Continue] [Switch model] [Open Key Vault]
+New chat (Daily Assistant), same node, same words and buttons.
+  model: 'claude-fable-5 AutoByteus',
+  modelTitle: 'claude-fable-5 · AutoByteus',
+  id: 'agent_package_creator_team_34c93d847abf45bfaf83e78a0c7f2d02',
+  kind: 'team',
+  of: 'Agent Package Creator Team',
+  summary: 'I want an agent that sorts my notes',
+  builder: true
+   32.3s console errors seen: 0 []

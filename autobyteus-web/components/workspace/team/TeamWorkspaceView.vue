@@ -22,8 +22,10 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import TeamWorkspaceSurface from '~/components/workspace/team/TeamWorkspaceSurface.vue'
 import { useActiveContextStore } from '~/stores/activeContextStore'
+import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore'
 import { useWorkspaceCenterViewStore } from '~/stores/workspaceCenterViewStore'
@@ -31,6 +33,7 @@ import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore'
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore'
 import { useLocalization } from '~/composables/useLocalization'
 import { useRunStart } from '~/composables/runSettings/useRunStart'
+import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates'
 
 const active = useActiveContextStore()
 const definitions = useAgentDefinitionStore()
@@ -48,13 +51,22 @@ const streamRecoveryNotice = computed(() => target.value
   ? t('workspace.team.recovery.exhausted')
   : null)
 const runStart = useRunStart()
+const router = useRouter()
+const builderRuns = useAgentBuilderRunsStore()
 const copyPending = ref(false)
 let mounted = true
 onBeforeUnmount(() => { mounted = false })
-/** ＋ opens New chat for this team with the run's settings and member overrides (REQ-013). */
+/**
+ * ＋ opens New chat for this team with the run's settings and member overrides (REQ-013). A conversation of the Agent
+ * Builder is started on its own page (autobyteus-927).
+ */
 const createNewTeamRun = async () => {
   const source = teamContexts.activeTeamContext
   if (!source || copyPending.value) return
+  if (isFeatureAvailableInRuntime('agentBuilder') && builderRuns.has(source.view.getRootTeamRunId())) {
+    await router.push('/agent-builder')
+    return
+  }
   const configuration = source.view.getConfigurationView()
   const intent = selection.beginSelectionIntent()
   const selected = selection.subject

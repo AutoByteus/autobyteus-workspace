@@ -87,6 +87,7 @@ import { AgentRunMetadataStore } from "../run-history/store/agent-run-metadata-s
 import { peerStatuses } from "../agent-collaboration/execution/remote/peer-run-calls.js";
 import { RunTreeView } from "../agent-collaboration/delegation/run-tree-view.js";
 import type { CollaborationRootResolver } from "./collaboration-root-resolver.js";
+import { composeAgentBuilderRuns } from "./agent-builder-runs-composition.js";
 import { composeProjectRunLinks } from "./project-run-links-composition.js";
 import { createRunViewSources, type RunViewSources } from "./run-view-composition.js";
 import { createRunStatusAgentsOf } from "./run-status-agents.js";
@@ -238,6 +239,8 @@ export const composeCollaboration = async (input: Readonly<{
     // 5. The Project Task service, the full Task port, with the run control (SR-053), and what serves it.
     const projectRunLinks = await composeProjectRunLinks({ projectsLayout: taskSide.projectsLayout });
     releases.push(() => projectRunLinks.close());
+    const agentBuilderRuns = await composeAgentBuilderRuns({ appDataDir: input.appDataDir });
+    releases.push(() => agentBuilderRuns.close());
     const tasks = initializeProjectTaskServiceProcessInstance({
       taskExecutionResources: resources,
       adHocTasks: new AdHocTaskStore(taskSide.adHocTasksLayout),

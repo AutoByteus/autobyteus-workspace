@@ -1,0 +1,27 @@
+# R4-15 (finding F-1): the web app on the Nuxt development server. Commit 4d3e9e19fb (source 311d46d559), fresh clone, 2026-12-31.
+# Probe: devcheck (pnpm dev against a dead backend URL, headless Google Chrome, each route opened once after a warm-up).
+## As committed
+{"route":"/agents","landed":"/agents","moduleErrors":[],"errorCount":0,"messageField":0,"bodyStart":"Chat Agents Agent Teams Agent Orgs Agent Builder Projects Applications Skills Me"}
+{"route":"/","landed":"/","moduleErrors":["pageerror: The requested module '/_nuxt/stores/semanticMemoryFolderStore.ts' does not provide an export named 'actions'"],"errorCount":1,"messageField":0,"bodyStart":"Opening Chat..."}
+{"route":"/chat","landed":"/chat","moduleErrors":["SyntaxError: The requested module '/_nuxt/stores/semanticMemoryFolderStore.ts' does not provide an export named 'actions'","[nuxt] error caught during app initialization H3Error: The requested module '/_nuxt/stores/semanticMemoryFolderStore.ts' does not provide an export named 'actions'"],"errorCount":3,"messageField":0,"bodyStart":"Error 500 The requested module '/_nuxt/stores/semanticMemoryFolderStore.ts' does"}
+{"route":"/agent-builder","landed":"/agent-builder","moduleErrors":["SyntaxError: The requested module '/_nuxt/stores/semanticMemoryFolderStore.ts' does not provide an export named 'actions'","[nuxt] error caught during app initialization H3Error: The requested module '/_nuxt/stores/semanticMemoryFolderStore.ts' does not provide an export named 'actions'"],"errorCount":3,"messageField":0,"bodyStart":"Error 500 The requested module '/_nuxt/stores/semanticMemoryFolderStore.ts' does"}
+{"route":"/workspace","landed":"/workspace","moduleErrors":[],"errorCount":0,"messageField":0,"bodyStart":"Chat Agents Agent Teams Agent Orgs Agent Builder Projects Applications Skills Me"}
+injected imports of "actions" in the served module: [
+  'import { actions } from "/_nuxt/stores/semanticMemoryFolderStore.ts";'
+]
+## Same code with only the parameter 'actions' of useChatDraftModelControls renamed (diagnostic in the clone, reverted after)
+{"route":"/","landed":"/chat","moduleErrors":[],"errorCount":0,"messageField":1}
+{"route":"/chat","landed":"/chat","moduleErrors":[],"errorCount":0,"messageField":1}
+{"route":"/agent-builder","landed":"/agent-builder","moduleErrors":[],"errorCount":0,"messageField":0}
+injected imports of "actions" in the served module: []
+## Desktop build log of the same commit
+211: WARN  components/chat/chatDraftModelControls.ts (4:9): "actions" is not exported by "stores/semanticMemoryFolderStore.ts", imported by "components/chat/chatDraftModelControls.ts".
+643: WARN  components/chat/chatDraftModelControls.ts (4:9): "actions" is not exported by "stores/semanticMemoryFolderStore.ts", imported by "components/chat/chatDraftModelControls.ts".
+## The file on the base 92f0f92b86
+lines naming actions: 0
+
+== existing probe on the code as committed: pnpm -C autobyteus-web test:e2e:send-delivery --cases SDD-10 (starting a chat fails)
+[send-delivery] SDD-10 Fail: the new run's stream (one run) was tried while the path was down
+[send-delivery] result Fail; evidence <work>/probes/send-delivery-sdd10-committed
+2026-12-31T16:57:39.658Z error Failed to start a chat: SyntaxError: The requested module '/_nuxt/stores/semanticMemoryFolderStore.ts' does not provide an export named 'actions'
+== the same case with the one parameter renamed (diagnostic): [send-delivery] SDD-10 Pass

@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { nextTick, reactive } from 'vue'
 import { expect, it, vi } from 'vitest'
 import LeftSidebarStrip from '../LeftSidebarStrip.vue'
+import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore'
 import { useAgentContextsStore } from '~/stores/agentContextsStore'
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore'
 import { useRunHistoryStore } from '~/stores/runHistoryStore'
@@ -53,5 +54,53 @@ it('hides the badge for the selected agent only while its chat is on screen', as
   await nextTick()
   expect(button.attributes('aria-label')).toBe('Workspaces')
   expect(badge()).toBe(false)
+  strip.unmount()
+})
+
+it('carries the Agent Builder\'s hand and light on its icon, not on Workspaces (autobyteus-927)', async () => {
+  setActivePinia(createPinia())
+  Object.assign(route, { path: '/projects', query: {} })
+  const createdAt = '2026-10-30T00:00:00.000Z'
+  const run = (runId: string) => ({ runId, summary: 'Build', createdAt, lastActivityAt: createdAt, lastTurnFailed: false,
+    status: AgentStatus.Running, isActive: true, startedInAgentBuilder: true })
+  useRunHistoryStore().workspaceGroups = [{
+    workspaceRootPath: '/ws', workspaceName: 'Workspace', teamDefinitions: [],
+    agentDefinitions: [{ agentDefinitionId: 'creator', agentName: 'Creator', runs: [run('run-built'), run('run-other')] }],
+  }]
+  useAgentBuilderRunsStore().noteListed(useRunHistoryStore().workspaceGroups)
+  const state = new AgentRunState('run-built', { id: 'run-built', createdAt, updatedAt: createdAt, messages: [] })
+  useAgentContextsStore().runs.set('run-built', new AgentContext({
+    agentDefinitionId: 'creator', agentDefinitionName: 'Creator', llmModelIdentifier: 'model',
+    runtimeKind: 'autobyteus', workspaceId: null, workspaceMetadata: null, autoExecuteTools: false, isLocked: true,
+  }, state))
+  useAgentSelectionStore().selectRunWithoutShellNavigation('run-built')
+  const strip = mount(LeftSidebarStrip, {
+    props: { stripActivation: 'open-drawer' },
+    global: { stubs: { Icon: true, SidebarNotificationsEntry: true } },
+  })
+  const builder = () => strip.get('[data-nav-key="agentBuilder"]')
+  const workspaces = () => strip.get('[data-test="workspace-left-strip-workspaces"]')
+  const waits = (agentRunId: string) => useUserActionRequestsStore().applyMessage({ type: 'USER_ACTION_REQUESTS', payload: {
+    requests: [{ requestId: 'ua_1234567890', agentRunId, runIds: [agentRunId] }],
+  } })
+  expect(builder().attributes('aria-label')).toBe('Agent Builder')
+  expect(builder().classes()).not.toContain('bg-gray-100')
+
+  waits('run-built')
+  await nextTick()
+  expect(builder().attributes('aria-label')).toBe('Agent Builder · Needs you')
+  expect(builder().find('[data-test="waiting-badge"]').exists()).toBe(true)
+  expect(workspaces().find('[data-test="waiting-badge"]').exists()).toBe(false)
+
+  // The open conversation shows its own request; the icon is lit and carries no hand for it.
+  Object.assign(route, chat, { query: { id: 'run-built' } })
+  await nextTick()
+  expect(builder().classes()).toContain('bg-gray-100')
+  expect(builder().find('[data-test="waiting-badge"]').exists()).toBe(false)
+  expect(workspaces().attributes('aria-current')).toBeUndefined()
+
+  waits('run-other')
+  await nextTick()
+  expect(builder().find('[data-test="waiting-badge"]').exists()).toBe(true)
   strip.unmount()
 })

@@ -1232,3 +1232,14 @@ Principle 19 (walk every use case to its end, on every screen that shows it); se
 - **How it was found:** a test with two devices, the phone in the chat while the computer archived the run. Delete closed the form in 2 ms, archive not in 20 s.
 - **The fix adopted:** the act ends the request. Every archive and delete passes one guard, so that guard tells which runs were put away, the runs below an archived one included. The same question about each way out of the list found one more: a Task closed by another node.
 - **How to notice it:** for a thing shown in several places, list the places (row, badge, open chat, another device, another agent's tool) and walk each way it ends through every one of them. When two similar acts, such as archive and delete, take different paths, ask why.
+
+### Case 102: A Small Question To A Large Store (autobyteus-927, ARCH-REV-007 AR-019, AR-020)
+
+Principle 11 (dependency direction); see also Case 3.
+
+- **The design said:** a new store answers "does this run belong to the page?" from the flag in the run's history row. The tab row asks the page's store whether the page is open.
+- **What it missed:** nobody was named who gives the flag to the first store. Asking the store of the rows would have closed an import circle, because that store builds its lists with the answer. A second read, the one of a single folder, also writes rows and was not in the plan. The second store also held the page's draft, so the tabs of every run view would have imported the draft and run code.
+- **Why it looked right:** each store had a clear owner and a short sentence. The table of dependencies said who may ask the new stores, not how they come to their answer.
+- **How it was found:** the reviewer put the planned imports into empty files and ran the check for import circles. Six more files were in the circle.
+- **The fix adopted:** the reads tell the first store, right after they write the rows; it imports no other store. The state "page open" has a store of its own with one writer.
+- **How to notice it:** for each new store, write down who asks it and also who tells it, with every writer of that fact. When low, widely used code asks one small question, look at everything the asked file imports. Trying the planned imports with stub files takes a few minutes.

@@ -26,6 +26,7 @@ export const ListWorkspaceRunHistory = gql`
           shouldConnectStream
           statusSource
           hasCollaboration
+          startedInAgentBuilder
           application {
             applicationId
             name
@@ -48,6 +49,7 @@ export const ListWorkspaceRunHistory = gql`
           archivedAt
           terminatedAt
           isActive
+          startedInAgentBuilder
           rootTeam
           application {
             applicationId
@@ -95,6 +97,7 @@ export const GetWorkspaceRunHistory = gql`
           shouldConnectStream
           statusSource
           hasCollaboration
+          startedInAgentBuilder
           application {
             applicationId
             name
@@ -117,6 +120,7 @@ export const GetWorkspaceRunHistory = gql`
           archivedAt
           terminatedAt
           isActive
+          startedInAgentBuilder
           rootTeam
           application {
             applicationId

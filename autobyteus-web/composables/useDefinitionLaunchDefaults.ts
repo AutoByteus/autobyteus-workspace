@@ -52,6 +52,7 @@ export const cloneTeamConfig = (config: Readonly<TeamRunConfig>): TeamRunConfig 
   agentOverrides: Object.fromEntries(Object.entries(config.agentOverrides || {}).map(([address, value]) => [address, cloneOverride(value)])),
   isLocked: config.isLocked,
   ...(config.projectId ? { projectId: config.projectId } : {}),
+  ...(config.agentBuilder ? { agentBuilder: { ...config.agentBuilder } } : {}),
 })
 const workspaceFromResolved = (
   config: TeamRunConfigurationView['root']['effectiveConfig'],

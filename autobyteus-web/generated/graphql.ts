@@ -1065,6 +1065,8 @@ export type CreateAgentRunInput = {
   /** The Project the run is started under; omitted for a plain run. */
   projectId?: InputMaybe<Scalars['String']['input']>;
   runtimeKind: Scalars['String']['input'];
+  /** The run is started on the Agent Builder page; omitted for any other run. */
+  startedInAgentBuilder?: InputMaybe<Scalars['Boolean']['input']>;
   workspaceId?: InputMaybe<Scalars['String']['input']>;
   workspaceRootPath: Scalars['String']['input'];
 };
@@ -1090,9 +1092,13 @@ export type CreateAgentTeamDefinitionInput = {
 };
 
 export type CreateAgentTeamRunInput = {
+  /** The run's title; omitted, its first message is the title. */
+  initialSummary?: InputMaybe<Scalars['String']['input']>;
   memberConfigs: Array<TeamMemberConfigInput>;
   /** The Project the Team run is started under; omitted for a plain run. */
   projectId?: InputMaybe<Scalars['String']['input']>;
+  /** The run is started on the Agent Builder page; omitted for any other run. */
+  startedInAgentBuilder?: InputMaybe<Scalars['Boolean']['input']>;
   teamConfigs: Array<TeamScopeLaunchConfigInput>;
   teamDefinitionId: Scalars['String']['input'];
 };
@@ -3949,6 +3955,7 @@ export type RunHistoryItemObject = {
   lastTurnFailed: Scalars['Boolean']['output'];
   runId: Scalars['String']['output'];
   shouldConnectStream: Scalars['Boolean']['output'];
+  startedInAgentBuilder: Scalars['Boolean']['output'];
   status: Scalars['String']['output'];
   statusSource: Scalars['String']['output'];
   summary: Scalars['String']['output'];
@@ -4934,6 +4941,7 @@ export type WorkspaceHistoryTeamRunItemObject = {
   lastActivityAt: Scalars['String']['output'];
   members: Array<WorkspaceHistoryTeamRunMemberObject>;
   rootTeam: Scalars['JSON']['output'];
+  startedInAgentBuilder: Scalars['Boolean']['output'];
   summary: Scalars['String']['output'];
   teamDefinitionId: Scalars['String']['output'];
   teamDefinitionName: Scalars['String']['output'];
@@ -6507,7 +6515,7 @@ export type ListWorkspaceRunHistoryQueryVariables = Exact<{
 }>;
 
 
-export type ListWorkspaceRunHistoryQuery = { __typename?: 'Query', listWorkspaceRunHistory: Array<{ __typename?: 'WorkspaceRunHistoryGroupObject', workspaceRootPath: string, workspaceName: string, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, agentDefinitions: Array<{ __typename?: 'RunHistoryAgentGroupObject', agentDefinitionId: string, agentName: string, runs: Array<{ __typename?: 'RunHistoryItemObject', runId: string, displayName?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, status: string, lastTurnFailed: boolean, isActive: boolean, shouldConnectStream: boolean, statusSource: string, hasCollaboration: boolean, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null }> }>, teamDefinitions: Array<{ __typename?: 'WorkspaceHistoryTeamDefinitionObject', teamDefinitionId: string, teamDefinitionName: string, runs: Array<{ __typename?: 'WorkspaceHistoryTeamRunItemObject', teamRunId: string, displayName?: string | null, teamDefinitionId: string, teamDefinitionName: string, coordinatorAddress: string, workspaceRootPath?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, isActive: boolean, rootTeam: any, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, members: Array<{ __typename?: 'WorkspaceHistoryTeamRunMemberObject', memberAddress: string, displayName: string, agentRunId: string, status: string, lastTurnFailed: boolean, runtimeKind: string, workspaceRootPath?: string | null }> }> }> }> };
+export type ListWorkspaceRunHistoryQuery = { __typename?: 'Query', listWorkspaceRunHistory: Array<{ __typename?: 'WorkspaceRunHistoryGroupObject', workspaceRootPath: string, workspaceName: string, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, agentDefinitions: Array<{ __typename?: 'RunHistoryAgentGroupObject', agentDefinitionId: string, agentName: string, runs: Array<{ __typename?: 'RunHistoryItemObject', runId: string, displayName?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, status: string, lastTurnFailed: boolean, isActive: boolean, shouldConnectStream: boolean, statusSource: string, hasCollaboration: boolean, startedInAgentBuilder: boolean, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null }> }>, teamDefinitions: Array<{ __typename?: 'WorkspaceHistoryTeamDefinitionObject', teamDefinitionId: string, teamDefinitionName: string, runs: Array<{ __typename?: 'WorkspaceHistoryTeamRunItemObject', teamRunId: string, displayName?: string | null, teamDefinitionId: string, teamDefinitionName: string, coordinatorAddress: string, workspaceRootPath?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, isActive: boolean, startedInAgentBuilder: boolean, rootTeam: any, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, members: Array<{ __typename?: 'WorkspaceHistoryTeamRunMemberObject', memberAddress: string, displayName: string, agentRunId: string, status: string, lastTurnFailed: boolean, runtimeKind: string, workspaceRootPath?: string | null }> }> }> }> };
 
 export type GetWorkspaceRunHistoryQueryVariables = Exact<{
   workspaceId: Scalars['String']['input'];
@@ -6515,7 +6523,7 @@ export type GetWorkspaceRunHistoryQueryVariables = Exact<{
 }>;
 
 
-export type GetWorkspaceRunHistoryQuery = { __typename?: 'Query', workspaceRunHistory: { __typename?: 'WorkspaceRunHistoryGroupObject', workspaceRootPath: string, workspaceName: string, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, agentDefinitions: Array<{ __typename?: 'RunHistoryAgentGroupObject', agentDefinitionId: string, agentName: string, runs: Array<{ __typename?: 'RunHistoryItemObject', runId: string, displayName?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, status: string, lastTurnFailed: boolean, isActive: boolean, shouldConnectStream: boolean, statusSource: string, hasCollaboration: boolean, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null }> }>, teamDefinitions: Array<{ __typename?: 'WorkspaceHistoryTeamDefinitionObject', teamDefinitionId: string, teamDefinitionName: string, runs: Array<{ __typename?: 'WorkspaceHistoryTeamRunItemObject', teamRunId: string, displayName?: string | null, teamDefinitionId: string, teamDefinitionName: string, coordinatorAddress: string, workspaceRootPath?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, isActive: boolean, rootTeam: any, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, members: Array<{ __typename?: 'WorkspaceHistoryTeamRunMemberObject', memberAddress: string, displayName: string, agentRunId: string, status: string, lastTurnFailed: boolean, runtimeKind: string, workspaceRootPath?: string | null }> }> }> } };
+export type GetWorkspaceRunHistoryQuery = { __typename?: 'Query', workspaceRunHistory: { __typename?: 'WorkspaceRunHistoryGroupObject', workspaceRootPath: string, workspaceName: string, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, agentDefinitions: Array<{ __typename?: 'RunHistoryAgentGroupObject', agentDefinitionId: string, agentName: string, runs: Array<{ __typename?: 'RunHistoryItemObject', runId: string, displayName?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, status: string, lastTurnFailed: boolean, isActive: boolean, shouldConnectStream: boolean, statusSource: string, hasCollaboration: boolean, startedInAgentBuilder: boolean, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null }> }>, teamDefinitions: Array<{ __typename?: 'WorkspaceHistoryTeamDefinitionObject', teamDefinitionId: string, teamDefinitionName: string, runs: Array<{ __typename?: 'WorkspaceHistoryTeamRunItemObject', teamRunId: string, displayName?: string | null, teamDefinitionId: string, teamDefinitionName: string, coordinatorAddress: string, workspaceRootPath?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, isActive: boolean, startedInAgentBuilder: boolean, rootTeam: any, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, members: Array<{ __typename?: 'WorkspaceHistoryTeamRunMemberObject', memberAddress: string, displayName: string, agentRunId: string, status: string, lastTurnFailed: boolean, runtimeKind: string, workspaceRootPath?: string | null }> }> }> } };
 
 export type GetRunFileChangesQueryVariables = Exact<{
   runId: Scalars['String']['input'];
@@ -15246,6 +15254,7 @@ export const ListWorkspaceRunHistoryDocument = gql`
         shouldConnectStream
         statusSource
         hasCollaboration
+        startedInAgentBuilder
         application {
           applicationId
           name
@@ -15268,6 +15277,7 @@ export const ListWorkspaceRunHistoryDocument = gql`
         archivedAt
         terminatedAt
         isActive
+        startedInAgentBuilder
         rootTeam
         application {
           applicationId
@@ -15336,6 +15346,7 @@ export const GetWorkspaceRunHistoryDocument = gql`
         shouldConnectStream
         statusSource
         hasCollaboration
+        startedInAgentBuilder
         application {
           applicationId
           name
@@ -15358,6 +15369,7 @@ export const GetWorkspaceRunHistoryDocument = gql`
         archivedAt
         terminatedAt
         isActive
+        startedInAgentBuilder
         rootTeam
         application {
           applicationId

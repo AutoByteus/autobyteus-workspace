@@ -661,7 +661,7 @@ No Team row calls the shared fold directly. Where the client folds (an Org's
 mounted Team, a group row, a Team run's own rows), it passes the statuses and the
 liveness to the rule:
 
-- Team runs (`workspaceHistoryTeamBranchStatus.ts`): `teamRunStatus` is a Team
+- Team runs (`stores/runRowStatus.ts`): `teamRunStatus` is a Team
   run's row status, its own (`runStatusStore.runStateOf({ kind: 'agent_team' })`;
   offline until answered); `teamDefinitionGroupStatus` gives a TEAMS group row the
   highest status among its listed runs; `teamBranchStatus` folds the Agent rows
@@ -1568,8 +1568,10 @@ inferred file type is an image or another supported viewer family.
 ### Start Surfaces And Run Workspace Choice
 
 New chat (`/chat`, Agents and Agent Teams) and the Org launch page
-(`/workspace?…mode=configuration`, Agent Orgs) are the only start surfaces.
-Every Run, **+** and heading-switch intent goes through
+(`/workspace?…mode=configuration`, Agent Orgs) are the start surfaces for what the
+user picks; the [Agent Builder](./agent_builder.md)'s page (`/agent-builder`, its
+own draft) starts its builders. Every Run, **+** and heading-switch intent, except
+the **+** of an Agent Builder conversation, goes through
 `composables/runSettings/useRunStart.ts`, which picks the draft owner
 (`chatDraftStore` or `agentOrgLaunchDraftStore`), its initial settings and the
 route. It owns no draft state and launches nothing. The two draft owners never
@@ -1888,7 +1890,9 @@ setup and definition launch preferences.
 
 ### New Run From Existing Run
 
-**+** on a run starts another run like it, through `useRunStart`:
+**+** on a run starts another run like it, through `useRunStart` (a conversation of
+the [Agent Builder](./agent_builder.md) is the exception: its **+** opens that
+page):
 
 - **Agent** (the Chat run view, including a delegated child's view):
   `copyAgentFromConfig(displayed config)` opens New chat for the agent on
@@ -2499,7 +2503,7 @@ always means not live.
   (red dot, "Error") when one of its units is offline with its failure open and none
   is working, live or stopped; a working unit keeps it Running, and otherwise it shows
   Running or Stopped as before (`agentOrgRunShowsError`,
-  `components/workspace/history/workspaceHistoryTeamBranchStatus.ts`); it has no
+  `stores/runRowStatus.ts`); it has no
   background-work presentation of its own. The desktop run list and the phone's run
   list (`utils/mobile/mobileRunListRows.ts`) read the same helpers.
 - A newer turn clears the flag (Continue starts one, so does a typed message); a

@@ -4,6 +4,7 @@ import { defineStore } from 'pinia';
 import { getApolloClient } from '~/utils/apolloClient';
 import { CreateAgentTeamRun, TerminateAgentTeamRun, StopTeamRunMember } from '~/graphql/mutations/agentTeamRunMutations';
 import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
+import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import { useContextFileUploadStore } from '~/stores/contextFileUploadStore';
 import { useTeamRunConfigStore } from '~/stores/teamRunConfigStore';
@@ -254,10 +255,6 @@ export const useAgentTeamRunStore = defineStore('agentTeamRun', {
       }
       finally { const next = { ...this.stopPendingTeamIds }; delete next[rootTeamRunId]; this.stopPendingTeamIds = next; }
     },
-    async terminateActiveTeam() {
-      const team = useAgentTeamContextsStore().activeTeamContext;
-      if (team) await this.terminateTeamRun(team.view.getRootTeamRunId());
-    },
     /**
      * Send to the focused member of the selected Team run or launch draft.
      * `attachmentDraftOwner` names where the attachments were uploaded when that is not the
@@ -462,13 +459,18 @@ export const useAgentTeamRunStore = defineStore('agentTeamRun', {
         const stalePendingAddress = Object.keys(currentDraft.pendingInputsByMemberAddress).find((address) => !leafAddresses.has(address));
         if (stalePendingAddress) throw new Error(`Draft input target '${stalePendingAddress}' is stale.`);
         const { teamConfigs, memberConfigs } = projectTeamRunLaunchRecords(currentDraft.config, memberTree);
+        const { agentBuilder } = currentDraft.config;
         const { data, errors } = await getApolloClient().mutate<CreatePayload>({
           mutation: CreateAgentTeamRun,
-          variables: { input: { teamDefinitionId: currentDraft.config.teamDefinitionId, teamConfigs, memberConfigs, projectId: currentDraft.config.projectId ?? undefined } },
+          variables: { input: {
+            teamDefinitionId: currentDraft.config.teamDefinitionId, teamConfigs, memberConfigs, projectId: currentDraft.config.projectId ?? undefined,
+            startedInAgentBuilder: agentBuilder ? true : undefined, initialSummary: agentBuilder?.title ?? undefined,
+          } },
         });
         if (errors?.length) throw new Error(errors.map((entry: { message: string }) => entry.message).join(', '));
         const result = data?.createAgentTeamRun;
         if (!result?.success || !result.teamRunId) throw new Error(result?.message || 'Team launch failed without a real TeamRun ID.');
+        if (agentBuilder) useAgentBuilderRunsStore().noteStarted(result.teamRunId);
         const candidate = await this.hydrateRun(result.teamRunId, { memberAddress: currentDraft.focusedMemberAddress });
         const context = candidate.hydratedContext;
         const execution = findConfiguredAgentByAddress(context.view.getExecutionTree(), currentDraft.focusedMemberAddress);

@@ -273,7 +273,7 @@ import {
   type ChatModelGroup,
   type ChatModelOption,
 } from '~/composables/chat/useChatModelCatalog'
-import type { ChatModelSelection } from '~/stores/chatDraftStore'
+import type { ChatModelSelection } from '~/types/chat/RunDraft'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 
 const props = withDefaults(defineProps<{

@@ -3,7 +3,8 @@ import { createPinia, setActivePinia } from 'pinia';
 import { flushPromises } from '@vue/test-utils';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
 import { useChatDraftStore } from '~/stores/chatDraftStore';
-import { launchAgentChat } from '~/services/chat/chatLaunchService';
+import { createChatDraftComposerTarget } from '~/composables/chat/chatDraftComposerTarget';
+import { readChatLastModel } from '~/utils/chat/chatLastModelPreference';
 
 const {
   queryMock,
@@ -152,7 +153,7 @@ describe('tree-plus New chat + first send integration', () => {
 
     draft.context.requirement = 'what tools do you have';
     const navigate = vi.fn().mockResolvedValue(undefined);
-    await launchAgentChat(draft, { navigate });
+    await createChatDraftComposerTarget(draft, { navigate }).send();
 
     const promoted = contextsStore.getRun('run-001');
     expect(promoted).toBeTruthy();
@@ -168,5 +169,8 @@ describe('tree-plus New chat + first send integration', () => {
       autoExecuteTools: true,
       initialSummary: 'what tools do you have',
     });
+    // What is New chat's own in a launch: its sent draft goes, and its last model is remembered.
+    expect(useChatDraftStore().drafts.map((entry) => entry.id)).not.toContain(draft.id);
+    expect(readChatLastModel()).toEqual({ runtimeKind: 'autobyteus', llmModelIdentifier: 'fallback-model-1' });
   });
 });

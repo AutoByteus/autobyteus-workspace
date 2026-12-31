@@ -1,0 +1,59 @@
+R4-05 existing browser probes, run 2026-12-31 on a fresh clone of 4d3e9e19fb. DIAGNOSTIC: the development server cannot
+start the app as committed (F-1, R4-15), so chatDraftModelControls.ts had its parameter renamed in the disposable clone.
+Not sign-off; to be run again after the fix. env -i; no API key reached any of them.
+== mention
+  Pass: B01 B02 B03 B04
+== run-expand
+  Pass: REM-01 REM-02 REM-03 REM-04 REM-05 REM-06 REM-07 REM-08
+{"result":"Pass","evidencePath":"<work>/probes/run-expand/evidence.json","cleanup":{"browserClosed":true,"nuxt":"SIGTERM","installedPageRemoved":true}}
+== stop-generation
+  Pass: SGD-01 SGD-03 SGD-05 SGD-07 SGD-02 SGD-04 SGD-06 SGD-08 SGD-09
+[stop-generation] result Pass; evidence <work>/probes/stop-generation
+== send-delivery
+  Pass: SDD-01 SDD-03 SDD-04 SDD-05 SDD-06 SDD-13 SDD-07 SDD-10 SDD-11 SDD-18 SDD-20 SDD-02 SDD-08 SDD-12 SDD-09 SDD-14 SDD-15 SDD-16 SDD-17 SDD-19
+[send-delivery] result Pass; evidence <work>/probes/send-delivery
+== unlisted
+  Pass: UOR-001 UOR-002 UOR-003 UOR-004 UOR-005 UOR-006
+Pass: <work>/probes/unlisted/result.json
+== dock (workspaces-sidebar-dock-probe), as committed: fails at BR-001, two requests its stand-in does not answer
+Requests nobody answered: /ws/user-action-requests, ListApplications
+== dock on base 92f0f92b86 (contracts package built first): same two requests, same case
+Requests nobody answered: /ws/user-action-requests, ListApplications
+== dock on the branch with both requests answered in the disposable clone
+  Pass BR-001 Pass, BR-002 Pass, BR-003 Pass, BR-004 Pass
+== live probes (claude_agent_sdk, haiku, this Mac's sign-in). The first try was signed out: env -i had left out USER (my harness); run again.
+-- draft-rows (branch)
+  D11 Fail | The section did not resize
+  Pass: D00 D01 D02 D03 D04 D05 D06 D07 D08 D09 D10 D12 D13 D14
+-- chat-entry (branch)
+  C06 Fail | locator.waitFor: Timeout 60000ms exceeded.
+  C09 Fail | locator.waitFor: Timeout 30000ms exceeded.
+  C16 Fail | locator.waitFor: Timeout 60000ms exceeded.
+  C22 Fail | locator.fill: Timeout 30000ms exceeded.
+  Pass: C01 C02 C03 C04 C05 C07 C08 C10 C11 C12 C14 C15 C17 C18 C19 C20 C21 C23 C13
+-- polish (branch)
+  Pass: T01 T02 T03 T04 T08 T09 T05 T06 T07
+-- menus (branch)
+  U03 Fail | AC-002/AC-004: 1280x720: flyout autobyteus: flyout not open
+  Pass: U01 U02 U04 U05 U06
+== the same on base 92f0f92b86
+-- draft-rows D00,D11 (base)
+  D11 Fail | The section did not resize
+  Pass: D00
+-- base-chat-entry
+  C04 Fail | locator.click: Timeout 30000ms exceeded.
+  C05 Fail | locator.waitFor: Timeout 120000ms exceeded.
+  C06 Fail | locator.waitFor: Timeout 120000ms exceeded.
+  C09 Fail | locator.waitFor: Timeout 120000ms exceeded.
+  C11 Fail | locator.waitFor: Timeout 120000ms exceeded.
+  C12 Fail | locator.waitFor: Timeout 120000ms exceeded.
+  C16 Fail | locator.waitFor: Timeout 60000ms exceeded.
+  C17 Fail | locator.waitFor: Timeout 120000ms exceeded.
+  C18 Fail | locator.waitFor: Timeout 120000ms exceeded.
+  C19 Fail | New chat (success, failed first send) and Team quick path land on their conversation; header ＋ opens a preset New chat — locator.waitFor: Timeout 120000ms exceeded.
+  C22 Fail | locator.fill: Timeout 30000ms exceeded.
+  Pass: C01 C02 C03 C07 C08 C10 C14 C15 C20 C21 C23 C13
+-- base-menus
+  U03 Fail | AC-002/AC-004: 1280x720: flyout autobyteus: flyout not open
+  U06 Fail | locator.click: Timeout 30000ms exceeded.
+  Pass: U01 U02 U04 U05

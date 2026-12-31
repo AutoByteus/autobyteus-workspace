@@ -1,6 +1,7 @@
 import { useRouter } from 'vue-router'
 import { useAgentOrgLaunchDraftStore } from '~/stores/agentOrgLaunchDraftStore'
-import { useChatDraftStore, type ChatTarget } from '~/stores/chatDraftStore'
+import { useChatDraftStore } from '~/stores/chatDraftStore'
+import type { ChatTarget } from '~/types/chat/RunDraft'
 import { chatStartSettingsOf, projectFolderOf, startDraftUnderProject } from '~/stores/chatDraftProjectChoice'
 import type { AgentRunConfig } from '~/types/agent/AgentRunConfig'
 import { useProjectStore } from '~/stores/projectStore'

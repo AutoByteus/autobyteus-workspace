@@ -1,0 +1,25 @@
+Check: IMP-42
+Command: server: vitest run tests/unit/{agent-execution,run-history,services/agent-streaming}, agent-websocket integration, command-correlated e2e, tests/e2e/run-history; web: vitest run of the edited specs, localization, stores, composables/run-list, chat composer, builder, run list, history, layout. The one web failure is FU-012 (red on base)
+Commit: 3a8b21b587 (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 12:42:59 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T//927-proof/dead-tests.log
+---
+== server
+ ✓ tests/integration/agent/agent-websocket.integration.test.ts (8 tests) 281ms
+ ✓ tests/e2e/agent/agent-command-correlated-status.e2e.test.ts (1 test) 168ms
+ ✓ tests/unit/services/agent-streaming/streaming/agent-stream-handler-system-instruction-debug.test.ts (1 test) 485ms
+ ✓ tests/unit/services/agent-streaming/streaming/agent-stream-handler.test.ts (22 tests) 491ms
+ ✓ tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts (43 tests) 267ms
+ ✓ tests/unit/services/agent-streaming/orgs/agent-org-stream-handler.test.ts (39 tests) 257ms
+ ✓ tests/unit/services/agent-streaming/collaboration/agent-collaboration-stream-handler.test.ts (9 tests) 81ms
+ ✓ tests/unit/services/agent-streaming/streaming/agent-stream-handler-follow.test.ts (7 tests) 15ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-restore-service.test.ts (11 tests) 8ms
+ Test Files  305 passed | 8 skipped (313)
+      Tests  3260 passed | 13 skipped (3273)
+   Duration  265.80s (transform 10.43s, setup 12.82s, import 114.16s, tests 112.33s, environment 16ms)
+== web
+   × WorkspaceDelegatedRunRow Task summary > click, Enter or Space on the summary locates the Task and never opens, selects or toggles the row (AC-004, AC-014) 8ms
+ Test Files  1 failed | 94 passed (95)
+      Tests  1 failed | 866 passed (867)
+   Duration  92.48s (transform 6.95s, setup 130.45s, collect 13.46s, tests 10.82s, environment 11.78s, prepare 7.05s)

@@ -1,0 +1,10 @@
+Check: IMP-48
+Command: NUXT_TEST=true vitest run run-list and agent-builder store specs, components builder/workspace/runList/mobile/AppLeftPanel, utils/mobile (run on the moves before their commit 8c4d4a098e)
+Commit: 8c4d4a098e (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 13:22:00 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/moves-specs-131913.log
+---
+ FAIL  components/workspace/history/__tests__/TaskWorkerTaskSummaryRow.spec.ts > WorkspaceDelegatedRunRow Task summary > click, Enter or Space on the summary locates the Task and never opens, selects or toggles the row (AC-004, AC-014)
+ Test Files  1 failed | 119 passed (120)
+      Tests  1 failed | 1145 passed (1146)

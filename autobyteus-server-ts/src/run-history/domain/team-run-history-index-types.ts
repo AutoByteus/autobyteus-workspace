@@ -2,14 +2,11 @@ import type { RunOwnerApplication } from "../../runtime-management/domain/applic
 import type { AgentApiStatus } from "../../agent-execution/domain/agent-status-payload.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type {
-  TeamRunIndexFileRecord,
   TeamRunIndexRowRecord,
 } from "../store/team-run-history-index-record-types.js";
 import type { TeamRunExecutionTreeDto } from "@autobyteus/team-stream-contracts";
 
 export type TeamRunIndexRow = TeamRunIndexRowRecord;
-
-export type TeamRunIndexFile = TeamRunIndexFileRecord;
 
 export interface TeamRunMemberHistoryItem {
   memberAddress: string;
@@ -44,6 +41,8 @@ export interface TeamRunHistoryItem {
   isActive: boolean;
   members: TeamRunMemberHistoryItem[];
   rootTeam: TeamRunExecutionTreeDto["root_team"];
+  /** Started on the Agent Builder page (autobyteus-927): the run is listed there, not with the other runs. */
+  startedInAgentBuilder: boolean;
   /** The installed application that started the run (record G, autobyteus-732); null for the user's own run. */
   application: RunOwnerApplication | null;
 }

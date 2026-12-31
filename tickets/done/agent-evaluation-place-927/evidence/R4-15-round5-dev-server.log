@@ -1,0 +1,14 @@
+# R4-15 round 5: the web app on the Nuxt development server. Commit ba389c5d47 (source 27b9c9fb92), fresh clone, 2026-12-31.
+# Temporary probe: pnpm dev against a dead backend URL, headless Google Chrome, each route opened once after a warm-up.
+# Look for: moduleErrors [] on every route, messageField 1 on / and /chat, no import of 'actions' in the served module.
+{"route":"/agents","landed":"/agents","moduleErrors":[],"errorCount":0,"messageField":0,"bodyStart":"Chat Agents Agent Teams Agent Orgs Agent Builder Projects Applications Skills Me"}
+{"route":"/","landed":"/chat","moduleErrors":[],"errorCount":0,"messageField":1,"bodyStart":"Chat Agents Agent Teams Agent Orgs Agent Builder Projects Applications Skills Me"}
+{"route":"/chat","landed":"/chat","moduleErrors":[],"errorCount":0,"messageField":1,"bodyStart":"Chat Agents Agent Teams Agent Orgs Agent Builder Projects Applications Skills Me"}
+{"route":"/agent-builder","landed":"/agent-builder","moduleErrors":[],"errorCount":0,"messageField":0,"bodyStart":"Chat Agents Agent Teams Agent Orgs Agent Builder Projects Applications Skills Me"}
+{"route":"/workspace","landed":"/workspace","moduleErrors":[],"errorCount":0,"messageField":0,"bodyStart":"Chat Agents Agent Teams Agent Orgs Agent Builder Projects Applications Skills Me"}
+served module: 4521 characters; import lines naming "actions": []
+# /agent-builder has no message field here because a dead backend offers no builder; R4-06 covers the field.
+# pnpm -C autobyteus-web test:e2e:send-delivery --cases SDD-10 --output-dir <fresh> (env -i, temporary HOME):
+[send-delivery] SDD-10 …
+[send-delivery] SDD-10 Pass
+[send-delivery] result Pass; evidence <work>/probes/sdd10

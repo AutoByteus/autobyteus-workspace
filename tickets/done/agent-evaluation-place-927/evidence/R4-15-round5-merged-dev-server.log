@@ -1,0 +1,9 @@
+# R4-15 round 5 (merged bd54d4d0b7): pnpm dev against a dead backend (temporary probe), then send-delivery SDD-10.
+# Look for: moduleErrors [] on five routes, messageField 1 on / and /chat, SDD-10 Pass.
+{"route":"/agents","landed":"/agents","moduleErrors":[],"errorCount":0,"messageField":0,"bodyStart":"Chat Agents Agent Teams Agent Orgs Agent Builder Projects Applications Skills Me"}
+{"route":"/","landed":"/chat","moduleErrors":[],"errorCount":0,"messageField":1,"bodyStart":"Chat Agents Agent Teams Agent Orgs Agent Builder Projects Applications Skills Me"}
+{"route":"/chat","landed":"/chat","moduleErrors":[],"errorCount":0,"messageField":1,"bodyStart":"Chat Agents Agent Teams Agent Orgs Agent Builder Projects Applications Skills Me"}
+{"route":"/agent-builder","landed":"/agent-builder","moduleErrors":[],"errorCount":0,"messageField":0,"bodyStart":"Chat Agents Agent Teams Agent Orgs Agent Builder Projects Applications Skills Me"}
+{"route":"/workspace","landed":"/workspace","moduleErrors":[],"errorCount":0,"messageField":0,"bodyStart":"Chat Agents Agent Teams Agent Orgs Agent Builder Projects Applications Skills Me"}
+served module: 4521 characters; import lines naming "actions": []
+[send-delivery] SDD-10 Pass

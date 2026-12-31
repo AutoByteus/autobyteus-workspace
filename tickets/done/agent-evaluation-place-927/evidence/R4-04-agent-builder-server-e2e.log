@@ -1,0 +1,11 @@
+R4-04 new durable server E2E: autobyteus-server-ts/tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts
+Command: env -i ... pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-builder --reporter=verbose (built server, LM Studio stand-in)
+ ✓ tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts: AB-E2E-001: the server records the runs started in the Agent Builder and marks them in both history reads 1498ms
+ ✓ tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts: AB-E2E-002: the limit of newest runs counts ordinary runs only, so no run of the Agent Builder drops out 1916ms
+ ✓ tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts: AB-E2E-003: "Archive all" of a folder's agent archives its ordinary runs and leaves the Agent Builder's 367ms
+ ✓ tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts: AB-E2E-004: after a restart the marks are there and a conversation goes on; a deleted one leaves both reads 2214ms
+ ✓ tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts: AB-E2E-005: a record that can't be read is moved aside; its conversations are ordinary runs and new ones are recorded 2075ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Duration  11.67s (transform 151ms, setup 180ms, import 36ms, tests 11.00s, environment 0ms)
+Same commit, with the final test files: server typecheck 0 production errors, test files 711 in 242 (baseline); check:test-catalog OK.

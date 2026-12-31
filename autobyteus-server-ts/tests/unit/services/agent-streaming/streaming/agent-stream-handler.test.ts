@@ -89,7 +89,6 @@ describe("AgentStreamHandler", () => {
   ) => ({
     getAgentRun: vi.fn().mockReturnValue(activeRun),
     restoreAgentRun: vi.fn(),
-    activatePreparedRun: vi.fn(),
     recordRunActivity: vi.fn().mockResolvedValue(undefined),
   });
 
@@ -171,7 +170,6 @@ describe("AgentStreamHandler", () => {
     expect(statusProjectionService.getRunStatusProjection).toHaveBeenCalledWith("agent-123");
     expect(agentRunService.getAgentRun).toHaveBeenCalledWith("agent-123");
     expect(agentRunService.restoreAgentRun).not.toHaveBeenCalled();
-    expect(agentRunService.activatePreparedRun).not.toHaveBeenCalled();
 
     const messages = connection.send.mock.calls.map(([raw]) => JSON.parse(raw));
     expect(messages).toEqual([
@@ -533,7 +531,6 @@ describe("AgentStreamHandler", () => {
     expect(commandCoordinator.postUserMessage).toHaveBeenCalledTimes(1);
     expect(restoredRun.subscribeToEvents).toHaveBeenCalledWith(expect.any(Function));
     expect(agentRunService.restoreAgentRun).not.toHaveBeenCalled();
-    expect(agentRunService.activatePreparedRun).not.toHaveBeenCalled();
   });
 
   it("answers a Stop to a stopped agent run as nothing to stop, without activating it (autobyteus-533 AC-003)", async () => {
@@ -566,7 +563,6 @@ describe("AgentStreamHandler", () => {
     expect(commandCoordinator.postUserMessage).not.toHaveBeenCalled();
     expect(activeRun.interrupt).not.toHaveBeenCalled();
     expect(agentRunService.restoreAgentRun).not.toHaveBeenCalled();
-    expect(agentRunService.activatePreparedRun).not.toHaveBeenCalled();
     expect(connection.send.mock.calls.map(([raw]) => JSON.parse(raw as string)).at(-1)).toEqual({
       type: ServerMessageType.AGENT_COMMAND_ACK,
       payload: {
@@ -599,7 +595,6 @@ describe("AgentStreamHandler", () => {
     expect(activeRun.approveToolInvocation).not.toHaveBeenCalled();
     expect(commandCoordinator.postUserMessage).not.toHaveBeenCalled();
     expect(agentRunService.restoreAgentRun).not.toHaveBeenCalled();
-    expect(agentRunService.activatePreparedRun).not.toHaveBeenCalled();
   });
 
   it("returns exactly one same-socket acknowledgement for an accepted interrupt", async () => {

@@ -20,12 +20,9 @@ const mocks = vi.hoisted(() => ({
   showChat: vi.fn(),
 }))
 
-vi.mock('~/stores/chatDraftStore', () => ({
-  useChatDraftStore: () => ({
-    markStarting: (draft: ChatDraft) => { draft.starting = true; mocks.events.push('starting') },
-    clearStarting: (draft: ChatDraft) => { draft.starting = false; mocks.events.push('clear-starting') },
-    finishSentDraft: (draft: ChatDraft) => { mocks.events.push(`finish-draft:${draft.id}`) },
-  }),
+vi.mock('~/stores/runDraftEditing', () => ({
+  markDraftStarting: (draft: ChatDraft) => { draft.starting = true; mocks.events.push('starting') },
+  clearDraftStarting: (draft: ChatDraft) => { draft.starting = false; mocks.events.push('clear-starting') },
 }))
 vi.mock('~/stores/agentSelectionStore', () => ({
   useAgentSelectionStore: () => ({
@@ -102,8 +99,20 @@ vi.mock('~/stores/runHistoryLoadActions', () => ({
 
 import { ApolloError } from '@apollo/client/core'
 import { GraphQLError } from 'graphql'
-import { launchAgentChat, launchTeamChat, resolveChatLaunchReadiness } from '../chatLaunchService'
-import { readChatLastModel } from '~/utils/chat/chatLastModelPreference'
+import {
+  launchAgentChat, launchTeamChat, resolveChatLaunchReadiness, type ChatLaunchNavigate, type DraftLaunchDeps,
+} from '../chatLaunchService'
+import { draftMessage } from '~/services/runSubmission/draftMessage'
+import { readChatLastModel, writeChatLastModel } from '~/utils/chat/chatLastModelPreference'
+
+/** What New chat passes in, with the finishing of the sent draft recorded in place of its store. */
+const launchDeps = (navigate: ChatLaunchNavigate): DraftLaunchDeps => ({
+  navigate,
+  message: draftMessage,
+  agentBuilder: null,
+  rememberModel: writeChatLastModel,
+  finishSent: (sent) => { mocks.events.push(`finish-draft:${sent.id}`) },
+})
 
 const buildDraft = (overrides: Partial<ChatDraft> = {}): ChatDraft => {
   const context = new AgentContext({
@@ -159,7 +168,7 @@ describe('chatLaunchService', () => {
     const draft = buildDraft()
     const navigate = vi.fn(async (route: unknown) => { mocks.events.push(`navigate:${JSON.stringify(route)}`) })
 
-    const result = await launchAgentChat(draft, { navigate })
+    const result = await launchAgentChat(draft, launchDeps(navigate))
 
     expect(result).toEqual({ runId: 'run-9' })
     expect(mocks.events).toEqual([
@@ -180,13 +189,13 @@ describe('chatLaunchService', () => {
   it('launches an Antigravity chat and team chat with auto-approve on even when the draft stores it off', async () => {
     const agentDraft = buildDraft()
     agentDraft.context.config.runtimeKind = 'antigravity_cli'
-    await launchAgentChat(agentDraft, { navigate: vi.fn(async () => undefined) })
+    await launchAgentChat(agentDraft, launchDeps(vi.fn(async () => undefined)))
     expect(agentDraft.context.config.autoExecuteTools).toBe(true)
 
     mocks.teams = [{ id: 'team-1', name: 'Product Review Team', coordinatorMemberName: 'lead', nodes: [], defaultLaunchConfig: null }]
     const teamDraft = buildDraft({ target: { kind: 'team', teamDefinitionId: 'team-1' } })
     teamDraft.context.config.runtimeKind = 'antigravity_cli'
-    await launchTeamChat(teamDraft, { navigate: vi.fn(async () => undefined) })
+    await launchTeamChat(teamDraft, launchDeps(vi.fn(async () => undefined)))
     expect(mocks.createDraft.mock.calls[0]![0]).toMatchObject({ rootConfig: { runtimeKind: 'antigravity_cli', autoExecuteTools: true } })
   })
 
@@ -194,7 +203,7 @@ describe('chatLaunchService', () => {
     mocks.sendBehavior = 'fail'
     const navigate = vi.fn(async () => undefined)
 
-    const result = await launchAgentChat(buildDraft(), { navigate })
+    const result = await launchAgentChat(buildDraft(), launchDeps(navigate))
 
     expect(result).toEqual({ runId: 'temp-chat-1' })
     expect(navigate).toHaveBeenCalledWith({ path: '/chat', query: { id: 'temp-chat-1' } })
@@ -207,7 +216,7 @@ describe('chatLaunchService', () => {
     mocks.resolveWorkspace.mockRejectedValue(new Error('network down'))
     const draft = buildDraft()
 
-    await expect(launchAgentChat(draft, { navigate: vi.fn() })).rejects.toThrow('The selected workspace could not be opened.')
+    await expect(launchAgentChat(draft, launchDeps(vi.fn()))).rejects.toThrow('The selected workspace could not be opened.')
     expect(mocks.events).toEqual(['starting', 'clear-starting'])
     expect(registered).toBeNull()
     expect(draft.context.requirement).toBe('hello')
@@ -219,7 +228,7 @@ describe('chatLaunchService', () => {
     }))
     const draft = buildDraft()
 
-    await expect(launchAgentChat(draft, { navigate: vi.fn() })).rejects.toThrow('This path is a file, not a folder.')
+    await expect(launchAgentChat(draft, launchDeps(vi.fn()))).rejects.toThrow('This path is a file, not a folder.')
     expect(registered).toBeNull()
     expect(draft.context.requirement).toBe('hello')
   })
@@ -263,7 +272,7 @@ describe('chatLaunchService', () => {
     draft.context.contextFilePaths = [{ id: 'a', kind: 'draft_upload', locator: 'x', type: 'Text' } as any]
     const navigate = vi.fn(async (route: unknown) => { mocks.events.push(`navigate:${String(route)}`) })
 
-    await launchTeamChat(draft, { navigate })
+    await launchTeamChat(draft, launchDeps(navigate))
 
     const [config, focus] = mocks.createDraft.mock.calls[0]!
     expect(config).toMatchObject({
@@ -303,7 +312,7 @@ describe('chatLaunchService', () => {
       { kind: 'agent', definitionId: 'removed', name: 'Removed' },
     ]
 
-    await launchTeamChat(draft, { navigate: vi.fn(async () => undefined) })
+    await launchTeamChat(draft, launchDeps(vi.fn(async () => undefined)))
 
     expect(mocks.createDraft.mock.calls[0]![0].agentOverrides).toEqual({
       '/writer': { runtimeKind: 'autobyteus', llmModelIdentifier: 'gpt-5.5', llmConfig: null },
@@ -318,7 +327,7 @@ describe('chatLaunchService', () => {
     mocks.sendToFocusedMember.mockRejectedValue(new Error('launch failed'))
     const navigate = vi.fn()
 
-    await expect(launchTeamChat(buildDraft({ target: { kind: 'team', teamDefinitionId: 'team-1' } }), { navigate }))
+    await expect(launchTeamChat(buildDraft({ target: { kind: 'team', teamDefinitionId: 'team-1' } }), launchDeps(navigate)))
       .rejects.toThrow('launch failed')
     expect(navigate).not.toHaveBeenCalled()
     expect(mocks.events).toContain('clear-starting')

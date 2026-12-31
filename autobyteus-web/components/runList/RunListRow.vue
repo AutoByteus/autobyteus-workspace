@@ -130,7 +130,7 @@ import AgentRunTaskRows from '~/components/workspace/history/AgentRunTaskRows.vu
 import WorkspaceTeamExecutionTree from '~/components/workspace/history/WorkspaceTeamExecutionTree.vue'
 import AgentOrgRunMemberTree from '~/components/workspace/history/AgentOrgRunMemberTree.vue'
 import RunListRowActions from '~/components/runList/RunListRowActions.vue'
-import { agentOrgRunShowsError, agentRunBackgroundTasks, teamRunBackgroundTasks, teamRunStatus } from '~/components/workspace/history/workspaceHistoryTeamBranchStatus'
+import { agentOrgRunShowsError, agentRunBackgroundTasks, teamRunBackgroundTasks, teamRunStatus } from '~/stores/runRowStatus'
 import { formatRunLabel, formatTeamRunLabel } from '~/components/workspace/history/workspaceHistoryRunLabels'
 import type { WorkspaceHistoryAvatarBindings } from '~/components/workspace/history/workspaceHistorySectionContracts'
 import type { RunListSectionActions, RunListSectionState } from '~/components/runList/runListSectionContracts'

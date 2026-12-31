@@ -7,13 +7,16 @@ import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
 import { useAgentTeamRunStore } from '~/stores/agentTeamRunStore'
 import { useTeamRunConfigStore } from '~/stores/teamRunConfigStore'
 import { useLLMProviderConfigStore } from '~/stores/llmProviderConfig'
-import { useChatDraftStore, type ChatDraft } from '~/stores/chatDraftStore'
+import { clearDraftStarting, markDraftStarting } from '~/stores/runDraftEditing'
+import type { ChatModelSelection, RunDraft } from '~/types/chat/RunDraft'
+import type { AgentContext } from '~/types/agent/AgentContext'
+import type { AgentBuilderStart } from '~/types/agent/AgentRunConfig'
+import type { OutgoingUserMessage } from '~/types/workspace/outgoingUserMessage'
 import { useProjectRunsStore } from '~/stores/projectRunsStore'
 import { useRuntimeAvailabilityStore } from '~/stores/runtimeAvailabilityStore'
 import { effectiveAutoExecuteTools } from '~/utils/agentRunRuntimeDraftPolicy'
 import { useWorkspaceCenterViewStore } from '~/stores/workspaceCenterViewStore'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
-import { writeChatLastModel } from '~/utils/chat/chatLastModelPreference'
 import { isTemporaryRunId } from '~/utils/chat/chatDefaults'
 import { buildAgentRunChatRoute } from '~/services/workspace/workspaceNavigationService'
 import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
@@ -25,13 +28,25 @@ import { resolveRunWorkspaceChoice, sameRunWorkspaceChoice } from '~/services/wo
 import type { RunSettingsValues } from '~/types/runSettings/RunSettings'
 import { buildTeamMemberTree, type RunMemberNode } from '~/utils/runSettings/runMemberTree'
 import { resolveScopesReadiness, type LaunchReadiness } from '~/utils/runSettings/launchReadiness'
-import { draftMessage } from '~/services/runSubmission/draftMessage'
 import { resolveMemberSettings } from '~/utils/runSettings/memberOverrides'
 
 const t = (key: string, params?: Record<string, string | number>): string =>
   localizationRuntime.translate(key, params)
 
 export type ChatLaunchNavigate = (route: RouteLocationRaw) => Promise<unknown>
+
+/** What a launch needs from the page that asks for it. */
+export interface DraftLaunchDeps {
+  navigate: ChatLaunchNavigate
+  /** The first message the run gets. */
+  message(context: AgentContext): OutgoingUserMessage
+  /** The mark of a run started in the Agent Builder; null from New chat. */
+  agentBuilder: AgentBuilderStart | null
+  /** The model the run started with, for the page's next draft. */
+  rememberModel(choice: ChatModelSelection): void
+  /** The sent draft belongs to its run now; it need not be the draft the page shows any more. */
+  finishSent(draft: RunDraft): void
+}
 
 /** A launch is blocked when the draft cannot start a run; the reason labels the disabled send button. */
 export type ChatLaunchReadiness = LaunchReadiness
@@ -41,7 +56,7 @@ export type ChatLaunchReadiness = LaunchReadiness
  * Team every member with its own settings (`runMemberTree`), so a member on a disabled runtime
  * blocks the launch too.
  */
-export const resolveChatLaunchReadiness = (draft: ChatDraft): ChatLaunchReadiness => {
+export const resolveChatLaunchReadiness = (draft: RunDraft): ChatLaunchReadiness => {
   const config = draft.context.config
   const availability = useRuntimeAvailabilityStore()
   const root: RunSettingsValues = {
@@ -84,27 +99,26 @@ export const resolveChatLaunchReadiness = (draft: ChatDraft): ChatLaunchReadines
 }
 
 /**
- * Launch a New chat addressed to an agent through the existing first-send path.
+ * Start the run of a draft addressed to an agent through the existing first-send path.
  *
  * Order (D-04): mark starting → register + select the draft context → await the first send
  * (which presents its own failures) → route to `/chat?id=<selected id>` → finish the sent draft.
  * On success the selected id is the promoted run id; a first send that failed before
  * promotion lands on the still-registered `temp-*` context, where its error is shown. Either way
- * the message now belongs to that run, so the draft and its row go (REQ-006). A failure before
+ * the message now belongs to that run, so the draft is finished (REQ-006). A failure before
  * registration throws and keeps the draft.
  */
 export const launchAgentChat = async (
-  draft: ChatDraft,
-  deps: { navigate: ChatLaunchNavigate },
+  draft: RunDraft,
+  deps: DraftLaunchDeps,
 ): Promise<{ runId: string }> => {
   if (draft.target.kind !== 'agent') throw new Error('launchAgentChat requires an agent-addressed draft.')
   const readiness = resolveChatLaunchReadiness(draft)
   if (!readiness.ready) throw new Error(readiness.reason)
 
-  const chatDraftStore = useChatDraftStore()
   const agentContextsStore = useAgentContextsStore()
   const selectionStore = useAgentSelectionStore()
-  chatDraftStore.markStarting(draft)
+  markDraftStarting(draft)
 
   const context = draft.context
   try {
@@ -115,21 +129,22 @@ export const launchAgentChat = async (
     context.config.isLocked = false
     // projects-left-navigation (REQ-004): the run is started under the chosen Project.
     context.config.projectId = draft.projectChoice.projectId
+    context.config.agentBuilder = deps.agentBuilder
     selectionStore.beginSelectionIntent()
     agentContextsStore.registerDraftRun(context)
   } catch (error) {
-    // Nothing was registered: the New chat stays as it was, with its text and files.
-    chatDraftStore.clearStarting(draft)
+    // Nothing was registered: the draft stays as it was, with its text and files.
+    clearDraftStarting(draft)
     throw error
   }
 
-  await useAgentRunStore().sendUserInputAndSubscribe(draftMessage(context))
+  await useAgentRunStore().sendUserInputAndSubscribe(deps.message(context))
 
   const runId = selectionStore.selectedType === 'agent' && selectionStore.selectedRunId
     ? selectionStore.selectedRunId
     : context.state.runId
   if (!isTemporaryRunId(context.state.runId)) {
-    writeChatLastModel({
+    deps.rememberModel({
       runtimeKind: context.config.runtimeKind,
       llmModelIdentifier: context.config.llmModelIdentifier,
     })
@@ -137,27 +152,26 @@ export const launchAgentChat = async (
   if (draft.projectChoice.projectId) useProjectRunsStore().noteRunStarted(draft.projectChoice.projectId)
   await deps.navigate(buildAgentRunChatRoute(runId))
   // The context now belongs to agentContextsStore.
-  chatDraftStore.finishSentDraft(draft)
+  deps.finishSent(draft)
   return { runId }
 }
 
 /**
- * Launch a New chat addressed to a team (REQ-010): a launch draft with the chat's runtime, model,
+ * Start the run of a draft addressed to a team (REQ-010): a launch draft with the draft's runtime, model,
  * model config, workspace and approval for every member, the customized members' own settings
  * (REQ-009), focused on the coordinator. The first message, with its `@` mentions (REQ-012), goes to
  * the coordinator through the existing Team send, finalizing the attachments uploaded under the
- * chat draft. The user lands in the existing Team view and the sent draft goes (REQ-006); any
+ * draft. The user lands in the existing Team view and the sent draft is finished (REQ-006); any
  * failure throws and keeps the draft.
  */
 export const launchTeamChat = async (
-  draft: ChatDraft,
-  deps: { navigate: ChatLaunchNavigate },
+  draft: RunDraft,
+  deps: DraftLaunchDeps,
 ): Promise<{ teamRunId: string | null }> => {
   if (draft.target.kind !== 'team') throw new Error('launchTeamChat requires a team-addressed draft.')
   const readiness = resolveChatLaunchReadiness(draft)
   if (!readiness.ready) throw new Error(readiness.reason)
 
-  const chatDraftStore = useChatDraftStore()
   const selectionStore = useAgentSelectionStore()
   const teamRunConfigStore = useTeamRunConfigStore()
   // The Team view opens on the new team's conversation, never on settings left open for another run.
@@ -165,7 +179,7 @@ export const launchTeamChat = async (
   const teamDefinitionId = draft.target.teamDefinitionId
   const definition = useAgentTeamDefinitionStore().agentTeamDefinitions.find((team) => team.id === teamDefinitionId)
   if (!definition) throw new Error(t('chat.launch.teamUnavailable'))
-  chatDraftStore.markStarting(draft)
+  markDraftStarting(draft)
 
   const context = draft.context
   let teamDraftId: TeamLaunchDraftId | null = null
@@ -178,7 +192,7 @@ export const launchTeamChat = async (
       autoExecuteTools: effectiveAutoExecuteTools(context.config.runtimeKind, draft.autoExecuteTools),
     }
     const config = { ...buildChatTeamLaunchConfig(definition, { ...root, workspaceId, workspaceMetadata }, draft.teamAgentOverrides),
-      projectId: draft.projectChoice.projectId }
+      projectId: draft.projectChoice.projectId, agentBuilder: deps.agentBuilder }
     // Team launch readiness checks every effective runtime's catalog on the team config owner.
     const catalogs = useLLMProviderConfigStore()
     const runtimeKinds = new Set([root.runtimeKind, ...Object.values(draft.teamAgentOverrides)
@@ -191,19 +205,19 @@ export const launchTeamChat = async (
     teamDraftId = teamRunConfigStore.createDraft(config, normalizeMemberAddress(definition.coordinatorMemberName))
     selectionStore.selectTeamDraftWithoutShellNavigation(teamDraftId)
   } catch (error) {
-    chatDraftStore.clearStarting(draft)
+    clearDraftStarting(draft)
     throw error
   }
 
   try {
     await useAgentTeamRunStore().sendMessageToFocusedMember(
-      draftMessage(context),
+      deps.message(context),
       {
         attachmentDraftOwner: buildAgentDraftContextFileOwner(context.state.runId),
       },
     )
   } catch (error) {
-    // The launch failed before any message was recorded: stay on New chat with the draft intact
+    // The launch failed before any message was recorded: stay on the page with the draft intact
     // and leave no orphan Team launch draft behind.
     if (teamDraftId) {
       try {
@@ -213,19 +227,19 @@ export const launchTeamChat = async (
         console.warn('Failed to discard the Team launch draft after a failed chat launch:', cleanupError)
       }
     }
-    chatDraftStore.clearStarting(draft)
+    clearDraftStarting(draft)
     throw error
   }
 
   const teamRunId = selectionStore.selectedType === 'team' ? selectionStore.selectedRunId : null
   if (teamRunId) {
-    writeChatLastModel({
+    deps.rememberModel({
       runtimeKind: context.config.runtimeKind,
       llmModelIdentifier: context.config.llmModelIdentifier,
     })
   }
   if (draft.projectChoice.projectId && teamRunId) useProjectRunsStore().noteRunStarted(draft.projectChoice.projectId)
   await deps.navigate('/workspace')
-  chatDraftStore.finishSentDraft(draft)
+  deps.finishSent(draft)
   return { teamRunId }
 }

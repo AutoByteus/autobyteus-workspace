@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useRightSideTabs } from '../../useRightSideTabs'
 import { useBrowserShellStore } from '~/stores/browserShellStore'
+import { useAgentBuilderPageStore } from '~/stores/agentBuilderPageStore'
+import { defineComponent, nextTick } from 'vue'
+import { mount } from '@vue/test-utils'
 
 const state = vi.hoisted(() => ({ activeWorkspaceTarget: null as any, mobile: false }))
 vi.mock('~/utils/remoteAccess/mobileRuntime', () => ({
@@ -25,6 +28,47 @@ describe('useRightSideTabs', () => {
   it('shows Projects first, before Files, on desktop', () => {
     const { visibleTabs } = useRightSideTabs()
     expect(visibleTabs.value.slice(0, 2).map((tab) => [tab.name, tab.label])).toEqual([['projects', 'Projects'], ['files', 'Files']])
+  })
+
+  describe('on the Agent Builder page (autobyteus-927)', () => {
+    it('has the tab Builder first and pinned while the page is open with a builder, and no tab of a conversation', () => {
+      state.activeWorkspaceTarget = { kind: 'standalone_agent', collaborationMessages: { rootKind: 'agent', rootRunId: 'open-before' } }
+      const page = useAgentBuilderPageStore()
+      const { visibleTabs, contextualScopeKey } = useRightSideTabs()
+      expect(visibleTabs.value.some((tab) => tab.name === 'builder')).toBe(false)
+
+      page.state = 'ready'
+      expect(visibleTabs.value[0]).toMatchObject({ name: 'builder', label: 'Builder', pinned: true })
+      expect(visibleTabs.value.some((tab) => tab.name === 'teamMembers')).toBe(false)
+      expect(contextualScopeKey.value).toBe('agent-builder')
+
+      page.state = 'missing'
+      expect(visibleTabs.value.some((tab) => tab.name === 'builder')).toBe(false)
+      expect(contextualScopeKey.value).toBeNull()
+
+      page.state = 'closed'
+      expect(contextualScopeKey.value).toBe('standalone:open-before')
+    })
+
+    it('opens on it each time, and a tab chosen before still holds for the run that comes next', async () => {
+      const page = useAgentBuilderPageStore()
+      const tabs = useRightSideTabs()
+      const host = mount(defineComponent({ setup() { tabs.useContextualDefaultTab(); return () => null } }))
+      // Chosen while no run was shown.
+      tabs.selectTabExplicitly('files')
+
+      page.state = 'ready'
+      await nextTick()
+      expect(tabs.activeTab.value).toBe('builder')
+
+      // The page gives the tab back when he leaves it.
+      tabs.setActiveTab('files')
+      state.activeWorkspaceTarget = { kind: 'standalone_agent', context: { state: { runId: 'next-run' } } }
+      page.state = 'closed'
+      await nextTick()
+      expect(tabs.activeTab.value).toBe('files')
+      host.unmount()
+    })
   })
 
   it('has no Projects tab in the mobile runtime', () => {

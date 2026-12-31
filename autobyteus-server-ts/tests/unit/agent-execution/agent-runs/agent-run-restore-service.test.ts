@@ -99,8 +99,7 @@ describe("AgentRunService routes an eligible standalone run through its root (AR
     await expect(service.createAgentRun({} as never)).resolves.toEqual({ runId: "run-1" });
     await expect(service.restoreAgentRun("run-1")).resolves.toBe(activation);
     await expect(service.resolveAgentRun("run-1")).resolves.toBe(activation.run);
-    await expect(service.activatePreparedRun("run-1")).resolves.toBe(activation.run);
-    expect(standaloneRuns.resolveRootAndEnsureAgent).toHaveBeenCalledTimes(4);
+    expect(standaloneRuns.resolveRootAndEnsureAgent).toHaveBeenCalledTimes(3);
     expect(lifecycleService.activateRunAgent).not.toHaveBeenCalled();
   });
 

@@ -1,0 +1,53 @@
+Check: IMP-53
+Command: check:test-catalog, check_licensing.py, check_repository_artifact_hygiene.py, icons:check, guard:web-boundary, guard:localization-boundary, audit:localization-literals
+Commit: 0da040dee7 (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 14:05:46 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/gates-final-140538.log
+---
+== pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3818 test files in 83 groups, 773 folder lines; OK
+exit 0
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10339
+exit 0
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 136481
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+== pnpm -C autobyteus-web icons:check
+
+> autobyteus@1.5.22 icons:check /Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-web
+> node scripts/build-icon-bundle.mjs --check
+
+[icons] the bundle is current.
+exit 0
+== pnpm -C autobyteus-web guard:web-boundary
+
+> autobyteus@1.5.22 guard:web-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+exit 0
+== pnpm -C autobyteus-web guard:localization-boundary
+
+> autobyteus@1.5.22 guard:localization-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+exit 0
+== pnpm -C autobyteus-web audit:localization-literals
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:89538) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit 0

@@ -1,0 +1,19 @@
+Check: IMP-55
+Command: fingerprints of the test instance's definition files around the two answers, desktop app built from b0a69cf9ee, real models
+Commit: 0da040dee7 (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 14:22:17 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/keep.log
+---
+== definition files of the test instance: 801 before, 801 after (registry.json left out: the app's update check writes it)
+== Content Reviewer, after the answer No: its files against the state before the conversations
+unchanged, 4 files
+== Meeting Task Keeper, while the builder asked whether to keep it
+every definition file unchanged
+== after the answer Yes: files that differ from before
+< dbe076468d8b server-data/agents/meeting-task-keeper/agent.md
+> 836b1ea44667 server-data/agents/meeting-task-keeper/agent.md
+live agent.md equals the draft it showed when asking
+== changed lines of agent.md
+< 6. Reply with the lines you added or changed, the questions from step 3, and the path of the list. When you added and changed nothing, say so.
+> 6. Reply with the changes, the questions from step 3, and the path of the list. When you changed the list file, the whole reply is at most three lines of at most 20 words each: say how many tasks you added, changed and ticked, and name in a few words as many

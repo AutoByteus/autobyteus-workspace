@@ -1,0 +1,58 @@
+R4-02 cheap gates on the fresh clone at 4d3e9e19fb with this round's new test files (2026-12-31).
+== node scripts/check_module_cycles (--ticket, merge base 92f0f92b86)
+37:review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (5)
+39:    new edge inside the group: agent-builder -> logging  T/V/D 0/1/0  autobyteus-server-ts/src/agent-builder/stores/agent-builder-run-store.ts:3 -> autobyteus-server-ts/src/logging/server-app-logger.ts (V)
+40:    new edge inside the group: agent-builder -> persistence  T/V/D 0/1/0  autobyteus-server-ts/src/agent-builder/stores/agent-builder-run-store.ts:4 -> autobyteus-server-ts/src/persistence/file/store-utils.ts (V)
+41:    new edge inside the group: agent-builder -> run-history  T/V/D 2/0/0  autobyteus-server-ts/src/agent-builder/services/agent-builder-run-service.ts:1 -> autobyteus-server-ts/src/run-history/domain/agent-builder-runs.ts (T)
+42:    new edge inside the group: compositions -> agent-builder  T/V/D 0/2/0  autobyteus-server-ts/src/compositions/agent-builder-runs-composition.ts:1 -> autobyteus-server-ts/src/agent-builder/services/agent-builder-run-service.ts (V)
+44:    new edge inside the group: agent-builder/services -> agent-builder/stores  T/V/D 1/0/0  autobyteus-server-ts/src/agent-builder/services/agent-builder-run-service.ts:2 -> autobyteus-server-ts/src/agent-builder/stores/agent-builder-run-store.ts (T)
+45:    new edge inside the group: agent-builder/services -> run-history/domain  T/V/D 1/0/0  autobyteus-server-ts/src/agent-builder/services/agent-builder-run-service.ts:1 -> autobyteus-server-ts/src/run-history/domain/agent-builder-runs.ts (T)
+46:    new edge inside the group: agent-builder/stores -> logging  T/V/D 0/1/0  autobyteus-server-ts/src/agent-builder/stores/agent-builder-run-store.ts:3 -> autobyteus-server-ts/src/logging/server-app-logger.ts (V)
+47:    new edge inside the group: agent-builder/stores -> persistence/file  T/V/D 0/1/0  autobyteus-server-ts/src/agent-builder/stores/agent-builder-run-store.ts:4 -> autobyteus-server-ts/src/persistence/file/store-utils.ts (V)
+48:    new edge inside the group: agent-builder/stores -> run-history/domain  T/V/D 1/0/0  autobyteus-server-ts/src/agent-builder/stores/agent-builder-run-store.ts:5 -> autobyteus-server-ts/src/run-history/domain/agent-builder-runs.ts (T)
+49:    new edge inside the group: compositions -> agent-builder/services  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/agent-builder-runs-composition.ts:1 -> autobyteus-server-ts/src/agent-builder/services/agent-builder-run-service.ts (V)
+50:    new edge inside the group: compositions -> agent-builder/stores  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/agent-builder-runs-composition.ts:2 -> autobyteus-server-ts/src/agent-builder/stores/agent-builder-run-store.ts (V)
+51:    new edge inside the group: compositions -> run-history/domain  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/agent-builder-runs-composition.ts:3 -> autobyteus-server-ts/src/run-history/domain/agent-builder-runs.ts (V)
+53:    new edge inside the group: agent-builder/services -> agent-builder/stores  T/V/D 1/0/0  autobyteus-server-ts/src/agent-builder/services/agent-builder-run-service.ts:2 -> autobyteus-server-ts/src/agent-builder/stores/agent-builder-run-store.ts (T)
+54:    new edge inside the group: agent-builder/services -> run-history/domain  T/V/D 1/0/0  autobyteus-server-ts/src/agent-builder/services/agent-builder-run-service.ts:1 -> autobyteus-server-ts/src/run-history/domain/agent-builder-runs.ts (T)
+55:    new edge inside the group: agent-builder/stores -> logging  T/V/D 0/1/0  autobyteus-server-ts/src/agent-builder/stores/agent-builder-run-store.ts:3 -> autobyteus-server-ts/src/logging/server-app-logger.ts (V)
+56:    new edge inside the group: agent-builder/stores -> persistence/file  T/V/D 0/1/0  autobyteus-server-ts/src/agent-builder/stores/agent-builder-run-store.ts:4 -> autobyteus-server-ts/src/persistence/file/store-utils.ts (V)
+57:    new edge inside the group: agent-builder/stores -> run-history/domain  T/V/D 1/0/0  autobyteus-server-ts/src/agent-builder/stores/agent-builder-run-store.ts:5 -> autobyteus-server-ts/src/run-history/domain/agent-builder-runs.ts (T)
+58:    new edge inside the group: compositions -> agent-builder/services  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/agent-builder-runs-composition.ts:1 -> autobyteus-server-ts/src/agent-builder/services/agent-builder-run-service.ts (V)
+59:    new edge inside the group: compositions -> agent-builder/stores  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/agent-builder-runs-composition.ts:2 -> autobyteus-server-ts/src/agent-builder/stores/agent-builder-run-store.ts (V)
+60:    new edge inside the group: compositions -> run-history/domain  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/agent-builder-runs-composition.ts:3 -> autobyteus-server-ts/src/run-history/domain/agent-builder-runs.ts (V)
+62:    new edge inside the group: components/chat -> types/chat  T/V/D 3/0/0  autobyteus-web/components/chat/ChatModelMenu.vue:276 -> autobyteus-web/types/chat/RunDraft.ts (T)
+63:    new edge inside the group: components/settings -> types/chat  T/V/D 1/0/0  autobyteus-web/components/settings/model-routing/modelRouterLaunchControls.ts:3 -> autobyteus-web/types/chat/RunDraft.ts (T)
+64:    new edge inside the group: composables/chat -> services/runSubmission  T/V/D 0/1/0  autobyteus-web/composables/chat/chatDraftComposerTarget.ts:4 -> autobyteus-web/services/runSubmission/draftMessage.ts (V)
+65:    new edge inside the group: composables/layout -> stores  T/V/D 0/1/0  autobyteus-web/composables/layout/useStartSurfaceTools.ts:4 -> autobyteus-web/stores/agentBuilderPageStore.ts (V)
+66:    new edge inside the group: composables/runSettings -> types/chat  T/V/D 1/0/0  autobyteus-web/composables/runSettings/useRunStart.ts:4 -> autobyteus-web/types/chat/RunDraft.ts (T)
+67:    new edge inside the group: services/chat -> types/chat  T/V/D 1/0/0  autobyteus-web/services/chat/chatLaunchService.ts:11 -> autobyteus-web/types/chat/RunDraft.ts (T)
+68:    new edge inside the group: stores -> types/chat  T/V/D 4/0/0  autobyteus-web/stores/agentBuilderStore.ts:7 -> autobyteus-web/types/chat/RunDraft.ts (T)
+69:    new edge inside the group: types/chat -> types/agent  T/V/D 3/0/0  autobyteus-web/types/chat/RunDraft.ts:1 -> autobyteus-web/types/agent/AgentContext.ts (T)
+70:    new edge inside the group: types/chat -> types/runSettings  T/V/D 2/0/0  autobyteus-web/types/chat/RunDraft.ts:4 -> autobyteus-web/types/runSettings/RunWorkspaceChoice.ts (T)
+71:    new edge inside the group: types/chat -> utils/runSettings  T/V/D 1/0/0  autobyteus-web/types/chat/RunDraft.ts:6 -> autobyteus-web/utils/runSettings/memberLaunchDefaults.ts (T)
+73:    new edge inside the group: components/chat -> types/chat  T/V/D 3/0/0  autobyteus-web/components/chat/ChatModelMenu.vue:276 -> autobyteus-web/types/chat/RunDraft.ts (T)
+74:    new edge inside the group: components/settings/model-routing -> types/chat  T/V/D 1/0/0  autobyteus-web/components/settings/model-routing/modelRouterLaunchControls.ts:3 -> autobyteus-web/types/chat/RunDraft.ts (T)
+75:    new edge inside the group: composables/chat -> services/runSubmission  T/V/D 0/1/0  autobyteus-web/composables/chat/chatDraftComposerTarget.ts:4 -> autobyteus-web/services/runSubmission/draftMessage.ts (V)
+76:    new edge inside the group: composables/layout -> stores  T/V/D 0/1/0  autobyteus-web/composables/layout/useStartSurfaceTools.ts:4 -> autobyteus-web/stores/agentBuilderPageStore.ts (V)
+77:    new edge inside the group: composables/runSettings -> types/chat  T/V/D 1/0/0  autobyteus-web/composables/runSettings/useRunStart.ts:4 -> autobyteus-web/types/chat/RunDraft.ts (T)
+78:    new edge inside the group: services/chat -> types/chat  T/V/D 1/0/0  autobyteus-web/services/chat/chatLaunchService.ts:11 -> autobyteus-web/types/chat/RunDraft.ts (T)
+79:    new edge inside the group: stores -> types/chat  T/V/D 4/0/0  autobyteus-web/stores/agentBuilderStore.ts:7 -> autobyteus-web/types/chat/RunDraft.ts (T)
+80:    new edge inside the group: types/chat -> types/agent  T/V/D 3/0/0  autobyteus-web/types/chat/RunDraft.ts:1 -> autobyteus-web/types/agent/AgentContext.ts (T)
+81:    new edge inside the group: types/chat -> types/runSettings  T/V/D 2/0/0  autobyteus-web/types/chat/RunDraft.ts:4 -> autobyteus-web/types/runSettings/RunWorkspaceChoice.ts (T)
+82:    new edge inside the group: types/chat -> utils/runSettings  T/V/D 1/0/0  autobyteus-web/types/chat/RunDraft.ts:6 -> autobyteus-web/utils/runSettings/memberLaunchDefaults.ts (T)
+84:result: no new reciprocal folder pair (exit 0)
+85:review: 5 finding(s) above need a recorded disposition; they do not change the exit status
+== pnpm check:test-catalog
+
+check:test-catalog: 3820 test files in 83 groups, 775 folder lines; OK
+== web codegen:check
+autobyteus-web/generated/graphql.ts is current.
+== server typecheck
+[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 33.2s
+[typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+[typecheck] PASS
+== web typecheck
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 27.5s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS

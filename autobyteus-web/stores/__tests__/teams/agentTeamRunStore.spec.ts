@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { computed, nextTick } from 'vue'
 import { useAgentTeamRunStore } from '../../agentTeamRunStore'
 import { useTeamRunConfigStore } from '~/stores/teamRunConfigStore'
+import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore'
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore'
 import { useWorkspaceStore } from '~/stores/workspace'
 import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore'
@@ -60,7 +61,6 @@ const {
     replaceTeamContext: vi.fn(),
   },
   runHistoryStoreMock: {
-    markTeamAsActive: vi.fn(),
     markTeamAsInactive: vi.fn(),
     refreshTeamResumeConfig: vi.fn().mockResolvedValue(undefined),
     refreshTreeQuietly: vi.fn().mockResolvedValue(undefined),
@@ -571,8 +571,6 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     expect(coordinator.requirement).toBe('')
     expect(coordinator.contextFilePaths).toEqual([])
     expect(coordinator.submissionPending).toBe(false)
-    // The Team's activity comes from its stream, never from a send (a child's message leaves it stopped, SR-045).
-    expect(runHistoryStoreMock.markTeamAsActive).not.toHaveBeenCalled()
   })
 
   it('finalizes attachments from an explicit source owner (a Team started from a New chat)', async () => {
@@ -651,7 +649,6 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     )
     // The server starts the Team on its member's first input; its in-band snapshot and lifecycle mark it active.
     expect(stopped.view.isRootTeamActive()).toBe(false)
-    expect(runHistoryStoreMock.markTeamAsActive).not.toHaveBeenCalled()
   })
 
   it('keeps a stopped Team\'s submission pending until exact Team admission is confirmed', async () => {
@@ -844,6 +841,24 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     expect(configStore.hasInFlightLaunch).toBe(false)
     expect(useAgentSelectionStore().subject).toEqual({ kind: 'team_run', rootTeamRunId: 'team-flat-live' })
     expect(teamContextsStoreMock.addTeamContext).toHaveBeenCalledTimes(1)
+  })
+
+  it('records a Team run of the Agent Builder with its creation, titled by who it is about (autobyteus-927)', async () => {
+    const { configStore } = configureSelectedFlatLaunchDraft()
+    const seeded = configStore.selectedDraft!
+    configStore.createDraft({ ...seeded.config, agentBuilder: { title: 'Documentation Writer' } }, seeded.focusedMemberAddress)
+    configStore.setPendingInput('/review_lead', { text: 'Compose the order.', attachments: [] })
+    let notedBeforeItIsListed = false
+    mockMutate.mockResolvedValue({ data: { createAgentTeamRun: { success: true, teamRunId: 'team-flat-live' } }, errors: [] })
+    mockHydrateLiveTeamRunContext.mockImplementation(async () => {
+      notedBeforeItIsListed = useAgentBuilderRunsStore().has('team-flat-live')
+      return teamHydrationCandidate(flatHydratedTeam())
+    })
+
+    await useAgentTeamRunStore().launchDraft(configStore.selectedDraft!)
+
+    expect(mockMutate.mock.calls[0]![0].variables.input).toMatchObject({ startedInAgentBuilder: true, initialSummary: 'Documentation Writer' })
+    expect(notedBeforeItIsListed).toBe(true)
   })
 
   it('registers the one flat Team root workspace and creates exactly one TeamRun', async () => {

@@ -30,6 +30,8 @@ export interface RunHistoryItem {
   statusSource?: string;
   /** The run has a collaboration package (task children brought in with `@`). */
   hasCollaboration?: boolean;
+  /** Started in the Agent Builder: listed below its menu item, not in Workspaces or Runs (autobyteus-927). */
+  startedInAgentBuilder?: boolean;
   /** The installed application that started it: read-only, no delete (autobyteus-732, G). */
   application?: RunOwnerApplication | null;
 }
@@ -147,6 +149,8 @@ export interface TeamRunHistoryItem {
   isActive: boolean;
   rootTeam: TeamRunExecutionTreeDto['root_team'];
   members: TeamRunMemberHistoryItem[];
+  /** Started in the Agent Builder: listed below its menu item, not in Workspaces or Runs (autobyteus-927). */
+  startedInAgentBuilder?: boolean;
   /** The installed application that started it (autobyteus-732, G). */
   application?: RunOwnerApplication | null;
 }
@@ -263,6 +267,8 @@ export interface TeamTreeNode {
   teamDefinitionName: string;
   workspaceRootPath: string;
   summary: string;
+  /** `summary` is the history row's stored title, so a member's live message does not replace it. */
+  titleStored?: boolean;
   lastActivityAt: string;
   isActive: boolean;
   deleteLifecycle: TeamRunDeleteLifecycle;
@@ -278,16 +284,6 @@ export interface ListWorkspaceRunHistoryQueryData {
 
 export interface GetWorkspaceRunHistoryQueryData {
   workspaceRunHistory: RunHistoryWorkspaceGroup;
-}
-
-export interface GetTeamRunResumeConfigQueryData {
-  getTeamRunResumeConfig: {
-    teamRunId: string;
-    isActive: boolean;
-    executionTree: unknown;
-    modelConfigEditability: RunModelConfigEditability;
-    application?: RunOwnerApplication | null;
-  };
 }
 
 export interface GetTeamRunExecutionCheckpointQueryData {

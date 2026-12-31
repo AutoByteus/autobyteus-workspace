@@ -1,0 +1,22 @@
+# R5-04 round 5 (merged bd54d4d0b7): the phone cases that came with personal and show run-list rows (this ticket touched mobileRunListRows.ts and the phone gates).
+# pnpm -C autobyteus-web build:mobile-web; pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1047-1..6,MSP-1016-1..14 (env -i, temporary HOME). Look for: 20 Pass.
+[mobile-shell] MSP-1047-1 Pass
+[mobile-shell] MSP-1047-2 Pass
+[mobile-shell] MSP-1047-3 Pass
+[mobile-shell] MSP-1047-4 Pass
+[mobile-shell] MSP-1047-5 Pass
+[mobile-shell] MSP-1047-6 Pass
+[mobile-shell] MSP-1016-2 Pass
+[mobile-shell] MSP-1016-3 Pass
+[mobile-shell] MSP-1016-4 Pass
+[mobile-shell] MSP-1016-6 Pass
+[mobile-shell] MSP-1016-7 Pass
+[mobile-shell] MSP-1016-8 Pass
+[mobile-shell] MSP-1016-9 Pass
+[mobile-shell] MSP-1016-10 Pass
+[mobile-shell] MSP-1016-11 Pass
+[mobile-shell] MSP-1016-1 Pass
+[mobile-shell] MSP-1016-12 Pass
+[mobile-shell] MSP-1016-13 Pass
+[mobile-shell] MSP-1016-14 Pass
+[mobile-shell] MSP-1016-5 Pass

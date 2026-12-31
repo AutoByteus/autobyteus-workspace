@@ -1,0 +1,53 @@
+Check: IMP-56
+Command: page-restart.mjs before, pnpm isolated-app restart, page-restart.mjs after, on the desktop app built from b0a69cf9ee, real model
+Commit: 0da040dee7 (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 14:22:53 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/restart.log
+---
+== page-restart.mjs before
+    0.3s rows: [
+  'Meeting Task Keeper',
+  'Content Reviewer',
+  'I want an agent that turns my meeting notes into tasks'
+]
+    0.3s Workspaces section: Workspaces No runs in any folder yet A folder is listed here once it has a run. Start one with Chat and choose its folder.
+    0.3s PASS no conversation of the Agent Builder is under Workspaces "Workspaces No runs in any folder yet A folder is listed here once it has a run. Start one with Chat and choose its folder."
+    0.8s shot ac-008-before-restart
+    0.8s console errors seen: 0 []
+    0.8s checks: 1 passed, 0 failed
+
+== pnpm isolated-app restart iso-53747-e75b
+exit 0, same ports and data folder
+
+== page-restart.mjs after (continues 'Meeting Task Keeper')
+    0.2s rows: [
+  'Meeting Task Keeper',
+  'Content Reviewer',
+  'I want an agent that turns my meeting notes into tasks'
+]
+    0.2s Workspaces section: Workspaces No runs in any folder yet A folder is listed here once it has a run. Start one with Chat and choose its folder.
+    0.2s PASS no conversation of the Agent Builder is under Workspaces "Workspaces No runs in any folder yet A folder is listed here once it has a run. Start one with Chat and choose its folder."
+    0.2s PASS AC-008: every conversation is there after the restart {"before":[{"runId":"agent_package_creator_team_5691010121bc41d2906e1e0edabbf727","title":"Meeting Task Keeper"},{"runId":"agent_package_creator_team_82cd4fc9331f4dc09f07b7034c2c6ad5","title":"Content Reviewer"},{"runId":"agent_pack
+    0.7s shot 115-after-restart
+    2.9s PASS its earlier messages are shown {"characters":47422}
+    3.4s PASS AC-008: it goes on working when he writes "running"
+    5.4s PASS AC-008: and answers {"status":"idle"}
+    5.5s ive file matches the version I tested.
+
+The date handling stays as it is, so it can keep picking a day for "next week".
+
+The previous text is saved in tickets/meeting-task-agent/reply-test/original/ in my workspace, if you ever want it back.
+
+You
+Without doing anything else, answer with the word AFTER-RESTART and one sentence naming what you made here.
+A
+agent_package_creator
+
+AFTER-RESTART: I made a new version of your Meeting Task Keeper whose reply after updating the list is at most three short lines, tested it, and put it live after you said yes.
+
+Context Files (0)
+(drag, paste, or upload)
+    5.9s shot ac-008-continued
+    5.9s console errors seen: 0 []
+    5.9s checks: 5 passed, 0 failed

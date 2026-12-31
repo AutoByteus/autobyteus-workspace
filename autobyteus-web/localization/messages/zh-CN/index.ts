@@ -2,6 +2,7 @@ import windowsSetupMessages from './windowsSetup';
 import manualServerMessages from './server';
 import agentInputMessages from './agentInput.generated';
 import chatMessages from './chat';
+import agentBuilderMessages from './agentBuilder';
 import agentOrgMessages from './agentOrgs';
 import agentTeamGeneratedMessages from './agentTeams.generated';
 import agentTeamMessages from './agentTeams';
@@ -65,6 +66,7 @@ import type { TranslationCatalog } from '../../runtime/types';
 const zhCnMessages: TranslationCatalog = {
   ...agentInputMessages,
   ...chatMessages,
+  ...agentBuilderMessages,
   ...agentOrgMessages,
   ...agentTeamGeneratedMessages,
   ...agentTeamMessages,

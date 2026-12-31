@@ -20,6 +20,7 @@ import {
   workspaceDisplayNameFromRootPath,
 } from "../utils/workspace-path-normalizer.js";
 import { AgentRunMetadataStore } from "../store/agent-run-metadata-store.js";
+import { isAgentBuilderRun } from "../domain/agent-builder-runs.js";
 import {
   AgentRunHistoryCatalogService,
 } from "./agent-run-history-catalog-service.js";
@@ -206,10 +207,19 @@ export class AgentRunHistoryService {
     return agents.sort((a, b) => a.agentName.localeCompare(b.agentName));
   }
 
-  /** One agent's listed rows, newest first: its `limit` newest, and every older one that waits for the user. */
+  /**
+   * One agent's listed rows, newest first: its `limit` newest, and every older one that waits for the user. A run of the
+   * Agent Builder is listed on its own page: it is always kept and takes none of the `limit` places (autobyteus-927).
+   */
   private newestAndWaiting(rows: RunHistoryIndexRow[], limit: number | null): RunHistoryIndexRow[] {
     const newestFirst = rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    return limit === null ? newestFirst : newestFirst.filter((row, index) => index < limit || this.waitingRuns.has(row.runId));
+    if (limit === null) return newestFirst;
+    let ordinary = 0;
+    return newestFirst.filter((row) => {
+      if (isAgentBuilderRun(row.runId)) return true;
+      ordinary += 1;
+      return ordinary <= limit || this.waitingRuns.has(row.runId);
+    });
   }
 
   /** The installed application that started this run (record G, the run view), or null. */
@@ -240,6 +250,7 @@ export class AgentRunHistoryService {
       archivedAt: row.archivedAt ?? null,
       terminatedAt: row.terminatedAt ?? null,
       hasCollaboration: row.hasCollaboration === true,
+      startedInAgentBuilder: isAgentBuilderRun(row.runId),
       application,
     };
   }
@@ -250,8 +261,9 @@ export class AgentRunHistoryService {
 
   /**
    * Archives every unarchived stored run of one agent in one workspace, including runs
-   * beyond the history listing cap. An active run blocks the group. Otherwise each
-   * archive passes its own delegated-work guard; a refusal leaves the others alone.
+   * beyond the history listing cap; runs of the Agent Builder don't stand in that group and are left.
+   * An active run blocks the group. Otherwise each archive passes its own delegated-work guard;
+   * a refusal leaves the others alone.
    */
   async archiveStoredAgentRunGroup(input: {
     workspaceRootPath: string;
@@ -263,7 +275,7 @@ export class AgentRunHistoryService {
     }
     const workspaceRootPath = canonicalizeWorkspaceRootPath(input.workspaceRootPath);
     const groupRunIds = (await this.catalogService.listCatalogRows())
-      .filter((row) => !row.archivedAt
+      .filter((row) => !row.archivedAt && !isAgentBuilderRun(row.runId)
         && row.agentDefinitionId === agentDefinitionId
         && canonicalizeWorkspaceRootPath(row.workspaceRootPath) === workspaceRootPath)
       .map((row) => row.runId);

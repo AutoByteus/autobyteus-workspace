@@ -1,0 +1,91 @@
+# Agent Builder
+
+The Agent Builder is one page, `/agent-builder`, on which the user creates a new agent or team, or has one he has
+evaluated and improved, by talking to a **builder**: an agent or team of the node with the category `agent-builder`.
+Its field is New chat's. A conversation started there is an ordinary Agent run or Team run that the server
+[records as started on this page](../../autobyteus-server-ts/docs/modules/agent_builder.md).
+
+The menu item is desktop only (feature `agentBuilder` in `utils/mobileFeatureGates.ts`). The phone has no such page and
+lists these conversations with the other runs.
+
+## Page
+
+`pages/agent-builder.vue` mounts `WorkspaceToolShell start-surface` with `components/builder/BuilderMain.vue`, which
+holds **Create** and **Improve** in two sentences, the title, the field (`RunDraftComposer`) and sample sentences. The
+page is the only writer of `agentBuilderPageStore` (`closed`, `missing`, `ready`), which the right side reads.
+
+- **Builders.** Own and package definitions of the top level with that category. Under the title stands "by <name>".
+  With several, the title has a menu; AutoByteus's own (`agent-package-creator-team`) stands first. The choice is
+  remembered in `autobyteus.agentBuilder.builder`.
+- **No builder.** In the field's place: "Agent Builder needs the AutoByteus agent package." with a link to the package
+  and **Add it in Settings**, which opens Settings → Agent Packages with the address filled in
+  (`?section=agent-packages&source=`). The page installs nothing. The tools beside it are then New chat's.
+
+## The field
+
+`stores/agentBuilderStore.ts` owns the page's one draft, a `RunDraft` edited by the rules of
+`stores/runDraftEditing.ts` (see [Chat — New Chat Draft](./chat.md#new-chat-draft)). It lives as long as the app: what
+was typed is there on coming back, and a reload starts empty. The draft is addressed to the builder and there is no `@`
+menu.
+
+- **Model.** The last one used here (`autobyteus.agentBuilder.lastModel`), else the builder's own default, else New
+  chat's last one, else the default runtime's first.
+- **Workspace and approval.** The temp workspace and Auto-approve at first. After a send, the next draft keeps the
+  folder, Project and approval, and a Team's member settings.
+- **Subject.** An agent or team to improve stands in the field as a chip. It is put there by a click on its row in the
+  Builder tab or by dragging the row anywhere onto the page; × takes it out. With a subject the field can be sent empty.
+- **Sample sentences** (`utils/builder/builderIdeas.ts`). Without a subject they say what to create, with one what to
+  improve about it. Four show; **More** shows the others. A click writes the sentence into the field below the user's
+  own words and never sends. While it is unchanged, another click replaces it and a change of subject takes it out.
+
+## Sending
+
+`composables/builder/agentBuilderComposerTarget.ts` launches through `services/chat/chatLaunchService.ts`, as New chat
+does, and names no collaborator.
+
+- **First message** (`utils/builder/builderOrder.ts`). Without a subject, the user's words. With one, a fixed order in
+  the user's language ("<name>: evaluate this agent, and improve it where you find a reason. Keep a new version only if
+  I say yes.") and, when he wrote something, " This comes first:" with his words below.
+- **Record and title.** `DraftLaunchDeps.agentBuilder` reaches the run stores in the run config, which send
+  `startedInAgentBuilder` and tell `agentBuilderRunsStore` before the run is listed. With a subject the run's title is
+  its name; without one the title is chosen as for every run.
+
+## The right side
+
+While the page is open and has a builder, the right tools have one more tab, **Builder**, first and staying in sight
+while the others scroll. It lists all agents and teams of the top level but the Daily Assistant (`BuilderList.vue`):
+**Agents** and **Agent Teams** (the last one used is remembered), with a search over names and descriptions that offers
+the other list when only it has a match.
+
+The page's tools are open at first and keep their own choice (`autobyteus.agentBuilder.toolsOpen`,
+`useStartSurfaceTools('builder')`). Each visit opens on the Builder tab, and leaving gives the rest of the app its panel
+and tab back (`composables/builder/useBuilderSide.ts`); opening or closing the panel by hand counts in both places.
+Files and Terminal use the field's workspace. In a narrow window the list is in the drawer: a click closes it, and a
+drag moves it out of the way.
+
+## Conversations
+
+A conversation of the Agent Builder is listed below the **Agent Builder** menu item (`BuilderWorkRows.vue`) and not in
+Workspaces or Runs. A Project it was started under still lists it. A normal chat with a builder is an ordinary run.
+
+- `agentBuilderRunsStore` says which runs these are (from every history read, and from the run stores at a start),
+  `topLevelRunSources` splits the runs into the ordinary ones and these, and `agentBuilderRunListStore` builds the rows
+  from the history `runHistoryStore` holds.
+- **Which rows show.** Always those that work or wait for the user. On the page or in one of the conversations, also
+  the newest five and the open one, and all after **Earlier**. Elsewhere, also those of the last day.
+- **A row** has a state dot, the title, the raised hand where it waits, its age and a bin. A Team's row has an arrow
+  that shows its members. **Delete** asks first; a live run is stopped before it is deleted (the button reads "Stop and
+  delete" while it works), and the open one is left for the page. There is no archive here.
+- **Menu.** The menu item is lit on the page. In an open conversation its row is marked, the collapsed strip lights the
+  Agent Builder icon, and Workspaces is not lit.
+- **Run view.** **+** goes to the page. Where the node has no builder any more, the package notice stands in place of
+  the composer (`AgentEventMonitor.vue`).
+
+## Tests
+
+- `stores/__tests__/agent-builder/`: the page's draft, which runs belong to the page, the rows
+- `composables/__tests__/agent-builder/agentBuilderComposerTarget.spec.ts`
+- `components/builder/__tests__/`
+- `components/layout/__tests__/WorkspaceToolShell.agentBuilder.spec.ts`
+- `tests/e2e/agent-builder/agent-builder-page-probe.mjs` (`pnpm test:e2e:agent-builder`): the page in a browser against
+  a built server, with scripted models

@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { setActivePinia, createPinia } from 'pinia';
 import { useAgentRunStore } from '../../agentRunStore';
 import { useAgentContextsStore } from '../../agentContextsStore';
+import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
 import { AgentStreamingService } from '~/services/agentStreaming/AgentStreamingService';
 import { PrepareAgentRun } from '~/graphql/mutations/agentMutations';
 import { AgentStatus } from '~/types/agent/AgentStatus';
@@ -41,7 +42,6 @@ const {
   },
   runHistoryStoreMock: {
     getResumeConfig: vi.fn().mockReturnValue(null),
-    markRunAsActive: vi.fn(),
     markRunAsInactive: vi.fn(),
     refreshAgentResumeConfig: vi.fn().mockResolvedValue(undefined),
     refreshTreeQuietly: vi.fn(),
@@ -242,6 +242,9 @@ describe('agentRunStore', () => {
         // 3. Should promote temp ID
         expect(mockContextsStore.promoteTemporaryId).toHaveBeenCalledWith('temp-1', 'perm-agent-id');
 
+        // A run that was not started in the Agent Builder is not one of its conversations.
+        expect(useAgentBuilderRunsStore().runIds).toEqual({});
+
         // 4. Should lock config after first message
         expect(mockContextsStore.lockConfig).toHaveBeenCalledWith('perm-agent-id');
         
@@ -259,6 +262,35 @@ describe('agentRunStore', () => {
             dedupeKey: expect.stringMatching(/^agent_run_input:perm-agent-id:client_/),
           }),
         );
+    });
+
+    it('records a run of the Agent Builder with its creation, titled by who it is about (autobyteus-927)', async () => {
+        mockAgentContext.config.agentBuilder = { title: 'Documentation Writer' };
+        const runs = useAgentBuilderRunsStore();
+        let notedBeforeCreation = false;
+        mutateMock.mockImplementationOnce(async () => {
+          notedBeforeCreation = runs.has('temp-1');
+          return { data: { prepareAgentRun: { success: true, runId: 'perm-agent-id', message: 'Success' } }, errors: [] };
+        });
+        let notedBeforePromotion = false;
+        mockContextsStore.promoteTemporaryId.mockImplementation(() => { notedBeforePromotion = runs.has('perm-agent-id'); });
+
+        await useAgentRunStore().sendUserInputAndSubscribe(draftMessage(mockAgentContext));
+
+        expect(mutateMock).toHaveBeenCalledWith(expect.objectContaining({
+          variables: { input: expect.objectContaining({ startedInAgentBuilder: true, initialSummary: 'Documentation Writer' }) },
+        }));
+        expect({ notedBeforeCreation, notedBeforePromotion }).toEqual({ notedBeforeCreation: true, notedBeforePromotion: true });
+    });
+
+    it('titles a run of the Agent Builder by the message when it is about nobody', async () => {
+        mockAgentContext.config.agentBuilder = { title: null };
+
+        await useAgentRunStore().sendUserInputAndSubscribe(draftMessage(mockAgentContext));
+
+        expect(mutateMock).toHaveBeenCalledWith(expect.objectContaining({
+          variables: { input: expect.objectContaining({ startedInAgentBuilder: true, initialSummary: 'do something' }) },
+        }));
     });
 
     it('composes skill tags into the sent content, keeps the summary on the user text and clears the tags', async () => {
@@ -437,7 +469,6 @@ describe('agentRunStore', () => {
         expect(mutateMock).not.toHaveBeenCalled();
         expect(mockContextsStore.promoteTemporaryId).not.toHaveBeenCalled();
         expect(mockContextsStore.lockConfig).toHaveBeenCalledWith('run-1');
-        expect(runHistoryStoreMock.markRunAsActive).not.toHaveBeenCalled();
         expect(mockSendMessage).toHaveBeenCalledWith(
           'do something',
           [],

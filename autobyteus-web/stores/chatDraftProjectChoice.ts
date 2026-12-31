@@ -1,17 +1,10 @@
-import type { ChatDraft, ChatTarget } from '~/stores/chatDraftStore'
+import type { ChatDraftProjectChoice, ChatTarget, RunDraft } from '~/types/chat/RunDraft'
 import type { Project } from '~/types/project'
 import type { RunWorkspaceChoice } from '~/types/runSettings/RunWorkspaceChoice'
 import type { RunStartSettings } from '~/types/runSettings/RunSettings'
 import { runWorkspaceChoiceFromRootPath } from '~/services/workspace/runWorkspaceChoice'
 import { useWorkspaceStore } from '~/stores/workspace'
 import { TEMP_WORKSPACE_ID } from '~/utils/chat/chatDefaults'
-
-/**
- * projects-left-navigation (REQ-004, REQ-005, DEC-014): a New chat draft's Project choice. `projectId` is the Project
- * the run will be started under (null: a plain start); `folderPicked` records that the user picked the folder on this
- * start, so choosing a Project later keeps it. Fixed once the run exists (the draft is gone then).
- */
-export type ChatDraftProjectChoice = { projectId: string | null; folderPicked: boolean }
 
 export const noProjectChoice = (): ChatDraftProjectChoice => ({ projectId: null, folderPicked: false })
 
@@ -23,7 +16,7 @@ const tempWorkspaceChoice = (): RunWorkspaceChoice =>
   ({ kind: 'existing', workspaceId: useWorkspaceStore().tempWorkspaceId ?? TEMP_WORKSPACE_ID })
 
 /** The user picks a folder on this start (the chip's Workspaces tab): it is used, and kept if a Project is chosen later. */
-export const chooseDraftFolder = (draft: ChatDraft, workspace: RunWorkspaceChoice): void => {
+export const chooseDraftFolder = (draft: RunDraft, workspace: RunWorkspaceChoice): void => {
   draft.workspace = workspace
   draft.projectChoice.folderPicked = true
 }
@@ -33,7 +26,7 @@ export const chooseDraftFolder = (draft: ChatDraft, workspace: RunWorkspaceChoic
  * else the temp workspace, unless the user already picked a folder on this start. "No project" (null) makes it a plain
  * start and keeps the folder. Nothing changes while the first send is in flight.
  */
-export const chooseDraftProject = (draft: ChatDraft, projectId: string | null, folderRootPath: string | null): void => {
+export const chooseDraftProject = (draft: RunDraft, projectId: string | null, folderRootPath: string | null): void => {
   if (draft.starting) return
   draft.projectChoice.projectId = projectId
   if (projectId && !draft.projectChoice.folderPicked) {
@@ -42,8 +35,8 @@ export const chooseDraftProject = (draft: ChatDraft, projectId: string | null, f
 }
 
 type DraftStarts = Readonly<{
-  startNewChat(preset?: { agentDefinitionId?: string; workspaceRootPath?: string }): ChatDraft
-  startForDefinition(target: ChatTarget): ChatDraft
+  startNewChat(preset?: { agentDefinitionId?: string; workspaceRootPath?: string }): RunDraft
+  startForDefinition(target: ChatTarget): RunDraft
   setProject(projectId: string | null, folderRootPath: string | null): void
 }>
 
@@ -54,7 +47,7 @@ type DraftStarts = Readonly<{
 export const startDraftUnderProject = (
   drafts: DraftStarts,
   input: Readonly<{ projectId: string; folderRootPath: string | null; target: ChatTarget | null }>,
-): ChatDraft => {
+): RunDraft => {
   const target = input.target
   const draft = target?.kind === 'team'
     ? drafts.startForDefinition(target)
@@ -64,7 +57,7 @@ export const startDraftUnderProject = (
 }
 
 /** The draft's settings as a start carries them (the heading switcher, "+"); a carried start is not under a Project. */
-export const chatStartSettingsOf = (draft: ChatDraft): RunStartSettings => ({
+export const chatStartSettingsOf = (draft: RunDraft): RunStartSettings => ({
   workspace: draft.workspace,
   runtimeKind: draft.context.config.runtimeKind,
   llmModelIdentifier: draft.context.config.llmModelIdentifier,

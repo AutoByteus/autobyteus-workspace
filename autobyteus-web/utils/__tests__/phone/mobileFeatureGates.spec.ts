@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  assertMobileFeatureSupported,
   canUseLocalFolderPicker,
   isFeatureAvailableInRuntime,
   isMobileFeatureSupported,
@@ -14,7 +13,7 @@ describe('mobile feature gates', () => {
     expect(isMobileFeatureSupported('terminal')).toBe(false);
     expect(isMobileFeatureSupported('browser')).toBe(false);
     expect(isMobileFeatureSupported('desktopUpdates')).toBe(false);
-    expect(() => assertMobileFeatureSupported('localFolderPicker')).toThrow(/not available/);
+    expect(isMobileFeatureSupported('localFolderPicker')).toBe(false);
   });
 
   it('maps mobile desktop routes to unsupported feature ids', () => {

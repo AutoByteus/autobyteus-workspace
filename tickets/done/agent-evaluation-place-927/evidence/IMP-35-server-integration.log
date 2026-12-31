@@ -1,0 +1,10 @@
+Check: IMP-35
+Command: env -i PATH HOME TMPDIR pnpm -C autobyteus-server-ts test:integration (on e62dce6e05; server source unchanged since)
+Commit: f3652e391c (dirty: 20 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 11:30:29 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T//927-tools/srv-int-plain.log
+---
+ Test Files  107 passed | 21 skipped (128)
+      Tests  626 passed | 72 skipped (698)
+   Duration  206.16s (transform 9.35s, setup 5.46s, import 81.70s, tests 107.58s, environment 6ms)
