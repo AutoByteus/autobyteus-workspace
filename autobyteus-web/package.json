@@ -54,6 +54,7 @@
     "test:e2e:mobile-demo": "node tests/e2e/phone/mobile-demo-crawl-probe.mjs && node tests/e2e/phone/mobile-demo-sheets-probe.mjs && node tests/e2e/phone/mobile-demo-upload-probe.mjs && node tests/e2e/phone/mobile-demo-final-probe.mjs",
     "test:e2e:workspace-responsive": "node tests/e2e/workspaces/workspace-responsive-probe.mjs",
     "test:e2e:diagram-zoom-viewer": "node tests/e2e/user-files/diagram-zoom-viewer-probe.mjs",
+    "test:e2e:agent-builder": "node tests/e2e/agent-builder/agent-builder-page-probe.mjs",
     "test:e2e:agent-team-detail": "node tests/e2e/team-org-definitions/agent-team-detail-probe.mjs",
     "test:e2e:team-group-icon": "node tests/e2e/teams/team-group-icon-probe.mjs",
     "test:e2e:memory-search": "node tests/e2e/memory/memory-search-probe.mjs",

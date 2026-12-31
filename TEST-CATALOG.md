@@ -520,10 +520,12 @@ groups listed, because tests there build, assert or read the changed thing:
 - Needed when: Changes to the Agent Builder page, its record, its conversations or its rows.
 - Code: `autobyteus-server-ts/src/agent-builder`; autobyteus-web/{components,services,composables,utils,stores}/ named agentBuilder, builder
 - Folders:
+  - `autobyteus-server-ts/tests/e2e/agent-builder/`
   - `autobyteus-server-ts/tests/unit/agent-builder/`
   - `autobyteus-web/components/builder/__tests__/`
   - `autobyteus-web/composables/__tests__/agent-builder/`
   - `autobyteus-web/stores/__tests__/agent-builder/`
+  - `autobyteus-web/tests/e2e/agent-builder/`
 
 ### `agent-packages`: Agent packages
 - Proves: Agent packages and package definitions: import, reload, listing.
