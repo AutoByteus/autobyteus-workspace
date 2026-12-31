@@ -129,6 +129,51 @@ describe("preparing the sandbox of an evaluation instance", () => {
   });
 });
 
+/**
+ * The Mac's `mktemp` stand-in, in front of a program that reads its options as the `mktemp` of macOS 12 and 13 does,
+ * `getopt "dqt:u"`: `-p` and every long option came with macOS 14. It answers with the words it was asked.
+ */
+describe.skipIf(process.platform === "win32")("the mktemp of an evaluation instance on the Mac", () => {
+  const SHIPPED = new URL("../../../src/evaluation-instances/macos-commands/mktemp", import.meta.url);
+  const OWN = "/own folder";
+  let folder: string;
+  let standIn: string;
+
+  beforeAll(() => {
+    folder = fs.mkdtempSync(path.join(os.tmpdir(), "evaluation-mktemp-"));
+    const system = file(path.join(folder, "system-mktemp"), [
+      "#!/bin/sh",
+      "asked=$(printf '[%s]' \"$@\")",
+      "while getopts dqt:u each; do [ \"$each\" != '?' ] || { echo \"refused $asked\"; exit 1; }; done",
+      "echo \"$asked\"",
+    ].join("\n"), 0o700);
+    standIn = file(path.join(folder, "mktemp"), fs.readFileSync(SHIPPED, "utf8").replaceAll("/usr/bin/mktemp", system), 0o700);
+  });
+  afterAll(() => fs.rmSync(folder, { recursive: true, force: true }));
+
+  const asked = (call: string[], TMPDIR = OWN): string =>
+    spawnSync(standIn, call, { env: { TMPDIR }, encoding: "utf8" }).stdout.trimEnd();
+
+  it("gives a call without a template one in its own folder, with options macOS 12 knows", () => {
+    const led = [[], ["-d"], ["-q", "-u"], ["-du"], ["--"], ["-t", "pre"], ["-tpre"], ["-dt", "pre"], ["-dtpre"],
+      ["-d", "-t", "pre.XXXXXX"], ["-t", "first", "-t", "last"]];
+    const [own, pre] = [`[${OWN}/tmp.XXXXXXXXXX]`, `[${OWN}/pre.XXXXXXXXXX]`];
+    expect(led.map((call) => asked(call))).toEqual([
+      own, `[-d]${own}`, `[-q][-u]${own}`, `[-du]${own}`, own, pre, pre, `[-d]${pre}`, `[-d]${pre}`,
+      `[-d][${OWN}/pre.XXXXXX.XXXXXXXXXX]`, `[${OWN}/last.XXXXXXXXXX]`,
+    ]);
+  });
+
+  it("asks what is named by a template or a folder of its own, or can't be read, as it was asked", () => {
+    expect([["here.XXXXXX"], ["-d", "/x/named.XXXXXX"], ["-t", "pre", "more.XXXXXX"], ["-t"]].map((call) => asked(call)))
+      .toEqual(["[here.XXXXXX]", "[-d][/x/named.XXXXXX]", "[-t][pre][more.XXXXXX]", "refused [-t]"]);
+    // Options of macOS 14, which the older program refuses with and without the stand-in.
+    expect([["-d", "-p", "/x"], ["-p/x"], ["--tmpdir"], ["--tmpdir=/x", "-t", "pre"]].map((call) => asked(call)))
+      .toEqual(["refused [-d][-p][/x]", "refused [-p/x]", "refused [--tmpdir]", "refused [--tmpdir=/x][-t][pre]"]);
+    expect([asked([], ""), asked(["-d"], "")]).toEqual(["[]", "[-d]"]);
+  });
+});
+
 /** The system's own sandbox. A computer that can't make it skips these, with its reason. */
 describe("inside the sandbox of an evaluation instance", () => {
   const MARKER = `sandbox-outsider-${process.pid}`;
@@ -263,6 +308,8 @@ describe("inside the sandbox of an evaluation instance", () => {
     const forms = ["mktemp", "mktemp -d", `mktemp -t ${name}`, `mktemp -dt ${name}`, `mktemp -d -t ${name}`];
     const asked = forms.map((call) => `made=$(${call}) && echo "own $made"; rm -rf "$made"`).join("; ");
     const shells = ["bash", "zsh"].filter((shell) => spawnSync("/bin/sh", ["-c", `command -v ${shell}`]).status === 0);
+    // The Mac's program has `-p` from macOS 14 on.
+    const folderOption = spawnSync("mktemp", ["-u", "-p", "/tmp"]).status === 0;
     const ran = run([
       asked,
       ...shells.map((shell) => `${shell} -lc '${asked}'`),
@@ -271,7 +318,7 @@ describe("inside the sandbox of an evaluation instance", () => {
         + `{console.log('own '+made);fs.rmSync(made,{recursive:true})}console.log('own '+require('os').tmpdir()+'/node')"`,
       `made=$(mktemp here.XXXXXX) && echo "theirs $made"; rm -f "$made"`,
       `made=$(mktemp "$PWD/named.XXXXXX") && echo "theirs $made"; rm -f "$made"`,
-      `made=$(mktemp -d -p "$PWD") && echo "theirs $made"; rm -rf "$made"`,
+      ...(folderOption ? [`made=$(mktemp -d -p "$PWD") && echo "theirs $made"; rm -rf "$made"`] : []),
       `made=$(TMPDIR= mktemp) && echo empty=works; rm -f "$made"`,
     ].join("\n"));
 
@@ -282,7 +329,7 @@ describe("inside the sandbox of an evaluation instance", () => {
     expect(answers("theirs")).toEqual([
       expect.stringMatching(/^here\.\w{6}$/),
       expect.stringContaining(`${folder.workFolder}/named.`),
-      expect.stringContaining(`${folder.workFolder}/`),
+      ...(folderOption ? [expect.stringContaining(`${folder.workFolder}/`)] : []),
     ]);
     expect(ran.stdout).toContain("empty=works");
   });

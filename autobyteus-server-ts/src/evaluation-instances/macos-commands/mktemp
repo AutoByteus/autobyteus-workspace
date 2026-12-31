@@ -1,22 +1,29 @@
 #!/bin/dash
 # mktemp for a sandboxed evaluation instance: the Mac's asks the system for the user's shared temporary folder, not
-# `TMPDIR`, when a call gives no template of its own. Only such a call is led to `TMPDIR`; every other one stays.
+# `TMPDIR`, when a call gives no template of its own. Such a call gets a template in `TMPDIR`; one with a template or a
+# folder of its own runs as it is. Only what the `mktemp` of macOS 12 reads is added: `-p` and `--tmpdir` came with 14.
 [ -n "$TMPDIR" ] || exec /usr/bin/mktemp "$@"
-value= end=
+prefix=tmp options= value= end=
 for word; do
-  # The folder of `-p`, or the prefix of `-t`, given as a word of its own.
-  if [ -n "$value" ]; then value=; continue; fi
+  # The prefix of `-t`, given as a word of its own.
+  if [ -n "$value" ]; then prefix=$word value=; continue; fi
   if [ -z "$end" ]; then
     case $word in
       --) end=1; continue ;;
-      --*) continue ;;
+      --directory|--quiet|--dry-run) options="$options $word"; continue ;;
+      --*) ;;
       -?*) letters=${word#-}
-        case ${letters#"${letters%%[!dqu]*}"} in p|t) value=1 ;; esac
-        continue ;;
+        flags=${letters%%[!dqu]*}
+        case ${letters#"$flags"} in
+          '') options="$options -$flags"; continue ;;
+          t) options="$options ${flags:+-$flags}" value=1; continue ;;
+          t*) options="$options ${flags:+-$flags}" prefix=${letters#"${flags}t"}; continue ;;
+        esac ;;
     esac
   fi
-  # A template of its own.
+  # A template or a folder of its own, or an option this does not read.
   exec /usr/bin/mktemp "$@"
 done
-# Without a folder of its own, this asks for `TMPDIR`; a `-p` of the caller comes later and so counts.
-exec /usr/bin/mktemp --tmpdir "$@"
+# `-t` without its prefix: the system's program says what is missing.
+[ -z "$value" ] || exec /usr/bin/mktemp "$@"
+exec /usr/bin/mktemp $options "$TMPDIR/$prefix.XXXXXXXXXX"

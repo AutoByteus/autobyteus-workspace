@@ -105,13 +105,13 @@ in Docker and in the Windows app's Linux environment. The server is started thro
 
 **Programs.** `ps`, `pgrep`, `pkill`, `top` and `lsof` show only the instance's own programs, and a signal to another one is
 refused. On Linux the sandbox has its own list of programs. macOS can't give a program its own list: the system's list is closed to
-the instance, and `commands/` holds small programs named `ps`, `pgrep`, `pkill` and `top`, first on `PATH` and in the list a login
-shell reads. They are `dash` scripts, and the rule that lets them start the real ones outside the sandbox names `dash`. They keep
-what can be signalled from inside. `top` shows the computer's load and memory without a list of programs.
+the instance, and `commands/` holds small programs named `ps`, `pgrep`, `pkill` and `top`, first on `PATH` and, from macOS 14, in
+the list a login shell reads. They are `dash` scripts, and the rule that lets them start the real ones outside the sandbox names
+`dash`. They keep what can be signalled from inside. `top` shows the computer's load and memory without a list of programs.
 
 **Temporary folder.** `TMPDIR` names the instance's own. The Mac's `mktemp` asks the system first, so `commands/` also holds a
-small `mktemp` that leads a call without a template of its own (`mktemp`, `-d`, `-t <prefix>`) to `TMPDIR`. Other calls run as
-they are.
+small `mktemp` that gives a call without a template or a folder of its own (`mktemp`, `-d`, `-t <prefix>`) a template in
+`TMPDIR`. Other calls run as they are.
 
 **Closed** (refused on macOS, empty on Linux; nothing written there reaches the disk):
 
@@ -148,6 +148,9 @@ that refuses it, or what has to be closed can't be read), the instance starts wi
   (Codex, Swift, Claude's command sandbox) runs outside this one.
 - macOS: any command run by `dash` reaches the real `ps`, `pgrep` and `top` (`dash -c '/bin/ps -ax'`), so it sees every program of
   the computer. A signal to them stays refused. `sh`, `bash`, `zsh` and Node are refused.
+- macOS 12 and 13: a login shell (`bash -l`, `zsh -l`) finds the system's `ps`, `pgrep`, `top` and `mktemp`, not the ones in
+  `commands/`: their `path_helper` does not read `PATH_HELPER_ROOT`. `ps`, `pgrep` and `top` fail there, and `mktemp` uses
+  the user's shared temporary folder. Nothing outside the instance is shown or signalled.
 - macOS: a program that asks the system itself for the user's temporary folder gets the shared one, not the instance's: Java
   (`java.io.tmpdir`), Swift's `NSTemporaryDirectory()`, and `mktemp` run by its full path (`/usr/bin/mktemp`).
 - Linux: `sudo` as a normal user is refused, because `bwrap` stops programs from gaining rights.
