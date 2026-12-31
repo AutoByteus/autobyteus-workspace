@@ -1,0 +1,18 @@
+==== excerpt of /tmp/check-logs/1050/IMP-23-packaged-join-1625.log
+# check: IMP-23
+# command: (cd <repository root>; ELECTRON_RUN_AS_NODE=1 caffeinate -i <worktree>/autobyteus-web/electron-dist/join-1050/AutoByteus.app/Contents/MacOS/AutoByteus /tmp/check-logs/1050/join/real-home-join.mjs <worktree>/autobyteus-web/electron-dist/join-1050/AutoByteus.app/Contents/Resources/server <worktree>/autobyteus-web/electron-dist/join-1050/AutoByteus.app/Contents/MacOS/AutoByteus yes <home>/autobyteus_org <home>/autobyteus_org/autobyteus-workspace-superrepo <home>/autobyteus_org/autobyteus-workspace-superrepo/package.json)
+# commit: afb5225935
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 15:56 CET, load 8.40 5.91 5.85
+{"step":"prepare","ms":474,"withoutSandbox":null}
+{"step":"healthy","ms":1852,"runsAsElectron":true}
+{"step":"inTheSandbox","result":"projectsFolder=refused otherProject=refused otherFile=refused autobyteusData=refused ownServer=open"}
+{"step":"control","result":"projectsFolder=open otherProject=open otherFile=open autobyteusData=open ownServer=open"}
+{"step":"removed","folder":true,"temporaryFolder":true}
+exit 0
+
+==== output copied from the terminal right after the run above (not part of its log)
+command: python3 -I bundle-links.py <the built AutoByteus.app of IMP-22>
+links: 984; leading outside: 0
+command: ELECTRON_RUN_AS_NODE=1 <the copied app's program> rule-packaged.mjs <the copied app>   (before the fix)
+{"app":"~/autobyteus_org/autobyteus-worktrees/evaluation-instance-sandbox-1050/autobyteus-web/electron-dist/join-1050/AutoByteus.app","openedAgain":["~/autobyteus_org/autobyteus-worktrees/evaluation-instance-sandbox-1050/autobyteus-web/electron-dist/join-1050/AutoByteus.app/Contents","~/autobyteus_org/autobyteus-worktrees/evaluation-instance-sandbox-1050","~/.autobyteus/server-data/agent-runtime-accounts"]}

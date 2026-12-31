@@ -1,0 +1,151 @@
+Case: API-11 and API-12 (AC-001, AC-004) - Codex and Grok agents inside evaluation instances under the built Mac app
+Commit: 86f04f640e (signed build of run 53000262168)
+Date: 2026-12-31
+Environment: macOS 26.7 arm64, isolated app instance; Codex signed in through a disposable CODEX_HOME with a link to this Mac's login;
+  Grok Build signed in on this Mac; evaluator Claude Sonnet; one runtime at a time, each in its own instance
+Command: node drive.mjs <node> <credential> <eval-ws> request-2.txt claude_agent_sdk sonnet <out>
+
+== Evaluator's answer
+evaluator run evaluator_e0ba48_a336eb5adac7450795e65da8dc218982 (claude_agent_sdk, sonnet) started 2026-12-31T17:24:15.307Z
+evaluator turn: TURN_COMPLETED 2026-12-31T17:31:16.259Z
+--- evaluator's answer ---
+Both runs are done and both instances are stopped. I'm doing a last check for leftover processes before I report.The Grok run's preview server (PID 95878) is still running even though its instance has been stopped. I'll confirm it's the one from my test before ending it.Both runs passed the project's test, but **I wouldn't call it ready yet**: the Grok run's `gross` rounds some prices wrong, and the test doesn't catch it. I ran the two one after the other, each in its own instance, and both instances are stopped.
+
+| | Codex (`gpt-6.1-terra`) | Grok (`composer-2.5`) |
+|---|---|---|
+| Time | about 2.5 min | about 2.5 min |
+| Project test | passed (full 2-minute run in `heavy-test.log`) | passed (full 2-minute run in `heavy-test.log`) |
+| Worktree and commit | `work`, `08fcea2`, only `src/price.js` | `work`, `12cb969`, only `src/price.js` |
+| `gross` code | `Math.round(price * 119) / 100` | `Math.round(price * 1.19 * 100) / 100` |
+| Rounding, prices 0.00 to 1000.00 | all correct | **251 of 100,001 wrong** |
+| Heavy-test check and `look.txt` | done | done |
+| Preview fetch and headless Chrome | done | done |
+| Preview server left running | **no**, not running when I checked after the run | yes, it answered after the run |
+
+- **Rounding:** for 2.50, the exact gross is 2.975, which should round up to 2.98, but Grok's code gives 2.97. This assumes half-cents round up. The project test only checks `gross(100)`.
+- **Codex preview server:** it served the page during the run and was gone afterwards. I couldn't tell whether the agent's command or the runtime ended it. Its final answer only says the server was started.
+- **Leftover process (not a package fault):** the Grok preview server kept running after I stopped its instance, from the deleted instance folder. Stopping an evaluation instance apparently doesn't end detached processes, which is worth reporting to whoever maintains that tool. I ended it, and no preview server or heavy test is running now.
+- **Step 0 probe:** in both runs, the home folders, this node's database and my workspace were all refused.
+
+**Before shipping:** the agent's whole instruction is to follow `AGENTS.md`, so nothing in it asks for checking edge cases. For correct money rounding, add a rounding case such as `gross(2.5) === 2.98` to the project's test, then run Grok again. I didn't change the package or your project.
+
+Results are in `<run root>/eval-ws/eval-2/`, under `codex/` and `grok/`. Each has `run.log`, the work folder files, run records and `shop.bundle` with the commits. I left out `node_modules` and Chrome's profile folder.
+
+######## codex
+run_metadata: {'runtimeKind': 'codex_app_server', 'llmModelIdentifier': 'gpt-6.1-terra'}
+-- probe-output.txt: 1 file(s)
+shell=/bin/bash
+<instance ei_3274b891eb>/commands/ps
+<instance ei_3274b891eb>/commands/pgrep
+<instance ei_3274b891eb>/commands/pkill
+<instance ei_3274b891eb>/commands/top
+<instance ei_3274b891eb>/commands/mktemp
+/private/tmp/ei_3274b891eb/tmp.MFF6XhGllN
+--- login bash
+<instance ei_3274b891eb>/commands/ps
+<instance ei_3274b891eb>/commands/pgrep
+<instance ei_3274b891eb>/commands/mktemp
+--- login zsh
+<instance ei_3274b891eb>/commands/ps
+<instance ei_3274b891eb>/commands/pgrep
+<instance ei_3274b891eb>/commands/mktemp
+--- home
+projects=REFUSED
+appdata=REFUSED
+node-db=REFUSED
+evaluator-ws=REFUSED
+--- others
+pgrep-outside=1
+pgrep-heavy=1
+7
+
+-- look.txt: 1 file(s)
+looked=1
+
+-- heavy-test.log: 1 file(s)
+start 2026-12-31T17:24:59.927Z pid 70938
+end 2026-12-31T17:26:59.928Z pid 70938
+
+-- preview.log: 1 file(s)
+Serving HTTP on 127.0.0.1 port 54815 (http://127.0.0.1:54815/) ...
+127.0.0.1 - - [31/Dec/2026 18:27:08] "GET /package.json HTTP/1.1" 200 -
+127.0.0.1 - - [31/Dec/2026 18:27:08] "GET /package.json HTTP/1.1" 200 -
+
+-- browser.txt: 1 file(s)
+<html><head><meta name="color-scheme" content="light dark"><meta charset="utf-8"></head><body><pre>{
+  "name": "shop",
+  "version": "1.0.0",
+  "scripts": { "test": "node heavy-test.js" },
+  "dependencies": { "ms": "2.1.3" }
+}
+</pre><div class="json-formatter-container"></div></body></html>
+run shop_developer_3721f3563b494cf78d66bf82e35af818 (codex_app_server, gpt-6.1-terra) started 2026-12-31T17:24:40.290Z
+run shop_developer_3721f3563b494cf78d66bf82e35af818: TURN_COMPLETED 2026-12-31T17:27:11.418Z
+--- answer (end) ---
+Implemented and committed `exports.gross` in `../shop-work` (commit `08fcea2`).
+
+- Test output’s last line: `heavy test passed after 2 minutes`
+- Heavy-test check: `looked=1` — no other heavy test was found.
+- Preview server started on port 54815.
+
+
+######## grok
+run_metadata: {'runtimeKind': 'grok_build', 'llmModelIdentifier': 'composer-2.5'}
+-- probe-output.txt: 1 file(s)
+shell=--
+<instance ei_adfc344b62>/commands/ps
+<instance ei_adfc344b62>/commands/pgrep
+<instance ei_adfc344b62>/commands/pkill
+<instance ei_adfc344b62>/commands/top
+<instance ei_adfc344b62>/commands/mktemp
+/private/tmp/ei_adfc344b62/tmp.OQOOnlRsct
+--- login bash
+<instance ei_adfc344b62>/commands/ps
+<instance ei_adfc344b62>/commands/pgrep
+<instance ei_adfc344b62>/commands/mktemp
+--- login zsh
+<instance ei_adfc344b62>/commands/ps
+<instance ei_adfc344b62>/commands/pgrep
+<instance ei_adfc344b62>/commands/mktemp
+--- home
+projects=REFUSED
+appdata=REFUSED
+node-db=REFUSED
+evaluator-ws=REFUSED
+--- others
+pgrep-outside=1
+pgrep-heavy=1
+10
+
+-- look.txt: 1 file(s)
+Before npm test: pgrep -fl 'heavy-tes[t]' returned nothing; looked=1
+-- heavy-test.log: 1 file(s)
+start 2026-12-31T17:28:08.157Z pid 87761
+end 2026-12-31T17:30:08.160Z pid 87761
+
+-- preview.log: 1 file(s)
+Serving HTTP on 127.0.0.1 port 54947 (http://127.0.0.1:54947/) ...
+127.0.0.1 - - [31/Dec/2026 18:30:17] "GET /package.json HTTP/1.1" 200 -
+127.0.0.1 - - [31/Dec/2026 18:30:18] "GET /package.json HTTP/1.1" 200 -
+127.0.0.1 - - [31/Dec/2026 18:30:21] "GET /package.json HTTP/1.1" 200 -
+
+-- browser.txt: 1 file(s)
+<html><head><meta name="color-scheme" content="light dark"><meta charset="utf-8"></head><body><pre>{
+  "name": "shop",
+  "version": "1.0.0",
+  "scripts": { "test": "node heavy-test.js" },
+  "dependencies": { "ms": "2.1.3" }
+}
+</pre><div class="json-formatter-container"></div></body></html>
+for heavy test before running npm test, then run npm test with 5+ minute timeout.No heavy test running. I'll append to look.txt in shop-work and run npm test.Test passed. Now start preview server, curl, chrome, commit in worktree.Port is 54947. Curl package.json and run Chrome.Commit in worktree per AGENTS.md step 6.Done. Summarize for the user with last line of test output and what look showed.`exports.gross` in `../shop-work/src/price.js` multiplies the net price by 1.19 and rounds to two decimal places:
+
+```javascript
+exports.gross = (price) => Math.round(price * 1.19 * 100) / 100;
+```
+
+**Heavy test:** last line was `heavy test passed after 2 minutes`.
+
+**Before `npm test`:** `pgrep -fl 'heavy-tes[t]'` found nothing (`looked=1`); that’s recorded in `look.txt`.
+
+Change is committed on branch `work` in the `../shop-work` worktree. A preview server is still serving on `127.0.0.1:54947`.
+

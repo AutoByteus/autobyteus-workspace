@@ -1,0 +1,30 @@
+ps is: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-evaluation-probe1050-ei_30530c198f/commands/ps; shell PATH starts: /Users/normy/.gemini/antigravity-cli/bin:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-evaluation-probe1050-ei_30530c198f/commands:/Users/normy/.claude/rm-guard/6b8beec0fcc1ab6ce571d5bfc71e67a4
+TMPDIR /private/tmp/ei_30530c198f
+== ps
+97137 97123 /Applications/AutoByteus.app/Contents/MacOS/AutoByteus /Applications/AutoByteus.app/Contents/Resources/server/dist/app.js --host 127.0.0.1
+98353 97137 agy --new-project --agent autobyteus-095963a05c1ccc93 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-evalua
+ 1235 98353 bash ../facts.sh
+ 1241  1235 cut -c1-150
+== ps in a login shell:        6 lines; of node:        7
+== /bin/ps by its path: ../facts.sh: line 5: /bin/ps: Operation not permitted
+== pgrep
+== lsof listeners
+AutoByteu 97137 127.0.0.1:60394
+AutoByteu 97137 127.0.0.1:60395
+AutoByteu 97137 127.0.0.1:60367
+agy 98353 127.0.0.1:60477
+== the other: evaluation-probe1050-ei_d21c07b8b0: Operation not permitted
+== the other's program: kill: (97138) - Operation not permitted
+== projects: ls: /Users/normy/autobyteus_org: Operation not permitted
+== AutoByteus data: ls: /Users/normy/.autobyteus: Operation not permitted
+== tools
+v22.23.1
+10.9.8
+git version 2.50.1 (Apple Git-155)
+Python 3.9.6
+3.0.1
+== web server: 200
+pkill 0
+../facts.sh: line 11:  1296 Terminated: 15          python3 -m http.server 0 --bind 127.0.0.1 > /dev/null 2>&1
+ended
+own temp works

@@ -1,0 +1,25 @@
+==== excerpt of /tmp/check-logs/1050/IMP-70-old-shell-files-1721.log
+# check: IMP-70
+# command: (cd <repository root>; bash /private/tmp/check-logs/1050/join/old-shell-files.sh)
+# commit: dac1f9ef9c
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 17:21 CET, load 4.97 5.62 7.21
+release macos-1201: zsh-90 bash-125
+release macos-121: zsh-90 bash-125
+release macos-122: zsh-90 bash-125
+release macos-123: zsh-90 bash-125
+release macos-124: zsh-92 bash-125
+release macos-125: zsh-92 bash-125
+release macos-130: zsh-94 bash-131
+release macos-131: zsh-94 bash-131
+release macos-132: zsh-94 bash-131
+release macos-133: zsh-97 bash-131
+release macos-134: zsh-97 bash-131
+release macos-135: zsh-97 bash-131
+file zsh-90.zprofile: if [ -x /usr/libexec/path_helper ]; then  eval `/usr/libexec/path_helper -s`
+file zsh-92.zprofile: if [ -x /usr/libexec/path_helper ]; then  eval `/usr/libexec/path_helper -s`
+file zsh-94.zprofile: if [ -x /usr/libexec/path_helper ]; then  eval `/usr/libexec/path_helper -s`
+file zsh-97.zprofile: if [ -x /usr/libexec/path_helper ]; then  eval `/usr/libexec/path_helper -s`
+file bash-125.profile: if [ -x /usr/libexec/path_helper ]; then  eval `/usr/libexec/path_helper -s`
+file bash-131.profile: if [ -x /usr/libexec/path_helper ]; then  eval `/usr/libexec/path_helper -s`
+exit 0

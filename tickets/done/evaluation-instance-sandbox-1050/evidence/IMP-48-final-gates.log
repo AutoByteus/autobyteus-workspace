@@ -1,0 +1,14 @@
+==== excerpt of /tmp/check-logs/1050/IMP-48-final-gates-1627.log
+# check: IMP-48
+# command: (cd <repository root>; caffeinate -i bash /tmp/check-logs/1050/join/final-gates.sh)
+# commit: af02bc57a0
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 16:27 CET, load 4.79 7.41 6.90
+check:test-catalog: 3813 test files in 82 groups, 769 folder lines; OK
+check:test-catalog exit 0
+Licensing is consistent.
+Tracked files scanned: 10314
+Tracked files scanned: 136613
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0

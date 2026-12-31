@@ -1,0 +1,20 @@
+shipped | plain | zsh -lc: 0 <i>/commands/ps brew not found | err: 
+shipped | plain | bash -lc: 0 <i>/commands/ps | err: 
+shipped | plain | tcsh -c: 0 <i>/commands/ps brew: Command not found. | err: 
+shipped | old | zsh -lc: 0 <i>/commands/ps /opt/homebrew/bin/brew | err: 
+shipped | old | bash -lc: 0 <i>/commands/ps /opt/homebrew/bin/brew | err: 
+shipped | own | zsh -lc: 0 <i>/commands/ps brew not found | err: 
+shipped | own | bash -lc: 0 <i>/commands/ps | err: 
+shipped | guarded | zsh -lc: 0 <i>/commands/ps brew not found | err: 
+shipped | guarded | bash -lc: 0 <i>/commands/ps | err: 
+SR-008 | plain | zsh -lc: 0 <i>/commands/ps /opt/homebrew/bin/brew | err: 
+SR-008 | plain | bash -lc: 0 <i>/commands/ps /opt/homebrew/bin/brew | err: 
+SR-008 | plain | tcsh -c: 0 <i>/commands/ps /opt/homebrew/bin/brew | err: 
+SR-008 | old | zsh -lc: 0 <i>/commands/ps /opt/homebrew/bin/brew | err: env: /usr/libexec/path_helper: Operation not permitted
+SR-008 | old | bash -lc: 0 <i>/commands/ps /opt/homebrew/bin/brew | err: env: /usr/libexec/path_helper: Operation not permitted
+SR-008 | own | zsh -lc: 0 <i>/commands/ps /opt/homebrew/bin/brew | err: /private/tmp/arch-home-Gh1oNX/.zprofile:1: operation not permitted: /usr/libexec/path_helper
+SR-008 | own | bash -lc: 0 <i>/commands/ps /opt/homebrew/bin/brew | err: /private/tmp/arch-home-Gh1oNX/.bash_profile: line 1: /usr/libexec/path_helper: Operation not permitted
+SR-008 | guarded | zsh -lc: 0 <i>/commands/ps /opt/homebrew/bin/brew | err: 
+SR-008 | guarded | bash -lc: 0 <i>/commands/ps /opt/homebrew/bin/brew | err: 
+x=1
+-rwxr-xr-x  1 root  wheel  101888 Dec 17 06:57 /usr/libexec/path_helper 

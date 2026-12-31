@@ -1,0 +1,15 @@
+# check: API-04
+# command: node prepare-time.mjs (times EvaluationInstanceSandbox.prepare of the built dist, six times, then removes each folder)
+# commit: 9ad736e4f9 (src as 86f04f640e; dist built 17:07 local from it)
+# environment: macOS 26.7.5 arm64, Node v22.23.1, real home folder (read only), the shell PATH of this user
+# date: 2026-12-31 16:44 UTC
+load averages: 11.20 14.57 10.66
+home folder entries: 170; PATH entries: 39
+run 1: 525.2 ms, sandbox made
+run 2: 308.0 ms, sandbox made
+run 3: 313.6 ms, sandbox made
+run 4: 324.9 ms, sandbox made
+run 5: 309.8 ms, sandbox made
+run 6: 304.3 ms, sandbox made
+median 313.6 ms, worst 525.2 ms
+exit 0

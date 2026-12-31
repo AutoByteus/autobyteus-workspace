@@ -1,0 +1,50 @@
+Case: API-01 (build-only release run TESTING.md asks for; scripts/copy-build-assets.mjs changed)
+Commit: 86f04f640e (branch codex/autobyteus-1050-evaluation-instance-sandbox)
+Date: 2026-12-31
+Environment: GitHub Actions, release workflow on the pushed ticket branch
+Command: release:test on the ticket branch = run 53000262168
+
+== Jobs
+run: completed success head 86f04f640e5e4c10e40a2ae4ee954c018f3839af
+Resolve Release Metadata | success | 2026-12-31T16:32:47Z | 2026-12-31T16:34:51Z
+Build Linux ARM64 | success | 2026-12-31T16:34:55Z | 2026-12-31T16:41:35Z
+Build Linux x64 | success | 2026-12-31T16:34:58Z | 2026-12-31T16:44:23Z
+Build macOS ARM64 | success | 2026-12-31T16:34:55Z | 2026-12-31T17:06:16Z
+Build macOS Intel x64 | success | 2026-12-31T16:34:54Z | 2026-12-31T17:01:27Z
+Build Windows x64 | success | 2026-12-31T16:34:53Z | 2026-12-31T16:45:23Z
+Build and verify Windows Linux archive | success | 2026-12-31T16:34:56Z | 2026-12-31T16:46:59Z
+Sign authenticated Linux desktop releases | skipped | 2026-12-31T16:44:24Z | 2026-12-31T16:44:24Z
+Publish GitHub Release | skipped | 2026-12-31T17:06:16Z | 2026-12-31T17:06:16Z
+
+== Artifacts (name, bytes)
+macos-arm64 802992052
+macos-x64 851184806
+linux-x64 362701684
+windows-x64 144096831
+wsl-x64 2825186729
+linux-arm64 353047558
+
+== macos-arm64: AutoByteus.app/Contents/Resources/server/dist/evaluation-instances/macos-commands
+  -rwxr-xr-x@ 1360 mktemp
+  -rwxr-xr-x@ 2258 pgrep
+  -rwxr-xr-x@ 1485 ps
+  -rwxr-xr-x@ 153 top
+  modes: -rwxr-xr-x@
+  mktemp: same bytes as the source
+  pgrep: same bytes as the source
+  ps: same bytes as the source
+  top: same bytes as the source
+  Identifier=com.autobyteus.app
+  TeamIdentifier=7Y86YBQ7B4
+== macos-x64: AutoByteus.app/Contents/Resources/server/dist/evaluation-instances/macos-commands
+  -rwxr-xr-x@ 1360 mktemp
+  -rwxr-xr-x@ 2258 pgrep
+  -rwxr-xr-x@ 1485 ps
+  -rwxr-xr-x@ 153 top
+  modes: -rwxr-xr-x@
+  mktemp: same bytes as the source
+  pgrep: same bytes as the source
+  ps: same bytes as the source
+  top: same bytes as the source
+  Identifier=com.autobyteus.app
+  TeamIdentifier=7Y86YBQ7B4

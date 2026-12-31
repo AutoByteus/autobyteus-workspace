@@ -1,0 +1,40 @@
+==== excerpt of /tmp/check-logs/1050/IMP-21-linux-container-1605.log
+# check: IMP-21
+# command: (cd <repository root>; caffeinate -i docker run --rm --name evsandbox-1050-linux --cap-add SYS_ADMIN --security-opt seccomp=unconfined -v /private/tmp/check-logs/1050/linux-src-0WgqdL:/src:ro -v /private/tmp/check-logs/1050/join:/join:ro --entrypoint sh autobyteus/autobyteus-server:beta /join/linux-inside.sh)
+# commit: 2b1977d6f2
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 15:43 CET, load 4.13 5.11 6.91
+system: Linux 6.12.54-linuxkit aarch64, uid 0, bubblewrap 0.9.0, node v22.23.5
+lsof: /usr/bin/lsof
+pnpm 10.28.2
+installed and built
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts (25 tests) 603ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts (11 tests | 1 skipped) 5519ms
+ ✓ tests/unit/evaluation-instances/sandbox-folders.test.ts (14 tests) 30ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-model-access.test.ts (8 tests) 110ms
+ ✓ tests/unit/agent-tools/evaluation-instances/evaluation-instance-tools.test.ts (8 tests) 8ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-process.test.ts (7 tests) 1641ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-caller.test.ts (4 tests) 3ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-run-records.test.ts (2 tests) 8ms
+ Test Files  8 passed (8)
+      Tests  78 passed | 1 skipped (79)
+   Duration  10.16s (transform 414ms, setup 601ms, import 279ms, tests 7.92s, environment 0ms)
+unit exit 0
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts (6 tests) 181938ms
+     ✓ EVI-1 gives the instance every key in use, runs a tested agent with it, and removes it at the stop  3714ms
+     ✓ EVI-2 removes the instance of a conversation that was stopped  116057ms
+     ✓ EVI-3 leaves no instance running after the node is killed, deletes its folder at the next start and goes on  22775ms
+     ✓ EVI-4 hands the instance the keys of the node that shares them, and names them when that node is off  26583ms
+     ✓ EVI-5 refuses an instance on a node that takes its models from another node's relay, naming that reason  2452ms
+     ✓ EVI-6 keeps a tested agent to its own programs and folders, also in an instance it starts there  7596ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Duration  183.17s (transform 248ms, setup 251ms, import 83ms, tests 181.94s, environment 0ms)
+e2e exit 0
+{"step":"prepare","ms":9,"withoutSandbox":null}
+{"step":"healthy","ms":2250,"runsAsElectron":false}
+{"step":"inTheSandbox","result":"projectsFolder=open otherProject=refused otherFile=refused autobyteusData=open ownServer=open autobyteusDataFile=refused underProjects=worktrees  underData="}
+{"step":"control","result":"projectsFolder=open otherProject=open otherFile=open autobyteusData=open ownServer=open autobyteusDataFile=open underProjects=node_modules pnpm-workspace.yaml private-project worktrees  underD
+{"step":"removed","folder":true,"temporaryFolder":true}
+join exit 0
+exit 0

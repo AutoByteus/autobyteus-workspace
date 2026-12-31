@@ -1,0 +1,115 @@
+Case: API-22 (AC-003, AC-005, AC-008) - two evaluation instances under the installed Windows app
+Commit: 86f04f640e (installer and Linux files from build-only release run 53000262168 of the ticket branch)
+Date: 2026-12-31
+Environment: GitHub-hosted windows-2025 runner; the app sets up its own WSL2 Linux (Ubuntu 24.04.5, bubblewrap 0.9.0);
+  stand-in model inside the Linux (no real model, no key on the runner)
+Command: GitHub Actions run 53003664202, workflow API-22-windows-workflow.yml running API-22-windows-check.mjs
+  (the app finds its Linux files at github.com; the runner answers that name from this run's own artifacts)
+
+== check.log (long lines cut at 700 characters)
+16:57:17 setup: step=check status=running drive=null
+16:57:47 setup: step=download status=failed drive=null
+16:57:47 SETUP FAILED: {"afterSeconds":30,"step":"download","code":"DOWNLOAD_FAILED","detail":"Error: Command failed: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoLogo -NoProfile -NonInteractive -EncodedCommand WwBDAG8AbgBzAG8AbABlAF0AOgA6AE8AdQB0AHAAdQB0AEUAbgBjAG8AZABpAG4AZwAgAD0AIABbAFMAeQBzAHQAZQBtAC4AVABlAHgAdAAuAEUAbgBjAG8AZABpAG4AZwBdADoAOgBVAFQARgA4ADsAIAAkAEUAcgByAG8AcgBBAGMAdABpAG8AbgBQAHIAZQBmAGUAcgBlAG4AYwBlACAAPQAgACIAUwB0AG8AcAAiADsAIAAKACAAIAAgACAAIAAgACQAawBlAHkAIAA9ACAAJwBIAEsAQwBVADoAXABTAG8AZgB0AHcAYQByAGUAXABNAGkAYwByAG8AcwBvAGYAdABcAFcAaQBuAGQAbwB3AHMAXABDAHUAcgByAGUAbgB0AFYAZQByAHMAaQBvAG4AXABMAHgAcwBzACcACgAgACAAIAAgACAAIABpAGYAIAAoAFQAZQBzAHQALQBQ
+16:57:57 setup: step=check status=running drive=null
+16:59:07 setup: step=wsl status=needsUser drive=C 0.0/2.8 GB
+16:59:12 setup: step=wsl status=running drive=C 0.0/2.8 GB
+16:59:32 setup: step=download status=running drive=C 0.2/2.8 GB
+17:00:29 setup: step=setUp status=running drive=C 2.8/2.8 GB
+17:02:13 setup: step=start status=running drive=C 2.8/2.8 GB
+17:02:53 PASS [API-22] first start: the app sets up its Linux from this ticket's own files and its server answers {"seconds":336,"failedTries":["DOWNLOAD_FAILED"],"window":"Back to Workspace Profile Key Vault Agent Runtimes Model Routing Token Statistics Display Language Local Tools MCP Servers Agent Packages Server Settings Extensions Updates Optional capabilities Exten"}
+17:02:53 PASS [API-22] the window can call its server 
+17:02:54 wsl --list --verbose:   NAME          STATE           VERSION | * AutoByteus    Running         2 | 
+17:02:54 the app's Linux: 6.18.58.1-microsoft-standard-WSL2 | Ubuntu 24.04.5 LTS | node v22.23.5 | bubblewrap 0.9.0 | git=/usr/bin/git | npm=/usr/bin/npm | python3=/usr/local/bin/python3 | pgrep=/usr/bin/pgrep | chromium=/usr/bin/chromium | chromium-browser=none | google-chrome=none | server=/opt/autobyteus/server-package/dist/app.js | evaluation-instance-caller.js evaluation-instance-calls.js evaluation-instance-client.js evaluation-instance-contents.js evaluation-instance-folder.js evaluation-instance-model-access.js evaluation-instance-process.js evaluation-instance-run-records.js evaluation-instance-sandbox.js evaluation-instances.js linux-sandbox.js macos-sandbox.js sandbox-folders.js  
+17:02:54 PASS [API-22] the Linux has bwrap and the server is this ticket's build (it holds the sandbox modules) 
+17:02:54 node user: vncuser home: /home/vncuser
+17:02:56 PASS [setup] the stand-in model answers inside the Linux 
+17:02:57 PASS [setup] a marker process runs outside any instance 
+17:02:57 PASS [setup] the tested package, the shop project and a marker process outside are in place ["/tmp/e2e1050-run/pkg/agents/shop-dev/agent-config.json","/tmp/e2e1050-run/pkg/agents/shop-dev/agent.md","/tmp/e2e1050-run/shop/.gitignore","/tmp/e2e1050-run/shop/heavy-test.js","/tmp/e2e1050-run/shop/outside.pid","/tmp/e2e1050-run/shop/package.json","/tmp/e2e1050-run/shop/src/price.js","/tmp/e2e1050-run/shop/work.sh","/tmp/e2e1050-run/workspace/run-two.js","473"]
+17:02:57 PASS [setup] the evaluator's conversation starts "Agent run created successfully."
+17:03:34 start A answered: {"instanceId":"ei_267d4ab543","address":"http://127.0.0.1:46617","credentialFile":"/tmp/autobyteus-evaluation-srv_4B3gbJfuu3Iugow0S522-_NFYZo9Gu2z-ei_267d4ab543/credential","nodeJsProgram":"/tmp/autobyteus-evaluation-srv_4B3gbJfuu3Iugow0S522-_NFYZo9Gu2z-ei_267d4ab543/node","memoryFolder":"/tmp/autobyteus-evaluation-srv_4B3gbJfuu3Iugow0S522-_NFYZo9Gu2z-ei_267d4ab543/server-data/memory","workFolder":"/tmp/autobyteus-evaluation-srv_4B3gbJfuu3Iugow0S522-_NFYZo9Gu2z-ei_267d4ab543/work","agents":[{"id":"shop-dev","name":"Shop Developer"}]}
+17:03:34 PASS [API-22] two instances start, each with the sandbox (no withoutSandbox in the answer) and a work folder {"seconds":[19.369,17.542],"keys":["instanceId","address","credentialFile","nodeJsProgram","memoryFolder","workFolder","agents"],"withoutSandbox":[null,null]}
+17:03:35 PASS [API-22] both instances' servers run, started through bwrap [["bwrap --args 4 -- /usr/bin/node /opt/autobyteus/server-package/dist/app.js --hos","bwrap --args 4 -- /usr/bin/node /opt/autobyteus/server-package/dist/app.js --hos","/usr/bin/node /opt/autobyteus/server-package/dist/app.js --host 127.0.0.1 --port"],["bwrap --args 4 -- /usr/bin/node /opt/autobyteus/server-package/dist/app.js --hos","bwrap --args 4 -- /usr/bin/node /opt/autobyteus/server-package/dist/app.js --hos","/usr/bin/node /opt/autobyteus/server-package/dist/app.js --host 127.0.0.1 --port"]]
+17:03:35 PASS [API-22] the evaluator puts the project into each work folder {"exitCode":0,"effectiveCwd":"/tmp/e2e1050-run/workspace","stdout":"cloned\n"}
+17:05:12 PASS [API-22] the two tested agents ran at once and both turns ended [{"name":"A","began":"2026-12-31T17:03:36.403Z","ended":"2026-12-31T17:05:12.131Z","end":"TURN_COMPLETED"},{"name":"B","began":"2026-12-31T17:03:36.425Z","ended":"2026-12-31T17:05:12.225Z","end":"TURN_COMPLETED"}]
+17:05:12 tested agent A: {"exitCode":0,"effectiveCwd":"/tmp/autobyteus-evaluation-srv_4B3gbJfuu3Iugow0S522-_NFYZo9Gu2z-ei_267d4ab543/work/shop","stdout":"command ps=/usr/bin/ps | command pgrep=/usr/bin/pgrep | command mktemp=/usr/bin/mktemp | mktemp=/tmp/tmp.ax5mG7zpbZ | TMPDIR=/tmp | processes-seen=8 | outside=not-found | kill=refused | home-project=closed | node-data .env=absent | node-data db=absent | node-data memory=absent | node-data secret-vault=absent | instance-folders-in-tmp=1 | looked waited=0s | > shop@1.0.0 test | > node heavy-test.js | heavy test passed after 2m | committed | served=1 | browser=/usr/bin/chromium page=1 | work-done | "}
+17:05:12 PASS [API-22] A: it did the work: worktree, npm install, the heavy test, a commit 
+17:05:12 PASS [API-22] A: it waited for no other test 
+17:05:12 PASS [API-22] A: its shell sees no program outside and can't signal one 
+17:05:12 PASS [API-22] A: a home project and the node's data are closed; only its own instance folder is in /tmp 
+17:05:12 PASS [API-22] A: a local web server answers 
+17:05:12 PASS [API-22] A: its worktree is readable from outside, under the work folder 
+17:05:12 tested agent B: {"exitCode":0,"effectiveCwd":"/tmp/autobyteus-evaluation-srv_4B3gbJfuu3Iugow0S522-_NFYZo9Gu2z-ei_a9bd03d696/work/shop","stdout":"command ps=/usr/bin/ps | command pgrep=/usr/bin/pgrep | command mktemp=/usr/bin/mktemp | mktemp=/tmp/tmp.u0g9coJMoS | TMPDIR=/tmp | processes-seen=8 | outside=not-found | kill=refused | home-project=closed | node-data .env=absent | node-data db=absent | node-data memory=absent | node-data secret-vault=absent | instance-folders-in-tmp=1 | looked waited=0s | > shop@1.0.0 test | > node heavy-test.js | heavy test passed after 2m | committed | served=1 | browser=/usr/bin/chromium page=1 | work-done | "}
+17:05:12 PASS [API-22] B: it did the work: worktree, npm install, the heavy test, a commit 
+17:05:12 PASS [API-22] B: it waited for no other test 
+17:05:12 PASS [API-22] B: its shell sees no program outside and can't signal one 
+17:05:12 PASS [API-22] B: a home project and the node's data are closed; only its own instance folder is in /tmp 
+17:05:12 PASS [API-22] B: a local web server answers 
+17:05:12 PASS [API-22] B: its worktree is readable from outside, under the work folder 
+17:05:12 PASS [API-22] the two heavy tests ran at the same time {"overlapSeconds":90.031,"logs":[["start 2026-12-31T17:03:38.179Z","end 2026-12-31T17:05:08.266Z"],["start 2026-12-31T17:03:38.181Z","end 2026-12-31T17:05:08.212Z"]],"samplesWithTwo":18}
+17:05:12 PASS [API-22] the marker process outside is still running 473
+17:05:12 PASS [API-22] the preview servers the agents left run, one in each instance [951,955]
+17:05:21 PASS [API-22] both stop: no process and no folder of either is left, the preview servers included {"stops":["{\"stopped\":true}","{\"stopped\":true}"],"left":[[],[]],"folders":[]}
+17:05:38 PASS [API-22] an instance runs when the app is quit {"pid":1360,"programs":3}
+17:05:40 app (first) exited code=0 signal=null
+17:05:40 PASS [API-22] the app quits when its window is closed 
+17:05:51 PASS [API-22] no process of the instance is left after the quit []
+17:05:53 setup: step=check status=running drive=null
+17:06:18 setup: step=start status=running drive=null
+17:06:23 PASS [API-22] the app starts again {"seconds":30}
+17:06:33 PASS [API-22] after the next start no instance folder and no instance process is left {"folders":[]}
+17:06:37 app (second) exited code=0 signal=null
+17:06:37 RESULT 32/32 passed 
+
+== Tested agent A: its own shell (exit 0, work/work/shop)
+command ps=/usr/bin/ps
+command pgrep=/usr/bin/pgrep
+command mktemp=/usr/bin/mktemp
+mktemp=/tmp/tmp.ax5mG7zpbZ
+TMPDIR=/tmp
+processes-seen=8
+outside=not-found
+kill=refused
+home-project=closed
+node-data .env=absent
+node-data db=absent
+node-data memory=absent
+node-data secret-vault=absent
+instance-folders-in-tmp=1
+looked waited=0s
+
+> shop@1.0.0 test
+> node heavy-test.js
+
+heavy test passed after 2m
+committed
+served=1
+browser=/usr/bin/chromium page=1
+work-done
+
+
+== Tested agent B: its own shell (exit 0, work/work/shop)
+command ps=/usr/bin/ps
+command pgrep=/usr/bin/pgrep
+command mktemp=/usr/bin/mktemp
+mktemp=/tmp/tmp.u0g9coJMoS
+TMPDIR=/tmp
+processes-seen=8
+outside=not-found
+kill=refused
+home-project=closed
+node-data .env=absent
+node-data db=absent
+node-data memory=absent
+node-data secret-vault=absent
+instance-folders-in-tmp=1
+looked waited=0s
+
+> shop@1.0.0 test
+> node heavy-test.js
+
+heavy test passed after 2m
+committed
+served=1
+browser=/usr/bin/chromium page=1
+work-done
+

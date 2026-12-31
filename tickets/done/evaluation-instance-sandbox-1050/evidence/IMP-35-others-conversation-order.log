@@ -1,0 +1,11 @@
+==== excerpt of /tmp/check-logs/1050/IMP-35-others-conversation-order-1645.log
+# check: IMP-35
+# command: (cd <repository root>; caffeinate -i pnpm test:conversation-order --maxWorkers=2)
+# commit: 9debbd0313
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 16:02 CET, load 12.09 10.39 8.12
+[guard:web-boundary] Passed.
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  169.80s (transform 7.47s, setup 14.25s, collect 8.28s, tests 169.99s, environment 389ms, prepare 282ms)
+exit 0

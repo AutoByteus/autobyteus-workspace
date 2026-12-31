@@ -1,0 +1,10 @@
+; Trial profile for one evaluation instance on macOS. Start the server with: sandbox-exec -f profile.sb <program> <entry> --port … --data-dir …
+; Replace OTHER, APPDATA and PROJECTS with absolute folders.
+(version 1)
+(allow default)
+(deny process-info* (target others))
+(allow process-info* (target same-sandbox))
+(deny mach-lookup (global-name "com.apple.sysmond"))
+(deny signal (target others))
+(allow signal (target same-sandbox))
+(deny file-read* file-write* (subpath "OTHER") (subpath "APPDATA") (subpath "PROJECTS"))

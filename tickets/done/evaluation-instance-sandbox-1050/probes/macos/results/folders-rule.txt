@@ -1,0 +1,34 @@
+git with a linked ~/.gitconfig: x               x
+linked folder below ~/.config: set              set
+tool on PATH through a link: works              works
+tool in ~/bin: works                            works
+package through a link: agents                  agents
+package's link, written through:                written
+program named by a setting: works               works
+file named by a setting: cert                   cert
+--- closed:
+/home/dotfiles/private                          [end]
+/home/certs/key                                 [end]
+/home/.autobyteus/db/production.db              [end]
+/home/projects/shop/f                           [end]
+/home/loose.txt                                 [end]
+/t/autobyteus-evaluation-n-ei_00000000bb/s      [end]
+=== an instance started from inside an instance (its folders lie in the first one's temporary folder)
+git with a linked ~/.gitconfig: x               x
+linked folder below ~/.config: set              set
+tool on PATH through a link: works              works
+tool in ~/bin: works                            works
+package through a link: agents                  agents
+package's link, written through:                written
+program named by a setting: works               works
+file named by a setting: cert                   cert
+--- closed:
+/home/dotfiles/private                          [end]
+/home/certs/key                                 [end]
+/home/.autobyteus/db/production.db              [end]
+/home/projects/shop/f                           [end]
+/home/loose.txt                                 [end]
+/t/autobyteus-evaluation-n-ei_00000000bb/s      [end]
+the first one, closed to the second             [end]
+own folder                                      written
+ps shows the first one: 0                       0

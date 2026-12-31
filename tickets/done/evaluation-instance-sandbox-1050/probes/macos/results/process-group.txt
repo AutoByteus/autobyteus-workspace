@@ -1,0 +1,12 @@
+sleeps shown by ps: sleep 303 
+by pgrep: 40750 sleep 303 
+refused
+refused
+reached
+reached
+detached with nohup: 40762 sleep 304
+own one ended
+node node true true
+bash: line 5: 40750 Terminated: 15          sleep 303
+lsof lines, own shell:        8, outside:        0, listeners:        0
+both others still run

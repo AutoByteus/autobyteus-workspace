@@ -1,0 +1,62 @@
+#!/bin/dash
+# pgrep and pkill for a sandboxed evaluation instance: the real pgrep finds, only programs of this sandbox count.
+name=${0##*/} signal=TERM delimiter='
+' quiet= pick= list= rest=$#
+while [ "$rest" -gt 0 ]; do
+  word=$1; shift; rest=$((rest - 1))
+  case $word in
+    --) set -- "$@" -- ; while [ "$rest" -gt 0 ]; do set -- "$@" "$1"; shift; rest=$((rest - 1)); done; break ;;
+    -[0-9]*|-HUP|-INT|-QUIT|-KILL|-TERM|-USR1|-USR2|-STOP|-CONT|-ABRT|-SIG*)
+      if [ "$name" = pkill ]; then signal=${word#-}; signal=${signal#SIG}; else set -- "$@" "$word"; fi; continue ;;
+    -?*) letters=${word#-} ;;
+    *) set -- "$@" "$word"; continue ;;
+  esac
+  keep=
+  while [ "$letters" ]; do
+    after=${letters#?} letter=${letters%"${letters#?}"}; letters=$after
+    case $letter in
+      q) quiet=1 ;;
+      [no]) pick=$letter ;;
+      [FGPUdgtu])
+        if [ "$letters" ]; then value=$letters letters=
+        elif [ "$rest" -gt 0 ]; then value=$1; shift; rest=$((rest - 1))
+        else exec /usr/bin/pgrep "-$letter"; fi
+        if [ "$letter" = d ]; then delimiter=$value; else set -- "$@" "-$letter" "$value"; fi ;;
+      l) list=1 keep=${keep}l ;;
+      *) keep=$keep$letter ;;
+    esac
+  done
+  [ -z "$keep" ] || set -- "$@" "-$keep"
+done
+found=$(/usr/bin/pgrep "$@"); status=$?
+[ $status -le 1 ] || exit $status
+own= pids= best=
+IFS='
+'
+set -f
+for line in $found; do
+  pid=${line%% *}
+  case $pid in ''|*[!0-9]*) continue ;; esac
+  kill -0 "$pid" 2>/dev/null || continue
+  if [ "$pick" ]; then
+    age=$(/bin/ps -o etime= -p "$pid") || continue
+    IFS=' :-'; set -- $age; IFS='
+'
+    seconds=0
+    case $# in 4) seconds=$((${1#0} * 86400)); shift ;; esac
+    case $# in 3) seconds=$((seconds + ${1#0} * 3600)); shift ;; esac
+    seconds=$((seconds + ${1#0} * 60 + ${2#0}))
+    if [ -z "$best" ] || { [ $pick = n ] && [ $seconds -le "$best" ]; } || { [ $pick = o ] && [ $seconds -gt "$best" ]; }; then
+      best=$seconds own=$line pids=$pid
+    fi
+  else
+    own=$own${own:+$delimiter}$line pids="$pids${pids:+
+}$pid"
+  fi
+done
+[ "$pids" ] || exit 1
+if [ "$name" = pkill ]; then
+  for pid in $pids; do kill -s "$signal" "$pid" 2>/dev/null; done
+  [ -z "$list" ] || printf '%s\n' "$own"
+elif [ -z "$quiet" ]; then printf '%s\n' "$own"; fi
+exit 0

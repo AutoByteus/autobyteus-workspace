@@ -908,8 +908,8 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/utils/__tests__/computers/`
 
 ### `evaluation-instances`: Evaluation instances
-- Proves: A temporary second server for testing agents: the two tools, who may start and stop one, its folder, environment and keys, and every way it is removed.
-- Needed when: Changes to evaluation instances, or to what an instance gets from the node: the environment rules, runtime accounts, keys, the run records or the run history it reads.
+- Proves: A temporary second server for testing agents: the two tools, who may start and stop one, its folder, environment, keys and sandbox, and every way it is removed.
+- Needed when: Changes to evaluation instances, or to what an instance gets from the node: the environment rules, runtime accounts, keys, the run records or the run history it reads, and what the sandbox closes and opens (registered workspaces, where the node's program and data lie).
 - Code: `autobyteus-server-ts/src/evaluation-instances`; `autobyteus-server-ts/src/agent-tools/evaluation-instances`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/evaluation-instances/`

@@ -1,0 +1,17 @@
+(version 1)
+(allow default)
+; programs: only this sandbox's own
+(deny process-info* (target others))
+(allow process-info* (target same-sandbox))
+(deny signal (target others))
+(allow signal (target same-sandbox))
+(deny mach-lookup (global-name "com.apple.sysmond"))
+(deny sysctl-read (sysctl-name-prefix "kern.proc."))
+; the real programs, only for the commands of this instance, which run in dash
+(allow process-exec* (with no-sandbox)
+  (require-all (process-path "/bin/dash") (require-any (literal "/bin/ps") (literal "/usr/bin/pgrep") (literal "/usr/bin/top"))))
+(allow process-exec* (with no-sandbox) (literal "/usr/bin/sandbox-exec"))
+; closed: the visible entries of the home folder, AutoByteus's own data, the other instances and their temporary folders
+(deny file-read* file-write* (regex #"^/Users/normy/[^./]") (subpath "/Users/normy/.autobyteus") (regex #"^/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-evaluation-probe1050-") (regex #"^/private/tmp/ei_"))
+; open again: tools and settings in the home folder, and what is this instance's own
+(allow file-read* file-write* (subpath "/Users/normy/Library") (subpath "/Users/normy/Applications") (subpath "/Users/normy/go") (subpath "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-evaluation-probe1050-ei_6a4f7c8b0a") (subpath "/private/tmp/ei_6a4f7c8b0a"))

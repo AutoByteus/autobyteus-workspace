@@ -1,0 +1,10 @@
+==== excerpt of /tmp/check-logs/1050/IMP-63-server-build-1707.log
+# check: IMP-63
+# command: (cd autobyteus-server-ts; caffeinate -i pnpm build)
+# commit: e84ecc8df1
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 17:07 CET, load 7.59 6.29 7.18
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit 0

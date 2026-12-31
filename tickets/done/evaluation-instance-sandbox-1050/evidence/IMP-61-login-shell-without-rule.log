@@ -1,0 +1,27 @@
+==== excerpt of /tmp/check-logs/1050/IMP-61-login-shell-without-rule-1705.log
+# check: IMP-61
+# command: (cd autobyteus-server-ts; caffeinate -i pnpm exec vitest run --maxWorkers=2 tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts -t in a login shell)
+# commit: 9500dee11a
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 17:05 CET, load 6.43 5.82 7.11
+     × keeps the instance's commands in a login shell, which the system's lists would put behind its own 38ms
+ FAIL  tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > inside the sandbox of an evaluation instance > keeps the instance's commands in a login shell, which the system's lists would put behind its ow
+AssertionError: sh: expected [ '/bin/ps', '/usr/bin/pgrep', …(4) ] to deeply equal [ …(6) ]
+- Expected
++ Received
+-   "<instance>/commands/ps",
+-   "<instance>/commands/pgrep",
+-   "<instance>/commands/pkill",
+-   "<instance>/commands/top",
+-   "<instance>/commands/mktemp",
+-   StringContaining "/private/tmp/ei_0d4b5a0534/",
++   "/bin/ps",
++   "/usr/bin/pgrep",
++   "/usr/bin/pkill",
++   "/usr/bin/top",
++   "/usr/bin/mktemp",
++   "<system temporary folder>/tmp.PgAOqRYrr4",
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+   Duration  1.13s (transform 203ms, setup 232ms, import 35ms, tests 373ms, environment 0ms)
+exit 1

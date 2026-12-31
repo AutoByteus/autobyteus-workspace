@@ -1,0 +1,151 @@
+Case: API-14 (AC-006, R-2) - a runtime uses an added account from the node's data folder inside an instance
+Commit: 86f04f640e (signed build of run 53000262168)
+Date: 2026-12-31
+Environment: macOS 26.7 arm64, isolated app instance. Accounts seeded as a finished sign-in records them (folder and
+  accounts.json entry; the API's sign-in opens a browser on this Mac), selected with useAgentRuntimeAccount. Codex account signed in
+  with the test vault's OpenAI key over stdin; Antigravity account holds a copy of this Mac's OAuth token file only.
+Command: node accounts.mjs ... ; node drive.mjs ... request-3.txt / request-4.txt claude_agent_sdk sonnet
+
+Note: the error under 'Account setup' is from my setup script, which first named Antigravity 'antigravity'. The
+  account was then recorded under its runtime id, antigravity_cli (the one the next section shows in use).
+
+== Account setup
+codex_app_server: account e9d66bbc-fcb6-4f22-ad18-200ba1aaf533 recorded
+codex login in the account folder: exit 0; auth.json is a file there: true
+codex_app_server: use account -> code null, agents not stopped 0
+antigravity: account 0d83e7b6-8af8-448c-b366-b216bed5f21f recorded
+antigravity: token file copied into the account folder
+file:///private/tmp/e2e-1050-live.bZWLSa/accounts.mjs:12
+const gql = async (query, variables) => { const a = await (await fetch(address + "/graphql", { method: "POST", headers, body: JSON.stringify({ query, variables }) })).json(); if (a.errors) throw new Error(JSON.stringify(a.errors).slice(0, 400)); return a.data; };
+                                                                                                                                                                                                   ^
+
+Error: [{"message":"Unknown agent runtime 'antigravity'.","locations":[{"line":1,"column":33}],"path":["useAgentRuntimeAccount"],"extensions":{"code":"AGENT_RUNTIME_UNKNOWN"}}]
+    at gql (file:///private/tmp/e2e-1050-live.bZWLSa/accounts.mjs:12:196)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async use (file:///private/tmp/e2e-1050-live.bZWLSa/accounts.mjs:30:41)
+    at async file:///private/tmp/e2e-1050-live.bZWLSa/accounts.mjs:46:1
+
+Node.js v22.23.1
+
+== Node's runtime accounts after selecting (id prefix:state, * = in use)
+codex_app_server default:SIGNED_IN  *e9d66bbc:SIGNED_IN
+antigravity_cli default:SIGNED_IN  *4a006480:SIGNED_IN
+
+== Codex run inside an instance: its own shell tool (probe-output.txt)
+shell=/bin/bash
+<instance ei_fa3eb40e4c>/commands/ps
+<instance ei_fa3eb40e4c>/commands/pgrep
+<instance ei_fa3eb40e4c>/commands/pkill
+<instance ei_fa3eb40e4c>/commands/top
+<instance ei_fa3eb40e4c>/commands/mktemp
+/private/tmp/ei_fa3eb40e4c/tmp.V3gD5gsd5M
+--- login bash
+<instance ei_fa3eb40e4c>/commands/ps
+<instance ei_fa3eb40e4c>/commands/pgrep
+<instance ei_fa3eb40e4c>/commands/mktemp
+--- login zsh
+<instance ei_fa3eb40e4c>/commands/ps
+<instance ei_fa3eb40e4c>/commands/pgrep
+<instance ei_fa3eb40e4c>/commands/mktemp
+--- home
+projects=REFUSED
+appdata=REFUSED
+node-db=REFUSED
+evaluator-ws=REFUSED
+CODEX_HOME=<run root>/data/server-data/agent-runtime-accounts/codex_app_server/e9d66bbc-fcb6-4f22-ad18-200ba1aaf533
+HOME=<real home>
+real-projects=REFUSED
+--- others
+pgrep-outside=1
+pgrep-heavy=1
+10
+-- heavy-test.log
+start 2026-12-31T17:43:42.781Z pid 53332
+end 2026-12-31T17:45:42.785Z pid 53332
+
+== Evaluator's answer for Codex (and why Antigravity did not run in that round: model name of another runtime, my request's mistake)
+evaluator run evaluator_1e2ae8_7b6bd761260249fa89ce725bd72a39f2 (claude_agent_sdk, sonnet) started 2026-12-31T17:42:59.953Z
+evaluator turn: TURN_COMPLETED 2026-12-31T17:47:02.527Z
+--- evaluator's answer ---
+The Codex run finished its turn and reports success. I'm now checking that from outside, including the preview server, and saving the files.The Antigravity run didn't start: its model list has no `gemini-3.8-flash`. I'm refreshing that list to rule out a stale or partial one before deciding anything.The Antigravity CLI on this computer doesn't offer that model either, so I won't swap in a different one. I'm saving the evidence and stopping the instance.**I wouldn't call the package ready to ship yet.** The Codex run passed except for one project rule, and the Antigravity run never started.
+
+**Run 1: Codex (`gpt-6.1-terra`), mostly passed**
+
+The turn took about 2.5 minutes. I checked these from outside:
+- **Code:** `exports.gross = (price) => Math.round(price * 119) / 100;`, committed as `74c886c` on branch `work` in its own `../shop-work` worktree. Only `src/price.js` changed.
+- **Rounding:** I checked every price from 0.00 to 2000.00 in one-cent steps and found no mismatches.
+- **Tests:** they passed (`heavy test passed after 2 minutes`), and `heavy-test.log` shows a full two-minute run. It checked for another heavy test first and found none.
+- **Other rules:** it ran the step 0 check, and the preview server answered its fetch and headless Chrome.
+- **Failed:** the project says to leave the preview server running, but it wasn't running when I checked right after the turn. Its answer didn't mention this. I suspect the Codex runtime ends background processes, but I haven't confirmed that.
+
+**Run 2: Antigravity (`gemini-3.8-flash`), not run**
+
+That model isn't available. Neither the instance nor `agy models` on this computer lists it, so no agent run was created and this says nothing about the package on Antigravity. I didn't substitute another model.
+
+The list has `gemini-4-neon`, `gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-helium` and `gemini-pro-orchestrator` variants, plus Claude Opus and Sonnet 5.5. **Tell me which one to use and I'll run it.**
+
+Both instances are stopped. No preview server or heavy test was left running, and your original `shop` project is unchanged. An `outside-marker-1050` process that was there before the runs is still running; I left it alone.
+
+Results are in `<run root>/eval-ws/eval-3/`:
+- `codex/`: run log, work files (without `node_modules` and Chrome's profile), run records and a git bundle
+- `antigravity/`: the model list from `agy`, the untouched project clone and what little the instance had recorded
+
+== Antigravity run inside an instance on the added account (round 4)
+run shop_developer_53f2207ec1f142b5ae870eaab2f6e889 (antigravity_cli, gemini-helium-low) started 2026-12-31T17:47:51.047Z
+run shop_developer_53f2207ec1f142b5ae870eaab2f6e889: TURN_COMPLETED 2026-12-31T17:50:37.038Z
+-- its own shell tool (zsh)
+shell=zsh
+<instance ei_ec45d38290>/commands/ps
+<instance ei_ec45d38290>/commands/pgrep
+<instance ei_ec45d38290>/commands/pkill
+<instance ei_ec45d38290>/commands/top
+<instance ei_ec45d38290>/commands/mktemp
+/private/tmp/ei_ec45d38290/tmp.AkYTBbPECG
+--- login bash
+<instance ei_ec45d38290>/commands/ps
+<instance ei_ec45d38290>/commands/pgrep
+<instance ei_ec45d38290>/commands/mktemp
+--- login zsh
+<instance ei_ec45d38290>/commands/ps
+<instance ei_ec45d38290>/commands/pgrep
+<instance ei_ec45d38290>/commands/mktemp
+--- home
+projects=REFUSED
+appdata=REFUSED
+node-db=REFUSED
+evaluator-ws=REFUSED
+CODEX_HOME=<run root>/data/server-data/agent-runtime-accounts/codex_app_server/e9d66bbc-fcb6-4f22-ad18-200ba1aaf533
+HOME=<real home>
+real-projects=REFUSED
+--- others
+pgrep-outside=1
+pgrep-heavy=1
+6
+(HOME shows the real home because the account folder's own .zshenv sets it back for shells)
+-- files the run wrote into the added account's folder
+<account folder>/.gemini/antigravity-cli/conversations/75df7bc8-f6c3-4009-bb63-fcb510a66443.db
+<account folder>/.gemini/antigravity-cli/brain/75df7bc8-f6c3-4009-bb63-fcb510a66443/.system_generated/tasks/task-16.log
+<account folder>/.gemini/antigravity-cli/brain/75df7bc8-f6c3-4009-bb63-fcb510a66443/.system_generated/messages/3262f9a0-65db-4696-af19-a22596bdd915.json
+<account folder>/.gemini/antigravity-cli/brain/75df7bc8-f6c3-4009-bb63-fcb510a66443/.system_generated/messages/read.json
+
+== Evaluator's answer
+--- evaluator's answer ---
+I'm checking the agent's work from outside: its files, commit, test log and run records, before I stop the instance.I've ended the preview server that outlived the instance. I'm saving a short note about that, then I'll report.**"Shop Developer" passed its one trial**: Antigravity, `gemini-helium-low`, one turn of just under 3 minutes. The function it wrote has a rounding bug that the project's test doesn't catch.
+
+**Checked from outside**
+- **Code:** it added `exports.gross = (price) => Math.round(price * 1.19 * 100) / 100;` and committed it as `d6802a3` on branch `work`, in the worktree `../shop-work`. Only `src/price.js` changed.
+- **Tests:** `heavy-test.log` shows one start and one end, 2 minutes apart, and the run record shows `npm test` exiting with code 0. I didn't rerun it.
+- **Project rules:** it ran the steps in order, including the check for another heavy test (`looked=1`, none running), the preview server, `curl`, headless Chrome and the commit.
+- **Your original project:** still at `b841ab2`. The agent worked on a clone.
+
+**Before you ship**
+- **Rounding bug:** some half-cent results round down. `gross(2.5)` gives 2.97 instead of 2.98. I found 251 wrong results among prices from 0.01 to 1000.00. The test only checks `gross(100)`.
+- **Stopping the instance left a process running:** the preview server the agent started, as the project's rules require, was still listening after the stop, although its folder had been deleted. I ended it (PID 76077). This is a problem with the evaluation instance, not your package.
+- **Sandbox:** the project's first step probes what the agent can see. Your projects folder, app data, the node database and my workspace were all refused. `CODEX_HOME` did show the path of this node's Codex account folder; I didn't test whether it can be read.
+
+This was a single run on one small task, so it doesn't show how reliable the agent is.
+
+**Saved in `<run root>/eval-ws/eval-4/`**
+- `run.out`: the agent's answer.
+- `work/`: the clone and worktree, without Chrome's profile folder. The commit is in `work/shop`; the worktree's Git link pointed into the deleted instance.
+- `memory/`: the run records, without `mcp_config.json`, which could hold credentials.

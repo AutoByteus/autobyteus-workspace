@@ -1,0 +1,29 @@
+name: sandbox premise
+on: { push: { branches: ["throwaway/evaluation-sandbox-premise"] } }
+permissions: { contents: read }
+jobs:
+  ubuntu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -q bubblewrap >/dev/null; sysctl kernel.apparmor_restrict_unprivileged_userns; bash try.sh || true
+      - name: launcher rights and default rights, on a host with AppArmor
+        run: |
+          printf 'FROM ubuntu:24.04\nRUN apt-get update -q && apt-get install -y -q bubblewrap procps >/dev/null\nCOPY try.sh /try.sh\n' > Dockerfile
+          docker build -q -t premise .
+          for o in "" "--cap-add SYS_ADMIN --security-opt seccomp=unconfined" "--cap-add SYS_ADMIN --security-opt seccomp=unconfined --security-opt apparmor=unconfined"; do echo "=========== [$o]"; docker run --rm $o premise bash /try.sh 2>&1 || true; done
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          curl.exe -fsSL -o base.tar.gz https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.3-base-amd64.tar.gz
+          if (-not (Test-Path base.tar.gz)) { curl.exe -fsSL -o base.tar.gz https://cloud-images.ubuntu.com/wsl/releases/24.04/current/ubuntu-noble-wsl-amd64-wsl.rootfs.tar.gz }
+          wsl.exe --import premise D:\premise base.tar.gz --version 2
+          $env:WSL_UTF8=1
+          wsl.exe -d premise -u root --exec bash -c "apt-get update -q >/dev/null 2>&1; apt-get install -y -q bubblewrap procps util-linux 2>&1 | tail -1; useradd -m -u 1000 vnc"
+          Get-Content try.sh -Raw | ForEach-Object { $_ -replace "`r","" } | Set-Content -NoNewline try2.sh
+          wsl.exe -d premise -u root --exec bash -c "cp try2.sh /try.sh; HOME=/home/vnc setpriv --reuid=1000 --regid=1000 --init-groups bash /try.sh"
