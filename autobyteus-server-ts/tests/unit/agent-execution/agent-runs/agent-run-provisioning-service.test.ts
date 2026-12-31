@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { configureRunProjects } from "../../../../src/agent-execution/domain/run-project-context.js";
+import { configureAgentBuilderRuns } from "../../../../src/run-history/domain/agent-builder-runs.js";
 import { AgentRunProvisioningService } from "../../../../src/agent-execution/services/agent-run-provisioning-service.js";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 import type { AgentRunMetadata } from "../../../../src/run-history/store/agent-run-metadata-types.js";
@@ -186,6 +187,28 @@ describe("AgentRunProvisioningService", () => {
       recordStart.mockImplementationOnce(async () => { throw Object.assign(new Error("not found"), { code: "PROJECT_NOT_FOUND" }); });
       historyCatalogService.recordPreparedRun.mockClear();
       await expect(buildService().prepareAgentRun({ ...input, projectId: "missing" })).rejects.toMatchObject({ code: "PROJECT_NOT_FOUND" });
+      expect(historyCatalogService.recordPreparedRun).not.toHaveBeenCalled();
+    } finally { binding.close(); }
+  });
+
+  it("records a start in the Agent Builder with the allocated ID before any run record, or refuses the start (autobyteus-927)", async () => {
+    const order: string[] = [];
+    historyCatalogService.recordPreparedRun.mockImplementation(async () => { order.push("records"); });
+    const recordStart = vi.fn(async () => { order.push("start"); });
+    const binding = configureAgentBuilderRuns({ recordStart, has: () => false });
+    try {
+      const input = { agentDefinitionId: "agent-def-1", workspaceRootPath: "/tmp/workspace-one", llmModelIdentifier: "model-1",
+        autoExecuteTools: false, runtimeKind: RuntimeKind.CODEX_APP_SERVER };
+      const result = await buildService().prepareAgentRun({ ...input, startedInAgentBuilder: true });
+      expect(recordStart).toHaveBeenCalledWith({ kind: "agent", runId: result.runId });
+      expect(order).toEqual(["start", "records"]);
+
+      await buildService().prepareAgentRun(input);
+      expect(recordStart).toHaveBeenCalledOnce();
+
+      recordStart.mockRejectedValueOnce(new Error("disk full"));
+      historyCatalogService.recordPreparedRun.mockClear();
+      await expect(buildService().prepareAgentRun({ ...input, startedInAgentBuilder: true })).rejects.toThrow("disk full");
       expect(historyCatalogService.recordPreparedRun).not.toHaveBeenCalled();
     } finally { binding.close(); }
   });

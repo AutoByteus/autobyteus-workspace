@@ -47,6 +47,10 @@ class RunHistoryItemObject {
   @Field(() => Boolean)
   hasCollaboration!: boolean;
 
+  /** Started on the Agent Builder page (autobyteus-927): the run is listed there, not with the other runs. */
+  @Field(() => Boolean)
+  startedInAgentBuilder!: boolean;
+
   @Field(() => String)
   status!: string;
 
@@ -144,6 +148,10 @@ class WorkspaceHistoryTeamRunItemObject {
 
   @Field(() => Boolean)
   isActive!: boolean;
+
+  /** Started on the Agent Builder page (autobyteus-927): the run is listed there, not with the other runs. */
+  @Field(() => Boolean)
+  startedInAgentBuilder!: boolean;
 
   @Field(() => [WorkspaceHistoryTeamRunMemberObject])
   members!: WorkspaceHistoryTeamRunMemberObject[];

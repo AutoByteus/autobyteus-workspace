@@ -65,6 +65,9 @@ export class CreateAgentRunInput {
 
   @Field(() => String, { nullable: true, description: "The Project the run is started under; omitted for a plain run." })
   projectId?: string | null;
+
+  @Field(() => Boolean, { nullable: true, description: "The run is started on the Agent Builder page; omitted for any other run." })
+  startedInAgentBuilder?: boolean | null;
 }
 
 @ObjectType()
@@ -180,6 +183,7 @@ export class AgentRunResolver {
         llmConfig: input.llmConfig ?? null,
         runtimeKind: input.runtimeKind.trim(),
         projectId: input.projectId ?? null,
+        startedInAgentBuilder: input.startedInAgentBuilder ?? false,
       });
 
       return {
@@ -212,6 +216,7 @@ export class AgentRunResolver {
         runtimeKind: input.runtimeKind.trim(),
         initialSummary: input.initialSummary ?? null,
         projectId: input.projectId ?? null,
+        startedInAgentBuilder: input.startedInAgentBuilder ?? false,
       });
 
       return {

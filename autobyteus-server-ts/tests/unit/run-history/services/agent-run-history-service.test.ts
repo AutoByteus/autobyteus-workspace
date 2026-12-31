@@ -1,5 +1,6 @@
 import { noDelegations, noWorkGuard, noEpisodicCatalog } from "../../../helpers/no-delegations.js";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { configureAgentBuilderRuns } from "../../../../src/run-history/domain/agent-builder-runs.js";
 import {
   AgentRunStatusProjectionService,
   type AgentRunStatusProjection,
@@ -178,6 +179,7 @@ describe("AgentRunHistoryService", () => {
                 archivedAt: null,
                 terminatedAt: null,
                 hasCollaboration: false,
+                startedInAgentBuilder: false,
                 application: null,
               },
             ],
@@ -207,6 +209,7 @@ describe("AgentRunHistoryService", () => {
                 archivedAt: null,
                 terminatedAt: "2026-03-24T09:00:00.000Z",
                 hasCollaboration: false,
+                startedInAgentBuilder: false,
                 application: null,
               },
             ],
@@ -401,6 +404,32 @@ describe("AgentRunHistoryService", () => {
       await expect(service.archiveStoredAgentRunGroup({ workspaceRootPath: "/tmp/workspace-a", agentDefinitionId: "" }))
         .rejects.toThrow("workspaceRootPath and agentDefinitionId are required.");
       expect(catalogService.listCatalogRows).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("runs started in the Agent Builder (autobyteus-927)", () => {
+    const rows = () => Array.from({ length: 9 }, (_, index) =>
+      buildRow({ runId: `run-${index}`, createdAt: `2026-03-2${index}T10:00:00.000Z` }));
+    // The three newest and the oldest.
+    const ofBuilder = ["run-8", "run-7", "run-6", "run-0"];
+    let binding: { close(): void };
+    beforeEach(() => {
+      binding = configureAgentBuilderRuns({ recordStart: async () => undefined, has: (runId) => ofBuilder.includes(runId) });
+    });
+    afterEach(() => binding.close());
+
+    it("lists every one of them, marked, and they take none of the limit's places", async () => {
+      const [workspace] = await buildService({ rows: rows() }).service.listRunHistory(3);
+      const runs = workspace!.agents[0]!.runs;
+      expect(runs.map((run) => run.runId)).toEqual(["run-8", "run-7", "run-6", "run-5", "run-4", "run-3", "run-0"]);
+      expect(runs.filter((run) => run.startedInAgentBuilder).map((run) => run.runId)).toEqual(ofBuilder);
+    });
+
+    it("leaves them when the agent's runs of a folder are archived, one of them running", async () => {
+      const { service } = buildService({ rows: rows(), projectionByRunId: { "run-8": { isActive: true, status: "running" } } });
+
+      await expect(service.archiveStoredAgentRunGroup({ workspaceRootPath: "/tmp/workspace", agentDefinitionId: "agent-def-1" }))
+        .resolves.toEqual({ archivedRunIds: ["run-1", "run-2", "run-3", "run-4", "run-5"], activeRunIds: [], failedRunIds: [], failureReasons: [] });
     });
   });
 });

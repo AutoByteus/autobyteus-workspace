@@ -1,6 +1,7 @@
 import { noDelegations, noWorkGuard, noEpisodicCatalog } from "../../../helpers/no-delegations.js";
 import { describe, expect, it, vi } from "vitest";
 import { TeamRunHistoryService } from "../../../../src/run-history/services/team-run-history-service.js";
+import { configureAgentBuilderRuns } from "../../../../src/run-history/domain/agent-builder-runs.js";
 import { testAgentNode, testExecutionTree } from "../../../fixtures/current-team-run-fixtures.js";
 import { NO_APPLICATION_RUN_VISIBILITY } from "../../../helpers/run-routing-fakes.js";
 
@@ -97,6 +98,14 @@ describe("TeamRunHistoryService current execution tree", () => {
       ["coordinator-run", "offline"],
       ["worker-run", "running"],
     ]);
+  });
+
+  it("marks a Team run that was started in the Agent Builder (autobyteus-927)", async () => {
+    await expect(harness().service.listTeamRunHistory()).resolves.toEqual([expect.objectContaining({ startedInAgentBuilder: false })]);
+    const binding = configureAgentBuilderRuns({ recordStart: async () => undefined, has: (runId) => runId === "team-1" });
+    try {
+      await expect(harness().service.listTeamRunHistory()).resolves.toEqual([expect.objectContaining({ startedInAgentBuilder: true })]);
+    } finally { binding.close(); }
   });
 
   it("skips catalog rows whose strict current V2 tree is missing", async () => {

@@ -21,6 +21,7 @@ import { getProjectTaskService, type ProjectTaskService } from "../../projects/s
 import { RunLastActivityReader } from "./run-last-activity-reader.js";
 import { turnFailedOf } from "../../agent-execution/turn-failures/turn-failure-records.js";
 import { TeamExecutionIndex } from "../../agent-team-execution/services/team-execution-index.js";
+import { isAgentBuilderRun } from "../domain/agent-builder-runs.js";
 
 export interface DeleteStoredTeamRunResult { success: boolean; message: string }
 export interface ArchiveStoredTeamRunResult { success: boolean; message: string }
@@ -196,6 +197,7 @@ export class TeamRunHistoryService {
       archivedAt: row.archivedAt ?? null,
       terminatedAt: row.terminatedAt ?? null,
       isActive: projection.isActive,
+      startedInAgentBuilder: isAgentBuilderRun(row.teamRunId),
       members: members.map((member) => ({
         memberAddress: member.address,
         displayName: getAgentTeamAddressBasename(member.address) ?? member.address,

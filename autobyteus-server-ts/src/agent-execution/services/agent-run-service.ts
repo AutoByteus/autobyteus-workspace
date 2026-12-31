@@ -59,6 +59,8 @@ export interface CreateAgentRunInput {
   systemRunOwner?: SystemRunOwner;
   /** The Project the run is started under (REQ-004); refused with `PROJECT_NOT_FOUND` when it does not exist. */
   projectId?: string | null;
+  /** The run is started on the Agent Builder page (autobyteus-927): recorded before the run's own records. */
+  startedInAgentBuilder?: boolean | null;
 }
 
 export interface CreateAgentRunResult {

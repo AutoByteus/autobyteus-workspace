@@ -26,6 +26,7 @@ import { AgentRunIdentityAllocator } from "./agent-run-identity-allocator.js";
 import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
 import { getAgentRunCommandRegistry } from "./agent-run-command-registry.js";
 import { recordRunProjectStart } from "../domain/run-project-context.js";
+import { recordAgentBuilderRunStart } from "../../run-history/domain/agent-builder-runs.js";
 import type {
   CancelPreparedAgentRunResult,
   CreateAgentRunInput,
@@ -112,6 +113,8 @@ export class AgentRunProvisioningService {
 
     // The Project records the start with the allocated id before any run record (DS-001); an unknown Project is refused.
     if (preparedInput.projectId) await recordRunProjectStart(preparedInput.projectId, { kind: "agent", runId });
+    // So does the Agent Builder (autobyteus-927): a run is never started there without its mark.
+    if (preparedInput.startedInAgentBuilder) await recordAgentBuilderRunStart({ kind: "agent", runId });
     const preparedAt = new Date();
     const preparedExpiresAt = new Date(preparedAt.getTime() + PREPARED_RUN_TTL_MS);
     const metadata: AgentRunMetadata = {
@@ -247,6 +250,7 @@ export class AgentRunProvisioningService {
     llmConfig: Record<string, unknown> | null;
     applicationBinding: CreateAgentRunInput["applicationBinding"];
     projectId: string | undefined;
+    startedInAgentBuilder: boolean;
   }> {
     if (!hasNonEmptyString(input.agentDefinitionId)) {
       throw new Error(`agentDefinitionId is required when ${action} a run.`);
@@ -284,6 +288,7 @@ export class AgentRunProvisioningService {
       llmConfig: await projectNewRunLlmConfig({ runtimeKind, llmModelIdentifier, llmConfig: input.llmConfig }),
       applicationBinding: input.applicationBinding ?? null,
       projectId,
+      startedInAgentBuilder: input.startedInAgentBuilder === true,
     };
   }
 
