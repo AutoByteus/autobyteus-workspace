@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 | N/A | Fail | CR-001 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 / IR-002 | Fail | Pass | CR-001 |
+| CRR-003 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review, round 1 / API-REV-001 | N/A | Not Applicable | None |
 
 ## Revision Entries
 
@@ -60,3 +61,28 @@ None
 - Material score or classification changes: category 10 from 8 to 10; `Medium` / `High` unchanged
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: no installer behaviour run on Windows; U-1 untested
+
+### CRR-003 — API/E2E passed without changing a durable test
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: `Successful API/E2E Test-Code Review`, round 1
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: `api_e2e_engineer`, `api-e2e-execution-coverage-report.md`
+- Relevant solution revision IDs: `SR-005`
+- Relevant architecture-review revision IDs: `ARCH-REV-002`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: `API-REV-001`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `N/A` for this entry point; source review `Pass`, 10.0 (CRR-002), still stands
+- Current authoritative result: `Not Applicable`
+- What changed in the review result and why: first test-code review; no durable test changed, and the Group Evaluation holds
+- Supported product scenario / material-premise basis changes: `None`
+
+#### Prior Finding Resolution
+
+None
+
+- New or remaining finding IDs: `None`
+- Material score or classification changes: `None`; `Medium` / `High` unchanged
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: no run on a Windows 11 home PC; macOS and Linux only built; the installer's rare crash at start is older than this ticket (FU-1049-04)
