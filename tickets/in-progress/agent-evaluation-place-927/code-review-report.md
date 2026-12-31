@@ -3,8 +3,52 @@
 Part 3 of autobyteus-927, the page Agent Builder. Part 1's review results are in the
 [revision record](code-review-revision-record.md) (CRR-001 to CRR-004) and in this file's history.
 
-**Result: `Pass`, 10/10.** Every use case's path is right and the structure follows the design. The one finding of round 1,
-CR-005 (four unused pieces), is fixed in `311d46d559`. No finding is open.
+**Latest result: `Fail`, 9.7/10 (CRR-007), after API/E2E round 4.** One defect of the change, CR-006: a parameter's name stops the web
+app on the development server. It is a `Local Fix` for the implementation engineer. AC-006, partly not proven, is no defect of the app's
+code; it goes to the Solution Designer. The source review's sections below stay as they were at CRR-006, except where CR-006 is named.
+
+## API/E2E Failure-Origin Review (CRR-007)
+
+- Review Entry Point: `API/E2E Failure-Origin Review`, API-REV-004
+- Coverage Investigation, Execution Coverage Report and API/E2E Revision Record Reviewed:
+  [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md),
+  [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md), [api-e2e-revision-record.md](api-e2e-revision-record.md)
+- Failing Case IDs: R4-15 (UC-012, UC-001), finding F-1. Placed too: R4-09 (AC-006, in part)
+- Exact Failing Commands: `pnpm dev` and a browser; `pnpm -C autobyteus-web test:e2e:send-delivery --cases SDD-10`
+- Failure Evidence Paths: `evidence/R4-15-dev-server-module-error.log`, `evidence/R4-15-new-chat-on-dev-server.png`,
+  `evidence/R4-09-evaluate-own-agent.log`
+- Routing: `Large` / `High`, unchanged
+
+**Reality check, R4-15.** Every developer of the web app starts `pnpm dev` and opens Chat (`autobyteus-web/README.md`), and the repository's
+own browser probes do the same. It needs no coincidence and happens each time. The test held and scripted nothing. Passed.
+
+**Reality check, R4-09.** A user has his own agent evaluated and reads the answer: UC-002 and UC-005, a real model, nothing held. Passed.
+
+### F-1: an implementation defect of this change
+
+| Step | What is there | Evidence |
+| --- | --- | --- |
+| 1 | Nuxt imports the exports of `stores/` by itself. Its scanner reads text, and takes the property `actions:` of some stores for an export | run of the scanner on `stores/semanticMemoryFolderStore.ts`: it answers `actions`, which the file does not export |
+| 2 | `useChatDraftModelControls(draft, actions)` uses a name that its scan does not see as declared, because it is a parameter | `components/chat/chatDraftModelControls.ts:12`, `:24`, `:26`; new in `f3652e391c` |
+| 3 | An import of `actions` from that store is written into the served module. A browser refuses a module with a missing export; the release build only warns, and the parameter hides the import | the served module and the build log in `R4-15-…log` |
+| 4 | `/`, `/chat` and `/agent-builder` end in "Error 500" on the development server | same log; the same code with the parameter renamed opens all three, and SDD-10 passes |
+
+- **Origin:** implementation defect. The trap in step 1 is older, but on the base nothing falls into it: this file did not name `actions`.
+- **Users of a release are not affected.** The built app passed its journeys.
+- **More of the same:** none. The build log names no other missing export, and all three routes open after the rename.
+- **Could source review have seen it?** Not from the source: the code is correct TypeScript, and the type gate and 8106 specs pass.
+  It could have been seen in the build log: the warning stood in the implementation's own build output, and the handoff did not name it.
+  I did not ask for that output. Next time I compare the build's warnings with the base when a change adds or splits web modules.
+
+### AC-006: not a defect of the app's code
+
+- The app does its part: it opens the files an agent links. The builder linked only its report, and packed the outputs as `.tgz`, which the
+  app cannot show.
+- The builder's skill already says "Give the user the paths of the outputs" (`agent-package-evaluation/SKILL.md:72`, `autobyteus-agents`
+  `1a98f08`). In this run it named them in the report and linked none.
+- So the criterion is approved and critical, and nothing in this repository can meet it. The user kept further changes of the builder's skill
+  out of this ticket (DEC-048). Whether the skill changes now, AC-006 changes, or the gap is accepted and becomes a Task of its own is a
+  decision of the Solution Designer: `Requirement Gap`. It does not hold up the fix of F-1.
 
 ## Review Round Meta
 
@@ -23,7 +67,7 @@ CR-005 (four unused pieces), is fixed in `311d46d559`. No finding is open.
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
 - Relevant Implementation Revision IDs: `IR-004`, `IR-005`
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-006`
+- Current Code Review Revision ID: `CRR-007`; this section describes CRR-006
 - Current Review Round: 2 of part 3
 - Review Scope: `Targeted Delta Review` (round 1 was the `Full Review`)
 - Review Scope Evidence (round >1): the source delta `8c4d4a098e..36def37ba7` is `311d46d559`: 6 files, +7/−19, all of them named in
@@ -166,7 +210,7 @@ New or reclassified premises: `None`.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | — |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-006 |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | — |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | — |
@@ -178,11 +222,23 @@ New or reclassified premises: `None`.
 | 10 | `Cleanup Completeness` | 10 | — |
 | 11 | `Tests And API/E2E Readiness` | 10 | — |
 
-Overall: 10/10. Category 10 was scored again (8 → 10, CR-005 resolved); the others are carried from CRR-005.
+Overall: 9.7/10. Category 1 was scored again after API-REV-004 (10 → 7, CR-006). At CRR-006, category 10 was scored again (8 → 10, CR-005 resolved); the others are carried from CRR-005.
 
 ## Findings
 
-`None` open. CR-005 (`Medium`, category 10, dead code) is resolved in `311d46d559`:
+### CR-006 — The web app does not open on the development server
+
+- Severity and category: `High`, category 1: preserved behavior on a supported path is broken. Developers and browser probes, not users of
+  a release
+- Protects: UC-012, UC-001; the project's development setup. Basis: the failure-origin review above
+- Problem: `components/chat/chatDraftModelControls.ts:12` names a parameter `actions`; the framework then imports a name that does not exist
+- Required action: rename the parameter there (for example `draftActions`), with a short comment why the name `actions` does not work.
+  Changing a store would not help: the scanner finds the name in several. No new test is needed, because `test:e2e:agent-builder` and
+  `test:e2e:send-delivery` run on the development server
+- Check: open `/`, `/chat` and `/agent-builder` on `pnpm dev`, and see that a build log has no `is not exported by` line
+- Classification and owner: `Local Fix`, `/implementation_engineer`
+
+CR-005 (`Medium`, category 10, dead code) is resolved in `311d46d559`:
 
 - `StartSurfaceSide` has only `width` and `closeDrawer`, both read by the page; the shell provides only these
 - the shell's spec opens the drawer with its button and checks `width` and `closeDrawer`
@@ -205,31 +261,34 @@ Suggestions, not required:
 
 ## Follow-ups
 
-- Follow-ups this review added: None
+- Follow-ups this review added: FU-019 (the auto-import finds exports that do not exist)
 
 ## Classification
 
-`N/A`, the review passes.
+- CR-006: `Local Fix`, implementation-owned
+- AC-006: `Requirement Gap`, Solution Designer
 
 ## Recommended Recipient
 
-- `/api_e2e_engineer`; `/implementation_engineer` gets a short note.
+- `/implementation_engineer` for CR-006; `/solution_designer` for AC-006
 
 ## Residual Risks
 
-- **Merge with `origin/personal` (`ccaac1c5e4`, 71 commits ahead):** one conflict, in `AgentEventMonitor.vue`, where both sides add
-  lines to the setup; both stay. That base makes the tool for asking the user opt-in; the builder asks in plain text
-  (DEC-016), so the page does not depend on it.
-- The built app was not run after `311d46d559`; the removed code had no reader, and API/E2E builds the app anyway.
-- Not tried yet: AC-004, AC-006, AC-009, AC-010, AC-018, and a first send on a node without a provider key.
-- Known base reds in the web suite: 4 (FU-012, FU-014).
+- **Merge with `origin/personal`, which now has autobyteus-1050 (`e787c92280`):** two files conflict, both sides stay:
+  `evaluation-instance-tool-contract.ts` and `AgentEventMonitor.vue`. Two lines of `release-notes.md` are out of date. After the merge: one
+  real evaluation started from the page in a sandboxed instance, and two at once with a full node (SR-088, `design-spec-part-3.md`,
+  "Meeting autobyteus-1050 At The Merge").
+- Not run: Windows and Linux; AC-018 on a clean computer (its tools were only hidden on this Mac).
+- The durable tests of `5ccd9b7c6b` get their test review after the fix.
+- Known base reds: FU-012, FU-014, FU-017, FU-018.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review`
+- Review Decision: `Fail`
+- Review Entry Point: `API/E2E Failure-Origin Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: 10/10; no category below 10
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: no design or requirement question is open
+- Score: 9.7/10; category 1 is 7 (CR-006)
+- Failure Origin: implementation defect (F-1); for AC-006, the builder's package outside this repository
+- Recommended Recipient: `/implementation_engineer`; for AC-006 `/solution_designer`
+- Notes: after the fix, source review of the delta, then API/E2E: R4-15, R4-06, R4-05
