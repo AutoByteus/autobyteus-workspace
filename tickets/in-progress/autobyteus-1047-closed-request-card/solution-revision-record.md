@@ -28,3 +28,9 @@
 - Added: UC-007, UC-008; REQ-005 to REQ-007; AC-007 to AC-009; DEC-007, DEC-008. FU-002 is now part of this ticket
 - Design impact: the tool's input changes for every agent, so the classification will be new (likely High risk, with architecture review)
 - Route: Product Team (`handoffs/product-design-revision-1.md`)
+
+## SR-004 (2026-12-31): one action `review` for files and links
+
+- Trigger: the user, on my proposal of a fourth action: "So basically for review I think not only we are able to review files but we should also be review links right?"
+- Changed: REQ-005, REQ-008, AC-007, AC-009, DEC-007; added DEC-009. `try_website` in SR-003 and in the Product brief is replaced
+- Status: requirements `Draft`; route unchanged (Product Team first)

@@ -9,7 +9,11 @@ Checked on the screens and in the running page (tap, double tap, Back, same plac
 the node builds a card's gray text; earlier pages are the same calls, so old cards get the same text by themselves. Please don't integrate yet: he has not confirmed it, and he should try
 everything in one go.
 
-## 2. New: an agent asks him to try a website
+## 2. New: an agent asks him to review a website
+
+**Changed the same day (SR-004), by the user:** "for review I think not only we are able to review files but we should also be review links right?" So there is no fourth action. `review_files`
+becomes `review`, with `reference_files`, `links`, or both. Read `try_website` below as `review` with links; also design the form with two links and one file, and its name for files,
+links, and both.
 
 His words, after I asked him to review four screenshots of your design although your page was running: "Why do you ask me to review the files instead of asking me to try the website? ...
 Is it because our request your user action is not good enough?" and "If the tool is not good enough, we should improve the tool". It belongs to this ticket (his decision).
