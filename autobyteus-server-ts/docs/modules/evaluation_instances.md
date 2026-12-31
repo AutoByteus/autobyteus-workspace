@@ -124,8 +124,8 @@ computer's load and memory without a list of programs.
 3. files a setting of the environment names, with the folder of a program (and Antigravity's program of an added account), never a
    file in AutoByteus data;
 4. settings that are links: `~/.<name>` and the links directly in such a folder, not deeper;
-5. this node's program and its server's package. A node run from source keeps its data in its checkout: the data stays closed
-   there;
+5. this node's program and its server's package. For a node run from source that is its checkout, and nothing around it; its
+   data lies in the checkout and stays closed there;
 6. the added runtime accounts (`agent-runtime-accounts`);
 7. on Linux, the sockets of the display and of the SSH agent.
 

@@ -142,16 +142,17 @@ export const sandboxFolders = (input: Readonly<{
   };
 
   /**
-   * The server's package: the outermost folder below a closed one that holds a `node_modules`. A checkout that is itself
-   * the closed one counts too when it is a whole pnpm workspace, as its packages link to their neighbours.
+   * The server's package. A source checkout, `<checkout>/<package>/dist/app.js` in a pnpm workspace, is taken as it is:
+   * its packages link to their neighbours, and nothing around it is needed, also when it lies directly in the home
+   * folder. Otherwise it is the outermost folder below a closed one that holds a `node_modules`.
    */
   const serverPackage = (serverFile: string): string => {
     const holds = (folder: string, name: string): boolean => fs.existsSync(path.join(folder, name));
+    const checkout = path.dirname(path.dirname(path.dirname(serverFile)));
+    if (holds(checkout, "pnpm-workspace.yaml")) return checkout;
     let found = serverFile;
-    for (let folder = path.dirname(serverFile); isClosed(folder); folder = path.dirname(folder)) {
-      if (holds(folder, "node_modules") && (isClosed(path.dirname(folder)) || holds(folder, "pnpm-workspace.yaml"))) {
-        found = folder;
-      }
+    for (let folder = path.dirname(serverFile); isClosed(path.dirname(folder)); folder = path.dirname(folder)) {
+      if (holds(folder, "node_modules")) found = folder;
     }
     return found;
   };

@@ -152,6 +152,21 @@ describe("what the sandbox opens again", () => {
     expect(openedAgain).toEqual([at("checkout")]);
   });
 
+  it("stops at the server's own checkout: never a folder of projects around it, a pnpm workspace or not", () => {
+    // As a worktree inside a folder of projects that has a `node_modules` and a workspace file of its own.
+    const checkout = at("org", "worktrees", "one");
+    const serverFile = file(path.join(checkout, "server", "dist", "app.js"));
+    for (const each of [at("org"), at("org", "worktrees"), checkout, path.join(checkout, "server")]) {
+      folder(path.join(each, "node_modules"));
+    }
+    for (const each of [at("org"), checkout]) file(path.join(each, "pnpm-workspace.yaml"));
+    file(at("org", "private-project", "f"));
+
+    const { openedAgain } = rule({ program: { execPath: "/usr/bin/true", serverFile, electron: false } });
+
+    expect(openedAgain).toEqual([checkout]);
+  });
+
   it("is the added runtime accounts of the node", () => {
     const accounts = folder(path.join(data, "agent-runtime-accounts"));
     expect(rule().openedAgain).toEqual([accounts]);
