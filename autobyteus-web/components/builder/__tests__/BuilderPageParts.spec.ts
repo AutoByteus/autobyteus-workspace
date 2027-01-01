@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter, RouterLink } from 'vue-router'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { defineComponent, h, nextTick } from 'vue'
 
@@ -41,9 +42,13 @@ const wrappers: VueWrapper[] = []
 const keep = <T extends VueWrapper>(wrapper: T): T => { wrappers.push(wrapper); return wrapper }
 const global = {
   provide: { [START_SURFACE_SIDE as symbol]: side },
-  stubs: { RunDraftComposer: Composer, BuilderInfo: true, NuxtLink: { props: ['to'], template: '<a :data-to="JSON.stringify(to)"><slot /></a>' } },
+  stubs: { RunDraftComposer: Composer, BuilderInfo: true },
 }
-const openMain = () => keep(mount(BuilderMain, { global }))
+const openMain = () => {
+  const routes = ['/', '/settings'].map((path) => ({ path, component: { template: '<div />' } }))
+  const router = createRouter({ history: createMemoryHistory(), routes })
+  return keep(mount(BuilderMain, { global: { ...global, plugins: [createPinia(), router], components: { NuxtLink: RouterLink } } }))
+}
 const openList = () => keep(mount(BuilderList, { attachTo: document.body, global }))
 
 beforeEach(() => {
@@ -131,7 +136,7 @@ describe('the field of the Agent Builder page (autobyteus-927)', () => {
     expect(wrapper.find('[data-test="composer"]').exists()).toBe(false)
     expect(wrapper.get('[data-test="builder-package"]').text()).toBe('Agent Builder needs the AutoByteus agent package. Add it in Settings.')
     expect(wrapper.get('[data-test="autobyteus-package-github"]').attributes('href')).toBe('https://github.com/AutoByteus/autobyteus-agents')
-    expect(JSON.parse(wrapper.get('[data-test="autobyteus-package-settings"]').attributes('data-to')!)).toEqual({
+    expect(wrapper.getComponent(RouterLink).props('to')).toEqual({
       path: '/settings', query: { section: 'agent-packages', source: 'https://github.com/AutoByteus/autobyteus-agents' },
     })
   })
