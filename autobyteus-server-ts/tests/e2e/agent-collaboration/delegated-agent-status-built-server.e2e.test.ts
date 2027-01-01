@@ -1,5 +1,5 @@
-// What a delegator reads with `get_agent_status` about a delegated agent or member whose turn failed, on the BUILT server
-// (autobyteus-998: REQ-001, REQ-002, REQ-005, REQ-006; AC-001 … AC-006, AC-009; UC-001 … UC-005).
+// What a delegator reads with `get_agent_status` about a delegated agent or member, on the BUILT server.
+// Why its last turn failed (autobyteus-998: REQ-001, REQ-002, REQ-005, REQ-006; AC-001 … AC-006, AC-009; UC-001 … UC-005).
 // Every answer also names where each agent's memory is (autobyteus-379: its AC-001, AC-002, AC-007 and UC-004): an
 // expected answer holds exactly the places that are there. A run whose only turn failed has no journal yet; every agent
 // that has finished a turn has all three (asserted in 005, and for single cases in 001, 006, 010 and 011).
@@ -33,8 +33,8 @@
 // Prerequisite: `pnpm -C autobyteus-server-ts build` (current dist); without `dist/app.js` the file is skipped. No
 // credentials. About 3 minutes. Linux and macOS. Run (in autobyteus-server-ts):
 //   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
-//     pnpm exec vitest run tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts --no-watch
-// Optional: DELEGATED_FAILURE_REASON_E2E_EVIDENCE_DIR=<dir> keeps a JSON receipt (every status answer a delegator got).
+//     pnpm exec vitest run tests/e2e/agent-collaboration/delegated-agent-status-built-server.e2e.test.ts --no-watch
+// Optional: DELEGATED_STATUS_E2E_EVIDENCE_DIR=<dir> keeps a JSON receipt (every status answer a delegator got).
 import { createHash, randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -51,7 +51,7 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 
 const ENABLED = existsSync(path.resolve("dist/app.js")) && process.platform !== "win32";
-const EVIDENCE_DIR = process.env.DELEGATED_FAILURE_REASON_E2E_EVIDENCE_DIR?.trim() || "";
+const EVIDENCE_DIR = process.env.DELEGATED_STATUS_E2E_EVIDENCE_DIR?.trim() || "";
 const CODEX_FAKE = path.resolve("tests/fixtures/codex-usage-limit-app-server.mjs");
 const AGY_FAKE = path.resolve("tests/fixtures/agy-failure-cli.mjs");
 const NATIVE = "autobyteus";
@@ -423,7 +423,7 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
     if (lm) await lm.close();
     if (EVIDENCE_DIR) {
       await fs.mkdir(EVIDENCE_DIR, { recursive: true });
-      await fs.writeFile(path.join(EVIDENCE_DIR, "delegated-agent-failure-reason-built-server.json"), `${JSON.stringify(receipt, null, 2).split(base).join("<data-root>")}\n`);
+      await fs.writeFile(path.join(EVIDENCE_DIR, "delegated-agent-status-built-server.json"), `${JSON.stringify(receipt, null, 2).split(base).join("<data-root>")}\n`);
     }
     if (base) await fs.rm(base, { recursive: true, force: true });
   }, 120_000);
