@@ -43,7 +43,7 @@ const installed = []
 const expanded = () => page.locator('[data-test="app-left-panel-primary-nav"] li > div > button:first-child')
 // The strip's page icons. Settings sits at the bottom; Workspaces (the run tree's place in the strip) follows the page icons.
 const strip = () => page.locator('[data-test="workspace-left-navigation-strip"] button[data-nav-key]:not([data-nav-key="settings"]):not([data-nav-key="workspaces"])')
-const labels = ['Chat', 'Agents', 'Agent Teams', 'Agent Orgs', 'Projects', 'Applications', 'Skills', 'Memory', 'Nodes', 'Integrations']
+const labels = ['Chat', 'Agents', 'Agent Teams', 'Agent Orgs', 'Agent Builder', 'Projects', 'Applications', 'Skills', 'Memory', 'Nodes', 'Integrations']
 const collapse = async () => { await page.getByRole('button', { name: 'Collapse left panel', exact: true }).click(); await strip().first().waitFor() }
 const redock = async () => { await strip().filter({ has: page.locator('svg') }).first().click(); await expanded().first().waitFor() }
 const checkOrder = async (mode, expected) => {
@@ -129,7 +129,7 @@ try {
     await redock(); return observations
   })
   await record('B-002', async () => {
-    // projects-always-on: Projects stays directly after Agent Orgs; autobyteus-774: Applications is always shown, after Projects.
+    // projects-always-on: Projects follows Agent Builder on desktop; autobyteus-774: Applications is always shown, after Projects.
     const result = { expanded: await checkOrder('expanded', labels) }
     await collapse(); result.compact = await checkOrder('compact', labels); await redock(); return result
   })
@@ -157,7 +157,7 @@ try {
   })
   await record('B-005', async () => {
     await page.setViewportSize({ width: 1512, height: 900 }); await gotoFixture(true)
-    const expected = labels.filter(x => !['Projects', 'Nodes', 'Integrations'].includes(x))
+    const expected = labels.filter(x => !['Agent Builder', 'Projects', 'Nodes', 'Integrations'].includes(x))
     const result = { expanded: await checkOrder('expanded', expected) }; await collapse(); result.compact = await checkOrder('compact', expected); await screenshot('mobile-runtime-eligibility'); return result
   })
   assert.deepEqual(evidence.pageErrors, [], 'No uncaught browser exceptions')
