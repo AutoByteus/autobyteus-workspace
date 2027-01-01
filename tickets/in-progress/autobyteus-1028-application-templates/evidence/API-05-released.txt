@@ -1,0 +1,33 @@
+API-05 | 2027-01-01 | Darwin arm64, Node 22.23.1 | 77c93d4be8 (IR-002/CRR-002)
+Isolated home and temp; selected output; absolute paths abbreviated.
+npm create @autobyteus/app@latest autumn-desk -- --template react --name "Autumn Desk" (scoped local registry serving API-01); cd autumn-desk; npm install; npm run build
+
+Created autumn-desk.
+Next:
+  cd autumn-desk
+  npm install
+  npm run install:app    Put it into AutoByteus
+  npm run dev:studio     AutoByteus gets every saved change
+  npm run dev            Try it in a browser window of its own
+
+> @autobyteus-custom/autumn-desk@0.1.0 build
+> autobyteus-app pack
+
+Generated importable package at <test>/apps/autumn-desk/dist/importable-package
+Put it into AutoByteus: npm run install:app (or pnpm install:app), or choose the folder on the Applications page.
+
+> @autobyteus-custom/autumn-desk@0.1.0 install:app
+> autobyteus-app install --autobyteus-data <test>/old/server-data
+
+AutoByteus is not running on this computer. Start it, then run this again.
+rc=1
+isolated-app start --app <copy of released 1.5.24-beta.3> --data-root <test>/old
+  "ok": true,
+    "instanceId": "iso-49414-9333",
+    "dataRoot": "<test>/old",
+
+> @autobyteus-custom/autumn-desk@0.1.0 install:app
+> autobyteus-app install --autobyteus-data <test>/old/server-data
+
+This AutoByteus cannot install from the terminal yet. Update AutoByteus, or install <test>/apps/autumn-desk/dist/importable-package on its Applications page (Install from file or folder).
+rc=1

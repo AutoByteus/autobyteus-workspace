@@ -1,0 +1,21 @@
+API-06 | 2027-01-01 | Darwin arm64, Node 22.23.1 | 77c93d4be8 (IR-002/CRR-002)
+Isolated home and temp; selected output; absolute paths abbreviated.
+Packaged Electron API-02. Real Codex, model gpt-6.1-terra. Via CDP, choose card, Enter, submit, shorten in chat, approve, new brief, second topic. Return to Applications, re-enter, compare both texts and distinct chat histories, delete second and recheck.
+API-06-react draft Garden Desk [ 'null', 877, 768 ]
+draft Design a quiet readi The Library Garden at Willow End 1563
+API-06-react continue Garden Desk [ 'null', 877, 768 ]
+revision 161 from 1563
+draft Plan a kite festival Kite Festival at Cloudberry Meadow 1614
+second: independent; items=2
+API-06-react reopen Garden Desk [ 'null', 877, 768 ]
+reopen confirmed both texts and chats; approval retained
+deleted second; first text and chat kept
+API-06-vue draft Kite Desk [ 'null', 1227, 940 ]
+draft Design a quiet readi The Library Fold 1576
+API-06-vue continue Kite Desk [ 'null', 1227, 940 ]
+revision 157 from 1576
+draft Plan a kite festival Cloudberry Meadow Kite Festival 1660
+second: independent; items=2
+API-06-vue reopen Kite Desk [ 'null', 1227, 940 ]
+reopen confirmed both texts and chats; approval retained
+deleted second; first text and chat kept
