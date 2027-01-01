@@ -1,0 +1,8 @@
+# IMP-40 | a3a70e7606 | 2027-01-01T15:11:32Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) pnpm -C autobyteus-web guard:web-boundary
+
+> autobyteus@1.5.24-beta.5 guard:web-boundary autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+# exit 0

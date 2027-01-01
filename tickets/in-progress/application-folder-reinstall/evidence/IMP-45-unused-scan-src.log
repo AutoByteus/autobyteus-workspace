@@ -1,0 +1,19 @@
+# IMP-45 | a3a70e7606 | 2027-01-01T15:13:39Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) node /home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Aimplementation-engineer/scripts/unused-scan.cjs autobyteus-server-ts tsconfig.build.json . <scratch>/changed-src.txt
+changed TS files: 15; files read for uses: 845; leads: 15505
+# excerpt: the full log (15505 leads, 1 MB, nearly all in generated graphql.ts) is not committed;
+# it is at /home/autobyteus/.cache/imp162/full/IMP-45-unused-scan-src.log on the implementation host.
+
+## leads per changed file (whole file)
+ 15452  autobyteus-web/generated/graphql.ts
+    31  autobyteus-web/stores/applicationPackagesStore.ts
+     7  autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts
+     7  autobyteus-server-ts/src/application-packages/services/application-package-registry-service.ts
+     4  autobyteus-web/graphql/applicationPackages.ts
+     2  autobyteus-server-ts/src/application-packages/application-package-error.ts
+     1  autobyteus-server-ts/src/application-bundles/services/application-bundle-service.ts
+     1  autobyteus-server-ts/src/application-packages/types.ts
+
+## leads on lines added against origin/personal 02fd3a1d79: 67, of them outside generated/graphql.ts: 0
+
+# exit 0

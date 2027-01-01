@@ -8,6 +8,7 @@ The current code and `implementation-handoff.md` are the authority.
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer, `design-review-report.md`, round 2 (Pass) | N/A | `Initial Baseline` | SR-001–SR-003, ARCH-REV-001, ARCH-REV-002 | Implemented; to code review |
 | IR-002 | Code Reviewer, `code-review-report.md`, round 1 (Fail) | CR-001 | `Local Fix` | CRR-001 | Fixed; back to code review |
+| IR-003 | Delivery Engineer, `release-deployment-report.md`, DR-001 (Blocked) | DR-001 blockers 1, 2 | `Local Fix` | DR-001, API-REV-001 | Base merged and checked; to code review |
 
 ## Revision Entries
 
@@ -47,3 +48,22 @@ The current code and `implementation-handoff.md` are the authority.
 - Local validation and result: IMP-28 to IMP-34, all Pass
 - Next recipient or routing: Code Reviewer
 - Remaining limitations or risks: unchanged
+
+### IR-003 — The base is merged, and the terminal install asks the registry by folder
+
+- Triggering role, report path, and round: Delivery Engineer, `release-deployment-report.md` and `delivery-revision-record.md`, DR-001
+- Triggering finding IDs: DR-001 blocker 1 (one merge conflict), blocker 2 (the base's `installOrReloadFolder` calls the replaced `importFolderPackage`)
+- Classification: `Local Fix`
+- Prior authoritative result: API-REV-001 Pass on `df63240059`; DR-001 Blocked
+- Current authoritative result: merged at `a3a70e7606`, rerun plan passed; ready for code review
+- Related solution revision IDs: N/A
+- Related architecture-review revision IDs: N/A
+- Related code-review revision IDs: N/A (CRR-001 and later stand for the ticket's own change)
+- Related API/E2E / delivery revision IDs: API-REV-001, DR-001
+- Why this revision is recorded: `origin/personal` `02fd3a1d79`, with autobyteus-1028's terminal install, no longer fitted the branch
+- Approved behavior or requirement IDs affected: REQ-001–REQ-004 preserved; autobyteus-1028 REQ-011, DEC-009, DEC-013, AC-018, AC-023 preserved; no requirement change
+- Implementation delta: merge `2a28f4c8a8`: the conflict keeps `oldUnlistedApplicationIds` and `recoverPreviouslyInactive`; `installOrReloadFolder` asks `findRegistryEntryByRootPath` (AutoByteus's own folder excluded) and installs with `installFolder(path, false)`; the base unit test's stand-in follows. `a3a70e7606`: three unit cases, one integration step, two sentences in the server's module doc
+- Changed files or areas: `application-catalog-transition-service.ts`, `application-package-command-service.ts`, both command-service unit files, `local-application-install.integration.test.ts`, `autobyteus-server-ts/docs/modules/applications.md`
+- Local validation and result: IMP-35 to IMP-45, all Pass
+- Next recipient or routing: Code Reviewer, by Ryan's standing rule, then API/E2E
+- Remaining limitations or risks: on the base, `install:app` over a build without `applications/` reloaded and forgot the applications; it is now refused (REQ-004). Replace now recovers a blocked application, as Reload does. A list or file install's folder is reloaded by the tool under its own package ID

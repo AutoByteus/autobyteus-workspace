@@ -1,0 +1,49 @@
+# IMP-40 | a3a70e7606 | 2027-01-01T15:11:39Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) pnpm check:module-cycles
+
+> autobyteus-workspace@ check:module-cycles .
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 02fd3a1d79c84f73716da5c5ca1dbbc3a0903018
+base:      02fd3a1d79c84f73716da5c5ca1dbbc3a0903018
+candidate: a3a70e76065e3741d04fedc478661a3a45a9db31 (HEAD)
+tool:      scripts/module-cycles 9c86a489b7b62056; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4939 source files in 19 scopes (base), 4939 in 19 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 14; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 57; depth 1 15/33/0; depth 2 15/33/0; depth 3 15/33/0
+  autobyteus-application-devkit/templates/react/src: files 4; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-devkit/templates/vue/src: files 4; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 50; depth 1 4/4/1; depth 2 4/4/1; depth 3 4/4/1
+  autobyteus-application-sdk-contracts/src: files 21; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-create-app/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2309; depth 1 90/733/61; depth 2 324/2129/105 -> 324/2131/105; depth 3 380/2565/122 -> 380/2567/122
+  autobyteus-team-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 484; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1803; depth 1 21/73/11; depth 2 179/1092/70; depth 3 227/1379/79
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+  package directions: 26
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 253 members; prior groups [253]; members that were in no cyclic group: none
+    new edge inside the group: application-orchestration/services -> application-bundles/utils  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts:9 -> autobyteus-server-ts/src/application-bundles/utils/application-bundle-identity.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 285 members; prior groups [285]; members that were in no cyclic group: none
+    new edge inside the group: application-orchestration/services -> application-bundles/utils  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts:9 -> autobyteus-server-ts/src/application-bundles/utils/application-bundle-identity.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+# exit 0

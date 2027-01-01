@@ -1,0 +1,12 @@
+{
+  "question": "Replace Folder Probe? Folder Probe is already installed. Its data and settings are kept. Cancel Replace",
+  "focusAtQuestion": {
+    "tag": "SECTION",
+    "testid": "application-install-dialog",
+    "insideDialog": true
+  },
+  "broken": "Application manifest '/tmp/imp162/tmp/autobyteus-app-page-probe-sVv4Mq/pkg-folder/applications/folder-probe/application.json' is not valid JSON.",
+  "reloadGone": "There is no file or folder at /tmp/imp162/tmp/autobyteus-app-page-probe-sVv4Mq/pkg-folder on this node.",
+  "twoApplications": "Replace my-apps? my-apps is already installed. Its data and settings are kept. Cancel Replace",
+  "zh": "替换 Folder Probe？ Folder Probe 已安装。它的数据和设置会保留。 取消 替换"
+}
