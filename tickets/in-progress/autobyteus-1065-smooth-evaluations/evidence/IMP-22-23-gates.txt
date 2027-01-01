@@ -4,6 +4,8 @@
 # commit: b0eb6deefa
 # environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR USER LOGNAME
 # date: 2027-01-01 10:48 CET, load 53.39 29.65 26.00
+secret gate: scanning 2 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
 exit 0
 
 ==== excerpt of /tmp/check-logs/1065/IMP-23-hygiene-1048.log
@@ -12,5 +14,6 @@ exit 0
 # commit: b0eb6deefa
 # environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR USER LOGNAME
 # date: 2027-01-01 10:48 CET, load 53.39 29.65 26.00
+Repository artifact hygiene check passed.
 Tracked files scanned: 137020
 exit 0
