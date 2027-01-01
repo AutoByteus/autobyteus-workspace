@@ -4,8 +4,8 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `C/` = `autobyteus-ts/src/agent/`.
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-001`
-- Approved requirements baseline: `requirements-doc.md` at SR-001, approved by the Solution Designer within the direction (user informed, 2027-01-01)
+- Current solution revision ID: `SR-002`
+- Approved requirements baseline: `requirements-doc.md` at SR-002. The intended behavior is that of SR-001, approved by the Solution Designer within the direction (user informed, 2027-01-01)
 - Behavior-defining supplements: none. User approval of the design: `Not required`
 - Design status: `Ready`
 - Investigation notes: `investigation-notes.md`
@@ -25,7 +25,7 @@ Both show and record as one notice. The first form is the second gap of this tic
 
 ## Task Size And Architectural Risk (Mandatory)
 
-- Task size: `Medium`. 17 production files in two packages, mostly small; about 20 test files and 6 documents. Existing owners stay.
+- Task size: `Medium`. 18 production files and 3 with a comment only, in two packages, mostly small; about 20 test files and 6 documents. Existing owners stay.
 - Architectural risk: `High`. It changes the shared message contract between `autobyteus-ts` and the server, and the path every input of every runtime takes. Nothing stored changes shape.
 - Escalation trigger: a runtime that treats the longer combined text differently; any need for a stored-shape change or a per-runtime branch.
 
@@ -44,13 +44,13 @@ Both show and record as one notice. The first form is the second gap of this tic
 - **D-1** The composite hands over every source's pending notice; an input carries a list.
 - **D-2** The tag `platform_input_preface` holds a list of notices and the input's own content, which is always there.
 - **D-3** The five notice-only writers use the existing `present_as_notice` form, so their inputs carry the others. The notice-only form and its branches disappear.
-- **D-4** Native stores what the conversation shows: the input, then each notice.
+- **D-4** Native stores what the conversation shows: the input, then each notice. Every recorder now does, so replay reorders only the records of the two writers that once stored the notice first.
 
 ## Change Scope (Mandatory)
 
 - In scope: UC-001 to UC-006; the area below.
-- Derived consumers of the changed tag and list (Principle 14): provider text, native ingest, `canCarryPreface`, input row ledger, `inputRowEvents`, member input handle: changed. External recorder, replay, streams, web, Org container, adapter: read published events or `present_as_notice`, no change.
-- Deliberately left alone: the sources' own rules and texts; the order of sources in the compositions; observers in the composite that never give a notice; the replay rule for stored conversations; the web.
+- Derived consumers of the changed tag and list (Principle 14): provider text, native ingest, `canCarryPreface`, input row ledger, `inputRowEvents`, member input handle, replay rule: changed. External recorder, streams, web, Org container, adapter: read published events or `present_as_notice`, no change.
+- Deliberately left alone: the sources' own rules and texts; the order of sources in the compositions; observers in the composite that never give a notice; the web.
 - Project documents: `DESIGN.md`, `TESTING.md`, `RELEASE.md` not changed. `docs/design-cases.md`: Case 103 added with this design.
 - Follow-ups: `None`.
 
@@ -69,7 +69,7 @@ Both show and record as one notice. The first form is the second gap of this tic
 | UC-005 | Changed | `settlePreface` → composite → the one source | Each notice settled with its own source | DS-002 |
 | UC-006 | Changed | `inputRowEvents`: row, then one notice; native ingest: notice, then input | Row, then each notice; native ingest the same | DS-003 |
 | UC-007, UC-008 | Passing through | As today | A list of one or none; `canCarryPreface` | DS-001 |
-| UC-009 | Passing through | `orderPrefaceNoticesAfterTheirInput` | Unchanged | DS-003 |
+| UC-009 | Passing through | `orderPrefaceNoticesAfterTheirInput` | The same rule, asked only of old records | DS-003 |
 
 ## Relevant Supplemental Task Artifacts
 
@@ -101,7 +101,18 @@ Nothing stored changes shape. The exchanged record is the in-memory message tag.
 | | | `notices[].record_as_notice` | `false` only when the conversation shows the notice another way (the hand-over); else absent | same | native ingest |
 | | | `original_content` | The input's own content; always a string | same | native ingest |
 | `present_as_notice` + `message_id` | same | unchanged | The input itself is a notice from this sender, with this id | existing writers and the five of D-3 | unchanged |
-| Native raw trace | the run's stored records | `source_event` | `PlatformNotice` on every notice native ingest writes; `LLMUserMessageReadyEvent` stays on user records | native ingest | the replay rule, which therefore leaves new records where they are |
+| Native raw trace | the run's stored records | `source_event` | `PlatformNotice` on every notice native ingest writes; `LLMUserMessageReadyEvent` stays on user records | native ingest | the replay rule, see Which Stored Order |
+
+**Which Stored Order.** Two writers once stored a notice before the input it came with. The stored `source_event` names them, and only they are reordered:
+
+| Input record's `source_event` | Written By | Stored Order | Replay |
+| --- | --- | --- | --- |
+| `AgentRun.postUserMessage` | external recorder until autobyteus-688 | notice, input (input stamped at admission) | moves the notice behind it when `input.ts <= notice.ts`, as today |
+| `LLMUserMessageReadyEvent`, and the notice has it too | native ingest until this ticket | notice, input | moves the notice behind it, as today |
+| `LLMUserMessageReadyEvent`, and the notice has `PlatformNotice` | native ingest from this ticket | as shown | stays |
+| `USER_MESSAGE`, `INTER_AGENT_MESSAGE` | external recorder since autobyteus-688 | as shown | stays |
+
+These are all values ever written for a user record (notes: git history and 12,177 stored files). Time alone cannot tell the orders apart, because a run takes inputs that waited together back to back, in one millisecond.
 
 - Identities: one `notice_id` per notice, equal to its stored and published `message_id`. For an input that is a notice it is the input's `message_id`.
 - Invariants: the provider text is the notices, then the input, joined by one blank line; the one function that joins is also what the strip uses. A tag with an empty list, a malformed notice or no string `original_content` reads as no tag.
@@ -131,15 +142,16 @@ With one notice the list has one entry. With none there is no tag. Sender ids ar
 | UC-005 | Returned | in-flight id per source | none | Yes; ids are per notice |
 | UC-006 | Live row, native record, reopen | tag; published events | records in shown order | Yes (prototype: both orders equal) |
 | UC-008 | Tool result, repeated turn | tag | none | Yes |
-| UC-009 | Reopen an old conversation | old records: both with `LLMUserMessageReadyEvent` | none | Yes, rule unchanged |
+| UC-006 | Reopen: notice, then the next message of the same turn in one millisecond | `source_event` | none | No with SR-001: the rule moved the notice. Yes now (reviewer's probes: 40 of 40, 200 of 200, 100 of 100) |
+| UC-009 | Reopen an old conversation | `source_event`, `ts` of old records | none | Yes (the 11 tests of old shapes pass) |
 
 - Checks run: prototype through both packages, reproduction green, production typecheck 0 errors.
-- Contract changes the validation caused: native's own `source_event` for notices. Without it, a notice stored after its input would be moved behind a later message added to the same turn.
+- Contract changes the validation caused: native's own `source_event` for notices. Without it, a notice stored after its input would be moved behind a later message added to the same turn. SR-002: the replay rule asks who wrote the input, for native and external (AR-001).
 
 ## Persisted Data / State Transition Decision
 
 - Subject: native raw traces (JSONL per run). Change: the order of writing and the value of a free-text field on new notice records; no key or type changes.
-- Decision: `Directly Usable — No Migration`. Old records keep the meaning their existing rule reads; new records need no rule. AC-008 covers it.
+- Decision: `Directly Usable — No Migration`. Old records are read by the rule made for them; records in shown order are left in place. AC-008 covers it.
 
 ## Data-Flow Spine Inventory
 
@@ -208,7 +220,7 @@ None new.
 | Need | Searched | Found | Decision |
 | --- | --- | --- | --- |
 | An input that is a notice and carries others | `present_as_notice`, `original_content: null`, both packages | `present_as_notice`, used by the account change, continue, runtime change, Task and delegation notices | Reuse |
-| Order of stored notices | `NATIVE_INPUT_TRACE_SOURCE_EVENT`, `orderPrefaceNotices…` | Replay rule for old records | Keep; new records need none |
+| Order of stored notices | `NATIVE_INPUT_TRACE_SOURCE_EVENT`, `orderPrefaceNotices…` | The replay rule and the stored `source_event` | Extend the rule's condition |
 
 ## Main Domain Subject Naming Check
 
@@ -264,6 +276,8 @@ None.
 | --- | --- | --- |
 | `C/message/platform-input-preface-metadata.ts` | Modify | The tag with `notices[]`; writer, reader, `combineNoticesWithInput`, `stripPlatformInputPreface` (always a string), `noticeTextShownWithInput` |
 | `C/input-processor/memory-ingest-input-processor.ts` | Modify | One path: input record, then one record per recorded notice; `NATIVE_NOTICE_TRACE_SOURCE_EVENT = 'PlatformNotice'` |
+| `S/run-history/projection/transformers/raw-trace-to-historical-replay-events.ts` | Modify | `isPrefaceOfInput`: `(input.sourceEvent === "AgentRun.postUserMessage" && input.ts <= notice.ts) \|\| both records have NATIVE_INPUT_TRACE_SOURCE_EVENT`, the old external value as a named constant in this file. Comment: who stored the notice first, and until when |
+| `S/compositions/build-studio-server.ts`, `S/compositions/platform-notice-sources.ts`, `S/standalone-application-host/start-standalone-application-host.ts` | Modify, comment only | Their comments state one notice per input |
 | `C/message/present-as-notice-metadata.ts` | Keep | |
 | `S/agent-execution/domain/agent-run-input-preface.ts` | Modify | Port: `takePrefaces` |
 | `S/agent-execution/domain/agent-run-platform-notices.ts` | Modify | Source type; composite asks all |
@@ -274,7 +288,7 @@ None.
 | `S/background-task-notices/services/background-task-notice-builder.ts`, `S/skill-update-notices/services/skill-update-notice-builder.ts`, `S/tool-list-updates/services/tool-list-update-notice-builder.ts`, `S/model-routing/services/model-router.ts` | Modify | `presentAsNoticeMetadata` and `message_id` = the notice id |
 | The three services beside those builders (`background-task-notice-service.ts`, `skill-update-notice-service.ts`, `tool-list-update-service.ts`) | Modify | `implements AgentRunPlatformNoticeSource` |
 | `S/agent-collaboration/execution/backends/configured-agent-execution-handle.ts` | Modify | Always publishes `member_input`; the adapter decides |
-| `S/restart-resume/restart-reminder-service.ts`, `S/agent-team-execution/membership/team-change-notice-source.ts`, `S/runtime-handover-notices/services/runtime-handover-notice-service.ts`, the compositions, replay, recorder, adapter, Org container, web | Keep | |
+| `S/restart-resume/restart-reminder-service.ts`, `S/agent-team-execution/membership/team-change-notice-source.ts`, `S/runtime-handover-notices/services/runtime-handover-notice-service.ts`, `application-execution-profile-builder.ts`, recorder, adapter, Org container, web | Keep | |
 | `autobyteus-server-ts/docs/modules/agent_execution.md`, `skill_update_notices.md`, `tool_list_updates.md`, `restart_resume.md`, `run_history.md`, `autobyteus-ts/docs/agent_memory_design.md`, `TEST-CATALOG.md` (`running-agent-updates`: "one notice per message") | Modify | State the new rule. `restart_resume.md` also names `restartNoticeLifecycleObserver`, which no longer exists |
 
 ## Folder Boundary Check And Layering
@@ -291,7 +305,7 @@ No folder changes. N/A.
 | The notice-only branches in `inputRowEvents` and native ingest; the handle's check | Only served that form | The shown-as-notice branch; the adapter |
 | Comments and tests saying "notice-only", "one notice per input (DEC-006)" | No longer true | The new rule |
 
-Compatibility wrappers kept: `None`. The replay rule for native records is not a wrapper: it reads conversations stored before, as autobyteus-628 decided, and is unchanged.
+Compatibility wrappers kept: `None`. The replay rule is not a wrapper: it reads conversations stored before, as autobyteus-628 decided. SR-002 limits it to them.
 
 ## Backward-Compatibility Rejection Log
 
@@ -310,7 +324,7 @@ Compatibility wrappers kept: `None`. The replay rule for native records is not a
 ## Change Sequence
 
 1. Put the reproduction into the suites; it fails.
-2. Core tag and ingest; build `autobyteus-ts`. 3. Port, composite, dispatch, run, ledger, rows. 4. Five writers, handle. 5. Tests, documents.
+2. Core tag and ingest, with the replay rule in the same step; build `autobyteus-ts`. 3. Port, composite, dispatch, run, ledger, rows. 4. Five writers, handle. 5. Tests, documents.
 
 ## Key Tradeoffs
 
@@ -333,7 +347,8 @@ Compatibility wrappers kept: `None`. The replay rule for native records is not a
 | UC-003, Model Router | `Pass` | The request text stays last; the answer is matched by request id |
 | UC-004 | `Pass` | |
 | UC-005, undelivered; source throws; Stop before delivery | `Pass` | Settled per notice, each guarded |
-| UC-006, external live and reopened | `Pass` | The recorder follows the published order |
+| UC-006, external live and reopened | `Fixed` | The recorder follows the published order, but replay moved a notice behind the next message of the same millisecond (AR-001). The rule now asks who wrote the input |
+| UC-006, UC-007, native: two messages in a row during one tool call, the first with a notice | `Fixed` | Same cause; SR-001 would have made it worse than today |
 | UC-006, native reopened | `Fixed` | The first idea kept native's notice-first order and widened replay. It still put a wake behind a message added to its turn. D-4 stores the shown order |
 | UC-006, member, Team, Org | `Fixed` | Two filters for a notice's member row; the handle's goes |
 | UC-007, UC-008, UC-009 | `Pass` | |
@@ -341,6 +356,6 @@ Compatibility wrappers kept: `None`. The replay rule for native records is not a
 
 ## Guidance For Implementation
 
-- Reproduction to start from: `probes/all-notices-first-input.probe.integration.test.ts` (command in the investigation notes). Its place is the existing describe "AgentRunPlatformNotices…" in `tool-list-update-service.integration.test.ts`, whose DEC-006 and AC-010 cases it replaces. `probes/native-several-notices.probe.integration.test.ts` uses the new names and belongs with `native-skill-notice-history.integration.test.ts`; leave time between the turn's start and the added message, as in the probe.
+- Reproduction to start from: `probes/all-notices-first-input.probe.integration.test.ts` (command in the investigation notes). Its place is the existing describe "AgentRunPlatformNotices…" in `tool-list-update-service.integration.test.ts`, whose DEC-006 and AC-010 cases it replaces. `probes/native-several-notices.probe.integration.test.ts` uses the new names and belongs with `native-skill-notice-history.integration.test.ts`. Tests of an added message fix the clock (all records at one time) or do not wait, for native and for the external recorder; the reviewer's probes in `evidence/arch-rev-001/` show both paths, the real native loop included. The probe with the fixed clock was not run on the prototype, which is gone.
 - Tests known to read the old shape: in `tests/unit/agent-execution/agent-runs/` `agent-run-input-preface`, `input-shown-preface`, `agent-run-input-row-order`, `platform-notice-identity`, `agent-run-manager`; `restart-notice`, `restart-resumer`, `account-change-notice`; `model-router`; `configured-agent-execution-handle`; `runtime-handover-notice-service`; `skill-update-notice-parts`; in `agent-memory/` the accumulator, sender and notification tests; the integration suites of skills, tools, background tasks and restart; the fixture `agent-run-execution-profile-fixtures.ts`; and in autobyteus-ts `platform-input-preface-memory`, `present-as-notice-memory`. `typecheck` lists the rest.
 - The handle test for "no `member_input` for a platform notice" moves to what the person sees: the adapter presents nothing.

@@ -3,6 +3,7 @@
 | Revision | Phase | Trigger | Findings | Prior Status | Current Status | Affected IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed | Task autobyteus-1070 | N/A | N/A | Approved; design Ready | REQ-001 to REQ-005 | Architecture Design Complete |
+| SR-002 | Evidence, Design | ARCH-REV-001, Fail | AR-001, AR-002 | Approved; design Needs Revision | Approved; design Ready | REQ-004, REQ-005, AC-007, UC-006, UC-007 | Architecture Design Complete |
 
 ## SR-001 — Every waiting notice with the next input
 
@@ -19,3 +20,15 @@
 - Project documents: `docs/design-cases.md` Case 103.
 - Remaining gaps: R-1, a real runtime, for API/E2E.
 - Next action: architecture review.
+
+## SR-002 — Replay moves only the notices that were stored first
+
+- Classification: `Design Impact` (AR-001 High, AR-002 Low), ARCH-REV-001 on SR-001.
+- Reality check: holds. Sending two messages in a row to a working agent is ordinary use; the user said so himself on 2027-01-01.
+- Why: the replay rule judged by time. Records in shown order, written in one millisecond, were moved.
+- Evidence added: the writer of every user record since 2026-04-30 from git and from 12,177 stored files; a fixed clock shows the defect in every run. The reviewer's request to confirm the old external value: confirmed.
+- Changed: requirements (the "same millisecond" scenario is supported, now part of UC-006 and AC-007; wrong row removed), notes, design (D-4, Data Contract "Which Stored Order", mapping, walk, guidance), the native probe (fixed clock instead of a wait).
+- AR-002: the three compositions are listed as comment-only changes.
+- Intended behavior changed: `No`. REQ-004 already asked for the same order after reopening; approval of SR-001 stands.
+- Classification: `Medium`, `High`, unchanged. Remaining gap: R-1.
+- Next action: architecture review, round 2.

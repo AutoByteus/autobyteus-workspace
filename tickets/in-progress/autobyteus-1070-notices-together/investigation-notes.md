@@ -6,7 +6,7 @@
 - Workspace root / worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1070-notices-together`, branch `codex/autobyteus-1070-notices-together`
 - Repository mode: `Git`; base `origin/personal` at `c73c82f468`; finalization target `origin/personal`
 - Bootstrap result: done, no blocker. `pnpm install --frozen-lockfile` and `test:integration:prepare` ran
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002`
 - Authorities read (2027-01-01): `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `reality-check.md`, `project-documents.md`, `handoff.md`, `design-principles.md`, project `DESIGN.md`, `TESTING.md` (layers)
 - Status: complete
 
@@ -31,11 +31,21 @@ Paths are under `autobyteus-server-ts/src/` unless they start with a package nam
 | Code | `agent-collaboration/execution/backends/configured-agent-execution-handle.ts` 152, 168; `agent-collaboration/execution/events/collaboration-agent-presentation-event-adapter.ts` 57-61; `agent-org-execution/container/live-agent-org-container.ts` 178 | A member's input row is dropped in two ways: the handle for the notice-only tag, the adapter and the Org for `present_as_notice`. The adapter is the only reader of the handle's `member_input` event |
 | Code | `agent-execution/input/agent-run-input-entry.ts` 40, `autobyteus-web/services/agentStreaming/handlers/userMessageProjection.ts` `pendingEntryMessage` | A waiting input that no person wrote never shows in the tray; giving such a notice a `message_id` changes nothing there |
 | Code | `autobyteus-ts/src/agent/input-processor/memory-ingest-input-processor.ts` | Native stores the notice first, then the input |
-| Code | `run-history/projection/transformers/raw-trace-to-historical-replay-events.ts` 140-169 | Replay swaps one stored notice with the `user` record right after it. Several notices, or a notice-shown input, are not covered |
+| Code | `run-history/projection/transformers/raw-trace-to-historical-replay-events.ts` 140-169 | Replay swaps one stored notice with the `user` record right after it. Several notices, or a notice-shown input, are not covered. The swap also happens when the input's time is equal to or before the notice's, whoever wrote them (`input.ts <= notice.ts`) |
 | Code | `agent-memory/services/runtime-memory-event-accumulator.ts` | External runtimes store the published order; nothing to change |
 | Doc | `tickets/done/live-tool-list-updates/requirements-doc.md` DEC-006 | "One notice per message" was chosen because combining needs a several-sender tag, and "both pending at once is rare" |
 | Data | Run records of the reported run (read-only) | 07:11:37.660 the delegation, .662 the tool list notice, same turn, no skill notice |
 | Data | Scan of 831 runs since 2026-11 (read-only) | 29 times a tool notice, then a skill notice only with the next input (median 33 min, longest 20 days). 222 wakes, 16 with a tool or skill notice only at the next input (median 73 min). Some of these changes may have happened during the run |
+
+SR-002, after ARCH-REV-001:
+
+| Source Type | Source | Finding |
+| --- | --- | --- |
+| Review | `evidence/arch-rev-001/results.txt` (reviewer, real native loop, scripted LLM) | A message with a notice, then a second message during one tool call: reopened order right 40 of 40 today, wrong 30 of 40 with SR-001. The loop takes all waiting inputs at the next request and stores them back to back. External, fake backend: wrong today and with SR-001 |
+| User | Solution Designer's conversation, 2027-01-01 | "I usually ... can send two user messages at the same time": ordinary use |
+| Code | Git history of `RuntimeMemoryEventAccumulator`: `e3e0533a67` (2026-04-30, first version), `8cd193e814`, `f35b649a9a` (2026-12-01, autobyteus-688) | The external recorder wrote user records only with `AgentRun.postUserMessage` until autobyteus-688, and with the row's event name since. No other value ever |
+| Data | All 12,177 raw trace files of this node (read-only) | User records: `AgentRun.postUserMessage` 57,935, `INTER_AGENT_MESSAGE` 8,787, `USER_MESSAGE` 5,542, `LLMUserMessageReadyEvent` 2,918; nothing else. Notice directly before a user record of its turn: 845 times with `AgentRun.postUserMessage` and the input not later (the rule's case), 16 native pairs, 7 with `INTER_AGENT_MESSAGE` and the input later (correctly left in place) |
+| Probe | Native, clock fixed, skill notice to the busy run, then a message, on the current code | Wrong order in 3 of 3 runs: a fixed clock shows the defect every time |
 
 ## Existing Use Cases And Supported Product Paths
 
@@ -63,7 +73,7 @@ See the Use Cases table in `requirements-doc.md`; its current behavior column ci
 
 ## Persisted Data And State Facts
 
-- Raw traces (JSONL per run). The tag is never stored (`AgentInputUserMessage` metadata lives in memory; only its content, sender and ids reach a trace). `source_event` is a free string with no list of allowed values; its readers are the replay rule, `isStoredNativeHandoverPreface`, the interruption rule (tool results) and a fallback identity.
+- Raw traces (JSONL per run). The tag is never stored (`AgentInputUserMessage` metadata lives in memory; only its content, sender and ids reach a trace). `source_event` is a free string with no list of allowed values; its readers are the replay rule (from SR-002 on the only thing that tells the two stored orders apart), `isStoredNativeHandoverPreface`, the interruption rule (tool results) and a fallback identity.
 - The links from the model's context to traces are sets of ids, so the order in which native writes the traces does not matter to them.
 
 ## Supplemental Artifact Inventory

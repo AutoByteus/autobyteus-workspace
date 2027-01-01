@@ -67,6 +67,7 @@ const createNativeRun = async () => {
   return { ingest, conversation };
 };
 
+import { vi } from "vitest";
 import { buildRestartNotice } from "../../../src/restart-resume/restart-notice.js";
 import { combinePrefaces } from "../../../src/agent-execution/domain/agent-run-input-preface-dispatch.js";
 import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
@@ -83,13 +84,15 @@ describe("autobyteus-1070 prototype: native history of several notices", () => {
     expect(rows(run)).toEqual(["user:Go on.", "text tools", "text skills"]);
     expect(rows(run)).toEqual(live(input, prefaces));
   });
-  it("wake, then a user message in the same turn: the order stays as live", async () => {
+  // One clock reading for all records: the run takes inputs that waited together back to back (ARCH-REV-001 AR-001).
+  it("wake, then a user message in the same turn and millisecond: the order stays as live", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: 1_798_793_833_962 });
     const run = await createNativeRun();
     const wake = buildRestartNotice({ agentRunId: "r", resumedDelegated: [], facts: { cause: "restart", version: null, restartedAt: "2027-01-01T07:00:00.000Z", interruptedTurn: false } });
     const prefaces = [preface("tools"), preface("skills")];
     await run.ingest(combinePrefaces({ kind: "start_turn", message: wake }, prefaces).message, "turn_0001");
-    await new Promise((resolve) => setTimeout(resolve, 20)); // the message a person adds later
     await run.ingest(new AgentInputUserMessage("One more.", SenderType.USER, null, {}), "turn_0001");
     expect(rows(run)).toEqual([...live(wake, prefaces), "user:One more."]);
+    vi.useRealTimers();
   });
 });
