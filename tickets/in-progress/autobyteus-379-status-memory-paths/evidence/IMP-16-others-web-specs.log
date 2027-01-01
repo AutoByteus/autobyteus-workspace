@@ -1,0 +1,15 @@
+==== excerpt of /tmp/autobyteus-379-checks/IMP-16-others-web-specs-0638.log
+# check: IMP-16
+# command: (cd <repository root>; pnpm -C autobyteus-web test:nuxt scripts/__tests__/others tests/integration/others --run --maxWorkers=2)
+# commit: bcf7c20f50
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 06:38 CET, load 41.48 33.24 33.55
+ ✓ tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts (2 tests) 24ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts (8 tests) 288ms
+ ✓ tests/integration/others/web-boundary-guard.integration.test.ts (3 tests) 111ms
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 2ms
+ ✓ tests/integration/others/md-centric-graphql-documents.integration.test.ts (2 tests) 2ms
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
+   Duration  11.20s (transform 4.54s, setup 18.17s, collect 84ms, tests 940ms, environment 801ms, prepare 547ms)
+exit 0

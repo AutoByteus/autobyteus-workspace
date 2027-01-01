@@ -1,0 +1,27 @@
+# check: IMP-10
+# command: (cd <repository root>; bash /tmp/autobyteus-379-checks/unused.sh <home>/.autobyteus/server-data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Aimplementation-engineer/tools/unread-names.py)
+# commit: 8a1c74a92a
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 06:29 CET, load 33.16 39.59 36.42
+## scripts of IMP-10: unread names
+-- 4 changed source files read at HEAD
+## exit 0
+## changed files
+src/agent-collaboration/execution/task/delegated-agent-status.ts
+src/agent-memory/domain/agent-memory-location.ts
+src/agent-memory/services/agent-memory-location-service.ts
+src/agent-tools/delegated-agents/agent-status-contract.ts
+tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts
+tests/unit/agent-memory/agent-memory-location-service.test.ts
+tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts
+## tsconfig.build.json: unused-name findings in all files: 35 (control: the option reports)
+## tsconfig.build.json: in changed files: 0
+
+## tsconfig.tests.json: unused-name findings in all files: 224 (control: the option reports)
+## tsconfig.tests.json: in changed files: 0
+
+exit 0
+
+## control that the path filter can match (same command on tsconfig.build.json)
+## control sample: src/agent-collaboration/execution/communication/root-communication-engine.ts(9,8): error TS6133: 'RootExecutionIdentity' is declared but its value is never read.
+## lines matching that file's path: 1

@@ -1,0 +1,16 @@
+==== excerpt of /tmp/autobyteus-379-checks/BASE-e2e-delegated-reason-0559.log
+# check: BASE
+# command: (cd autobyteus-server-ts; HOME=<tmp>/tmp.qQlenkiwBf COREPACK_HOME=<home>/.cache/node/corepack pnpm exec vitest run tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts --no-watch)
+# commit: 395c29c781
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 05:59 CET, load 25.03 21.72 12.87
+     × DSR-E2E-001: a live team reads error on each failed member with its own message, and none on the member that worked or on the team (AC-004, AC-007, AC-009) 2360ms
+     × DSR-E2E-009: a delegator on MCP is offered the same description and reads the reason while live and once stopped (AC-009, AC-004, AC-001) 989ms
+ FAIL  tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed, on the built server (autobyteus-998) > DSR-E2E-001: a live te
+AssertionError: expected 'Read the status (running, idle, error…' to be 'Read the status (running, idle, error…' // Object.is equality
+ FAIL  tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed, on the built server (autobyteus-998) > DSR-E2E-009: a delegat
+AssertionError: expected 'Read the status (running, idle, error…' to be 'Read the status (running, idle, error…' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 passed (10)
+   Duration  115.15s (transform 254ms, setup 196ms, import 191ms, tests 113.41s, environment 0ms)
+exit 1

@@ -1,0 +1,10 @@
+==== excerpt of /tmp/autobyteus-379-checks/IMP-15-native-input-history-0638.log
+# check: IMP-15
+# command: (cd <repository root>; pnpm test:native-input-history)
+# commit: bcf7c20f50
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 06:38 CET, load 35.55 31.26 32.89
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  25.71s (transform 7.50s, setup 7.26s, collect 4.94s, tests 12.92s, environment 228ms, prepare 135ms)
+exit 0
