@@ -59,6 +59,8 @@ Darwin arm64, Node 22.23.1, pnpm 10.28.2, installed worktree, built server. Untr
 
 **SR-005 update before code at d919a78352 (spec link updated at 39680671c4).** Interim changes since d1d89fc715 are ticket only. No group changes. Repeated git grep across tests/specs for ChatPackageHint, ChatNewSurface, chat.package.{import,github,missing}, chat-package-{hint,import,github} (ChatNewSurface.spec, web-shell chat.spec stub, fresh-run-auto-approval fixture) and 14vh / chat-new firstElementChild (two composer probes below). Rerun the affected part of IMP-09 (ChatNewSurface and catalog checks); retain the other results and unaffected IMP-07 composer, menu, member and draft behavior. Repeat the guards, cheap gates and render the approved revision alongside Agent Builder. API/E2E owns updating the two layout probes and running browser journeys.
 
+The earlier SR-003 search for AutobyteusPackageLine, chat-new-package, autobyteus-package-{github,settings}, builder-package-{github,settings}, chat.new.package.*, chat-package-{hint,import,github} and BUILDER_PACKAGE_URL found ChatNewSurface.spec.ts, BuilderPageParts.spec.ts and agent-builder-page-probe.mjs. The shared line was removed; Builder selectors are back to the base.
+
 Planned before code against ab1bd81e79 and SR-001 (4fd09da5ba). Read TESTING.md, TEST-CATALOG.md and the package guide. Inventory: `pnpm test-catalog:files composer agent-builder agent-packages web-shell teams run-settings projects others`. Paths below relative to autobyteus-web unless indicated.
 
 | Group | Reason | Cross-cutting kind |
@@ -133,6 +135,10 @@ Darwin arm64 / Node 22.23.1 / pnpm 10.28.2; exact commands in evidence/IMP-*.txt
 | IMP-13 | Chrome preview (steps and images below) | 33041f2941 | New chat, Builder and Settings; AC-001,002 (local),003,006,007 | Pass, IMP-13.txt: three identical box comparisons, draft restored, starting visible with hint, browser errors [] |
 | IMP-14 | server typecheck | 33041f2941 | shared packages, server sources and tests | Pass, IMP-14.txt: production errors 0; 711 test-file errors match baseline |
 | IMP-15 | test:nuxt (web others) | 33041f2941 | font scaling incl. Chat, localization and web boundaries, demo and project checks | Pass, IMP-15.txt: 18 passed (6 files) |
+| IMP-16 | licensing, artifact hygiene, test catalog, web diff whitespace and secrets | d414379a53 | repository gates including visual evidence | Pass, IMP-16.txt: 3828 test files, 83 groups; 18 commits scanned, no findings |
+| IMP-17 | pnpm check:module-cycles --ticket | d414379a53 | committed graph against ab1bd81e79, target origin/personal f9fd7c431a | Pass, IMP-17.txt: 0 new reciprocal pairs, no warnings. Ticket only; integrated gate still required |
+
+No code changed after 33041f2941. Reuse unchanged cases from IMP-07, IMP-09 plus IMP-10 and IMP-15; the earlier hint expectations and interim layout do not apply. Both typechecks passed the repository’s baseline policy, not an assertion of zero historical test errors. No changes to GraphQL or shared contracts requiring regeneration checks. No full suites, fresh build, release, provider tests or automated browser sign-off from implementation.
 
 ## Frontend Rendered-Result Check
 
