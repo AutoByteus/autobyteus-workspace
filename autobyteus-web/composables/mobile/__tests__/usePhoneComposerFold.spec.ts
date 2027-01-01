@@ -24,7 +24,7 @@ const setWindow = (innerWidth: number, screenWidth: number, screenHeight: number
   Object.defineProperty(window, 'screen', { configurable: true, value: { width: screenWidth, height: screenHeight } });
 };
 
-const mountHost = (overrides: { phoneRuntime?: boolean; hasComposer?: boolean } = {}) => {
+const mountHost = (overrides: { phoneRuntime?: boolean; hasComposer?: boolean; dictating?: boolean } = {}) => {
   const runId = ref('run-1');
   const notDelivered = ref<string | null>(null);
   const hasComposer = ref(overrides.hasComposer ?? true);
@@ -35,7 +35,7 @@ const mountHost = (overrides: { phoneRuntime?: boolean; hasComposer?: boolean } 
       fold = usePhoneComposerFold({
         phoneRuntime: overrides.phoneRuntime ?? true,
         hasComposer,
-        dictating: () => false,
+        dictating: () => overrides.dictating ?? false,
         runId: () => runId.value,
         notDelivered: () => notDelivered.value,
         region,
@@ -134,18 +134,50 @@ describe('usePhoneComposerFold', () => {
     expect(fold().folded.value).toBe(false);
   });
 
-  it('with the keyboard showing, the first tap only closes it; the next folds (TR-004)', async () => {
+  it.each(['textarea', 'input'])('one plain tap blurs the focused %s and folds with the keyboard up (AC-004)', async selector => {
     const { wrapper, fold } = host();
-    const field = wrapper.get('[data-testid="field"]').element as HTMLTextAreaElement;
+    const field = wrapper.get<HTMLInputElement | HTMLTextAreaElement>(selector).element;
     field.focus();
-    viewport.resize(480); // the keyboard takes 320 of 800 px
+    viewport.resize(480);
+    await nextTick();
     await tap(wrapper, 'text');
-    expect(fold().folded.value).toBe(false);
     expect(document.activeElement).not.toBe(field);
-
-    viewport.resize(800);
-    await tap(wrapper, 'text');
     expect(fold().folded.value).toBe(true);
+    expect(fold().buttonsAway.value).toBe(false);
+
+    await tap(wrapper, 'text'); // A second tap before the keyboard finishes closing changes nothing.
+    viewport.resize(800);
+    await nextTick();
+    expect(fold().folded.value).toBe(true);
+    expect(fold().buttonsAway.value).toBe(false);
+  });
+
+  it('only closes the request keyboard when already folded, then shows the buttons again', async () => {
+    const { wrapper, fold } = host();
+    await tap(wrapper, 'text');
+    const answer = wrapper.get('input').element;
+    answer.focus();
+    viewport.resize(480);
+    await nextTick();
+    expect(fold().buttonsAway.value).toBe(true);
+    await tap(wrapper, 'text');
+    expect(document.activeElement).not.toBe(answer);
+    expect(fold().folded.value).toBe(true);
+    expect(fold().buttonsAway.value).toBe(true);
+    viewport.resize(800);
+    await nextTick();
+    expect(fold().buttonsAway.value).toBe(false);
+    expect(fold().folded.value).toBe(true);
+  });
+
+  it('only dismisses the keyboard while dictating', async () => {
+    const { wrapper, fold } = host({ dictating: true });
+    const field = wrapper.get('textarea').element;
+    field.focus();
+    viewport.resize(480);
+    await tap(wrapper, 'text');
+    expect(document.activeElement).not.toBe(field);
+    expect(fold().folded.value).toBe(false);
   });
 
   it('after Android Back (keyboard gone, focus kept), one tap folds and blurs the field (round 2)', async () => {
@@ -239,7 +271,7 @@ describe('usePhoneComposerFold', () => {
     expect(fold().folded.value).toBe(true);
   });
 
-  it('closes a request field keyboard even if focus leaves between pointerdown and click', async () => {
+  it('folds even if the request field loses focus between pointerdown and click', async () => {
     const { wrapper, fold } = host();
     const answer = wrapper.get('input').element;
     answer.focus();
@@ -248,8 +280,6 @@ describe('usePhoneComposerFold', () => {
     answer.blur();
     viewport.resize(800);
     await wrapper.get('p').trigger('click');
-    expect(fold().folded.value).toBe(false);
-    await tap(wrapper, 'text');
     expect(fold().folded.value).toBe(true);
   });
 
