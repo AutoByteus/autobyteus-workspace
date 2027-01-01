@@ -30,7 +30,7 @@ Out of scope:
   - immediate delivery and the pending notice;
   - it implements both execution ports.
 - `src/skill-update-notices/services/skill-version-diff.ts` — per skill: added (never seen, resolves now), updated (changed, added and removed files) or removed.
-- `src/skill-update-notices/services/skill-update-notice-builder.ts` — the notice text, the SYSTEM input and the presentation event.
+- `src/skill-update-notices/services/skill-update-notice-builder.ts` — the notice text, the SYSTEM input and its notice metadata.
 - `src/skill-update-notices/monitor/skill-folder-watcher.ts` — `SkillFolderWatcher`.
 - `src/skill-update-notices/providers/skill-folder-snapshotter.ts` — relative path → SHA-256 per skill folder, with a size+mtime cache.
 - `src/skill-update-notices/providers/skill-folder-ignore.ts` — the ignore list.
@@ -110,9 +110,11 @@ Do not rely on a skill that is no longer available.
 - "Removed files are no longer available." appears only when a listed file was removed; the last line only when a skill was removed.
 - The header line is fixed: the web labels the card "Skill updated" by it (or by the sender).
 
+**One claim per run.** A single save can start a skill notice and a tool notice at the same time. Both the busy post and the next input use `claimNotice`: it takes the changed names before reading any files, so only one path can carry that skill update. Edits during the read go into a fresh set, even for the same skill. A failed snapshot puts that name back; an undelivered notice puts its claimed names back.
+
 **Busy run** (status `running`):
 - The notice is posted now through `AgentRun.postUserMessage` as a SYSTEM input (`sender_id: "system.skill_update_notifier"`, `suppress_system_task_notification: true`). It is the same `AgentRun` input admission agent-to-agent messages reach (teammate delivery holds the slot with `reserveUserMessage` and commits it once the message is saved), so delivery follows each runtime's agent-message semantics. Which runtimes take it inside the current turn, and when the agent reads it: [When A Busy Agent Reads A Message](./agent_execution.md#when-a-busy-agent-reads-a-message).
-- Once forwarded, the notice is published as a `SYSTEM_TASK_NOTIFICATION` event and its versions are recorded as seen.
+- Once forwarded, the run publishes this input as a `SYSTEM_TASK_NOTIFICATION` with its own message ID, then the notices it carried. The skill service records the delivered versions as seen. A notice already posted as an input is no longer waiting to be combined with another input.
 - A failed, cancelled or unaccepted post leaves the notice pending. So does a turn a Stop or Terminate ended before the notice's text reached the program (Antigravity): the next input carries it.
 
 **Idle, stopped or restored run:**
