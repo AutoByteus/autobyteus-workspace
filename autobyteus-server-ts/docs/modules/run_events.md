@@ -138,7 +138,8 @@ after a reload, and the person can continue it.
   (its units' agents belong to their own runs), so the feed does not take its list from there.
 - **What a delegator reads (autobyteus-998).** `get_agent_status` carries no failure flag. For each agent or member it answers `stopped` or `error`, it reads the open
   failure from that agent's traces (`openTurnFailureOf`) and gives the failure's message as `reason`, so a status read after a restart says why without
-  starting anything. A running or idle agent needs no trace lookup ([Delegated run tools](agent_tools.md#delegated-run-tools)).
+  starting anything. The agent's run folder is found for every status read, since the answer also names the agent's
+  memory places; a running or idle agent's traces are still not read ([Delegated run tools](agent_tools.md#delegated-run-tools)).
   Separately, `waiting_for_user` comes from that agent's open request, whatever its status. A Team has it on the asking member only.
   `USER_MESSAGE` closes that agent's request, except for a message already queued when it asked. Collaboration input and Continue do not.
 - **One claim per failure** (`TurnFailureClaims.claim`, DEC-016; memory only, it waits for the run's `whenPersisted` first, and after a restart it answers from the traces). The person's Continue, Model Routing's usage-limit listener and an account change

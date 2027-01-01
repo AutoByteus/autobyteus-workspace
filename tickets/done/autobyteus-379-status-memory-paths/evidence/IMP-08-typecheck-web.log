@@ -1,0 +1,9 @@
+==== excerpt of /tmp/autobyteus-379-checks/IMP-08-typecheck-web-0627.log
+# check: IMP-08
+# command: (cd <repository root>; NODE_OPTIONS=--max-old-space-size=12288 pnpm -C autobyteus-web typecheck)
+# commit: 8a1c74a92a
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 06:27 CET, load 31.02 43.01 37.13
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+exit 0

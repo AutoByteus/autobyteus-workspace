@@ -17,6 +17,8 @@ When a backend composes a run's [instructions](prompt_engineering.md), `episodic
 `catalog.md` in the run's memory home. It uses the same path as the writer (`episodicCatalogFileOf`). Only the path
 goes into the prompt, not the contents. A missing file means no section; another lookup failure logs
 `EPISODIC_CATALOG_NOT_TOLD` and the run starts without the section. The lookup never waits for a refresh.
+`get_agent_status` uses the same lookup for a delegated agent's `episodic_catalog`
+([Delegated run tools](agent_tools.md#delegated-run-tools)).
 
 ## Files
 

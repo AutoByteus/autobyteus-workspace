@@ -753,8 +753,21 @@ that last delegated that run can use it. A team member is named under its team, 
   This is independent of its status. It is not a request for the delegator to answer.
   Background work counts as running. An agent or member that is stopped or in error carries `reason`, the
   runtime's own message, when its last turn failed and it has not started a new turn since, also after a
-  server restart. A team's reasons are on its members. `get_agent_runtime_model` reads the saved choices.
-  Neither starts a run.
+  server restart. A team's reasons are on its members.
+
+  Each agent or member also has where its memory is, as absolute paths on this node, for the delegator to read
+  or to pass on (for example to an agent that evaluates the run), whatever its status:
+  - `episodic_catalog`: the agent's `catalog.md`, the [list of all its runs](agent_episodic_catalog.md);
+  - `semantic_memory_folder`: the agent's [semantic memory](agent_memory.md#semantic-memory) folder;
+  - `work_journal_folder`: this run's [Work Journal](agent_work_journal.md) folder.
+
+  The first two are those of the run's own [memory home](agent_memory.md#memory-homes-autobyteus-978), so an
+  application's run gets the application's. A team itself has none. A path is left out when nothing is there, such
+  as the journal of a run still in its first turn, or the semantic folder of an agent that has not run since every
+  agent got one. A place that can't be checked is left out too and logged (`AGENT_MEMORY_PATH_NOT_TOLD`, for the catalog
+  `EPISODIC_CATALOG_NOT_TOLD`); the status is still given. Reading the status creates nothing.
+
+  `get_agent_runtime_model` reads the saved choices. Neither starts a run.
 - `update_agent_runtime_model` validates `runtime_model` as for delegation. Give runtime and model
   (optional settings), named members, or both. A team choice reaches all members; a named choice wins.
   An unchanged choice stops nothing. Stopped or idle subjects can change directly. A busy one blocks the

@@ -1,0 +1,7 @@
+==== excerpt of /tmp/autobyteus-379-checks/IMP-11-server-build-0632.log
+# check: IMP-11
+# command: (cd <repository root>; pnpm -C autobyteus-server-ts build)
+# commit: bcf7c20f50
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 06:32 CET, load 28.73 35.13 35.12
+exit 0

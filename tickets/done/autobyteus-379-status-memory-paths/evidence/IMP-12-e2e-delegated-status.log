@@ -1,0 +1,11 @@
+==== excerpt of /tmp/autobyteus-379-checks/IMP-12-e2e-delegated-status-0632.log
+# check: IMP-12
+# command: (cd autobyteus-server-ts; HOME=<tmp>/tmp.8sTWpL3Kif COREPACK_HOME=<home>/.cache/node/corepack DELEGATED_STATUS_E2E_EVIDENCE_DIR=/tmp/autobyteus-379-checks/receipt-final pnpm exec vitest run tests/e2e/agent-collaboration/delegated-agent-status-built-server.e2e.test.ts --no-watch)
+# commit: bcf7c20f50
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 06:32 CET, load 29.10 34.73 34.97
+ ✓ tests/e2e/agent-collaboration/delegated-agent-status-built-server.e2e.test.ts (11 tests) 131394ms
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Duration  132.23s (transform 258ms, setup 193ms, import 184ms, tests 131.39s, environment 0ms)
+exit 0

@@ -1,0 +1,12 @@
+==== excerpt of /tmp/autobyteus-379-checks/IMP-18-others-core-setup-0639.log
+# check: IMP-18
+# command: (cd <repository root>; pnpm -C autobyteus-ts exec vitest run tests/unit/others --no-watch)
+# commit: bcf7c20f50
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 06:39 CET, load 44.55 34.58 34.02
+ ✓ tests/unit/others/test-setup-credential-isolation.test.ts (2 tests) 3ms
+ ✓ tests/unit/others/setup.test.ts (2 tests) 3ms
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Duration  181ms (transform 92ms, setup 103ms, import 39ms, tests 6ms, environment 0ms)
+exit 0

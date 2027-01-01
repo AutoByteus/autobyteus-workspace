@@ -1,0 +1,10 @@
+==== excerpt of /tmp/autobyteus-379-checks/IMP-14-conversation-order-0635.log
+# check: IMP-14
+# command: (cd <repository root>; pnpm test:conversation-order)
+# commit: bcf7c20f50
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 06:35 CET, load 25.99 31.25 33.44
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  154.26s (transform 8.35s, setup 24.65s, collect 13.22s, tests 151.72s, environment 688ms, prepare 410ms)
+exit 0

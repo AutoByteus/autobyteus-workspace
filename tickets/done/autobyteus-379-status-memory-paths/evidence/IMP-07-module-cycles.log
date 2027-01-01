@@ -1,0 +1,15 @@
+==== excerpt of /tmp/autobyteus-379-checks/IMP-07-module-cycles-0626.log
+# check: IMP-07
+# command: (cd <repository root>; pnpm check:module-cycles --ticket)
+# commit: 8a1c74a92a
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 06:26 CET, load 39.06 46.95 37.44
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4921 source files in 17 scopes (base), 4921 in 17 (candidate); the working tree and the index are not read
+  autobyteus-server-ts/src: files 2308; depth 1 90/731/61; depth 2 324/2127/105; depth 3 380/2563/122
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0
