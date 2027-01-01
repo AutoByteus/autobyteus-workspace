@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | API-REV-001 | `/implementation_engineer`, `implementation-handoff.md`, 1 | IR-001; SR-001 to SR-005 | N/A | Fail / 86% |
 | API-REV-002 | The user, 2027-01-01, on which runtimes and models count (`SR-006`, `DEC-007`) | IR-001; SR-001 to SR-006 | Fail / 86% | Pass / 94% |
+| API-REV-003 | `/implementation_engineer`, IR-002, round 2 | IR-002; SR-007, SR-008 (`DEC-008`) | Pass / 94% | Pass / 94% |
 
 ## Revision Entries
 
@@ -61,3 +62,31 @@ None.
 - Recommended owner: none
 - Remaining risks, blocked evidence, or untested scope: Grok gap and DeepSeek unchecked (both not required); BS-L1 and
   BS-D1 (test vault); Linux, Windows, Intel Mac, Docker node; no durable test of the two scripts
+
+### API-REV-003 — AC-013: a Grok call is recorded when it starts
+
+- Triggering role, report path, and round: `/implementation_engineer`, `implementation-handoff.md` (IR-002), round 2
+- Triggering finding or case IDs: REQ-012 / AC-013, the user's decision to close the RT-03 gap in this ticket
+- Related revision IDs: IR-002; SR-007, SR-008; CRR-001
+- Why recorded: a second implementation round added a criterion; AC-001 to AC-012 stand on `API-REV-002`
+- Coverage decisions or durable test paths changed: none; IR-002's unit tests are valid
+- Cases added, changed, removed, or rechecked: R-08 (reused), GK-01 to GK-06 added, RT-03 rerun: all `Pass`
+- Commands, environment, fixture: new probes `converter-diff.mjs`, `grok-start.mjs`, `run-grok-start.sh`; built server
+  of `a9c5fef298`; real Grok 2.0.31, `grok-4.7`, the user's sign-in under a throwaway `HOME`
+
+#### Prior Failure Resolution
+
+| Prior Case / Failure Reference | Previous Classification | Current Resolution | Case IDs Now Proving It |
+| --- | --- | --- | --- |
+| RT-03 / AC-008 on Grok | `Design Impact`; then not required (`DEC-007`) | Fixed (IR-002) for runs without approval | RT-03 rerun, GK-02 to GK-04 |
+
+- Canonical artifacts: execution report, investigation, progress log, `evidence/api-e2e/GK-*`,
+  `RT-03-round2-grok-instance.txt`
+- Prior result and confidence: Pass, 94%
+- Current result and confidence: Pass, 94%
+- New or remaining failure IDs: none
+- Recommended owner: none
+- Remaining risks, blocked evidence, or untested scope: Grok's message order with a later CLI; a refusal by Grok's own
+  rules or hooks; the Grok card not looked at in the window; DeepSeek not run live; BS-L1 and BS-D1 (test vault); Linux,
+  Windows, Intel Mac, Docker node; no durable test of the two scripts
+

@@ -1,0 +1,22 @@
+# GK-01: converter before IR-002 (5a0f0c5eb5) and now (server build of a9c5fef298), HEAD 6aabb8b89d, 2027-01-01 13:00. Command: node evidence/api-e2e/probes/converter-diff.mjs <superrepo> 5a0f0c5eb5
+AgentFactory (Singleton) initialized.
+PASS only the Grok profile sets the new field
+cancel.jsonl: 103 messages, 0 started calls
+compaction-auto.jsonl: 172 messages, 0 started calls
+compaction-cancel-auto.jsonl: 73 messages, 0 started calls
+compaction-cancel-manual.jsonl: 98 messages, 0 started calls
+compaction-manual.jsonl: 100 messages, 0 started calls
+compaction-noop.jsonl: 61 messages, 0 started calls
+handshake.jsonl: 2 messages, 0 started calls
+load.jsonl: 52 messages, 1 started calls; started at message 2 (before: 2)
+mcp.jsonl: 170 messages, 2 started calls; started at message 58,100 (before: 59,101)
+mcp2.jsonl: 172 messages, 3 started calls; started at message 51,78,89 (before: 52,79,90)
+permission.jsonl: 103 messages, 1 started calls; started at message 46 (before: 47)
+prompt.jsonl: 123 messages, 1 started calls; started at message 82 (before: 83)
+turn-total.jsonl: 0 messages, 0 started calls
+deepseek-shaped: 6 messages, 2 started calls; started at message 0,4 (before: 0,5)
+PASS DeepSeek profile and Grok with approval: identical on every stream  [14 streams, 1235 messages]
+PASS Grok without approval: starts only move earlier  [8 of 10 started calls earlier]
+
+all checks passed
+exit 0

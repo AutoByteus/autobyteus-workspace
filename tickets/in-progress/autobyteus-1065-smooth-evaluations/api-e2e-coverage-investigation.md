@@ -4,22 +4,23 @@
 
 All paths below are in this ticket folder unless they start with `/` or `<`.
 
-- Requirements Doc: `requirements-doc.md` (approved; SR-001 with REQ-011 of SR-004)
+- Requirements Doc: `requirements-doc.md` (approved; SR-001 with REQ-011 of SR-004, `DEC-007` of SR-006, REQ-012 of SR-008)
 - Investigation Notes: `investigation-notes.md`
 - Solution Revision Record: `solution-revision-record.md`
-- Design Spec: `design-spec.md` (SR-005)
+- Design Spec: `design-spec.md` (SR-008)
 - Supplemental Task Artifacts: `solution-handoff.md`, `follow-ups.md`
 - Design Review Report: `N/A — not applicable`
 - Architecture Review Revision Record: `N/A — not applicable`
 - Implementation Handoff: `implementation-handoff.md`
-- Implementation Revision Record: `implementation-revision-record.md` (IR-001)
-- Code Review Report: `N/A — not applicable`
-- Code Review Revision Record: `N/A — not applicable`
-- API/E2E Revision Record: `api-e2e-revision-record.md` (created with the first result)
-- Current API/E2E Revision ID: `N/A`
-- Current Investigation Round: 1
-- Trigger: `/implementation_engineer`, IR-001 ready for API/E2E (direct route, `Medium` + `Low`)
-- Prior Investigation Reviewed: none
+- Implementation Revision Record: `implementation-revision-record.md` (IR-001; IR-002 in round 2)
+- Code Review Report: `code-review-report.md` (failure-origin review of round 1)
+- Code Review Revision Record: `code-review-revision-record.md`
+- API/E2E Revision Record: `api-e2e-revision-record.md`
+- Current API/E2E Revision ID: `API-REV-002`
+- Current Investigation Round: 2
+- Trigger: `/implementation_engineer`, IR-002 (SR-008) ready for API/E2E: REQ-012 / UC-012 / AC-013 added (direct route,
+  `Medium` + `Low`). Round 1's trigger was IR-001
+- Prior Investigation Reviewed: this file, round 1
 - Latest Authoritative Investigation: this file
 
 ## Current Requirement And Design Basis
@@ -164,6 +165,22 @@ diff. No test was added, moved or removed by API/E2E, so no group changed.
 | `github-connection` | 11 | Still one feature | Private repositories through the connection; the ticket changes two expected sentences | Same |
 | `updates` | 42 | Still one feature | Update checks and installs; one comment changed | Same |
 
+### Round 2 (IR-002, SR-008): independent pick
+
+Written from `TEST-CATALOG.md`, `TESTING.md`, REQ-012, the design spec's SR-008 change and the source diff
+`5a0f0c5eb5..a9c5fef298`, before opening the implementation handoff.
+
+| Group | Reason | Cross-cutting kind (or `—`) |
+| --- | --- | --- |
+| `acp-runtime` | The shared ACP converter and session changed | runtimes |
+| `grok-runtime` | The Grok profile now says Grok reports no start; the web folder reads the same events | runtimes |
+| `deepseek-runtime` | Shares the converter; AC-013 requires it unchanged | shared runtime behaviour |
+| `others` | Every ticket | — |
+
+Search for the changed names (`AcpSessionUpdateConverter(`, `omitsToolCallStart`, profile constructions) is part of the
+cases below. Not picked: `memory` and `work-journal` (they consume the same event, which only comes earlier; no record
+shape or rendering changed), `evaluation-instances` (no change; the live case runs through it).
+
 ## Existing Durable Coverage Inventory
 
 | Path / Test | Current Assertion Or Intent | Related | Validity Decision | Evidence | Action |
@@ -197,6 +214,29 @@ diff. No test was added, moved or removed by API/E2E, so no group changed.
 | E2E-04 | preserved (BS-L1) | No user sequence | refusal text over a real private repository | Existing Test | `RUN_GITHUB_PRIVATE_REPOSITORY_E2E=1` with the test vault | Not Tested: sharing node cannot be started |
 
 - Test progress log needed: `Yes`
+
+### Round 2 cases (IR-002, REQ-012, AC-013)
+
+Reused from implementation, same code (`a9c5fef298`; the server build used here is from it): IMP-25, IMP-26 (typecheck,
+build), IMP-31, IMP-34, IMP-35 (the three runtime groups, delegation, conversation order), IMP-32's DeepSeek part,
+IMP-33 (real Grok CLIs 1.0.122 and 2.0.31 with a local model, 60/60), IMP-42 to IMP-46 (gates).
+
+Durable coverage: the IR-002 unit tests are `Still Valid`: they hold the start at the second message, the refusals and a
+profile without the field. Nothing is added: the record is written from the same event by an unchanged, already tested
+path, and the live cases prove the join.
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| GK-01 | AC-013 (DeepSeek unchanged, same arguments, one result) | No user sequence | converter before and after, on recorded streams | Measurement | `probes/converter-diff.mjs` | Shows what changes and what does not, for each profile and mode |
+| GK-02 | UC-012; AC-013, AC-008 | UC-012, as written | agent on real Grok without approval, silent 25 s command | Live | `probes/run-grok-start.sh agent` | The criterion's own case |
+| GK-03 | UC-012; AC-013 | UC-012, as written | Team member; an AutoByteus tool call | Live | `... team` | Same |
+| GK-04 | UC-012; AC-013 | UC-012, as written | Org member | Live | `... org` | The request names it; not run by implementation |
+| GK-05 | UC-012; AC-013 ("a failed or interrupted call ends as now") | UC-012 for the failure; the user pressing Stop during a long command | a failing command and Stop, real Grok | Live | `... fail,stop` | A call now starts before it ends, so its other endings matter |
+| GK-06 | UC-012 preserved; AC-013 ("with approval", "a denied call") | UC-012, as written for approval mode | approve one call, deny another, real Grok | Live | `... approval` | Not run live by implementation |
+| GK-07 | UC-005; AC-008 on Grok (round 1's RT-03) | UC-005, as written | a real evaluation instance and the script | Live | `probes/run-runtime.sh GK-07 grok_build '^grok-4\.7$' command` | The exact case that failed in round 1 |
+
+Group evaluation for round 2: IR-002 adds cases to two files of `acp-runtime` (17 test files), still one feature (the
+ACP layer); no test was added, moved or removed by API/E2E. The same answer as the plan's.
 
 ### Reality Checks
 

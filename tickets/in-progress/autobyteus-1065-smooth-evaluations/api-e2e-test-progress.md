@@ -32,3 +32,18 @@
 | 2027-01-01 10:39:01 | E2E-03 | Completed | Pass | AC-010: no answer typed into a file, no helper script or function, marker = criteria folder only; one run command for both instances, returned 0.4 s after the later answer; report with outputs and scan 0 findings; one intervention (disk search for its skill scripts) |
 | 2027-01-01 10:54:34 | E2E-03 | Started |  | rerun on Claude Opus 5.6 high (evaluator and tested agent), isolated worktree app iso-56554-2f4d, skill cb108ce |
 | 2027-01-01 10:57:40 | E2E-03 | Completed | Pass | Opus 5.6 high: evaluator and both tested agents; no answer file, helper script or marker list by hand; one run command, returned 0.8 s after the later answer; scans 0 findings; report 'Better'; 91 s; the safeguard stopped nothing |
+| 2027-01-01 12:00:49 | GK-01 | Started |  | converter before (5a0f0c5eb5) and now on every recording |
+| 2027-01-01 12:00:59 | GK-01 | Completed | Pass | 14 streams: DeepSeek profile and approval identical; Grok without approval 8 of 10 starts earlier, none later |
+| 2027-01-01 12:00:59 | GK-02 | Started |  | live Grok 4.7: run-grok-start.sh agent,team,org |
+| 2027-01-01 12:00:59 | GK-03 | Started |  | live Grok 4.7: run-grok-start.sh agent,team,org |
+| 2027-01-01 12:00:59 | GK-04 | Started |  | live Grok 4.7: run-grok-start.sh agent,team,org |
+| 2027-01-01 12:06:55 | GK-02 | Completed | Pass | recorded 0.00 s after the announcement, 25.1 s before the result; wait names it |
+| 2027-01-01 12:06:55 | GK-03 | Completed | Pass | Team member and get_handoff_rules: one call, one result; first run's 2 FAIL lines were my check, rerun all passed |
+| 2027-01-01 12:06:55 | GK-04 | Completed | Pass | Org member, rerun with corrected check: all passed |
+| 2027-01-01 12:06:55 | GK-05 | Started |  | live Grok 4.7: run-grok-start.sh fail,stop,approval |
+| 2027-01-01 12:06:55 | GK-06 | Started |  | live Grok 4.7: run-grok-start.sh fail,stop,approval |
+| 2027-01-01 12:08:26 | GK-05 | Completed | Pass | failing command one call/one result; Stop: started once, interrupted once |
+| 2027-01-01 12:08:26 | GK-06 | Completed | Pass | approval: not marked started while waiting, started after approve; deny ends denied; a tool_call record exists while waiting (as before) |
+| 2027-01-01 12:08:26 | GK-07 | Started |  | round 1's RT-03 command step on a real evaluation instance, grok-4.7 |
+| 2027-01-01 12:11:00 | GK-07 | Completed | Pass | wait names sleep 100 while it runs; recorded 100.1 s before its result; the one FAIL line is the scan finding of FU-003 (Grok reads its bundled skill) |
+| 2027-01-01 12:11:32 | GK-07 | Checkpoint |  | recorded in the report as RT-03 round 2 (evidence RT-03-round2-grok-instance.txt) |
