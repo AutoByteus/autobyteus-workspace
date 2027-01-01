@@ -11,6 +11,7 @@
 | SR-005 | Requirements | The user's messages on the journey, 2027-01-01 | N/A | Approved at SR-003 | Approved by the user | REQ-001, REQ-002, REQ-007, REQ-009, REQ-010 changed; REQ-013, REQ-014 added | `npm create` with questions, install in the same go, the page shows it by itself |
 | SR-006 | Design | Design for SR-005 | N/A | Needs Revision | Ready | REQ-001 to REQ-014 | Design complete; Large, High |
 | SR-007 | Requirements and design | ARCH-REV-001, round 1 | AR-001 to AR-008 | Approved at SR-005; design reviewed `Fail` at SR-006 | Approved; Ready | REQ-011, REQ-012, REQ-014 clarified; UC-018, AC-023, DEC-013 added | What the second install says and repairs; eight findings resolved |
+| SR-008 | Design | ARCH-REV-002, round 2 | AR-001 (narrowed), AR-006 (Low) | Approved at SR-007; design reviewed `Fail` at SR-007 | Approved; Ready | REQ-011 (unchanged) | The reason of an invalid application comes from the catalog |
 
 ## Revision Entries
 
@@ -187,3 +188,28 @@
 - Downstream impact: architecture review round 2
 - Remaining gaps: R-1
 - Next action: architecture review round 2
+
+### SR-008 — Design review round 2 resolved
+
+- Phase and classification: Design Impact
+- Trigger: `design-review-report.md`, ARCH-REV-002, round 2, `Fail`
+- Triggering finding IDs: AR-001 (High, narrowed), AR-006 (Low). AR-001 passes the reality check: a developer with a trailing comma in the file the README tells him to change
+- Prior authoritative status: requirements `Approved` at SR-007, design `Fail` at SR-007
+- Current authoritative status: requirements `Approved` (SR-007, unchanged), design `Ready`
+- IDs affected: none changed
+- Resolution: `packageProblem` reads the catalog's diagnostic of the package first and the availability record only for applications the catalog lists (the reviewer's first option: it touches only the new method, and no other reader of the record sees a change). Both sequences are in the real-node tests with the reason's text. The PowerShell launcher and its test are named among the copies that stay
+- Also recorded since SR-007: Windows is a follow-up by the user's decision (FU-004, DEC-012, P-14); no design change
+- Scenario-basis changes: none
+- Why recorded: design correction
+- Canonical sections changed: `design-spec.md` (Change Scope, Data Contract Validation, DS-007, overlap, `packageProblem`, tests, walk); `investigation-notes.md` Source Log
+- Supplemental artifacts: none
+- Product design evidence: N/A
+- Intended behavior changed: `No`
+- Approval impact: none
+- Behavior-defining supplements: none
+- Affected design/review basis: SR-007 is replaced in these points
+- Classification: `Large`, `High` (unchanged)
+- Handoff: `handoff.md` in the ticket folder
+- Downstream impact: architecture review round 3
+- Remaining gaps: R-1
+- Next action: architecture review round 3

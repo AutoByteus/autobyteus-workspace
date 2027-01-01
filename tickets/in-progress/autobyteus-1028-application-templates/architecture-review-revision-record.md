@@ -7,6 +7,7 @@ The latest `design-review-report.md` is authoritative; this record is the histor
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, `Architecture Design Complete` | SR-005, SR-006 | N/A | Fail (`Design Impact`) | 9.4; 7 (Design Walk) | AR-001 to AR-008 |
+| ARCH-REV-002 | Round 2, SR-007 | SR-007 | Fail | Fail (`Design Impact`) | 9.7; 7 (Design Walk) | AR-001 open, AR-006 `Low`; the others resolved |
 
 ## Revision Entries
 
@@ -29,3 +30,32 @@ None
 - Score change and the resolved or new findings behind it: first scorecard
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: R-1; the length of the start window with real data and the package install on Windows were not measured or run
+
+### ARCH-REV-002 — Six findings resolved, AR-006 down to one line; one reason is read from the wrong place
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 2, SR-007 (commit `4f3cc8815a`)
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-revision-record.md` SR-007; AR-001 to AR-008
+- Relevant solution revision IDs: SR-007
+- Prior authoritative decision: `Fail`
+- Current authoritative decision: `Fail`, `Design Impact`
+- What changed in the review result: the design's server part was built in a scratch clone and run through its own answer table with a real node. Recovery works in every sequence tried. The reason is wrong when an application has just become invalid.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Open, High | Open, High, narrowed | SR-007, UC-018, AC-018 | The false "Reloaded" is gone: `problem`, exit 1, a table of every result. The reason is still wrong for a build that has just become invalid (run) |
+| AR-002 | Open, High | Resolved | SR-007, DEC-013, AC-023 | `recoverPreviouslyInactive` on the package reload; run: each mistake, then corrected, gives a usable application; another wrong name gives the new reason |
+| AR-003 | Open, Medium | Resolved | SR-007 | `STARTING`; `readiness()` in the lifecycle, whose states it maps completely (`application-platform-lifecycle.ts`) |
+| AR-004 | Open, Medium | Resolved | SR-007, AC-022 | The message stands above the list; the records stay in the store after a failed read (`applicationStore.ts:182-231`) |
+| AR-005 | Open, Medium | Resolved | SR-007 | `src/` to `dist/index.js`; the override and the project check are named in the script's row; module-cycles passed with this layout in round 1 |
+| AR-006 | Open, Medium | Open, `Low` | SR-007 | The constant and the folder rule have one owner; the PowerShell launcher's copy is missing from the named copies |
+| AR-007 | Open, Medium | Resolved | SR-007 | Table compared with the file mapping; the edge inside the cyclic group is gone |
+| AR-008 | Open, Medium | Resolved | SR-007 | `packageManagerCommand`, pure, one fixed line through the shell on Windows |
+
+- New or remaining finding IDs: AR-001 (High), AR-006 (Low)
+- Material classification changes: none (`Large`, `High`)
+- Score change and the findings behind it: 9.4 to 9.7; category 5 from 8 to 9.5 (AR-006 narrowed), 6 from 8 to 10 (AR-007 resolved); 11 stays at 7 (AR-001)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: R-1; no run on Windows

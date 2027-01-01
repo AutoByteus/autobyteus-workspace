@@ -1,10 +1,10 @@
 # Handoff — autobyteus-1028
 
-- **Result:** `Architecture Design Complete` (SR-007), 2027-01-01
+- **Result:** `Architecture Design Complete` (SR-008), 2027-01-01
 - **Task:** `autobyteus-1028` in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, delegated by `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
 - **Size / risk:** `Large` / `High`: a new request on the node's local control socket (access model NA-5), a new contract between the separately released devkit and AutoByteus (`DESIGN.md` rule 9), the devkit's public config type and commands. No persisted-data or package-format change.
 - **Requirements:** `Approved` at SR-007. The user approved SR-005 on 2027-01-01 ("I'm satisfied with the process you described"); UC-018 and DEC-013 were added within that direction by the Solution Designer, the user informed
-- **Next:** architecture review, round 2 (round 1: ARCH-REV-001, `Fail`, AR-001 to AR-008; each resolution is in `solution-revision-record.md`, SR-007)
+- **Next:** architecture review, round 3 (round 2: ARCH-REV-002, `Fail` on AR-001 alone; its resolution is in `solution-revision-record.md`, SR-008)
 
 ## First, for every teammate who receives this ticket
 

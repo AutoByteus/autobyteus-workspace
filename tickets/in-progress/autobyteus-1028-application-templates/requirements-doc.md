@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-007`
+- Current solution revision ID: `SR-008` (design only; these requirements are those of SR-007)
 - Package identifier: `autobyteus-1028-application-templates`
 - Request / ticket: Task `autobyteus-1028` in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a` (part of autobyteus-1069)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)

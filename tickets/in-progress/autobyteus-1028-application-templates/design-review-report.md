@@ -2,19 +2,19 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-005, approved by the user 2027-01-01)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-007; the user approved SR-005 on 2027-01-01, the Solution Designer added UC-018, AC-023 and DEC-013 within that direction, the user informed)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` at SR-006, commit `dbaaac3aa1`
+- Reviewed Design Spec: `design-spec.md` at SR-007, commit `4f3cc8815a`
 - Supplemental Task Artifacts Reviewed: `evidence/design-prototype/` (structure only), `follow-ups.md`, `handoff.md`
-- Relevant Solution Revision IDs: SR-005 (requirements), SR-006 (design)
+- Relevant Solution Revision IDs: SR-007
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
-- Trigger: `Architecture Design Complete`, SR-006. The review of SR-004 was paused by the user and replaced; its evidence on the unchanged parts is used here.
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
-- Current-State Evidence Basis: base `e2b11d6e4c`. Code read at the cited lines; three checks run in a scratch clone outside the repository (reload of a refused and of a repaired package; module-cycles with the planned package; module-cycles with the planned edges as stubs). Nothing in the worktree was changed except these documents and `follow-ups.md`; the user's own AutoByteus was not touched.
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
+- Trigger: SR-007, which answers AR-001 to AR-008
+- Prior Review Round Reviewed: 1 (`ARCH-REV-001`, Fail)
+- Latest Authoritative Round: 2
+- Current-State Evidence Basis: base `e2b11d6e4c`; the commits `origin/personal` has gained since touch none of this design's files. Round 1's evidence stays valid for the unchanged parts. New in this round: the design's server part (the reload's recovery and `packageProblem` as described) built in a scratch clone outside the repository and run against a real in-process node through each row of the answer table. Nothing in the worktree was changed except this report and its record; the user's own AutoByteus was not touched.
 
 ## Routing Classification Review
 
@@ -28,29 +28,30 @@
 
 - Overall Basis Status: `Confirmed`
 - Approved requirements / intended behavior understood: yes
-- Relevant existing behavior and evidence confirmed: yes, apart from the statement in AR-003
+- Relevant existing behavior and evidence confirmed: yes, apart from the statement in AR-001
 - Scope guardrail confirmed: yes
-- Approved change, preserved behavior, and outside scope understood: yes. UC-009, UC-011 and UC-016 are preserved.
+- Approved change, preserved behavior, and outside scope understood: yes. UC-009 (except **Reload**, DEC-013), UC-011 and UC-016 are preserved.
 - Every prospective blocking `Design Impact` finding is traceable: `Yes`
 - Remaining material ambiguity: none that needs the user
-- Use cases missing from the design: none as a whole. Two outcomes of UC-014 (AR-001, AR-002), one of UC-017 (AR-004) and one of UC-001/UC-002 on Windows (AR-008) are not carried through.
-- Statements about existing code, opened at their lines: one is false. `lifecycle.awaitReady()` does not wait during the start (AR-003). The others hold.
+- Use cases missing from the design: none
+- Statements about existing code, opened at their lines: one is false. After a reload, the availability record does not hold the reason for an application that has just become invalid (AR-001). The others hold.
 
 | UC ID | UC Status | Design Alignment | Trigger And Current-State Evidence | Target Path / Spine Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-001, UC-002 | New | Pass | Pass | Fail | Needs Correction | AR-008 |
+| UC-001, UC-002 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-004 | Changed | Pass | Pass | Pass | Confirmed | None |
 | UC-005 | Changed | Pass | Pass | Pass | Confirmed | None |
 | UC-006 | Changed | Pass | Pass | Pass | Confirmed | None |
 | UC-007 | Changed | Pass | Pass | Pass | Confirmed | None |
 | UC-008 | New | Pass | Pass | Pass | Confirmed | None |
-| UC-014 | New | Pass | Pass | Fail | Needs Correction | AR-001, AR-002, AR-003 |
-| UC-015 | Changed | Pass | Pass | Fail | Needs Correction | AR-001, AR-002 |
-| UC-017 | Changed | Pass | Pass | Fail | Needs Correction | AR-004 |
-| UC-009 | Passing through | Pass | Pass | Pass | Confirmed | None (FU-006) |
+| UC-014 | New | Pass | Pass | Fail | Needs Correction | AR-001 |
+| UC-015 | Changed | Pass | Pass | Fail | Needs Correction | AR-001 |
+| UC-017 | Changed | Pass | Pass | Pass | Confirmed | None |
+| UC-018 | Changed | Pass | Pass | Fail | Needs Correction | AR-001 |
+| UC-009 | Passing through | Pass | Pass | Pass | Confirmed | None |
 | UC-010 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-011 | Passing through | Pass | Pass | Pass | Confirmed | None |
-| UC-012 | Changed | Pass | Pass | Fail | Needs Correction | AR-005 |
+| UC-012 | Changed | Pass | Pass | Pass | Confirmed | None |
 | UC-013 | Changed | Pass | Pass | N/A (documents) | Confirmed | None |
 | UC-016 | Passing through | Pass | Pass | Pass | Confirmed | None |
 
@@ -76,7 +77,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | Config field `frontend` | Pass | Pass | Pass | Pass (P-1 to P-6) | Pass | Pass |
 | `create`, `install`, `dev` options; `npm_config_user_agent` | Pass | Pass | Pass | Pass (P-13) | Pass | Pass |
-| Local install request and answer | Pass | Pass | The refused second install is not walked: counted once, in AR-001 | Pass | Pass | Pass |
+| Local install request and answer | Pass | Pass | Pass: a table of every result | The shape serves every result; where one value is read is AR-001 | Pass | Pass |
 | `package.json` naming `vue-tsc` | Pass | Pass | Pass | Pass (P-4) | Pass | Pass |
 
 The contract's place in `application-sdk-contracts` is right: it is what two separately released programs share, and a change there raises the devkit's minimum AutoByteus version by itself. Its rights are right too: the account that can open the socket can already get an access code with every right (NA-5).
@@ -119,7 +120,7 @@ The contract's place in `application-sdk-contracts` is right: it is what two sep
 | A way to the node without a credential | Pass | Pass | N/A | Pass | Extends the existing socket |
 | Install or reload a folder | Pass | Pass | N/A | Pass | Extends the package service |
 | Questions in the terminal | Pass | Pass | Pass | Pass | |
-| npm or pnpm | Pass | Pass | Pass | Pass | See AR-008 for Windows |
+| npm or pnpm | Pass | Pass | Pass | Pass | |
 | Read the list again | Pass | Pass | N/A | Pass | |
 
 ## Ownership Overlap Verdict
@@ -130,14 +131,16 @@ The contract's place in `application-sdk-contracts` is right: it is what two sep
 | Template list | `application-templates.ts`, scripts, module-cycles | Separate owners | Pass | — |
 | Sample application's files | Two templates | Separate copies by decision | Pass — deviation recorded, reason holds | `design-spec.md`, Deliberate deviations; a byte comparison stops drift |
 | First install into AutoByteus | `create`, `install` | One owner | Pass | — |
-| The socket's path | Contract constant; `local-control-socket.ts:50`; **`computers/computer-pairing.ts:11`** | One owner | Fail | AR-006 |
-| May this folder be used for a new project | `template-materializer.ts` (`assertTargetDirectoryReady`); planned `commands/create.ts` | Not in the check | Fail | AR-006 |
+| The socket's path | Contract constant; `local-control-socket.ts:50`; `computers/computer-pairing.ts:11` | One owner | Pass | One copy that stays is not named (AR-006, `Low`) |
+| May this folder take a new project | `template-materializer.ts:53`; planned `commands/create.ts` | One owner | Pass | — |
+| Is the application side ready | Lifecycle; startup gate; the request | One owner | Pass | — |
+| Can the package's application be used | Availability record; the catalog's diagnostics | One owner, the availability record | Fail | The record holds another reason for an invalid application: counted once, in AR-001 |
 
 ## Dependency Graph Verdict
 
-Module graph: `scripts/module-cycles/check.mjs --base e2b11d6e4c`, type-only imports included, in a scratch clone with the planned edges as stubs. Base: 248 reciprocal folder pairs at depth 3 (server 122, `autobyteus-web` 79, `autobyteus-ts` 46, frontend SDK 1, devkit 0). With the planned edges: **no new pair**, devkit still 0 (12 to 15 modules). One planned edge, `application-packages/services -> application-platform/runtime`, falls inside an existing cyclic group of the server. The pairs already there belong to the project's own gate and are not repeated as a follow-up.
+Module graph: `scripts/module-cycles/check.mjs --base e2b11d6e4c`, type-only imports included, with the planned edges as stubs (carried from `ARCH-REV-001`, base unchanged). Base: 248 reciprocal folder pairs at depth 3 (server 122, `autobyteus-web` 79, `autobyteus-ts` 46, frontend SDK 1, devkit 0). With the planned edges: **no new pair**, devkit still 0. The edge that fell inside the server's cyclic group is gone from the plan: `local-application-install.ts` declares the one-method interface it asks, and the composition passes the lifecycle. The pairs already there belong to the project's own gate and are not repeated as a follow-up.
 
-The planned graph is explicit: `Fail` (AR-007).
+The planned graph is explicit: `Pass`. The edges AR-007 named are in the table, each with its spine step.
 
 | Common Dependency Break | Added Or Extended? | Evidence | Ownership Cause And Move | Verdict |
 | --- | --- | --- | --- | --- |
@@ -146,7 +149,7 @@ The planned graph is explicit: `Fail` (AR-007).
 | A shared module depending on a feature | No | The contract file imports nothing | — | Pass |
 | A boundary bypass | No | Forbidden rows cover the likely ones | — | Pass |
 | A hidden dependency | No | `startNodeAccess` gets the install as an input; nothing between the old and the new place of the call uses node access (`build-studio-server.ts:347-449`) | — | Pass |
-| An unused or missing edge | Yes | Edges missing from the table | AR-007 | Fail |
+| An unused or missing edge | No | Table compared with the file mapping | — | Pass |
 
 Claims about imports: `Pass`.
 
@@ -160,6 +163,7 @@ Claims about imports: `Pass`.
 | `installOrReloadFolder` | Pass | Pass | Pass | Low | Pass |
 | Create functions, `runCreateCommand` | Pass | Pass | Pass | Low | Pass |
 | `readInstalled` | Pass | Pass | Pass | Low | Pass |
+| `packageProblem`, `readiness`, `packageManagerCommand` | Pass | Pass | Pass | Low | Pass |
 
 Empty indirection check: `Pass`. `LocalApplicationInstall` translates and words; the create package is an entry npm requires.
 
@@ -170,7 +174,7 @@ Empty indirection check: `Pass`. `LocalApplicationInstall` translates and words;
 | Devkit `create/`, `project-tools/`, `local-autobyteus/` | Pass | Pass | Pass | Pass | |
 | Server `node-access/`, `application-packages/` | Pass | Pass | Pass | Pass | |
 | Web Applications page and its store | Pass | Pass | Pass | Pass | |
-| `autobyteus-create-app/` | Pass | Pass | Pass | Pass | Its layout: AR-005 |
+| `autobyteus-create-app/` | Pass | Pass | Pass | Pass | Laid out as the other SDK packages |
 
 ## Reusable Owned Structures Verdict
 
@@ -187,7 +191,7 @@ Empty indirection check: `Pass`. `LocalApplicationInstall` translates and words;
 | `frontend` union | Pass | Pass | Pass | Pass | Pass | Entry fields exist only where they mean something |
 | `ResolvedApplicationProjectPaths` | Pass | Pass | Pass | N/A | Pass | Both entry paths have one reader, `frontend-builder.ts` |
 
-Derived consumers listed: `Pass` for the config and the templates; the socket path's reader is in AR-006.
+Derived consumers listed: `Pass`.
 Each domain word keeps one meaning: `Pass`.
 
 ## File Responsibility Mapping Verdict
@@ -201,7 +205,7 @@ Each domain word keeps one meaning: `Pass`.
 | Path | Placement Clear | Matches Boundary | Risk | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Devkit, server, web paths | Pass | Pass | Low | Pass | |
-| `autobyteus-create-app/bin/create-app.js` | Pass | Pass | Low | Pass | The layout collides with two repository checks: AR-005 |
+| `autobyteus-create-app/src/index.ts` | Pass | Pass | Low | Pass | Module-cycles passes with a source file in `src/` (run in round 1) |
 
 ## Removal / Decommission Completeness Verdict
 
@@ -231,16 +235,22 @@ Each domain word keeps one meaning: `Pass`.
 
 ## Design Walk Verdict
 
-`Fail`. Walks that did not reach their outcome:
+`Fail`, for one walk: UC-018 (and UC-014, UC-015 through it), a second install of a package AutoByteus finds invalid, ends with a wrong reason (AR-001).
 
-- UC-014, a second install of a package AutoByteus refuses: AR-001.
-- UC-014 and UC-015, a second install that repairs the application: AR-002.
-- UC-014, an install while AutoByteus starts: AR-003.
-- UC-017, a failed read: AR-004.
-- UC-012, the repository's checks over the fifth package: AR-005.
-- UC-001 and UC-002 on Windows: AR-008.
+The answer table, run with the design's server part in a scratch clone:
 
-All other walks reach their outcome, among them: Ctrl-C at a question, a non-empty folder, a failed package install, AutoByteus not running, an older AutoByteus (an over-long request still gets `UNKNOWN_REQUEST`), a slow install past 5 s, closing during an install, an access code and a VPN start.
+| Sequence (one application) | Answer as designed | Right? |
+| --- | --- | --- |
+| First install, good | `installed`, no problem | Yes |
+| First install, trailing comma in `agent-config.json` | `REFUSED`, "Invalid JSON in application-owned agent config …", nothing installed | Yes |
+| First install, tool name that does not exist | `installed`, "Application setup is required: … tool 'read_breif' is not registered" | Yes |
+| Good, then a trailing comma | `reloaded`, problem "Application is no longer present in the current catalog." | **No** |
+| Blocked by a tool name, then a trailing comma | `reloaded`, problem "… tool 'read_brif' is not registered" (the earlier mistake, already gone) | **No** |
+| Trailing comma, installed once more unchanged | `reloaded`, "Invalid JSON …" | Yes |
+| Wrong tool name, then another wrong one | `reloaded`, the new name | Yes |
+| Each mistake, then corrected | `reloaded`, no problem, application usable | Yes |
+
+All other walks reach their outcome: the start (`STARTING`), a failed read on focus, the repository's checks over the fifth package, the package install on Windows, and those of round 1.
 
 ## Material Premise Validation (Only When Needed)
 
@@ -255,18 +265,11 @@ All other walks reach their outcome, among them: Ctrl-C at a question, a non-emp
 - Who does the whole sequence, and why: the developer the README addresses, with one slip (a trailing comma, a misspelled tool name), who then corrects it and installs again because he sees it does not work. No coincidence needed.
 - Lifecycle preconditions and consequence: the folder is installed already. Measured below (AR-001, AR-002).
 - Reachability: `Reachable`
-- Review consequence: AR-001, AR-002
+- Review consequence: AR-001 (AR-002 is resolved)
 
 ### MP-002 — An install request arrives before the application side has started
 
-- Related approved requirement: REQ-011, AC-018
-- Relevant use case(s): UC-014
-- Initiating basis kind: `User`
-- Independent trigger: the command told the developer "AutoByteus is not running on this computer. Start it, then run this again", and he does.
-- Forward path: desktop app starts its server → the socket opens inside `buildStudioServer` → `lifecycle.prepareBeforeListen` → hosts and `app.listen` → `recoverAfterListen` (`server-runtime.ts:216-270`). A request between the socket's opening and `recoverAfterListen` meets the state in question.
-- Lifecycle preconditions and consequence: one coincidence, the request falling into that time. It was about 0.15 s with an empty data folder on this computer; with real data it is longer, not measured.
-- Reachability: `Reachable`, rare
-- Review consequence: the finding stands mainly because the design decided to cover this case, tests it, and names a method that does not do it (AR-003).
+- Established in round 1 (`Reachable`, rare). The design now answers `STARTING` from the lifecycle's own state; nothing waits. No open finding rests on it.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -278,104 +281,32 @@ None.
 
 ## Findings
 
-All findings: type `Design Impact`; scope status `Within Approved Scope`; the required update changes no approved behavior (`No`); recommended recipient `/solution_designer`.
+Both findings: type `Design Impact`; scope status `Within Approved Scope`; the required update changes no approved behavior (`No`); recommended recipient `/solution_designer`. AR-002 to AR-005, AR-007 and AR-008 are resolved; see the revision record.
 
-### AR-001 — A second install that AutoByteus refuses is reported as "Reloaded"
+### AR-001 — A second install of an invalid build gives the wrong reason
 
-- Severity and category: `High`; 11 Design Walk
-- Protects: AC-018 ("a package it refuses … exit 1, one plain message"), REQ-011, UC-014, UC-015
-- Problem: for a folder already installed, `installOrReloadFolder` uses the package reload. The reload does not validate first and does not fail on an invalid package: it commits what it found and resolves. The application disappears from the usable ones, and the command prints `Reloaded "My App" in AutoByteus. Open it again to see the new build.` with exit 0. The first install does not have this problem, because the import validates before it starts.
-- Evidence:
-  - `application-package-command-service.ts:74-94` (reload, no validation) against `:287-313` (import calls `validatePackageRoot`); `application-bundle-service.ts:204-221` (an invalid package becomes a diagnostic, not an error).
-  - Run in a scratch clone at the base commit, with a real in-process node and the repository's probe package. After a trailing comma in `agents/…/agent-config.json`, the reload resolves; the catalog then has 0 usable applications and 1 `INVALID`.
-  - The repository's own test relies on it: `application-reinstall.integration.test.ts` (damaged `application.json`, reload resolves, application `INVALID`).
-  - A misspelled tool name also resolves; the application is then blocked with "Application setup is required: … tool 'read_breif' is not registered".
-  - When a reload does fail, the service throws "Application package '<id>' transition and rollback failed." and hides the cause in `AggregateError.errors` (`application-catalog-transition-service.ts`), so passing its message on is not a plain reason either.
-- Premise: MP-001
-- Required update: decide what the answer says for each result of an import and of a reload: usable; refused by AutoByteus with its reason; installed but blocked until something is fixed. `installOrReloadFolder` drives it: it runs the import or the reload, then reads what became of this package's application and returns that outcome with the reason; `LocalApplicationInstall` words it, and the command exits 1 when the application cannot be used. If the contract's two answers do not hold this, extend them. Add the cases to the walk and the tests.
-  - Validating before the reload is not enough by itself: the devkit has already swapped the folder, so the catalog would keep the old entry over the new files, and after the next start of AutoByteus the application would be refused.
-- Proportionate because: one result read and returned by the service that already owns the operation.
-
-### AR-002 — After the developer repairs the application, installing again leaves it blocked
+Open since round 1, narrowed. The false success is resolved: the command now says that AutoByteus cannot use the build, and exits 1.
 
 - Severity and category: `High`; 11 Design Walk
-- Protects: AC-020 ("the fix is installed"), AC-017, REQ-011, REQ-012, UC-014, UC-015
-- Problem: a package reload does not bring back an application that was not active before it. Once a build with a definition error was installed, correcting it and running `install:app` again, or saving it under `dev:studio`, answers "Reloaded" while the application stays blocked with the old reason.
+- Protects: AC-018 ("one plain message with the reason", for "an `agent-config.json` with a trailing comma" at a later install), AC-023 ("still wrong: the new reason"), REQ-011, UC-018
+- Problem: `packageProblem` reads the reason from the application's availability record, "invalid ones included". For an application that has just become invalid, that record does not hold the reason. The developer with a trailing comma reads: `AutoByteus has the new build of "My App" but cannot use it: Application is no longer present in the current catalog.` If the application was blocked before, he reads the earlier mistake, which he has already corrected.
 - Evidence:
-  - `application-reentry-service.ts:145-158` keeps a previously inactive application quarantined unless `recoverPreviouslyInactive` is set; only the single-application repair sets it (`application-catalog-transition-service.ts:101`), not the package transition.
-  - Same run as AR-001: misspelled tool name, reload, blocked; corrected, reload, still blocked with the message about `read_breif`; a further reload, the same.
-  - The server's own end-to-end test (RE-03b) uses the repair route for this, and I found nothing in `autobyteus-web` that calls that route.
-  - An `INVALID` package (the trailing comma) does come back after the fix.
+  - `application-reentry-service.ts:101-114`: a participant that is not in the new catalog is quarantined with its earlier reason, or with "Application is no longer present in the current catalog." This runs after the reconciliation, which had written the right message (`application-availability-service.ts:73-80`), and replaces it.
+  - The run above. In each of these cases the catalog's own diagnostic for the application held the right text: "Invalid JSON in application-owned agent config '…/agent-config.json': Expected double-quoted property name in JSON at position 160 (line 8 column 1)".
+  - The statement "the application's availability record then holds state and reason" (`investigation-notes.md`, Source Log; `design-spec.md`, Data Contract Validation and overlap check) is therefore true for a blocked application and false for one that has just become invalid.
 - Premise: MP-001
-- Required update: decide that, and how, the reload this request runs returns a repaired application to service. The package service drives the transition and the option exists already, so it may be one value passed along; state which callers get it. The Applications page's own **Reload** has the same behavior today. UC-009 preserves it, so either leave it and keep FU-006, or change it knowingly and say so. Add the case to the walk and the tests: broken definition, installed, corrected, installed again, usable.
-- Proportionate because: it uses the recovery that exists; no new mechanism.
+- Required update: decide where the reason of an invalid application comes from, and correct the three statements. Either `packageProblem` takes it from the catalog's diagnostic of this package and uses the availability record only for applications the catalog lists, or the recovery stops replacing the diagnostic's message. The first touches only the new method; the second also changes what other readers of the record see. Add the two sequences marked "No" to the tests with a real node.
+- Proportionate because: the transition service already holds the catalog service; it is one more read in the new method.
 
-### AR-003 — `lifecycle.awaitReady()` does not wait while AutoByteus starts
+### AR-006 — One copy of the socket path that stays is not named
 
-- Severity and category: `Medium`; 11 Design Walk
-- Protects: REQ-011, AC-018, UC-014; also the design's own test "install before the start is complete"
-- Problem: the design says the install "first waits for `lifecycle.awaitReady()`" and that an early request "waits until the application side is ready". In the states before the recovery begins that method throws: "Application platform lifecycle is not recovering (state '…')." The developer gets a technical refusal at the moment the design meant to cover.
-- Evidence: `application-platform-lifecycle.ts:148-165`. The method the design's evidence row cites, `application-orchestration-startup-gate.ts:53`, is another one with the same name. That one does wait, but it never settles when the lifecycle is `held` or its preparation fails.
-- Premise: MP-002
-- Required update: name one wait that holds in every state before ready and ends with a reason when the lifecycle is held, failed or stopping, and name its owner (the lifecycle is the natural one, since it knows all its states). Or choose the simpler answer: the request replies that AutoByteus is still starting, and the command says "try again in a moment". Correct the evidence row.
-- Proportionate because: it is the decision the design already meant to take.
+Resolved except for this line.
 
-### AR-004 — A failed read on focus hides the applications that were listed
-
-- Severity and category: `Medium`; 11 Design Walk
-- Protects: AC-022 ("A failed read: shown as today, the applications already listed stay"), REQ-014, UC-017
-- Problem: `readInstalled` calls `fetchApplications(true)`. When it fails, that sets the store's `error`, and the page then shows the error box *instead of* the whole list. Until now only opening the page or pressing Refresh could cause this; now each return to the window can. "As today" and "stay" contradict each other, and the design does not decide.
-- Evidence: `autobyteus-web/pages/applications/index.vue` (`v-else-if="error"` comes before the list's `v-else`); `stores/applicationStore.ts:182-231` (`error` set in the `catch`; the records stay in the store).
-- Who and why: a person comes back to the window after the computer slept, or while a node on another computer cannot be reached for a moment. One coincidence, and the criterion names the case.
-- Required update: decide how the page shows a failed read when it already has applications (for example the message above the list, or nothing for a read nobody asked for), name the file that changes, and include it in the component test.
-- Proportionate because: one condition on one page.
-
-### AR-005 — The fifth package, as laid out, stops two repository checks
-
-- Severity and category: `Medium`; 11 Design Walk (change inventory)
-- Protects: REQ-009, UC-012, AC-001, AC-013
-- Problem: the create package is "plain JavaScript, no build" in `bin/`. Two checks assume every such package has `src/` or `dist/`, and the inventory describes their changes only for the templates.
-- Evidence:
-  - `scripts/module-cycles/source-index.mjs` gives every `autobyteus-*` package the scope `<package>/src` and refuses a scope without source files. Run with the planned package: "cannot compare (exit 2): … the scope autobyteus-create-app/src … has no source files". With the file in `src/` instead, the check passes.
-  - `scripts/application-sdk/verify-packed-packages.mjs`, for every entry of `SDK_PACKAGES`: refuses to pack without `dist/index.js`; requires `package/dist/index.js` in the tarball; reports any file outside `dist/`; reads `dist/`; expects every package of the set inside the created project; and overrides only the contracts package, while the create package needs the packed devkit at its exact, unpublished version.
-  - The workflow and its test, `check_licensing.py` and `SDK_PACKAGES` are in the inventory already.
-- Required update: decide the package's layout so that it fits these rules, or say which rule changes and how: where its file lies, what its tarball must hold, that it is not part of a created project, and that the devkit is overridden too. Put this in the two scripts' rows.
-- Proportionate because: one layout decision and two inventory rows.
-
-### AR-006 — Two facts keep a second owner the overlap check did not see
-
-- Severity and category: `Medium`; 5 Ownership Overlap And Reuse
-- Protects: REQ-011 and UC-016 (the socket), REQ-013 and UC-001 (the folder)
-- Problem and evidence:
-  - *The socket's path.* The check says "one owner, `application-sdk-contracts`". `autobyteus-server-ts/src/computers/computer-pairing.ts:11` holds its own copy, `` `${DATA_IN_COMPUTER}/node-access/local-control.sock` ``, in the same program. It is also missing from the derived consumers. A later change of the constant would break the pairing of new computers, with nothing to point at it. (The Docker launcher scripts keep copies too; they are not TypeScript and cannot import it.)
-  - *May this folder take a new project.* `commands/create.ts` is to decide the "folder check", and the materializer keeps its own, private rule (`assertTargetDirectoryReady`, with `force`). The materializer needs it, being exported API; the command needs it before the questions. The design names no shared function, so the rule would be written twice.
-- Required update: `computer-pairing.ts` uses the constant (add the file to the inventory), and the launcher scripts are named as copies that stay. The materializer exports its folder rule and the command calls it. Add both items to the overlap check.
-- Proportionate because: one import and one export.
-
-### AR-007 — The dependency table leaves out edges the change needs
-
-- Severity and category: `Medium`; 6 Dependency Graph
-- Protects: REQ-011 and UC-014, REQ-013 and UC-001, REQ-005 and UC-006
-- Problem: the table is the plan that the code review and the checker compare with. It lacks these edges, so correct code would differ from the plan. One of them is a new edge inside the server's existing cyclic group and needs a decision, not only a row.
-- Evidence (from the file mapping and the prose):
-  - `application-packages/services/local-application-install.ts` → the lifecycle in `application-platform/runtime`. This is the edge inside the cyclic group; module-cycles lists it for a recorded disposition.
-  - `compositions/build-studio-server.ts` → `local-application-install.ts`.
-  - `commands/install.ts` → `development/application-development-project-state.ts` or whatever else gives it the output folder and the application's name.
-  - `commands/create.ts` → `validation/local-application-id.ts`, for the id from the folder name.
-  - `package/esbuild-frontend-builder.ts` → `paths/application-project-paths.ts` (`resolveOptionalChildPath`).
-  - `src/index.ts` → `commands/create.ts`, the new export.
-- Ownership cause of the edge inside the group: what the install needs is an answer to one question, "is the application side ready?". When the asking file declares that one-method interface and the composition root passes the lifecycle in, the edge does not exist (Principle 11, a check the asking owner needs). This goes together with AR-003.
-- Required update: add the rows, with the spine step of each, and decide the first one.
-- Proportionate because: table rows and one small decision.
-
-### AR-008 — On Windows the packages would not install
-
-- Severity and category: `Medium`; 11 Design Walk
-- Protects: REQ-013 ("installs the packages with the package manager that started it … On Windows it does not ask to install into AutoByteus"), UC-001, UC-002
-- Problem: REQ-013 gives `create` a Windows journey that ends after the package install. There `npm` and `pnpm` are `.cmd` files, which Node does not start without a shell: `spawn('npm', …)` fails. `project-package-install.ts` "decides npm or pnpm, runs its install" and says nothing about it. No acceptance run is on Windows, so nobody would notice.
-- Evidence: the repository's own script handles exactly this (`verify-packed-packages.mjs`: `shell: process.platform === 'win32'`); the devkit has no such start today. Not run on Windows here.
-- Required update: say in the Ownership Map how the package manager is started on Windows, and how a test covers that choice without Windows (for example the command and options it would use, for a given platform).
-- Proportionate because: one rule in one new file.
+- Severity and category: `Low`; 5 Ownership Overlap And Reuse
+- Protects: UC-016
+- Problem: the design lists the copies that stay because they cannot import the constant, and leaves one out. Someone who changes the path by that list would miss the Windows launcher.
+- Evidence: `scripts/public/docker/autobyteus-docker.d/powershell/Commands.ps1:111`, and its test `scripts/tests/windows/docker.ps1:110`.
+- Required update: add both to the list.
 
 ## Review Scorecard
 
@@ -385,16 +316,18 @@ All findings: type `Design Impact`; scope status `Within Approved Scope`; the re
 | 2 | Data Contract And Persisted Data | 10 | |
 | 3 | Data-Flow Spines | 10 | |
 | 4 | Boundary Encapsulation | 10 | |
-| 5 | Ownership Overlap And Reuse | 8 | AR-006 |
-| 6 | Dependency Graph | 8 | AR-007 |
+| 5 | Ownership Overlap And Reuse | 9.5 | AR-006 (`Low`) |
+| 6 | Dependency Graph | 10 | |
 | 7 | Interface Boundaries | 10 | |
 | 8 | Shared Structures | 10 | |
 | 9 | Owner-To-File Mapping | 10 | |
 | 10 | Removal And Legacy | 10 | |
-| 11 | Design Walk | 7 | AR-001, AR-002, AR-003, AR-004, AR-005, AR-008 |
+| 11 | Design Walk | 7 | AR-001 (`High`) |
 
-- Pass bar: `9.5` in every applicable category. Not met in 5, 6 and 11.
-- Overall: `9.4/10` (average, for the summary only)
+Categories 3, 4, 8, 9 and 10: carried from `ARCH-REV-001`, with the changed rows checked again.
+
+- Pass bar: `9.5` in every applicable category. Not met in 11.
+- Overall: `9.7/10` (average, for the summary only)
 
 ## Classification
 
@@ -406,15 +339,14 @@ All findings: type `Design Impact`; scope status `Within Approved Scope`; the re
 
 ## Residual Risks
 
-- R-1 stays: the request end to end and the small Brief Studio have not run together. AC-003 to AC-005, AC-017 and AC-021 run them.
-- Suggestion, not a finding: the text for a failed package install names `npm install`; with pnpm it should name `pnpm install`, as the other texts do.
-- Suggestion, not a finding: `create` now asks for a name and writes it into `application.json` by text replacement. A name with a double quote would give a broken file. Nobody is likely to type one; if it costs nothing, write the name as JSON there.
-- Suggestion, not a finding: the real runs need a short isolated data folder path, because a socket path may have at most 103 bytes.
-- Follow-up added: FU-006 (the page's **Reload** leaves a repaired application blocked).
+- R-1 stays: the request end to end and the small Brief Studio have not run together. AC-003 to AC-005, AC-017, AC-021 and AC-023 run them.
+- The package install on Windows is covered by a test of the chosen command only, not by a run on Windows.
+- Suggestion, not a finding: the real-node test of AC-023 should go through the application's data as well, as the criterion says; the run here looked at state and reason only.
+- Open with the user and not reviewed: the terminal inside AutoByteus on Windows.
 
 ## Latest Authoritative Result
 
 - Review Decision: `Fail` (`Design Impact`)
 - Material-Premise Gate: `Pass`
-- Score: overall `9.4/10`; 5 Ownership Overlap `8` (AR-006); 6 Dependency Graph `8` (AR-007); 11 Design Walk `7` (AR-001 to AR-005, AR-008)
-- Notes: the direction is sound. The local install request and its rights, the contract's place, the later `startNodeAccess`, the two template copies, the config union, one module-cycles rule for templates, `create` running the project's own `install:app`, and the focus read all hold. What is missing are outcomes of the second install and a few decisions.
+- Score: overall `9.7/10`; 5 Ownership Overlap `9.5` (AR-006, `Low`); 11 Design Walk `7` (AR-001)
+- Notes: six of the eight findings are resolved, AR-006 is down to one `Low`, and the recovery of a corrected application was confirmed by a run. What is left is one read: the reason of an application that has just become invalid.
