@@ -22,8 +22,19 @@ C = `autobyteus-server-ts/src/runtime-management/claude/client`; A = `autobyteus
 | E4 | `C/claude-sdk-executable-path.ts:17` has its own, identical `asString`. | Read |
 | E5 | The SDK exports `PermissionMode` (`sdk.d.ts:2411`): our four values plus `dontAsk` and `auto`. The product uses only `"default"`. With our type placed in `claude-sdk-client.ts`, the cycle check reported `claude-session-config.ts` as new in the 454-file import cycle; with the SDK's type there is no finding. | Read; cycle check on both trial versions |
 | E6 | `A/claude-workspace-resolver.ts` and `A/session/claude-session-event-debug.ts` have private readers too; the second one's answer differently. About 60 such private helpers exist in the server. Not needed for this pair. | `grep` |
-| E7 | The trial: pair gone at depths 1, 2 and 3; 75/217/248 → 74/216/247; 0 new; no finding. Both typechecks at baseline. Build passes. Unit 398 passed (before the new test file), integration 2 passed and 24 skipped, E2E 8 passed and 84 skipped (live gates), architecture 91 passed. No unused name in the touched source files. Emitted JavaScript differs as AC-002 says. | SD-02, SD-03 |
-| E8 | Nine faults in the moved pieces: the existing tests catch six. Not caught, and not on the base either, as neither the code nor these tests changed: an array read as an object, a wrong SDK package name, a lost debug-log line. The new test catches the first. For the second, a probe loaded the real SDK with the built client, and the live suites would fail. The third is a line printed only under `DEBUG_CLAUDE_AGENT_SDK`. | SD-02 |
+| E7 | The trial (SR-003): pair gone at depths 1, 2 and 3; 75/217/248 → 74/216/247; 0 new; no finding. Both typechecks at baseline. Build passes. 99 test files: 78 passed, 21 skipped by their live gates; 582 tests passed, 115 skipped. Two tests were added to one file after that run; it passes (24). Emitted JavaScript differs as AC-002 says. | SD-02, SD-03 |
+| E8 | 18 faults in the touched code; 14 are caught. Not caught, as on the base: a wrong SDK package name, a lost debug-log line, a lost warning about an unusable Claude path, and a status event without its status. This change moves or keeps these four as they were; SD-03 shows it. For the first, a probe loaded the real SDK with the built client. New tests cover what nothing checked before: an array read as an object, and two cases of the result's remaining text. The old and the new function for that text gave the same answer in 264,992 cases. | SD-02 |
+| E9 | Dead in the touched files, each traced in `src` and `tests`. Found by the Architecture Reviewer (ARCH-REV-001, AR-001), 1–7, and by my scans, 8–9: | `git grep`; `scan-dead-members.cjs`, `scan-options.cjs`, `scan-one-value-args.cjs`, `scan-unread-literals.cjs`, `scan-impossible-conditions.cjs`, `scan-exports.cjs` |
+|  | 1. `logger.error` in `A/claude-runtime-shared.ts`: nobody calls it. | |
+|  | 2. `resolveClaudePermissionMode` in `A/session/claude-session-config.ts`: only its own test. Production reads `DEFAULT_CLAUDE_PERMISSION_MODE`. | |
+|  | 3. `requestToolApprovalDecision` in `A/session/claude-session-tool-use-coordinator.ts`: nobody calls it. | |
+|  | 4. The session option `debugFile` in `C/claude-sdk-client.ts`: nobody sets it. The log of `DEBUG_CLAUDE_AGENT_SDK` stays. | |
+|  | 5. `stillQueued` in `C/claude-sdk-streaming-session.ts`: filled, never read. | |
+|  | 6. The branches of `resolveClaudeIncrementalDelta` for every `source` but `"result"` in `A/session/claude-session-output-events.ts`: its one caller passes `"result"`. | |
+|  | 7. `origin` of the active turn in `A/session/claude-turn-tracker.ts`: written, never read. | |
+|  | 8. `requestClose` of the streaming session in `C/claude-sdk-streaming-session.ts`: only tests call it. The opening's `release()` closes the query itself (`C/claude-sdk-session-opening.ts:39,85`). | |
+|  | 9. The `payload` parameter of `createStatusEvent` in `A/events/claude-session-event-converter.ts`: its one caller leaves it out. | |
+|  | The other hits stay: SDK types, calls through an interface, members read by destructuring, and the options and exports of FU-002. | |
 
 ## Documents
 

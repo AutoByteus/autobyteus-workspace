@@ -7,12 +7,12 @@
      if (!payload) {
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-shared.ts
-@@ -1,13 +1,5 @@
+@@ -1,13 +1,4 @@
 -export const CLAUDE_AGENT_SDK_MODULE_NAME = "@anthropic-ai/claude-agent-sdk";
  export const logger = {
      info: (...args) => console.info(...args),
      warn: (...args) => console.warn(...args),
-     error: (...args) => console.error(...args),
+-    error: (...args) => console.error(...args),
  };
 -export const asObject = (value) => value && typeof value === "object" && !Array.isArray(value)
 -    ? value
@@ -41,6 +41,19 @@
  import { normalizeClaudeAgentToolsToolNameForEvent } from "../agent-tools-mcp/claude-agent-tools-mcp-tool-name.js";
  import { normalizeClaudeBrowserToolResult } from "./claude-browser-tool-result-normalizer.js";
  import { normalizeClaudeMediaToolResult } from "../media/claude-media-tool-result-normalizer.js";
+@@ -318,11 +318,10 @@
+             this.createEvent(claudeEventName, lifecycleEventType, lifecyclePayload),
+         ];
+     }
+-    createStatusEvent(claudeEventName, payload = {}) {
++    createStatusEvent(claudeEventName) {
+         const snapshot = this.getLifecycleSnapshot();
+         return this.createEvent(claudeEventName, AgentRunEventType.AGENT_STATUS, {
+             status: snapshot.availability === "offline" ? "offline" : snapshot.phase,
+-            ...payload,
+         });
+     }
+     createEvent(claudeEventName, eventType, payload) {
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts
 @@ -1,4 +1,4 @@
@@ -80,7 +93,13 @@
      if (settlement.kind === "interrupted")
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-config.ts
-(identical)
+@@ -1,5 +1,4 @@
+ export const DEFAULT_CLAUDE_PERMISSION_MODE = "default";
+-export const resolveClaudePermissionMode = (_autoExecuteTools) => DEFAULT_CLAUDE_PERMISSION_MODE;
+ export const CLAUDE_SESSION_SETTING_KEYS = ["reasoning_effort"];
+ export const claudeSessionReasoningOptions = (config) => ({
+     ...(config.effort ? { effort: config.effort } : {}),
+
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts
 @@ -1,4 +1,4 @@
 -import { asObject, asString } from "../claude-runtime-shared.js";
@@ -90,13 +109,41 @@
      const payload = asObject(input.chunk);
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
-@@ -1,5 +1,5 @@
+@@ -1,27 +1,14 @@
  import { redactProviderSecrets } from "autobyteus-ts";
 -import { asObject, asString, } from "../claude-runtime-shared.js";
 +import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
  import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
  import { RUNTIME_NOT_SIGNED_IN, runtimeNotSignedInText } from "../../../domain/runtime-not-signed-in-error.js";
  import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js";
+-export const resolveClaudeIncrementalDelta = (options) => {
+-    const { normalizedDelta, source, assistantOutput, hasObservedStreamingDelta, } = options;
+-    if (source === "stream_delta") {
+-        return normalizedDelta;
+-    }
+-    if (source === "result" && assistantOutput.length > 0 && !hasObservedStreamingDelta) {
+-        return null;
+-    }
+-    if (!hasObservedStreamingDelta || (source !== "assistant_message" && source !== "result")) {
+-        return normalizedDelta;
+-    }
+-    if (normalizedDelta.startsWith(assistantOutput)) {
+-        const suffix = normalizedDelta.slice(assistantOutput.length);
+-        return suffix.length > 0 ? suffix : null;
+-    }
+-    if (assistantOutput.startsWith(normalizedDelta)) {
+-        return null;
+-    }
+-    return null;
++export const resolveClaudeResultRemainder = (input) => {
++    if (!input.hasObservedStreamingDelta)
++        return input.assistantOutput.length > 0 ? null : input.resultText;
++    return input.resultText.startsWith(input.assistantOutput)
++        ? input.resultText.slice(input.assistantOutput.length) || null
++        : null;
+ };
+ export const isClaudeTurnTerminalChunk = (chunk) => {
+     const payload = chunk && typeof chunk === "object" && !Array.isArray(chunk)
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts
 @@ -1,4 +1,4 @@
@@ -113,14 +160,39 @@
  import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
  import { ToolApprovalStopReason } from "../../../domain/tool-approval-stop-reason.js";
  const CLAUDE_TOOL_APPROVAL_TIMEOUT_MS = 120_000;
+@@ -71,9 +71,6 @@
+             toolUseID: invocationId,
+         };
+     }
+-    async requestToolApprovalDecision(input) {
+-        return this.resolveToolApprovalDecision(input);
+-    }
+     processToolLifecycleChunk(runContext, chunk) {
+         const payload = asObject(chunk);
+         if (!payload) {
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-text-segment-projector.ts
-@@ -1,4 +1,4 @@
+@@ -1,6 +1,6 @@
 -import { asNonEmptyRawString, asObject, asString, } from "../claude-runtime-shared.js";
 +import { asNonEmptyRawString, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
  import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
- import { resolveClaudeIncrementalDelta } from "./claude-session-output-events.js";
+-import { resolveClaudeIncrementalDelta } from "./claude-session-output-events.js";
++import { resolveClaudeResultRemainder } from "./claude-session-output-events.js";
  const resolveChunkIdentity = (payload) => asString(payload.uuid) ??
+     asString(payload.id) ??
+     asString(payload.message_id) ??
+@@ -101,9 +101,8 @@
+         if (!resultText) {
+             return;
+         }
+-        const incrementalDelta = resolveClaudeIncrementalDelta({
+-            normalizedDelta: resultText,
+-            source: "result",
++        const incrementalDelta = resolveClaudeResultRemainder({
++            resultText,
+             assistantOutput: this.assistantOutput,
+             hasObservedStreamingDelta: this.hasObservedStreamingDelta,
+         });
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts
 @@ -1,5 +1,5 @@
@@ -130,6 +202,36 @@
  import { resolveClaudeTurnTerminalError } from "./claude-session-output-events.js";
  const CONTENT_FRAME_KINDS = new Set([
      "assistant",
+@@ -73,7 +73,7 @@
+         if (dispatch.kind === "start_turn") {
+             if (!turn) {
+                 const uuid = this.createUuid();
+-                const opened = this.openTurn("input", false);
++                const opened = this.openTurn(false);
+                 opened.written.set(uuid, "unsent");
+                 this.input.listener.turnStarted(opened.turnId, "input");
+                 return { accepted: true, turnId: opened.turnId, uuid };
+@@ -201,7 +201,7 @@
+             this.active.cliTurnOpen = true;
+             return;
+         }
+-        const turn = this.openTurn("provider", true);
++        const turn = this.openTurn(true);
+         this.input.listener.turnStarted(turn.turnId, "provider");
+         this.input.listener.notice(turn.turnId, this.input.registry.drainForProviderTurn());
+     }
+@@ -273,10 +273,9 @@
+         for (const resolve of waiters)
+             resolve();
+     }
+-    openTurn(origin, cliTurnOpen) {
++    openTurn(cliTurnOpen) {
+         const turn = {
+             turnId: this.createTurnId(),
+-            origin,
+             written: new Map(),
+             answered: new Set(),
+             cancelled: new Set(),
 
 === autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
 @@ -3,7 +3,7 @@
@@ -149,16 +251,17 @@
  let sdkSessionSpawnQueue = Promise.resolve();
  let cachedClaudeSdkClient = null;
  const CLAUDE_BUILT_IN_TOOLS_ENABLED_BY_AUTOBYTEUS = [
-@@ -129,7 +130,7 @@
+@@ -129,15 +130,15 @@
                  const spawnEnvironment = { ...this.resolveSpawnEnvironment(options.providerRelay ?? null, options.account), ...(options.extraEnvironment ?? {}) };
                  control.assertAccepting();
                  if (asString(spawnEnvironment.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS))
 -                    logger.warn("Claude CLI background tasks disabled by inherited CLAUDE_CODE_DISABLE_BACKGROUND_TASKS operator environment.");
 +                    console.warn("Claude CLI background tasks disabled by inherited CLAUDE_CODE_DISABLE_BACKGROUND_TASKS operator environment.");
                  const queryOptions = this.buildQueryOptions(options, spawnEnvironment);
-                 if (!options.debugFile && /^(1|true)$/i.test(spawnEnvironment.DEBUG_CLAUDE_AGENT_SDK ?? "")) {
+-                if (!options.debugFile && /^(1|true)$/i.test(spawnEnvironment.DEBUG_CLAUDE_AGENT_SDK ?? "")) {
++                if (/^(1|true)$/i.test(spawnEnvironment.DEBUG_CLAUDE_AGENT_SDK ?? "")) {
                      const root = spawnEnvironment.CLAUDE_CONFIG_DIR || path.join(spawnEnvironment.HOME || os.homedir(), ".claude");
-@@ -137,7 +138,7 @@
+                     const directory = path.join(root, "debug");
                      await fs.promises.mkdir(directory, { recursive: true });
                      control.assertAccepting();
                      queryOptions.debugFile = path.join(directory, `autobyteus-cli-${randomUUID()}.log`);
@@ -167,6 +270,14 @@
                  }
                  const originalPermission = options.canUseTool;
                  if (originalPermission)
+@@ -200,7 +201,6 @@
+         }
+         return {
+             model: options.model,
+-            ...(options.debugFile ? { debugFile: options.debugFile } : {}),
+             ...(options.systemPrompt ? { systemPrompt: options.systemPrompt } : {}),
+             pathToClaudeCodeExecutable,
+             permissionMode: options.permissionMode ?? "default",
 
 === autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-control-query.ts
 @@ -1,5 +1,5 @@
@@ -178,13 +289,16 @@
  const createIdleInput = () => {
 
 === autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-executable-path.ts
-@@ -1,4 +1,5 @@
+@@ -1,7 +1,5 @@
  import { spawnSync } from "node:child_process";
+-const logger = {
+-    warn: (...args) => console.warn(...args),
+-};
 +import { asString } from "./claude-sdk-values.js";
- const logger = {
-     warn: (...args) => console.warn(...args),
- };
-@@ -10,7 +11,6 @@
+ const CLAUDE_EXECUTABLE_ENV_KEYS = [
+     "CLAUDE_CODE_EXECUTABLE_PATH",
+     "CLAUDE_CODE_PATH",
+@@ -10,7 +8,6 @@
  let cachedDiscoveredClaudeExecutablePath = undefined;
  const cachedClaudeExecutableProbeByCandidate = new Map();
  const warnedInvalidClaudeExecutableCandidates = new Set();
@@ -192,6 +306,15 @@
  const discoverExecutablePath = (binaryName) => {
      const command = process.platform === "win32" ? "where" : "which";
      const result = spawnSync(command, [binaryName], {
+@@ -54,7 +51,7 @@
+     }
+     if (!warnedInvalidClaudeExecutableCandidates.has(candidate)) {
+         warnedInvalidClaudeExecutableCandidates.add(candidate);
+-        logger.warn(`Ignoring unusable Claude executable path '${candidate}'. Falling back to auto-discovery/default.`);
++        console.warn(`Ignoring unusable Claude executable path '${candidate}'. Falling back to auto-discovery/default.`);
+     }
+     return null;
+ };
 
 === autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-model-normalizer.ts
 @@ -2,7 +2,7 @@
@@ -211,8 +334,26 @@
  import { resolveClaudeSdkSelectedModelForQuery } from "./claude-sdk-selected-model-binding.js";
  export const CLAUDE_CONTEXT_USAGE_TIMEOUT_MS = 2_000;
  export const CLAUDE_CANCEL_QUEUED_CAPABILITY = "interrupt_cancel_queued_v1";
+@@ -87,7 +87,6 @@
+         const interrupt = this.query.interrupt;
+         const response = asObject(await interrupt.call(this.query, { cancelQueued: true }));
+         return {
+-            stillQueued: asUuidList(response?.still_queued),
+             cancelled: asUuidList(response?.cancelled),
+         };
+     }
+@@ -120,10 +119,6 @@
+             clearTimeout(timeout);
+         }
+     }
+-    requestClose() {
+-        this.input.end();
+-        this.query.close();
+-    }
+     async *readMessages() {
+         for await (const frame of this.query) {
+             if (!this.capabilitySnapshot) {
 
-fatal: path 'autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-values.ts' exists on disk, but not in 'origin/personal'
 === autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-values.ts
 @@ -0,0 +1,6 @@
 +export const asObject = (value) => value && typeof value === "object" && !Array.isArray(value)
@@ -222,239 +363,3 @@ fatal: path 'autobyteus-server-ts/src/runtime-management/claude/client/claude-sd
 +export const asNonEmptyRawString = (value) => typeof value === "string" && value.length > 0 ? value : null;
 +export const asArray = (value) => (Array.isArray(value) ? value : []);
 
-536 autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts
-487 autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
-405 autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts
-383 autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts
-344 autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-message-normalizers.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-call-usage-tracker.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-compaction-operation-tracker.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-manager.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-process.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-state-input.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-system-instruction-capture.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-text-segment-projector.ts
-HEAD:autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts
-HEAD:autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
-HEAD:autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-control-query.ts
-HEAD:autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-executable-path.ts
-HEAD:autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-model-normalizer.ts
-HEAD:autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts
-HEAD:autobyteus-server-ts/tests/integration/agent-execution/claude-runtime/claude-session-manager.integration.test.ts
-HEAD:autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-command-backgrounding.test.ts
-HEAD:autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-compaction-operation-tracker.test.ts
-HEAD:autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.test.ts
-HEAD:autobyteus-server-ts/tickets/in-progress/claude-session-team-context-separation/proposed-design.md
-HEAD:test-results/autobyteus-runtime-streaming-ui-performance/electron-build-personal-macos-arm64.log
-HEAD:test-results/event-monitor-html-file-preview/electron-build-personal-arm64.log
-HEAD:tickets/done/autobyteus-823-test-selection/evidence/IMP-06-moves/r02-server-integration-log.tsv
-HEAD:tickets/done/available-agent-runtimes-tool/design-spec.md
-HEAD:tickets/done/available-agent-runtimes-tool/history/design-spec-sr002.md
-HEAD:tickets/done/available-agent-runtimes-tool/history/design-spec-sr003.md
-HEAD:tickets/done/available-agent-runtimes-tool/history/design-spec-sr004.md
-HEAD:tickets/done/available-agent-runtimes-tool/history/design-spec-sr005.md
-HEAD:tickets/done/available-agent-runtimes-tool/history/design-spec-sr006.md
-HEAD:tickets/done/available-agent-runtimes-tool/history/design-spec-sr007.md
-HEAD:tickets/done/backend-port-conflict-20261024/evidence/API-REV-002/API-impact-paths.json
-HEAD:tickets/done/backend-port-conflict-20261024/evidence/DR-001-incoming-paths.txt
-HEAD:tickets/done/backend-port-conflict-20261024/evidence/IMP-47-incoming-paths.txt
-HEAD:tickets/done/background-task-shell-command/design-spec.md
-HEAD:tickets/done/claude-interrupt-resume-fixture-types/evidence/api-e2e/scoped-graph-files.txt
-HEAD:tickets/done/claude-interrupt-resume-fixture-types/evidence/implementation/scoped-graph-files.txt
-HEAD:tickets/done/claude-sdk-post-tool-text-render-order/design-spec.md
-HEAD:tickets/done/codex-agent-spawn-ebadf-root-cause/validation-artifacts/delivery-electron-build-mac-20260522131407.log
-HEAD:tickets/done/codex-agent-spawn-ebadf-root-cause/validation-artifacts/delivery-electron-build-mac-latest-personal-20260523061215.log
-HEAD:tickets/done/codex-agent-spawn-ebadf-root-cause/validation-artifacts/delivery-electron-build-mac-post-round5-20260522151835.log
-HEAD:tickets/done/codex-agent-spawn-ebadf-root-cause/validation-artifacts/delivery-electron-build-mac-post-round9-localfix-20260522202518.log
-HEAD:tickets/done/codex-agent-spawn-ebadf-root-cause/validation-artifacts/delivery-electron-build-mac-round13-latest-personal-20260523144913.log
-HEAD:tickets/done/codex-agent-spawn-ebadf-root-cause/validation-artifacts/delivery-electron-build-mac-round15-current-reviewed-20260523152141.log
-HEAD:tickets/done/codex-agent-spawn-ebadf-root-cause/validation-artifacts/delivery-electron-build-mac-round18-current-integrated-20260524073732.log
-HEAD:tickets/done/codex-agent-spawn-ebadf-root-cause/validation-artifacts/delivery-electron-build-mac-round19-latest-personal-20260528150411.log
-HEAD:tickets/done/codex-agent-spawn-ebadf-root-cause/validation-artifacts/delivery-electron-build-mac-round20-latest-personal-20260528181849.log
-HEAD:tickets/done/codex-agent-spawn-ebadf-root-cause/validation-artifacts/delivery-electron-build-mac-round21-post-api-e2e-20260528200742.log
-HEAD:tickets/done/codex-agent-spawn-ebadf-root-cause/validation-artifacts/delivery-electron-build-mac-round26-post-review-20260529104342.log
-HEAD:tickets/done/codex-agent-spawn-ebadf-root-cause/validation-artifacts/delivery-electron-build-mac-round28-post-browser-files-20260529120253.log
-HEAD:tickets/done/codex-agent-spawn-ebadf-root-cause/validation-artifacts/delivery-electron-build-mac-user-rerun-20260524080651.log
-HEAD:tickets/done/codex-agent-spawn-ebadf-root-cause/validation-artifacts/delivery-final-personal-electron-build-mac-20260529123402.log
-HEAD:tickets/done/codex-luna-agent-run-prepare-failure/electron-build-macos-arm64.log
-HEAD:tickets/done/codex-runtime-event-stream-reconnect/electron-build-macos-arm64.log
-HEAD:tickets/done/codex-shell-cwd-conversion-investigation/electron-build-macos-arm64.log
-HEAD:tickets/done/collaboration-follow-up-fixes/api-e2e-evidence/API-REV-001/entry-baseline.json
-HEAD:tickets/done/compaction-frontier-llm-rendering/validation-evidence/delivery-electron-build-mac-20260602.log
-HEAD:tickets/done/compaction-frontier-llm-rendering/validation-evidence/delivery-electron-build-mac-after-round3-20260602.log
-HEAD:tickets/done/compaction-response-robustness/electron-build-macos-arm64-dr-003.log
-HEAD:tickets/done/compaction-response-robustness/electron-build-macos-arm64-dr-004.log
-HEAD:tickets/done/compaction-response-robustness/electron-build-macos-arm64.log
-HEAD:tickets/done/context-compaction-simplification-analysis/api-e2e-evidence/api-rev-009/entry-audit.json
-HEAD:tickets/done/context-compaction-simplification-analysis/api-e2e-evidence/api-rev-009/final-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/api-e2e-evidence/api-rev-010/entry-index.bin
-HEAD:tickets/done/context-compaction-simplification-analysis/api-e2e-evidence/api-rev-010/entry-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/api-e2e-evidence/api-rev-010/entry-pins.json
-HEAD:tickets/done/context-compaction-simplification-analysis/api-e2e-evidence/api-rev-010/final-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/api-e2e-evidence/api-rev-011/entry-index.bin
-HEAD:tickets/done/context-compaction-simplification-analysis/api-e2e-evidence/api-rev-011/entry-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/api-e2e-evidence/api-rev-011/entry-pins.json
-HEAD:tickets/done/context-compaction-simplification-analysis/api-e2e-evidence/api-rev-011/final-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/api-e2e-evidence/api-rev-012/api011-blocked-final-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/api-e2e-evidence/sr036-fresh-reproduction/entry-audit.json
-HEAD:tickets/done/context-compaction-simplification-analysis/api-e2e-evidence/sr036-fresh-reproduction/entry-index.bin
-HEAD:tickets/done/context-compaction-simplification-analysis/architecture-review-evidence/arch-rev-003/input-audit.json
-HEAD:tickets/done/context-compaction-simplification-analysis/code-review-evidence/crr-014/entry-audit.json
-HEAD:tickets/done/context-compaction-simplification-analysis/code-review-evidence/crr-015/entry-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/code-review-evidence/crr-016/entry-git.json
-HEAD:tickets/done/context-compaction-simplification-analysis/code-review-evidence/crr-016/entry-pins.json
-HEAD:tickets/done/context-compaction-simplification-analysis/code-review-evidence/crr-016/final-audit.json
-HEAD:tickets/done/context-compaction-simplification-analysis/code-review-evidence/crr-017/entry-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/code-review-evidence/crr-017/entry-pins.json
-HEAD:tickets/done/context-compaction-simplification-analysis/code-review-evidence/crr-019/entry-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/code-review-evidence/crr-019/entry-pins.json
-HEAD:tickets/done/context-compaction-simplification-analysis/code-review-evidence/crr-020/entry-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/code-review-evidence/crr-020/entry-pins.json
-HEAD:tickets/done/context-compaction-simplification-analysis/code-review-evidence/crr-020/final-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/delivery-evidence/dr-003/entry-current-pins.json
-HEAD:tickets/done/context-compaction-simplification-analysis/delivery-evidence/dr-003/entry-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/delivery-evidence/dr-003/pre-build-source-pins.json
-HEAD:tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-008/final-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-009/entry-audit.json
-HEAD:tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-009/entry-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-009/final-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-010/entry-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-010/entry-pins.json
-HEAD:tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-011/entry-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-011/entry-pins.json
-HEAD:tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-012/entry-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-012/entry-pins.json
-HEAD:tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-012/final-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/solution-recovery-evidence/sr020/before-hashes.json
-HEAD:tickets/done/context-compaction-simplification-analysis/solution-recovery-evidence/sr028/input-audit.json
-HEAD:tickets/done/context-compaction-simplification-analysis/solution-recovery-evidence/sr029/input-audit.json
-HEAD:tickets/done/context-compaction-simplification-analysis/solution-recovery-evidence/sr030/input-audit.json
-HEAD:tickets/done/context-compaction-simplification-analysis/solution-recovery-evidence/sr035/entry-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/solution-recovery-evidence/sr035/entry-preservation.json
-HEAD:tickets/done/context-compaction-simplification-analysis/solution-recovery-evidence/sr036/entry-index.txt
-HEAD:tickets/done/context-compaction-simplification-analysis/solution-recovery-evidence/sr036/entry-preservation.json
-HEAD:tickets/done/context-compaction-simplification-analysis/solution-recovery-evidence/sr036/sd-diagnostic/entry.json
-HEAD:tickets/done/context-compaction-simplification-analysis/solution-recovery-evidence/sr036/sd-diagnostic/final-preservation.json
-HEAD:tickets/done/context-compaction-simplification-analysis/solution-recovery-evidence/sr038/entry-preservation.json
-HEAD:tickets/done/custom-provider-model-context-metadata/electron-build-mac-dr-007-verification.log
-HEAD:tickets/done/custom-provider-model-context-metadata/electron-build-mac-dr-008-verification.log
-HEAD:tickets/done/custom-provider-model-context-metadata/electron-build-mac-dr-009-verification.log
-HEAD:tickets/done/custom-provider-model-context-metadata/electron-build-mac-dr-010-verification.log
-HEAD:tickets/done/custom-provider-model-context-metadata/electron-build-mac.log
-HEAD:tickets/done/deepseek-edit-newline-boundary/electron-build-macos-arm64.log
-HEAD:tickets/done/docker-node-in-place-server-update/evidence/API-10-prisma/dist-audit.json
-HEAD:tickets/done/docker-node-in-place-server-update/evidence/API-10-prisma-round1-fail/dist-audit.json
-HEAD:tickets/done/docker-node-in-place-server-update/evidence/API-10-step2-prisma/dist-audit.json
-HEAD:tickets/done/edit-file-actionable-context-errors/electron-build-integrated-macos-arm64.log
-HEAD:tickets/done/fix-prisma-engine-discovery/api-e2e-evidence/api-rev-001/docker-attempt-1/dist-audit.json
-HEAD:tickets/done/fix-prisma-engine-discovery/api-e2e-evidence/api-rev-001/initial-image-dist-audit.json
-HEAD:tickets/done/flat-agent-organization-model/delivery-evidence/dr-003/electron-launch.log
-HEAD:tickets/done/flat-agent-organization-model/delivery-evidence/dr-004/electron-launch.log
-HEAD:tickets/done/flat-agent-organization-model/delivery-evidence/dr-005/electron-launch.log
-HEAD:tickets/done/flat-agent-organization-model/delivery-evidence/dr-005/electron-user-relaunch.log
-HEAD:tickets/done/frontend-file-explorer-context-menu/validation-evidence/delivery-electron-build-mac-20260601.log
-HEAD:tickets/done/individual-agent-initializing-status/delivery-checks/electron-build-personal-verification-command-correlated-integrated-20260518.log
-HEAD:tickets/done/individual-agent-initializing-status/delivery-checks/electron-build-verification-20260518.log
-HEAD:tickets/done/messaging-agent-team-support/implementation-progress.md
-HEAD:tickets/done/mobile-ux-simplification/delivery-evidence/electron-build-mac-user-test-20260522-080713.log
-HEAD:tickets/done/module-dependency-analysis/evidence/pairs.tsv
-HEAD:tickets/done/prisma-repository-adoption-token-stats-secret-store/electron-build.log
-HEAD:tickets/done/project-task-manager-linked-delegation/api-e2e-evidence/api-015-artifact-provenance.json
-HEAD:tickets/done/project-task-manager-linked-delegation/api-e2e-evidence/api-015-reference-files.json
-HEAD:tickets/done/project-task-manager-linked-delegation/code-review-evidence/crr-020-reference-files.json
-HEAD:tickets/done/project-task-manager-linked-delegation/code-review-evidence/crr-021/delivery-handoff-2026-10-05/reference-files.json
-HEAD:tickets/done/project-task-manager-linked-delegation/code-review-evidence/crr-021/reference-files.json
-HEAD:tickets/done/project-task-manager-linked-delegation/delivery-evidence/dr-001/accepted-baseline/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/delivery-evidence/dr-001/accepted-baseline/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/delivery-evidence/dr-001/accepted-candidate/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-manager.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/delivery-evidence/dr-001/accepted-candidate/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-state-input.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/delivery-evidence/dr-001/accepted-candidate/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/delivery-evidence/dr-001/accepted-candidate/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/delivery-evidence/dr-001/accepted-candidate/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-009-input/dirty/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-manager.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-009-input/dirty/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-state-input.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-009-input/dirty/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-009-input/dirty/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-009-input/dirty/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-010-input/dirty/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-manager.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-010-input/dirty/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-state-input.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-010-input/dirty/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-010-input/dirty/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-010-input/dirty/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-010-reference-files.json
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-011/current-package/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-011/current-package/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-011/current-package/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-manager.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-011/current-package/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-011/current-package/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-state-input.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-011/current-package/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-011/current-package/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-011/current-package/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-011/input/source/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-011/input/source/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-011/input/source/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-compaction-operation-tracker.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-011/input/source/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-011/input/source/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-011/original-compiled/dist/agent-execution/backends/claude/session/claude-session.d.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/implementation-evidence/ir-011/original-compiled/dist/agent-execution/backends/claude/session/claude-session.js
-HEAD:tickets/done/project-task-manager-linked-delegation/solution-evidence/sr-020-causal-investigation/source-snapshot/agent-execution/backends/claude/events/claude-session-event-converter.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/solution-evidence/sr-020-causal-investigation/source-snapshot/agent-execution/backends/claude/session/claude-session-manager.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/solution-evidence/sr-020-causal-investigation/source-snapshot/agent-execution/backends/claude/session/claude-session.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/solution-evidence/sr-020-causal-investigation/source-snapshot/agent-execution/backends/claude/session/claude-turn-tracker.ts
-HEAD:tickets/done/project-task-manager-linked-delegation/solution-evidence/sr-020-causal-investigation/verified-current-artifact.json
-HEAD:tickets/done/quick-launch-config-override/electron-build-macos-arm64.log
-HEAD:tickets/done/runtime-decoupling-refactor/code-review.md
-HEAD:tickets/done/runtime-decoupling-refactor/future-state-runtime-call-stack.md
-HEAD:tickets/done/runtime-decoupling-refactor/implementation-plan.md
-HEAD:tickets/done/runtime-decoupling-refactor/implementation-progress.md
-HEAD:tickets/done/runtime-decoupling-refactor/investigation-notes.md
-HEAD:tickets/done/runtime-decoupling-refactor/proposed-design.md
-HEAD:tickets/done/runtime-specific-stopped-model-switch/electron-build-macos-arm64.log
-HEAD:tickets/done/secure-centralized-secret-provisioning/execution-evidence/384-delivery-round22-clean-unsigned-electron-rebuild.log
-HEAD:tickets/done/secure-centralized-secret-provisioning/execution-evidence/393-delivery-main-personal-clean-unsigned-electron-build.log
-HEAD:tickets/done/shared-network-workspaces/evidence/api-e2e/api-rev-003/server-image-audit.json
-HEAD:tickets/done/shared-network-workspaces/evidence/api-e2e/api-rev-005/input-audit.json
-HEAD:tickets/done/task-agent-monitor-visibility/delivery-electron-build-dr004.log
-HEAD:tickets/done/task-agent-monitor-visibility/delivery-electron-build.log
-HEAD:tickets/done/taskagent-team-tab-ui/delivery-evidence/electron-build-mac.log
-HEAD:tickets/done/team-local-subteams/evidence/delivery-electron-build-mac-after-origin-refresh.log
-HEAD:tickets/done/team-local-subteams/evidence/delivery-electron-build-mac-from-final-personal.log
-HEAD:tickets/done/team-run-offline-delete-action/electron-build-macos-arm64-dr003.log
-HEAD:tickets/done/team-task-conversation-ui/delivery-evidence/dr-002-electron-package-integrity.log
-HEAD:tickets/done/token-usage-one-row-per-agent-run/delivery-evidence/06-electron-build-macos-arm64-dr003.log
-HEAD:tickets/done/token-usage-one-row-per-agent-run/delivery-evidence/16-electron-build-macos-arm64-dr005.log
-HEAD:tickets/done/token-usage-one-row-per-agent-run/delivery-evidence/23-electron-build-macos-arm64-dr007.log
-HEAD:tickets/done/token-usage-one-row-per-agent-run/delivery-evidence/28-electron-build-macos-arm64-dr008.log
-HEAD:tickets/done/tool-result-trace-simplification/delivery-evidence/electron-build/electron-macos-arm64-build.log
-HEAD:tickets/done/universal-application-framework-proposal-analysis/evidence/delivery/dr-004-electron-macos-arm64-build.log
-HEAD:tickets/done/upgrade-electron-latest-stable/logs/electron-build-mac-arm64-20260619T1944Z.log
-HEAD:tickets/in-progress/agent-skill-runtime-support-investigation/code-review.md
-HEAD:tickets/in-progress/agent-skill-runtime-support-investigation/implementation-progress.md
-HEAD:tickets/in-progress/agent-skill-runtime-support-investigation/proposed-design.md
-HEAD:tickets/in-progress/claude-agent-sdk-runtime-support/workflow-state.md
-bash: line 1: pnpm: command not found
-exit 127
-autobyteus-server-ts/tests/unit/agent-execution/backends/claude:
-agent-tools-mcp
-backend
-claude-agent-run-backend.test.ts
-claude-provider-turn-race.test.ts
-claude-workspace-skill-materializer.test.ts
-events
-session
-
-autobyteus-server-ts/tests/unit/runtime-management/claude:
-claude-prompt-cache-setting.test.ts
-claude-shell-time-limit-setting.test.ts
-client
-live-claude-provider.test.ts
