@@ -5,6 +5,7 @@
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | API-REV-001 Pass | N/A | Blocked: base refresh needs a Local Fix | Delivery report, DEL-01 log |
+| DR-002 | API-REV-002 Pass | Blocked | Base merged and verified | Delivery report, docs sync, handoff summary, release notes, DEL-02 log |
 
 ## Revision Entries
 
@@ -21,3 +22,16 @@
 - Why recorded: delivery baseline and reroute.
 - Next recipient/action: `/implementation_engineer` merges the base, resolves the conflict, adapts `installOrReloadFolder`, and records the rerun plan it ran.
 - Remaining blockers or untested scope: the merged state is neither compiled nor tested; Windows and macOS not run.
+
+### DR-002 — Merged tree verified, ready to finalize
+
+- Delivery round and trigger: second round, API/E2E Pass on the merged tree (API-REV-002), branch at `ca41eb65f9`.
+- Prior authoritative result: `Blocked` (DR-001), resolved by IR-003 and CRR-003.
+- Current authoritative result: `origin/personal` `1f362658e1` merged as `39e4de8ed7`; cheap gates passed (9 of 9); AC-001 to AC-010 proven from the evidence; no accepted risk; no user check.
+- Docs sync report: [docs-sync-report.md](docs-sync-report.md). Handoff summary: [handoff-summary.md](handoff-summary.md).
+- Release/publication/deployment report: [release-deployment-report.md](release-deployment-report.md). No release.
+- Integration and post-integration verification: [DEL-02](evidence/DEL-02-integration.log).
+- Verification and finalization state: verified; not yet merged into `personal`.
+- Terminal return to the Solution Designer: `Not yet eligible` (merge, user's checkout and cleanup pending).
+- Next recipient/action: archive, finalize.
+
