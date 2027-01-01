@@ -126,7 +126,7 @@ Commits: superrepo `f99a05d664` (IR-001 code), `a9c5fef298` (IR-002, a commit of
 
 ## Test Impact Plan
 
-Written before the first source edit (2027-01-01).
+IR-001's plan, written before its first source edit (2027-01-01); IR-002's is under SR-008 below.
 
 Picked groups:
 
@@ -212,7 +212,7 @@ Group Evaluation: `acp-runtime` 17 → 17 test files, still one feature (new cas
 
 ## Checks Run
 
-Server sources were tested as the working tree on `f3b0b19827` and committed unchanged as `f99a05d664`; the scripts of IMP-14 and IMP-17 are those of `cb108ce` (only `SKILL.md` text changed after them). Environment: macOS (Darwin 25.6.0 arm64), Node 22.23.1, pnpm 10.28.2, a clean environment with `PATH`, `HOME`, `TMPDIR` (from IMP-17 also `USER`, `LOGNAME`). `S/` is where server commands ran. Evidence files are in `<T>/evidence/`. IMP-24 to IMP-41 are IR-002's: IMP-24 ran on `041be67438` before the change, IMP-25 to IMP-35 on `041be67438` plus the working tree that was committed unchanged as `a9c5fef298`, IMP-36 to IMP-41 on `a9c5fef298`, and the gates IMP-42 to IMP-46 after the documents' commit. IMP-01 to IMP-23 were not repeated, except as IMP-31 to IMP-41 cover their groups again.
+Server sources were tested as the working tree on `f3b0b19827` and committed unchanged as `f99a05d664`; the scripts of IMP-14 and IMP-17 are those of `cb108ce` (only `SKILL.md` text changed after them). Environment: macOS (Darwin 25.6.0 arm64), Node 22.23.1, pnpm 10.28.2, a clean environment with `PATH`, `HOME`, `TMPDIR` (from IMP-17 also `USER`, `LOGNAME`). `S/` is where server commands ran. Evidence files are in `<T>/evidence/`. IMP-24 to IMP-41 are IR-002's: IMP-24 ran on `041be67438` before the change, IMP-25 to IMP-35 on `041be67438` plus the working tree that was committed unchanged as `a9c5fef298`, IMP-36 to IMP-41 on `a9c5fef298`, and the gates IMP-42 to IMP-46 after the documents' commit. IMP-01 to IMP-23 are IR-001's. IR-002 does not reach the other code they exercise; typecheck, build, `others` and the gates were run again.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -274,7 +274,7 @@ Join drivers for reruns: `<T>/evidence/join-standin.mjs`, `join-claude.mjs` (arg
   - The Grok live suites behind `RUN_GROK_E2E` (`grok-build-live-runtime`, compaction live) and the DeepSeek live suites: they need accounts or keys. `github-credential-proxy-runtime-shells`: it needs the test vault, and has no Grok case.
   - The vault-gated `BS-L1` and `BS-D1`; the web `native-video-node.mjs` probe.
   - A Docker node, Linux, Windows.
-- IR-001's limits: see the API/E2E report (`API-REV-002`). It has since run AC-010, Codex, Antigravity, Grok and `appVersion` on the packaged app; `BS-L1`, a Docker node, other operating systems and a live DeepSeek run are still open there.
+- IR-001's limits: see the API/E2E report (`API-REV-002`). API/E2E has since run AC-010, Codex, Antigravity, Grok and `appVersion` on the packaged app; `BS-L1`, a Docker node, other operating systems and a live DeepSeek run are still open there.
 
 **What the live runs left on this Mac:** IMP-17 sent a few invented one-line messages to Anthropic on the user's Claude sign-in. Claude Code keeps two session folders of the test instances under `~/.claude/projects` (names ending `ei-67a87dfcae-work`, which reached no provider, and `ei-6b1c4f9ff3-work`). IMP-24 and IMP-27 to IMP-30 sent a few short invented prompts to xAI on the user's Grok sign-in, each under a throwaway `HOME` that had only the path of the sign-in file; I found no session folder of these runs in `~/.grok`. Another ticket's Grok process ran at the same time and was not touched. Nothing new in Documents; no test server or instance is left.
 
@@ -292,4 +292,4 @@ Not Applicable: no rendered frontend changes (server, tool texts, a command-line
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-Yes: independent coverage of AC-013 (REQ-012). AC-001 to AC-012 were proven by `API-REV-002` (AC-008 on the runtimes that have to work), and IR-002 changes neither script nor the code of those criteria.
+Yes: independent coverage of AC-013 (REQ-012). AC-001 to AC-012 were proven by `API-REV-002` (AC-008 on the runtimes that have to work; the Grok gap there is what REQ-012 closes). IR-002 changes neither script; in the app it changes only when a Grok run without approval records a tool call as started.

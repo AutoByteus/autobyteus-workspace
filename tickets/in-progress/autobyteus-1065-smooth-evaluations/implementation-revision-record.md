@@ -41,4 +41,4 @@
 - Changed files or areas: see `implementation-handoff.md`, Key Files
 - Local validation and result: see Checks Run, IMP-24 onwards
 - Next recipient or routing: by `get_handoff_rules` (`Medium`, `Low`: direct to API/E2E)
-- Remaining limitations or risks: an Org, a refusal by Grok's own rules, and approval mode were not run live; the order of Grok's messages can change with a later CLI
+- Remaining limitations or risks: an Org, a refusal by Grok's own rules, and approval mode with the xAI model were not run; the order of Grok's messages can change with a later CLI
