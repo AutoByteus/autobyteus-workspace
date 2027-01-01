@@ -676,6 +676,10 @@ The message composer (`ContextFilePathInputArea.vue`, on desktop and the phone) 
 - Package hint: `components/chat/__tests__/composer/ChatNewSurface.spec.ts`,
   `stores/__tests__/agent-packages/agentPackagesStore.spec.ts`,
   `utils/agentPackages/__tests__/autobyteusAgentPackage.spec.ts`
+- Browser: `pnpm -C autobyteus-web test:e2e:chat-composer-menus-open-upward --cases U07`
+  checks Settings prefill, draft preservation, changes from another client and
+  placement with and without the hint. It imports a local fixture by default;
+  set `RUN_CHAT_PACKAGE_GITHUB=1` to import the public repository instead.
 - `services/chat/__tests__/chatLaunchService.spec.ts`
 - `composables/runSettings/__tests__/useRunStart.spec.ts`, `useRunStopAction.spec.ts`;
   `utils/runSettings/__tests__/launchReadiness.spec.ts`, `modelOptions.spec.ts`,
