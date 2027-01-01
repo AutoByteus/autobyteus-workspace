@@ -46,7 +46,7 @@ The user's goal: from the terminal alone, a developer picks a template, starts i
 - R-1: the small Brief Studio and the install request end to end were not prototyped; each part ran on its own. AC-003 to AC-005 and AC-017 run them.
 - R-2: a template dependency's new minor can break new projects between releases, as today.
 - Developers get the terminal install only with the next AutoByteus release and the next SDK release, in that order; neither is part of this ticket.
-- Follow-ups, none urgent: FU-002 (advisories from the devkit's `tar` and `esbuild`) FU-004 (Windows) and FU-006 (updates of a blocked application) go out when the ticket leaves the team; FU-003 (publishing in one command) and FU-005 (the older examples, Brief Studio first) came from the user and are sent already.
+- Follow-ups, none urgent: FU-002 (advisories from the devkit's `tar` and `esbuild`) and FU-006 (updates of a blocked application) go out when the ticket leaves the team; FU-003 (publishing in one command), FU-004 (Windows) and FU-005 (the older examples, Brief Studio first) came from the user and are sent already.
 
 ## Route
 
