@@ -1,7 +1,6 @@
 import { readRunProjectContext, type RunProjectRoot } from "../../../agent-execution/domain/run-project-context.js";
 import { StoredModelNotOfferedError, storedModelStartRefusal, type StoredModelStartChecks } from "../../../llm-management/services/run-model-selection-refusal.js";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
-import { readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
 import type { ApplicationExecutionContext } from "@autobyteus/application-sdk-contracts";
 import type { AgentOperationResult } from "../../../agent-execution/domain/agent-operation-result.js";
 import { AgentRunConfig } from "../../../agent-execution/domain/agent-run-config.js";
@@ -147,9 +146,8 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
   }
 
   /** Direct input (delegated seed, user or application input); starts the member on its first input (`startForInput`). Options
-   * pass through (the caller's observer runs beside this one); a platform notice shows as a run notice, so no `member_input`. */
+   * pass through (the caller's observer runs beside this one); the presentation adapter suppresses notice inputs. */
   async postMessage(message: AgentInputUserMessage, options: AgentRunInputOptions = {}): Promise<AgentOperationResult> {
-    const platformNotice = readPlatformInputPreface(message.metadata) !== null;
     const start = await this.startForInput();
     if (!start.started) {
       return {
@@ -165,7 +163,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     const caller = options.lifecycleObserver;
     const result = await run.postUserMessage(message, { ...options, lifecycleObserver: caller ? (fact) => { unsent(fact); caller(fact); } : unsent });
     if (result.accepted) {
-      if (!platformNotice) this.options.callbacks.publishAgentEvent(this.identity, { kind: "member_input", message });
+      this.options.callbacks.publishAgentEvent(this.identity, { kind: "member_input", message });
     } else this.publishCommandStatus("error", result.message ?? null);
     return { ...result, agentRunId: run.runId, displayName: this.displayName };
   }

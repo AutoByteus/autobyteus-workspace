@@ -2,11 +2,11 @@ import { randomUUID } from "node:crypto";
 import type { AgentDefinition } from "../../agent-definition/domain/models.js";
 import type { AgentRun } from "../../agent-execution/domain/agent-run.js";
 import type {
-  AgentRunInputPreface,
   AgentRunPreface,
   AgentRunPrefaceContext,
 } from "../../agent-execution/domain/agent-run-input-preface.js";
-import type { AgentRunActivationKind, AgentRunLifecycleObserver } from "../../agent-execution/domain/agent-run-lifecycle-observer.js";
+import type { AgentRunPlatformNoticeSource } from "../../agent-execution/domain/agent-run-platform-notices.js";
+import type { AgentRunActivationKind } from "../../agent-execution/domain/agent-run-lifecycle-observer.js";
 import type { AgentRunInputLifecycle } from "../../agent-execution/input/agent-run-input-contract.js";
 import { TOOL_LIST_UPDATE_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
 import type { ConfiguredMcpToolChangeSignal } from "../../mcp-server-management/services/configured-mcp-tool-change-signal.js";
@@ -74,7 +74,7 @@ const logger = { warn: (...args: unknown[]) => console.warn(...args) };
  *   turn-start dispatch, the one that reopens its runtime session.
  * - A restored run whose record differs from its tools hears what changed with its first input.
  */
-export class ToolListUpdateService implements AgentRunInputPreface, AgentRunLifecycleObserver {
+export class ToolListUpdateService implements AgentRunPlatformNoticeSource {
   private readonly runs = new Map<string, TrackedRun>();
   /** Runs whose tracking (reading their seen record) is still in progress. */
   private readonly tracking = new Map<string, Readonly<{ run: AgentRun; promise: Promise<TrackedRun | null> }>>();
@@ -115,7 +115,7 @@ export class ToolListUpdateService implements AgentRunInputPreface, AgentRunLife
     this.deps.store.forget({ runId: run.runId, memoryDir: run.config.memoryDir });
   }
 
-  // --- the next external input (AgentRunInputPreface) ---
+  // --- the next external input (AgentRunPlatformNoticeSource) ---
 
   async takePreface(run: AgentRun, context: AgentRunPrefaceContext): Promise<AgentRunPreface | null> {
     if (this.closed) return null;

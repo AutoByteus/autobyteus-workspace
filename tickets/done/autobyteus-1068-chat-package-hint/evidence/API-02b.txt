@@ -1,0 +1,5 @@
+API-02b / f20f01b5c6 / Darwin arm64 v22.23.1 / 2027-01-01 06:59:27 UTC
+env -i PATH=<system> TMPDIR=<temp> HOME=<private> COREPACK_HOME=/Users/normy/.cache/node/corepack GOMAXPROCS=1 nice -n 12 bash -ec 'pnpm -C autobyteus-server-ts exec vitest run tests/unit/e2e-helpers tests/unit/secret-management/others tests/unit/setup tests/unit/test-setup tests/integration/others --no-watch --maxWorkers=1'
+(node:23584) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+ Test Files  20 passed (20)
+      Tests  101 passed (101)

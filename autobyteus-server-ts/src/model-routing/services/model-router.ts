@@ -2,7 +2,7 @@ import { outcomeOf, type RouterRequestEndCode } from "../domain/router-request.j
 import type { RouterRequestLog } from "../stores/router-request-log.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
-import { platformInputPrefaceMetadata } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
+import { presentAsNoticeMetadata } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
 import { SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY } from "autobyteus-ts/agent/message/system-task-notification-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import type { AgentRun } from "../../agent-execution/domain/agent-run.js";
@@ -339,7 +339,8 @@ export class ModelRouter implements ModelRouterPort {
     const result = await run.postUserMessage(new AgentInputUserMessage(text, SenderType.SYSTEM, null, {
       sender_id: MODEL_ROUTER_REQUEST_SENDER_ID,
       [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
-      ...platformInputPrefaceMetadata({ content: text, senderId: MODEL_ROUTER_REQUEST_SENDER_ID, originalContent: null, noticeId }),
+      message_id: noticeId,
+      ...presentAsNoticeMetadata({ senderId: MODEL_ROUTER_REQUEST_SENDER_ID }),
     }), {
       lifecycleObserver: (fact) => {
         if (fact.kind === "forwarded" || fact.kind === "turn_associated") {

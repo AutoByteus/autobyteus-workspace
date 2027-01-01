@@ -5,7 +5,12 @@
     :style="{ '--members-panel-width': `${membersLayout.width}px` }"
     data-test="chat-new"
   >
-    <div class="flex flex-1 flex-col items-center justify-center px-4 pb-10 pt-[14vh] sm:px-6">
+    <!-- Split the extra height equally, as before. The upper space grows to fit the hint
+         on short pages; leave room for the title's upward offset. -->
+    <div class="flex shrink-0 grow basis-[14vh] flex-col">
+      <ChatPackageHint v-if="draft && packages.autobyteusPackageMissing" class="pb-[4.5rem]" />
+    </div>
+    <div class="flex shrink-0 flex-col items-center px-4 sm:px-6">
       <!-- The heading is who you talk to, and where you choose what to run (REQ-008/019). -->
       <div class="relative -top-6 flex max-w-full items-center justify-center sm:-top-10" data-test="chat-new-target">
         <RunTargetSwitcher
@@ -40,17 +45,20 @@
         />
       </div>
     </div>
+    <div class="shrink-0 grow basis-10" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import ChatPackageHint from '~/components/chat/ChatPackageHint.vue'
 import RunDraftComposer from '~/components/chat/RunDraftComposer.vue'
 import RunTargetSwitcher, { type RunTargetChoice } from '~/components/run-settings/RunTargetSwitcher.vue'
 import { createChatDraftComposerTarget } from '~/composables/chat/chatDraftComposerTarget'
 import { useRunStart } from '~/composables/runSettings/useRunStart'
 import type { MentionCandidateSource } from '~/composables/runSettings/useMentionCandidates'
+import { useAgentPackagesStore } from '~/stores/agentPackagesStore'
 import { useChatDraftStore } from '~/stores/chatDraftStore'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
@@ -62,6 +70,7 @@ const { t } = useLocalization()
 const chatDraftStore = useChatDraftStore()
 const agentDefinitionStore = useAgentDefinitionStore()
 const teamDefinitionStore = useAgentTeamDefinitionStore()
+const packages = useAgentPackagesStore()
 const runStart = useRunStart()
 const composerRef = ref<InstanceType<typeof RunDraftComposer> | null>(null)
 
@@ -116,5 +125,8 @@ const chooseTarget = async (choice: RunTargetChoice) => {
   if (choice.kind !== 'org') void nextTick(() => composerRef.value?.focus())
 }
 
-onMounted(() => { chatDraftStore.ensureDraft() })
+onMounted(() => {
+  chatDraftStore.ensureDraft()
+  void packages.readOnce()
+})
 </script>

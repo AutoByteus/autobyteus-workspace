@@ -1,0 +1,11 @@
+IMP-01 | 7d1e5dda9a | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | 2027-01-01 05:57:22 UTC
+pnpm -C autobyteus-web test:nuxt components/chat/__tests__/composer/ChatNewSurface.spec.ts components/builder/__tests__/BuilderPageParts.spec.ts stores/__tests__/agent-packages/agentPackagesStore.spec.ts utils/agentPackages/__tests__/autobyteusAgentPackage.spec.ts --run --maxWorkers=2
+Output excerpt:
+ ✓ stores/__tests__/agent-packages/agentPackagesStore.spec.ts (11 tests) 9ms
+ ✓ components/builder/__tests__/BuilderPageParts.spec.ts (14 tests) 71ms
+ ✓ components/chat/__tests__/composer/ChatNewSurface.spec.ts (3 tests) 27ms
+ ✓ utils/agentPackages/__tests__/autobyteusAgentPackage.spec.ts (8 tests) 2ms
+ Test Files  4 passed (4)
+      Tests  36 passed (36)
+   Duration  10.95s (transform 5.28s, setup 19.08s, collect 814ms, tests 109ms, environment 720ms, prepare 413ms)
+exit 0

@@ -619,7 +619,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
     const forward = (message: AgentInputUserMessage, turnId: string) => {
-      for (const row of inputRowEvents("run-1", { message, turnId, preface: null })) accumulator.recordRunEvent({ ...row, occurredAt: 1000 });
+      for (const row of inputRowEvents("run-1", { message, turnId, prefaces: [] })) accumulator.recordRunEvent({ ...row, occurredAt: 1000 });
     };
     forward(new AgentInputUserMessage("From the researcher", SenderType.AGENT, null, {
       input_origin: "inter_agent_delivery", sender_agent_id: "run-researcher",
@@ -633,7 +633,7 @@ describe("RuntimeMemoryEventAccumulator", () => {
     const memoryDir = await mkTempDir();
     const accumulator = createAccumulator(memoryDir);
     // Its turn's row events (autobyteus-688 C-3): the notice only.
-    for (const row of inputRowEvents("run-1", { turnId: "turn-c", preface: null,
+    for (const row of inputRowEvents("run-1", { turnId: "turn-c", prefaces: [],
       message: new AgentInputUserMessage("Continue the task where it was left off.", SenderType.SYSTEM, null, {
         sender_id: "system.usage_limit", message_id: "continue-1", ...presentAsNoticeMetadata({ senderId: "system.usage_limit" }),
       }) })) accumulator.recordRunEvent({ ...row, occurredAt: 1000 });

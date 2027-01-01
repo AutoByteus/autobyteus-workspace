@@ -12,8 +12,10 @@ import {
 import { useApplicationStore } from '~/stores/applicationStore'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { readSkillNameConflictError, toSkillNameConflict } from '~/utils/skills/skillNames'
 import { createLoadedListReloader } from '~/utils/agentPackages/loadedListReloader'
+import { isAutobyteusAgentPackageSource } from '~/utils/agentPackages/autobyteusAgentPackage'
 
 export type AgentPackageSourceKind =
   | 'BUILT_IN'
@@ -152,6 +154,17 @@ export const useAgentPackagesStore = defineStore('agentPackages', () => {
       throw err
     } finally {
       loading.value = false
+    }
+  }
+
+  /** New chat never waits for this read. Once it succeeds the change feed keeps the list current. */
+  async function readOnce(): Promise<void> {
+    if (listReloader.isLoaded()) return
+    try {
+      if (!await useWindowNodeContextStore().waitForBoundBackendReady()) return
+      await fetchAgentPackages()
+    } catch (cause) {
+      console.error('Failed to read agent packages:', cause)
     }
   }
 
@@ -306,6 +319,10 @@ export const useAgentPackagesStore = defineStore('agentPackages', () => {
     error.value = ''
   }
 
+  // The node always lists its built-in storage. An empty list means unknown, not missing.
+  const autobyteusPackageMissing = computed(() => agentPackages.value.length > 0
+    && !agentPackages.value.some((entry) => isAutobyteusAgentPackageSource(entry.source)))
+
   const getAgentPackages = computed(() => agentPackages.value)
   const getLoading = computed(() => loading.value)
   const getCheckingUpdates = computed(() => checkingUpdates.value)
@@ -318,6 +335,8 @@ export const useAgentPackagesStore = defineStore('agentPackages', () => {
     actionPackageIds,
     error,
     fetchAgentPackages,
+    readOnce,
+    autobyteusPackageMissing,
     reloadIfLoaded,
     importAgentPackage,
     removeAgentPackage,

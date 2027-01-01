@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentConfig } from "autobyteus-ts/agent/context/agent-config.js";
 import { AgentContext } from "autobyteus-ts/agent/context/agent-context.js";
 import { AgentRuntimeState } from "autobyteus-ts/agent/context/agent-runtime-state.js";
@@ -23,6 +23,9 @@ import { MemoryFileStore } from "../../../src/agent-memory/store/memory-file-sto
 import { SKILL_UPDATE_NOTICE_SENDER_ID } from "../../../src/agent-execution/domain/system-task-notification-senders.js";
 import { buildHistoricalReplayEvents } from "../../../src/run-history/projection/transformers/raw-trace-to-historical-replay-events.js";
 import { historyEntries } from "../../helpers/history-entries.js";
+import { buildRestartNotice } from "../../../src/restart-resume/restart-notice.js";
+import { combinePrefaces } from "../../../src/agent-execution/domain/agent-run-input-preface-dispatch.js";
+import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
 import { buildSkillUpdateNoticeMessage } from "../../../src/skill-update-notices/services/skill-update-notice-builder.js";
 
 // REQ-011 for the native AutoByteus runtime: the notice is its own system notice in the run's
@@ -41,6 +44,7 @@ class DummyLLM extends BaseLLM {
 const NOTICE = "[Platform notice — skill updated]\n\nYour skill package `code-review` has been updated (/s/code-review).\n\nChanged files:\n- SKILL.md (changed)";
 const tempDirs: string[] = [];
 afterEach(async () => {
+  vi.useRealTimers();
   await Promise.all(tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })));
 });
 
@@ -68,11 +72,35 @@ const createNativeRun = async () => {
 };
 
 describe("native AutoByteus skill update notice history", () => {
+  // Inputs queued during a tool call are ingested back to back at the next request.
+  it.each(["message", "wake"])("keeps notices with their %s when another message joins in the same millisecond", async (kind) => {
+    vi.useFakeTimers({ toFake: ["Date"], now: 1_798_793_833_962 });
+    const run = await createNativeRun();
+    const message = kind === "message" ? new AgentInputUserMessage("Go on.", SenderType.USER, [], { message_id: "one" })
+      : buildRestartNotice({ agentRunId: "run-native", resumedDelegated: [],
+        facts: { cause: "restart", version: null, restartedAt: "2027-01-01T07:00:00.000Z", interruptedTurn: false } });
+    const prefaces = ["tools", "skills"].map((id) => ({ id, text: id, presentation: { senderId: "system." + id, content: id } }));
+    const turnId = "turn_0001";
+    const next = new AgentInputUserMessage("One more.", SenderType.USER, [], { message_id: "two" });
+    await run.ingest(combinePrefaces({ kind: "start_turn", message }, prefaces).message, turnId);
+    await run.ingest(next, turnId);
+
+    const live = [
+      ...inputRowEvents("run-native", { message, turnId, prefaces }),
+      ...inputRowEvents("run-native", { message: next, turnId, prefaces: [] }),
+    ];
+    expect(live.map((e) => e.payload.content)).toEqual([message.content, "tools", "skills", next.content]);
+    expect(run.conversation()).toEqual(live.map(({ payload }) => expect.objectContaining({
+      content: payload.content, messageId: payload.message_id,
+      ...(payload.sender_id ? { kind: "system_task_notification", senderId: payload.sender_id } : { role: "user" }),
+    })));
+  });
+
   // autobyteus-628 D-2 (REQ-002): the notice delivered with the message reads back right after it, as it shows live.
   it("replays a notice combined into the user's input as the message as sent, then the system notice", async () => {
     const run = await createNativeRun();
     const combined = new AgentInputUserMessage(`${NOTICE}\n\nReview PR 12.`, SenderType.USER, null, {
-      ...platformInputPrefaceMetadata({ content: NOTICE, senderId: SKILL_UPDATE_NOTICE_SENDER_ID, originalContent: "Review PR 12.", noticeId: "notice-1" }),
+      ...platformInputPrefaceMetadata({ originalContent: "Review PR 12.", notices: [{ content: NOTICE, senderId: SKILL_UPDATE_NOTICE_SENDER_ID, noticeId: "notice-1" }] }),
     });
 
     await run.ingest(combined, "turn_0001");

@@ -1,0 +1,7 @@
+CRR-001 CR-001 | HEAD 613a8f5c8b | Darwin arm64 Node v22.23.1 | Fri Jan  1 09:39:18 UTC 2027
+Copy one-save-tool-and-skill.probe.ts.txt to autobyteus-server-ts/tests/integration/tool-list-updates/crr-probe.integration.test.ts; env -i PATH="$PATH" HOME=<temp> TMPDIR=<temp> npx vitest run tests/integration/tool-list-updates/crr-probe.integration.test.ts --no-watch
+PROBE this change, instant runtime: {"tools x1, skill x2":78,"tools x1, skill x1":21,"tools x0, skill x0":1}
+PROBE this change, 30 ms append: {"tools x1, skill x2":72,"tools x1, skill x1":28}
+PROBE old rule (control), 30 ms append: {"tools x1, skill x1":100}
+ Test Files  1 passed (1)
+      Tests  3 passed (3)

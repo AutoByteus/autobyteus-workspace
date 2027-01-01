@@ -1,5 +1,5 @@
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
-import { platformInputPrefaceMetadata } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
+import { presentAsNoticeMetadata } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
 import { SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY } from "autobyteus-ts/agent/message/system-task-notification-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { RESTART_RESUME_NOTICE_SENDER_ID } from "../agent-execution/domain/system-task-notification-senders.js";
@@ -73,7 +73,7 @@ export const buildRestartNotice = (input: Readonly<{
     dedupe_key: `agent_run_input:${input.agentRunId}:${messageId}`,
     [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
     // The wake's message id is the notice's one id too (autobyteus-526): the message, its trace and its notice.
-    ...platformInputPrefaceMetadata({ content: text, senderId: RESTART_RESUME_NOTICE_SENDER_ID, originalContent: null, noticeId: messageId }),
+    ...presentAsNoticeMetadata({ senderId: RESTART_RESUME_NOTICE_SENDER_ID }),
   });
 };
 

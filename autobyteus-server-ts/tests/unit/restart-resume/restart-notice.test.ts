@@ -1,4 +1,3 @@
-import { platformInputPrefaceMetadata } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
 /**
  * autobyteus-448 DEC-003 (restart reminder text per cause) and autobyteus-285 D4 (REQ-004, SR-005): the reminder is a
  * SYSTEM input from `system.restart_resume`; every place shows it as the run's own system notice, and the run's memory
@@ -8,7 +7,6 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
 import { shouldSuppressSystemTaskNotification } from "autobyteus-ts/agent/message/system-task-notification-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
@@ -63,7 +61,7 @@ describe("buildRestartNoticeText (DEC-003)", () => {
 });
 
 describe("buildRestartNotice (the wake)", () => {
-  it("is a notice-only SYSTEM input with the named message and dedupe keys", () => {
+  it("is a SYSTEM notice input with the named message and dedupe keys", () => {
     const message = buildRestartNotice({ agentRunId: "worker-1", facts: facts(), resumedDelegated: [] });
     expect(message.senderType).toBe(SenderType.SYSTEM);
     expect(message.metadata).toMatchObject({
@@ -72,16 +70,14 @@ describe("buildRestartNotice (the wake)", () => {
       dedupe_key: "agent_run_input:worker-1:restart-resume:2026-11-17T22:20:05.000Z:worker-1",
     });
     expect(shouldSuppressSystemTaskNotification(message.metadata)).toBe(true);
-    // autobyteus-526: the wake's message id is its notice id too.
-    expect(readPlatformInputPreface(message.metadata)).toEqual({ content: message.content, senderId: RESTART_RESUME_NOTICE_SENDER_ID, originalContent: null,
-      noticeId: "restart-resume:2026-11-17T22:20:05.000Z:worker-1", recordAsNotice: true });
+    expect(message.metadata.present_as_notice).toEqual({ sender_id: RESTART_RESUME_NOTICE_SENDER_ID });
   });
 });
 
 describe("the restart notice shown in the turn it enters (SR-005, autobyteus-688 C-3)", () => {
   it("its row events are its notice only: the run's own system notice, with its one id and its turn", () => {
     const message = buildRestartNotice({ agentRunId: "worker-1", facts: facts(), resumedDelegated: [] });
-    expect(inputRowEvents("worker-1", { message, turnId: "turn-7", preface: null })).toEqual([{
+    expect(inputRowEvents("worker-1", { message, turnId: "turn-7", prefaces: [] })).toEqual([{
       eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION, runId: "worker-1", statusHint: null,
       payload: { sender_id: RESTART_RESUME_NOTICE_SENDER_ID, content: message.content, message_id: message.metadata.message_id, turn_id: "turn-7" },
     }]);
@@ -99,7 +95,7 @@ describe("restart notice in a run's memory", () => {
     const accumulator = new RuntimeMemoryEventAccumulator({ runId: "host-1", writer, toolTraceLifecycleGroups: writer.readToolTraceLifecycleGroups() });
     const notice = buildRestartNotice({ agentRunId: "host-1", facts: facts(), resumedDelegated: [] });
     accumulator.recordRunEvent({ eventType: AgentRunEventType.TURN_STARTED, runId: "host-1", payload: { turn_id: "turn-9", origin: "input" }, statusHint: null, occurredAt: Date.now() });
-    for (const row of inputRowEvents("host-1", { message: notice, turnId: "turn-9", preface: null })) {
+    for (const row of inputRowEvents("host-1", { message: notice, turnId: "turn-9", prefaces: [] })) {
       accumulator.recordRunEvent({ ...row, occurredAt: Date.now() });
     }
 

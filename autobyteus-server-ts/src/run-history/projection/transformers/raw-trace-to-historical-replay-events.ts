@@ -137,21 +137,19 @@ const createCompactionEvent = (
   };
 };
 
+const ADMISSION_STAMPED_INPUT_SOURCE_EVENT = "AgentRun.postUserMessage";
+
 /**
- * A platform notice the node delivered in front of a user's input (the preface, `agent-run-input-preface-dispatch.ts`)
- * shows right after that input, as it does live (autobyteus-628 D-2). Each writer stores the pair notice first, in one
- * turn, and the pair is recognized by what it stores:
- * - external runtimes (`RuntimeMemoryEventAccumulator`): the input is stamped when the node admitted it (SR-006) and the
- *   notice when it was delivered, after admission, so the input's time is not later than the notice's. A notice that opened its
- *   own turn (a restart or task notice) and an input appended to that turn later keep their order;
- * - native (`MemoryIngestInputProcessor`): both carry its input source event, and it writes a notice there only as a
- *   preface. Their times are two consecutive clock reads, so they cannot tell the pair apart.
+ * Only two writers stored a preface before its input: the external recorder until autobyteus-688
+ * (input stamped at admission, notice at delivery), and native ingest until autobyteus-1070
+ * (both stamped with the input event). New records are in live order. Time alone cannot tell
+ * a preface from a notice followed by another input in the same millisecond.
  */
 const isPrefaceOfInput = (notice: MemoryTraceEvent, input: MemoryTraceEvent): boolean =>
   notice.scope === "turn" && input.scope === "turn"
   && notice.traceType === "system_task_notification" && input.traceType === "user"
   && notice.turnId === input.turnId
-  && (input.ts <= notice.ts
+  && ((input.sourceEvent === ADMISSION_STAMPED_INPUT_SOURCE_EVENT && input.ts <= notice.ts)
     || (notice.sourceEvent === NATIVE_INPUT_TRACE_SOURCE_EVENT && input.sourceEvent === NATIVE_INPUT_TRACE_SOURCE_EVENT));
 
 /** The traces in replay order: each preface notice after its input. The stored traces are not changed. */

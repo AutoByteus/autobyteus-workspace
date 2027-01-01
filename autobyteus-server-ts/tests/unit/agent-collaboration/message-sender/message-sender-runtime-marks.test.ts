@@ -53,7 +53,7 @@ describe("S-2: postAsNotice posts through the run's own input path; the run show
     await expect(postAsNotice(post, packet)).resolves.toEqual({ accepted: true });
     expect(post).toHaveBeenCalledExactlyOnceWith(packet, {});
     // The run publishes the notice as the input enters its turn: the notice only, with the message's id and the turn.
-    expect(inputRowEvents("run-1", { message: packet, turnId: "turn-7", preface: null }).map((event) => [event.eventType, event.payload]))
+    expect(inputRowEvents("run-1", { message: packet, turnId: "turn-7", prefaces: [] }).map((event) => [event.eventType, event.payload]))
       .toEqual([[AgentRunEventType.SYSTEM_TASK_NOTIFICATION, { sender_id: TASK_DELEGATION_NOTICE_SENDER_ID, content: packet.content,
         message_id: packet.metadata.message_id, turn_id: "turn-7" }]]);
   });

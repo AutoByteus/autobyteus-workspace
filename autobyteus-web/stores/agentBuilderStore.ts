@@ -14,7 +14,6 @@ import { DEFAULT_CHAT_AGENT_DEFINITION_ID, TEMP_WORKSPACE_ID } from '~/utils/cha
 const BUILDER_CATEGORY = 'agent-builder'
 /** Ours, of the package `autobyteus-agents`: it stands first among several builders. Used for that order only. */
 const OUR_BUILDER_ID = 'agent-package-creator-team'
-export const BUILDER_PACKAGE_URL = 'https://github.com/AutoByteus/autobyteus-agents'
 /** The builder he chose last, as `<kind>:<id>`. */
 const CHOICE_KEY = 'autobyteus.agentBuilder.builder'
 export const agentBuilderLastModel = createLastModelPreference('autobyteus.agentBuilder.lastModel')

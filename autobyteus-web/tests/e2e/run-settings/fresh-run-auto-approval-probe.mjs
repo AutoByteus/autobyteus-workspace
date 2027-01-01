@@ -224,6 +224,7 @@ const workspace = (root = '/workspace/approval') => ({ __typename: 'WorkspaceInf
 const inputs = { agents: [], teams: [] }
 const operationResponse = (name, variables) => {
   switch (name) {
+    case 'GetAgentPackages': return { agentPackages: [] }
     case 'GetAgentDefinitions': return { agentDefinitions: [agent] }
     case 'GetAgentTeamDefinitions': return { agentTeamDefinitions: [team] }
     case 'GetAllWorkspaces': return { workspaces: [workspace(), { ...workspace('/workspace/temp'), workspaceId: 'temp_ws_default', name: 'Temp Workspace', displayName: 'Temp Workspace', isTemp: true }] }

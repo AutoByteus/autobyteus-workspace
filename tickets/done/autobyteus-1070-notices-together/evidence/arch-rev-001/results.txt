@@ -1,0 +1,41 @@
+ARCH-REV-001, 2027-01-01. Order of a conversation live and after reopening. No model and no provider key was used.
+Copies of the worktree at 58402826c1 outside the repository: "base" = unchanged source; "design" = the reviewer's
+prototype of SR-001 (production typecheck 0 errors; the designer's two probes pass on it, 4 tests).
+N, N1, N2 = a waiting notice; S = a skill notice sent to the busy run; "one", "two" = a person's messages.
+Live order comes from the run's published rows where the run publishes them, and from the order of arrival for native.
+
+1. Native, the real agent loop (scripted LLM, a slow tool), 40 runs each.
+   Two inputs arrive while one tool call runs, 15 ms apart; the loop takes both at the next request.
+   Fragment: native-loop-batch.probe.fragment.ts, reopened with native-loop-replay.probe.ts.
+
+   A: "one" carries N, then "two".      Expected: one | N | two
+      base    one | N | two  40
+      design  one | N | two  10     one | two | N  30
+   B: S is the first input, then "two". Expected: S | two
+      base    two | S  40
+      design  S | two  10           two | S  30
+
+2. Native, MemoryIngestInputProcessor only, case A, 200 runs (native-ingest-order.probe.ts).
+      design  one | N | two   9     one | two | N  191
+
+   Stored records of one wrong run (case A, all at ts 1798793833.962):
+      seq 5 user "one" LLMUserMessageReadyEvent; seq 6 notice N PlatformNotice; seq 7 user "two" LLMUserMessageReadyEvent
+
+3. External runtimes: a real AgentRun, the real recorder, writer and replay; a FAKE backend that answers at once, so
+   the rate on a real runtime is lower and was not measured. 100 runs each (external-order.probe.ts).
+   C: a wake with waiting notices, "two" sent at the same moment.
+      design  wake | N1 | N2 | two  16     wake | N1 | two | N2  84     (an earlier run: 26 and 74)
+      base    wake | two | N1  42          two | wake | N1  58          (live: wake | two | N1)
+   D: "one" carries N1, then "two".
+      design  one | N1 | two  26    one | two | N1  74
+      base    one | N1 | two  20    one | two | N1  80
+
+4. The same probes on the design with the replay rule limited to the records it was made for (one changed condition):
+      (input.sourceEvent === "AgentRun.postUserMessage" && input.ts <= notice.ts)
+      || (both records have LLMUserMessageReadyEvent)
+   A 40 of 40, B 40 of 40, case 2 200 of 200, C 100 of 100, D 100 of 100 in live order.
+   tests/unit/run-history/projection/preface-notice-order.test.ts (the old stored shapes): 11 of 11 pass.
+   Excluding only PlatformNotice notices corrects native (A, B, case 2) but not the external runtimes (C, D).
+
+5. Module graph: scripts/module-cycles/check.mjs on the prototype as a commit over 58402826c1:
+   no new reciprocal folder pair, no review finding, exit 0.

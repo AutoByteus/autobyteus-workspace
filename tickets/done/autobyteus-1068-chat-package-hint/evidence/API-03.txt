@@ -1,0 +1,18 @@
+API-03 / 0bb5617b44 / Darwin arm64 v22.23.1 / 2027-01-01 07:07:18 UTC
+env -i PATH=<system> TMPDIR=<temp> HOME=<private> COREPACK_HOME=/Users/normy/.cache/node/corepack GOMAXPROCS=1 nice -n 12 bash -ec 'pnpm -C autobyteus-web test:e2e:fresh-run-auto-approval --output-dir /private/tmp/ab1068api.yjoMe9/API-03'
+ 8:07  up 6 days, 13:50, 8 users, load averages: 25.22 31.89 33.56
+result per scenario
+cleanup {'browser': {'status': 'closed', 'pid': 441}, 'devServer': {'status': 'terminated', 'pid': 99900, 'initialExitCode': None, 'initialSignalCode': None, 'sigtermTarget': 'process-group', 'exitedAfterSigterm': True, 'finalExitCode': 0, 'finalSignalCode': None, 'processGroupExited': True}, 'page': 'removed'}
+browserVersion 159.0.8154.113
+browserEvents []
+unanswered []
+failures []
+B08 Pass Dedicated mobile Agent setup defaults to auto approve and opts out
+B01 Pass New chat Agent fresh true and first-send true
+B02 Pass Narrow Agent opt-out survives model/workspace/permitted runtime edits
+B03 Pass Switcher to a Team: root and inherited members submit true
+B04 Pass Team opt-out reaches every member; one member customized to Ask first
+B05 Pass Antigravity keeps approval on and locked for Agent and Team
+B06 Pass Chat Agent/Team true defaults and deliberate opt-out reach launch boundaries
+B07 Pass Retarget keeps a deliberate opt-out; a fresh New chat resets to the default
+GetAgentPackages calls 15

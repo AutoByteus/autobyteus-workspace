@@ -13,8 +13,7 @@
 //       Thinking toggle on and the saved config keeps the effort (AC-010, REQ-008)
 //   T04 a model without an on/off switch keeps the per-parameter menu (AC-006)
 //   T05 workspace search at desktop width with many workspaces (AC-007, AC-008, REQ-005/006/009, QR-001)
-//   T06 new-chat layout at 1440×1000 and 1280×700: current padding (`pt-[14vh] pb-10`, set by ticket
-//       chat-composer-menus-open-upward, whose own probe proves the exact position), no overlap/clipping (AC-009)
+//   T06 New chat at 1440×1000 and 1280×700: centered, package hint above title, no clipping (AC-009)
 //   T07 narrow (bottom sheet) smoke of both menus
 //   T08 the Claude Agent SDK runtime's effort-only thinking menu from the real Claude CLI catalog: no Off/On choice, an
 //       unchosen effort writes nothing and reads as the default, a chosen level is the only key written (autobyteus-9
@@ -31,6 +30,7 @@
 //
 // Usage: pnpm test:e2e:chat-composer-polish [--output-dir test-results/chat-composer-polish]
 //        [--model claude-opus-5-5] [--cases T01,T05] [--keep]
+import { checkNewChatLayout } from '../helpers/new-chat-layout.mjs'
 import { spawn } from 'node:child_process'
 import { createWriteStream, existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
@@ -478,7 +478,7 @@ defineCase('T05', 'Workspace search at desktop width with 14 workspaces: focus, 
 const wsIds = {}
 const wsId = async (name) => wsIds[name]
 
-defineCase('T06', 'Layout at 1440×1000 and 1280×700: pt-[14vh] pb-10; no overlap/clipping; menus inside viewport (AC-009)', async (page) => {
+defineCase('T06', 'Layout at 1440×1000 and 1280×700: centered with package hint; no overlap/clipping; menus inside viewport (AC-009)', async (page) => {
   const results = {}
   for (const vp of [{ width: 1440, height: 1000 }, { width: 1280, height: 700 }]) {
     await page.setViewportSize(vp)
@@ -489,20 +489,8 @@ defineCase('T06', 'Layout at 1440×1000 and 1280×700: pt-[14vh] pb-10; no overl
     const thinkingTriggerSettledMs = state.claudeModel
       ? await page.locator(sel('chat-thinking-trigger')).waitFor({ timeout: 60000 }).then(() => Date.now() - loadStarted).catch(() => null)
       : null
-    const measure = () => page.evaluate(() => {
-      const root = document.querySelector('[data-test="chat-new"]'); const inner = root.firstElementChild
-      const box = (e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, h: r.height } }
-      const heading = box(inner.querySelector('h1')); const subtitle = box(inner.querySelector('[data-test="chat-new-subtitle"]'))
-      const composer = box(inner.querySelector('[data-test="chat-composer"]')); const hint = composer
-      const area = box(root)
-      return { paddingBottom: parseFloat(getComputedStyle(inner).paddingBottom), paddingTop: parseFloat(getComputedStyle(inner).paddingTop), heading, subtitle, composer, hint, area, overflow: root.scrollHeight > root.clientHeight + 1, blockCenter: (heading.top + hint.bottom) / 2, areaCenter: (area.top + area.bottom) / 2 }
-    })
-    const now = await measure()
-    const order = [now.heading, now.subtitle, now.composer]
-    const noOverlap = order.every((b, i) => i === 0 || b.top >= order[i - 1].bottom - 0.5)
-    const inside = order.every((b) => b.top >= now.area.top - 0.5 && b.bottom <= now.area.bottom + 0.5)
-    assert(Math.abs(now.paddingTop - 0.14 * vp.height) < 1 && now.paddingBottom === 40, 'New-chat padding is not pt-[14vh] pb-10', now)
-    assert(noOverlap && inside && !now.overflow, 'AC-009: composer block overlaps, is clipped or overflows', now)
+    const layout = await checkNewChatLayout(page)
+    assert(layout.scroll === 0, 'AC-009: unexpected scroll on a roomy page', layout)
     await page.screenshot({ path: path.join(outDir, `T06-layout-${vp.width}x${vp.height}.png`) })
     // Popovers still fit at this height.
     await page.locator(sel('chat-workspace-trigger')).click()
@@ -519,8 +507,7 @@ defineCase('T06', 'Layout at 1440×1000 and 1280×700: pt-[14vh] pb-10; no overl
     }
     assert(insideViewport(wsBox, vp) && (!thBox || insideViewport(thBox, vp)), 'AC-009: a composer menu is clipped by the viewport', { wsBox, thBox })
     results[`${vp.width}x${vp.height}`] = {
-      thinkingTriggerSettledMs, paddingTop: now.paddingTop, paddingBottom: now.paddingBottom, composerTop: now.composer.top,
-      blockCenterMinusAreaCenter: +(now.blockCenter - now.areaCenter).toFixed(1), noOverlap, inside, overflow: now.overflow, wsBox, thBox,
+      thinkingTriggerSettledMs, layout, wsBox, thBox,
     }
   }
   await page.setViewportSize({ width: 1440, height: 900 })

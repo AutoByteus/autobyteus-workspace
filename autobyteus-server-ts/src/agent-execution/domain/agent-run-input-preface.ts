@@ -21,22 +21,12 @@ export type AgentRunPrefaceContext = Readonly<{
 }>;
 
 /**
- * The port through which `AgentRun` combines a pending platform notice into the provider message
- * of its next external input (one dispatch, one turn). `AgentRun` knows nothing about what the
- * notice is about.
- *
- * - `takePreface`: hands over the run's pending notice (now in flight), or null. The context
- *   names the dispatch kind; a source whose notice belongs to a turn start returns null for an
- *   append.
- * - `prefaceDelivered`: the dispatch carrying it was forwarded to the provider.
- * - `prefaceReturned`: it was not (rejected, requeued, failed, interrupted before forwarding);
- *   the notice is pending again for the next input.
- *
- * Implementations must not throw; `AgentRun` still guards every call, so a failing port never
- * affects the input itself.
+ * Every notice eligible for this dispatch, in source order. Taking them puts them in flight;
+ * each is delivered if forwarded to the provider, otherwise returned to pending. A failing
+ * port must never prevent the dispatch of the input itself.
  */
 export interface AgentRunInputPreface {
-  takePreface(run: AgentRun, context: AgentRunPrefaceContext): Promise<AgentRunPreface | null>;
+  takePrefaces(run: AgentRun, context: AgentRunPrefaceContext): Promise<readonly AgentRunPreface[]>;
   prefaceDelivered(run: AgentRun, preface: AgentRunPreface, turnId: string | null): void;
   prefaceReturned(run: AgentRun, preface: AgentRunPreface): void;
 }

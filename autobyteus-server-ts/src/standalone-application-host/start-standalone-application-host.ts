@@ -289,8 +289,7 @@ export const startStandaloneApplicationHost = async (
         taskRecords: taskSide.taskRecords,
         delegationIndex: taskSide.tree, viewStreams: taskSide.viewStreams,
         episodicCatalog: currentEpisodicCatalog,
-        // One notice slot, as the studio orders it: the agent runtime hand-over first (a session renewal's notice must not wait
-        // one input; autobyteus-599, DEC-007), then tool list updates, skill notices and background task notices.
+        // All eligible notices precede the input in source order, with the runtime hand-over first.
         platformInputNotices: new AgentRunPlatformNotices([
           new RuntimeHandoverNoticeService({ journals: getWorkJournalService(), readPending: readPendingRuntimeHandover }),
           ...platformNotices.sources, taskSide.agentActivity,

@@ -16,7 +16,7 @@ vi.mock('~/composables/mobile/useMobileNavigation', () => ({ useMobileNavigation
 vi.mock('~/stores/agentBuilderStore', async () => {
   const { reactive } = await import('vue')
   mocks.builders = reactive({ presence: 'unknown' as const, readDefinitions: vi.fn(async () => undefined) })
-  return { useAgentBuilderStore: () => mocks.builders, BUILDER_PACKAGE_URL: 'https://example.invalid/package' }
+  return { useAgentBuilderStore: () => mocks.builders }
 })
 
 import AgentEventMonitor from '~/components/workspace/agent/AgentEventMonitor.vue'

@@ -1,0 +1,1044 @@
+API-04 | 2027-01-01 UTC | ac5367a8d6 | Darwin arm64 Node 22.23.1 | temporary Vitest probe (API-04-prepare.py.txt). Excerpts /private/tmp/api1070.l6djGf/{native,ext}.log
+set -eu
+D=$(dirname "$0")
+env -i PATH="$PATH" HOME="$D/home" TMPDIR="$TMPDIR" RUN_TEAM_TOOLS_REAL_RUNTIMES_E2E=1 TEAM_TOOLS_RUNTIMES="$1" AGY_SANDBOX_PROFILE="$D/fence.sb" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/running-agent-updates/api1070.e2e.test.ts --no-watch --maxWorkers=1
+
+$1 native then claude,codex,grok,deepseek,antigravity. AGY fence as autobyteus-965-team-tools API-RTT-real-runtimes.log. Rows = sender/event, turn, message id, content prefix. Model markers include history. seq = newest user marker, NOT turn ID.
+[
+  {
+    "runtime": "native",
+    "saved": "2027-01-01T09:57:19.518Z",
+    "live": [
+      [
+        "TURN_STARTED",
+        "turn_0001",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "turn_0001",
+        "e2e-809a1289-fc36-456c-aee1-4ff22ea37949",
+        "SCRIPT-native-echo-1"
+      ],
+      [
+        "system.tool_list_update_notifier",
+        "turn_0001",
+        "896f43ea-1f15-4d7e-94b9-fea3cb6f601d",
+        "[Platform notice — tools updated]\n\nYour "
+      ],
+      [
+        "system.skill_update_notifier",
+        "turn_0001",
+        "9d963e2d-33d9-4606-b201-e39e7db9a8d7",
+        "[Platform notice — skill updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "turn_0001",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "turn_0002",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "turn_0002",
+        "e2e-001b90b1-58c4-46f0-bbc6-c7697f3e2a7a",
+        "SCRIPT-native-report-2"
+      ],
+      [
+        "TURN_COMPLETED",
+        "turn_0002",
+        null,
+        null
+      ]
+    ],
+    "stored": [
+      [
+        "TURN_STARTED",
+        "turn_0001",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "turn_0001",
+        "e2e-809a1289-fc36-456c-aee1-4ff22ea37949",
+        "SCRIPT-native-echo-1"
+      ],
+      [
+        "system.tool_list_update_notifier",
+        "turn_0001",
+        "896f43ea-1f15-4d7e-94b9-fea3cb6f601d",
+        "[Platform notice — tools updated]\n\nYour "
+      ],
+      [
+        "system.skill_update_notifier",
+        "turn_0001",
+        "9d963e2d-33d9-4606-b201-e39e7db9a8d7",
+        "[Platform notice — skill updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "turn_0001",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "turn_0002",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "turn_0002",
+        "e2e-001b90b1-58c4-46f0-bbc6-c7697f3e2a7a",
+        "SCRIPT-native-report-2"
+      ],
+      [
+        "TURN_COMPLETED",
+        "turn_0002",
+        null,
+        null
+      ]
+    ],
+    "model": [
+      {
+        "seq": 1,
+        "afterTool": false,
+        "protocol": "chat",
+        "at": "2027-01-01T09:57:19.335Z",
+        "markers": [
+          "SCRIPT-native-echo-1"
+        ]
+      },
+      {
+        "seq": 1,
+        "afterTool": false,
+        "protocol": "chat",
+        "at": "2027-01-01T09:57:24.352Z",
+        "markers": [
+          "SCRIPT-native-echo-1",
+          "[Platform notice — tools updated]",
+          "Your tools changed. Now available: list_project_tasks.",
+          "[Platform notice — skill updated]"
+        ]
+      },
+      {
+        "seq": 1,
+        "afterTool": true,
+        "protocol": "chat",
+        "at": "2027-01-01T09:57:24.397Z",
+        "markers": [
+          "SCRIPT-native-echo-1",
+          "[Platform notice — tools updated]",
+          "Your tools changed. Now available: list_project_tasks.",
+          "[Platform notice — skill updated]"
+        ]
+      },
+      {
+        "seq": 2,
+        "afterTool": false,
+        "protocol": "chat",
+        "at": "2027-01-01T09:57:25.522Z",
+        "markers": [
+          "SCRIPT-native-echo-1",
+          "[Platform notice — tools updated]",
+          "Your tools changed. Now available: list_project_tasks.",
+          "[Platform notice — skill updated]",
+          "SCRIPT-native-report-2"
+        ]
+      }
+    ],
+    "errors": []
+  },
+  {
+    "runtime": "claude",
+    "version": "2.1.358 (Claude Code)",
+    "saved": "2027-01-01T09:57:47.676Z",
+    "live": [
+      [
+        "TURN_STARTED",
+        "reports_claude_9fea77db43c845c7bc417166887c2f08:turn:9ae921b9-78fa-4c8e-99d5-93a82fec5f6e",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "reports_claude_9fea77db43c845c7bc417166887c2f08:turn:9ae921b9-78fa-4c8e-99d5-93a82fec5f6e",
+        "e2e-13ab4792-b6a3-43c3-8799-60e59f98c9a7",
+        "SCRIPT-claude-echo-1"
+      ],
+      [
+        "system.tool_list_update_notifier",
+        "reports_claude_9fea77db43c845c7bc417166887c2f08:turn:9ae921b9-78fa-4c8e-99d5-93a82fec5f6e",
+        "030d54e8-e5b0-42a7-ab2f-9cb803f00fff",
+        "[Platform notice — tools updated]\n\nYour "
+      ],
+      [
+        "system.skill_update_notifier",
+        "reports_claude_9fea77db43c845c7bc417166887c2f08:turn:9ae921b9-78fa-4c8e-99d5-93a82fec5f6e",
+        "20690bce-5e32-4ed3-8da4-a03c0d40cc07",
+        "[Platform notice — skill updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "reports_claude_9fea77db43c845c7bc417166887c2f08:turn:9ae921b9-78fa-4c8e-99d5-93a82fec5f6e",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "reports_claude_9fea77db43c845c7bc417166887c2f08:turn:1457cff9-9332-413c-b93c-c7914aed1549",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "reports_claude_9fea77db43c845c7bc417166887c2f08:turn:1457cff9-9332-413c-b93c-c7914aed1549",
+        "e2e-d88fedd6-4c06-476e-a57e-aa81a51e041d",
+        "SCRIPT-claude-report-2"
+      ],
+      [
+        "TURN_COMPLETED",
+        "reports_claude_9fea77db43c845c7bc417166887c2f08:turn:1457cff9-9332-413c-b93c-c7914aed1549",
+        null,
+        null
+      ]
+    ],
+    "stored": [
+      [
+        "TURN_STARTED",
+        "reports_claude_9fea77db43c845c7bc417166887c2f08:turn:9ae921b9-78fa-4c8e-99d5-93a82fec5f6e",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "reports_claude_9fea77db43c845c7bc417166887c2f08:turn:9ae921b9-78fa-4c8e-99d5-93a82fec5f6e",
+        "e2e-13ab4792-b6a3-43c3-8799-60e59f98c9a7",
+        "SCRIPT-claude-echo-1"
+      ],
+      [
+        "system.tool_list_update_notifier",
+        "reports_claude_9fea77db43c845c7bc417166887c2f08:turn:9ae921b9-78fa-4c8e-99d5-93a82fec5f6e",
+        "030d54e8-e5b0-42a7-ab2f-9cb803f00fff",
+        "[Platform notice — tools updated]\n\nYour "
+      ],
+      [
+        "system.skill_update_notifier",
+        "reports_claude_9fea77db43c845c7bc417166887c2f08:turn:9ae921b9-78fa-4c8e-99d5-93a82fec5f6e",
+        "20690bce-5e32-4ed3-8da4-a03c0d40cc07",
+        "[Platform notice — skill updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "reports_claude_9fea77db43c845c7bc417166887c2f08:turn:9ae921b9-78fa-4c8e-99d5-93a82fec5f6e",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "reports_claude_9fea77db43c845c7bc417166887c2f08:turn:1457cff9-9332-413c-b93c-c7914aed1549",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "reports_claude_9fea77db43c845c7bc417166887c2f08:turn:1457cff9-9332-413c-b93c-c7914aed1549",
+        "e2e-d88fedd6-4c06-476e-a57e-aa81a51e041d",
+        "SCRIPT-claude-report-2"
+      ],
+      [
+        "TURN_COMPLETED",
+        "reports_claude_9fea77db43c845c7bc417166887c2f08:turn:1457cff9-9332-413c-b93c-c7914aed1549",
+        null,
+        null
+      ]
+    ],
+    "model": [
+      {
+        "seq": 1,
+        "afterTool": false,
+        "protocol": "anthropic",
+        "at": "2027-01-01T09:57:47.592Z",
+        "markers": [
+          "SCRIPT-claude-echo-1"
+        ]
+      },
+      {
+        "seq": 1,
+        "afterTool": true,
+        "protocol": "anthropic",
+        "at": "2027-01-01T09:57:52.571Z",
+        "markers": [
+          "SCRIPT-claude-echo-1",
+          "[Platform notice — tools updated]",
+          "Your tools changed. Now available: list_project_tasks.",
+          "[Platform notice — skill updated]"
+        ]
+      },
+      {
+        "seq": 2,
+        "afterTool": false,
+        "protocol": "anthropic",
+        "at": "2027-01-01T09:57:53.636Z",
+        "markers": [
+          "SCRIPT-claude-echo-1",
+          "[Platform notice — tools updated]",
+          "Your tools changed. Now available: list_project_tasks.",
+          "[Platform notice — skill updated]",
+          "SCRIPT-claude-report-2"
+        ]
+      }
+    ],
+    "errors": []
+  },
+  {
+    "runtime": "codex",
+    "version": "codex-cli 0.180.0",
+    "saved": "2027-01-01T09:57:54.582Z",
+    "live": [
+      [
+        "TURN_STARTED",
+        "01a2d0af-3a39-7683-8229-3224810492bd",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "01a2d0af-3a39-7683-8229-3224810492bd",
+        "e2e-12f859a7-9857-4999-8c1a-84ffda8e4da6",
+        "SCRIPT-codex-echo-1"
+      ],
+      [
+        "system.skill_update_notifier",
+        "01a2d0af-3a39-7683-8229-3224810492bd",
+        "ea8c32da-8be8-48d1-9b60-29420b047b5a",
+        "[Platform notice — skill updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "01a2d0af-3a39-7683-8229-3224810492bd",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "01a2d0af-51a2-7300-9482-f2039e272529",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "01a2d0af-51a2-7300-9482-f2039e272529",
+        "e2e-4abd1efe-8702-47e7-89ec-2d47aa4cc8cc",
+        "SCRIPT-codex-report-2"
+      ],
+      [
+        "system.tool_list_update_notifier",
+        "01a2d0af-51a2-7300-9482-f2039e272529",
+        "17c22899-52c4-4499-b7ff-fd1d9853ae4b",
+        "[Platform notice — tools updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "01a2d0af-51a2-7300-9482-f2039e272529",
+        null,
+        null
+      ]
+    ],
+    "stored": [
+      [
+        "TURN_STARTED",
+        "01a2d0af-3a39-7683-8229-3224810492bd",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "01a2d0af-3a39-7683-8229-3224810492bd",
+        "e2e-12f859a7-9857-4999-8c1a-84ffda8e4da6",
+        "SCRIPT-codex-echo-1"
+      ],
+      [
+        "system.skill_update_notifier",
+        "01a2d0af-3a39-7683-8229-3224810492bd",
+        "ea8c32da-8be8-48d1-9b60-29420b047b5a",
+        "[Platform notice — skill updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "01a2d0af-3a39-7683-8229-3224810492bd",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "01a2d0af-51a2-7300-9482-f2039e272529",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "01a2d0af-51a2-7300-9482-f2039e272529",
+        "e2e-4abd1efe-8702-47e7-89ec-2d47aa4cc8cc",
+        "SCRIPT-codex-report-2"
+      ],
+      [
+        "system.tool_list_update_notifier",
+        "01a2d0af-51a2-7300-9482-f2039e272529",
+        "17c22899-52c4-4499-b7ff-fd1d9853ae4b",
+        "[Platform notice — tools updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "01a2d0af-51a2-7300-9482-f2039e272529",
+        null,
+        null
+      ]
+    ],
+    "model": [
+      {
+        "seq": 1,
+        "afterTool": false,
+        "protocol": "responses",
+        "at": "2027-01-01T09:57:54.395Z",
+        "markers": [
+          "SCRIPT-codex-echo-1"
+        ]
+      },
+      {
+        "seq": 1,
+        "afterTool": false,
+        "protocol": "responses",
+        "at": "2027-01-01T09:57:59.204Z",
+        "markers": [
+          "SCRIPT-codex-echo-1",
+          "[Platform notice — skill updated]"
+        ]
+      },
+      {
+        "seq": 1,
+        "afterTool": true,
+        "protocol": "responses",
+        "at": "2027-01-01T09:57:59.215Z",
+        "markers": [
+          "SCRIPT-codex-echo-1",
+          "[Platform notice — skill updated]"
+        ]
+      },
+      {
+        "seq": 1,
+        "afterTool": true,
+        "protocol": "responses",
+        "at": "2027-01-01T09:57:59.379Z",
+        "markers": [
+          "SCRIPT-codex-echo-1",
+          "[Platform notice — skill updated]"
+        ]
+      },
+      {
+        "seq": 2,
+        "afterTool": false,
+        "protocol": "responses",
+        "at": "2027-01-01T09:58:00.367Z",
+        "markers": [
+          "SCRIPT-codex-echo-1",
+          "[Platform notice — skill updated]",
+          "[Platform notice — tools updated]",
+          "Your tools changed. Now available: list_project_tasks.",
+          "SCRIPT-codex-report-2"
+        ]
+      }
+    ],
+    "errors": []
+  },
+  {
+    "runtime": "grok",
+    "version": "grok 2.0.31 (6601fc1d2a9d, public 1.0.122) [unified]",
+    "saved": "2027-01-01T09:58:14.755Z",
+    "live": [
+      [
+        "TURN_STARTED",
+        "9d811ed2-618a-47ac-97ea-d16003a2121a",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "9d811ed2-618a-47ac-97ea-d16003a2121a",
+        "e2e-df1db552-0e6f-46ba-9e52-a96739b78e15",
+        "SCRIPT-grok-echo-1"
+      ],
+      [
+        "system.skill_update_notifier",
+        "9d811ed2-618a-47ac-97ea-d16003a2121a",
+        "baa54516-c1d9-4bfd-bf40-b571d5418def",
+        "[Platform notice — skill updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "9d811ed2-618a-47ac-97ea-d16003a2121a",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "4a6b1c8e-8b97-4a04-a6a7-07986295d97e",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "4a6b1c8e-8b97-4a04-a6a7-07986295d97e",
+        "e2e-46be8836-117a-408a-9149-cf6023c99625",
+        "SCRIPT-grok-report-2"
+      ],
+      [
+        "system.tool_list_update_notifier",
+        "4a6b1c8e-8b97-4a04-a6a7-07986295d97e",
+        "7fc16ddb-2db0-4b51-b87d-011e89befa20",
+        "[Platform notice — tools updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "4a6b1c8e-8b97-4a04-a6a7-07986295d97e",
+        null,
+        null
+      ]
+    ],
+    "stored": [
+      [
+        "TURN_STARTED",
+        "9d811ed2-618a-47ac-97ea-d16003a2121a",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "9d811ed2-618a-47ac-97ea-d16003a2121a",
+        "e2e-df1db552-0e6f-46ba-9e52-a96739b78e15",
+        "SCRIPT-grok-echo-1"
+      ],
+      [
+        "system.skill_update_notifier",
+        "9d811ed2-618a-47ac-97ea-d16003a2121a",
+        "baa54516-c1d9-4bfd-bf40-b571d5418def",
+        "[Platform notice — skill updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "9d811ed2-618a-47ac-97ea-d16003a2121a",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "4a6b1c8e-8b97-4a04-a6a7-07986295d97e",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "4a6b1c8e-8b97-4a04-a6a7-07986295d97e",
+        "e2e-46be8836-117a-408a-9149-cf6023c99625",
+        "SCRIPT-grok-report-2"
+      ],
+      [
+        "system.tool_list_update_notifier",
+        "4a6b1c8e-8b97-4a04-a6a7-07986295d97e",
+        "7fc16ddb-2db0-4b51-b87d-011e89befa20",
+        "[Platform notice — tools updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "4a6b1c8e-8b97-4a04-a6a7-07986295d97e",
+        null,
+        null
+      ]
+    ],
+    "model": [
+      {
+        "seq": 1,
+        "afterTool": false,
+        "protocol": "responses",
+        "at": "2027-01-01T09:58:14.702Z",
+        "markers": [
+          "SCRIPT-grok-echo-1"
+        ]
+      },
+      {
+        "seq": 1,
+        "afterTool": false,
+        "protocol": "responses",
+        "at": "2027-01-01T09:58:19.706Z",
+        "markers": [
+          "SCRIPT-grok-echo-1",
+          "[Platform notice — skill updated]"
+        ]
+      },
+      {
+        "seq": 1,
+        "afterTool": true,
+        "protocol": "responses",
+        "at": "2027-01-01T09:58:19.733Z",
+        "markers": [
+          "SCRIPT-grok-echo-1",
+          "[Platform notice — skill updated]"
+        ]
+      },
+      {
+        "seq": 2,
+        "afterTool": false,
+        "protocol": "responses",
+        "at": "2027-01-01T09:58:22.157Z",
+        "markers": [
+          "SCRIPT-grok-echo-1",
+          "[Platform notice — skill updated]",
+          "[Platform notice — tools updated]",
+          "Your tools changed. Now available: list_project_tasks.",
+          "SCRIPT-grok-report-2"
+        ]
+      }
+    ],
+    "errors": []
+  },
+  {
+    "runtime": "deepseek",
+    "version": "0.4.0-rc.2",
+    "saved": "2027-01-01T09:58:25.359Z",
+    "live": [
+      [
+        "TURN_STARTED",
+        "321dbf8d-2665-4010-9e56-9d7720ad84fe",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "321dbf8d-2665-4010-9e56-9d7720ad84fe",
+        "e2e-5aeea115-c148-4cbf-a080-7663dec684b6",
+        "SCRIPT-deepseek-echo-1"
+      ],
+      [
+        "TURN_COMPLETED",
+        "321dbf8d-2665-4010-9e56-9d7720ad84fe",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "0180dc09-7ce5-4ffb-b9b3-0713ccca0a73",
+        null,
+        null
+      ],
+      [
+        "system.skill_update_notifier",
+        "0180dc09-7ce5-4ffb-b9b3-0713ccca0a73",
+        "6de1d29a-134d-43a9-8bc8-7d2e5442a10b",
+        "[Platform notice — skill updated]\n\nYour "
+      ],
+      [
+        "system.tool_list_update_notifier",
+        "0180dc09-7ce5-4ffb-b9b3-0713ccca0a73",
+        "6d7adf12-c59a-4b44-b644-00829146dea7",
+        "[Platform notice — tools updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "0180dc09-7ce5-4ffb-b9b3-0713ccca0a73",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "37cbabc7-8606-4c45-9812-45fb0cd906f6",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "37cbabc7-8606-4c45-9812-45fb0cd906f6",
+        "e2e-3242d4bc-dc12-4796-9c31-28f9bd4118c7",
+        "SCRIPT-deepseek-report-2"
+      ],
+      [
+        "TURN_COMPLETED",
+        "37cbabc7-8606-4c45-9812-45fb0cd906f6",
+        null,
+        null
+      ]
+    ],
+    "stored": [
+      [
+        "TURN_STARTED",
+        "321dbf8d-2665-4010-9e56-9d7720ad84fe",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "321dbf8d-2665-4010-9e56-9d7720ad84fe",
+        "e2e-5aeea115-c148-4cbf-a080-7663dec684b6",
+        "SCRIPT-deepseek-echo-1"
+      ],
+      [
+        "TURN_COMPLETED",
+        "321dbf8d-2665-4010-9e56-9d7720ad84fe",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "0180dc09-7ce5-4ffb-b9b3-0713ccca0a73",
+        null,
+        null
+      ],
+      [
+        "system.skill_update_notifier",
+        "0180dc09-7ce5-4ffb-b9b3-0713ccca0a73",
+        "6de1d29a-134d-43a9-8bc8-7d2e5442a10b",
+        "[Platform notice — skill updated]\n\nYour "
+      ],
+      [
+        "system.tool_list_update_notifier",
+        "0180dc09-7ce5-4ffb-b9b3-0713ccca0a73",
+        "6d7adf12-c59a-4b44-b644-00829146dea7",
+        "[Platform notice — tools updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "0180dc09-7ce5-4ffb-b9b3-0713ccca0a73",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "37cbabc7-8606-4c45-9812-45fb0cd906f6",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "37cbabc7-8606-4c45-9812-45fb0cd906f6",
+        "e2e-3242d4bc-dc12-4796-9c31-28f9bd4118c7",
+        "SCRIPT-deepseek-report-2"
+      ],
+      [
+        "TURN_COMPLETED",
+        "37cbabc7-8606-4c45-9812-45fb0cd906f6",
+        null,
+        null
+      ]
+    ],
+    "model": [
+      {
+        "seq": 1,
+        "afterTool": false,
+        "protocol": "anthropic",
+        "at": "2027-01-01T09:58:25.194Z",
+        "markers": [
+          "SCRIPT-deepseek-echo-1"
+        ]
+      },
+      {
+        "seq": 1,
+        "afterTool": true,
+        "protocol": "anthropic",
+        "at": "2027-01-01T09:58:30.038Z",
+        "markers": [
+          "SCRIPT-deepseek-echo-1"
+        ]
+      },
+      {
+        "seq": 1,
+        "afterTool": false,
+        "protocol": "anthropic",
+        "at": "2027-01-01T09:58:31.190Z",
+        "markers": [
+          "SCRIPT-deepseek-echo-1",
+          "[Platform notice — tools updated]",
+          "Your tools changed. Now available: list_project_tasks.",
+          "[Platform notice — skill updated]"
+        ]
+      },
+      {
+        "seq": 1,
+        "afterTool": true,
+        "protocol": "anthropic",
+        "at": "2027-01-01T09:58:31.374Z",
+        "markers": [
+          "SCRIPT-deepseek-echo-1",
+          "[Platform notice — tools updated]",
+          "Your tools changed. Now available: list_project_tasks.",
+          "[Platform notice — skill updated]"
+        ]
+      },
+      {
+        "seq": 2,
+        "afterTool": false,
+        "protocol": "anthropic",
+        "at": "2027-01-01T09:58:32.348Z",
+        "markers": [
+          "SCRIPT-deepseek-echo-1",
+          "[Platform notice — tools updated]",
+          "Your tools changed. Now available: list_project_tasks.",
+          "[Platform notice — skill updated]",
+          "SCRIPT-deepseek-report-2"
+        ]
+      }
+    ],
+    "errors": []
+  },
+  {
+    "runtime": "antigravity",
+    "version": "1.6.7",
+    "saved": "2027-01-01T09:58:34.259Z",
+    "live": [
+      [
+        "TURN_STARTED",
+        "5ea7a122-c110-452e-96bc-f57bb9c5d7a5",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "5ea7a122-c110-452e-96bc-f57bb9c5d7a5",
+        "e2e-a3fb8cd0-1395-4dd1-9b1d-665678a00320",
+        "SCRIPT-antigravity-echo-1"
+      ],
+      [
+        "TURN_COMPLETED",
+        "5ea7a122-c110-452e-96bc-f57bb9c5d7a5",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "0434c1f7-d2d7-4d05-85ea-b667bc025520",
+        null,
+        null
+      ],
+      [
+        "system.tool_list_update_notifier",
+        "0434c1f7-d2d7-4d05-85ea-b667bc025520",
+        "6fae3b79-61db-4d7f-a209-4e6d0449bc53",
+        "[Platform notice — tools updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "0434c1f7-d2d7-4d05-85ea-b667bc025520",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "c4d073c2-24f6-4d96-8316-32a5c1bf4c5e",
+        null,
+        null
+      ],
+      [
+        "system.skill_update_notifier",
+        "c4d073c2-24f6-4d96-8316-32a5c1bf4c5e",
+        "6275ab50-f531-4a10-bee1-ff14ef5dae32",
+        "[Platform notice — skill updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "c4d073c2-24f6-4d96-8316-32a5c1bf4c5e",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "e007843b-9c89-4f47-85ad-2a0346911bb9",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "e007843b-9c89-4f47-85ad-2a0346911bb9",
+        "e2e-cba493c8-24be-4294-af08-97f3910708d8",
+        "SCRIPT-antigravity-report-2"
+      ],
+      [
+        "TURN_COMPLETED",
+        "e007843b-9c89-4f47-85ad-2a0346911bb9",
+        null,
+        null
+      ]
+    ],
+    "stored": [
+      [
+        "TURN_STARTED",
+        "5ea7a122-c110-452e-96bc-f57bb9c5d7a5",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "5ea7a122-c110-452e-96bc-f57bb9c5d7a5",
+        "e2e-a3fb8cd0-1395-4dd1-9b1d-665678a00320",
+        "SCRIPT-antigravity-echo-1"
+      ],
+      [
+        "TURN_COMPLETED",
+        "5ea7a122-c110-452e-96bc-f57bb9c5d7a5",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "0434c1f7-d2d7-4d05-85ea-b667bc025520",
+        null,
+        null
+      ],
+      [
+        "system.tool_list_update_notifier",
+        "0434c1f7-d2d7-4d05-85ea-b667bc025520",
+        "6fae3b79-61db-4d7f-a209-4e6d0449bc53",
+        "[Platform notice — tools updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "0434c1f7-d2d7-4d05-85ea-b667bc025520",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "c4d073c2-24f6-4d96-8316-32a5c1bf4c5e",
+        null,
+        null
+      ],
+      [
+        "system.skill_update_notifier",
+        "c4d073c2-24f6-4d96-8316-32a5c1bf4c5e",
+        "6275ab50-f531-4a10-bee1-ff14ef5dae32",
+        "[Platform notice — skill updated]\n\nYour "
+      ],
+      [
+        "TURN_COMPLETED",
+        "c4d073c2-24f6-4d96-8316-32a5c1bf4c5e",
+        null,
+        null
+      ],
+      [
+        "TURN_STARTED",
+        "e007843b-9c89-4f47-85ad-2a0346911bb9",
+        null,
+        null
+      ],
+      [
+        "USER_MESSAGE",
+        "e007843b-9c89-4f47-85ad-2a0346911bb9",
+        "e2e-cba493c8-24be-4294-af08-97f3910708d8",
+        "SCRIPT-antigravity-report-2"
+      ],
+      [
+        "TURN_COMPLETED",
+        "e007843b-9c89-4f47-85ad-2a0346911bb9",
+        null,
+        null
+      ]
+    ],
+    "model": [
+      {
+        "seq": 1,
+        "afterTool": false,
+        "protocol": "gemini",
+        "at": "2027-01-01T09:58:34.085Z",
+        "markers": [
+          "SCRIPT-antigravity-echo-1"
+        ]
+      },
+      {
+        "seq": 1,
+        "afterTool": true,
+        "protocol": "gemini",
+        "at": "2027-01-01T09:58:39.037Z",
+        "markers": [
+          "SCRIPT-antigravity-echo-1"
+        ]
+      },
+      {
+        "seq": 1,
+        "afterTool": false,
+        "protocol": "gemini",
+        "at": "2027-01-01T09:58:39.101Z",
+        "markers": [
+          "SCRIPT-antigravity-echo-1",
+          "[Platform notice — tools updated]",
+          "Your tools changed. Now available: list_project_tasks."
+        ]
+      },
+      {
+        "seq": 1,
+        "afterTool": true,
+        "protocol": "gemini",
+        "at": "2027-01-01T09:58:39.111Z",
+        "markers": [
+          "SCRIPT-antigravity-echo-1",
+          "[Platform notice — tools updated]",
+          "Your tools changed. Now available: list_project_tasks."
+        ]
+      },
+      {
+        "seq": 1,
+        "afterTool": false,
+        "protocol": "gemini",
+        "at": "2027-01-01T09:58:39.173Z",
+        "markers": [
+          "SCRIPT-antigravity-echo-1",
+          "[Platform notice — tools updated]",
+          "Your tools changed. Now available: list_project_tasks.",
+          "[Platform notice — skill updated]"
+        ]
+      },
+      {
+        "seq": 1,
+        "afterTool": true,
+        "protocol": "gemini",
+        "at": "2027-01-01T09:58:39.187Z",
+        "markers": [
+          "SCRIPT-antigravity-echo-1",
+          "[Platform notice — tools updated]",
+          "Your tools changed. Now available: list_project_tasks.",
+          "[Platform notice — skill updated]"
+        ]
+      },
+      {
+        "seq": 2,
+        "afterTool": false,
+        "protocol": "gemini",
+        "at": "2027-01-01T09:58:40.235Z",
+        "markers": [
+          "SCRIPT-antigravity-echo-1",
+          "[Platform notice — tools updated]",
+          "Your tools changed. Now available: list_project_tasks.",
+          "[Platform notice — skill updated]",
+          "SCRIPT-antigravity-report-2"
+        ]
+      }
+    ],
+    "errors": []
+  }
+]
+     ✓ one save while busy on native  6796ms
+      Tests  1 passed (1)
+     ✓ one save while busy on claude  7562ms
+     ✓ one save while busy on codex  6724ms
+     ✓ one save while busy on grok  21804ms
+     × one save while busy on deepseek 10149ms
+     ✓ one save while busy on antigravity  7918ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/runtime/running-agent-updates/api1070.e2e.test.ts > Team tools on every runtime (real programs on the real server, scripted model) > one save while busy on deepseek
+AssertionError: expected '0180dc09-7ce5-4ffb-b9b3-0713ccca0a73' to be '321dbf8d-2665-4010-9e56-9d7720ad84fe' // Object.is equality
+      Tests  1 failed | 4 passed (5)

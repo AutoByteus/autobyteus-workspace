@@ -1,6 +1,6 @@
 # autobyteus-379: get_agent_status says where a delegated agent's memory is
 
-**State: verified from evidence; merge into `personal` and one beta in progress.** `release-deployment-report.md` has the final state.
+**State: delivered.** Merged into `personal` (`e2b11d6e4c`) and released as the beta `v1.5.24-beta.2` (release commit `f9fd7c431a`). No stable release. `release-deployment-report.md` has the details.
 
 ## What changes
 
@@ -32,7 +32,7 @@ Three commits carried this computer's name in the author address and the reposit
 
 ## Verification
 
-AC-001 to AC-007 proven (`release-deployment-report.md`, Verification). AC-008 is the beta.
+AC-001 to AC-008 proven (`release-deployment-report.md`, Verification).
 
 ## Not tested
 

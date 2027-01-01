@@ -44,7 +44,7 @@ const copyTeamRun = vi.hoisted(() => vi.fn(async () => undefined));
 const push = vi.hoisted(() => vi.fn(async () => undefined));
 vi.mock('vue-router', async (original) => ({ ...await original<typeof import('vue-router')>(), useRouter: () => ({ push }) }));
 // A conversation of the Agent Builder asks whether there is a builder (autobyteus-927).
-vi.mock('~/stores/agentBuilderStore', () => ({ useAgentBuilderStore: () => ({ presence: 'ready', readDefinitions: async () => undefined }), BUILDER_PACKAGE_URL: '' }));
+vi.mock('~/stores/agentBuilderStore', () => ({ useAgentBuilderStore: () => ({ presence: 'ready', readDefinitions: async () => undefined }) }));
 vi.mock('~/composables/runSettings/useRunStart', () => ({ useRunStart: () => ({ copyTeamRun }) }));
 
 const buildAgent = (address: string, displayName: string, agentRunId: string, agentDefinitionId: string) =>

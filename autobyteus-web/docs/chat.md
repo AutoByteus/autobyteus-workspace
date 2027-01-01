@@ -289,12 +289,33 @@ workspace (path on hover). While starting, the line under the composer reads
 
 ### New chat placement
 
-`ChatNewSurface.vue` keeps the heading, and the composer with the line under it
-(`RunDraftComposer.vue`; a page passes `sendable` when it has something to send with an empty
-field, and may put chips into the field), flex-centred in a column with `pt-[14vh] pb-10` padding (previously
-`pt-10 pb-[6vh]`). The larger top padding moves the group down by 10vh − 40px
-(about 56px in a 952px-tall window), which leaves room above the composer for
-its menus.
+`ChatNewSurface.vue` centres the heading and `RunDraftComposer.vue` between
+two flexible spaces. The upper one starts at 14vh and the lower at 2.5rem;
+they share the remaining height equally. This keeps room above the composer
+for its menus. The hint uses the space above the heading without moving it
+or the field. If the hint needs more space, the heading and field move down
+just enough and the page scrolls.
+
+Pages using `RunDraftComposer.vue` can put chips in the field and pass
+`sendable` when they have something to send even with an empty field.
+
+### Ready-made agents and agent teams
+
+When the node lacks the [AutoByteus agent package](https://github.com/AutoByteus/autobyteus-agents),
+New chat shows `ChatPackageHint.vue` at the top of the page, above the heading.
+The two centred sentences stay visible for any agent or team, including while
+the first message starts. The package name opens GitHub in a new tab.
+**Import it in Settings** opens **Settings → Agent Packages** with the address
+filled in and leaves the draft intact. Only pressing **Import Package** there
+starts the import.
+
+`ChatNewSurface.vue` asks `agentPackagesStore.readOnce()` for the node's list
+without delaying the draft. Until the list is known, including after a failed
+first read, there is no hint. An import or removal updates the hint without
+a reload, including changes from another window via the package change feed.
+A GitHub repository (including a fork) or local folder named `autobyteus-agents`
+counts regardless of version. This is different from asking whether the node
+has an [Agent Builder](./agent_builder.md).
 
 ### New chat menu placement
 
@@ -652,6 +673,13 @@ The message composer (`ContextFilePathInputArea.vue`, on desktop and the phone) 
 
 - `stores/__tests__/composer/chatDraftStore.spec.ts`
 - `components/chat/__tests__/composer/RunDraftComposer.spec.ts`
+- Package hint: `components/chat/__tests__/composer/ChatNewSurface.spec.ts`,
+  `stores/__tests__/agent-packages/agentPackagesStore.spec.ts`,
+  `utils/agentPackages/__tests__/autobyteusAgentPackage.spec.ts`
+- Browser: `pnpm -C autobyteus-web test:e2e:chat-composer-menus-open-upward --cases U07`
+  checks Settings prefill, draft preservation, changes from another client and
+  placement with and without the hint. It imports a local fixture by default;
+  set `RUN_CHAT_PACKAGE_GITHUB=1` to import the public repository instead.
 - `services/chat/__tests__/chatLaunchService.spec.ts`
 - `composables/runSettings/__tests__/useRunStart.spec.ts`, `useRunStopAction.spec.ts`;
   `utils/runSettings/__tests__/launchReadiness.spec.ts`, `modelOptions.spec.ts`,

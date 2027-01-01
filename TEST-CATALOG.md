@@ -415,7 +415,7 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/utils/mcp/`
 
 ### `running-agent-updates`: Running agents: skill and tool updates
-- Proves: What a running agent gets and is told when its skills or its tool list change: noticing the change, one notice per message, the new tools on every runtime, after a restart.
+- Proves: What a running agent gets and is told when its skills or its tool list change: noticing the change, all eligible notices with the next input, the new tools on every runtime, after a restart.
 - Needed when: Changes to skill update notices, tool list updates, or how a runtime takes a new tool list.
 - Code: `autobyteus-server-ts/src/skill-update-notices`; `autobyteus-server-ts/src/tool-list-updates`; `autobyteus-server-ts/src/compositions/platform-notice-sources.ts`
 - Folders:

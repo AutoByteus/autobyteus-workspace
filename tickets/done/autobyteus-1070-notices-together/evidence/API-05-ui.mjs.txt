@@ -1,0 +1,180 @@
+// API-05 + API-06 | 2027-01-01 | ac5367a8d6 Darwin arm64 Node 22.23.1 | save in private temp dir as ui.mjs; run from repo root per receipts
+import http from 'node:http'
+import fs from 'node:fs/promises'
+import {openSync} from 'node:fs'
+import {once} from 'node:events'
+import {spawn} from 'node:child_process'
+import {randomUUID} from 'node:crypto'
+import {createRequire} from 'node:module'
+import assert from 'node:assert/strict'
+import path from 'node:path'
+const repo=process.cwd(), srv=repo+'/autobyteus-server-ts',web=repo+'/autobyteus-web',d=path.dirname(process.argv[1])
+const {chromium}=createRequire(web+'/package.json')('playwright-core')
+const {probeNodeEnvironment,attachToBrowserContext,ownerHeaders,ownerSocketUrl,redactCredentials}=await import(web+'/tests/e2e/fixtures/probe-node-access.mjs')
+const delay=ms=>new Promise(r=>setTimeout(r,ms))
+async function until(label,fn,ms=60000){
+ let last
+ for(let end=Date.now()+ms;Date.now()<end;){
+  try{const v=await fn();if(v)return v}catch(e){last=e}
+  await delay(180)
+ }
+ throw Error('timeout '+label+' '+(last??''))
+}
+async function free(){const s=http.createServer();s.listen(0,'127.0.0.1');await once(s,'listening');const p=s.address().port;s.close();return p}
+const be=await free(),fe=await free(),back='http://127.0.0.1:'+be,front='http://127.0.0.1:'+fe,ws=back.replace('http','ws')
+let browser,page,server,nuxt,socket,frames=[],errors=[],data,workspace,id,def,skill
+const log=(...args)=>console.log(new Date().toISOString(),...args)
+let phase='setup', release=null, requests=[],previous
+const model=http.createServer(async(req,res)=>{
+ if(req.method==='GET'){res.setHeader('content-type','application/json');return res.end(JSON.stringify({models:[{key:'notices-local',max_context_length:65536,loaded_instances:[{config:{context_length:65536}}]}]}))}
+ let raw='';for await(const c of req)raw+=c
+ const body=JSON.parse(raw), messages=body.messages??[], active=body.tools?.length>0
+ const users=messages.filter(m=>m.role==='user').map(m=>typeof m.content==='string'?m.content:m.content.map(c=>c.text).join(''))
+ const text=users.at(-1), step=requests.length
+ if(active){
+  if(step>12){res.writeHead(400);return res.end()}
+  requests.push(users);log('model',phase,step,JSON.stringify(users.slice(-2)))
+  if(['working','interrupted'].includes(phase)){
+   phase='held'
+   await new Promise(resolve=>{release=resolve;res.once('close',resolve)})
+   if(res.destroyed)return
+  }
+ }
+ const tool=active&&phase==='continue'
+ if(tool)phase='reply'
+ const delta=tool?{role:'assistant',tool_calls:[{index:0,id:'call-'+randomUUID().slice(0,8),type:'function',function:{name:'search_tools',arguments:'{"query":"list_project_tasks"}'}}]}:{role:'assistant',content:'Received report '+step+'.'}
+ const chunk=(delta,finish_reason)=>({id:'m'+step,object:'chat.completion.chunk',created:1,model:'notices-local',choices:[{index:0,delta,finish_reason}]})
+ res.writeHead(200,{'content-type':'text/event-stream'})
+ res.end('data: '+JSON.stringify(chunk(delta,null))+'\n\ndata: '+JSON.stringify(chunk({},tool?'tool_calls':'stop'))+'\n\ndata: [DONE]\n\n')
+})
+model.listen(0,'127.0.0.1');await once(model,'listening')
+const host='http://127.0.0.1:'+model.address().port
+const launch=(name,cmd,args,cwd,env)=>{
+ const fd=openSync(d+'/'+name+'.log','a',0o600)
+ return spawn(cmd,args,{cwd,detached:true,env:{...process.env,...env},stdio:['ignore',fd,fd]})
+}
+async function stop(c){
+ if(!c||c.exitCode!==null||c.signalCode!==null)return
+ const exit=once(c,'exit');process.kill(-c.pid,'SIGTERM')
+ const timer=setTimeout(()=>{try{process.kill(-c.pid,'SIGKILL')}catch{}},30000)
+ const result=await exit;clearTimeout(timer);log('exit',c.pid,result)
+}
+async function gql(query,variables={}){
+ const r=await fetch(back+'/graphql',{method:'POST',headers:ownerHeaders({'content-type':'application/json'}),body:JSON.stringify({query,variables})})
+ const j=await r.json();if(j.errors)throw Error(JSON.stringify(j.errors));return j.data
+}
+async function start(dir){
+ const env={APP_ENV:'test',AUTOBYTEUS_SERVER_HOST:back,AUTOBYTEUS_ALLOWED_ORIGINS:front,LMSTUDIO_HOSTS:host}
+ await fs.writeFile(data+'/.env',Object.entries(env).map(x=>x.join('=')).join('\n')+'\n')
+ server=launch('node',process.execPath,['dist/app.js','--host','127.0.0.1','--port',String(be),'--data-dir',data],dir,{...env,...probeNodeEnvironment()})
+ await until('graphql',async()=> (await gql('{__typename}')).__typename,120000)
+ log('ready',server.pid,back,'stamp',JSON.parse(await fs.readFile(dir+'/dist/release-identity.json','utf8')))
+}
+async function view(){
+ if(!nuxt){
+  nuxt=launch('web','pnpm',['exec','nuxi','dev','--host','127.0.0.1','--port',String(fe)],web,{NODE_ENV:'development',NUXT_TELEMETRY_DISABLED:'1',BACKEND_NODE_BASE_URL:back,BACKEND_AGENT_WS_ENDPOINT:ws+'/ws/agent',BACKEND_TEAM_WS_ENDPOINT:ws+'/ws/agent-team',BACKEND_GRAPHQL_WS_ENDPOINT:ws+'/graphql',BACKEND_TERMINAL_WS_ENDPOINT:ws+'/ws/terminal',BACKEND_FILE_EXPLORER_WS_ENDPOINT:ws+'/ws/file-explorer'})
+  await until('nuxt',async()=>(await fetch(front)).ok,180000)
+  browser=await chromium.launch({channel:'chrome',headless:true})
+  log('browser',browser.version(),front)
+ }
+ const ctx=await browser.newContext({viewport:{width:1520,height:1130},locale:'en-US'})
+ await attachToBrowserContext(ctx)
+ page=await ctx.newPage()
+ page.on('pageerror',e=>{errors.push(e.message);log('pageerror',redactCredentials(e.message.slice(0,150)))})
+ await page.goto(front+'/chat?id='+id,{waitUntil:'domcontentloaded',timeout:120000})
+ await until('seed rendered',async()=> (await dom()).includes('Begin report.'),120000)
+ log('opened',await dom())
+}
+const dom=()=>page.locator('main .conv-turn-user .whitespace-pre-wrap, main [data-testid="system-task-notification-label"]').evaluateAll(els=>els.map(e=>e.textContent.trim()))
+async function connect(){
+ frames=[];socket=new WebSocket(ownerSocketUrl(ws+'/ws/agent/'+id));socket.onmessage=e=>frames.push(JSON.parse(e.data))
+ await until('connected',()=>frames.some(f=>f.type==='CONNECTED'))
+}
+function send(content){
+ const mid=randomUUID();socket.send(JSON.stringify({type:'SEND_MESSAGE',payload:{content,message_id:mid,dedupe_key:'agent_run_input:e2e:'+mid,context_file_paths:[],image_urls:[]}}));log('sent',content)
+}
+const idle=()=>frames.filter(f=>f.type==='AGENT_STATUS').at(-1)?.payload.status==='idle'
+const history=async()=> (await gql('query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}',{id})).agentRunHistoryPage.frames
+const rows=arr=>arr.filter(f=>['USER_MESSAGE','SYSTEM_TASK_NOTIFICATION'].includes(f.type)).map(({payload:p})=>[p.sender_id??'user',p.turn_id,p.message_id,p.content.split('\n')[0]])
+const update=()=>fs.appendFile(skill,'\nSummarize priority tasks first.\n')
+async function run(wake){
+ const name=wake?'API-06':'API-05';log(name,'started')
+ data=await fs.mkdtemp(d+'/studio-');workspace=data+'/workspace';skill=data+'/skills/briefing/SKILL.md'
+ for(const sub of ['db','workspace','skills/briefing'])await fs.mkdir(data+'/'+sub,{recursive:true})
+ await fs.writeFile(skill,'---\nname: briefing\ndescription: Report on project progress.\n---\n\nKeep it short.\n')
+ if(wake){
+  previous=await fs.mkdtemp(srv+'/.restart-reminder-e2e-previous-')
+  await fs.cp(srv+'/dist',previous+'/dist',{recursive:true})
+  await fs.copyFile(srv+'/package.json',previous+'/package.json')
+  for(const entry of ['node_modules','prisma'])await fs.symlink(srv+'/'+entry,previous+'/'+entry)
+  await fs.writeFile(previous+'/dist/release-identity.json','{"version":"1.5.23"}')
+ }
+ await start(wake?previous:srv)
+ const llmModelIdentifier=(await gql('mutation{reloadProviderModelCatalog(providerId:"LMSTUDIO",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}')).reloadProviderModelCatalog.llmModels.find(m=>m.modelIdentifier.startsWith('notices-local')).modelIdentifier
+ def=(await gql('mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}',{input:{name:'Notice Reporter',role:'assistant',description:'Status',instructions:'Answer briefly.',toolNames:['list_projects'],skillNames:['briefing']}})).createAgentDefinition.id
+ const run=(await gql('mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}',{input:{agentDefinitionId:def,workspaceRootPath:workspace,llmModelIdentifier,autoExecuteTools:true,runtimeKind:'autobyteus'}})).createAgentRun
+ assert(run.success,run.message);id=run.runId;log('run',id,def,llmModelIdentifier)
+ await connect();send('Begin report.');await until('seed reply',()=>idle()&&frames.some(f=>f.type==='TURN_COMPLETED'))
+ await view()
+ const added=['list_projects','list_project_tasks']
+ let pos
+ if(wake){
+  phase='interrupted';send('Review progress.');await until('mid-turn',()=>phase==='held')
+  socket.close();await page.context().close();page=null;await stop(server)
+  const busy=JSON.parse(await fs.readFile(data+'/restart-resume/busy-runs.json','utf8')).entries.find(e=>e.agentRunId===id)
+  log('interrupted',busy.status,busy.version);assert.equal(busy.version,'1.5.23')
+  const cfg=data+'/agents/'+def+'/agent-config.json'
+  const obj=JSON.parse(await fs.readFile(cfg,'utf8'));obj.toolNames=added;await fs.writeFile(cfg,JSON.stringify(obj,null,2))
+  await update();phase='working';pos=requests.length;await startNode()
+  await until('auto wake',()=>phase==='held')
+  await connect();await view()
+ }else{
+  const term=(await gql('mutation($id:String!){terminateAgentRun(agentRunId:$id){success message}}',{id})).terminateAgentRun;assert(term.success,term.message)
+  log('terminated',id)
+  await gql('mutation($input:UpdateAgentDefinitionInput!){updateAgentDefinition(input:$input){id}}',{input:{id:def,toolNames:added}})
+  await update();pos=requests.length;phase='working';send('Resume report.');await until('resumed',()=>phase==='held')
+ }
+ const raw=requests[pos].at(-1)
+ const input=wake?'[Platform notice — application restarted]':'Resume report.'
+ const tools='[Platform notice — tools updated]', skills='[Platform notice — skill updated]'
+ for(const token of [tools,skills,input])assert.equal(raw.split(token).length,2,token)
+ assert(raw.indexOf(tools)<raw.indexOf(skills)&&raw.indexOf(skills)<raw.indexOf(input)&&raw.includes('list_project_tasks')&&raw.includes('SKILL.md'))
+ if(wake)assert(raw.includes('an update to v'))
+ const expected=['Begin report.',...(wake?['Review progress.','Application restarted']:['Resume report.']),'Tools updated','Skill updated']
+ await until('notice cards',async()=> (await dom()).includes('Skill updated'),20000)
+ log('active',await dom());assert.deepEqual(await dom(),expected)
+ const complete=frames.filter(f=>f.type==='TURN_COMPLETED').length
+ send('Include blockers.');send('Include dates.');await delay(1000)
+ phase='continue';release()
+ await until('finished',()=>idle()&&frames.filter(f=>f.type==='TURN_COMPLETED').length>complete)
+ const pair=rows(frames).slice(-2).map(r=>r[3])
+ assert.deepEqual(pair.slice().sort(),['Include blockers.','Include dates.'])
+ expected.push(...pair)
+ await until('followups',async()=> (await dom()).length>=expected.length)
+ const live=await dom();log('live',live,JSON.stringify(rows(frames)));assert.deepEqual(live,expected)
+ await page.screenshot({path:d+'/'+name+'-live.png'})
+ const persisted=await until('history',async()=>{const r=rows(await history());return r.length>=expected.length&&r})
+ log('history',JSON.stringify(persisted))
+ assert.equal(persisted.length,expected.length)
+ assert.deepEqual(persisted.slice(-5).map(r=>r[3]),[input,tools,skills,...expected.slice(-2)])
+ assert.equal(new Set(persisted.slice(-5).map(r=>r[1])).size,1)
+ assert.equal(new Set(persisted.map(r=>r[2])).size,persisted.length)
+ const nLive=wake?2:5
+ assert.deepEqual(rows(frames).slice(-nLive).map(r=>r[2]),persisted.slice(-nLive).map(r=>r[2]))
+ const records=(await fs.readFile(data+'/memory/agents/'+id+'/raw_traces_active.jsonl','utf8')).trim().split('\n').map(s=>JSON.parse(s)).filter(r=>['user','system_task_notification'].includes(r.trace_type))
+ log('recorded',JSON.stringify(records.map(r=>[r.ts,r.turn_id,r.source_event,r.content.split('\n')[0]])))
+ await page.reload({waitUntil:'domcontentloaded'});await until('reopened',async()=> (await dom()).length>=expected.length)
+ log('reopened',await dom());assert.deepEqual(await dom(),live)
+ await page.screenshot({path:d+'/'+name+'-reopen.png'})
+ const n=requests.length;send('Finish report.');await until('clean next',()=>requests.length>n&&idle()&&frames.filter(f=>f.type==='TURN_COMPLETED').length>complete+1)
+ assert.equal(requests[n].at(-1),'Finish report.')
+ assert.equal(rows(await history()).filter(r=>r[0]!=='user').length,wake?3:2)
+ assert.deepEqual(errors,[]);log(name,'PASS')
+}
+async function startNode(){return start(srv)}
+try{await run(process.argv[2]==='wake')}catch(e){
+ console.error(redactCredentials(e.stack));log('rows',JSON.stringify(rows(frames)));if(page)log('ui',await dom().catch(()=>[]),(await page.locator('body').innerText({timeout:2000}).catch(()=>'')).slice(-700));process.exitCode=1
+}finally{
+ socket?.close();await browser?.close();await stop(nuxt);await stop(server);model.closeAllConnections();model.close()
+ if(previous)await fs.rm(previous,{recursive:true})
+}

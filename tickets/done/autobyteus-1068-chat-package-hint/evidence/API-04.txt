@@ -1,0 +1,40 @@
+API-04 / 0bb5617b44 / Darwin arm64 v22.23.1 / 2027-01-01 07:08:01 UTC
+env -i PATH=<system> TMPDIR=<temp> HOME=<private> COREPACK_HOME=/Users/normy/.cache/node/corepack GOMAXPROCS=1 nice -n 12 bash -ec 'pnpm -C autobyteus-web test:e2e:projects-navigation --output-dir /private/tmp/ab1068api.yjoMe9/API-04'
+ 8:08  up 6 days, 13:51, 8 users, load averages: 18.86 29.38 32.56
+result Fail
+cleanup {'browserClosed': True, 'nuxtStopped': True, 'fixturePagesRemoved': True}
+browser 159.0.8154.113
+pageErrors []
+consoleErrors ['Failed to load resource: net::ERR_FAILED', 'Failed to fetch applications: ApolloError: Failed to fetch\n    at new ApolloError2 (http://127.0.0.1:49301/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=1789b20f:3321:26)\n    at http://127.0.0.1:49301/_nuxt/node_modules/.cache/vite/cli
+unanswered ['/ws/user-action-requests', 'ListApplications']
+error AssertionError [ERR_ASSERTION]: Requests nobody answered: /ws/user-action-requests, ListApplications
++ actual - expected
+
++ [
++   '/ws/user-action-requests',
++   'ListApplications'
++ ]
+- []
+
+    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1068-chat-package-hint/autobyteus-w
+B-001 Pass
+B-002 Pass
+B-003 Pass
+B-004 Pass
+B-005 Pass
+GetAgentPackages calls 1
+API-04 / 67c9123755 / Darwin arm64 v22.23.1 / 2027-01-01 07:09:05 UTC
+env -i PATH=<system> TMPDIR=<temp> HOME=<private> COREPACK_HOME=/Users/normy/.cache/node/corepack GOMAXPROCS=1 nice -n 12 bash -ec 'pnpm -C autobyteus-web test:e2e:projects-navigation --output-dir /private/tmp/ab1068api.yjoMe9/API-04b'
+ 8:09  up 6 days, 13:52, 8 users, load averages: 13.01 25.61 30.91
+result Pass
+cleanup {'browserClosed': True, 'nuxtStopped': True, 'fixturePagesRemoved': True}
+browser 159.0.8154.113
+pageErrors []
+consoleErrors []
+unanswered []
+B-001 Pass
+B-002 Pass
+B-003 Pass
+B-004 Pass
+B-005 Pass
+GetAgentPackages calls 2

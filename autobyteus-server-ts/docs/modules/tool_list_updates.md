@@ -189,8 +189,8 @@ A run restored after `search_memory` became a platform-given tool hears "Now ava
 search_memory." once, when its seen record was written before that.
 
 - An idle run gets it combined into its next external input, through the
-  single `AgentRunPlatformNotices` slot (tool list notices first, then skill
-  notices; one notice per input).
+  `AgentRunPlatformNotices` (before any skill notice). The input can itself
+  be a notice, such as a restart wake.
 - A run waiting for a reopen gets it only with a `start_turn` dispatch, the one
   that reopens its runtime.
 - A busy run whose runtime took the change at once gets it now through
@@ -229,9 +229,9 @@ new passes; it waits for passes and record writes in progress).
 
 The same signal also drives [Skill Update Notices](./skill_update_notices.md):
 a skill added to or removed from the definition is set up on the runtime and
-announced by that subsystem, with the same coalesced pass. One input carries at
-most one notice, so a save that changes both tools and skills gives the tools
-notice with this input and the skill notice with the next.
+announced by that subsystem, with the same coalesced pass. When both changes are
+pending, the next input carries both notices in that order, except that a
+tool change requiring a reopen still waits for a turn start.
 
 ## Ownership Rules
 
