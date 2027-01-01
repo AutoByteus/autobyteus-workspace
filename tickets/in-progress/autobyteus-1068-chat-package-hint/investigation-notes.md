@@ -7,7 +7,7 @@
 - Task worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1068-chat-package-hint`, `codex/autobyteus-1068-chat-package-hint`
 - Resolved base: `origin/personal` at `ab1bd81e79`; finalization target: `origin/personal`
 - Bootstrap result: done, no blocker
-- Current solution revision ID: `SR-003`
+- Current solution revision ID: `SR-005`
 - Authorities read (2027-01-01): `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `project-documents.md`, `handoff.md`; for design `design-principles.md` and the repository's `DESIGN.md`
 - Status: complete
 
@@ -53,11 +53,15 @@ Checks on the prototype: `pnpm typecheck` passes; web boundary and localization 
 - The worktree has dependencies installed and the server built. `autobyteus-application-sdk-contracts/dist/` and `autobyteus-application-backend-sdk/dist/` are untracked build output: never commit them.
 - Playwright's own browser is not downloaded here; the probe ran with `--browser-executable` and the installed Chrome.
 
-## Product Design Findings (SR-003)
+## Product Design Findings (SR-003, rejected by the user)
 
 - Design repository ticket `chat-package-hint-1068`, design commit `637d5273`; request: `handoff-product-design.md`.
 - Tried by the Solution Designer on the running design, 2027-01-01, in Chrome at 1440x900 and 1100x560, with pictures at 1280 and 390 px (Measured): the field at `y = 513` with and without the hint; keyboard order field, Send, Import in Settings, View on GitHub; a double-click on the button imports nothing; the address is filled in; the text in the field is kept on coming back; the hint is gone after the import and away while a message starts; no page errors.
 - Not shown there, covered by the rules and AC-003, AC-005: an unreadable list, a failed import, a fork, a local folder.
+
+## Product Design Findings (SR-005, approved by the user)
+
+- Design commits `fab9507a` and `f94beac0`, tried in Chrome at 1440x900 beside the Agent Builder page (Measured): hint 20 px, text `gray-700`, links `blue-600` medium; title at `y = 319` with and without it; both links right; gone after the import; no page errors. Pictures at 1024x640, 390 px and 1100x560 with a team and a long text looked at: nothing overlaps.
 
 ## Supplemental Artifact Inventory
 

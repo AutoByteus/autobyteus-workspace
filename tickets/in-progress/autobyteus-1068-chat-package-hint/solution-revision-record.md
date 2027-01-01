@@ -6,6 +6,7 @@
 | SR-002 | Requirements | The user, 2027-01-01 | N/A | Requirements Approved, design Ready | Requirements Draft, design Needs Revision | REQ-002, REQ-005, AC-001, AC-006, DEC-001, DEC-003, DEC-004 | Product Design requested; implementation paused |
 | SR-003 | Mixed | Product Team, design commit `637d5273` | N/A | Requirements Draft, design Needs Revision | Requirements Approved, design Ready | REQ-001, REQ-002, REQ-005, AC-001, AC-006, DEC-001 | A sentence with a button and a quiet link; the shared component of SR-001 is dropped |
 | SR-004 | Requirements | The user, on the running design | N/A | Requirements Approved, design Ready | Requirements Draft, design Needs Revision | REQ-001, REQ-002, REQ-005, AC-001, AC-006, DEC-001, DEC-003 | The Agent Builder's line, larger, at the top of the page |
+| SR-005 | Mixed | The user's approval, design commit `f94beac0` | N/A | Requirements Draft, design Needs Revision | Requirements Approved by the user, design Ready | REQ-001, REQ-002, REQ-005, AC-001, AC-006, DEC-001, DEC-003 | The hint at the top, in the Agent Builder's look; a beta release is requested |
 
 ## SR-001 — Baseline
 
@@ -42,3 +43,12 @@
 - What was wrong in SR-003: small grey text and a white button at the bottom of the page, no colour. The Solution Designer's check walked the behavior and did not look whether the hint is noticed, nor put the two pages side by side.
 - Direction: `evidence/sr-004/` (en, zh, small window, narrow): the Agent Builder's words, dark text and blue links, 20 px, at the top of the page above the title.
 - Kept: recognition, one read, live list, route, no close button, no hint while the list is unknown. Implementation is paused at `64142cd642`.
+
+## SR-005 — The user approves the revised design and asks for a beta
+
+- Classification: Refinement after the returned Product design. Checked by the Solution Designer beside the Agent Builder page, then tried by the user.
+- His words, 2027-01-01: "Approved. For this ticket we need to release a new beta version."
+- Against SR-004's direction: the hint also stays while a message is starting, because it no longer stands where "Starting …" appears; low windows scroll instead of overlapping.
+- Design: the hint gets the free height above the title instead of a place outside the flow.
+- Release: a new beta version, by the delivery engineer after the merge, as `RELEASE.md` says.
+- Classification unchanged: `task_size=Small`, `architectural_risk=Low`.

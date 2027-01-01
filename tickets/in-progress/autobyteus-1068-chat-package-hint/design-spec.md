@@ -2,16 +2,16 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-003`
-- Approved requirements: `requirements-doc.md` at SR-003, approved by the Solution Designer within the direction; with the Product Team's design, commit `637d5273`
+- Current solution revision ID: `SR-005`
+- Approved requirements: `requirements-doc.md` at SR-005, approved by the user; with the Product Team's design, commit `f94beac0`
 - User approval of the design: `Not required`
-- Design status: `Needs Revision` (SR-004: look and place)
+- Design status: `Ready`
 - Investigation notes: `investigation-notes.md`
 - Authorities read (2027-01-01): `design-principles.md`, repository `DESIGN.md`. No conflict found
 
 ## Intended Change
 
-New chat shows one hint, a sentence with a button and a link, while the node's package list lacks the AutoByteus agent package. The package's identity and the way to its import get one owner, used by this hint and the Agent Builder's line.
+New chat shows one hint at the top of the page, two lines with two links, while the node's package list lacks the AutoByteus agent package. The package's identity and the way to its import get one owner, used by this hint and the Agent Builder's line.
 
 ## Change Scope (Mandatory)
 
@@ -41,7 +41,7 @@ New chat shows one hint, a sentence with a button and a link, while the node's p
 ## Task Design Health Assessment (Mandatory)
 
 - Change posture: `Feature`. Current design issue found: `No`.
-- Structural triggers: *Ownership overlap*: the package's address and the route to its import get a second user. Response: one owner, the utility. The two hints' markup stays separate: one is a sentence with links inside it that stands in the field's place, the other a row with a button; their words, look and order of actions already differ and change for different reasons (the user wants the Builder's left as it is). The component of SR-001 that served both is dropped.
+- Structural triggers: *Ownership overlap*: the package's address and the route to its import get a second user. Response: one owner, the utility. The two hints' markup stays separate: one is a line that stands in the field's place, the other two larger lines with their own room at the top of the page and their own rules for low and narrow pages; they share the look of a link, not their words or layout, and change for different reasons (the user wants the Builder's left as it is). The component of SR-001 that served both is dropped.
 - Root cause classification: `No Design Issue Found`. Refactor needed now: `Yes`, only moving the address and the route.
 
 ## Data Contract / Persisted Data
@@ -76,11 +76,11 @@ utils/agentPackages/autobyteusAgentPackage.ts (planned)
 - Holds, creates, starts, publishes: none
 
 ChatPackageHint (components/chat/ChatPackageHint.vue; planned)
-- Decides: the hint's words, look, place below the field and the order of its two actions
+- Decides: the hint's words, look, sizes and its distance from the top
 - Does not own: when it is shown (ChatNewSurface)
 
 ChatNewSurface (existing, modified)
-- Decides: after: shows the hint while the package is missing and no message is being started; asks for the list when it opens
+- Decides: after: gives the hint the free height above the title and shows it while the package is missing; asks for the list when it opens
 ```
 
 Ownership overlap check, one pass: "the package's address" had one owner that would get a second user, so it moves to the utility and leaves `agentBuilderStore`. "Is the package there" (`agentPackagesStore`) and "is there a builder" (`agentBuilderStore.presence`, `:75-78`) stay separate: different inputs (package list, definitions' category) and different answers today for a user with an older import (INV-03) or with a builder from another package.
@@ -90,10 +90,9 @@ Ownership overlap check, one pass: "the package's address" had one owner that wo
 - **Recognition.** The last part of `source`, split at `/` and `\`, without `.git`, case ignored, equals `autobyteus-agents`. This covers GitHub, a fork and a local clone.
 - **Unknown.** The built-in entry is always in the list (INV-04), so an empty list means "not read": `autobyteusPackageMissing` is false. A failed read is logged and leaves it so; the next opening of New chat reads again.
 - **`readOnce`** waits for the node like the definition stores (INV-08), then uses the existing `fetchAgentPackages`. It must not reject: New chat does not depend on it. Do not read the list on each opening; the feed keeps it current.
-- **Place and look.** As the design's `components/chat/ChatPackageHint.vue` at `637d5273`: the composer's wrapper in `ChatNewSurface.vue` is `relative`, the hint is `absolute inset-x-0 top-full` in it. So it stands below the members line and takes no part in the centring. Sentence and the pair of actions wrap as two groups. Take its classes as they are.
-- **Not in `RunDraftComposer.vue`.** The members line and "Starting …" stand there, but the Agent Builder uses it too; the hint is New chat's only.
-- **When.** `draft && !draft.starting && packages.autobyteusPackageMissing`.
-- **Words.** `chat.package.{missing,import,github}` in `localization/messages/{en,zh-CN}/chat.ts`, texts of REQ-002. The `chat.new.package.*` keys of SR-001 go.
+- **Place and look.** As `components/chat/ChatPackageHint.vue` and `ChatNewSurface.vue` at design commit `f94beac0`. The centred column is split in three: a part above (`shrink-0 grow basis-[14vh]`) that holds the hint, the unchanged content, and a part below (`shrink-0 grow basis-10`). Without the hint this is the same layout as now; with it, the hint takes room that is free, and where there is none it keeps its own and the page scrolls. The `relative` on the composer's wrapper goes again. Sizes follow the page's width (container query) and the window's height. Take classes and styles as they are; compare the split with the app's own `ChatNewSurface.vue`, which has `RunDraftComposer` inside.
+- **When.** `draft && packages.autobyteusPackageMissing`; also while a message is starting.
+- **Words.** `chat.package.missing.{before,link,after}` and `chat.package.import.{link,after}` in `localization/messages/{en,zh-CN}/chat.ts`, texts as at `f94beac0` ("ready‑made" with U+2011). The three keys of SR-003 go.
 - **Test IDs.** `chat-package-hint`, `chat-package-import`, `chat-package-github`. The Builder's `builder-package`, `builder-package-github` and `builder-package-settings` stay as on the base.
 - **From the design repository** only the component, its place and the words are taken. Its package state, storage key and use of `agentBuilderStore` are that repository's stand-in for the node.
 
@@ -135,10 +134,10 @@ Removal: `BUILDER_PACKAGE_URL` → `AUTOBYTEUS_AGENT_PACKAGE_URL`. No old name i
 | UC-003 | GitHub, old import, fork, local clone: recognized by `source`, never by content | Holds; the walk over an old import turned down the `agent-builder` category (DEC-002) |
 | UC-004 | The feed reloads only loaded lists; `readOnce` marks it loaded | Holds (INV-07) |
 | UC-005 | Same markup as on the base; only the source of address and route changes | Holds |
-| UC-006 | The hint is outside the flow: same field position; away while a message starts; menus open upward and cover nothing below | Holds (INV-07). The members line of a team is inside the wrapper, so the line stands below it; measure it (AC-006) |
+| UC-006 | The hint uses only free height: same title and field position where there is room, otherwise the page scrolls; nothing overlaps | Holds on the running design at 1440x900, 1024x640 and 1100x560 with a team; measure it in the app (AC-006) |
 
 ## Guidance For Implementation
 
-- The commits `7d1e5dda9a` and `eb1f0629f2` on the branch stay the base: recognition, `readOnce`, `autobyteusPackageMissing` and their tests are right as they are. Replace the line by the hint, put the Builder's markup and IDs back, and bring tests and both documents in line. `evidence/prototype.patch` is superseded.
-- Tests: recognition table (AC-003); store: missing, present, unknown, failed read, one read only; New chat: the hint with its two ways in both languages, absent when the package is there, unknown, or a message starts (AC-001, AC-005, AC-006); the builder's tests as on the base (AC-007).
+- Go on from `d1d89fc715`: recognition, store, route in the utility and the Builder's own markup are right as they are. Only `ChatPackageHint.vue`, its place in `ChatNewSurface.vue`, the words, their tests and `docs/chat.md` change. `evidence/prototype.patch` is superseded.
+- Tests: recognition table (AC-003); store: missing, present, unknown, failed read, one read only; New chat: the hint with its two ways in both languages, absent when the package is there or unknown, still there while a message starts (AC-001, AC-005, AC-006); the builder's tests as on the base (AC-007).
 - For API/E2E: `evidence/prototype-probe.mjs` holds the browser journey for AC-001, 002, 004 and 006. Where a lasting browser case belongs is its decision under `TEST-CATALOG.md`.
