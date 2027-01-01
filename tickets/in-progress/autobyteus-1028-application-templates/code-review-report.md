@@ -14,15 +14,15 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-003 (`Pass`)
 - Implementation Handoff Reviewed As Context: [implementation-handoff.md](implementation-handoff.md)
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: CRR-001
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: IR-001 handoff from the implementation engineer
-- Prior Review Round Reviewed: None
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: CRR-002
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1): `97a417c9df..fbd152f339` changes one page condition, its spec and the texts CR-003 named; no store, interface, data shape, dependency or lockfile. Everything else is carried from CRR-001.
+- Trigger: IR-002 handoff from the implementation engineer (Local Fix of CR-001, CR-002, CR-003)
+- Prior Review Round Reviewed: 1 (CRR-001, `Fail`)
+- Latest Authoritative Round: 2
 - API/E2E, delivery and failing-case fields: N/A
 
 ## Routing Classification Review
@@ -35,11 +35,11 @@
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: `211ef65204..7282b0a9ce` on `codex/autobyteus-1028-application-templates`, whole diff.
+- Changed implementation and behavior reviewed: round 1, the whole diff `211ef65204..7282b0a9ce` on `codex/autobyteus-1028-application-templates`; round 2, `97a417c9df..fbd152f339` and the updated Test Impact Plan (`990d31b558`).
 - Files / areas reviewed: node (local install request, socket, package command and catalog transition services, lifecycle, both compositions, pairing); devkit (commands, questions, config, builders, type check, watch, sessions, template writer); React and Vue templates; create-app package; Applications page and store; release, licensing and module-cycle scripts and workflow; workspace graph and lockfile; documents; tests.
 - Explicit exclusions: live journeys in an isolated AutoByteus or its desktop app, and a real model. They are API/E2E's (Residual Risks).
 
-Checks this review ran (Node 22.23.1); the implementation's IMP-01 to IMP-11 were read and reused, not repeated:
+Checks this review ran (Node 22.23.1); the implementation's IMP-01 to IMP-14 were read and reused, not repeated. The rows are of round 1 unless they say otherwise; no change since reaches the code they exercise:
 
 | Check | Result |
 | --- | --- |
@@ -47,9 +47,10 @@ Checks this review ran (Node 22.23.1); the implementation's IMP-01 to IMP-11 wer
 | Runners moved to Vite 8 (CR-002): `autobyteus-ts` `tests/unit` | 342 files, 2,573 tests passed |
 | Same: server `tests/unit/{api,projects,agent-packages}` (decorated GraphQL resolvers included) | 110 files, 737 tests passed |
 | Same: backend SDK 14, brief-studio 1, computer-desk 3, socratic-math-teacher 28 | 46 tests passed |
-| Component probe of the focus read with nothing installed (temporary spec, removed) | Failed as CR-001 describes |
+| Component probe of the focus read with nothing installed (temporary spec, removed) | Failed as CR-001 described; the same case is now a permanent test and passes (IMP-12) |
 | `check_secrets.sh origin/personal..HEAD`, licensing, artifact hygiene, test catalog | Passed |
-| `git merge-tree` with `origin/personal` (34 commits ahead) | Merges without conflict |
+| `git merge-tree` with `origin/personal` (34 commits ahead), repeated in round 2 | Merges without conflict |
+| `check_secrets.sh origin/personal..HEAD`, repeated in round 2 (22 commits) | Passed |
 
 ## Use Cases And Behavior Basis
 
@@ -68,7 +69,7 @@ Checks this review ran (Node 22.23.1); the implementation's IMP-01 to IMP-11 wer
 | UC-008 | `Confirmed` | Template backend, agent tool, `briefs.changed` and bound chat; delete also works when the chat is already gone | |
 | UC-014, UC-015 | `Confirmed` | `application-install` with one absolute folder over the local socket → same package command service as the page; `dev --host studio` repeats it after each good build | |
 | UC-018 | `Confirmed` | A package diagnostic is reported first, then the first application that is not active; a correction recovers on reload only | |
-| UC-017 | `Confirmed` | Window `focus` → `readInstalled()`, never the public list. The approved outcome is reached; the way there has a defect (CR-001) | |
+| UC-017 | `Confirmed` | Window `focus` → `readInstalled()`, never the public list. Only a node's first read shows the spinner (`initialLoading`); another node resets `hasFetched` | |
 | UC-009, UC-011, UC-016 | `Confirmed` | Page installs, projects without `frontend.builder`, access code and VPN requests keep their paths and answers | |
 | UC-010, UC-013 | `Confirmed` | README, guide and devkit README | |
 | UC-012 | `Confirmed` | Five packages in the release script, `verify` job creates and builds both templates from the packed packages | |
@@ -86,16 +87,18 @@ Checks this review ran (Node 22.23.1); the implementation's IMP-01 to IMP-11 wer
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Reality Check: Who Does This Whole Sequence, And Why; Coincidences It Needs | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope, if promoted | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-1 | The focus read replaces the page by a spinner when nothing is installed | S-1 | A new owner reads the Available list, switches to his browser or terminal and back. Needs no coincidence; it happens at each return | The whole content is removed and built again: list gone, scroll position lost; a first click into the page that also focuses the window can lose its target | Code trace; component probe | `Promote` | `This ticket` | CR-001: keep what is shown while it is read again |
-| C-2 | Six other packages' tests now run on Vite 8 and the plan does not say so | S-2 | The implementer's own lockfile; no coincidence | The next stages reuse results and pick groups from a plan that says only Nuxt and Electron were affected | Lockfile comparison, resolved versions, plan text | `Promote` | `This ticket` | CR-002: record it, or keep those runners where they were |
-| C-3 | "Starter" remains for the removed starter | S-3 | Anyone who reads these texts after the change | Texts name something that no longer exists | Six places | `Promote` | `This ticket` | CR-003: wording |
+| C-1 | (Round 1, resolved) The focus read replaces the page by a spinner when nothing is installed | S-1 | A new owner reads the Available list, switches to his browser or terminal and back. Needs no coincidence; it happens at each return | The whole content is removed and built again: list gone, scroll position lost; a first click into the page that also focuses the window can lose its target | Code trace; component probe | `Promote` | `This ticket` | CR-001: keep what is shown while it is read again |
+| C-2 | (Round 1, resolved) Six other packages' tests now run on Vite 8 and the plan does not say so | S-2 | The implementer's own lockfile; no coincidence | The next stages reuse results and pick groups from a plan that says only Nuxt and Electron were affected | Lockfile comparison, resolved versions, plan text | `Promote` | `This ticket` | CR-002: record it, or keep those runners where they were |
+| C-3 | (Round 1, resolved) "Starter" remains for the removed starter | S-3 | Anyone who reads these texts after the change | Texts name something that no longer exists | Six places | `Promote` | `This ticket` | CR-003: wording |
 | C-4 | The install request refuses additional fields, while `DESIGN.md` rule 9 grows requests by optional fields | S-4 | A later devkit that sends a new field; none is planned | None today | AC-019: "an absolute folder and nothing else" | `Reject` | | The approved criterion asks for exactly this |
+
+Round 2 raised no new candidate.
 
 ## Structural / Design Checks
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | `Fail` | All paths above traced and right, except the focus read with nothing installed | CR-001 |
+| Runtime correctness | 1 | `Pass` | All paths above traced and right. Focus and Refresh with nothing installed keep the page; the first read of a node and a failed read behave as approved | |
 | Matches approved behavior-defining supplements | 1 | `Pass` | Command texts, refusals and sample follow the design's tables and prototype | |
 | Data contract followed | 2 | `Pass` | Request and answer, `frontend.builder`, package problem: written and read as designed; one contract file | |
 | Persisted-data transition decision followed | 2 | `Pass` | No stored shape changes | |
@@ -118,14 +121,14 @@ Checks this review ran (Node 22.23.1); the implementation's IMP-01 to IMP-11 wer
 | Flat-vs-over-split layout | 7 | `Pass` | | |
 | Naming quality | 8 | `Pass` | | |
 | Patch-on-patch complexity | 9 | `Pass` | | |
-| Scenarios and assertions clear and requirement-aligned | 11 | `Pass` | The missing component case belongs to CR-001's fix | |
+| Scenarios and assertions clear and requirement-aligned | 11 | `Pass` | The new focus case holds the read open only to look at the page in between; it enters through the window's `focus` event | |
 | Fixtures and helpers reusable | 11 | `Pass` | | |
 | No stale or compatibility-only tests | 11 | `Pass` | Old HTTP client and basic-template tests replaced; `templates/basic` in three tests is an invented path | |
 | Tests changed outside the picked groups | 11 | `Pass` | None | |
 | Added tests in the right folder, name right | 11 | `Pass` | | |
 | Catalog entries and check | 11 | `Pass` | create-app added; 3,834 files, 83 groups, check passes | |
-| Group Evaluation | 11 | `Fail` | Every group with changed files has an answer; the groups whose runner changed are not in the plan | CR-002 |
-| API/E2E readiness | 11 | `Pass` | After this round's fixes | |
+| Group Evaluation | 11 | `Pass` | Every group with changed files has an answer; the runner change is in the plan with its groups, results and unrun folders (IMP-13) | |
+| API/E2E readiness | 11 | `Pass` | | |
 
 ## Source File Size And Structure Audit (If Applicable)
 
@@ -144,7 +147,7 @@ Effective non-empty lines. No file is over 500, no file grows by more than 220, 
 | server catalog transition, package command, lifecycle | 245, 316, 214 | 261, 327, 226 | `Pass` | `Pass` | `Pass` | `Pass` |
 | server local install, control socket | 0, 153 | 33, 171 | `Pass` | `Pass` | `Pass` | `Pass` |
 | `build-studio-server`, node access composition, computer pairing | 500, 206, 202 | 500, 207, 203 | `Pass` (at the limit, not grown) | `Pass` | `Pass` | `Pass` |
-| web Applications page, page store | 247, 167 | 255, 186 | `Pass` | `Pass` | `Pass` | `Pass` |
+| web Applications page, page store | 247, 167 | 257, 186 | `Pass` | `Pass` | `Pass` | `Pass` |
 | scripts: SDK release, packed verify, licensing, source index | 228, 367, 246, 156 | 241, 379, 247, 157 | `Pass` | `Pass` | `Pass` | `Pass` |
 
 ## Legacy / Backward-Compatibility Verdict
@@ -153,19 +156,17 @@ Effective non-empty lines. No file is over 500, no file grows by more than 220, 
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | `Pass` | A project without `frontend.builder` is preserved behavior (UC-011), not a compatibility path |
 | No legacy old-behavior retention in changed scope | `Pass` | `--studio-url` and the HTTP client are gone |
-| Dead code removed in the touched files and modules | `Fail` | No dead code; leftover wording only (CR-003, `Low`) |
+| Dead code removed in the touched files and modules | `Pass` | CR-003's wording is gone |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal (Mandatory If Any Exist)
 
-| Item / Path | Type | Evidence | Why It Must Be Removed | Required Action |
-| --- | --- | --- | --- | --- |
-| "starter" wording | outdated text | CR-003 | Names the removed starter | Reword |
+None
 
 ## Docs-Impact Verdict
 
 - Docs impact: `Yes`
-- Why: The user documents, rules and glossary were updated with the code and are right, apart from CR-003.
-- Files or areas likely affected: CR-003's files.
+- Why: The user documents, rules and glossary were updated with the code and are right.
+- Files or areas likely affected: none open.
 
 ## Additional Material Premise Validation (When Required)
 
@@ -182,7 +183,7 @@ New or reclassified: None
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-001 |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | |
@@ -191,40 +192,14 @@ New or reclassified: None
 | 7 | `Separation Of Concerns And File Placement` | 10 | |
 | 8 | `Naming Quality And Local Readability` | 10 | |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | |
-| 10 | `Cleanup Completeness` | 9.5 | CR-003 |
-| 11 | `Tests And API/E2E Readiness` | 8 | CR-002 |
+| 10 | `Cleanup Completeness` | 10 | |
+| 11 | `Tests And API/E2E Readiness` | 10 | |
 
-Overall: 9.5. Pass bar (`9.2` in every category): not met in 1 and 11.
+Overall: 10. Categories 1, 10 and 11 were scored again after their findings were resolved in the current code; the others are carried from CRR-001. Pass bar (`9.2` in every category): met.
 
 ## Findings
 
-### CR-001 — Returning to the window empties the Applications page when nothing is installed
-
-- Severity and category: `High`, category 1. It is a visible defect on a supported path that the change introduces. Its effect is short and nothing is stored wrongly, but it meets every owner who has not installed an application yet, each time he returns.
-- Protects: UC-017, REQ-014, AC-022. Candidate C-1.
-- Problem: `onFocus` (`autobyteus-web/pages/applications/index.vue:264`) calls `readInstalled()`, which calls `fetchApplications(true)`; that sets `loading` (`autobyteus-web/stores/applicationStore.ts`, `fetchApplications`). With no installed application, `index.vue:53` shows the spinner and `index.vue:63` (`installed.length || (!loading && !error)`) removes the whole content, the Available list included, until the read ends. Before this change that happened only when the page opened or the user pressed Refresh. Probe: before focus "Available … Todo … Install"; after focus, with the read pending, only "Loading applications". The scroll position is lost, and in a browser a click into the page that also focuses the window can lose its target. The longer the node takes to answer, the longer the page is empty.
-- Required action: a focus read keeps what the page shows. Use the spinner only before the node's first read has finished (the application store already knows `hasFetched`), not for each later read. Keep the approved error behavior of DS-008. Add a component test: nothing installed, Available list shown, focus with the read pending → the list stays; the read brings an application → its card appears. Proportionate: one condition and one test.
-- Classification and owner: `Local Fix`, implementation engineer.
-
-### CR-002 — Six other packages' tests moved to Vite 8 and the Test Impact Plan does not say so
-
-- Severity and category: `Medium`, category 11 (groups the change touches that the plan left out).
-- Protects: `TESTING.md`, tests whose execution environment changed. Candidate C-2.
-- Problem: with the devkit's Vite 8 in the workspace, pnpm now resolves the Vite peer of vitest 4.1.12 to 8.4.6 instead of 7.3.7 for `autobyteus-server-ts`, `autobyteus-ts`, `autobyteus-application-backend-sdk`, `applications/brief-studio`, `applications/computer-desk` and `applications/socratic-math-teacher`. So the same implicit hoisting that 9bd1e82a4f repairs for Nuxt and Electron also changed the major version, and the transformer, of these runners. `implementation-handoff.md`, Test Impact Plan, says that only build-release and desktop-shell were affected and that no other cross-cutting rule matched.
-- What this review already settled: 3,860 tests of these six packages pass on Vite 8.4.6 (table in Review Scope). No defect was found.
-- Required action, one of:
-  - keep these runners on the Vite they had, as was done for Nuxt and Electron; or
-  - accept Vite 8 for them: say so in the Test Impact Plan, name the groups and give this review's results as their evidence. Do not rerun them. Not run on Vite 8 by this review: the other server unit folders and the integration folders that IMP-01 does not hold; judge those.
-- Proportionate: one decision and a few lines, no product code.
-- Classification and owner: `Local Fix`, implementation engineer.
-
-### CR-003 — "Starter" still names the removed starter
-
-- Severity and category: `Low`, category 10.
-- Protects: Principle 17 and the glossary entry "Application template" this ticket adds. Candidate C-3.
-- Problem: `TESTING.md:1026` and `:1031`; `autobyteus-application-backend-sdk/README.md:16`; `autobyteus-application-devkit/src/template/template-materializer.ts:23-24`; `autobyteus-application-devkit/src/config/load-application-devkit-config.ts:74`; `applications/computer-desk/README.md:33`.
-- Required action: say "application template" or "new project". Keep the "0.2.0 starter" comments (history) and the Docker starter.
-- Classification and owner: `Local Fix`, implementation engineer.
+None open. CR-001, CR-002 and CR-003 are resolved; the evidence is in [code-review-revision-record.md](code-review-revision-record.md), CRR-002.
 
 ## Follow-ups
 
@@ -232,30 +207,35 @@ Overall: 9.5. Pass bar (`9.2` in every category): not met in 1 and 11.
 
 ## Classification
 
-`Local Fix`, owned by implementation. Requirements and design stay as approved.
+N/A: the review passes.
 
 ## Recommended Recipient
 
-- `/implementation_engineer` (rule: source review identifies an implementation-owned Local Fix). The fix returns through source review, then API/E2E.
+- `/api_e2e_engineer` (rule: implementation review passes and the package is ready for executable coverage).
 
 ## Residual Risks
 
-Not tested yet, for API/E2E after a pass:
+Not tested yet, for API/E2E. Each is what a developer or owner does in normal use, without a coincidence:
 
-- Live journeys of AC-003 to AC-007, AC-009, AC-011, AC-012 and AC-016 to AC-023 in an isolated AutoByteus, including the desktop window's focus.
-- Real interactive `npm create` and `pnpm create` from the packed packages, with a throwaway `HOME`.
-- `dev:studio`: edit, break and repair against an isolated node.
-- AC-018 against a released AutoByteus that does not know the request.
-- AC-015 with the three sample applications, and the engine-config suite.
-- Web production build and Electron packaging from a frozen install with the new peer resolution.
+| What | Who does it, and why |
+| --- | --- |
+| AC-003 to AC-007, AC-009, AC-011, AC-012, AC-016 to AC-023 in an isolated AutoByteus, the desktop window's focus included | A developer creates, runs, installs and corrects his first application, and looks at it in AutoByteus |
+| Interactive `npm create` and `pnpm create` from the packed packages, throwaway `HOME` | The documented first command |
+| `dev:studio`: edit, break, repair | Daily development; a mistake in an edit is ordinary |
+| AC-018 against a released AutoByteus that does not know the request | The SDK packages are published on their own; a developer may have an older AutoByteus |
+| AC-015 with the three sample applications, and the engine-config suite | Existing projects are built with the new devkit |
+| Web production build and Electron packaging from a frozen install | Every release; the Vite peer resolution changed |
+| Server and `autobyteus-ts` tests not yet run on Vite 8 (IMP-13: 1,144 unit and 128 integration files of the server, 116 integration files of `autobyteus-ts`) | Every developer and the release run them. 3,860 tests passed without one failure, so the remaining risk is small; the API/E2E engineer decides how many to run |
+
+For delivery, not a code finding: 21 commits of this branch, which is not pushed yet, carry an author address with this computer's name. The repository is public, and the team's rule is `<role>@localhost`. Rewrite them before the first push; the commit IDs in the ticket's documents change with them. New commits set the role address for the command.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.5/10; category 1: 7 (CR-001); category 10: 9.5 (CR-003); category 11: 8 (CR-002)
+- Score: overall 10/10; no category below 10
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer`
-- Notes: The node, devkit, templates, packages and release work are sound. Three bounded corrections remain.
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: Passed without an open finding.
