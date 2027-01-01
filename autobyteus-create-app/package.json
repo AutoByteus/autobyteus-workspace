@@ -1,6 +1,6 @@
 {
   "name": "@autobyteus/create-app",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "type": "module",
   "files": [
     "dist",
