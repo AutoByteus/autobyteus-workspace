@@ -1,0 +1,63 @@
+2027-01-01. Merged state f72e9d02e3. Selected output.
+$ scripts/check_secrets.sh v1.5.24-beta.3..HEAD
+secret gate: scanning 64 commit(s) in v1.5.24-beta.3..HEAD
+secret gate: PASS (no secrets found)
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10432
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 137272
+
+Catalog and listing checks; built node, no overrides
+extensions non-empty built-in key matches; JSON and signature present
+voice-input present
+applications non-empty built-in key matches; JSON and signature present
+status: verified entries: 2
+$ python3 scripts/release_smoke.py then the separate signed-in Grok check in RELEASE.md
+Grok complete plan with reset, headroom within limit.
+running live (claude, codex, grok): tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts
+running antigravity (antigravity): tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts
+running autobyteus (autobyteus): tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts
+running grok-versions (Grok 1.x, Grok 2.x): tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts
+
+Release smoke check
+runtime     scenario                                      result  reason
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.31)  PASS
+grok        brand-new team member (2.0.31)                PASS
+grok        different same-named skill (2.0.31)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.122)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.31)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    f72e9d02e3af109c75b427d9de831b282a3407ce
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 102s, antigravity 18s, autobyteus 7s, grok-versions 422s
+result    PASS
+Grok complete plan with reset, headroom within limit.
+Grok on-demand use unchanged.
+Grok complete plan with reset, headroom within limit.
+Grok on-demand use unchanged.
+GROK_RELEASE_TURN 2.0.31 {"markerPresent":true,"textBefore":true,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"callsEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+      Tests  1 passed | 6 skipped (7)
+
+Release helper: initial stop (SSH alias); official HTTPS fetch and push on retry
+Verify the official origin fetch/push destinations. Verify official GitHub access and desktop signing configuration before retrying.
+Desktop signing code to tag: 2be8978256
+Desktop signing witness: {
+  fingerprint: 'e26a2e7404817c8277f6d64d2bd77e40852c172f576f18ebd673a4070ad9debe',
+  tag: 'v1.5.24-beta.3',
+  sha: 'f3b0b19827ab38bffdd782aa7d09892cab6ea4b4',
+  runId: 53108333996,
+  attempt: 1,
+  signingCode: '2be8978256'
+}

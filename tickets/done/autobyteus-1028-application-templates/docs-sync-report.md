@@ -21,5 +21,7 @@ docstring now says five manifests; no change to assertions. Cross-references to
 ticket commits in reports and selected evidence have been translated to the
 public role-address history. No test result or implementation was changed.
 
-Next: keep the archive, including follow-ups, with the branch and require passing
-branch checks before the target merge.
+SR-009 added the releases. The SDK version commit `aefba15a04` updated
+the README and developer guide to name SDK 0.12.0 and AutoByteus 1.5.24-beta.4,
+including the compatibility row and upgrade instructions. Both branch checks
+passed before the target merge. Release evidence is in the delivery report.

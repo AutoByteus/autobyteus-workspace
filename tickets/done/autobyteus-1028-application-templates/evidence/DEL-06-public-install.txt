@@ -1,0 +1,45 @@
+AC-026. 2027-01-01, macOS arm64, Node 22.23.1 / npm 10.9.8.
+Released AutoByteus_personal_macos-arm64-1.5.24-beta.4.zip matched latest-mac.yml SHA-512.
+codesign --verify --deep --strict passed; CFBundleShortVersionString 1.5.24-beta.4.
+Clean environment, separate throwaway homes and empty work directory. Selected output.
+$ npm create @autobyteus/app@latest harbor-notes -- --template react
+$ cd harbor-notes && npm install --no-fund --no-audit
+https://registry.npmjs.org/
+
+> npx
+> create-app harbor-notes --template react
+
+Created harbor-notes.
+Next:
+  cd harbor-notes
+  npm install
+  npm run install:app    Put it into AutoByteus
+  npm run dev:studio     AutoByteus gets every saved change
+  npm run dev            Try it in a browser window of its own
+npm notice
+npm notice New major version of npm available! 10.9.8 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+added 68 packages in 12s
+@autobyteus/application-devkit 0.12.0
+@autobyteus/application-sdk-contracts 0.12.0
+@autobyteus/application-backend-sdk 0.12.0
+@autobyteus/application-frontend-sdk 0.12.0
+@autobyteus/create-app 0.12.0
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+KeyError: 'dataRoot'
+
+$ pnpm --silent isolated-app start --app <scratch>/released/AutoByteus.app --data-root <scratch>/terminal/studio
+Harness correction before install: use the CLI's result object, not top-level fields.
+$ npm run install:app -- --autobyteus-data <scratch>/terminal/studio/server-data
+Isolated beta running; verified executable, data root and socket
+
+> @autobyteus-custom/harbor-notes@0.1.0 install:app
+> autobyteus-app install --autobyteus-data <scratch>/terminal/studio/server-data
+
+Installed "Harbor Notes" in AutoByteus. Open it on the Applications page.
+Instance stopped and removed from isolated-app list
+Stop result: {'wasRunning': True, 'forced': True, 'controlPortReleased': True, 'serverPortReleased': True}

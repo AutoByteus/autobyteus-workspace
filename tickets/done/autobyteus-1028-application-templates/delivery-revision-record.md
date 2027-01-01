@@ -2,10 +2,16 @@
 
 | Revision | Trigger | Prior | State | Records |
 |---|---|---|---|---|
-| DR-001 | CRR-003 Pass after API-REV-001 | N/A | Verified; branch gates pending | docs-sync-report.md, handoff-summary.md, release-deployment-report.md, release-notes.md |
+| DR-001 | CRR-003 Pass after API-REV-001; SR-009 added releases during the same round | N/A | Verified, merged, beta and SDK published and checked | docs-sync-report.md, handoff-summary.md, release-deployment-report.md, release-notes.md, evidence/DEL-* |
 
-## DR-001 — initial delivery
+## DR-001 — delivery baseline
 
-Large / High reviewed. Integrated 3892730627 into 92a7b14c40 and checked the
-shared boundaries (DEL-01). All 23 criteria proven; no user check. SR-009 now requires a beta followed by SDK 0.12.0. Not yet eligible for terminal return until branch
-checks, finalization, AC-024–026 and cleanup. Limits in the delivery report.
+Large / High reviewed. Integrated `3892730627` at `92a7b14c40`. DEL-01
+records the rerun plan results. The 23 product criteria are proven by the
+reviewed journeys, the three release criteria by DEL-02–06. No user check
+or accepted unverified item. Merged `f72e9d02e3`; beta `b774519e19`,
+SDK `1f657c4ee7`. Desktop runner capacity recovered with a failed-job
+rerun, no tag replacement. No open blocker; see the report for platform
+limits and forward-only recovery. Terminal reference: DR-001 Delivery
+Completed to Solution Designer after records push and cleanup, for receipt
+verification and forwarding unsent follow-ups.
