@@ -27,14 +27,15 @@ const REGULAR_FILE_MODES = new Set(['100644', '100755']);
 // Reviewed package layout. A manifest that none of these rules classifies stops the check.
 const WEB_ROOT = 'autobyteus-web';
 const PACKAGE_FOLDER_ROOTS = new Set([WEB_ROOT, 'applications/brief-studio', 'applications/socratic-math-teacher']);
-const NESTED_SRC_PACKAGES = new Set(['autobyteus-application-devkit/templates/basic', 'autobyteus-message-gateway/tools/wechaty-sidecar']);
+const isNestedSourcePackage = (dir) => dir === 'autobyteus-message-gateway/tools/wechaty-sidecar'
+  || /^autobyteus-application-devkit\/templates\/[^/]+$/.test(dir);
 const INTERNAL_MARKERS = new Set(['autobyteus-web/modules/electron']);
 const MANIFESTLESS_ROOTS = ['autobyteus-server-ts/docker/starter'];
 // The roots the pinned measurement (a8d348cd22) found. A snapshot without one of them cannot be compared.
 export const REQUIRED_ROOTS = [
   'applications/brief-studio', 'applications/computer-desk/src', 'applications/socratic-math-teacher',
   'autobyteus-agent-presentation-contracts/src', 'autobyteus-application-backend-sdk/src', 'autobyteus-application-devkit/src',
-  'autobyteus-application-devkit/templates/basic/src', 'autobyteus-application-frontend-sdk/src',
+  'autobyteus-application-frontend-sdk/src',
   'autobyteus-application-sdk-contracts/src', 'autobyteus-collaboration-stream-contracts/src', 'autobyteus-message-gateway/src',
   'autobyteus-message-gateway/tools/wechaty-sidecar/src', 'autobyteus-server-ts/docker/starter', 'autobyteus-server-ts/src',
   'autobyteus-team-stream-contracts/src', 'autobyteus-ts/src', 'autobyteus-web',
@@ -70,7 +71,7 @@ function classifyManifest(dir) {
   if (dir === '') return { kind: 'runner' };
   if (INTERNAL_MARKERS.has(dir)) return { kind: 'marker' };
   if (PACKAGE_FOLDER_ROOTS.has(dir)) return { kind: 'root', root: dir };
-  if (NESTED_SRC_PACKAGES.has(dir) || /^autobyteus-[^/]+$/.test(dir) || /^applications\/[^/]+$/.test(dir)) return { kind: 'root', root: `${dir}/src` };
+  if (isNestedSourcePackage(dir) || /^autobyteus-[^/]+$/.test(dir) || /^applications\/[^/]+$/.test(dir)) return { kind: 'root', root: `${dir}/src` };
   return null;
 }
 
@@ -106,7 +107,7 @@ export function buildInventory(entries, readTexts) {
     if (!rule) throw new Error(`${entry.path}: no reviewed rule classifies this package; a new package layout needs a reviewed update of scripts/module-cycles/source-index.mjs`);
     const manifest = readManifest(entry.path, texts.get(entry.path));
     if (rule.kind === 'root') addRoot(rule.root, dir, entry.path);
-    if (typeof manifest.name === 'string' && rule.kind === 'root') {
+    if (typeof manifest.name === 'string' && !/^__.+__$/.test(manifest.name) && rule.kind === 'root') {
       if (packages.has(manifest.name)) throw new Error(`${entry.path}: the package name ${manifest.name} is already used by ${packages.get(manifest.name)}`);
       packages.set(manifest.name, dir);
     }

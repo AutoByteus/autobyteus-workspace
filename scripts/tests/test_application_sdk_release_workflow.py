@@ -9,7 +9,7 @@ GitHub Actions cannot run here, so these tests read the workflow text and run it
 - the publish step itself, run with bash and the REAL `npm` against a stand-in registry on
   127.0.0.1: npm reads each tarball path as a file (a path with a slash and no leading `./` is a
   GitHub shorthand and npm clones it over ssh: the first real publish of 0.1.0 failed on this), the
-  four packages go in dependency order with `--access public --provenance`, the token reaches the
+  five packages go in dependency order with `--access public --provenance`, the token reaches the
   registry and is never printed, a package already on npm is skipped, and a failure stops the rest.
   The one difference from the job is `NPM_CONFIG_DRY_RUN=true`: npm then does everything but the
   final `PUT`. What only the first real publish shows (the signing of the provenance statement, the
@@ -43,8 +43,9 @@ BASES = [
     "autobyteus-application-frontend-sdk",
     "autobyteus-application-backend-sdk",
     "autobyteus-application-devkit",
+    "autobyteus-create-app",
 ]
-PUBLISH_STEP = "Publish the four packages in dependency order"
+PUBLISH_STEP = "Publish the five packages in dependency order"
 WIRING_STEP = "Test the publish step with the real npm"
 TOKEN = "test-token-never-printed"
 # npm's registry compares `repository.url` with the repository the provenance statement names (the
@@ -101,6 +102,7 @@ class ApplicationSdkWorkflowStructureTest(unittest.TestCase):
             "autobyteus-application-frontend-sdk/**",
             "autobyteus-application-backend-sdk/**",
             "autobyteus-application-devkit/**",
+            "autobyteus-create-app/**",
             "scripts/application-sdk/**",
             "scripts/tests/test_application_sdk_release_workflow.py",
             ".github/workflows/release-application-sdk.yml",
@@ -116,9 +118,9 @@ class ApplicationSdkWorkflowStructureTest(unittest.TestCase):
         self.assertEqual(text.count("secrets.NPM_TOKEN"), 1)
         self.assertIn("NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}", job_text("publish"))
         self.assertNotIn("secrets.", job_text("verify"))
-        publish_step = job_text("publish").split("- name: Publish the four packages in dependency order", 1)[1]
+        publish_step = job_text("publish").split("- name: Publish the five packages in dependency order", 1)[1]
         self.assertIn("secrets.NPM_TOKEN", publish_step)
-        before_step = job_text("publish").split("- name: Publish the four packages in dependency order", 1)[0]
+        before_step = job_text("publish").split("- name: Publish the five packages in dependency order", 1)[0]
         self.assertNotIn("NPM_TOKEN", before_step)
         self.assertNotRegex(text, r"echo[^\n]*(?:TOKEN|secrets)")
 
@@ -319,7 +321,7 @@ class StepRun:
 class ApplicationSdkPublishStepTest(unittest.TestCase):
     """The publish step, verbatim from the workflow, run with the real npm.
 
-    The tarballs have the real names and manifests of the four packages, in the folder the
+    The tarballs have the real names and manifests of the five packages, in the folder the
     `download-artifact` step names. `git` and `ssh` are recording stubs that fail: npm must never
     need them for a tarball (it does when it reads the path as a GitHub shorthand).
     """
@@ -381,7 +383,7 @@ class ApplicationSdkPublishStepTest(unittest.TestCase):
             "(./tarballs/x.tgz or an absolute path).\n" + step.output,
         )
 
-    def test_npm_reads_each_tarball_as_a_file_and_publishes_the_four_in_order(self) -> None:
+    def test_npm_reads_each_tarball_as_a_file_and_publishes_the_five_in_order(self) -> None:
         step = self.run_publish_step()
         self.assert_npm_never_needed_git(step)
         self.assertEqual(step.result.returncode, 0, step.output)
@@ -389,9 +391,9 @@ class ApplicationSdkPublishStepTest(unittest.TestCase):
         versions = [packed_manifest(base)["version"] for base in BASES]
         # npm's own report of what it published, in the order it did.
         self.assertEqual(re.findall(r"^\+ (\S+)$", step.output, re.MULTILINE), [f"{n}@{v}" for n, v in zip(names, versions)])
-        self.assertEqual(step.output.count("with tag latest and public access (dry-run)"), 4)
+        self.assertEqual(step.output.count("with tag latest and public access (dry-run)"), 5)
         publishes = [call for call in step.npm_calls if call.startswith("publish ")]
-        self.assertEqual(len(publishes), 4)
+        self.assertEqual(len(publishes), 5)
         for call in publishes:
             self.assertEqual(len(call.split()), 5, call)  # publish <tarball> --access public --provenance
             self.assertTrue(call.endswith(" --access public --provenance"), call)
@@ -409,8 +411,8 @@ class ApplicationSdkPublishStepTest(unittest.TestCase):
         step = self.run_publish_step({names[0]: version, names[1]: version})
         self.assert_npm_never_needed_git(step)
         self.assertEqual(step.result.returncode, 0, step.output)
-        self.assertEqual(re.findall(r"^\+ (\S+)$", step.output, re.MULTILINE), [f"{names[2]}@{version}", f"{names[3]}@{version}"])
-        self.assertEqual(len([call for call in step.npm_calls if call.startswith("publish ")]), 2)
+        self.assertEqual(re.findall(r"^\+ (\S+)$", step.output, re.MULTILINE), [f"{name}@{version}" for name in names[2:]])
+        self.assertEqual(len([call for call in step.npm_calls if call.startswith("publish ")]), len(names) - 2)
         for name in names[:2]:
             self.assertIn(f"{name}@{version} is already published; skipping.", step.output)
 
