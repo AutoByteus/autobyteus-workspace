@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision: `SR-001`. Requirements approved by the Solution Designer within the direction; the user is informed (`requirements-doc.md`, Document Status).
+- Current solution revision: `SR-002`; the design is unchanged from `SR-001`. Requirements approved by the Solution Designer within the direction; the user is informed (`requirements-doc.md`, Document Status).
 - User approval of the design: `Not required`. Design status: `Ready`.
 - Evidence: `investigation-notes.md`. Authorities read: `design-principles.md`, project `DESIGN.md`. No conflicts.
 
@@ -127,4 +127,4 @@ Removal plan: nothing becomes unused; `listRootAgentMemoryDirs` keeps three user
 
 - The field names and the description text are fixed. A change to them comes back to the Solution Designer.
 - Tests create their own memory. Never copy real journals or memory into tests or evidence.
-- No release in this Task.
+- Implementation makes no release. Delivery publishes one beta after the merge (REQ-006).

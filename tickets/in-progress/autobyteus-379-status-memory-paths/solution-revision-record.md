@@ -8,3 +8,11 @@
 - Approval: Solution Designer within the direction; the user is informed in the conversation with the fields and the exact tool text.
 - Classification: `task_size=Small`, `architectural_risk=Low`; direct to implementation.
 - Remaining gaps: none.
+
+## SR-002 (2027-01-01): one beta release
+
+- Trigger: the user, in the Solution Designer's conversation: "this ticket needs a new beta release".
+- Changed: requirements (Document Status, Scope Guardrail, REQ-006, AC-008, DEC-006); one guidance line in the design. Fields, tool text and design are unchanged.
+- Approval: the user's own words.
+- Impact: none on implementation or validation. Delivery publishes one beta after the merge.
+- Classification: unchanged, Small / Low.

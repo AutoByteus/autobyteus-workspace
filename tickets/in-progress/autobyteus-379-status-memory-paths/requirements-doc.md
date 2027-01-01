@@ -3,15 +3,15 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002` (adds the release; the behavior is unchanged from `SR-001`)
 - Package identifier: `autobyteus-379-status-memory-paths`
 - Request / ticket: Project Task `autobyteus-379`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
 - Requirements owner: Solution Designer
 - Date: 2027-01-01
 - Approved by and reference: Solution Designer within the direction (user informed in this conversation, 2027-01-01, with the fields and the exact tool text). The user's own decisions of 2026-12-31 are in the Task: the three places, and only `get_agent_status`.
-- Exact approved baseline: `SR-001` of this document
-- Release: not part of this Task
+- Exact approved baseline: `SR-002` of this document
+- Release: **required, one beta release** after the merge into `personal` (the user, 2027-01-01: "this ticket needs a new beta release"). No stable release.
 
 ## Problem And Desired Outcome
 
@@ -57,8 +57,8 @@ Rejected scenarios: none.
 
 ## Scope Guardrail
 
-- In scope: UC-001 to UC-004, UC-006.
-- Out of scope: `delegate_task` (the user: "let's not change"), runs on another node, `search_memory`, which files an agent may open, reading or quoting memory content, a release.
+- In scope: UC-001 to UC-004, UC-006; one beta release (REQ-006).
+- Out of scope: `delegate_task` (the user: "let's not change"), runs on another node, `search_memory`, which files an agent may open, reading or quoting memory content, a stable release.
 - Preserved: UC-005; `status`, `reason` and `waiting_for_user` as they are; that the tool starts nothing and writes nothing; `get_agent_runtime_model` and `update_agent_runtime_model`.
 - Prerequisites: none.
 - Review authority: a blocking finding cites a requirement, criterion or use case here; new behavior is a `Requirement Gap`.
@@ -72,6 +72,7 @@ Rejected scenarios: none.
 | REQ-003 | The paths are those of the run's own memory home. | UC-006 | Task; autobyteus-978 |
 | REQ-004 | The tool's description has the added text. | UC-001 to 004 | Task |
 | REQ-005 | Everything under Preserved stays. | UC-005 | Task |
+| REQ-006 | One beta release that holds this change is published from `personal`, as `RELEASE.md` describes. | UC-001 to 004, 006 | User, 2027-01-01 |
 
 ## Acceptance Criteria
 
@@ -84,6 +85,7 @@ Rejected scenarios: none.
 | AC-005 | REQ-005 | UC-005 | Each refusal | Today's words, no path | Unit (existing cases) |
 | AC-006 | REQ-004 | UC-001 | The tool as offered natively and over MCP | The description ends with the added text | Unit |
 | AC-007 | REQ-005 | UC-001 to 003 | A failed turn; an open request to the user | `reason` and `waiting_for_user` as before, beside the paths | Existing unit and built-server cases, updated |
+| AC-008 | REQ-006 | UC-001 | After the merge | The next beta is published with this change in it, and the checks `RELEASE.md` asks for have passed | Delivery: the release report |
 
 Tests use memory they create. No content of a real journal or memory goes into the ticket.
 
@@ -100,6 +102,7 @@ Tests use memory they create. No content of a real journal or memory goes into t
 | DEC-003 | Always, or only on request with a parameter? | Always. The user asked that the tool return them. It adds about 2,000 characters to a Team's answer (median of 127 recent Team runs), and a parameter would have to be known and remembered. | Solution Designer | Decided |
 | DEC-004 | Global semantic memory too? | No. It belongs to no single agent, and every agent is told its path. | Solution Designer | Decided |
 | DEC-005 | Runs on another node | Stay refused, as the Task says. Their paths would be on the other computer. | Task | Decided |
+| DEC-006 | Release | One beta. The Task had left it open. The user decided it on 2027-01-01. The version is the next unused beta number at release time. | User | Decided |
 
 ## Readiness Check
 
