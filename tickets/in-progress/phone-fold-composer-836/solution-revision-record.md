@@ -75,3 +75,19 @@
 - **Requirements:** back to Draft. `design-spec.md` and the ARCH-REV-002 pass cover the December basis and need revision after the new design.
 - **Why Product again:** the founder asked for it, and the product changed under the approved design: dictation in the phone's box (848), sending to a working agent (925), request cards (agents' questions), Agent Builder (927).
 - **Next:** Product's round on the current product, my own test of it, the founder's check, then requirements, design and implementation.
+
+### SR-008 — Product round 3 passes the Solution Designer's test (2027-01-01)
+
+- **Round:** design branch `design/phone-fold-composer-836` at 2c2714f8, on the current product.
+- **My checks, all passed** (`evidence/product-round-3-check/`):
+  - my own touch walk (Pixel 7 size), with both icons: one tap on the chat folds; a tap on the icon brings the box back with the field focused; a draft is kept; a fast double tap on the icon sends nothing; no page errors;
+  - the input form's files have no diff against the base;
+  - a rerun of Product's walk on an Android 15 emulator with the real keyboard: 29 steps, the same states as Product's run;
+  - the key screens by eye.
+- **Not rerun by me:** Product's sweep of 124 chat screens (0 failed, as Product reports).
+- **Not checked by anyone:** a real iPhone, real dictation (simulated), the Android app's WebView.
+- **Product's three additions, accepted for the experience:** staying at the latest message when the box returns; half a second without taps on the returned box; keeping chat taps from Chrome's search panel. The design still has to judge the cost of each, and keep the first on the phone's run screen only.
+- **Open, the founder:** the icon (keyboard, recommended, or pencil), and his look at it on his phone. Tailscale is off on this Mac, so there is no phone link yet.
+- **Next:** his answer, Product's final spec with one icon, then the requirements and the design.
+- **Icon (2027-01-01):** the keyboard, my choice. The founder asked which is typical and left it to my judgement: "Well, you know the best in the industry." Reason: a pencil usually means writing something new or editing (Gmail's compose button; New chat and edit file in AutoByteus). He can still change it when he tries it on his phone.
+- **No phone link (2027-01-01):** the founder: "No, you don't have to switch tail scale on. No worries." The round is approved through my own test, under his December rule (SR-002). He checks the behaviour on his phone in the built app before any release; nothing is released without his word.
