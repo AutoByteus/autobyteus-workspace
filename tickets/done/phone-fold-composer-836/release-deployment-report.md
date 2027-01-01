@@ -97,3 +97,27 @@ AC-018 proven. [v1.5.24-beta.6](https://github.com/AutoByteus/autobyteus-workspa
 
 ## Final status
 Verification, repository finalization, release, rollout and ticket cleanup completed. No blockers. Personal advanced after publication of the tag (162); records only on the newer base, no change to tagged bits or this ticket. Eligible for Delivery Completed; actual return and final record SHA are in the team message. AC-019: Solution Designer to relay version, build and trial from handoff-summary.md. Physical device check still belongs to the founder.
+
+# DR-002 — one-tap fold, 2027-01-01
+Small / Low direct, reviews not applicable. SR-013 / IR-002 / API-REV-002; see solution-handoff-2.md, appendices to docs-sync-report.md, handoff-summary.md and delivery-revision-record.md. Guide RELEASE.md at 9147b96a56 on origin/personal; no deviation or guide change. REQ-REL-002, founder: “remember we need to do a beta releas thanks”. One new qualifying beta, not another if already covered, no stable or store submission. No tag contained this change at intake.
+
+## Integration and verification
+Fetched origin/personal d8564b8bde, identical to bootstrap. No new base commits, checkpoint, merge or rerun plan needed. Already committed. Pre-publication neutral identity normalization only (map in handoff-summary.md, diff afa3bdc18a vs b1c70e4807 empty). Before delivery edits, pnpm check:module-cycles on b1c70e4807 against target origin/personal and base d8564b8bde, integrated strict, exit 0, no findings or new reciprocal pairs (load 22.55, one run). The existing checks stand, including IMP-10 typechecks at 84/711 test errors and zero production errors, guards, 18 web and 33 server tests; IMP-11 builds passed. GATE.log: catalog, licensing, hygiene and ticket cycles passed. IMP-14 scope: only the gesture, its spec and remote_access.md. No release-input, codegen or contract change.
+
+Evidence sufficient: API-REV-002 95% across seven categories after required broader paired validation. Opened the evidence below; I = evidence/implementation/one-tap, E = evidence/api-e2e/one-tap. MSP numbers refer to E/MSP-836-<n>-C.log. Real paired mobile bundle with scripted content, no inference claim. Unchanged round 1 results retained, not its superseded AC-004 rule.
+
+| AC | Cases and evidence | Judgement |
+|---|---|---|
+| 004,012 | R1, R2, OBS: I/IMP-09-gesture.log, IMP-12-steps.md, IMP-12-android.log, IMP-13-ios.log, keyboard/one and card screenshots, E/OBS.log | Proven. Old code failed three expectations, 75 tests green with fix. Gboard app and Chrome restore 312 px in one tap, 25 characters and dot intact, repeat inert, Back by itself leaves form. Card retains Library, no false dot, buttons hide for keyboard. Paired iOS Simulator shows Review, then dotted icon and no keyboard; repeated image identical. |
+| 017,015 | R2, OBS, 5 | Android latest gap 1 through both resizes, reader 229.714 unchanged, header visible. iOS reading and kept images identical. Largest clears 17.52 px; Chrome touch growth gap 0, reader 538→538. Proven. |
+| 001,002 | R1, 1, 2 | Portrait/landscape, 129 px reclaimed; controls, selection and gestures guarded. Tuesday selected, box open. Proven. |
+| 003,006,013 | R1, 3, R2 | File and text retained in same focused field after 99 ms double tap, zero sends. Dot and name tests. Proven except DEC-011 (no production phone writer for skill tags; component only). |
+| 005 | R1, 4 | Stopping… disabled, one accepted interrupt, draft kept. Proven. |
+| 009,011,014 | R1 and scope | Proven: unchanged form, desktop and iPad exclusions, dictation veto and blur (simulated phases), delivery notice and run/absent-box guards. |
+| 016 | R2, IMP-13-reading-keyboard.png and prior IMP-07 | Simulator proven. DEC-007 physical iPhone unavailable; founder tries on beta. |
+| 018,019 | Release below; handoff-summary.md | Publication and coordinator communication required again. |
+
+Not counting the scratch iOS exit 65 as a pass. Absolute accessibility coordinates shifted equally for text and icon (−62 pt, unchanged relative offset); the identical rendered pair proves position. Corrected TextView locator retest passed, answer and final images verified. No additional evidence gap. No persisted change, no migration. If necessary revert on personal and release forward with approval; never retag or downgrade desktops, Docker can pin a previous version.
+
+## Repository and release
+Archive tickets/done/phone-fold-composer-836. Integrated docs match behavior; added current release-notes.md section before archive. Finalization, release and cleanup results follow.

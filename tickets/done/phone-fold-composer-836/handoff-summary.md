@@ -24,3 +24,18 @@ All 16 unpushed commits carried the machine address. Reissued with a neutral tea
 - 4fdab77827 -> 154c5c5466
 - 27fb8d640a -> 9089b9a56f
 - 8d18ca96f8 -> 610c82e171
+
+## DR-002 — current handoff (supersedes the two-tap rule above)
+Small / Low direct, no independent reviews. SR-013, IR-002, API-REV-002 Pass 95%. Base and refreshed origin/personal d8564b8bde; integrated cycle check clean. DEC-012 and REQ-REL-002: one NEW beta after merge. The founder tried beta.6; that build does not contain this correction.
+
+On a phone paired to the updated node, open a writable run, type a draft and leave the keyboard up. Tap plain conversation text once. Both keyboard and message box should disappear, leaving a dotted keyboard button at bottom right. Tap it to resume typing. Try answering a question and tapping outside its card: the answer stays. DEC-007 physical iPhone trial belongs to the founder; DEC-011 optional skill state remains component-only. No migration or new follow-ups.
+
+Pre-push identity map (standardized the three Solution Designer commits to @localhost; same file trees throughout):
+- 801af14da3 -> 709452f2b9
+- de55aea067 -> 2d1700eac4
+- 40bb835e09 -> 17b11cd9e5
+- a898bf03f1 -> cd2d2fd9af
+- de35145f5c -> f0968cc58e
+- daacd60c3e -> d7427ea743
+- e163dc2788 -> ab93afe219
+- afa3bdc18a -> b1c70e4807
