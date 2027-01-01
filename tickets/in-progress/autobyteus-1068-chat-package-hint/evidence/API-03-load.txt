@@ -1,0 +1,6 @@
+API-03–10 | f5e9b87a3a | Darwin arm64 | 2027-01-01 | preflight uptime; sysctl -n hw.ncpu
+Node 22.23.1. TESTING.md lines 473–484: probes count as heavy. One-minute load above 20 on this host:
+07:04:01 UTC 38.67; 07:05:36 UTC 21.75; 07:05:58 UTC 27.46; 07:06:34 UTC 29.62.
+Fri Jan  1 07:06:41 UTC 2027
+ 8:06  up 6 days, 13:50, 8 users, load averages: 29.33 33.20 34.07
+cores: 10
