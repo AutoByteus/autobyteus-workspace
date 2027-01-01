@@ -1,0 +1,68 @@
+# Solution Revision Record
+
+## Revision Index
+
+| Revision ID | Phase | Trigger | Finding IDs | Prior Status | Current Status | Affected IDs | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SR-001 | Requirements | Task autobyteus-836 | N/A | N/A | Draft; Product Design Requested | UC-001…009 | Product brief sent |
+
+## Revision Entries
+
+### SR-001 — Fold the phone's message box into a bottom-right button
+
+- **Classification:** Initial Baseline.
+- **Trigger:** the founder's words, via the PM's Task.
+- **Status:** Draft. The `Product Design Requested` (New Request) brief is `product-design-request.md`.
+- **Decided:**
+  - DEC-001: the Product team goes first;
+  - DEC-002: the draft survives folding (evidence).
+- **Open:** DEC-003, the devices (Product / founder).
+- **Next:** the Product Team's approved spec with the founder's confirmation, then the requirements approved and the design.
+
+### SR-002 — Product rounds 1–2; founder's approval through the Solution Designer's validation
+
+- Round 1 (d849d1d5): the founder tried it on his phone. He found that the first tap did not fold, and the screen went blank after unfolding. He also rejected the input-form change ("you shouldn't change my agent input form because I need you like upload files context files"). UC-007 became Preserved (DEC-004, the founder's decision).
+- Round 2 (103cd6a7): the form is byte-identical to personal. Bug 2 was a false "keyboard open" after Android Back, fixed with the `visualViewport` check. Bug 3 was Android Chrome not resizing for the keyboard, fixed with `interactive-widget=resizes-content` on /mobile. The iOS keyboard opens with a synchronous focus.
+- The Solution Designer's own validation (2026-12-14): the form-file diff is empty; the emulator walk on campaign_lead passes every step; a sweep rerun on 12 run screens has 0 failures; the screens were checked by eye. Consistent.
+- Approval: the founder (2026-12-14): "Yeah you were tested by yourself until you find like no problems yeah if if you have validated by yourself then I would say it's automatic approve". The UI/UX is approved through my validation.
+- Next: Product's final spec, then requirements Approved and the design.
+- Residual: iOS not tried on a real device.
+
+### SR-003 — Requirements approved; design complete
+
+- **Requirements:** Approved, with the Product spec as the behavior-defining supplement (315a48e2).
+  - AC-001…010 added.
+  - UC-010 (passing through: setting-row users) added from design finding A-07.
+  - DEC-005 updated: the iOS Simulator plus the founder's device for AC-010.
+- **Design:** `design-spec.md`. Two second owners from the reference are removed: O-1, the stop rule, becomes `resolveRunStopAction`; O-2, input waiting, becomes `hasUnsentInput`. The keyboard detector is an instance, not module state. The viewport is static in the mobile build head.
+- **Classification:** Medium / High, because of the all-/mobile viewport blast radius across three engines and the unverified U-002. Route: architecture review.
+
+### SR-004 — ARCH-REV-001 (Fail, Design Impact) resolved
+
+- **AR-001:**
+  - The keyboard-taking phone screens are listed as UC-011…016 (passing through), each with its outcome.
+  - DEC-006: the node desktop in Control refits its picture above the keyboard, with no code change. Control never zooms (`usePictureZoom.ts:31`); the walk checks the tap point.
+  - Walk 7b covers every screen, in Chrome and the Android app; the iOS Simulator covers the run screen, New run and Control.
+  - Fallbacks F-1 (run screen only), F-2 (Android `adjustResize`) and F-3 (a local keep-in-view) are decided in the escalation.
+  - The reuse row is corrected: `MobileNodeDesktopClipboard.vue:84-95` is found, a different rule, and kept.
+- **AR-002:** `phoneRuntime` is passed in (the fold owner → `mobileRuntime` edge is forbidden); the localization, icon and vue edges are listed.
+- **AR-003:** the `controls` prop and the `region`/`field` getters are defined. The DOM coupling is recorded as a deviation (DEC-004), with its guarding one-textarea test. `useComposerTarget` is a store-reading function, not an injection.
+- **Requirements:** an evidence-only addition of passing-through use cases plus the AC-007 wording. Intended behavior is unchanged and the approval stands.
+- **FU-002** added: a dead `ToolCallRejectionModal`.
+- **Classification:** unchanged, Medium / High. Next: architecture review round 2.
+
+### SR-005 — ARCH-REV-002 Pass (informational)
+
+- Pass, 9.95/10. The reviewer confirmed DEC-006 in code (`usePictureZoom.ts:31-32`; `useVncSession.ts:65` `scaleViewport`) and sent the package to `/implementation_engineer`, naming AR-003.
+- AR-003 (Low): the stale interface row ("Composer target (injected)") is corrected editorially in `design-spec.md`. No design change.
+- Next: implementation (the reviewer's handoff).
+
+### SR-006 — Paused by the founder (2026-12-15)
+
+- The founder told the implementation engineer directly: "Stop the ticket please I am not sure I wanna continue or not with the ticket", then "Let's pause here". This followed my question whether the ticket is worth its scale, and my proposal to make the keyboard viewport setting depend on evidence.
+- **State:**
+  - branch `codex/phone-fold-composer-836` at 72f3c71bb6 (implementation commit 3fc6a459e5): the fold, the folded composer, the stop and waiting rules, the setting rows and the viewport, with tests passing;
+  - the phone sweep passed 160 screens;
+  - the Android Chrome walk is good;
+  - IMP-06 (the app keyboard check) has not run; its tooling is ready.
+- Nothing is running. The worktree is kept. Next: the founder's decision to continue (with or without the keyboard setting) or to cancel.

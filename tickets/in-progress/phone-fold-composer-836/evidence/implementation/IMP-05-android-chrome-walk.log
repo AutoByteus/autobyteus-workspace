@@ -1,0 +1,35 @@
+# IMP-05 Android emulator walk in Chrome with Gboard (design step 7b; AC-002, AC-003, AC-004, AC-007; UC-002, 011, 012, 014, 015, 016)
+# command: SERIAL=emulator-5584 PW_FROM=node_modules/.pnpm/playwright-core@1.58.2/node_modules node proof/device-walk-836.mjs 9336 http://localhost:8836/ http://localhost:8837/mobile/ <out>
+# build: the demo build (production phone code with its sample world) and the node's /mobile build, both from 3fc6a459e5 (runtime code unchanged since), served by proof/stand-in-node.mjs through adb reverse
+# commit: 72f3c71bb6
+# env: my own AVD autobyteus836_api35 (Android 15, Google Play image, 1080x2400 at 420 dpi = 411x914 CSS px, on-screen keyboard), Chrome 124.0.6367.219, Gboard; headless emulator on port 5584
+# date: 2026-12-14T13:21:34Z
+
+page starts at screen px 275 | full visible height 786.2857055664062
+pass  run: opened, box open                        {"folded":true} {"innerHeight":786,"visible":786,"scrollY":0,"focus":"body","header":true,"headerTop":0,"field":null,"fieldBottom":null,"folded":false,"dot":false,"stop":"none"}
+pass  run: plain tap folds                         {"folded":true} {"innerHeight":786,"visible":786,"scrollY":0,"focus":"body","header":true,"headerTop":0,"field":null,"fieldBottom":null,"folded":true,"dot":false,"stop":"none"}
+pass  run: keyboard button: box, cursor, keyboard  {"keyboard":true,"resized":true,"header":true,"field":true,"folded":true} {"innerHeight":474,"visible":474,"scrollY":0,"focus":"textarea","header":true,"headerTop":0,"field":true,"fieldBottom":459,"folded":false,"dot":false,"stop":"none"}
+pass  run: after Back, first tap folds             {"folded":true} {"innerHeight":786,"visible":786,"scrollY":0,"focus":"body","header":true,"headerTop":0,"field":null,"fieldBottom":null,"folded":true,"dot":false,"stop":"none"}
+pass  run: typed, keyboard up                      {"keyboard":true,"resized":true,"header":true,"field":true} {"innerHeight":474,"visible":474,"scrollY":0,"focus":"textarea","header":true,"headerTop":0,"field":true,"fieldBottom":459,"folded":false,"dot":false,"stop":"none"}
+pass  run: first tap with keyboard closes it only  {"folded":true} {"innerHeight":786,"visible":786,"scrollY":0,"focus":"body","header":true,"headerTop":0,"field":null,"fieldBottom":null,"folded":false,"dot":false,"stop":"none"}
+pass  run: second tap folds, dot shows             {"folded":true,"dot":true} {"innerHeight":786,"visible":786,"scrollY":0,"focus":"body","header":true,"headerTop":0,"field":null,"fieldBottom":null,"folded":true,"dot":true,"stop":"none"}
+pass  run: draft kept after fold and unfold        {"draft":"Draft from the emulator"}
+FAIL  run: folded while working, Stop shown        {"folded":true,"stop":false} {"innerHeight":786,"visible":786,"scrollY":0,"focus":"body","header":true,"headerTop":0,"field":null,"fieldBottom":null,"folded":true,"dot":false,"stop":"none"}
+pass  new run: choice sheet search, keyboard up    {"keyboard":true,"resized":true,"header":true,"field":true} {"innerHeight":474,"visible":474,"scrollY":0,"focus":"input#mobile-run-target-select-search","header":true,"headerTop":83,"field":true,"fieldBottom":187,"folded":false,"dot":false,"stop":"none"}
+pass  new run: workspace path, keyboard up         {"keyboard":true,"resized":true,"header":true,"field":true} {"innerHeight":426,"visible":426,"scrollY":0,"focus":"input#mobile-run-workspace-path-input","header":true,"headerTop":230,"field":true,"fieldBottom":414,"folded":false,"dot":false,"stop":"none"}
+note  new run: no model setting with a text sheet on the chosen model
+pass  run settings: opened                         {} {"innerHeight":786,"visible":786,"scrollY":0,"focus":"body","header":false,"headerTop":0,"field":null,"fieldBottom":null,"folded":false,"dot":false,"stop":"none"}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.goto: Target page, context or browser has been closed
+Call log:
+  - navigating to "http://localhost:8836/", waiting until "load"
+
+    at toDemo (/Users/normy/autobyteus_org/autobyteus-worktrees/phone-fold-composer-836/tickets/in-progress/phone-fold-composer-836/evidence/implementation/proof/device-walk-836.mjs:130:14)
+    at openRun (/Users/normy/autobyteus_org/autobyteus-worktrees/phone-fold-composer-836/tickets/in-progress/phone-fold-composer-836/evidence/implementation/proof/device-walk-836.mjs:135:9)
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/phone-fold-composer-836/tickets/in-progress/phone-fold-composer-836/evidence/implementation/proof/device-walk-836.mjs:210:7
+
+Node.js v22.23.1
+exit=1
