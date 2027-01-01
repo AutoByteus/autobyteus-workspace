@@ -38,17 +38,7 @@
           :mention-source="mentionSource"
           @layout="membersLayout = $event"
         />
-        <!-- Below the composer's members and starting lines, outside the centred flow so the field never jumps. -->
-        <AutobyteusPackageLine
-          v-if="packages.autobyteusPackageMissing"
-          class="absolute inset-x-0 top-full px-4 pb-4 pt-6 text-center text-sm leading-6 text-gray-500"
-          :before="$t('chat.new.package.before')"
-          :link="$t('chat.new.package.link')"
-          :after="$t('chat.new.package.after')"
-          :action="$t('chat.new.package.action')"
-          :end="$t('chat.new.package.end')"
-          data-test="chat-new-package"
-        />
+        <ChatPackageHint v-if="draft && !draft.starting && packages.autobyteusPackageMissing" />
       </div>
     </div>
   </div>
@@ -57,7 +47,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import AutobyteusPackageLine from '~/components/agentPackages/AutobyteusPackageLine.vue'
+import ChatPackageHint from '~/components/chat/ChatPackageHint.vue'
 import RunDraftComposer from '~/components/chat/RunDraftComposer.vue'
 import RunTargetSwitcher, { type RunTargetChoice } from '~/components/run-settings/RunTargetSwitcher.vue'
 import { createChatDraftComposerTarget } from '~/composables/chat/chatDraftComposerTarget'

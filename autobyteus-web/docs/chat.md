@@ -299,14 +299,18 @@ its menus.
 ### Ready-made agents and agent teams
 
 When the node lacks the [AutoByteus agent package](https://github.com/AutoByteus/autobyteus-agents),
-New chat shows a line below the field, after any members or starting line. It
-doesn't move the heading or field. The first link opens the repository;
-**Import them in Settings** opens **Settings → Agent Packages** with its address
-filled in. Only pressing **Import Package** there starts the import.
+New chat shows `ChatPackageHint.vue` below the field (below the members line
+for a team). **Import in Settings** opens **Settings → Agent Packages** with
+the address filled in and leaves any draft intact. **View on GitHub** opens the
+repository. Only pressing **Import Package** in Settings starts the import.
+
+Both actions wrap together below the sentence on narrow pages. The hint never
+moves the heading or field. It disappears while the first message is starting
+and returns if the start fails and the draft stays open.
 
 `ChatNewSurface.vue` asks `agentPackagesStore.readOnce()` for the node's list
 without delaying the draft. Until the list is known, including after a failed
-first read, there is no line. An import or removal updates the line without
+first read, there is no hint. An import or removal updates the hint without
 a reload, including changes from another window via the package change feed.
 A GitHub repository (including a fork) or local folder named `autobyteus-agents`
 counts regardless of version. This is different from asking whether the node

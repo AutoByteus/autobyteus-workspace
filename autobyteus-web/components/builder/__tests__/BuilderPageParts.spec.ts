@@ -135,7 +135,8 @@ describe('the field of the Agent Builder page (autobyteus-927)', () => {
 
     expect(wrapper.find('[data-test="composer"]').exists()).toBe(false)
     expect(wrapper.get('[data-test="builder-package"]').text()).toBe('Agent Builder needs the AutoByteus agent package. Add it in Settings.')
-    expect(wrapper.get('[data-test="autobyteus-package-github"]').attributes('href')).toBe('https://github.com/AutoByteus/autobyteus-agents')
+    expect(wrapper.get('[data-test="builder-package-github"]').attributes('href')).toBe('https://github.com/AutoByteus/autobyteus-agents')
+    expect(wrapper.getComponent(RouterLink).attributes('data-test')).toBe('builder-package-settings')
     expect(wrapper.getComponent(RouterLink).props('to')).toEqual({
       path: '/settings', query: { section: 'agent-packages', source: 'https://github.com/AutoByteus/autobyteus-agents' },
     })

@@ -20,10 +20,9 @@ page is the only writer of `agentBuilderPageStore` (`closed`, `missing`, `ready`
 - **No builder.** In the field's place: "Agent Builder needs the AutoByteus agent package." with a link to the package
   and **Add it in Settings**, which opens Settings → Agent Packages with the address filled in
   (`?section=agent-packages&source=`). The page installs nothing. The tools beside it are then New chat's.
-  `BuilderPackage.vue` shares the two links (`AutobyteusPackageLine.vue`) with
-  [New chat](./chat.md#ready-made-agents-and-agent-teams). The page still checks
-  `agentBuilderStore.presence` for a builder, not a package: an older import
-  can lack a builder, and another package can provide one.
+  `BuilderPackage.vue` and [New chat](./chat.md#ready-made-agents-and-agent-teams) share the repository address
+  and Settings route from `utils/agentPackages/autobyteusAgentPackage.ts`, but not the visibility rule.
+  Agent Builder checks for a builder, not a package: an older import can lack a builder, and another package can provide one.
 
 ## The field
 
