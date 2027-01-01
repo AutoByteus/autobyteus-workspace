@@ -2,19 +2,19 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-007; the user approved SR-005 on 2027-01-01, the Solution Designer added UC-018, AC-023 and DEC-013 within that direction, the user informed)
+- Upstream Requirements Doc: `requirements-doc.md` (requirements of SR-007, unchanged in SR-008; the user approved SR-005 on 2027-01-01, the Solution Designer added UC-018, AC-023 and DEC-013 within that direction, the user informed)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` at SR-007, commit `4f3cc8815a`
+- Reviewed Design Spec: `design-spec.md` at SR-008, commit `211ef65204`
 - Supplemental Task Artifacts Reviewed: `evidence/design-prototype/` (structure only), `follow-ups.md`, `handoff.md`
-- Relevant Solution Revision IDs: SR-007
+- Relevant Solution Revision IDs: SR-008
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: SR-007, which answers AR-001 to AR-008
-- Prior Review Round Reviewed: 1 (`ARCH-REV-001`, Fail)
-- Latest Authoritative Round: 2
-- Current-State Evidence Basis: base `e2b11d6e4c`; the commits `origin/personal` has gained since touch none of this design's files. Round 1's evidence stays valid for the unchanged parts. New in this round: the design's server part (the reload's recovery and `packageProblem` as described) built in a scratch clone outside the repository and run against a real in-process node through each row of the answer table. Nothing in the worktree was changed except this report and its record; the user's own AutoByteus was not touched.
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3
+- Trigger: SR-008, which answers AR-001 and AR-006 of round 2
+- Prior Review Round Reviewed: 2 (`ARCH-REV-002`, Fail)
+- Latest Authoritative Round: 3
+- Current-State Evidence Basis: base `e2b11d6e4c`; the commits `origin/personal` has gained since (to `c73c82f468`) touch none of this design's files. The evidence of rounds 1 and 2 stays valid for the unchanged parts. In this round the SR-008 changes were read against the code. Nothing new was run: round 2's run with a real node had already recorded both values the corrected rule reads, in every sequence.
 
 ## Routing Classification Review
 
@@ -28,13 +28,13 @@
 
 - Overall Basis Status: `Confirmed`
 - Approved requirements / intended behavior understood: yes
-- Relevant existing behavior and evidence confirmed: yes, apart from the statement in AR-001
+- Relevant existing behavior and evidence confirmed: yes
 - Scope guardrail confirmed: yes
 - Approved change, preserved behavior, and outside scope understood: yes. UC-009 (except **Reload**, DEC-013), UC-011 and UC-016 are preserved.
 - Every prospective blocking `Design Impact` finding is traceable: `Yes`
 - Remaining material ambiguity: none that needs the user
 - Use cases missing from the design: none
-- Statements about existing code, opened at their lines: one is false. After a reload, the availability record does not hold the reason for an application that has just become invalid (AR-001). The others hold.
+- Statements about existing code, opened at their lines: they hold. The one corrected in SR-008 (where the reason of an invalid application is) matches `application-reentry-service.ts:101-114` and round 2's run.
 
 | UC ID | UC Status | Design Alignment | Trigger And Current-State Evidence | Target Path / Spine Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -44,10 +44,10 @@
 | UC-006 | Changed | Pass | Pass | Pass | Confirmed | None |
 | UC-007 | Changed | Pass | Pass | Pass | Confirmed | None |
 | UC-008 | New | Pass | Pass | Pass | Confirmed | None |
-| UC-014 | New | Pass | Pass | Fail | Needs Correction | AR-001 |
-| UC-015 | Changed | Pass | Pass | Fail | Needs Correction | AR-001 |
+| UC-014 | New | Pass | Pass | Pass | Confirmed | None |
+| UC-015 | Changed | Pass | Pass | Pass | Confirmed | None |
 | UC-017 | Changed | Pass | Pass | Pass | Confirmed | None |
-| UC-018 | Changed | Pass | Pass | Fail | Needs Correction | AR-001 |
+| UC-018 | Changed | Pass | Pass | Pass | Confirmed | None |
 | UC-009 | Passing through | Pass | Pass | Pass | Confirmed | None |
 | UC-010 | New | Pass | Pass | Pass | Confirmed | None |
 | UC-011 | Passing through | Pass | Pass | Pass | Confirmed | None |
@@ -77,7 +77,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | Config field `frontend` | Pass | Pass | Pass | Pass (P-1 to P-6) | Pass | Pass |
 | `create`, `install`, `dev` options; `npm_config_user_agent` | Pass | Pass | Pass | Pass (P-13) | Pass | Pass |
-| Local install request and answer | Pass | Pass | Pass: a table of every result | The shape serves every result; where one value is read is AR-001 | Pass | Pass |
+| Local install request and answer | Pass | Pass | Pass: a table of every result | Pass (round 2's run) | Pass | Pass |
 | `package.json` naming `vue-tsc` | Pass | Pass | Pass | Pass (P-4) | Pass | Pass |
 
 The contract's place in `application-sdk-contracts` is right: it is what two separately released programs share, and a change there raises the devkit's minimum AutoByteus version by itself. Its rights are right too: the account that can open the socket can already get an access code with every right (NA-5).
@@ -131,10 +131,10 @@ The contract's place in `application-sdk-contracts` is right: it is what two sep
 | Template list | `application-templates.ts`, scripts, module-cycles | Separate owners | Pass | — |
 | Sample application's files | Two templates | Separate copies by decision | Pass — deviation recorded, reason holds | `design-spec.md`, Deliberate deviations; a byte comparison stops drift |
 | First install into AutoByteus | `create`, `install` | One owner | Pass | — |
-| The socket's path | Contract constant; `local-control-socket.ts:50`; `computers/computer-pairing.ts:11` | One owner | Pass | One copy that stays is not named (AR-006, `Low`) |
+| The socket's path | Contract constant; `local-control-socket.ts:50`; `computers/computer-pairing.ts:11` | One owner | Pass | The four copies that stay are named; a search found no other outside the server's own tests |
 | May this folder take a new project | `template-materializer.ts:53`; planned `commands/create.ts` | One owner | Pass | — |
 | Is the application side ready | Lifecycle; startup gate; the request | One owner | Pass | — |
-| Can the package's application be used | Availability record; the catalog's diagnostics | One owner, the availability record | Fail | The record holds another reason for an invalid application: counted once, in AR-001 |
+| Can the package's application be used | Invalid: the catalog's diagnostic; blocked: the availability record; read for a package by `ApplicationCatalogTransitionService.packageProblem` | One owner per fact | Pass | The transition service holds both services already (`application-catalog-transition-service.ts:45-58`) |
 
 ## Dependency Graph Verdict
 
@@ -235,17 +235,17 @@ Each domain word keeps one meaning: `Pass`.
 
 ## Design Walk Verdict
 
-`Fail`, for one walk: UC-018 (and UC-014, UC-015 through it), a second install of a package AutoByteus finds invalid, ends with a wrong reason (AR-001).
+`Pass`.
 
-The answer table, run with the design's server part in a scratch clone:
+The answer table. Both values each answer rests on were recorded in round 2 with a real node; the answer follows from the corrected rule (diagnostic first, then the listed application's record):
 
-| Sequence (one application) | Answer as designed | Right? |
+| Sequence (one application) | Answer as designed in SR-008 | Right? |
 | --- | --- | --- |
 | First install, good | `installed`, no problem | Yes |
 | First install, trailing comma in `agent-config.json` | `REFUSED`, "Invalid JSON in application-owned agent config …", nothing installed | Yes |
 | First install, tool name that does not exist | `installed`, "Application setup is required: … tool 'read_breif' is not registered" | Yes |
-| Good, then a trailing comma | `reloaded`, problem "Application is no longer present in the current catalog." | **No** |
-| Blocked by a tool name, then a trailing comma | `reloaded`, problem "… tool 'read_brif' is not registered" (the earlier mistake, already gone) | **No** |
+| Good, then a trailing comma | `reloaded`, problem "Invalid JSON in application-owned agent config …" | Yes |
+| Blocked by a tool name, then a trailing comma | `reloaded`, problem "Invalid JSON …", not the earlier tool name | Yes |
 | Trailing comma, installed once more unchanged | `reloaded`, "Invalid JSON …" | Yes |
 | Wrong tool name, then another wrong one | `reloaded`, the new name | Yes |
 | Each mistake, then corrected | `reloaded`, no problem, application usable | Yes |
@@ -263,9 +263,9 @@ All other walks reach their outcome: the start (`STARTING`), a failed read on fo
 - Support evidence: these are edits of `src/agents/brief-writer/agent.md`, `agent-config.json` and the tools. The devkit copies `agents/` and never reads it (`application-root-validator.ts`); AutoByteus parses it (`file-application-bundle-provider.ts`, `validateApplicationOwnedRecord`).
 - Forward path: edit → `npm run install:app` → type check, pack and validation pass → request → `installOrReloadFolder` → reload.
 - Who does the whole sequence, and why: the developer the README addresses, with one slip (a trailing comma, a misspelled tool name), who then corrects it and installs again because he sees it does not work. No coincidence needed.
-- Lifecycle preconditions and consequence: the folder is installed already. Measured below (AR-001, AR-002).
+- Lifecycle preconditions and consequence: the folder is installed already. Measured in rounds 1 and 2.
 - Reachability: `Reachable`
-- Review consequence: AR-001 (AR-002 is resolved)
+- Review consequence: it supports the recovery and `packageProblem`; no open finding rests on it
 
 ### MP-002 — An install request arrives before the application side has started
 
@@ -277,36 +277,11 @@ None.
 
 ## Review Decision
 
-`Fail`
+`Pass`
 
 ## Findings
 
-Both findings: type `Design Impact`; scope status `Within Approved Scope`; the required update changes no approved behavior (`No`); recommended recipient `/solution_designer`. AR-002 to AR-005, AR-007 and AR-008 are resolved; see the revision record.
-
-### AR-001 — A second install of an invalid build gives the wrong reason
-
-Open since round 1, narrowed. The false success is resolved: the command now says that AutoByteus cannot use the build, and exits 1.
-
-- Severity and category: `High`; 11 Design Walk
-- Protects: AC-018 ("one plain message with the reason", for "an `agent-config.json` with a trailing comma" at a later install), AC-023 ("still wrong: the new reason"), REQ-011, UC-018
-- Problem: `packageProblem` reads the reason from the application's availability record, "invalid ones included". For an application that has just become invalid, that record does not hold the reason. The developer with a trailing comma reads: `AutoByteus has the new build of "My App" but cannot use it: Application is no longer present in the current catalog.` If the application was blocked before, he reads the earlier mistake, which he has already corrected.
-- Evidence:
-  - `application-reentry-service.ts:101-114`: a participant that is not in the new catalog is quarantined with its earlier reason, or with "Application is no longer present in the current catalog." This runs after the reconciliation, which had written the right message (`application-availability-service.ts:73-80`), and replaces it.
-  - The run above. In each of these cases the catalog's own diagnostic for the application held the right text: "Invalid JSON in application-owned agent config '…/agent-config.json': Expected double-quoted property name in JSON at position 160 (line 8 column 1)".
-  - The statement "the application's availability record then holds state and reason" (`investigation-notes.md`, Source Log; `design-spec.md`, Data Contract Validation and overlap check) is therefore true for a blocked application and false for one that has just become invalid.
-- Premise: MP-001
-- Required update: decide where the reason of an invalid application comes from, and correct the three statements. Either `packageProblem` takes it from the catalog's diagnostic of this package and uses the availability record only for applications the catalog lists, or the recovery stops replacing the diagnostic's message. The first touches only the new method; the second also changes what other readers of the record see. Add the two sequences marked "No" to the tests with a real node.
-- Proportionate because: the transition service already holds the catalog service; it is one more read in the new method.
-
-### AR-006 — One copy of the socket path that stays is not named
-
-Resolved except for this line.
-
-- Severity and category: `Low`; 5 Ownership Overlap And Reuse
-- Protects: UC-016
-- Problem: the design lists the copies that stay because they cannot import the constant, and leaves one out. Someone who changes the path by that list would miss the Windows launcher.
-- Evidence: `scripts/public/docker/autobyteus-docker.d/powershell/Commands.ps1:111`, and its test `scripts/tests/windows/docker.ps1:110`.
-- Required update: add both to the list.
+None. AR-001 to AR-008 are resolved; see the revision record.
 
 ## Review Scorecard
 
@@ -316,37 +291,39 @@ Resolved except for this line.
 | 2 | Data Contract And Persisted Data | 10 | |
 | 3 | Data-Flow Spines | 10 | |
 | 4 | Boundary Encapsulation | 10 | |
-| 5 | Ownership Overlap And Reuse | 9.5 | AR-006 (`Low`) |
+| 5 | Ownership Overlap And Reuse | 10 | |
 | 6 | Dependency Graph | 10 | |
 | 7 | Interface Boundaries | 10 | |
 | 8 | Shared Structures | 10 | |
 | 9 | Owner-To-File Mapping | 10 | |
 | 10 | Removal And Legacy | 10 | |
-| 11 | Design Walk | 7 | AR-001 (`High`) |
+| 11 | Design Walk | 10 | |
 
-Categories 3, 4, 8, 9 and 10: carried from `ARCH-REV-001`, with the changed rows checked again.
+Categories 1 to 4, 6, 8, 9 and 10: carried from `ARCH-REV-002`; SR-008 changes nothing they rest on.
 
-- Pass bar: `9.5` in every applicable category. Not met in 11.
-- Overall: `9.7/10` (average, for the summary only)
+- Pass bar: `9.5` in every applicable category. Met in all.
+- Overall: `10/10` (average, for the summary only)
 
 ## Classification
 
-`Design Impact`. No finding needs a new decision from the user.
+N/A (`Pass`)
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`; `/solution_designer` is informed
 
 ## Residual Risks
 
 - R-1 stays: the request end to end and the small Brief Studio have not run together. AC-003 to AC-005, AC-017, AC-021 and AC-023 run them.
 - The package install on Windows is covered by a test of the chosen command only, not by a run on Windows.
 - Suggestion, not a finding: the real-node test of AC-023 should go through the application's data as well, as the criterion says; the run here looked at state and reason only.
-- Open with the user and not reviewed: the terminal inside AutoByteus on Windows.
+- The corrected `packageProblem` itself has not been run; the two real-node tests the design names cover it.
+- For implementation: `ApplicationPackageCommandService` receives the transition as a `Pick` of `runPackageTransition` only, so that type needs `packageProblem` too. The edge exists already.
+- Windows is a follow-up by the user's decision (FU-004, DEC-012).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (`Design Impact`)
+- Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall `9.7/10`; 5 Ownership Overlap `9.5` (AR-006, `Low`); 11 Design Walk `7` (AR-001)
-- Notes: six of the eight findings are resolved, AR-006 is down to one `Low`, and the recovery of a corrected application was confirmed by a run. What is left is one read: the reason of an application that has just become invalid.
+- Score: overall `10/10`; no category below `10`
+- Notes: no open finding. The score says that no design problem is known, not that the whole works: R-1 is open until the real runs of the acceptance criteria.
