@@ -103,3 +103,35 @@ Independently listed whole groups with pnpm -s test-catalog:files phone composer
 |user-files|39|Still one feature. Opening run links in the monitor exercises file ownership and preview like the other viewers.|
 |web-shell|64|Still one feature. Adaptive layout, shared controls and locale/display policies support the same application frame. Drawer state isolation is specific to its layout host.|
 |orgs|50|Still one feature. Org member rejection belongs with Org routing, store and history rather than shared Send policy.|
+
+## API-REV-002 • Independent Group Pick (SR-013, before IR-002 records)
+
+From the approved UC-017 correction (DEC-012), design change section, TESTING and TEST-CATALOG: phone (type 3: replaces first-tap-dismisses-only rule in the phone owner and its tests), composer (active field, draft and dictation), conversation-view (gesture handling and two resizes), user-action-requests (focused card), android-app and ios-app (each host must exercise real software keyboard), others (always). No changes intended to runs, viewer, files, shell viewport, desktop or transport. Earlier pick applies to the original round only.
+
+### Union, scope and reach
+SR-013, IR-002, prior API-REV-001, DR-001 (beta.6 delivered, no open failure). Small / Low direct. Read the second handoff, revised TR-004 (52b6eadf), IR-002, previous Cases and progress. DEC-012 supersedes *only* the old UC-017 interaction. In the phone monitor, after path/selection/time guards, the tap blurs a field, including a card, then folds in the same click except during dictation or if already folded. Watcher still hides buttons for folded card input; two size changes reach the unchanged feed. Critical risk: bad corner or displaced content (design return). No change to native code, API, model, stores, stop command, viewport policy, run lifetime, migration, or other platform.
+
+Listed with pnpm -s test-catalog:files phone composer conversation-view user-action-requests android-app ios-app others. Shared picks phone 117 and others 59. Additional callers/boundaries in independent pick (not separate edited features in IR): composer 36, conversation-view 56, user-action-requests 13, android-app 36, ios-app 37. Retain all: exercise field, feed, request and app at their intersection in the phone cases and paired previews. Standalone composer, transport, native onboarding and media suites do not call the changed gesture. No missing affected group or wholesale suite trigger.
+
+- Compared earlier validation to d8564b8bde (new personal baseline, not a local merge). DR-001 integrated round 1. Intervening app installation/catalog, generated application operations and version bump do not change these assertions; source readers and both type gates rechecked on new base. No manual resolutions or incoming fold tests. d8564b8bde..daacd60c3e outside tickets: only usePhoneComposerFold.ts, its spec and remote_access.md. 40bb835e09..HEAD ticket-only. No build input, generated or contract change in this round.
+- Searched tests, mobile case modules and native suites for removed flags, tap wording, TR-004 and owner. Needs Update → updated in IR-002: composables/mobile/__tests__/usePhoneComposerFold.spec.ts, old first-tap-only-dismiss and early-blur assertions replaced by blur + fold, repeat, already-folded, dictation. Still Valid: Back, 80px, gestures, AgentEventMonitor.phoneFold, PhoneFoldedComposer, useKeyboardHeight, AgentConversationFeed, all five mobile-composer-fold-cases and other earlier selections. No residual obsolete assertion. Durable regression added by IR-002 catches old behavior. Use Temporary Executable Probe Only for real keyboard evidence (IMP-12/13): headless viewport changes cannot prove OS dismissal. No duplicate test or production edit planned.
+
+### Planned cases, API-REV-002
+|ID|UC/AC|Reality check|Kind and boundary|Action / rationale|
+|---|---|---|---|---|
+|R1|001–006,009,011–014,017 AC|No user sequence|Reused, components|IMP-09 red/green + original R1 unchanged isolation, viewer and desktop results; no reuse of old tap expectations|
+|OTH|others|No user sequence|Reused, source readers|IMP-10 includes affected architecture and web files. Retain prior OTH and IR-001 server/script results for unaffected tools, core, video fixture, input/order harnesses and integration; none drives phone gestures|
+|BUILD|all|No user sequence|Reused, production|IMP-11 build:mobile-web and owned server JS for this worktree|
+|GATE|all|No user sequence|Reused + Existing Test|IMP-10, IMP-14; unchanged GATE ID uniqueness. Run pnpm check:module-cycles --ticket on clean evidence commit, diff hygiene and postcommit secret scan|
+|R2|004/012/016/017 AC|No user sequence|Reused, paired devices|IMP-12 app and Chrome, IMP-13 iPhone Simulator. Reconcile two scratch failures with corrected locator, keyboard facts, rendered pairs. No device restart|
+|OBS|004/012/017 AC|No user sequence|Temporary measurement|Independently verify Android JSON events and iOS paired attachments, compare rendered anchor and back states, not absolute AX origin|
+|MSP-836-1|001/002/003 AC|Passed|Existing Test, paired production|Touch reply, rotate, select, swipe and guard controls|
+|MSP-836-2|002 AC|UC-003, as written|Existing Test, paired production|Choice redraw path still skips tap handler|
+|MSP-836-3|003/006/013 AC|Passed|Existing Test, paired production|File, focus and two taps; no send|
+|MSP-836-4|005 AC|UC-004, as written|Existing Test, paired production|Stop with draft and pending ACK|
+|MSP-836-5|015/017 AC|Passed|Existing Test, paired production|Largest and retained place|
+
+Reality Checks 1/3/5 above stand unchanged (same journeys, zero coincidences); 4 still uses HOLD_TURN plus 800 ms return delay for a normal slow stop, not delayed user input. Rerun 1–5 because all drive the edited feed handler, including guards. Use TESTING.md mobile-shell --cases with fresh output under clean env (private HOME, PATH, TMPDIR, pnpm cache; no user node or provider), one Chrome probe. Physical iPhone DEC-007 and production skill DEC-011 unchanged; release AC-018/019 after pass and merge.
+
+### Group Evaluation, API-REV-002
+Re-listed all phone files after execution. 66 Nuxt + 46 phone modules + 5 probes = 117. Still one feature: navigation, session, keyboard and screen-level interactions for the phone shell. The amended gesture spec is phone-specific (short side, keyboard and tap path); its monitor integration and mobile-shell cases share that boundary. The five paired cases drove the same owner across layouts, attachment, card and interrupt interactions. Agree with IR-002; no move/split, new group or catalog edit. No other group has changed tests in this round.

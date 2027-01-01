@@ -1,0 +1,37 @@
+OBS 2027-01-01 macOS arm64 daacd60c3e Python 3.9.6 python3 verify.py tickets/in-progress/phone-fold-composer-836/evidence/implementation/one-tap (read only; script below)
+PASS app feed/gap/clear [(337, 1, 22), (466, 1, 30), (778, 1, 30)] reader 229.7142791748047 229.7142791748047 back/repeat/draft/card OK
+PASS chrome feed/gap/clear [(281, 1, 22), (410, 1, 30), (722, 1, 30)] reader 229.7142791748047 229.7142791748047 back/repeat/draft/card OK
+PASS iOS one repeat 333299 9c654311b8f805a5f7b506db4b45ab8609dec91e21311aa61828e01d3110ee05
+PASS iOS reading kept 369606 12487a091e397f8f50ea6e8eec36a5a6dd0d88aa726cf8794a8e70af30a7d2ef
+PASS iOS card-one card-back 148028 4b3624928d4e3ee212381c3ac526b67de42c92f64e6cf66010226afca89ca17c
+AX reader shift -62 button shift -62 relative change 0
+import json,sys,pathlib,hashlib
+base=pathlib.Path(sys.argv[1])
+for k in ('app','chrome'):
+    main,card=({}, {})
+    for l in (base/'IMP-12-android.log').read_text().split('=== '+k+'-main')[1].split('PASS '+k+' card')[0].splitlines():
+        if l.startswith('=== '+k+'-card'): mainpart=False
+        if l.startswith('keyboard '): mainpart=True
+        if not (l.startswith('resize ') or ' {' in l):continue
+        name,body=l.split(' ',1)
+        if name=='open':continue
+        target=main if mainpart else card
+        if name=='resize':target.setdefault(name,[]).append(json.loads(body))
+        else:target[name]=json.loads(body)
+    a,b=main['keyboard'],main['one']
+    assert a['box'] and a['focus']=='TEXTAREA' and not b['box'] and b['focus']=='BODY'
+    assert b==main['repeat']==main['after-back'] and b['dot'] and b['button']==44 and b['h']-a['h']==312
+    assert a==main['reopened'] and main['back']['box'] and main['back']['h']==b['h']
+    assert abs(b['right']-12)<1 and abs(b['bottom']-16)<1 and b['clearance']>=8
+    assert all(v['chars']==25 and 0<v['header']<10 for n,v in main.items() if n!='resize')
+    assert all(abs(r['gap'])<=2 and r['clear']>8 for r in main['resize'][0])
+    assert main['reading']['top']==main['kept']['top'] and len({r['top'] for r in main['resize'][-1]})==1
+    assert card['card-input']['box'] and not card['card-one']['box'] and card['card-one']==card['card-back']
+    assert card['card-one']['button']==44 and not card['card-one']['dot'] and card['card-again']['button']==0
+    assert all(card['card-'+n]['answer']==7 for n in ('input','one','again','back'))
+    print('PASS',k,'feed/gap/clear',[(r['height'],r['gap'],r['clear']) for r in main['resize'][0]],'reader',main['reading']['top'],main['kept']['top'],'back/repeat/draft/card OK')
+for a,b in [('one','repeat'),('reading','kept'),('card-one','card-back')]:
+    x,y=[(base/('IMP-13-'+n+'.png')).read_bytes() for n in [a,b]]
+    assert x==y and len(x)>0
+    print('PASS iOS',a,b,len(x),hashlib.sha256(x).hexdigest())
+print('AX reader shift',94-156,'button shift',814-876,'relative change',(94-814)-(156-876))
