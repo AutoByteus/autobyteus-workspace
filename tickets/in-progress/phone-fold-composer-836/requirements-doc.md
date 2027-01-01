@@ -107,6 +107,7 @@ Nothing is stored. The draft stays on the run's `AgentContext`, as today.
 | DEC-004 | Change the input form? | No | The founder, 2026-12-14 |
 | DEC-007 | How is the iPhone proved? | The team has no iPhone. The Simulator shows that the software keyboard opens; the founder checks his phone with the beta. Left unproven until then: a real iPhone. Low risk: the field gets the focus inside the tap, which is what Safari asks for | Solution Designer |
 | DEC-008 | Which icon? | The keyboard. A pencil means "write something new" or "edit" here and in other apps | Solution Designer, left to me by the founder |
+| DEC-011 | AC-003 and AC-006: how are skill tags proved on the phone? | By the component tests. The phone's run screen offers no skill tags today (`MobileRunTargetView.vue` passes no `skill-tagging`; only the desktop's `AgentWorkspaceView.vue` does), so no one can have one waiting there. Text and files are proved on the production `/mobile` build. No tag is injected into a phone test | Solution Designer |
 | DEC-010 | Is it released? | Yes, one beta after the merge. He tries it on his phone there | The founder, 2027-01-01 |
 | DEC-009 | Product's three additions (stay at the latest message; half a second without taps on the returned box; the tap is not handed to Chrome's search panel) | Accepted. The first repairs the founder's blank screen; the second prevents an unfinished message from being sent, which can't be undone; the third keeps Google's panel from covering the icon in Chrome, a supported way to open `/mobile` | Solution Designer |
 

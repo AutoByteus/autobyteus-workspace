@@ -118,3 +118,11 @@
 - **Requirements:** REQ-REL-001, AC-018, AC-019, DEC-010 added; "releases" is no longer out of scope, except a stable release and store reviews. Approved by him with these words.
 - **Design and code:** unchanged. Classification unchanged.
 - I read "beta review" as the same thing as the beta release, not as a store review.
+
+### SR-012 — Evidence decision DEC-011: skill tags on the phone (2027-01-01)
+
+- **Trigger:** API/E2E asked how AC-003 is proved for a draft that holds only a skill tag.
+- **Checked:** every writer of `requestedSkillNames` and every user of `skillTagging` in the product. The `/` menu exists on the desktop's run view and in Chat; `components/mobile` uses neither.
+- **Decision:** the component tests are enough (`components/workspace/agent/__tests__/phone/AgentEventMonitor.phoneFold.spec.ts`, "keeps the text, file and skill through the tap", and the dot's tests). MSP-836-3 proves text, a file, the focus and the double tap on the phone build.
+- **Unproved:** a skill tag in the folded box on the production phone build. Low risk: nobody can reach it today, and tags sit on the same draft as text and files. A ticket that brings tags to the phone tests it then.
+- **Requirements' intended behavior, design and code:** unchanged.
