@@ -1243,3 +1243,14 @@ Principle 11 (dependency direction); see also Case 3.
 - **How it was found:** the reviewer put the planned imports into empty files and ran the check for import circles. Six more files were in the circle.
 - **The fix adopted:** the reads tell the first store, right after they write the rows; it imports no other store. The state "page open" has a store of its own with one writer.
 - **How to notice it:** for each new store, write down who asks it and also who tells it, with every writer of that fact. When low, widely used code asks one small question, look at everything the asked file imports. Trying the planned imports with stub files takes a few minutes.
+
+### Case 103: "Both At Once Is Rare", And Nobody Counted (autobyteus-324 DEC-006, autobyteus-1070)
+
+Principle 1 (approved behavior and production reality); see also Case 5.
+
+- **The design said:** a message carries at most one platform notice. When a tool notice and a skill notice wait together, the second goes with the next message, because "both pending at once is rare".
+- **What it missed:** both are found at one moment, when a stopped run starts again. After a few days off, both have usually changed. And "the next message" may never come: a team member gets one handoff and then works alone. The notice that wakes a run after an update could carry nothing else at all.
+- **Why it looked right:** each notice alone was proven, and the limit kept an existing contract unchanged.
+- **How it was found:** the user saw the skill update 47 minutes after his team had started. The stored runs had 29 such cases in two months.
+- **The fix adopted:** every waiting notice goes with the next input, and a notice that is itself the input carries the others.
+- **How to notice it:** "rare", "the other waits", "with the next one". Count it in the real records, ask what moment produces both, and ask what happens when there is no next one.
