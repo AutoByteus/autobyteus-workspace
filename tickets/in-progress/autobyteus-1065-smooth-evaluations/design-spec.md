@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-005; requirements baseline SR-001 with REQ-011, approved as its Document Status says
+- Current solution revision ID: SR-006; requirements baseline SR-001 with REQ-011, approved as its Document Status says
 - User approval of the design: `Not required`
 - Design status: `Ready`
 - Investigation notes: `investigation-notes.md` (evidence E-01 to E-20)

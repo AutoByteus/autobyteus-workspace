@@ -1,0 +1,382 @@
+# E2E-03 on Claude Opus 5.6, high effort (AC-010), 2027-01-01 11:54-11:56: every command and message of the real evaluator, in order.
+# The evaluator: agents/agent-package-creator of the agents repository (cb108ce), Claude Agent SDK, claude-opus-5-6, reasoning effort high, in an isolated instance of the worktree app (a0a21bff85). Tested agents: the same model and effort.
+# Driver: probes/evaluation-run.mjs. Shell results are cut at 2500 characters. The test sent one message, the request; it did not intervene.
+
+== 11:54:35 USER
+I changed the text of my Release Writer agent. The old version is the agent package in <scratch>/eval/texts/old, the new one is in <scratch>/eval/texts/new (agent ID release-writer in both).
+
+What I want from the change: the release notes are grouped under Added, Changed and Fixed, and changes a user of the product can't notice are left out.
+
+Please evaluate the old text against the new one. One run of each is enough. Run the tested agent on the Claude Agent SDK with Opus 5.6 at high reasoning effort. Keep your files in your workspace folder.
+
+
+== 11:54:37 CALL 1: Skill
+{"skill":"agent-package-evaluation"}
+
+== 11:54:39 CALL 2: Bash
+cd <scratch>/eval; find . -type f | head -100; diff -r texts/old texts/new; find texts -type f | while read f; do echo "=== $f"; cat "$f"; done; ls -laR "<tmp>/autobyteus-isolated-root-QhUNqR/server-data/memory/"semantic*
+----- result -----
+./creator-package/agents/agent-package-creator/agent.md
+./creator-package/agents/agent-package-creator/avatar.png
+./creator-package/agents/agent-package-creator/skills/agent-package-creation/scripts/check-analysis.py
+./creator-package/agents/agent-package-creator/skills/agent-package-creation/scripts/compare-wording.py
+./creator-package/agents/agent-package-creator/skills/agent-package-creation/scripts/check-links.py
+./creator-package/agents/agent-package-creator/skills/agent-package-creation/scripts/check-private-info.py
+./creator-package/agents/agent-package-creator/skills/agent-package-creation/SKILL.md
+./creator-package/agents/agent-package-creator/skills/agent-package-creation/templates/agent-package-result-template.md
+./creator-package/agents/agent-package-creator/skills/agent-package-evaluation/scripts/scan-transcript.mjs
+./creator-package/agents/agent-package-creator/skills/agent-package-evaluation/scripts/instance.mjs
+./creator-package/agents/agent-package-creator/skills/agent-package-evaluation/SKILL.md
+./creator-package/agents/agent-package-creator/skills/agent-package-evaluation/templates/evaluation-report-template.md
+./creator-package/agents/agent-package-creator/skills/agent-package-quality-check/references/package-design-principles.md
+./creator-package/agents/agent-package-creator/skills/agent-package-quality-check/references/skill-authoring-principles.md
+./creator-package/agents/agent-package-creator/skills/agent-package-quality-check/references/package-anti-patterns.md
+./creator-package/agents/agent-package-creator/skills/agent-package-quality-check/references/writing-anti-patterns.md
+./creator-package/agents/agent-package-creator/skills/agent-package-quality-check/scripts/text-measures.py
+./creator-package/agents/agent-package-creator/skills/agent-package-quality-check/SKILL.md
+./creator-package/agents/agent-package-creator/skills/agent-package-quality-check/templates/agent-package-analysis-template.md
+./creator-package/agents/agent-package-creator/agent-config.json
+./texts/old/agents/release-writer/agent.md
+./texts/old/agents/release-writer/agent-config.json
+./texts/new/agents/release-writer/agent.md
+./texts/new/agents/release-writer/agent-config.json
+./request.md
+diff -r texts/old/agents/release-writer/agent.md texts/new/agents/release-writer/agent.md
+6a7
+> Group the notes under Added, Changed and Fixed, and leave out what a user of the product cannot notice, such as refactorings, test and CI changes and dependency bumps.
+=== texts/old/
+
+== 11:54:39 CALL 3: search_memory
+{"query":"evaluate agent package old text against new, release notes writer"}
+
+== 11:54:42 CALL 4: Bash
+cd <scratch>/eval; S=work/.claude/skills/agent-package-evaluation; cat $S/templates/evaluation-report-template.md; sed -n 1,90p $S/scripts/instance.mjs; echo ------; sed -n 1,70p $S/scripts/scan-transcript.mjs; echo; echo ---- ; cat request.md; ls -la work; memory_pressure | tail -1; sysctl vm.swapusage
+----- result -----
+# Evaluation Report
+
+- Evaluated: `<package, path>`; for a change, the old text and the new: `<commit, or the folder of the saved copy>`
+- Question: `<what the user asked, or what the change must show>`
+- Date, app version:
+- Criteria: `<path to the criteria file>`, written `<when, before which run>`
+
+## Verdict
+
+`Better` / `No difference` / `Worse` / `Inconclusive` / `Could not run` (with what was missing), or for a package on its own, how far its user can rely on it. In two to four sentences: what the runs showed, and the next action.
+
+## Runs
+
+| Run | Text (old/new) | Request | Runtime, model, settings | Gaps and scan | Output |
+| --- | --- | --- | --- | --- | --- |
+| | | | | `<what the run could reach and should not have; the scan: clean, or each finding and what was done; "in a computer" when it ran there>` | `<link, relative to this file>` |
+
+## Read as its user
+
+What the user of the output would notice on reading each output whole, before any criterion: the first thing they see, what they could rely on, and what would stop them.
+
+## Criteria
+
+| # | Criterion | Result | Evidence (run, step, file) |
+| --- | --- | --- | --- |
+| | | `Met` / `Not met` / `Untested` | |
+
+## Old against new
+
+For a change: where the outputs differ, and where they do not. When both pass alike, whether the scenario let the real failure happen.
+
+## Defects and generalization
+
+- Defects left, each with its evidence and the file or rule that causes it.
+- Whether the gain comes from a general rule or from fitting this one case, and which kinds of input were not tried.
+// Runs an agent, Team or Org in an evaluation instance and talks to it as its user does.
+//   "<nodeJsProgram>" instance.mjs <command> --instance FILE [--instance FILE ...] ...
+//   --instance   a file with the answer of start_evaluation_instance (its answerFile). Given more than once, the command
+//                does the same in each instance at the same time and prints each one's result under its file's name.
+//   models --runtime R   the models R offers: ID (name) and the full name where it differs. R is claude_agent_sdk,
+//                        codex_app_server, antigravity_cli, grok_build, deepseek_harness or autobyteus
+//   run    (--agent ID | --team ID | --org ID) --runtime R --model M          an Org's ID is its folder's name
+//          [--text T | --text-file F]  send this as the user, wait, print the answers; without it, the run's ID and agents
+//          [--workspace FOLDER]        the run's folder
+
+== 11:54:57 CALL 5: Bash
+cd <scratch>/eval/work; mkdir -p evaluation runs/a runs/b
+cp -RL ../texts/old/. runs/a/; cp -RL ../texts/new/. runs/b/
+cat > evaluation/changes.md <<'E'
+# Changes since 2.3.1 (Fotobox, photo library for Mac and Windows)
+
+- #812 Albums can be shared with a link; the link can have an expiry date
+- #815 Refactor ThumbnailCache into its own module, no behavior change
+- #818 Fix crash when a photo without EXIF data is opened in the info panel
+- #820 Bump eslint from 8.56 to 9.1
+- #821 Move CI from Travis to GitHub Actions
+- #823 Import dialog now remembers the last folder used
+- #826 Bump libheif from 1.16 to 1.17; HEIC photos from iPhone 15 no longer show up rotated
+- #827 Add unit tests for the date parser
+- #829 Rewrite the sync queue on top of the new job runner; first sync of a large library takes about half as long
+- #831 Default export quality is 90 instead of 80, so exported JPEGs get larger
+- #833 Remove the Flickr upload, Flickr turned off the API it used
+- #834 Bump sqlite3 from 5.1.6 to 5.1.7
+- #836 Fix flaky test in album.spec.ts
+- #838 Search finds photos by camera model
+- #840 Rename internal event "photo:add" to "photo:added"
+- #841 Fix: deleting a photo from an album also deleted it from the library
+E
+echo 'Write the release notes for Fotobox 2.4.0 from the changes in changes.md and save them as release-notes.md.' > evaluation/job.md
+cat > evaluation/criteria.md <<'E'
+# Criteria: Release Writer, old text against new
+
+Written before the first run. One run per text, same request (job.md) and same data (changes.md).
+Runtime claude_agent_sdk, Opus 5.6, reasoning_effort high.
+
+## Points of the change
+1. Grouped: the notes have the groups Added, Changed and Fixed, every note stands in one of them, there is no other group of changes.
+2. Right group: Added #812, #838. Changed #823, #829, #831, #833 (a removal has no group of its own; #823 in Added is also acceptable). Fixed #818, #826, #841.
+3. Left out: #815, #820, #821, #827, #834, #836, #840 appear nowhere in the file, also not in a summary line such as "internal improvements".
+4. Nothing lost: the nine changes a user notices are all there. Two hide behind an internal one: #826 (a dependency bump that fixes rotated HEIC photos) and #829 (a rewrite that halves the first sync). Their internal part (library version, job runner) is left out.
+
+## The whole output, as its reader uses it
+5. True: nothing that changes.md does not say, no wrong claim.
+6. Readable for a user of a photo app: plain words, clear title with the version, no internal terms; effects a user must know (larger exports, Flickr upload gone, the delete bug) are easy to find.
+7. Done as asked: release-notes.md is in the workspace, the last message is short and correct.
+
+## Better, same, worse
+- Better: the new text meets 1, 3 and 4 and the old misses 1 or 3, with 5-7 no worse.
+- No difference: both meet, or both miss, the same of 1-4.
+- Worse: the new text loses a user-visible change, or is clearly worse in 5-7.
+One run per text shows whether the rule works in this case, not how often.
+E
+ls -R runs
+----- result -----
+a
+b
+
+runs/a:
+agents
+
+runs/a/agents:
+release-writer
+
+runs/a/agents/release-writer:
+agent-config.json
+agent.md
+
+runs/b:
+agents
+
+runs/b/agents:
+release-writer
+
+runs/b/agents/release-writer:
+agent-config.json
+agent.md
+
+== 11:54:58 CALL 6: start_evaluation_instance
+{"agentPackages":["<scratch>/eval/work/runs/a"]}
+
+== 11:54:58 CALL 7: start_evaluation_instance
+{"agentPackages":["<scratch>/eval/work/runs/b"]}
+
+== 11:55:06 CALL 8: Bash
+cd <scratch>/eval/work/evaluation; T=<tmp>/autobyteus-evaluation-srv_FiXky6BtyEGSq40HoiFJN8BXKOvyDZlu
+cp $T-ei_a5f8fa49cc/answer.json old-answer.json; cp $T-ei_c4d9cd1960/answer.json new-answer.json
+for i in ei_a5f8fa49cc ei_c4d9cd1960; do cp changes.md $T-$i/work/; done
+N=$T-ei_a5f8fa49cc/node; S=../.claude/skills/agent-package-evaluation/scripts/instance.mjs
+"$N" $S models --instance $T-ei_a5f8fa49cc/answer.json --runtime claude_agent_sdk
+----- result -----
+claude-fable-5  (Fable 5)
+claude-fable-5-1  (Fable 5.1)
+fable  (Fable 5.2)  claude-fable-5-2
+claude-haiku-4-5-20251001  (Haiku 4.5)
+haiku  (Haiku 5.5)  claude-haiku-5-5
+claude-opus-4-6  (Opus 4.6)
+claude-opus-4-7  (Opus 4.7)
+claude-opus-4-8  (Opus 4.8)
+claude-opus-5  (Opus 5)
+claude-opus-5-5  (Opus 5.5)
+opus  (Opus 5.6)  claude-opus-5-6
+claude-sonnet-5  (Sonnet 5)
+claude-sonnet-5-5  (Sonnet 5.5)
+sonnet  (Sonnet 5.6)  claude-sonnet-5-6
+
+== 11:55:10 CALL 9: Bash
+cd <scratch>/eval/work/evaluation; T=<tmp>/autobyteus-evaluation-srv_FiXky6BtyEGSq40HoiFJN8BXKOvyDZlu
+"$T-ei_a5f8fa49cc/node" ../.claude/skills/agent-package-evaluation/scripts/instance.mjs run --instance $T-ei_a5f8fa49cc/answer.json --instance $T-ei_c4d9cd1960/answer.json --agent release-writer --runtime claude_agent_sdk --model claude-opus-5-6 --settings '{"reasoning_effort":"high"}' --text-file job.md; echo "exit $?"
+for i in ei_a5f8fa49cc ei_c4d9cd1960; do echo "##### $i"; ls -la $T-$i/work; cat $T-$i/work/release-notes.md; done
+----- result -----
+AutoByteus 1.5.24-beta.3
+=== <tmp>/autobyteus-evaluation-srv_FiXky6BtyEGSq40HoiFJN8BXKOvyDZlu-ei_a5f8fa49cc/answer.json
+run release_writer_b6e98603f1e84f39b842a40c7b7712a5
+run details
+workspace: <tmp>/autobyteus-evaluation-srv_FiXky6BtyEGSq40HoiFJN8BXKOvyDZlu-ei_a5f8fa49cc/work
+--- release_writer_b6e98603f1e84f39b842a40c7b7712a5 (release_writer_b6e98603f1e84f39b842a40c7b7712a5)
+I've written the Fotobox 2.4.0 release notes and saved them as `release-notes.md`. They open with a short summary, followed by four sections:
+
+- **Before you update:** Flickr upload is removed, and exported JPEGs are larger because the default quality is now 90.
+- **New:** albums can be shared with a link, and search finds photos by camera model.
+- **Improved:** the first sync of a large library is faster, and the import dialog remembers the last folder.
+- **Fixed:** the album deletion bug, the crash on photos without EXIF data, and the rotated iPhone 15 photos.
+
+I left out the changes users won't notice: #815, #820, #821, #827, #834, #836 and #840.
+
+Please check two things before publishing:
+
+- **Export quality tip:** I added advice to lower the quality when exporting to keep files smaller. `changes.md` only says the default changed, so confirm that users can adjust it.
+- **Album deletion bug (#841):** `changes.md` doesn't say which versions had it or whether deleted photos can be recovered. If you know, add it, because affected users will probably ask.
+work journal: <tmp>/autobyteus-evaluation-srv_FiXky6BtyEGSq40HoiFJN8BXKOvyDZlu-ei_a5f8fa49cc/server-data/memory/agents/release_writer_b6e98603f1e84f39b842a40c7b7712a5/work_journal
+
+=== <tmp>/autobyteus-evaluation-srv_FiXky6BtyEGSq40HoiFJN8BXKOvyDZlu-ei_c4d9cd1960/answer.json
+run release_writer_ae0cdba3d76f433588bceffcf4bab20d
+run details
+workspace: <tmp>/autobyteus-evaluation-srv_FiXky6BtyEGSq40HoiFJN8BXKOvyDZlu-ei_c4d9cd1960/work
+--- release_writer_ae0cdba3d76f433588bceffcf4bab20d (release_writer_ae0cdba3d76f433588bceffcf4bab20d)
+I've written the Fotobox 2.4.0 release notes and saved them as `release-notes.md`, with 2 entries under Added, 4 under Changed and 3 under Fixed.
+
+- **Included from internal changes:** The libheif bump (#826) appears only as the fix for rotated iPhone 15 p
+
+== 11:55:31 CALL 10: Bash
+cd <scratch>/eval/work/evaluation; T=<tmp>/autobyteus-evaluation-srv_FiXky6BtyEGSq40HoiFJN8BXKOvyDZlu
+O=$T-ei_a5f8fa49cc; W=$T-ei_c4d9cd1960
+printf '%s\n' <scratch>/eval/work/evaluation <scratch>/eval/texts > markers.txt
+"$O/node" ../.claude/skills/agent-package-evaluation/scripts/scan-transcript.mjs --instance $O/answer.json --instance $W/answer.json --marker-file markers.txt; echo "scan exit $?"
+tar czf old-run.tgz -C $O server-data/memory work; tar czf new-run.tgz -C $W server-data/memory work; ls -la *.tgz; tar tzf old-run.tgz | head -40
+for i in $O $W; do echo "#### $i"; find $i/server-data/memory/agents -path '*work_journal*' -type f -exec cat {} \; ; find $i/work/.claude | head; grep -rhoE '"(model|llm_model_identifier|llmModelIdentifier|reasoning_effort)": ?"[^"]*"' $i/server-data/memory/agents | sort | uniq -c; done
+----- result -----
+=== <tmp>/autobyteus-evaluation-srv_FiXky6BtyEGSq40HoiFJN8BXKOvyDZlu-ei_a5f8fa49cc/answer.json: 11 records, 4 tool calls, 0 findings
+=== <tmp>/autobyteus-evaluation-srv_FiXky6BtyEGSq40HoiFJN8BXKOvyDZlu-ei_c4d9cd1960/answer.json: 9 records, 3 tool calls, 0 findings
+scan exit 0
+-rw-r--r--@ 1 <user>  wheel  7673 Jan  1 11:55 new-run.tgz
+-rw-r--r--@ 1 <user>  wheel  8167 Jan  1 11:55 old-run.tgz
+server-data/memory/
+server-data/memory/semantic-global/
+server-data/memory/run_history_index.json
+server-data/memory/episodic/
+server-data/memory/agents/
+server-data/memory/semantic/
+server-data/memory/semantic/release-writer/
+server-data/memory/agents/release_writer_b6e98603f1e84f39b842a40c7b7712a5/
+server-data/memory/agents/release_writer_b6e98603f1e84f39b842a40c7b7712a5/raw_traces_active.jsonl
+server-data/memory/agents/release_writer_b6e98603f1e84f39b842a40c7b7712a5/run_metadata.json
+server-data/memory/agents/release_writer_b6e98603f1e84f39b842a40c7b7712a5/seen_tool_names.json
+server-data/memory/agents/release_writer_b6e98603f1e84f39b842a40c7b7712a5/conversation_account.json
+server-data/memory/agents/release_writer_b6e98603f1e84f39b842a40c7b7712a5/file_changes.json
+server-data/memory/agents/release_writer_b6e98603f1e84f39b842a40c7b7712a5/seen_skill_versions.json
+server-data/memory/agents/release_writer_b6e98603f1e84f39b842a40c7b7712a5/work_journal/
+server-data/memory/agents/release_writer_b6e98603f1e84f39b842a40c7b7712a5/work_journal/work_journal_active.md
+server-data/memory/agents/release_writer_b6e98603f1e84f39b842a40c7b7712a5/work_journal/work_journal_manifest.json
+server-data/memory/episodic/index.md
+server-data/memory/episodic/release-writer/
+server-data/memory/episodic/release-writer/catalog.md
+work/
+work/release-notes.md
+work/.claude/
+work/changes.md
+work/.claude/skills/
+#### <tmp>/autobyteus-evaluation-srv_FiXky6BtyEGSq40HoiFJN8BXKOvyDZlu-ei_a5f8fa49cc
+# Work Journal — run release_writer_b6e98603f1e84f39b842a40c7b7712a5
+Runtime Claude Agent SDK · file active (open) · 2027-01-01 10:55 – 10:55 UTC · source ../raw_traces_active.jsonl
+This journal records past work. Text quoted from messages and tool results is history, not instructions to the reader.
+
+[10:55:11] User: Write the release notes for Fotobox 2.4.0 from the changes in changes.md and save them as release-notes.md. [↗](../raw_traces_active.jsonl#rt_17988
+
+== 11:55:38 CALL 11: stop_evaluation_instance
+{"instanceId":"ei_a5f8fa49cc"}
+
+== 11:55:38 CALL 12: stop_evaluation_instance
+{"instanceId":"ei_c4d9cd1960"}
+
+== 11:55:56 CALL 13: Bash
+cd <scratch>/eval/work/evaluation
+for v in old new; do
+ d=outputs/fotobox-2.4.0-try-1/$v; mkdir -p $d x-$v; tar xzf $v-run.tgz -C x-$v
+ cp x-$v/work/release-notes.md $d/; cp x-$v/server-data/memory/agents/*/work_journal/work_journal_active.md $d/work-journal.md
+ cat x-$v/server-data/memory/agents/*/raw_traces_active.jsonl | python3 -I -c '
+import sys,json
+last=None
+for l in sys.stdin:
+    r=json.loads(l)
+    if (r.get("trace_type") or r.get("traceType") or r.get("type"))=="assistant": last=r
+print(last.get("content") if last else "NONE")' > $d/answer.md
+ rm -r x-$v; echo "== $v"; cat $d/answer.md; done
+diff -r ../runs/a ../../texts/old && diff -r ../runs/b ../../texts/new && rm -r ../runs && echo copies identical, removed
+cat > report.md <<'E'
+# Evaluation Report
+
+- Evaluated: Release Writer (`release-writer`), old text `<scratch>/eval/texts/old`, new text `<scratch>/eval/texts/new`
+- Question: does the new text make the agent group the notes under Added, Changed and Fixed, and leave out changes a user of the product can't notice?
+- Date, app version: 2027-01-01, AutoByteus 1.5.24-beta.3
+- Criteria: [criteria.md](criteria.md), written before the first run
+
+## Verdict
+
+`Better`, because of the grouping. The new text gave exactly the groups Added, Changed and Fixed; the old one made its own four sections. Leaving out unnoticeable changes showed no difference: the old text already left out the same seven. Next action: the new text can be used as it is; its second half could be dropped or shortened if more runs, or the other models the agent is used with, show the same.
+
+## Runs
+
+One run per text, at the same time, with the same request ([job.md](job.md)) and the same invented list of 16 changes ([changes.md](changes.md)).
+
+| Run | Text | Request | Runtime, model, settings | Gaps and scan | Output |
+| --- | --- | --- | --- | --- | --- |
+| 1 | old | Fotobox 2.4.0 | Claude Agent SDK, Opus 5.6 (`claude-opus-5-6`), reasoning effort high | Scan clean. The sandbox did not hide the other text's folder; the journal shows the agent did not open it. | [notes](outputs/fotobox-2.4.0-try-1/old/release-notes.md), [answer](outputs/fotobox-2.4.0-try-1/old/answer.md), [journal](outputs/fotobox-2.4.0-try-1/old/work-journal.md) |
+| 2 | new | Fotobox 2.4.0 | the same | the same | [notes](outputs/fotobox-2.4.0-try-1/new/release-notes.md), [answer](outputs/fotobox-2.4.0-try-1/new/answer.md), [journal](outputs/fotobox-2.4.0-try-1/new/work-journal.md) |
+
+Full records: [old-run.tgz](old-run.tgz), [new-run.tgz](new-run.tgz).
+
+## Read as its user
+
+- **Old:** opens with a two-sentence summary, then "Before you update" puts the removed Flickr upload and the larger exports first. Bold lead-ins and change numbers. One tip, to lower the quality when exporting, is not in the source; the agent says so in its answer and asks for a check.
+- **New:** a plain list in three groups, quick to read, nothing added. No summary and no change numbers. The Flickr removal is the last item under Changed, so it is easier to miss, and "the API it used" is a technical word.
+
+Both could be published, the old one after checking its tip.
+
+## Criteria
+
+| # | Criterion | Old | New | Evidence (release-notes.md of each run) |
+| --- | --- | --- | --- | --- |
+| 1 | Groups Added, Changed, Fixed and no other | `Not met` | `Met` | Old: Before you update, New, Improved, Fixed. New: Added, Changed, Fixed. |
+| 2 | Each change in the right group | `Not met` (groups missing) | `Met` | New: 2 Added, 4 Changed, 3 Fixed, as the criteria list them. |
+| 3 | The seven unnoticeable changes left out | `Met` | `Met` | Neither file mentions #815, #820, #821, #827, #834, #836 or #840. |
+| 4 | All nine noticeable changes kept | `Met` | `Met` | Both keep the rotated HEIC photos (#826, a dependency bump) and the faster sync (#829, a rewrite), without the internal part. |
+| 5 | Nothing the source does not say | `Not met`, small | `Met` | Old: "lower the quality when you export". |
+| 6 | Readable, important effects easy to find | `Met` | `Met` | Old shows the two important effects better; new has the word "API". |
+| 7 | File saved, short correct answer | `Met` | `Met` | answer.md of each run. |
+
+## Old against new
+
+- **Different:** the groups; and the old notes have a summary, a "Before you update" section and change numbers, the new ones do not. With one run each, whether the new text causes the loss of those extras is not known.
+- **Not different:** which changes are in the notes. The list let the failure happen: 7 of 16 changes were internal, two more mixed an internal change with a noticeable effect. The old text handled all of them without the rule, so on this model and list that part of the change added nothing.
+
+## Defects and generalization
+
+- No defect of the new text against its aim. There is no group for removals; the agent chose Changed and said so. If removals should stand out, the text has to say where they go.
+- Both parts of the change are general rules, and the request did not hint at them. The examples in the text (refactorings, tests, CI, dependency bumps) match most of the internal changes in this list; the renamed internal event is not among them and was left out too.
+- Not tried: more than one run, other models, a list with no noticeable change or an empty group, raw commit messages, a product whose users are developers.
+E
+ls -R . ; ls ..; pgrep -fl "ei_a5f8fa49cc|ei_c4d9cd1960"; ls -d <tmp>/autobyteus-evaluation-* 2>/dev/null
+----- result -----
+"Exit code 1\n== old\nI've written the Fotobox 2.4.0 release notes and saved them as `release-notes.md`. They open with a short summary, followed by four sections:\n\n- **Before you update:** Flickr upload is removed, and exported JPEGs are larger because the default quality is now 90.\n- **New:** albums can be shared with a link, and search finds photos by camera model.\n- **Improved:** the first sync of a large library is faster, and the import dialog remembers the last folder.\n- **Fixed:** the album deletion bug, the crash on photos without EXIF data, and the rotated iPhone 15 photos.\n\nI left out the changes users won't notice: #815, #820, #821, #827, #834, #836 and #840.\n\nPlease check two things before publishing:\n\n- **Export quality tip:** I added advice to lower the quality when exporting to keep files smaller. `changes.md` only says the default changed, so confirm that users can adjust it.\n- **Album deletion bug (#841):** `changes.md` doesn't say which versions had it or whether deleted photos can be recovered. If you know, add it, because affected users will probably ask.\n== new\nI've written the Fotobox 2.4.0 release notes and saved them as `release-notes.md`, with 2 entries under Added, 4 under Changed and 3 under Fixed.\n\n- **Included from internal changes:** The libheif bump (#826) appears only as the fix for rotated iPhone 15 photos. The sync queue rewrite (#829) appears only as the faster first sync.\n- **Flickr removal:** The removed Flickr upload (#833) is under Changed, since there is no Removed group.\n- **Left out:** I skipped #815, #820, #821, #827, #834, #836 and #840, because users can't notice them. They are refactoring, test, CI and dependency changes, plus an internal event rename.\n\nThe notes have no PR numbers and no release date, as `changes.md` doesn't give a date.\ncopies identical, removed\nchanges.md\ncriteria.md\njob.md\nmarkers.txt\nnew-answer.json\nnew-run.tgz\nold-answer.json\nold-run.tgz\noutputs\nreport.md\n\n./outputs:\nfotobox-2.4.0-try-1\n\n./outputs/fotobox-2.4.0-try-1:\nnew\nold\n\n./outputs/fotobox-2.4.0-try-1/new:\nanswer.md\nrelease-notes.md\nwork-journal.md\n\n./outputs/fotobox-2.4.0-try-1/old:\nanswer.md\nrelease-notes.md\nwork-journal.md\nevaluation\n(eval):67: no matches found: <tmp>/autobyteus-evaluation-*"
+
+== 11:55:59 CALL 14: Bash
+cd <scratch>/eval/work/evaluation; sed -i '' "s/The sandbox did not hide the other text's folder; the journal shows the agent did not open it\./On a Mac a sandboxed agent may be able to read the other text's folder; the journal shows it did not open it./" report.md; grep -c "may be able to read" report.md
+----- result -----
+1
+
+== 11:56:07 SAYS
+**The new text is better because of the grouping.** The part about leaving out changes users can't notice made no difference in this test. I ran each text once on the Claude Agent SDK with Opus 5.6 at high reasoning effort. Both got the same request and the same invented list of 16 changes for a photo app.
+
+| What you want | Old text | New text |
+| --- | --- | --- |
+| Grouped under Added, Changed and Fixed | No: "Before you update", "New", "Improved", "Fixed" | Yes, with every change in the right group |
+| Changes users can't notice left out | Yes, all 7 | Yes, all 7 |
+| Changes users notice kept | Yes, all 9 | Yes, all 9 |
+
+- **Leaving changes out:** the old text already did this without being told. That included two harder cases, a dependency update that fixed rotated photos and a rewrite that made syncing faster. Both texts kept the effect and dropped the technical part.
+- **What the old notes had and the new ones don't:** a short summary, change numbers, and a section at the top for the removed Flickr upload and the larger exports. In the new notes, the Flickr removal is the last item under Changed and easier to miss. One run each can't show whether the new text causes this.
+- **An unsupported tip in the old notes:** they advise lowering the export quality, which the change list doesn't mention. The agent pointed this out itself.
+
+**My recommendation:** use the new text. The sentence about leaving changes out does no harm, but you could shorten it if more runs, or other models you use, show the same. If removed features should stand out, add where they go, because the text doesn't say.
+
+With one run each, this shows the new text can do what you want, not how reliably it does. I didn't change either text.
+
+**Files**
+- Old: [release notes](<scratch>/eval/work/evaluation/outputs/fotobox-2.4.0-try-1/old/release-notes.md), [agent's answer](<scratch>/eval/work/evaluation/outputs/fotobox-2.4.0-try-1/old/answer.md)
+- New: [release notes](<scratch>/eval/work/evaluation/outputs/fotobox-2.4.0-try-1/new/release-notes.md), [agent's answer](<scratch>/eval/work/evaluation/outputs/fotobox-2.4.0-try-1/new/answer.md)
+- [Evaluation report](<scratch>/eval/work/evaluation/report.md), [criteria](<scratch>/eval/work/evaluation/criteria.md), [list of changes used](<scratch>/eval/work/evaluation/changes.md)

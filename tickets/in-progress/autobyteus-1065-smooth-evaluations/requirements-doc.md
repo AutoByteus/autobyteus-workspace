@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-005
+- Current solution revision ID: SR-006
 - Package identifier: autobyteus-1065-smooth-evaluations
 - Request / ticket: Project Task autobyteus-1065, part 2 (holds the former Tasks 1039, 1066 and agents-141)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
 - Requirements owner: Solution Designer
 - Date: 2027-01-01
 - Approved by and reference: the direction by the user, 2027-01-01 ("Then we do it in the 3 tickets together in one ticket"); packages of any kind by the user, 2027-01-01 (DEC-002); the remaining details by the Solution Designer within the direction, user informed (DEC-001, DEC-003 to DEC-006)
-- Exact approved requirements baseline: SR-001 with REQ-011 of SR-004, which the user approved on 2027-01-01 ("Okay, I think this makes sense")
+- Exact approved requirements baseline: SR-001 with REQ-011 of SR-004, which the user approved on 2027-01-01 ("Okay, I think this makes sense"), and DEC-007 of SR-006, the user's decision of 2027-01-01
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -62,6 +62,7 @@ UC-001 to UC-008, in two repositories: `autobyteus-workspace-superrepo` (the sta
 ### Non-Goals
 
 - Faster agents or models. Evaluations without a start tool.
+- Evaluations on Grok or DeepSeek (DEC-007). The script still takes them; nothing is promised or checked for them.
 
 ### Preserved Behavior Boundary
 
@@ -103,9 +104,9 @@ None.
 | AC-005 | REQ-004 | UC-003 | One command with two instances and one job | Both runs work at the same time; each one's answer is printed under its instance's name | One fails: its reason is printed, the other's answer too; the exit code says so | Live evaluation |
 | AC-006 | REQ-005 | UC-004 | `run` with `opus`-like and with the full name, for an agent, a Team, a member and an Org | All start and answer | Unknown name: exit before a run exists, with every name that works | Live evaluation, script check |
 | AC-007 | REQ-006 | UC-005, UC-009 | A single agent answers; a further message follows at once | The command ends at most 3 s after the turn has ended, with the answer to that message, never the one before. A run with two or more agents still has its 30 s | A failed turn: its reason | Live evaluation, measured |
-| AC-008 | REQ-007 | UC-005 | `wait` with a short time while a command runs; an agent that never started | The command and its start time; the reason, or the last lines of the instance's log | - | Live evaluation |
+| AC-008 | REQ-007 | UC-005 | On a runtime of DEC-007: `wait` that ends while a command runs, once the runtime has recorded it; an agent that never started | The command and its start time; the reason, or the last lines of the instance's log | - | Live evaluation |
 | AC-009 | REQ-008, REQ-009 | UC-006 | The scan with two tests' files: clean runs; a run that read the other test's folder | Clean: no findings, the own programs included. The read: a finding | - | Saved transcripts and a prepared one |
-| AC-010 | REQ-010 | all | An evaluator with the new skill does a real evaluation, old text against new | It writes no answer file, no helper script and no marker list by hand; its verdict has the evidence it has today | - | Real evaluation, compared with the 18 |
+| AC-010 | REQ-010 | all | An evaluator with the new skill does a real evaluation, old text against new | It writes no answer file, no helper script and no marker list by hand; its verdict has the evidence it has today | - | Real evaluation on Claude Opus 5.6, high effort (DEC-007), compared with the 18 |
 | AC-011 | - | UC-009 to UC-011 | The existing tests of the area; creating a run in the app | Pass unchanged in meaning; no model list is read at creation | - | Existing suites |
 | AC-012 | REQ-011 | UC-003, UC-005 | A finished test of an agent and of a Team; a later `wait` | For each agent the path of its `work_journal` folder, which holds the journal of this test; once per run the workspace | An agent without a journal: said so | Live evaluation |
 
@@ -151,6 +152,7 @@ None.
 | DEC-004 | The skill with an app that has no answer file yet | Package updates reach users before an app release | Wait for a release, or let the skill work with both | The script takes any file with the start's answer, as today; the skill says in half a sentence to write it, with the packages as `agentPackages`, when the answer names none, and in another to put an empty `agents/` folder beside `agent-orgs/` when the start refuses the package. No second path in the script. So both repositories can be merged without a release | Solution Designer | Decided |
 | DEC-005 | Which program lines does the scan report? | Own programs were reported | Exceptions per program, or only lines with a marker | In a sandboxed instance only lines with a marker. A list of the whole computer shows the user's own AutoByteus server with its data folder, which is a marker, so a look outside is still found. Without a sandbox as today | Solution Designer | Decided |
 | DEC-006 | How does a later command know the run and the message? | Typing run IDs per instance is handwork | Type them, or remember them | The script keeps them in a small file in the instance's folder; it goes with the instance | Solution Designer | Decided |
+| DEC-007 | On which runtimes must an evaluation work, and what proves it? | On Grok a command is recorded only when it ends, so the wait can't name it while it runs (API/E2E RT-03, CRR-001) | Read the agent's stream as a second source; change the server's shared converter; or don't require Grok | The user, 2027-01-01: Grok is not expected to be used for evaluating agent packages, its models are not smart enough; "as long as" it is proven on Claude "we fulfilled the ticket". To API/E2E he named the proof the same day, as it reported: a real evaluation by the Creator team on Claude Opus 5.6 with high effort. Claude, Codex and Gemini are the runtimes that matter. So AC-008 is required there, and AC-010 is proven with Opus 5.6, high. The software is not changed for Grok; its wrong line there is accepted. DeepSeek, which shares Grok's path, is not required either (Solution Designer) | User | Decided |
 
 ## Traceability
 

@@ -1,6 +1,7 @@
 // E2E-03 (AC-010): gives a real evaluator, the Agent Package Creator with the new skill, a user's request in an isolated
 // instance of the worktree's desktop app, and waits for it. Real models through the signed-in Claude runtime.
 // usage: node evaluation-run.mjs <controlPort> <serverPort> start <evaluator package> <workspace> <request file>
+//          the evaluator runs on Claude Opus 5.6 with high reasoning effort (the founder's rule for this team)
 //        node evaluation-run.mjs <controlPort> <serverPort> wait <runId>
 //        node evaluation-run.mjs <controlPort> <serverPort> say <runId> <text>
 import { randomUUID } from "node:crypto";
@@ -45,6 +46,7 @@ const untilIdle = async (runId) => {
 
 if (step === "start") {
   const [evaluatorPackage, workspace, requestFile] = rest;
+  const wantedModel = "claude-opus-5-6", effort = "high";
   await gql("mutation($i:ImportAgentPackageInput!){importAgentPackage(input:$i){packageId}}", { i: { sourceKind: "LOCAL_PATH", source: evaluatorPackage } });
   const providers = (await gql('{providerModelCatalogSnapshots(runtimeKind:"claude_agent_sdk"){ownerProvider{id} llmModels{modelIdentifier canonicalName}}}')).providerModelCatalogSnapshots;
   if (!providers.some((one) => one.llmModels.length)) {
@@ -52,11 +54,12 @@ if (step === "start") {
   }
   const models = (await gql('{providerModelCatalogSnapshots(runtimeKind:"claude_agent_sdk"){llmModels{modelIdentifier canonicalName}}}')).providerModelCatalogSnapshots.flatMap((one) => one.llmModels);
   console.log(`claude models: ${models.map((model) => `${model.modelIdentifier} (${model.canonicalName})`).join(", ")}`);
-  const evaluatorModel = models.find((model) => /sonnet/.test(model.modelIdentifier))?.modelIdentifier ?? models.find((model) => /sonnet/.test(model.canonicalName ?? "")).modelIdentifier;
+  const evaluatorModel = models.find((model) => [model.modelIdentifier, model.canonicalName].includes(wantedModel))?.modelIdentifier;
+  if (!evaluatorModel) throw new Error(`${wantedModel} is not in the list`);
   const made = (await gql("mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}", { i: {
-    agentDefinitionId: "agent-package-creator", runtimeKind: "claude_agent_sdk", llmModelIdentifier: evaluatorModel, autoExecuteTools: true, workspaceRootPath: workspace } })).createAgentRun;
+    agentDefinitionId: "agent-package-creator", runtimeKind: "claude_agent_sdk", llmModelIdentifier: evaluatorModel, llmConfig: { reasoning_effort: effort }, autoExecuteTools: true, workspaceRootPath: workspace } })).createAgentRun;
   if (!made.success) throw new Error(made.message);
-  console.log(`evaluator model: ${evaluatorModel}\nrun: ${made.runId}`);
+  console.log(`evaluator model: ${evaluatorModel} (${wantedModel}), reasoning effort ${effort}\nrun: ${made.runId}`);
   await send(made.runId, fs.readFileSync(requestFile, "utf8"));
 } else if (step === "say") {
   await send(rest[0], rest[1]);

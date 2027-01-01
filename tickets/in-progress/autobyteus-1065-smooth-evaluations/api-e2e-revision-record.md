@@ -5,6 +5,7 @@
 | Revision ID | Triggering Role / Report / Round | Related Upstream Revision IDs | Prior Result / Confidence | Current Result / Confidence |
 | --- | --- | --- | --- | --- |
 | API-REV-001 | `/implementation_engineer`, `implementation-handoff.md`, 1 | IR-001; SR-001 to SR-005 | N/A | Fail / 86% |
+| API-REV-002 | The user, 2027-01-01, on which runtimes and models count (`SR-006`, `DEC-007`) | IR-001; SR-001 to SR-006 | Fail / 86% | Pass / 94% |
 
 ## Revision Entries
 
@@ -30,3 +31,33 @@ None.
 - Recommended owner: Solution Designer (`Design Impact`), after failure-origin review
 - Remaining risks, blocked evidence, or untested scope: DeepSeek runtime; BS-L1 and BS-D1 (test vault); Linux,
   Windows, Intel Mac, Docker node
+
+### API-REV-002 — The user's decision, and the real evaluation on Opus 5.6 high
+
+- Triggering role, report path, and round: the user, directly to API/E2E after the `API-REV-001` result, round 1
+- Triggering finding or case IDs: RT-03 / AC-008; AC-010
+- Related revision IDs: IR-001; SR-001 to SR-006 (`DEC-007`); CRR-001
+- Why recorded: the user changed what this ticket has to prove and on what. Claude, Codex and Gemini are the runtimes
+  that have to work, not Grok. A real test of agent package creation or evaluation runs on Claude Opus 5.6 with high
+  effort, and when it passes the requirement is fulfilled. His words are in the execution report.
+- Coverage decisions or durable test paths changed: none
+- Cases added, changed, removed, or rechecked: E2E-03 rerun on Opus 5.6 high (evaluator and tested agents): `Pass`,
+  without intervention. The first run on Sonnet 5 and Haiku no longer counts as proof for this team. RT-03 keeps its
+  observed `Fail` and no longer counts
+- Commands, environment, fixture: `probes/evaluation-run.mjs` now starts the evaluator on `claude-opus-5-6` with
+  `reasoning_effort: high`; the request names the same for the tested agent; app built again from `a0a21bff85`, skill
+  from `cb108ce`
+
+#### Prior Failure Resolution
+
+| Prior Case / Failure Reference | Previous Classification | Current Resolution | Case IDs Now Proving It |
+| --- | --- | --- | --- |
+| RT-03 / AC-008 on Grok | `Design Impact` | Not required (`DEC-007`); no software change; the late record is FU-004 | AC-008 on the required runtimes: RT-01, RT-02, RT-04, R-07 |
+
+- Canonical artifacts: execution report, investigation, `follow-ups.md` (FU-003 withdrawn), `evidence/api-e2e/E2E-03-opus-*`
+- Prior result and confidence: Fail, 86%
+- Current result and confidence: Pass, 94%
+- New or remaining failure IDs: none
+- Recommended owner: none
+- Remaining risks, blocked evidence, or untested scope: Grok gap and DeepSeek unchecked (both not required); BS-L1 and
+  BS-D1 (test vault); Linux, Windows, Intel Mac, Docker node; no durable test of the two scripts

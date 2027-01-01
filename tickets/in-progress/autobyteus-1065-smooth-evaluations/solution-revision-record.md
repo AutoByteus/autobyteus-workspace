@@ -9,6 +9,7 @@
 | SR-003 | Design | Implementation engineer's message, 2027-01-01 | Skill text against DEC-004 | Ready | Ready | REQ-010, DEC-004 | Skill text corrected |
 | SR-004 | Mixed | The user, 2027-01-01 | N/A | Ready | Approved, Ready | REQ-011, AC-012 | Work Journals and workspace are printed |
 | SR-005 | Design | Implementation engineer's message, 2027-01-01 | Skill text, step 5 | Ready | Ready | REQ-008, REQ-010 | Scan text fits more tests than a node holds |
+| SR-006 | Requirements | `/code_reviewer`, CRR-001, 2027-01-01; the user's decision | CR-001 | Approved | Approved | AC-008, AC-010, DEC-007 | Grok is not required; no change of the software |
 
 ## Revision Entries
 
@@ -51,3 +52,13 @@
 - Reality check: the skill itself asks for that many runs. Accepted.
 - Changed: the words for step 5. The scan's behavior was designed for it already: a stopped instance's saved answer gives its markers.
 - Intended behavior changed: `No`; approvals stand. Size and risk unchanged.
+
+### SR-006 — Claude proves the ticket, Grok is not required
+
+- Classification: `Requirement Gap`, settled by the user. CR-001 came as a `Design Impact`: the premise E-14 does not hold on Grok.
+- Trigger: API-REV-001 (Fail, RT-03) and CRR-001. The user decided on 2027-01-01 that evaluations run on Claude, Codex and Gemini and that a proof on Claude fulfils the ticket; to API/E2E he named Opus 5.6 with high effort (DEC-007).
+- Changed: AC-008's runtimes, AC-010's model, the Non-Goals, E-14, FU-004. Design: none beyond its revision number.
+- Not changed: the software. The script stays at `cb108ce`, the app at `a0a21bff85`.
+- Evidence on the way not taken: a new connection's snapshot names the open call of a real Grok agent and of a Team member, also of the member through `root_kind`/`root_run_id` (own probe, 2027-01-01, removed). Kept here for FU-004's Task.
+- Intended behavior changed: `Yes`, narrowed; approved by the user. CR-001 is closed by it.
+- Next action: API/E2E finishes the evaluation on Opus 5.6 and its round.

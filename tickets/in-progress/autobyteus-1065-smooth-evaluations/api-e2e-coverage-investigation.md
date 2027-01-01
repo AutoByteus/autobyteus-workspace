@@ -38,6 +38,11 @@ of an app release"; DEC-004). The installed app on this computer is 1.5.24-beta.
 
 `origin/personal` is one documentation commit ahead (`c73c82f468`); no merge is needed for validation.
 
+**Since 2027-01-01 (SR-006, DEC-007), the user's decision.** Claude, Codex and Gemini (Antigravity) are the runtimes that
+have to work; Grok and DeepSeek are not. A real test of agent package creation or evaluation runs on Claude Opus 5.6 with
+high effort, and when it passes the requirement is fulfilled. No software change follows: app `a0a21bff85` and skill
+`cb108ce` are final unless the evaluation finds something.
+
 ## Supported Scenarios And Real Usage
 
 - Designer use cases covered: UC-001 to UC-011.
@@ -184,7 +189,7 @@ diff. No test was added, moved or removed by API/E2E, so no group changed.
 | API-01 | AC-006 | Passed | script's name mapping when `default` and a named entry share a full name | Temporary Probe | the real `instance.mjs` against a stub instance that lists models as the Claude program does (E-15) | The agents repository has no test runner |
 | E2E-01 | DEC-004; AC-005, AC-007, AC-009 | Passed | new skill's scripts on the released app 1.5.24-beta.3 | Journey | isolated instance of the installed app, stand-in model; Org-only refusal and workaround; answer file written as the skill says; agent, Team, Org, `--to` a member; wait; scan | Needs the released app |
 | E2E-02 | AC-001, AC-002, AC-004, QR-002, UC-007 | UC-007, as written | packaged app built from this worktree | Journey | isolated instance: Settings imports an Org-only package, listed, its Org answers; start answer has `appVersion`, 0600 file, no key | Packaged app and page |
-| E2E-03 | AC-010; AC-005, AC-007, AC-009, AC-012 | UC-003, as written | an evaluator with the new skill in the packaged app | Journey | one change, old against new; count what the evaluator writes by hand; read its report | Only a real evaluation shows it |
+| E2E-03 | AC-010; AC-005, AC-007, AC-009, AC-012 | UC-003, as written | an evaluator with the new skill in the packaged app | Journey | one change, old against new; count what the evaluator writes by hand; read its report. Rerun with evaluator and tested agent on Claude Opus 5.6, high effort (founder's rule, 2027-01-01; SR-006, DEC-007) | Only a real evaluation shows it; only Opus 5.6 counts as proof for this team |
 | RT-01 | AC-005 to AC-008, AC-012, QR-001 | UC-005, as written | Codex | Temporary Probe | built node + instance: a turn with text, command and reply; short wait; `wait`; `say`; full name | Real runtime records |
 | RT-02 | as RT-01 | UC-005, as written | Antigravity | Temporary Probe | as RT-01 | same |
 | RT-03 | as RT-01 | UC-005, as written | Grok | Temporary Probe | as RT-01 | same |
@@ -237,7 +242,7 @@ None.
 
 | Behavior / Boundary | Reason | Risk | Only The User Can Check? | Required Follow-Up Or Escalation |
 | --- | --- | --- | --- | --- |
-| DeepSeek runtime live | Needs the test vault key; its relay address is fixed, so a stand-in cannot take its place | Unknown for AC-008: it shares the ACP record path with Grok, where AC-008 fails (RT-03) | No | Check with the Grok fix |
+| DeepSeek runtime live | Needs the test vault key; its relay address is fixed, so a stand-in cannot take its place | Unknown for AC-008: it shares the ACP record path with Grok, where AC-008 fails (RT-03). Not required (user, 2027-01-01) | No | None |
 | BS-L1, BS-D1 (live GitHub) | Test vault not running; BS-D1 also needs an image build | Negligible: one expected sentence, asserted exactly by a unit test and seen against real GitHub (IMP-14) | No | None |
 | Linux and Windows instances | No platform-specific code changed; the scan's path rule is unchanged | Low | No | None |
 | Docker node `appVersion` | Same variable, set by unchanged supervisor code | Negligible | No | None |
@@ -246,7 +251,7 @@ None.
 
 | Found By | What | Preliminary Classification | For |
 | --- | --- | --- | --- |
-| RT-03 | On Grok a command that is still running has no `tool_call` record: the server records it when the call ends. `wait` therefore cannot name the command or its start time (AC-008, REQ-007). The design assumed the record is written at the tool's start (E-14) | `Design Impact` | Failure-origin review, then the Solution Designer |
+| RT-03 | On Grok a command that is still running has no `tool_call` record: the server records it when the call ends. `wait` therefore cannot name the command or its start time (AC-008, REQ-007). The design assumed the record is written at the tool's start (E-14) | `Design Impact` | Settled 2027-01-01: the user does not require Grok (`API-REV-002`) |
 
 ## Investigation Decision
 
