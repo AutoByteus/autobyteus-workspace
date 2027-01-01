@@ -2,7 +2,7 @@
 
 - Route: Medium / Low, direct (no independent architecture or source review; test-code review Not Required). API/E2E Pass, API-REV-002 and API-REV-003, confidence 94%.
 - Delivery revision: `DR-001`
-- Finalization and release results: `release-deployment-report.md`.
+- Finalized and released: app merge `0e8e59b027`, skill merge `78ec395` (pull request 252), beta `v1.5.24-beta.5`, all four release workflows green on the first attempt. Details: `release-deployment-report.md`.
 
 ## What was delivered
 
