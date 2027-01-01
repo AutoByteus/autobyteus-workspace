@@ -71,7 +71,7 @@ export const loadApplicationDevkitConfig = async (
   };
 };
 
-/** The config file to name in a message: the project's own, or the starter's name when it has none. */
+/** Name the project's config file, or the TypeScript default when it has none. */
 export const applicationDevkitConfigFileName = (loaded: LoadedApplicationDevkitConfig): string => (
   loaded.configPath ? path.basename(loaded.configPath) : TYPESCRIPT_CONFIG_FILE_NAME
 );

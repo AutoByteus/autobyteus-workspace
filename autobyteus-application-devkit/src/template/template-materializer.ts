@@ -20,8 +20,8 @@ export type ApplicationTemplateResult = {
   packageName: string;
 };
 
-// npm and pnpm never put a file named `.gitignore` in a package, so the starter keeps it as
-// `gitignore` and the starter written for the user gets the real name.
+// npm and pnpm omit `.gitignore` from packages. Each template stores it as `gitignore`;
+// restore the name in the new project.
 const TEMPLATE_FILE_NAMES: ReadonlyMap<string, string> = new Map([['gitignore', '.gitignore']]);
 
 const isTextTemplateFile = (filePath: string): boolean => {

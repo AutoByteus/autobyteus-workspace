@@ -1023,12 +1023,12 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
     check: it runs every template with pnpm 10, 11 and the latest, so a new pnpm default that breaks the
     template fails the SDK `verify` job before a release. It installs pnpm 11 and the latest with npm
     into its scratch folder, so a run always gets the newest pnpm; corepack cannot start pnpm 12 and later.
-    The starter does not run `dev` without a Chrome or Edge: give the proof `--no-open`, or
+    By default, `dev` opens the project in Chrome or Edge. For headless tests, use `--no-open`. Set
     `AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE` for a browser at a non-standard path.
     The devkit's engine commands run
     against an extracted released AutoByteus (on Linux an extracted AppImage's `squashfs-root`, given
     with `--autobyteus`) started by the test, with its own data folders and port, never the AutoByteus
-    that is running on the machine. A starter project made through a local registry is the check
+    that is running on the machine. A new project created through a local registry is the check
     before the first publish; the release run is the check after it.
 
 14. **Run a release step with the tool it calls, never against a fake that records the argument.**
