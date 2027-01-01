@@ -1,0 +1,18 @@
+# E2E-03 on Opus 5.6 high, 2027-01-01: measures from the saved run records (evaluator) and the two tested runs' records (from the evaluator's own archives).
+old: message recorded +0.4 s, last answer +13.8 s, command returned +14.6 s (0.8 s after that answer)
+new: message recorded +0.4 s, last answer +10.1 s, command returned +14.6 s (4.4 s after that answer)
+tool calls 14, Bash 8; Bash commands that operate the instances: 3, 2046 characters
+  510  "$N" $S models --instance $T-ei_a5f8fa49cc/answer.json --run
+  604  for i in ei_a5f8fa49cc ei_c4d9cd1960; do echo "##### $i"; ls
+  932  for i in $O $W; do echo "#### $i"; find $i/server-data/memor
+functions or script files written: 0
+files written: 
+whole run: 91 s
+# The evaluator wrote its documents (changes.md, job.md, criteria.md, report.md) from the shell; none is a script. One inline Python snippet (call 13) copies each tested agent's last message from its records into answer.md.
+# The start answers were copied with cp (call 8). markers.txt names two folders, the criteria's and the texts', as SKILL.md section 5 asks:
+#   <scratch>/eval/work/evaluation
+#   <scratch>/eval/texts
+# Tested runs, from their run_metadata.json:
+#     2 "llmModelIdentifier": "opus"
+#     2 "reasoning_effort": "high"
+#     2 "runtimeKind": "claude_agent_sdk"

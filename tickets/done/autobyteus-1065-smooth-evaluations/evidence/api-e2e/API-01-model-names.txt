@@ -1,0 +1,21 @@
+# API-01: model names against a stub instance; no model, no instance.
+# Command: node evidence/api-e2e/probes/model-names.mjs <skill scripts folder>.
+# Commit: app worktree a0a21bff85 (code f99a05d664), skill cb108ce. Environment: macOS (Darwin 25.6.0 arm64), Node v22.23.1, built server of the worktree, clean environment (env -i). 2027-01-01 10:57.
+
+PASS --model default is sent as default  [default]
+PASS --model opus[1m] is sent as opus[1m]  [opus[1m]]
+PASS --model claude-opus-5-5[1m] is sent as opus[1m]  [opus[1m]]
+PASS --model claude-haiku-5-5 is sent as haiku  [haiku]
+PASS --model haiku is sent as haiku  [haiku]
+PASS a full name that only "default" has is sent as default  [default]
+PASS a Team: each member's own name is mapped too  [{"/lead":"haiku","/helper":"opus[1m]"}]
+PASS an unknown name of a member: exit 1 before a run, every name listed
+AutoByteus of a version the answer does not name
+claude_agent_sdk offers no model opus-nine. It takes:
+default  (Default)  claude-opus-5-5[1m]
+opus[1m]  (Opus)  claude-opus-5-5[1m]
+haiku  (Haiku)  claude-haiku-5-5
+solo  (Only default-like)
+PASS an empty list: the name goes to the app as it is  [anything-at-all]
+all checks passed
+exit 0

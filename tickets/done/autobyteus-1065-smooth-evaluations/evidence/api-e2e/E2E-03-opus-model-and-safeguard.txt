@@ -1,0 +1,12 @@
+# E2E-03 on Opus 5.6 high, 2027-01-01: the safeguard's log. It lists the --model and --effort of every claude process below the isolated app,
+# and would list a KILLED line for a search of the whole disk or home folder. There is none. 'opus' is Opus 5.6 in this runtime's list (claude-opus-5-6).
+# The first flagged process is the evaluator, the two later ones are the tested agents; those without flags name no model (by their timing, model lists and startups; the tested runs' own metadata names opus and high).
+11:54:32 guard started for app pid 87806
+11:54:35 claude process 89449: no model/effort flag
+11:54:35 claude process 89462: no model/effort flag
+11:54:35 claude process 89488: --effort high --model opus
+11:55:07 claude process 91101: no model/effort flag
+11:55:11 claude process 91135: no model/effort flag
+11:55:11 claude process 91168: no model/effort flag
+11:55:11 claude process 91181: --effort high --model opus
+11:55:11 claude process 91189: --effort high --model opus

@@ -1,6 +1,5 @@
-import fs from "node:fs";
-import path from "node:path";
 import { providerSecretId } from "autobyteus-ts/secrets/vault/provider-secret-id.js";
+import { validatePackageRoot } from "../agent-packages/utils/package-root-summary.js";
 import {
   EvaluationInstanceRefusal, type KeyNotCopied, type LoadedDefinition, type StartedEvaluationInstance,
 } from "./evaluation-instance-calls.js";
@@ -14,28 +13,18 @@ import type { ModelKeys } from "./evaluation-instance-model-access.js";
 
 export type InstanceApi = Pick<EvaluationInstanceClient, "addKey" | "addCustomProvider" | "importPackage" | "definitions">;
 
-type InstanceContents = Pick<StartedEvaluationInstance, "agents" | "teams" | "keysNotCopied">;
+type InstanceContents = Pick<StartedEvaluationInstance, "agents" | "teams" | "orgs" | "keysNotCopied">;
 
 const QWEN_KEYRING: string = providerSecretId("QWEN", "apiKey");
-const PACKAGE_FOLDERS = ["agents", "agent-teams"];
 
 const invalidPackage = (reason: string) => new EvaluationInstanceRefusal("EVALUATION_INSTANCE_PACKAGE_INVALID", reason);
 
-const isFolder = (target: string): boolean => {
-  try { return fs.statSync(target).isDirectory(); }
-  catch { return false; }
-};
-
-/** The package folders as the instance will load them; refused before anything is made. */
+/** The package folders as the instance will load them, by the import's rule; refused before anything is made. */
 export const checkedPackages = (folders: readonly string[]): string[] => {
   if (!folders.length) throw invalidPackage("Give at least one agent package folder.");
   return folders.map((folder) => {
-    if (!path.isAbsolute(folder)) throw invalidPackage(`'${folder}' is not an absolute path.`);
-    if (!isFolder(folder)) throw invalidPackage(`'${folder}' is not a folder.`);
-    if (!PACKAGE_FOLDERS.some((name) => isFolder(path.join(folder, name)))) {
-      throw invalidPackage(`'${folder}' is not an agent package: it has no 'agents' or 'agent-teams' folder.`);
-    }
-    return path.resolve(folder);
+    try { return validatePackageRoot(folder); }
+    catch (error) { throw invalidPackage(`'${folder}': ${(error as Error).message}`); }
   });
 };
 
@@ -100,6 +89,7 @@ export const fillInstance = async (input: Readonly<{
   return {
     agents: newSince(before.agents, after.agents),
     teams: newSince(before.teams, after.teams),
+    orgs: newSince(before.orgs, after.orgs),
     ...(notCopied.length ? { keysNotCopied: notCopied } : {}),
   };
 };

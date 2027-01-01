@@ -7,7 +7,9 @@ import type { LoadedDefinition } from "./evaluation-instance-calls.js";
 
 type InstanceKey = Readonly<{ label: string; value: string; baseUrl?: string; servingConfig?: string }>;
 type InstanceCustomProvider = Readonly<{ name: string; baseUrl: string; apiKey: string }>;
-export type InstanceDefinitions = Readonly<{ agents: readonly LoadedDefinition[]; teams: readonly LoadedDefinition[] }>;
+export type InstanceDefinitions = Readonly<{
+  agents: readonly LoadedDefinition[]; teams: readonly LoadedDefinition[]; orgs: readonly LoadedDefinition[];
+}>;
 
 type Problem = Readonly<{ definitionId: string; reason: string }>;
 type Listed = Readonly<{ id: string; name: string; loadIssue?: { reason: string } | null; loadIssues?: ReadonlyArray<{ reason: string }> }>;
@@ -15,8 +17,10 @@ type Listed = Readonly<{ id: string; name: string; loadIssue?: { reason: string 
 const DEFINITIONS = `{
   agentDefinitions { id name loadIssue { reason } }
   agentTeamDefinitions { id name loadIssues { reason } }
+  agentOrgDefinitions { id name loadIssues { reason } }
   brokenAgents: definitionProblems(kind: AGENT) { definitionId reason }
   brokenTeams: definitionProblems(kind: AGENT_TEAM) { definitionId reason }
+  brokenOrgs: definitionProblems(kind: AGENT_ORG) { definitionId reason }
 }`;
 
 /** The listed definitions with why a file of theirs can't be read, and the broken ones that are not listed at all. */
@@ -64,11 +68,13 @@ export class EvaluationInstanceClient {
     const { data, errors } = await this.graphql(DEFINITIONS, {}, timeoutMs);
     if (errors) throw new Error(errors);
     const answer = data as {
-      agentDefinitions: Listed[]; agentTeamDefinitions: Listed[]; brokenAgents: Problem[]; brokenTeams: Problem[];
+      agentDefinitions: Listed[]; agentTeamDefinitions: Listed[]; agentOrgDefinitions: Listed[];
+      brokenAgents: Problem[]; brokenTeams: Problem[]; brokenOrgs: Problem[];
     };
     return {
       agents: withProblems(answer.agentDefinitions, answer.brokenAgents),
       teams: withProblems(answer.agentTeamDefinitions, answer.brokenTeams),
+      orgs: withProblems(answer.agentOrgDefinitions, answer.brokenOrgs),
     };
   }
 

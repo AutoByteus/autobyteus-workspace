@@ -329,6 +329,18 @@ use the same projection, so an approval card matches its tool card.
 | `use_tool` → `autobyteus_agent_tools__<tool>` | `<tool>` (for example `send_message_to`, `get_handoff_rules`) | Grok reaches MCP tools through `search_tool`/`use_tool`; results reuse the MCP result-family projection |
 | other built-ins (`list_dir`, `read_file`, `search_tool`, …) | unchanged name | `search_tool` cards stay visible |
 
+**Start of a call.** ACP reads a tool call without a status as pending. Grok
+(measured on CLI 2.0.31) announces a call in two messages without one, runs it
+at once when nobody has to approve it, and sends `in_progress` only with output,
+so it reports no start. The Grok profile says so (`omitsToolCallStart`). With
+`autoExecuteTools=true` the call therefore starts
+(`TOOL_EXECUTION_STARTED`, and with it the `tool_call` record) at Grok's second
+message about it; the announcement lacks the locations a call's arguments can
+come from. A call Grok gives a status follows that status. A restored run can
+still be asked for permission: the approval then follows the start. With
+`autoExecuteTools=false` nothing is assumed: a call that asks is recorded at the
+approval, and one Grok doesn't ask about at its first output or its end.
+
 **Approvals.**
 
 - With `autoExecuteTools=true`, the session sets `yoloMode`. Yolo mode does

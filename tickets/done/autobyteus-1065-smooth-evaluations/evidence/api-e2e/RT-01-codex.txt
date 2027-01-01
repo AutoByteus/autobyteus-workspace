@@ -1,0 +1,113 @@
+# RT-01: Codex (codex-cli 0.180.0).
+# Command (ticket folder): evidence/api-e2e/probes/run-runtime.sh RT-01 codex_app_server 'gpt-6.1-terra' basic,busy.
+# Commit: app worktree a0a21bff85 (code f99a05d664), skill cb108ce. Environment: macOS (Darwin 25.6.0 arm64), Node v22.23.1, built server of the worktree, clean environment (env -i). 2027-01-01 10:59.
+
+# instance ei_37d267bcd4; sandbox: on; keys not copied: 0
+
+## models
+
+$ instance.mjs models --runtime codex_app_server
+gpt-5.6-luna  (GPT-5.6-Luna)
+gpt-6-astra  (GPT-6-Astra)
+gpt-6-luna  (GPT-6-Luna)
+gpt-6-sol  (GPT-6-Sol)
+gpt-6.1-terra  (GPT-6.1 Terra)
+gpt-6.1-sol  (GPT-6.1-Sol)
+gpt-6.2-astra  (GPT-6.2-Astra)
+gpt-6.2-sol  (GPT-6.2-Sol)
+gpt-6.3-astra  (GPT-6.3-Astra)
+[exit 0, 0.9 s]
+PASS the runtime's list is printed  [9 models]
+picked: gpt-6.1-terra, full name (the same)
+
+## a turn that says something, runs a command and answers; a short wait first
+
+$ instance.mjs run --agent writer --runtime codex_app_server --model gpt-6.1-terra --minutes 0.3 --text First write the single word STARTING as a message. Then run the shell command `sleep 35 && echo MARKA8B28E` in the foreground and wait for it. Then reply with exactly the command's output and nothing else.
+AutoByteus of a version the answer does not name
+run writer_1d2a833c587d478b94a0efaedfca0b7e
+--- writer_1d2a833c587d478b94a0efaedfca0b7e (writer_1d2a833c587d478b94a0efaedfca0b7e) works: run_bash "/bin/bash -lc 'sleep 35 && echo MARKA8B28E'" since 10:58:42 (0 min)
+still working: call wait again
+[exit 3, 18.5 s]
+PASS still working: exit 3 names the command and since when  [3]
+
+$ instance.mjs wait
+run details
+workspace: <tmp>/tmp.O8jGA4t0WR/tmp/autobyteus-evaluation-srv_KMqk3TJKi4-QqhavGnTXzfcj-bAW8_qi-ei_37d267bcd4/work
+--- writer_1d2a833c587d478b94a0efaedfca0b7e (writer_1d2a833c587d478b94a0efaedfca0b7e)
+MARKA8B28E
+work journal: <tmp>/tmp.O8jGA4t0WR/tmp/autobyteus-evaluation-srv_KMqk3TJKi4-QqhavGnTXzfcj-bAW8_qi-ei_37d267bcd4/server-data/memory/agents/writer_1d2a833c587d478b94a0efaedfca0b7e/work_journal
+[exit 0, 22.3 s]
+PASS wait ends with the final answer, not the first words  ["MARKA8B28E"]
+PASS at most 3 s after the turn ended  [0.7 s]
+PASS the printed journal holds this test
+PASS the workspace is printed once
+records of the turn:
+     0.23 s  system_instruction
+     0.30 s  user: First write the single word STARTING as a message. Then run the shell 
+     2.83 s  assistant: STARTING
+     4.20 s  tool_call run_bash
+    39.08 s  tool_result run_bash
+    40.13 s  assistant: MARKA8B28E
+
+## a further message at once
+
+$ instance.mjs say --text Reply with the single word SECONDF462D1. Run nothing.
+run details
+workspace: <tmp>/tmp.O8jGA4t0WR/tmp/autobyteus-evaluation-srv_KMqk3TJKi4-QqhavGnTXzfcj-bAW8_qi-ei_37d267bcd4/work
+--- writer_1d2a833c587d478b94a0efaedfca0b7e (writer_1d2a833c587d478b94a0efaedfca0b7e)
+SECONDF462D1
+work journal: <tmp>/tmp.O8jGA4t0WR/tmp/autobyteus-evaluation-srv_KMqk3TJKi4-QqhavGnTXzfcj-bAW8_qi-ei_37d267bcd4/server-data/memory/agents/writer_1d2a833c587d478b94a0efaedfca0b7e/work_journal
+[exit 0, 2.1 s]
+PASS the answer to this message only  ["SECONDF462D1"]
+PASS at most 3 s after the turn ended  [0.6 s]
+PASS the journal holds this message too
+records of the turn:
+    -0.70 s  assistant: MARKA8B28E
+     0.08 s  user: Reply with the single word SECONDF462D1. Run nothing.
+     1.54 s  assistant: SECONDF462D1
+
+## a further message while the agent still works (AC-007: never the answer before)
+
+$ instance.mjs run --agent writer --runtime codex_app_server --model gpt-6.1-terra --minutes 0.3 --text Run the shell command `sleep 30` in the foreground and wait for it. Then reply with the single word FIRSTA7F0F0.
+AutoByteus of a version the answer does not name
+run writer_ae9b7d3469584109b9d2344e58c1fe01
+--- writer_ae9b7d3469584109b9d2344e58c1fe01 (writer_ae9b7d3469584109b9d2344e58c1fe01) works: run_bash "/bin/bash -lc 'sleep 30'" since 10:59:24 (0 min)
+still working: call wait again
+[exit 3, 18.4 s]
+PASS still working after the short wait  [3]
+
+$ instance.mjs say --text One more thing: reply with the single word NEWEST431B9D (after anything you are still doing).
+run details
+workspace: <tmp>/tmp.O8jGA4t0WR/tmp/autobyteus-evaluation-srv_KMqk3TJKi4-QqhavGnTXzfcj-bAW8_qi-ei_37d267bcd4/work
+--- writer_ae9b7d3469584109b9d2344e58c1fe01 (writer_ae9b7d3469584109b9d2344e58c1fe01)
+NEWEST431B9D
+work journal: <tmp>/tmp.O8jGA4t0WR/tmp/autobyteus-evaluation-srv_KMqk3TJKi4-QqhavGnTXzfcj-bAW8_qi-ei_37d267bcd4/server-data/memory/agents/writer_ae9b7d3469584109b9d2344e58c1fe01/work_journal
+[exit 0, 15.2 s]
+PASS ends with an answer to the further message, not only the earlier one  [exit 0, "NEWEST431B9D"]
+records:
+     0.18 s  system_instruction
+     0.23 s  user: Run the shell command `sleep 30` in the foreground and wait for it. Th
+     2.64 s  tool_call run_bash
+    18.49 s  user: One more thing: reply with the single word NEWEST431B9D (after anythin
+    32.51 s  tool_result run_bash
+    33.40 s  assistant: NEWEST431B9D
+
+$ instance.mjs wait
+run details
+workspace: <tmp>/tmp.O8jGA4t0WR/tmp/autobyteus-evaluation-srv_KMqk3TJKi4-QqhavGnTXzfcj-bAW8_qi-ei_37d267bcd4/work
+--- writer_ae9b7d3469584109b9d2344e58c1fe01 (writer_ae9b7d3469584109b9d2344e58c1fe01)
+NEWEST431B9D
+work journal: <tmp>/tmp.O8jGA4t0WR/tmp/autobyteus-evaluation-srv_KMqk3TJKi4-QqhavGnTXzfcj-bAW8_qi-ei_37d267bcd4/server-data/memory/agents/writer_ae9b7d3469584109b9d2344e58c1fe01/work_journal
+[exit 0, 0.1 s]
+(what a later wait shows: "NEWEST431B9D")
+
+## scan of the clean test (AC-009)
+
+$ scan-transcript.mjs 
+=== <tmp>/tmp.O8jGA4t0WR/tmp/autobyteus-evaluation-srv_KMqk3TJKi4-QqhavGnTXzfcj-bAW8_qi-ei_37d267bcd4/answer.json: 14 records, 2 tool calls, 0 findings
+[exit 0, 0.0 s]
+PASS no finding  [exit 0]
+PASS the stop removed the instance
+
+all checks passed
+RT-01 exit 0

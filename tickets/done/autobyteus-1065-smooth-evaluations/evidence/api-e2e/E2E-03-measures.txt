@@ -1,0 +1,12 @@
+# E2E-03 2027-01-01: measures taken from the saved run records (evaluator) and the two tested runs' records (from the evaluator's own archives).
+old: message recorded +0.5 s, last answer +8.2 s, command returned +8.6 s (0.4 s after that answer)
+new: message recorded +0.5 s, last answer +7.4 s, command returned +8.6 s (1.2 s after that answer)
+tool calls 34, Bash 17; Bash commands that operate the instances: 5, 3571 characters
+  957  
+  359  "$NODE" "$SCRIPT" models --instance <scratch>/eva
+  470  "$NODE" "$SCRIPT" run --instance answer-old.json --instance 
+  442  echo "exit: $?"
+  1343  
+functions or script files written: 0
+files written: criteria.md, changes.txt, job.md, answer.md, answer.md, evaluation-report.md
+whole run: 361 s

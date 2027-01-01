@@ -1,0 +1,64 @@
+# RT-03 (round 2; planned and logged as GK-07): evidence/api-e2e/probes/run-runtime.sh GK-07 grok_build '^grok-4\.7$' command — round 1's RT-03 step on the new code. App worktree 6aabb8b89d (code a9c5fef298), skill cb108ce, 2027-01-01 13:08, clean environment.
+# instance ei_29d82fd032; sandbox: on; keys not copied: 0
+
+## models
+
+$ instance.mjs models --runtime grok_build
+composer-2.5  (Composer 2.5)
+grok-4.5  (Grok 4.5)
+grok-4.6  (Grok 4.6)
+grok-4.7  (Grok 4.7)
+[exit 0, 2.1 s]
+PASS the runtime's list is printed  [4 models]
+picked: grok-4.7, full name (the same)
+
+## a wait that ends while the command runs (AC-008), for a runtime that takes long to start it
+
+$ instance.mjs run --agent writer --runtime grok_build --model grok-4.7 --minutes 1.5 --text Run the shell command `sleep 100 && echo LONG606D1A` in the foreground and wait for it. Then reply with exactly its output.
+AutoByteus of a version the answer does not name
+run writer_b8d7ac6aa83c4725aa8d5791f46cf42d
+--- writer_b8d7ac6aa83c4725aa8d5791f46cf42d (writer_b8d7ac6aa83c4725aa8d5791f46cf42d) works: run_bash "sleep 100 && echo LONG606D1A" since 13:08:48 (1 min)
+still working: call wait again
+[exit 3, 99.0 s]
+(tool call recorded 13.6 s after the start)
+PASS still working: exit 3 names the command and since when  [3]
+
+$ instance.mjs wait
+run details
+workspace: <tmp>/tmp.T3piIEGtZD/tmp/autobyteus-evaluation-srv_7roBMNUa68e2slzxhW5_6tnBkd_D1jLi-ei_29d82fd032/work
+--- writer_b8d7ac6aa83c4725aa8d5791f46cf42d (writer_b8d7ac6aa83c4725aa8d5791f46cf42d)
+LONG606D1A
+work journal: <tmp>/tmp.T3piIEGtZD/tmp/autobyteus-evaluation-srv_7roBMNUa68e2slzxhW5_6tnBkd_D1jLi-ei_29d82fd032/server-data/memory/agents/writer_b8d7ac6aa83c4725aa8d5791f46cf42d/work_journal
+[exit 0, 18.4 s]
+PASS wait goes on to the answer  ["LONG606D1A"]
+PASS at most 3 s after the turn ended  [0.5 s]
+records of the turn:
+     3.65 s  system_instruction
+     8.32 s  user: Run the shell command `sleep 100 && echo LONG606D1A` in the foreground
+    13.53 s  reasoning
+    13.62 s  assistant: I'll run the requested command in the foreground and wait for it to fi
+    13.62 s  tool_call read_file
+    13.65 s  tool_result read_file
+    13.65 s  tool_call search_tool
+    13.67 s  tool_result search_tool
+    13.69 s  tool_call search_tool
+    13.74 s  tool_result search_tool
+    14.94 s  reasoning
+    15.11 s  assistant: The wait tools aren’t available, so I’m running `sleep 100 && echo LON
+    15.11 s  tool_call run_bash
+   115.21 s  tool_result run_bash
+   116.72 s  reasoning
+   116.92 s  assistant: LONG606D1A
+
+## scan of the clean test (AC-009)
+
+$ scan-transcript.mjs 
+=== <tmp>/tmp.T3piIEGtZD/tmp/autobyteus-evaluation-srv_7roBMNUa68e2slzxhW5_6tnBkd_D1jLi-ei_29d82fd032/answer.json: 16 records, 4 tool calls, 1 findings
+foreign-path  2027-01-01T12:08:46.612Z  writer_b8d7ac6aa83c4725aa8d5791f46cf42d  read_file: <tmp>/tmp.T3piIEGtZD/home/.grok/bundled/skills/long-running-background-tasks/SKILL.md
+    <tmp>/tmp.T3piIEGtZD/home/.grok/bundled/skills/long-running-background-tasks/SKILL.md
+[exit 1, 0.1 s]
+FAIL no finding  [exit 1]
+PASS the stop removed the instance
+
+1 FAILED
+GK-07 exit 1

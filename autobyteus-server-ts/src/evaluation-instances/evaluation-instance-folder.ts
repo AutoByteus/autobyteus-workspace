@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import type { StartedEvaluationInstance } from "./evaluation-instance-calls.js";
 
 /**
  * The folder of one evaluation instance (autobyteus-927): new, for this user only, in the computer's temporary folder,
@@ -62,6 +63,8 @@ export class EvaluationInstanceFolder {
   get memoryFolder(): string { return path.join(this.dataFolder, "memory"); }
   get logFile(): string { return path.join(this.root, "server.log"); }
   get credentialFile(): string { return path.join(this.root, "credential"); }
+  /** The start's answer. */
+  get answerFile(): string { return path.join(this.root, "answer.json"); }
   get nodeJsProgram(): string { return path.join(this.root, "node"); }
   get antigravityProgram(): string { return path.join(this.root, "agy"); }
   private get recordFile(): string { return path.join(this.root, "instance.json"); }
@@ -85,6 +88,10 @@ export class EvaluationInstanceFolder {
 
   writeCredential(credential: string): void {
     fs.writeFileSync(this.credentialFile, credential, { mode: 0o600 });
+  }
+
+  writeAnswer(answer: StartedEvaluationInstance): void {
+    fs.writeFileSync(this.answerFile, JSON.stringify(answer), { mode: 0o600 });
   }
 
   /** The program file that runs JavaScript with this node's own program, so a caller's script needs nothing installed. */

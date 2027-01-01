@@ -70,6 +70,66 @@ describe("AcpSessionUpdateConverter", () => {
     expect(converter.activeTurnId).toBeNull();
   });
 
+  describe("a start the agent does not report (autobyteus-1065, REQ-012)", () => {
+    const converting = (startsCallsUnreported: boolean) => {
+      const converter = new AcpSessionUpdateConverter("run-1", profile, startsCallsUnreported);
+      converter.startTurn("t", "input");
+      const call = (toolCallId: string, fields: Record<string, unknown> = {}, sessionUpdate = "tool_call_update") =>
+        converter.convertUpdate({ sessionUpdate, toolCallId, ...fields } as never);
+      const announce = (toolCallId: string, fields: Record<string, unknown> = {}) =>
+        call(toolCallId, { title: "run", rawInput: { command: "sleep 30" }, ...fields }, "tool_call");
+      return { converter, call, announce };
+    };
+    const STARTED = AgentRunEventType.TOOL_EXECUTION_STARTED;
+
+    it("starts an announced call at the next message without a status, with that message's arguments, once", () => {
+      const { call, announce } = converting(true);
+      expect(types(announce("c1"))).toEqual(["SEGMENT_START"]);
+      const second = call("c1", { title: "Execute", rawInput: { command: "sleep 30", variant: "Bash" } });
+      expect(types(second)).toEqual([STARTED]);
+      expect(second[0]?.payload).toMatchObject({ invocation_id: "c1", arguments: { input: { command: "sleep 30", variant: "Bash" } } });
+      expect(call("c1", { title: "Execute" })).toEqual([]);
+      expect(call("c1", { status: "in_progress" })).toEqual([]);
+      expect(types(call("c1", { status: "completed", rawOutput: "ok" })))
+        .toEqual(["SEGMENT_END", AgentRunEventType.TOOL_EXECUTION_SUCCEEDED]);
+    });
+
+    it("starts each of two calls announced together at its own second message, and ends a started one as now", () => {
+      const { converter, call, announce } = converting(true);
+      announce("a");
+      announce("b");
+      expect(call("b").map((event) => event.payload.invocation_id)).toEqual(["b"]);
+      expect(call("a").map((event) => event.payload.invocation_id)).toEqual(["a"]);
+      expect(types(call("a", { status: "failed" }))).toEqual(["SEGMENT_END", AgentRunEventType.TOOL_EXECUTION_FAILED]);
+      expect(types(converter.interruptTurn()))
+        .toEqual(["SEGMENT_END", AgentRunEventType.TOOL_EXECUTION_INTERRUPTED, AgentRunEventType.TURN_INTERRUPTED]);
+    });
+
+    it("leaves a call the agent gives a status to that status", () => {
+      const { call, announce } = converting(true);
+      announce("later");
+      expect(call("later", { status: "pending" })).toEqual([]);
+      expect(call("later")).toEqual([]);
+      announce("first", { status: "pending" });
+      expect(call("first")).toEqual([]);
+      expect(types(call("first", { status: "in_progress" }))).toEqual([STARTED]);
+    });
+
+    it("starts at the end when no second message comes", () => {
+      const { call, announce } = converting(true);
+      announce("c1");
+      expect(types(call("c1", { status: "completed" })))
+        .toEqual([STARTED, "SEGMENT_END", AgentRunEventType.TOOL_EXECUTION_SUCCEEDED]);
+    });
+
+    it("waits for the status when calls are approved, or the agent reports its starts", () => {
+      const { call, announce } = converting(false);
+      announce("c1");
+      expect(call("c1")).toEqual([]);
+      expect(types(call("c1", { status: "in_progress" }))).toEqual([STARTED]);
+    });
+  });
+
   it("fails a turn with one turn-terminal error carrying the provider message", () => {
     const converter = new AcpSessionUpdateConverter("run-1", profile);
     converter.startTurn("t", "input");

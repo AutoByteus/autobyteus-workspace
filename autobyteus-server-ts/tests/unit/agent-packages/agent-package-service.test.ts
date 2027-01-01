@@ -128,6 +128,26 @@ describe("AgentPackageService", () => {
     expect(packages.some((entry) => entry.path === localRoot)).toBe(true);
   });
 
+  it("imports and lists a local package that has only Agent Orgs", async () => {
+    const defaultRoot = await fs.mkdtemp(path.join(os.tmpdir(), "agent-package-default-"));
+    const registryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "agent-package-registry-"));
+    const localRoot = await fs.mkdtemp(path.join(os.tmpdir(), "agent-package-orgs-"));
+    for (const folder of [defaultRoot, registryRoot, localRoot]) cleanupPaths.add(folder);
+    await fs.mkdir(path.join(localRoot, "agent-orgs", "writing-org"), { recursive: true });
+    await fs.writeFile(path.join(localRoot, "agent-orgs", "writing-org", "org.md"), "org", "utf-8");
+
+    const service = new AgentPackageService({
+      packageEditCapture: noCapture,
+      skillNames: noSkillNameConflicts,
+      rootSettingsStore: createRootSettingsStore(defaultRoot),
+      registryStore: new AgentPackageRegistryStore({ getAppDataDir: () => registryRoot }),
+      reloadAgentPackageDefinitions: async () => undefined,
+    });
+    await service.importAgentPackage({ sourceKind: "LOCAL_PATH", source: localRoot });
+
+    expect((await service.listAgentPackages()).some((entry) => entry.path === localRoot)).toBe(true);
+  });
+
   it("rejects duplicate GitHub imports before reinstalling", async () => {
     const defaultRoot = await fs.mkdtemp(path.join(os.tmpdir(), "agent-package-default-"));
     const registryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "agent-package-registry-"));

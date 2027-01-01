@@ -13,6 +13,7 @@ import {
   EvaluationInstances, findEvaluationInstances, setEvaluationInstances,
 } from "../evaluation-instances/evaluation-instances.js";
 import { getCustomLlmProviderStore } from "../llm-management/llm-providers/stores/custom-llm-provider-store.js";
+import { embeddedServerVersionFromEnvironment } from "../node-update/node-update-routes.js";
 import { getNodeIdentityService } from "../remote-access/services/node-identity-service.js";
 import type { RootHistory } from "../restart-resume/root-history.js";
 import { getRuntimeAccounts } from "../runtime-management/runtime-accounts/runtime-accounts.js";
@@ -60,6 +61,7 @@ export const composeEvaluationInstances = async (input: Readonly<{
     }),
     runRecords: new EvaluationInstanceRunRecords(),
     program,
+    appVersion: embeddedServerVersionFromEnvironment(),
     sandbox: new EvaluationInstanceSandbox({
       home: os.homedir(),
       dataFolder: input.appConfig.getAppDataDir(),

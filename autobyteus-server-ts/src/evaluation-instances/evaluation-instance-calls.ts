@@ -36,7 +36,7 @@ export class EvaluationInstanceRefusal extends Error {
   constructor(readonly code: EvaluationInstanceRefusalCode, message: string) { super(message); }
 }
 
-/** An agent or team the packages brought, with the ID that starts a run of it. */
+/** An agent, team or Agent Org the packages brought, with the ID that starts a run of it. */
 export type LoadedDefinition = Readonly<{ id: string; name: string; loadIssue?: string }>;
 
 /** A key in use, or a custom provider, that the instance does not have, and why. Never the key. */
@@ -45,6 +45,12 @@ export type KeyNotCopied = Readonly<{ key: string; reason: string }>;
 export type StartedEvaluationInstance = Readonly<{
   instanceId: string;
   address: string;
+  /** This answer as a file of the instance, for this user only, so that a script can be given it. */
+  answerFile: string;
+  /** The app's release; missing for a server run from source. */
+  appVersion?: string;
+  /** The package folders in use, as absolute paths. */
+  agentPackages: readonly string[];
   /** A file holding the credential of the instance's API, never the credential itself. */
   credentialFile: string;
   /** A program file that runs a JavaScript file with this node's own program. */
@@ -57,6 +63,7 @@ export type StartedEvaluationInstance = Readonly<{
   withoutSandbox?: string;
   agents: readonly LoadedDefinition[];
   teams: readonly LoadedDefinition[];
+  orgs: readonly LoadedDefinition[];
   /** Present only when there is one. */
   keysNotCopied?: readonly KeyNotCopied[];
 }>;

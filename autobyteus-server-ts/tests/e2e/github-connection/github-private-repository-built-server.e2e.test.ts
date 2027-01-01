@@ -116,7 +116,7 @@ describe.skipIf(!LIVE || !BUILT)("Private GitHub repositories on the built serve
       const privateAsPackage = masked(errorText(await call(IMPORT_PACKAGE, { source: privateUrl })));
       const publicAsPackage = errorText(await call(IMPORT_PACKAGE, { source: sameShapePublicUrl })).split(sameShapePublicUrl).join(PRIVATE);
       expect(privateAsPackage, "the private repository downloaded and validated like the public one").toBe(publicAsPackage);
-      expect(privateAsPackage).toBe("Agent package must contain at least one directory: 'agents', 'agent-teams', or 'applications'.");
+      expect(privateAsPackage).toBe("Agent package must contain at least one directory: 'agents', 'agent-teams', 'agent-orgs', or 'applications'.");
       const privateAsSkills = masked(errorText(await call(IMPORT_SKILLS, { url: privateUrl })));
       const publicAsSkills = errorText(await call(IMPORT_SKILLS, { url: sameShapePublicUrl })).split(sameShapePublicUrl).join(PRIVATE);
       expect(privateAsSkills, "as a Skill source too").toBe(publicAsSkills);

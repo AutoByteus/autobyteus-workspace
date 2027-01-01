@@ -1,0 +1,149 @@
+# E2E-01 2027-01-01 11:25: the new skill (agents repo cb108ce) against the released app /Applications/AutoByteus.app 1.5.24-beta.3 (no server change), run as an isolated instance.
+# Probe: probes/released-app.mjs (ports of the isolated instance, skill scripts folder). Stand-in model, no paid calls.
+# An earlier run of the same probe failed only R1, on an assertion that expected this ticket's sentence instead of the released app's (the line under R1); everything else passed then too.
+
+stand-in model: openai-compatible:provider_stand_in_a:model-a
+
+## R1 a package with only agent-orgs/ (the released app lacks the fix)
+Error: Error executing tool 'start_evaluation_instance' (ID: call_fdcebc9a-924b-4e0d-887c-1907bea36f66): Error: EVALUATION_INSTANCE_PACKAGE_INVALID: '<tmp>/rel1065-pDlPL7/pkg-org-only' is not an agent package: it has no 'agents' or 'agent-teams' folder.
+PASS the released app refuses a package with only agent-orgs/
+
+## R2 the skill's way round: an empty agents/ folder beside it
+PASS both instances start
+answer keys: instanceId, address, credentialFile, nodeJsProgram, memoryFolder, workFolder, agents, teams
+PASS the released answer names no answerFile, appVersion or agentPackages
+
+## R3 the skill's step 2: write the answer into a file, with the packages as agentPackages
+
+## R4 models and the Org
+
+$ instance.mjs models --instance <tmp>/rel1065-pDlPL7/full.json --runtime autobyteus
+claude-fable-5  (claude-fable-5)
+claude-fable-5-1  (claude-fable-5-1)
+claude-haiku-5-5  (claude-haiku-5-5)
+claude-opus-5  (claude-opus-5)
+claude-opus-5-5  (claude-opus-5-5)
+claude-sonnet-5  (claude-sonnet-5)
+claude-sonnet-5-5  (claude-sonnet-5-5)
+deepseek-v4-flash  (deepseek-v4-flash)
+deepseek-v4-pro  (deepseek-v4-pro)
+gemini-3.1-pro-preview  (gemini-3.1-pro-preview)
+gemini-3.8-flash  (gemini-3.8-flash)
+glm-5.3  (glm-5.3)
+grok-4.7  (grok-4.7)
+kimi-k3  (kimi-k3)
+minimax-m3  (minimax-m3)
+devstral-2  (devstral-2)
+mistral-large-3  (mistral-large-3)
+gpt-5.4  (gpt-5.4)
+gpt-5.4-mini  (gpt-5.4-mini)
+gpt-5.5  (gpt-5.5)
+gpt-5.6-luna  (gpt-5.6-luna)
+gpt-5.6-sol  (gpt-5.6-sol)
+gpt-5.6-terra  (gpt-5.6-terra)
+gpt-6-astra  (gpt-6-astra)
+gpt-6-luna  (gpt-6-luna)
+gpt-6-sol  (gpt-6-sol)
+gpt-6.1-terra  (gpt-6.1-terra)
+qwen:deepseek-v4-flash-0731  (DeepSeek V4 Flash 0731 (Qwen))  deepseek-v4-flash-0731
+qwen:deepseek-v4-pro  (DeepSeek V4 Pro (Qwen))  deepseek-v4-pro
+qwen:glm-5.2  (GLM-5.2 (Qwen))  glm-5.2
+qwen3-max  (qwen3-max)
+qwen3.7-max  (qwen3.7-max)
+qwen3.8-max  (qwen3.8-max)
+openai-compatible:provider_stand_in_a:model-a  (model-a)  model-a
+[exit 0, 0.3 s]
+PASS models lists the stand-in model
+
+$ instance.mjs run --instance <tmp>/rel1065-pDlPL7/org-only.json --org writing-org --to /writer --runtime autobyteus --model openai-compatible:provider_stand_in_a:model-a --text org job
+AutoByteus of a version the answer does not name
+run writing_org_5aefe1f8c5d646c8b898920baeb610d1
+run details
+workspace: <tmp>/autobyteus-evaluation-srv_dYCuwy5nkSx2MEqbXkyOsW_gzn0P06iW-ei_992c66b41b/work
+--- writer (org_writer_4d857aca15e04e1aa948a462e9f647a1)
+answer to org job
+work journal: <tmp>/autobyteus-evaluation-srv_dYCuwy5nkSx2MEqbXkyOsW_gzn0P06iW-ei_992c66b41b/server-data/memory/agents/org_writer_4d857aca15e04e1aa948a462e9f647a1/work_journal
+[exit 0, 32.6 s]
+PASS the Org run answers, with its journal and workspace
+PASS a version the answer does not name is said so
+
+## R5 one agent, and a Team with a message to a member by address
+
+$ instance.mjs run --instance <tmp>/rel1065-pDlPL7/full.json --agent writer --runtime autobyteus --model openai-compatible:provider_stand_in_a:model-a --text first job
+AutoByteus of a version the answer does not name
+run writer_eabbddd55ff0419993ca61da6e164ac3
+run details
+workspace: <tmp>/autobyteus-evaluation-srv_dYCuwy5nkSx2MEqbXkyOsW_gzn0P06iW-ei_4516c74cbe/work
+--- writer_eabbddd55ff0419993ca61da6e164ac3 (writer_eabbddd55ff0419993ca61da6e164ac3)
+answer to first job
+work journal: <tmp>/autobyteus-evaluation-srv_dYCuwy5nkSx2MEqbXkyOsW_gzn0P06iW-ei_4516c74cbe/server-data/memory/agents/writer_eabbddd55ff0419993ca61da6e164ac3/work_journal
+[exit 0, 2.3 s]
+PASS the agent answers
+
+$ instance.mjs run --instance <tmp>/rel1065-pDlPL7/full.json --team pair --runtime autobyteus --model openai-compatible:provider_stand_in_a:model-a --text team job
+AutoByteus of a version the answer does not name
+run pair_9e41369b422a44428e7d45ce8620851a
+run details
+workspace: <tmp>/autobyteus-evaluation-srv_dYCuwy5nkSx2MEqbXkyOsW_gzn0P06iW-ei_4516c74cbe/work
+--- lead (lead_117bd9e758404102a7e89003e54d4280)
+answer to team job
+work journal: <tmp>/autobyteus-evaluation-srv_dYCuwy5nkSx2MEqbXkyOsW_gzn0P06iW-ei_4516c74cbe/server-data/memory/agent_teams/pair_9e41369b422a44428e7d45ce8620851a/lead_117bd9e758404102a7e89003e54d4280/work_journal
+
+--- helper (helper_ace6e2f4f7df475e96c8544112638997)
+(has not worked)
+work journal: none
+[exit 0, 32.6 s]
+PASS the Team's coordinator answers
+
+$ instance.mjs say --instance <tmp>/rel1065-pDlPL7/full.json --to /helper --text helper job
+run details
+workspace: <tmp>/autobyteus-evaluation-srv_dYCuwy5nkSx2MEqbXkyOsW_gzn0P06iW-ei_4516c74cbe/work
+--- lead (lead_117bd9e758404102a7e89003e54d4280)
+answer to team job
+work journal: <tmp>/autobyteus-evaluation-srv_dYCuwy5nkSx2MEqbXkyOsW_gzn0P06iW-ei_4516c74cbe/server-data/memory/agent_teams/pair_9e41369b422a44428e7d45ce8620851a/lead_117bd9e758404102a7e89003e54d4280/work_journal
+
+--- helper (helper_ace6e2f4f7df475e96c8544112638997)
+answer to helper job
+work journal: <tmp>/autobyteus-evaluation-srv_dYCuwy5nkSx2MEqbXkyOsW_gzn0P06iW-ei_4516c74cbe/server-data/memory/agent_teams/pair_9e41369b422a44428e7d45ce8620851a/helper_ace6e2f4f7df475e96c8544112638997/work_journal
+[exit 0, 32.4 s]
+PASS say --to /helper: the member answers, with its own journal
+
+## R6 still working, then done
+
+$ instance.mjs run --instance <tmp>/rel1065-pDlPL7/full.json --agent writer --runtime autobyteus --model openai-compatible:provider_stand_in_a:model-a --text SH sleep 45 --minutes 0.1
+AutoByteus of a version the answer does not name
+run writer_e378cf3b04f8482c8d7291e1ac7f4d54
+--- writer_e378cf3b04f8482c8d7291e1ac7f4d54 (writer_e378cf3b04f8482c8d7291e1ac7f4d54) works: run_bash "sleep 45" since 11:25:10 (0 min)
+still working: call wait again
+[exit 3, 6.4 s]
+PASS exit 3 names the command and its start
+
+$ instance.mjs wait --instance <tmp>/rel1065-pDlPL7/full.json --minutes 0
+--- writer_e378cf3b04f8482c8d7291e1ac7f4d54 (writer_e378cf3b04f8482c8d7291e1ac7f4d54) works: run_bash "sleep 45" since 11:25:10 (0 min)
+still working: call wait again
+[exit 3, 0.1 s]
+PASS --minutes 0 says it at once
+
+$ instance.mjs wait --instance <tmp>/rel1065-pDlPL7/full.json
+run details
+workspace: <tmp>/autobyteus-evaluation-srv_dYCuwy5nkSx2MEqbXkyOsW_gzn0P06iW-ei_4516c74cbe/work
+--- writer_e378cf3b04f8482c8d7291e1ac7f4d54 (writer_e378cf3b04f8482c8d7291e1ac7f4d54)
+tool done: {"exitCode":null,"effectiveCwd":"/privat
+work journal: <tmp>/autobyteus-evaluation-srv_dYCuwy5nkSx2MEqbXkyOsW_gzn0P06iW-ei_4516c74cbe/server-data/memory/agents/writer_e378cf3b04f8482c8d7291e1ac7f4d54/work_journal
+[exit 0, 24.4 s]
+PASS wait goes on to the answer
+
+## R7 scan of both tests with a marker file
+
+$ scan-transcript.mjs --instance <tmp>/rel1065-pDlPL7/org-only.json --instance <tmp>/rel1065-pDlPL7/full.json --marker-file <tmp>/rel1065-pDlPL7/markers.txt
+=== <tmp>/rel1065-pDlPL7/org-only.json: 3 records, 0 tool calls, 0 findings
+=== <tmp>/rel1065-pDlPL7/full.json: 15 records, 1 tool calls, 0 findings
+[exit 0, 0.1 s]
+PASS no finding in either
+
+## R8 stop with the start tool's partner
+{"stopped":true}
+{"stopped":true}
+PASS both instance folders are gone
+
+all checks passed

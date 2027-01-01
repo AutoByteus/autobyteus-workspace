@@ -63,6 +63,7 @@ const build = (overrides: Partial<EvaluationInstancesDependencies> = {}) => new 
   sandbox: { prepare: async (input) => { prepared.push(input); return await sandbox(input.folder); } },
   runRecords: { newestChange: async () => changedAt },
   program: { execPath: process.execPath, serverFile: "/unused/dist/app.js", electron: false },
+  appVersion: "9.8.7",
   launch: (input) => {
     calls.push("launch");
     launched.push(input);
@@ -102,6 +103,7 @@ beforeEach(() => {
     definitions: async () => ({
       agents: [{ id: "built-in", name: "Built in" }, ...(imported ? [{ id: "checker", name: "Checker" }] : [])],
       teams: imported ? [{ id: "team", name: "Team", loadIssue: "team.md can't be read." }] : [],
+      orgs: imported ? [{ id: "org", name: "Org", loadIssue: "org.md can't be read." }] : [],
     }),
   };
 });
@@ -124,7 +126,10 @@ describe("starting an evaluation instance", () => {
     expect(started.address).toBe(servers[0]!.address);
     expect(started.agents).toEqual([{ id: "checker", name: "Checker" }]);
     expect(started.teams).toEqual([{ id: "team", name: "Team", loadIssue: "team.md can't be read." }]);
+    expect(started.orgs).toEqual([{ id: "org", name: "Org", loadIssue: "org.md can't be read." }]);
     expect(started).not.toHaveProperty("keysNotCopied");
+    expect(started.appVersion).toBe("9.8.7");
+    expect(started.agentPackages).toEqual([packageFolder]);
 
     const [folder] = folders();
     expect(started.credentialFile).toBe(folder!.credentialFile);
@@ -134,6 +139,54 @@ describe("starting an evaluation instance", () => {
     expect(fs.readFileSync(folder!.credentialFile, "utf8")).toMatch(/^own_[A-Za-z0-9_-]{43}$/);
     expect(JSON.stringify(started)).not.toContain(fs.readFileSync(folder!.credentialFile, "utf8"));
     expect(folder!.readRecord()).toEqual({ pid: PID });
+    await instances.close();
+  });
+
+  it("writes the whole answer into a file of the instance, for this user only, which goes with it", async () => {
+    keys = { keys: [key("provider.deepseek.api-key", "DeepSeek")], providers: [], notCopied: [] };
+    const instances = build();
+    const started = await instances.start(RUN, [packageFolder]);
+
+    const [folder] = folders();
+    expect(started.answerFile).toBe(folder!.answerFile);
+    expect(path.dirname(started.answerFile)).toBe(folder!.root);
+    expect(fs.statSync(started.answerFile).mode & 0o777).toBe(0o600);
+    const written = fs.readFileSync(started.answerFile, "utf8");
+    expect(JSON.parse(written)).toEqual(started);
+    expect(written).not.toContain(fs.readFileSync(folder!.credentialFile, "utf8"));
+    expect(written).not.toContain("value-of-provider.deepseek.api-key");
+
+    await instances.stop(RUN, started.instanceId);
+    expect(fs.existsSync(started.answerFile)).toBe(false);
+  });
+
+  it("leaves the version out for a server run from source", async () => {
+    const instances = build({ appVersion: null });
+    const started = await instances.start(RUN, [packageFolder]);
+    expect(started).not.toHaveProperty("appVersion");
+    expect(JSON.parse(fs.readFileSync(started.answerFile, "utf8"))).not.toHaveProperty("appVersion");
+    await instances.close();
+  });
+
+  it("is a failed start when the answer can't be written, and leaves nothing behind", async () => {
+    api.definitions = async () => {
+      const [folder] = folders();
+      // A folder where the file belongs, so that the write fails.
+      fs.mkdirSync(folder!.answerFile, { recursive: true });
+      return { agents: [], teams: [], orgs: [] };
+    };
+    await expect(build().start(RUN, [packageFolder])).rejects.toEqual(code("EVALUATION_INSTANCE_START_FAILED"));
+    expect(folders()).toEqual([]);
+  });
+
+  it("starts with a package that has only Agent Orgs, and names each folder as it will load it", async () => {
+    const orgsOnly = path.join(temporary, "orgs-only");
+    fs.mkdirSync(path.join(orgsOnly, "agent-orgs"), { recursive: true });
+    const instances = build();
+    const started = await instances.start(RUN, [`${orgsOnly}/`, packageFolder]);
+    expect(started.agentPackages).toEqual([orgsOnly, packageFolder]);
+    expect(started.orgs).toEqual([{ id: "org", name: "Org", loadIssue: "org.md can't be read." }]);
+    expect(calls).toContain("import:orgs-only");
     await instances.close();
   });
 
@@ -221,6 +274,10 @@ describe("starting an evaluation instance", () => {
     fs.writeFileSync(file, "");
     for (const wrong of [[], ["relative/package"], [path.join(temporary, "missing")], [file], [plain], [packageFolder, plain]]) {
       await expect(instances.start(RUN, wrong)).rejects.toEqual(code("EVALUATION_INSTANCE_PACKAGE_INVALID"));
+    }
+    // The refusal names the folder, whatever is wrong with it.
+    for (const folder of ["relative/package", plain]) {
+      await expect(instances.start(RUN, [folder])).rejects.toThrow(`'${folder}': Agent package`);
     }
     expect(calls).toEqual([]);
     expect(folders()).toEqual([]);

@@ -1,0 +1,56 @@
+# GK-05 and GK-06 (AC-013 boundaries): evidence/api-e2e/probes/run-grok-start.sh fail,stop,approval — app worktree 6aabb8b89d (code a9c5fef298), 2027-01-01 13:06, clean environment, built server, real Grok with the user's sign-in.
+# model grok-4.7; Grok grok 2.0.31 (6601fc1d2a9d, public 1.0.122) [unified]
+
+## GK-05 a command that fails
+
+$ instance.mjs run --agent writer --runtime grok_build --model grok-4.7 --text Run the shell command `sleep 8; echo FAILC49FEC; exit 7` once. Do not retry. Reply with the exit code.
+AutoByteus of a version the answer does not name
+run writer_6d7aad10963b46a8b57ee0ad0183e750
+run details
+workspace: <tmp>/tmp.XawEzgS98Z/tmp/gk1065-aQb7FQ/work
+--- writer_6d7aad10963b46a8b57ee0ad0183e750 (writer_6d7aad10963b46a8b57ee0ad0183e750)
+7
+work journal: <superrepo>/autobyteus-server-ts/tests/.tmp/gk-1065-7f9a29e0/memory/agents/writer_6d7aad10963b46a8b57ee0ad0183e750/work_journal
+[exit 0]
+PASS failing command: a tool_call record holds the command in its arguments  [run_bash {"command":"sleep 8; echo FAILC49FEC; exit 7"}]
+  Grok's messages: 12:07:09.641 announce | 12:07:09.641 update | 12:07:17.701 update in_progress | 12:07:17.714 update completed
+  records: tool_call 12:07:09.642, tool_result 12:07:17.716
+PASS failing command: recorded at most 1 s after Grok announced the call  [0.00 s]
+PASS failing command: one call record and one result record  [1 and 1]
+PASS failing command: the record came while the command still ran  [8.1 s before the result]
+  journal: [12:07:09] Command: sleep 8; echo FAILC49FEC; exit 7 → exit 7
+  result record: "FAILC49FEC\nExit code: 7"
+
+## GK-05 Stop while a silent command runs
+PASS Stop: the card is running before Stop
+PASS stopped command: a tool_call record holds the command in its arguments  [run_bash {"command":"sleep 47 && echo STOPFAEECA"}]
+  Grok's messages: 12:07:25.942 announce | 12:07:25.942 update
+  records: tool_call 12:07:25.945, tool_result 12:07:30.146
+PASS stopped command: recorded at most 1 s after Grok announced the call  [0.00 s]
+PASS stopped command: one call record and one result record  [1 and 1]
+  journal: [12:07:25] Command: sleep 47 && echo STOPFAEECA → failed: Turn ended before the tool finished. [↗](../raw_trac
+  frames of the call: TOOL_EXECUTION_STARTED, TOOL_EXECUTION_INTERRUPTED
+PASS Stop: started once, interrupted once, nothing after
+  result record: "Turn ended before the tool finished."
+
+## GK-06 approval mode: approve one call, deny another
+PASS approval: while it waits, nothing is marked started  [TOOL_APPROVAL_REQUESTED]
+PASS approval: while it waits, the command has not run
+  records while it waits: tool_call
+  frames of the approved call: TOOL_APPROVAL_REQUESTED, TOOL_APPROVED, TOOL_EXECUTION_STARTED, TOOL_EXECUTION_SUCCEEDED; approved at 12:07:52.452
+PASS approval: started only after the approval, once
+PASS approval: one call record and one result record  [tool_call, tool_result]
+PASS approval: the command ran after the approval
+  frames of the denied call: TOOL_APPROVAL_REQUESTED, TOOL_DENIED
+PASS deny: never marked started, denied once
+PASS deny: one call record and one result record, and no file  [tool_call, tool_result]
+
+## every tool call of every agent in this run, as recorded
+  run_bash  {"command":"sleep 8; echo FAILC49FEC; exit 7"}
+  read_file  {"target_file":"<tmp>/tmp.XawEzgS98Z/home/.grok/bundled/skills/long-running-bac
+  run_bash  {"command":"sleep 47 && echo STOPFAEECA"}
+  run_bash  {"command":"sleep 12 && echo OK17495C > OK17495C.txt && cat OK17495C.txt"}
+  run_bash  {"command":"echo NOD023B0 > NOD023B0.txt"}
+
+all checks passed
+exit 0

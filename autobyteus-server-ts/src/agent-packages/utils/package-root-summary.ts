@@ -52,6 +52,9 @@ const countTeamLocalAgentsInTeamsDir = (teamsDir: string): number => {
 const countApplicationsInDir = (applicationsDir: string): number =>
   countDefinitionsInDir(applicationsDir, "application.json");
 
+/** One of these makes a folder an agent package, for an import and for an evaluation instance alike. */
+const PACKAGE_DIRECTORIES = ["agents", "agent-teams", "agent-orgs", "applications"];
+
 export const validatePackageRoot = (packageRoot: string): string => {
   if (!path.isAbsolute(packageRoot)) {
     throw new Error("Agent package path must be absolute.");
@@ -65,17 +68,13 @@ export const validatePackageRoot = (packageRoot: string): string => {
     throw new Error(`Agent package path is not a directory: ${resolved}`);
   }
 
-  const agentsDir = path.join(resolved, "agents");
-  const teamsDir = path.join(resolved, "agent-teams");
-  const applicationsDir = path.join(resolved, "applications");
-  const hasAgents = fs.existsSync(agentsDir) && fs.statSync(agentsDir).isDirectory();
-  const hasTeams = fs.existsSync(teamsDir) && fs.statSync(teamsDir).isDirectory();
-  const hasApplications =
-    fs.existsSync(applicationsDir) && fs.statSync(applicationsDir).isDirectory();
-
-  if (!hasAgents && !hasTeams && !hasApplications) {
+  const holds = (name: string): boolean => {
+    const directory = path.join(resolved, name);
+    return fs.existsSync(directory) && fs.statSync(directory).isDirectory();
+  };
+  if (!PACKAGE_DIRECTORIES.some(holds)) {
     throw new Error(
-      "Agent package must contain at least one directory: 'agents', 'agent-teams', or 'applications'.",
+      "Agent package must contain at least one directory: 'agents', 'agent-teams', 'agent-orgs', or 'applications'.",
     );
   }
 

@@ -1,0 +1,37 @@
+# Delivery checks on clean detached checkouts of the merge commits, 2027-01-01, macOS arm64.
+# DEL-01: merge f2f72ccc28 (personal b774519e19). Tests under env -i with PATH HOME TMPDIR.
+== checkout exit 0 13:18:12
+== install exit 0 13:18:21
+== secrets exit 0 13:18:22
+== catalog exit 0 13:18:23
+== hygiene exit 0 13:18:23
+== licensing exit 0 13:18:23
+== server-typecheck exit 0 13:19:10
+== module-cycles exit 0 13:19:16
+== server-build exit 0 13:19:31
+== contract-dist exit 0 13:19:35
+== unit exit 0 13:19:49
+== e2e exit 0 13:26:31
+ALL CHECKS PASSED
+[typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+[typecheck] PASS
+check:test-catalog: 3837 test files in 83 groups, 775 folder lines; OK
+ Test Files  7 passed (7)
+ Test Files  2 passed (2)
+
+# DEL-02: merge a2c688e27c (personal 1f657c4ee7, Application SDK 0.12.0): cheap gates and contract check.
+== install exit 0 13:27:55
+== secrets exit 0 13:27:55
+== catalog exit 0 13:27:56
+== licensing exit 0 13:27:57
+== hygiene exit 0 13:27:58
+== server-typecheck exit 0 13:28:46
+== contract-dist exit 0 13:28:49
+== module-cycles exit 0 13:28:55
+ALL CHECKS PASSED
+
+# DEL-01 test counts
+unit: Test Files  7 passed (7)
+unit: Tests  122 passed (122)
+e2e: Test Files  2 passed (2)
+e2e: Tests  8 passed | 1 skipped (9)

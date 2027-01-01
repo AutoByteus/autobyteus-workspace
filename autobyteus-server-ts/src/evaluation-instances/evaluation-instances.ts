@@ -34,6 +34,8 @@ export type EvaluationInstancesDependencies = Readonly<{
   runRecords: Pick<EvaluationInstanceRunRecords, "newestChange">;
   /** What runs this node, and so also an instance. */
   program: InstanceProgram;
+  /** The app's release; `null` for a server run from source. */
+  appVersion: string | null;
   /** What the instance runs in (autobyteus-1050). */
   sandbox: Pick<EvaluationInstanceSandbox, "prepare">;
   launch?: (input: Parameters<typeof EvaluationInstanceProcess.start>[0]) => InstanceProcessHandle;
@@ -233,11 +235,12 @@ export class EvaluationInstances {
 
     if (await dependencies.caller.hasEnded(instance.root)) throw startFailed("The conversation that asked for the instance has ended.");
     this.assertStarting(instance);
-    instance.state = "ready";
-    instance.readyAt = Date.now();
-    return {
+    const answer: StartedEvaluationInstance = {
       instanceId: instance.id,
       address: server.address,
+      answerFile: folder.answerFile,
+      ...(dependencies.appVersion ? { appVersion: dependencies.appVersion } : {}),
+      agentPackages: packages,
       credentialFile: folder.credentialFile,
       nodeJsProgram: folder.nodeJsProgram,
       memoryFolder: folder.memoryFolder,
@@ -245,6 +248,11 @@ export class EvaluationInstances {
       ...("withoutSandbox" in sandbox ? { withoutSandbox: sandbox.withoutSandbox } : {}),
       ...loaded,
     };
+    // After the last check, so a refused start leaves no answer to use.
+    folder.writeAnswer(answer);
+    instance.state = "ready";
+    instance.readyAt = Date.now();
+    return answer;
   }
 
   private assertStarting(instance: Instance): void {

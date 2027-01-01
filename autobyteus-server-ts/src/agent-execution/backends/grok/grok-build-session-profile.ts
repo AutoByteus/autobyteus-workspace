@@ -57,6 +57,9 @@ export const grokBuildSessionProfile: AcpAgentSessionProfile = Object.freeze({
 
   projectToolCall: projectGrokToolCall,
 
+  // Grok CLI 2.0.31 sends `in_progress` only with a command's output, never when it starts (autobyteus-1065).
+  omitsToolCallStart: true,
+
   isCompactCommand: (text: string) => /^\/compact(?:\s|$)/.test(text),
 
   runningTurnMessages: grokBuildRunningTurnMessages,

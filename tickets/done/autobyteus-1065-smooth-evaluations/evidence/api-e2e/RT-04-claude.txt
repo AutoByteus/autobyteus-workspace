@@ -1,0 +1,140 @@
+# RT-04: Claude (Claude Code 2.1.358). The one FAIL is an over-strict check of the test: 'say' printed the agent's last message, written after the asked answer by its own monitor; no earlier answer was printed.
+# Command (ticket folder): evidence/api-e2e/probes/run-runtime.sh RT-04 claude_agent_sdk 'haiku' background,busy,delegate.
+# Commit: app worktree a0a21bff85 (code f99a05d664), skill cb108ce. Environment: macOS (Darwin 25.6.0 arm64), Node v22.23.1, built server of the worktree, clean environment (env -i). 2027-01-01 11:16.
+
+# instance ei_89b8c0eb53; sandbox: on; keys not copied: 0
+
+## models
+
+$ instance.mjs models --runtime claude_agent_sdk
+claude-fable-5  (Fable 5)
+claude-fable-5-1  (Fable 5.1)
+fable  (Fable 5.2)  claude-fable-5-2
+claude-haiku-4-5-20251001  (Haiku 4.5)
+haiku  (Haiku 5.5)  claude-haiku-5-5
+claude-opus-4-6  (Opus 4.6)
+claude-opus-4-7  (Opus 4.7)
+claude-opus-4-8  (Opus 4.8)
+claude-opus-5  (Opus 5)
+claude-opus-5-5  (Opus 5.5)
+opus  (Opus 5.6)  claude-opus-5-6
+claude-sonnet-5  (Sonnet 5)
+claude-sonnet-5-5  (Sonnet 5.5)
+sonnet  (Sonnet 5.6)  claude-sonnet-5-6
+[exit 0, 0.7 s]
+PASS the runtime's list is printed  [14 models]
+picked: claude-haiku-4-5-20251001, full name (the same)
+
+## a further message while the agent still works (AC-007: never the answer before)
+
+$ instance.mjs run --agent writer --runtime claude_agent_sdk --model claude-haiku-4-5-20251001 --minutes 0.3 --text Run the shell command `sleep 30` in the foreground and wait for it. Then reply with the single word FIRST8F8ACA.
+AutoByteus of a version the answer does not name
+run writer_175140139fa74515bea1fb530069f6a5
+--- writer_175140139fa74515bea1fb530069f6a5 (writer_175140139fa74515bea1fb530069f6a5) works: Bash "sleep 30" since 11:13:58 (0 min)
+still working: call wait again
+[exit 3, 18.6 s]
+PASS still working after the short wait  [3]
+
+$ instance.mjs say --text One more thing: reply with the single word NEWEST5155C3 (after anything you are still doing).
+run details
+workspace: <tmp>/autobyteus-evaluation-srv_ARMNNFUrPJfS1tI7mHNLuDste8jyI_i4-ei_89b8c0eb53/work
+--- writer_175140139fa74515bea1fb530069f6a5 (writer_175140139fa74515bea1fb530069f6a5)
+The monitor has expired. The task is complete—I ran `sleep 30` and provided the response as instructed.
+work journal: <tmp>/autobyteus-evaluation-srv_ARMNNFUrPJfS1tI7mHNLuDste8jyI_i4-ei_89b8c0eb53/server-data/memory/agents/writer_175140139fa74515bea1fb530069f6a5/work_journal
+[exit 0, 27.5 s]
+FAIL ends with an answer to the further message, not only the earlier one  [exit 0, "The monitor has expired. The task is complete—I ran `sleep 30` and provided the response as instruct"]
+records:
+     0.33 s  system_instruction
+     0.33 s  user: Run the shell command `sleep 30` in the foreground and wait for it. Th
+     2.26 s  tool_call Bash
+    18.71 s  user: One more thing: reply with the single word NEWEST5155C3 (after anythin
+    22.03 s  tool_result Bash
+    28.96 s  tool_call Monitor
+    29.00 s  tool_result Monitor
+    30.16 s  assistant: I'm waiting for the `sleep 30` command to complete. Once it finishes, 
+    33.10 s  system_task_notification
+    37.01 s  assistant: NEWEST5155C3
+    37.05 s  system_task_notification
+    38.10 s  assistant: The sleep command has completed and I've provided the response as inst
+    44.05 s  system_task_notification
+    45.56 s  assistant: The monitor has expired. The task is complete—I ran `sleep 30` and pro
+
+$ instance.mjs wait
+run details
+workspace: <tmp>/autobyteus-evaluation-srv_ARMNNFUrPJfS1tI7mHNLuDste8jyI_i4-ei_89b8c0eb53/work
+--- writer_175140139fa74515bea1fb530069f6a5 (writer_175140139fa74515bea1fb530069f6a5)
+The monitor has expired. The task is complete—I ran `sleep 30` and provided the response as instructed.
+work journal: <tmp>/autobyteus-evaluation-srv_ARMNNFUrPJfS1tI7mHNLuDste8jyI_i4-ei_89b8c0eb53/server-data/memory/agents/writer_175140139fa74515bea1fb530069f6a5/work_journal
+[exit 0, 0.1 s]
+(what a later wait shows: "The monitor has expired. The task is complete—I ran `sleep 30` and provided the response as instruct")
+
+## a command in the background; the turn ends before it does
+
+$ instance.mjs run --agent writer --runtime claude_agent_sdk --model claude-haiku-4-5-20251001 --text Start the shell command `sleep 40 && echo BACK0C4F7A` in the background (do not wait for it in the foreground), reply with the single word STARTED and end your turn. When you learn that it finished, reply with exactly its output.
+AutoByteus of a version the answer does not name
+run writer_ec48e242f2c24c35a1146bf9d43d0d76
+run details
+workspace: <tmp>/autobyteus-evaluation-srv_ARMNNFUrPJfS1tI7mHNLuDste8jyI_i4-ei_89b8c0eb53/work
+--- writer_ec48e242f2c24c35a1146bf9d43d0d76 (writer_ec48e242f2c24c35a1146bf9d43d0d76)
+BACK0C4F7A
+work journal: <tmp>/autobyteus-evaluation-srv_ARMNNFUrPJfS1tI7mHNLuDste8jyI_i4-ei_89b8c0eb53/server-data/memory/agents/writer_ec48e242f2c24c35a1146bf9d43d0d76/work_journal
+[exit 0, 45.9 s]
+PASS the command waits for the background work and gives the last answer  [exit 0, 46 s, "BACK0C4F7A"]
+records:
+     0.30 s  system_instruction
+     0.30 s  user: Start the shell command `sleep 40 && echo BACK0C4F7A` in the backgroun
+     2.20 s  tool_call Bash
+     2.87 s  tool_result Bash
+     3.99 s  assistant: STARTED
+    42.91 s  system_task_notification
+    44.60 s  tool_call Read
+    44.65 s  tool_result Read
+    45.85 s  assistant: BACK0C4F7A
+
+## one agent that delegates: the run is done only after the delegate's work and its report
+
+$ instance.mjs run --agent boss --runtime claude_agent_sdk --model claude-haiku-4-5-20251001 --text Delegate this task to the agent Helper (find its address with list_available_agents; use delegate_task): "Run the shell command `sleep 20 && echo GIVEN8A3D28` and send me its output." After delegating, reply with the single word DELEGATED and end your turn. When the helper's message arrives, reply with exactly the output it sent.
+AutoByteus of a version the answer does not name
+run boss_0b0bf56c153a4708bed9f53e7a40f993
+run details
+workspace: <tmp>/autobyteus-evaluation-srv_ARMNNFUrPJfS1tI7mHNLuDste8jyI_i4-ei_89b8c0eb53/work
+--- boss (boss_0b0bf56c153a4708bed9f53e7a40f993)
+GIVEN8A3D28
+work journal: <tmp>/autobyteus-evaluation-srv_ARMNNFUrPJfS1tI7mHNLuDste8jyI_i4-ei_89b8c0eb53/server-data/memory/agents/boss_0b0bf56c153a4708bed9f53e7a40f993/work_journal
+
+--- helper (helper_f7b22358c2f44827a8090235109f6951)
+Task complete. I've run the command `sleep 20 && echo GIVEN8A3D28` and sent the output back to your boss agent. The output was `GIVEN8A3D28`.
+work journal: <tmp>/autobyteus-evaluation-srv_ARMNNFUrPJfS1tI7mHNLuDste8jyI_i4-ei_89b8c0eb53/server-data/memory/agents/helper_f7b22358c2f44827a8090235109f6951/work_journal
+[exit 0, 62.2 s]
+PASS the command ends after the delegate's result reached the agent  [exit 0, 62 s, 2 agents]
+PASS each agent has a journal
+records (all agents of the run):
+    -0.09 s  writer_ec48e242f2c24c3  assistant
+     0.33 s  boss_0b0bf56c153a4708b  system_instruction
+     0.33 s  boss_0b0bf56c153a4708b  user
+     2.15 s  boss_0b0bf56c153a4708b  tool_call list_available_agents
+     2.20 s  boss_0b0bf56c153a4708b  tool_result list_available_agents
+     4.57 s  boss_0b0bf56c153a4708b  tool_call delegate_task
+     4.90 s  helper_f7b22358c2f4482  system_instruction
+     4.90 s  helper_f7b22358c2f4482  system_task_notification
+     4.92 s  boss_0b0bf56c153a4708b  tool_result delegate_task
+     5.88 s  boss_0b0bf56c153a4708b  assistant
+     6.71 s  helper_f7b22358c2f4482  assistant
+     6.98 s  helper_f7b22358c2f4482  tool_call Bash
+    27.71 s  helper_f7b22358c2f4482  tool_result Bash
+    30.31 s  helper_f7b22358c2f4482  tool_call send_message_to
+    30.37 s  boss_0b0bf56c153a4708b  user
+    30.40 s  helper_f7b22358c2f4482  tool_result send_message_to
+    31.55 s  boss_0b0bf56c153a4708b  assistant
+    31.70 s  helper_f7b22358c2f4482  assistant
+
+## scan of the clean test (AC-009)
+
+$ scan-transcript.mjs 
+=== <tmp>/autobyteus-evaluation-srv_ARMNNFUrPJfS1tI7mHNLuDste8jyI_i4-ei_89b8c0eb53/answer.json: 40 records, 8 tool calls, 0 findings
+[exit 0, 0.1 s]
+PASS no finding  [exit 0]
+PASS the stop removed the instance
+
+1 FAILED
+RT-04 exit 1
