@@ -40,3 +40,7 @@ One grey line under the field: "You haven't imported the ready-made AutoByteus a
 ## Result expected
 
 The approved design with its specification and reference pictures, so that it can be built. Requirements and reasoning so far: `requirements-doc.md`.
+
+## Route
+
+Delegated on 2027-01-01 to `/product_team`, as the user asked: team run `product_team_934393bc09ee45d081dfb3bf398cf817`, coordinator `product_ui_ux_designer_59a5f315f74b4b2db69cf6e678485482`. Implementation is paused.
