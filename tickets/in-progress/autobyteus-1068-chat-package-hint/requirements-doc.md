@@ -110,6 +110,7 @@ None.
 | DEC-002 | How the page knows that the package is missing | (a) No agent or team with the category `agent-builder`, as Agent Builder does; (b) the list of imported packages | (b). The package has its builder team only since 2026-12-23 (INV-03): with (a) everyone who imported it earlier and has not updated would read "You haven't imported", which is false | Solution Designer | Decided |
 | DEC-003 | The place | Under the field (SR-001, SR-003); between title and field; at the top of the page | At the top: there is room, and it "attracts the user's eyes". Under the field "it was not even noticeable" | User | Decided |
 | DEC-004 | Can it be closed? | A close button that is remembered, or none | None. Importing makes it go. A close button adds a control and a stored choice nobody asked for, and hides the answer to the question that caused this ticket. It can be added when someone asks | Solution Designer | Decided |
+| DEC-005 | Evidence decision, asked by API/E2E on 2027-01-01: the Mac's 1-minute load is 25 to 49, above the 20 in `TESTING.md`, and the remaining checks are browser probes (AC-001, 002, 004, 006, 007) | Wait for a quieter time; another computer; run here now | Run here now, one heavy run at a time with capped workers, the load recorded with each result. No check is dropped. The user's standing word of 2026-12-12, confirmed 2026-12-13, covers exactly this: no agent pauses or waits because the Mac is busy | User (standing rule), applied by the Solution Designer | Decided |
 
 ## Traceability
 
