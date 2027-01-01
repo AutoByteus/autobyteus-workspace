@@ -52,7 +52,7 @@ const buildService = (fetchUrl: typeof fetch = async () => new Response("no", { 
     restorePackageRecord: vi.fn(async (record: ApplicationPackageRecord) => { records.set(record.packageId, record); }),
     removePackageRecord: vi.fn(async (packageId: string) => { records.delete(packageId); }),
     listApplicationPackages: vi.fn(async () => []),
-    findRegistryEntryById: vi.fn(async (packageId: string) => records.has(packageId)
+    findRegistryEntryById: vi.fn(async (packageId: string) => installedFolder?.packageId === packageId ? installedFolder : records.has(packageId)
       ? { packageId, packageRootPath: records.get(packageId)!.rootPath, sourceKind: records.get(packageId)!.sourceKind, managedInstallPath: records.get(packageId)!.rootPath, isPlatformOwned: false, isRemovable: true }
       : null),
     findRegistryEntryByRootPath: vi.fn(async (rootPath: string) => installedFolder?.packageRootPath === rootPath ? installedFolder : null),
@@ -62,6 +62,7 @@ const buildService = (fetchUrl: typeof fetch = async () => new Response("no", { 
     upsertLinkedLocalPackage: vi.fn(async (rootPath: string) => { roots.push(`linked:${rootPath}`); }),
   };
   const catalogTransition = {
+    packageProblem: vi.fn(async () => null),
     runPackageTransition: vi.fn(async (mutation: Mutation) => {
       transitions.push({ kind: mutation.kind, packageId: mutation.packageId });
       let value: unknown;
@@ -409,6 +410,32 @@ describe("install from a folder path", () => {
     await importPath(service, folder, { replace: true });
     expect(transitions).toEqual([{ kind: "reload", packageId: installedFolder.packageId }]);
     expect(registry.addAdditionalRootPath).not.toHaveBeenCalled();
+  });
+
+  it("recovers a blocked application when it replaces the folder, as Reload does", async () => {
+    const folder = await packageFolder();
+    installedFolder = installedAt(folder);
+    const { service, catalogTransition } = buildService();
+    await importPath(service, folder, { replace: true });
+    expect(catalogTransition.runPackageTransition.mock.calls[0]![0]).toMatchObject({ recoverPreviouslyInactive: true });
+  });
+
+  it("reloads for the application tool the package that keeps the folder, under that package's ID", async () => {
+    const folder = await packageFolder();
+    installedFolder = { ...installedAt(folder), packageId: "application-file:todo" };
+    const { service, registry } = buildService();
+    await expect(service.installOrReloadFolder(folder)).resolves.toEqual({ done: "reloaded", problem: null });
+    expect(transitions).toEqual([{ kind: "reload", packageId: "application-file:todo" }]);
+    expect(registry.addAdditionalRootPath).not.toHaveBeenCalled();
+  });
+
+  it("refuses the application tool AutoByteus's own package folder, with nothing reloaded", async () => {
+    const folder = path.join(dataDir, "built-in");
+    await fs.mkdir(path.join(folder, "applications"), { recursive: true });
+    installedFolder = { ...installedAt(folder), packageId: "built-in", isPlatformOwned: true };
+    const { service } = buildService();
+    await expect(service.installOrReloadFolder(folder)).rejects.toThrow("already the built-in application package root");
+    expect(transitions).toEqual([]);
   });
 
   it("refuses an installed folder whose application is broken, with nothing replaced", async () => {

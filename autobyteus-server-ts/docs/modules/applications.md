@@ -84,7 +84,9 @@ The platform does not install app dependencies or run app builds at import/start
 
 The devkit sends one `application-install {"folder":"/absolute/package/root"}` line
 on the node's local control socket (NA-5). The node links the folder or reloads its
-existing package. No credential is issued. An archive is not accepted. The JSON answer
+existing package, found by the folder's path. It does not ask the Applications page's
+Replace question, and it refuses a folder without `applications/`, changing nothing
+(see *Installing a folder again* below). No credential is issued. An archive is not accepted. The JSON answer
 has `state` (`installed` or `reloaded`) and `problem`: null when usable, otherwise the
 catalog diagnostic or the blocked application's reason. The folder is live; a corrected
 build can be recovered by any package reload, including Reload on the Applications page.
