@@ -66,3 +66,12 @@
   - the Android Chrome walk is good;
   - IMP-06 (the app keyboard check) has not run; its tooling is ready.
 - Nothing is running. The worktree is kept. Next: the founder's decision to continue (with or without the keyboard setting) or to cancel.
+
+### SR-007 — Resumed by the founder in a smaller scope, on the latest personal (2027-01-01)
+
+- **Trigger:** the founder resumed the ticket (verbatim in `product-design-request-2.md`).
+- **Worktree:** `codex/phone-fold-composer-836` now starts from `origin/personal@ab1bd81e79`, with the ticket documents carried over. December's implementation (3fc6a459e5, 72f3c71bb6) is kept on the local branch `codex/phone-fold-composer-836-december`. A trial merge conflicted in `AgentEventMonitor.vue`, `agentPrimaryAction.ts` and `MobileSettingRowShell.vue`.
+- **Scope:** only the fold. UC-006/UC-010 move to FU-003; the all-`/mobile` keyboard setting is dropped.
+- **Requirements:** back to Draft. `design-spec.md` and the ARCH-REV-002 pass cover the December basis and need revision after the new design.
+- **Why Product again:** the founder asked for it, and the product changed under the approved design: dictation in the phone's box (848), sending to a working agent (925), request cards (agents' questions), Agent Builder (927).
+- **Next:** Product's round on the current product, my own test of it, the founder's check, then requirements, design and implementation.

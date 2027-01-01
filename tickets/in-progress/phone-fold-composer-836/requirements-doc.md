@@ -2,7 +2,7 @@
 
 ## Document Status
 
-- Status: `Approved`
+- Status: `Draft` (reopened 2027-01-01 in a smaller scope, SR-007; the December approval covers the December design only)
 - Current solution revision ID: `SR-001`
 - Package identifier: `phone-fold-composer-836`
 - Request / ticket: autobyteus-836 (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
@@ -22,6 +22,13 @@
   - a tap on the button brings the box back, with nothing lost;
   - phone only.
 - **Definition of done (Task):** the founder sees how it behaves (screens) before it is built and checks it on his phone. Nothing is released without his word.
+
+## Scope Since SR-007 (2027-01-01, the founder: "this ticket is just about, if I tap in the main screen area ...")
+
+- **In:** UC-001 to UC-005 (fold, unfold, what never folds, Stop while folded, the waiting dot), with UC-007 to UC-009 preserved.
+- **Out:** UC-006 and UC-010 (setting rows) become follow-up FU-003. The keyboard setting on every `/mobile` screen (AC-007, UC-011 to UC-016, DEC-006) is dropped; a blank screen after unfolding is solved on the run screen only.
+- **Open, with the Product Team (`product-design-request-2.md`):** the icon (keyboard or pencil); the fold during dictation (848), with a draft while the run works (925), and around agents' request cards.
+- The rows below are December's and are revised when the new design is approved.
 
 ## Use Cases
 
