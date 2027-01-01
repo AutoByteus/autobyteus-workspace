@@ -1,10 +1,21 @@
 # Handoff — autobyteus-1028
 
-- **Result:** `Architecture Design Complete` (SR-008), 2027-01-01
+- **Result:** `Release Requested` (SR-009), 2027-01-01, added to the `Architecture Design Complete` of SR-008
 - **Task:** `autobyteus-1028` in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, delegated by `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
 - **Size / risk:** `Large` / `High`: a new request on the node's local control socket (access model NA-5), a new contract between the separately released devkit and AutoByteus (`DESIGN.md` rule 9), the devkit's public config type and commands. No persisted-data or package-format change.
-- **Requirements:** `Approved` at SR-007. The user approved SR-005 on 2027-01-01 ("I'm satisfied with the process you described"); UC-018 and DEC-013 were added within that direction by the Solution Designer, the user informed
-- **Next:** implementation. Architecture review round 3: `Pass` (ARCH-REV-003, on SR-008, no open finding); the reviewer sent the package to `/implementation_engineer`
+- **Requirements:** `Approved` at SR-009. The user approved SR-005 on 2027-01-01 ("I'm satisfied with the process you described"); UC-018 and DEC-013 were added within that direction; the release (REQ-015) is the user's own request
+- **Next:** delivery: finalize, then release (below). Architecture review passed in round 3 (ARCH-REV-003 on SR-008); implementation, code review and API/E2E passed
+
+## Release requested
+
+The user, 2027-01-01, by voice: "we need to do release in the [ticket]. I guess not just beta", then, to make it clear: "not just beta, but also application SDK itself. Can you write it and send it to [the delivery engineer]?"
+
+1. Merge the ticket into `origin/personal`.
+2. Release the next AutoByteus **beta** from it (`RELEASE.md`), with the "What you need to do" section of the tickets it contains. No stable release.
+3. When the beta is published and complete, release the **application SDK**: all five packages as `0.12.0` (DEC-007 has the reason), `@autobyteus/create-app` for the first time.
+4. Prove AC-024 to AC-026. AC-026 is one real run from the public registry against the published beta.
+
+`RELEASE.md` is the authority for the steps. Publishing on npm cannot be taken back, so a doubt before the SDK tag stops the release. A check that only the user may waive goes to the user. `release-notes.md`, `handoff-summary.md` and the delivery report still say that no release is requested.
 
 ## First, for every teammate who receives this ticket
 
@@ -18,7 +29,7 @@ The user's goal: from the terminal alone, a developer picks a template, starts i
 
 - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1028-application-templates`
 - Branch: `codex/autobyteus-1028-application-templates`, from `origin/personal` @ `e2b11d6e4c06ec619629a4e901e94d849df26c3a`, not pushed; finalization target `origin/personal`
-- Ticket folder: `tickets/in-progress/autobyteus-1028-application-templates/`. No product code has changed; the `dist/` folders of the four SDK packages are local build output and stay uncommitted.
+- Ticket folder: `tickets/done/autobyteus-1028-application-templates/` (archived by delivery). The `dist/` folders of the SDK packages are local build output and stay uncommitted.
 
 ## Documents
 
@@ -37,7 +48,7 @@ The user's goal: from the terminal alone, a developer picks a template, starts i
 ## Constraints
 
 - Public repository: no private application named, invented data only.
-- No release, SDK version change or tag. Existing applications are not rewritten.
+- Release only what "Release requested" names. Existing applications are not rewritten.
 - Never test against the user's running AutoByteus or its data, and never edit their CLI settings: isolated instance, throwaway `CODEX_HOME`. `install` and `dev --host studio` default to the user's own AutoByteus (`~/.autobyteus/server-data`): in every test and real run, name the isolated data folder with `--autobyteus-data`. `create` with questions has no such option: run it with a throwaway `HOME`.
 - Do not merge or delete `codex/vertical-ai-application-sdk-experience`; the Task only asked to look at it, which is done.
 
@@ -45,9 +56,9 @@ The user's goal: from the terminal alone, a developer picks a template, starts i
 
 - R-1: the small Brief Studio and the install request end to end were not prototyped; each part ran on its own. AC-003 to AC-005 and AC-017 run them.
 - R-2: a template dependency's new minor can break new projects between releases, as today.
-- Developers get the terminal install only with the next AutoByteus release and the next SDK release, in that order; neither is part of this ticket.
+- Developers get the terminal install only with the AutoByteus beta and the SDK release, in that order (REQ-015).
 - Follow-ups, none urgent: FU-002 (advisories from the devkit's `tar` and `esbuild`) and FU-006 (updates of a blocked application) go out when the ticket leaves the team; FU-003 (publishing in one command), FU-004 (Windows) and FU-005 (the older examples, Brief Studio first) came from the user and are sent already.
 
 ## Route
 
-Handoff rule for `Large` or `High`: `/architecture_reviewer`.
+SR-008: `/architecture_reviewer` (`Large` or `High`). SR-009: `/delivery_engineer` (the user named it; rule `Release Requested`).

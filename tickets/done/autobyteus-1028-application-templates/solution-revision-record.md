@@ -12,6 +12,7 @@
 | SR-006 | Design | Design for SR-005 | N/A | Needs Revision | Ready | REQ-001 to REQ-014 | Design complete; Large, High |
 | SR-007 | Requirements and design | ARCH-REV-001, round 1 | AR-001 to AR-008 | Approved at SR-005; design reviewed `Fail` at SR-006 | Approved; Ready | REQ-011, REQ-012, REQ-014 clarified; UC-018, AC-023, DEC-013 added | What the second install says and repairs; eight findings resolved |
 | SR-008 | Design | ARCH-REV-002, round 2 | AR-001 (narrowed), AR-006 (Low) | Approved at SR-007; design reviewed `Fail` at SR-007 | Approved; Ready | REQ-011 (unchanged) | The reason of an invalid application comes from the catalog |
+| SR-009 | Requirements (release only) | The user, 2027-01-01 | N/A | Approved; design review Pass (ARCH-REV-003) | Approved; Ready, design unchanged | REQ-015, AC-024 to AC-026 added; DEC-007 changed | The ticket ends with a beta and an SDK release |
 
 ## Revision Entries
 
@@ -213,3 +214,27 @@
 - Downstream impact: architecture review round 3
 - Remaining gaps: R-1
 - Next action: architecture review round 3
+
+### SR-009 — The release becomes part of the ticket
+
+- Phase and classification: requirements, user decision; no software change
+- Trigger: the user, 2027-01-01, while delivery was finalizing: "we need to do release in the [ticket]. I guess not just beta", then "not just beta, but also application SDK itself"
+- Triggering finding IDs: N/A
+- Prior authoritative status: requirements `Approved` (SR-007), design passed (ARCH-REV-003 on SR-008), implementation, code review and API/E2E passed
+- Current authoritative status: requirements `Approved` by the user with the release; design `Ready`, unchanged
+- IDs affected: REQ-015, AC-024, AC-025, AC-026 added; DEC-007 changed from "nothing is released" to "beta, then SDK"
+- Resolution: the delivery engineer merges, releases the next AutoByteus beta, then the five SDK packages as `0.12.0`, by `RELEASE.md`
+- Scenario-basis changes: none
+- Why recorded: scope change by the user
+- Canonical sections changed: `requirements-doc.md` (Document Status, Scope Guardrail, Requirements, Acceptance Criteria, Decisions, Traceability); `handoff.md`
+- Supplemental artifacts: none
+- Product design evidence: N/A
+- Intended behavior changed: `No` for the software; the ticket's end changed
+- Approval impact: the user's own request is the approval
+- Behavior-defining supplements: none
+- Affected design/review basis: none; reviews and test results stay valid
+- Classification: `Large`, `High` (unchanged)
+- Handoff: `handoff.md` in the ticket folder
+- Downstream impact: delivery only
+- Remaining gaps: none
+- Next action: delivery finalizes and releases

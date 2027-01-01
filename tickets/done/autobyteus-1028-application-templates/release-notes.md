@@ -1,6 +1,6 @@
 ## What you need to do
 
-- For the new terminal commands, use the Application SDK release after 0.11.0 and the compatible AutoByteus version listed in the [developer guide](https://github.com/AutoByteus/autobyteus-workspace/blob/personal/docs/custom-application-development.md#versions-and-compatibility). These commands require a separate SDK release.
+- For the new terminal commands, use Application SDK 0.12.0 and the compatible AutoByteus version listed in the [developer guide](https://github.com/AutoByteus/autobyteus-workspace/blob/personal/docs/custom-application-development.md#versions-and-compatibility). The terminal commands become available when SDK 0.12.0 is on npm.
 - In scripts, specify `--template react` or `--template vue` instead of `basic`. Remove `--studio-url`. Terminal installation connects to AutoByteus on the same Mac or Linux computer, under the same account. For Windows, Docker or a different computer, use `npm run release` and install the file on the destination.
 
 ## What's New

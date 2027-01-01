@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-008` (design only; these requirements are those of SR-007)
+- Current solution revision ID: `SR-009` (adds the release, REQ-015; everything else is as approved at SR-007)
 - Package identifier: `autobyteus-1028-application-templates`
 - Request / ticket: Task `autobyteus-1028` in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a` (part of autobyteus-1069)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
@@ -12,7 +12,7 @@
 - Approved by and reference: `User`, 2027-01-01, in the Solution Designer's conversation, after the journey (create with questions, install, improve, publish) was described to him step by step: "I'm satisfied with the process you described." Solution details are the Solution Designer's within that direction.
 - Exact approved requirements baseline / solution revision: this document at SR-007. SR-005 is the user's approval; SR-007 adds what happens when AutoByteus cannot use a build (UC-018, DEC-013), decided by the Solution Designer within that direction, the user informed in the conversation on 2027-01-01
 - Behavior-defining supplements and their approved versions: none. The prototype in `evidence/design-prototype/` is evidence, not a specification.
-- **Release: not part of this ticket.** The Task: "No release without the user's word; developers get this only with a new application SDK release." The ticket ends merged, verified and cleaned up.
+- **Release: part of this ticket since SR-009.** The Task left it to the user's word. The user, 2027-01-01, in the Solution Designer's conversation: "we need to do release in the [ticket]. I guess not just beta", and on the same day, to make it clear: "not just beta, but also application SDK itself". So the ticket ends with an AutoByteus beta and, after it, an application SDK release (REQ-015). A stable release is not asked for.
 
 ## Problem And Desired Outcome
 
@@ -71,7 +71,7 @@ The use cases above whose status is `New` or `Changed`.
 ### Out Of Scope
 
 - Rewriting existing applications, the repository's examples included (Task constraint).
-- An application SDK release (see Document Status).
+- A stable AutoByteus release: the user asked for a beta and the application SDK.
 - Installing from the terminal into an AutoByteus on another computer, in a container, or on Windows (FU-004).
 - Publishing: `release` and the public application list stay as they are (FU-003); the guide explains them.
 - Changes to AutoByteus beyond answering the local install request (REQ-011) and the Applications page reading its list again (REQ-014); the chat panel; the SDK's runtime contracts.
@@ -115,6 +115,7 @@ None.
 | REQ-012 | `dev --host studio` does the same at its start and after each change, and no longer takes `--studio-url`. | UC-015 | Must | The command is broken; the same wish while working | As REQ-011 | DEC-005 |
 | REQ-013 | `npm create @autobyteus/app@latest <dir>` and `pnpm create @autobyteus/app <dir>` start `create`. In a terminal without `--template` it asks for the framework and the application name (suggested from the folder), then whether to put the application into AutoByteus now. It installs the packages with the package manager that started it, then, after "Yes", does what `install:app` does. A step that fails keeps the project and says what happened and which command repeats it. It ends with the next commands. On Windows it does not ask to install into AutoByteus and says how to do it by hand. | UC-001, UC-002 | Must | "select template ... Give my application name. And then I can install this application in the software. Then I can see it immediately" | `npm create` and `pnpm create` run a package named `create-app` in the scope; a tool starts this way on npm 10 and pnpm 10, 11, 12 (P-13) | User 2027-01-01; DEC-002, DEC-009 |
 | REQ-014 | When the AutoByteus window gets the focus while the Applications page is open, the page reads the installed applications again. It does not download the public list for that. | UC-017 | Must | "Then I can see it immediately" | The page already has the two reads (Source Log) | User 2027-01-01; DEC-010 |
+| REQ-015 | The finished change is released: first an AutoByteus beta that contains it, then the five application SDK packages in one new version, `@autobyteus/create-app` among them for the first time. After that `npm create @autobyteus/app@latest` works for everyone from the public registry. | UC-001, UC-002, UC-014 | Must | Developers get the templates only with an SDK release, and the terminal install only with an AutoByteus release | `RELEASE.md` gives order, checks and versions | User 2027-01-01; DEC-007 |
 
 ## Acceptance Criteria
 
@@ -143,6 +144,9 @@ None.
 | AC-021 | REQ-013 | UC-001, UC-002 | In a terminal, from the packed packages, with npm and with pnpm; an isolated AutoByteus running | The questions of REQ-013; the packages are installed by the package manager that started it; after "Yes" the application is in AutoByteus; after "No" nothing is sent there | Folder not empty: refused before a question. Ctrl-C at each question: no folder. Package install fails; AutoByteus not running: the project is there, the message names the cause and the command to repeat | Executable tests of the order and the outcomes with given answers; one real terminal run per package manager |
 | AC-022 | REQ-014 | UC-017 | The Applications page open; `install:app` of a new application from the terminal; then focus the window | The application is on the page without Refresh; no download of the public list is caused by it | A failed read: the message of today appears above the applications already listed, which stay and can be opened; the next successful read removes it. With nothing listed: as today | Component test; seen in AC-003's run |
 | AC-023 | REQ-011, REQ-012 | UC-018 | An installed application whose new build names a tool that does not exist, installed; then corrected | After `install:app`, after a save under `dev:studio`, and after **Reload** on the page: the application is usable, its data is there, the old reason is gone | Still wrong: the new reason | Executable test with a real node for the three ways |
+| AC-024 | REQ-015 | UC-014 | The merged change, tagged as the next beta | The checks before tagging passed, all four workflows succeeded and the release has all its files; it is a pre-release, and "Latest" is unchanged | A failed workflow: a partial release, reported as such; no SDK release before the beta is published | Release report: runs, files |
+| AC-025 | REQ-015 | UC-001, UC-002 | The SDK tag after that beta | The five packages are on npm in the same new version, equal to the files the `verify` job made; the minimum AutoByteus is that beta; the compatibility table has the row; `verify-packed --registry` passes | A failed `publish` job is rerun; nothing is unpublished | Release report: run, registry, command output |
+| AC-026 | REQ-015, REQ-013, REQ-011 | UC-001, UC-002, UC-014 | An empty folder, a throwaway home, the public registry, an isolated AutoByteus of the published beta; one template is enough | `npm create @autobyteus/app@latest` creates the project and the application is installed in that AutoByteus from the terminal | — | One real run |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -195,7 +199,7 @@ See the investigation notes' inventory.
 | DEC-004 | Which runtime and model does the agent start with? | It must work right after the install | The examples' `codex_app_server` with `gpt-5.6-luna`; the same runtime with `gpt-6.1-terra` | Keep the runtime all examples use. `gpt-5.6-luna` is the oldest model the runtime still offers, so a template with it breaks first; `gpt-6.1-terra` is the cheapest current one (TESTING.md) and answered in 5 to 7 s. The user can change it in AutoByteus or in the file. | Solution Designer | Decided |
 | DEC-005 | How does a developer install from the terminal? | The user's goal | (a) The developer pastes an access code and the devkit keeps an owner credential; (b) the devkit asks AutoByteus over its local connection, and AutoByteus installs the folder itself; (c) only the Applications page | (b). One command, nothing to paste. (a) would leave a full-rights credential in a developer tool's files; (c) is not the terminal. (b) needs a small addition to AutoByteus, so it reaches developers with the next AutoByteus release. `dev --host studio` uses the same way, which repairs it. | Solution Designer | Decided |
 | DEC-006 | Hot reload of the page's modules, or rebuild and reload? | Speed of iteration | Vite's own dev server; today's rebuild | The rebuild builds what ships, in the real host, and the page part takes under a second. A dev server would be a second way to serve the page, outside the isolation AutoByteus applies. | Solution Designer | Decided |
-| DEC-007 | Release? | Developers get this only with an SDK release, and the terminal install also with an AutoByteus release | — | The Task says: not without the user's word. Nothing in this ticket releases. | User (Task) | Decided |
+| DEC-007 | Release? | Developers get this only with an SDK release, and the terminal install also with an AutoByteus release | None; beta; stable; each with or without the SDK | An AutoByteus beta, then the application SDK. This order is forced: the SDK names the first AutoByteus release that has the new contract as its minimum. SDK version `0.12.0`, not `0.11.1`: the `basic` template and `--studio-url` are gone, which breaks for who used them, and below 1.0 that is a new minor. | User 2027-01-01 (beta and SDK); Solution Designer (SDK version) | Decided |
 | DEC-008 | May a command install an application without the page's question? | Installing runs code | The page asks only for a package file ("AutoByteus has not checked it"), not for a folder | The command takes only the folder it has just built, which the person started on purpose, from the account that already controls this AutoByteus. So no question, as for a folder on the page. A package file is refused here. | Solution Designer | Decided |
 | DEC-009 | How is `create` started? | The very first line a developer types | `npx --package @autobyteus/application-devkit autobyteus-app create …` (today); `npx @autobyteus/application-devkit create` (works today); `npm create @autobyteus/app` | `npm create` is the form React and Vue developers know, and it was shown to the user. It needs one more published package, `@autobyteus/create-app`, which only starts the devkit's `create`; the release handles it as the fifth of the set. | User (the journey shown); Solution Designer (how) | Decided |
 | DEC-010 | How does an open Applications page learn of an install? | "See it immediately" | A message from the node to every open page; the page reads again when its window gets the focus | The focus. The developer comes from the terminal, so it always happens at the right moment, and it needs no new connection between node and page. | Solution Designer | Decided |
@@ -221,6 +225,7 @@ See the investigation notes' inventory.
 | REQ-012 | UC-015, UC-018 | AC-020, AC-023 | P-9 |
 | REQ-013 | UC-001, UC-002 | AC-003, AC-021 | P-13 |
 | REQ-014 | UC-017 | AC-022 | Source Log |
+| REQ-015 | UC-001, UC-002, UC-014 | AC-024, AC-025, AC-026 | User 2027-01-01, `RELEASE.md` |
 | Preserved | UC-009, UC-011, UC-016 | AC-015, AC-019 | P-6, P-7 |
 
 ## Architecture Phase Input

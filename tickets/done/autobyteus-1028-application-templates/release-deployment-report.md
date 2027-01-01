@@ -38,7 +38,7 @@ before the metadata rewrite.
 
 ## Verification from evidence
 
-Sufficient. Reviewed route, Large / High: requirements SR-007 approved, design SR-008, ARCH-REV-003 Pass, IR-002, CRR-002 Pass (10/10), API-REV-001, CRR-003 Pass. The execution report's equal-weight confidence rose from 82% to 96.9% (lowest dimension 96%, target 95%) after broader validation. The deciding evidence was the actual terminal, isolated desktop and fresh standalone sessions, not the score. No accepted-unverified DEC, gap or user check. Cases below refer to the numbered files in `evidence/` and the execution report's Cases table.
+Sufficient. Reviewed route, Large / High: requirements SR-007 approved (SR-009 adds release only), design SR-008, ARCH-REV-003 Pass, IR-002, CRR-002 Pass (10/10), API-REV-001, CRR-003 Pass. The execution report's equal-weight confidence rose from 82% to 96.9% (lowest dimension 96%, target 95%) after broader validation. The deciding evidence was the actual terminal, isolated desktop and fresh standalone sessions, not the score. No accepted-unverified DEC, gap or user check. Cases below refer to the numbered files in `evidence/` and the execution report's Cases table.
 
 | AC | Files checked | Observation | Judgment |
 |---|---|---|---|
@@ -57,14 +57,13 @@ Limits: macOS arm64; local registry stands in for public distribution. Focus via
 
 ## Decision, documentation and rollback
 
-**No release** (approved requirements, Document Status, and guide default).
-No ticket version bump, tag, publication, deployment, data transition or
-rollout. AutoByteus must first ship the new contract, then the SDK release
-owner can version and publish all five together. The test tarball version
+**Beta then SDK 0.12.0**, requested by user in SR-009 (DEC-007), replacing
+the earlier no-release default. No stable release. Breaking CLI changes require
+a new minor at 0.x. AC-024–026 are pending release gates, not product changes. The test tarball version
 0.11.0 is not a public release of these changes. Before a release, revert
 the target merge with mainline parent 1 if necessary; after publishing, fix
 forward without moving tags. `docs-sync-report.md` records the durable
-updates and FU-007. `release-notes.md` prepared for future use, not published.
+updates and FU-007. `release-notes.md` prepared for the release.
 
 ## Finalization checkpoint
 
