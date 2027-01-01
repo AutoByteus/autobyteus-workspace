@@ -21,7 +21,7 @@ Two repositories, one ticket.
 - **App** (superrepo `autobyteus-workspace-superrepo`): the answer of `start_evaluation_instance` also lies in `answer.json` (0600, written last) and adds `answerFile`, `appVersion` (when the server knows it), `agentPackages` and `orgs`. An instance takes a package by the import's rule (`validatePackageRoot`), which now counts `agent-orgs/`. Tool texts and the module doc say so.
 - **Skill** (`autobyteus-agents`, `agent-package-evaluation`): `instance.mjs` is rewritten (`models`, `run`, `say`, `wait`, `gql` over one or several instances from their answer files, one finish rule, a model by ID or full name, what still runs, and the run details: workspace, each agent's last message and Work Journal folder). `scan-transcript.mjs` takes the answer files and works out own and foreign folders. `SKILL.md` sections 3 to 5.
 
-Commits: superrepo `f99a05d664` (code; the ticket's documents follow in their own commit), `autobyteus-agents` `cb108ce`. Neither is pushed. At 10:45 on 2027-01-01 `origin/personal` was `c73c82f468`, one documentation commit past the base `f3b0b19827`, with no shared file and a clean `merge-tree`; `origin/main` of the agents repository was still `5d01b4a`.
+Commits: superrepo `f99a05d664` (code) and the commits after it that hold the ticket's documents, `autobyteus-agents` `cb108ce`. Neither is pushed. At 10:45 on 2027-01-01 `origin/personal` was `c73c82f468`, one documentation commit past the base `f3b0b19827`, with no shared file and a clean `merge-tree`; `origin/main` of the agents repository was still `5d01b4a`.
 
 **The agents repository's commit check** asks for an `agent-package-quality-check` analysis for a skill change, which the design did not mention. I ran that check after writing the text; it is at `/Users/normy/autobyteus_org/autobyteus-agents/tickets/in-progress/autobyteus-1065-smooth-evaluations/agent-package-analysis.md` (ignored there; the branch's `packageAnalysis` setting names it). Nobody else reviewed the skill text. From it: three sentences made clearer, and the step 5 gap that became SR-005.
 
@@ -204,6 +204,8 @@ Server sources were tested as the working tree on `f3b0b19827` and committed unc
 | IMP-19 | `unread-names.py f3b0b19827 HEAD autobyteus-server-ts/src` | `f99a05d664` | as above | changed server sources | - | Pass | `IMP-19-20-dead-code.txt` | every line answered under Legacy |
 | IMP-20 | `tsc --noEmit --noUnusedLocals --noUnusedParameters` | `f99a05d664` | as above | server | - | Pass | same | 39 reports, none in a changed file |
 | IMP-21 | `pnpm check:module-cycles --ticket` (IMP-11 ran before the commit and IMP-18 after the base moved; neither could compare) | `f99a05d664` | as above | server imports | - | Pass | `IMP-21-module-cycles.txt` | `result: no new reciprocal folder pair` |
+| IMP-22 | `scripts/check_secrets.sh` | `b0eb6deefa` | as above | both superrepo commits | - | Pass | `IMP-22-23-gates.txt` | `secret gate: PASS` |
+| IMP-23 | `python3 scripts/check_repository_artifact_hygiene.py`, again with the ticket's files tracked | `b0eb6deefa` | as above | repository | - | Pass | same | `Repository artifact hygiene check passed.` |
 
 IMP-21's three review lines are two new imports, both meant: `compositions → node-update` (the composition passes the app's version in; `node-update` owns reading it) and `evaluation-instances → agent-packages` (the one package rule, DEC-002).
 

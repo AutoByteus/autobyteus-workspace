@@ -1,0 +1,16 @@
+==== excerpt of /tmp/check-logs/1065/IMP-22-secrets-1048.log
+# check: IMP-22
+# command: (cd <repository root>; scripts/check_secrets.sh)
+# commit: b0eb6deefa
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR USER LOGNAME
+# date: 2027-01-01 10:48 CET, load 53.39 29.65 26.00
+exit 0
+
+==== excerpt of /tmp/check-logs/1065/IMP-23-hygiene-1048.log
+# check: IMP-23
+# command: (cd <repository root>; python3 scripts/check_repository_artifact_hygiene.py)
+# commit: b0eb6deefa
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR USER LOGNAME
+# date: 2027-01-01 10:48 CET, load 53.39 29.65 26.00
+Tracked files scanned: 137020
+exit 0
