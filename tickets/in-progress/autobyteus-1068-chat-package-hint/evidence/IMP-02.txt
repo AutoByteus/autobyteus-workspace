@@ -1,0 +1,9 @@
+IMP-02 | eb1f0629f2 | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | 2027-01-01 05:58:37 UTC
+pnpm -C autobyteus-web test:nuxt components/chat/__tests__/composer/ChatNewSurface.spec.ts components/builder/__tests__/BuilderPageParts.spec.ts --run --maxWorkers=1
+Output excerpt:
+ ✓ components/builder/__tests__/BuilderPageParts.spec.ts (14 tests) 73ms
+ ✓ components/chat/__tests__/composer/ChatNewSurface.spec.ts (3 tests) 42ms
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Duration  11.25s (transform 5.22s, setup 9.55s, collect 758ms, tests 115ms, environment 327ms, prepare 202ms)
+exit 0

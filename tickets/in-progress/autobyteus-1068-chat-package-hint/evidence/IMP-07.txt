@@ -1,0 +1,29 @@
+IMP-07 | eb1f0629f2 | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | 2027-01-01 06:00:00 UTC
+pnpm -C autobyteus-web test:nuxt components/chat/__tests__/composer/RunDraftComposer.spec.ts components/chat/__tests__/composer/ChatComposer.spec.ts components/chat/__tests__/composer/ChatMessageInput.spec.ts components/chat/__tests__/composer/chatComposerMenus.spec.ts stores/__tests__/composer/chatDraftStore.spec.ts components/run-settings/__tests__/RunMembersLine.spec.ts components/builder/__tests__/AgentBuilderPage.spec.ts components/builder/__tests__/BuilderConversation.spec.ts components/builder/__tests__/BuilderWorkRows.spec.ts composables/__tests__/agent-builder stores/__tests__/agent-builder components/workspace/team/__tests__/TeamWorkspaceView.spec.ts components/settings/__tests__/agent-packages services/agentPackages/__tests__ utils/agentPackages/__tests__/loadedListReloader.spec.ts pages/__tests__/web-shell/chat.spec.ts components/__tests__/AppLeftPanel.navigation.spec.ts localization/messages/__tests__/runSettingsCatalog.spec.ts localization/messages/__tests__/zhCnGlossaryConsistency.spec.ts localization/messages/__tests__/zhCnActionLabelConsistency.spec.ts --run --maxWorkers=1
+Output excerpt:
+ ✓ stores/__tests__/composer/chatDraftStore.spec.ts (40 tests) 39ms
+ ✓ components/settings/__tests__/agent-packages/AgentPackagesManager.spec.ts (14 tests) 99ms
+ ✓ components/__tests__/AppLeftPanel.navigation.spec.ts (12 tests) 154ms
+ ✓ stores/__tests__/agent-builder/agentBuilderStore.spec.ts (15 tests) 25ms
+ ✓ components/workspace/team/__tests__/TeamWorkspaceView.spec.ts (10 tests) 145ms
+ ✓ components/chat/__tests__/composer/ChatComposer.spec.ts (7 tests) 63ms
+ ✓ components/builder/__tests__/AgentBuilderPage.spec.ts (6 tests) 33ms
+ ✓ components/builder/__tests__/BuilderWorkRows.spec.ts (7 tests) 96ms
+ ✓ pages/__tests__/web-shell/chat.spec.ts (13 tests) 42ms
+ ✓ components/chat/__tests__/composer/RunDraftComposer.spec.ts (3 tests) 22ms
+ ✓ stores/__tests__/agent-builder/agentBuilderMembership.spec.ts (6 tests) 29ms
+ ✓ components/chat/__tests__/composer/ChatMessageInput.spec.ts (4 tests) 34ms
+ ✓ composables/__tests__/agent-builder/agentBuilderComposerTarget.spec.ts (7 tests) 5ms
+ ✓ components/run-settings/__tests__/RunMembersLine.spec.ts (4 tests) 36ms
+ ✓ services/agentPackages/__tests__/agentPackageDefinitionChangeFeed.spec.ts (3 tests) 7ms
+ ✓ localization/messages/__tests__/zhCnGlossaryConsistency.spec.ts (2 tests) 69ms
+ ✓ components/builder/__tests__/BuilderConversation.spec.ts (4 tests) 36ms
+ ✓ components/chat/__tests__/composer/chatComposerMenus.spec.ts (11 tests) 4ms
+ ✓ localization/messages/__tests__/runSettingsCatalog.spec.ts (3 tests) 4ms
+ ✓ stores/__tests__/agent-builder/agentBuilderRunList.spec.ts (3 tests) 10ms
+ ✓ utils/agentPackages/__tests__/loadedListReloader.spec.ts (3 tests) 4ms
+ ✓ localization/messages/__tests__/zhCnActionLabelConsistency.spec.ts (1 test) 1ms
+ Test Files  22 passed (22)
+      Tests  178 passed (178)
+   Duration  50.09s (transform 6.40s, setup 36.50s, collect 5.19s, tests 955ms, environment 2.94s, prepare 1.78s)
+exit 0
