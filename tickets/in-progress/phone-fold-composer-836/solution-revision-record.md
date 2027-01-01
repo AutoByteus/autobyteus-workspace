@@ -110,3 +110,4 @@
 - **Approval:** the final spec is approved through my test, under the founder's rule (SR-002).
 - **Design:** the feed ignores a scroll event that arrives before its size change was handled; the room is in rem. Requirements unchanged, except for the link to the spec.
 - **Classification:** Medium / Low, unchanged. Route: `/implementation_engineer`, directly, by the handoff rules.
+- **The founder confirmed the approval (2027-01-01):** "Yeah, if it passes your review, then it's one automatic approval." I read this as approval of the design through my review. It names no release, so a release still needs his word.
