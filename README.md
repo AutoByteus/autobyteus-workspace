@@ -91,10 +91,9 @@ React or Vue project outside this repository. The creator (`@autobyteus/create-a
 sets up a TypeScript page, a backend and one agent. The devkit builds the page
 with the project's Vite and can install it into AutoByteus on the same computer.
 
-The creator and terminal installation require the SDK release **after 0.11.0**
-and a compatible AutoByteus for installation. Check the guide's
-[version table](docs/custom-application-development.md#versions-and-compatibility)
-before using the new commands. Existing projects keep their layout:
+Use Application SDK 0.12.0 or later and a
+[compatible AutoByteus](docs/custom-application-development.md#versions-and-compatibility)
+(1.5.24-beta.4 or later for SDK 0.12.0). Existing projects keep their layout:
 
 - editable source under `src/frontend`, `src/backend`, optional `src/agents`,
   and optional `src/agent-teams`;
