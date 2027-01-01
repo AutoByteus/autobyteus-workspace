@@ -7,6 +7,7 @@
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation review, IR-001 | N/A | Fail (Local Fix) | CR-001 |
 | CRR-002 | [code-review-report.md](code-review-report.md) | Implementation review, IR-002 | Fail | Pass | CR-001 |
 | CRR-003 | [code-review-report.md](code-review-report.md) | API/E2E failure origin, API-REV-001 | Pass | Requirement Gap | CR-002 |
+| CRR-004 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Test-code review, API-REV-002 | Requirement Gap | Not Applicable | CR-002 |
 
 ## Revision Entries
 
@@ -74,3 +75,25 @@ None.
 - Score: not scored. Classification `Medium` / `High` kept
 - Recommended recipient: `/solution_designer`
 - Remaining risks: none beyond CR-002 and FU-001
+
+### CRR-004 — No durable test changed by API/E2E; ready for delivery
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: successful API/E2E test-code review, round 1
+- Review scope: `N/A`
+- Trigger: API/E2E engineer, API-REV-002, `Pass`, 96.6%, at `26ffc92480`
+- Relevant revisions: SR-003; ARCH-REV-002; IR-002; API-REV-001, API-REV-002. DR: `N/A`
+- Prior authoritative result: `Requirement Gap` (CRR-003). Current: `Not Applicable`
+- Why: API/E2E changed no durable test. Its Group Evaluation answers all 12 groups with changed tests, and the catalog's files bear it out.
+- Supported scenario basis: unchanged.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-002 | Open, `Requirement Gap` | Resolved | SR-003, `b2059cc2b2`; API-REV-002 | AC-005 now follows `acceptsJoin` and the table in `agent_execution.md`; API-04 and API-07 show each kind of runtime |
+
+- New or remaining finding IDs: none
+- Score: not scored; the source review result of CRR-002 (`Pass`) stands. Classification `Medium` / `High` kept
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks: Grok Build 1, accepted without a real run (SR-003); FU-001, not urgent
