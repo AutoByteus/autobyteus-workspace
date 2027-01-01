@@ -7,10 +7,19 @@ import type { StudioRunModelConfigService } from "../../../run-history/services/
 import type { DelegatedRunResolver, DelegatedTarget } from "./delegated-run-resolver.js";
 import { runOwnActivity, type RunActivityReaders } from "./task-run-control.js";
 
+/** Whose run it is and where that run keeps its memory; null where the run does not record it. */
+type AgentRunMemory = Readonly<{ agentDefinitionId: string | null; memoryDir: string | null }>;
+
+/** What an agent's answer holds besides its name, run ID and status; a field without a value is left out. */
+type AgentDetails = Readonly<{
+  reason?: string; waiting_for_user?: UserActionRequest;
+  episodic_catalog?: string; semantic_memory_folder?: string; work_journal_folder?: string;
+}>;
+
 export class DelegatedAgentStatus {
   constructor(private readonly delegatedRuns: Pick<DelegatedRunResolver, "ownRun">, private readonly runs: RunActivityReaders,
     private readonly configs: Pick<StudioRunModelConfigService, "getAgentRunResumeConfig" | "getTeamRunResumeConfig">,
-    private readonly agentFolders: Pick<AgentMemoryLocationService, "listRootAgentMemoryDirs">,
+    private readonly agentMemory: Pick<AgentMemoryLocationService, "listTeamMemberLocations" | "memoryPathsOf">,
     private readonly requests: { openRequestOf(agentRunId: string): UserActionRequest | null }) {}
 
   async read(target: DelegatedTarget) {
@@ -20,29 +29,38 @@ export class DelegatedAgentStatus {
     const status = delegatedRunStatusOf(activity);
     if ("agentRunId" in execution) {
       const saved = activity ? null : await this.configs.getAgentRunResumeConfig(execution.agentRunId);
-      const [agent] = await this.withStatusDetails({ kind: "agent", runId: execution.agentRunId },
-        [{ target_agent_run_id: execution.agentRunId, name: saved?.displayName ?? name, status }]);
+      const run = saved?.metadataConfig ?? this.runs.agentRuns.getAgentRun(execution.agentRunId)?.config;
+      const [agent] = await this.withDetails([{ target_agent_run_id: execution.agentRunId, name: saved?.displayName ?? name, status }],
+        new Map<string, AgentRunMemory>(run ? [[execution.agentRunId, run]] : []));
       return agent!;
     }
     const saved = activity ? null : await this.configs.getTeamRunResumeConfig(execution.teamRunId);
-    const members = await this.withStatusDetails({ kind: "agent_team", runId: execution.teamRunId }, activity ? activity.members.map(member => ({
+    const located = await this.agentMemory.listTeamMemberLocations(execution.teamRunId);
+    const members = await this.withDetails(activity ? activity.members.map(member => ({
       name: getAgentTeamAddressBasename(member.memberAddress), target_agent_run_id: member.agentRunId, status: delegatedRunStatusOf(member),
     })) : saved!.executionTree.rootTeam.members.map(member => ({
       name: getAgentTeamAddressBasename(member.address), target_agent_run_id: member.agentRunId, status: delegatedRunStatusOf(null),
-    })));
+    })), new Map<string, AgentRunMemory>(located.map(({ agentRunId, memoryDir, configuredPlacement }) =>
+      [agentRunId, { agentDefinitionId: configuredPlacement?.agentDefinitionId ?? null, memoryDir }])));
     return { target_team_run_id: execution.teamRunId, name: saved?.displayName ?? name, status, members };
   }
 
-  /** `reason`: the message of the open failure of an agent that is stopped or in error. A running or idle agent has none to read. */
-  private async withStatusDetails<Agent extends Readonly<{ target_agent_run_id: string; status: ReturnType<typeof delegatedRunStatusOf> }>>(
-    run: Readonly<{ kind: "agent" | "agent_team"; runId: string }>, agents: readonly Agent[]): Promise<(Agent & { reason?: string; waiting_for_user?: UserActionRequest })[]> {
-    const mayHaveFailed = ({ status }: Agent) => status === "error" || status === "stopped";
-    const folders = agents.some(mayHaveFailed) ? await this.agentFolders.listRootAgentMemoryDirs(run) : null;
-    return agents.map(agent => {
-      const folder = mayHaveFailed(agent) ? folders?.get(agent.target_agent_run_id) : undefined;
-      const failure = folder ? openTurnFailureOf(folder) : null;
+  /**
+   * `reason`: the message of the open failure of an agent that is stopped or in error (a running or idle agent has none to
+   * read). The three paths: the memory places of the agent's run that are there (autobyteus-379).
+   */
+  private withDetails<Agent extends Readonly<{ target_agent_run_id: string; status: ReturnType<typeof delegatedRunStatusOf> }>>(
+    agents: readonly Agent[], memoryOf: ReadonlyMap<string, AgentRunMemory>): Promise<(Agent & AgentDetails)[]> {
+    return Promise.all(agents.map(async agent => {
+      const { agentDefinitionId = null, memoryDir = null } = memoryOf.get(agent.target_agent_run_id) ?? {};
+      const mayHaveFailed = agent.status === "error" || agent.status === "stopped";
+      const failure = mayHaveFailed && memoryDir ? openTurnFailureOf(memoryDir) : null;
       const waiting = this.requests.openRequestOf(agent.target_agent_run_id);
-      return { ...agent, ...(failure && { reason: failure.message }), ...(waiting && { waiting_for_user: waiting }) };
-    });
+      const paths = agentDefinitionId && memoryDir ? await this.agentMemory.memoryPathsOf({ agentDefinitionId, memoryDir }) : null;
+      return { ...agent, ...(failure && { reason: failure.message }), ...(waiting && { waiting_for_user: waiting }),
+        ...(paths?.episodicCatalog && { episodic_catalog: paths.episodicCatalog }),
+        ...(paths?.semanticMemoryFolder && { semantic_memory_folder: paths.semanticMemoryFolder }),
+        ...(paths?.workJournalFolder && { work_journal_folder: paths.workJournalFolder }) };
+    }));
   }
 }
