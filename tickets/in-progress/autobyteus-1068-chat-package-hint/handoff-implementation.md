@@ -16,7 +16,7 @@ The user wants New chat, the first page, to tell someone without the AutoByteus 
 - `ChatNewSurface.vue`: the hint stands at the top of the page, above the title, in the free height there; also while a message is starting.
 - Unchanged: recognition, `readOnce`, `autobyteusPackageMissing`, the route in the utility, the Builder's own markup.
 
-Words, rules and criteria: `requirements-doc.md` (REQ-001, REQ-002, REQ-005, AC-001, AC-006 changed). Files, owners and decided details: `design-spec.md`. Look: design commit `f94beac0` in `/Users/normy/autobyteus_org/autobyteus-web-design` (`git show f94beac0:components/chat/ChatPackageHint.vue`, and `ChatNewSurface.vue`, `localization/messages/*/chat.ts` there). Do not build from the older `ui-ux-spec.md` of that ticket until it is replaced.
+Words, rules and criteria: `requirements-doc.md` (REQ-001, REQ-002, REQ-005, AC-001, AC-006 changed). Files, owners and decided details: `design-spec.md`. Look: design commit `f94beac0` in `/Users/normy/autobyteus_org/autobyteus-web-design` (`git show f94beac0:components/chat/ChatPackageHint.vue`, and `ChatNewSurface.vue`, `localization/messages/*/chat.ts` there). Specification and pictures: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/chat-package-hint-1068/ui-ux-spec.md`, `visual-references/` VIS-101 to VIS-114 (integrated `9ec2f303`).
 
 ## Good to know
 

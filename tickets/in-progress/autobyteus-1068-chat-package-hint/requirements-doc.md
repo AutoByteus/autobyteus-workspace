@@ -95,7 +95,7 @@ None.
 ## UI, Interaction, And Experience Requirements
 
 - Applicable: `Yes`. Designed by the Product Team, revised after the user's correction (SR-004), approved by the user on 2027-01-01.
-- UI/UX specification and final references: design commit `f94beac0` in `/Users/normy/autobyteus_org/autobyteus-web-design`; `tickets/done/chat-package-hint-1068/ui-ux-spec.md` there still describes the rejected version until the Product Team has integrated this one. Pictures: `evidence/sr-004/` and the running design.
+- UI/UX specification and final references: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/chat-package-hint-1068/ui-ux-spec.md` and `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/chat-package-hint-1068/visual-references/` (VIS-101 to VIS-114), integrated as `9ec2f303`; the page is the approved `f94beac0`, unchanged.
 - The pictures `evidence/hint-*.png` show the first version of SR-001. They are superseded and not normative.
 
 ## Data Continuity And Acceptable Loss
