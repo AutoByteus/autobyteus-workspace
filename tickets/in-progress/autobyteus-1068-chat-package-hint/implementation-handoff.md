@@ -1,6 +1,8 @@
 # Implementation Handoff — autobyteus-1068 (draft; paused)
 
-**Not a handoff.** On 2027-01-01 the Solution Designer paused this work at the user's request for Product Team design. REQ-002 wording and REQ-005 placement and appearance are reopened. Below is a checkpoint against SR-001 only. Resume with the revised, approved package. Retain the package detection, first read and link targets unless directed otherwise. Revisit all affected tests, docs and UI checks then.
+**Not a handoff. Paused again after SR-003.** The user rejected the look and place of the Product Team's row, asking for Agent Builder's type and a higher placement. Await approved SR-004 from the Solution Designer. No validation handoff or implementation baseline issued.
+
+**SR-003 checkpoint (d1d89fc715):** replaced the shared line with ChatPackageHint under ChatNewSurface, away while starting; restored the Builder markup, its link IDs and its original browser probe. The utility now owns both address and import route. Recognition and readOnce remain unchanged. The draft summary and behavior trace below predate this change (SR-001); revise on resume. The plan includes SR-003 and IMP-09 below records the focused run that finished before this checkpoint.
 
 ## Upstream Artifact Package
 
@@ -55,13 +57,17 @@ Darwin arm64, Node 22.23.1, pnpm 10.28.2, installed worktree, built server. Untr
 
 ## Test Impact Plan
 
+**SR-003 update, before resuming code at 7c14fada52.** The interim change was ticket-only (git diff --name-only 8c13f209a3 HEAD). Rechecked groups and searched all tracked tests/specs for AutobyteusPackageLine, chat-new-package, autobyteus-package-{github,settings}, builder-package-{github,settings}, chat.new.package.*, chat-package-{hint,import,github}, BUILDER_PACKAGE_URL. Hits: ChatNewSurface.spec.ts, BuilderPageParts.spec.ts, agent-builder-page-probe.mjs. Same groups. Replace the first line's component assertions with plain copy, the two ordered links and a first send (during start no hint; if it fails the draft stays and the hint returns). The reader of a hint may already have typed; inspect the field after using Settings and going back. No timing assumption; the draft's starting state is the real decision.
+
+- Rerun IMP-01/02 targets for new UI and utility, guards and cheap gates (IMP-03–06,08 plus server). IMP-07: rerun affected component callers, package/Settings callers, page and catalog checks; retain isolated composer/menu/draft and members tests, unrelated mocked builder row/list and store tests, feed and reload policy tests. No fixture infrastructure change. Browser check on final implementation still required.
+
 Planned before code against ab1bd81e79 and SR-001 (4fd09da5ba). Read TESTING.md, TEST-CATALOG.md and the package guide. Inventory: `pnpm test-catalog:files composer agent-builder agent-packages web-shell teams run-settings projects others`. Paths below relative to autobyteus-web unless indicated.
 
 | Group | Reason | Cross-cutting kind |
 | --- | --- | --- |
 | composer | New chat's message field and the space below it, any target | — |
 | agent-packages | Package identity, list, feed and Settings prefill | — |
-| agent-builder | Shared sentence, old URL export and link IDs | #3 old names |
+| agent-builder | Builder retains its sentence and shares route/URL, old URL export removed | #3 old names |
 | teams | Team workspace test supplies old builder mock | #3 old name |
 | web-shell | Chat page and localization in both languages | — |
 | run-settings | Members row; fresh-run-auto-approval fixture mounts the real New chat | direct caller |
@@ -78,12 +84,13 @@ Excluded groups: no runtime, run routing, collaboration, streaming or conversati
 
 | Test path or case | Group | Decision | AC | Reason |
 | --- | --- | --- | --- | --- |
-| components/chat/__tests__/composer/ChatNewSurface.spec.ts | composer | Add | 001, 005 | Show only for known absence, exact translations and link destinations; keep the draft available |
+| components/chat/__tests__/composer/ChatNewSurface.spec.ts | composer | Add | 001, 005, 006 | Show only for known absence, exact translations and link destinations; keep the draft available, hide while starting |
 | RunDraftComposer, ChatComposer, ChatMessageInput, chatComposerMenus, chatDraftStore; chat-entry, chat-composer-{menus-open-upward,polish}, chat-draft-rows | composer | Still Valid | 006 | Field, starting, drafts, controls; existing probes use a node, no removed names |
 | utils/agentPackages/__tests__/autobyteusAgentPackage.spec.ts | agent-packages | Add | 003 | Exact source basename across GitHub, forks, folders and non-matches |
 | stores/__tests__/agent-packages/agentPackagesStore.spec.ts | agent-packages | Needs Update | 002–005 | Add first read, retry, populated/unknown, successful and failed import, live reload |
 | AgentPackagesManager, agentPackageDefinitionChangeFeed, loadedListReloader | agent-packages | Still Valid | 001, 002, 004 | Same incoming query, prefill, action and feed boundaries |
-| BuilderPageParts, BuilderConversation, TeamWorkspaceView, tests/e2e/agent-builder/agent-builder-page-probe.mjs ABP-001 | agent-builder, teams | Needs Update | 007 | Remove obsolete mock members and use shared selectors; preserve both URLs and Builder copy |
+| BuilderPageParts, BuilderConversation, TeamWorkspaceView | agent-builder, teams | Needs Update | 007 | Remove obsolete mock members; preserve links and copy |
+| tests/e2e/agent-builder/agent-builder-page-probe.mjs ABP-001 | agent-builder | Still Valid | 007 | Restore the base probe, original selectors retained |
 | Other Builder web units; pages/__tests__/web-shell/chat.spec.ts, AppLeftPanel.navigation, localization (incl. runSettingsCatalog), RunMembersLine | agent-builder, web-shell, run-settings | Still Valid | 001, 006, 007 | Existing page, builder choice, translation keys and layout controls |
 | tests/e2e/{run-settings/fresh-run-auto-approval,projects/projects-primary-navigation}-probe.mjs | run-settings, projects | Needs Update | 006 | Add GetAgentPackages to the local answer maps; both reach New chat and reject unanswered reads. Keep assertions unchanged |
 | NotificationCenter variants, updateNotificationsStore; cross-scope-agent-mentions, delegated-launch-defaults, model-list-journeys, model-routing-decisions, projects-left-navigation, run-settings-live, github-skill-sources; AGY and server name matches | search hits | Still Valid | ancillary | Update action only, real-node chat visits, package names as input, no obsolete dependency or strict fake |
@@ -106,7 +113,7 @@ Re-listed entire modified groups with `pnpm test-catalog:files composer agent-pa
 | projects | 114 → 114 | Still one feature | Projects, including navigation into the task board and task work; redocking is part of that navigation |
 | run-settings | 59 → 59 | Still one feature | Approval is a run launch setting; its fixture only needs to answer the new page read |
 
-## Checks Run — pre-pause only
+## Checks Run — checkpoints only
 
 Darwin arm64 / Node 22.23.1 / pnpm 10.28.2; exact commands in evidence/IMP-*.txt. No base merge. All code tested against ab1bd81e79 plus this branch. No release.
 
@@ -120,6 +127,7 @@ Darwin arm64 / Node 22.23.1 / pnpm 10.28.2; exact commands in evidence/IMP-*.txt
 | IMP-06 | pnpm check:module-cycles --ticket | eb1f0629f2 | web graph vs origin/personal ab1bd81e79 (target and base at run time) | Pass, IMP-06.txt: no new reciprocal folder pair; no warnings |
 | IMP-07 | test:nuxt (22 additional related files) | eb1f0629f2 | composer, members, Builder, package list, Settings, localization, page and navigation; AC-001,002,004,006,007 | Pass, IMP-07.txt: 178 passed. No assertion failures; existing mocks log warnings in the team and Builder suites |
 | IMP-08 | web typecheck | eb1f0629f2 | Nuxt, Electron, scripts, cross-package tests | Pass, IMP-08.txt: production errors 0; 84 test-file errors match baseline |
+| IMP-09 | test:nuxt (12 selected files, SR-003) | d1d89fc715 | Package utility and list store, Builder, New chat, team, Settings, localization; AC-001–007 at unit level only | Pass, IMP-09.txt: 90 passed; revisit UI expectations on SR-004 |
 
 ## Frontend Rendered-Result Check
 
