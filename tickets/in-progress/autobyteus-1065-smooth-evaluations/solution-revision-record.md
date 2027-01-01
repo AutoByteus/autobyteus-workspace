@@ -10,6 +10,7 @@
 | SR-004 | Mixed | The user, 2027-01-01 | N/A | Ready | Approved, Ready | REQ-011, AC-012 | Work Journals and workspace are printed |
 | SR-005 | Design | Implementation engineer's message, 2027-01-01 | Skill text, step 5 | Ready | Ready | REQ-008, REQ-010 | Scan text fits more tests than a node holds |
 | SR-006 | Requirements | `/code_reviewer`, CRR-001, 2027-01-01; the user's decision | CR-001 | Approved | Approved | AC-008, AC-010, DEC-007 | Grok is not required; no change of the software |
+| SR-007 | Evidence | The user's question, relayed by `/code_reviewer`, 2027-01-01 | CR-001 | Approved | Approved | DEC-007, FU-004 | The cause on Grok is settled; no change of the software |
 
 ## Revision Entries
 
@@ -62,3 +63,12 @@
 - Evidence on the way not taken: a new connection's snapshot names the open call of a real Grok agent and of a Team member, also of the member through `root_kind`/`root_run_id` (own probe, 2027-01-01, removed). Kept here for FU-004's Task.
 - Intended behavior changed: `Yes`, narrowed; approved by the user. CR-001 is closed by it.
 - Next action: API/E2E finishes the evaluation on Opus 5.6 and its round.
+
+### SR-007 — Why Grok's calls are recorded late
+
+- Classification: evidence-only clarification.
+- Trigger: the user asked whether it is Grok's bug or our integration (relayed by `/code_reviewer`).
+- Result (`evidence/solution-design/SD-01-grok-start-signal.md`): Grok never reports that a command has started; its `in_progress` carries output. Our shared converter follows the protocol and works with DeepSeek. Our Grok profile can make up for it with a small change, proven with a stand-in.
+- Corrected: DeepSeek is not affected; SR-006 and the first FU-004 said it was.
+- Changed: DEC-007's sentence on DeepSeek, FU-004. Requirements, design and software unchanged.
+- Next action: the fix is its own Task (FU-004); this ticket goes on.
