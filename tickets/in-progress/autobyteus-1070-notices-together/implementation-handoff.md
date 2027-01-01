@@ -19,10 +19,10 @@ The model receives the eligible notices, separated by a blank line, then the inp
 
 | UC ID / AC | Outcome | Implemented path | Evidence (IMP) |
 | --- | --- | --- | --- |
-| UC-001 / 001, 002 | All eligible notices once, then input; none left for the next message | AgentRun.executeInputDispatch → AgentRunInputPrefaceDispatch → AgentRunPlatformNotices asks each registered source once (hand-over, reminder, tools, skills, background, team). combinePrefaces preserves sender, files and metadata | 01→06, 07, 18 |
-| UC-002 / 003 | Wake carries pending notices, not an extra copy of the restart | restart-notice uses present_as_notice + message_id; the resumer already claims the reminder. Account change keeps its existing path | 06, 07 |
+| UC-001 / 001, 002 | All eligible notices once, then input; none left for the next message | AgentRun.executeInputDispatch → AgentRunInputPrefaceDispatch → AgentRunPlatformNotices asks each registered source once (hand-over, reminder, tools, skills, background, team). combinePrefaces preserves sender, files and metadata | 01→06, 07, 18, 28 |
+| UC-002 / 003 | Wake carries pending notices, not an extra copy of the restart | restart-notice uses present_as_notice + message_id; the resumer already claims the reminder. Account change keeps its existing path | 06, 07, 28 |
 | UC-003 / 004 | A platform input can carry other notices | Tool, skill and background builders plus ModelRouter use the same presentation metadata as restart. SkillUpdateNoticeService.claimNotice takes pending names before its first read; a busy post and another notice asking for a preface cannot take the same change. ConfiguredAgentExecutionHandle emits accepted member inputs; the presentation adapter filters these notices | 06, 07, 26→28, 29 |
-| UC-004 / 005 | Append eligibility preserved | Dispatch kind goes to each source; tools and skills for immediate, skills now and tools next start for on_next_turn. No change to a backend's ability to append | 06, 07, 18; mode tests, not live runtimes |
+| UC-004 / 005 | Append eligibility preserved | Dispatch kind goes to each source; tools and skills for immediate, skills now and tools next start for on_next_turn. No change to a backend's ability to append | 06, 07, 18, 28; mode tests, not live runtimes |
 | UC-005 / 006, QR-001 | No premature delivery, retry all, isolate failures | AgentRun claim and input ledger hold/drop lists. Settle each by id with its own source on forward or return. Guards on take and settlement. Skill settlement restores undelivered names without overwriting newer edits | 07, 18, 28 |
 | UC-006 / 007 | Input, then each notice, including when another input immediately follows | inputRowEvents; native MemoryIngestInputProcessor writes in display order with PlatformNotice source and links trace ids. External recorder consumes the same events. Hand-over marker stays separate; only its full text rides on input. Replay leaves current order alone | 05 native, 06 external, 07, 15–17 |
 | UC-007 / 008 | One or no waiting notices | Single prefix or untouched dispatch with no tag; model text preserved in working context | 04, 06, 07, 17, 18 |
@@ -136,8 +136,10 @@ Same L environment. Commands, exact test filters and check dates are in the link
 | IMP-32 | `pnpm -C autobyteus-server-ts typecheck` | badeef9c25 | L | Production and test types | all | Pass | [log](evidence/IMP-32.txt) | 0 production; test baseline 711 in 242 files |
 | IMP-33 | `pnpm check:test-catalog` | badeef9c25 | L | Test grouping | all | Pass | [log](evidence/IMP-33.txt) | 3829 test files in 83 groups |
 | IMP-34 | `pnpm check:module-cycles --ticket` | badeef9c25 | L | Module graph | all | Pass | [log](evidence/IMP-34.txt) | 0 new reciprocal folder pairs |
+| IMP-35 | `nice -n 10 pnpm -C autobyteus-web typecheck` | b52647924d | L | Web and cross-package imports | all | Pass | [log](evidence/IMP-35.txt) | 0 production; test baseline 84 in 34 files |
+| IMP-36 | `scripts/check_secrets.sh origin/personal..HEAD` | b52647924d | L | Ticket range including rework evidence | all | Pass | [log](evidence/IMP-36.txt) | 19 commits, no secrets found |
 
-IMP-34 ticket target origin/personal and base `c73c82f468`, HEAD `badeef9c25`, no warnings or findings. The local fix does not change what an eligible notice says, the row stream or scheduling policy. The busy post is now in flight as soon as its read starts, not after it finishes. Delivery uncertainty retains the existing at-least-once guarantee. Live verification remains outstanding.
+IMP-34 ticket target origin/personal and base `c73c82f468`, HEAD `badeef9c25`, no warnings or findings. IR-002 evidence through IMP-34: `b52647924d`. Both typechecks matched their baselines. The local fix does not change what an eligible notice says, the row stream or scheduling policy. The busy post is now in flight as soon as its read starts, not after it finishes. Delivery uncertainty retains the existing at-least-once guarantee. Live verification remains outstanding.
 
 ### IR-001
 
