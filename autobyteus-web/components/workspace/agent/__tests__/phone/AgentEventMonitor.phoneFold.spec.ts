@@ -8,9 +8,13 @@ import { createPinia } from 'pinia';
 import { createMobileTestRouter } from '~/composables/mobile/__tests__/mobileTestRouter';
 import { useVoiceInputStore } from '~/stores/voiceInputStore';
 import AgentEventMonitor from '../../AgentEventMonitor.vue';
-import { defineComponent, h, nextTick } from 'vue';
+import { createWorkspaceContextAttachment } from '~/utils/contextFiles/contextAttachmentModel';
+import { defineComponent, h, nextTick, reactive } from 'vue';
 
-const runtime = vi.hoisted(() => ({ phone: true, remote: false }));
+const runtime = vi.hoisted(() => ({ phone: true, remote: false, target: null as unknown }));
+vi.mock('~/stores/activeContextStore', () => ({
+  useActiveContextStore: () => ({ get activeWorkspaceTarget() { return runtime.target; } }),
+}));
 vi.mock('~/utils/remoteAccess/mobileRuntime', () => ({ isMobileRemoteAccessRuntime: () => runtime.phone }));
 vi.mock('~/stores/agentActivityStore', () => ({ useAgentActivityStore: () => ({ getCompactionActivities: () => [] }) }));
 vi.mock('~/composables/remoteRuns/useRemoteRun', async () => {
@@ -63,6 +67,7 @@ const setPhoneWindow = (width: number, height: number) => {
 
 describe('AgentEventMonitor: folding the box on a phone (phone-fold-composer-836)', () => {
   beforeEach(() => {
+    runtime.target = null;
     runtime.phone = true;
     runtime.remote = false;
     setPhoneWindow(412, 915);
@@ -110,6 +115,35 @@ describe('AgentEventMonitor: folding the box on a phone (phone-fold-composer-836
     await nextTick();
     expect(wrapper.find('[data-testid="phone-folded-composer"]').exists()).toBe(false);
     expect(wrapper.get('[data-testid="agent-event-monitor"]').classes()).not.toContain('composer-folded');
+  });
+
+  it('keeps the text, file and skill through the tap and reveals a returned message (AC-003, AC-014)', async () => {
+    const context = reactive({
+      state: { runId: 'run-1', currentStatus: 'idle' }, config: { agentDefinitionName: 'Writer' },
+      requirement: 'Check the notes', requestedSkillNames: ['writer'],
+      contextFilePaths: [createWorkspaceContextAttachment('notes.md')], messageNotDelivered: null as string | null,
+    });
+    runtime.target = { kind: 'standalone_agent', access: 'live', browse: { kind: 'run', runId: 'run-1' }, context };
+    const wrapper = await mountMonitor({
+      skillTagging: { skills: [{ name: 'writer', description: 'Writes' }], allInstalled: true, placeholder: 'Reply' },
+    });
+    const checkDraft = () => {
+      expect(wrapper.get('textarea').element.value).toBe('Check the notes');
+      expect(wrapper.get('[data-test="agent-input-skill-chips"]').text()).toContain('writer');
+      expect(wrapper.get('[data-testid="agent-event-monitor-composer"]').text()).toContain('notes.md');
+    };
+    checkDraft();
+    await plainTap(wrapper);
+    expect(wrapper.find('[data-testid="phone-folded-composer-waiting"]').exists()).toBe(true);
+    await wrapper.get('[data-testid="phone-folded-composer-open"]').trigger('click');
+    checkDraft();
+    await plainTap(wrapper);
+    expect(wrapper.find('[data-testid="phone-folded-composer"]').exists()).toBe(true);
+    context.messageNotDelivered = 'not_sent';
+    await nextTick();
+    expect(wrapper.find('[data-testid="phone-folded-composer"]').exists()).toBe(false);
+    expect(wrapper.get('[data-test="message-not-delivered"]').isVisible()).toBe(true);
+    checkDraft();
   });
 
   it('the form inside the region is the box\'s own, unchanged (UC-007): the folded state only hides it', async () => {
