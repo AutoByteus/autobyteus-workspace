@@ -1,0 +1,26 @@
+# Case: API-05 (folder installed by the old code, installed again by the new code, one data root)
+# Command: node upgrade-probe.mjs base (old dist bind-mounted), then node upgrade-probe.mjs head
+# Commit: df63240059 (old-code control: the 10 changed server files compiled from 9e355bd872)
+# Environment: Linux aarch64 container, Node v22.23.5, built server, sanitized test environment, one throwaway data root for both
+# Date: 2026-12-30
+
+===== upgrade-base.jsonl =====
+{"label":"which code","value":{"phase":"base","headOnlyFindByRootPath":false}}
+{"label":"1 base installs the folder","value":[{"packageId":"application-local:%2Fvar%2Ftmp%2Fapi162%2Fupgrade%2Fdev%2Fmy-app","sourceSummary":"<FX>/dev/my-app","sourceKind":"LOCAL_PATH"}]}
+{"label":"1 base saves a value and a secret","value":["app-config.a513fb97-b1ae-4834-bec3-96d551b77f69"]}
+{"label":"1 base writes a note","value":null}
+{"label":"1 stored by base","value":{"fields":[["greeting",{"kind":"VALUE","source":"SAVED","value":"hola","issue":null},null],["apiKey",{"kind":"SECRET","secretState":"SET"},null]],"notes":{"notes":["written by the old code"]},"registry":[{"packageId":"application-local:%2Fvar%2Ftmp%2Fapi162%2Fupgrade%2Fdev%2Fmy-app","rootPath":"<FX>/dev/my-app","sourceKind":"LOCAL_PATH","createdAt":"2026-12-30T11:27:54.425Z","updatedAt":"2026-12-30T11:27:54.425Z"}],"vault":["app-config.a513fb97-b1ae-4834-bec3-96d551b77f69"]}}
+{"label":"done","value":{"phase":"base","failedChecks":0}}
+
+===== upgrade-head.jsonl =====
+{"label":"which code","value":{"phase":"head","headOnlyFindByRootPath":true}}
+{"label":"2 head lists the folder application","value":[{"packageId":"application-local:%2Fvar%2Ftmp%2Fapi162%2Fupgrade%2Fdev%2Fmy-app","sourceSummary":"<FX>/dev/my-app","sourceKind":"LOCAL_PATH"}]}
+{"label":"2 head reads what base stored","value":{"fields":[["greeting",{"kind":"VALUE","source":"SAVED","value":"hola","issue":null},null],["apiKey",{"kind":"SECRET","secretState":"SET"},null]],"notes":{"notes":["written by the old code"]},"registry":[{"packageId":"application-local:%2Fvar%2Ftmp%2Fapi162%2Fupgrade%2Fdev%2Fmy-app","rootPath":"<FX>/dev/my-app","sourceKind":"LOCAL_PATH","createdAt":"2026-12-30T11:27:54.425Z","updatedAt":"2026-12-30T11:27:54.425Z"}],"vault":["app-config.a513fb97-b1ae-4834-bec3-96d551b77f69"]}}
+{"label":"3 install again asks","value":[{"message":"my-app is already installed.","code":"APPLICATION_ALREADY_INSTALLED","application":"my-app"}]}
+{"label":"3 nothing changed","value":{"fields":[["greeting",{"kind":"VALUE","source":"SAVED","value":"hola","issue":null},null],["apiKey",{"kind":"SECRET","secretState":"SET"},null]],"notes":{"notes":["written by the old code"]},"registry":[{"packageId":"application-local:%2Fvar%2Ftmp%2Fapi162%2Fupgrade%2Fdev%2Fmy-app","rootPath":"<FX>/dev/my-app","sourceKind":"LOCAL_PATH","createdAt":"2026-12-30T11:27:54.425Z","updatedAt":"2026-12-30T11:27:54.425Z"}],"vault":["app-config.a513fb97-b1ae-4834-bec3-96d551b77f69"]}}
+{"label":"4 replace","value":[{"packageId":"application-local:%2Fvar%2Ftmp%2Fapi162%2Fupgrade%2Fdev%2Fmy-app","sourceSummary":"<FX>/dev/my-app","sourceKind":"LOCAL_PATH"}]}
+{"label":"4 one install, value, secret and note kept","value":{"fields":[["greeting",{"kind":"VALUE","source":"SAVED","value":"hola","issue":null},null],["apiKey",{"kind":"SECRET","secretState":"SET"},null]],"notes":{"notes":["written by the old code"]},"registry":[{"packageId":"application-local:%2Fvar%2Ftmp%2Fapi162%2Fupgrade%2Fdev%2Fmy-app","rootPath":"<FX>/dev/my-app","sourceKind":"LOCAL_PATH","createdAt":"2026-12-30T11:27:54.425Z","updatedAt":"2026-12-30T11:27:54.425Z"}],"vault":["app-config.a513fb97-b1ae-4834-bec3-96d551b77f69"]}}
+{"label":"5 moved folder: Reload refused","value":[{"message":"There is no file or folder at <FX>/dev/my-app on this node.","code":"APPLICATION_PACKAGE_REFUSED","application":null}]}
+{"label":"5 application and secret stay","value":["app-config.a513fb97-b1ae-4834-bec3-96d551b77f69"]}
+{"label":"5 Reload works again","value":[{"packageId":"application-local:%2Fvar%2Ftmp%2Fapi162%2Fupgrade%2Fdev%2Fmy-app","sourceSummary":"<FX>/dev/my-app","sourceKind":"LOCAL_PATH"}]}
+{"label":"done","value":{"phase":"head","failedChecks":0}}

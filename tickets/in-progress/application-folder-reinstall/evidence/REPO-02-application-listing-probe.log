@@ -1,0 +1,19 @@
+# Case: REPO-02 (the Applications page probe: list, files, folders)
+# Command: pnpm -C autobyteus-web test:e2e:application-listing -- --output-dir=<new folder>
+# Commit: df63240059 (old-code control: the 10 changed server files compiled from 9e355bd872)
+# Environment: Linux aarch64 container, Node v22.23.5, built server, Nuxt dev server, headless /usr/bin/chromium, throwaway data root
+# Date: 2026-12-30
+
+result: Pass
+cases: {"P01": "Pass", "P02": "Pass", "P03": "Pass", "P04": "Pass", "P05": "Pass", "P06": "Pass", "P07": "Pass", "P08": "Pass", "P09": "Pass", "P10": "Pass", "P11": "Pass", "P12": "Pass", "P13": "Pass", "P14": "Pass"}
+productFindings: []
+error: null
+P08: {"replace": "Replace File Probe? File Probe is already installed. Its data and settings are kept. Cancel Replace", "stops": "It is running. Replacing it stops it and its agents. It starts again the next time you enter it.", "zhStops": "它正在运行。替换会停止它和它的智能体。下次进入时它会重新启动。", "replacedMark": true}
+P09: {"badPath": "There is no file or folder at /var/tmp/api162/tmp/autobyteus-app-page-probe-JDwri5/no-such-folder on this node.", "dialog": "Remove Folder Probe? Folder Probe and its saved secrets leave this node. Its data is kept. Your folder is not changed. Cancel Remove"}
+browserErrors (all during P14, the restart):
+console[P14]: WebSocket connection to 'ws://127.0.0.1:34015/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED
+console[P14]: WebSocket connection to 'ws://127.0.0.1:34015/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED
+console[P14]: WebSocket connection to 'ws://127.0.0.1:34015/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED
+console[P14]: WebSocket connection to 'ws://127.0.0.1:34015/ws/agent-package-definitions' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED
+console[P14]: WebSocket connection to 'ws://127.0.0.1:34015/ws/update-notifications' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED
+console[P14]: WebSocket connection to 'ws://127.0.0.1:34015/ws/applications/running' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED

@@ -1,0 +1,63 @@
+# Case: API-03 (a package folder that may not be read, server not root)
+# Command: setpriv --reuid=65534 --regid=65534 --clear-groups env -i ... node nonroot-probe.mjs head|base
+# Commit: df63240059 (old-code control: the 10 changed server files compiled from 9e355bd872)
+# Environment: Linux aarch64 container, Node v22.23.5, built server run as uid 65534 (setpriv), sanitized test environment, throwaway data root and folders; chmod 000
+# Date: 2026-12-30
+
+===== api03-head.txt =====
+{"label":"which code","value":{"side":"head","uid":65534,"headOnlyFindByRootPath":true}}
+---
+{"label":"1 install","value":"ok"}
+{"label":"1 set up","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"2 applications/ permission","value":"EACCES"}
+{"label":"2 Reload","value":[{"message":"AutoByteus is not allowed to read <FX>/dev/my-app/applications.","code":"APPLICATION_PACKAGE_REFUSED"}]}
+{"label":"2 after Reload","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"2 backend/reload","value":{"status":409,"code":"APPLICATION_PACKAGE_REFUSED","detail":"AutoByteus is not allowed to read <FX>/dev/my-app/applications.","state":null}}
+{"label":"2 after backend/reload","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"2 install again without an answer","value":[{"message":"AutoByteus is not allowed to read <FX>/dev/my-app/applications.","code":"APPLICATION_PACKAGE_REFUSED"}]}
+{"label":"2 install again with replace","value":[{"message":"AutoByteus is not allowed to read <FX>/dev/my-app/applications.","code":"APPLICATION_PACKAGE_REFUSED"}]}
+{"label":"2 after both installs","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"2 Reload with permission back","value":"ok"}
+{"label":"3 set up","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"3 folder unreadable: Reload","value":[{"message":"AutoByteus is not allowed to read <FX>/dev/my-app.","code":"APPLICATION_PACKAGE_REFUSED"}]}
+{"label":"3 after Reload","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"3 backend/reload","value":{"status":409,"code":"APPLICATION_PACKAGE_REFUSED","detail":"AutoByteus is not allowed to read <FX>/dev/my-app.","state":null}}
+{"label":"3 Reload with permission back","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"4 set up","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"4 started with applications/ unreadable","value":{"listed":false,"installed":true,"vault":1}}
+{"label":"4 Reload","value":[{"message":"AutoByteus is not allowed to read <FX>/dev/my-app/applications.","code":"APPLICATION_PACKAGE_REFUSED"}]}
+{"label":"4 after Reload","value":{"listed":false,"installed":true,"vault":1}}
+{"label":"4 Reload with permission back","value":{"answer":"ok","listed":true,"installed":true,"vault":1}}
+{"label":"5 set up","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"5 Remove, started unreadable","value":{"answer":"ok","listed":false,"installed":false,"vault":0}}
+{"label":"5 folder left alone","value":["folder-app"]}
+{"label":"done","value":{"failedChecks":0}}
+
+===== api03-base.txt =====
+{"label":"which code","value":{"side":"base","uid":65534,"headOnlyFindByRootPath":false}}
+---
+{"label":"1 install","value":"ok"}
+{"label":"1 set up","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"2 applications/ permission","value":"EACCES"}
+{"label":"2 Reload","value":"ok"}
+{"label":"2 after Reload","value":{"listed":false,"installed":true,"vault":0}}
+{"label":"2 backend/reload","value":{"status":200,"code":null,"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246746d702532466170693136322532466e6f6e726f6f74253246626173652532466465762532466d792d617070__666f6c6465722d617070' is absent from the live catalog.","state":"QUARANTINED"}}
+{"label":"2 after backend/reload","value":{"listed":false,"installed":true,"vault":0}}
+{"label":"2 install again without an answer","value":[{"message":"Application package already exists.","code":"APPLICATION_PACKAGE_REFUSED"}]}
+{"label":"2 install again with replace","value":"ok"}
+{"label":"2 after both installs","value":{"listed":false,"installed":true,"vault":0}}
+{"label":"2 Reload with permission back","value":"ok"}
+{"label":"3 set up","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"3 folder unreadable: Reload","value":"ok"}
+{"label":"3 after Reload","value":{"listed":false,"installed":true,"vault":0}}
+{"label":"3 backend/reload","value":{"status":200,"code":null,"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246746d702532466170693136322532466e6f6e726f6f74253246626173652532466465762532466d792d617070__666f6c6465722d617070' is absent from the live catalog.","state":"QUARANTINED"}}
+{"label":"3 Reload with permission back","value":{"listed":true,"installed":true,"vault":0}}
+{"label":"4 set up","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"4 started with applications/ unreadable","value":{"listed":false,"installed":true,"vault":1}}
+{"label":"4 Reload","value":"ok"}
+{"label":"4 after Reload","value":{"listed":false,"installed":true,"vault":1}}
+{"label":"4 Reload with permission back","value":{"answer":"ok","listed":true,"installed":true,"vault":1}}
+{"label":"5 set up","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"5 Remove, started unreadable","value":{"answer":"ok","listed":false,"installed":false,"vault":1}}
+{"label":"5 folder left alone","value":["folder-app"]}
+{"label":"done","value":{"failedChecks":0}}

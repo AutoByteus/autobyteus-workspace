@@ -1,0 +1,15 @@
+# Case: BRW-01 (folder Replace question, Replaced mark, refused folder, moved-folder Reload, zh-CN; screenshots BRW-01-s*.png)
+# Command: node browser-probe.mjs <new folder>
+# Commit: df63240059 (old-code control: the 10 changed server files compiled from 9e355bd872)
+# Environment: Linux aarch64 container, Node v22.23.5, built server, Nuxt dev server, headless /usr/bin/chromium, 1280x1000 and 760x900, en-US and zh-CN, throwaway data root and folders
+# Date: 2026-12-30
+
+{"step":"S1 installed","apps":["Folder Probe","Pair One","Pair Two"],"packages":["a-folder-with-two-applications-and-a-rather-long-name","my-app"],"source":"From a folder"}
+{"step":"S2 question one application","question":"Replace Folder Probe? Folder Probe is already installed. Its data and settings are kept. Cancel Replace"}
+{"step":"S3 question while running","en":"Replace Folder Probe? Folder Probe is already installed. Its data and settings are kept. It is running. Replacing it stops it and its agents. It starts again the next time you enter it. Cancel Replace","zh":"替换 Folder Probe？ Folder Probe 已安装。它的数据和设置会保留。 它正在运行。替换会停止它和它的智能体。下次进入时它会重新启动。 取消 替换"}
+{"step":"S4 replaced","mark":"Replaced","pairMarks":["",""],"after":[["greeting",{"kind":"VALUE","source":"SAVED","value":"hola","issue":null},null],["apiKey",{"kind":"SECRET","secretState":"SET"},null],["closing",{"kind":"VALUE","source":"DEFAULT","value":"bye","issue":null},null]],"engineState":"stopped"}
+{"step":"S5 folder with two applications","question":"Replace a-folder-with-two-applications-and-a-rather-long-name? a-folder-with-two-applications-and-a-rather-long-name is already installed. Its data and settings are kept. Cancel Replace","marks":["Replaced","Replaced"]}
+{"step":"S6 broken folder","askedFirst":false,"refused":"Application manifest '/var/tmp/api162/browser/dev/my-app/applications/folder-probe/application.json' is not valid JSON."}
+{"step":"S7 reload moved folder","failure":"There is no file or folder at /var/tmp/api162/browser/dev/my-app on this node.","wide":{"scroll":285,"client":285,"wider":0},"narrow":{"scroll":390,"client":390,"wider":0}}
+{"step":"S8 reload after the folder is back","mark":"Reloaded"}
+{"result":"Pass","browserErrors":0,"cleanup":{"frontend":"terminated:83666","backend":"terminated:83532"}}
