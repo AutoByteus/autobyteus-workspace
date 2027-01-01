@@ -120,3 +120,8 @@ Catalog file lists (all 83 groups), affected cases and direct use. Agree with IR
 
 ### Resulting reroute triggers
 AC-005 as written conflicts with actual non-joining ACP capabilities. AC-007 wider order mismatch concerns tool output, not the position of notices relative to inputs. Both require failure-origin review; do not extend runtime or storage scope unilaterally.
+
+## Round 2 — SR-003 evidence decision (API-REV-002)
+Current basis: requirements-doc.md and handoff-sr-003.md at b2059cc2b2 after CRR-003 (CR-002); ARCH-REV-002, IR-002 and CRR-002 still apply. The reroute triggers above describe round 1. No intended behavior or design contract changed. UC-004/AC-005 depends on whether the runtime can join the turn at all. UC-006/AC-007 compares input and notice rows, not unrelated tool events.
+
+Plan: reassess the two previous failures first (04: turn IDs and save counts by capability, DEC-005; 08: active/reopened input and notice rows, DEC-006 and FU-001), then 07 as the pending-at-start control. Reuse 01–03 and 05–06 as recorded: git diff --name-only ac5367a8d6 HEAD through SR-003 touches only ticket documentation and evidence, not tests, runtimes, app, fixtures or build inputs. Same catalog groups, scenarios and reality checks. No new case or execution unless a required mode lacks proof. Grok Build 1 real execution expressly excepted by SR-003; inspect the shared join predicate and version fixture, do not claim a live result.

@@ -23,3 +23,9 @@ Report: api-e2e-execution-coverage-report.md; planned IDs: api-e2e-coverage-inve
 | 2027-01-01 10:02:46 | API-08 | Started |  | Full order: include the tool row and control |
 | 2027-01-01 10:03:15 | API-08 | Checkpoint |  | Mismatch starts in server: live USER USER TOOL, history TOOL USER USER. No-change control next. |
 | 2027-01-01 10:03:51 | API-08 | Completed | Fail | Tool moves ahead of follow-ups on reload even when no notices exist. Origin review needed. |
+| 2027-01-01 10:15:18 | API-04 | Started |  | API-REV-002: reassess saved turn evidence under SR-003 only; no rerun. |
+| 2027-01-01 10:15:28 | API-04 | Completed | Pass | SR-003: all six match their capabilities. DeepSeek both on 0180dc09; two AGY posts accepted DEC-005. Old assertion remains red. Grok 1 live excepted. |
+| 2027-01-01 10:15:28 | API-08 | Started |  | API-REV-002: compare saved input and notice rows per DEC-006; no rerun. |
+| 2027-01-01 10:15:33 | API-08 | Completed | Pass | SR-003: all six in-scope rows match, four in control. Wider tool discrepancy remains, pre-existing FU-001. |
+| 2027-01-01 10:15:33 | API-07 | Started |  | API-REV-002: check saved pending-at-start control against AC-005. |
+| 2027-01-01 10:15:42 | API-07 | Completed | Pass | Both receipts show tools, skill and report together; user then two notices in turns 7443ce2b and 5924bd1e. |
