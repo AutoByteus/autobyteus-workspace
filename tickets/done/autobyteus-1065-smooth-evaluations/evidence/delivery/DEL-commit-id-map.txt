@@ -1,0 +1,9 @@
+# Commit IDs rebuilt before the first push (same trees, messages and dates; author and committer only).
+# old -> new
+041be67438 -> 7ec7adb973
+a9c5fef298 -> 397bf34688
+739159eeb6 -> ae1b7d4d78
+231cea6974 -> 883b2f0d98
+6aabb8b89d -> b5ad422af8
+9578c1b90c -> 6fff426d32
+9da0713397 -> 2f70778ef9
