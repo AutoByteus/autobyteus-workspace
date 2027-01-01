@@ -5,6 +5,7 @@ import { DelegatedRunResolver } from "../../../../src/agent-collaboration/execut
 import { DelegatedAgentStatus } from "../../../../src/agent-collaboration/execution/task/delegated-agent-status.js";
 import { DelegatedRuntimeModel } from "../../../../src/agent-collaboration/execution/task/delegated-runtime-model.js";
 import { delegatedRunStatusOf } from "../../../../src/agent-collaboration/running/running-agent-entry.js";
+import type { AgentMemoryPaths } from "../../../../src/agent-memory/domain/agent-memory-location.js";
 import { RuntimeChoiceError } from "../../../../src/agent-collaboration/runtime-choice/runtime-choice.js";
 import type { RuntimeChoiceCheck } from "../../../../src/agent-collaboration/runtime-choice/runtime-choice-check.js";
 import { delegatedAgentTools } from "../../../../src/agent-tools/delegated-agents/agent-runtime-model-contract.js";
@@ -27,7 +28,10 @@ let release: () => void;
 afterEach(() => release?.());
 
 type State = Readonly<{ status: AgentExecutionStatus; backgroundTasks?: number }>;
-/** `folders`: each agent's memory folder, by its run ID. `states`: the live agent's (first) and the live members' states. */
+/**
+ * `folders`: each agent's memory folder, by its run ID (`/memory/<run ID>` otherwise). `states`: the live agent's (first) and
+ * the live members' states. `places`: the memory places that are there, by memory folder; none unless a case sets them.
+ */
 function fixture(live = true, folders: Readonly<Record<string, string>> = {},
   states: readonly State[] = [{ status: "idle" }, { status: "offline" }, { status: "error", backgroundTasks: 1 }]) {
   const tree = testExecutionTree({ children: ["a", "b", "c"].map(n => testAgentNode("/" + n)), coordinatorAddress: "/a", rootTeamRunId: "team" });
@@ -45,8 +49,10 @@ function fixture(live = true, folders: Readonly<Record<string, string>> = {},
     runOfAgent: async (id: string) => id.startsWith("run-") ? { rootSubjectKind: "agent_team", rootRunId: "team" } :
       id === "mate" ? root : null,
   } as never, { of: own } as never);
+  const memoryOf = (runId: string) => folders[runId] ?? `/memory/${runId}`;
+  const agentRun = { agentDefinitionId: "agent-solo", memoryDir: memoryOf("agent") };
   const getTeamRunResumeConfig = vi.fn(async () => ({ executionTree: tree }));
-  const getAgentRunResumeConfig = vi.fn(async () => ({ metadataConfig: members[0]!.launchConfiguration }));
+  const getAgentRunResumeConfig = vi.fn(async () => ({ metadataConfig: { ...members[0]!.launchConfiguration, ...agentRun } }));
   const saved = { success: true, outcome: "UPDATED", stopped: { team: false, interruptedAddresses: [] as string[] } };
   const updateTeamRunSelections = vi.fn(async () => saved);
   const updateAgentRunSelection = vi.fn(async () => ({ success: true, outcome: "UPDATED", interrupted: false, message: "Saved." }));
@@ -56,18 +62,23 @@ function fixture(live = true, folders: Readonly<Record<string, string>> = {},
       llmModelIdentifier: request.model, llmConfig: request.settings ?? null } }])), launchNotes: [],
   }));
   const runs = {
-    agentRuns: { getAgentRun: () => live ? { getStatusSnapshot: () => ({ status: states[0]!.status, background_tasks_running: 0 }) } : null },
+    agentRuns: { getAgentRun: () => live
+      ? { config: agentRun, getStatusSnapshot: () => ({ status: states[0]!.status, background_tasks_running: 0 }) } : null },
     teamRuns: { getActiveTeamRun: () => live ? { getLeafAgentStatusSnapshots: () => members.map((m, i) => ({
       execution: { agentRunId: m.agentRunId, memberAddress: m.address },
       details: { status: states[i]!.status, backgroundTasksRunning: states[i]!.backgroundTasks ?? 0 },
     })) } : null },
   };
-  const listRootAgentMemoryDirs = vi.fn(async (_run: unknown) => new Map(Object.entries(folders)));
+  const places = new Map<string, Partial<AgentMemoryPaths>>();
+  const locations = members.map(m => ({ agentRunId: m.agentRunId, memoryDir: memoryOf(m.agentRunId), configuredPlacement: m }));
+  const listTeamMemberLocations = vi.fn(async (_teamRunId: string) => locations);
+  const memoryPathsOf = vi.fn(async ({ memoryDir }: { agentDefinitionId: string; memoryDir: string }): Promise<AgentMemoryPaths> =>
+    ({ episodicCatalog: null, semanticMemoryFolder: null, workJournalFolder: null, ...places.get(memoryDir) }));
   const waiting = new Map<string, import("@autobyteus/agent-presentation-contracts").UserActionRequest>();
-  release = setDelegatedAgentServices({ status: new DelegatedAgentStatus(resolver, runs as never, configs as never, { listRootAgentMemoryDirs },
-    { openRequestOf: id => waiting.get(id) ?? null }),
+  release = setDelegatedAgentServices({ status: new DelegatedAgentStatus(resolver, runs as never, configs as never,
+    { listTeamMemberLocations, memoryPathsOf } as never, { openRequestOf: id => waiting.get(id) ?? null }),
     model: new DelegatedRuntimeModel(resolver, configs as never, { check } as never) });
-  return { ...configs, saved, check, own, listRootAgentMemoryDirs, waiting, members };
+  return { ...configs, saved, check, own, agentRun, listTeamMemberLocations, memoryPathsOf, places, locations, memoryOf, waiting, members };
 }
 
 async function native(name: string, args: Record<string, unknown>) {
@@ -82,6 +93,18 @@ async function mcp(name: string, rawArguments: Record<string, unknown>) {
   return answer.result.structuredContent;
 }
 
+it("offers get_agent_status natively and over MCP with a description that ends with the memory paths", () => {
+  const description = "Read the status (running, idle, error or stopped) of a local agent or team you delegated, including each team member. " +
+    "A reason says that its last turn failed, and why; one that stopped normally has none. Starts nothing. " +
+    "waiting_for_user says that it has asked the user for something, and what, and waits for the answer: its work is not finished. " +
+    "Only the user can answer it, in that agent's chat; you may remind the user. " +
+    "Also gives where each agent's memory is, to read or pass on: episodic_catalog (the list of all its runs), " +
+    "semantic_memory_folder (what it has learned) and work_journal_folder (what it did in this run). " +
+    "A path is left out when nothing is there yet.";
+  expect(delegatedAgentToolClass(delegatedAgentTools.find(tool => tool.name === status)!).getDescription()).toBe(description);
+  expect(new DelegatedAgentsMcpAdapterProvider().getAdapters().find(tool => tool.definition.name === status)!.definition.description)
+    .toBe(description);
+});
 it("requires a bound caller, and the MCP adapter is not offered without one", () => {
   for (const tool of delegatedAgentTools) expect(() => new (delegatedAgentToolClass(tool))()).toThrow(/bound/);
   for (const adapter of new DelegatedAgentsMcpAdapterProvider().getAdapters()) expect(adapter.isAvailable({ sender: null } as never)).toBe(false);
@@ -132,7 +155,7 @@ describe.each([native, mcp])("delegated run tools via %s", call => {
     it.each([["stopped", false], ["error", true]] as const)("a failed agent that reads %s says why, in the runtime's own words", async (state, live) => {
       const f = fixture(live, { agent: failedRun().dir }, [{ status: "error" }]);
       expect(await call(status, agent)).toEqual({ ...agent, name: "agent", status: state, reason });
-      expect(f.listRootAgentMemoryDirs.mock.calls).toEqual([[{ kind: "agent", runId: "agent" }]]);
+      expect(f.listTeamMemberLocations).not.toHaveBeenCalled();
     });
 
     it("a failure that is no usage limit gives its message too", async () => {
@@ -153,7 +176,7 @@ describe.each([native, mcp])("delegated run tools via %s", call => {
         { name: "b", target_agent_run_id: "run-b", status: "stopped", reason },
         { name: "c", target_agent_run_id: "run-c", status: "stopped" },
       ] });
-      expect(f.listRootAgentMemoryDirs.mock.calls).toEqual([[{ kind: "agent_team", runId: "team" }]]);
+      expect(f.listTeamMemberLocations.mock.calls).toEqual([["team"]]);
     });
 
     it.each([["idle", "offline", "stopped"], ["running", "offline", "stopped"], ["error", "error", "error"]] as const)(
@@ -166,14 +189,62 @@ describe.each([native, mcp])("delegated run tools via %s", call => {
           { name: "c", target_agent_run_id: "run-c", status: "idle" }] });
       });
 
-    it("an agent that worked again since is idle, then stopped, without the old reason; an idle one is not looked up", async () => {
+    it("an agent that worked again since is idle, then stopped, without the old reason", async () => {
       const folders = { agent: failedRun().continueNotice("turn-2").assistant("turn-2").dir };
-      const f = fixture(true, folders);
+      fixture(true, folders);
       expect(await call(status, agent)).toEqual({ ...agent, name: "agent", status: "idle" });
-      expect(f.listRootAgentMemoryDirs).not.toHaveBeenCalled();
       release();
       fixture(false, folders);
       expect(await call(status, agent)).toEqual({ ...agent, name: "agent", status: "stopped" });
+    });
+  });
+
+  describe("where each agent's memory is (autobyteus-379)", () => {
+    const allThree = (owner: string) => ({ episodicCatalog: `/home/episodic/${owner}/catalog.md`,
+      semanticMemoryFolder: `/home/semantic/${owner}`, workJournalFolder: `/home/runs/${owner}/work_journal` });
+    const named = (owner: string) => ({ episodic_catalog: allThree(owner).episodicCatalog,
+      semantic_memory_folder: allThree(owner).semanticMemoryFolder, work_journal_folder: allThree(owner).workJournalFolder });
+
+    it.each([true, false])("gives an agent and each Team member the places that are there, beside the rest (live=%s)", async live => {
+      const f = fixture(live, {}, [{ status: "idle" }, { status: "idle" }, { status: "running" }]);
+      f.places.set(f.memoryOf("agent"), allThree("agent"));
+      f.places.set(f.memoryOf("run-a"), allThree("a"));
+      f.places.set(f.memoryOf("run-b"), { semanticMemoryFolder: "/home/semantic/b" });
+      f.waiting.set("run-a", { action: "other", action_name: "Confirm" });
+      const state = (running: string) => live ? running : "stopped";
+
+      expect(await call(status, agent)).toEqual({ ...agent, name: "agent", status: state("idle"), ...named("agent") });
+      const answer = await call(status, team);
+      expect(answer).toEqual({ ...team, name: "team", status: state("running"), members: [
+        { name: "a", target_agent_run_id: "run-a", status: state("idle"), waiting_for_user: f.waiting.get("run-a"), ...named("a") },
+        { name: "b", target_agent_run_id: "run-b", status: state("idle"), semantic_memory_folder: "/home/semantic/b" },
+        { name: "c", target_agent_run_id: "run-c", status: state("running") }] });
+      expect(Object.keys(answer.members[0])).toEqual(["name", "target_agent_run_id", "status", "waiting_for_user",
+        "episodic_catalog", "semantic_memory_folder", "work_journal_folder"]);
+      expect(f.memoryPathsOf.mock.calls.map(([run]) => run)).toEqual([
+        { agentDefinitionId: "agent-solo", memoryDir: "/memory/agent" },
+        ...["a", "b", "c"].map(name => ({ agentDefinitionId: `agent-${name}`, memoryDir: `/memory/run-${name}` }))]);
+    });
+
+    it("a member with no stored placement or no location keeps its status and reason and gets no paths", async () => {
+      const run = new RunTraceFixture("status-379-");
+      try {
+        run.user("turn-1").failure("turn-1", { message: "Limit." });
+        const f = fixture(false, { "run-b": run.dir });
+        for (const id of ["run-a", "run-b", "run-c"]) f.places.set(f.memoryOf(id), allThree(id));
+        f.locations.splice(1, 2, { ...f.locations[1]!, configuredPlacement: null as never });
+        expect((await call(status, team)).members).toEqual([
+          { name: "a", target_agent_run_id: "run-a", status: "stopped", ...named("run-a") },
+          { name: "b", target_agent_run_id: "run-b", status: "stopped", reason: "Limit." },
+          { name: "c", target_agent_run_id: "run-c", status: "stopped" }]);
+      } finally { run.cleanup(); }
+    });
+
+    it("a live agent that records no memory folder is read without paths", async () => {
+      const f = fixture(true);
+      Object.assign(f.agentRun, { memoryDir: null });
+      expect(await call(status, agent)).toEqual({ ...agent, name: "agent", status: "idle" });
+      expect(f.memoryPathsOf).not.toHaveBeenCalled();
     });
   });
 
@@ -181,9 +252,14 @@ describe.each([native, mcp])("delegated run tools via %s", call => {
     const f = fixture();
     for (const [id, text] of [["caller", /yourself/], ["mate", /teammate/], ["team", /target_team_run_id/],
       ["run-b", /target_team_run_id "team".*name: "b"/], ["taken", /last delegated/], ["user", /not one/], ["peer", /another node/]] as const) {
-      expect(await call(get, { target_agent_run_id: id })).toMatchObject({ message: expect.stringMatching(text) });
+      const refused = await call(get, { target_agent_run_id: id });
+      expect(refused).toMatchObject({ message: expect.stringMatching(text) });
+      // The status read is refused in the same words, with nothing else (so no path).
+      expect(await call(status, { target_agent_run_id: id })).toEqual(refused);
     }
     expect(await call(status, { target_team_run_id: "parent" })).toMatchObject({ message: expect.stringMatching(/own team/) });
+    expect(f.listTeamMemberLocations).not.toHaveBeenCalled();
+    expect(f.memoryPathsOf).not.toHaveBeenCalled();
     expect(f.getTeamRunResumeConfig).not.toHaveBeenCalled();
     expect(f.getAgentRunResumeConfig).not.toHaveBeenCalled();
     expect(await call(get, { target_agent_run_id: "old" })).toMatchObject({ model: "test-model" });

@@ -1,0 +1,14 @@
+# check: API-005
+# command: (cd autobyteus-server-ts; env -i PATH HOME=<empty> TMPDIR ./node_modules/.bin/vitest run tests/unit/compositions/run-status-agents.test.ts tests/unit/agent-execution/turn-failures/status-carriers.test.ts tests/integration/agent-team-execution/agent-team-run-manager.integration.test.ts tests/agent-work-journal/rendering/work-journal/platform-tool-converters.test.ts --no-watch)
+# commit: aedbd7df02
+# environment: Darwin 25.6.0 arm64, Node v22.23.1
+# date: 2027-01-01T05:50:02Z, load 22.54 25.48 29.36
+# excerpt: result lines of the full output, colour codes removed
+ ✓ tests/integration/agent-team-execution/agent-team-run-manager.integration.test.ts (16 tests) 1189ms
+ ✓ tests/agent-work-journal/rendering/work-journal/platform-tool-converters.test.ts (18 tests) 17ms
+ ✓ tests/unit/agent-execution/turn-failures/status-carriers.test.ts (5 tests) 18ms
+ ✓ tests/unit/compositions/run-status-agents.test.ts (3 tests) 293ms
+ Test Files  4 passed (4)
+      Tests  42 passed (42)
+   Duration  16.58s (transform 8.21s, setup 597ms, import 13.49s, tests 1.52s, environment 0ms)
+exit 0

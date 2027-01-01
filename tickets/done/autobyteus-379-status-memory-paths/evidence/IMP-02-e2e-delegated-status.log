@@ -1,0 +1,28 @@
+==== excerpt of /tmp/autobyteus-379-checks/IMP-02-e2e-delegated-status-0606.log
+# check: IMP-02
+# command: (cd autobyteus-server-ts; HOME=<tmp>/tmp.Lsu0GuNYuF COREPACK_HOME=<home>/.cache/node/corepack DELEGATED_FAILURE_REASON_E2E_EVIDENCE_DIR=/tmp/autobyteus-379-checks/receipt pnpm exec vitest run tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts --no-watch)
+# commit: 0a303a1e14
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 06:06 CET, load 28.31 26.73 18.86
+     × DSR-E2E-001: a live team reads error on each failed member with its own message, and none on the member that worked or on the team (AC-004, AC-007, AC-009) 61975ms
+     × DSR-E2E-002: stopped by a user and after a server restart, the team reads stopped with the same member reasons, and reading starts nothing (AC-002, AC-003) 61524ms
+     × DSR-E2E-003: a delegated agent that failed at the limit reads stopped with that message, whether a user stopped it or a restart did (AC-001, AC-003) 60813ms
+     × DSR-E2E-004: a live team with only its coordinator started reads running, then idle, while the failed members stay stopped with their reasons (AC-005) 61717ms
+     × DSR-E2E-005: after they work again (a user's Continue, the delegator's message) no old reason shows: idle, stopped and after a restart (AC-006) 61532ms
+     × DSR-E2E-006: a stopped failed agent moved to another runtime keeps its reason until it works there (REQ-001, REQ-005) 60728ms
+     × DSR-E2E-007: a retried turn that a user or a server restart stops before it answers shows no old reason (REQ-005) 60769ms
+     × DSR-E2E-008: a failed team and a failed agent that shut down by themselves after idling read stopped with their reasons (REQ-001) 61206ms
+     × DSR-E2E-009: a delegator on MCP is offered the same description and reads the reason while live and once stopped (AC-009, AC-004, AC-001) 61145ms
+ FAIL  tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed and where its memory is, on the built server (autobyteus-998,
+ FAIL  tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed and where its memory is, on the built server (autobyteus-998,
+ FAIL  tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed and where its memory is, on the built server (autobyteus-998,
+ FAIL  tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed and where its memory is, on the built server (autobyteus-998,
+ FAIL  tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed and where its memory is, on the built server (autobyteus-998,
+ FAIL  tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed and where its memory is, on the built server (autobyteus-998,
+ FAIL  tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed and where its memory is, on the built server (autobyteus-998,
+ FAIL  tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed and where its memory is, on the built server (autobyteus-998,
+ FAIL  tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed and where its memory is, on the built server (autobyteus-998,
+ Test Files  1 failed (1)
+      Tests  9 failed | 2 passed (11)
+   Duration  570.71s (transform 233ms, setup 189ms, import 154ms, tests 569.96s, environment 0ms)
+exit 1

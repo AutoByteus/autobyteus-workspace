@@ -1,0 +1,711 @@
+{
+  "header": {
+    "check": "IMP-12",
+    "command": "the gated built-server suite (IMP-12-e2e-delegated-status.log), DELEGATED_STATUS_E2E_EVIDENCE_DIR set: the answers each case read",
+    "commit": "bcf7c20f50",
+    "environment": "Darwin 25.6.0 arm64, Node v22.23.1; scripted Codex, fake LM Studio",
+    "date": "2027-01-01 06:32 CET"
+  },
+  "cases": {
+    "DSR-E2E-001": [
+      {
+        "label": "live",
+        "value": {
+          "target_team_run_id": "dsr_crew_8accbd_00fda9861a0944dcbe39d9757948eec1",
+          "name": "dsr_crew_8accbd",
+          "status": "error",
+          "members": [
+            {
+              "name": "lead",
+              "target_agent_run_id": "dsr_worker_92cab9_ee50cb1d80e0444180e8ea048ff42230",
+              "status": "idle",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9",
+              "work_journal_folder": "<data-root>/memory/agent_teams/dsr_crew_8accbd_00fda9861a0944dcbe39d9757948eec1/dsr_worker_92cab9_ee50cb1d80e0444180e8ea048ff42230/work_journal"
+            },
+            {
+              "name": "reviewer",
+              "target_agent_run_id": "dsr_worker_92cab9_7a8e8b398ca94ddcb514485f7e907ae6",
+              "status": "error",
+              "reason": "You've hit your usage limit. Try again later.",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9"
+            },
+            {
+              "name": "tester",
+              "target_agent_run_id": "dsr_worker_92cab9_f64dced5b0d3403aac10d504c324ce69",
+              "status": "error",
+              "reason": "Model service unavailable.",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9"
+            }
+          ]
+        }
+      },
+      {
+        "label": "what each member has on disk",
+        "value": {
+          "lead": {
+            "rawTraces": true,
+            "places": [
+              "episodic_catalog",
+              "semantic_memory_folder",
+              "work_journal_folder"
+            ]
+          },
+          "reviewer": {
+            "rawTraces": true,
+            "places": [
+              "episodic_catalog",
+              "semantic_memory_folder"
+            ]
+          },
+          "tester": {
+            "rawTraces": true,
+            "places": [
+              "episodic_catalog",
+              "semantic_memory_folder"
+            ]
+          }
+        }
+      },
+      {
+        "label": "what search_tools gave the native delegator's model",
+        "value": "Found 1 tool. Call one with call_tool: {\"name\": \"<tool name>\", \"arguments\": {<its arguments>}}.\n{\"name\":\"get_agent_status\",\"description\":\"Read the status (running, idle, error or stopped) of a local agent or team you delegated, including each team member. A reason says that its last turn failed, and why; one that stopped normally has none. Starts nothing. waiting_for_user says that it has asked the user for something, and what, and waits for the answer: its work is not finished. Only the user can answer it, in that agent's chat; you may remind the user. Also gives where each agent's memory is, to read or pass on: episodic_catalog (the list of all its runs), semantic_memory_folder (what it has learned) and work_journal_folder (what it did in this run). A path is left out when nothing is there yet.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"target_agent_run_id\":{\"description\":\"An individual agent run you delegated. Give exactly one of the two run IDs.\",\"type\":\"string\"},\"target_team_run_id\":{\"description\":\"A team run you delegated. Use its team ID, not a member's run ID.\",\"type\":\"string\"}},\"required\":[],\"additionalProperties\":false}}"
+      }
+    ],
+    "DSR-E2E-002": [
+      {
+        "label": "stopped by a user",
+        "value": {
+          "target_team_run_id": "dsr_crew_8accbd_e202619ee5f94a35a0ffd4e04b8963de",
+          "name": "dsr crew 8accbd",
+          "status": "stopped",
+          "members": [
+            {
+              "name": "lead",
+              "target_agent_run_id": "dsr_worker_92cab9_5ff269731c984248b255746821521383",
+              "status": "stopped",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9",
+              "work_journal_folder": "<data-root>/memory/agent_teams/dsr_crew_8accbd_e202619ee5f94a35a0ffd4e04b8963de/dsr_worker_92cab9_5ff269731c984248b255746821521383/work_journal"
+            },
+            {
+              "name": "reviewer",
+              "target_agent_run_id": "dsr_worker_92cab9_58be931720f54e2d9158b5007d422689",
+              "status": "stopped",
+              "reason": "You've hit your usage limit. Try again later.",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9"
+            },
+            {
+              "name": "tester",
+              "target_agent_run_id": "dsr_worker_92cab9_9b689af87e1a4c199cf2eb93a1601d37",
+              "status": "stopped",
+              "reason": "Model service unavailable.",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9"
+            }
+          ]
+        }
+      },
+      {
+        "label": "after a server restart",
+        "value": {
+          "target_team_run_id": "dsr_crew_8accbd_e202619ee5f94a35a0ffd4e04b8963de",
+          "name": "dsr crew 8accbd",
+          "status": "stopped",
+          "members": [
+            {
+              "name": "lead",
+              "target_agent_run_id": "dsr_worker_92cab9_5ff269731c984248b255746821521383",
+              "status": "stopped",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9",
+              "work_journal_folder": "<data-root>/memory/agent_teams/dsr_crew_8accbd_e202619ee5f94a35a0ffd4e04b8963de/dsr_worker_92cab9_5ff269731c984248b255746821521383/work_journal"
+            },
+            {
+              "name": "reviewer",
+              "target_agent_run_id": "dsr_worker_92cab9_58be931720f54e2d9158b5007d422689",
+              "status": "stopped",
+              "reason": "You've hit your usage limit. Try again later.",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9"
+            },
+            {
+              "name": "tester",
+              "target_agent_run_id": "dsr_worker_92cab9_9b689af87e1a4c199cf2eb93a1601d37",
+              "status": "stopped",
+              "reason": "Model service unavailable.",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9"
+            }
+          ]
+        }
+      }
+    ],
+    "DSR-E2E-003": [
+      {
+        "label": "live",
+        "value": [
+          {
+            "target_agent_run_id": "dsr_writer_1a1491_e175a0a106284b628ab4ca3e50840cd3",
+            "name": "dsr_writer_1a1491",
+            "status": "error",
+            "reason": "You've hit your usage limit. Try again later.",
+            "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+            "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491"
+          },
+          {
+            "target_agent_run_id": "dsr_writer_1a1491_2fc9032a60da4ddf896a71932924ffc0",
+            "name": "dsr_writer_1a1491",
+            "status": "error",
+            "reason": "You've hit your usage limit. Try again later.",
+            "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+            "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491"
+          }
+        ]
+      },
+      {
+        "label": "stopped by a user",
+        "value": {
+          "target_agent_run_id": "dsr_writer_1a1491_e175a0a106284b628ab4ca3e50840cd3",
+          "name": "dsr writer 1a1491",
+          "status": "stopped",
+          "reason": "You've hit your usage limit. Try again later.",
+          "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+          "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491"
+        }
+      },
+      {
+        "label": "after a server restart",
+        "value": [
+          {
+            "target_agent_run_id": "dsr_writer_1a1491_e175a0a106284b628ab4ca3e50840cd3",
+            "name": "dsr writer 1a1491",
+            "status": "stopped",
+            "reason": "You've hit your usage limit. Try again later.",
+            "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+            "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491"
+          },
+          {
+            "target_agent_run_id": "dsr_writer_1a1491_2fc9032a60da4ddf896a71932924ffc0",
+            "name": "dsr writer 1a1491",
+            "status": "stopped",
+            "reason": "You've hit your usage limit. Try again later.",
+            "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+            "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491"
+          }
+        ]
+      }
+    ],
+    "DSR-E2E-004": [
+      {
+        "label": "live, the coordinator working",
+        "value": {
+          "target_team_run_id": "dsr_crew_8accbd_709155710c354744b2be40e17ce274cd",
+          "name": "dsr_crew_8accbd",
+          "status": "running",
+          "members": [
+            {
+              "name": "lead",
+              "target_agent_run_id": "dsr_worker_92cab9_daf828e9144d4fe4b06e6878fc58286e",
+              "status": "running",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9",
+              "work_journal_folder": "<data-root>/memory/agent_teams/dsr_crew_8accbd_709155710c354744b2be40e17ce274cd/dsr_worker_92cab9_daf828e9144d4fe4b06e6878fc58286e/work_journal"
+            },
+            {
+              "name": "reviewer",
+              "target_agent_run_id": "dsr_worker_92cab9_7dcc77d396dc4330947fc01f5e9476f1",
+              "status": "stopped",
+              "reason": "You've hit your usage limit. Try again later.",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9"
+            },
+            {
+              "name": "tester",
+              "target_agent_run_id": "dsr_worker_92cab9_153c7db31cf741439e189dd6ccf6e3b7",
+              "status": "stopped",
+              "reason": "Model service unavailable.",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9"
+            }
+          ]
+        }
+      },
+      {
+        "label": "live, everyone resting",
+        "value": {
+          "target_team_run_id": "dsr_crew_8accbd_709155710c354744b2be40e17ce274cd",
+          "name": "dsr_crew_8accbd",
+          "status": "idle",
+          "members": [
+            {
+              "name": "lead",
+              "target_agent_run_id": "dsr_worker_92cab9_daf828e9144d4fe4b06e6878fc58286e",
+              "status": "idle",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9",
+              "work_journal_folder": "<data-root>/memory/agent_teams/dsr_crew_8accbd_709155710c354744b2be40e17ce274cd/dsr_worker_92cab9_daf828e9144d4fe4b06e6878fc58286e/work_journal"
+            },
+            {
+              "name": "reviewer",
+              "target_agent_run_id": "dsr_worker_92cab9_7dcc77d396dc4330947fc01f5e9476f1",
+              "status": "stopped",
+              "reason": "You've hit your usage limit. Try again later.",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9"
+            },
+            {
+              "name": "tester",
+              "target_agent_run_id": "dsr_worker_92cab9_153c7db31cf741439e189dd6ccf6e3b7",
+              "status": "stopped",
+              "reason": "Model service unavailable.",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9"
+            }
+          ]
+        }
+      }
+    ],
+    "DSR-E2E-005": [
+      {
+        "label": "after the user's Continue on the reviewer",
+        "value": {
+          "target_team_run_id": "dsr_crew_8accbd_2e68a5dc56504fc1891d91712cf8fa77",
+          "name": "dsr_crew_8accbd",
+          "status": "error",
+          "members": [
+            {
+              "name": "lead",
+              "target_agent_run_id": "dsr_worker_92cab9_ace580c8e9074d6cbdd4a563b9056b18",
+              "status": "idle",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9",
+              "work_journal_folder": "<data-root>/memory/agent_teams/dsr_crew_8accbd_2e68a5dc56504fc1891d91712cf8fa77/dsr_worker_92cab9_ace580c8e9074d6cbdd4a563b9056b18/work_journal"
+            },
+            {
+              "name": "reviewer",
+              "target_agent_run_id": "dsr_worker_92cab9_107e0338cfdf4a62bf99217b0041e75c",
+              "status": "idle",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9",
+              "work_journal_folder": "<data-root>/memory/agent_teams/dsr_crew_8accbd_2e68a5dc56504fc1891d91712cf8fa77/dsr_worker_92cab9_107e0338cfdf4a62bf99217b0041e75c/work_journal"
+            },
+            {
+              "name": "tester",
+              "target_agent_run_id": "dsr_worker_92cab9_653c2a3f21634727b4ee641b2b43ce02",
+              "status": "error",
+              "reason": "Model service unavailable.",
+              "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+              "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9"
+            }
+          ]
+        }
+      },
+      {
+        "label": "all worked again",
+        "value": [
+          {
+            "target_team_run_id": "dsr_crew_8accbd_2e68a5dc56504fc1891d91712cf8fa77",
+            "name": "dsr_crew_8accbd",
+            "status": "idle",
+            "members": [
+              {
+                "name": "lead",
+                "target_agent_run_id": "dsr_worker_92cab9_ace580c8e9074d6cbdd4a563b9056b18",
+                "status": "idle",
+                "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+                "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9",
+                "work_journal_folder": "<data-root>/memory/agent_teams/dsr_crew_8accbd_2e68a5dc56504fc1891d91712cf8fa77/dsr_worker_92cab9_ace580c8e9074d6cbdd4a563b9056b18/work_journal"
+              },
+              {
+                "name": "reviewer",
+                "target_agent_run_id": "dsr_worker_92cab9_107e0338cfdf4a62bf99217b0041e75c",
+                "status": "idle",
+                "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+                "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9",
+                "work_journal_folder": "<data-root>/memory/agent_teams/dsr_crew_8accbd_2e68a5dc56504fc1891d91712cf8fa77/dsr_worker_92cab9_107e0338cfdf4a62bf99217b0041e75c/work_journal"
+              },
+              {
+                "name": "tester",
+                "target_agent_run_id": "dsr_worker_92cab9_653c2a3f21634727b4ee641b2b43ce02",
+                "status": "idle",
+                "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+                "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9",
+                "work_journal_folder": "<data-root>/memory/agent_teams/dsr_crew_8accbd_2e68a5dc56504fc1891d91712cf8fa77/dsr_worker_92cab9_653c2a3f21634727b4ee641b2b43ce02/work_journal"
+              }
+            ]
+          },
+          {
+            "target_agent_run_id": "dsr_writer_1a1491_93e1fcdfb58b41198b8ec39264787080",
+            "name": "dsr_writer_1a1491",
+            "status": "idle",
+            "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+            "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491",
+            "work_journal_folder": "<data-root>/memory/agents/dsr_writer_1a1491_93e1fcdfb58b41198b8ec39264787080/work_journal"
+          }
+        ]
+      },
+      {
+        "label": "stopped",
+        "value": [
+          {
+            "target_team_run_id": "dsr_crew_8accbd_2e68a5dc56504fc1891d91712cf8fa77",
+            "name": "dsr crew 8accbd",
+            "status": "stopped",
+            "members": [
+              {
+                "name": "lead",
+                "target_agent_run_id": "dsr_worker_92cab9_ace580c8e9074d6cbdd4a563b9056b18",
+                "status": "stopped",
+                "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+                "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9",
+                "work_journal_folder": "<data-root>/memory/agent_teams/dsr_crew_8accbd_2e68a5dc56504fc1891d91712cf8fa77/dsr_worker_92cab9_ace580c8e9074d6cbdd4a563b9056b18/work_journal"
+              },
+              {
+                "name": "reviewer",
+                "target_agent_run_id": "dsr_worker_92cab9_107e0338cfdf4a62bf99217b0041e75c",
+                "status": "stopped",
+                "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+                "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9",
+                "work_journal_folder": "<data-root>/memory/agent_teams/dsr_crew_8accbd_2e68a5dc56504fc1891d91712cf8fa77/dsr_worker_92cab9_107e0338cfdf4a62bf99217b0041e75c/work_journal"
+              },
+              {
+                "name": "tester",
+                "target_agent_run_id": "dsr_worker_92cab9_653c2a3f21634727b4ee641b2b43ce02",
+                "status": "stopped",
+                "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+                "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9",
+                "work_journal_folder": "<data-root>/memory/agent_teams/dsr_crew_8accbd_2e68a5dc56504fc1891d91712cf8fa77/dsr_worker_92cab9_653c2a3f21634727b4ee641b2b43ce02/work_journal"
+              }
+            ]
+          },
+          {
+            "target_agent_run_id": "dsr_writer_1a1491_93e1fcdfb58b41198b8ec39264787080",
+            "name": "dsr writer 1a1491",
+            "status": "stopped",
+            "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+            "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491",
+            "work_journal_folder": "<data-root>/memory/agents/dsr_writer_1a1491_93e1fcdfb58b41198b8ec39264787080/work_journal"
+          }
+        ]
+      },
+      {
+        "label": "after a server restart",
+        "value": [
+          {
+            "target_team_run_id": "dsr_crew_8accbd_2e68a5dc56504fc1891d91712cf8fa77",
+            "name": "dsr crew 8accbd",
+            "status": "stopped",
+            "members": [
+              {
+                "name": "lead",
+                "target_agent_run_id": "dsr_worker_92cab9_ace580c8e9074d6cbdd4a563b9056b18",
+                "status": "stopped",
+                "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+                "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9",
+                "work_journal_folder": "<data-root>/memory/agent_teams/dsr_crew_8accbd_2e68a5dc56504fc1891d91712cf8fa77/dsr_worker_92cab9_ace580c8e9074d6cbdd4a563b9056b18/work_journal"
+              },
+              {
+                "name": "reviewer",
+                "target_agent_run_id": "dsr_worker_92cab9_107e0338cfdf4a62bf99217b0041e75c",
+                "status": "stopped",
+                "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+                "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9",
+                "work_journal_folder": "<data-root>/memory/agent_teams/dsr_crew_8accbd_2e68a5dc56504fc1891d91712cf8fa77/dsr_worker_92cab9_107e0338cfdf4a62bf99217b0041e75c/work_journal"
+              },
+              {
+                "name": "tester",
+                "target_agent_run_id": "dsr_worker_92cab9_653c2a3f21634727b4ee641b2b43ce02",
+                "status": "stopped",
+                "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+                "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9",
+                "work_journal_folder": "<data-root>/memory/agent_teams/dsr_crew_8accbd_2e68a5dc56504fc1891d91712cf8fa77/dsr_worker_92cab9_653c2a3f21634727b4ee641b2b43ce02/work_journal"
+              }
+            ]
+          },
+          {
+            "target_agent_run_id": "dsr_writer_1a1491_93e1fcdfb58b41198b8ec39264787080",
+            "name": "dsr writer 1a1491",
+            "status": "stopped",
+            "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+            "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491",
+            "work_journal_folder": "<data-root>/memory/agents/dsr_writer_1a1491_93e1fcdfb58b41198b8ec39264787080/work_journal"
+          }
+        ]
+      }
+    ],
+    "DSR-E2E-006": [
+      {
+        "label": "stopped, after the model change",
+        "value": {
+          "target_agent_run_id": "dsr_writer_1a1491_2686c15103ed4b448a43614496b7d8f9",
+          "name": "dsr writer 1a1491",
+          "status": "stopped",
+          "reason": "You've hit your usage limit. Try again later.",
+          "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+          "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491"
+        }
+      },
+      {
+        "label": "worked on the native runtime",
+        "value": {
+          "target_agent_run_id": "dsr_writer_1a1491_2686c15103ed4b448a43614496b7d8f9",
+          "name": "dsr_writer_1a1491",
+          "status": "idle",
+          "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+          "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491",
+          "work_journal_folder": "<data-root>/memory/agents/dsr_writer_1a1491_2686c15103ed4b448a43614496b7d8f9/work_journal"
+        }
+      },
+      {
+        "label": "stopped again",
+        "value": {
+          "target_agent_run_id": "dsr_writer_1a1491_2686c15103ed4b448a43614496b7d8f9",
+          "name": "dsr writer 1a1491",
+          "status": "stopped",
+          "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+          "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491",
+          "work_journal_folder": "<data-root>/memory/agents/dsr_writer_1a1491_2686c15103ed4b448a43614496b7d8f9/work_journal"
+        }
+      }
+    ],
+    "DSR-E2E-007": [
+      {
+        "label": "retrying",
+        "value": {
+          "target_agent_run_id": "dsr_writer_1a1491_a88d26319da64569ae9d334d5fc48db8",
+          "name": "dsr_writer_1a1491",
+          "status": "running",
+          "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+          "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491"
+        }
+      },
+      {
+        "label": "retrying",
+        "value": {
+          "target_agent_run_id": "dsr_writer_1a1491_2884f066ed8f429995ac817aecfcac1b",
+          "name": "dsr_writer_1a1491",
+          "status": "running",
+          "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+          "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491"
+        }
+      },
+      {
+        "label": "the retry stopped by a user",
+        "value": {
+          "target_agent_run_id": "dsr_writer_1a1491_a88d26319da64569ae9d334d5fc48db8",
+          "name": "dsr writer 1a1491",
+          "status": "stopped",
+          "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+          "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491",
+          "work_journal_folder": "<data-root>/memory/agents/dsr_writer_1a1491_a88d26319da64569ae9d334d5fc48db8/work_journal"
+        }
+      },
+      {
+        "label": "after a server restart during the other retry",
+        "value": [
+          {
+            "target_agent_run_id": "dsr_writer_1a1491_a88d26319da64569ae9d334d5fc48db8",
+            "name": "dsr writer 1a1491",
+            "status": "stopped",
+            "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+            "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491",
+            "work_journal_folder": "<data-root>/memory/agents/dsr_writer_1a1491_a88d26319da64569ae9d334d5fc48db8/work_journal"
+          },
+          {
+            "target_agent_run_id": "dsr_writer_1a1491_2884f066ed8f429995ac817aecfcac1b",
+            "name": "dsr writer 1a1491",
+            "status": "stopped",
+            "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+            "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491",
+            "work_journal_folder": "<data-root>/memory/agents/dsr_writer_1a1491_2884f066ed8f429995ac817aecfcac1b/work_journal"
+          }
+        ]
+      }
+    ],
+    "DSR-E2E-008": [
+      {
+        "label": "live",
+        "value": [
+          {
+            "target_team_run_id": "dsr_duo_3c9e63_cfdc73a66012429bbda020f1967a69d7",
+            "name": "dsr_duo_3c9e63",
+            "status": "error",
+            "members": [
+              {
+                "name": "lead",
+                "target_agent_run_id": "dsr_worker_92cab9_49c63010ad5a46f6bd1a130fe529cbcb",
+                "status": "error",
+                "reason": "You've hit your usage limit. Try again later.",
+                "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+                "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9"
+              },
+              {
+                "name": "helper",
+                "target_agent_run_id": "dsr_worker_92cab9_027ae16d79a14949ba9de3fe43e42638",
+                "status": "error",
+                "reason": "You've hit your usage limit. Try again later.",
+                "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+                "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9"
+              }
+            ]
+          },
+          {
+            "target_agent_run_id": "dsr_writer_1a1491_6ea5f4ca3f464d8ea3740fc8a42d68d1",
+            "name": "dsr_writer_1a1491",
+            "status": "error",
+            "reason": "You've hit your usage limit. Try again later.",
+            "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+            "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491"
+          }
+        ]
+      },
+      {
+        "label": "shut down by themselves 60 s after the last failure",
+        "value": [
+          {
+            "target_team_run_id": "dsr_duo_3c9e63_cfdc73a66012429bbda020f1967a69d7",
+            "name": "dsr duo 3c9e63",
+            "status": "stopped",
+            "members": [
+              {
+                "name": "lead",
+                "target_agent_run_id": "dsr_worker_92cab9_49c63010ad5a46f6bd1a130fe529cbcb",
+                "status": "stopped",
+                "reason": "You've hit your usage limit. Try again later.",
+                "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+                "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9"
+              },
+              {
+                "name": "helper",
+                "target_agent_run_id": "dsr_worker_92cab9_027ae16d79a14949ba9de3fe43e42638",
+                "status": "stopped",
+                "reason": "You've hit your usage limit. Try again later.",
+                "episodic_catalog": "<data-root>/memory/episodic/dsr-worker-92cab9/catalog.md",
+                "semantic_memory_folder": "<data-root>/memory/semantic/dsr-worker-92cab9"
+              }
+            ]
+          },
+          {
+            "target_agent_run_id": "dsr_writer_1a1491_6ea5f4ca3f464d8ea3740fc8a42d68d1",
+            "name": "dsr writer 1a1491",
+            "status": "stopped",
+            "reason": "You've hit your usage limit. Try again later.",
+            "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+            "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491"
+          }
+        ]
+      }
+    ],
+    "DSR-E2E-009": [
+      {
+        "label": "the tool listed over MCP",
+        "value": {
+          "name": "get_agent_status",
+          "description": "Read the status (running, idle, error or stopped) of a local agent or team you delegated, including each team member. A reason says that its last turn failed, and why; one that stopped normally has none. Starts nothing. waiting_for_user says that it has asked the user for something, and what, and waits for the answer: its work is not finished. Only the user can answer it, in that agent's chat; you may remind the user. Also gives where each agent's memory is, to read or pass on: episodic_catalog (the list of all its runs), semantic_memory_folder (what it has learned) and work_journal_folder (what it did in this run). A path is left out when nothing is there yet.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target_agent_run_id": {
+                "description": "An individual agent run you delegated. Give exactly one of the two run IDs.",
+                "type": "string"
+              },
+              "target_team_run_id": {
+                "description": "A team run you delegated. Use its team ID, not a member's run ID.",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "label": "live, over MCP",
+        "value": {
+          "target_agent_run_id": "dsr_writer_1a1491_ab8887f238e84907b17ab3077f0a8e86",
+          "name": "dsr_writer_1a1491",
+          "status": "error",
+          "reason": "You've hit your usage limit. Try again later.",
+          "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+          "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491"
+        }
+      },
+      {
+        "label": "stopped, over MCP",
+        "value": {
+          "target_agent_run_id": "dsr_writer_1a1491_ab8887f238e84907b17ab3077f0a8e86",
+          "name": "dsr writer 1a1491",
+          "status": "stopped",
+          "reason": "You've hit your usage limit. Try again later.",
+          "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+          "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491"
+        }
+      }
+    ],
+    "DSR-E2E-010": [
+      {
+        "label": "the failed turn as the app's history page sends it",
+        "value": {
+          "turn_id": "turn_0001",
+          "code": "LLM_PROVIDER_ERROR",
+          "message": "429 The usage limit of this model has been reached.",
+          "error_kind": null,
+          "runtime_kind": "autobyteus",
+          "llm_model_identifier": "dsr-native:lmstudio@127.0.0.1:64420",
+          "occurred_at": "2027-01-01T05:34:37.005Z"
+        }
+      },
+      {
+        "label": "live",
+        "value": {
+          "target_agent_run_id": "dsr_writer_1a1491_c8664387634040148cf79cd8ddb7d6e6",
+          "name": "dsr_writer_1a1491",
+          "status": "error",
+          "reason": "429 The usage limit of this model has been reached.",
+          "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+          "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491",
+          "work_journal_folder": "<data-root>/memory/agents/dsr_writer_1a1491_c8664387634040148cf79cd8ddb7d6e6/work_journal"
+        }
+      },
+      {
+        "label": "after a server restart",
+        "value": {
+          "target_agent_run_id": "dsr_writer_1a1491_c8664387634040148cf79cd8ddb7d6e6",
+          "name": "dsr writer 1a1491",
+          "status": "stopped",
+          "reason": "429 The usage limit of this model has been reached.",
+          "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+          "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491",
+          "work_journal_folder": "<data-root>/memory/agents/dsr_writer_1a1491_c8664387634040148cf79cd8ddb7d6e6/work_journal"
+        }
+      }
+    ],
+    "DSR-E2E-011": [
+      {
+        "label": "running its first turn",
+        "value": {
+          "target_agent_run_id": "dsr_writer_1a1491_706beb01782e47318ef723a4704e3b8a",
+          "name": "dsr_writer_1a1491",
+          "status": "running",
+          "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+          "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491"
+        }
+      },
+      {
+        "label": "stopped, the turn ended",
+        "value": {
+          "target_agent_run_id": "dsr_writer_1a1491_706beb01782e47318ef723a4704e3b8a",
+          "name": "dsr writer 1a1491",
+          "status": "stopped",
+          "episodic_catalog": "<data-root>/memory/episodic/dsr-writer-1a1491/catalog.md",
+          "semantic_memory_folder": "<data-root>/memory/semantic/dsr-writer-1a1491",
+          "work_journal_folder": "<data-root>/memory/agents/dsr_writer_1a1491_706beb01782e47318ef723a4704e3b8a/work_journal"
+        }
+      }
+    ]
+  }
+}

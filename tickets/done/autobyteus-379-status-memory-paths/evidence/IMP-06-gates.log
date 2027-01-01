@@ -1,0 +1,27 @@
+==== excerpt of /tmp/autobyteus-379-checks/IMP-06-gates-0622.log
+# check: IMP-06
+# command: (cd <repository root>; bash -c rc=0; for c in "pnpm check:test-catalog" "python3 scripts/check_licensing.py" "python3 scripts/check_repository_artifact_hygiene.py" "pnpm -C autobyteus-web guard:web-boundary" "pnpm -C autobyteus-web guard:localization-boundary" "pnpm -C autobyteus-web audit:localization-literals" "git diff --check ab1bd81e79..HEAD"; do echo "## $c"; $c; e=$?; echo "## exit $e"; [ $e -eq 0 ] || rc=1; done; exit $rc)
+# commit: 8a1c74a92a
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 06:22 CET, load 58.34 51.34 36.15
+## pnpm check:test-catalog
+check:test-catalog: 3826 test files in 83 groups, 775 folder lines; OK
+## exit 0
+## python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10360
+## exit 0
+## python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 136857
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+## exit 0
+## pnpm -C autobyteus-web guard:web-boundary
+## exit 0
+## pnpm -C autobyteus-web guard:localization-boundary
+## exit 0
+## pnpm -C autobyteus-web audit:localization-literals
+## exit 0
+## git diff --check ab1bd81e79..HEAD
+## exit 0
+exit 0
