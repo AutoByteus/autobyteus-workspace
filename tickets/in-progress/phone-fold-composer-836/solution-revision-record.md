@@ -111,3 +111,10 @@
 - **Design:** the feed ignores a scroll event that arrives before its size change was handled; the room is in rem. Requirements unchanged, except for the link to the spec.
 - **Classification:** Medium / Low, unchanged. Route: `/implementation_engineer`, directly, by the handoff rules.
 - **The founder confirmed the approval (2027-01-01):** "Yeah, if it passes your review, then it's one automatic approval." I read this as approval of the design through my review. It names no release, so a release still needs his word.
+
+### SR-011 — One beta release added to the requirements (2027-01-01)
+
+- **Trigger:** the founder: "please write in the requirement, we need one beta review for this, a beta release for this."
+- **Requirements:** REQ-REL-001, AC-018, AC-019, DEC-010 added; "releases" is no longer out of scope, except a stable release and store reviews. Approved by him with these words.
+- **Design and code:** unchanged. Classification unchanged.
+- I read "beta review" as the same thing as the beta release, not as a store review.

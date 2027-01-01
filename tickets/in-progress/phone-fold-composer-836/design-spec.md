@@ -276,4 +276,4 @@ const unfold = () => { region.style.display = ''; foldedState.value = false; set
 - **Tests:** the phone's fold belongs to the test group `phone` (`components/workspace/agent/__tests__/phone/`, `composables/mobile/__tests__/`); evaluate each touched group as `TESTING.md` asks. Phone probe cases take the IDs `MSP-836-<n>`.
 - **Scripts that show the steps:** Product's `round-3/sweep.mjs` and `round-3/android-walk.mjs`, and my `evidence/product-round-3-final/touch-check.mjs`. Chrome moves a finger tap to a control within a few millimetres, so tap well away from cards when a fold is expected.
 - **Android walk:** run it in Chrome and in the Android app (AC-004, AC-017); Product ran it only in Chrome. Use your own emulator. On a fresh one, Chrome's "ad privacy" page covers the chat after the start and makes the first step fail; close it first.
-- **Nothing is released** without the founder's word.
+- **Release:** one beta after the merge, by the delivery engineer (REQ-REL-001). Nothing else without the founder's word.

@@ -50,7 +50,8 @@
 ## Scope Guardrail
 
 - **In scope:** UC-001 to UC-005, UC-017 to UC-022.
-- **Out of scope:** the form's look and functions; sending, attaching and stopping themselves; phone screens other than the run screen; releases.
+- **Out of scope:** the form's look and functions; sending, attaching and stopping themselves; phone screens other than the run screen; a stable release; an App Store or Google Play review.
+- **Release: one beta** (the founder, 2027-01-01; REQ-REL-001 below).
 - **Follow-ups:** FU-001 to FU-005 (`follow-ups.md`).
 - **Prerequisites:** none.
 
@@ -75,6 +76,19 @@ Proof on the phone means the production `/mobile` build.
 | AC-009 | 007, 008, 023 | The form's files have no diff. The desktop and iPad never fold. The viewport setting is back to normal on every other phone screen. The node desktop's keyboard tests pass unchanged | Diff; component tests; existing tests |
 | AC-016 | 002 | On an iPhone, the tap on the icon opens the keyboard | iOS Simulator with its software keyboard; the founder's check on his phone (DEC-007) |
 
+## Release
+
+**REQ-REL-001: one beta release carries this change.** The founder, 2027-01-01: "please write in the requirement, we need one beta review for this, a beta release for this."
+
+- After validation and the merge into `personal`, the delivery engineer cuts one beta with `RELEASE.md`. This is the founder's word for that beta; don't ask him again for it.
+- It happens once. If a beta that another ticket cuts first already contains this change, that beta meets this requirement.
+- A stable release, and anything sent to Apple's or Google's review, still needs his own word.
+
+| AC | Observable outcome | Proof |
+| --- | --- | --- |
+| AC-018 | A published beta contains this change: the GitHub pre-release with the Android app, the TestFlight upload and the server image, each checked as `RELEASE.md` says | The release report |
+| AC-019 | The founder is told the beta's version and how to try the fold on his phone | The delivery result; the Solution Designer tells him |
+
 ## Experience
 
 - The icon is a keyboard in a 44 px white circle at the bottom right; Stop is the box's own red Stop, left of it. Exact sizes, colors, places and words: the Product spec.
@@ -91,8 +105,9 @@ Nothing is stored. The draft stays on the run's `AgentContext`, as today.
 | DEC-002 | Can the draft survive the fold? | Yes. The run's context owns it; the box stays mounted and hidden | Solution Designer (evidence) |
 | DEC-003 | Which devices? | Phones: the screen's shorter side, or the window, is under 600 px. iPads keep the box | Solution Designer with Product |
 | DEC-004 | Change the input form? | No | The founder, 2026-12-14 |
-| DEC-007 | How is the iPhone proved? | The team has no iPhone. The Simulator shows that the software keyboard opens; the founder checks his phone before a release. Left unproven until then: a real iPhone. Low risk: the field gets the focus inside the tap, which is what Safari asks for | Solution Designer |
+| DEC-007 | How is the iPhone proved? | The team has no iPhone. The Simulator shows that the software keyboard opens; the founder checks his phone with the beta. Left unproven until then: a real iPhone. Low risk: the field gets the focus inside the tap, which is what Safari asks for | Solution Designer |
 | DEC-008 | Which icon? | The keyboard. A pencil means "write something new" or "edit" here and in other apps | Solution Designer, left to me by the founder |
+| DEC-010 | Is it released? | Yes, one beta after the merge. He tries it on his phone there | The founder, 2027-01-01 |
 | DEC-009 | Product's three additions (stay at the latest message; half a second without taps on the returned box; the tap is not handed to Chrome's search panel) | Accepted. The first repairs the founder's blank screen; the second prevents an unfinished message from being sent, which can't be undone; the third keeps Google's panel from covering the icon in Chrome, a supported way to open `/mobile` | Solution Designer |
 
 ## Assumptions And Risks

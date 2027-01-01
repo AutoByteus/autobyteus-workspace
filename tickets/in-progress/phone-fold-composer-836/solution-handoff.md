@@ -11,5 +11,5 @@
 - **Superseded documents in this folder:** `design-review-report.md`, `architecture-review-revision-record.md`, `implementation-handoff.md` and the December evidence describe December's design.
 - **To prove, because nobody has yet:** the keyboard rules in the Android app itself (AC-004, AC-017), and the iPhone Simulator opening its keyboard (AC-016).
 - **Return to the Solution Designer** when an escalation trigger in the design fires.
-- **No release** without the founder's word. He checks it on his phone first.
+- **Release:** the founder asked for one beta with this change (REQ-REL-001, AC-018, AC-019), cut by the delivery engineer after the merge. He tries it on his phone there. A stable release or a store review still needs his word.
 - **Expected next:** implementation with its own checks, then the configured route.
