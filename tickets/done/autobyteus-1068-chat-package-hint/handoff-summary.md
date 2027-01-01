@@ -39,3 +39,7 @@ bcbff394e4 -> b3bb4f09a1
 6d4c01bad8 -> b58a81e853
 2a4e310494 -> 5279bbde44
 ```
+
+## Delivery result
+
+Merged as 970ce287f9 on personal. [v1.5.24-beta.3](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.24-beta.3) at f3b0b19827 published after all pre-tag checks; four green workflows, 30 assets verified, TestFlight upload succeeded and Docker beta advanced. Stable unchanged. No pending action specific to this ticket.
