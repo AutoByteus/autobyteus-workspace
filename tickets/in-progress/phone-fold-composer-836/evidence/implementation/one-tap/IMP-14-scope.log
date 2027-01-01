@@ -1,0 +1,16 @@
+IMP-14 — 2027-01-01. macOS 26.7.5 arm64. Code 40bb835e09, evidence through de35145f5c. Scope, attachment and credential check.
+git diff --numstat d8564b8bde..de35145f5c -- autobyteus-web autobyteus-android autobyteus-ios
+3	9	autobyteus-web/composables/agentInput/usePhoneComposerFold.ts
+39	9	autobyteus-web/composables/mobile/__tests__/usePhoneComposerFold.spec.ts
+1	1	autobyteus-web/docs/remote_access.md
+git diff --check d8564b8bde..de35145f5c
+exit=0
+cmp IMP-13-one.png IMP-13-repeat.png
+exit=0
+cmp IMP-13-reading.png IMP-13-kept.png
+exit=0
+cmp IMP-13-card-one.png IMP-13-card-back.png
+exit=0
+scripts/check_secrets.sh d8564b8bde..de35145f5c
+secret gate: scanning 5 commit(s) in d8564b8bde..de35145f5c
+secret gate: PASS (no secrets found)
