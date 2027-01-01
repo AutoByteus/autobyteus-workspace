@@ -6,7 +6,7 @@
 - Workspace root / worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1070-notices-together`, branch `codex/autobyteus-1070-notices-together`
 - Repository mode: `Git`; base `origin/personal` at `c73c82f468`; finalization target `origin/personal`
 - Bootstrap result: done, no blocker. `pnpm install --frozen-lockfile` and `test:integration:prepare` ran
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-003`
 - Authorities read (2027-01-01): `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `reality-check.md`, `project-documents.md`, `handoff.md`, `design-principles.md`, project `DESIGN.md`, `TESTING.md` (layers)
 - Status: complete
 
@@ -68,6 +68,18 @@ See the Use Cases table in `requirements-doc.md`; its current behavior column ci
 | `pnpm -C autobyteus-server-ts typecheck` on the prototype | – | 0 errors in production code | Measured | – |
 | The related unit and integration suites on the prototype | 1464 tests | 95 failed, all reading the old shape or passing a service directly as the port; no failure of behavior | Measured | – |
 
+### Which Runtimes Take A Message Into A Running Turn (SR-003)
+
+AC-005 said every ACP runtime does. That was not checked, and it is wrong for DeepSeek.
+
+| Runtime | Takes it | Source |
+| --- | --- | --- |
+| Claude, native, Codex | Yes | `docs/modules/agent_execution.md`, "When A Busy Agent Reads A Message"; real runs in `evidence/API-04.txt` |
+| Grok Build 2 or later | Yes | `grok-build-session-profile.ts` `runningTurnMessages`; `evidence/API-04.txt` (2.0.31) |
+| Grok Build 1 | Only in a turn it started itself | `acp-agent-session.ts` `acceptsJoin`; the same page. No real run |
+| DeepSeek | No: its profile has no `runningTurnMessages` | `acp-agent-session.ts` `acceptsJoin`; `evidence/API-04.txt`, `API-07.txt` |
+| Antigravity | No | The same page; `evidence/API-04.txt`, `API-07.txt` |
+
 - Temporary diagnostics: the prototype; removed from `src`.
 - Reproduction to start from: `probes/all-notices-first-input.probe.integration.test.ts`. It runs from `autobyteus-server-ts/tests/integration/tool-list-updates/` (relative imports): `env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" pnpm exec vitest run <path> --no-watch --maxWorkers=2`.
 
@@ -86,7 +98,7 @@ See the Use Cases table in `requirements-doc.md`; its current behavior column ci
 
 | ID | Type | Description | Resolution | Status |
 | --- | --- | --- | --- | --- |
-| R-1 | Risk | The prototype ran with a fake backend, not a real runtime | API/E2E runs a real one | Open |
+| R-1 | Risk | The prototype ran with a fake backend, not a real runtime | `evidence/API-05.txt`, `API-06`: a real server and the real app | Closed |
 
 ## Notes For Architecture Design
 

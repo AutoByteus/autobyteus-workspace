@@ -4,8 +4,8 @@ Paths: `S/` = `autobyteus-server-ts/src/`, `C/` = `autobyteus-ts/src/agent/`.
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-002`
-- Approved requirements baseline: `requirements-doc.md` at SR-002. The intended behavior is that of SR-001, approved by the Solution Designer within the direction (user informed, 2027-01-01)
+- Current solution revision ID: `SR-003` (the design is that of SR-002)
+- Approved requirements baseline: `requirements-doc.md` at SR-003. The intended behavior is that of SR-001, approved by the Solution Designer within the direction (user informed, 2027-01-01)
 - Behavior-defining supplements: none. User approval of the design: `Not required`
 - Design status: `Ready`
 - Investigation notes: `investigation-notes.md`
@@ -345,7 +345,7 @@ Compatibility wrappers kept: `None`. The replay rule is not a wrapper: it reads 
 | UC-002, account change | `Pass` | Already the kept form; now several |
 | UC-003, background, skill, tool | `Pass` | Own source is in flight, others asked; a busy Codex or ACP run keeps its tool notice for a turn start. `postUserMessage` returns at admission, so a service that posts under its own state never waits for its own answer |
 | UC-003, Model Router | `Pass` | The request text stays last; the answer is matched by request id |
-| UC-004 | `Pass` | |
+| UC-004 | `Pass` | Claude, native, Codex and Grok Build 2 or later take the message into the turn. DeepSeek, Antigravity and Grok Build 1 (outside a turn it started itself) do not: the message is the next turn start and carries all. No code depends on the runtime here (SR-003) |
 | UC-005, undelivered; source throws; Stop before delivery | `Pass` | Settled per notice, each guarded |
 | UC-006, external live and reopened | `Fixed` | The recorder follows the published order, but replay moved a notice behind the next message of the same millisecond (AR-001). The rule now asks who wrote the input |
 | UC-006, UC-007, native: two messages in a row during one tool call, the first with a notice | `Fixed` | Same cause; SR-001 would have made it worse than today |
