@@ -296,6 +296,9 @@ for its menus. The hint uses the space above the heading without moving it
 or the field. If the hint needs more space, the heading and field move down
 just enough and the page scrolls.
 
+Pages using `RunDraftComposer.vue` can put chips in the field and pass
+`sendable` when they have something to send even with an empty field.
+
 ### Ready-made agents and agent teams
 
 When the node lacks the [AutoByteus agent package](https://github.com/AutoByteus/autobyteus-agents),
@@ -670,6 +673,9 @@ The message composer (`ContextFilePathInputArea.vue`, on desktop and the phone) 
 
 - `stores/__tests__/composer/chatDraftStore.spec.ts`
 - `components/chat/__tests__/composer/RunDraftComposer.spec.ts`
+- Package hint: `components/chat/__tests__/composer/ChatNewSurface.spec.ts`,
+  `stores/__tests__/agent-packages/agentPackagesStore.spec.ts`,
+  `utils/agentPackages/__tests__/autobyteusAgentPackage.spec.ts`
 - `services/chat/__tests__/chatLaunchService.spec.ts`
 - `composables/runSettings/__tests__/useRunStart.spec.ts`, `useRunStopAction.spec.ts`;
   `utils/runSettings/__tests__/launchReadiness.spec.ts`, `modelOptions.spec.ts`,

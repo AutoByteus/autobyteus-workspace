@@ -1,35 +1,35 @@
-# Implementation Handoff — autobyteus-1068 (draft; paused)
+# Implementation Handoff — autobyteus-1068
 
-**Not a handoff. Paused again after SR-003.** The user rejected the look and place of the Product Team's row, asking for Agent Builder's type and a higher placement. Await approved SR-004 from the Solution Designer. No validation handoff or implementation baseline issued.
-
-**SR-003 checkpoint (d1d89fc715):** replaced the shared line with ChatPackageHint under ChatNewSurface, away while starting; restored the Builder markup, its link IDs and its original browser probe. The utility now owns both address and import route. Recognition and readOnce remain unchanged. The draft summary and behavior trace below predate this change (SR-001); revise on resume. The plan includes SR-003 and IMP-09 below records the focused run that finished before this checkpoint.
+**Release requested: a new beta version after the merge, by the delivery engineer with RELEASE.md.** The user approved the running design on 2027-01-01. Carry this request forward.
 
 ## Upstream Artifact Package
 
-Ticket: `tickets/in-progress/autobyteus-1068-chat-package-hint/` on `codex/autobyteus-1068-chat-package-hint`, base origin/personal ab1bd81e79. See [handoff-implementation](handoff-implementation.md), [approved requirements](requirements-doc.md) (including 4fd09da5ba clarifying the link mark), [investigation](investigation-notes.md), [solution record](solution-revision-record.md), [design](design-spec.md) and its non-normative prototype patch and browser notes in evidence/. Architecture report and record: N/A — direct. No rework trigger.
+- [Solution Designer handoff](handoff-implementation.md), [approved requirements](requirements-doc.md), [investigation](investigation-notes.md), [revision history](solution-revision-record.md), [design](design-spec.md), SR-005. Architecture review report/record and rework trigger: N/A (direct, first handoff).
+- Product Team: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/chat-package-hint-1068/ui-ux-spec.md`, revision 2 and VIS-101–114 (9ec2f303). Approved page code f94beac0. Earlier mockups, prototype and lower-row designs are superseded.
+- Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1068-chat-package-hint`, branch `codex/autobyteus-1068-chat-package-hint`, ticket `tickets/in-progress/autobyteus-1068-chat-package-hint`. Base ab1bd81e79; target origin/personal has advanced. No base merge or release in implementation.
 
 ## Current Implementation Summary
 
-Initial work in progress, SR-001. No implementation handoff or IR baseline issued yet. ARCH-REV, CRR, API-REV, DR and triggering findings: N/A. 7d1e5dda9a adds the package line, source check, store read, translations, test coverage and docs. eb1f0629f2 exercises the real translator and router in tests. No release requested.
+Initial, [IR-001](implementation-revision-record.md), SR-005. ARCH-REV, CRR, API-REV, DR and triggering findings: N/A. Current code 33041f2941. Earlier checkpoints 7d1e5dda9a, eb1f0629f2, d1d89fc715 were not handed off. New chat shows two linked sentences at the top when the node's list confirms the AutoByteus package is missing. Both locales use the same structure as the approved design. Neither link imports anything; the package manager still owns the import. Agent Builder keeps its own line and eligibility rule.
 
 ## Routing Classification
 
-`task_size=Small`, `architectural_risk=Low` confirmed against design § Task Size And Architectural Risk. Web only; same query, feed, navigation and import mechanism. Original route direct API/E2E; no routing while paused. Reconfirm classification and finish self-review after revised approval.
+`task_size=Small`, `architectural_risk=Low` **confirmed** (design § Task Size And Architectural Risk). Only the web client changes; existing query, feed, draft and route. No new contract, storage, lifecycle, service, concurrency policy or permission. No escalation trigger. **Direct API/E2E**; lightweight implementation self-review completed (trace, scope, dependency edges and removals, checks and side-by-side inspection below).
 
 ## Reviewed Behavior Implementation Trace
 
-| UC | Change or preserved outcome | Production path (autobyteus-web/) | Implementation result |
+| UC | Approved or preserved behavior | Implemented path in autobyteus-web | Result |
 | --- | --- | --- | --- |
-| 001 | Line when missing in English and Chinese | components/chat/ChatNewSurface.vue mounts draft then asks stores/agentPackagesStore.ts to readOnce. New chat messages → components/agentPackages/AutobyteusPackageLine.vue → external link or /settings?section=agent-packages&source=… | No first-read result, no line. No implicit import. Settings fills in the source |
-| 002 | Follow import | AgentPackagesManager → importAgentPackage → returned list → autobyteusPackageMissing | Success hides the line; rejection leaves the list alone |
-| 003 | Recognize import independent of builder or version | computed checks utils/agentPackages/autobyteusAgentPackage.ts on entry.source | Exact last nonempty segment, either slash, case insensitive, optional .git. No lookup of definitions |
-| 004 | Follow remote changes | agentPackageDefinitionChangeFeed → reloadIfLoaded → same list and computed | Existing feed enabled by successful list read; no second subscription |
-| 005 | Preserve Builder | BuilderMain and AgentEventMonitor → workspace/agent/BuilderPackage.vue → shared line | Same builder condition, copy, class, external-link mark, prefill and actions |
-| 006 | Preserve draft | Unchanged RunDraftComposer under relative wrapper with absolute sibling below | No draft wait, no centring change, members and starting stay inside flow |
+| UC-001 | Missing, English and Chinese | components/chat/ChatNewSurface.vue ensures the draft and calls stores/agentPackagesStore.ts → readOnce; ChatPackageHint.vue uses localization/messages/{en,zh-CN}/chat.ts and the package utility | Two sentences above the title. GitHub opens in a new tab; Settings → Agent Packages gets the source. Unknown list: no hint, no wait for typing |
+| UC-002 | Follow import | AgentPackagesManager → importAgentPackage → returned list → autobyteusPackageMissing | Success hides the hint. Rejection leaves the old list intact |
+| UC-003 | Recognize import independently of builder or version | computed checks utils/agentPackages/autobyteusAgentPackage.ts on entry.source | Exact last nonempty segment, either slash, case insensitive, optional .git. No lookup of definitions |
+| UC-004 | Follow remote changes | agentPackageDefinitionChangeFeed → reloadIfLoaded → same list and computed | Existing feed enabled by successful list read; no second subscription. Live second client still to validate |
+| UC-005 | Preserve Builder | BuilderMain and AgentEventMonitor → components/workspace/agent/BuilderPackage.vue → shared URL and route only | Same builder condition, copy, class, external-link mark, IDs and actions |
+| UC-006 | Preserve draft | ChatNewSurface → RunTargetSwitcher and RunDraftComposer as before; flexible space above and below | Title and field keep their position where space allows. Members or Starting still below the field; hint stays above while starting |
 
 ## Key Files Or Areas
 
-See trace. Only existing probe dependencies updated: Builder link selectors and two private fixture replies (Projects navigation and fresh-run approval open New chat and reject unknown requests; the probes don't exercise package content). No new E2E cases in implementation. Within the approved Scope Guardrail: **Yes**.
+Within the approved Scope Guardrail: **Yes**. See trace and docs/chat.md, docs/agent_builder.md. Aside from unit coverage, two probe-private strict answer maps now acknowledge GetAgentPackages when visiting Chat. No new E2E scenarios in implementation; no changes to Settings, server, phone, shared fixtures, Builder visibility or composer.
 
 ## Important Assumptions
 
@@ -37,15 +37,15 @@ A successful node list includes built-in storage (server agent-package-service.t
 
 ## Known Risks
 
-An arbitrarily renamed local clone is not detected, as explicitly excluded. A folder with the expected name counts by design. No new unresolved risks or follow-ups.
+An arbitrarily renamed local clone is not detected, as explicitly excluded. A folder with the expected name counts by design. No new product risks, blockers or follow-ups. Two executable layout probes rely on replaced DOM/padding and need attention in validation (below).
 
 ## Task Design Health Assessment Implementation Check
 
-Feature; **No Design Issue Found**. Refactor needed now only for one owner each of package identity and the two links; BuilderPackage remains responsible for Builder's words and typography. Matches design, no Design Impact.
+**Feature; No Design Issue Found; refactor needed now** only to give package identity and the two destinations one owner. Matches design. Builder and Chat use different facts to choose visibility, different copy and placement. No Design Impact.
 
 ## Legacy / Compatibility Removal Check
 
-Removed BUILDER_PACKAGE_URL, obsolete mocks, old Builder link IDs and duplicate link markup. No compatibility or old path, no other dead code found in touched files or elsewhere. Shared props required, no mode flag or shared-base expansion. Shared and project principles reapplied; no deviations. All eight production files ≤311 nonblank lines, ≤25 changed lines per file. TypeScript + Vue parser comparison against ab1bd81e79 agrees with design dependencies, including type-only edges. Iconify moves with the markup; no Builder-store dependency in the line, package store or New chat. No reciprocal pair added.
+Removed BUILDER_PACKAGE_URL and its obsolete mocks, the interim shared component and the rejected keys and layout. No compatibility branch or legacy path. No dead code left from these changes or found elsewhere. Shared shapes remain tight. Shared and project design principles reapplied; no deviations. Parser comparison with ab1bd81e79 including type-only imports: ChatNewSurface adds package store and hint; hint adds Iconify and pure utility; BuilderPackage swaps Builder store for utility; agentPackagesStore adds windowNodeContextStore and utility; utility imports nothing. No new Builder dependency in Chat. All eight production files ≤311 nonblank lines, ≤41 changed lines per file.
 
 ## Persisted Data Transition Check
 
@@ -53,19 +53,17 @@ Removed BUILDER_PACKAGE_URL, obsolete mocks, old Builder link IDs and duplicate 
 
 ## Environment Or Dependency Notes
 
-Darwin arm64, Node 22.23.1, pnpm 10.28.2, installed worktree, built server. Untracked dist/ outputs in autobyteus-application-sdk-contracts and autobyteus-application-backend-sdk are build products; do not stage. No provider keys or user node.
+Darwin arm64, Node 22.23.1, pnpm 10.28.2, installed worktree, built server. Untracked dist/ outputs in autobyteus-application-sdk-contracts and autobyteus-application-backend-sdk are build products; do not stage. Isolated preview only, no user node or provider keys.
 
 ## Test Impact Plan
 
-**SR-003 update, before resuming code at 7c14fada52.** The interim change was ticket-only (git diff --name-only 8c13f209a3 HEAD). Rechecked groups and searched all tracked tests/specs for AutobyteusPackageLine, chat-new-package, autobyteus-package-{github,settings}, builder-package-{github,settings}, chat.new.package.*, chat-package-{hint,import,github}, BUILDER_PACKAGE_URL. Hits: ChatNewSurface.spec.ts, BuilderPageParts.spec.ts, agent-builder-page-probe.mjs. Same groups. Replace the first line's component assertions with plain copy, the two ordered links and a first send (during start no hint; if it fails the draft stays and the hint returns). The reader of a hint may already have typed; inspect the field after using Settings and going back. No timing assumption; the draft's starting state is the real decision.
-
-- Rerun IMP-01/02 targets for new UI and utility, guards and cheap gates (IMP-03–06,08 plus server). IMP-07: rerun affected component callers, package/Settings callers, page and catalog checks; retain isolated composer/menu/draft and members tests, unrelated mocked builder row/list and store tests, feed and reload policy tests. No fixture infrastructure change. Browser check on final implementation still required.
+**SR-005 update before code at d919a78352 (spec link updated at 39680671c4).** Interim changes since d1d89fc715 are ticket only. No group changes. Repeated git grep across tests/specs for ChatPackageHint, ChatNewSurface, chat.package.{import,github,missing}, chat-package-{hint,import,github} (ChatNewSurface.spec, web-shell chat.spec stub, fresh-run-auto-approval fixture) and 14vh / chat-new firstElementChild (two composer probes below). Rerun the affected part of IMP-09 (ChatNewSurface and catalog checks); retain the other results and unaffected IMP-07 composer, menu, member and draft behavior. Repeat the guards, cheap gates and render the approved revision alongside Agent Builder. API/E2E owns updating the two layout probes and running browser journeys.
 
 Planned before code against ab1bd81e79 and SR-001 (4fd09da5ba). Read TESTING.md, TEST-CATALOG.md and the package guide. Inventory: `pnpm test-catalog:files composer agent-builder agent-packages web-shell teams run-settings projects others`. Paths below relative to autobyteus-web unless indicated.
 
 | Group | Reason | Cross-cutting kind |
 | --- | --- | --- |
-| composer | New chat's message field and the space below it, any target | — |
+| composer | New chat's message field and the space above it, any target | — |
 | agent-packages | Package identity, list, feed and Settings prefill | — |
 | agent-builder | Builder retains its sentence and shares route/URL, old URL export removed | #3 old names |
 | teams | Team workspace test supplies old builder mock | #3 old name |
@@ -84,8 +82,9 @@ Excluded groups: no runtime, run routing, collaboration, streaming or conversati
 
 | Test path or case | Group | Decision | AC | Reason |
 | --- | --- | --- | --- | --- |
-| components/chat/__tests__/composer/ChatNewSurface.spec.ts | composer | Add | 001, 005, 006 | Show only for known absence, exact translations and link destinations; keep the draft available, hide while starting |
-| RunDraftComposer, ChatComposer, ChatMessageInput, chatComposerMenus, chatDraftStore; chat-entry, chat-composer-{menus-open-upward,polish}, chat-draft-rows | composer | Still Valid | 006 | Field, starting, drafts, controls; existing probes use a node, no removed names |
+| components/chat/__tests__/composer/ChatNewSurface.spec.ts | composer | Add | 001, 005, 006 | Show only for known absence, exact translations and link destinations; keep the draft available, retain the hint while starting |
+| RunDraftComposer, ChatComposer, ChatMessageInput, chatComposerMenus, chatDraftStore; chat-entry, chat-draft-rows | composer | Still Valid | 006 | Field, starting, drafts, controls; existing probes use a node, no removed names |
+| tests/e2e/composer/chat-composer-{menus-open-upward (U01,U05),polish (T06)}-probe.mjs | composer | Needs Update | 006 | Now two flexible spacers replace the centred wrapper's padding. Revisit padding assertions and old-layout simulation, retain positions, visibility and menu behavior (API/E2E) |
 | utils/agentPackages/__tests__/autobyteusAgentPackage.spec.ts | agent-packages | Add | 003 | Exact source basename across GitHub, forks, folders and non-matches |
 | stores/__tests__/agent-packages/agentPackagesStore.spec.ts | agent-packages | Needs Update | 002–005 | Add first read, retry, populated/unknown, successful and failed import, live reload |
 | AgentPackagesManager, agentPackageDefinitionChangeFeed, loadedListReloader | agent-packages | Still Valid | 001, 002, 004 | Same incoming query, prefill, action and feed boundaries |
@@ -96,7 +95,7 @@ Excluded groups: no runtime, run routing, collaboration, streaming or conversati
 | NotificationCenter variants, updateNotificationsStore; cross-scope-agent-mentions, delegated-launch-defaults, model-list-journeys, model-routing-decisions, projects-left-navigation, run-settings-live, github-skill-sources; AGY and server name matches | search hits | Still Valid | ancillary | Update action only, real-node chat visits, package names as input, no obsolete dependency or strict fake |
 | Other tests in picked groups | all | Still Valid | unchanged paths | No changes to server package/Builder logic, team execution, project features, draft input mechanisms, launch settings or shell infrastructure. Keep others checks per TESTING.md |
 
-No replaced or stale tests. Run focused web units above, local guards and cheap gates (Checks Run); API/E2E owns broader others checks, executable probes, live import, second client and failures. No changes to builds, cross-workspace imports, GraphQL definitions or contracts.
+No replaced or stale tests. Focused web units, local guards, preview and inexpensive gates: IMP-01–17. API/E2E owns broader others checks, executable probes, live import, second client and failures. No changes to builds, cross-workspace imports, GraphQL definitions or contracts.
 
 Reality check: a new user opens the app, can type before discovery and chooses either link. A connection failure can leave that first read unknown; opening New chat later retries. Normal Settings use can add this repo, a fork, a folder or another package; another window's changes arrive via the feed. A team draft has its own row below the field. No coordinated races or artificial time windows.
 
@@ -113,9 +112,9 @@ Re-listed entire modified groups with `pnpm test-catalog:files composer agent-pa
 | projects | 114 → 114 | Still one feature | Projects, including navigation into the task board and task work; redocking is part of that navigation |
 | run-settings | 59 → 59 | Still one feature | Approval is a run launch setting; its fixture only needs to answer the new page read |
 
-## Checks Run — checkpoints only
+## Checks Run
 
-Darwin arm64 / Node 22.23.1 / pnpm 10.28.2; exact commands in evidence/IMP-*.txt. No base merge. All code tested against ab1bd81e79 plus this branch. No release.
+Darwin arm64 / Node 22.23.1 / pnpm 10.28.2; exact commands in evidence/IMP-*.txt. Evidence ID maps to evidence/IMP-NN.txt (commands, commit and date) and the images named below. Full local logs for long excerpts: /private/tmp/ab1068imp.WNuOgT/IMP-NN.txt. No base merge. Results overlap, do not add them up.
 
 | Check | Command or step | Commit | Code / criteria | Result and evidence |
 | --- | --- | --- | --- | --- |
@@ -127,8 +126,30 @@ Darwin arm64 / Node 22.23.1 / pnpm 10.28.2; exact commands in evidence/IMP-*.txt
 | IMP-06 | pnpm check:module-cycles --ticket | eb1f0629f2 | web graph vs origin/personal ab1bd81e79 (target and base at run time) | Pass, IMP-06.txt: no new reciprocal folder pair; no warnings |
 | IMP-07 | test:nuxt (22 additional related files) | eb1f0629f2 | composer, members, Builder, package list, Settings, localization, page and navigation; AC-001,002,004,006,007 | Pass, IMP-07.txt: 178 passed. No assertion failures; existing mocks log warnings in the team and Builder suites |
 | IMP-08 | web typecheck | eb1f0629f2 | Nuxt, Electron, scripts, cross-package tests | Pass, IMP-08.txt: production errors 0; 84 test-file errors match baseline |
-| IMP-09 | test:nuxt (12 selected files, SR-003) | d1d89fc715 | Package utility and list store, Builder, New chat, team, Settings, localization; AC-001–007 at unit level only | Pass, IMP-09.txt: 90 passed; revisit UI expectations on SR-004 |
+| IMP-09 | test:nuxt (12 selected files, SR-003) | d1d89fc715 | Package utility and list store, Builder, New chat, team, Settings, localization; AC-001–007 at unit level only | Pass, IMP-09.txt: 90 passed; unchanged paths retained; SR-003 hint and catalog checks superseded by IMP-10 |
+| IMP-10 | test:nuxt (4 affected files, SR-005) | 33041f2941 | ChatNewSurface, en/zh-CN catalogues, glossary and action label checks; AC-001,005,006 | Pass, IMP-10.txt: 10 passed; both linked sentences in order, U+2011, GitHub attributes, settings navigation, no flash, stable during start |
+| IMP-11 | web typecheck | 33041f2941 | Nuxt, Electron, scripts, cross-package tests | Pass, IMP-11.txt: production errors 0; 84 test-file errors match baseline |
+| IMP-12 | web and localization guards, literal audit, icons | 33041f2941 | layering, translations and external-link mark | Pass, IMP-12.txt: zero unresolved findings; bundle current |
+| IMP-13 | Chrome preview (steps and images below) | 33041f2941 | New chat, Builder and Settings; AC-001,002 (local),003,006,007 | Pass, IMP-13.txt: three identical box comparisons, draft restored, starting visible with hint, browser errors [] |
+| IMP-14 | server typecheck | 33041f2941 | shared packages, server sources and tests | Pass, IMP-14.txt: production errors 0; 711 test-file errors match baseline |
+| IMP-15 | test:nuxt (web others) | 33041f2941 | font scaling incl. Chat, localization and web boundaries, demo and project checks | Pass, IMP-15.txt: 18 passed (6 files) |
 
 ## Frontend Rendered-Result Check
 
-Not run on the implementation: paused for Product Team design before preview. Upstream prototype images are not evidence of this implementation. Still needed on resume: inspect the approved implementation in both languages and sizes including keyboard, menus and team members, finish server typecheck and remaining implementation checks, update the plan/record, then request independent API/E2E validation. No API/E2E or delivery work requested yet.
+IMP-13, 33041f2941, 2027-01-01. Implementation preview per TESTING.md (browser renderer): one headless Chrome window on Nuxt dev and an isolated local server, clean allowlisted environment and temporary HOME, local data and sample team. Reused the ticket prototype's stack setup for a temporary inspection script, **not** its old selectors or expectations. See evidence/IMP-13.txt for steps, exact measurements, browser errors and cleanup. Screenshots in evidence/IMP-13-*.png:
+
+- **missing-1440, builder, present-1440** — inspected both actual pages together against the approved revision. Both use centred regular rgb(77,77,77) and medium blue rgb(37,99,235) links with the external mark. Chat is 20/33 px at y=64, Builder remains 15/28 in its original place. No box or action button. After adding a local sample folder named autobyteus-agents in Settings, the hint disappeared on return without a reload. Only inspected GitHub target, tooltip and hover; no external click.
+- **missing-1024, missing-390, zh-1440, zh-390, tools-1280** — low window: 18/30 at y=28. Narrow content: 18/28 at y=48, including a 505 px Chat area in a 1280×800 window. Both locales wrap between words clear of the tools button; “ready‑made” stays together. At 1440×900, 1024×640 and 390×780 the heading and textarea boxes matched exactly with and without the hint; no horizontal overflow.
+- **team-long-1100, team-scrolled, starting** — Mail Desk team and a long message at 1100×560: text ends at y=88, heading at y=124, 53 px vertical scroll to the members line. The hint stayed visible during “Starting Daily Assistant on AutoByteus…” (local prepare delayed for a picture, not testing model response).
+- **keyboard, settings** — composer autofocus, model menu open/Escape, GitHub hover underline, Tab to Settings ring and title switcher, Shift+Tab and Enter to the focused, prefilled package field. “A new draft” remained when reopened. Builder's own Settings link also prefilled the same URL.
+- No visual correction needed after applying the approved revision. Nuxt dev emitted cold pre-transform diagnostics for #app-manifest before startup; no warmup or interaction browser errors. Processes stopped and temporary data removed. No screen-reader, desktop shell, provider or browser error-path claim.
+
+## Downstream Coverage Hints / Suggested Scenarios
+
+- AC-001, 002, 004, 005: fresh node, both languages, typed draft and return; deliberately import from the GitHub address in Settings and try a failed import. Another client removes then re-adds it while Chat stays open. Ensure no hint or blocked input during unreadable first list. Store and component results are not live-feed proof. The older evidence/prototype-probe.mjs is a setup reference only.
+- AC-003, 007: a fork or local clone can count without a builder. Reuse recognition cases. Preserve ABP-001 (Agent Builder without one).
+- AC-006: reproduce the sizes and starting state above. Adapt U01/U05 and T06 in the two composer layout probes before relying on them: they read firstElementChild padding and one simulates the earlier layout via that padding. Test actual positions with free space and scrolling when short, rather than expecting padding on a wrapper that no longer exists. Keep existing menu coverage. Exercise the two strict query-map callers too.
+
+## API / E2E / Executable Coverage Investigation And Execution Still Required
+
+Independent group choice and validation, including applicable remaining others checks and browser cases, belong to API/E2E. No release or merge here. **Release requested: a new beta version after the merge, by the delivery engineer with RELEASE.md.**
