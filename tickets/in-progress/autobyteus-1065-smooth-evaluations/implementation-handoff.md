@@ -4,15 +4,15 @@
 
 Ticket folder `<T>`: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1065-smooth-evaluations/tickets/in-progress/autobyteus-1065-smooth-evaluations`
 
-- Upstream review applicability and handoff-rule result: no independent architecture review (`Medium`, `Low`); sent here by `solution_designer`'s second rule.
-- Requirements doc: `<T>/requirements-doc.md` (approved: SR-001 with REQ-011 of SR-004)
+- Upstream review applicability and handoff-rule result: no independent architecture review (`Medium`, `Low`); sent here by `solution_designer`'s second rule, again for SR-008.
+- Requirements doc: `<T>/requirements-doc.md` (approved: SR-001 with REQ-011 of SR-004, DEC-007 of SR-006 and REQ-012 of SR-008)
 - Investigation notes: `<T>/investigation-notes.md`
 - Solution revision record: `<T>/solution-revision-record.md`
-- Design spec: `<T>/design-spec.md` (SR-005)
-- Supplemental: `<T>/solution-handoff.md`, `<T>/follow-ups.md`
+- Design spec: `<T>/design-spec.md` (SR-008)
+- Supplemental: `<T>/solution-handoff.md`, `<T>/follow-ups.md`, `<T>/evidence/solution-design/SD-01-grok-start-signal.md`
 - Design review report: `N/A — not applicable`
 - Architecture review revision record: `N/A — not applicable`
-- Triggering rework report: `N/A`
+- Triggering rework report: `N/A` for IR-001; IR-002 implements SR-008, the user's addition (DEC-008), which repairs the gap of CR-001
 
 ## Current Implementation Summary
 
@@ -20,17 +20,18 @@ Two repositories, one ticket.
 
 - **App** (superrepo `autobyteus-workspace-superrepo`): the answer of `start_evaluation_instance` also lies in `answer.json` (0600, written last) and adds `answerFile`, `appVersion` (when the server knows it), `agentPackages` and `orgs`. An instance takes a package by the import's rule (`validatePackageRoot`), which now counts `agent-orgs/`. Tool texts and the module doc say so.
 - **Skill** (`autobyteus-agents`, `agent-package-evaluation`): `instance.mjs` is rewritten (`models`, `run`, `say`, `wait`, `gql` over one or several instances from their answer files, one finish rule, a model by ID or full name, what still runs, and the run details: workspace, each agent's last message and Work Journal folder). `scan-transcript.mjs` takes the answer files and works out own and foreign folders. `SKILL.md` sections 3 to 5.
+- **Grok (IR-002, SR-008, app only):** in a run that executes tools without approval, a call Grok announced is recorded as running at Grok's next message about it, not at its first output or its end. Both scripts and `cb108ce` are unchanged.
 
-Commits: superrepo `f99a05d664` (code) and the commits after it that hold the ticket's documents, `autobyteus-agents` `cb108ce`. Neither is pushed. At 10:45 on 2027-01-01 `origin/personal` was `c73c82f468`, one documentation commit past the base `f3b0b19827`, with no shared file and a clean `merge-tree`; `origin/main` of the agents repository was still `5d01b4a`.
+Commits: superrepo `f99a05d664` (IR-001 code), `a9c5fef298` (IR-002, a commit of its own) and the commits that hold the ticket's documents; `autobyteus-agents` `cb108ce`. None is pushed. At 12:52 on 2027-01-01 `origin/personal` was `b774519e19`, 65 commits past the base `f3b0b19827` (release 1.5.24-beta.4 among them), with no file changed on both sides and a clean `merge-tree`; `origin/main` of the agents repository was `5d01b4a`, also with a clean `merge-tree`.
 
 **The agents repository's commit check** asks for an `agent-package-quality-check` analysis for a skill change, which the design did not mention. I ran that check after writing the text; it is at `/Users/normy/autobyteus_org/autobyteus-agents/tickets/in-progress/autobyteus-1065-smooth-evaluations/agent-package-analysis.md` (ignored there; the branch's `packageAnalysis` setting names it). Nobody else reviewed the skill text. From it: three sentences made clearer, and the step 5 gap that became SR-005.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Addition` (SR-008) after API/E2E passed IR-001
 - Implementation revision record: `<T>/implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
-- Related solution revision IDs: `SR-001` to `SR-005`
-- Related architecture-review, code-review, API/E2E, delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`
+- Current implementation revision ID: `IR-002`
+- Related solution revision IDs: `SR-001` to `SR-008`
+- Related code-review and API/E2E revision IDs: `CRR-001`, `CRR-002`, `API-REV-002` (IR-001 passed); architecture review and delivery: `N/A`
+- Triggering finding IDs: `CR-001` (closed by decision before SR-008)
 - Paused once, at the user's request (2027-01-01), while SR-004 was decided; the "run details" name and SR-005 came after it.
 
 ## Routing Classification (Mandatory)
@@ -39,7 +40,7 @@ Commits: superrepo `f99a05d664` (code) and the commits after it that hold the ti
 - Architecture risk: `Low`
 - Design classification: `design-spec.md`, "Task Size And Architectural Risk"
 - Classification: `Confirmed`
-- Evidence: the eight server source files of the design's target mapping and the one skill; optional fields on an answer whose only program reader is the changed script; no new server API, no change of run creation or the WebSocket protocol, no key in the new file (the design's escalation triggers).
+- Evidence: the eight server source files of the design's target mapping and the one skill; optional fields on an answer whose only program reader is the changed script; no new server API, no change of run creation or the WebSocket protocol, no key in the new file (the design's escalation triggers). SR-008: one optional profile field and one boolean into the converter; an existing event comes earlier, only for Grok and only without approval; the shared converter behaves as before for a profile without the field.
 - Selected route: `Direct API/E2E`
 - Lightweight implementation self-review for the direct route: `Yes`
 - New design impact or escalation trigger: `None`
@@ -61,6 +62,7 @@ Commits: superrepo `f99a05d664` (code) and the commits after it that hold the ti
 | UC-009 | Team, Org or delegating agent: 30 idle seconds, as before | `untilDone` | Preserved |
 | UC-010 | Stop, sweep or refusal deletes everything of an instance | unchanged removal; `answer.json` lies in the folder | Preserved |
 | UC-011 | Creating a run in the app reads no model list | no change there | Preserved |
+| UC-012 | A long command on Grok is recorded when it starts | `AcpAgentSession` gives `AcpSessionUpdateConverter` one boolean (`autoExecuteTools` and `grokBuildSessionProfile.omitsToolCallStart`); `applyToolCall` starts an announced call at its next message without a status | Done. Live: announced 2.9 s, recorded 3.0 s, result 63 s (IMP-27); before the change, recorded with the result at 63.4 s (IMP-24) |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`
 
@@ -69,19 +71,23 @@ Commits: superrepo `f99a05d664` (code) and the commits after it that hold the ti
 - `S/src/evaluation-instances/`: `evaluation-instances.ts`, `-folder.ts`, `-contents.ts`, `-client.ts`, `-calls.ts`
 - `S/src/agent-packages/utils/package-root-summary.ts`, `S/src/compositions/evaluation-instance-composition.ts`, `S/src/agent-tools/evaluation-instances/evaluation-instance-tool-contract.ts`, `S/docs/modules/evaluation_instances.md`
 - `K/scripts/instance.mjs`, `K/scripts/scan-transcript.mjs`, `K/SKILL.md`
+- IR-002: `S/src/agent-execution/backends/acp/events/acp-session-update-converter.ts`, `.../acp/session/acp-agent-session.ts`, `.../acp/acp-agent-session-profile.ts`, `.../grok/grok-build-session-profile.ts`, `S/docs/modules/grok_build_runtime.md` ("Start of a call") and two ACP unit test files
 
 ## Important Assumptions
 
 - The one package rule also serves a GitHub package's install and update (`github-agent-package-installer.ts`) and `agent-package-service.ts`: a new revision with only `agent-orgs/` is now accepted there too.
 - The Work Journal lies beside an agent's raw records and is written just after a turn. The script waits up to 1 s for a missing one, then says `none`.
 - "Worked" means a record of the agent's own (`assistant`, `reasoning`, `tool_call`, `tool_result`, `turn_failure`): a new run already holds its `system_instruction` record.
+- SR-008, "an explicit `pending` is respected": I read it for the whole call, not only for the one message. A call the agent gave any status is left to its statuses, also when `pending` came with the announcement. Grok sends neither today.
+- Grok's second message follows the announcement at once (CLI 2.0.31 live, 1.0.41 in the recordings). Without one, the start comes as before.
 
 ## Known Risks
 
 - A runtime that writes its last message after its status turns idle: the script waits for the record, or falls to the 30 s rule (design risk).
 - The scan is a text search with rules for what is a path and what is a process line; a new shape of output could be missed or flagged.
 - The open work of autobyteus-764 also edits `K/SKILL.md`; the edits here are small and local.
-- Journals and the finish rule are shown with the stand-in model (AutoByteus runtime) and Claude Agent SDK only; Codex, Antigravity, Grok and DeepSeek were not run.
+- After IR-001, API/E2E ran Codex, Antigravity, Grok and Claude (API-REV-002); DeepSeek was not run live.
+- SR-008 rests on Grok's message order, which a later CLI can change. A call that Grok's own rules or hooks refuse without asking would show as started, then failed: not checked (SD-01).
 
 ## Task Design Health Assessment Implementation Check
 
@@ -91,6 +97,7 @@ Commits: superrepo `f99a05d664` (code) and the commits after it that hold the ti
 - Implementation matched the reviewed assessment: `Yes`
 - If challenged, routed as `Design Impact`: `N/A`
 - Evidence: `PACKAGE_FOLDERS` and `isFolder` are gone; `checkedPackages` calls `validatePackageRoot`.
+- SR-008: no new design issue. The cause is Grok's deviation (SD-01), made up for in the Grok profile; the shared converter keeps ACP's default. No refactor.
 
 ## Legacy / Compatibility Removal Check
 
@@ -101,13 +108,14 @@ Commits: superrepo `f99a05d664` (code) and the commits after it that hold the ti
 - Shared structures remain tight: `Yes`
 - Shared design guidance reapplied, weaknesses routed upstream: `Yes` (the two half sentences, fixed by SR-003)
 - Deviations from a design principle: `None`
-- Source-file size guardrails: `Yes`. Assessed: `instance.mjs` is 266 effective non-empty lines with 297 added and 104 removed, over the 220 delta signal (the design estimated about 220 lines). It stays one file, as the design decided: it runs with the instance's `nodeJsProgram`, with nothing installed.
+- Source-file size guardrails: `Yes`. Assessed: `instance.mjs` is 266 effective non-empty lines with 297 added and 104 removed, over the 220 delta signal (the design estimated about 220 lines). It stays one file, as the design decided: it runs with the instance's `nodeJsProgram`, with nothing installed. SR-008: `acp-agent-session.ts` is 498 non-empty lines (one more), right under 500; the converter is 340.
+- IR-002 dead code: nothing new is unread (IMP-40 lists six older exports); no unused local in `backends/acp` or `backends/grok` (IMP-41).
 
 ## Persisted Data Transition Check (When Applicable)
 
 - Approved decision: `Not Affected`
 - Design-spec decision reference: "Persisted Data / State Transition Decision"
-- Implementation follows it: `Yes`. `answer.json` and `test-run.json` live in an instance's folder, which goes with the instance.
+- Implementation follows it: `Yes`. `answer.json` and `test-run.json` live in an instance's folder, which goes with the instance. SR-008 writes the same records, earlier.
 - Migration: `N/A`
 - Deviation: `None`
 
@@ -179,9 +187,32 @@ Added during the work: group `updates` (a GitHub package's update runs the chang
 | `github-connection` | 11 → 11 | Still one feature | Two expected sentences |
 | `updates` | 42 → 42 | Still one feature | One comment |
 
+### SR-008 (IR-002): a call on Grok is recorded when it starts
+
+Written after the first source edits of this round, before its tests and checks; it should have come first.
+
+| Group | Reason | Cross-cutting kind |
+| --- | --- | --- |
+| `acp-runtime` | The converter and the session change | — |
+| `grok-runtime` | The Grok profile; the start of its calls comes earlier | 3 |
+| `deepseek-runtime` | The converter is shared; DeepSeek must stay as it is | — |
+| `others` | Always: server unit and architecture files, `test-support` harnesses (`conversation-order` replays Grok's recorded frames), web integration, `autobyteus-ts` unit, script tests | — |
+
+Search: nothing is renamed or removed. Owners that change: `AcpSessionUpdateConverter`, `AcpAgentSession`, `AcpAgentSessionProfile`, `grokBuildSessionProfile`; the changed behavior is when Grok's `TOOL_EXECUTION_STARTED` comes (`git grep` for the owners and for the fake Grok CLI and `grok-acp` fixtures across `tests`, `test-support`).
+
+| Test Path Or Case | Group | Decision | Reason |
+| --- | --- | --- | --- |
+| `unit/agent-execution/backends/acp/acp-session-update-converter.test.ts` | acp-runtime | Add | The start at the second message; two calls; a status of the agent's own; interrupted; no second message; off without the flag |
+| `unit/agent-execution/backends/acp/acp-agent-session.test.ts` | acp-runtime | Needs Update + Add | Recorded `prompt` and `mcp2` turns: start before the result, same arguments as without the field; a restored run that asks: started, then approved, once. The approval-mode case stays as it is and proves nothing moved there |
+| `e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts` | grok-runtime | Still Valid, run | Its Stop case stops at the start of a silent command, which now comes at once |
+| `test-support/conversation-order/history-frames-writers.integration.test.ts` | others | Still Valid, run | Compares live and history frames of the recorded Grok turns |
+| Tests that drive the fake Grok CLI (projects, model routing, tool-list reopen, credential proxy) | other groups | Still Valid, run | They use the recorded fixtures through a server |
+
+Group Evaluation: `acp-runtime` 17 → 17 test files, still one feature (new cases in the two files of what changed); no other group's tests change.
+
 ## Checks Run
 
-Server sources were tested as the working tree on `f3b0b19827` and committed unchanged as `f99a05d664`; the scripts of IMP-14 and IMP-17 are those of `cb108ce` (only `SKILL.md` text changed after them). Environment: macOS (Darwin 25.6.0 arm64), Node 22.23.1, pnpm 10.28.2, a clean environment with `PATH`, `HOME`, `TMPDIR` (from IMP-17 also `USER`, `LOGNAME`). `S/` is where server commands ran. Evidence files are in `<T>/evidence/`.
+Server sources were tested as the working tree on `f3b0b19827` and committed unchanged as `f99a05d664`; the scripts of IMP-14 and IMP-17 are those of `cb108ce` (only `SKILL.md` text changed after them). Environment: macOS (Darwin 25.6.0 arm64), Node 22.23.1, pnpm 10.28.2, a clean environment with `PATH`, `HOME`, `TMPDIR` (from IMP-17 also `USER`, `LOGNAME`). `S/` is where server commands ran. Evidence files are in `<T>/evidence/`. IMP-24 to IMP-41 are IR-002's: IMP-24 ran on `041be67438` before the change, IMP-25 to IMP-35 on `041be67438` plus the working tree that was committed unchanged as `a9c5fef298`, and the later ones on `a9c5fef298`. IMP-01 to IMP-23 were not repeated, except as IMP-31 to IMP-41 cover their groups again.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -206,20 +237,41 @@ Server sources were tested as the working tree on `f3b0b19827` and committed unc
 | IMP-21 | `pnpm check:module-cycles --ticket` (IMP-11 ran before the commit and IMP-18 after the base moved; neither could compare) | `f99a05d664` | as above | server imports | - | Pass | `IMP-21-module-cycles.txt` | `result: no new reciprocal folder pair` |
 | IMP-22 | `scripts/check_secrets.sh` | `b0eb6deefa` | as above | both superrepo commits | - | Pass | `IMP-22-23-gates.txt` | `secret gate: PASS` |
 | IMP-23 | `python3 scripts/check_repository_artifact_hygiene.py`, again with the ticket's files tracked | `b0eb6deefa` | as above | repository | - | Pass | same | `Repository artifact hygiene check passed.` |
+| IMP-24 | `evidence/grok-probe.sh`: a real Grok run without approval with one `sleep 60` command; when each record appears (the reproduction) | `041be67438` | built server, Grok CLI 2.0.31, the user's Grok sign-in | Grok calls before the change | AC-013 | Fail | `IMP-24-30-grok-live.txt` | announced 3.02 s, `63.4 s  tool_call run_bash`: the defect |
+| IMP-25 | `pnpm typecheck` | `a9c5fef298` content | as above | server | - | Pass | `IMP-25-26-typecheck-build.txt` | `[typecheck] PASS`; test-file errors 711, the baseline |
+| IMP-26 | `pnpm build:full` | `a9c5fef298` content | as above | server build used by IMP-27 to IMP-30 | - | Pass | same | `exit 0` |
+| IMP-27 | IMP-24 again on the new build | `a9c5fef298` content | as IMP-24 | start of a Grok call | AC-013 | Pass | `IMP-24-30-grok-live.txt` | announced 2.88 s, `3.0 s  tool_call run_bash`, `63.0 s  tool_result run_bash` |
+| IMP-28 | the step API/E2E saw fail (RT-03): `api-e2e/probes/run-runtime.sh IMP-28 grok_build '^grok-4\.5$' command` | `a9c5fef298` content | as IMP-24 | `instance.mjs` over a Grok run | AC-008, AC-013 | Pass | same | `works: run_bash "sleep 100 && echo LONGA07A00" since 12:19:59`; `all checks passed` |
+| IMP-29 | `evidence/grok-team.sh`: a Team member on Grok calls `get_handoff_rules`, then runs a silent `sleep 25` | `a9c5fef298` content | as IMP-24 | Team member, AutoByteus tool call | AC-013 | Fail | same | `1 FAILED`: my script expected `(maker)` in a line that was right; its pattern is fixed |
+| IMP-30 | IMP-29 again | `a9c5fef298` content | as IMP-24 | same | AC-013 | Pass | same | `wait --minutes 0` names the command; `recorded at most 1 s after it began  [-0.05 s]`; one call and one result record each; `all checks passed` |
+| IMP-31 | `vitest run` of the three runtime groups' files, the suites that drive the fake Grok CLI and the server files of `others` | `a9c5fef298` content | as above | changed code and its groups | AC-011, AC-013 | Pass | `IMP-31-39-tests.txt` | 73 files passed, 11 skipped (gated or live); 554 tests passed, 130 skipped |
+| IMP-32 | gated delegation, DeepSeek scripted-provider and standalone-host E2E | `a9c5fef298` content | temporary `HOME` | delegation, DeepSeek | preserved | Fail | same | DeepSeek 7 passed; three delegation files did not load, because I left out `ANTIGRAVITY_CLI_COMMAND` |
+| IMP-33 | `grok-build-real-versions` E2E, `RUN_GROK_VERSIONS_E2E=1` | `a9c5fef298` content | Grok CLI 1.0.122 and 2.0.31, local model, temporary `HOME` | Grok runs: approve and deny, Stop, team tool, restore | AC-013, preserved | Pass | same | `Tests  60 passed (60)` |
+| IMP-34 | the three delegation suites of IMP-32, the fake CLI named | `a9c5fef298` content | temporary `HOME` | delegation | preserved | Pass | same | `Tests  34 passed (34)` |
+| IMP-35 | `pnpm test:conversation-order` | `a9c5fef298` content | as above | live and history frames of recorded turns | preserved | Pass | same | 85 passed |
+| IMP-36 | `pnpm test:native-input-history` | `a9c5fef298` | as above | `others` | preserved | Pass | same | 2 passed |
+| IMP-37 | web `others` tests and the Grok and DeepSeek runtime specs (`pnpm -C autobyteus-web test:nuxt`) | `a9c5fef298` | as above | `others` | preserved | Pass | same | 8 files, 23 passed |
+| IMP-38 | `vitest run tests/unit/others` in `autobyteus-ts` | `a9c5fef298` | as above | `others` | preserved | Pass | same | 4 passed |
+| IMP-39 | `node --test` of the module-cycle and test-catalog script tests | `a9c5fef298` | as above | `others` | preserved | Pass | same | `pass 116`, `fail 0` |
+| IMP-40 | `unread-names.py 041be67438 HEAD autobyteus-server-ts/src` | `a9c5fef298` | as above | the four changed source files | - | Pass | `IMP-40-41-dead-code.txt` | six `old export` lines, none new |
+| IMP-41 | `tsc --noEmit --noUnusedLocals --noUnusedParameters` | `a9c5fef298` | as above | server | - | Pass | same | `exit 2` with 39 reports, as IMP-20; none in `backends/acp` or `backends/grok` |
 
 IMP-21's three review lines are two new imports, both meant: `compositions → node-update` (the composition passes the app's version in; `node-update` owns reading it) and `evaluation-instances → agent-packages` (the one package rule, DEC-002).
 
-Join drivers for reruns: `<T>/evidence/join-standin.mjs`, `join-claude.mjs` (arguments: superrepo worktree, scripts folder).
+Join drivers for reruns: `<T>/evidence/join-standin.mjs`, `join-claude.mjs` (arguments: superrepo worktree, scripts folder). IR-002's, after `build:full`: `grok-probe.sh` (worktree, a new file for the protocol record; it runs API/E2E's `grok-tool-updates.mjs`) and `grok-team.sh` (worktree, scripts folder).
 
 - Base merged this round: `No`.
-- Not run, and why:
-  - The live cases `BS-L1` (`github-private-repository-built-server`) and `BS-D1` (`…-docker-node`): the test vault was not running. Both hold the new refusal sentence, which a unit test asserts exactly and IMP-14 saw against a real public repository.
-  - AC-010, a real evaluation by an evaluator with the new skill.
-  - The finish rule, journals and model names on Codex, Antigravity, Grok and DeepSeek.
-  - `appVersion` on a packaged app or Docker node (both set `AUTOBYTEUS_RELEASE_VERSION`; tried with a server started with it). Instances on Linux or Windows.
-  - Two Antigravity-gated cases (IMP-05), the download test that needs `AUTOBYTEUS_DOWNLOAD_TEST_URL`, and the picked groups' web specs (no web code or shared type changed).
+- Not run for IR-002, and why:
+  - An Org on real Grok. A Team member was run; the start of a call is decided per session, whoever owns the run.
+  - An interrupted, denied or failed call with the real xAI model. IMP-33 runs Stop and deny on the real Grok CLIs with a local model; interrupted and failed calls are also in unit tests.
+  - A call that Grok's own rules or hooks refuse without asking (SD-01).
+  - Approval mode with the real xAI model, and that a waiting call is not recorded as running before the approval: the boolean is false there, which the unit tests assert.
+  - The Grok live suites behind `RUN_GROK_E2E` (`grok-build-live-runtime`, compaction live) and the DeepSeek live suites: they need accounts or keys. `github-credential-proxy-runtime-shells`: it needs the test vault, and has no Grok case.
+  - The vault-gated `BS-L1` and `BS-D1`; the web `native-video-node.mjs` probe.
+  - A Docker node, Linux, Windows.
+- IR-001's limits: see the API/E2E report (`API-REV-002`). It has since run AC-010, Codex, Antigravity, Grok and `appVersion` on the packaged app; `BS-L1`, a Docker node, other operating systems and a live DeepSeek run are still open there.
 
-**What the live runs left on this Mac:** IMP-17 sent a few invented one-line messages to Anthropic on the user's Claude sign-in. Claude Code keeps two session folders of the test instances under `~/.claude/projects` (names ending `ei-67a87dfcae-work`, which reached no provider, and `ei-6b1c4f9ff3-work`). Nothing new in Documents; no test server or instance is left.
+**What the live runs left on this Mac:** IMP-17 sent a few invented one-line messages to Anthropic on the user's Claude sign-in. Claude Code keeps two session folders of the test instances under `~/.claude/projects` (names ending `ei-67a87dfcae-work`, which reached no provider, and `ei-6b1c4f9ff3-work`). IMP-24 and IMP-27 to IMP-30 sent a few short invented prompts to xAI on the user's Grok sign-in, each under a throwaway `HOME` that had only the path of the sign-in file; I found no session folder of these runs in `~/.grok`. Another ticket's Grok process ran at the same time and was not touched. Nothing new in Documents; no test server or instance is left.
 
 ## Frontend Rendered-Result Check (When Applicable)
 
@@ -230,8 +282,9 @@ Not Applicable: no rendered frontend changes (server, tool texts, a command-line
 - A real evaluation, old text against new, with the new skill (AC-010). Watch the evaluator's command tool: `run` can wait up to 9 minutes, as the old `wait` did; if the tool cuts it, `wait` goes on. With several instances the answers print when all are done.
 - The finish rule and the journal path on a runtime the evaluator really tests besides Claude (design risk: a last message written after idle).
 - More than 6 tests: batches, with the saved answer files given to later scans (SR-005).
-- `appVersion` from a packaged app or a Docker node (AC-002).
+- `appVersion` from a Docker node (AC-002).
+- SR-008 (AC-013), on real Grok without approval: a silent command of 20 s or more, for an agent, a Team member and an Org; an AutoByteus tool call (one call record, one result); the RT-03 `command` step. With approval: a call that waits is not recorded as running. A denied, failed or interrupted call ends as before. DeepSeek records as before.
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-Yes: independent coverage of AC-001 to AC-012, including AC-010, which only a real evaluation shows.
+Yes: independent coverage of AC-013 (REQ-012). AC-001 to AC-012 were proven by `API-REV-002` (AC-008 on the runtimes that have to work), and IR-002 changes neither script nor the code of those criteria.

@@ -1,0 +1,17 @@
+==== excerpt of /tmp/check-logs/1065/IMP-25-typecheck-1216.log
+# check: IMP-25
+# command: (cd autobyteus-server-ts; pnpm typecheck)
+# commit: 041be67438
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR USER LOGNAME
+# date: 2027-01-01 12:16 CET, load 4.50 9.05 10.14
+[typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+[typecheck] PASS
+exit 0
+
+==== excerpt of /tmp/check-logs/1065/IMP-26-build-1217.log
+# check: IMP-26
+# command: (cd autobyteus-server-ts; pnpm build:full)
+# commit: 041be67438
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR USER LOGNAME
+# date: 2027-01-01 12:17 CET, load 7.09 9.22 10.15
+exit 0
