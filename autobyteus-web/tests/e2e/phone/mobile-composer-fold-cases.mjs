@@ -236,8 +236,12 @@ export async function runComposerFoldCases(probe) {
     const grown = await latest();
     await end.tap();
     await folded(true);
-    await feed.getByText('Section 9: Review the plan.', { exact: true }).evaluate(e => e.scrollIntoView({ block: 'center' }));
-    await byId('event-monitor-jump-to-latest').waitFor();
+    await latest();
+    // Jump to latest is not a scroll indicator: there are no unseen messages or earlier pages.
+    await page.mouse.move(140, 320);
+    await page.mouse.wheel(0, -400);
+    await waitFor('reading earlier paragraphs', async () => (await geometry()).gap > 300, 5000);
+    await feed.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     const reading = await geometry();
     await unfold();
     const resumed = await geometry();
