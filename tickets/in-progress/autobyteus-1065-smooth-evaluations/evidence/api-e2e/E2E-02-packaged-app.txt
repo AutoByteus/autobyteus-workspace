@@ -1,0 +1,84 @@
+# E2E-02 2027-01-01 11:30: the desktop app built from the ticket worktree (a0a21bff85, code f99a05d664), run as an isolated instance.
+# Probe: probes/packaged-app.mjs (ports of the isolated instance, skill scripts folder, screenshot folder). Skill: agents repo cb108ce. Stand-in model, no paid calls.
+# Screenshots: E2E-02-settings-import.png (two folder paths replaced in the window before the picture), E2E-02-org-answer.png.
+
+## P1 Settings: import a package that has only agent-orgs/
+package folders: agent-orgs
+Agent Packages
+
+Link a local package path or paste a GitHub repository URL. GitHub packages are installed into app-managed storage, while local paths remain in place.
+
+Agent package imported.
+Built-in Storage
+Built-in | Shared Agents: 2 | Team-local Agents: 0 | Teams: 0 | Applications: 0
+<tmp>/autobyteus-isolated-root-OKY7oG/server-data
+Built-in package is platform managed.
+Auto-refreshing
+Default
+writing-package
+Local Path | Shared Agents: 0 | Team-local Agents: 0 | Teams: 0 | Applications: 0
+<tmp>/app1065-MVvihb/writing-package
+Local folder — Reload refreshes it now.
+Auto-refreshing
+Local Path
+Reload
+Remove
+Package Path Or GitHub URL
+Import Package
+GitHub · not connected — needed only for private repositories.
+Connect GitHub
+PASS the screen says imported and lists the package
+
+## P2 Agent Orgs: listed, started from the window, answers
+PASS the Org is listed with its Run button
+PASS the Org run started from the window answers
+
+## P3 the start tool's answer
+{
+ "instanceId": "ei_11d9a7bdf3",
+ "address": "http://127.0.0.1:55258",
+ "answerFile": "<tmp>/autobyteus-evaluation-srv_l6_5Zz3mX7_VL_iiL_OD2jVqyMHXScoH-ei_11d9a7bdf3/answer.json",
+ "appVersion": "1.5.24-beta.3",
+ "agentPackages": [
+  "<tmp>/app1065-MVvihb/writing-package"
+ ],
+ "credentialFile": "<tmp>/autobyteus-evaluation-srv_l6_5Zz3mX7_VL_iiL_OD2jVqyMHXScoH-ei_11d9a7bdf3/credential",
+ "nodeJsProgram": "<tmp>/autobyteus-evaluation-srv_l6_5Zz3mX7_VL_iiL_OD2jVqyMHXScoH-ei_11d9a7bdf3/node",
+ "memoryFolder": "<tmp>/autobyteus-evaluation-srv_l6_5Zz3mX7_VL_iiL_OD2jVqyMHXScoH-ei_11d9a7bdf3/server-data/memory",
+ "workFolder": "<tmp>/autobyteus-evaluation-srv_l6_5Zz3mX7_VL_iiL_OD2jVqyMHXScoH-ei_11d9a7bdf3/work",
+ "orgs": [
+  {
+   "id": "writing-org",
+   "name": "Writing Org"
+  }
+ ]
+}
+keys that differ between the answer and the file: agents: answer undefined, file []; teams: answer undefined, file []
+PASS answerFile is owner-only
+PASS its JSON equals the answer, empty lists aside
+PASS no key or credential in the file
+PASS appVersion is the packaged app's release
+PASS agentPackages has the package folder
+PASS orgs lists the Org with its ID
+
+## P4 a folder with no package folder
+Error: Error executing tool 'start_evaluation_instance' (ID: call_1596acb3-ac03-4d03-99f6-299a52201240): Error: EVALUATION_INSTANCE_PACKAGE_INVALID: '<tmp>/app1065-MVvihb/notes-only': Agent package must contain at least one directory: 'agents', 'agent-teams', 'agent-orgs', or 'applications'.
+PASS refused as an invalid package, naming the folder
+PASS nothing is made
+
+## P5 a script run against the answer file
+AutoByteus 1.5.24-beta.3
+run writing_org_8caa08e66968418b9f66be9fa1d445d2
+run details
+workspace: <tmp>/autobyteus-evaluation-srv_l6_5Zz3mX7_VL_iiL_OD2jVqyMHXScoH-ei_11d9a7bdf3/work
+--- writer (org_writer_a78d34b3ca7b470a87dc042f62173946)
+answer to org job
+work journal: <tmp>/autobyteus-evaluation-srv_l6_5Zz3mX7_VL_iiL_OD2jVqyMHXScoH-ei_11d9a7bdf3/server-data/memory/agents/org_writer_a78d34b3ca7b470a87dc042f62173946/work_journal
+[exit 0]
+PASS the script names the app's version and the Org answers
+
+## P6 stop
+{"stopped":true}
+PASS the answer file and the instance folder are gone
+
+all checks passed

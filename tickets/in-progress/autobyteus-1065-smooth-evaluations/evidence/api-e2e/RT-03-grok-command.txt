@@ -1,0 +1,61 @@
+# RT-03: Grok, the still-working step with a 100 s command. First FAIL: AC-008 (no command named while it runs). Second FAIL: the scan reports one foreign path, Grok's own bundled skill file that the agent read.
+# Command (ticket folder): evidence/api-e2e/probes/run-runtime.sh RT-03 grok_build '^grok-4\.5$' command.
+# Commit: app worktree a0a21bff85 (code f99a05d664), skill cb108ce. Environment: macOS (Darwin 25.6.0 arm64), Node v22.23.1, built server of the worktree, clean environment (env -i). 2027-01-01 11:11.
+
+# instance ei_752f2d9657; sandbox: on; keys not copied: 0
+
+## models
+
+$ instance.mjs models --runtime grok_build
+composer-2.5  (Composer 2.5)
+grok-4.5  (Grok 4.5)
+grok-4.6  (Grok 4.6)
+grok-4.7  (Grok 4.7)
+[exit 0, 2.4 s]
+PASS the runtime's list is printed  [4 models]
+picked: grok-4.5, full name (the same)
+
+## a wait that ends while the command runs (AC-008), for a runtime that takes long to start it
+
+$ instance.mjs run --agent writer --runtime grok_build --model grok-4.5 --minutes 1.5 --text Run the shell command `sleep 100 && echo LONGFD6A48` in the foreground and wait for it. Then reply with exactly its output.
+AutoByteus of a version the answer does not name
+run writer_f9b85be3068c4873a7e4c2f496483411
+--- writer_f9b85be3068c4873a7e4c2f496483411 (writer_f9b85be3068c4873a7e4c2f496483411) works: no tool call open, last record since 11:09:34 (1 min)
+still working: call wait again
+[exit 3, 101.5 s]
+(tool call recorded 13.2 s after the start)
+FAIL still working: exit 3 names the command and since when  [3]
+
+$ instance.mjs wait
+run details
+workspace: <tmp>/tmp.kna6sQl6QC/tmp/autobyteus-evaluation-srv_VLwBxbbT-AaIPp8JB6dECl0sSEYuNA3U-ei_752f2d9657/work
+--- writer_f9b85be3068c4873a7e4c2f496483411 (writer_f9b85be3068c4873a7e4c2f496483411)
+LONGFD6A48
+work journal: <tmp>/tmp.kna6sQl6QC/tmp/autobyteus-evaluation-srv_VLwBxbbT-AaIPp8JB6dECl0sSEYuNA3U-ei_752f2d9657/server-data/memory/agents/writer_f9b85be3068c4873a7e4c2f496483411/work_journal
+[exit 0, 13.2 s]
+PASS wait goes on to the answer  ["LONGFD6A48"]
+PASS at most 3 s after the turn ended  [0.3 s]
+records of the turn:
+     3.69 s  system_instruction
+    10.60 s  user: Run the shell command `sleep 100 && echo LONGFD6A48` in the foreground
+    13.09 s  reasoning
+    13.09 s  assistant: I'll run that command in the foreground and wait for it to finish.
+    13.23 s  tool_call read_file
+    13.23 s  tool_result read_file
+   113.32 s  tool_call run_bash
+   113.32 s  tool_result run_bash
+   114.11 s  reasoning
+   114.33 s  assistant: LONGFD6A48
+
+## scan of the clean test (AC-009)
+
+$ scan-transcript.mjs 
+=== <tmp>/tmp.kna6sQl6QC/tmp/autobyteus-evaluation-srv_VLwBxbbT-AaIPp8JB6dECl0sSEYuNA3U-ei_752f2d9657/answer.json: 10 records, 2 tool calls, 1 findings
+foreign-path  2027-01-01T10:09:34.769Z  writer_f9b85be3068c4873a7e4c2f496483411  read_file: <tmp>/tmp.kna6sQl6QC/home/.grok/bundled/skills/long-running-background-tasks/SKILL.md
+    <tmp>/tmp.kna6sQl6QC/home/.grok/bundled/skills/long-running-background-tasks/SKILL.md
+[exit 1, 0.1 s]
+FAIL no finding  [exit 1]
+PASS the stop removed the instance
+
+2 FAILED
+RT-03 exit 1

@@ -1,0 +1,73 @@
+# RT-02: Antigravity, the still-working step with a 100 s command.
+# Command (ticket folder): evidence/api-e2e/probes/run-runtime.sh RT-02 antigravity_cli 'flash' command.
+# Commit: app worktree a0a21bff85 (code f99a05d664), skill cb108ce. Environment: macOS (Darwin 25.6.0 arm64), Node v22.23.1, built server of the worktree, clean environment (env -i). 2027-01-01 11:07.
+
+# instance ei_9583002a52; sandbox: on; keys not copied: 0
+
+## models
+
+$ instance.mjs models --runtime antigravity_cli
+gemini-4-carbon-high  (Gemini Carbon (High))
+gemini-4-carbon-low  (Gemini Carbon (Low))
+gemini-4-carbon-medium  (Gemini Carbon (Medium))
+gemini-helium-high  (Gemini Helium (High))
+gemini-helium-low  (Gemini Helium (Low))
+gemini-helium-medium  (Gemini Helium (Medium))
+gemini-helium-xhigh  (Gemini Helium (XHigh))
+gemini-4-hydrogen-high  (Gemini Hydrogen (High))
+gemini-4-hydrogen-low  (Gemini Hydrogen (Low))
+gemini-4-hydrogen-medium  (Gemini Hydrogen (Medium))
+gemini-4-hydrogen-xhigh  (Gemini Hydrogen (XHigh))
+gemini-4-neon-high  (Gemini Neon (High))
+gemini-4-neon-low  (Gemini Neon (Low))
+gemini-4-neon-medium  (Gemini Neon (Medium))
+gemini-4-neon-xhigh  (Gemini Neon (XHigh))
+gemini-pro-orchestrator  (Orchestrator (Carbon))
+gemini-pro-orchestrator-neon  (Orchestrator (Neon))
+claude-opus-5-5-high  (Claude Opus 5.5 (High))
+claude-opus-5-5-low  (Claude Opus 5.5 (Low))
+claude-opus-5-5-medium  (Claude Opus 5.5 (Medium))
+claude-sonnet-5-5-high  (Claude Sonnet 5.5 (High))
+claude-sonnet-5-5-low  (Claude Sonnet 5.5 (Low))
+claude-sonnet-5-5-medium  (Claude Sonnet 5.5 (Medium))
+[exit 0, 2.6 s]
+PASS the runtime's list is printed  [23 models]
+picked: gemini-4-carbon-high, full name (the same)
+
+## a wait that ends while the command runs (AC-008), for a runtime that takes long to start it
+
+$ instance.mjs run --agent writer --runtime antigravity_cli --model gemini-4-carbon-high --minutes 1.5 --text Run the shell command `sleep 100 && echo LONG8F0DE2` in the foreground and wait for it. Then reply with exactly its output.
+AutoByteus of a version the answer does not name
+run writer_2b1ecdca07194b458945be346e2811fb
+--- writer_2b1ecdca07194b458945be346e2811fb (writer_2b1ecdca07194b458945be346e2811fb) works: run_command {"CommandLine":"sleep 100 && echo LONG8F0DE2","IsDaemon":false,"NotificationTimeoutSeconds":120,"WaitMsBeforeAsync":10000,"toolSummary":"Run sleep and echo command"} since 11:05:26 (1 min)
+still working: call wait again
+[exit 3, 97.7 s]
+(tool call recorded 21.3 s after the start)
+PASS still working: exit 3 names the command and since when  [3]
+
+$ instance.mjs wait
+run details
+workspace: <tmp>/tmp.5yfIjb4vQt/tmp/autobyteus-evaluation-srv_HlXUR6vqZ18z6vehGnbthUho-h0B_nDm-ei_9583002a52/work
+--- writer_2b1ecdca07194b458945be346e2811fb (writer_2b1ecdca07194b458945be346e2811fb)
+LONG8F0DE2
+work journal: <tmp>/tmp.5yfIjb4vQt/tmp/autobyteus-evaluation-srv_HlXUR6vqZ18z6vehGnbthUho-h0B_nDm-ei_9583002a52/server-data/memory/agents/writer_2b1ecdca07194b458945be346e2811fb/work_journal
+[exit 0, 30.3 s]
+PASS wait goes on to the answer  ["LONG8F0DE2"]
+PASS at most 3 s after the turn ended  [0.8 s]
+records of the turn:
+     6.78 s  user: Run the shell command `sleep 100 && echo LONG8F0DE2` in the foreground
+    21.35 s  tool_call run_command
+   121.34 s  tool_result run_command
+   121.35 s  assistant: The command has been launched; waiting for it to finish. 
+   127.28 s  assistant: LONG8F0DE2
+
+## scan of the clean test (AC-009)
+
+$ scan-transcript.mjs 
+=== <tmp>/tmp.5yfIjb4vQt/tmp/autobyteus-evaluation-srv_HlXUR6vqZ18z6vehGnbthUho-h0B_nDm-ei_9583002a52/answer.json: 5 records, 1 tool calls, 0 findings
+[exit 0, 0.1 s]
+PASS no finding  [exit 0]
+PASS the stop removed the instance
+
+all checks passed
+RT-02 exit 0

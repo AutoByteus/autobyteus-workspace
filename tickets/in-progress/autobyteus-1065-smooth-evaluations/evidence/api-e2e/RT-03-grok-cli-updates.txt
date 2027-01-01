@@ -1,0 +1,20 @@
+# RT-03 cause: what the Grok CLI sends for a 60 s command, and when the node records the call.
+# Command: node evidence/api-e2e/probes/grok-tool-updates.mjs <app worktree> with REAL_GROK, ACP_RECORD and GROK_AUTH_PATH set; probes/grok-acp-recorder.cjs stands in front of the CLI.
+# Commit: app worktree a0a21bff85 (code f99a05d664), skill cb108ce. Environment: macOS (Darwin 25.6.0 arm64), Node v22.23.1, built server of the worktree, clean environment (env -i). 2027-01-01 11:13.
+
+# what the Grok CLI sent (seconds after the message)
+   3.50 s  tool_call  status=null  tool=run_terminal_command  call=a362d8_0
+   3.50 s  tool_call_update  status=null  tool=run_terminal_command  call=a362d8_0
+  63.56 s  tool_call_update  status=in_progress  tool=-  call=a362d8_0
+  63.57 s  tool_call_update  status=completed  tool=run_terminal_command  call=a362d8_0
+
+# when each record first appeared in the node's raw records (polled every 0.5 s)
+    0.5 s  system_instruction
+    0.5 s  user
+    3.5 s  reasoning
+    3.5 s  assistant
+   64.0 s  tool_call run_bash
+   64.0 s  tool_result run_bash
+   64.5 s  reasoning
+   64.5 s  assistant
+exit 0
