@@ -44,3 +44,13 @@ The approved design with its specification and reference pictures, so that it ca
 ## Route
 
 Delegated on 2027-01-01 to `/product_team`, as the user asked: team run `product_team_934393bc09ee45d081dfb3bf398cf817`, coordinator `product_ui_ux_designer_59a5f315f74b4b2db69cf6e678485482`. Implementation is paused.
+
+## SR-004: the user's correction (2027-01-01)
+
+He rejects the row below the field: not noticeable, very small, no colour. He wants the Agent Builder's line, and at the top of the page, where there is room and where the eye goes first. This is decided; no further variants are asked for.
+
+- Text, two centred lines: "You haven't imported the **AutoByteus agent package ↗** yet." / "**Import it in Settings** to get ready-made agents and agent teams." Chinese: "你还没有导入 **AutoByteus 智能体包 ↗**。" / "**在设置中导入**，即可获得现成的智能体和智能体团队。"
+- Look: the Agent Builder's line (`BuilderPackage.vue`): `gray-700` text, both links `blue-600`, medium, underlined under the pointer. 20 px with about 33 px line height; 18/30 px in low or narrow windows. No button, no box.
+- Place: at the top of New chat, above the title, 64 px from the top (less in a low window). Title, subtitle and field stay where they are. It must not overlap the title in a low window with a long text or a team: there the page scrolls.
+- Pictures of the direction: `evidence/sr-004/en.png`, `zh.png`, `small-window.png`, `narrow.png` (a mock laid over your page by `mock.mjs`).
+- Unchanged: when it is there and when not, where the links lead, no close button.

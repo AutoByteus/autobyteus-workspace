@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Approved`
-- Current solution revision ID: `SR-003`
+- Status: `Draft` (the user rejected the look and place of SR-003; REQ-001, REQ-002, REQ-005, AC-001 and AC-006 are being revised, the rest stands)
+- Current solution revision ID: `SR-004`
 - Package identifier: `autobyteus-1068-chat-package-hint`
 - Request / ticket: autobyteus-1068
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user

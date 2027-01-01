@@ -5,6 +5,7 @@
 | SR-001 | Mixed | Task autobyteus-1068 | N/A | N/A | Requirements Approved, design Ready | UC-001 to UC-006, REQ-001 to REQ-006, AC-001 to AC-007 | One line under New chat's field, shared with the Agent Builder's |
 | SR-002 | Requirements | The user, 2027-01-01 | N/A | Requirements Approved, design Ready | Requirements Draft, design Needs Revision | REQ-002, REQ-005, AC-001, AC-006, DEC-001, DEC-003, DEC-004 | Product Design requested; implementation paused |
 | SR-003 | Mixed | Product Team, design commit `637d5273` | N/A | Requirements Draft, design Needs Revision | Requirements Approved, design Ready | REQ-001, REQ-002, REQ-005, AC-001, AC-006, DEC-001 | A sentence with a button and a quiet link; the shared component of SR-001 is dropped |
+| SR-004 | Requirements | The user, on the running design | N/A | Requirements Approved, design Ready | Requirements Draft, design Needs Revision | REQ-001, REQ-002, REQ-005, AC-001, AC-006, DEC-001, DEC-003 | The Agent Builder's line, larger, at the top of the page |
 
 ## SR-001 — Baseline
 
@@ -33,3 +34,11 @@
 - Intended behavior changed: `Yes`: words, the import as a button and first, GitHub second, away while a message starts. Unchanged: REQ-003, REQ-004, REQ-006, DEC-002 to DEC-004.
 - Design: `ChatPackageHint.vue` instead of a component shared with the Agent Builder; the utility also owns the route to the import.
 - Classification unchanged: `task_size=Small`, `architectural_risk=Low`; still web only, on the existing query and live list.
+
+## SR-004 — The user rejects the Product Team's design
+
+- Classification: Requirement Gap (look, words and place of the hint). Trigger: the user on the running design, 2027-01-01.
+- His words: "Damage to the UI is terrible. I want to have the similar fonts and similar like the agent builder page and move those text up." "It was not even noticeable." "Look at the UI, even the text and how the font and the color", with a picture of the Agent Builder's line. "It should move on the top instead of below … There's so much space like on the top of the page … it attracts the user's eyes … it was like under it and with very small font and no color highlight at all."
+- What was wrong in SR-003: small grey text and a white button at the bottom of the page, no colour. The Solution Designer's check walked the behavior and did not look whether the hint is noticed, nor put the two pages side by side.
+- Direction: `evidence/sr-004/` (en, zh, small window, narrow): the Agent Builder's words, dark text and blue links, 20 px, at the top of the page above the title.
+- Kept: recognition, one read, live list, route, no close button, no hint while the list is unknown. Implementation is paused at `64142cd642`.
