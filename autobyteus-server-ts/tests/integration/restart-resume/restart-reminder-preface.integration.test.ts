@@ -82,7 +82,7 @@ describe("restart reminder on the run's next input", () => {
     expect(message.content.startsWith("[Platform notice — application restarted]")).toBe(true);
     expect(message.content).toContain("(reason: an unexpected stop (a crash, a forced quit or a power loss)).");
     expect(message.content.endsWith("\n\nIs the build done?")).toBe(true);
-    expect(readPlatformInputPreface(message.metadata)).toMatchObject({ senderId: RESTART_RESUME_NOTICE_SENDER_ID, originalContent: "Is the build done?" });
+    expect(readPlatformInputPreface(message.metadata)).toMatchObject({ notices: [{ senderId: RESTART_RESUME_NOTICE_SENDER_ID }], originalContent: "Is the build done?" });
     await vi.waitFor(() => expect(published.filter((e) => e.eventType === AgentRunEventType.SYSTEM_TASK_NOTIFICATION)).toHaveLength(1));
     expect(published.find((e) => e.eventType === AgentRunEventType.SYSTEM_TASK_NOTIFICATION)!.payload)
       .toMatchObject({ sender_id: RESTART_RESUME_NOTICE_SENDER_ID, turn_id: "turn-1" });

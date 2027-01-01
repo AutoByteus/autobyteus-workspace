@@ -1,3 +1,4 @@
+import { AgentRunPlatformNotices } from "../../../src/agent-execution/domain/agent-run-platform-notices.js";
 import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -162,7 +163,7 @@ const createRun = (world: Awaited<ReturnType<typeof createWorld>>, options: {
         if (state.post === "forwarded") {
           state.turn += 1;
           // What a real run publishes as the input enters its turn: the notice's one event (its row step, autobyteus-688 C-3).
-          published.push(...inputRowEvents(options.runId, { message, turnId: `turn-${state.turn}`, preface: null }));
+          published.push(...inputRowEvents(options.runId, { message, turnId: `turn-${state.turn}`, prefaces: [] }));
           opts.lifecycleObserver?.({ kind: "forwarded", turnId: `turn-${state.turn}` } as AgentRunInputLifecycle);
         } else {
           opts.lifecycleObserver?.({ kind: "failed", error: "provider down" } as unknown as AgentRunInputLifecycle);
@@ -568,7 +569,7 @@ describe("SkillUpdateNoticeService (integration)", () => {
     const skillDir = await world.createSkill("code-review");
     world.useSkills("def-a", { "code-review": skillDir });
     const { run, dispatchUserInput, published } = createAgentRun({
-      runId: "run-real", agentDefinitionId: "def-a", memoryDir: path.join(world.root, "memory", "run-real"), inputPreface: world.service,
+      runId: "run-real", agentDefinitionId: "def-a", memoryDir: path.join(world.root, "memory", "run-real"), inputPreface: new AgentRunPlatformNotices([world.service]),
     });
     world.service.runPublished(run, "new");
     await vi.waitFor(() => expect(openFolders(world)).toEqual([skillDir]));
@@ -597,7 +598,7 @@ describe("SkillUpdateNoticeService (integration)", () => {
     const skillDir = await world.createSkill("code-review");
     world.useSkills("def-a", { "code-review": skillDir });
     const agent = createStoppableAgentRun({
-      runId: "run-stop", agentDefinitionId: "def-a", memoryDir: path.join(world.root, "memory", "run-stop"), inputPreface: world.service,
+      runId: "run-stop", agentDefinitionId: "def-a", memoryDir: path.join(world.root, "memory", "run-stop"), inputPreface: new AgentRunPlatformNotices([world.service]),
     });
     world.service.runPublished(agent.run, "new");
     await vi.waitFor(() => expect(openFolders(world)).toEqual([skillDir]));
@@ -924,7 +925,7 @@ describe("SkillUpdateNoticeService tracking off the input path (CR-001)", () => 
     const { root, service, tracker, watcher, open } = await createGatedService();
     mkdirSync(path.join(root, "memory", "run-new"), { recursive: true });
     const { run, dispatchUserInput, dispatched } = createAgentRun({
-      runId: "run-new", agentDefinitionId: "def-a", memoryDir: path.join(root, "memory", "run-new"), inputPreface: service,
+      runId: "run-new", agentDefinitionId: "def-a", memoryDir: path.join(root, "memory", "run-new"), inputPreface: new AgentRunPlatformNotices([service]),
     });
     service.runPublished(run, "new");
 
@@ -948,7 +949,7 @@ describe("SkillUpdateNoticeService tracking off the input path (CR-001)", () => 
       skillName: "code-review", skillDir, skillMdPath: path.join(skillDir, "SKILL.md"), files: { "SKILL.md": "digest-of-v0" },
     }]]), () => true);
     const { run, dispatchUserInput, dispatched } = createAgentRun({
-      runId: "run-restored", agentDefinitionId: "def-a", memoryDir, inputPreface: service,
+      runId: "run-restored", agentDefinitionId: "def-a", memoryDir, inputPreface: new AgentRunPlatformNotices([service]),
     });
     service.runPublished(run, "restore");
 

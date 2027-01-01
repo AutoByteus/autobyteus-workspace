@@ -95,7 +95,8 @@ const createWorld = async (options: Readonly<{
     signal.notifyChanged();
     await updates.service.onDefinitionsChanged();
   };
-  return { root, definitions, signal, updates, service: updates.service, save, reads, gates };
+  const inputPreface = new AgentRunPlatformNotices([updates.service]);
+  return { root, definitions, signal, updates, service: updates.service, inputPreface, save, reads, gates };
 };
 
 /**
@@ -221,7 +222,7 @@ describe("ToolListUpdateService", () => {
     world.definitions.set("def", ["alpha"]);
     const memoryDir = path.join(world.root, "memory", "run-1");
     const agent = createAgentRun({
-      runId: "run-1", definitionId: "def", memoryDir, inputPreface: world.service,
+      runId: "run-1", definitionId: "def", memoryDir, inputPreface: world.inputPreface,
       runtime: createRuntime(["alpha"], "immediate"),
     });
     world.service.runPublished(agent.run, "new");
@@ -250,7 +251,7 @@ describe("ToolListUpdateService", () => {
     world.definitions.set("def", ["alpha", "extension_tool"]);
     const memoryDir = path.join(world.root, "memory", "run-kit");
     const agent = createAgentRun({
-      runId: "run-kit", definitionId: "def", memoryDir, inputPreface: world.service,
+      runId: "run-kit", definitionId: "def", memoryDir, inputPreface: world.inputPreface,
       runtime: createRuntime(["alpha", "extension_tool"], "immediate", (name) => extensionOn || name !== "extension_tool"),
     });
     world.service.runPublished(agent.run, "new");
@@ -270,7 +271,7 @@ describe("ToolListUpdateService", () => {
     world.definitions.set("def", ["alpha", "search_memory"]);
     const agent = createAgentRun({
       runId: "run-2", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-2"),
-      inputPreface: world.service, runtime: createRuntime(["alpha", "search_memory"], "immediate"),
+      inputPreface: world.inputPreface, runtime: createRuntime(["alpha", "search_memory"], "immediate"),
     });
     world.service.runPublished(agent.run, "new");
     await settle();
@@ -285,7 +286,7 @@ describe("ToolListUpdateService", () => {
     world.definitions.set("def", ["alpha"]);
     const runtime = createRuntime(["alpha"], "immediate");
     const agent = createAgentRun({
-      runId: "run-3", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-3"), inputPreface: world.service, runtime,
+      runId: "run-3", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-3"), inputPreface: world.inputPreface, runtime,
     });
     world.service.runPublished(agent.run, "new");
     await settle();
@@ -341,7 +342,7 @@ describe("ToolListUpdateService", () => {
     const runtime = createRuntime(["alpha"], "immediate");
     const memoryDir = path.join(world.root, "memory", "run-stop");
     const agent = createStoppableAgentRun({
-      runId: "run-stop", agentDefinitionId: "def", memoryDir, inputPreface: world.service,
+      runId: "run-stop", agentDefinitionId: "def", memoryDir, inputPreface: world.inputPreface,
       backend: { applyDefinitionTools: runtime.applyDefinitionTools, getToolNames: runtime.getToolNames },
     });
     world.service.runPublished(agent.run, "new");
@@ -380,7 +381,7 @@ describe("ToolListUpdateService", () => {
     const runtime = createRuntime(["alpha"], "on_next_turn");
     const agent = createAgentRun({
       runId: "run-codex", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-codex"),
-      inputPreface: world.service, runtime, activeTurnAppend: true,
+      inputPreface: world.inputPreface, runtime, activeTurnAppend: true,
     });
     world.service.runPublished(agent.run, "new");
     await settle();
@@ -405,7 +406,7 @@ describe("ToolListUpdateService", () => {
     mkdirSync(memoryDir, { recursive: true });
     await fs.writeFile(path.join(memoryDir, SEEN_TOOL_NAMES_FILE_NAME), JSON.stringify({ version: 1, toolNames: ["alpha"] }));
     const restored = createAgentRun({
-      runId: "run-restored", definitionId: "def", memoryDir, inputPreface: world.service,
+      runId: "run-restored", definitionId: "def", memoryDir, inputPreface: world.inputPreface,
       runtime: createRuntime(["alpha", "beta"], "immediate"),
     });
     world.service.runPublished(restored.run, "restore");
@@ -413,7 +414,7 @@ describe("ToolListUpdateService", () => {
 
     const legacyDir = path.join(world.root, "memory", "run-legacy");
     const legacy = createAgentRun({
-      runId: "run-legacy", definitionId: "def", memoryDir: legacyDir, inputPreface: world.service,
+      runId: "run-legacy", definitionId: "def", memoryDir: legacyDir, inputPreface: world.inputPreface,
       runtime: createRuntime(["alpha", "beta"], "immediate"),
     });
     world.service.runPublished(legacy.run, "restore");
@@ -431,7 +432,7 @@ describe("ToolListUpdateService", () => {
     const restoredTools = (await resolveRuntimeAgentToolExposure({ toolNames: ["alpha"] }, null)).requestedToolNames;
     expect(restoredTools).toEqual(["alpha", "search_memory"]);
     const restored = createAgentRun({
-      runId: "run-upgraded", definitionId: "def", memoryDir, inputPreface: world.service,
+      runId: "run-upgraded", definitionId: "def", memoryDir, inputPreface: world.inputPreface,
       runtime: createRuntime(restoredTools, "immediate"),
     });
     world.service.runPublished(restored.run, "restore");
@@ -450,8 +451,8 @@ describe("ToolListUpdateService", () => {
     world.definitions.set("def-b", ["alpha"]);
     const runtimeA = createRuntime(["alpha"], "immediate");
     const runtimeB = createRuntime(["alpha"], "immediate");
-    const a = createAgentRun({ runId: "run-a", definitionId: "def-a", memoryDir: null, inputPreface: world.service, runtime: runtimeA });
-    const b = createAgentRun({ runId: "run-b", definitionId: "def-b", memoryDir: null, inputPreface: world.service, runtime: runtimeB });
+    const a = createAgentRun({ runId: "run-a", definitionId: "def-a", memoryDir: null, inputPreface: world.inputPreface, runtime: runtimeA });
+    const b = createAgentRun({ runId: "run-b", definitionId: "def-b", memoryDir: null, inputPreface: world.inputPreface, runtime: runtimeB });
     world.service.runPublished(a.run, "new");
     world.service.runPublished(b.run, "new");
     await settle();
@@ -472,7 +473,7 @@ describe("ToolListUpdateService", () => {
     const world = await createWorld();
     world.definitions.set("def", ["alpha"]);
     const runtime = createRuntime(["alpha"], "immediate");
-    const agent = createAgentRun({ runId: "run-gone", definitionId: "def", memoryDir: null, inputPreface: world.service, runtime });
+    const agent = createAgentRun({ runId: "run-gone", definitionId: "def", memoryDir: null, inputPreface: world.inputPreface, runtime });
     world.service.runPublished(agent.run, "new");
     await settle();
     // Its one re-resolution when it was tracked (autobyteus-741 DS-006).
@@ -487,7 +488,7 @@ describe("ToolListUpdateService", () => {
     world.definitions.set("def", ["alpha"]);
     const memoryDir = path.join(world.root, "memory", "run-late-folder");
     const agent = createAgentRun({
-      runId: "run-late-folder", definitionId: "def", memoryDir, inputPreface: world.service,
+      runId: "run-late-folder", definitionId: "def", memoryDir, inputPreface: world.inputPreface,
       runtime: createRuntime(["alpha"], "immediate"),
     });
     await fs.rm(memoryDir, { recursive: true }); // the runtime creates it with its first trace
@@ -658,7 +659,7 @@ describe("AgentRunPlatformNotices: tool list and skill notices together", () => 
     const run = { runId: "run-x" } as AgentRun;
     notices.runPublished(run, "new");
     expect(giving.runPublished).toHaveBeenCalledWith(run, "new");
-    const preface = await notices.takePreface(run, { dispatchKind: "start_turn" });
+    const [preface] = await notices.takePrefaces(run, { dispatchKind: "start_turn" });
     expect(preface?.id).toBe("p-1");
     notices.prefaceReturned(run, preface!);
     expect(giving.prefaceReturned).toHaveBeenCalledOnce();
@@ -709,7 +710,7 @@ describe("ToolListUpdateService and configured MCP tool changes (autobyteus-741)
     const memoryDir = path.join(world.root, "memory", runId);
     await writeRecord(memoryDir, ["alpha", DROPLET]);
     const runtime = createRuntime(["alpha"], "immediate", world.isAvailable);
-    const agent = createAgentRun({ runId, definitionId: "def", memoryDir, inputPreface: world.service, runtime });
+    const agent = createAgentRun({ runId, definitionId: "def", memoryDir, inputPreface: world.inputPreface, runtime });
     world.service.runPublished(agent.run, "restore");
     return { agent, runtime, memoryDir };
   };
@@ -749,7 +750,7 @@ describe("ToolListUpdateService and configured MCP tool changes (autobyteus-741)
     world.definitions.set("def", ["alpha", DROPLET]);
     const memoryDir = path.join(world.root, "memory", "run-new");
     const runtime = createRuntime(["alpha"], "immediate", world.isAvailable);
-    const agent = createAgentRun({ runId: "run-new", definitionId: "def", memoryDir, inputPreface: world.service, runtime });
+    const agent = createAgentRun({ runId: "run-new", definitionId: "def", memoryDir, inputPreface: world.inputPreface, runtime });
     world.service.runPublished(agent.run, "new");
     await vi.waitFor(async () => expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha"]));
 
@@ -765,7 +766,7 @@ describe("ToolListUpdateService and configured MCP tool changes (autobyteus-741)
     const world = await createStartupWorld();
     world.definitions.set("def-a", ["alpha"]);
     const earlier = createAgentRun({
-      runId: "run-a", definitionId: "def-a", memoryDir: null, inputPreface: world.service, runtime: createRuntime(["alpha"], "immediate"),
+      runId: "run-a", definitionId: "def-a", memoryDir: null, inputPreface: world.inputPreface, runtime: createRuntime(["alpha"], "immediate"),
     });
     world.service.runPublished(earlier.run, "new");
     await settle();
@@ -795,7 +796,7 @@ describe("ToolListUpdateService and configured MCP tool changes (autobyteus-741)
     const world = await createStartupWorld();
     world.definitions.set("def-a", ["alpha"]);
     const earlier = createAgentRun({
-      runId: "run-a", definitionId: "def-a", memoryDir: null, inputPreface: world.service, runtime: createRuntime(["alpha"], "immediate"),
+      runId: "run-a", definitionId: "def-a", memoryDir: null, inputPreface: world.inputPreface, runtime: createRuntime(["alpha"], "immediate"),
     });
     world.service.runPublished(earlier.run, "new");
     await settle();
@@ -847,7 +848,7 @@ describe("ToolListUpdateService and configured MCP tool changes (autobyteus-741)
     world.definitions.set("def", ["alpha", "beta"]);
     const agent = createAgentRun({
       runId: "run-def", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-def"),
-      inputPreface: world.service, runtime: createRuntime(["alpha", "beta"], "immediate"),
+      inputPreface: world.inputPreface, runtime: createRuntime(["alpha", "beta"], "immediate"),
     });
     world.service.runPublished(agent.run, "new");
     await world.finishStartupLoad("registered");
@@ -889,7 +890,7 @@ describe("McpConfigService to running agents: a server disabled or deleted (auto
     world.definitions.set("def", ["alpha", DROPLET]);
     const runtime = createRuntime(["alpha", DROPLET], "immediate", (name) => name !== DROPLET || registered.has(name));
     const agent = createAgentRun({
-      runId: "run-mcp", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-mcp"), inputPreface: world.service, runtime,
+      runId: "run-mcp", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-mcp"), inputPreface: world.inputPreface, runtime,
     });
     world.service.runPublished(agent.run, "new");
     await settle();

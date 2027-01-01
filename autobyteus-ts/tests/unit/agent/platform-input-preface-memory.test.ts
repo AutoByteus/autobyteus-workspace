@@ -12,7 +12,7 @@ import { MemoryIngestInputProcessor } from '../../../src/agent/input-processor/m
 import { LLMRequestAssembler } from '../../../src/agent/llm-request-assembler.js';
 import {
   platformInputPrefaceMetadata,
-  prefaceShownWithInput,
+  noticeTextShownWithInput,
   readPlatformInputPreface,
   stripPlatformInputPreface,
 } from '../../../src/agent/message/platform-input-preface-metadata.js';
@@ -92,37 +92,39 @@ afterEach(() => {
 });
 
 describe('platform input preface metadata', () => {
-  it('round-trips the tag and rejects a malformed one', () => {
-    const metadata = platformInputPrefaceMetadata({ content: NOTICE, senderId: SENDER, originalContent: 'Do the task.', noticeId: 'notice-1' });
-    expect(readPlatformInputPreface(metadata)).toEqual({ content: NOTICE, senderId: SENDER, originalContent: 'Do the task.', noticeId: 'notice-1', recordAsNotice: true });
-    // autobyteus-526: a message stored before notice ids reads with none.
-    expect(readPlatformInputPreface({ platform_input_preface: { content: NOTICE, sender_id: SENDER, original_content: null } }))
-      .toEqual({ content: NOTICE, senderId: SENDER, originalContent: null, noticeId: null, recordAsNotice: true });
-    // autobyteus-654 I1: the not-a-row tag travels as `record_as_notice: false`; absent reads as true.
-    const untracked = platformInputPrefaceMetadata({ content: NOTICE, senderId: SENDER, originalContent: 'x', noticeId: 'n', recordAsNotice: false });
-    expect(untracked).toMatchObject({ platform_input_preface: { record_as_notice: false } });
-    expect(readPlatformInputPreface(untracked)?.recordAsNotice).toBe(false);
-    expect(Object.hasOwn(metadata.platform_input_preface as object, 'record_as_notice')).toBe(false);
-    expect(readPlatformInputPreface({ platform_input_preface: { content: '', sender_id: SENDER, original_content: null } })).toBeNull();
-    expect(readPlatformInputPreface({ platform_input_preface: { content: NOTICE, sender_id: SENDER, original_content: 3 } })).toBeNull();
+  const skill = { content: NOTICE, senderId: SENDER, noticeId: 'n1' };
+  const handover = { content: 'Hand-over', senderId: 'system.runtime_handover', noticeId: 'n2', recordAsNotice: false };
+
+  it('round-trips the ordered list, writing only the non-default recording flag', () => {
+    const metadata = platformInputPrefaceMetadata({ notices: [handover, skill], originalContent: 'Continue.' });
+    expect(metadata).toEqual({ platform_input_preface: { original_content: 'Continue.', notices: [
+      { content: handover.content, sender_id: handover.senderId, notice_id: 'n2', record_as_notice: false },
+      { content: NOTICE, sender_id: SENDER, notice_id: 'n1' },
+    ] } });
+    expect(readPlatformInputPreface(metadata)).toEqual({
+      originalContent: 'Continue.', notices: [handover, { ...skill, recordAsNotice: true }],
+    });
+  });
+
+  it('rejects a missing input, an empty list or a malformed notice anywhere in the list', () => {
+    const entry = { content: NOTICE, sender_id: SENDER, notice_id: 'n1' };
+    for (const notices of [null, [], [entry, null], [{ ...entry, notice_id: '' }], [{ ...entry, sender_id: ' ' }],
+      [entry, { ...entry, content: '' }], [{ ...entry, record_as_notice: 'false' }]]) {
+      expect(readPlatformInputPreface({ platform_input_preface: { notices, original_content: 'Go.' } })).toBeNull();
+    }
+    expect(readPlatformInputPreface({ platform_input_preface: { notices: [entry], original_content: null } })).toBeNull();
     expect(readPlatformInputPreface({})).toBeNull();
   });
 
-  // autobyteus-83 REQ-011: the one rule for which notice an input's row shows under "Show the full message".
-  it('shows a preface with its input only when it has no row of its own and the input has content', () => {
-    expect(prefaceShownWithInput({ recordAsNotice: false, originalContent: 'Carry on.' })).toBe(true);
-    // a notice that is its own row (a skill update, a restart notice) is not repeated on the input
-    expect(prefaceShownWithInput({ recordAsNotice: true, originalContent: 'Carry on.' })).toBe(false);
-    expect(prefaceShownWithInput({ originalContent: 'Carry on.' })).toBe(false);
-    // a notice that is the whole message has no input to carry it
-    expect(prefaceShownWithInput({ recordAsNotice: false, originalContent: null })).toBe(false);
+  it('shows only the hand-over text with the input', () => {
+    expect(noticeTextShownWithInput([handover, skill])).toBe(handover.content);
+    expect(noticeTextShownWithInput([skill])).toBeUndefined();
   });
 
-  it('takes the input part after the notice, keeping processor changes, and falls back to the original', () => {
-    const preface = { content: NOTICE, senderId: SENDER, originalContent: 'Do the task.' };
-    expect(stripPlatformInputPreface(`${NOTICE}\n\nDo the task, processed.`, preface)).toBe('Do the task, processed.');
+  it('strips all notices, keeping processor changes unless the prefix was rewritten', () => {
+    const preface = { notices: [handover, skill], originalContent: 'Do the task.' };
+    expect(stripPlatformInputPreface('Hand-over\n\n' + NOTICE + '\n\nProcessed.', preface)).toBe('Processed.');
     expect(stripPlatformInputPreface('Rewritten entirely.', preface)).toBe('Do the task.');
-    expect(stripPlatformInputPreface(NOTICE, { ...preface, originalContent: null })).toBeNull();
   });
 });
 
@@ -130,19 +132,20 @@ describe('native memory for an input carrying a platform notice (SR-004, N-1)', 
   it('records one system notice and the input unchanged, and links the combined working-context entry to both traces', async () => {
     const combined = new AgentInputUserMessage(`${NOTICE}\n\nPlease review PR 12.`, SenderType.USER, null, {
       message_id: 'msg-1',
-      ...platformInputPrefaceMetadata({ content: NOTICE, senderId: SENDER, originalContent: 'Please review PR 12.', noticeId: 'notice-1' }),
+      ...platformInputPrefaceMetadata({ originalContent: 'Please review PR 12.', notices: [{ content: NOTICE, senderId: SENDER, noticeId: 'notice-1' }] }),
     });
     const { traces, userEntry } = await ingestAndAssemble(combined);
 
     expect(traces.map((trace) => [trace.traceType, trace.content, trace.senderId])).toEqual([
-      ['system_task_notification', NOTICE, SENDER],
       ['user', 'Please review PR 12.', null],
+      ['system_task_notification', NOTICE, SENDER],
     ]);
-    expect(traces[1]!.messageId).toBe('msg-1');
+    expect(traces[0]!.messageId).toBe('msg-1');
+    expect(traces.map((item) => item.sourceEvent)).toEqual(['LLMUserMessageReadyEvent', 'PlatformNotice']);
     // autobyteus-526: the notice trace keeps the notice's one id (the same as on its published notice), stored too.
-    expect(traces[0]!.messageId).toBe('notice-1');
-    expect(traces[0]!.toDict().message_id).toBe('notice-1');
-    expect(RawTraceItem.fromDict(traces[0]!.toDict()).messageId).toBe('notice-1');
+    expect(traces[1]!.messageId).toBe('notice-1');
+    expect(traces[1]!.toDict().message_id).toBe('notice-1');
+    expect(RawTraceItem.fromDict(traces[1]!.toDict()).messageId).toBe('notice-1');
     // The model saw both together.
     expect(userEntry.content).toBe(`${NOTICE}\n\nPlease review PR 12.`);
     // N-1: linked explicitly to exactly the notice trace and the user trace (content lookup cannot match).
@@ -155,7 +158,7 @@ describe('native memory for an input carrying a platform notice (SR-004, N-1)', 
     const HANDOVER = '[System: runtime hand-over] Another agent worked on this run before you.';
     const combined = new AgentInputUserMessage(`${HANDOVER}\n\nCarry on.`, SenderType.USER, null, {
       message_id: 'msg-3',
-      ...platformInputPrefaceMetadata({ content: HANDOVER, senderId: 'system.runtime_handover', originalContent: 'Carry on.', noticeId: 'n-3', recordAsNotice: false }),
+      ...platformInputPrefaceMetadata({ originalContent: 'Carry on.', notices: [{ content: HANDOVER, senderId: 'system.runtime_handover', noticeId: 'n-3', recordAsNotice: false }] }),
     });
     const { traces, userEntry } = await ingestAndAssemble(combined);
 
@@ -174,7 +177,7 @@ describe('native memory for an input carrying a platform notice (SR-004, N-1)', 
     const combined = new AgentInputUserMessage(`${HANDOVER}\n\n${SENTENCE}`, SenderType.SYSTEM, null, {
       message_id: 'notice-9',
       ...presentAsNoticeMetadata({ senderId: 'system.failed_turn_continue' }),
-      ...platformInputPrefaceMetadata({ content: HANDOVER, senderId: 'system.runtime_handover', originalContent: SENTENCE, noticeId: 'n-9', recordAsNotice: false }),
+      ...platformInputPrefaceMetadata({ originalContent: SENTENCE, notices: [{ content: HANDOVER, senderId: 'system.runtime_handover', noticeId: 'n-9', recordAsNotice: false }] }),
     });
     const { traces } = await ingestAndAssemble(combined);
 
@@ -186,16 +189,16 @@ describe('native memory for an input carrying a platform notice (SR-004, N-1)', 
 
   it('a notice that is its own row leaves no preface on its input', async () => {
     const combined = new AgentInputUserMessage(`${NOTICE}\n\nPlease review PR 12.`, SenderType.USER, null,
-      platformInputPrefaceMetadata({ content: NOTICE, senderId: SENDER, originalContent: 'Please review PR 12.', noticeId: 'notice-1' }));
+      platformInputPrefaceMetadata({ originalContent: 'Please review PR 12.', notices: [{ content: NOTICE, senderId: SENDER, noticeId: 'notice-1' }] }));
     const { traces } = await ingestAndAssemble(combined);
 
     expect(traces.map((trace) => trace.preface)).toEqual([undefined, undefined]);
-    expect('preface' in traces[1]!.toDict()).toBe(false);
+    expect('preface' in traces[0]!.toDict()).toBe(false);
   });
 
-  it('records a notice-only message as one system notice and no user message', async () => {
+  it('records an input presented as a notice as one system notice and no user message', async () => {
     const notice = new AgentInputUserMessage(NOTICE, SenderType.SYSTEM, null,
-      platformInputPrefaceMetadata({ content: NOTICE, senderId: SENDER, originalContent: null, noticeId: 'notice-2' }));
+      { message_id: 'notice-2', ...presentAsNoticeMetadata({ senderId: SENDER }) });
     const { traces, userEntry } = await ingestAndAssemble(notice);
 
     expect(traces.map((trace) => [trace.traceType, trace.messageId])).toEqual([['system_task_notification', 'notice-2']]);

@@ -36,7 +36,7 @@ describe("who wrote a message, as an external runtime records it and a reload re
 
   /** The input entering its turn: the run's row events for it (autobyteus-688 C-3), recorded as the run delivers them. */
   const forward = (message: AgentInputUserMessage, turnId: string, at: number) => {
-    for (const event of inputRowEvents("run-1", { message, turnId, preface: null })) accumulator.recordRunEvent({ ...event, occurredAt: at });
+    for (const event of inputRowEvents("run-1", { message, turnId, prefaces: [] })) accumulator.recordRunEvent({ ...event, occurredAt: at });
   };
   const records = () => fs.readdirSync(runDir).filter((name) => name.startsWith("raw_traces") && name.endsWith(".jsonl"))
     .flatMap((name) => fs.readFileSync(path.join(runDir, name), "utf8").split("\n").filter(Boolean))

@@ -1,6 +1,6 @@
 /**
  * autobyteus-83 REQ-011 (UC-015, AC-016): an input that carried the runtime hand-over shows it ("Show the full message").
- * One rule (`prefaceShownWithInput`), written onto the row live (`inputRowEvents`), stored with the trace by the external
+ * One rule (`noticeTextShownWithInput`), written onto the row live (`inputRowEvents`), stored with the trace by the external
  * runtimes' recorder, replayed into the same row, and passed through the agent stream and the collaboration presentation.
  */
 import fs from "node:fs/promises";
@@ -24,6 +24,7 @@ import { getAgentRunEventMessageMapper } from "../../../../src/services/agent-st
 import { projectAgentPresentationMessage } from "../../../../src/agent-collaboration/execution/events/agent-presentation-message-projector.js";
 import { AgentRunPresentationAdapter } from "../../../../src/agent-collaboration/execution/events/collaboration-agent-presentation-adapter.js";
 import { historyRunEvents } from "../../../../src/run-history/projection/history-run-events.js";
+import { buildRestartNotice } from "../../../../src/restart-resume/restart-notice.js";
 import { historyEntries } from "../../../helpers/history-entries.js";
 
 const HANDOVER_TEXT = "[Platform notice — runtime changed]\n\nYour earlier work is in the journals under /memory/work_journal.";
@@ -47,14 +48,14 @@ const payloadOf = (events: readonly AgentRunEvent[], type: AgentRunEventType) =>
 
 describe("the live row of an input that carried the hand-over", () => {
   it("shows the hand-over text on a person's message", () => {
-    const events = rowEvents({ message: new AgentInputUserMessage("Carry on.", SenderType.USER, [], { message_id: "m1" }), turnId: "turn-1", preface: handover });
+    const events = rowEvents({ message: new AgentInputUserMessage("Carry on.", SenderType.USER, [], { message_id: "m1" }), turnId: "turn-1", prefaces: [handover] });
     expect(payloadOf(events, AgentRunEventType.USER_MESSAGE)).toMatchObject({ content: "Carry on.", preface: HANDOVER_TEXT });
   });
 
   it("shows it on an input presented as a notice (the continue row, Model Routing's continue row)", () => {
     const message = new AgentInputUserMessage("Continue the task where it was left off.", SenderType.SYSTEM, [],
       { message_id: "n1", ...presentAsNoticeMetadata({ senderId: FAILED_TURN_CONTINUE_SENDER_ID }) });
-    const events = rowEvents({ message, turnId: "turn-2", preface: handover });
+    const events = rowEvents({ message, turnId: "turn-2", prefaces: [handover] });
     expect(payloadOf(events, AgentRunEventType.SYSTEM_TASK_NOTIFICATION)).toMatchObject({
       sender_id: FAILED_TURN_CONTINUE_SENDER_ID, content: "Continue the task where it was left off.", preface: HANDOVER_TEXT,
     });
@@ -63,14 +64,14 @@ describe("the live row of an input that carried the hand-over", () => {
   it("shows it on an agent's message", () => {
     const message = new AgentInputUserMessage("Please review.", SenderType.AGENT, [],
       { message_id: "a1", input_origin: "inter_agent_delivery", sender_agent_id: "agent-9" });
-    expect(payloadOf(rowEvents({ message, turnId: "turn-3", preface: handover }), AgentRunEventType.INTER_AGENT_MESSAGE))
+    expect(payloadOf(rowEvents({ message, turnId: "turn-3", prefaces: [handover] }), AgentRunEventType.INTER_AGENT_MESSAGE))
       .toMatchObject({ content: "Please review.", preface: HANDOVER_TEXT });
   });
 
   it("shows nothing on an input whose notice is its own row, or that carried no notice", () => {
     const user = new AgentInputUserMessage("Carry on.");
-    expect(payloadOf(rowEvents({ message: user, turnId: "t", preface: skillUpdate }), AgentRunEventType.USER_MESSAGE)).not.toHaveProperty("preface");
-    expect(payloadOf(rowEvents({ message: user, turnId: "t", preface: null }), AgentRunEventType.USER_MESSAGE)).not.toHaveProperty("preface");
+    expect(payloadOf(rowEvents({ message: user, turnId: "t", prefaces: [skillUpdate] }), AgentRunEventType.USER_MESSAGE)).not.toHaveProperty("preface");
+    expect(payloadOf(rowEvents({ message: user, turnId: "t", prefaces: [] }), AgentRunEventType.USER_MESSAGE)).not.toHaveProperty("preface");
   });
 });
 
@@ -89,9 +90,34 @@ describe("the stored row of an input that carried the hand-over (external runtim
     for (const event of rowEvents(row)) accumulator.recordRunEvent(event);
   };
 
+  it.each(["message", "wake"])("keeps the %s and both notices before a second input at the same timestamp", async (kind) => {
+    const { accumulator, readTraces } = await setup();
+    const at = 1_798_793_833_962;
+    const turnId = "turn-1";
+    const message = kind === "message" ? new AgentInputUserMessage("Go on.", SenderType.USER, [], { message_id: "one" })
+      : buildRestartNotice({ agentRunId: "run-1", resumedDelegated: [],
+        facts: { cause: "restart", version: null, restartedAt: "2027-01-01T07:00:00.000Z", interruptedTurn: false } });
+    const tools = { id: "tools", text: "New tools.", presentation: { senderId: "system.tools", content: "New tools." } };
+    const next = new AgentInputUserMessage("One more.", SenderType.USER, [], { message_id: "two" });
+    const live = [
+      ...inputRowEvents("run-1", { message, turnId, prefaces: [tools, skillUpdate] }),
+      ...inputRowEvents("run-1", { message: next, turnId, prefaces: [] }),
+    ];
+    accumulator.recordRunEvent({ eventType: AgentRunEventType.TURN_STARTED, runId: "run-1", statusHint: null,
+      payload: { turn_id: turnId, origin: "input" }, occurredAt: at });
+    for (const event of live) accumulator.recordRunEvent({ ...event, occurredAt: at });
+    expect(live.map((e) => e.payload.content)).toEqual([message.content, tools.text, skillUpdate.text, next.content]);
+    const traces = readTraces();
+    expect(new Set(traces.map((trace) => trace.ts)).size).toBe(1);
+    expect(historyEntries("run-1", buildHistoricalReplayEvents(traces))).toEqual(live.map(({ payload }) => expect.objectContaining({
+      content: payload.content, messageId: payload.message_id,
+      ...(payload.sender_id ? { kind: "system_task_notification", senderId: payload.sender_id } : { role: "user" }),
+    })));
+  });
+
   it("keeps the hand-over on the user trace and replays it into the same row", async () => {
     const { accumulator, readTraces } = await setup();
-    record(accumulator, "turn-1", { message: new AgentInputUserMessage("Carry on.", SenderType.USER, [], { message_id: "m1" }), turnId: "turn-1", preface: handover });
+    record(accumulator, "turn-1", { message: new AgentInputUserMessage("Carry on.", SenderType.USER, [], { message_id: "m1" }), turnId: "turn-1", prefaces: [handover] });
     const traces = readTraces();
     expect(traces.map((trace) => [trace.traceType, trace.content, trace.preface])).toEqual([["user", "Carry on.", HANDOVER_TEXT]]);
     expect(historyEntries("run-1", buildHistoricalReplayEvents(traces))).toEqual([
@@ -107,7 +133,7 @@ describe("the stored row of an input that carried the hand-over (external runtim
     const message = new AgentInputUserMessage("Continue.", SenderType.SYSTEM, [], {
       message_id: "switch-1", ...presentAsNoticeMetadata({ senderId: USAGE_LIMIT_NOTICE_SENDER_ID, details }),
     });
-    const row = { message, turnId: "turn-1", preface: handover };
+    const row = { message, turnId: "turn-1", prefaces: [handover] };
     const live = rowEvents(row)[0]!;
     record(accumulator, row.turnId, row);
     const traces = readTraces();
@@ -130,7 +156,7 @@ describe("the stored row of an input that carried the hand-over (external runtim
     const { accumulator, readTraces } = await setup();
     const message = new AgentInputUserMessage("Continue the task where it was left off.", SenderType.SYSTEM, [],
       { message_id: "n1", ...presentAsNoticeMetadata({ senderId: FAILED_TURN_CONTINUE_SENDER_ID }) });
-    record(accumulator, "turn-2", { message, turnId: "turn-2", preface: handover });
+    record(accumulator, "turn-2", { message, turnId: "turn-2", prefaces: [handover] });
     const traces = readTraces();
     expect(traces.map((trace) => [trace.traceType, trace.senderId, trace.preface])).toEqual([["system_task_notification", FAILED_TURN_CONTINUE_SENDER_ID, HANDOVER_TEXT]]);
     expect(historyEntries("run-1", buildHistoricalReplayEvents(traces))).toEqual([
@@ -142,7 +168,7 @@ describe("the stored row of an input that carried the hand-over (external runtim
     const { accumulator, readTraces } = await setup();
     const message = new AgentInputUserMessage("Please review.", SenderType.AGENT, [],
       { message_id: "a1", input_origin: "inter_agent_delivery", sender_agent_id: "agent-9" });
-    record(accumulator, "turn-3", { message, turnId: "turn-3", preface: handover });
+    record(accumulator, "turn-3", { message, turnId: "turn-3", prefaces: [handover] });
     expect(historyEntries("run-1", buildHistoricalReplayEvents(readTraces()))).toEqual([
       expect.objectContaining({ kind: "inter_agent_message", senderAgentRunId: "agent-9", preface: HANDOVER_TEXT }),
     ]);
@@ -150,7 +176,7 @@ describe("the stored row of an input that carried the hand-over (external runtim
 
   it("stores no preface for an input that carried none, and reads an old trace without one", async () => {
     const { accumulator, readTraces } = await setup();
-    record(accumulator, "turn-4", { message: new AgentInputUserMessage("Plain."), turnId: "turn-4", preface: null });
+    record(accumulator, "turn-4", { message: new AgentInputUserMessage("Plain."), turnId: "turn-4", prefaces: [] });
     const [trace] = readTraces();
     expect(trace).not.toHaveProperty("preface");
     expect(historyEntries("run-1", buildHistoricalReplayEvents([trace!]))[0]).not.toHaveProperty("preface");
@@ -164,7 +190,7 @@ describe("the preface on the streams", () => {
     const asNotice = new AgentInputUserMessage("Continue.", SenderType.SYSTEM, [], presentAsNoticeMetadata({ senderId: FAILED_TURN_CONTINUE_SENDER_ID }));
     const agent = new AgentInputUserMessage("Review.", SenderType.AGENT, [], { input_origin: "inter_agent_delivery", sender_agent_id: "agent-9" });
     for (const message of [user, asNotice, agent]) {
-      const [event] = rowEvents({ message, turnId: "t", preface: handover });
+      const [event] = rowEvents({ message, turnId: "t", prefaces: [handover] });
       expect(mapper.map(event!).payload).toMatchObject({ preface: HANDOVER_TEXT });
     }
   });

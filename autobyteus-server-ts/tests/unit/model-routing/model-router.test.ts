@@ -138,11 +138,11 @@ describe("ModelRouter (DS-003)", () => {
     expect(text).toContain("propose_runtime_and_model");
     // The request shows in the agent's conversation as a system notice: the run publishes it in the turn it enters
     // (its row step, autobyteus-688 C-3), with the request message's one notice id (autobyteus-526). The router publishes none.
-    const noticeId = (posted[0]!.metadata.platform_input_preface as { notice_id?: unknown }).notice_id;
+    const noticeId = posted[0]!.metadata.message_id;
     expect(noticeId).toEqual(expect.any(String));
     expect(run.publishEvent).not.toHaveBeenCalled();
     const message = new AgentInputUserMessage(text, SenderType.SYSTEM, null, posted[0]!.metadata);
-    expect(inputRowEvents("router-run", { message, turnId: "turn_1", preface: null }).map((event) => event.payload)).toEqual([
+    expect(inputRowEvents("router-run", { message, turnId: "turn_1", prefaces: [] }).map((event) => event.payload)).toEqual([
       { sender_id: MODEL_ROUTER_REQUEST_SENDER_ID, content: text, message_id: noticeId, turn_id: "turn_1" }]);
   });
 

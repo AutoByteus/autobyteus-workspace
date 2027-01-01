@@ -93,7 +93,7 @@ const rowShapingPipeline = () => new AgentRunEventPipeline([new FileChangeEventP
  */
 const inputStarting = (message: AgentInputUserMessage): AgentRunInputRowSource => {
   let taken = false;
-  return { rowForTurnStart: (turnId, origin) => taken || origin !== 'input' ? null : (taken = true, { message, turnId, preface: null }) };
+  return { rowForTurnStart: (turnId, origin) => taken || origin !== 'input' ? null : (taken = true, { message, turnId, prefaces: [] }) };
 };
 
 /** A turn of a runtime: the person's input and the runtime's converter output for it. */
