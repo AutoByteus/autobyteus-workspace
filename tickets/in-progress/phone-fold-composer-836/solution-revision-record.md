@@ -138,3 +138,4 @@
 - **Product:** the spec's TR-004 says two taps. The Product designer is asked to correct it. The screens do not change, so the build does not wait.
 - **Classification:** Small / Low for this round. Route: `/implementation_engineer`, directly. The ticket folder is back in `tickets/in-progress/`; the delivered round's records stay as they are.
 - **Beta confirmed by the founder (2027-01-01):** "remember we need to do a beta releas thanks". REQ-REL-002 now carries his own words. Nothing else changes.
+- **Product's correction received (2027-01-01):** design repository `personal` @ 52b6eadf. TR-004 now says one tap; no screen changed. Its two added cases (dictating: the tap only closes the keyboard; already folded, typing in a card: the keyboard closes and the icon returns) are the ones in `design-spec.md`, SR-013. Product walked it in Chrome on an Android emulator with the real keyboard; the Android app and an iPhone remain for the build.
