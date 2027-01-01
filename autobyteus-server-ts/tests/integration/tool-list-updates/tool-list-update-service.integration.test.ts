@@ -714,21 +714,26 @@ describe("AgentRunPlatformNotices: tool list and skill notices together", () => 
     // Hold the first skill computation after its snapshot until the tool notice has entered the turn.
     let finishRead!: () => void;
     const pending = new Promise<void>((resolve) => { finishRead = resolve; });
-    world.gates.set("def", new Promise<void>((allowTools) => {
-      integrationsStartingOnRestart.mockImplementationOnce(async () => { allowTools(); await pending; return []; });
-    }));
+    let allowTools!: () => void;
+    world.gates.set("def", new Promise<void>((resolve) => { allowTools = resolve; }));
+    integrationsStartingOnRestart.mockImplementationOnce(async () => {
+      allowTools();
+      await pending;
+      return [];
+    });
     const saved = save();
     try {
       await vi.waitFor(() => expect(agent.notices().map((row) => row.payload.sender_id)).toContain(TOOL_LIST_UPDATE_NOTICE_SENDER_ID));
     } finally {
+      allowTools();
       finishRead();
+      await saved;
     }
-    await saved;
-    // The following input is a barrier after both posts, not the trigger of either notice.
-    await agent.send("Next.");
-    const appends = agent.dispatchUserInput.mock.calls.slice(1).map(([input]) => input.message.content);
-    expect(appends.at(-1)).toBe("Next.");
-    expect(appends.join("\n").split("[Platform notice — skill updated]")).toHaveLength(2);
+    await vi.waitFor(() => expect(agent.notices().map((row) => row.payload.sender_id)).toContain(SKILL_UPDATE_NOTICE_SENDER_ID));
+    expect((await agent.send("Next.")).message.content).toBe("Next.");
+    const appends = agent.dispatchUserInput.mock.calls.slice(1).map(([input]) => input.message.content).join("\n");
+    expect(appends.match(/\[Platform notice — skill updated\]/g)).toHaveLength(1);
+    expect(appends.match(/\[Platform notice — tools updated\]/g)).toHaveLength(1);
     expect(agent.notices().map((row) => row.payload.sender_id).sort()).toEqual(
       [TOOL_LIST_UPDATE_NOTICE_SENDER_ID, SKILL_UPDATE_NOTICE_SENDER_ID].sort());
   });

@@ -367,7 +367,7 @@ describe("SkillUpdateNoticeService (integration)", () => {
     expect(await world.service.takePreface(fake.run)).toBeNull();
   });
 
-  it("keeps an edit of the same skill that arrives while its preface is being computed", async () => {
+  it.each(["idle", "running"])("keeps an edit of the same skill that arrives while its preface is being computed (%s)", async (status) => {
     const world = await createWorld();
     world.defineAgent("def-a", []);
     const fake = createRun(world, { runId: "run-a", definitionId: "def-a" });
@@ -378,16 +378,23 @@ describe("SkillUpdateNoticeService (integration)", () => {
 
     // The version being announced is already snapshotted. A folder change now belongs to the next diff.
     world.integrationRunAccess.integrationsStartingOnRestart.mockImplementationOnce(async () => {
+      fake.state.status = status;
       await write(path.join(dir, "SKILL.md"), "edited after snapshot");
       await world.service.onSkillFoldersChanged([dir]);
       return [];
     });
     const first = await world.service.takePreface(fake.run);
     expect(first?.text).toContain("now available");
+    expect(fake.posted).toHaveLength(0);
     world.service.prefaceDelivered(fake.run, first!, "turn-1");
-    const edit = await world.service.takePreface(fake.run);
-    expect(edit?.text).toContain("has been updated");
-    world.service.prefaceDelivered(fake.run, edit!, "turn-2");
+    if (status === "running") {
+      await vi.waitFor(() => expect(fake.published).toHaveLength(1));
+      expect(fake.posted[0]!.content).toContain("has been updated");
+    } else {
+      const edit = await world.service.takePreface(fake.run);
+      expect(edit?.text).toContain("has been updated");
+      world.service.prefaceDelivered(fake.run, edit!, "turn-2");
+    }
     expect(await world.service.takePreface(fake.run)).toBeNull();
   });
 
