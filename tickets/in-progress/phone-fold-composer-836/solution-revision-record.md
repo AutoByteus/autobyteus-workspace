@@ -137,3 +137,4 @@
 - **Design:** one early return removed from `usePhoneComposerFold.ts`. No change to the form, icon, dot or Stop.
 - **Product:** the spec's TR-004 says two taps. The Product designer is asked to correct it. The screens do not change, so the build does not wait.
 - **Classification:** Small / Low for this round. Route: `/implementation_engineer`, directly. The ticket folder is back in `tickets/in-progress/`; the delivered round's records stay as they are.
+- **Beta confirmed by the founder (2027-01-01):** "remember we need to do a beta releas thanks". REQ-REL-002 now carries his own words. Nothing else changes.

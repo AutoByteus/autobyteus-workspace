@@ -79,7 +79,7 @@ Proof on the phone means the production `/mobile` build.
 
 ## Release
 
-**REQ-REL-002: a second beta carries the one-tap change (SR-013).** I offered him the change with a new beta to try it, and he answered "let's continue to work on this ticket" (2027-01-01). The delivery engineer cuts it after the merge, under the same rules as below; AC-018 and AC-019 apply to it again. REQ-REL-001 is met by v1.5.24-beta.6.
+**REQ-REL-002: a second beta carries the one-tap change (SR-013).** The founder, 2027-01-01: "remember we need to do a beta releas thanks". This is his word for that beta; don't ask him again for it. The delivery engineer cuts it after the merge, under the same rules as below; AC-018 and AC-019 apply to it again. REQ-REL-001 is met by v1.5.24-beta.6.
 
 **REQ-REL-001: one beta release carries this change.** The founder, 2027-01-01: "please write in the requirement, we need one beta review for this, a beta release for this."
 

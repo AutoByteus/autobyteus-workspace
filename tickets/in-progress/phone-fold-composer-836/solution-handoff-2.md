@@ -10,5 +10,5 @@
 - **To prove:** AC-004 with a real software keyboard: Android app, Chrome on Android, iOS Simulator. Look at the two size changes: at the latest message it stays in view, and a reader further up keeps the place (AC-017). The steps of the first round are in `evidence/implementation/january/IMP-08-preview-steps.md`.
 - **Reuse:** everything else was proved for v1.5.24-beta.6; rerun only what this change touches.
 - **Records of round 1** (`implementation-handoff.md`, `api-e2e-*`, `release-deployment-report.md` and the others) stay; add to them, don't rewrite them.
-- **Release:** one new beta after the merge (REQ-REL-002). No stable release and no store review. If he withdraws the beta before then, I say so at once.
+- **Release:** one new beta after the merge (REQ-REL-002), on the founder's word: "remember we need to do a beta releas thanks". No stable release and no store review.
 - **Open risk:** a real iPhone is checked only by the founder (DEC-007).
