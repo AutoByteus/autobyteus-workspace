@@ -6,7 +6,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { agentPresentationMessageSchema } from "@autobyteus/agent-presentation-contracts";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { presentAsNoticeMetadata } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
@@ -14,7 +14,7 @@ import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { AgentRunEventType, type AgentRunEvent } from "../../../../src/agent-execution/domain/agent-run-event.js";
 import type { AgentRunPreface } from "../../../../src/agent-execution/domain/agent-run-input-preface.js";
 import { inputRowEvents, type AgentRunInputRow } from "../../../../src/agent-execution/input/agent-run-input-rows.js";
-import { FAILED_TURN_CONTINUE_SENDER_ID, USAGE_LIMIT_NOTICE_SENDER_ID } from "../../../../src/agent-execution/domain/system-task-notification-senders.js";
+import { FAILED_TURN_CONTINUE_SENDER_ID, USAGE_LIMIT_NOTICE_SENDER_ID, SKILL_UPDATE_NOTICE_SENDER_ID, TOOL_LIST_UPDATE_NOTICE_SENDER_ID } from "../../../../src/agent-execution/domain/system-task-notification-senders.js";
 import { RuntimeMemoryEventAccumulator } from "../../../../src/agent-memory/services/runtime-memory-event-accumulator.js";
 import { ExternalRuntimeMemoryWriter } from "../../../../src/agent-memory/store/external-runtime-memory-writer.js";
 import { AgentMemoryService } from "../../../../src/agent-memory/services/agent-memory-service.js";
@@ -34,11 +34,12 @@ const handover: AgentRunPreface = {
 };
 // A notice that is its own row (a skill update): shown as that row, never repeated on the input.
 const skillUpdate: AgentRunPreface = {
-  id: "skill-1", text: "[Platform notice — skill updated]", presentation: { senderId: "system.skill_update", content: "[Platform notice — skill updated]" },
+  id: "skill-1", text: "[Platform notice — skill updated]", presentation: { senderId: SKILL_UPDATE_NOTICE_SENDER_ID, content: "[Platform notice — skill updated]" },
 };
 
 const tempDirs = new Set<string>();
 afterEach(async () => {
+  vi.useRealTimers();
   await Promise.all([...tempDirs].map((dir) => fs.rm(dir, { recursive: true, force: true })));
   tempDirs.clear();
 });
@@ -93,11 +94,12 @@ describe("the stored row of an input that carried the hand-over (external runtim
   it.each(["message", "wake"])("keeps the %s and both notices before a second input at the same timestamp", async (kind) => {
     const { accumulator, readTraces } = await setup();
     const at = 1_798_793_833_962;
+    vi.useFakeTimers({ toFake: ["Date"], now: at });
     const turnId = "turn-1";
     const message = kind === "message" ? new AgentInputUserMessage("Go on.", SenderType.USER, [], { message_id: "one" })
       : buildRestartNotice({ agentRunId: "run-1", resumedDelegated: [],
         facts: { cause: "restart", version: null, restartedAt: "2027-01-01T07:00:00.000Z", interruptedTurn: false } });
-    const tools = { id: "tools", text: "New tools.", presentation: { senderId: "system.tools", content: "New tools." } };
+    const tools = { id: "tools", text: "New tools.", presentation: { senderId: TOOL_LIST_UPDATE_NOTICE_SENDER_ID, content: "New tools." } };
     const next = new AgentInputUserMessage("One more.", SenderType.USER, [], { message_id: "two" });
     const live = [
       ...inputRowEvents("run-1", { message, turnId, prefaces: [tools, skillUpdate] }),

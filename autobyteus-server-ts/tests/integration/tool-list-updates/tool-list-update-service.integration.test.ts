@@ -606,6 +606,63 @@ describe("AgentRunPlatformNotices: tool list and skill notices together", () => 
     ]);
   });
 
+  it.each(["immediate", "on_next_turn"] as const)("append with tools and skills pending (%s)", async (mode) => {
+    const world = await createWorld();
+    world.definitions.set("def", ["alpha"]);
+    const { skills, skillDir } = await skillWorld(world.root);
+    const notices = new AgentRunPlatformNotices([world.service, skills.service]);
+    const memoryDir = path.join(world.root, "memory", "run-append");
+    const agent = createAgentRun({ runId: "run-append", definitionId: "def", memoryDir,
+      inputPreface: notices, runtime: createRuntime(["alpha"], mode), activeTurnAppend: true });
+    await runTracked(() => notices.runPublished(agent.run, "new"));
+    await vi.waitFor(async () => expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha"]));
+    await fs.writeFile(path.join(skillDir, "SKILL.md"), "v2");
+    await skills.service.onSkillFoldersChanged([skillDir]);
+    await world.save("def", ["alpha", "beta"]);
+
+    // Both changes are pending. Ask the real sources for each dispatch kind, without triggering a busy-run post.
+    const append = await notices.takePrefaces(agent.run, { dispatchKind: "append_to_active_turn" });
+    const senders = (values: typeof append) => values.map((value) => value.presentation.senderId);
+    expect(senders(append)).toEqual(mode === "immediate"
+      ? [TOOL_LIST_UPDATE_NOTICE_SENDER_ID, SKILL_UPDATE_NOTICE_SENDER_ID] : [SKILL_UPDATE_NOTICE_SENDER_ID]);
+    for (const value of append) notices.prefaceDelivered(agent.run, value, "current-turn");
+    const start = await notices.takePrefaces(agent.run, { dispatchKind: "start_turn" });
+    expect(senders(start)).toEqual(mode === "immediate" ? [] : [TOOL_LIST_UPDATE_NOTICE_SENDER_ID]);
+  });
+
+  it.each(["tools", "skills"])("a busy %s post carries a waiting team notice without repeating itself", async (kind) => {
+    const world = await createWorld();
+    world.definitions.set("def", ["alpha"]);
+    const { skills, skillDir } = await skillWorld(world.root);
+    const team = {
+      takePreface: vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce({
+        id: "change", text: "Team changed.", presentation: { senderId: "system.team", content: "Team changed." },
+      }),
+      runPublished: vi.fn(), runReleased: vi.fn(), prefaceDelivered: vi.fn(), prefaceReturned: vi.fn(),
+    };
+    const notices = new AgentRunPlatformNotices([world.service, skills.service, team]);
+    const memoryDir = path.join(world.root, "memory", "run-busy");
+    const agent = createAgentRun({ runId: "run-busy", definitionId: "def", memoryDir,
+      inputPreface: notices, runtime: createRuntime(["alpha"], "immediate"), activeTurnAppend: true });
+    await runTracked(() => notices.runPublished(agent.run, "new"));
+    await agent.send("Start.");
+    if (kind === "tools") {
+      await world.save("def", ["alpha", "beta"]);
+    } else {
+      await fs.writeFile(path.join(skillDir, "SKILL.md"), "v2");
+      await skills.service.onSkillFoldersChanged([skillDir]);
+    }
+    await vi.waitFor(() => expect(agent.notices()).toHaveLength(2));
+    expect(agent.dispatchUserInput).toHaveBeenCalledTimes(2);
+    const append = agent.dispatchUserInput.mock.calls[1]![0];
+    expect(append.kind).toBe("append_to_active_turn");
+    expect(append.message.content).toBe("Team changed.\n\n" + agent.notices()[0]!.payload.content);
+    expect(agent.notices().map((e) => e.payload.sender_id)).toEqual([
+      kind === "tools" ? TOOL_LIST_UPDATE_NOTICE_SENDER_ID : SKILL_UPDATE_NOTICE_SENDER_ID, "system.team",
+    ]);
+    expect(team.prefaceDelivered).toHaveBeenCalledOnce();
+  });
+
   it("a single save that adds both a tool and a skill sends both notices with this input", async () => {
     const world = await createWorld();
     world.definitions.set("def", ["alpha"]);

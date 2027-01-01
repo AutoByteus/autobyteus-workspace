@@ -1,3 +1,8 @@
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { createStoppableAgentRun } from "../../helpers/stoppable-agent-run.js";
+import { AgentRunPlatformNotices } from "../../../src/agent-execution/domain/agent-run-platform-notices.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
@@ -144,6 +149,33 @@ describe("ModelRouter (DS-003)", () => {
     const message = new AgentInputUserMessage(text, SenderType.SYSTEM, null, posted[0]!.metadata);
     expect(inputRowEvents("router-run", { message, turnId: "turn_1", prefaces: [] }).map((event) => event.payload)).toEqual([
       { sender_id: MODEL_ROUTER_REQUEST_SENDER_ID, content: text, message_id: noticeId, turn_id: "turn_1" }]);
+  });
+
+  it("sends a waiting skill notice before the router request in one turn and accepts the matching answer", async () => {
+    turnOn();
+    const { router, sessions, agent } = setup();
+    const memoryDir = await fs.mkdtemp(path.join(os.tmpdir(), "router-notice-"));
+    try {
+      const skill = {
+        takePreface: vi.fn(async () => ({ id: "skill", text: "Skill changed.",
+          presentation: { senderId: "system.skill_update_notifier", content: "Skill changed." } })),
+        runPublished: vi.fn(), runReleased: vi.fn(), prefaceDelivered: vi.fn(), prefaceReturned: vi.fn(),
+      };
+      const target = createStoppableAgentRun({ runId: "router_run_1", agentDefinitionId: "router", memoryDir,
+        inputPreface: new AgentRunPlatformNotices([skill]) });
+      vi.mocked(agent.ensureRun).mockResolvedValue(target.run);
+      const routing = await router.openDelegation();
+      const answer = routing!.route(routingRequest());
+      await vi.waitFor(() => expect(target.written).toHaveLength(1));
+      const request = /^Skill changed\.\n\nRuntime request (\S+)\./.exec(target.written[0]!);
+      expect(request).not.toBeNull();
+      await sessions.submit(request![1]!, validChoices());
+      await target.stopTurn();
+      await expect(answer).resolves.toMatchObject({ kind: "chosen" });
+      expect(skill.prefaceDelivered).toHaveBeenCalledOnce();
+    } finally {
+      await fs.rm(memoryDir, { recursive: true, force: true });
+    }
   });
 
   it.each(["cold start", "restore before posting"] as const)(

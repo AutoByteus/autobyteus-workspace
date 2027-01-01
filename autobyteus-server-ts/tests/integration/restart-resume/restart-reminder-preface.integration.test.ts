@@ -19,6 +19,7 @@ import { AgentRunPlatformNotices } from "../../../src/agent-execution/domain/age
 import type { AgentRunBackendInputDispatch } from "../../../src/agent-execution/input/agent-run-input-contract.js";
 import { RESTART_RESUME_NOTICE_SENDER_ID } from "../../../src/agent-execution/domain/system-task-notification-senders.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
+import { buildRestartNotice } from "../../../src/restart-resume/restart-notice.js";
 import { RestartReminderService } from "../../../src/restart-resume/restart-reminder-service.js";
 import { readRestartReminderRecord, restartReminderRecordPath } from "../../../src/restart-resume/restart-reminder-record.js";
 
@@ -63,6 +64,25 @@ const createRun = (reminders: RestartReminderService, background: { running: boo
 };
 
 describe("restart reminder on the run's next input", () => {
+  it("does not add the claimed reminder a second time when the wake itself is the input", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "restart-wake-"));
+    dirs.push(dir);
+    const recordPath = restartReminderRecordPath(dir);
+    const reminders = new RestartReminderService({ recordPath });
+    const facts = { cause: "update" as const, version: "1.5.14", restartedAt: "2026-11-17T22:20:05.000Z", interruptedTurn: true };
+    await reminders.add([{ root: { rootSubjectKind: "agent", rootRunId: "run-1" }, agentRunId: "run-1", place: "host", ...facts }]);
+    const claim = await reminders.claim("run-1");
+    expect(claim).not.toBeNull();
+    const { run, dispatchUserInput, published } = createRun(reminders, { running: false });
+    const wake = buildRestartNotice({ agentRunId: "run-1", facts, resumedDelegated: [] });
+    await run.postUserMessage(wake, { onlyAsFirstInput: true });
+    await vi.waitFor(() => expect(dispatchUserInput).toHaveBeenCalledOnce());
+    expect(dispatchUserInput.mock.calls[0]![0].message.content).toBe(wake.content);
+    await vi.waitFor(() => expect(published.filter((e) => e.eventType === AgentRunEventType.SYSTEM_TASK_NOTIFICATION)).toHaveLength(1));
+    reminders.settleClaim(claim!, "delivered");
+    await vi.waitFor(async () => expect(await readRestartReminderRecord(recordPath)).toEqual({ kind: "missing" }));
+  });
+
   it("rides the next input once, is published as the run's system notice and is removed", async () => {
     const appDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "restart-reminder-preface-"));
     dirs.push(appDataDir);
