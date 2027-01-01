@@ -1,3 +1,4 @@
+import { buildRestartNotice } from "../../../src/restart-resume/restart-notice.js";
 import { existsSync, mkdirSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -206,7 +207,7 @@ const createAgentRun = (input: {
     await vi.waitFor(() => expect(run.getStatusSnapshot().status).not.toBe("running"));
   };
   const notices = () => published.filter((value) => value.eventType === AgentRunEventType.SYSTEM_TASK_NOTIFICATION);
-  return { run, send, endTurn, notices };
+  return { run, send, endTurn, notices, dispatchUserInput };
 };
 
 const readRecord = async (memoryDir: string) =>
@@ -525,7 +526,7 @@ describe("ToolListUpdateService", () => {
   });
 });
 
-describe("AgentRunPlatformNotices: tool list and skill notices behind one slot", () => {
+describe("AgentRunPlatformNotices: tool list and skill notices together", () => {
   const skillWorld = async (root: string) => {
     const skillDir = path.join(root, "skills", "code-review");
     await fs.mkdir(skillDir, { recursive: true });
@@ -563,35 +564,48 @@ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot",
     expect(agent.notices()[0]!.payload).toMatchObject({ sender_id: SKILL_UPDATE_NOTICE_SENDER_ID, turn_id: "turn-1" });
   });
 
-  it("carries one notice per input: tools first, the skill notice with the next input (DEC-006)", async () => {
+  it.each(["message", "wake"])("restored run: tools and skill changes arrive together with its first %s", async (kind) => {
     const world = await createWorld();
     world.definitions.set("def", ["alpha"]);
     const { skills, skillDir } = await skillWorld(world.root);
     const notices = new AgentRunPlatformNotices([world.service, skills.service]);
-    const agent = createAgentRun({
-      runId: "run-both", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-both"),
-      inputPreface: notices, runtime: createRuntime(["alpha"], "immediate"),
-    });
-    await runTracked(() => notices.runPublished(agent.run, "new"));
-    await settle();
+    const runId = "run-restored";
+    const memoryDir = path.join(world.root, "memory", runId);
+    const start = async (activation: "new" | "restore", tools: string[]) => {
+      const agent = createAgentRun({
+        runId, definitionId: "def", memoryDir, inputPreface: notices, runtime: createRuntime(tools, "immediate"),
+      });
+      await runTracked(() => notices.runPublished(agent.run, activation));
+      return agent;
+    };
+    const before = await start("new", ["alpha"]);
+    await before.send("First work.");
+    await before.endTurn();
+    await vi.waitFor(async () => expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha"]));
+    notices.runReleased(before.run);
 
+    // While stopped, the agent gains a tool and its skill changes on disk.
+    world.definitions.set("def", ["alpha", "beta"]);
     await fs.writeFile(path.join(skillDir, "SKILL.md"), "v2");
-    await skills.service.onSkillFoldersChanged([skillDir]);
-    await world.save("def", ["alpha", "beta"]);
-
-    const first = await agent.send("One.");
+    const agent = await start("restore", ["alpha", "beta"]);
+    const input = kind === "message" ? new AgentInputUserMessage("Continue the work.", SenderType.USER, null, {})
+      : buildRestartNotice({ agentRunId: runId, resumedDelegated: [],
+        facts: { cause: "update", version: "1.0.0", restartedAt: "2027-01-01T07:00:00.000Z", interruptedTurn: true } });
+    await agent.run.postUserMessage(input);
+    await vi.waitFor(() => expect(agent.dispatchUserInput).toHaveBeenCalledOnce());
+    const first = agent.dispatchUserInput.mock.calls[0]![0];
+    expect(first.kind).toBe("start_turn");
     expect(first.message.content.startsWith(TOOL_LIST_UPDATE_NOTICE_HEADER)).toBe(true);
-    expect(first.message.content).not.toContain("skill updated");
+    expect(first.message.content).toContain("[Platform notice — skill updated]");
+    expect(first.message.content.endsWith("\n\n" + input.content)).toBe(true);
     await agent.endTurn();
-    const second = await agent.send("Two.");
-    expect(second.message.content.startsWith("[Platform notice — skill updated]")).toBe(true);
-    await agent.endTurn();
-    expect((await agent.send("Three.")).message.content).toBe("Three.");
-    await vi.waitFor(() => expect(agent.notices().map((event) => event.payload.sender_id))
-      .toEqual([TOOL_LIST_UPDATE_NOTICE_SENDER_ID, SKILL_UPDATE_NOTICE_SENDER_ID]));
+    expect((await agent.send("Next.")).message.content).toBe("Next.");
+    expect(agent.notices().map((event) => event.payload.sender_id)).toEqual([
+      ...(kind === "wake" ? [input.metadata.sender_id] : []), TOOL_LIST_UPDATE_NOTICE_SENDER_ID, SKILL_UPDATE_NOTICE_SENDER_ID,
+    ]);
   });
 
-  it("AC-010: a save that changes tools and skills: the tools notice with this input, the skill notice with the next", async () => {
+  it("a single save that adds both a tool and a skill sends both notices with this input", async () => {
     const world = await createWorld();
     world.definitions.set("def", ["alpha"]);
     const skillDir = path.join(world.root, "skills", "deep-research");
@@ -623,13 +637,10 @@ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot",
 
     const first = await agent.send("One.");
     expect(first.message.content.startsWith(TOOL_LIST_UPDATE_NOTICE_HEADER)).toBe(true);
-    expect(first.message.content).not.toContain("skill updated");
+    expect(first.message.content).toContain("[Platform notice — skill updated]");
+    expect(first.message.content).toContain("Your skill package `deep-research` is now available: Research.");
     await agent.endTurn();
-    const second = await agent.send("Two.");
-    expect(second.message.content.startsWith("[Platform notice — skill updated]")).toBe(true);
-    expect(second.message.content).toContain("Your skill package `deep-research` is now available: Research.");
-    await agent.endTurn();
-    expect((await agent.send("Three.")).message.content).toBe("Three.");
+    expect((await agent.send("Two.")).message.content).toBe("Two.");
   });
 
   it("settles only the source that gave the notice, and keeps going past a failing source", async () => {
