@@ -121,3 +121,51 @@ Not counting the scratch iOS exit 65 as a pass. Absolute accessibility coordinat
 
 ## Repository and release
 Archive tickets/done/phone-fold-composer-836. Integrated docs match behavior; added current release-notes.md section before archive. Finalization, release and cleanup results follow.
+
+Archived in the same folder before the ticket commit; checked index hygiene and diff. Re-fetched personal before and after the ticket push; still d8564b8bde, no second integration required. Pushed codex/phone-fold-one-tap-836 0f0f6a5316, checked out finalize/phone-fold-one-tap-836 from origin/personal, merged --no-ff 11cfd092e6, confirmed parent 2 and identical trees, refreshed target again and pushed personal. Secret and privacy gates clean on ticket (9 commits) and merge (10). No SDK dist staged.
+
+### Checks before tagging
+Merged state 11cfd092e6: pnpm install --frozen-lockfile, pnpm -C autobyteus-server-ts prebuild, python3 scripts/check_licensing.py, python3 scripts/check_repository_artifact_hygiene.py and scripts/check_secrets.sh v1.5.24-beta.6..HEAD (42 commits) passed. Verified extension/catalog and application/listing key equality, fixed release files and signatures present, voice-input listed. After pnpm -C autobyteus-server-ts build, env -u AUTOBYTEUS_APPLICATIONS_LISTING_URL -u AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY node tickets/done/applications-catalog/probes/api-post-release-check.mjs verified 2 entries.
+Grok plan pre/post checks OK, no increase in on-demand use. No waiver. Sequential, load 39.70 at python3 scripts/release_smoke.py, 38.22 before the separate signed-in turn. Printed summary retained from the pre-restart command output:
+
+```text
+Release smoke check
+runtime     scenario                                      result  reason
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.31)  PASS
+grok        brand-new team member (2.0.31)                PASS
+grok        different same-named skill (2.0.31)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.122)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.31)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    11cfd092e67c2c3ca683b621222641d50895a5eb
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 115s, antigravity 21s, autobyteus 10s, grok-versions 439s
+result    PASS
+```
+
+RELEASE.md separate signed-in Grok check, fresh TMPDIR, clean env, one worker and no retry: one selected test passed, 6 not selected. Exactly one GROK_RELEASE_TURN (2.0.31), marker present, one successful list_available_agents, turn completed and total equal.
+First-parent merges since beta.6: application folder reinstall b7f5d619b2 and one tap 11cfd092e6. Neither needs user action; prepared the oldest-version line and current sections from both archived release notes, excluding the prior two-tap instructions. No migration order change.
+Rechecked tags and personal before and after bash scripts/desktop-release.sh beta --branch finalize/phone-fold-one-tap-836 --no-push. No intervening beta. Admin and signing readiness passed (beta.6 witness 53157436201 attempt 4, code 2be8978256). Migration check passed, only web version bumped. Secret and privacy gates passed. Pushed personal 751733192fbb2166fb2e7f6565f6ac16094fe4eb, then annotated v1.5.24-beta.7 (70c320edf4, peel verified), no manual dispatch.
+
+### Checkout and cleanup
+User checkout /Users/normy/autobyteus_org/autobyteus-workspace-superrepo fast-forwarded d8564b8bde → 751733192f, 2645 uncommitted file fingerprints unchanged. Final record-only push and checkout SHA go in the team message. Confirmed ancestry; removed clean worktree /Users/normy/autobyteus_org/autobyteus-worktrees/phone-fold-one-tap-836, local ticket 0f0f6a5316 and finalize 751733192f branches. Removed merged remote ticket with exact lease; ls-remote, worktree list and prune dry run clear. No finalize push. Kept December branch.
+
+### Publication checks and recovery
+[Desktop](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/53177839828), [Android](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/53177839877) and [Server Docker](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/53177839860) succeeded on attempt 1. GitHub pre-release, not a draft: all 30 assets uploaded and matched the version-adjusted beta.6 set. Both macOS disk images, zips and blockmaps, Linux AppImages with signed records, Windows installer and split WSL archive, Android APK and checksum, both Linux server package triples and four updater manifests present. APK checksum, WSL part sizes, hashes and total, both signed server descriptions (level 3), archive sizes and hashes verified against GitHub asset metadata. All updater references and stated sizes match; published 18:41:39 UTC after last server asset 18:18:48 UTC. Docker autobyteus/autobyteus-server:1.5.24-beta.7 and :beta match index sha256:fdf4fa2632c1f8ad40659745e032f2ed6b51ce9f3247c5e544f06c440998742d for linux/amd64 and linux/arm64. Docker :latest and GitHub Latest remained 1.5.23. No live node, mirror or store review operation.
+
+[iOS](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/53177839950) attempt 1, Build And Test iOS App job 164675165313 (exit 65), skipped upload. AuthorizedMediaLoaderReadAheadTests.swift:76, testOverASlowLinkAReadBeyondTheFetchsRateStartsItsOwnFetchAndTheIdleOneStops: “the seek's own fetch: not within 60.0 s; served ["bytes=0-4194303:4194304"]”. A timing-sensitive second fetch did not occur on the stubbed slow link. No iOS or iOS workflow diff from beta.6. Cause unclear from log; following RELEASE.md Recovery, gh run rerun 53177839950 --failed once, same tag, no duplicate release.
+
+Attempt 2, same 751733192f: job 164712210601 passed, including the exact test in 2.958 seconds. Classified transient under the guide, not a reproducible tag failure. The reason for the timing difference is not established (non-urgent FU-006 for investigation). Job 164723882316 uploaded AutoByteus_personal_ios-1.5.24-beta.7.ipa to App Store Connect/TestFlight at 20:23:28 UTC: “UPLOAD SUCCEEDED with no errors”, 1.5.24 (468). No claim about Apple processing or tester access.
+
+### DR-002 result
+AC-018 proven: all four tag workflows successful, [v1.5.24-beta.7](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.24-beta.7) includes 17b11cd9e5 and 11cfd092e6. Updated notes only after all four passed: oldest-version action, current 836 and 162 notes, single generated changelog (duplicate removed). Read back pre-release, 30 assets and correct notes. Repository, verification, release, rollout and ticket cleanup complete. No stable release or store review. No blocker. Eligible for Delivery Completed; terminal message carries final records SHA. Solution Designer relays version and trial under AC-019.
