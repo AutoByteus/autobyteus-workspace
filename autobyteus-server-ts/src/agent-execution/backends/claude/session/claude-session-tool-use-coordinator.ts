@@ -381,7 +381,7 @@ export class ClaudeSessionToolUseCoordinator {
     runId: string,
     invocationId: string,
     observed: Pick<ObservedClaudeToolInvocation, "toolName" | "toolInput">,
-  ): ObservedClaudeToolInvocation {
+  ): void {
     const invocations = this.getOrCreateObservedToolInvocations(runId);
     const existing = invocations.get(invocationId);
     const toolInput = Object.keys(observed.toolInput).length > 0
@@ -399,7 +399,6 @@ export class ClaudeSessionToolUseCoordinator {
       terminalLifecycleEmitted: existing?.terminalLifecycleEmitted ?? false,
     };
     invocations.set(invocationId, next);
-    return next;
   }
 
   private emitToolSegmentStartIfNeeded(runContext: ClaudeRunContext, invocationId: string): void {
@@ -511,16 +510,14 @@ export class ClaudeSessionToolUseCoordinator {
   private consumeObservedToolInvocation(
     runId: string,
     invocationId: string,
-  ): ObservedClaudeToolInvocation | null {
+  ): void {
     const existing = this.observedToolInvocationsByRunId.get(runId);
     if (!existing) {
-      return null;
+      return;
     }
-    const observed = existing.get(invocationId) ?? null;
     existing.delete(invocationId);
     if (existing.size === 0) {
       this.observedToolInvocationsByRunId.delete(runId);
     }
-    return observed;
   }
 }
