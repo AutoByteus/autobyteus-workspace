@@ -1,0 +1,38 @@
+API-05 | 2027-01-01 | ac5367a8d6 Darwin arm64 Node 22.23.1 | env -i PATH TMPDIR HOME=<tmp> nice -n 15 node <scratch>/ui.mjs message
+2027-01-01T10:00:40.291Z API-05 started
+2027-01-01T10:00:43.597Z ready 29268 http://127.0.0.1:50619 stamp { version: '1.5.24-beta.3' }
+2027-01-01T10:00:43.757Z run notice_reporter_3baf3b18289a4a5192c31a3c476767c3 notice-reporter notices-local:lmstudio@127.0.0.1:50621
+2027-01-01T10:00:43.945Z sent Begin report.
+2027-01-01T10:00:44.033Z model setup 0 ["Begin report."]
+2027-01-01T10:00:53.036Z browser 159.0.8154.113 http://127.0.0.1:50620
+2027-01-01T10:00:56.766Z opened [ 'Begin report.' ]
+2027-01-01T10:00:56.815Z terminated notice_reporter_3baf3b18289a4a5192c31a3c476767c3
+2027-01-01T10:00:56.842Z sent Resume report.
+2027-01-01T10:00:56.921Z model working 1 ["Begin report.","[Platform notice — tools updated]\n\nYour tools changed. Now available: list_project_tasks.\n\n[Platform notice — skill updated]\n\nYour skill package `briefing` has been updated (`/private/tmp/api1070.l6djGf/studio-Io927h/skills/briefing`).\n\nChanged files:\n- `SKILL.md` (changed)\n\nRe-read the updated files before continuing work that relies on this skill.\n\nResume report."]
+2027-01-01T10:00:57.026Z active [ 'Begin report.', 'Resume report.', 'Tools updated', 'Skill updated' ]
+2027-01-01T10:00:57.028Z sent Include blockers.
+2027-01-01T10:00:57.028Z sent Include dates.
+2027-01-01T10:00:58.119Z model reply 2 ["[Platform notice — tools updated]\n\nYour tools changed. Now available: list_project_tasks.\n\n[Platform notice — skill updated]\n\nYour skill package `briefing` has been updated (`/private/tmp/api1070.l6djGf/studio-Io927h/skills/briefing`).\n\nChanged files:\n- `SKILL.md` (changed)\n\nRe-read the updated files before continuing work that relies on this skill.\n\nResume report.","Include blockers.\n\nThe user's current message is:\n\nInclude dates."]
+2027-01-01T10:00:58.214Z live [
+  'Begin report.',
+  'Resume report.',
+  'Tools updated',
+  'Skill updated',
+  'Include blockers.',
+  'Include dates.'
+] [["user","turn_0001","c7ea3066-156d-4eb4-8e22-0301d38c24f7","Begin report."],["user","turn_0002","9e189205-165a-488b-a668-bb92be6e0921","Resume report."],["system.tool_list_update_notifier","turn_0002","96adbdd7-ea53-409c-baad-ca6177089b22","[Platform notice — tools updated]"],["system.skill_update_notifier","turn_0002","3c432b16-d96f-416b-8a5e-9bd75a0d467d","[Platform notice — skill updated]"],["user","turn_0002","ecaa5b7f-5b28-4d18-be1f-0ebe377664d3","Include blockers."],["user","turn_0002","87b0f4e5-c9da-4b21-b50b-ebd94ca3b569","Include dates."]]
+2027-01-01T10:00:58.282Z history [["user","turn_0001","c7ea3066-156d-4eb4-8e22-0301d38c24f7","Begin report."],["user","turn_0002","9e189205-165a-488b-a668-bb92be6e0921","Resume report."],["system.tool_list_update_notifier","turn_0002","96adbdd7-ea53-409c-baad-ca6177089b22","[Platform notice — tools updated]"],["system.skill_update_notifier","turn_0002","3c432b16-d96f-416b-8a5e-9bd75a0d467d","[Platform notice — skill updated]"],["user","turn_0002","ecaa5b7f-5b28-4d18-be1f-0ebe377664d3","Include blockers."],["user","turn_0002","87b0f4e5-c9da-4b21-b50b-ebd94ca3b569","Include dates."]]
+2027-01-01T10:00:58.283Z recorded [[1798797643.953,"turn_0001","LLMUserMessageReadyEvent","Begin report."],[1798797656.901,"turn_0002","LLMUserMessageReadyEvent","Resume report."],[1798797656.901,"turn_0002","PlatformNotice","[Platform notice — tools updated]"],[1798797656.901,"turn_0002","PlatformNotice","[Platform notice — skill updated]"],[1798797658.086,"turn_0002","LLMUserMessageReadyEvent","Include blockers."],[1798797658.087,"turn_0002","LLMUserMessageReadyEvent","Include dates."]]
+2027-01-01T10:00:59.264Z reopened [
+  'Begin report.',
+  'Resume report.',
+  'Tools updated',
+  'Skill updated',
+  'Include blockers.',
+  'Include dates.'
+]
+2027-01-01T10:00:59.324Z sent Finish report.
+2027-01-01T10:00:59.358Z model reply 3 ["Include blockers.\n\nThe user's current message is:\n\nInclude dates.","Finish report."]
+2027-01-01T10:00:59.511Z API-05 PASS
+2027-01-01T10:01:00.688Z exit 29585 [ null, 'SIGTERM' ]
+2027-01-01T10:01:00.837Z exit 29268 [ 0, null ]

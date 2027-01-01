@@ -1,0 +1,73 @@
+# API-04 | 2027-01-01 | ac5367a8d6 | Darwin Node 22 | python3 <this file> from root, then API-04.txt invocation
+from pathlib import Path
+src=Path('autobyteus-server-ts/tests/e2e')
+out=src/'runtime/running-agent-updates'
+h=(src/'helpers/scripted-team-model.ts').read_text().replace('const handle = (req:', 'const handle = async (req:').replace('    const id = String(++ids);','''    const id = String(++ids);
+    if(turn && tools.length>1 && turn.action==="echo" && !requests.slice(0,-1).some(r=>r.turn?.member===turn.member && r.tools.length>1)) await new Promise(resolve=>setTimeout(resolve,4800));
+''')
+(out/'api1070-model.ts').write_text(h)
+s=(src/'runtime/teams/team-tools-real-runtimes.e2e.test.ts').read_text().replace('../../helpers/scripted-team-model.js','./api1070-model.js')
+s=s[s.index('import "reflect-metadata"'):s.index('  const storedText')] + s[s.index('  beforeAll(async'):s.index('    const agents:')]
+s=s.replace('    appConfigProvider.config.setCustomAppDataDir','''    await write(path.join(dataDir,"skills","briefing","SKILL.md"),"---\\nname: briefing\\ndescription: Report on project progress.\\n---\\n\\nKeep the summary short.\\n");
+    appConfigProvider.config.setCustomAppDataDir''')
+s+='''
+  },180000);
+  afterAll(async()=>{
+    await app?.close(); await closeVault?.(); await model?.close(); vi.unstubAllEnvs();
+    await fs.rm(scripted.agyWrapper,{force:true}); if(base) await fs.rm(base,{recursive:true,force:true});
+  },120000);
+  it.each(selected)("one save while busy on %s",async(runtime)=>{
+    const def=(await graphql("mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}",{input:{name:"Reports "+runtime,role:"assistant",description:"Progress",instructions:"Prepare concise reports.",toolNames:[ECHO,"list_projects"],skillNames:[]}})).createAgentDefinition.id;
+    const llmModelIdentifier=await modelFor(runtime);
+    const run=(await graphql("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}",{input:{agentDefinitionId:def,workspaceRootPath:workspace,llmModelIdentifier,autoExecuteTools:true,runtimeKind:RUNTIMES[runtime].kind}})).createAgentRun;
+    expect(run.success,run.message).toBe(true);
+    const id=run.runId;
+    const sock=new WebSocket("ws://"+url.host+"/ws/agent/"+id);
+    const stream:any[]=[];
+    sock.on("message",raw=>stream.push(JSON.parse(String(raw))));
+    const received=()=>model.requests.filter(r=>r.turn?.member===runtime && r.tools.length>1);
+    const idle=()=>stream.filter(f=>f.type==="AGENT_STATUS").at(-1)?.payload.status==="idle";
+    const done=()=>stream.filter(f=>f.type==="TURN_COMPLETED").length;
+    const notices=(frames:any[])=>frames.filter(f=>f.type==="SYSTEM_TASK_NOTIFICATION");
+    const rows=(frames:any[])=>frames.filter(f=>["USER_MESSAGE","SYSTEM_TASK_NOTIFICATION","TURN_STARTED","TURN_COMPLETED"].includes(f.type)).map(({type,payload:p})=>[p.sender_id??type,p.turn_id,p.message_id,p.content?.slice(0,40)]);
+    const history=async()=> (await graphql("query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}",{id})).agentRunHistoryPage.frames;
+    const digest=()=>received().map(r=>({seq:r.turn.seq,afterTool:r.afterTool,protocol:r.protocol,at:r.at,markers:JSON.stringify(r.body.messages??r.body.input??r.body.contents).match(/SCRIPT-[a-z]+-[a-z]+-\\d+|\\[Platform notice — [^\\]]+\\]|Your tools changed\\.[^"\\\\]*/g)}));
+    let saved="",stored:any[]=[];
+    try{
+      await until(()=>stream.some(f=>f.type==="CONNECTED"),"connected",20000);
+      sendE2eSendMessageCommand(sock,{content:"SCRIPT-"+runtime+"-echo-1"});
+      await until(()=>received().length>0,"first model call",60000);
+      await graphql("mutation($input:UpdateAgentDefinitionInput!){updateAgentDefinition(input:$input){id}}",{input:{id:def,toolNames:[ECHO,"list_projects","list_project_tasks"],skillNames:["briefing"]}});
+      saved=new Date().toISOString();
+      expect(done()).toBe(0);
+      await until(()=>done()>0 && idle() && (runtime!=="antigravity" || notices(stream).length>=2),"finish busy work",60000);
+      await wait(900);
+      const n=done();
+      sendE2eSendMessageCommand(sock,{content:"SCRIPT-"+runtime+"-report-2"});
+      await until(()=>done()>n && idle(),"follow up",60000);
+      await until(async()=>{ stored=await history();return notices(stored).length>=2;},"persisted notices",15000);
+      const ns=notices(stream);
+      expect(ns.length).toBe(2);
+      expect(notices(stored).map(f=>f.payload.message_id)).toEqual(ns.map(f=>f.payload.message_id));
+      const [start,next]=stream.filter(f=>f.type==="USER_MESSAGE").map(f=>f.payload.turn_id);
+      const tools=ns.find(f=>f.payload.sender_id==="system.tool_list_update_notifier")?.payload;
+      const skill=ns.find(f=>f.payload.sender_id==="system.skill_update_notifier")?.payload;
+      expect(tools.content).toContain("list_project_tasks");expect(skill.content).toContain("briefing");
+      expect(start).toBeTruthy();expect(next).not.toBe(start);
+      const immediate=["native","claude"].includes(runtime);
+      const agy=runtime==="antigravity";
+      if(agy){expect(skill.turn_id).not.toBe(start);expect(tools.turn_id).not.toBe(start);}
+      else{expect(skill.turn_id).toBe(start);expect(tools.turn_id).toBe(immediate?start:next);}
+      const has=(seq:number,name:string)=>digest().some(r=>r.seq===seq && r.markers?.some(v=>v.includes(name)));
+      expect(has(1,"skill updated")).toBe(true);
+      expect(has(1,"tools updated")).toBe(immediate||agy);
+      if(!immediate&&!agy) expect(has(2,"tools updated")).toBe(true);
+      for(const row of digest()) for(const label of ["skill updated","tools updated"]) expect(row.markers?.filter(v=>v.includes(label)).length??0).toBeLessThanOrEqual(1);
+    }finally{
+      console.log("RECEIPT "+JSON.stringify({runtime,version:evidence.versions[runtime],saved,live:rows(stream),stored:rows(stored),model:digest(),errors:stream.filter(f=>f.type==="ERROR").map(f=>f.payload.code)}));
+      sock.terminate();await graphql("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}",{id});
+    }
+  },200000);
+});
+'''
+(out/'api1070.e2e.test.ts').write_text(s)
