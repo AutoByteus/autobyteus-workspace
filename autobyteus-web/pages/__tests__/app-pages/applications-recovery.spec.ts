@@ -1,7 +1,8 @@
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createPinia, setActivePinia } from 'pinia'
+import { createPinia, getActivePinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import type { UnavailableApplication } from '~/stores/applicationStore'
 import { useApplicationListingStore } from '~/stores/applicationListingStore'
 import { useApplicationsPageStore } from '~/stores/applicationsPageStore'
@@ -24,7 +25,13 @@ const todo = {
   icon: null, publisher: 'Acme', translations: null, description: null, updateAvailable: false, busy: false,
   needsNewerAutoByteus: false, madeForOlderAutoByteus: false, minimumAutoByteus: null,
 }
-const mountPage = () => mount(Applications, { attachTo: document.body, global: { stubs: { ApplicationIconTile: true } } })
+const mountPage = () => {
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: Applications }] })
+  return mount(Applications, {
+    attachTo: document.body,
+    global: { plugins: [getActivePinia()!, router], stubs: { ApplicationIconTile: true } },
+  })
+}
 
 const render = async (sourceKind: UnavailableApplication['sourceKind'], refusal: UnavailableApplication['refusal'] = 'INVALID') => {
   const page = useApplicationsPageStore()
