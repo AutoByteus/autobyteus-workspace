@@ -1,0 +1,23 @@
+# check: DSR-E2E-001 to DSR-E2E-012
+# command: (cd autobyteus-server-ts; env -i PATH HOME=<empty> TMPDIR DELEGATED_STATUS_E2E_EVIDENCE_DIR=<dir> ./node_modules/.bin/vitest run tests/e2e/agent-collaboration/delegated-agent-status-built-server.e2e.test.ts --no-watch)
+# commit: server built at aedbd7df02 (API-004); HEAD at run time f0cb191bd4 adds documents only; plus the uncommitted DSR-E2E-012 case
+# environment: Darwin 25.6.0 arm64, Node v22.23.1
+# date: 2027-01-01T05:52:19Z, load 25.71 26.31 29.21
+# excerpt: result lines of the full output
+ ✓ tests/e2e/agent-collaboration/delegated-agent-status-built-server.e2e.test.ts (12 tests) 153083ms
+     ✓ DSR-E2E-001: a live team reads error on each failed member with its own message, and none on the member that worked or on the team (AC-004, AC-007, AC-009)  7331ms
+     ✓ DSR-E2E-002: stopped by a user and after a server restart, the team reads stopped with the same member reasons, and reading starts nothing (AC-002, AC-003)  5501ms
+     ✓ DSR-E2E-003: a delegated agent that failed at the limit reads stopped with that message, whether a user stopped it or a restart did (AC-001, AC-003)  5738ms
+     ✓ DSR-E2E-004: a live team with only its coordinator started reads running, then idle, while the failed members stay stopped with their reasons (AC-005)  18307ms
+     ✓ DSR-E2E-005: after they work again (a user's Continue, the delegator's message) no old reason shows: idle, stopped and after a restart (AC-006)  12887ms
+     ✓ DSR-E2E-006: a stopped failed agent moved to another runtime keeps its reason until it works there (REQ-001, REQ-005)  1930ms
+     ✓ DSR-E2E-007: a retried turn that a user or a server restart stops before it answers shows no old reason (REQ-005)  6242ms
+     ✓ DSR-E2E-008: a failed team and a failed agent that shut down by themselves after idling read stopped with their reasons (REQ-001)  61732ms
+     ✓ DSR-E2E-009: a delegator on MCP is offered the same description and reads the reason while live and once stopped (AC-009, AC-004, AC-001)  1551ms
+     ✓ DSR-E2E-010: a delegated agent on the native runtime, refused by its model provider, reads stopped with that failure's message after a restart (AC-001, AC-003)  4662ms
+     ✓ DSR-E2E-011: a delegated agent in its first turn has no journal path and gets it once the turn has ended (autobyteus-379 UC-004)  5866ms
+     ✓ DSR-E2E-012: each member of a delegated Team of team-local agents gets the paths of its own definition, as it was told them itself (autobyteus-379 UC-002, UC-003)  12260ms
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Duration  154.02s (transform 265ms, setup 193ms, import 208ms, tests 153.08s, environment 0ms)
+exit 0

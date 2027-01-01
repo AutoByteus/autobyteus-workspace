@@ -30,6 +30,8 @@
 //               the message of the failure the app shows for that turn (AC-001, AC-003, REQ-002).
 //   DSR-E2E-011 a delegated agent still in its first turn has no journal path, and gets it once a stop ended the turn
 //               (autobyteus-379 UC-004).
+//   DSR-E2E-012 a delegated Team of an installed package whose agents are its own (team-local): each member's three paths
+//               are the ones of its own definition, as it was told them itself (autobyteus-379 UC-002, UC-003).
 // Prerequisite: `pnpm -C autobyteus-server-ts build` (current dist); without `dist/app.js` the file is skipped. No
 // credentials. About 3 minutes. Linux and macOS. Run (in autobyteus-server-ts):
 //   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
@@ -221,7 +223,7 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
 
   type Places = { episodic_catalog: string; semantic_memory_folder: string; work_journal_folder: string };
   /** The three places of a run as the answer must name them: `runFolder` is the run's own folder below the memory home. */
-  const placesOf = (definition: "worker" | "writer", ...runFolder: string[]): Places => {
+  const placesOf = (definition: "worker" | "writer" | "scribe" | "checker", ...runFolder: string[]): Places => {
     const folder = encodeURIComponent(ids[definition]!);
     return { episodic_catalog: path.join(node.memory, "episodic", folder, "catalog.md"),
       semantic_memory_folder: path.join(node.memory, "semantic", folder),
@@ -720,5 +722,89 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
     record("DSR-E2E-011", "stopped, the turn ended", ended);
     expect(ended).toEqual(agentAnswer(agentRunId, stopped));
     await opens(places, agentRunId);
+  }, 240_000);
+
+  it("DSR-E2E-012: each member of a delegated Team of team-local agents gets the paths of its own definition, as it was told them itself (autobyteus-379 UC-002, UC-003)", async () => {
+    const unique = randomUUID().slice(0, 6);
+    const team = `dsr-local-crew-${unique}`;
+    const members = ["scribe", "checker"] as const;
+    // A local agent package, as a user installs one: a Team whose two agents live in the Team's own folder.
+    const source = path.join(base, "package");
+    const teamDir = path.join(source, "agent-teams", team);
+    for (const member of members) {
+      const dir = path.join(teamDir, "agents", `dsr-${member}-${unique}`);
+      await fs.mkdir(dir, { recursive: true });
+      await fs.writeFile(path.join(dir, "agent.md"),
+        `---\nname: DSR ${member} ${unique}\ndescription: team-local member (delegated memory paths E2E)\nrole: assistant\n---\n\nFollow the request.\n`);
+      await fs.writeFile(path.join(dir, "agent-config.json"), `${JSON.stringify({ toolNames: [] })}\n`);
+    }
+    await fs.writeFile(path.join(teamDir, "team.md"), `---\nname: ${team}\ndescription: team-local crew (delegated memory paths E2E)\n---\n\nWork together.\n`);
+    await fs.writeFile(path.join(teamDir, "team-config.json"), JSON.stringify({ coordinatorMemberName: "scribe",
+      members: members.map((memberName) => ({ memberName, ref: `dsr-${memberName}-${unique}`, refScope: "team_local" })),
+      handoffs: [], avatarUrl: null }));
+    await node.gql(`mutation($input: ImportAgentPackageInput!) { importAgentPackage(input: $input) { packageId } }`,
+      { input: { sourceKind: "LOCAL_PATH", source } });
+    // The definition IDs as the app lists them: a member's memory folders are named after them.
+    const listed = (await node.gql(`{ agentDefinitions { id name ownershipScope } }`)).agentDefinitions as Json[];
+    for (const member of members) {
+      ids[member] = listed.find((entry) => entry.ownershipScope === "TEAM_LOCAL" && entry.name === `DSR ${member} ${unique}`)?.id as string;
+      expect(ids[member], `the team-local ${member}`).toBeTruthy();
+    }
+    record("DSR-E2E-012", "the team-local definitions as the app lists them", { scribe: ids.scribe, checker: ids.checker });
+
+    const manager = await delegator();
+    /** One Task for the Team: the coordinator takes it, the other member gets a user's message; both turns end. */
+    const work = async (round: number) => {
+      const delegated = await manager.call("delegate_task", { recipient_address: `/${segment(team)}`,
+        description: `[dsr012 scribe ${round}] Note the release.`, runtime_model: { runtime: NATIVE, model } });
+      expect(delegated.delegated, JSON.stringify(delegated)).toBe(true);
+      const teamRunId = delegated.target_team_run_id as string;
+      const target = { target_team_run_id: teamRunId };
+      const started = byName(await manager.statusWhen(target, (answer) => byName(answer).scribe.status === "idle", "the coordinator is idle"));
+      const runs = { scribe: started.scribe.target_agent_run_id as string, checker: started.checker.target_agent_run_id as string };
+      await userWrites(teamRunId, runs.checker, `[dsr012 checker ${round}] Check the note.`, "idle");
+      const places = { scribe: placesOf("scribe", "agent_teams", teamRunId, runs.scribe),
+        checker: placesOf("checker", "agent_teams", teamRunId, runs.checker) };
+      for (const member of members) await written(places[member]);
+      return { teamRunId, target, runs, places };
+    };
+    /** The memory paths a member was given in its own system instructions, read from what its model received. */
+    const toldTo = (mark: string) => {
+      const request = lm.requests.find((entry) => {
+        const asked = textOf((entry.messages as Json[]).filter((message) => message.role === "user").at(-1)?.content);
+        return asked.includes(mark) && !asked.includes("NATIVE_CALL");
+      });
+      expect(request, `the model request of the turn ${mark}`).toBeTruthy();
+      const instructions = textOf((request!.messages as Json[]).find((message) => message.role === "system")?.content);
+      return { episodic_catalog: /The system lists them in `([^`]+)`/.exec(instructions)?.[1],
+        semantic_memory_folder: /Your semantic memory is the folder `([^`]+)`/.exec(instructions)?.[1] };
+    };
+
+    // A first Task gives each definition its catalog, so that the members of the second are told it too.
+    await work(1);
+    const crew = await work(2);
+    const told = { scribe: toldTo("[dsr012 scribe 2]"), checker: toldTo("[dsr012 checker 2]") };
+    record("DSR-E2E-012", "what each member's own system instructions named", told);
+    for (const member of members) {
+      const { episodic_catalog, semantic_memory_folder } = crew.places[member];
+      expect(told[member], `what ${member} was told`).toEqual({ episodic_catalog, semantic_memory_folder });
+    }
+    const expected = (state: string) => ({ target_team_run_id: crew.teamRunId, name: expect.any(String), status: state,
+      members: Object.fromEntries(members.map((member) => [member,
+        { name: member, target_agent_run_id: crew.runs[member], status: state, ...crew.places[member] }])) });
+
+    const live = await manager.statusWhen(crew.target, (answer) => members.every((member) => byName(answer)[member].status === "idle"), "both members are idle");
+    record("DSR-E2E-012", "live", live);
+    expect(keyed(live)).toEqual(expected("idle"));
+    for (const member of members) await opens(crew.places[member], crew.runs[member]);
+
+    await userStops(crew.target);
+    const before = storedState(crew.teamRunId);
+    expect(before.traces.length, "the members' stored traces are found").toBeGreaterThanOrEqual(2);
+    const answer = await manager.status(crew.target);
+    record("DSR-E2E-012", "stopped by a user", answer);
+    expect(keyed(answer)).toEqual(expected("stopped"));
+    expect(storedState(crew.teamRunId), "the read writes no trace").toEqual(before);
+    expect(await isLive(crew.target), "the read starts nothing").toBe(false);
   }, 240_000);
 });
