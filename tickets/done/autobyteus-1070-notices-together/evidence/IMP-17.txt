@@ -1,0 +1,14 @@
+IMP-17 | 7ea05b8506  | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | Fri Jan  1 09:27:01 UTC 2027
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-ts exec vitest run tests/unit/agent/platform-input-preface-memory.test.ts tests/unit/agent/input-processor/memory-ingest-input-processor.test.ts tests/unit/agent/llm-request-assembler.test.ts --maxWorkers=1 --no-watch
+
+Excerpt: result lines and summary. Full local log: /tmp/imp-1070.DEygTj/IMP-17.txt
+ ✓ tests/unit/agent/llm-request-assembler.test.ts (12 tests) 53ms
+ ✓ tests/unit/agent/platform-input-preface-memory.test.ts (11 tests) 110ms
+ ✓ tests/unit/agent/input-processor/memory-ingest-input-processor.test.ts (5 tests) 7ms
+
+ Test Files  3 passed (3)
+      Tests  28 passed (28)
+   Start at  10:27:02
+   Duration  1.74s (transform 783ms, setup 98ms, import 1.14s, tests 171ms, environment 0ms)
+
+exit 0

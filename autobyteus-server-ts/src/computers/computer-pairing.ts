@@ -7,8 +7,10 @@ import type { PeerPairing } from "../remote-collaboration/pairing/peer-pairing.j
 import type { ComputerDocker } from "./computer-docker.js";
 import { DATA_IN_COMPUTER } from "./computer-folders.js";
 
+import { NODE_LOCAL_CONTROL_SOCKET } from "@autobyteus/application-sdk-contracts";
+
 /** The computer's node's local control socket (in its data folder), which hands out its setup code. */
-const LOCAL_CONTROL_SOCKET = `${DATA_IN_COMPUTER}/node-access/local-control.sock`;
+const LOCAL_CONTROL_SOCKET = `${DATA_IN_COMPUTER}/${NODE_LOCAL_CONTROL_SOCKET}`;
 /** How long one health request may wait for an answer, and the pause between requests. */
 const HEALTH_REQUEST_TIMEOUT_MS = 5_000;
 const HEALTH_RETRY_PAUSE_MS = 250;

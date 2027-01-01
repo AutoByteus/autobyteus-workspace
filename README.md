@@ -86,21 +86,21 @@ pnpm install
 
 ## Custom application development
 
-New external custom applications should start with the reusable
-`@autobyteus/application-devkit` CLI and the canonical source/output layout. The
-four application packages (`@autobyteus/application-sdk-contracts`, `-frontend-sdk`,
-`-backend-sdk` and `-devkit`) are published to npm, so an application lives in a
-repository of its own and needs no checkout of this one; the devkit runs the
-engine of the AutoByteus you have installed:
+Use the [application guide](docs/custom-application-development.md) to start a
+React or Vue project outside this repository. The creator (`@autobyteus/create-app`)
+sets up a TypeScript page, a backend and one agent. The devkit builds the page
+with the project's Vite and can install it into AutoByteus on the same computer.
+
+The creator and terminal installation require the SDK release **after 0.11.0**
+and a compatible AutoByteus for installation. Check the guide's
+[version table](docs/custom-application-development.md#versions-and-compatibility)
+before using the new commands. Existing projects keep their layout:
 
 - editable source under `src/frontend`, `src/backend`, optional `src/agents`,
   and optional `src/agent-teams`;
 - generated importable packages under `dist/importable-package/applications/<app-id>/`;
 - runtime package folders named `ui/` and `backend/` only inside the generated
   package root expected by AutoByteus import.
-
-Full guide:
-- [`docs/custom-application-development.md`](docs/custom-application-development.md)
 
 ## Phone Access / Remote Access
 

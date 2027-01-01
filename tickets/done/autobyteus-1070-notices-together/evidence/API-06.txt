@@ -1,0 +1,56 @@
+API-06 | 2027-01-01 | ac5367a8d6 Darwin arm64 Node 22.23.1 | env -i PATH TMPDIR HOME=<tmp> nice -n 15 node <scratch>/ui.mjs wake
+2027-01-01T10:01:10.715Z API-06 started
+2027-01-01T10:01:16.533Z ready 34340 http://127.0.0.1:50753 stamp { version: '1.5.23' }
+2027-01-01T10:01:16.645Z run notice_reporter_f7da4bca1a34415a93133573a574ade4 notice-reporter notices-local:lmstudio@127.0.0.1:50755
+2027-01-01T10:01:16.828Z sent Begin report.
+2027-01-01T10:01:16.894Z model setup 0 ["Begin report."]
+2027-01-01T10:01:25.409Z browser 159.0.8154.113 http://127.0.0.1:50754
+2027-01-01T10:01:29.112Z opened [ 'Begin report.' ]
+2027-01-01T10:01:29.112Z sent Review progress.
+2027-01-01T10:01:29.150Z model interrupted 1 ["Begin report.","Review progress."]
+2027-01-01T10:01:29.415Z exit 34340 [ 0, null ]
+2027-01-01T10:01:29.415Z interrupted running 1.5.23
+2027-01-01T10:01:31.989Z ready 35825 http://127.0.0.1:50753 stamp { version: '1.5.24-beta.3' }
+2027-01-01T10:01:32.085Z model working 2 ["Review progress.","[Platform notice — tools updated]\n\nYour tools changed. Now available: list_project_tasks.\n\n[Platform notice — skill updated]\n\nYour skill package `briefing` has been updated (`/private/tmp/api1070.l6djGf/studio-quWPg8/skills/briefing`).\n\nChanged files:\n- `SKILL.md` (changed)\n\nRe-read the updated files before continuing work that relies on this skill.\n\n[Platform notice — application restarted]\n\nThe application restarted at 2027-01-01 10:01 UTC (reason: an update to v1.5.24-beta.3).\nYour previous turn was interrupted; check the results of any tool calls that were running before you repeat them.\nIf you started any background tasks, the restart stopped them. Check what you still need: restart it, or continue your work."]
+2027-01-01T10:01:33.425Z opened [
+  'Begin report.',
+  'Review progress.',
+  'Application restarted',
+  'Tools updated',
+  'Skill updated'
+]
+2027-01-01T10:01:33.428Z active [
+  'Begin report.',
+  'Review progress.',
+  'Application restarted',
+  'Tools updated',
+  'Skill updated'
+]
+2027-01-01T10:01:33.430Z sent Include blockers.
+2027-01-01T10:01:33.430Z sent Include dates.
+2027-01-01T10:01:34.506Z model reply 3 ["[Platform notice — tools updated]\n\nYour tools changed. Now available: list_project_tasks.\n\n[Platform notice — skill updated]\n\nYour skill package `briefing` has been updated (`/private/tmp/api1070.l6djGf/studio-quWPg8/skills/briefing`).\n\nChanged files:\n- `SKILL.md` (changed)\n\nRe-read the updated files before continuing work that relies on this skill.\n\n[Platform notice — application restarted]\n\nThe application restarted at 2027-01-01 10:01 UTC (reason: an update to v1.5.24-beta.3).\nYour previous turn was interrupted; check the results of any tool calls that were running before you repeat them.\nIf you started any background tasks, the restart stopped them. Check what you still need: restart it, or continue your work.","Include blockers.\n\nThe user's current message is:\n\nInclude dates."]
+2027-01-01T10:01:34.615Z live [
+  'Begin report.',
+  'Review progress.',
+  'Application restarted',
+  'Tools updated',
+  'Skill updated',
+  'Include blockers.',
+  'Include dates.'
+] [["user","turn_0003","cb970e2b-b0a4-4bd0-bf6d-ddc5ed048267","Include blockers."],["user","turn_0003","5087c5da-8f2b-4d0b-b609-0e732a229084","Include dates."]]
+2027-01-01T10:01:34.689Z history [["user","turn_0001","bbfe4337-898a-445f-8c7e-63ee63bea6bb","Begin report."],["user","turn_0002","bd320444-f507-4b37-b063-5e335bb8fe18","Review progress."],["system.restart_resume","turn_0003","restart-resume:2027-01-01T10:01:31.868Z:notice_reporter_f7da4bca1a34415a93133573a574ade4","[Platform notice — application restarted]"],["system.tool_list_update_notifier","turn_0003","7f92ce28-4d5c-4704-a58c-7fcc73c172cf","[Platform notice — tools updated]"],["system.skill_update_notifier","turn_0003","fc20c024-2905-4710-b1ca-0478a5d7b4e9","[Platform notice — skill updated]"],["user","turn_0003","cb970e2b-b0a4-4bd0-bf6d-ddc5ed048267","Include blockers."],["user","turn_0003","5087c5da-8f2b-4d0b-b609-0e732a229084","Include dates."]]
+2027-01-01T10:01:34.690Z recorded [[1798797676.841,"turn_0001","LLMUserMessageReadyEvent","Begin report."],[1798797689.124,"turn_0002","LLMUserMessageReadyEvent","Review progress."],[1798797692.058,"turn_0003","PlatformNotice","[Platform notice — application restarted]"],[1798797692.058,"turn_0003","PlatformNotice","[Platform notice — tools updated]"],[1798797692.058,"turn_0003","PlatformNotice","[Platform notice — skill updated]"],[1798797694.476,"turn_0003","LLMUserMessageReadyEvent","Include blockers."],[1798797694.476,"turn_0003","LLMUserMessageReadyEvent","Include dates."]]
+2027-01-01T10:01:35.629Z reopened [
+  'Begin report.',
+  'Review progress.',
+  'Application restarted',
+  'Tools updated',
+  'Skill updated',
+  'Include blockers.',
+  'Include dates.'
+]
+2027-01-01T10:01:35.699Z sent Finish report.
+2027-01-01T10:01:35.722Z model reply 4 ["Include blockers.\n\nThe user's current message is:\n\nInclude dates.","Finish report."]
+2027-01-01T10:01:35.881Z API-06 PASS
+2027-01-01T10:01:37.275Z exit 35010 [ null, 'SIGTERM' ]
+2027-01-01T10:01:37.350Z exit 35825 [ 0, null ]

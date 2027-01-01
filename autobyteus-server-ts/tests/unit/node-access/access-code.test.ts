@@ -83,6 +83,7 @@ describe("AccessCodeService", () => {
 });
 
 /** The socket's other request, which these cases do not make. */
+const NO_INSTALL = { install: async () => { throw new Error("not asked"); } };
 const NO_VPN = { advance: async () => { throw new Error("not asked"); } };
 
 describe.skipIf(process.platform === "win32")("access-code on the local control socket", () => {
@@ -90,7 +91,7 @@ describe.skipIf(process.platform === "win32")("access-code on the local control 
     const dir = await fs.mkdtemp(path.join("/tmp", "ab-acc-"));
     cleanups.push(() => fs.rm(dir, { recursive: true, force: true }));
     const { codes } = service(null);
-    const socket = new LocalControlSocket(dir, codes, NO_VPN);
+    const socket = new LocalControlSocket(dir, codes, NO_VPN, NO_INSTALL);
     await socket.start();
     cleanups.push(() => socket.close());
     await expect(requestAccessCodeParts(dir)).resolves.toEqual({ nodeId: NODE, address: null, otherAddresses: [], ...SETUP });
@@ -107,7 +108,7 @@ describe("node-access CLI access-code", () => {
   const nodeAt = async (reachable: string | null, others: string[] = []) => {
     const dir = await fs.mkdtemp(path.join("/tmp", "ab-cli-"));
     cleanups.push(() => fs.rm(dir, { recursive: true, force: true }));
-    const socket = new LocalControlSocket(dir, service(reachable, others).codes, NO_VPN);
+    const socket = new LocalControlSocket(dir, service(reachable, others).codes, NO_VPN, NO_INSTALL);
     await socket.start();
     cleanups.push(() => socket.close());
     return dir;

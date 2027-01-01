@@ -39,7 +39,7 @@ const commit = (root, message) => {
   git(root, 'commit', '-q', '-m', message);
 };
 
-// A repository with the four packages (version 0.1.0), the starter and the minimum file.
+// A repository with the five packages (version 0.1.0), the template and the minimum file.
 const createRepository = () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'abx-sdk-release-'));
   git(root, 'init', '-q', '-b', 'main');
@@ -47,7 +47,7 @@ const createRepository = () => {
     write(root, `${directory}/package.json`, `${JSON.stringify({ name, version: '0.1.0' }, null, 2)}\n`);
     write(root, `${directory}/src/index.ts`, 'export const value = 1;\n');
   }
-  write(root, 'autobyteus-application-devkit/templates/basic/package.json', `${JSON.stringify({
+  for (const name of ['react', 'vue']) write(root, `autobyteus-application-devkit/templates/${name}/package.json`, `${JSON.stringify({
     name: '__PACKAGE_NAME__',
     dependencies: {
       '@autobyteus/application-backend-sdk': '^0.1.0',
@@ -129,7 +129,7 @@ test('uncommitted SDK source changes are refused', () => {
   assert.throws(() => computeMinimumAutobyteusVersion({ root }), /uncommitted changes/);
 });
 
-test('version sets the four versions, the starter ranges and the minimum', () => {
+test('version sets the five versions, the template ranges and the minimum', () => {
   const root = createRepository();
   changeSdkSource(root, 'sdk change');
   git(root, 'tag', 'v1.3.0-beta.1');
@@ -137,14 +137,14 @@ test('version sets the four versions, the starter ranges and the minimum', () =>
   const result = setVersion({ root, version: '0.2.0' });
 
   assert.deepEqual(result, { version: '0.2.0', minimum: '1.3.0-beta.1' });
-  assert.deepEqual(readSdkVersions(root).map((entry) => entry.version), ['0.2.0', '0.2.0', '0.2.0', '0.2.0']);
-  assert.deepEqual(readTemplateRanges(root), {
+  assert.deepEqual(readSdkVersions(root).map((entry) => entry.version), ['0.2.0', '0.2.0', '0.2.0', '0.2.0', '0.2.0']);
+  for (const name of ['react', 'vue']) assert.deepEqual(readTemplateRanges(root, name), {
     '@autobyteus/application-backend-sdk': '^0.2.0',
     '@autobyteus/application-frontend-sdk': '^0.2.0',
     '@autobyteus/application-devkit': '^0.2.0',
   });
   assert.equal(readCommittedMinimum(root), '1.3.0-beta.1');
-  assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'autobyteus-application-devkit/templates/basic/package.json'), 'utf8')).devDependencies.typescript, '^5.9.3');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'autobyteus-application-devkit/templates/vue/package.json'), 'utf8')).devDependencies.typescript, '^5.9.3');
   commit(root, 'release step');
   assert.deepEqual(verifyRelease({ root, tag: 'application-sdk-v0.2.0' }), []);
 });
@@ -157,7 +157,7 @@ test('version writes nothing when no release carries the SDK source, or the vers
   assert.equal(git(root, 'status', '--porcelain').trim(), '');
 });
 
-test('verify (branch run) checks versions and starter ranges, not the minimum', () => {
+test('verify (branch run) checks versions and template ranges, not the minimum', () => {
   const root = createRepository();
   changeSdkSource(root, 'sdk change'); // no release carries it: a branch run must still pass
   assert.deepEqual(verifyRelease({ root }), []);
@@ -167,11 +167,11 @@ test('verify (branch run) checks versions and starter ranges, not the minimum', 
   assert.match(verifyRelease({ root }).join('\n'), /must share one version/);
 });
 
-test('verify reports a starter range that does not match the version', () => {
+test('verify reports a template range that does not match the version', () => {
   const root = createRepository();
-  const template = 'autobyteus-application-devkit/templates/basic/package.json';
+  const template = 'autobyteus-application-devkit/templates/vue/package.json';
   write(root, template, fs.readFileSync(path.join(root, template), 'utf8').replace('"^0.1.0"', '"^0.0.9"'));
-  assert.match(verifyRelease({ root }).join('\n'), /starter's range for @autobyteus\/application-\w+-?\w* is '\^0\.0\.9', expected '\^0\.1\.0'/);
+  assert.match(verifyRelease({ root }).join('\n'), /vue template's range for @autobyteus\/application-\w+-?\w* is '\^0\.0\.9', expected '\^0\.1\.0'/);
 });
 
 test('verify --tag checks the tag version and the committed minimum', () => {
@@ -208,4 +208,11 @@ test('the command line: exit codes and usage', () => {
     console.error = originalError;
     console.log = originalLog;
   }
+});
+
+test('verify refuses an empty templates folder', () => {
+  const root = createRepository();
+  const templates = path.join(root, 'autobyteus-application-devkit/templates');
+  for (const name of fs.readdirSync(templates)) fs.rmSync(path.join(templates, name), { recursive: true });
+  assert.throws(() => verifyRelease({ root }), /No application templates/);
 });

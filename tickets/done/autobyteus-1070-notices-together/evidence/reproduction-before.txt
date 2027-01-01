@@ -1,0 +1,29 @@
+FIRST INPUT >>>
+[Platform notice — tools updated]
+
+Your tools changed. Now available: beta.
+
+Continue the work.
+
+stdout | tests/integration/tool-list-updates/all-notices-first-input.probe.integration.test.ts > autobyteus-1070 reproduction: a restored run with a changed tool list and a changed skill > first input: both notices
+SECOND INPUT >>>
+[Platform notice — skill updated]
+
+Your skill package `code-review` has been updated (`/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tool-list-int-AY5drj/skills/code-review`).
+
+Changed files:
+- `SKILL.md` (changed)
+
+Re-read the updated files before continuing work that relies on this skill.
+
+Next.
+
+stdout | tests/integration/tool-list-updates/all-notices-first-input.probe.integration.test.ts > autobyteus-1070 reproduction: a restored run with a changed tool list and a changed skill > the wake after a restart as first input: both notices
+WAKE >>>
+[Platform notice — application restarted]
+
+The application restarted at 2027-01-01 07:00 UTC (reason: an update to v1.0.0).
+Your previous turn was interrupted; check the results of any tool calls that were running before you repeat them.
+If you started any background tasks, the restart stopped them. Check what you still need: restart it, or continue your work.
+
+ ❯ tests/integration/tool-list-updates/all-notices-first-input.probe.integration.test.ts (2 tests | 2 failed) 335ms

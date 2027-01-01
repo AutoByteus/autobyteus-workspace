@@ -1,0 +1,35 @@
+IMP-07 | 9fb2fc9202  | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | Fri Jan  1 09:23:13 UTC 2027
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts tests/unit/agent-collaboration/collaboration/configured-agent-execution-handle.test.ts tests/unit/agent-collaboration/message-sender/message-sender-runtime-marks.test.ts tests/unit/agent-execution/agent-runs/agent-run-input-row-order.test.ts tests/unit/agent-execution/agent-runs/agent-run-manager.test.ts tests/unit/agent-execution/agent-runs/platform-notice-identity.test.ts tests/unit/agent-execution/backends/antigravity/agy-stop-keeps-the-run.test.ts tests/unit/agent-memory/external-runtime-user-message-identity.test.ts tests/unit/agent-memory/message-sender-recording.test.ts tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts tests/unit/restart-resume/account-change-notice.test.ts tests/unit/restart-resume/restart-notice.test.ts tests/unit/restart-resume/restart-resumer.test.ts tests/unit/run-events/usage-limit-listener.test.ts tests/unit/runtime-handover-notices/runtime-handover-notice-service.test.ts tests/unit/skill-update-notices/skill-update-notice-parts.test.ts tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts agent-run-input-row-order-runtimes.test agent-run.test.ts restart-reminder-service.test runtime-handover-notice-transition team-change-notice-source.test --maxWorkers=1 --no-watch
+
+Excerpt: result lines and summary. Full local log: /tmp/imp-1070.DEygTj/IMP-07.txt
+ ✓ tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts (33 tests) 3309ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts (16 tests) 22ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-input-row-order.test.ts (47 tests) 1089ms
+ ✓ tests/unit/restart-resume/restart-resumer.test.ts (15 tests) 806ms
+ ✓ tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts (30 tests) 377ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-manager.test.ts (53 tests) 150ms
+ ✓ tests/unit/agent-collaboration/collaboration/configured-agent-execution-handle.test.ts (59 tests) 134ms
+ ✓ tests/unit/skill-update-notices/skill-update-notice-parts.test.ts (23 tests) 53ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run.test.ts (65 tests) 1898ms
+ ✓ tests/unit/agent-execution/backends/antigravity/agy-stop-keeps-the-run.test.ts (21 tests) 632ms
+ ✓ tests/unit/run-events/usage-limit-listener.test.ts (15 tests) 26ms
+ ✓ tests/unit/agent-collaboration/message-sender/message-sender-runtime-marks.test.ts (7 tests) 16ms
+ ✓ tests/unit/agent-execution/agent-runs/platform-notice-identity.test.ts (6 tests) 17ms
+ ✓ tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts (7 tests) 16ms
+ ✓ tests/unit/restart-resume/account-change-notice.test.ts (7 tests) 9ms
+ ✓ tests/unit/agent-memory/message-sender-recording.test.ts (4 tests) 17ms
+ ✓ tests/unit/restart-resume/restart-notice.test.ts (7 tests) 7ms
+ ✓ tests/unit/runtime-handover-notices/runtime-handover-notice-service.test.ts (10 tests) 6ms
+ ✓ tests/unit/agent-memory/external-runtime-user-message-identity.test.ts (2 tests) 10ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-input-row-order-runtimes.test.ts (5 tests) 2070ms
+ ✓ tests/unit/runtime-handover-notices/runtime-handover-notice-transition.test.ts (6 tests) 309ms
+ ✓ tests/unit/restart-resume/restart-reminder-service.test.ts (9 tests) 221ms
+ ✓ tests/unit/agent-team-execution/membership/team-change-notice-source.test.ts (5 tests) 4ms
+ ✓ tests/unit/api/graphql/types/agent-runs/agent-run.test.ts (2 tests) 6ms
+
+ Test Files  24 passed (24)
+      Tests  454 passed (454)
+   Start at  10:23:14
+   Duration  31.63s (transform 4.64s, setup 1.16s, import 16.74s, tests 11.20s, environment 1ms)
+
+exit 0

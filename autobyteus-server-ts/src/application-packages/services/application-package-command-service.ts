@@ -35,7 +35,7 @@ export class ApplicationPackageCommandService {
   constructor(private readonly dependencies: {
     registry: ApplicationPackageRegistryService;
     provider: Pick<FileApplicationBundleProvider, "validatePackageRoot">;
-    catalogTransition: Pick<ApplicationCatalogTransitionService, "runPackageTransition">;
+    catalogTransition: Pick<ApplicationCatalogTransitionService, "runPackageTransition" | "packageProblem">;
     installer: Pick<
       ApplicationPackageArchiveInstaller,
       | "rootOfListing" | "rootOfFile" | "stageListed" | "stageFile" | "moveToPending" | "discardPending"
@@ -71,12 +71,24 @@ export class ApplicationPackageCommandService {
     return this.dependencies.registry.listApplicationPackages();
   }
 
+  async installOrReloadFolder(folder: string): Promise<{ done: "installed" | "reloaded"; problem: string | null }> {
+    const found = await resolveApplicationImportPath(folder);
+    if (found.kind !== "folder") throw new Error("Give a built application folder, not a package file.");
+    const packageId = buildLocalApplicationPackageId(found.path);
+    const existing = await this.dependencies.registry.findRegistryEntryById(packageId);
+    if (existing) await this.reloadApplicationPackage(packageId);
+    else await this.importFolderPackage(found.path);
+    const problem = await this.dependencies.catalogTransition.packageProblem(packageId);
+    return { done: existing ? "reloaded" : "installed", problem };
+  }
+
   async reloadApplicationPackage(
     packageId: string,
   ): Promise<ApplicationPackageListItem[]> {
     const target = await this.requirePackage(packageId);
     await this.withBusy(target.packageId, () => this.dependencies.catalogTransition.runPackageTransition({
       kind: "reload",
+      recoverPreviouslyInactive: true,
       packageId: target.packageId,
       applyBeforeStage: async () => {
         if (target.isPlatformOwned) {

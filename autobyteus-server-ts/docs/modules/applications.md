@@ -80,6 +80,17 @@ There is no longer a bundle-level `runtimeTarget`. Instead, bundle-owned agents 
 
 The platform does not install app dependencies or run app builds at import/start time. Imported application backends must ship the needed `backend/dist/**` artifacts inside the bundle.
 
+## Install from this computer
+
+The devkit sends one `application-install {"folder":"/absolute/package/root"}` line
+on the node's local control socket (NA-5). The node links the folder or reloads its
+existing package. No credential is issued. An archive is not accepted. The JSON answer
+has `state` (`installed` or `reloaded`) and `problem`: null when usable, otherwise the
+catalog diagnostic or the blocked application's reason. The folder is live; a corrected
+build can be recovered by any package reload, including Reload on the Applications page.
+Before readiness the answer is `error: STARTING`; a refusal gives `error: REFUSED` and
+the reason in `message`. The devkit treats `UNKNOWN_REQUEST` as an older AutoByteus.
+
 ## External Authoring Flow
 
 New external custom applications should use the repo-level

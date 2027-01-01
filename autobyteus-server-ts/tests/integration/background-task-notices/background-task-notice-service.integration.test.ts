@@ -1,5 +1,5 @@
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
-import { readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
+import { readPresentAsNotice } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import type { BackgroundTaskEnd, BackgroundTaskStart } from "autobyteus-ts";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -25,7 +25,7 @@ const endOf = (pid: number, exitCode: number, lastLines = `out ${pid}`): Backgro
   pid, command: `job ${pid}`, outcome: { exitCode }, durationMs: 134_000, outputFile: `/tmp/call-${pid}.log`, lastLines,
 });
 
-const createWorld = (input: { native?: boolean } = {}) => {
+const createWorld = (input: { native?: boolean; skillPending?: boolean } = {}) => {
   const notices: BackgroundTaskNotices = createBackgroundTaskNotices({ settleMs: SETTLE_MS });
   closers.push(() => notices.close());
   const context = new AgentRunContext({
@@ -81,11 +81,16 @@ const createWorld = (input: { native?: boolean } = {}) => {
     applyDefinitionTools: vi.fn(),
     getToolNames: () => ["run_bash"],
   };
+  const skill = {
+    takePreface: vi.fn(async () => input.skillPending
+      ? { id: "s1", text: "New skill.", presentation: { senderId: "system.skill", content: "New skill." } } : null),
+    prefaceDelivered: vi.fn(), prefaceReturned: vi.fn(), runPublished: vi.fn(), runReleased: vi.fn(),
+  };
   const run = new AgentRun({ executionProfileKind: "general",
     providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch },
     context,
     backend: backend as never,
-    inputPreface: new AgentRunPlatformNotices([notices.service]),
+    inputPreface: new AgentRunPlatformNotices([skill, notices.service]),
   });
   const published: AgentRunEvent[] = [];
   run.subscribeToEvents((value) => { published.push(value); });
@@ -134,9 +139,20 @@ describe("BackgroundTaskNoticeService", () => {
       "Still running: pid 4130 `npm run dev` (started 10:02:00 UTC); "
         + "pid 4140 `make test` (started 10:03:00 UTC, stop it with `kill -- -4140`)",
     ].join("\n"));
-    expect(readPlatformInputPreface(message.metadata)).toMatchObject({ senderId: BACKGROUND_TASK_NOTICE_SENDER_ID });
+    expect(readPresentAsNotice(message.metadata)).toMatchObject({ senderId: BACKGROUND_TASK_NOTICE_SENDER_ID });
     await vi.waitFor(() => expect(world.systemNotices()).toHaveLength(1));
     expect(world.systemNotices()[0]!.payload).toMatchObject({ sender_id: BACKGROUND_TASK_NOTICE_SENDER_ID, turn_id: "turn-1" });
+  });
+
+  it("delivers a waiting skill update with a background completion, without repeating the completion", async () => {
+    const world = createWorld({ skillPending: true });
+    await world.taskEnded(endOf(4123, 0));
+    await vi.waitFor(() => expect(world.systemNotices()).toHaveLength(2));
+    expect(world.sentMessages()).toHaveLength(1);
+    const [completion, skill] = world.systemNotices();
+    expect(completion!.payload.sender_id).toBe(BACKGROUND_TASK_NOTICE_SENDER_ID);
+    expect(skill!.payload.sender_id).toBe("system.skill");
+    expect(world.sentMessages()[0]!.content).toBe("New skill.\n\n" + completion!.payload.content);
   });
 
   it("batches ends that arrive within the settle period into exactly one notice (AC-004)", async () => {

@@ -263,11 +263,14 @@ describe("restart resume input through the handle (autobyteus-285 SR-005)", () =
     expect(caller).toHaveBeenCalledWith({ kind: "forwarded", dispatchKind: "start_turn", turnId: "turn-1" });
   });
 
-  it("publishes no member_input for a platform notice: the run's own system notice shows it", async () => {
+  it("presents no member input for a platform notice: the run's own system notice shows it", async () => {
     const f = build("agent_team");
     f.fakeRun.postUserMessage.mockResolvedValueOnce({ accepted: true });
     await f.handle.postMessage(notice(), { onlyAsFirstInput: true });
-    expect(f.publishAgentEvent.mock.calls.filter(([, event]) => event.kind === "member_input")).toHaveLength(0);
+    const inputs = f.publishAgentEvent.mock.calls.filter(([, event]) => event.kind === "member_input");
+    expect(inputs).toHaveLength(1);
+    const adapter = new CollaborationAgentPresentationEventAdapter(() => f.identity);
+    expect(adapter.adapt(f.identity, inputs[0]![1])).toEqual({ kind: "not_presented" });
   });
 
   it("N-14: a normal member input that gains a platform preface inside the run still shows as member_input", async () => {
@@ -275,7 +278,7 @@ describe("restart resume input through the handle (autobyteus-285 SR-005)", () =
     const input = new AgentInputUserMessage("Please continue the page.");
     f.fakeRun.postUserMessage.mockImplementationOnce(async (message: AgentInputUserMessage) => {
       // A skill-update or tool-list notice is combined into the input inside AgentRun.
-      Object.assign(message.metadata, platformInputPrefaceMetadata({ content: "[notice]", senderId: "system.skill_update_notifier", originalContent: message.content, noticeId: "notice-1" }));
+      Object.assign(message.metadata, platformInputPrefaceMetadata({ originalContent: message.content, notices: [{ content: "[notice]", senderId: "system.skill_update_notifier", noticeId: "notice-1" }] }));
       return { accepted: true };
     });
     await f.handle.postMessage(input);

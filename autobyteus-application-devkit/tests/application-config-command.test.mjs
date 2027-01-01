@@ -1,3 +1,4 @@
+import { copyPlainProject } from './helpers/plain-project.mjs';
 // `autobyteus-app config` against a real standalone data dir (autobyteus-39 REQ-008, AC-009): the built CLI in its own
 // process, with the host stopped and with the built host (`autobyteus-app start`) running on the same data dir, for the
 // `start` data dir and for `--dev`. The values are synthetic; the secret is piped on stdin and must never appear in
@@ -9,7 +10,6 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
-import { materializeApplicationTemplate } from '../dist/index.js';
 import {
   buildConfigurationProbePackage,
   CONFIGURATION_PROBE_APPLICATION_ID,
@@ -19,7 +19,6 @@ const devkitRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.
 const cliPath = path.join(devkitRoot, 'dist', 'cli.js');
 // The engine: this repository's built server folder (`test:engine-config` builds it), so the real export runs.
 const serverRoot = path.resolve(devkitRoot, '..', 'autobyteus-server-ts');
-const testVaultCliPath = path.resolve(devkitRoot, '..', 'autobyteus-server-ts', 'dist', 'secret-management', 'cli', 'test-vault-cli.js');
 const SECRET = 'synthetic-config-secret-7f3a9c';
 const SECOND_SECRET = 'synthetic-config-secret-second-2b8e';
 
@@ -123,7 +122,7 @@ const query = async (host, name, input = {}) => {
 
 test.before(async () => {
   await fs.mkdir(home, { recursive: true });
-  await materializeApplicationTemplate({
+  await copyPlainProject({
     targetDirectory: projectRoot,
     applicationId: CONFIGURATION_PROBE_APPLICATION_ID,
     applicationName: 'Configuration Probe',
@@ -269,31 +268,23 @@ test('config --dev works on the dev session data dir and leaves the start data d
   assert.equal(assertListOutput(start.stdout)[0], 'greeting   text         = while running');
 });
 
-test('config set-secret with a test vault selected is refused: the vault is read-only and nothing changes', { timeout: 600_000 }, async () => {
-  // A test vault made by the project's own tool, from a private source file with one synthetic key, in a test HOME.
-  const vaultHome = path.join(root, 'vault-home');
-  await fs.mkdir(vaultHome, { recursive: true });
-  const source = path.join(root, 'vault-source.env');
-  await fs.writeFile(source, 'OPENAI_API_KEY=synthetic-not-a-key\n', { mode: 0o600 });
-  const setup = await new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [testVaultCliPath, 'setup', '--source', source], {
-      env: { PATH: process.env.PATH, HOME: vaultHome, TMPDIR: root }, stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    let output = '';
-    child.stdout.on('data', (chunk) => { output += chunk; });
-    child.stderr.on('data', (chunk) => { output += chunk; });
-    child.on('error', reject);
-    child.on('exit', (code) => resolve({ code, output }));
-  });
-  assert.equal(setup.code, 0, setup.output);
-  const env = { AUTOBYTEUS_TEST_VAULT: path.join(vaultHome, '.autobyteus-test', 'vault') };
+test('config set-secret stays local when shared provider keys are selected', { timeout: 600_000 }, async () => {
+  // Synthetic access in the test HOME. Saving an application secret must not need a reachable sharing node.
+  const keyFolder = path.join(home, '.autobyteus-test');
+  await fs.mkdir(keyFolder, { mode: 0o700 });
+  const bearer = 'vak_' + 's'.repeat(43);
+  await fs.writeFile(path.join(keyFolder, 'vault-access-key'), bearer + '.' + 'f'.repeat(43), { mode: 0o600 });
+  const env = { AUTOBYTEUS_TEST_VAULT: 'https://sharing.invalid' };
   const dataDir = ['--package-root', packageRoot, '--data-dir', path.join(root, 'test-vault-data')];
 
-  const refused = await runCli(['set-secret', 'apiKey', ...dataDir], { stdin: `${SECRET}\n`, env });
-  assertRefused(refused, 'The secret vault is read-only; the secret was not saved.');
-  assertNoSecret(refused, SECRET);
-  assert.match(refused.stderr, /Secret vault: test vault .* \(read-only\)/);
+  const saved = await runCli(['set-secret', 'apiKey', ...dataDir], { stdin: SECRET, env });
+  assertNoSecret(saved, SECRET, bearer);
+  assert.equal(assertOneFieldLine(saved, 'apiKey'), 'apiKey     secret       Set');
+  assert.ok(saved.stderr.includes('Secret vault: keys from ' + env.AUTOBYTEUS_TEST_VAULT));
 
-  const listed = await runCli(['list', ...dataDir], { env });
-  assert.equal(assertListOutput(listed.stdout)[5], 'apiKey     secret       Not set');
+  // Without the selector, the same data dir still has the secret.
+  const listed = await runCli(['list', ...dataDir]);
+  assertNoSecret(listed, SECRET, bearer);
+  assert.equal(listed.code, 0, listed.stderr);
+  assert.equal(assertListOutput(listed.stdout)[5], 'apiKey     secret       Set');
 });

@@ -59,7 +59,7 @@ export const runStandaloneDevelopmentSession = async (input: {
       hostHandle = null;
     }
     const target = resolveStandaloneApplicationTarget({ projectRoot, state, mode: 'dev' });
-    await packApplicationProjectAtomically({ projectRoot, packageRoot: target.packageRoot });
+    await packApplicationProjectAtomically({ sourceMaps: true, projectRoot, packageRoot: target.packageRoot });
     const host = await startEngineHost(installation, {
       packageRoot: target.packageRoot,
       localApplicationId: target.localApplicationId,

@@ -113,7 +113,7 @@ describe("RuntimeHandoverNoticeService (REQ-002, REQ-003)", () => {
 });
 
 describe("the notice slot order (a pending tool list notice must not delay the hand-over)", () => {
-  it("hands over the hand-over first and the tool list notice with the next input", async () => {
+  it("hands over the hand-over first, followed by the tool list notice on the same input", async () => {
     const { notices } = service();
     const toolList = {
       id: "tool-1", text: "tools", presentation: { senderId: "system.tool_list_update_notifier", content: "tools" },
@@ -123,10 +123,8 @@ describe("the notice slot order (a pending tool list notice must not delay the h
       runPublished: vi.fn(), runReleased: vi.fn(),
     };
     const slot = new AgentRunPlatformNotices([notices, toolListSource]);
-    const first = (await slot.takePreface(run(), ctx))!;
-    expect(first.presentation.senderId).toBe("system.runtime_handover");
-    slot.prefaceDelivered(run(), first, "turn-1");
-    expect(toolListSource.takePreface).not.toHaveBeenCalled();
-    expect((await slot.takePreface(run(), ctx))?.id).toBe("tool-1");
+    const prefaces = await slot.takePrefaces(run(), ctx);
+    expect(prefaces.map((value) => value.presentation.senderId)).toEqual(["system.runtime_handover", toolList.presentation.senderId]);
+    expect(toolListSource.takePreface).toHaveBeenCalledOnce();
   });
 });

@@ -1,3 +1,4 @@
+import { resolveViteConfigCandidatePaths } from '../package/vite-frontend-builder.js';
 import path from 'node:path';
 import { watch, type FSWatcher } from 'chokidar';
 import {
@@ -40,6 +41,7 @@ export const resolveApplicationProjectWatchPaths = async (
   return Array.from(new Set([
     path.join(resolvedProjectRoot, 'application.json'),
     ...resolveApplicationDevkitConfigCandidatePaths(resolvedProjectRoot),
+    ...(loaded.config.frontend.builder === 'vite' ? resolveViteConfigCandidatePaths(resolvedProjectRoot) : []),
     path.join(resolvedProjectRoot, loaded.config.source.frontendDir),
     path.join(resolvedProjectRoot, loaded.config.source.backendDir),
     path.join(resolvedProjectRoot, loaded.config.source.agentsDir),

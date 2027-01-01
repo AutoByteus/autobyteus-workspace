@@ -1,3 +1,4 @@
+import { copyPlainProject } from './helpers/plain-project.mjs';
 // `autobyteus-app config set-secret` at a REAL terminal (autobyteus-39 REQ-008, AC-009): the command runs as the child of a
 // pseudo-terminal, so its stdin is a TTY and the hidden prompt uses raw mode. The test types as a person does: characters,
 // Backspace, Enter, Ctrl-C. Nothing typed may be echoed to the terminal, and the secret that reaches the running host's
@@ -10,7 +11,6 @@ import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { materializeApplicationTemplate } from '../dist/index.js';
 import {
   buildConfigurationProbePackage,
   CONFIGURATION_PROBE_APPLICATION_ID,
@@ -178,7 +178,7 @@ let service;
 test.before(async () => {
   if (!hasPty) return;
   await fs.mkdir(home, { recursive: true });
-  await materializeApplicationTemplate({ targetDirectory: projectRoot, applicationId: CONFIGURATION_PROBE_APPLICATION_ID, applicationName: 'Configuration Probe' });
+  await copyPlainProject({ targetDirectory: projectRoot, applicationId: CONFIGURATION_PROBE_APPLICATION_ID, applicationName: 'Configuration Probe' });
   ({ packageRoot } = buildConfigurationProbePackage({ destination: path.join(root, 'package') }));
   service = await startService();
   host = await startHost(packageRoot);

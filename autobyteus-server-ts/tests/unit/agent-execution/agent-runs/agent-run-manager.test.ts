@@ -623,9 +623,9 @@ describe("AgentRunManager execution profiles (autobyteus-80 UC-006, UC-010, UC-0
     const general = codexFactory("run-app");
     const manager = createManager({ codexBackendFactory: general.definition });
     const app = codexFactory("run-app");
-    const takePreface = vi.fn(async () => null);
+    const takePrefaces = vi.fn(async () => []);
     manager.attachApplicationProfile(applicationProfile(app.factory,
-      { takePreface, prefaceDelivered: vi.fn(), prefaceReturned: vi.fn() }));
+      { takePrefaces, prefaceDelivered: vi.fn(), prefaceReturned: vi.fn() }));
 
     const run = (await manager.beginActivation({ kind: "new", runId: "run-app", config: applicationConfig() }).prepare()).commitPublication();
 
@@ -633,7 +633,7 @@ describe("AgentRunManager execution profiles (autobyteus-80 UC-006, UC-010, UC-0
     expect(app.definition.createBackend).toHaveBeenCalledOnce();
     expect(general.definition.createBackend).not.toHaveBeenCalled();
     await run.postUserMessage(new AgentInputUserMessage("hello"));
-    expect(takePreface).toHaveBeenCalledWith(run, expect.anything());
+    expect(takePrefaces).toHaveBeenCalledWith(run, expect.anything());
   });
 
   it("refuses an application's run while no Application profile is attached, never falling back to General", async () => {

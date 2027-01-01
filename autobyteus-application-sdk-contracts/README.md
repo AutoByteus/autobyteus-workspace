@@ -15,6 +15,7 @@ Shared TypeScript contract package for AutoByteus application bundles.
 - application-owned agent-tool declaration, caller, handler, content, and result types
 - optional application-backend WebSocket request/session/route types
 - application engine status types
+- local terminal install: socket path, request name, absolute folder and reply types (see [the node guide](../autobyteus-server-ts/docs/modules/applications.md#install-from-this-computer))
 
 
 ## External custom application guide

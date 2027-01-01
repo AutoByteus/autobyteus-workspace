@@ -80,7 +80,7 @@ describe("UsageLimitListener (DS-003)", () => {
     expect(f.showNotice).not.toHaveBeenCalled();
     // The post adds nothing: the run shows the notice in the turn it enters, with the input's id (autobyteus-688 C-3).
     expect(action.postOptions).toEqual({});
-    expect(inputRowEvents("run-1", { message: action.notice, turnId: "turn-9", preface: null }).map((event) => event.payload)).toEqual([
+    expect(inputRowEvents("run-1", { message: action.notice, turnId: "turn-9", prefaces: [] }).map((event) => event.payload)).toEqual([
       { sender_id: USAGE_LIMIT_NOTICE_SENDER_ID, content: CONTINUE_TEXT, message_id: action.notice.metadata.message_id, turn_id: "turn-9", details }]);
   });
 

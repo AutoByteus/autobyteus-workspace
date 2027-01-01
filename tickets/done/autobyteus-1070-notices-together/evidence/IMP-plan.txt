@@ -1,0 +1,87 @@
+IMP-plan | 6fcba3cc35 | Fri Jan  1 09:10:26 UTC 2027 | Darwin arm64 Node v22.23.1 | pnpm test-catalog:files (all groups), Python re.I on file contents
+platform.?input.?preface|prefaceShownWithInput|takePreface|combinePreface|holdPreface|dropPreface|settlePreface|canCarryPreface|inputRowEvents|AgentRunInputRow|notice.only|one notice per|one notice at|record_as_notice|original_content|notice_id|inputPreface:
+antigravity-runtime autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-stop-keeps-the-run.test.ts
+runtime-switch autobyteus-server-ts/tests/unit/runtime-handover-notices/runtime-handover-notice-service.test.ts
+runtime-switch autobyteus-server-ts/tests/unit/runtime-handover-notices/runtime-handover-notice-transition.test.ts
+agent-runs autobyteus-server-ts/tests/e2e/runtime/agent-runs/platform-notice-identity.e2e.test.ts
+agent-runs autobyteus-server-ts/tests/unit/agent-execution/agent-runs/agent-run-input-preface.test.ts
+agent-runs autobyteus-server-ts/tests/unit/agent-execution/agent-runs/agent-run-input-row-order.test.ts
+agent-runs autobyteus-server-ts/tests/unit/agent-execution/agent-runs/agent-run-manager.test.ts
+agent-runs autobyteus-server-ts/tests/unit/agent-execution/agent-runs/input-shown-preface.test.ts
+agent-runs autobyteus-server-ts/tests/unit/agent-execution/agent-runs/platform-notice-identity.test.ts
+agent-runs autobyteus-server-ts/tests/unit/run-events/usage-limit-listener.test.ts
+background-tasks autobyteus-server-ts/tests/integration/background-task-notices/background-task-notice-service.integration.test.ts
+running-agent-updates autobyteus-server-ts/tests/integration/skill-update-notices/native-skill-notice-history.integration.test.ts
+running-agent-updates autobyteus-server-ts/tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts
+running-agent-updates autobyteus-server-ts/tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts
+running-agent-updates autobyteus-server-ts/tests/unit/skill-update-notices/skill-update-notice-parts.test.ts
+memory autobyteus-server-ts/tests/unit/agent-memory/external-runtime-user-message-identity.test.ts
+memory autobyteus-server-ts/tests/unit/agent-memory/message-sender-recording.test.ts
+memory autobyteus-server-ts/tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts
+memory autobyteus-server-ts/tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts
+teams autobyteus-server-ts/tests/integration/agent-team-execution/team-run-follows-definition.integration.test.ts
+teams autobyteus-server-ts/tests/unit/agent-team-execution/container/contained-team-boundary.test.ts
+teams autobyteus-server-ts/tests/unit/agent-team-execution/membership/team-change-notice-source.test.ts
+orgs autobyteus-server-ts/tests/unit/agent-org-execution/membership/org-follows-definition.test.ts
+collaboration autobyteus-server-ts/tests/unit/agent-collaboration/collaboration/configured-agent-execution-handle.test.ts
+collaboration autobyteus-server-ts/tests/unit/agent-collaboration/message-sender/message-sender-runtime-marks.test.ts
+restart-resume autobyteus-server-ts/tests/integration/restart-resume/restart-reminder-preface.integration.test.ts
+restart-resume autobyteus-server-ts/tests/unit/restart-resume/account-change-notice.test.ts
+restart-resume autobyteus-server-ts/tests/unit/restart-resume/restart-notice.test.ts
+restart-resume autobyteus-server-ts/tests/unit/restart-resume/restart-reminder-service.test.ts
+restart-resume autobyteus-server-ts/tests/unit/restart-resume/restart-resumer.test.ts
+app-runtime autobyteus-server-ts/tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts
+remote-collaboration autobyteus-server-ts/tests/unit/remote-collaboration/remote-collaboration/peer-run-members.test.ts
+model-routing autobyteus-server-ts/tests/unit/model-routing/model-router.test.ts
+updates autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts
+phone autobyteus-web/components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts
+ts-agent autobyteus-ts/tests/unit/agent/platform-input-preface-memory.test.ts
+ts-agent autobyteus-ts/tests/unit/agent/present-as-notice-memory.test.ts
+others test-support/conversation-order/history-frames-writers.integration.test.ts
+\bAgentRun\b|AgentRunPlatformNotices|AgentRunInputPreface|MemoryIngestInputProcessor|buildHistoricalReplayEvents|ConfiguredAgentExecutionHandle|buildRestartNotice|BackgroundTaskNotice|SkillUpdateNotice|ToolListUpdate|ModelRouter|PlatformNoticeSources|buildStudioServer|startStandaloneApplicationHost|PresentAsNotice
+   4 autobyteus-runtime
+   6 codex-runtime
+  12 claude-runtime
+   6 antigravity-runtime
+   2 acp-runtime
+   1 grok-runtime
+   1 runtime-availability
+   2 runtime-switch
+  30 agent-runs
+   5 streaming
+   2 conversation-view
+   1 composer
+   2 run-settings
+   2 background-tasks
+   2 compaction
+   2 token-usage
+   7 running-agent-updates
+   8 memory
+   2 memory-sync
+   1 work-journal
+  18 teams
+   4 orgs
+  24 collaboration
+  15 run-history
+   5 run-list
+   6 restart-resume
+   2 context-files
+   2 user-files
+   1 workspaces
+  18 projects
+  12 app-runtime
+   1 app-config
+   1 app-pages
+   1 computers
+   4 remote-collaboration
+   1 extensions
+  11 model-routing
+   1 person-profile
+   5 migrations
+   3 server-lifecycle
+   8 phone
+   2 web-shell
+   7 ts-agent
+   1 ts-memory
+   1 stream-contracts
+   6 others

@@ -1,0 +1,7 @@
+# pnpm 11 and later fail `pnpm install` when a dependency runs a build script nobody approved.
+# esbuild (a dependency of the devkit) runs one to put its native binary in place, so it is
+# approved here. pnpm 10 reads the same key; npm ignores this file.
+packages:
+  - "."
+allowBuilds:
+  esbuild: true

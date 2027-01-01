@@ -266,14 +266,14 @@ describe("RestartResumer: the wake's notice is the claimed reminder", () => {
     expect(h.roots.get("agent_team:team-1")!.executeAgentCommand).toHaveBeenCalledWith("worker-1", expect.objectContaining({ kind: "post_message" }));
   });
 
-  it("D4: every place posts the notice-only input as a first input, with no observer: the run shows its notice in its turn (C-3)", async () => {
+  it("D4: every place posts the notice input as a first input, with no observer: the run shows its notice in its turn (C-3)", async () => {
     await writeRecord({ entries: [entry(agentRoot("host-1"), "host-1", "host"), entry(teamRoot("team-1"), "worker-1", "member")] });
     const h = harness();
     await h.run();
     for (const id of ["host-1", "worker-1"]) {
       const posted = h.posts.find((post) => post.agentRunId === id)!;
       expect(posted.options).toEqual({ onlyAsFirstInput: true });
-      expect(inputRowEvents(id, { message: posted.message, turnId: `turn-${id}`, preface: null })).toEqual([{
+      expect(inputRowEvents(id, { message: posted.message, turnId: `turn-${id}`, prefaces: [] })).toEqual([{
         eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION, runId: id, statusHint: null,
         payload: { sender_id: RESTART_RESUME_NOTICE_SENDER_ID, content: posted.message.content,
           message_id: expect.stringMatching(new RegExp(`^restart-resume:.*:${id}$`)), turn_id: `turn-${id}` },

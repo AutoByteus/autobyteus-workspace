@@ -18,10 +18,15 @@ export const runDevCommand = async (
     readStringFlag(options, 'project-root') ?? process.cwd(),
   );
   const hostMode = readStringFlag(options, 'host') ?? 'standalone';
+  if ('studio-url' in options.flags) {
+    throw new Error('--studio-url is gone: dev --host studio uses the AutoByteus on this computer.');
+  }
   if (hostMode === 'studio') {
+    const dataFolder = readStringFlag(options, 'autobyteus-data');
+    if ('autobyteus-data' in options.flags && !dataFolder) throw new Error('--autobyteus-data needs a folder.');
     await runStudioDevelopmentSession({
       projectRoot,
-      studioUrl: readStringFlag(options, 'studio-url') ?? 'http://127.0.0.1:8000',
+      dataFolder,
     });
     return;
   }

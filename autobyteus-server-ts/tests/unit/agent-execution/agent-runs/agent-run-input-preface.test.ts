@@ -1,5 +1,5 @@
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
-import { platformInputPrefaceMetadata, readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
+import { readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentRunConfig } from "../../../../src/agent-execution/domain/agent-run-config.js";
@@ -9,7 +9,8 @@ import { AgentRunEventType, type AgentRunEvent } from "../../../../src/agent-exe
 import type { AgentRunInputPreface, AgentRunPreface } from "../../../../src/agent-execution/domain/agent-run-input-preface.js";
 import type { AgentRuntimeLifecycleSnapshot } from "../../../../src/agent-execution/domain/agent-runtime-lifecycle-snapshot.js";
 import type { AgentRunBackendInputDispatch } from "../../../../src/agent-execution/input/agent-run-input-contract.js";
-import { combinePreface } from "../../../../src/agent-execution/domain/agent-run-input-preface-dispatch.js";
+import { AgentRunPlatformNotices } from "../../../../src/agent-execution/domain/agent-run-platform-notices.js";
+import { canCarryPreface, combinePrefaces } from "../../../../src/agent-execution/domain/agent-run-input-preface-dispatch.js";
 
 // DEC-010 / DS-003: a pending platform notice is combined into the provider message of the run's
 // next external input at dispatch (one dispatch, one turn); admission and the backend contract
@@ -27,10 +28,10 @@ const createPrefacePort = (text: string | null = NOTICE) => {
     ? { id: "preface-1", text, presentation: { senderId: SENDER, content: text } }
     : null;
   const port = {
-    takePreface: vi.fn(async (): Promise<AgentRunPreface | null> => {
+    takePrefaces: vi.fn(async (): Promise<AgentRunPreface[]> => {
       const taken = pending;
       pending = null;
-      return taken;
+      return taken ? [taken] : [];
     }),
     prefaceDelivered: vi.fn(),
     prefaceReturned: vi.fn((_run: AgentRun, preface: AgentRunPreface) => { pending = preface; }),
@@ -111,7 +112,7 @@ describe("AgentRun input preface (DS-003)", () => {
     expect(dispatch.message.metadata.input_origin).toBe("inter_agent_delivery");
     expect(readPlatformInputPreface(dispatch.message.metadata)).toEqual({
       // autobyteus-526: the notice's one id is the preface's: on the message, and on the published notice below.
-      content: NOTICE, senderId: SENDER, originalContent: "Please review PR 12.", noticeId: "preface-1", recordAsNotice: true,
+      originalContent: "Please review PR 12.", notices: [{ content: NOTICE, senderId: SENDER, noticeId: "preface-1", recordAsNotice: true }],
     });
     expect(port.prefaceDelivered).toHaveBeenCalledWith(harness.run, expect.objectContaining({ id: "preface-1" }), "turn-1");
     expect(port.prefaceReturned).not.toHaveBeenCalled();
@@ -137,7 +138,7 @@ describe("AgentRun input preface (DS-003)", () => {
     await harness.emit([event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-A", origin: "input" })]);
     await vi.waitFor(() => expect(dispatchUserInput).toHaveBeenCalledTimes(1));
     harness.setSnapshot({ availability: "active", phase: "running", currentTurn: { kind: "IDENTIFIED", turnId: "turn-A" } });
-    port.takePreface.mockResolvedValueOnce({ id: "preface-2", text: NOTICE, presentation: { senderId: SENDER, content: NOTICE } });
+    port.takePrefaces.mockResolvedValueOnce([{ id: "preface-2", text: NOTICE, presentation: { senderId: SENDER, content: NOTICE } }]);
 
     await harness.run.postUserMessage(new AgentInputUserMessage("B"));
 
@@ -147,20 +148,71 @@ describe("AgentRun input preface (DS-003)", () => {
     await vi.waitFor(() => expect(port.prefaceDelivered).toHaveBeenCalledWith(harness.run, expect.objectContaining({ id: "preface-2" }), "turn-A"));
   });
 
-  it("returns the notice to pending when the dispatch is not forwarded, and the next input carries it", async () => {
-    const port = createPrefacePort();
+  const source = (id: string) => {
+    const notice = { id, text: id, presentation: { senderId: "system." + id, content: id } };
+    let pending = true;
+    return {
+      notice, runPublished: vi.fn(), runReleased: vi.fn(),
+      takePreface: vi.fn(async () => {
+        if (!pending) return null;
+        pending = false;
+        return notice;
+      }),
+      prefaceDelivered: vi.fn(),
+      prefaceReturned: vi.fn(() => { pending = true; }),
+    };
+  };
+
+  it("takes all six sources exactly once and settles each notice only with its own source", async () => {
+    const names = ["hand-over", "reminder", "tools", "skills", "background", "team"];
+    const sources = names.map(source);
+    const harness = createHarness({ inputPreface: new AgentRunPlatformNotices(sources) });
+    await harness.run.postUserMessage(new AgentInputUserMessage("Continue."));
+    await vi.waitFor(() => expect(sources.at(-1)!.prefaceDelivered).toHaveBeenCalledOnce());
+    expect(harness.backend.dispatchUserInput).toHaveBeenCalledOnce();
+    const message = dispatchedMessage(harness);
+    expect(message.content).toBe([...names, "Continue."].join("\n\n"));
+    expect(readPlatformInputPreface(message.metadata)?.notices.map((n) => [n.noticeId, n.senderId]))
+      .toEqual(names.map((name) => [name, "system." + name]));
+    for (const owner of sources) {
+      expect(owner.takePreface).toHaveBeenCalledOnce();
+      expect(owner.prefaceDelivered.mock.calls).toEqual([[harness.run, owner.notice, "turn-1"]]);
+      expect(owner.prefaceReturned).not.toHaveBeenCalled();
+    }
+  });
+
+  it.each(["take", "settle"])("one source failing to %s does not block delivery to the others", async (failure) => {
+    const tools = source("tools"), skills = source("skills");
+    const error = new Error("source unavailable");
+    if (failure === "take") tools.takePreface.mockRejectedValueOnce(error);
+    else tools.prefaceDelivered.mockImplementationOnce(() => { throw error; });
+    const harness = createHarness({ inputPreface: new AgentRunPlatformNotices([tools, skills]) });
+    await harness.run.postUserMessage(new AgentInputUserMessage("Go."));
+    await vi.waitFor(() => expect(skills.prefaceDelivered).toHaveBeenCalledOnce());
+    expect(dispatchedMessage(harness).content).toBe(failure === "take" ? "skills\n\nGo." : "tools\n\nskills\n\nGo.");
+  });
+
+  it("returns both undelivered notices and retries both on the next input", async () => {
+    const tools = source("tools"), skills = source("skills");
     const dispatchUserInput = vi.fn()
       .mockResolvedValueOnce({ forwarded: false, code: "REJECTED", message: "no", turnId: null })
       .mockResolvedValueOnce({ forwarded: true, turnId: "turn-2" });
-    const harness = createHarness({ dispatchUserInput, inputPreface: port });
-
+    const harness = createHarness({ dispatchUserInput, inputPreface: new AgentRunPlatformNotices([tools, skills]) });
     await harness.run.postUserMessage(new AgentInputUserMessage("first"));
-    await vi.waitFor(() => expect(port.prefaceReturned).toHaveBeenCalledOnce());
-    expect(port.prefaceDelivered).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(skills.prefaceReturned).toHaveBeenCalledOnce());
+    expect(dispatchedMessage(harness).content).toBe("tools\n\nskills\n\nfirst");
+    for (const owner of [tools, skills]) {
+      expect(owner.prefaceReturned.mock.calls).toEqual([[harness.run, owner.notice]]);
+      expect(owner.prefaceDelivered).not.toHaveBeenCalled();
+    }
+    expect(harness.published.some((value) => value.eventType === AgentRunEventType.SYSTEM_TASK_NOTIFICATION)).toBe(false);
 
     await harness.run.postUserMessage(new AgentInputUserMessage("second"));
-    await vi.waitFor(() => expect(port.prefaceDelivered).toHaveBeenCalledOnce());
-    expect(dispatchedMessage(harness, 1).content).toBe(`${NOTICE}\n\nsecond`);
+    await vi.waitFor(() => expect(skills.prefaceDelivered).toHaveBeenCalledOnce());
+    expect(dispatchedMessage(harness, 1).content).toBe("tools\n\nskills\n\nsecond");
+    for (const owner of [tools, skills]) {
+      expect(owner.prefaceDelivered.mock.calls).toEqual([[harness.run, owner.notice, "turn-2"]]);
+    }
   });
 
   it("returns the notice when the dispatch fails, and an undelivered append retried as a start carries it again", async () => {
@@ -183,7 +235,7 @@ describe("AgentRun input preface (DS-003)", () => {
     await harness.emit([event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: "turn-A", origin: "input" })]);
     await vi.waitFor(() => expect(dispatchUserInput).toHaveBeenCalledTimes(1));
     harness.setSnapshot({ availability: "active", phase: "running", currentTurn: { kind: "IDENTIFIED", turnId: "turn-A" } });
-    port.takePreface.mockResolvedValueOnce({ id: "preface-3", text: NOTICE, presentation: { senderId: SENDER, content: NOTICE } });
+    port.takePrefaces.mockResolvedValueOnce([{ id: "preface-3", text: NOTICE, presentation: { senderId: SENDER, content: NOTICE } }]);
     await harness.run.postUserMessage(new AgentInputUserMessage("B"));
     await vi.waitFor(() => expect(port.prefaceReturned).toHaveBeenCalledOnce());
 
@@ -200,7 +252,7 @@ describe("AgentRun input preface (DS-003)", () => {
     const harness = createHarness({ inputPreface: port });
     const reservation = await harness.run.reserveUserMessage(new AgentInputUserMessage("reserved task"));
     if (!reservation.reserved) throw new Error("Expected reservation.");
-    expect(port.takePreface).not.toHaveBeenCalled();
+    expect(port.takePrefaces).not.toHaveBeenCalled();
 
     reservation.reservation.commit().release();
 
@@ -210,32 +262,25 @@ describe("AgentRun input preface (DS-003)", () => {
 
   // autobyteus-654 I1: a preface the conversation shows another way (the runtime hand-over) travels tagged so memory keeps
   // no notice row for it; other prefaces keep the default.
-  it("combinePreface carries the preface's recordAsNotice: false on the message; absent stays absent", () => {
+  it("combinePrefaces carries the preface's recordAsNotice: false on the message; absent stays absent", () => {
     const dispatch = { kind: "start_turn", message: new AgentInputUserMessage("Carry on.", SenderType.USER, null, {}) } as AgentRunBackendInputDispatch;
     const handover = { id: "h-1", text: "[System: runtime hand-over] …", presentation: { senderId: "system.runtime_handover", content: "Runtime changed" }, recordAsNotice: false };
-    expect(readPlatformInputPreface(combinePreface(dispatch, handover).message.metadata)?.recordAsNotice).toBe(false);
-    const { recordAsNotice: _omitted, ...plain } = handover;
-    const metadata = combinePreface(dispatch, plain).message.metadata;
-    expect(readPlatformInputPreface(metadata)?.recordAsNotice).toBe(true);
-    expect(Object.hasOwn(metadata.platform_input_preface as object, "record_as_notice")).toBe(false);
+    const skill = { id: "s-1", text: NOTICE, presentation: { senderId: SENDER, content: NOTICE } };
+    const combined = combinePrefaces(dispatch, [handover, skill]).message;
+    expect(readPlatformInputPreface(combined.metadata)?.notices.map((n) => n.recordAsNotice)).toEqual([false, true]);
+    expect(combined.metadata.platform_input_preface).toMatchObject({ notices: [
+      expect.objectContaining({ record_as_notice: false }), expect.not.objectContaining({ record_as_notice: expect.anything() }),
+    ] });
+    expect(canCarryPreface(combined)).toBe(false);
   });
 
-  it("never puts a notice in front of a message that already is a platform notice", async () => {
-    const port = createPrefacePort();
-    const harness = createHarness({ inputPreface: port });
-    const noticeOnly = new AgentInputUserMessage("another notice", SenderType.SYSTEM, null,
-      platformInputPrefaceMetadata({ content: "another notice", senderId: SENDER, originalContent: null, noticeId: "notice-only" }));
-
-    await harness.run.postUserMessage(noticeOnly);
-
-    await vi.waitFor(() => expect(harness.backend.dispatchUserInput).toHaveBeenCalledOnce());
-    expect(port.takePreface).not.toHaveBeenCalled();
-    expect(dispatchedMessage(harness).content).toBe("another notice");
+  it("does not preface tool continuations", () => {
+    expect(canCarryPreface(new AgentInputUserMessage("result", SenderType.TOOL))).toBe(false);
   });
 
   it("dispatches the input unchanged when the port fails (REQ-013)", async () => {
     const port = createPrefacePort();
-    port.takePreface.mockRejectedValueOnce(new Error("store unavailable"));
+    port.takePrefaces.mockRejectedValueOnce(new Error("store unavailable"));
     const harness = createHarness({ inputPreface: port });
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
@@ -265,6 +310,6 @@ describe("AgentRun input preface (DS-003)", () => {
     await vi.waitFor(() => expect(compactionRecovery.authorize).toHaveBeenCalledOnce());
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(harness.backend.dispatchUserInput).not.toHaveBeenCalled();
-    expect(port.takePreface).not.toHaveBeenCalled();
+    expect(port.takePrefaces).not.toHaveBeenCalled();
   });
 });

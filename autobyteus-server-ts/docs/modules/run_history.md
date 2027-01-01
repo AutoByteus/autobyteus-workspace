@@ -917,16 +917,13 @@ team member metadata -> member memoryDir -> chat raw traces -> historical replay
   anchored to the call even when call and result are in different raw-trace
   files. A result-local name supports partial evidence, but does not replace
   call correlation for arguments, anchoring, ordering, or lifecycle integrity.
-- A platform notice delivered in front of a user's input reads back right after that input,
-  as it showed live (autobyteus-628 D-2). The replay builder
-  (`raw-trace-to-historical-replay-events.ts`, `orderPrefaceNoticesAfterTheirInput`) moves
-  a stored `system_task_notification` behind the `user` trace that immediately follows it in the same
-  turn when (a) the user trace's `ts` is not later than the notice's (an external runtime's user
-  trace is stored at the input's admission time, which is earlier than the notice's delivery),
-  or (b) both were written by the native input processor (`LLMUserMessageReadyEvent` source, which writes a
-  notice there only as a preface). A notice that opened its own turn (a restart or task notice) with an input appended to
-  that turn later, and any other notice, keep their stored place. The stored traces are not changed, so old and new runs read alike, and the
-  earlier pages (`agentRunHistoryPage`, the same history frames) follow the same order.
+- Live and reopened conversations show the input (itself possibly a notice) followed by each notice it carried
+  in reading order. That is also the stored order. `orderPrefaceNoticesAfterTheirInput` moves an adjacent
+  `system_task_notification` behind a `user` trace in the same turn only for the writers that recorded notices first:
+  the old external recorder (`AgentRun.postUserMessage` user trace stamped at admission, no later than the notice;
+  before autobyteus-688) and the old native processor (both records marked `LLMUserMessageReadyEvent`;
+  before autobyteus-1070). Native now marks notices `PlatformNotice`. Two messages can be recorded in one
+  millisecond, so timestamps alone cannot identify a pair. This works on earlier pages too, without rewriting files.
 - The hand-over preface of a runtime switch to the native AutoByteus runtime is not a row of its own: the switch's marker is that
   notice's row (autobyteus-654 I1). Native ingest keeps only the input trace for a notice tagged not to be recorded, and the replay
   leaves out a `system_task_notification` trace with sender `system.runtime_handover` and the native input source event that an

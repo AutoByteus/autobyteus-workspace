@@ -115,7 +115,7 @@ how to apply them; they do not replace user-approved product requirements.
    and page routes, `state.json`) is one release with the app and stays a clean
    cut.
 
-   **The third exception: the devkit's engine entry** (Ryan's decision DEC-007,
+   **The third exception: the devkit's engine entry and local install request** (Ryan's decision DEC-007,
    autobyteus-45). The application SDKs and the devkit are published to npm
    separately from the app, and the devkit runs the AutoByteus engine of the
    developer's installed AutoByteus in a separate process. What the devkit's
@@ -128,7 +128,9 @@ how to apply them; they do not replace user-approved product requirements.
    (autobyteus-39); only those fields are frozen, and the manifest declarations
    behind them stay part of the package format's clean cut; the server's place in an installation (`resources/server`),
    starting the installation's executable in Node mode (`ELECTRON_RUN_AS_NODE=1`),
-   and the version in `resources/app.asar/package.json`. It grows only by
+   and the version in `resources/app.asar/package.json`. The same rule covers the
+   local install request (`application-sdk-contracts`, `local-application-install.ts`):
+   the socket path, request name, folder and answer. It grows only by
    optional fields; nothing is renamed or removed. When a refactor needed for the
    right architecture must break it, the break is deliberate: a new major version
    of the devkit with a raised minimum AutoByteus version, which the devkit

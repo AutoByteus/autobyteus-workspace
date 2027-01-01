@@ -101,6 +101,7 @@ describe("ApplicationPlatformLifecycle", () => {
 
     await expect(lifecycle.prepareBeforeListen()).resolves.toBeUndefined();
     expect(lifecycle.getState()).toBe("held");
+    expect(lifecycle.readiness()).toEqual({ state: "unavailable", reason: lifecycle.getFailure()?.message });
     // Server-wide preparation runs; nothing of an application's storage, readiness or recovery does.
     expect(dependencies.preparation.prepareWorkspaceRuntime).toHaveBeenCalledTimes(1);
     expect(dependencies.preparation.bootstrapBuiltInAgents).toHaveBeenCalledTimes(1);
@@ -119,8 +120,12 @@ describe("ApplicationPlatformLifecycle", () => {
     const dependencies = createDependencies();
     const lifecycle = new ApplicationPlatformLifecycle(dependencies as never);
 
-    await lifecycle.prepareBeforeListen();
+    expect(lifecycle.readiness()).toEqual({ state: "starting" });
+    const preparation = lifecycle.prepareBeforeListen();
+    expect(lifecycle.readiness()).toEqual({ state: "starting" });
+    await preparation;
     expect(lifecycle.getState()).toBe("waiting_for_listener");
+    expect(lifecycle.readiness()).toEqual({ state: "starting" });
     expect(dependencies.preparation.prepareWorkspaceRuntime).toHaveBeenCalledBefore(
       dependencies.preparation.prepareAgentCustomizations,
     );
@@ -142,8 +147,11 @@ describe("ApplicationPlatformLifecycle", () => {
     );
     expect(dependencies.preparation.definitionRuntimeReadiness.prepare).toHaveBeenCalledTimes(1);
 
-    await lifecycle.recoverAfterListen();
+    const recovery = lifecycle.recoverAfterListen();
+    expect(lifecycle.readiness()).toEqual({ state: "starting" });
+    await recovery;
     expect(lifecycle.getState()).toBe("ready");
+    expect(lifecycle.readiness()).toEqual({ state: "ready" });
     expect(dependencies.recoveryService.resumeBindings).toHaveBeenCalledWith(
       expect.objectContaining({
         applications: [{ id: "selected-app" }],
@@ -252,12 +260,14 @@ describe("ApplicationPlatformLifecycle", () => {
       "runtime directory preparation failed",
     );
     expect(lifecycle.getState()).toBe("failed");
+    expect(lifecycle.readiness()).toEqual({ state: "unavailable", reason: lifecycle.getFailure()?.message });
     expect(
       dependencies.preparation.definitionRuntimeReadiness.prepare,
     ).not.toHaveBeenCalled();
 
     await expect(lifecycle.stop()).resolves.toBeUndefined();
     expect(lifecycle.getState()).toBe("stopped");
+    expect(lifecycle.readiness()).toEqual({ state: "unavailable", reason: expect.stringContaining("stopping") });
     expect(
       dependencies.executionLifecycle.quiesce,
     ).toHaveBeenCalledTimes(1);

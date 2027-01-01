@@ -1,6 +1,6 @@
 name: Application SDK Release
 
-# Publishes the four application SDK packages to npm (RELEASE.md, "Application SDK packages (npm)").
+# Publishes the five application SDK packages to npm (RELEASE.md, "Application SDK packages (npm)").
 # It is separate from the `v*` app releases: its own tag prefix, its own credential.
 #
 #   push of a tag application-sdk-v*   verify, then publish (the only run that sees the credential)
@@ -19,6 +19,7 @@ on:
       - "autobyteus-application-frontend-sdk/**"
       - "autobyteus-application-backend-sdk/**"
       - "autobyteus-application-devkit/**"
+      - "autobyteus-create-app/**"
       - "scripts/application-sdk/**"
       - "scripts/tests/test_application_sdk_release_workflow.py"
       - ".github/workflows/release-application-sdk.yml"
@@ -34,7 +35,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Verify the four packages
+    name: Verify the five packages
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -74,15 +75,16 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build the four packages
+      - name: Build the five packages
         run: |
           set -euo pipefail
           pnpm -C autobyteus-application-sdk-contracts build
           pnpm -C autobyteus-application-frontend-sdk build
           pnpm -C autobyteus-application-backend-sdk build
           pnpm -C autobyteus-application-devkit build
+          pnpm -C autobyteus-create-app build
 
-      - name: Test the four packages
+      - name: Test the five packages
         run: |
           set -euo pipefail
           pnpm -C autobyteus-application-sdk-contracts test
@@ -155,7 +157,7 @@ jobs:
           name: application-sdk-tarballs
           path: ${{ runner.temp }}/application-sdk-tarballs
 
-      - name: Publish the four packages in dependency order
+      - name: Publish the five packages in dependency order
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
@@ -166,7 +168,8 @@ jobs:
             autobyteus-application-sdk-contracts \
             autobyteus-application-frontend-sdk \
             autobyteus-application-backend-sdk \
-            autobyteus-application-devkit; do
+            autobyteus-application-devkit \
+            autobyteus-create-app; do
             tarball="$(ls "${directory}/${base}"-*.tgz)"
             manifest="$(tar -xzOf "${tarball}" package/package.json)"
             name="$(node -p 'JSON.parse(process.argv[1]).name' "${manifest}")"

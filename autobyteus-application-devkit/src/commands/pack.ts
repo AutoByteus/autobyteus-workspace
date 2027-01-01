@@ -14,5 +14,5 @@ export const runPackCommand = async (args: string[]): Promise<void> => {
     sourceMaps: readBooleanFlag(options, 'source-maps'),
   });
   console.log(`Generated importable package at ${result.packageRoot}`);
-  console.log(`Generated application root at ${result.applicationRoot}`);
+  console.log('Put it into AutoByteus: npm run install:app (or pnpm install:app), or choose the folder on the Applications page.');
 };

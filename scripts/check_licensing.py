@@ -37,6 +37,7 @@ APACHE_COMPONENTS = [
     "autobyteus-application-frontend-sdk",
     "autobyteus-application-sdk-contracts",
     "autobyteus-application-devkit",
+    "autobyteus-create-app",
     "autobyteus-agent-presentation-contracts",
     "autobyteus-collaboration-stream-contracts",
     "autobyteus-team-stream-contracts",

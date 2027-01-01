@@ -6,6 +6,7 @@ import { packApplicationProject } from '../package/package-assembler.js';
 export const packApplicationProjectAtomically = async (input: {
   projectRoot: string;
   packageRoot: string;
+  sourceMaps: boolean;
 }): Promise<void> => {
   const packageRoot = path.resolve(input.packageRoot);
   const parent = path.dirname(packageRoot);
@@ -14,13 +15,17 @@ export const packApplicationProjectAtomically = async (input: {
   const previousRoot = path.join(parent, `.pack-previous-${nonce}`);
   await fs.mkdir(parent, { recursive: true });
   await fs.rm(stagingRoot, { recursive: true, force: true });
-  await packApplicationProject({
-    projectRoot: input.projectRoot,
-    outputPackageRootOverride: stagingRoot,
-    metadataPackageRootOverride: packageRoot,
-    // `dev` only: handler stacks and the browser's devtools point at the `.ts` lines.
-    sourceMaps: true,
-  });
+  try {
+    await packApplicationProject({
+      projectRoot: input.projectRoot,
+      outputPackageRootOverride: stagingRoot,
+      metadataPackageRootOverride: packageRoot,
+      sourceMaps: input.sourceMaps,
+    });
+  } catch (error) {
+    await fs.rm(stagingRoot, { recursive: true, force: true });
+    throw error;
+  }
   let movedPrevious = false;
   try {
     await fs.rename(packageRoot, previousRoot);

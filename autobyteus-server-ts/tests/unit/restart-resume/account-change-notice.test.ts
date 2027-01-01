@@ -37,7 +37,7 @@ describe("the account change notice", () => {
     expect(message.senderType).toBe(SenderType.SYSTEM);
     expect(message.metadata).toMatchObject({ sender_id: "system.account_change", message_id: messageId });
     const row = (preface: string | null) => inputRowEvents("run-1", { message, turnId: "turn-1",
-      preface: preface === null ? null : { id: "p", text: preface, presentation: { senderId: "system.runtime_handover", content: "changed" }, recordAsNotice: false } });
+      prefaces: preface === null ? [] : [{ id: "p", text: preface, presentation: { senderId: "system.runtime_handover", content: "changed" }, recordAsNotice: false }] });
     expect(row(null)).toEqual([{ eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION, runId: "run-1", statusHint: null,
       payload: expect.objectContaining({ sender_id: "system.account_change", content: message.content, message_id: messageId, turn_id: "turn-1" }) }]);
     // The hand-over's own short line is published beside it; the notice's row keeps the text the model read.

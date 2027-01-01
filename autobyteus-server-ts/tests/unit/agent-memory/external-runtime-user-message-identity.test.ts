@@ -31,7 +31,7 @@ describe("the identity of a stored external-runtime user message", () => {
   const forward = (message: AgentInputUserMessage, turnId: string, at: number) => {
     const writer = new ExternalRuntimeMemoryWriter({ memoryDir: runDir });
     const accumulator = new RuntimeMemoryEventAccumulator({ runId: "run-1", writer, toolTraceLifecycleGroups: writer.readToolTraceLifecycleGroups() });
-    for (const row of inputRowEvents("run-1", { message, turnId, preface: null })) accumulator.recordRunEvent({ ...row, occurredAt: at });
+    for (const row of inputRowEvents("run-1", { message, turnId, prefaces: [] })) accumulator.recordRunEvent({ ...row, occurredAt: at });
   };
   const userRecords = () => fs.readdirSync(runDir)
     .filter((name) => name.startsWith("raw_traces") && name.endsWith(".jsonl"))
