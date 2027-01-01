@@ -7,7 +7,7 @@ Two repositories, merged independently (DEC-004): `autobyteus-workspace` into `p
 ## Project Release Guide
 
 - Release guide path and revision: `RELEASE.md` on `origin/personal` at `1f657c4ee7`
-- Deviations from the guide and why: none at this commit
+- Deviations from the guide and why: the beta notes carry this ticket's Improvements and Fixes besides the user-action section, as earlier betas did
 - Proposed guide fixes: none
 
 ## Handoff Summary
@@ -98,4 +98,77 @@ Revert the merge on `personal` and cut the next beta; revert the merge of pull r
 
 ## Finalization Record
 
-Recorded by a later records commit.
+### Ticket state and version
+
+- Ticket moved to `tickets/done/autobyteus-1065-smooth-evaluations/`: `Yes`
+- Release: `v1.5.24-beta.5`, release commit `fcd5c4de42` (version line only), annotated tag on it
+
+### Repository finalization
+
+- `autobyteus-workspace`: ticket branch pushed at `fa4154b2d4`; merged `--no-ff` as `0e8e59b027` (tree equal to the ticket tip) and pushed to `personal`; release commit `fcd5c4de42` pushed, then the tag.
+- `autobyteus-agents`: branch at `cb108ce`; pull request 252 merged as `78ec395` with the administrator bypass (the user's standing word to merge skill changes); `main` tree equals the checked head. No GitHub review, and no independent team review of the skill text (direct route).
+- User's checkouts: `autobyteus-agents` fast-forwarded to `78ec395`; `autobyteus-workspace-superrepo` fast-forwarded to `fcd5c4de42`, its 2,644 uncommitted files byte-identical before and after.
+- Repository finalization status: `Completed`
+
+### Checks before tagging (clean checkout of `0e8e59b027`; the tag adds only the version line)
+
+Licensing, hygiene, secret gate (`v1.5.24-beta.4..HEAD`), extensions catalog and applications listing keys, server build and `api-post-release-check` (2 entries, verified): all passed. Grok plan headroom OK before and after, on-demand use unchanged. Signed-in Grok 2.0.31 turn: 1 passed, marker present, one `list_available_agents`, totals equal. Desktop signing readiness was checked by the release helper.
+
+```
+Release smoke check
+runtime     scenario                                      result  reason
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.31)  PASS
+grok        brand-new team member (2.0.31)                PASS
+grok        different same-named skill (2.0.31)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.122)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.31)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    0e8e59b027487ff44a4bb4f74e8740ef4695187c
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 104s, antigravity 17s, autobyteus 6s, grok-versions 423s
+result    PASS
+```
+
+### Release pipelines (tag `v1.5.24-beta.5`, tagged 12:42 UTC, last one green 13:22 UTC)
+
+| Workflow | Run | Result |
+| --- | --- | --- |
+| Desktop Release | 53140011896 | success, attempt 1 |
+| Android APK Release | 53140011866 | success, attempt 1 |
+| iOS App Store Connect Release | 53140011902 | success, attempt 1 |
+| Server Docker Release | 53140011816 | success, attempt 1 |
+
+No job failed. The ticket-branch push also started `Application SDK Release` (run 53138579289, because the merged base carries SDK files): verify passed, publish skipped.
+
+### Published artifacts
+
+Pre-release with 30 assets; `publication-check-beta.py` result PASS (updater files newer than all server files, server signatures and level 3, APK digest, updater manifests, Windows Linux archive parts, `:beta` is the new image for amd64 and arm64, `:latest` unchanged at 1.5.23). The Windows installer's SHA-512 equals `latest.yml`. GitHub Latest stays `v1.5.23`.
+
+Release notes: the oldest-version line and, following earlier betas, this ticket's Improvements and Fixes above the generated changelog. The only other merge in the range, Application SDK 0.12.0, changes no app behavior.
+
+- Release result: `Completed`
+
+### Post-finalization cleanup
+
+- Removed: the app ticket worktree, the agents ticket worktree, delivery's temporary checkout; local branches `codex/autobyteus-1065-smooth-evaluations`, `finalize/autobyteus-1065-smooth-evaluations` and `autobyteus-1065-smooth-evaluations`.
+- Remote ticket branches deleted in both repositories; `git ls-remote --heads` lists none.
+- Left in the user's `autobyteus-agents` checkout: the ignored file `tickets/in-progress/autobyteus-1065-smooth-evaluations/agent-package-analysis.md`.
+
+## Final Status
+
+- Verification complete: `Yes`
+- Repository finalization complete: `Yes`
+- Release complete: `Yes`
+- Cleanup complete: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`; sent to the Solution Designer after this records commit.
