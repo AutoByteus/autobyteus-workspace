@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-008
+- Current solution revision ID: SR-009
 - Package identifier: autobyteus-1065-smooth-evaluations
 - Request / ticket: Project Task autobyteus-1065, part 2 (holds the former Tasks 1039, 1066 and agents-141)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
@@ -12,6 +12,10 @@
 - Approved by and reference: the direction by the user, 2027-01-01 ("Then we do it in the 3 tickets together in one ticket"); packages of any kind by the user, 2027-01-01 (DEC-002); the remaining details by the Solution Designer within the direction, user informed (DEC-001, DEC-003 to DEC-006)
 - Exact approved requirements baseline: SR-001 with REQ-011 of SR-004, which the user approved on 2027-01-01 ("Okay, I think this makes sense"), DEC-007 of SR-006 and REQ-012 of SR-008 (DEC-008), both the user's decisions of 2027-01-01
 - Behavior-defining supplements: none
+
+## Release
+
+This ticket needs **one release: an AutoByteus beta**, after its merge (the next number, `v1.5.24-beta.5` as of 2027-01-01). The user, 2027-01-01: "we need to do a new release for this one". It carries UC-001, UC-002, UC-007 and UC-012. The changed skill is in `autobyteus-agents` and reaches users with that repository's merge; it needs no release. The kind (beta) is the Solution Designer's choice, user informed (DEC-009).
 
 ## Problem And Desired Outcome
 
@@ -158,6 +162,7 @@ None.
 | DEC-006 | How does a later command know the run and the message? | Typing run IDs per instance is handwork | Type them, or remember them | The script keeps them in a small file in the instance's folder; it goes with the instance | Solution Designer | Decided |
 | DEC-007 | On which runtimes must an evaluation work, and what proves it? | On Grok a command is recorded only when it ends, so the wait can't name it while it runs (API/E2E RT-03, CRR-001) | Read the agent's stream as a second source; change the server's shared converter; or don't require Grok | The user, 2027-01-01: Grok is not expected to be used for evaluating agent packages, its models are not smart enough; "as long as" it is proven on Claude "we fulfilled the ticket". To API/E2E he named the proof the same day, as it reported: a real evaluation by the Creator team on Claude Opus 5.6 with high effort. Claude, Codex and Gemini are the runtimes that matter. So AC-008 is required there, and AC-010 is proven with Opus 5.6, high. The software is not changed for Grok; its wrong line there is accepted. DeepSeek is not among them; it announces a call's start correctly (SD-01) | User | Decided |
 | DEC-008 | Is the late record on Grok repaired here? | It is the runtime's functionality, not the evaluation's, so first a follow-up (FU-004) | SD-01: Grok leaves out the start; our shared code follows the protocol; the Grok part can make up for it | The user, 2027-01-01: "if we can just make up for it, then let's include that in this ticket … I think it's better". So here, for runs without approval. In approval mode nothing tells an unasked call from one about to be asked until the question comes; calling it running before the user has agreed would be wrong, so that stays (Solution Designer) | User | Decided |
+| DEC-009 | Which release? | The user asked for "a new release" without a kind | Beta or stable (`RELEASE.md`, Release Decision) | A beta: the 1.5.24 line is in beta, and a stable release is made only when he asks for one | Solution Designer | Decided |
 
 ## Traceability
 

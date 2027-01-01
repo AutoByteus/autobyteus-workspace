@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-008; requirements baseline SR-001 with REQ-011 and REQ-012, approved as its Document Status says
+- Current solution revision ID: SR-009; requirements baseline SR-001 with REQ-011 and REQ-012, approved as its Document Status says
 - User approval of the design: `Not required`
 - Design status: `Ready`
 - Investigation notes: `investigation-notes.md` (evidence E-01 to E-20)
@@ -316,7 +316,7 @@ New process-wide bindings: none.
 2. Agents repository: the scripts, then the skill text.
    Then REQ-012, a commit of its own.
 3. Live checks of both together on a build of the ticket's branch, then one real evaluation by an evaluator with the new skill (AC-010).
-4. Each repository merges on its own, in any order. No release; the app part reaches users with the next one the user decides.
+4. Each repository merges on its own, in any order. Then one AutoByteus beta (requirements doc, Release).
 
 ## Key Tradeoffs
 

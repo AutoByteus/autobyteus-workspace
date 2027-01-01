@@ -12,6 +12,7 @@
 | SR-006 | Requirements | `/code_reviewer`, CRR-001, 2027-01-01; the user's decision | CR-001 | Approved | Approved | AC-008, AC-010, DEC-007 | Grok is not required; no change of the software |
 | SR-007 | Evidence | The user's question, relayed by `/code_reviewer`, 2027-01-01 | CR-001 | Approved | Approved | DEC-007, FU-004 | The cause on Grok is settled; no change of the software |
 | SR-008 | Mixed | The user, 2027-01-01 | CR-001, FU-004 | Approved, Ready | Approved, Ready | UC-012, REQ-012, AC-013, DEC-008 | A call on Grok is recorded when it starts |
+| SR-009 | Requirements | The user, 2027-01-01 | N/A | Approved | Approved | Release, DEC-009 | One beta after the merge |
 
 ## Revision Entries
 
@@ -84,3 +85,9 @@
 - Size and risk: Medium / Low, as before.
 - Delivery was asked to hold and confirmed: nothing merged or pushed.
 - Next action: `/implementation_engineer`.
+
+### SR-009 — One release after the merge
+
+- Classification: the user's release decision, 2027-01-01: "we need to do a new release for this one."
+- Changed: requirements "Release" and DEC-009 (a beta), the design's sequence, the handoff. Behavior and software unchanged.
+- Next action: `/delivery_engineer` releases after the merge, by `RELEASE.md`.
