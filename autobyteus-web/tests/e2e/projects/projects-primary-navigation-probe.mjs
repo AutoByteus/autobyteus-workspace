@@ -88,6 +88,7 @@ try {
       // page asks its questions before the next step leaves it is timing, so they are answered here.
       const data = {
         GetProjects: { projects: [] }, GetTasksWithoutProject: { tasksWithoutProject: [] },
+        ListApplications: { listApplications: [], listUnavailableApplications: [] },
         GetAgentPackages: { agentPackages: [] },
         GetSkills: { skills: [] }, GetRuntimeAvailabilityKinds: { runtimeAvailabilityKinds: [] },
         GetProviderModelCatalogSnapshots: { providerModelCatalogSnapshots: [] },
@@ -101,6 +102,8 @@ try {
     return route.abort()
   })
   await context.routeWebSocket(/\/ws\/projects(\?|$)/, ws => ws.send(JSON.stringify({ type: 'connected' })))
+  await context.routeWebSocket(url => url.pathname === '/ws/user-action-requests', ws =>
+    ws.send(JSON.stringify({ type: 'USER_ACTION_REQUESTS', payload: { requests: [] } })))
   page = await context.newPage(); page.setDefaultTimeout(30000)
   page.on('pageerror', error => evidence.pageErrors.push(error.stack || String(error)))
   page.on('console', message => { if (message.type() === 'error') evidence.consoleErrors.push(message.text()) })
