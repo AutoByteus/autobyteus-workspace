@@ -5,7 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import type { UnavailableApplication } from '~/stores/applicationStore'
 import { useApplicationListingStore } from '~/stores/applicationListingStore'
 import { useApplicationsPageStore } from '~/stores/applicationsPageStore'
-import { nodeRefusedApplication, readApplicationCatalog } from '~/test-support/applicationCatalogFixture'
+import { catalogAnswer, nodeRefusedApplication, readApplicationCatalog } from '~/test-support/applicationCatalogFixture'
 import Applications from '../../applications/index.vue'
 
 const { navigate, query, windowNode } = vi.hoisted(() => ({
@@ -56,7 +56,7 @@ describe('Applications recovery actions', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('Cannot reach the node')
     expect(wrapper.text()).toContain('Todo')
-    query.mockResolvedValue({ data: { applications: [], unavailableApplications: [], applicationPackages: [] } })
+    query.mockResolvedValue({ data: { ...catalogAnswer([]).data, applicationPackages: [] } })
     window.dispatchEvent(new Event('focus'))
     await flushPromises()
     expect(wrapper.text()).not.toContain('Cannot reach the node')

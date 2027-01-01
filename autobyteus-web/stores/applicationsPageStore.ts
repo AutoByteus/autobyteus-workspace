@@ -40,8 +40,29 @@ interface State {
   removing: RemoveTarget | null
 }
 
-// A focus event can follow Refresh. Join the same read, but never a read of another node.
+// Focus, opening the page and Refresh can overlap. Join each store’s read only on the same node.
 const installedReads = new WeakMap<object, { revision: number; read: Promise<void> }>()
+const readOnce = async (store: object, fetch: () => Promise<unknown>): Promise<void> => {
+  const revision = useWindowNodeContextStore().bindingRevision
+  const current = installedReads.get(store)
+  if (current && current.revision === revision) return current.read
+
+  const read = fetch().then(() => undefined, () => undefined) // the store keeps the error for the page
+  installedReads.set(store, { revision, read })
+  try { await read } finally {
+    if (installedReads.get(store)?.read === read) installedReads.delete(store)
+  }
+}
+
+const readCatalog = () => {
+  const catalog = useApplicationStore()
+  return readOnce(catalog, () => catalog.fetchApplications(true))
+}
+const readPackages = () => {
+  const packages = useApplicationPackagesStore()
+  return readOnce(packages, () => packages.fetchApplicationPackages())
+}
+
 const markTimers = new Map<string, ReturnType<typeof setTimeout>>()
 
 export const useApplicationsPageStore = defineStore('applicationsPage', {
@@ -60,15 +81,14 @@ export const useApplicationsPageStore = defineStore('applicationsPage', {
   actions: {
     /** The page opened: installed applications show at once; an owner window also reads the list (fetched now). */
     async open(): Promise<void> {
-      const catalog = useApplicationStore()
       const access = useNodeAccessStore()
       const windowNode = useWindowNodeContextStore()
-      void catalog.fetchApplications(true).catch(() => undefined)
+      void readCatalog()
       await access.initialize()
       if (!windowNode.isEmbeddedWindow && access.stateOf(windowNode.entryId) === 'needs_connecting') return
       await Promise.all([
         useApplicationListingStore().open(),
-        useApplicationPackagesStore().fetchApplicationPackages().catch(() => undefined),
+        readPackages(),
       ])
     },
 
@@ -79,17 +99,7 @@ export const useApplicationsPageStore = defineStore('applicationsPage', {
     },
 
     async readInstalled(): Promise<void> {
-      const revision = useWindowNodeContextStore().bindingRevision
-      const current = installedReads.get(this)
-      if (current && current.revision === revision) return current.read
-
-      const reads: Promise<unknown>[] = [useApplicationStore().fetchApplications(true).catch(() => undefined)]
-      if (this.isOwner) reads.push(useApplicationPackagesStore().fetchApplicationPackages().catch(() => undefined))
-      const read = Promise.all(reads).then(() => undefined)
-      installedReads.set(this, { revision, read })
-      try { await read } finally {
-        if (installedReads.get(this)?.read === read) installedReads.delete(this)
-      }
+      await Promise.all([readCatalog(), this.isOwner && readPackages()])
     },
 
     async refresh(): Promise<void> {

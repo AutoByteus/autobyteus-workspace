@@ -18,7 +18,7 @@ const { listing, packages, catalog, access, windowNode } = vi.hoisted(() => ({
     fetchApplications: vi.fn(),
   },
   access: { state: null as string | null, initialize: vi.fn(), stateOf: vi.fn() },
-  windowNode: { isEmbeddedWindow: false, entryId: 'node-1' },
+  windowNode: { isEmbeddedWindow: false, entryId: 'node-1', bindingRevision: 1 },
 }))
 
 vi.mock('~/stores/applicationListingStore', () => ({ useApplicationListingStore: () => listing }))
@@ -56,6 +56,20 @@ describe('applicationsPageStore', () => {
     expect(listing.remove).not.toHaveBeenCalled()
     expect(catalog.fetchApplications).toHaveBeenCalledWith(true)
     expect(packages.fetchApplicationPackages).toHaveBeenCalledOnce()
+  })
+
+  it('joins the opening catalog read, but not a read for another node', async () => {
+    const store = useApplicationsPageStore()
+    let finish!: () => void
+    catalog.fetchApplications.mockReturnValueOnce(new Promise<void>((resolve) => { finish = resolve }))
+    await store.open()
+    const focus = store.readInstalled()
+    expect(catalog.fetchApplications).toHaveBeenCalledOnce()
+    windowNode.bindingRevision++
+    await store.readInstalled()
+    expect(catalog.fetchApplications).toHaveBeenCalledTimes(2)
+    finish()
+    await focus
   })
 
   it('joins installed reads without downloading the public list and respects a non-owner', async () => {
