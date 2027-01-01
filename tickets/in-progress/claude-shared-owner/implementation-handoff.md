@@ -179,7 +179,7 @@ Coverage decisions:
 
 ## Checks Run
 
-All on `4e67588732` (the code; later commits add only documents and evidence), under `env -i`, empty HOME, Linux aarch64, Node v22.23.5, uid 0, one heavy job at a time. S = `autobyteus-server-ts`. Evidence in `evidence/`.
+All on `4e67588732` (the code; later commits add only documents and evidence) except IMP-17, under `env -i`, empty HOME, Linux aarch64, Node v22.23.5, uid 0, one heavy job at a time. S = `autobyteus-server-ts`. Evidence in `evidence/`.
 
 | Check ID | Command Or Steps | Commit Tested | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -199,6 +199,7 @@ All on `4e67588732` (the code; later commits add only documents and evidence), u
 | IMP-14 | the removal of DI-01 applied to a scratch state and reverted: server `tsc`, the coordinator and session suites, emitted difference | `4e67588732` + proposal | `claude-session-tool-use-coordinator.ts` | DI-01 | Pass | `IMP-14-dead-returns-proposal.diff`, `IMP-14-dead-returns-trial.log` | `exit 0`, `Test Files  26 passed (26)`; emitted difference: four hunks in the coordinator only |
 | IMP-15 | `RUN_CLAUDE_E2E=1`, `-t 'without credentials\|preserves live descriptions'`: the not-signed-in cases of `claude-agent-auth-marker-reply` on both CLIs, and `claude-model-catalog.integration`; loopback-only namespace, no key, no login | `4e67588732` | session error path; model list through the SDK client | UC-002, AC-003 | Auth: Pass (2 cases). Catalog: Fail signed out, not from this change (IMP-16) | `IMP-15-real-cli-no-credentials.log` | `Tests  1 failed \| 2 passed \| 2 skipped (5)`, `missing live Claude alias 'default'` |
 | IMP-16 | `ClaudeModelCatalog.listModels()` with the same CLI, once on head source and once on base source (`751733192f`, then restored) | `4e67588732` | model catalog, SDK client and its value readers | AC-002, AC-003 | Pass | `IMP-16-model-list-base-vs-head.log` | `cmp: identical` (`opus fable sonnet haiku`, no `default` row on either) |
+| IMP-17 | IMP-07's four gates again, on the documents commits | `e4d32d9940` | the branch | — | Pass | `IMP-17-gate-*.log` | each `# exit 0`; `secret gate: PASS` |
 
 - Base merged this round: `No`. `origin/personal` moved during the round, `751733192f` to `6db0e7a26c`: two document commits of autobyteus-836, 4 files, none changed by this branch; a merge trial is clean.
 - Reused, not rerun (same server tree as `trial-163-local`): the design's 18 injected faults and its old-against-new comparison of the result text function, 264,992 cases (SD-02).
