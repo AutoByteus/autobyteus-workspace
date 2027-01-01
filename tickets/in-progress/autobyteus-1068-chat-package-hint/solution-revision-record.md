@@ -4,6 +4,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed | Task autobyteus-1068 | N/A | N/A | Requirements Approved, design Ready | UC-001 to UC-006, REQ-001 to REQ-006, AC-001 to AC-007 | One line under New chat's field, shared with the Agent Builder's |
 | SR-002 | Requirements | The user, 2027-01-01 | N/A | Requirements Approved, design Ready | Requirements Draft, design Needs Revision | REQ-002, REQ-005, AC-001, AC-006, DEC-001, DEC-003, DEC-004 | Product Design requested; implementation paused |
+| SR-003 | Mixed | Product Team, design commit `637d5273` | N/A | Requirements Draft, design Needs Revision | Requirements Approved, design Ready | REQ-001, REQ-002, REQ-005, AC-001, AC-006, DEC-001 | A sentence with a button and a quiet link; the shared component of SR-001 is dropped |
 
 ## SR-001 — Baseline
 
@@ -22,3 +23,12 @@
 - Affected: REQ-002, REQ-005, AC-001, AC-006, DEC-001, DEC-003, DEC-004. Unchanged: REQ-001, REQ-003, REQ-004, REQ-006 and how the package is recognized (DEC-002).
 - Approval impact: SR-001's approval no longer covers the affected items. Implementation was asked to pause.
 - Next: the Product Team's design, then its integration, renewed approval and a new size and risk classification.
+
+## SR-003 — The Product Team's design is integrated
+
+- Classification: Refinement after the returned Product design.
+- Result checked: the running design, walked by the Solution Designer (`investigation-notes.md`, Product Design Findings). No change asked.
+- Approval: the Solution Designer, 2027-01-01, under the user's standing rule for returned designs; the user is informed and has the link to try it.
+- Intended behavior changed: `Yes`: words, the import as a button and first, GitHub second, away while a message starts. Unchanged: REQ-003, REQ-004, REQ-006, DEC-002 to DEC-004.
+- Design: `ChatPackageHint.vue` instead of a component shared with the Agent Builder; the utility also owns the route to the import.
+- Classification unchanged: `task_size=Small`, `architectural_risk=Low`; still web only, on the existing query and live list.
