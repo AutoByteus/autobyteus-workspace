@@ -76,7 +76,7 @@ memoryPathsOf(run: Readonly<{ agentDefinitionId: string; memoryDir: string }>): 
 | Single agent, stopped | `saved.metadataConfig`, already read |
 | Team, live or stopped | `listTeamMemberLocations(teamRunId)`, matched by agent run ID: `configuredPlacement.agentDefinitionId`, `memoryDir` |
 
-This replaces its use of `listRootAgentMemoryDirs`. `openTurnFailureOf` is still called only for a stopped or failed agent, with the same folder. An agent without a location keeps its status and gets no paths.
+This replaces its use of `listRootAgentMemoryDirs`. `openTurnFailureOf` is still called only for a stopped or failed agent, with the same folder. An agent without a location, or whose `configuredPlacement` is null (the type allows it), keeps its status and `reason` and gets no paths.
 
 Field order per agent: `name`, `target_agent_run_id`, `status`, `reason`, `waiting_for_user`, then the three paths.
 
