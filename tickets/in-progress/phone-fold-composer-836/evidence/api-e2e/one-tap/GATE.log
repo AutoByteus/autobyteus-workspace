@@ -1,0 +1,62 @@
+GATE 2027-01-01T17:49:28Z e163dc2788 macOS arm64 Node v22.23.1 repo root
+> pnpm check:module-cycles --ticket
+
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/phone-fold-one-tap-836
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = d8564b8bde29523441f0c968d563c4f4e6377123
+base:      d8564b8bde29523441f0c968d563c4f4e6377123
+candidate: e163dc2788ff73dbbaf5917a56d66f6d182a8fbd (HEAD)
+tool:      scripts/module-cycles 9c86a489b7b62056; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4943 source files in 19 scopes (base), 4943 in 19 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 14; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 57; depth 1 15/33/0; depth 2 15/33/0; depth 3 15/33/0
+  autobyteus-application-devkit/templates/react/src: files 4; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-devkit/templates/vue/src: files 4; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 50; depth 1 4/4/1; depth 2 4/4/1; depth 3 4/4/1
+  autobyteus-application-sdk-contracts/src: files 21; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-create-app/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2309; depth 1 90/733/61; depth 2 324/2131/105; depth 3 380/2567/122
+  autobyteus-team-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 484; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1807; depth 1 21/73/11; depth 2 179/1094/70; depth 3 227/1381/79
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+  package directions: 26
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit=0
+> pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/phone-fold-one-tap-836
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3841 test files in 83 groups, 775 folder lines; OK
+exit=0
+> python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10441
+exit=0
+> python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 137666
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0
+> git diff --check d8564b8bde..HEAD
+exit=0
