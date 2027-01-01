@@ -1,9 +1,11 @@
 # Chat
 
 Chat is the default entry surface of the web app and the only center view for
-standalone agent runs. New chat is also the only start surface for Agents and
-Agent Teams: every Agent/Team **Run** and **+** opens it. Team and Agent Org runs
-keep their own `/workspace` views; Agent Orgs start on the Org launch page (see
+standalone agent runs. New chat is also the start surface for Agents and Agent
+Teams: every Agent/Team **Run** and **+** opens it, except the **+** of a
+conversation of the [Agent Builder](./agent_builder.md), whose page has the same
+field and starts its builders only. Team and Agent Org runs keep their own
+`/workspace` views; Agent Orgs start on the Org launch page (see
 [Agent Orgs](./agent_orgs.md#org-launch-page)) and are never a chat target.
 
 ## Routes
@@ -32,15 +34,23 @@ the shell highlight and the Workspaces tree use.
 **Highlight.** Chat means New chat. The strip's Chat icon and the docked Chat
 row are lit only on `/chat` with no run id. While a chat run is shown
 (`/chat?id=…` with a registered context), the strip's Workspaces icon is lit
-instead (see [Workspace Layout — Collapsed strip](./workspace_layout.md#collapsed-strip-pages-and-workspaces)).
+instead (the Agent Builder's for one of its conversations; see
+[Workspace Layout — Collapsed strip](./workspace_layout.md#collapsed-strip-pages-and-workspaces)).
 Clicking the Chat row or its pencil still opens a fresh New chat.
 
 ## New Chat Draft
 
 `stores/chatDraftStore.ts` owns the New chat drafts (`drafts`, in start order)
 and the one open draft (`openDraftId`; `draft` is the open one). Each `ChatDraft`
+is a `RunDraft` (`types/chat/RunDraft.ts`: a run not started yet) with a `listed`
+mark for its row. The rules that change a run draft (its model and defaults,
+workspace, Project, approval, target, Team members, the starting marks) are
+`stores/runDraftEditing.ts`, which holds no draft: each rule takes the draft it is
+for, open or not, and the store's actions apply them to the open draft. The
+[Agent Builder](./agent_builder.md#the-field) holds a draft of its own under the
+same rules. A draft
 has a stable `id` (`chat-draft-<n>`, never the context run id, which changes on
-promotion), `listed`, an unregistered `temp-*` `AgentContext` (text, files,
+promotion), an unregistered `temp-*` `AgentContext` (text, files,
 skills, mentions, runtime, model, model config) plus the chat-only choices: the
 target (an agent or a team; never an Org), a `RunWorkspaceChoice`, auto-approve,
 a Team's member overrides (`teamAgentOverrides`, by member address), `starting`
@@ -73,7 +83,7 @@ delegated child copy alike, with no lookup by run id.
 A draft can start its run **under a Project** (see
 [Projects mode](./projects.md#projects-mode-in-the-left-panel)). The draft holds
 `projectChoice: { projectId, folderPicked }` (`stores/chatDraftProjectChoice.ts`;
-`chatDraftStore` only stores the field and calls it):
+`runDraftEditing` offers its two rules as `setWorkspace` and `setProject`):
 
 - **The chip.** New chat's workspace control is one chip. When the node has at
   least one Project its menu has the left panel's **Workspaces | Projects** tabs
@@ -117,7 +127,7 @@ mentions, target and settings alone do not make a Draft. The store sets
   "Empty draft"; it is dropped once left. Off the New chat surface, rows without
   text are hidden.
 - **Open.** Clicking a row calls `useRunStart().openChatDraft(id)` (`openDraft`,
-  then `/chat`) and closes the narrow left drawer. `ChatNewSurface` keys the
+  then `/chat`) and closes the narrow left drawer. `RunDraftComposer` keys the
   composer by `draft.id`, so the draft's text, attachments, skills and mentions
   come back as they were.
 - **Discard.** The row's × (`discardDraft`) removes the draft without
@@ -270,7 +280,8 @@ New chat and the Org launch page share one vocabulary
   `autobyteus.chat.startToolsOpen` (`useStartSurfaceTools`), holds across
   switches, and a run started from the page keeps the panel open. Files and
   Terminal use the workspace chosen on the page. No icon strip is shown on start
-  surfaces (`WorkspaceToolShell start-surface`).
+  surfaces (`WorkspaceToolShell start-surface`). The Agent Builder's page keeps
+  its [own choice](./agent_builder.md#the-right-side).
 
 There is no "Files are saved in …" line; the workspace control names the
 workspace (path on hover). While starting, the line under the composer reads
@@ -278,11 +289,33 @@ workspace (path on hover). While starting, the line under the composer reads
 
 ### New chat placement
 
-`ChatNewSurface.vue` keeps the heading, composer and the line under it
-flex-centred in a column with `pt-[14vh] pb-10` padding (previously
-`pt-10 pb-[6vh]`). The larger top padding moves the group down by 10vh − 40px
-(about 56px in a 952px-tall window), which leaves room above the composer for
-its menus.
+`ChatNewSurface.vue` centres the heading and `RunDraftComposer.vue` between
+two flexible spaces. The upper one starts at 14vh and the lower at 2.5rem;
+they share the remaining height equally. This keeps room above the composer
+for its menus. The hint uses the space above the heading without moving it
+or the field. If the hint needs more space, the heading and field move down
+just enough and the page scrolls.
+
+Pages using `RunDraftComposer.vue` can put chips in the field and pass
+`sendable` when they have something to send even with an empty field.
+
+### Ready-made agents and agent teams
+
+When the node lacks the [AutoByteus agent package](https://github.com/AutoByteus/autobyteus-agents),
+New chat shows `ChatPackageHint.vue` at the top of the page, above the heading.
+The two centred sentences stay visible for any agent or team, including while
+the first message starts. The package name opens GitHub in a new tab.
+**Import it in Settings** opens **Settings → Agent Packages** with the address
+filled in and leaves the draft intact. Only pressing **Import Package** there
+starts the import.
+
+`ChatNewSurface.vue` asks `agentPackagesStore.readOnce()` for the node's list
+without delaying the draft. Until the list is known, including after a failed
+first read, there is no hint. An import or removal updates the hint without
+a reload, including changes from another window via the package change feed.
+A GitHub repository (including a fork) or local folder named `autobyteus-agents`
+counts regardless of version. This is different from asking whether the node
+has an [Agent Builder](./agent_builder.md).
 
 ### New chat menu placement
 
@@ -368,7 +401,14 @@ Chat names models the same way on every surface that uses the chat model menu (D
 
 ## Launch
 
-`services/chat/chatLaunchService.ts` owns launch.
+`services/chat/chatLaunchService.ts` owns launch. It starts the run of a
+`RunDraft`; what belongs to the page that asks comes with the call as
+`DraftLaunchDeps`: where to go (`navigate`), the first message (`message`), where
+the model is remembered (`rememberModel`), what happens to the sent draft
+(`finishSent`) and whether the run is started on the Agent Builder's page
+(`agentBuilder`, with its title; `null` for New chat). New chat's are set in
+`createChatDraftComposerTarget` (`composables/chat/chatDraftComposerTarget.ts`);
+the page's in `composables/builder/agentBuilderComposerTarget.ts`.
 
 Agent launch order: mark the draft `starting` → resolve the workspace →
 `agentContextsStore.registerDraftRun(context)` (registers and selects without
@@ -385,7 +425,7 @@ New chat only if that draft is still the open one; a draft the user opened
 during the send stays open. While a draft is `starting`, `sentText` holds the
 text being sent (the agent send clears the composer first), so its row keeps
 that text until the draft is finished. A launch failure that keeps the draft
-(`clearStarting`) clears `sentText`, and the draft returns to its typed text.
+(`clearDraftStarting`) clears `sentText`, and the draft returns to its typed text.
 
 Team launch (`launchTeamChat`): a team config with the draft's runtime, model,
 model config, auto-approve and workspace for every member, plus each customized
@@ -418,7 +458,8 @@ handle, the strip and the drawer, and a 57px header line. The center pane is
   - ＋ calls `useRunStart().copyAgentFromConfig(displayed config)`: New chat
     for the agent on screen (the run's own agent or a delegated child),
     prefilled with its workspace (temp when it has none), runtime, model, model
-    config and approval.
+    config and approval. In a conversation of the Agent Builder ＋ opens
+    `/agent-builder` instead.
 - **Box.** The product `AgentUserInputForm`, with mic and send/stop inside the
   textarea. `AgentWorkspaceView` passes a `skillTagging` capability
   (`composables/agentInput/useSkillTagMenu.ts`): `/` opens `ChatSkillMenu`, and
@@ -631,6 +672,14 @@ The message composer (`ContextFilePathInputArea.vue`, on desktop and the phone) 
 ## Tests
 
 - `stores/__tests__/composer/chatDraftStore.spec.ts`
+- `components/chat/__tests__/composer/RunDraftComposer.spec.ts`
+- Package hint: `components/chat/__tests__/composer/ChatNewSurface.spec.ts`,
+  `stores/__tests__/agent-packages/agentPackagesStore.spec.ts`,
+  `utils/agentPackages/__tests__/autobyteusAgentPackage.spec.ts`
+- Browser: `pnpm -C autobyteus-web test:e2e:chat-composer-menus-open-upward --cases U07`
+  checks Settings prefill, draft preservation, changes from another client and
+  placement with and without the hint. It imports a local fixture by default;
+  set `RUN_CHAT_PACKAGE_GITHUB=1` to import the public repository instead.
 - `services/chat/__tests__/chatLaunchService.spec.ts`
 - `composables/runSettings/__tests__/useRunStart.spec.ts`, `useRunStopAction.spec.ts`;
   `utils/runSettings/__tests__/launchReadiness.spec.ts`, `modelOptions.spec.ts`,

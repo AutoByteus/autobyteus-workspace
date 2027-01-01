@@ -2,7 +2,6 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { SkillFolderSnapshotter } from "../../../src/skill-update-notices/providers/skill-folder-snapshotter.js";
 import { SeenSkillVersionsStore, SEEN_SKILL_VERSIONS_FILE_NAME } from "../../../src/skill-update-notices/providers/seen-skill-versions-store.js";
@@ -222,15 +221,14 @@ describe("skill update notice text and message", () => {
     expect(two).toContain("Its GitHub, Slack and Jira access starts when this run is restarted");
   });
 
-  it("builds the busy-run message as a SYSTEM, notice-only platform message without a native auto-notification", () => {
+  it("builds the busy-run message as a SYSTEM notice input without a native auto-notification", () => {
     const message = buildSkillUpdateNoticeMessage("notice text", "notice-1");
     expect(message.senderType).toBe(SenderType.SYSTEM);
     expect(message.metadata).toMatchObject({
       sender_id: SKILL_UPDATE_NOTICE_SENDER_ID, suppress_system_task_notification: true,
     });
-    expect(readPlatformInputPreface(message.metadata)).toEqual({
-      content: "notice text", senderId: SKILL_UPDATE_NOTICE_SENDER_ID, originalContent: null, noticeId: "notice-1", recordAsNotice: true,
-    });
+    expect(message.metadata.message_id).toBe("notice-1");
+    expect(message.metadata.present_as_notice).toEqual({ sender_id: SKILL_UPDATE_NOTICE_SENDER_ID });
   });
 });
 

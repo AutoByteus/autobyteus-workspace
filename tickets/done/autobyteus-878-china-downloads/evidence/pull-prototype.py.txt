@@ -1,0 +1,35 @@
+# Prototype (autobyteus-878): fetch release files over many short range requests, check size and SHA-256.
+import sys, os, json, time, hashlib, threading, queue, urllib.request
+REPO='AutoByteus/autobyteus-workspace'; CHUNK=4*1024*1024; WORKERS=16
+tag, out, names = sys.argv[1], sys.argv[2], sys.argv[3:]
+def get(url, headers={}, timeout=20):
+    return urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent':'autobyteus-878', **headers}), timeout=timeout)
+for i in range(10):
+    try: rel=json.load(get(f'https://api.github.com/repos/{REPO}/releases/tags/{tag}')); break
+    except Exception as e: print('api retry', e, flush=True); time.sleep(3)
+os.makedirs(out, exist_ok=True)
+for a in rel['assets']:
+    if a['name'] not in names: continue
+    path=os.path.join(out,a['name']+'.part'); size=a['size']; t0=time.time(); fails=[0]
+    fd=os.open(path, os.O_RDWR|os.O_CREAT); os.ftruncate(fd,size)
+    q=queue.Queue(); [q.put(o) for o in range(0,size,CHUNK)]
+    def work():
+        while True:
+            try: o=q.get_nowait()
+            except queue.Empty: return
+            end=min(o+CHUNK,size)-1
+            while o<=end:
+                try:
+                    r=get(a['browser_download_url'],{'Range':f'bytes={o}-{end}'})
+                    if r.status!=206: raise OSError(r.status)
+                    while True:
+                        b=r.read(65536)
+                        if not b: break
+                        os.pwrite(fd,b,o); o+=len(b)
+                except Exception: fails[0]+=1; time.sleep(1)
+    ts=[threading.Thread(target=work) for _ in range(WORKERS)]; [t.start() for t in ts]; [t.join() for t in ts]
+    os.close(fd); h=hashlib.sha256()
+    with open(path,'rb') as f:
+        while (b:=f.read(1<<20)): h.update(b)
+    dt=time.time()-t0; ok='sha256:'+h.hexdigest()==a['digest']
+    print(f"{a['name']} {size} B in {dt:.0f} s = {size/dt/1000:.0f} KB/s, failed requests {fails[0]}, digest ok {ok}", flush=True)

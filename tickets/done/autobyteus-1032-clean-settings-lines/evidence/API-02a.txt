@@ -1,0 +1,11 @@
+API-02a | 97d1d9d39f | Wed Dec 30 05:20:18 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+pnpm -C autobyteus-server-ts test:integration:prepare
+ 6:20  up 4 days, 12:03, 8 users, load averages: 87.42 52.12 40.62
+exit 0
+> tsc -p tsconfig.build.json
+
+
+[integration prerequisites] Brief Studio importable package
+Generated importable package at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1032-clean-settings-lines/applications/brief-studio/dist/importable-package
+Generated application root at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1032-clean-settings-lines/applications/brief-studio/dist/importable-package/applications/brief-studio
+Integration test prerequisites are present.

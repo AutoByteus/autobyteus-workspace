@@ -2,6 +2,7 @@ import type { JsonObject } from "../codex-app-server-json.js";
 import type { IntegrationRunAccess } from "../../../../credential-proxy/integration-run-access.js";
 import { buildCodexIntegrationThreadConfig } from "./codex-integration-thread-config.js";
 import { buildCodexSandboxWorkspaceWriteConfig } from "./codex-sandbox-workspace-write-config.js";
+import { episodicCatalogOfRun } from "../../../../agent-episodic-catalog/services/run-episodic-catalog.js";
 import { getAgentSemanticMemory, preparedSemanticMemoryFolders, type AgentSemanticMemory } from "../../../../agent-memory/services/agent-semantic-memory.js";
 import type { ProviderPreparationGuard } from "../../provider-preparation-guard.js";
 import { workspaceCollisionPolicyForScope } from "../../shared/workspace-skill-collision-policy.js";
@@ -212,13 +213,14 @@ export class CodexThreadBootstrapper {
       this.skillService.resolveConfiguredSkillBindingsForAgent(agentDefinition, profileKindOf(runContext.config));
     const runtimeToolExposure = await resolveRuntimeAgentToolExposure(
       agentDefinition,
-      runContext.config.memberExecutionContext,
+      runContext.config,
     );
     const semanticMemory = await this.semanticMemory.prepareForRun(runContext.config);
     const carpenterSystemPrompt = composeSharedCarpenterPrompt({
       agentDefinition,
       memberExecutionContext: runContext.config.memberExecutionContext,
       project: runContext.config.project,
+      episodicCatalog: await episodicCatalogOfRun(runContext.config),
       semanticMemory,
     });
     const dynamicToolRegistrations: CodexDynamicToolRegistration[] | null = null;

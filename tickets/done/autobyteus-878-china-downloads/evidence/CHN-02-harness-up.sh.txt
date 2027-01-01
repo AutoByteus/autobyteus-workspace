@@ -1,0 +1,39 @@
+#!/bin/bash
+# CHN-02: the three parts in a private engine, on a network with no way out.
+. "$(dirname "$0")/env.sh"
+set -e
+d network create --internal --subnet 172.30.78.0/24 ab878-int >/dev/null
+d build -q -t ab878-mirror -f "$H/mirror.Dockerfile" "$H" >/dev/null && echo "mirror image built"
+d pull -q node:24-bookworm-slim >/dev/null && echo "node image pulled"
+d build -t ab878-web:21168c4 "$W/share/website" > "$OUT/web-image-build.log" 2>&1 && echo "website image built from its Dockerfile"
+d run -d --name ab878-github --network ab878-int -v "$V/harness:/s:ro" node:24-bookworm-slim node /s/github-standin.mjs >/dev/null
+for i in $(seq 1 60); do d logs ab878-github 2>&1 | grep -q listening && break; sleep 1; done
+d run -d --name ab878-mirror --network ab878-int --network-alias www.niuzhirui.tech --network-alias niuzhirui.tech --network-alias existing.test \
+  -v "$V/harness:/setup:ro" -v "$V/tls:/tls:ro" ab878-mirror sleep infinity >/dev/null
+d exec ab878-mirror sh -ec '
+  install -d /etc/letsencrypt/live/www.niuzhirui.tech /var/www/autobyteus-download-mirror /var/www/existing /opt/autobyteus-download-mirror /var/lib/autobyteus-downloads /etc/ssl/private
+  cp /tls/www.niuzhirui.tech.pem /etc/letsencrypt/live/www.niuzhirui.tech/fullchain.pem
+  cp /tls/www.niuzhirui.tech.key /etc/letsencrypt/live/www.niuzhirui.tech/privkey.pem
+  cp /tls/existing.test.pem /etc/ssl/certs/existing.pem; cp /tls/existing.test.key /etc/ssl/private/existing.key
+  echo "existing site" > /var/www/existing/index.html
+  rm -f /etc/nginx/sites-enabled/default
+  cp /setup/first-site /etc/nginx/sites-available/aaa-existing; ln -s /etc/nginx/sites-available/aaa-existing /etc/nginx/sites-enabled/
+  cp /setup/bare.present /etc/nginx/sites-available/niuzhirui.tech.site; ln -s /etc/nginx/sites-available/niuzhirui.tech.site /etc/nginx/sites-enabled/
+  cp /setup/mirror_releases.py /opt/autobyteus-download-mirror/
+  chown autobyteus-downloads: /var/lib/autobyteus-downloads'
+d exec ab878-mirror su -s /bin/sh autobyteus-downloads -c "python3 /opt/autobyteus-download-mirror/mirror_releases.py --folder /var/lib/autobyteus-downloads --releases-url http://ab878-github:8000/repos/AutoByteus/autobyteus-workspace/releases" > "$OUT/mirror-first-run.log" 2>&1
+echo "script first run: $(grep -c '^published' "$OUT/mirror-first-run.log") files published"
+d exec ab878-mirror sh /setup/nginx-state.sh installed
+d run -d --name ab878-web --network ab878-int -e GITHUB_API_BASE_URL=http://ab878-github:8000 -e NODE_EXTRA_CA_CERTS=/ca.pem -v "$V/tls/ca.pem:/ca.pem:ro" ab878-web:21168c4 >/dev/null
+d run -d --name ab878-fwd -p 127.0.0.1:3878:3878 -p 127.0.0.1:8878:8878 -p 127.0.0.1:8879:8879 -v "$V/harness:/s:ro" node:24-bookworm-slim node /s/fwd.js >/dev/null
+d network connect ab878-int ab878-fwd
+wait_web
+echo "--- containment: from a container on the test network"
+echo "the mirror container: $(d inspect -f '{{(index .NetworkSettings.Networks "ab878-int").IPAddress}}' ab878-mirror)"
+d run --rm --network ab878-int node:24-bookworm-slim node -e '
+const dns = require("dns").promises, net = require("net")
+const tryTo = host => new Promise(done => { const s = net.connect({ host, port: 443, timeout: 5000 }, () => { console.log("REACHED", host); s.destroy(); done() })
+  s.on("error", e => { console.log("no way to", host, "-", e.code); done() }); s.on("timeout", () => { console.log("no answer from", host); s.destroy(); done() }) })
+;(async () => { console.log("www.niuzhirui.tech resolves to", (await dns.lookup("www.niuzhirui.tech")).address); await tryTo("1.1.1.1"); await tryTo("140.82.112.3") })()'
+echo "website resolves www.niuzhirui.tech to $(d exec ab878-web node -e 'require("dns").lookup("www.niuzhirui.tech",(e,a)=>console.log(a))')"
+echo "website DOWNLOAD_MIRROR_URL: $(d exec ab878-web sh -c 'echo ${DOWNLOAD_MIRROR_URL-unset}')"

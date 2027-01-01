@@ -64,10 +64,22 @@ describe("package-root-summary", () => {
     });
   });
 
-  it("rejects directories that do not contain package content", async () => {
+  it.each(["agents", "agent-teams", "agent-orgs", "applications"])("takes a folder that has only %s/", async (only) => {
+    const rootPath = await fs.mkdtemp(path.join(os.tmpdir(), "agent-package-only-"));
+    cleanupPaths.add(rootPath);
+    await fs.mkdir(path.join(rootPath, only));
+
+    expect(validatePackageRoot(rootPath)).toBe(rootPath);
+  });
+
+  it("rejects directories that do not contain package content, and names what one has", async () => {
     const rootPath = await fs.mkdtemp(path.join(os.tmpdir(), "agent-package-empty-"));
     cleanupPaths.add(rootPath);
+    // A file by one of the names is no folder of a package.
+    await fs.writeFile(path.join(rootPath, "agent-orgs"), "");
 
-    expect(() => validatePackageRoot(rootPath)).toThrow(/agents|agent-teams/i);
+    expect(() => validatePackageRoot(rootPath)).toThrow(
+      "Agent package must contain at least one directory: 'agents', 'agent-teams', 'agent-orgs', or 'applications'.",
+    );
   });
 });

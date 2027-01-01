@@ -388,6 +388,13 @@ switched runtime, it gets the result and is stopped after its turn
 passes its run (`session.sender.senderRunId`). An AutoByteus agent runs on no account.
 Its work journal line is `Switch agent runtime account: <runtime> to <email, or account ID>`.
 
+## Evaluation Instance Tools
+
+`start_evaluation_instance` and `stop_evaluation_instance` (`src/agent-tools/evaluation-instances/`, registered by the unit
+`evaluation_instances`) start and remove a temporary second server for testing agents (autobyteus-927). They are opt-in and need no
+member context; both entry forms call one contract. Without the Studio they answer that evaluation instances are not available. See
+[Evaluation Instances](./evaluation_instances.md).
+
 ## Server-Hosted Agent Tools MCP Server
 
 `src/agent-tools/mcp` provides the AutoByteus Agent Tools MCP Server, a
@@ -418,7 +425,7 @@ the new listener. `tools/list` returns only tools enabled for that run-session,
 and `tools/call` rejects unknown or unconfigured tools before executor dispatch.
 The default adapter catalog supports
 `send_message_to`, `get_handoff_rules`, browser, media, task-delegation, `publish_artifacts`,
-`list_available_agents`, `list_peer_nodes`, `list_available_agent_runtimes`, `switch_agent_runtime_account` and model-routing (`propose_runtime_and_model`, the Model Router agent's; see [Model Routing](model_routing.md)) tool families by delegating to their existing family manifests/services instead
+`list_available_agents`, `list_peer_nodes`, `list_available_agent_runtimes`, `switch_agent_runtime_account`, the evaluation instance tools and model-routing (`propose_runtime_and_model`, the Model Router agent's; see [Model Routing](model_routing.md)) tool families by delegating to their existing family manifests/services instead
 of runtime-specific handlers. Configured MCP-origin tools delegate through the
 registry-created tool and existing MCP proxy path, preserving registered names
 such as prefixed `db_query` at the provider boundary while the proxy owns the
@@ -742,10 +749,25 @@ Use exactly one of `target_agent_run_id` (individual) and `target_team_run_id`. 
 that last delegated that run can use it. A team member is named under its team, not by its run ID.
 
 - `get_agent_status` returns running, idle, error or stopped, with each member for a team.
+  An agent or member waiting for the user also has `waiting_for_user`: its request arguments.
+  This is independent of its status. It is not a request for the delegator to answer.
   Background work counts as running. An agent or member that is stopped or in error carries `reason`, the
   runtime's own message, when its last turn failed and it has not started a new turn since, also after a
-  server restart. A team's reasons are on its members. `get_agent_runtime_model` reads the saved choices.
-  Neither starts a run.
+  server restart. A team's reasons are on its members.
+
+  Each agent or member also has where its memory is, as absolute paths on this node, for the delegator to read
+  or to pass on (for example to an agent that evaluates the run), whatever its status:
+  - `episodic_catalog`: the agent's `catalog.md`, the [list of all its runs](agent_episodic_catalog.md);
+  - `semantic_memory_folder`: the agent's [semantic memory](agent_memory.md#semantic-memory) folder;
+  - `work_journal_folder`: this run's [Work Journal](agent_work_journal.md) folder.
+
+  The first two are those of the run's own [memory home](agent_memory.md#memory-homes-autobyteus-978), so an
+  application's run gets the application's. A team itself has none. A path is left out when nothing is there, such
+  as the journal of a run still in its first turn, or the semantic folder of an agent that has not run since every
+  agent got one. A place that can't be checked is left out too and logged (`AGENT_MEMORY_PATH_NOT_TOLD`, for the catalog
+  `EPISODIC_CATALOG_NOT_TOLD`); the status is still given. Reading the status creates nothing.
+
+  `get_agent_runtime_model` reads the saved choices. Neither starts a run.
 - `update_agent_runtime_model` validates `runtime_model` as for delegation. Give runtime and model
   (optional settings), named members, or both. A team choice reaches all members; a named choice wins.
   An unchanged choice stops nothing. Stopped or idle subjects can change directly. A busy one blocks the
@@ -758,3 +780,18 @@ The node does not ask the user before delivering a message to a stopped Team.
 If a delegator should ask first, have it read status and the saved choices,
 show them to the user and wait for confirmation before sending. This is an
 instruction for the delegator, not an enforced restriction on message delivery.
+
+## Asking the user
+
+To let an agent ask for help in a user chat, list `request_user_action` on the agent definition or its Team.
+This also applies to delegated agents. It is not a system or application tool. An application can supply its own tool of this name.
+Agent Tools MCP advertises the instruction only to sessions with the platform tool; native agents receive the tool directly.
+
+- `answer_questions`: one to ten questions with `text`, optionally `choices` (at least two), `multiple` with choices and `optional`.
+  An optional `recommended` answer is shown initially. With choices it must match one of them.
+- `review`: `links` (HTTP or HTTPS), `reference_files` (absolute paths to existing files on this node), or both.
+- `other`: `action_name` (at most 60 characters) and optionally a usable `computer_id`.
+
+Both `review` and `other` take a `description` of up to 300 characters.
+The tool returns a `request_id` immediately. Finish the turn. The user's reply is ordinary input to the agent.
+A new successful request replaces that agent's previous one and says so in the result. A refused call does not.

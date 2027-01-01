@@ -19,6 +19,8 @@
       :compaction-activities="compactionActivities"
       :presentation-revision="presentationRevision"
       :history-state="earlier.state.value"
+      :open-request="openRequest"
+      :form-request-id="form.formRequestId"
       :can-load-earlier="earlier.canLoadEarlier.value"
       :earlier-pages-loaded="historyContext?.state.earlierPagesLoaded === true"
       :enable-event-monitor-file-actions="true"
@@ -39,7 +41,10 @@
       </p>
     </div>
     <!-- autobyteus-732 (DEC-013): a run an application started is read-only here; the application gives it its work. -->
-    <ApplicationOwnedRunNotice v-if="!readOnly && owningApplication" class="m-3 shrink-0" :application="owningApplication" />
+    <!-- autobyteus-927: a conversation of the Agent Builder and no builder on this node: what is missing stands where he
+         would write. -->
+    <BuilderPackage v-if="builderMissing" class="shrink-0 self-center" />
+    <ApplicationOwnedRunNotice v-else-if="!readOnly && owningApplication" class="m-3 shrink-0" :application="owningApplication" />
     <div v-else-if="!readOnly" class="shrink-0">
       <slot name="composerContext" />
       <!-- A mentioned unit that could not be involved in this run (REQ-008); hidden otherwise. -->
@@ -54,18 +59,24 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, provide, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue';
 import { useWorkspaceToolReveal } from '~/composables/layout/useWorkspaceToolReveal';
 import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
 import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime';
 import '~/assets/css/phone-conversation.css';
 import type { Conversation } from '~/types/conversation';
 import AgentUserInputForm from '~/components/agentInput/AgentUserInputForm.vue';
+import BuilderPackage from '~/components/workspace/agent/BuilderPackage.vue';
+import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
+import { useAgentBuilderStore } from '~/stores/agentBuilderStore';
+import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates';
 import ApplicationOwnedRunNotice from '~/components/applications/ApplicationOwnedRunNotice.vue';
 import type { RunOwnerApplication } from '~/stores/runHistoryTypes';
 import CollaboratorAddFailureNotice from '~/components/agentInput/CollaboratorAddFailureNotice.vue';
 import MessageNotDeliveredNotice from '~/components/agentInput/MessageNotDeliveredNotice.vue';
 import type { SkillTaggingCapability } from '~/composables/agentInput/useSkillTagMenu';
+import { useUserActionFormStore } from '~/stores/userActionFormStore';
+import { useShownOpenRequest } from '~/composables/userActionRequests/useShownOpenRequest';
 import AgentConversationFeed from '~/components/workspace/agent/AgentConversationFeed.vue';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
@@ -101,6 +112,20 @@ const props = defineProps<{
 const activityStore = useAgentActivityStore();
 const windowNodeContextStore = useWindowNodeContextStore();
 const effectiveRunId = computed(() => props.runId || props.conversation.id);
+const form = useUserActionFormStore();
+// A Team's member belongs to its Team's run, which is what was started in the Agent Builder.
+const builderRuns = useAgentBuilderRunsStore();
+const ofBuilder = computed(() => isFeatureAvailableInRuntime('agentBuilder')
+  && builderRuns.has(props.browseSubject.kind === 'teamMember' ? props.browseSubject.teamRunId : effectiveRunId.value));
+// Its store is made only for such a conversation: it holds the page's draft.
+const builderStore = shallowRef<ReturnType<typeof useAgentBuilderStore> | null>(null);
+watch(ofBuilder, (of) => {
+  if (!of) return;
+  builderStore.value ??= useAgentBuilderStore();
+  void builderStore.value.readDefinitions();
+}, { immediate: true });
+const builderMissing = computed(() => ofBuilder.value && builderStore.value?.presence === 'missing');
+const openRequest = useShownOpenRequest(() => effectiveRunId.value);
 // The person's picture beside their messages (autobyteus-674 W-3), read once per page. `UserMessage` shows it only on a
 // message this node's person wrote: in a run another node runs, the message that node marks as this node's owner's
 // (autobyteus-685 D2); every other message shows the default icon.

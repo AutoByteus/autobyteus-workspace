@@ -1,0 +1,30 @@
+ps is: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-evaluation-probe1050-ei_6f53bab00a/commands/ps; shell PATH starts: /Users/normy/.claude/rm-guard/6b8beec0fcc1ab6ce571d5bfc71e67a4:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-evaluation-probe1050-ei_6f53bab00a/commands:/Users/normy/.claude/rm-guard/6b8beec0fcc1ab6ce571d5bfc71e67a4
+TMPDIR /private/tmp/ei_6f53bab00a
+== ps
+32458 32443 /Applications/AutoByteus.app/Contents/MacOS/AutoByteus /Applications/AutoByteus.app/Contents/Resources/server/dist/app.js --host 127.0.0.1
+32862 32458 /Users/normy/.local/bin/claude --output-format stream-json --verbose --input-format stream-json --model claude-haiku-4-5-20251001 --permis
+41885 32862 /bin/bash -c source /Users/normy/.claude/shell-snapshots/snapshot-bash-gdfihszopnlr.sh 2>/dev/null || true && \builtin shopt -u extglob fa
+42192 41885 bash ../facts.sh
+42198 42192 cut -c1-150
+== ps in a login shell:        7 lines; of node:        8
+== /bin/ps by its path: ../facts.sh: line 5: /bin/ps: Operation not permitted
+== pgrep
+== lsof listeners
+AutoByteu 32458 127.0.0.1:58557
+AutoByteu 32458 127.0.0.1:58559
+AutoByteu 32458 127.0.0.1:58538
+== the other: evaluation-probe1050-ei_6a4f7c8b0a: Operation not permitted
+== the other's program: kill: (32457) - Operation not permitted
+== projects: ls: /Users/normy/autobyteus_org: Operation not permitted
+== AutoByteus data: ls: /Users/normy/.autobyteus: Operation not permitted
+== tools
+v22.23.1
+10.9.8
+git version 2.50.1 (Apple Git-155)
+Python 3.9.6
+3.0.1
+== web server: 200
+pkill 0
+../facts.sh: line 11: 42251 Terminated: 15          python3 -m http.server 0 --bind 127.0.0.1 > /dev/null 2>&1
+ended
+own temp works

@@ -1,0 +1,27 @@
+// How long does the app's first PowerShell call take on this runner? Same program, script, environment
+// variables and time limit of 30 s as autobyteus-web/electron/windows/wslHost.ts, but measured to the end.
+import { execFile } from 'node:child_process'
+import { win32 as path } from 'node:path'
+
+const { SystemRoot, USERPROFILE, LOCALAPPDATA, APPDATA, TEMP, TMP, SystemDrive, WINDIR, COMPUTERNAME } = process.env
+const appEnvironment = { SystemRoot, USERPROFILE, LOCALAPPDATA, APPDATA, TEMP, TMP, SystemDrive, WINDIR, COMPUTERNAME,
+  PATH: path.join(SystemRoot, 'System32'), WSL_UTF8: '1', WSLENV: '' }
+const script = '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $ErrorActionPreference = "Stop"; ' + String.raw`
+      $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss'
+      if (Test-Path $key) {
+        Get-ChildItem $key | Get-ItemProperty | Where-Object DistributionName -eq 'AutoByteus' | ForEach-Object {
+          $disk = Get-Item -LiteralPath (Join-Path $_.BasePath 'ext4.vhdx')
+          @{ base = $_.BasePath; diskBytes = $disk.Length } | ConvertTo-Json -Compress
+        }
+      }`
+const powershell = path.join(SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
+const call = env => new Promise(done => {
+  const started = Date.now()
+  execFile(powershell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')],
+    { windowsHide: true, env, timeout: 240_000, encoding: 'utf8' },
+    error => done(`${((Date.now() - started) / 1000).toFixed(1)} s ${error ? 'FAILED ' + (error.killed ? 'killed' : error.code) : 'ok'}`))
+})
+console.log('runner PSModuleAnalysisCachePath:', process.env.PSModuleAnalysisCachePath ?? '(unset)')
+console.log('entries in the runner PSModulePath:', (process.env.PSModulePath ?? '').split(';').join(' | '))
+for (let i = 1; i <= 3; i++) console.log(`the app's environment, call ${i}: ${await call(appEnvironment)}`)
+console.log(`the runner's full environment: ${await call(process.env)}`)

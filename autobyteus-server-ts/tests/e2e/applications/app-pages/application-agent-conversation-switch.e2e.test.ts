@@ -306,7 +306,7 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       expect(kinds(v1.answer.entries)).toEqual(["USER_MESSAGE", "TURN_FAILURE"]);
       expect(Object.keys(v1.answer.entries[1]).sort()).toEqual(["at", "entryId", "kind", "message", "turnId"]);
       expect(v2.answer.version).toBe(2);
-      expect(v2.answer.model).toEqual({ ...CODEX, llmConfig: v2.answer.model.llmConfig, runtimeName: "Codex App Server", modelName: "GPT E2E (default reasoning: medium)" });
+      expect(v2.answer.model).toEqual({ ...CODEX, llmConfig: v2.answer.model.llmConfig, runtimeName: "Codex App Server", modelName: "GPT E2E" });
       const failure = (v2.answer.entries as Json[]).find((entry) => entry.kind === "TURN_FAILURE")!;
       expect(failure.failure).toEqual({ ...CODEX, runtimeName: "Codex App Server", usageLimit: true, resetsAt: RESET_AT, continuable: true });
       failedTurnId = failure.turnId as string;

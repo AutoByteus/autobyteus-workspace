@@ -1,0 +1,20 @@
+IMP-02 · server · 2026-12-31 · 36a4cf866b · macOS 26.7.5 arm64, Node 22.23.1 / pnpm 10.28.2
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/user-action-requests tests/unit/agent-tools/mcp/agent-tool-mcp-catalog.test.ts tests/unit/agent-tools/mcp/agent-tools-mcp-host.test.ts tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts tests/unit/agent-team-execution/teams/member-collaboration-instruction-provider-parity.test.ts tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.test.ts tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.test.ts tests/unit/agent-execution/backends/autobyteus/autobyteus-runtime-tool-exposure.test.ts tests/unit/agent-execution/backends/antigravity/agy-run-capsule.test.ts tests/unit/agent-execution/shared/agent-runs/runtime-agent-tool-exposure.test.ts tests/agent-work-journal/rendering/work-journal/platform-tool-converters.test.ts --no-watch
+ ✓ tests/unit/user-action-requests/user-action-requests-feed.test.ts (13 tests) 1811ms
+     ✓ leaves out the requests of a unit taken out of the Org, and of the runs below it, and lists them again when it is back  305ms
+ ✓ tests/unit/user-action-requests/request-user-action.test.ts (7 tests) 280ms
+ ✓ tests/unit/agent-tools/mcp/agent-tools-mcp-host.test.ts (2 tests) 110ms
+ ✓ tests/unit/agent-execution/backends/antigravity/agy-run-capsule.test.ts (25 tests) 99ms
+ ✓ tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts (45 tests) 58ms
+ ✓ tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.test.ts (17 tests) 49ms
+ ✓ tests/unit/agent-tools/mcp/agent-tool-mcp-catalog.test.ts (17 tests) 12ms
+ ✓ tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.test.ts (10 tests) 13ms
+ ✓ tests/agent-work-journal/rendering/work-journal/platform-tool-converters.test.ts (18 tests) 12ms
+ ✓ tests/unit/user-action-requests/waiting-runs-stay-listed.test.ts (6 tests) 8ms
+ ✓ tests/unit/agent-execution/shared/agent-runs/runtime-agent-tool-exposure.test.ts (20 tests) 6ms
+ ✓ tests/unit/agent-team-execution/teams/member-collaboration-instruction-provider-parity.test.ts (2 tests) 4ms
+ ✓ tests/unit/user-action-requests/tool-visibility.test.ts (2 tests) 3ms
+ ✓ tests/unit/agent-execution/backends/autobyteus/autobyteus-runtime-tool-exposure.test.ts (5 tests) 3ms
+ Test Files  14 passed (14)
+      Tests  189 passed (189)
+   Duration  15.43s (transform 3.84s, setup 796ms, import 10.60s, tests 2.47s, environment 1ms)

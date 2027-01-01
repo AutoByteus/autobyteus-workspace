@@ -1,0 +1,144 @@
+# GK-02 to GK-04 (AC-013): evidence/api-e2e/probes/run-grok-start.sh agent,team,org — app worktree 6aabb8b89d (code a9c5fef298), skill cb108ce, 2027-01-01 13:00, clean environment, built server, real Grok with the user's sign-in.
+# model grok-4.7; Grok grok 2.0.31 (6601fc1d2a9d, public 1.0.122) [unified]
+
+## GK-02 an agent: a silent command
+
+$ instance.mjs run --agent writer --runtime grok_build --model grok-4.7 --minutes 0.2 --text Run the shell command `sleep 25 && echo AGENT7DA7CB` in the foreground and wait for it. Then reply with exactly the command's output.
+AutoByteus of a version the answer does not name
+run writer_858df396ff9649dab71203758a85c30f
+--- writer_858df396ff9649dab71203758a85c30f (writer_858df396ff9649dab71203758a85c30f) works: run_bash "sleep 25 && echo AGENT7DA7CB" since 13:01:14 (0 min)
+still working: call wait again
+[exit 3]
+PASS agent: the run command ends while the command runs and names it  [exit 3]
+
+$ instance.mjs wait --minutes 0
+--- writer_858df396ff9649dab71203758a85c30f (writer_858df396ff9649dab71203758a85c30f) works: run_bash "sleep 25 && echo AGENT7DA7CB" since 13:01:14 (0 min)
+still working: call wait again
+[exit 3]
+PASS agent: wait --minutes 0 names the agent's command  [still working: call wait again]
+
+$ instance.mjs wait
+run details
+workspace: <tmp>/tmp.NoNX5LtsCj/tmp/gk1065-rVpTMg/work
+--- writer_858df396ff9649dab71203758a85c30f (writer_858df396ff9649dab71203758a85c30f)
+AGENT7DA7CB
+work journal: <superrepo>/autobyteus-server-ts/tests/.tmp/gk-1065-5de58730/memory/agents/writer_858df396ff9649dab71203758a85c30f/work_journal
+[exit 0]
+PASS agent: the turn ends with the command's output  [exit 0]
+PASS agent: a tool_call record holds the command in its arguments  [run_bash {"command":"sleep 25 && echo AGENT7DA7CB"}]
+  Grok's messages: 12:01:14.788 announce | 12:01:14.789 update | 12:01:39.874 update in_progress | 12:01:39.886 update completed
+  records: tool_call 12:01:14.789, tool_result 12:01:39.887
+PASS agent: recorded at most 1 s after Grok announced the call  [0.00 s]
+PASS agent: one call record and one result record  [1 and 1]
+PASS agent: the record came while the command still ran  [25.1 s before the result]
+  journal: [12:01:14] Command: sleep 25 && echo AGENT7DA7CB → ok
+
+## GK-03 a Team member: an AutoByteus tool, then a silent command
+
+$ instance.mjs run --team crew --runtime grok_build --model grok-4.7
+AutoByteus of a version the answer does not name
+{
+ "run": "crew_05f60eba6ea64007a39ec6dab2b493f1",
+ "agents": [
+  {
+   "name": "lead",
+   "address": "/lead",
+   "runKind": "agent_team",
+   "runId": "crew_05f60eba6ea64007a39ec6dab2b493f1",
+   "agentRunId": "lead_a8f5f18578114e079527840d58387ea7"
+  },
+  {
+   "name": "maker",
+   "address": "/maker",
+[exit 0]
+
+$ instance.mjs say --to /maker --minutes 0.3 --text First call the tool get_handoff_rules once. Then Run the shell command `sleep 25 && echo TEAMBD91A5` in the foreground and wait for it. Then reply with exactly the command's output.
+--- maker (maker_2c47a404a9e94ce0b5d57c1783fd1d44) works: run_bash "sleep 25 && echo TEAMBD91A5" since 13:01:56 (0 min)
+still working: call wait again
+[exit 3]
+PASS Team member: the run command ends while the command runs and names it  [exit 3]
+
+$ instance.mjs wait --minutes 0
+--- maker (maker_2c47a404a9e94ce0b5d57c1783fd1d44) works: run_bash "sleep 25 && echo TEAMBD91A5" since 13:01:56 (0 min)
+still working: call wait again
+[exit 3]
+FAIL Team member: wait --minutes 0 names maker's command  [still working: call wait again]
+
+$ instance.mjs wait
+run details
+workspace: <tmp>/tmp.NoNX5LtsCj/tmp/gk1065-rVpTMg/work
+--- lead (lead_a8f5f18578114e079527840d58387ea7)
+(has not worked)
+work journal: none
+
+--- maker (maker_2c47a404a9e94ce0b5d57c1783fd1d44)
+TEAMBD91A5
+work journal: <superrepo>/autobyteus-server-ts/tests/.tmp/gk-1065-5de58730/memory/agent_teams/crew_05f60eba6ea64007a39ec6dab2b493f1/maker_2c47a404a9e94ce0b5d57c1783fd1d44/work_journal
+[exit 0]
+PASS Team member: the turn ends with the command's output  [exit 0]
+PASS Team member: a tool_call record holds the command in its arguments  [run_bash {"command":"sleep 25 && echo TEAMBD91A5"}]
+  Grok's messages: 12:01:56.671 announce | 12:01:56.672 update | 12:02:21.769 update in_progress | 12:02:21.777 update completed
+  records: tool_call 12:01:56.673, tool_result 12:02:21.780
+PASS Team member: recorded at most 1 s after Grok announced the call  [0.00 s]
+PASS Team member: one call record and one result record  [1 and 1]
+PASS Team member: the record came while the command still ran  [25.1 s before the result]
+  journal: [12:01:56] Command: sleep 25 && echo TEAMBD91A5 → ok
+PASS AutoByteus tool call: one call record and one result record  [1 and 1]
+  Grok's messages: 12:01:55.314 announce | 12:01:55.315 update | 12:01:55.344 update completed
+PASS AutoByteus tool call: recorded at most 1 s after Grok announced it  [0.00 s, result 0.03 s later]
+
+## GK-04 an Org member: a silent command
+
+$ instance.mjs run --org studio --runtime grok_build --model grok-4.7
+AutoByteus of a version the answer does not name
+{
+ "run": "studio_583c08fe21bb4ef8b461439d7519d7ff",
+ "agents": [
+  {
+   "name": "writer",
+   "address": "/writer",
+   "runKind": "agent_org",
+   "runId": "studio_583c08fe21bb4ef8b461439d7519d7ff",
+   "agentRunId": "studio_writer_5a86f2ad94534ecb8167cec8a3c20705"
+  }
+ ]
+}
+[exit 0]
+
+$ instance.mjs say --to /writer --minutes 0.2 --text Run the shell command `sleep 25 && echo ORGC44DBC` in the foreground and wait for it. Then reply with exactly the command's output.
+--- writer (studio_writer_5a86f2ad94534ecb8167cec8a3c20705) works: run_bash "sleep 25 && echo ORGC44DBC" since 13:03:09 (0 min)
+still working: call wait again
+[exit 3]
+PASS Org member: the run command ends while the command runs and names it  [exit 3]
+
+$ instance.mjs wait --minutes 0
+--- writer (studio_writer_5a86f2ad94534ecb8167cec8a3c20705) works: run_bash "sleep 25 && echo ORGC44DBC" since 13:03:09 (0 min)
+still working: call wait again
+[exit 3]
+FAIL Org member: wait --minutes 0 names writer's command  [still working: call wait again]
+
+$ instance.mjs wait
+run details
+workspace: <tmp>/tmp.NoNX5LtsCj/tmp/gk1065-rVpTMg/work
+--- writer (studio_writer_5a86f2ad94534ecb8167cec8a3c20705)
+ORGC44DBC
+work journal: <superrepo>/autobyteus-server-ts/tests/.tmp/gk-1065-5de58730/memory/agents/studio_writer_5a86f2ad94534ecb8167cec8a3c20705/work_journal
+[exit 0]
+PASS Org member: the turn ends with the command's output  [exit 0]
+PASS Org member: a tool_call record holds the command in its arguments  [run_bash {"command":"sleep 25 && echo ORGC44DBC"}]
+  Grok's messages: 12:03:09.400 announce | 12:03:09.401 update | 12:03:34.473 update in_progress | 12:03:34.480 update completed
+  records: tool_call 12:03:09.403, tool_result 12:03:34.481
+PASS Org member: recorded at most 1 s after Grok announced the call  [0.00 s]
+PASS Org member: one call record and one result record  [1 and 1]
+PASS Org member: the record came while the command still ran  [25.1 s before the result]
+  journal: [12:03:09] Command: sleep 25 && echo ORGC44DBC → ok
+
+## every tool call of every agent in this run, as recorded
+  run_bash  {"command":"sleep 25 && echo AGENT7DA7CB"}
+  search_tool  {"query":"autobyteus_agent_tools__get_handoff_rules"}
+  get_handoff_rules  {}
+  run_bash  {"command":"sleep 25 && echo TEAMBD91A5"}
+  run_bash  {"command":"sleep 25 && echo ORGC44DBC"}
+
+2 FAILED
+exit 1

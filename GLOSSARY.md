@@ -156,7 +156,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Launch credential:** the owner credential the desktop app creates each time
   it starts its own node and hands it privately
   (`AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL`, taken out of the node's environment
-  at once); never stored.
+  at once); never stored. A node also makes one for each evaluation instance it
+  starts; that one also lies in one owner-only file, for the calling agent's
+  script, and goes with the instance.
 - **Setup code:** a one-time code (30 minutes) that a desktop exchanges for an
   owner credential; created on the node's own computer (inside an access code)
   or by an owner desktop. It is never written to a file or a log.
@@ -235,6 +237,11 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   given only to the main frame of the open node's origin: the page tells the
   app it paired, or asks it to show its node list or its scanner, or to save a
   PDF or image to the phone's Downloads (`saveFile`). It carries no credential.
+- **Download mirror:** our server's copy of the release files of the newest three
+  stable releases, at `https://www.niuzhirui.tech/`, for people in mainland
+  China. Our website says who may use it
+  ([RELEASE.md](RELEASE.md#download-mirror)). It is not called a CDN, OSS or China
+  server.
 - **Server package:** one release's server for one architecture: a
   self-contained folder with `server-package.json`, `package.json`, `dist/`,
   `prisma/`, `node_modules/` and `mobile-web/`. A release publishes it as
@@ -254,8 +261,10 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (`autobyteus-docker upgrade`).
 - **System level:** a whole number naming what a Docker image provides beyond
   Node and the architecture: its base image, system tools and agent CLIs
-  (`system-level.json`). An image provides one level; a server package needs
-  one.
+  (`system-level.json`). Raise the provided `level` (now 4) when the image's
+  system part changes. Raise `serverPackage.needsLevel` (now 3, published
+  as `systemLevel`) only when the server cannot run on the previous level.
+  The oldest Windows installations provide 3 and cannot replace their Linux yet.
 - **Node file:** a file on the node's computer (a Docker node: inside its
   container) addressed by its absolute path, not through a workspace: the phone
   and the desktop window open one read-only when a conversation names a path
@@ -289,7 +298,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Listed run:** a run a view shows: a non-archived Agent, Team or Org run of
   any status, a prepared or just-started run included; not an unsent New chat
   draft, nor an internal agent's run. The Workspaces and Projects views list a
-  folder or Project only while it has a listed run.
+  folder or Project only while it has a listed run. A **conversation of the Agent
+  Builder** is shown below its menu item and by the Projects view, not by Runs or
+  Workspaces.
 - **Last activity** (`lastActivityAt`): when a run was last active, its
   delegated work included: the newest memory file of the run's own agents and
   of every run delegated from it; its creation time before any.
@@ -481,6 +492,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   the move. Kept per device and node (`mcpSecretReviewState`).
 
 ## Applications
+
+- **Application template:** a complete TypeScript project copied by `autobyteus-app create`.
+  The React and Vue templates show the same small Brief Studio, including its agent and backend.
 
 - **Application page:** an application's UI as the node serves it to a host (Studio's iframe). It runs in an opaque
   origin: Studio sandboxes the iframe and the node sends a `sandbox` Content-Security-Policy with it. It is not the
@@ -845,6 +859,38 @@ The Shared File System extension (autobyteus-834,
   `application_stopped`, `node_restarted`, `computer_engine_stopped` (the Computer Engine was turned off, updated or
   removed) (reported to the application in `COMPUTER_REMOVED` when the computer was ready), `application_removed`, `run_deleted` and `start_failed` (never reported).
 
+## Evaluation instances
+
+- **Evaluation instance** (autobyteus-927): a second, temporary process of this
+  node's server, with its own empty data folder in the computer's temporary
+  folder, that an agent starts to test agents (`start_evaluation_instance`) and
+  removes (`stop_evaluation_instance`). It loads the given agent packages and
+  gets this node's keys and runtime accounts in use. It runs in a light sandbox
+  of the system (autobyteus-1050): its agents see only the instance's own
+  programs and can't reach other instances, the user's projects or AutoByteus
+  data; the project to work on is put into its **work folder**. Everything in it
+  goes with it. It is no node of the user's: no other node finds it. Not a **computer**
+  (a container with its own desktop) and not the **isolated app** (the software
+  tests' own app). Module: `autobyteus-server-ts/docs/modules/evaluation_instances.md`.
+
+## Agent Builder
+
+- **Agent Builder** (autobyteus-927): the page (`/agent-builder`) and its menu
+  item, where the user creates an agent or team, or has one evaluated and
+  improved, by talking to a builder. The name is the same in every language.
+  Module docs: `autobyteus-web/docs/agent_builder.md`,
+  `autobyteus-server-ts/docs/modules/agent_builder.md`.
+- **Builder:** an agent or team of the node's top level with the category
+  `agent-builder`: whom the user talks to on that page. Not a definition's
+  authoring form.
+- **Conversation of the Agent Builder:** a top-level Agent or Team run started on
+  the page, as the node records it (`startedInAgentBuilder`,
+  `agent-builder/agent_builder_runs.json`). A normal chat with a builder is not
+  one. Not an application's **Conversation**.
+- **Subject:** the agent or team the user put into the page's field, to have it
+  evaluated or improved.
+- **Ordinary runs:** every other top-level run.
+
 ## Context Files
 
 - **Context file:** a file attached to a message or to a Project Task so an
@@ -1201,6 +1247,13 @@ The Shared File System extension (autobyteus-834,
   setting" removes one. The user's own definitions in the app's storage have no
   personal settings: edits go into their files. Contract and rules:
   [personal_settings.md](autobyteus-server-ts/docs/modules/personal_settings.md).
+
+## User action request
+
+An agent can ask for answers, a review of links or files, or another action through `request_user_action`
+only when its definition or Team lists the tool.
+A raised hand marks where the agent waits. The answer is an ordinary message in that agent's chat.
+Waiting for the user is independent of whether the agent is working, idle or stopped.
 
 ## Delegation launches
 

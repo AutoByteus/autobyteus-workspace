@@ -2,7 +2,6 @@ import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { RunNavigationEffect } from '~/services/agentStreaming/agentStreamMutationEffects';
 import type { RunHistoryTeamExecutionRow, TeamTreeNode, WorkspaceHistoryWorkspaceNode } from './runHistoryTypes';
 import {
-  runHistoryExecutionRowIndexKey,
   runHistoryMemberIndexKey,
   type RunHistoryNavigationProjectionState,
 } from './runHistoryNavigationProjection';
@@ -17,10 +16,6 @@ export type RunNavigationTarget =
       summary?: string;
     }
   | { kind: 'team_run'; teamRunId: string; isActive: boolean };
-
-export type TaskExecutionRowPresentationChange =
-  | { field: 'DISPLAY_NAME'; value: string }
-  | { field: 'CURRENT_STATUS'; value: AgentStatus | string | null };
 
 const statusIsActive = (status: AgentStatus | string | null): boolean =>
   status !== AgentStatus.Offline && status !== AgentStatus.Error;
@@ -123,7 +118,8 @@ const patchTeamMember = (
   const row = rowIndex === undefined ? null : team.executionRows[rowIndex] ?? null;
   const nextRow = row ? patchExecutionRowStatus(row, target.currentStatus) : null;
   const rowChanged = Boolean(row && nextRow && JSON.stringify(nextRow) !== JSON.stringify(row));
-  const summaryChanged = target.summary !== undefined && target.summary !== team.summary;
+  // A history row's stored title wins over a member's live first message, as for an Agent run (SR-004).
+  const summaryChanged = !team.titleStored && target.summary !== undefined && target.summary !== team.summary;
   if (!rowChanged && !summaryChanged) return state;
   const executionRows = rowChanged ? [...team.executionRows] : team.executionRows;
   if (rowChanged && rowIndex !== undefined && nextRow) executionRows[rowIndex] = nextRow;
@@ -186,28 +182,4 @@ export const applyRunActivityToProjection = (
   const team = teamIndex ? state.teamNodes[teamIndex.index] : null;
   if (!team || !isLaterRunActivity(team.lastActivityAt, lastActivityAt)) return { state, changed: false };
   return { state: replaceTeam(state, { ...team, lastActivityAt }), changed: true };
-};
-
-export const applyTaskExecutionRowPresentationToProjection = (
-  state: RunHistoryNavigationProjectionState,
-  teamRunId: string,
-  rowKey: string,
-  changes: readonly TaskExecutionRowPresentationChange[],
-): { state: RunHistoryNavigationProjectionState; changed: boolean } => {
-  const teamIndex = state.teamIndexById[teamRunId];
-  const team = teamIndex ? state.teamNodes[teamIndex.index] : null;
-  const rowIndex = state.memberIndexByIdentity[runHistoryExecutionRowIndexKey(teamRunId, rowKey)];
-  const current = team && rowIndex !== undefined ? team.executionRows[rowIndex] : null;
-  if (!team || rowIndex === undefined || !current) return { state, changed: false };
-  let row = current;
-  for (const change of changes) {
-    row = change.field === 'DISPLAY_NAME'
-      ? { ...row, displayName: change.value }
-      : patchExecutionRowStatus(row, change.value);
-  }
-  if (JSON.stringify(row) === JSON.stringify(current)) return { state, changed: false };
-  const executionRows = [...team.executionRows];
-  executionRows[rowIndex] = row;
-  const next = replaceTeam(state, { ...team, executionRows });
-  return { state: next, changed: next !== state };
 };

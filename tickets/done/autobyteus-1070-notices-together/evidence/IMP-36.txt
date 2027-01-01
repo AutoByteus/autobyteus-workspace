@@ -1,0 +1,5 @@
+IMP-36 | b52647924d  | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | Fri Jan  1 09:47:53 UTC 2027
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 19 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit 0

@@ -5,6 +5,10 @@ Vault → Others**. The update goes through application configuration, changes
 only that field and takes effect on the next lookup. Other nodes do not get
 these secrets through key sharing.
 
+When the Applications window regains focus, the page reads the installed catalog and
+(for an owner) its packages again, so a terminal install appears immediately. It does
+not fetch the public list on focus. A failed read leaves existing cards under the error.
+
 ## Scope
 
 Shows Applications as a first-class top-level module (always on since autobyteus-774: there is no switch), installs and manages the node's applications on the Applications page, launches the generic application shell without creating a platform-owned execution, hosts bundled application UIs inside the iframe surface, and lets each application backend own its own runtime orchestration.
@@ -277,7 +281,8 @@ The agent or team is the one the app's package names (`slot.defaultExecutionReso
 - `ApplicationAgentLaunchProfileEditor.vue`: the run settings card (`RunSettingsCard`, Model and Thinking with the
   model's other settings; no Tool approval) and the folder row (`ApplicationFolderRow.vue`).
 - `ApplicationTeamLaunchProfileEditor.vue`: the team's card, the folder row, and the members (`RunMembersSection`), each
-  member on the same card, with the run settings' "customized" marks and Reset.
+  member on the same card. Its row shows the model, runtime, Thinking level (when on) and other active model settings.
+  Reset is available for members with their own settings.
 - `ApplicationWorkspaceRootSelector.vue` is the folder choice of both editors: "Default folder" (the application
   workspace folder, `applications/<app>/workspace`, taken from the slot's effective configuration where it is not set to a
   custom folder) or "Custom folder" (must exist on the node; "Use the default folder" goes back).

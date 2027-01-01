@@ -37,25 +37,32 @@ test('path policy: manifests, and the check inputs that include them, tracked as
   assert.equal(isCheckInput('autobyteus-web/build/icons/app.png'), true);
 });
 
-test('the inventory of the required scopes: 17 scopes, each with its file, and package names by manifest', () => {
+test('the inventory of the required scopes: 16 scopes, each with its file, and package names by manifest', () => {
   const tree = scaffoldTree();
   const inventory = inventoryOf(tree);
   assert.deepEqual([...inventory.roots.keys()].sort(), [...REQUIRED_ROOTS].sort());
-  assert.equal(inventory.sources.length, 17);
-  assert.equal(inventory.packages.size, 16); // the starter has no manifest
+  assert.equal(inventory.sources.length, 16);
+  assert.equal(inventory.packages.size, 15); // the starter has no manifest
   assert.equal(inventory.roots.get('autobyteus-web').packageDir, 'autobyteus-web');
   assert.equal(inventory.roots.get('autobyteus-ts/src').packageDir, 'autobyteus-ts');
 });
 
 test('the deepest scope owns a file: a nested template package, the web internal marker and a file outside every scope', () => {
   const tree = scaffoldTree();
-  tree.add('autobyteus-application-devkit/templates/basic/src/backend/a.ts');
+  for (const name of ['basic', 'react', 'vue']) {
+    tree.add(`autobyteus-application-devkit/templates/${name}/package.json`, JSON.stringify({ name: '__PACKAGE_NAME__' }));
+    tree.add(`autobyteus-application-devkit/templates/${name}/src/backend/a.ts`);
+  }
   tree.add('autobyteus-application-devkit/src/templates/a.ts');
   tree.add('autobyteus-web/modules/electron/package.json', JSON.stringify({ name: 'electron-marker' }));
   tree.add('autobyteus-web/modules/electron/main.ts');
   tree.add('autobyteus-ts/other/outside.ts');
   const inventory = inventoryOf(tree);
-  assert.equal(inventory.fileRoot.get('autobyteus-application-devkit/templates/basic/src/backend/a.ts'), 'autobyteus-application-devkit/templates/basic/src');
+  assert.equal(inventory.packages.has('__PACKAGE_NAME__'), false);
+  for (const name of ['basic', 'react', 'vue']) {
+    const root = `autobyteus-application-devkit/templates/${name}/src`;
+    assert.equal(inventory.fileRoot.get(`${root}/backend/a.ts`), root);
+  }
   assert.equal(inventory.fileRoot.get('autobyteus-application-devkit/src/templates/a.ts'), 'autobyteus-application-devkit/src');
   assert.equal(inventory.fileRoot.get('autobyteus-web/modules/electron/main.ts'), 'autobyteus-web');
   assert.equal(inventory.fileRoot.has('autobyteus-ts/other/outside.ts'), false);
@@ -69,7 +76,7 @@ test('the root package.json is the runner and owns no scope; ignored manifests a
   tree.add('autobyteus-ts/fixtures/pkg/package.json', '');
   tree.add('autobyteus-ts/src/a.test.ts');
   const inventory = inventoryOf(tree);
-  assert.equal(inventory.roots.size, 17);
+  assert.equal(inventory.roots.size, 16);
   assert.equal(inventory.packages.has('runner'), false);
   assert.equal(inventory.fileRoot.has('autobyteus-ts/src/a.test.ts'), false);
 });
@@ -121,7 +128,7 @@ test('a new package with a reviewed layout becomes a scope without a rule change
   tree.add('autobyteus-new-thing/package.json', JSON.stringify({ name: '@autobyteus/new-thing' }));
   tree.add('autobyteus-new-thing/src/index.ts');
   const inventory = inventoryOf(tree);
-  assert.equal(inventory.roots.size, 18);
+  assert.equal(inventory.roots.size, 17);
   assert.equal(inventory.packages.get('@autobyteus/new-thing'), 'autobyteus-new-thing');
   const empty = scaffoldTree();
   empty.add('autobyteus-new-thing/package.json', JSON.stringify({ name: '@autobyteus/new-thing' }));

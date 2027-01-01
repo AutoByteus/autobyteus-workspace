@@ -1,4 +1,8 @@
+import fs from "node:fs/promises";
+import path from "node:path";
 import { assertAgentTeamAddress } from "../../agent-collaboration/domain/agent-team-address.js";
+import { episodicCatalogOfRun } from "../../agent-episodic-catalog/services/run-episodic-catalog.js";
+import { WORK_JOURNAL_DIR_NAME } from "../../agent-work-journal/store/work-journal-store.js";
 import { appConfigProvider } from "../../config/app-config-provider.js";
 import {
   AgentOrgExecutionTreeLocationService,
@@ -10,11 +14,13 @@ import {
   type LocatedTeamAgentExecution,
 } from "../../run-history/services/team-run-execution-tree-location-service.js";
 import type {
+  AgentMemoryPaths,
   AgentOrgMemberAgentMemoryLocation,
   StandaloneAgentMemoryLocation,
   TeamMemberAgentMemoryLocation,
 } from "../domain/agent-memory-location.js";
 import { AgentMemoryLayout } from "../store/agent-memory-layout.js";
+import { memoryHomesOf, type MemoryHomes } from "../store/memory-homes.js";
 
 const optional = (value: string | null | undefined): string | null =>
   typeof value === "string" && value.trim() ? value.trim() : null;
@@ -28,6 +34,7 @@ type OrgLocations = Pick<AgentOrgExecutionTreeLocationService, "findAgent" | "li
 
 /** Resolves current Team and AgentOrg member memory locations from the authoritative execution trees. */
 export class AgentMemoryLocationService {
+  private readonly homes: MemoryHomes;
   private readonly layout: AgentMemoryLayout;
   private readonly locations: TeamRunExecutionTreeLocationService;
   private readonly orgLocations: OrgLocations;
@@ -39,6 +46,7 @@ export class AgentMemoryLocationService {
     memoryDir?: string;
   } = {}) {
     const memoryDir = input.memoryDir ?? appConfigProvider.config.getMemoryDir();
+    this.homes = memoryHomesOf(memoryDir);
     this.layout = input.layout ?? new AgentMemoryLayout(memoryDir);
     this.locations = input.locationService ?? createStoredTeamRunExecutionTreeLocationService(memoryDir);
     this.orgLocations = input.orgLocationService ?? new AgentOrgExecutionTreeLocationService({ memoryDir });
@@ -72,6 +80,25 @@ export class AgentMemoryLocationService {
       ? await this.listTeamRunAgents(root.runId)
       : await this.orgLocations.listAgents({ rootRunId: root.runId });
     return new Map(located.map((agent) => [agent.agentRunId, agent.memoryDir]));
+  }
+
+  /** The members of a Team run, former ones included, in one read of its stored tree. */
+  async listTeamMemberLocations(teamRunId: string): Promise<readonly TeamMemberAgentMemoryLocation[]> {
+    return (await this.listTeamRunAgents(required(teamRunId, "teamRunId"))).map(toMemoryLocation);
+  }
+
+  /**
+   * Where an agent's memory is for one of its runs, in the run's own memory home (autobyteus-379). Creates nothing.
+   * A place that can't be checked is null and logged, and never hides the others.
+   */
+  async memoryPathsOf(run: Readonly<{ agentDefinitionId: string; memoryDir: string }>): Promise<AgentMemoryPaths> {
+    const [episodicCatalog, semanticMemoryFolder, workJournalFolder] = await Promise.all([
+      episodicCatalogOfRun(run, this.homes),
+      folderIfThere(run.agentDefinitionId, "semantic_memory_folder",
+        () => this.homes.ofPath(run.memoryDir)?.agentSemanticDir(run.agentDefinitionId)),
+      folderIfThere(run.agentDefinitionId, "work_journal_folder", () => path.join(run.memoryDir, WORK_JOURNAL_DIR_NAME)),
+    ]);
+    return { episodicCatalog, semanticMemoryFolder, workJournalFolder };
   }
 
   async resolveTeamMemberLocation(input: {
@@ -118,6 +145,25 @@ export class AgentMemoryLocationService {
       location.ancestorTeamRunIds.includes(teamRunId);
   }
 }
+
+/** The folder when it is there; null when it is not, and null with a warning when it can't be checked. */
+const folderIfThere = async (
+  definitionId: string,
+  place: "semantic_memory_folder" | "work_journal_folder",
+  pathOf: () => string | undefined,
+): Promise<string | null> => {
+  try {
+    const folder = pathOf();
+    if (!folder) return null;
+    if (!(await fs.stat(folder)).isDirectory()) throw new Error(`Not a folder: ${folder}`);
+    return folder;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException)?.code !== "ENOENT") {
+      console.warn("AGENT_MEMORY_PATH_NOT_TOLD", { definitionId, place, reason: error instanceof Error ? error.message : String(error) });
+    }
+    return null;
+  }
+};
 
 const toMemoryLocation = (located: LocatedTeamAgentExecution): TeamMemberAgentMemoryLocation => ({
   kind: "team_member",

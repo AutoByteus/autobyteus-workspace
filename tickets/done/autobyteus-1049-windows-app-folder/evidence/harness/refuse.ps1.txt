@@ -1,0 +1,12 @@
+# PRB-03: does a click on "No" in Windows' permission prompt reach a standard account as "cancelled by the user"?
+function Invoke-Case($variant) {
+  $standard = New-Account 'abtstd'
+  Copy-Item "$PSScriptRoot\as-probe.ps1" $Share
+  Start-ClickNo
+  $p = Start-As $standard (Get-Process -Id $PID).Path "-NoProfile -File $Share\as-probe.ps1 -Out $Share\std.log"
+  if (-not $p.WaitForExit(120000)) { Log 'the standard account process did not end in 120 s'; Stop-Tree $p.Id }
+  Show-ClickNo
+  $lines = Get-Content "$Share\std.log" -ErrorAction SilentlyContinue
+  $lines | ForEach-Object { Log "  std: $_" }
+  Check 'No reaches the program that asked as "cancelled by the user"' (($lines -join ' ') -match 'canceled by the user|cancelled by the user')
+}

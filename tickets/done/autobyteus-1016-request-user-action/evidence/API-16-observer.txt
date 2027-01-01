@@ -1,0 +1,66 @@
+API-16 / 2026-12-30 / e1a61d4eb5 plus observation below / macOS arm64 Node 22.23.1 / pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1016-10 --output-dir=<fresh> / exit 1
+{
+  "cases": {
+    "MSP-1016-10": {
+      "result": "Fail",
+      "seconds": 39.3,
+      "error": "retired on both clients without reloading",
+      "details": [
+        {
+          "action": "delete",
+          "phoneClosed": true,
+          "elapsed": 4,
+          "freshAfterRemoval": null,
+          "freshAfterWait": null,
+          "phoneCard": null,
+          "phoneSend": false,
+          "bothRowsGone": true
+        },
+        {
+          "action": "archive",
+          "phoneClosed": false,
+          "elapsed": 20002,
+          "freshAfterRemoval": "ua_07e9c0db7c",
+          "freshAfterWait": "ua_07e9c0db7c",
+          "phoneCard": "ua_07e9c0db7c",
+          "phoneSend": true,
+          "bothRowsGone": true
+        }
+      ]
+    }
+  },
+  "summary": {
+    "cases": {
+      "MSP-1016-10": "Fail"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  }
+}
+Diagnostic only. This extra instrumentation was removed after the run. Applied with python3 ... autobyteus-web/tests/e2e/user-action-requests/mobile-request-cases.mjs:
+import sys
+a=sys.argv[1]
+s=open(a).read().replace("import { attachToBrowserContext }", "import { attachToBrowserContext, ownerSocketUrl }")
+s=s.replace("        const started = Date.now();", """        const started = Date.now();
+        const snapshot = () => new Promise((resolve,reject) => {
+          const socket = new WebSocket(ownerSocketUrl(stack.wsUrl('user-action-requests')));
+          const timer=setTimeout(()=>{socket.close();reject(new Error('no fresh request list'))},10_000);
+          socket.onmessage = event => {
+            const frame = JSON.parse(String(event.data));
+            if(frame.type!=='USER_ACTION_REQUESTS')return;
+            clearTimeout(timer);
+            resolve(frame.payload.requests.find(r=>r.agentRunId===id)?.requestId ?? null);
+            socket.close();
+          };
+        });
+        const freshAfterRemoval = await snapshot();""")
+s=s.replace('        const elapsed = Date.now() - started;',"""        const elapsed = Date.now() - started;
+        const freshAfterWait = await snapshot();
+        const phoneCard = await card(page).count() ? await card(page).getAttribute('data-user-action-request') : null;
+        const phoneSend = !!phoneCard && await card(page).getByTestId('user-request-send').isEnabled();""")
+s=s.replace('phoneClosed, elapsed, bothRowsGone','phoneClosed, elapsed, freshAfterRemoval, freshAfterWait, phoneCard, phoneSend, bothRowsGone')
+open(a,'w').write(s)

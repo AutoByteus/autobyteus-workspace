@@ -7,7 +7,7 @@ import type { AgentToolMcpRunSessionDeactivator } from "../../src/agent-tools/mc
 import { RuntimeKind } from "../../src/runtime-management/runtime-kind-enum.js";
 
 export const noInputPreface: AgentRunInputPreface = Object.freeze({
-  takePreface: async () => null,
+  takePrefaces: async () => [],
   prefaceDelivered: () => undefined,
   prefaceReturned: () => undefined,
 });

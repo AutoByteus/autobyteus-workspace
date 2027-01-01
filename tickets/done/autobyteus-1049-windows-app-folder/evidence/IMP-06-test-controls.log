@@ -1,0 +1,45 @@
+# IMP-06: do the new tests fail when what they guard is broken (each break restored afterwards)
+# Command: app: pnpm test:electron --run windows launch-profile, after removing one rule; installer: pnpm test:nuxt scripts/__tests__/build-release/windowsInstaller --run, after one edit of installer.nsh
+# Commit: app controls be58de5db5 (that code is unchanged since); installer controls on the content of 9530cb48ce
+# Environment: macOS 26.7.5 arm64, Node v22.23.1
+# Date: 2026-12-31T06:16Z
+# Excerpt: the summary lines. The full log was not committed.
+
+
+== app: the install drive is no longer preferred
+   × proposes the drive the person installed onto when it fits, although another data drive has more room 6ms
+   × proposes the drive the person installed onto when it is C:, although a data drive fits 1ms
+ Test Files  1 failed | 17 passed (18)
+      Tests  2 failed | 206 passed (208)
+
+== app: the install folder rule removed
+   × proposes the drive the person installed onto when it fits, although another data drive has more room 4ms
+   × proposes the drive the person installed onto when it is C:, although a data drive fits 1ms
+   × names the folder of every drive: the install folder on its own drive, X:\AutoByteus on the others 2ms
+   × where the Windows app puts its data > goes into the install folder, beside the program, on that drive 4ms
+   × where the Windows app puts its data > reads the program folder without regard to case 1ms
+ Test Files  2 failed | 16 passed (18)
+      Tests  5 failed | 203 passed (208)
+
+== app: the data folder refusal removed
+   × refuses D:\AutoByteus\Linux 4ms
+   × refuses the folder with the data, everything in it and everything around it (AC-012) 2ms
+ Test Files  1 failed | 17 passed (18)
+      Tests  2 failed | 206 passed (208)
+
+== installer.nsh, one edit per run (mutation: exit, tests)
+   app-word: ABT_APP_FOLDER changed; extra-rmdir-r: RMDir /r of the data folder added; no-recheck: the second
+   UninstallString read removed; keep-quiet-string: QuietUninstallString kept; page-keeps-chosen: the folder page
+   no longer sets App; delete-wildcard: Delete *.* added; keep-leaves-app: RMDir of App removed; linux-word:
+   ABT_LINUX_FOLDER changed.
+   The first app-word line (exit 0) is the run that showed the words test passed by coincidence; the test was
+   fixed, and the later app-word line is the rerun.
+app-word: exit 0;  Tests 21 passed (21)
+extra-rmdir-r: exit 1;  Tests 1 failed | 20 passed (21)
+no-recheck: exit 1;  Tests 1 failed | 20 passed (21)
+keep-quiet-string: exit 1;  Tests 1 failed | 20 passed (21)
+page-keeps-chosen: exit 1;  Tests 1 failed | 20 passed (21)
+delete-wildcard: exit 1;  Tests 1 failed | 20 passed (21)
+keep-leaves-app: exit 1;  Tests 1 failed | 20 passed (21)
+app-word: exit 1;  Tests 1 failed | 20 passed (21)
+linux-word: exit 1;  Tests 1 failed | 20 passed (21)

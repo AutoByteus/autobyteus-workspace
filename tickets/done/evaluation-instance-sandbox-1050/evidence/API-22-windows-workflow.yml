@@ -1,0 +1,89 @@
+# Throwaway (autobyteus-1050, never merged; the branch is deleted after the run): two evaluation instances at once under
+# this ticket's own Windows build. No repository secret is referenced; the job's own read token fetches the build.
+name: e2e-1050-windows
+on:
+  push:
+    branches: [e2e/1050-windows]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows:
+    name: Branch build on windows-2025
+    runs-on: windows-2025
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      WSL_UTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-x64
+          path: ${{ runner.temp }}\dl-app
+          run-id: 53000262168
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: wsl-x64
+          path: ${{ runner.temp }}\dl-wsl
+          run-id: 53000262168
+          github-token: ${{ github.token }}
+      - name: Install this ticket's installer
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-ChildItem "$env:RUNNER_TEMP\dl-app" -Recurse -Filter *.exe | Select-Object -First 1
+          "installer: $($setup.Name) sha256=$((Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLower())"
+          Start-Process -Wait -FilePath $setup.FullName -ArgumentList '/S'
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Filter AutoByteus.exe -Recurse -Depth 3 | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $exe) { throw 'installed program not found' }
+          "installed: $($exe.Replace($env:LOCALAPPDATA, '%LOCALAPPDATA%'))"
+          "APP_EXE=$exe" >> $env:GITHUB_ENV
+      - name: Serve this ticket's Linux files where the app looks for a release's files
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-ChildItem "$env:RUNNER_TEMP\dl-wsl" | ForEach-Object { "$($_.Name) $($_.Length)" }
+          $tls = "$env:RUNNER_TEMP\tls"; New-Item -ItemType Directory $tls | Out-Null
+          & 'C:\Program Files\Git\usr\bin\openssl.exe' req -x509 -newkey rsa:2048 -nodes -days 2 -keyout "$tls\key.pem" -out "$tls\cert.pem" -subj '/CN=github.com' -addext 'subjectAltName=DNS:github.com' 2>$null
+          Add-Content -Path "$env:SystemRoot\System32\drivers\etc\hosts" -Value "`n127.0.0.1 github.com"
+          "NODE_EXTRA_CA_CERTS=$tls\cert.pem" >> $env:GITHUB_ENV
+          Start-Process node -ArgumentList @('e2e-1050\release-server.mjs', "$env:RUNNER_TEMP\dl-wsl", "$tls\key.pem", "$tls\cert.pem", "$tls\release-server.log") -WindowStyle Hidden
+          Start-Sleep 3
+          $env:NODE_EXTRA_CA_CERTS = "$tls\cert.pem"
+          node -e "fetch('https://github.com/AutoByteus/autobyteus-workspace/releases/download/v1.5.23/autobyteus-wsl-1.5.23-x64.json').then(async r=>console.log('description from the local server:',r.status,(await r.text()).slice(0,200)),e=>{console.log(e.cause?.code||e.message);process.exit(1)})"
+      - name: Two evaluation instances under the app
+        run: |
+          New-Item -ItemType Directory drv | Out-Null
+          Set-Content drv\package.json '{}'
+          Push-Location drv; npm install --no-audit --no-fund playwright-core@1.58.2; Pop-Location
+          $env:DRV_DIR = "$PWD\drv"; $env:OUT_DIR = "$PWD\out"
+          node e2e-1050\check.mjs
+      - name: Stop redirecting; keep the logs, secrets masked
+        id: mask
+        if: always()
+        run: |
+          $hosts = "$env:SystemRoot\System32\drivers\etc\hosts"
+          (Get-Content $hosts) | Where-Object { $_ -notmatch 'github\.com' } | Set-Content $hosts
+          New-Item -ItemType Directory out -Force | Out-Null
+          Copy-Item "$env:RUNNER_TEMP\tls\release-server.log" out\ -ErrorAction SilentlyContinue
+          Copy-Item "$env:USERPROFILE\.autobyteus\logs\app.log" out\app.log -ErrorAction SilentlyContinue
+          wsl.exe -d AutoByteus -u root --exec /bin/bash -c "grep -rhiE 'evaluation|sandbox|uncaught|fatal' /home/autobyteus/data/logs 2>/dev/null | tail -n 200" > out\node-lines.log
+          Get-ChildItem out -Recurse -File | Where-Object { $_.Extension -in '.log', '.out', '.txt' } | ForEach-Object {
+            $text = [IO.File]::ReadAllText($_.FullName)
+            $masked = $text -replace '(own|mra|mhub|mcpg|abps)_[A-Za-z0-9_-]{16,}', '(masked)' -replace '(?i)bearer +[A-Za-z0-9._~+/-]{16,}', '(masked)'
+            [IO.File]::WriteAllText($_.FullName, $masked)
+          }
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && steps.mask.outcome == 'success' }}
+        with:
+          name: e2e-1050-windows
+          path: out
+          retention-days: 1

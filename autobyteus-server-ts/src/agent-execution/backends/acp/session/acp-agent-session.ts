@@ -95,7 +95,8 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
   private readonly now: () => number;
 
   constructor(private readonly options: AcpAgentSessionOptions) {
-    this.converter = new AcpSessionUpdateConverter(options.runId, options.profile);
+    this.converter = new AcpSessionUpdateConverter(
+      options.runId, options.profile, options.autoExecuteTools && options.profile.omitsToolCallStart === true);
     this.idleTimeoutMs = options.idleTimeoutMs ?? ACP_TURN_IDLE_TIMEOUT_MS;
     this.now = options.now ?? Date.now;
     this.delivery = new AcpRunningTurnDelivery({

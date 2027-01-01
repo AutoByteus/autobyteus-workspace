@@ -1,0 +1,16 @@
+CR-006 | base ccab1424469b8fcb69cbf8740a7380f0ed4c62ea | 2026-12-30 | v22.23.1
+non-comment lines identical: autobyteus-web/tests/e2e/user-action-requests/mobile-request-cases.mjs
+node --check autobyteus-web/tests/e2e/user-action-requests/mobile-request-cases.mjs: exit 0
+non-comment lines identical: autobyteus-web/tests/e2e/user-action-requests/mobile-archive-cases.mjs
+node --check autobyteus-web/tests/e2e/user-action-requests/mobile-archive-cases.mjs: exit 0
+non-comment lines identical: autobyteus-web/tests/e2e/phone/mobile-computers-996-cases.mjs
+node --check autobyteus-web/tests/e2e/phone/mobile-computers-996-cases.mjs: exit 0
+non-comment lines identical: autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs
+node --check autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs: exit 0
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1016-request-user-action
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3803 test files in 82 groups, 769 folder lines; OK
+exit 0
+Reviewed test headers: 923de8af4b

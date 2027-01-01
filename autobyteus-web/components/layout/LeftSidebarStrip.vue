@@ -13,10 +13,10 @@
       <button
         type="button"
         class="group relative rounded-md p-2 transition-colors hover:bg-gray-100"
-        :class="isPrimaryNavActive(item.key) ? 'bg-gray-100 text-gray-900' : ''"
+        :class="isLit(item.key) ? 'bg-gray-100 text-gray-900' : ''"
         :data-nav-key="item.key"
-        :title="item.key === 'applications' && runningNames ? t('applications.fullMode.stripTooltip', { names: runningNames }) : t(item.labelKey)"
-        :aria-label="item.key === 'applications' && runningNames ? t('applications.fullMode.stripTooltip', { names: runningNames }) : t(item.labelKey)"
+        :title="primaryTitle(item)"
+        :aria-label="primaryTitle(item)"
         @click="handlePrimaryClick(item.key, $event)"
       >
         <svg
@@ -46,9 +46,11 @@
           class="absolute right-1 top-1 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white"
           aria-hidden="true"
         ></span>
+        <!-- autobyteus-927: a conversation of the Agent Builder waits; the closed strip has no rows to carry the hand. -->
+        <WaitingBadge v-if="item.key === 'agentBuilder' && agentBuilderWaits" />
 
         <div class="absolute left-full ml-2 whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white opacity-0 invisible transition-all group-hover:opacity-100 group-hover:visible z-50">
-          {{ item.key === 'applications' && runningNames ? t('applications.fullMode.stripTooltip', { names: runningNames }) : t(item.labelKey) }}
+          {{ primaryTitle(item) }}
         </div>
       </button>
 
@@ -92,15 +94,17 @@
         data-nav-key="workspaces"
         class="group relative rounded-md p-2 transition-colors hover:bg-gray-100"
         :class="isWorkspacesActive ? 'bg-gray-100 text-gray-900' : ''"
-        :title="runSectionLabel"
-        :aria-label="runSectionLabel"
+        :title="runSectionTitle"
+        :aria-label="runSectionTitle"
         :aria-current="isWorkspacesActive ? 'location' : undefined"
         @click="handleWorkspacesClick($event)"
       >
         <Icon icon="ph:tree-view" class="h-5 w-5" />
+        <!-- an agent in the closed list waits for the user. -->
+        <WaitingBadge v-if="anotherWaits" />
 
         <div class="absolute left-full ml-2 whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white opacity-0 invisible transition-all group-hover:opacity-100 group-hover:visible z-50">
-          {{ runSectionLabel }}
+          {{ runSectionTitle }}
         </div>
       </button>
     </div>
@@ -128,6 +132,9 @@
 </template>
 
 <script setup lang="ts">
+import WaitingBadge from '~/components/workspace/common/WaitingBadge.vue';
+import { useWaitingMarks } from '~/composables/userActionRequests/useWaitingMarks';
+import { useActiveContextStore } from '~/stores/activeContextStore';
 import { Icon } from '@iconify/vue';
 import { computed, nextTick, ref } from 'vue';
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
@@ -141,7 +148,7 @@ import ApplicationIconTile from '~/components/applications/ApplicationIconTile.v
 import { useApplicationControlStatus } from '~/composables/useApplicationControls';
 import { useApplicationHostStore } from '~/stores/applicationHostStore';
 import { rememberDrawerTrigger } from '~/composables/useAccessibleDrawer';
-import { useShellPrimaryNavigation, type ShellPrimaryNavKey } from '~/composables/useShellPrimaryNavigation';
+import { useShellPrimaryNavigation, type ShellPrimaryNavItem, type ShellPrimaryNavKey } from '~/composables/useShellPrimaryNavigation';
 import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates';
 import type { StripBehavior, StripActivation } from '~/utils/layout/responsiveLayoutPolicy';
 
@@ -156,7 +163,21 @@ const {
   resolvePrimaryRoute,
   isPrimaryNavActive,
   isWorkspacesActive,
+  agentBuilderRunId,
 } = useShellPrimaryNavigation();
+
+const { anyWaits, anyAgentBuilderWaits } = useWaitingMarks();
+const activeContext = useActiveContextStore();
+// Leaving a chat keeps the selection. Only the chat on screen gets to hide its own badge.
+const anotherWaits = computed(() => anyWaits(
+  isWorkspacesActive.value ? activeContext.activeWorkspaceTarget?.context.state.runId : undefined,
+));
+const runSectionTitle = computed(() => (anotherWaits.value ? `${runSectionLabel.value} · ${t('userRequest.waiting')}` : runSectionLabel.value));
+const agentBuilderWaits = computed(() => anyAgentBuilderWaits(
+  agentBuilderRunId.value ? activeContext.activeWorkspaceTarget?.context.state.runId : undefined,
+));
+// A conversation of the Agent Builder lights its icon here: there is no row to light (autobyteus-927).
+const isLit = (key: ShellPrimaryNavKey): boolean => isPrimaryNavActive(key) || (key === 'agentBuilder' && agentBuilderRunId.value !== null);
 
 const route = useRoute();
 const router = useRouter();
@@ -168,6 +189,11 @@ const runningNames = computed(() => runningApplications.runningIds
   .map((id) => applicationCatalog.getCatalogEntryById(id)?.name)
   .filter(Boolean)
   .join(', '));
+const primaryTitle = (item: ShellPrimaryNavItem): string => {
+  if (item.key === 'applications' && runningNames.value) return t('applications.fullMode.stripTooltip', { names: runningNames.value });
+  const label = t(item.labelKey);
+  return item.key === 'agentBuilder' && agentBuilderWaits.value ? `${label} · ${t('userRequest.waiting')}` : label;
+};
 // autobyteus-749: the application on screen, for its tile and controls under Applications.
 const applicationHost = useApplicationHostStore();
 const { statusOf: applicationStatusOf } = useApplicationControlStatus();

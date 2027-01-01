@@ -25,6 +25,8 @@ export interface RunHistoryItem {
   terminatedAt: string | null;
   /** The row's stored flag (contract §3.5, model S1): set at the run's first delegation (SR-068). */
   hasCollaboration: boolean;
+  /** Started on the Agent Builder page (autobyteus-927): the run is listed there, not with the other runs. */
+  startedInAgentBuilder: boolean;
   /** The installed application that started the run (record G, autobyteus-732); null for the user's own run. */
   application: RunOwnerApplication | null;
 }

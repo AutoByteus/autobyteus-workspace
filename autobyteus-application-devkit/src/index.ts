@@ -8,6 +8,8 @@ export type {
   ApplicationDevkitConfig,
   ApplicationDevkitDevConfig,
   ApplicationDevkitFrontendConfig,
+  ApplicationDevkitEsbuildFrontendConfig,
+  ApplicationDevkitViteFrontendConfig,
   ApplicationDevkitOutputConfig,
   ApplicationDevkitSourceConfig,
   ApplicationDevkitStandaloneConfig,
@@ -26,3 +28,5 @@ export { materializeApplicationTemplate } from './template/template-materializer
 export type { ApplicationTemplateOptions, ApplicationTemplateResult } from './template/template-materializer.js';
 export { getLocalApplicationIdValidationError, normalizeLocalApplicationId } from './validation/local-application-id.js';
 export { LOCAL_APPLICATION_ID_PATTERN, LOCAL_APPLICATION_ID_RULE_DESCRIPTION } from './validation/local-application-id.js';
+export { APPLICATION_TEMPLATES, type ApplicationTemplateName } from './template/application-templates.js';
+export { runCreateCommand } from './commands/create.js';

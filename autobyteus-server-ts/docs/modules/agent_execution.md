@@ -80,11 +80,11 @@ so every composition includes the exact selected Team instruction
 and the collaboration sections for the member's role. No
 flat communication or delegation roster is injected.
 
-The shared semantic order is Agent Identity, optional Team Instruction, the
-collaboration sections for the agent's role, the optional Project section and
-the Semantic Memory and Global Semantic Memory sections (every agent; see
-[Agent Memory](./agent_memory.md#semantic-memory)).
-Codex also adds both folders to its `workspace-write` sandbox's
+The shared order is Agent Identity, optional Team Instruction, the
+collaboration sections for the agent's role, optional Project, Episodic Memory
+(only when the agent's catalog exists in the run's memory home), Semantic Memory
+and Global Semantic Memory (see [Agent Memory](./agent_memory.md#episodic-memory)).
+Codex adds both semantic folders to its `workspace-write` sandbox's
 `writable_roots`, and Claude gets both as additional directories, so the run can
 write there. A run's workspace ID is resolved through
 `WorkspaceManager.getOrCreateRunWorkspace`, which refuses the Memory page's
@@ -393,6 +393,11 @@ busy shutdown normally exits in about a second once its turns are interrupted;
 the worst case is about 14.5 s (the 10 s bound, one `ps` read of up to 2 s,
 the 1.5 s grace, the 0.5 s kill confirmation, the readiness wait and the IPC
 flush), inside the desktop's 20 s wait.
+A parent channel that breaks is a stop too (autobyteus-927): the parent is
+gone, so no result is sent. No production parent of the server opens such a
+channel; an [evaluation instance](./evaluation_instances.md) has one, so it
+ends itself when its node is gone. The same process-tree sweep, pointed at an
+instance's process ID, ends an instance that does not stop when asked.
 
 **Closing never waits on a client beyond a short grace.** Fastify runs
 `onClose`, where the studio's run cleanup lives, only after the HTTP server has
@@ -499,8 +504,8 @@ New standalone first-message flow uses `prepareAgentRun(...)`, not
 durable run identity, V2 history catalog row, run metadata, and memory directory
 with `preparedAt`, `preparedExpiresAt`, `platformAgentRunId: null`, and no active
 runtime. The first accepted `SEND_MESSAGE` activates that prepared identity
-through `activatePreparedRun(...)` and records `startedAt` plus the platform run
-id when one exists. Prepared runs can be explicitly cancelled before activation.
+(through the root that holds the run, else `resolveInputReadyAgentRun(...)`) and
+records `startedAt` plus the platform run id when one exists. Prepared runs can be explicitly cancelled before activation.
 Standalone `activationState` is not persisted; the `prepareAgentRun` response may
 still return `activationState: "PREPARED"` as a launch API response field.
 
@@ -728,21 +733,20 @@ takes the platform preface for that dispatch (`claimNextInput`, `startInputDispa
 admission time (`acceptedAt`, the pending entry's `accepted_at`) is earlier than the
 notice's delivery time. An external runtime's user trace is written from the input's row event
 (autobyteus-688 C-3: `USER_MESSAGE`, or `INTER_AGENT_MESSAGE` for an agent's message, published
-right after its turn's start and before the notice it carried; `RuntimeMemoryEventAccumulator`'s
+right after its turn's start and before the notices it carried; `RuntimeMemoryEventAccumulator`'s
 `recordInputRow`), so the stored order is the order the run published, the user's message then
-its platform notice. It keeps its write time, as every other trace does (above).
+its platform notices. It keeps its write time, as every other trace does (above).
 
 ### Platform Input Preface And Run Lifecycle Observer
 
 `AgentRunManager` accepts two optional generic ports. Neither carries any
 feature knowledge. The compositions pass one implementation of both,
 `AgentRunPlatformNotices` (`domain/agent-run-platform-notices.ts`), composed of
-the notice sources in order: [Tool List Updates](./tool_list_updates.md), then
-[Skill Update Notices](./skill_update_notices.md), then the
-[background task notices](#native-background-task-notices) (the studio host and the
-standalone application host put the agent runtime hand-over first; the Application
-run execution profile has only it, autobyteus-599, and the team change notice,
-autobyteus-87).
+the notice sources in reading order. Studio asks for a runtime hand-over, a restart
+reminder, [tool list updates](./tool_list_updates.md), [skill updates](./skill_update_notices.md),
+[background task notices](#native-background-task-notices) and team changes.
+The standalone host omits the restart reminder. The Application execution
+profile takes the hand-over and team changes.
 
 - **`AgentRunLifecycleObserver`** (`domain/agent-run-lifecycle-observer.ts`):
   - `runPublished(run, kind)` is reported from the single activation point,
@@ -751,50 +755,44 @@ autobyteus-87).
   - `runReleased(run)` is reported by `AgentRunResourceManager` after a
     successful release. Every removal path goes through it.
 - **`AgentRunInputPreface`** (`domain/agent-run-input-preface.ts`):
-  `takePreface(run, { dispatchKind })`, `prefaceDelivered(run, preface, turnId)`
+  `takePrefaces(run, { dispatchKind })`, `prefaceDelivered(run, preface, turnId)`
   and `prefaceReturned(run, preface)`. `dispatchKind` is `start_turn` or
   `append_to_active_turn`; a source whose notice belongs to a turn start (a
-  Codex or Grok run waiting for a reopen) returns nothing for an append.
+  Codex or ACP run waiting for a reopen) returns nothing for an append.
   - In `executeInputDispatch`, after normalization, `AgentRun` asks the port
-    for a pending preface. It does so only when the claimed message is an
-    **external** input. Compaction-recovery dispatches
-    (`ClaimedInputDispatch.recovery`), TOOL continuations and messages that
-    already are or carry a preface never take one.
-  - The provider message becomes the preface text, a blank line, then the
-    input unchanged (sender, context files, recording attachments, metadata),
-    tagged `platform_input_preface { content, sender_id, original_content, notice_id }`.
-    It is one dispatch, so one turn.
-  - Every platform notice has one id (autobyteus-526): the preface's `id` here,
-    the in-flight id for a notice-only input (tool list, skill, background
-    task), the wake's `message_id` for the restart reminder, one per request for
-    the Model Router and one per Claude background notice. The same id is the
-    message's `notice_id`, the stored notice trace's `message_id`, the
-    projection entry's `messageId` and the published notice's `message_id` on
-    the agent, collaboration and team streams, so the web shows the notice once
-    (its live copy and a snapshot's stored copy). A notice without one carries
-    `message_id: null` (traces stored before, a native unsuppressed SYSTEM
-    input, a task input shown as a notice).
-  - The preface is settled `delivered` only when the dispatch is forwarded. On
-    delivery, `AgentRun` publishes `SYSTEM_TASK_NOTIFICATION` with the
-    preface's sender, its id as `message_id` and the turn ID. Every other outcome (not forwarded,
-    failed, uncertain, `undeliveredRetryAsStart`) returns it. So does a turn a Stop or
-    Terminate ended before the input's text reached the provider (`interruptedBeforeDelivery`,
-    Antigravity). A notice that is the input itself learns that from its `forwarded` fact, which
-    then carries the same field, and stays pending.
+    for every eligible notice. An input can itself be a notice: the restart
+    wake, a background completion, a skill or tool update, or a Model Router
+    request. These carry `present_as_notice` and their own `message_id`.
+    Neither compaction recovery, tool results nor already combined messages take notices.
+  - One provider message contains the notices in order and then the original
+    input, separated by blank lines. Sender, context files, recording attachments
+    and metadata stay intact. The added in-memory tag `platform_input_preface`
+    contains `original_content` and a nonempty `notices` array. Each entry has
+    `content`, `sender_id`, `notice_id` and optionally `record_as_notice: false`.
+    Without notices there is no tag. This never starts a separate turn.
+  - Each notice's id (the input's `message_id` or a carried `notice_id`) is
+    also the stored and published `message_id`. The conversation can match a
+    live notice to its stored copy. Older notices can have no id.
+  - The run publishes the input's row first, then one `SYSTEM_TASK_NOTIFICATION`
+    per carried notice, each with its sender, id and turn. Each source learns
+    separately whether its notice was delivered. Not forwarded, failed,
+    uncertain or `undeliveredRetryAsStart` dispatches return every notice to
+    pending. So does a Stop or Terminate before the text reached the provider
+    (`interruptedBeforeDelivery` on Antigravity). A notice that is itself the input
+    learns that from its `forwarded` fact.
   - **Shown preface** (autobyteus-83 REQ-011, "Show the full message"). A preface with `recordAsNotice: false` is a notice that
     has no row of its own (today only the runtime hand-over: its marker is its one row). When it rode on an input that has content
     of its own, that input's row carries its text as an optional `preface`: the `USER_MESSAGE`, `INTER_AGENT_MESSAGE` or
     presented-as-notice `SYSTEM_TASK_NOTIFICATION` payload that `inputRowEvents` builds, then the trace the recorder stores and the
-    replayed row (the one rule is `prefaceShownWithInput`, autobyteus-ts `platform-input-preface-metadata.ts`). A notice that is its
+    replayed row (the one rule is `noticeTextShownWithInput`, autobyteus-ts `platform-input-preface-metadata.ts`). A notice that is its
     own row (a skill update, a restart notice) is never repeated on the input. The web shows the preface, a blank line and the row's
     text under "Show the full message"; the combined text is never stored a second time.
   - A failing port never affects the input.
   - Admission state and the backend dispatch contract are unchanged.
-- **`AgentRunPlatformNotices`** asks its sources in order and hands over the
-  first notice, so one dispatch carries at most one notice; another source's
-  notice waits for the next input. It remembers which source handed which
-  notice and settles only that source, and it fans the lifecycle calls out to
-  every source, each guarded.
+- **`AgentRunPlatformNotices`** asks each source once (`takePreface`).
+  It remembers which source gave each notice and settles it by id. Lifecycle,
+  take and settlement calls are individually guarded: one source failure
+  does not prevent the others from working.
 
 ### Tool List Changes On The Backend Contract
 

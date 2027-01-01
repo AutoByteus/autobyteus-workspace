@@ -1,0 +1,23 @@
+Setting up your AutoByteus…
+
+On Windows, AutoByteus runs in its own computer on this PC. The app sets it up once.
+
+Turn on WSL (Windows Subsystem for Linux)
+
+Already on
+
+2
+
+Download your AutoByteus
+
+0.23 of 2.82 GB
+
+3
+
+Set up on C:
+
+4
+
+Start your AutoByteus
+
+Setting up on C: (about 10 GB).

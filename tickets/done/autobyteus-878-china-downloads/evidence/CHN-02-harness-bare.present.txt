@@ -1,0 +1,11 @@
+server {
+    listen 80;
+    server_name niuzhirui.tech www.niuzhirui.tech;
+    return 410;
+}
+
+server {
+    listen 443 ssl;
+    server_name niuzhirui.tech www.niuzhirui.tech;
+    ssl_reject_handshake on;
+}

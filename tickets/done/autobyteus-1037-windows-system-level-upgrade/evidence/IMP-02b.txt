@@ -1,0 +1,14 @@
+IMP-02b | 427814dc9b | 2026-12-30 | Darwin arm64 Node v22.23.1 pnpm 10.28.2 Python 3.9.6
+python3 -m unittest -v scripts.tests.test_server_package_release.PackageJobTest.test_{a_mislabelled_package_fails_before_docker,a_package_of_another_architecture_is_refused,a_wrong_image_refusal_unhealthy_or_restarting_server_stops_the_job_and_cleans_up,build_only_signs_the_package_under_its_own_version_and_uploads_nothing,runs_the_extracted_package_before_signing_even_in_build_only,steps_publish_the_images_package_signed_in_upload_order}
+test_a_mislabelled_package_fails_before_docker (scripts.tests.test_server_package_release.PackageJobTest) ... ok
+test_a_package_of_another_architecture_is_refused (scripts.tests.test_server_package_release.PackageJobTest) ... ok
+test_a_wrong_image_refusal_unhealthy_or_restarting_server_stops_the_job_and_cleans_up (scripts.tests.test_server_package_release.PackageJobTest) ... ok
+test_build_only_signs_the_package_under_its_own_version_and_uploads_nothing (scripts.tests.test_server_package_release.PackageJobTest) ... ok
+test_runs_the_extracted_package_before_signing_even_in_build_only (scripts.tests.test_server_package_release.PackageJobTest) ... ok
+test_steps_publish_the_images_package_signed_in_upload_order (scripts.tests.test_server_package_release.PackageJobTest) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 5.933s
+
+OK
+exit: 0

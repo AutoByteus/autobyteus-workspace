@@ -1,6 +1,6 @@
 import type { DelegationIndex } from "../../../src/agent-collaboration/delegation/delegation-index.js";
 import { createPeerRunOf } from "../../../src/agent-collaboration/execution/remote/peer-runs.js";
-import { AgentRunHistoryService, setProcessAgentRunHistoryService } from "../../../src/run-history/services/agent-run-history-service.js";
+import { AgentRunHistoryService, NO_WAITING_RUNS, setProcessAgentRunHistoryService } from "../../../src/run-history/services/agent-run-history-service.js";
 import { TeamRunHistoryService, setProcessTeamRunHistoryService } from "../../../src/run-history/services/team-run-history-service.js";
 import { WorkspaceRunHistoryService, setProcessWorkspaceRunHistoryService } from "../../../src/run-history/services/workspace-run-history-service.js";
 import {
@@ -29,7 +29,7 @@ export const setE2eRunHistoryServices = (input: Readonly<{
   const tree = input.tree ?? noDelegations();
   const workGuard = noWorkGuard();
   const episodicCatalog = noEpisodicCatalog();
-  const agentRunHistoryService = new AgentRunHistoryService(input.memoryDir, { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree, workGuard, episodicCatalog });
+  const agentRunHistoryService = new AgentRunHistoryService(input.memoryDir, { waitingRuns: NO_WAITING_RUNS, applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree, workGuard, episodicCatalog });
   const teamRunHistoryService = new TeamRunHistoryService(input.memoryDir, { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree, workGuard, episodicCatalog });
   const releases = [
     setProcessAgentRunHistoryService(agentRunHistoryService),

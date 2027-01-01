@@ -34,15 +34,17 @@ describe("member collaboration instruction provider parity", () => {
     });
     const expected = renderCollaborationSections(memberExecutionContext);
     const providerSharedPrompt = composeSharedCarpenterPrompt({
+      episodicCatalog: null,
       semanticMemory: { agentFolder: "/memory/semantic/agent", globalFolder: "/memory/semantic-global", sharedIn: "node" }, agentDefinition, memberExecutionContext,
     });
     const nativeAutoByteusPrompt = composeNativeAutoByteusPrompt({
+      episodicCatalog: null,
       semanticMemory: { agentFolder: "/memory/semantic/agent", globalFolder: "/memory/semantic-global", sharedIn: "node" },
       agentDefinition,
       workspaceRootPath: "/tmp/classroom-workspace",
       memberExecutionContext,
     });
-    const runtimeExposure = await resolveRuntimeAgentToolExposure(agentDefinition, memberExecutionContext);
+    const runtimeExposure = await resolveRuntimeAgentToolExposure(agentDefinition, { memberExecutionContext, applicationExecutionContext: null });
 
     for (const prompt of [providerSharedPrompt, nativeAutoByteusPrompt]) {
       expect(prompt).toContain(expected);
@@ -72,9 +74,11 @@ describe("member collaboration instruction provider parity", () => {
 
   it("does not inject the collaboration sections or intrinsic tools for standalone Agents without a member context", async () => {
     const providerSharedPrompt = composeSharedCarpenterPrompt({
+      episodicCatalog: null,
       semanticMemory: { agentFolder: "/memory/semantic/agent", globalFolder: "/memory/semantic-global", sharedIn: "node" }, agentDefinition, memberExecutionContext: null,
     });
     const nativeAutoByteusPrompt = composeNativeAutoByteusPrompt({
+      episodicCatalog: null,
       semanticMemory: { agentFolder: "/memory/semantic/agent", globalFolder: "/memory/semantic-global", sharedIn: "node" },
       agentDefinition,
       workspaceRootPath: "/tmp/standalone-workspace",

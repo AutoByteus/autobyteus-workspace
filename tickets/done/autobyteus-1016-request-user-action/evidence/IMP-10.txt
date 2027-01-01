@@ -1,0 +1,22 @@
+IMP-10 | 2026-12-30 | 8c1c3343e5 → 0ceab1a9ea
+macOS 26.7.5 arm64, Node 22.23.1, pnpm 10.28.2 | ticket worktree
+
+$ pnpm check:module-cycles --ticket
+candidate: 8c1c3343e5ce35d830533b3ee7e62f7fe2081f63 (HEAD)
+NEW autobyteus-web depth 2: composables/userActionRequests <-> stores
+NEW autobyteus-web depth 3: composables/userActionRequests <-> stores
+result: 2 new reciprocal folder pair(s) (exit 1)
+
+$ pnpm check:module-cycles --ticket
+target:    origin/personal = a7739d0fc1e7f1ecb79681c1b4e2c15edc1f408e
+base:      e34ade4fb55a36c927fb0f46fef298230cc64618
+candidate: 0ceab1a9ea646c3fecdf2faa025a5fb841080426 (HEAD)
+total pairs: depth 1 75; depth 2 217; depth 3 248
+files of autobyteus-server-ts/src: enlarged or merged, 454 members; prior groups [451]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-native-tool-arguments-reader.ts, autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-native-tool-result-reader.ts, autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-transcript-step.ts
+folders at depth 1 of autobyteus-server-ts/src: enlarged or merged, 82 members; prior groups [81]; members that were in no cyclic group: user-action-requests
+folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 251 members; prior groups [249]; members that were in no cyclic group: agent-tools/user-action, user-action-requests
+folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 283 members; prior groups [281]; members that were in no cyclic group: agent-tools/user-action, user-action-requests
+folders at depth 2 of autobyteus-web: enlarged or merged, 98 members; prior groups [95]; members that were in no cyclic group: composables/userActionRequests, services/userActionRequests, utils/userActionRequests
+folders at depth 3 of autobyteus-web: enlarged or merged, 115 members; prior groups [111]; members that were in no cyclic group: components/conversation/userAction, composables/userActionRequests, services/userActionRequests, utils/userActionRequests
+result: no new reciprocal folder pair (exit 0)
+review: 6 finding(s) above need a recorded disposition; they do not change the exit status

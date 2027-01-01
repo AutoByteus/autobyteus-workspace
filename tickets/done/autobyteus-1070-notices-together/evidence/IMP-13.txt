@@ -1,0 +1,22 @@
+IMP-13 | ef7e64bbcb  | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | Fri Jan  1 09:24:53 UTC 2027
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-web exec nuxt prepare
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ WARN  Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1070-notices-together/autobyteus-web/stores/fileSharesStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1070-notices-together/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1070-notices-together/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1070-notices-together/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1070-notices-together/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1070-notices-together/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1070-notices-together/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1070-notices-together/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1070-notices-together/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1070-notices-together/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+│
+◆  Types generated in .nuxt.
+exit 0

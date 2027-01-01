@@ -1,6 +1,3 @@
-import { parseCollaboratorMentionNote } from '@autobyteus/agent-presentation-contracts'
-import { skillRequestInstruction } from '~/utils/skills/skillRequestInstruction'
-
 /** One `@` mention chosen in a live-run composer; the server re-validates it on send. */
 export interface RequestedCollaboratorMention {
   kind: 'agent' | 'agent_team'
@@ -52,29 +49,4 @@ export const splitMentionText = (text: string, names: readonly string[]): Mentio
   }
   if (cursor < text.length) parts.push({ kind: 'text', value: text.slice(cursor) })
   return parts
-}
-
-export type SentUserMessagePresentation = Readonly<{
-  skillNames: readonly string[]
-  /** The user's own words, without the skill instruction or the server's mention note. */
-  text: string
-  mentionNames: readonly string[]
-}>
-
-/**
- * How a sent user message reads: the skill instruction prefix and the server-composed
- * `[Mentioned agents]` note (or the earlier `[Mentioned collaborators]` form) are wrapper text, not the user's words.
- */
-export const presentSentUserMessage = (
-  content: string,
-  localMentionNames: readonly string[] = [],
-): SentUserMessagePresentation => {
-  const skill = skillRequestInstruction.parse(content)
-  const afterSkill = skill ? skill.text : content
-  const note = parseCollaboratorMentionNote(afterSkill)
-  return Object.freeze({
-    skillNames: skill?.skillNames ?? [],
-    text: note ? note.text : afterSkill,
-    mentionNames: [...new Set([...(note?.collaborators.map((entry) => entry.name) ?? []), ...localMentionNames])],
-  })
 }

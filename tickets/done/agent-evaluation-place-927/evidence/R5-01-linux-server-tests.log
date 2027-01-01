@@ -1,0 +1,23 @@
+# R5-01 round 5: the builder's server tests on Linux (the server a Docker node runs). Tracked files of bd54d4d0b7 in a disposable
+# node:22-bookworm arm64 container; no keys, no shell variables. pnpm install --frozen-lockfile (server and its packages); prebuild; build;
+# cd autobyteus-server-ts; pnpm exec vitest run tests/e2e/agent-builder tests/unit/agent-builder --no-watch --reporter=verbose
+# Look for: 'Tests  13 passed (13)'. The two ERROR lines are the expected log of the unreadable-record cases.
+Linux 6.12.54-linuxkit aarch64
+v22.24.0
+ ✓ tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts > runs started in the Agent Builder, on a built node (autobyteus-927) > AB-E2E-001: the server records the runs started in the Agent Builder and marks them in both history reads 1168ms
+ ✓ tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts > runs started in the Agent Builder, on a built node (autobyteus-927) > AB-E2E-002: the limit of newest runs counts ordinary runs only, so no run of the Agent Builder drops out 1549ms
+ ✓ tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts > runs started in the Agent Builder, on a built node (autobyteus-927) > AB-E2E-003: "Archive all" of a folder's agent archives its ordinary runs and leaves the Agent Builder's 144ms
+ ✓ tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts > runs started in the Agent Builder, on a built node (autobyteus-927) > AB-E2E-004: after a restart the marks are there and a conversation goes on; a deleted one leaves both reads 2273ms
+ ✓ tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts > runs started in the Agent Builder, on a built node (autobyteus-927) > AB-E2E-005: a record that can't be read is moved aside; its conversations are ordinary runs and new ones are record
+[2026-12-31T21:31:56.083Z] [ERROR] [agent-builder] agent_builder_runs.json can't be read and moved to '<tmp>/agent-builder/agent_builder_runs.unreadable-2026-12-31T21-31-56-083Z.json'; its conversations are listed as ordinary runs. SyntaxError: Unexpected end 
+[2026-12-31T21:31:56.091Z] [ERROR] [agent-builder] agent_builder_runs.json can't be read and moved to '<tmp>/agent-builder/agent_builder_runs.unreadable-2026-12-31T21-31-56-090Z.json'; its conversations are listed as ordinary runs. Error: It holds no list of r
+ ✓ tests/unit/agent-builder/agent-builder-run-record.test.ts > the runs started in the Agent Builder > records a run, and knows it after the next start 10ms
+ ✓ tests/unit/agent-builder/agent-builder-run-record.test.ts > the runs started in the Agent Builder > writes a run once, however often it is recorded 3ms
+ ✓ tests/unit/agent-builder/agent-builder-run-record.test.ts > the runs started in the Agent Builder > records runs started at the same time, losing none 16ms
+ ✓ tests/unit/agent-builder/agent-builder-run-record.test.ts > the runs started in the Agent Builder > skips an invalid entry, keeps the others, and drops it with the next write 6ms
+ ✓ tests/unit/agent-builder/agent-builder-run-record.test.ts > the runs started in the Agent Builder > moves a file that is not JSON aside at the start, and records new runs again 8ms
+ ✓ tests/unit/agent-builder/agent-builder-run-record.test.ts > the runs started in the Agent Builder > moves a file that holds no list of runs aside at the start, and records new runs again 4ms
+ ✓ tests/unit/agent-builder/agent-builder-run-record.test.ts > the runs started in the Agent Builder > refuses a start where no Agent Builder is composed, and knows no run there 1ms
+ ✓ tests/unit/agent-builder/agent-builder-run-record.test.ts > the runs started in the Agent Builder > does not know a run whose record could not be written 2ms
+ Test Files  2 passed (2)
+      Tests  13 passed (13)

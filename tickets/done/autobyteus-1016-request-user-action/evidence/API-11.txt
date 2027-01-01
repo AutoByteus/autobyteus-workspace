@@ -1,0 +1,11 @@
+API-11 | 2026-12-30 | b85169a0db | macOS arm64 Node 22.23.1 | pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1016-1 --output-dir=<fresh> (mobile1)
+{
+  "result": "Pass",
+  "seconds": 11.5,
+  "before": "ua_a1613dabab",
+  "oldPid": 11292,
+  "newPid": 45149,
+  "input": "[Answers to your request_user_action]\n> Which day?\nMonday\n\n> Where?\nCourtyard\n\n> Which snacks?\nApples, Bread",
+  "desktopClosed": true,
+  "errors": []
+}

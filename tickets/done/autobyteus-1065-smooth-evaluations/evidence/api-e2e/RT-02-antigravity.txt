@@ -1,0 +1,126 @@
+# RT-02: Antigravity (agy 1.6.7). The one FAIL here is the test's own timing: the 0.3 min wait ended before the runtime had recorded its tool call; RT-02-antigravity-command.txt runs that step with a long command.
+# Command (ticket folder): evidence/api-e2e/probes/run-runtime.sh RT-02 antigravity_cli 'flash' basic,busy.
+# Commit: app worktree a0a21bff85 (code f99a05d664), skill cb108ce. Environment: macOS (Darwin 25.6.0 arm64), Node v22.23.1, built server of the worktree, clean environment (env -i). 2027-01-01 11:04.
+
+# instance ei_7995405d66; sandbox: on; keys not copied: 0
+
+## models
+
+$ instance.mjs models --runtime antigravity_cli
+gemini-4-carbon-high  (Gemini Carbon (High))
+gemini-4-carbon-low  (Gemini Carbon (Low))
+gemini-4-carbon-medium  (Gemini Carbon (Medium))
+gemini-helium-high  (Gemini Helium (High))
+gemini-helium-low  (Gemini Helium (Low))
+gemini-helium-medium  (Gemini Helium (Medium))
+gemini-helium-xhigh  (Gemini Helium (XHigh))
+gemini-4-hydrogen-high  (Gemini Hydrogen (High))
+gemini-4-hydrogen-low  (Gemini Hydrogen (Low))
+gemini-4-hydrogen-medium  (Gemini Hydrogen (Medium))
+gemini-4-hydrogen-xhigh  (Gemini Hydrogen (XHigh))
+gemini-4-neon-high  (Gemini Neon (High))
+gemini-4-neon-low  (Gemini Neon (Low))
+gemini-4-neon-medium  (Gemini Neon (Medium))
+gemini-4-neon-xhigh  (Gemini Neon (XHigh))
+gemini-pro-orchestrator  (Orchestrator (Carbon))
+gemini-pro-orchestrator-neon  (Orchestrator (Neon))
+claude-opus-5-5-high  (Claude Opus 5.5 (High))
+claude-opus-5-5-low  (Claude Opus 5.5 (Low))
+claude-opus-5-5-medium  (Claude Opus 5.5 (Medium))
+claude-sonnet-5-5-high  (Claude Sonnet 5.5 (High))
+claude-sonnet-5-5-low  (Claude Sonnet 5.5 (Low))
+claude-sonnet-5-5-medium  (Claude Sonnet 5.5 (Medium))
+[exit 0, 2.7 s]
+PASS the runtime's list is printed  [23 models]
+picked: gemini-4-carbon-high, full name (the same)
+
+## a turn that says something, runs a command and answers; a short wait first
+
+$ instance.mjs run --agent writer --runtime antigravity_cli --model gemini-4-carbon-high --minutes 0.3 --text First write the single word STARTING as a message. Then run the shell command `sleep 35 && echo MARK05D4F8` in the foreground and wait for it. Then reply with exactly the command's output and nothing else.
+AutoByteus of a version the answer does not name
+run writer_2c30a756a8ad43c396621437a72a5ce5
+--- writer_2c30a756a8ad43c396621437a72a5ce5 (writer_2c30a756a8ad43c396621437a72a5ce5) works: no tool call open, last record since 11:00:19 (0 min)
+still working: call wait again
+[exit 3, 25.3 s]
+FAIL still working: exit 3 names the command and since when  [3]
+
+$ instance.mjs wait
+run details
+workspace: <tmp>/tmp.QxPyYUVk9r/tmp/autobyteus-evaluation-srv_poOmSWXH9Ur9NnrqwoU7_IE5VnxJ0-Lj-ei_7995405d66/work
+--- writer_2c30a756a8ad43c396621437a72a5ce5 (writer_2c30a756a8ad43c396621437a72a5ce5)
+MARK05D4F8
+work journal: <tmp>/tmp.QxPyYUVk9r/tmp/autobyteus-evaluation-srv_poOmSWXH9Ur9NnrqwoU7_IE5VnxJ0-Lj-ei_7995405d66/server-data/memory/agents/writer_2c30a756a8ad43c396621437a72a5ce5/work_journal
+[exit 0, 149.3 s]
+PASS wait ends with the final answer, not the first words  ["MARK05D4F8"]
+PASS at most 3 s after the turn ended  [0.0 s]
+PASS the printed journal holds this test
+PASS the workspace is printed once
+records of the turn:
+     7.02 s  user: First write the single word STARTING as a message. Then run the shell 
+    47.49 s  assistant: STARTING
+    47.49 s  tool_call run_command
+    82.51 s  tool_result run_command
+   174.55 s  assistant: MARK05D4F8
+
+## a further message at once
+
+$ instance.mjs say --text Reply with the single word SECOND19FC32. Run nothing.
+run details
+workspace: <tmp>/tmp.QxPyYUVk9r/tmp/autobyteus-evaluation-srv_poOmSWXH9Ur9NnrqwoU7_IE5VnxJ0-Lj-ei_7995405d66/work
+--- writer_2c30a756a8ad43c396621437a72a5ce5 (writer_2c30a756a8ad43c396621437a72a5ce5)
+SECOND19FC32
+work journal: <tmp>/tmp.QxPyYUVk9r/tmp/autobyteus-evaluation-srv_poOmSWXH9Ur9NnrqwoU7_IE5VnxJ0-Lj-ei_7995405d66/server-data/memory/agents/writer_2c30a756a8ad43c396621437a72a5ce5/work_journal
+[exit 0, 5.2 s]
+PASS the answer to this message only  ["SECOND19FC32"]
+PASS at most 3 s after the turn ended  [0.2 s]
+PASS the journal holds this message too
+records of the turn:
+    -0.05 s  assistant: MARK05D4F8
+     0.08 s  user: Reply with the single word SECOND19FC32. Run nothing.
+     4.96 s  assistant: SECOND19FC32
+
+## a further message while the agent still works (AC-007: never the answer before)
+
+$ instance.mjs run --agent writer --runtime antigravity_cli --model gemini-4-carbon-high --minutes 0.3 --text Run the shell command `sleep 30` in the foreground and wait for it. Then reply with the single word FIRSTBA354E.
+AutoByteus of a version the answer does not name
+run writer_61010c62a746473bae8f77175d49dedd
+--- writer_61010c62a746473bae8f77175d49dedd (writer_61010c62a746473bae8f77175d49dedd) works: no tool call open, last record since 11:03:19 (0 min)
+still working: call wait again
+[exit 3, 24.6 s]
+PASS still working after the short wait  [3]
+
+$ instance.mjs say --text One more thing: reply with the single word NEWEST6720B5 (after anything you are still doing).
+run details
+workspace: <tmp>/tmp.QxPyYUVk9r/tmp/autobyteus-evaluation-srv_poOmSWXH9Ur9NnrqwoU7_IE5VnxJ0-Lj-ei_7995405d66/work
+--- writer_61010c62a746473bae8f77175d49dedd (writer_61010c62a746473bae8f77175d49dedd)
+NEWEST6720B5
+work journal: <tmp>/tmp.QxPyYUVk9r/tmp/autobyteus-evaluation-srv_poOmSWXH9Ur9NnrqwoU7_IE5VnxJ0-Lj-ei_7995405d66/server-data/memory/agents/writer_61010c62a746473bae8f77175d49dedd/work_journal
+[exit 0, 61.8 s]
+PASS ends with an answer to the further message, not only the earlier one  [exit 0, "NEWEST6720B5"]
+records:
+     6.45 s  user: Run the shell command `sleep 30` in the foreground and wait for it. Th
+    26.79 s  tool_call run_command
+    56.84 s  tool_result run_command
+    78.21 s  assistant: FIRSTBA354E
+    78.22 s  user: One more thing: reply with the single word NEWEST6720B5 (after anythin
+    86.17 s  assistant: NEWEST6720B5
+
+$ instance.mjs wait
+run details
+workspace: <tmp>/tmp.QxPyYUVk9r/tmp/autobyteus-evaluation-srv_poOmSWXH9Ur9NnrqwoU7_IE5VnxJ0-Lj-ei_7995405d66/work
+--- writer_61010c62a746473bae8f77175d49dedd (writer_61010c62a746473bae8f77175d49dedd)
+NEWEST6720B5
+work journal: <tmp>/tmp.QxPyYUVk9r/tmp/autobyteus-evaluation-srv_poOmSWXH9Ur9NnrqwoU7_IE5VnxJ0-Lj-ei_7995405d66/server-data/memory/agents/writer_61010c62a746473bae8f77175d49dedd/work_journal
+[exit 0, 0.1 s]
+(what a later wait shows: "NEWEST6720B5")
+
+## scan of the clean test (AC-009)
+
+$ scan-transcript.mjs 
+=== <tmp>/tmp.QxPyYUVk9r/tmp/autobyteus-evaluation-srv_poOmSWXH9Ur9NnrqwoU7_IE5VnxJ0-Lj-ei_7995405d66/answer.json: 13 records, 2 tool calls, 0 findings
+[exit 0, 0.0 s]
+PASS no finding  [exit 0]
+PASS the stop removed the instance
+
+1 FAILED
+RT-02 exit 1

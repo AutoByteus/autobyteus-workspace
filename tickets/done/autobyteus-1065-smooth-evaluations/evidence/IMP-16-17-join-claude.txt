@@ -1,0 +1,109 @@
+==== excerpt of IMP-16-join-claude-1036.log
+# check: IMP-16
+# command: (cd <repository root>; node /tmp/j1065/join-claude.mjs <worktree> <home>/autobyteus_org/autobyteus-agents-worktrees/autobyteus-1065-smooth-evaluations/agents/agent-package-creator/skills/agent-package-evaluation/scripts)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:36 CET, load 25.58 22.76 24.43
+release in the answer: (none, a server from source)
+## D1 models
+PASS the list names a Haiku with its full name
+haiku: listed as haiku, full name claude-haiku-5-5
+## D2 an agent, by the full name
+run details
+TURN FAILED (RUNTIME_NOT_SIGNED_IN): Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.
+work journal: none
+FAIL answers
+FAIL run details: the workspace, and the journal holds the job and the answer
+ended Infinity s after the answer was recorded
+FAIL ends at most 3 s after the turn ended
+PASS the run was launched with the listed ID
+## D3 a further message at once
+run details
+TURN FAILED (RUNTIME_NOT_SIGNED_IN): Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.
+work journal: none
+FAIL the new answer only
+FAIL run details again on say
+FAIL ends at most 3 s after the turn ended
+## D4 a Team, its member by the full name too
+run details
+TURN FAILED (RUNTIME_NOT_SIGNED_IN): Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.
+work journal: none
+(has not worked)
+work journal: none
+FAIL the coordinator answers
+FAIL run details of a Team: one journal, none for the member that has not worked
+PASS launched with the listed ID only
+## D5 an Org, by the full name
+run details
+TURN FAILED (RUNTIME_NOT_SIGNED_IN): Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.
+work journal: none
+FAIL the Org's agent answers
+FAIL run details of an Org
+PASS launched with the listed ID only
+## D6 still working
+run details
+TURN FAILED (RUNTIME_NOT_SIGNED_IN): Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.
+work journal: none
+FAIL exit 3 names the command and its start
+run details
+TURN FAILED (RUNTIME_NOT_SIGNED_IN): Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node.
+work journal: none
+FAIL wait goes on to the answer
+FAIL the later wait's run details: the journal shows the command
+FAIL ends at most 3 s after the turn ended
+## D7 an unknown name
+PASS refused, naming IDs and full names
+## D8 scan of the clean test
+PASS no finding
+PASS the stop removed the instance
+exit 1
+
+==== excerpt of IMP-17-join-claude-signed-in-1038.log
+# check: IMP-17
+# command: (cd <repository root>; USER=<user> LOGNAME=<user> node /tmp/j1065/join-claude.mjs <worktree> <home>/autobyteus_org/autobyteus-agents-worktrees/autobyteus-1065-smooth-evaluations/agents/agent-package-creator/skills/agent-package-evaluation/scripts)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:38 CET, load 32.86 26.20 25.56
+release in the answer: (none, a server from source)
+## D1 models
+PASS the list names a Haiku with its full name
+haiku: listed as haiku, full name claude-haiku-5-5
+## D2 an agent, by the full name
+run details
+PASS answers
+PASS run details: the workspace, and the journal holds the job and the answer
+ended 0.1 s after the answer was recorded
+PASS ends at most 3 s after the turn ended
+PASS the run was launched with the listed ID
+## D3 a further message at once
+run details
+PASS the new answer only
+PASS run details again on say
+PASS ends at most 3 s after the turn ended
+## D4 a Team, its member by the full name too
+run details
+(has not worked)
+work journal: none
+PASS the coordinator answers
+PASS run details of a Team: one journal, none for the member that has not worked
+PASS launched with the listed ID only
+## D5 an Org, by the full name
+run details
+PASS the Org's agent answers
+PASS run details of an Org
+PASS launched with the listed ID only
+## D6 still working
+--- writer_b5f06202960d4a569b059605b98a6e93 (writer_b5f06202960d4a569b059605b98a6e93) works: Bash "sleep 45" since 10:39:36 (0 min)
+still working: call wait again
+PASS exit 3 names the command and its start
+run details
+PASS wait goes on to the answer
+PASS the later wait's run details: the journal shows the command
+PASS ends at most 3 s after the turn ended
+## D7 an unknown name
+PASS refused, naming IDs and full names
+## D8 scan of the clean test
+PASS no finding
+PASS the stop removed the instance
+all checks passed
+exit 0

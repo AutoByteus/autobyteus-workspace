@@ -661,7 +661,7 @@ No Team row calls the shared fold directly. Where the client folds (an Org's
 mounted Team, a group row, a Team run's own rows), it passes the statuses and the
 liveness to the rule:
 
-- Team runs (`workspaceHistoryTeamBranchStatus.ts`): `teamRunStatus` is a Team
+- Team runs (`stores/runRowStatus.ts`): `teamRunStatus` is a Team
   run's row status, its own (`runStatusStore.runStateOf({ kind: 'agent_team' })`;
   offline until answered); `teamDefinitionGroupStatus` gives a TEAMS group row the
   highest status among its listed runs; `teamBranchStatus` folds the Agent rows
@@ -711,9 +711,11 @@ through the same execution model and exact serialized address.
 A run that left the server's history is not a top-level row, even when this session still holds its context (it
 was deleted or archived from another window or client). `runHistoryRetiredRuns` holds the retired run ids, and the
 navigation projection builds top-level rows without them (`withoutRetiredRuns`): a run a history read listed is
-retired when a later read no longer lists it although it would have (agent history lists only the newest runs per
-agent, so a run that merely fell out of that window stays). A run listed again is shown again; runs no read has listed
-yet (drafts, runs created this session) keep their local rows.
+retired when a later read no longer lists it although it would have. The Workspaces window is the newest six per
+agent. Extra older waiting rows do not widen it. A missing older run may have been answered and simply fallen
+outside that window, so an open local row can stay. The independent request feed removes the hand and form on
+archive, even in that case. Runs view and the phone read all runs. A run listed again is shown again; runs no
+read has listed yet (drafts, runs created this session) keep their local rows.
 
 Delegated children are shown only in the global Workspaces/run-history tree,
 as ordinary rows. That tree composes stable history rows with pure
@@ -1483,14 +1485,18 @@ owns the UI policy:
   run count.
 - While the group is being archived its header is pending, and a second
   request is ignored.
-- One summary toast reports the result: "Archived N runs.", "Archived N runs.
-  M failed.", or "Archive failed. Try again.".
+- One toast reports the archive and failure counts, followed by each distinct
+  refusal reason once. If all runs were refused with reasons, the reasons
+  alone are the message. An unexplained failure shows "Archive failed. Try again.".
 
 The composable dispatches by group kind to `runHistoryStore`:
 
 - `archiveAgentRunGroup(workspaceRootPath, agentDefinitionId)` calls the
   server `archiveStoredAgentRunGroup` mutation, which selects the runs itself.
   If the server returns `activeRunIds`, the UI shows the same blocked toast.
+  Otherwise only `archivedRunIds` are cleaned up. The mutation requests
+  `failureReasons` for `failedRunIds` so the user can see which delegated
+  agent is still working.
 - `archiveTeamRuns(teamRunIds)` and `archiveAgentOrgRuns(orgRunIds)` reuse the
   per-run archive cores (mutation and local cleanup) for each listed root.
   After a successful Org archive, the open Org route is left.
@@ -1562,8 +1568,10 @@ inferred file type is an image or another supported viewer family.
 ### Start Surfaces And Run Workspace Choice
 
 New chat (`/chat`, Agents and Agent Teams) and the Org launch page
-(`/workspace?…mode=configuration`, Agent Orgs) are the only start surfaces.
-Every Run, **+** and heading-switch intent goes through
+(`/workspace?…mode=configuration`, Agent Orgs) are the start surfaces for what the
+user picks; the [Agent Builder](./agent_builder.md)'s page (`/agent-builder`, its
+own draft) starts its builders. Every Run, **+** and heading-switch intent, except
+the **+** of an Agent Builder conversation, goes through
 `composables/runSettings/useRunStart.ts`, which picks the draft owner
 (`chatDraftStore` or `agentOrgLaunchDraftStore`), its initial settings and the
 route. It owns no draft state and launches nothing. The two draft owners never
@@ -1882,7 +1890,9 @@ setup and definition launch preferences.
 
 ### New Run From Existing Run
 
-**+** on a run starts another run like it, through `useRunStart`:
+**+** on a run starts another run like it, through `useRunStart` (a conversation of
+the [Agent Builder](./agent_builder.md) is the exception: its **+** opens that
+page):
 
 - **Agent** (the Chat run view, including a delegated child's view):
   `copyAgentFromConfig(displayed config)` opens New chat for the agent on
@@ -2493,7 +2503,7 @@ always means not live.
   (red dot, "Error") when one of its units is offline with its failure open and none
   is working, live or stopped; a working unit keeps it Running, and otherwise it shows
   Running or Stopped as before (`agentOrgRunShowsError`,
-  `components/workspace/history/workspaceHistoryTeamBranchStatus.ts`); it has no
+  `stores/runRowStatus.ts`); it has no
   background-work presentation of its own. The desktop run list and the phone's run
   list (`utils/mobile/mobileRunListRows.ts`) read the same helpers.
 - A newer turn clears the flag (Continue starts one, so does a typed message); a
@@ -2550,3 +2560,21 @@ physical containment are enforced when the requested attachment is accessed;
 a missing attachment fails that operation, not the otherwise valid conversation
 or unrelated new work. Structurally invalid roots remain preserved and excluded.
 Runtime provides no old-format address fallback.
+
+## Requests in chat
+
+A successful `request_user_action` segment with valid arguments and request ID can show a form. Otherwise it
+is an ordinary tool call card. In Activity and the phone's call details the request appears above the raw arguments.
+`userActionFormStore` waits for the open request's row, not just the list. In an already open chat it allows
+500 ms for another request before opening a first form. Replacing a form waits for the new row and an in-flight
+delivery, then swaps without an intermediate collapse. A new form ignores taps for its first 500 ms. A temporary
+read-only target keeps its form and draft. On replacement the user's typed words go before the current composer
+text; picks and untouched recommendations do not.
+The feed retrieves earlier pages as needed and opens at the card unless the user has scrolled or sent.
+Card Send uses the shown writable target with no returnable draft. It includes untouched recommendations. The composer instead adds only the user's answers
+to its own words, keeping skills, mentions and attachments. Both use the normal message command. Only delivery
+hides that request locally. A refusal goes to the card, not to a second error row.
+`presentSentUserMessage` reads the skill prefix, mention note and quoted question blocks; the chat shows
+only answers before the user's words even though the wire text has the words first. The fixed `(no answer)`
+line keeps question numbers in place. The chat hides omitted answers beside other words, and shows a single
+localized “No answer” for a submission consisting entirely of omissions.

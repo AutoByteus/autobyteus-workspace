@@ -4,6 +4,7 @@ import { AgentRunEventType, type AgentRunEvent } from '../../autobyteus-server-t
 import {
   RUNTIME_HANDOVER_NOTICE_SENDER_ID,
   SKILL_UPDATE_NOTICE_SENDER_ID,
+  TOOL_LIST_UPDATE_NOTICE_SENDER_ID,
   TEAM_CHANGE_NOTICE_SENDER_ID,
 } from '../../autobyteus-server-ts/src/agent-execution/domain/system-task-notification-senders';
 import { buildDirectAgentRunInputMessage } from '../../autobyteus-server-ts/src/agent-communication/services/global-agent-run-message-runtime-builders';
@@ -82,21 +83,20 @@ export class HistoryBuilder {
   /** The switch's notice rides on the next input as its preface (RuntimeHandoverNoticeService: the marker's text). */
   private pendingHandover: string | null = null;
 
-  takeHandover(): Readonly<{ senderId: string; content: string }> | undefined {
+  takeHandover(): readonly Readonly<{ senderId: string; content: string }>[] {
     const content = this.pendingHandover;
     this.pendingHandover = null;
-    return content ? { senderId: RUNTIME_HANDOVER_NOTICE_SENDER_ID, content } : undefined;
+    return content ? [{ senderId: RUNTIME_HANDOVER_NOTICE_SENDER_ID, content }] : [];
   }
 
   /**
-   * One turn: the input (forwarded into a new turn), an optional platform notice published with it (a preface), then the
+   * One turn: the input (forwarded into a new turn), the platform notices it carried, then the
    * agent's output in order: `tools` calls (each started and succeeded) and `texts`, as `parts` lists them.
    */
   turn(input: Readonly<{
     text: string;
     sender?: Readonly<{ runId: string; name: string }>;
-    /** A platform notice the input carries (`combinePreface`), published as the run's notice once forwarded. */
-    preface?: Readonly<{ senderId: string; content: string }>;
+    notices?: readonly Readonly<{ senderId: string; content: string }>[];
     /** The turn ends in a failure with this message (autobyteus-83) instead of completing. */
     fails?: string;
     /** `queue`: the person sends the next input here, while this turn runs; it waits in the input state for its turn. */
@@ -127,9 +127,11 @@ export class HistoryBuilder {
     this.steps.push({ kind: 'input', at: this.tick(), turnId, message, text: input.text, sequence });
     this.event(AgentRunEventType.TURN_STARTED, { turnId, turn_id: turnId });
     this.status('running');
-    // The run's row step (autobyteus-688 C-3): the input's row, then the notice it carried, before the turn's output.
-    const preface = input.preface ? { id: `notice-${messageId}`, text: input.preface.content, presentation: input.preface } : null;
-    for (const row of inputRowEvents(this.runId, { message, turnId, preface })) this.event(row.eventType, row.payload);
+    // The run's row step: the input, then its notices, before any output.
+    const prefaces = (input.notices ?? []).map((presentation, index) => ({
+      id: `notice-${messageId}-${index}`, text: presentation.content, presentation,
+    }));
+    for (const row of inputRowEvents(this.runId, { message, turnId, prefaces })) this.event(row.eventType, row.payload);
     const forwarded = this.entry(sequence, message, turnId, 'forwarded', acceptedAt);
     this.inputState([forwarded]);
     input.parts.forEach((part, index) => {
@@ -228,7 +230,7 @@ export const hHandover = (): SyntheticHistory => {
   const b = new HistoryBuilder('run-handover');
   ordinaryTurn(b, 1);
   b.runtimeSwitch('[Runtime switch] This run now continues on Codex (gpt-5.5). Read your work journal first.');
-  b.turn({ text: 'Continue from your work journal.', preface: b.takeHandover(), parts: [
+  b.turn({ text: 'Continue from your work journal.', notices: b.takeHandover(), parts: [
     ...Array.from({ length: 11 }, (_, i) => read(i)), { text: 'I have read the journal. Next: round 1 of the review.' },
   ] });
   // Each ordinary turn stores 7 events (its message, two texts, two calls and their results): 20 of them push the reading
@@ -249,12 +251,15 @@ export const hToolHeavy = (): SyntheticHistory => {
   return b.build('H-toolheavy', { boundary: b.turnBoundaries[2]!, midTurn: b.midTurns[1]! });
 };
 
-/** H-mixed: a preface notice with its input, a standalone notice, an inter-agent message and a compaction. */
+/** H-mixed: tool and skill notices with one input, a standalone notice, an inter-agent message and a compaction. */
 export const hMixed = (): SyntheticHistory => {
   const b = new HistoryBuilder('run-mixed');
   ordinaryTurn(b, 1);
   b.turn({ text: 'You mean the new release script?',
-    preface: { senderId: SKILL_UPDATE_NOTICE_SENDER_ID, content: '[Platform notice] The skill "release" was updated.' },
+    notices: [
+      { senderId: TOOL_LIST_UPDATE_NOTICE_SENDER_ID, content: '[Platform notice] The release tool is now available.' },
+      { senderId: SKILL_UPDATE_NOTICE_SENDER_ID, content: '[Platform notice] The skill "release" was updated.' },
+    ],
     parts: [{ text: 'Yes, the new one.' }] });
   b.notice('[Platform notice] The Team changed: a reviewer joined.');
   b.turn({ text: 'Please review section 2.', sender: { runId: 'run-reviewer', name: 'Reviewer' },

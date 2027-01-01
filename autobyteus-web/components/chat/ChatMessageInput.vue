@@ -287,5 +287,13 @@ onMounted(() => {
 })
 onBeforeUnmount(() => window.removeEventListener('resize', handleResize))
 
-defineExpose({ focus: () => textareaRef.value?.focus() })
+/** A text was put into the field for him: he writes on behind it. */
+const focusEnd = () => {
+  const element = textareaRef.value
+  if (!element) return
+  element.focus()
+  element.setSelectionRange(element.value.length, element.value.length)
+}
+
+defineExpose({ focus: () => textareaRef.value?.focus(), focusEnd })
 </script>

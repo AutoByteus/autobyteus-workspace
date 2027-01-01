@@ -1,11 +1,12 @@
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createPinia, setActivePinia } from 'pinia'
+import { createPinia, getActivePinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import type { UnavailableApplication } from '~/stores/applicationStore'
 import { useApplicationListingStore } from '~/stores/applicationListingStore'
 import { useApplicationsPageStore } from '~/stores/applicationsPageStore'
-import { nodeRefusedApplication, readApplicationCatalog } from '~/test-support/applicationCatalogFixture'
+import { catalogAnswer, nodeApplication, nodeRefusedApplication, readApplicationCatalog } from '~/test-support/applicationCatalogFixture'
 import Applications from '../../applications/index.vue'
 
 const { navigate, query, windowNode } = vi.hoisted(() => ({
@@ -19,22 +20,33 @@ vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: (
 vi.mock('~/stores/nodeAccessStore', () => ({ useNodeAccessStore: () => ({ stateOf: () => 'connected' }) }))
 vi.mock('~/stores/nodeStore', () => ({ useNodeStore: () => ({ initializeRegistry: async () => {}, getEntryById: () => null }) }))
 
+const todo = {
+  name: 'Todo', listingId: 'acme/todo', version: '1.0.0', installedVersion: null, installedPackageId: null,
+  icon: null, publisher: 'Acme', translations: null, description: null, updateAvailable: false, busy: false,
+  needsNewerAutoByteus: false, madeForOlderAutoByteus: false, minimumAutoByteus: null,
+}
+const mountPage = () => {
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: Applications }] })
+  return mount(Applications, {
+    attachTo: document.body,
+    global: { plugins: [getActivePinia()!, router], stubs: { ApplicationIconTile: true } },
+  })
+}
+
 const render = async (sourceKind: UnavailableApplication['sourceKind'], refusal: UnavailableApplication['refusal'] = 'INVALID') => {
   const page = useApplicationsPageStore()
   vi.spyOn(page, 'open').mockResolvedValue()
   const reload = vi.spyOn(page, 'reload').mockResolvedValue()
   const reinstall = vi.spyOn(page, 'reinstall').mockResolvedValue()
-  await readApplicationCatalog(query, [], [nodeRefusedApplication({
+  await readApplicationCatalog(query, [nodeApplication({ id: 'notes', name: 'Notes' })], [nodeRefusedApplication({
     sourceKind, refusal, id: 'todo-id', name: 'Todo', packageId: 'pkg', installedVersion: '1.0.0', listingId: sourceKind === 'LISTING' ? 'acme/todo' : null,
   })])
   if (sourceKind === 'LISTING') {
-    useApplicationListingStore().listing = { status: 'VERIFIED', items: [{
-      name: 'Todo', listingId: 'acme/todo', version: '1.0.0', installedVersion: '1.0.0', installedPackageId: 'pkg',
-      icon: null, publisher: 'Acme', translations: null, description: null, updateAvailable: false, busy: false,
-      needsNewerAutoByteus: false, madeForOlderAutoByteus: false, minimumAutoByteus: null,
-    }] }
+    useApplicationListingStore().listing = {
+      status: 'VERIFIED', items: [{ ...todo, installedVersion: '1.0.0', installedPackageId: 'pkg' }],
+    }
   }
-  const wrapper = mount(Applications, { attachTo: document.body, global: { stubs: { ApplicationIconTile: true } } })
+  const wrapper = mountPage()
   return { wrapper, reload, reinstall }
 }
 enableAutoUnmount(afterEach)
@@ -44,6 +56,53 @@ describe('Applications recovery actions', () => {
     setActivePinia(createPinia())
     windowNode.isEmbeddedWindow = true
     navigate.mockReset()
+    query.mockReset()
+  })
+
+  it('keeps Available usable while focus reads the first installation', async () => {
+    vi.spyOn(useApplicationsPageStore(), 'open').mockResolvedValue()
+    await readApplicationCatalog(query, [])
+    useApplicationListingStore().listing = { status: 'VERIFIED', items: [todo] }
+    const wrapper = mountPage()
+    const install = wrapper.get('[data-testid="application-available-install"]').element as HTMLButtonElement
+    install.focus()
+    let finish!: (answer: ReturnType<typeof catalogAnswer>) => void
+    query.mockReturnValue(new Promise<ReturnType<typeof catalogAnswer>>((resolve) => { finish = resolve }))
+
+    window.dispatchEvent(new Event('focus'))
+    await flushPromises()
+    expect(wrapper.get('[data-testid="applications-available"]').text()).toContain('Todo')
+    expect(document.activeElement).toBe(install)
+
+    finish(catalogAnswer([nodeApplication({ id: 'briefs', name: 'Brief Studio' })]))
+    await flushPromises()
+    expect(wrapper.get('[data-testid="application-card"]').text()).toContain('Brief Studio')
+  })
+
+  it('rereads on focus, keeps cards through a failed read and stops listening on leaving', async () => {
+    const { wrapper } = await render('FILE')
+    const page = useApplicationsPageStore()
+    const read = vi.spyOn(page, 'readInstalled')
+    const listing = vi.spyOn(useApplicationListingStore(), 'read')
+    query.mockRejectedValue(new Error('Cannot reach the node'))
+    window.dispatchEvent(new Event('focus'))
+    await flushPromises()
+    expect(wrapper.text()).toContain('Cannot reach the node')
+    expect(wrapper.text()).toContain('Todo')
+    await wrapper.get('[data-testid="application-card"] > button').trigger('click')
+    expect(navigate).toHaveBeenCalledWith('/applications/notes')
+    query.mockResolvedValue({ data: {
+      ...catalogAnswer([nodeApplication({ id: 'briefs', name: 'Brief Studio' })]).data,
+      applicationPackages: [],
+    } })
+    window.dispatchEvent(new Event('focus'))
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('Cannot reach the node')
+    expect(wrapper.text()).toContain('Brief Studio')
+    expect(listing).not.toHaveBeenCalled()
+    wrapper.unmount()
+    window.dispatchEvent(new Event('focus'))
+    expect(read).toHaveBeenCalledTimes(2)
   })
 
   it.each([[true, '/settings?section=updates'], [false, '/nodes']] as const)('opens host updates (embedded: %s)', async (embedded, path) => {

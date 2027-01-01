@@ -1,0 +1,20 @@
+Check: IMP-43
+Command: probes/implementation/page-start.mjs (twice) then the node's traces, read with a script over server-data/memory
+Commit: 6a62bd4e26 (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 13:03:18 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/two-conversations-130316.log
+---
+Two conversations of the Agent Builder at once, real model, built app of this branch (builder claude-sonnet, reviewer claude-haiku).
+Calls per conversation member, from the node's recorded traces:
+agent_package_creator_team_fda2c00f50d6428680e043afa97035a6/agent_package_creator_893335bc28d24df5aa0cc35844aa704a {'start_evaluation_instance:tool_call': 12, 'start_evaluation_instance:tool_result': 12, 'stop_evaluation_instance:tool_call': 6, 'stop_evaluation_instance:tool_result': 6} []
+agent_package_creator_team_413e5488121d4fb5b6e6b56dffb5f4fc/agent_package_creator_5a192668a8b14199a93b7740860b5b0d {'start_evaluation_instance:tool_call': 1, 'start_evaluation_instance:tool_result': 1} [(1798718440.065, 'LIMIT refusal')]
+Evaluation instance folders on the machine while the second conversation ran: 6
+
+First conversation (413e5488), its evaluation-report.md, verdict section:
+## Verdict
+
+`Could not run`. `start_evaluation_instance` refused: EVALUATION_INSTANCE_LIMIT_REACHED, the node already has 6 evaluation instances. None was started by this run, so none was stopped. No live run was made; every criterion is `Untested`. Next: free an instance and run the criteria, or try the agent on real notes.
+
+autobyteus-agents at the imported version 1a98f08, skills/agent-package-evaluation/SKILL.md:
+40:**When no instance can be had,** because the tools are missing or refuse for a reason you can't put right, the evaluation could not run: tell the user the reason.

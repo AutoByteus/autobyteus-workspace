@@ -17,6 +17,7 @@
           :avatar-url="definitionAvatars.avatarOf('org', group.definitionId)" icon-class="h-3.5 w-3.5" :alt="group.name" />
         <span class="truncate font-medium">{{ group.name }}</span>
         <span class="ml-1 text-xs text-gray-400">({{ group.runs.length }})</span>
+        <WaitingMark :waiting="!isDefinitionExpanded(group.definitionId) && anyOf(group.runs.map((run) => run.rootRunId))" />
       </button>
       <button
         v-if="actions.onArchiveAgentOrgGroup"
@@ -67,6 +68,7 @@
             >
               <span class="mr-1.5 h-2 w-2 flex-none rounded-full" :class="run.isActive ? 'bg-emerald-500' : 'bg-gray-300'" :aria-label="run.isActive ? t('workspace.agentOrg.history.running') : t('workspace.agentOrg.history.stopped')" />
               <span class="truncate font-medium">{{ runLabel(run, group.name) }}</span>
+              <WaitingMark :waiting="handAt(run.rootRunId, !isRunExpanded(run.rootRunId))" />
             </button>
             <div class="ml-2 flex flex-none items-center gap-1">
               <button
@@ -121,6 +123,8 @@
 </template>
 
 <script setup lang="ts">
+import WaitingMark from '~/components/workspace/common/WaitingMark.vue'
+import { useWaitingMarks } from '~/composables/userActionRequests/useWaitingMarks'
 import { Icon } from '@iconify/vue'
 import AgentOrgRunMemberTree from './AgentOrgRunMemberTree.vue'
 import type { WorkspaceHistorySectionActions, WorkspaceHistorySectionState } from './workspaceHistorySectionContracts'
@@ -129,6 +133,8 @@ import { agentOrgGroupArchiveKey } from '~/composables/useWorkspaceHistoryGroupA
 import type { AgentOrgHistoryDefinitionGroup, AgentOrgRunHistoryItem } from '~/stores/runHistoryTypes'
 import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue'
 import { useDefinitionAvatarStore } from '~/stores/definitionAvatarStore'
+
+const { anyOf, handAt } = useWaitingMarks()
 
 const definitionAvatars = useDefinitionAvatarStore()
 

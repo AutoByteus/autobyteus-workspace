@@ -1,0 +1,27 @@
+GitHub Actions — ID, workflow, event, ref, SHA, state, conclusion, attempt, timestamps and jobs
+53126870370 Application SDK Release push codex/autobyteus-1028-application-templates 9147b96a56629720fc39fa34171181b4ed3d930f completed success 1 2027-01-01T10:39:43Z 2027-01-01T10:44:50Z
+  Verify the five packages: success; Publish to npm: skipped
+53126871210 Desktop Release workflow_dispatch codex/autobyteus-1028-application-templates 9147b96a56629720fc39fa34171181b4ed3d930f completed success 1 2027-01-01T10:39:43Z 2027-01-01T11:08:18Z
+  Resolve Release Metadata: success; Build Linux x64: success; Build Windows x64: success; Build Linux ARM64: success; Build macOS ARM64: success; Build macOS Intel x64: success; Build and verify Windows Linux archive: success; Sign authenticated Linux desktop releases: skipped; Publish GitHub Release: skipped
+53129994559 Application SDK Release push personal f72e9d02e3af109c75b427d9de831b282a3407ce completed success 1 2027-01-01T11:09:27Z 2027-01-01T11:15:39Z
+  Verify the five packages: success; Publish to npm: skipped
+53131265582 Server Docker Release push v1.5.24-beta.4 b774519e19c29cbc0b3aaf46d66b40afc073f158 completed success 1 2027-01-01T11:21:07Z 2027-01-01T11:33:24Z
+  Resolve Release Metadata: success; Build Server Image (linux/arm64): success; Build Server Image (linux/amd64): success; Publish Server Image: success; Publish Server Package (linux/amd64): success; Publish Server Package (linux/arm64): success
+53131265592 Desktop Release push v1.5.24-beta.4 b774519e19c29cbc0b3aaf46d66b40afc073f158 completed success 2 2027-01-01T11:21:07Z 2027-01-01T12:11:39Z
+  Build macOS ARM64: success; Build macOS Intel x64: success; Resolve Release Metadata: success; Build Linux ARM64: success; Sign authenticated Linux desktop releases: success; Build Windows x64: success; Build Linux x64: success; Build and verify Windows Linux archive: success; Publish GitHub Release: success
+53131265619 iOS App Store Connect Release push v1.5.24-beta.4 b774519e19c29cbc0b3aaf46d66b40afc073f158 completed success 1 2027-01-01T11:21:07Z 2027-01-01T12:14:22Z
+  Resolve iOS Release Metadata: success; Build And Test iOS App: success; Validate iOS Publish Secrets: success; Archive And Upload To App Store Connect: success
+53131265693 Android APK Release push v1.5.24-beta.4 b774519e19c29cbc0b3aaf46d66b40afc073f158 completed success 1 2027-01-01T11:21:07Z 2027-01-01T11:28:54Z
+  Resolve Android Release Metadata: success; Build Android APK: success; Publish Android APK To GitHub Release: success
+53137087853 Application SDK Release push release/application-sdk-0.12.0 aefba15a044a86f2148a107b71a5c9366c3ba2d8 completed success 1 2027-01-01T12:15:48Z 2027-01-01T12:21:12Z
+  Verify the five packages: success; Publish to npm: skipped
+53137784014 Application SDK Release push personal 1f657c4ee7da1eaa696736686d30bf50fd0cdf5f completed success 1 2027-01-01T12:22:07Z 2027-01-01T12:27:23Z
+  Verify the five packages: success; Publish to npm: skipped
+53138413095 Application SDK Release push application-sdk-v0.12.0 1f657c4ee7da1eaa696736686d30bf50fd0cdf5f completed success 1 2027-01-01T12:28:03Z 2027-01-01T12:33:17Z
+  Verify the five packages: success; Publish to npm: success
+
+Desktop 53131265592 attempt 1 (both macOS jobs, zero steps):
+X The job was not acquired by Runner of type hosted even after multiple attempts
+- Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+X The job was not acquired by Runner of type hosted even after multiple attempts
+- Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.

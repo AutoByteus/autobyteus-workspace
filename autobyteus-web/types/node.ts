@@ -45,6 +45,7 @@ export interface NodeEndpoints {
   projectsWs: string;
   /** autobyteus-732 (record F): the node's running applications. Owner windows only. */
   runningApplicationsWs: string;
+  userActionRequestsWs: string;
   /** autobyteus-461 SR-083: each run's statuses by run ID, and its rows' change notice. */
   runStatusWs: string;
   /** autobyteus-461 G-D1: a peer's run, opened by its own identity, in the agent stream's protocol. */

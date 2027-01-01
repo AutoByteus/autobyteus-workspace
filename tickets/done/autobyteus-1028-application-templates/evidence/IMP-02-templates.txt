@@ -1,0 +1,18 @@
+IMP-02 | 2027-01-01 | Darwin arm64, Node 22.23.1, pnpm 10.28.2, npm 10.9.8 | 5e1e36200f
+cd autobyteus-application-devkit; HOME=<throwaway> node --import ./tests/helpers/raised-minimum.mjs --test --test-concurrency=1 tests/{application-create,local-application-install,vite-frontend-builder,application-templates}.test.mjs
+
+ok 1 - refusals write nothing; names with JSON and HTML characters stay text
+ok 2 - Windows uses one fixed command line, other platforms use argument arrays
+ok 3 - interactive create: cancellation, both managers, yes/no, failed install and failed install:app
+ok 4 - the template list matches the folders and both projects teach the same application
+ok 5 - react: create, reject wrong typed calls, then build and validate
+ok 6 - vue: create, reject wrong typed calls, then build and validate
+ok 7 - local control: one absolute folder; distinct refusals including an older node
+ok 8 - install fails on a problem; dev:studio keeps watching and sends only finished builds
+ok 9 - a project chooses one builder; esbuild alone has entry fields
+ok 10 - missing config, missing Vite and missing declared vue-tsc say what to install
+ok 11 - only Vite projects watch config candidates; Vite emits relative assets and inline maps for dev
+# tests 11
+# pass 11
+# fail 0
+# skipped 0

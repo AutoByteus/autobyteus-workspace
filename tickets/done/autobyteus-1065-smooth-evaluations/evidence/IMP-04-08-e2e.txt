@@ -1,0 +1,131 @@
+==== excerpt of IMP-04-evaluation-lifecycle-1003.log
+# check: IMP-04
+# command: (cd autobyteus-server-ts; HOME=/private/tmp/h1065.MLN6Ib pnpm exec vitest run tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts --maxWorkers=2)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:03 CET, load 40.64 34.92 31.76
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts (7 tests) 170207ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Duration  171.57s (transform 238ms, setup 244ms, import 81ms, tests 170.21s, environment 0ms)
+exit 0
+
+==== excerpt of IMP-05-agent-package-definitions-live-refresh-1006.log
+# check: IMP-05
+# command: (cd autobyteus-server-ts; HOME=/private/tmp/h1065.MLN6Ib pnpm exec vitest run tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts --maxWorkers=2)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:06 CET, load 24.39 33.57 32.00
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts (10 tests | 2 skipped) 10764ms
+ Test Files  1 passed (1)
+      Tests  8 passed | 2 skipped (10)
+   Duration  21.74s (transform 8.14s, setup 203ms, import 10.32s, tests 10.76s, environment 0ms)
+exit 0
+
+==== excerpt of IMP-05-agent-package-private-skills-1006.log
+# check: IMP-05
+# command: (cd autobyteus-server-ts; HOME=/private/tmp/h1065.MLN6Ib pnpm exec vitest run tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts --maxWorkers=2)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:06 CET, load 19.38 31.67 31.36
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts (6 tests) 274ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Duration  9.10s (transform 6.11s, setup 199ms, import 8.15s, tests 274ms, environment 0ms)
+exit 0
+
+==== excerpt of IMP-05-agent-packages-graphql-1006.log
+# check: IMP-05
+# command: (cd autobyteus-server-ts; HOME=/private/tmp/h1065.MLN6Ib pnpm exec vitest run tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts --maxWorkers=2)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:06 CET, load 17.48 30.86 31.08
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts (8 tests) 383ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Duration  8.43s (transform 5.05s, setup 180ms, import 7.39s, tests 383ms, environment 0ms)
+exit 0
+
+==== excerpt of IMP-06-busy-run-stop-now-1006.log
+# check: IMP-06
+# command: (cd autobyteus-server-ts; HOME=/private/tmp/h1065.MLN6Ib RUN_BUSY_STOP_NOW_E2E=1 RUN_NATIVE_STANDALONE_SHUTDOWN_E2E=1 pnpm exec vitest run tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts --maxWorkers=2)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:06 CET, load 18.83 30.69 31.01
+ ✓ tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts (2 tests) 10584ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  11.25s (transform 148ms, setup 194ms, import 4ms, tests 10.58s, environment 0ms)
+exit 0
+
+==== excerpt of IMP-06-data-folder-state-locations-1007.log
+# check: IMP-06
+# command: (cd autobyteus-server-ts; HOME=/private/tmp/h1065.MLN6Ib RUN_BUSY_STOP_NOW_E2E=1 RUN_NATIVE_STANDALONE_SHUTDOWN_E2E=1 pnpm exec vitest run tests/e2e/startup/data-folder-state-locations.e2e.test.ts --maxWorkers=2)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:07 CET, load 27.18 31.63 31.34
+ ✓ tests/e2e/startup/data-folder-state-locations.e2e.test.ts (1 test) 3313ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  4.05s (transform 169ms, setup 211ms, import 15ms, tests 3.31s, environment 0ms)
+exit 0
+
+==== excerpt of IMP-06-embedded-ipc-shutdown-1007.log
+# check: IMP-06
+# command: (cd autobyteus-server-ts; HOME=/private/tmp/h1065.MLN6Ib RUN_BUSY_STOP_NOW_E2E=1 RUN_NATIVE_STANDALONE_SHUTDOWN_E2E=1 pnpm exec vitest run tests/e2e/shutdown/embedded-ipc-shutdown.e2e.test.ts --maxWorkers=2)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:07 CET, load 21.78 30.93 31.09
+ ✓ tests/e2e/shutdown/embedded-ipc-shutdown.e2e.test.ts (3 tests) 6162ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  6.85s (transform 172ms, setup 202ms, import 26ms, tests 6.16s, environment 0ms)
+exit 0
+
+==== excerpt of IMP-06-native-standalone-host-shutdown-1007.log
+# check: IMP-06
+# command: (cd autobyteus-server-ts; HOME=/private/tmp/h1065.MLN6Ib RUN_BUSY_STOP_NOW_E2E=1 RUN_NATIVE_STANDALONE_SHUTDOWN_E2E=1 pnpm exec vitest run tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts --maxWorkers=2)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:07 CET, load 23.28 30.95 31.10
+ ✓ tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts (1 test) 6917ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  7.59s (transform 206ms, setup 265ms, import 6ms, tests 6.92s, environment 0ms)
+exit 0
+
+==== excerpt of IMP-07-github-graphql-1007.log
+# check: IMP-07
+# command: (cd autobyteus-server-ts; HOME=/private/tmp/h1065.MLN6Ib RUN_GITHUB_PRIVATE_REPOSITORY_E2E=1 pnpm exec vitest run tests/e2e/github-connection/github-private-repository-graphql.e2e.test.ts --maxWorkers=2)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:07 CET, load 27.33 31.59 31.32
+ ✓ tests/e2e/github-connection/github-private-repository-graphql.e2e.test.ts (1 test) 204ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  6.61s (transform 4.39s, setup 193ms, import 5.78s, tests 204ms, environment 0ms)
+exit 0
+
+==== excerpt of IMP-07-github-built-server-1031.log
+# check: IMP-07
+# command: (cd autobyteus-server-ts; HOME=/private/tmp/h1065.gTH0gr RUN_GITHUB_PRIVATE_REPOSITORY_E2E=1 pnpm exec vitest run tests/e2e/github-connection/github-private-repository-built-server.e2e.test.ts --maxWorkers=2)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:31 CET, load 12.89 20.82 25.07
+ ✓ tests/e2e/github-connection/github-private-repository-built-server.e2e.test.ts (2 tests | 1 skipped) 216760ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 1 skipped (2)
+   Duration  228.03s (transform 7.79s, setup 222ms, import 10.56s, tests 216.76s, environment 0ms)
+exit 0
+
+==== excerpt of IMP-08-github-package-import-1035.log
+# check: IMP-08
+# command: (cd autobyteus-server-ts; HOME=/private/tmp/h1065.gTH0gr RUN_GITHUB_AGENT_PACKAGE_E2E=1 pnpm exec vitest run tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts --maxWorkers=2)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:35 CET, load 32.37 23.66 24.96
+ ✓ tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts (1 test) 1547ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  5.81s (transform 2.56s, setup 185ms, import 3.62s, tests 1.55s, environment 0ms)
+exit 0

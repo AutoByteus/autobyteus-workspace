@@ -1,0 +1,9 @@
+API-06 | 97d1d9d39f | Wed Dec 30 05:29:10 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+pnpm -C autobyteus-web test:e2e:chat-draft-rows-live --cases D00,D01,D02 --output-dir /private/tmp/ab1032-api.znB2r2AE/p06
+ 6:29  up 4 days, 12:12, 8 users, load averages: 73.48 54.43 45.42
+exit 0
+D00 Pass Seed: a real New chat send leaves no row (REQ-006) and records the run to visit
+D01 Pass AC-001 alternates + VIS-001: attachment, lone /command, skill chip and settings alone make no row; a textless New chat is not kept
+D02 Pass SCN-001 Team (AC-001/002, VIS-002/004): row at the first character; leave to a run; the row restores target, image, text, workspace, model, thinking, Ask first and member customization
+writer after returning: GPT E2E · Codex App Server · Thinking: High · Auto-approve
+browserErrors: [] cleanup: [{'pid': 39843, 'stop': 'SIGTERM'}, {'pid': 39800, 'stop': 'SIGTERM'}, {'removed': '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/chat-draft-rows-live-3bDYtn'}] ports free: [{'port': 52986, 'free': True}, {'port': 52987, 'free': True}]

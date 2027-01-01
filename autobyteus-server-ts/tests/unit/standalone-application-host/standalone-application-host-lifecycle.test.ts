@@ -374,6 +374,7 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
       remoteChannel: expect.any(Function),
       peerDiscovery: expect.any(Function),
       // autobyteus-587 (CR-587-07): the node's received files, placed by the roots and swept after a history delete.
+      runsPutAway: expect.any(Function),
       receivedFiles: expect.objectContaining({ planFor: expect.any(Function), sweep: expect.any(Function) }),
       modelSelectionValidator: expect.anything(),
       taskRecords: expect.objectContaining({ isOpen: expect.any(Function), statusChanged: expect.any(Function) }),
@@ -382,7 +383,7 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
       viewStreams: expect.objectContaining({ streamOf: expect.any(Function) }),
       episodicCatalog,
       platformInputNotices: expect.objectContaining({
-        takePreface: expect.any(Function), runPublished: expect.any(Function), runReleased: expect.any(Function),
+        takePrefaces: expect.any(Function), runPublished: expect.any(Function), runReleased: expect.any(Function),
       }),
       // A live Team run follows its definition: the definition changes it listens to and the notices it records.
       definitionChanges: mocks.hostDefinitionServices.agentDefinitionChanges,

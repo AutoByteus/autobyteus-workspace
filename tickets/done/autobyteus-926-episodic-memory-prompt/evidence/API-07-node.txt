@@ -1,0 +1,6 @@
+API-07 | 6ef7491a61 | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:25:35 UTC 2026 | Node
+node --test --test-concurrency=1 scripts/module-cycles/*.test.mjs scripts/test-catalog/*.test.mjs
+# tests 116
+# pass 116
+# fail 0
+exit 0

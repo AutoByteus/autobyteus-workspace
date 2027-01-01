@@ -18,6 +18,8 @@ export interface RunHistoryNavigationStoreState {
   workspaceGroups: RunHistoryWorkspaceGroup[];
   agentAvatarByDefinitionId: Record<string, string>;
   navigationProjection: RunHistoryNavigationProjectionState | null;
+  /** The same rows, built from the runs of the Agent Builder only (autobyteus-927). */
+  agentBuilderNavigationProjection: RunHistoryNavigationProjectionState | null;
   navigationTopologyRevision: number;
   navigationPatchRevision: number;
   agentOrgHistory: AgentOrgRunHistoryItem[];
@@ -29,20 +31,33 @@ export const refreshRunNavigationTopologyForStore = (
 ): void => {
   const workspaceStore = useWorkspaceStore();
   // The same top-level runs as the phone's run tree (CR-461-053): no retired run, no delegated run opened from its view.
-  const topLevel = topLevelRunSources(store.workspaceGroups);
-  store.navigationProjection = buildRunHistoryNavigationProjection({
-    ...topLevel,
+  const { ordinary, agentBuilder } = topLevelRunSources(store.workspaceGroups);
+  const build = (
+    sources: typeof ordinary,
+    agentOrgHistory: AgentOrgRunHistoryItem[],
+    previous: RunHistoryNavigationProjectionState | null,
+  ) => buildRunHistoryNavigationProjection({
+    ...sources,
     agentAvatarByDefinitionId: store.agentAvatarByDefinitionId,
     allWorkspaces: workspaceStore.allWorkspaces,
     workspacesById: workspaceStore.workspaces,
-    agentOrgHistory: store.agentOrgHistory,
-  }, store.navigationProjection);
+    agentOrgHistory,
+  }, previous);
+  store.navigationProjection = build(ordinary, store.agentOrgHistory, store.navigationProjection);
+  // An Agent Builder is an agent or a team, so its set has no Org run.
+  store.agentBuilderNavigationProjection = build(agentBuilder, [], store.agentBuilderNavigationProjection);
   store.navigationTopologyRevision += 1;
 };
 
-const ensureProjection = (store: RunHistoryNavigationStoreState): RunHistoryNavigationProjectionState => {
-  if (!store.navigationProjection) refreshRunNavigationTopologyForStore(store, 'lazy-seed');
-  return store.navigationProjection!;
+/** The projection that holds a run: the Agent Builder's, else the ordinary one, which also answers for an unlisted run. */
+const projectionKeyOf = (
+  store: RunHistoryNavigationStoreState,
+  kind: 'agent' | 'agent_team',
+  runId: string,
+): 'navigationProjection' | 'agentBuilderNavigationProjection' => {
+  const builder = store.agentBuilderNavigationProjection;
+  const held = kind === 'agent' ? builder?.runIndexById[runId] : builder?.teamIndexById[runId];
+  return held ? 'agentBuilderNavigationProjection' : 'navigationProjection';
 };
 
 export const applyRunNavigationEffectForStore = (
@@ -50,20 +65,24 @@ export const applyRunNavigationEffectForStore = (
   target: RunNavigationTarget,
   effect: RunNavigationEffect,
 ): boolean => {
-  const result = applyRunNavigationEffectToProjection(ensureProjection(store), target, effect);
+  if (!store.navigationProjection) refreshRunNavigationTopologyForStore(store, 'lazy-seed');
+  const key = target.kind === 'standalone'
+    ? projectionKeyOf(store, 'agent', target.runId)
+    : projectionKeyOf(store, 'agent_team', target.teamRunId);
+  const result = applyRunNavigationEffectToProjection(store[key]!, target, effect);
   if (result.rebuild) {
     refreshRunNavigationTopologyForStore(store, 'run-outside-listed-folders');
     return true;
   }
   if (!result.changed) return false;
-  store.navigationProjection = result.state;
+  store[key] = result.state;
   store.navigationPatchRevision += 1;
   return true;
 };
 
 /**
- * A listed run's last activity, as its node told it (autobyteus-688 C-8): an Agent run's or a Team's row in the list's
- * projection, an Org's history item; each keeps the later time, by minute.
+ * A listed run's last activity, as its node told it (autobyteus-688 C-8): an Agent run's or a Team's row in the
+ * projection that holds it, an Org's history item; each keeps the later time, by minute.
  */
 export const applyRunActivityForStore = (store: RunHistoryNavigationStoreState, run: RunStatusRunRef, lastActivityAt: string): boolean => {
   if (run.kind === 'agent_org') {
@@ -75,10 +94,12 @@ export const applyRunActivityForStore = (store: RunHistoryNavigationStoreState, 
     store.agentOrgHistory = next;
     return true;
   }
-  if (!store.navigationProjection) return false;
-  const result = applyRunActivityToProjection(store.navigationProjection, { kind: run.kind, runId: run.runId }, lastActivityAt);
+  const key = projectionKeyOf(store, run.kind, run.runId);
+  const projection = store[key];
+  if (!projection) return false;
+  const result = applyRunActivityToProjection(projection, { kind: run.kind, runId: run.runId }, lastActivityAt);
   if (!result.changed) return false;
-  store.navigationProjection = result.state;
+  store[key] = result.state;
   store.navigationPatchRevision += 1;
   return true;
 };

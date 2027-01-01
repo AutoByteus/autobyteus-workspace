@@ -1,0 +1,32 @@
+RELEASE.md "Check the mirror" for v1.5.22, 2026-12-30 21:40 UTC
+
+ok      autobyteus-wsl-1.5.22-x64.json
+ok      autobyteus-wsl-1.5.22-x64.tar.gz.001
+ok      autobyteus-wsl-1.5.22-x64.tar.gz.002
+ok      AutoByteus_personal_android-1.5.22-release.apk
+ok      AutoByteus_personal_linux-arm64-1.5.22.AppImage
+ok      AutoByteus_personal_linux-x64-1.5.22.AppImage
+ok      AutoByteus_personal_macos-arm64-1.5.22.dmg
+ok      AutoByteus_personal_macos-x64-1.5.22.dmg
+ok      AutoByteus_personal_windows-1.5.22.exe
+notAfter=Mar 30 14:25:06 2027 GMT
+
+== Times each file was complete on the server (UTC, read only)
+21:30:59  AutoByteus_personal_windows-1.5.22.exe
+21:31:43  AutoByteus_personal_macos-arm64-1.5.22.dmg
+21:32:35  AutoByteus_personal_macos-x64-1.5.22.dmg
+21:33:14  AutoByteus_personal_linux-x64-1.5.22.AppImage
+21:33:53  AutoByteus_personal_linux-arm64-1.5.22.AppImage
+21:33:59  AutoByteus_personal_android-1.5.22-release.apk
+21:34:01  autobyteus-wsl-1.5.22-x64.json
+21:37:06  autobyteus-wsl-1.5.22-x64.tar.gz.001
+21:38:43  autobyteus-wsl-1.5.22-x64.tar.gz.002
+release folder last changed 21:38:45
+
+== autobyteus.com/rest/downloads, 21:40 UTC
+AutoByteus_personal_android-1.5.22-release.apk
+AutoByteus_personal_linux-arm64-1.5.22.AppImage
+AutoByteus_personal_linux-x64-1.5.22.AppImage
+AutoByteus_personal_macos-arm64-1.5.22.dmg
+AutoByteus_personal_macos-x64-1.5.22.dmg
+AutoByteus_personal_windows-1.5.22.exe

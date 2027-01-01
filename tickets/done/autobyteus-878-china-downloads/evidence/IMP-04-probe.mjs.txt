@@ -1,0 +1,89 @@
+// Both sides of C-2 together: the app's ReleaseFiles against the built website, with local stand-ins
+// for GitHub and the mirror. Then, read only, against the live website and real GitHub.
+// Run: node --experimental-transform-types ab878_c2_probe.mjs <app worktree> <website worktree>
+import { execFileSync, spawn } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+
+const [appTree, webTree] = process.argv.slice(2)
+const { ReleaseFiles } = await import(path.join(appTree, 'autobyteus-web/electron/windows/releaseFiles.ts'))
+
+const data = Buffer.alloc(100_000, 'b')
+const serve = async (log) => {
+  const server = createServer((req, res) => {
+    log.push(req.url)
+    const range = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range ?? '')
+    if (!range) return res.end(JSON.stringify({ ok: true }))
+    const [start, end] = [Number(range[1]), Number(range[2])]
+    res.writeHead(206, { 'content-range': `bytes ${start}-${end}/${data.length}`, 'content-length': end - start + 1 })
+    res.end(data.subarray(start, end + 1))
+  })
+  await new Promise(done => server.listen(0, '127.0.0.1', done))
+  return { server, url: `http://127.0.0.1:${server.address().port}` }
+}
+const [githubLog, mirrorLog] = [[], []]
+const github = await serve(githubLog)
+const mirror = await serve(mirrorLog)
+
+const probe = createServer()
+await new Promise(done => probe.listen(0, '127.0.0.1', done))
+const free = probe.address().port
+await new Promise(done => probe.close(done))
+
+const home = mkdtempSync(path.join(tmpdir(), 'ab878-c2-'))
+const env = { ...process.env, DATABASE_URL: `file:${home}/site.sqlite`, BLOG_MEDIA_DIR: `${home}/media`,
+  ARTICLE_BUNDLE_DIR: `${home}/bundles`, DOWNLOAD_MIRROR_URL: 'https://mirror.test', PORT: String(free), HOST: '127.0.0.1' }
+execFileSync(process.execPath, ['node_modules/prisma/build/index.js', 'migrate', 'deploy'], { cwd: webTree, env, stdio: 'ignore' })
+const site = spawn(process.execPath, ['tests/built/serve-built.mjs'], { cwd: webTree, env, stdio: ['ignore', 'pipe', 'inherit'] })
+const port = await new Promise((done, fail) => {
+  let out = ''
+  site.stdout.on('data', part => {
+    out += part
+    const line = out.split('\n').find(text => text.startsWith('{"port"'))
+    if (line) done(JSON.parse(line).port)
+  })
+  site.on('exit', code => fail(new Error('website exited ' + code)))
+})
+for (let i = 0; i < 50; i++) {
+  if (await fetch(`http://127.0.0.1:${port}/api/health`).then(() => true, () => false)) break
+  await new Promise(done => setTimeout(done, 100))
+}
+
+try {
+  for (const [place, ip] of [['mainland China', '114.114.114.114'], ['elsewhere', '8.8.8.8']]) {
+    githubLog.length = mirrorLog.length = 0
+    const asked = []
+    const request = (input, init) => {
+      asked.push(String(input))
+      const toSite = String(input).includes('/rest/download-mirror')
+      return fetch(String(input).replace('https://mirror.test/', mirror.url + '/'),
+        toSite ? { ...init, headers: { 'x-real-ip': ip } } : init)
+    }
+    const files = new ReleaseFiles('1.5.22', request,
+      { github: github.url + '/releases/download/', website: `http://127.0.0.1:${port}/rest/download-mirror` })
+    let bytes = 0
+    for await (const chunk of files.bytes('part.001', 0, data.length)) bytes += chunk.length
+    console.log(`${place}: ${bytes} bytes; requests to the mirror ${mirrorLog.length}, to GitHub ${githubLog.length}; ` +
+      `app asked for ${JSON.stringify(asked.map(url => url.replace(/127\.0\.0\.1:\d+/, 'local')))}`)
+  }
+} finally {
+  site.kill('SIGTERM')
+  github.server.close()
+  mirror.server.close()
+  rmSync(home, { recursive: true, force: true })
+}
+
+// Live, read only: the website has no such route yet, so the app must use GitHub and only GitHub.
+const seen = []
+const live = new ReleaseFiles('1.5.21', async (input, init) => {
+  const response = await fetch(input, init)
+  seen.push(`${response.status} ${new URL(String(input)).host}`)
+  return response
+})
+const description = await live.json('autobyteus-wsl-1.5.21-x64.json', raw => raw)
+const part = description.parts.at(-1)
+let tail = 0
+for await (const chunk of live.bytes(part.file, part.bytes - 1000, part.bytes)) tail += chunk.length
+console.log(`live: description of ${description.version}, last ${tail} bytes of ${part.file}; answers ${JSON.stringify(seen)}`)

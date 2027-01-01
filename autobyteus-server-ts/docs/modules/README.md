@@ -7,6 +7,7 @@ This directory mirrors the module documentation layout used in `autobyteus-serve
 | Module | TS Documentation |
 | --- | --- |
 | Agent Artifacts | [agent_artifacts.md](./agent_artifacts.md) |
+| Agent Builder (which runs were started on the web's Agent Builder page) | [agent_builder.md](./agent_builder.md) |
 | Agent Communication | [agent_communication.md](./agent_communication.md) |
 | Agent Customization | [agent_customization.md](./agent_customization.md) |
 | Agent Definition | [agent_definition.md](./agent_definition.md) |
@@ -23,6 +24,7 @@ This directory mirrors the module documentation layout used in `autobyteus-serve
 | Agent Team Execution | [agent_team_execution.md](./agent_team_execution.md) |
 | Agent Tools | [agent_tools.md](./agent_tools.md) |
 | Agent Tools MCP Server | [agent_tools_mcp_server.md](./agent_tools_mcp_server.md) |
+| Evaluation instances (a temporary second server an agent starts to test agents) | [evaluation_instances.md](./evaluation_instances.md) |
 | Application Backend API Gateway | [application_backend_api_gateway.md](./application_backend_api_gateway.md) |
 | Application Communication Model | [application_communication_model.md](./application_communication_model.md) |
 | Application Engine | [application_engine.md](./application_engine.md) |

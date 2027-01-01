@@ -1,0 +1,11 @@
+==== excerpt of /tmp/autobyteus-379-checks/IMP-09-e2e-copy-model-change-0625.log
+# check: IMP-09
+# command: (cd <repository root>; RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts --no-watch)
+# commit: 8a1c74a92a
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 06:25 CET, load 44.21 48.67 37.69
+ ✓ tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (20 tests) 119157ms
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Duration  128.33s (transform 6.50s, setup 175ms, import 8.55s, tests 119.16s, environment 0ms)
+exit 0

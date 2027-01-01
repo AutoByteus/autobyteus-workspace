@@ -1,0 +1,45 @@
+R4-06 new durable browser probe: autobyteus-web/tests/e2e/agent-builder/agent-builder-page-probe.mjs (test:e2e:agent-builder).
+Probe-owned built server with the scripted AGY agent and an LM Studio stand-in, Nuxt dev server, headless Chrome.
+== 1. code as committed: the run stops while warming up (F-1)
+  unexpected browser errors while warming up: ["console: SyntaxError: The requested module '/_nuxt/stores/semanticMemoryFolderStore.ts' does not provide an export named 'actions'","console: [nuxt] error caught during app initialization H3Error: The requested module '/_nuxt/stores/semanticMemoryFolderStore.ts' does not provide an export named 'actions'","console: [nuxt] error caught during app initialization H3Error: Th
+== 2..5 are DIAGNOSTIC: disposable clone with the one parameter of chatDraftModelControls.ts renamed (not sign-off)
+== 2. first diagnostic run (the one failure was the test's: the Workspaces folder was closed)
+Pass ABP-001 no builder: the sentence, its two links, nothing installed
+Pass ABP-002 the package imported in Settings: the page is ready without a reload
+Pass ABP-003 sample sentences write into the field and never send
+Pass ABP-004 an agent in the field, sent without typing, is listed below the menu item only
+Pass ABP-005 two runtimes for the builder's members, and the conversation reopened after a reload
+Pass ABP-006 a second builder: a choice, ours chosen at first, the message goes to the chosen one
+Fail ABP-007 a normal chat with the builder stays under Workspaces: Timed out waiting for the chat under Workspaces
+Pass ABP-008 a working conversation is deleted from its row
+Fail: <work>/probes/agent-builder/result.json
+== 3. test fixed (folders unfolded; a normal chat in the same folder as the builder conversations)
+Pass ABP-001 no builder: the sentence, its two links, nothing installed
+Pass ABP-002 the package imported in Settings: the page is ready without a reload
+Pass ABP-003 sample sentences write into the field and never send
+Pass ABP-004 an agent in the field, sent without typing, is listed below the menu item only
+Pass ABP-005 two runtimes for the builder's members, and the conversation reopened after a reload
+Pass ABP-006 a second builder: a choice, ours chosen at first, the message goes to the chosen one
+Pass ABP-007 a normal chat with the builder stays under Workspaces, the builder conversations of its folder do not
+Pass ABP-008 a working conversation is deleted from its row
+Pass: <work>/probes/agent-builder-2/result.json
+== 4. control: stores/topLevelRunSources.ts broken on purpose (builder runs also listed in Workspaces), then restored
+Pass ABP-001 no builder: the sentence, its two links, nothing installed
+Pass ABP-002 the package imported in Settings: the page is ready without a reload
+Pass ABP-003 sample sentences write into the field and never send
+Fail ABP-004 an agent in the field, sent without typing, is listed below the menu item only: ABP-004 it is not under Workspaces: null
+Fail ABP-005 two runtimes for the builder's members, and the conversation reopened after a reload: ABP-005 it is not under Workspaces: null
+Fail ABP-006 a second builder: a choice, ours chosen at first, the message goes to the chosen one: ABP-006 it is not under Workspaces: null
+Fail ABP-007 a normal chat with the builder stays under Workspaces, the builder conversations of its folder do not: ABP-007 none of the builder conversations of that folder is there: {"builderRunIds":[],"listedBuilderRuns":[]}
+Pass ABP-008 a working conversation is deleted from its row
+Fail: <work>/probes/agent-builder-mutation/result.json
+== 5. final version of the test
+Pass ABP-001 no builder: the sentence, its two links, nothing installed
+Pass ABP-002 the package imported in Settings: the page is ready without a reload
+Pass ABP-003 sample sentences write into the field and never send
+Pass ABP-004 an agent in the field, sent without typing, is listed below the menu item only
+Pass ABP-005 two runtimes for the builder's members, and the conversation reopened after a reload
+Pass ABP-006 a second builder: a choice, ours chosen at first, the message goes to the chosen one
+Pass ABP-007 a normal chat with the builder stays under Workspaces, the builder conversations of its folder do not
+Pass ABP-008 a working conversation is deleted from its row
+Pass: <work>/probes/agent-builder-3/result.json

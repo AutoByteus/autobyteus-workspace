@@ -1,0 +1,19 @@
+Check: IMP-05 (server script tests on the Python of this Mac and of Ubuntu 24.04, the server's version)
+Command: python3 scripts/tests/test_download_mirror.py   (container: python3 -W error::ResourceWarning …)
+Commit: 902f3b7670
+Date: 2026-12-30 10:45 +0100
+
+== macOS 26.7.5, Python 3.9.6
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 20.467s
+
+OK
+
+== Ubuntu 24.04 container
+Python 3.12.3
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 20.543s
+
+OK

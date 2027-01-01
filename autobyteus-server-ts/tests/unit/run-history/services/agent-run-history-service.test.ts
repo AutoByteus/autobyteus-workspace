@@ -1,10 +1,11 @@
 import { noDelegations, noWorkGuard, noEpisodicCatalog } from "../../../helpers/no-delegations.js";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { configureAgentBuilderRuns } from "../../../../src/run-history/domain/agent-builder-runs.js";
 import {
   AgentRunStatusProjectionService,
   type AgentRunStatusProjection,
 } from "../../../../src/agent-execution/services/agent-run-status-projection-service.js";
-import { AgentRunHistoryService } from "../../../../src/run-history/services/agent-run-history-service.js";
+import { AgentRunHistoryService, NO_WAITING_RUNS } from "../../../../src/run-history/services/agent-run-history-service.js";
 import type { RunHistoryIndexRow } from "../../../../src/run-history/domain/agent-run-history-index-types.js";
 import { NO_APPLICATION_RUN_VISIBILITY } from "../../../helpers/run-routing-fakes.js";
 
@@ -67,7 +68,7 @@ const buildService = (options: {
       buildProjection({ runId, ...(projectionByRunId[runId] ?? {}) }),
     ),
   };
-  const service = new AgentRunHistoryService("/tmp/memory", { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: options.tree ?? noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
+  const service = new AgentRunHistoryService("/tmp/memory", { waitingRuns: NO_WAITING_RUNS, applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: options.tree ?? noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
     catalogService: catalogService as never,
     statusProjectionService: statusProjectionService as never,
     agentRunManager: {} as never,
@@ -178,6 +179,7 @@ describe("AgentRunHistoryService", () => {
                 archivedAt: null,
                 terminatedAt: null,
                 hasCollaboration: false,
+                startedInAgentBuilder: false,
                 application: null,
               },
             ],
@@ -207,6 +209,7 @@ describe("AgentRunHistoryService", () => {
                 archivedAt: null,
                 terminatedAt: "2026-03-24T09:00:00.000Z",
                 hasCollaboration: false,
+                startedInAgentBuilder: false,
                 application: null,
               },
             ],
@@ -255,7 +258,7 @@ describe("AgentRunHistoryService", () => {
       metadataService: { readMetadata } as never,
     });
     const projectionSpy = vi.spyOn(statusProjectionService, "getCatalogListStatusProjection");
-    const service = new AgentRunHistoryService("/tmp/memory", { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
+    const service = new AgentRunHistoryService("/tmp/memory", { waitingRuns: NO_WAITING_RUNS, applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
       catalogService: {
         listCatalogRows: vi.fn().mockResolvedValue(rows),
         archiveRun: vi.fn(),
@@ -277,7 +280,7 @@ describe("AgentRunHistoryService", () => {
   it("keeps every run of each agent when the limit is null (workspace-tree-vs-chooser DS-002: the Runs view)", async () => {
     const rows = ["2026-03-25", "2026-03-27", "2026-03-26", "2026-03-24", "2026-03-23", "2026-03-22", "2026-03-21", "2026-03-20"]
       .map((day, index) => buildRow({ runId: `run-${index}`, createdAt: `${day}T08:00:00.000Z` }));
-    const service = new AgentRunHistoryService("/tmp/memory", { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
+    const service = new AgentRunHistoryService("/tmp/memory", { waitingRuns: NO_WAITING_RUNS, applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
       catalogService: { listCatalogRows: vi.fn().mockResolvedValue(rows), archiveRun: vi.fn(), deleteRun: vi.fn() } as never,
       statusProjectionService: new AgentRunStatusProjectionService({
         agentRunManager: { getActiveRun: vi.fn().mockReturnValue(null) } as never,
@@ -361,7 +364,7 @@ describe("AgentRunHistoryService", () => {
       await expect(service.archiveStoredAgentRunGroup({
         workspaceRootPath: "/tmp/workspace-a/",
         agentDefinitionId: "agent-def-1",
-      })).resolves.toEqual({ archivedRunIds: groupRunIds, activeRunIds: [], failedRunIds: [] });
+      })).resolves.toEqual({ archivedRunIds: groupRunIds, activeRunIds: [], failedRunIds: [], failureReasons: [] });
 
       expect(catalogService.archiveRun.mock.calls.map(([runId]) => runId)).toEqual(groupRunIds);
     });
@@ -375,7 +378,7 @@ describe("AgentRunHistoryService", () => {
       await expect(service.archiveStoredAgentRunGroup({
         workspaceRootPath: "/tmp/workspace-a",
         agentDefinitionId: "agent-def-1",
-      })).resolves.toEqual({ archivedRunIds: [], activeRunIds: ["run-a-7"], failedRunIds: [] });
+      })).resolves.toEqual({ archivedRunIds: [], activeRunIds: ["run-a-7"], failedRunIds: [], failureReasons: [] });
 
       expect(catalogService.archiveRun).not.toHaveBeenCalled();
     });
@@ -383,13 +386,14 @@ describe("AgentRunHistoryService", () => {
     it("reports runs the catalog refuses as failed and keeps the other archives", async () => {
       const { service, catalogService } = buildService({ rows: groupRows.slice(0, 3) });
       catalogService.archiveRun.mockImplementation(async (runId: string) => runId === "run-a-1"
-        ? { success: false, message: "Run is active. Terminate it before archiving history." }
-        : { success: true, message: "archived" });
+        ? { success: true, message: "archived" }
+        : { success: false, message: `Cannot archive ${runId}.` });
 
       await expect(service.archiveStoredAgentRunGroup({
         workspaceRootPath: "/tmp/workspace-a",
         agentDefinitionId: "agent-def-1",
-      })).resolves.toEqual({ archivedRunIds: ["run-a-0", "run-a-2"], activeRunIds: [], failedRunIds: ["run-a-1"] });
+      })).resolves.toEqual({ archivedRunIds: ["run-a-1"], activeRunIds: [], failedRunIds: ["run-a-0", "run-a-2"],
+        failureReasons: ["Cannot archive run-a-0.", "Cannot archive run-a-2."] });
     });
 
     it("rejects an empty workspace root or agent definition id", async () => {
@@ -400,6 +404,32 @@ describe("AgentRunHistoryService", () => {
       await expect(service.archiveStoredAgentRunGroup({ workspaceRootPath: "/tmp/workspace-a", agentDefinitionId: "" }))
         .rejects.toThrow("workspaceRootPath and agentDefinitionId are required.");
       expect(catalogService.listCatalogRows).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("runs started in the Agent Builder (autobyteus-927)", () => {
+    const rows = () => Array.from({ length: 9 }, (_, index) =>
+      buildRow({ runId: `run-${index}`, createdAt: `2026-03-2${index}T10:00:00.000Z` }));
+    // The three newest and the oldest.
+    const ofBuilder = ["run-8", "run-7", "run-6", "run-0"];
+    let binding: { close(): void };
+    beforeEach(() => {
+      binding = configureAgentBuilderRuns({ recordStart: async () => undefined, has: (runId) => ofBuilder.includes(runId) });
+    });
+    afterEach(() => binding.close());
+
+    it("lists every one of them, marked, and they take none of the limit's places", async () => {
+      const [workspace] = await buildService({ rows: rows() }).service.listRunHistory(3);
+      const runs = workspace!.agents[0]!.runs;
+      expect(runs.map((run) => run.runId)).toEqual(["run-8", "run-7", "run-6", "run-5", "run-4", "run-3", "run-0"]);
+      expect(runs.filter((run) => run.startedInAgentBuilder).map((run) => run.runId)).toEqual(ofBuilder);
+    });
+
+    it("leaves them when the agent's runs of a folder are archived, one of them running", async () => {
+      const { service } = buildService({ rows: rows(), projectionByRunId: { "run-8": { isActive: true, status: "running" } } });
+
+      await expect(service.archiveStoredAgentRunGroup({ workspaceRootPath: "/tmp/workspace", agentDefinitionId: "agent-def-1" }))
+        .resolves.toEqual({ archivedRunIds: ["run-1", "run-2", "run-3", "run-4", "run-5"], activeRunIds: [], failedRunIds: [], failureReasons: [] });
     });
   });
 });

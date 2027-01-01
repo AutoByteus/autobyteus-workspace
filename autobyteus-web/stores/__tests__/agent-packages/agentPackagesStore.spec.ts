@@ -51,6 +51,7 @@ vi.mock('~/stores/agentTeamDefinitionStore', () => ({
   useAgentTeamDefinitionStore: () => agentTeamDefinitionStoreMock,
 }))
 
+import { useWindowNodeContextStore } from '../../windowNodeContextStore'
 import { useAgentPackagesStore } from '../../agentPackagesStore'
 
 const expectDependentCatalogRefresh = () => {
@@ -69,6 +70,64 @@ describe('agentPackagesStore', () => {
     applicationStoreMock.fetchApplications.mockResolvedValue([])
     agentDefinitionStoreMock.reloadAllAgentDefinitions.mockResolvedValue(undefined)
     agentTeamDefinitionStoreMock.reloadAllAgentTeamDefinitions.mockResolvedValue(undefined)
+  })
+
+  describe('the AutoByteus package on New chat', () => {
+    const builtIn = { source: '/node/data' }
+    const github = { sourceKind: 'GITHUB_REPOSITORY', source: 'https://github.com/AutoByteus/autobyteus-agents' } as const
+    const list = (...entries: { source: string }[]) => ({ data: { agentPackages: [builtIn, ...entries] } })
+
+    it('does not claim absence until the node is ready, then reads once and follows changes', async () => {
+      const ready = vi.spyOn(useWindowNodeContextStore(), 'waitForBoundBackendReady')
+        .mockResolvedValueOnce(false).mockResolvedValue(true)
+      apolloClientMock.query.mockResolvedValueOnce(list()).mockResolvedValueOnce(list(github))
+        .mockResolvedValueOnce(list({ source: '/other/package' }))
+      const store = useAgentPackagesStore()
+
+      await store.readOnce()
+      expect(apolloClientMock.query).not.toHaveBeenCalled()
+      expect(store.autobyteusPackageMissing).toBe(false)
+      await store.readOnce()
+      expect(store.autobyteusPackageMissing).toBe(true)
+      await store.readOnce()
+      expect(ready).toHaveBeenCalledTimes(2)
+      expect(apolloClientMock.query).toHaveBeenCalledOnce()
+
+      await store.reloadIfLoaded()
+      expect(store.autobyteusPackageMissing).toBe(false)
+      await store.reloadIfLoaded()
+      expect(store.autobyteusPackageMissing).toBe(true)
+    })
+
+    it('logs a failed read without rejecting and tries again on the next visit', async () => {
+      vi.spyOn(useWindowNodeContextStore(), 'waitForBoundBackendReady').mockResolvedValue(true)
+      const error = new Error('Node disconnected')
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+      apolloClientMock.query.mockRejectedValueOnce(error).mockResolvedValueOnce(list())
+      const store = useAgentPackagesStore()
+      try {
+        await store.readOnce()
+        expect(log).toHaveBeenCalledWith('Failed to read agent packages:', error)
+        expect(store.autobyteusPackageMissing).toBe(false)
+      } finally {
+        log.mockRestore()
+      }
+      await store.readOnce()
+      expect(store.autobyteusPackageMissing).toBe(true)
+    })
+
+    it('keeps the line after a failed import and removes it on success without another read', async () => {
+      apolloClientMock.query.mockResolvedValueOnce(list())
+      apolloClientMock.mutate.mockRejectedValueOnce(new Error('Import failed'))
+        .mockResolvedValueOnce({ data: { importAgentPackage: [builtIn, github] } })
+      const store = useAgentPackagesStore()
+      await store.fetchAgentPackages()
+      await expect(store.importAgentPackage(github)).rejects.toThrow('Import failed')
+      expect(store.autobyteusPackageMissing).toBe(true)
+      await store.importAgentPackage(github)
+      expect(store.autobyteusPackageMissing).toBe(false)
+      expect(apolloClientMock.query).toHaveBeenCalledOnce()
+    })
   })
 
   it('refreshes dependent catalogs after a successful package import', async () => {

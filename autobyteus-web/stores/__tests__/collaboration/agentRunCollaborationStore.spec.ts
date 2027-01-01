@@ -1,3 +1,4 @@
+import { outgoing } from '~/test-support/outgoingMessage'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import type { RunTreeRowDto } from '@autobyteus/collaboration-stream-contracts'
@@ -100,7 +101,7 @@ describe('agentRunCollaborationStore', () => {
     store.selectTreeRow('host-run', rowOf('agent:cua-run'))
     const target = store.childTargetFor('host-run')!
     if (target.access !== 'live') throw new Error('expected a live target')
-    await target.interaction.send('hello', [])
+    await target.interaction.send(outgoing('hello'))
     expect(own.send).toHaveBeenCalledOnce()
     expect(stream.instances).toHaveLength(0)
   })

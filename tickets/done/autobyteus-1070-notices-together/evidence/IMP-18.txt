@@ -1,0 +1,12 @@
+IMP-18 | 7ea05b8506  | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | Fri Jan  1 09:27:05 UTC 2027
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-execution/agent-runs/agent-run-input-preface.test.ts --maxWorkers=1 --no-watch
+
+Excerpt: result lines and summary. Full local log: /tmp/imp-1070.DEygTj/IMP-18.txt
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-input-preface.test.ts (12 tests) 506ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  10:27:05
+   Duration  9.49s (transform 6.26s, setup 335ms, import 7.82s, tests 506ms, environment 0ms)
+
+exit 0

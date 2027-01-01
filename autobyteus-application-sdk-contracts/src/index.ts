@@ -490,3 +490,4 @@ export type ApplicationEngineStatus = {
   lastFailure: string | null;
   exposures: ApplicationBackendExposureSummary | null;
 };
+export * from "./local-application-install.js";

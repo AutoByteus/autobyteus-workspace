@@ -1,0 +1,38 @@
+IMP-05 | 6e7b79190d  | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | Fri Jan  1 09:21:27 UTC 2027
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run native-skill-notice-history input-shown-preface agent-run-input-preface preface-notice-order --maxWorkers=1 --no-watch
+
+Excerpt: result lines and summary. Full local log: /tmp/imp-1070.DEygTj/IMP-05.txt
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-input-preface.test.ts (10 tests) 418ms
+ ❯ tests/unit/agent-execution/agent-runs/input-shown-preface.test.ts (13 tests | 2 failed) 31ms
+     × keeps the message and both notices before a second input at the same timestamp 7ms
+     × keeps the wake and both notices before a second input at the same timestamp 2ms
+ ✓ tests/integration/skill-update-notices/native-skill-notice-history.integration.test.ts (4 tests) 15ms
+ ✓ tests/unit/run-history/projection/preface-notice-order.test.ts (11 tests) 29ms
+
+ FAIL  tests/unit/agent-execution/agent-runs/input-shown-preface.test.ts > the stored row of an input that carried the hand-over (external runtimes) > keeps the message and both notices before a second input at the same timestamp
+ FAIL  tests/unit/agent-execution/agent-runs/input-shown-preface.test.ts > the stored row of an input that carried the hand-over (external runtimes) > keeps the wake and both notices before a second input at the same timestamp
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/unit/agent-execution/agent-runs/input-shown-preface.test.ts:111:59
+    109|     expect(live.map((e) => e.payload.content)).toEqual([message.conten…
+    110|     const traces = readTraces();
+    111|     expect(new Set(traces.map((trace) => trace.ts)).size).toBe(1);
+       |                                                           ^
+    112|     expect(historyEntries("run-1", buildHistoricalReplayEvents(traces)…
+    113|       content: payload.content, messageId: payload.message_id,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  2 failed | 36 passed (38)
+   Start at  10:21:28
+   Duration  7.30s (transform 2.99s, setup 309ms, import 5.75s, tests 494ms, environment 0ms)
+
+exit 1

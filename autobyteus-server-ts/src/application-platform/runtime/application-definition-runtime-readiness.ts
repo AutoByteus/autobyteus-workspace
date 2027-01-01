@@ -41,7 +41,7 @@ export class ApplicationDefinitionRuntimeReadiness {
     skillService: Pick<SkillService, "resolveConfiguredSkillsForAgent">;
     activeApplicationIds?: ReadonlySet<string> | null;
     applicationAgentToolCatalog: ApplicationAgentToolCatalog;
-    staticAdapterToolNames: ReadonlySet<string>;
+    reservedToolNames: ReadonlySet<string>;
   }) {}
 
   async prepare(): Promise<void> {
@@ -62,7 +62,7 @@ export class ApplicationDefinitionRuntimeReadiness {
         `${application.localApplicationId}/slot:${slotKey}: ${message}`;
       for (const toolName of this.dependencies.applicationAgentToolCatalog
         .listToolNames(application.id)) {
-        if (this.dependencies.staticAdapterToolNames.has(toolName)) {
+        if (this.dependencies.reservedToolNames.has(toolName)) {
           diagnostics.push(
             `${application.localApplicationId}: application tool '${toolName}' collides with a platform/static Agent Tools MCP adapter`,
           );

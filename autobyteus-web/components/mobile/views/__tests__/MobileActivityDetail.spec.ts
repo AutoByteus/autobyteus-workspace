@@ -134,3 +134,26 @@ describe('the phone Activity detail screen (autobyteus-590)', () => {
     expect(router.currentRoute.value.query).toEqual({ row: 'agent:run-1', screen: 'activity' });
   });
 });
+
+it('writes the original request out, including the recommended choices and text; folds the raw arguments', async () => {
+  useAgentActivityStore().addToolActivity('run-1', tool({ toolName: 'request_user_action', status: 'success', type: 'tool_call',
+    arguments: { action: 'answer_questions', questions: [
+      { text: 'Which?', choices: ['Early', 'Late'], recommended: 'Early' }, { text: 'Why?', recommended: 'Less traffic' },
+    ] } }));
+  const { wrapper } = await open({ screen: 'activity', activityItem: 'call-1' });
+  const screen = detail(wrapper);
+  expect(screen.get('[data-testid=asked-request]').text()).toContain('Early (recommended)');
+  expect(screen.text()).toContain('Late');
+  expect(screen.text()).toContain('Less traffic (recommended)');
+  expect(screen.get('[data-testid=mobile-activity-detail-arguments-toggle]').attributes('aria-expanded')).toBe('false');
+  await screen.get('[data-testid=mobile-activity-detail-arguments-toggle]').trigger('click');
+  expect(screen.get('[data-testid=mobile-activity-detail-arguments-text]').text()).toContain('answer_questions');
+});
+
+it('keeps unreadable calls ordinary with their raw arguments', async () => {
+  useAgentActivityStore().addToolActivity('run-1', tool({ toolName: 'request_user_action', type: 'tool_call',
+    status: 'error', arguments: { action: 'unknown' } }));
+  const { wrapper } = await open({ screen: 'activity', activityItem: 'call-1' });
+  expect(detail(wrapper).find('[data-testid=asked-request]').exists()).toBe(false);
+  expect(detail(wrapper).get('[data-testid=mobile-activity-detail-arguments-text]').text()).toContain('unknown');
+});

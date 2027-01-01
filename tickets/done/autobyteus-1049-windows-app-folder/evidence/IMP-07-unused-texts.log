@@ -1,0 +1,39 @@
+# IMP-07: after CR-001. Every key of the two windowsSetup message files has a reader; localization and web guards;
+# typecheck.
+# Command: key_readers.py <repo> <message file> <commit> (lists keys no source outside messages and tests reads,
+#   by name or through a built prefix); pnpm -C autobyteus-web guard:localization-boundary,
+#   audit:localization-literals, guard:web-boundary; pnpm -C autobyteus-web typecheck
+# Commit: 1abceaca61 (scan also on 0739845f6b, before the removal)
+# Environment: macOS 26.7.5 arm64, Node v22.23.1
+# Date: 2026-12-31T06:50Z
+
+== key scan before (0739845f6b)
+autobyteus-web/localization/messages/en/windowsSetup.ts: 110 keys, 79 read by their literal name, 29 only through a built prefix, 2 with no reader
+  UNREAD  settings.agentRuntimes.signIn.waitingYourAutoByteus
+  UNREAD  settings.agentRuntimes.signIn.openScreen
+autobyteus-web/localization/messages/zh-CN/windowsSetup.ts: 110 keys, 79 read by their literal name, 29 only through a built prefix, 2 with no reader
+  UNREAD  settings.agentRuntimes.signIn.waitingYourAutoByteus
+  UNREAD  settings.agentRuntimes.signIn.openScreen
+
+== key scan after (1abceaca61)
+autobyteus-web/localization/messages/en/windowsSetup.ts: 108 keys, 79 read by their literal name, 29 only through a built prefix, 0 with no reader
+autobyteus-web/localization/messages/zh-CN/windowsSetup.ts: 108 keys, 79 read by their literal name, 29 only through a built prefix, 0 with no reader
+
+== guards
+== pnpm guard:localization-boundary
+[guard:localization-boundary] Passed.
+exit 0
+== pnpm audit:localization-literals
+[audit:localization-literals] Passed with zero unresolved findings.
+exit 0
+== pnpm guard:web-boundary
+[guard:web-boundary] Passed.
+exit 0
+
+== typecheck
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 48.0s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 27.9s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS

@@ -33,7 +33,7 @@ import fs from "node:fs";
 import os from "node:os";
 import { AgentSemanticMemory } from "../../../../../../src/agent-memory/services/agent-semantic-memory.js";
 import { createTestRunWorkspaceSkills, testPreparationGuard } from "../../../../../fixtures/run-workspace-skills-fixtures.js";
-import { applicationSemanticSections } from "../../../../../helpers/application-memory-prompt.js";
+import { applicationSemanticSections, prepareApplicationMemory } from "../../../../../helpers/application-memory-prompt.js";
 
 const WORKING_DIRECTORY = "/tmp/codex-workspace";
 /** Every run creates its semantic folders (autobyteus-554): tests without their own memory folder use this one. */
@@ -445,10 +445,10 @@ describe("CodexThreadBootstrapper", () => {
       }
     });
 
-    it("tells a run in an application's memory home that application's folders (autobyteus-978 REQ-002, AC-004)", async () => {
+    it.each([false, true])("uses only the application's memory folders and catalog (catalog present: %s)", async (withCatalog) => {
       process.env.CODEX_APP_SERVER_SANDBOX = "workspace-write";
       // `memoryDir` is the test's data folder here: the node's memory and an application's lie side by side in it.
-      const appMemory = path.join(memoryDir, "applications", "brief-studio", "memory");
+      const { appMemory, expectCatalogIn } = await prepareApplicationMemory(memoryDir, "agent-def", withCatalog);
       const { bootstrapper } = createBootstrapper({ skills: [], requestImplementation: async () => ({ data: [] }),
         semanticMemory: { memoryDir: path.join(memoryDir, "memory") } });
       const folders = [path.join(appMemory, "semantic", "agent-def"), path.join(appMemory, "semantic-global")] as const;
@@ -456,6 +456,7 @@ describe("CodexThreadBootstrapper", () => {
         await bootstrapper.bootstrapForCreate(createRunContext({ autoExecuteTools: false, memoryDir: appMemory }), guard),
         await bootstrapper.bootstrapForRestore(createRestoreRunContext({ autoExecuteTools: false, memoryDir: appMemory }), guard),
       ]) {
+        expectCatalogIn(runContext.runtimeContext.codexThreadConfig.baseInstructions!);
         expect(runContext.runtimeContext.codexThreadConfig.baseInstructions).toContain(applicationSemanticSections(...folders));
         expect(runContext.runtimeContext.codexThreadConfig.appServerConfig).toMatchObject({ sandbox_workspace_write: { writable_roots: [...folders] } });
       }

@@ -1,0 +1,8 @@
+{
+  "toolNames": ["read_brief", "write_brief"],
+  "skillNames": [],
+  "defaultLaunchConfig": {
+    "runtimeKind": "codex_app_server",
+    "llmModelIdentifier": "gpt-6.1-terra"
+  }
+}

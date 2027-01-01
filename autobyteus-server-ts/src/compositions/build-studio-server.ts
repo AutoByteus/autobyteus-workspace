@@ -31,13 +31,11 @@ import { registerMobileWebStaticRoutes } from "../api/static/mobile-web.js";
 import { registerRestRoutes } from "../api/rest/index.js";
 import { registerWebsocketRoutes } from "../api/websocket/index.js";
 import { registerGraphql } from "../api/graphql/index.js";
+import { LocalApplicationInstall } from "../application-packages/services/local-application-install.js";
 import { ApplicationPackageRegistryService } from "../application-packages/services/application-package-registry-service.js";
 import type { ApplicationPlatformRuntime } from "../application-platform/runtime/application-platform-runtime.js";
 import { configureStudioApplicationApiServices } from "../api/graphql/studio-application-api-services.js";
-import {
-  createAgentToolsMcpHost,
-  type AgentToolsMcpHost,
-} from "../agent-tools/mcp/agent-tools-mcp-host.js";
+import { createAgentToolsMcpHost, type AgentToolsMcpHost } from "../agent-tools/mcp/agent-tools-mcp-host.js";
 import { StudioRunModelConfigService } from "../run-history/services/studio-run-model-config-service.js";
 import { createStudioPackageServices } from "./studio-package-services.js";
 import { composeStudioRemoteCollaboration, createLateRemoteCollaborationBinding } from "./remote-collaboration-composition.js";
@@ -58,10 +56,7 @@ import { composeRestartResume, type RestartResume } from "./restart-resume-compo
 import { RestartReminderService } from "../restart-resume/restart-reminder-service.js";
 import { restartReminderRecordPath } from "../restart-resume/restart-reminder-record.js";
 import { getStandaloneAgentRunRootManager } from "../standalone-agent-run-root/services/standalone-agent-run-root-manager.js";
-import {
-  createProcessRunSupervisor,
-  type ProcessRunSupervisor,
-} from "../agent-execution/runtime/process-run-supervisor.js";
+import { createProcessRunSupervisor, type ProcessRunSupervisor } from "../agent-execution/runtime/process-run-supervisor.js";
 import { createHostDefinitionServices } from "./host-definition-services.js";
 import { getWorkspaceManager } from "../workspaces/workspace-manager.js";
 import { getModelCatalogService } from "../llm-management/services/model-catalog-service.js";
@@ -76,9 +71,7 @@ import { closeStudioProcessResources, stopStudioFileWatchesForProcessExit, type 
 import { createPlatformNoticeSources, type PlatformNoticeSources } from "./platform-notice-sources.js";
 import { getMcpConfigService } from "../mcp-server-management/services/mcp-config-service.js";
 import { getWorkJournalService } from "../agent-work-journal/services/work-journal-service.js";
-import {
-  createEpisodicCatalog, releaseProcessEpisodicCatalog, setProcessEpisodicCatalog, type EpisodicCatalog,
-} from "../agent-episodic-catalog/services/episodic-catalog.js";
+import { createEpisodicCatalog, releaseProcessEpisodicCatalog, setProcessEpisodicCatalog, type EpisodicCatalog } from "../agent-episodic-catalog/services/episodic-catalog.js";
 import { readPendingRuntimeHandover } from "../agent-memory/services/runtime-handover-reader.js";
 import { RuntimeSwitchRecorder } from "../agent-memory/services/runtime-switch-recorder.js";
 import { RuntimeHandoverNoticeService } from "../runtime-handover-notices/services/runtime-handover-notice-service.js";
@@ -86,6 +79,10 @@ import { AgentRunPlatformNotices } from "../agent-execution/domain/agent-run-pla
 import { composeUpdateNotifications, type UpdateNotifications } from "./update-notifications-composition.js";
 import { composeAgentRuntimeStatus, type AgentRuntimeStatusHandle } from "./agent-runtime-status-composition.js";
 import { composeModelRouting } from "./model-routing-composition.js";
+import { closeEvaluationInstances, composeEvaluationInstances } from "./evaluation-instance-composition.js";
+import { UserActionRequests } from "../user-action-requests/user-action-requests.js";
+import { UserActionRequestsFeed } from "../user-action-requests/user-action-requests-feed.js";
+import { configureRequestUserAction } from "../agent-tools/user-action/request-user-action-binding.js";
 import { composeRunEvents } from "./run-events-composition.js";
 import { composeNodeExtensions } from "./extensions-composition.js";
 import { composeFileShares } from "./file-shares-composition.js";
@@ -130,10 +127,7 @@ export const buildStudioServer = async (input: {
   });
   const nativeShutdown = new NativeCommandShutdown();
   const packages = createStudioPackageServices(input.appConfig);
-  const hostDefinitionServices = createHostDefinitionServices({
-    appConfig: input.appConfig,
-    bundleService: packages.bundleService,
-  });
+  const hostDefinitionServices = createHostDefinitionServices({ appConfig: input.appConfig, bundleService: packages.bundleService });
   let agentPackageDefinitionFeed: AgentPackageDefinitionFeed | null = null;
   try {
     agentPackageDefinitionFeed = await composeAgentPackageDefinitionFeed({ definitions: hostDefinitionServices });
@@ -165,6 +159,7 @@ export const buildStudioServer = async (input: {
   let collaboration: Collaboration | null = null;
   let nodeAccess: NodeAccess | null = null;
   let releaseModelRouting: (() => void) | null = null;
+  let releaseRequests: (() => void) | null = null;
   let releaseRunEvents: (() => void) | null = null;
   let releaseAgentKits: (() => void) | null = null;
   let episodicCatalog: EpisodicCatalog | null = null;
@@ -184,8 +179,9 @@ export const buildStudioServer = async (input: {
     releaseDelegatedAgentServices?.();
     collaboration?.release();
     releaseModelRouting?.();
+    releaseRequests?.();
     releaseRunEvents?.();
-    await closeStudioProcessResources({
+    await Promise.all([closeEvaluationInstances(), closeStudioProcessResources({
       hostDefinitionServices,
       agentPackageDefinitionFeed,
       agentToolsMcpHost,
@@ -195,7 +191,7 @@ export const buildStudioServer = async (input: {
       updateNotifications,
       studioApiHandle,
       agentRuntimeStatus,
-    }).finally(() => releaseAgentKits?.()); // after the runs have ended
+    }).finally(() => releaseAgentKits?.())]); // kits after the runs have ended; evaluation instances at the same time
   };
 
   const stopFileWatchesForProcessExit = (): void => stopStudioFileWatchesForProcessExit({ agentPackageDefinitionFeed, platformNotices });
@@ -243,6 +239,8 @@ export const buildStudioServer = async (input: {
     // autobyteus-591 DN-5: the runs peers started here and then closed, read once (the remote handlers and the run list use it).
     const closedDelegations = ClosedDelegations.inAppDataDir(input.appConfig.getAppDataDir());
     await closedDelegations.load();
+    const requests = await UserActionRequests.load(input.appConfig.getAppDataDir());
+    const waitingRuns = new UserActionRequestsFeed({ requests, closedDelegations, tree: taskSide.tree, containers: taskSide.containers });
     // A committed run delete tells the episodic catalogs, and leaves the closed record (ARCH-REV-004 note 1).
     const deletedRuns = { runDeleted: (root: RootExecutionIdentity) => { currentEpisodicCatalog.runDeleted(root); closedDelegations.runDeleted(root); } };
     // Before the notice sources, which subscribe to them; loaded where the extensions are composed, below.
@@ -284,13 +282,13 @@ export const buildStudioServer = async (input: {
       modelSelectionValidator,
       taskRecords: taskSide.taskRecords, delegationIndex: taskSide.tree, viewStreams: taskSide.viewStreams, episodicCatalog: deletedRuns,
       orgContainers: taskSide.containers,
-      // One notice slot: the agent runtime hand-over first (a pending tool list notice must not delay it by one input),
-      // then the restart reminder, tool list updates, skill notices and background task notices (one notice per input).
-      platformInputNotices: new AgentRunPlatformNotices([runtimeHandoverNotices, restartReminders, ...platformNotices.sources, runEvents.detector, taskSide.agentActivity]),
+      // All eligible notices precede the input in source order, with the runtime hand-over first.
+      platformInputNotices: new AgentRunPlatformNotices([runtimeHandoverNotices, restartReminders, ...platformNotices.sources, runEvents.detector, taskSide.agentActivity, requests]),
       definitionChanges: hostDefinitionServices.agentDefinitionChanges, teamChangeNotices: platformNotices.teamChangeNotices,
       runtimeSwitching: { memory: new RuntimeSwitchRecorder() },
       remoteChannel: remote.channel, peerDiscovery: remote.discovery,
       receivedFiles: files.receivedFiles, applicationHost: applicationRuns,
+      runsPutAway: runs => requests.runsPutAway(runs),
     });
     // One root resolution for inbound remote messages and restart resume (autobyteus-285 D5).
     const rootResolver = createCollaborationRootResolver({ standaloneRoots: getStandaloneAgentRunRootManager(),
@@ -327,6 +325,8 @@ export const buildStudioServer = async (input: {
     const computers = composeComputers({ appDataDir: input.appConfig.getAppDataDir(), remote: remoteCollaboration.services,
       relayOffer: () => currentCredentialProxyHost.relayOffer(), extensions: nodeExtensions, runLookup: applicationRunLookup,
       applicationName: async (applicationId) => (await packages.bundleService.getApplicationById(applicationId))?.name ?? null });
+    const unbindRequests = configureRequestUserAction({ requests, computers: computers.manager });
+    releaseRequests = () => { waitingRuns.close(); unbindRequests(); };
     // Before any run can start (restart resume and the node's listen come later).
     await agentKits.load({ extensions: nodeExtensions, runLookup: applicationRunLookup, agentDefinitions: hostDefinitionServices.agentDefinitionService });
     releaseRemoteCollaboration = async () => { computers.release(); await remoteCollaboration.release(); };
@@ -335,15 +335,14 @@ export const buildStudioServer = async (input: {
     const currentCollaboration = collaboration = await composeCollaboration({ memoryDir: input.appConfig.getMemoryDir(),
       appDataDir: input.appConfig.getAppDataDir(), taskSide,
       runs: processRunSupervisor, rootResolver, activeRoots: getActiveCollaborationRootDirectory(), remoteChannel: remote.channel, episodicCatalog: deletedRuns,
-      outgoingFiles: files.outgoingFiles, running, closedDelegations, applicationHost: applicationRuns });
+      outgoingFiles: files.outgoingFiles, running, closedDelegations, waitingRuns, applicationHost: applicationRuns });
+    await waitingRuns.start();
     // autobyteus-587 RF-10: the startup sweep of received files no run uses and of uploads abandoned for 24 hours.
     void files.receivedFiles.sweep().catch((error: unknown) =>
       console.warn(`Received files were not swept at startup: ${error instanceof Error ? error.message : String(error)}`));
     currentEpisodicCatalog.start({ taskTitles: currentCollaboration.tasks });
-    // autobyteus-437: the node access gate (every request needs a credential) and its credential services.
     const pageTokens = new ApplicationPageTokens(); // one per process: a restart makes new application page tokens and phone page passes
     const vaultSharing = composeVaultSharing(input.appConfig.getAppDataDir());
-    const currentNodeAccess = nodeAccess = await startNodeAccess({ vaultSharing: vaultSharing.sharing, certificate: vaultSharing.certificate, appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen, pageTokens, extensions: nodeExtensions });
     const restartResume = composeRestartResume({ appDataDir: input.appConfig.getAppDataDir(), rootResolver, tree: taskSide.tree, closedTasks: taskSide.closedTasks,
       orgHistory: processRunSupervisor.agentOrgRunHistoryCatalogService, containers: taskSide.containers, reminders: restartReminders,
       running: running.runningAgents, runFiles: new RunOwnAgentsReader(input.appConfig.getMemoryDir()),
@@ -358,9 +357,11 @@ export const buildStudioServer = async (input: {
     });
     const currentApplicationRuntime = applicationServices.applicationRuntime;
     applicationRuntime = currentApplicationRuntime;
+    const currentNodeAccess = nodeAccess = await startNodeAccess({ vaultSharing: vaultSharing.sharing, certificate: vaultSharing.certificate, appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen, pageTokens, extensions: nodeExtensions,
+      applicationInstall: new LocalApplicationInstall(applicationServices.packageCommandService, currentApplicationRuntime.lifecycle) });
     releaseApplicationHost = applicationRuns.bind(currentApplicationRuntime.hostManagement);
-    // autobyteus-752 DS-009: the computer sweeps start once the application side listens to the computers.
     void computers.manager.start();
+    await composeEvaluationInstances({ appConfig: input.appConfig, workspaces: workspaceManager, running: running.runningAgents, containers: taskSide.containers, history: restartResume.history });
     const runModelConfigService = new StudioRunModelConfigService({
       modelSelectionService: modelSelectionValidator,
       applicationRunOwnership: currentApplicationRuntime.hostManagement.runOwnership,
@@ -373,7 +374,7 @@ export const buildStudioServer = async (input: {
     releaseDelegatedAgentServices = setDelegatedAgentServices({
       status: new DelegatedAgentStatus(currentCollaboration.delegatedRuns, {
         agentRuns: processRunSupervisor.agentRunService, teamRuns: processRunSupervisor.teamRunService,
-      }, runModelConfigService, new AgentMemoryLocationService({ memoryDir: input.appConfig.getMemoryDir() })),
+      }, runModelConfigService, new AgentMemoryLocationService({ memoryDir: input.appConfig.getMemoryDir() }), requests),
       model: new DelegatedRuntimeModel(currentCollaboration.delegatedRuns, runModelConfigService, {
         check: input => getCollaboratorAdmission().choiceCheck.check(input),
       }),
@@ -469,7 +470,7 @@ export const buildStudioServer = async (input: {
         agentOrgRunService: processRunSupervisor.agentOrgRunService,
         teamRunService: processRunSupervisor.teamRunService, standaloneRoots: processRunSupervisor.standaloneRootManager,
         agentPackageDefinitionChangeHub: agentPackageDefinitionFeed.hub,
-        views: currentCollaboration.views, runStatus: currentCollaboration.runStatus, pageTokens,
+        views: currentCollaboration.views, runStatus: currentCollaboration.runStatus, userActionRequests: waitingRuns, pageTokens,
         remoteChannel: remoteCollaboration.services.client,
         agentStreamHandler: createAgentStreamHandler(processRunSupervisor.agentRunCommandCoordinator, applicationRuns.runVisibility, failedTurns.agentStreamCommand),
         failedTurnContinuation: failedTurns.continuation, teamInputTarget: failedTurns.teamInputTarget, unitInputTarget: failedTurns.unitInputTarget,

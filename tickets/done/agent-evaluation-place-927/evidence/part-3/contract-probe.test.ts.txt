@@ -1,0 +1,36 @@
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { it, expect } from "vitest";
+import { AgentRunHistoryIndexStore } from "../../../../src/run-history/store/agent-run-history-index-store.js";
+import { TeamRunHistoryIndexStore } from "../../../../src/run-history/store/team-run-history-index-store.js";
+import { CollaborationRunHistoryCatalogCore } from "../../../../src/run-history/services/collaboration-run-history-catalog-core.js";
+const at = "2026-12-31T00:00:00Z";
+const setup = async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "ab927-"));
+  return { dir,
+    agentRow: { runId: "a1", agentDefinitionId: "d", agentName: "D", workspaceRootPath: dir, summary: "s", createdAt: at },
+    teamRow: { teamRunId: "t1", teamDefinitionId: "d", teamDefinitionName: "D", workspaceRootPath: dir, summary: "s", createdAt: at, archivedAt: null, terminatedAt: null } };
+};
+it("agent index: one extra key in one row empties the whole list", async () => {
+  const { dir, agentRow } = await setup();
+  const file = path.join(dir, "run_history_index.json");
+  await fs.writeFile(file, JSON.stringify([{ ...agentRow, runId: "a0" }, agentRow]));
+  expect((await new AgentRunHistoryIndexStore(dir).readIndex()).length).toBe(2);
+  await fs.writeFile(file, JSON.stringify([{ ...agentRow, runId: "a0" }, { ...agentRow, startedInAgentBuilder: true }]));
+  expect((await new AgentRunHistoryIndexStore(dir).readIndex()).length).toBe(0);
+});
+it("team index: one extra key refuses the whole file", async () => {
+  const { dir, teamRow } = await setup();
+  await fs.writeFile(path.join(dir, "team_run_history_index.json"), JSON.stringify([{ ...teamRow, startedInAgentBuilder: true }]));
+  await expect(new TeamRunHistoryIndexStore(dir).readIndexStrict()).rejects.toThrow("Invalid team run history index format");
+});
+it("a title given at creation stays after the first message", async () => {
+  const { dir, teamRow } = await setup();
+  await fs.writeFile(path.join(dir, "team_run_history_index.json"), JSON.stringify([{ ...teamRow, summary: "Documentation Writer" }]));
+  const store = new TeamRunHistoryIndexStore(dir);
+  const core = new CollaborationRunHistoryCatalogCore<any>(dir, "agent_team", { idOf: (r) => r.teamRunId, readRows: async () => (await store.readIndexStrict()).rows as any,
+    writeRows: (rows) => store.writeIndex([...rows] as any), awaitReady: async () => undefined as any, isAdmitted: () => true });
+  await core.recordFirstSummary("t1", "Documentation Writer: evaluate this agent.");
+  expect((await core.getCatalogRow("t1"))?.summary).toBe("Documentation Writer");
+});

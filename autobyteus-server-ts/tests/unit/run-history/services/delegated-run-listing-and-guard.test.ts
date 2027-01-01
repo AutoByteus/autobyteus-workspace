@@ -39,11 +39,13 @@ describe("archive and delete while a delegated run works (REQ-007; DS-13, SR-067
       ? { nodeId: "node-b", runId: "far", reachable: false, title: null, statuses: [], launches: [] }
       : { nodeId: "node-b", runId: "far", reachable: true, title: null, statuses: [{ agentRunId: "far", status: peerAnswer }], launches: [] });
     const sweep = vi.fn(async () => undefined);
-    const guard = new DelegatedWorkGuard({ tree: { openChildrenOf: () => children, runDeleted },
+    const runsPutAway = vi.fn(async () => {});
+    const subtreeOf = vi.fn(() => [{ agentRunId: "writer" }, { teamRunId: "eng" }, { agentRunId: "grandchild" }]);
+    const guard = new DelegatedWorkGuard({ tree: { openChildrenOf: () => children, runDeleted, subtreeOf }, runsPutAway,
       statusOf: (run) => statuses["agentRunId" in run ? run.agentRunId : run.teamRunId] ?? null,
       peerRunOf: (id) => id === "far" ? { status: peerStatus } as never : null, receivedFiles: { sweep } });
     const perform = vi.fn(async () => ({ success: true, message: "Deleted." }));
-    return { guard, statuses, runDeleted, perform, peerStatus, sweep };
+    return { guard, statuses, runDeleted, perform, peerStatus, sweep, runsPutAway, subtreeOf };
   };
 
   it("is refused, naming the working runs (running, initializing or idle: not stopped, SR-072 F-30), local and peer; nothing is performed and the tree is not told", async () => {
@@ -53,6 +55,7 @@ describe("archive and delete while a delegated run works (REQ-007; DS-13, SR-067
     expect(f.perform).not.toHaveBeenCalled();
     expect(f.runDeleted).not.toHaveBeenCalled();
     expect(f.sweep).not.toHaveBeenCalled();
+    expect(f.runsPutAway).not.toHaveBeenCalled();
   });
 
   it("a stopped child does not block; a delete tells the tree before the files go; an archive keeps the tree", async () => {
@@ -62,18 +65,34 @@ describe("archive and delete while a delegated run works (REQ-007; DS-13, SR-067
     await expect(f.guard.guard(MANAGER, "deleted", f.perform)).resolves.toEqual({ success: true, message: "Deleted." });
     // autobyteus-587 RF-10: after the committed delete, the node's received files are swept; an archive sweeps nothing.
     expect(f.sweep).toHaveBeenCalledOnce();
+    expect(f.runsPutAway).toHaveBeenCalledExactlyOnceWith([MANAGER]);
+    expect(f.subtreeOf).not.toHaveBeenCalled();
+    f.runsPutAway.mockClear();
     f.runDeleted.mockClear();
     await f.guard.guard(MANAGER, "archived", async () => ({ success: true, message: "Archived." }));
     expect(f.runDeleted).not.toHaveBeenCalled();
     expect(f.sweep).toHaveBeenCalledOnce();
+    expect(f.subtreeOf).toHaveBeenCalledWith(MANAGER);
+    expect(f.runsPutAway).toHaveBeenCalledExactlyOnceWith([MANAGER, { rootSubjectKind: "agent", rootRunId: "writer" },
+      { rootSubjectKind: "agent_team", rootRunId: "eng" }, { rootSubjectKind: "agent", rootRunId: "grandchild" }]);
+  });
+
+  it.each(["archived", "deleted"] as const)("tells nothing when the run could not be %s", async (action) => {
+    const f = setup("offline");
+    f.statuses.writer = null; f.statuses.eng = null;
+    const failure = { success: false, message: "refused" };
+    await expect(f.guard.guard(MANAGER, action, async () => failure)).resolves.toEqual(failure);
+    await expect(f.guard.guard(MANAGER, action, async () => { throw new Error("failed"); })).rejects.toThrow("failed");
+    expect(f.runsPutAway).not.toHaveBeenCalled();
+    expect(f.sweep).not.toHaveBeenCalled();
   });
 
   it("a live child Team with every member stopped still blocks, by runOwnStatus as the node wires it; after Terminate it does not (autobyteus-729 DEC-004)", async () => {
     let teamActive = true;
     const statusOf = (run: DelegatedChild["run"]) => runOwnStatus({ agentRuns: { getAgentRun: () => null },
       teamRuns: { getActiveTeamRun: () => (teamActive ? { getLeafAgentStatusSnapshots: () => ["a", "b"].map(id => ({ execution: { agentRunId: id, memberAddress: "/" + id }, details: { status: "offline", backgroundTasksRunning: 0 } })) } : null) as never } }, run);
-    const guard = new DelegatedWorkGuard({ tree: { openChildrenOf: () => [child({ teamRunId: "eng" }, "/eng")], runDeleted: vi.fn() },
-      statusOf, peerRunOf: () => null, receivedFiles: { sweep: vi.fn(async () => undefined) } });
+    const guard = new DelegatedWorkGuard({ tree: { openChildrenOf: () => [child({ teamRunId: "eng" }, "/eng")], runDeleted: vi.fn(), subtreeOf: () => [{ teamRunId: "eng" }] },
+      runsPutAway: async () => {}, statusOf, peerRunOf: () => null, receivedFiles: { sweep: vi.fn(async () => undefined) } });
     const archive = vi.fn(async () => ({ success: true, message: "Archived." }));
     await expect(guard.guard(MANAGER, "archived", archive)).resolves.toEqual({ success: false,
       message: "This run can't be archived while a run it delegated to is working (/eng). Try again when it has finished, or stop it first." });

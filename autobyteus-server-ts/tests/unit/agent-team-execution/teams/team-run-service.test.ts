@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { assertAgentTeamAddress } from "../../../../src/agent-collaboration/domain/agent-team-address.js";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 import { TeamRunService } from "../../../../src/agent-team-execution/services/team-run-service.js";
+import { configureAgentBuilderRuns } from "../../../../src/run-history/domain/agent-builder-runs.js";
 import { TeamBackendKind } from "../../../../src/agent-team-execution/domain/team-backend-kind.js";
 import { TeamRunEventSourceType, type TeamRunEvent } from "../../../../src/agent-team-execution/domain/team-run-event.js";
 import { createTeamAgentExecutionBinding } from "../../../../src/agent-team-execution/domain/team-agent-execution-binding.js";
@@ -305,6 +306,30 @@ describe("TeamRunService current root lifecycle", () => {
     expect(mocks.agentTeamRunManager.createTeamRun.mock.calls[0][0].projectId).toBe("project_a1");
     await service.createTeamRun(input);
     expect(mocks.agentTeamRunManager.createTeamRun.mock.calls[1][0]).not.toHaveProperty("projectId");
+  });
+
+  it("records a start in the Agent Builder with the run's ID before the run is created, and gives the run its title (autobyteus-927)", async () => {
+    const { service, mocks } = createSubject();
+    const input = { teamDefinitionId: "team-def-1", teamConfigs: [teamLaunchConfig(RuntimeKind.CODEX_APP_SERVER)],
+      memberConfigs: [launchConfig("/Coordinator", RuntimeKind.CODEX_APP_SERVER), launchConfig("/Reviewer", RuntimeKind.CLAUDE_AGENT_SDK)] };
+    const created = mocks.agentTeamRunManager.createTeamRun;
+    const titled = mocks.teamRunHistoryCatalogService.recordTeamRunCreated;
+    const recordStart = vi.fn(async () => { expect(created).not.toHaveBeenCalled(); });
+    const binding = configureAgentBuilderRuns({ recordStart, has: () => false });
+    try {
+      await service.createTeamRun({ ...input, startedInAgentBuilder: true, initialSummary: "Documentation Writer" });
+      expect(recordStart).toHaveBeenCalledWith({ kind: "agent_team", runId: "team-mixed-1" });
+      expect(titled).toHaveBeenLastCalledWith(expect.objectContaining({ summary: "Documentation Writer" }));
+      await service.createTeamRun(input);
+      expect(recordStart).toHaveBeenCalledOnce();
+      expect(titled).toHaveBeenLastCalledWith(expect.objectContaining({ summary: "" }));
+
+      // A start that can't be recorded is refused: no run is created without its mark.
+      recordStart.mockRejectedValueOnce(new Error("disk full"));
+      created.mockClear();
+      await expect(service.createTeamRun({ ...input, startedInAgentBuilder: true })).rejects.toThrow("disk full");
+      expect(created).not.toHaveBeenCalled();
+    } finally { binding.close(); }
   });
 
   it("builds one canonical mixed root config and records its execution tree", async () => {

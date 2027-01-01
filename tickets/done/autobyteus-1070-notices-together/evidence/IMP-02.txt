@@ -1,0 +1,8 @@
+IMP-02 | 72b6ca2319  | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | Fri Jan  1 09:17:11 UTC 2027
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-ts build
+
+> autobyteus-ts@1.0.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1070-notices-together/autobyteus-ts
+> node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+
+[verify:runtime-deps] OK
+exit 0

@@ -3,6 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { AgentRunEventType, type AgentRunEvent } from "../../../../../src/agent-execution/domain/agent-run-event.js";
+import type { AcpAgentSessionProfile } from "../../../../../src/agent-execution/backends/acp/acp-agent-session-profile.js";
+import { grokBuildSessionProfile } from "../../../../../src/agent-execution/backends/grok/grok-build-session-profile.js";
 import {
   createSessionHarness,
   eventTypes,
@@ -220,8 +222,38 @@ describe("AcpAgentSession over recorded Grok traffic", () => {
     await openNew(harness);
     await runTurn(harness);
     expect(eventTypes(harness.events)).not.toContain(AgentRunEventType.TOOL_APPROVAL_REQUESTED);
-    expect(harness.events.find((event) => event.eventType === AgentRunEventType.TOOL_APPROVED)?.payload.reason).toBe("auto_execute_tools_enabled");
+    const approved = harness.events.find((event) => event.eventType === AgentRunEventType.TOOL_APPROVED)!;
+    expect(approved.payload.reason).toBe("auto_execute_tools_enabled");
     expect(fs.readFileSync(recordFile, "utf8")).toContain('"optionId":"allow-once"');
+    // A restored run can still be asked although nobody has to approve: the call has started by then, once.
+    expect(eventTypes(harness.events.filter((event) => event.payload.invocation_id === approved.payload.invocation_id)))
+      .toEqual([AgentRunEventType.TOOL_EXECUTION_STARTED, AgentRunEventType.TOOL_APPROVED, AgentRunEventType.TOOL_EXECUTION_SUCCEEDED]);
+  });
+
+  describe("the start of a call Grok does not report (autobyteus-1065, REQ-012)", () => {
+    const { omitsToolCallStart: _omitted, ...reportingProfile } = grokBuildSessionProfile;
+    /** Each started call with its arguments, and whether the frame that started it also ended it. */
+    const starts = async (fixture: string, profile: AcpAgentSessionProfile, autoExecuteTools = true) => {
+      const harness = track(createSessionHarness({ fixture: fixturePath(fixture), profile, autoExecuteTools }));
+      await openNew(harness);
+      await runTurn(harness);
+      return harness.batches.flatMap((batch) => batch
+        .filter((event) => event.eventType === AgentRunEventType.TOOL_EXECUTION_STARTED)
+        .map((event) => ({
+          tool: event.payload.tool_name, arguments: event.payload.arguments,
+          endedByTheSameFrame: eventTypes(batch).includes(AgentRunEventType.TOOL_EXECUTION_SUCCEEDED),
+        })));
+    };
+
+    it.each(["prompt", "mcp2"])("starts each call of the %s turn before its result, with the same arguments", async (fixture) => {
+      const now = await starts(fixture, grokBuildSessionProfile);
+      const withoutTheField = await starts(fixture, reportingProfile);
+      expect(now.length).toBeGreaterThan(0);
+      expect(now.map((start) => start.endedByTheSameFrame)).toEqual(now.map(() => false));
+      expect(withoutTheField.map((start) => start.endedByTheSameFrame)).toEqual(now.map(() => true));
+      expect(now.map(({ tool, arguments: args }) => [tool, args]))
+        .toEqual(withoutTheField.map(({ tool, arguments: args }) => [tool, args]));
+    });
   });
 
   it("starts with no counted calls after restore and uses only the turn total", async () => {

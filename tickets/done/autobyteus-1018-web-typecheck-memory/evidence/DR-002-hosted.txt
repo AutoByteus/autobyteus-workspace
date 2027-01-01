@@ -1,0 +1,27 @@
+AC-005 | pnpm release:test --ref codex/autobyteus-1018-web-typecheck-memory (publish_release=false)
+Attempt 1: macOS ARM64 163135508489 had zero steps; annotation: The job was not acquired by Runner of type hosted even after multiple attempts
+Platform capacity. gh run rerun 52711469148 --failed; attempt 2 (includes carried successes):
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/52711469148	2	success	9806706c27035fc23d5fd1d5c5ec4f2469cb1ad9
+Build macOS ARM64	success	163149306531
+Build Linux ARM64	success	163149308629
+Build Linux x64	success	163149309496
+Sign authenticated Linux desktop releases	skipped	163149311094
+Build macOS Intel x64	success	163149366203
+Build Windows x64	success	163149376912
+Resolve Release Metadata	success	163149377305
+Build and verify Windows Linux archive	success	163149381807
+Publish GitHub Release	skipped	163160233727
+macOS Intel x64 | original successful job 163135508511 | attempt 1
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 145.6s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.4s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 58.0s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+macOS ARM64 | job 163149306531 | attempt 2
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 86.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.8s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.0s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 47.0s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS

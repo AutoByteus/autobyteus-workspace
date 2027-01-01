@@ -49,7 +49,7 @@ and AgentOrg roots.
 
 Workspace + agent operations:
 
-- `listWorkspaceRunHistory(limitPerAgent)` for global/default history grouping, such as recent-history style surfaces. It is not the authority for desktop top-level workspace rows. `limitPerAgent` keeps the newest runs of each agent in each folder (default 6); an explicit `null` keeps every run (the desktop's Runs view).
+- `listWorkspaceRunHistory(limitPerAgent)` for global/default history grouping, such as recent-history style surfaces. It is not the authority for desktop top-level workspace rows. `limitPerAgent` keeps the newest runs of each agent in each folder (default 6), and every run that waits for the user; an explicit `null` keeps every run (the desktop's Runs view). Runs started in the [Agent Builder](./agent_builder.md) are all kept and take none of those places; each row says with `startedInAgentBuilder` whether it is one.
 - `workspaceRunHistory(workspaceId, limitPerAgent)` for history under one visible workspace (`null` as above). The resolver resolves registered filesystem workspace ids through the workspace registry, resolves the fixed default temp workspace id through the temp workspace lifecycle, and rejects missing, unregistered, removed filesystem, or unrelated transient workspace ids.
 - `agentRunHistoryPage(agentRunId, root, before, beforeTurnId)`, the one read of a run's stored history
   (autobyteus-688 C-4; see [History Read](#history-read))
@@ -347,8 +347,8 @@ conversations.
   Project; it stays in Workspaces with its delegated runs. No Org run is listed (Orgs are not started under a
   Project).
 - **Grouping and the cap.** Agent runs are grouped by definition like a workspace's
-  (`AgentRunHistoryService.listAgentGroupsOf`): each group keeps its `limitPerAgent` newest runs, as in Workspaces,
-  with no exceptions. Team runs are uncapped, as in Workspaces. Archived runs and runs of hidden definitions are left
+  (`AgentRunHistoryService.listAgentGroupsOf`): each group keeps its `limitPerAgent` newest runs by the same rule as
+  in Workspaces, waiting runs and Agent Builder runs included. Team runs are uncapped, as in Workspaces. Archived runs and runs of hidden definitions are left
   out, as in Workspaces.
 - **Delegated work.** The read returns no delegated rows. The web shows a listed run's delegated runs exactly as in
   Workspaces, whatever Project their Tasks belong to.
@@ -400,20 +400,22 @@ agentDefinitionId })` backs the `archiveStoredAgentRunGroup` mutation. It
 selects every unarchived standalone catalog row of that `agentDefinitionId`
 whose canonicalized workspace root matches the canonicalized input. This
 includes runs beyond the `limitPerAgent` listing cap, which the client never
-sees. The server, not the client, owns that selection.
+sees. The server, not the client, owns that selection. Runs started in the [Agent Builder](./agent_builder.md) are
+left: they don't stand in that group.
 
 - Blank `workspaceRootPath` or `agentDefinitionId` is an error; nothing is
   written.
 - All or nothing for running runs: if any selected run is active according to
   the catalog status projection, the call archives nothing and returns those
   ids in `activeRunIds`.
-- Otherwise each run is archived in turn through the same per-run
-  `catalogService.archiveRun`, so the per-run archive semantics above apply. A
-  run that fails, for example because it became active after the check, is
-  returned in `failedRunIds`; the others are still archived.
-- The result is `{ archivedRunIds, activeRunIds, failedRunIds }`. Archived rows
-  and run folders stay on disk. A repeated call on an already archived group
-  is a no-op.
+- Otherwise the service calls `archiveStoredRun` for each run. Its guard
+  refuses the archive if a direct delegate on an open Task is still working.
+  The refusal names that delegate. The remaining runs are still tried.
+- The result is `{ archivedRunIds, activeRunIds, failedRunIds, failureReasons }`.
+  Each entry in `failureReasons` is the message for the corresponding ID in
+  `failedRunIds`, in the same order. Both arrays are empty when none failed
+  or active runs blocked the group. Archived rows and run folders stay on
+  disk. A repeated call on an already archived group is a no-op.
 
 Team and AgentOrg listings are not capped, so their group archive needs no
 server mutation. The web client archives the listed root ids one at a time
@@ -539,7 +541,8 @@ launch's initial input included): the application execution scope records it thr
 the run accepts it (autobyteus-732, SR-010); Agent activity shows it as the run's request. The catalogs apply the same
 rule to all of them: compacted to one line of at most 100
 characters, and the first non-empty value wins, so a later owner message does not replace it. Runs stored before
-this rule keep their empty title (no migration).
+this rule keep their empty title (no migration). A run that is created with a title (`initialSummary`, Agent and Team
+runs) keeps that one; the [Agent Builder](./agent_builder.md) names a conversation this way.
 
 AgentOrg summaries follow the established Team first-message rule. Only a
 successfully accepted external `SEND_MESSAGE` with non-empty compacted content
@@ -914,16 +917,13 @@ team member metadata -> member memoryDir -> chat raw traces -> historical replay
   anchored to the call even when call and result are in different raw-trace
   files. A result-local name supports partial evidence, but does not replace
   call correlation for arguments, anchoring, ordering, or lifecycle integrity.
-- A platform notice delivered in front of a user's input reads back right after that input,
-  as it showed live (autobyteus-628 D-2). The replay builder
-  (`raw-trace-to-historical-replay-events.ts`, `orderPrefaceNoticesAfterTheirInput`) moves
-  a stored `system_task_notification` behind the `user` trace that immediately follows it in the same
-  turn when (a) the user trace's `ts` is not later than the notice's (an external runtime's user
-  trace is stored at the input's admission time, which is earlier than the notice's delivery),
-  or (b) both were written by the native input processor (`LLMUserMessageReadyEvent` source, which writes a
-  notice there only as a preface). A notice that opened its own turn (a restart or task notice) with an input appended to
-  that turn later, and any other notice, keep their stored place. The stored traces are not changed, so old and new runs read alike, and the
-  earlier pages (`agentRunHistoryPage`, the same history frames) follow the same order.
+- Live and reopened conversations show the input (itself possibly a notice) followed by each notice it carried
+  in reading order. That is also the stored order. `orderPrefaceNoticesAfterTheirInput` moves an adjacent
+  `system_task_notification` behind a `user` trace in the same turn only for the writers that recorded notices first:
+  the old external recorder (`AgentRun.postUserMessage` user trace stamped at admission, no later than the notice;
+  before autobyteus-688) and the old native processor (both records marked `LLMUserMessageReadyEvent`;
+  before autobyteus-1070). Native now marks notices `PlatformNotice`. Two messages can be recorded in one
+  millisecond, so timestamps alone cannot identify a pair. This works on earlier pages too, without rewriting files.
 - The hand-over preface of a runtime switch to the native AutoByteus runtime is not a row of its own: the switch's marker is that
   notice's row (autobyteus-654 I1). Native ingest keeps only the input trace for a notice tagged not to be recorded, and the replay
   leaves out a `system_task_notification` trace with sender `system.runtime_handover` and the native input source event that an
@@ -1211,3 +1211,22 @@ it; each row's status is its own run's, on `/ws/run-status`. A peer's run is a r
 with its node's last answer; nothing is asked of a peer per read. A listed run's rows and its open view
 therefore agree. This replaced the history poll `runCollaborationStatuses` and its child identities
 (`RunViewChildren.listed`).
+
+## Open user action requests
+
+The node stores `{ requests: [{ requestId, agentRunId, run, request }] }` atomically under
+`user-action-requests/open-requests.json` in its data directory. `run` is the execution root;
+`request` is the validated tool input. No file means no open requests. Invalid entries are skipped with a warning.
+The old `review_files` action is invalid. Its history stays available as an ordinary tool call.
+An open request with valid arguments is still answered by the next message even if the agent or Team
+no longer lists the tool. Stopping or restarting is not an answer. The IDs of already queued user messages are held in memory only.
+After a successful archive, `DelegatedWorkGuard` tells the owner to end requests in the run and its entire
+local delegation subtree. An Org also guards each unit. A successful delete ends only the deleted run's
+requests: its delegates can now be listed separately. A failed or refused operation ends no requests.
+
+The node's waiting list projects the asking agent and its enclosing runs, not request content. Closing a
+Task here or on its delegating node hides requests in that branch without ending them. On the local node,
+reopening the Task makes outstanding requests visible again. For a run delegated from another node, the
+feed follows [ClosedDelegations](remote_collaboration.md): moving the Task back to TODO on the delegating
+node alone does not reopen the remote run. Continuing the delegation does.
+History reads include older waiting runs in addition to the newest window.

@@ -1,3 +1,5 @@
+import { boxBesideCard } from '~/test-support/outgoingMessage';
+import { draftMessage } from '~/services/runSubmission/draftMessage'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
@@ -79,7 +81,7 @@ describe('agent stream send delivery (autobyteus-540)', () => {
     useAgentRunStore().connectToAgentStream(runId);
     ws.open(); bind(); status('running');
     context.requirement = text;
-    const sending = useAgentRunStore().sendUserInputAndSubscribe(runId);
+    const sending = useAgentRunStore().sendUserInputAndSubscribe(draftMessage(context), runId);
     await flush();
     const sent = sentMessages().at(-1)!;
     return { sending, messageId: sent.payload.message_id as string };
@@ -88,12 +90,42 @@ describe('agent stream send delivery (autobyteus-540)', () => {
   const userTexts = () => [...context.state.conversation.messages, ...context.state.pendingMessages]
     .filter((m) => m.type === 'user').map((m) => (m as { text: string }).text);
 
+  it.each(['delivered', 'refused', 'not_sent', 'unknown'] as const)(
+    'a card answer is %s through the agent store and stream; the box and its notice are untouched', async outcome => {
+      const store = useAgentRunStore();
+      store.connectToAgentStream(runId);
+      ws.open(); bind(); status('running');
+      Object.assign(context, boxBesideCard());
+      if (outcome === 'not_sent') ws.send.mockImplementationOnce(() => { throw new Error('socket closed'); });
+      const sending = store.sendUserInputAndSubscribe({ text: 'answer', attachments: [], draft: null }, runId);
+      expect(context.submissionPending).toBe(true);
+      const accepted = outcome === 'delivered';
+      const result = accepted ? expect(sending).resolves.toBe('delivered')
+        : outcome === 'refused' ? expect(sending).rejects.toThrow('Node refused the answer')
+          : expect(sending).rejects.toMatchObject({ certainty: outcome });
+      await flush();
+      const { payload } = sentMessages()[0];
+      expect(payload).toMatchObject({ content: 'answer', context_file_paths: [], image_urls: [] });
+      expect(payload).not.toHaveProperty('mentions');
+      if (outcome === 'unknown') store.disconnectAgentStream(runId);
+      if (accepted || outcome === 'refused') {
+        ws.message('AGENT_COMMAND_ACK', { command_type: 'SEND_MESSAGE', run_id: runId, message_id: payload.message_id,
+          dedupe_key: payload.dedupe_key, duplicate: false, accepted, state: accepted ? 'accepted' : 'rejected',
+          ...(!accepted && { code: 'ACTIVATION_FAILED', message: 'Node refused the answer' }) });
+      }
+      await result;
+      expect(context).toMatchObject({ ...boxBesideCard(), submissionPending: false });
+      expect(userTexts()).toEqual(accepted || outcome === 'unknown' ? ['answer'] : []);
+      expect(context.state.conversation.messages).toEqual([]);
+    },
+  );
+
   describe('ready means bound (D-1, AC-001)', () => {
     it('a send on an open socket waits for CONNECTED, then exactly one SEND_MESSAGE leaves; the message shows at once', async () => {
       useAgentRunStore().connectToAgentStream(runId);
       ws.open();
       context.requirement = 'Run the build';
-      const sending = useAgentRunStore().sendUserInputAndSubscribe(runId);
+      const sending = useAgentRunStore().sendUserInputAndSubscribe(draftMessage(context), runId);
       await vi.advanceTimersByTimeAsync(500);
       expect(sentMessages()).toEqual([]);
       expect(userTexts()).toEqual(['Run the build']);
@@ -118,7 +150,7 @@ describe('agent stream send delivery (autobyteus-540)', () => {
       useAgentRunStore().connectToAgentStream(runId);
       ws.open();
       context.requirement = 'never sent';
-      const sending = useAgentRunStore().sendUserInputAndSubscribe(runId);
+      const sending = useAgentRunStore().sendUserInputAndSubscribe(draftMessage(context), runId);
       await vi.advanceTimersByTimeAsync(10_000);
       await sending;
       expect(sentMessages()).toEqual([]);
@@ -239,7 +271,7 @@ describe('agent stream send delivery (autobyteus-540)', () => {
       ws.open();
       context.requirement = 'with a tag';
       context.requestedSkillNames = ['code-review'];
-      const first = useAgentRunStore().sendUserInputAndSubscribe(runId);
+      const first = useAgentRunStore().sendUserInputAndSubscribe(draftMessage(context), runId);
       await flush();
       expect(context.requestedSkillNames).toEqual([]);
       await vi.advanceTimersByTimeAsync(10_000);
@@ -249,7 +281,7 @@ describe('agent stream send delivery (autobyteus-540)', () => {
 
       context.requirement = 'second';
       context.requestedSkillNames = [];
-      const second = useAgentRunStore().sendUserInputAndSubscribe(runId);
+      const second = useAgentRunStore().sendUserInputAndSubscribe(draftMessage(context), runId);
       await flush();
       expect(context.messageNotDelivered).toBeNull(); // a new send clears the notice
       context.requirement = 'typed meanwhile';

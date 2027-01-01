@@ -35,7 +35,7 @@ export class ApplicationPackageCommandService {
   constructor(private readonly dependencies: {
     registry: ApplicationPackageRegistryService;
     provider: Pick<FileApplicationBundleProvider, "validatePackageRoot">;
-    catalogTransition: Pick<ApplicationCatalogTransitionService, "runPackageTransition">;
+    catalogTransition: Pick<ApplicationCatalogTransitionService, "runPackageTransition" | "packageProblem">;
     installer: Pick<
       ApplicationPackageArchiveInstaller,
       | "rootOfListing" | "rootOfFile" | "stageListed" | "stageFile" | "moveToPending" | "discardPending"
@@ -72,6 +72,23 @@ export class ApplicationPackageCommandService {
     return this.dependencies.registry.listApplicationPackages();
   }
 
+  /**
+   * What the application tool's local install asks for: a folder that is installed already is reloaded, without a
+   * question, and any other is installed. `problem` says why AutoByteus cannot use what the folder holds now.
+   */
+  async installOrReloadFolder(folder: string): Promise<{ done: "installed" | "reloaded"; problem: string | null }> {
+    const found = await resolveApplicationImportPath(folder);
+    if (found.kind !== "folder") throw new Error("Give a built application folder, not a package file.");
+    const entry = await this.dependencies.registry.findRegistryEntryByRootPath(found.path);
+    // AutoByteus's own package folder is not one to reload from here: installFolder refuses it.
+    const installed = entry?.isPlatformOwned ? null : entry;
+    const packageId = installed?.packageId ?? buildLocalApplicationPackageId(found.path);
+    if (installed) await this.reloadApplicationPackage(packageId);
+    else await this.installFolder(found.path, false);
+    const problem = await this.dependencies.catalogTransition.packageProblem(packageId);
+    return { done: installed ? "reloaded" : "installed", problem };
+  }
+
   async reloadApplicationPackage(
     packageId: string,
   ): Promise<ApplicationPackageListItem[]> {
@@ -84,6 +101,7 @@ export class ApplicationPackageCommandService {
   private async reload(target: ApplicationPackageRegistryEntry): Promise<void> {
     await this.dependencies.catalogTransition.runPackageTransition({
       kind: "reload",
+      recoverPreviouslyInactive: true,
       packageId: target.packageId,
       applyBeforeStage: async () => {
         if (target.isPlatformOwned) {

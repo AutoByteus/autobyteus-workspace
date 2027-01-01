@@ -1,0 +1,32 @@
+Case: WIN-16 (and every other time the installer ended this way in this round)
+Command: e2e/run.ps1 -Script repeat -Variant new|released: 40 fresh silent installs each; Windows Application log, event 1000, read after each crash
+Commit under test: 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd (new installer); released 1.5.22 as the comparison
+Environment: GitHub-hosted windows-2025 runner (Windows Server 2025)
+Date: 2026-12-31
+
+--- 40 installs with this change's installer
+[07:22:08] exit code -1073741819 after 2 s
+[07:22:11]   crash record: Faulting application name: AutoByteus_personal_windows-1.5.22.exe, version: 1.5.22.0, time stamp: 0x5c157f86 ; Faulting module name: System.dll, version: 0.0.0.0, time stamp: 0x5c157efa ; Exception code: 0xc0000005 ; Fault offset: 0x00001581
+[07:29:55] exit code -1073741819 after 1 s
+[07:29:58]   crash record: Faulting application name: AutoByteus_personal_windows-1.5.22.exe, version: 1.5.22.0, time stamp: 0x5c157f86 ; Faulting module name: System.dll, version: 0.0.0.0, time stamp: 0x5c157efa ; Exception code: 0xc0000005 ; Fault offset: 0x00001581
+[07:31:18] new : 40 fresh installs, 2 did not end with 0: -1073741819, -1073741819
+[07:31:21]   crash record: Faulting application name: AutoByteus_personal_windows-1.5.22.exe, version: 1.5.22.0, time stamp: 0x5c157f86 ; Faulting module name: System.dll, version: 0.0.0.0, time stamp: 0x5c157efa ; Exception code: 0xc0000005 ; Fault offset: 0x00001581
+[07:31:21]   crash record: Faulting application name: AutoByteus_personal_windows-1.5.22.exe, version: 1.5.22.0, time stamp: 0x5c157f86 ; Faulting module name: System.dll, version: 0.0.0.0, time stamp: 0x5c157efa ; Exception code: 0xc0000005 ; Fault offset: 0x00001581
+[07:31:21]   crash record: 
+[07:31:21] FAIL new : every one of 40 fresh installs ends with exit code 0 (2 of 40: -1073741819, -1073741819)
+[07:31:21] checks: 0 passed, 1 failed
+
+--- 40 installs with released 1.5.22
+[07:29:23] exit code -1073741819 after 1 s
+[07:29:26]   crash record: Faulting application name: AutoByteus_personal_windows-1.5.22.exe, version: 1.5.22.0, time stamp: 0x5c157f86 ; Faulting module name: System.dll, version: 0.0.0.0, time stamp: 0x5c157efa ; Exception code: 0xc0000005 ; Fault offset: 0x00001581
+[07:30:41] released : 40 fresh installs, 1 did not end with 0: -1073741819
+[07:30:44]   crash record: Faulting application name: AutoByteus_personal_windows-1.5.22.exe, version: 1.5.22.0, time stamp: 0x5c157f86 ; Faulting module name: System.dll, version: 0.0.0.0, time stamp: 0x5c157efa ; Exception code: 0xc0000005 ; Fault offset: 0x00001581
+[07:30:44]   crash record: 
+[07:30:44] FAIL released : every one of 40 fresh installs ends with exit code 0 (1 of 40: -1073741819)
+[07:30:44] checks: 0 passed, 1 failed
+
+--- other cases
+WIN-02-D-end-to-end-first-run-crash-on-reinstall.log:[07:46:43] exit code -1073741819
+WIN-03-C-update-small-linux-c-first-run-crash.log:[07:16:36] exit code -1073741819 after 2 s
+WIN-11-uninstall-question.log:[07:33:09] KNOWN START CRASH: running the installer once more
+WIN-11-uninstall-question.log:[07:33:13]   crash record: Faulting application name: AutoByteus_personal_windows-1.5.22.exe, version: 1.5.22.0, time stamp: 0x5c157f86 ; Faulting module name: System.dll, version: 0.0.0.0, time stamp: 0x5c157efa ; Exception code: 0xc0000005 ; Fault offset: 0x00001581

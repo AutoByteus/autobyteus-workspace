@@ -76,7 +76,7 @@ background task as such (part 2 of autobyteus-448).
 - `src/compositions/restart-resume-composition.ts` — composes the recorder and resumer around the process's run
   services, and the running-run restorer (first) and recorder (with the restorer's `pending`), with the one `RootHistory`
   that they, the waker's rule and the account restart ask. `build-studio-server.ts` creates the reminder service first and passes it to the notice slot
-  (`AgentRunPlatformNotices`: runtime hand-over, then the restart reminder, then tool list, skill and background task
+  (`AgentRunPlatformNotices`: runtime hand-over, then the restart reminder, then tool list, skill, background task and team change
   notices) and to this composition.
 - `src/compositions/collaboration-root-resolver.ts` — `CollaborationRootResolver.resolveOrRestore(root)`, the one
   root resolution shared with inbound remote messages: `null` means no such root here; any other failure is thrown.
@@ -134,7 +134,7 @@ pending reminder can be taken. A newer restart replaces a run's older pending re
 either had it. Every change is saved, so a reminder survives the next restart until it is delivered.
 
 **The next input.** The service is a source of `AgentRunPlatformNotices`. When a run takes an external input (either
-dispatch kind), the slot asks it after the runtime hand-over; a pending reminder becomes the input's preface (one
+dispatch kind), the slot asks it after the runtime hand-over; a pending reminder joins any other notices (one
 dispatch, one turn), the run publishes it as its system notice and memory records it. Delivered: removed. Returned (the
 dispatch was not forwarded): pending again.
 
@@ -191,11 +191,11 @@ If you started any background tasks, some may still be running: the application 
 
 - The wake's input: `message_id` = `restart-resume:<restartedAt>:<agentRunId>`, `dedupe_key` =
   `agent_run_input:<agentRunId>:<message_id>`: display and projection keys, not a send guard.
-- Every place shows the wake the same way: `restartNoticeLifecycleObserver` publishes the run's own
-  `SYSTEM_TASK_NOTIFICATION` when the input is forwarded. A reminder that rides an input is published by `AgentRun`
-  when that input is forwarded. The sender is in memory's recorded set, so the reminder shows live and after a reload.
-- The member handle publishes no `member_input` for a platform notice (a message carrying a platform preface, read
-  before the post), so a member's window shows it once, as a system notice.
+- The wake is an input shown as a notice (`present_as_notice`). It carries all other eligible notices;
+  its own reminder is already claimed, so it is not included twice. `AgentRun` publishes the wake's
+  `SYSTEM_TASK_NOTIFICATION` first, followed by the other notices in source order. Memory records
+  the same order. The collaboration presentation adapter skips the wake's `member_input` so a
+  member's conversation shows it only once.
 
 ## After an account change
 

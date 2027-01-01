@@ -1,0 +1,40 @@
+IMP-03 · web · 2026-12-31 · 36a4cf866b · macOS 26.7.5 arm64, Node 22.23.1 / pnpm 10.28.2
+pnpm -C autobyteus-web test:nuxt stores/__tests__/user-action-requests stores/__tests__/agent-runs/activeContextStore.spec.ts ToolCallIndicator.spec.ts UserMessage.spec.ts toolCardPresentation.spec.ts MobileActivityDetail.spec.ts MobileRunScreen.spec.ts useMobileNavigation.spec.ts AgentUserInputTextArea.spec.ts ActivityFeed.spec.ts ToolActivityItem.spec.ts AgentConversationFeed.spec.ts AgentEventMonitor.spec.ts --run --maxWorkers=2
+ ✓ components/mobile/views/__tests__/MobileActivityDetail.spec.ts (9 tests) 77ms
+ ✓ components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts (25 tests) 118ms
+ ✓ components/agentInput/__tests__/AgentUserInputTextArea.spec.ts (22 tests) 245ms
+ ✓ components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.spec.ts (23 tests) 135ms
+ ✓ stores/__tests__/user-action-requests/card.spec.ts (7 tests) 76ms
+ ✓ stores/__tests__/agent-runs/activeContextStore.spec.ts (33 tests) 73ms
+ ✓ composables/mobile/__tests__/useMobileNavigation.spec.ts (38 tests) 64ms
+ ✓ components/conversation/__tests__/conversation-view/ToolCallIndicator.spec.ts (25 tests) 56ms
+ ✓ components/conversation/__tests__/conversation-view/UserMessage.spec.ts (17 tests) 43ms
+ ✓ components/workspace/agent/__tests__/agent-runs/AgentEventMonitor.spec.ts (14 tests) 53ms
+ ✓ stores/__tests__/user-action-requests/form.spec.ts (13 tests) 24ms
+ ✓ components/progress/__tests__/conversation-view/ToolActivityItem.spec.ts (6 tests) 33ms
+ ✓ utils/__tests__/conversation-view/toolCardPresentation.spec.ts (18 tests) 10ms
+ ✓ components/progress/__tests__/conversation-view/ActivityFeed.spec.ts (4 tests) 21ms
+ ✓ stores/__tests__/user-action-requests/swap.spec.ts (5 tests) 20ms
+ ✓ stores/__tests__/user-action-requests/requests.spec.ts (9 tests) 6ms
+ ✓ stores/__tests__/user-action-requests/addresses.spec.ts (5 tests) 7ms
+ Test Files  17 passed (17)
+      Tests  273 passed (273)
+   Duration  21.66s (transform 4.60s, setup 32.49s, collect 2.30s, tests 1.06s, environment 2.20s, prepare 1.45s)
+
+pnpm -C autobyteus-web test:nuxt AgentEventMonitor. UserMessageMobileAttachments UserMessageFirstSubmission UserMessageHistoryFiles UserMessageStoredUploadNames ToolCallSegmentDelegationCard useMobileSubjectRestore toolDisplaySummary.spec.ts useRequestInFeed --run --maxWorkers=2
+ ✓ composables/mobile/__tests__/useMobileSubjectRestore.spec.ts (15 tests) 46ms
+ ✓ components/workspace/agent/__tests__/agent-runs/AgentEventMonitor.spec.ts (14 tests) 54ms
+ ✓ components/workspace/agent/__tests__/conversation-view/AgentEventMonitor.messageSender.spec.ts (4 tests) 70ms
+ ✓ components/workspace/agent/__tests__/user-files/AgentEventMonitor.remoteRunFiles.spec.ts (8 tests) 249ms
+ ✓ utils/__tests__/conversation-view/toolDisplaySummary.spec.ts (26 tests) 4ms
+ ✓ components/workspace/agent/__tests__/person-profile/AgentEventMonitor.personAvatar.spec.ts (3 tests) 49ms
+ ✓ components/workspace/agent/__tests__/phone/AgentEventMonitor.mobileFileOpen.spec.ts (2 tests) 245ms
+ ✓ components/conversation/__tests__/conversation-view/UserMessageHistoryFiles.spec.ts (4 tests) 20ms
+ ✓ components/conversation/__tests__/conversation-view/UserMessageFirstSubmission.spec.ts (3 tests) 27ms
+ ✓ components/conversation/__tests__/phone/UserMessageMobileAttachments.spec.ts (3 tests) 23ms
+ ✓ components/conversation/__tests__/conversation-view/ToolCallSegmentDelegationCard.spec.ts (3 tests) 14ms
+ ✓ components/conversation/__tests__/conversation-view/UserMessageStoredUploadNames.spec.ts (3 tests) 67ms
+ ✓ components/workspace/agent/__tests__/phone/AgentEventMonitor.phoneConversation.spec.ts (2 tests) 349ms
+ Test Files  13 passed (13)
+      Tests  90 passed (90)
+   Duration  18.58s (transform 5.27s, setup 27.28s, collect 3.68s, tests 1.22s, environment 1.68s, prepare 1.04s)

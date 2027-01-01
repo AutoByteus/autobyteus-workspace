@@ -6,8 +6,8 @@
 // environment, so a running desktop app or the user's `~/.autobyteus` data is never touched.
 //
 // Cases:
-//   U01 new-chat layout at 1512x952, 1280x720, 1024x520, 1024x440: `pt-[14vh] pb-10`, flex-centered,
-//       10vh − 40px lower than the previous padding, hint directly under the composer (REQ-002, AC-003)
+//   U01 New chat: title and field centered where space permits, clear of the package hint and
+//       reachable by scrolling in a short window (AC-003, autobyteus-1068 AC-006)
 //   U02 `@` and `/` open above the composer card at those viewports: 6px gap, height rule, never
 //       below, on screen, composer uncovered, list scrolls; keyboard, choose, Escape, outside click
 //       (REQ-001, REQ-003, REQ-004, AC-001, AC-004, AC-005)
@@ -19,12 +19,17 @@
 //   U06 running conversation: `/` opens the skill menu above the run composer with the unchanged
 //       automatic placement (REQ-004, AC-005)
 //
+//   U07 New chat package hint, Settings, retained draft, second-client removal and reimport.
+//       Local by default; RUN_CHAT_PACKAGE_GITHUB=1 tests the public GitHub repository.
+//
 // Prerequisites: `pnpm -C autobyteus-server-ts build` (its workspace contract packages need `dist/`),
 // Google Chrome, and a logged-in `claude` CLI (the Thinking menu in U03–U05 and the run in U06; U06
 // sends one short message to a real Claude Agent SDK run).
 //
 // Usage: pnpm test:e2e:chat-composer-menus-open-upward [--output-dir test-results/chat-composer-menus-open-upward]
 //        [--model claude-opus-5-5] [--cases U01,U02] [--keep]
+import { checkChatPackageHint } from './chat-package-hint-cases.mjs'
+import { checkNewChatLayout } from '../helpers/new-chat-layout.mjs'
 import { spawn } from 'node:child_process'
 import { createWriteStream, existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
@@ -260,45 +265,15 @@ const ensureThinking = async (page) => {
 const cases = []
 const defineCase = (id, title, fn) => cases.push({ id, title, fn })
 
-defineCase('U01', 'Layout at four wide viewports: pt-[14vh] pb-10, centered, 10vh−40px lower, hint under the composer (AC-003)', async () => {
-  const fails = []; const results = {}
+defineCase('U01', 'New chat: centered, clear of the hint and reachable at all four heights (AC-003)', async () => {
+  const results = {}
   for (const vp of WIDE) {
     const { context, page, pageErrors } = await openNewChat(vp)
-    const measure = () => page.evaluate(() => {
-      const root = document.querySelector('[data-test="chat-new"]'); const inner = root.firstElementChild
-      const box = (e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom } }
-      const style = getComputedStyle(inner)
-      // run-settings-ui-unification: the hint line under the composer is gone (it only shows while starting).
-      const parts = ['h1', '[data-test="chat-new-subtitle"]', '[data-test="chat-composer"]'].map((s) => box(inner.querySelector(s)))
-      // Free space around the group as laid out: a child's own `relative` shift (the heading's) is taken out.
-      const laidOut = [...inner.children].map((child) => { const b = box(child); const s = getComputedStyle(child); const shift = s.position === 'relative' ? parseFloat(s.top) || 0 : 0; return { top: b.top - shift, bottom: b.bottom - shift } })
-      const column = box(inner)
-      const free = { above: laidOut[0].top - column.top - parseFloat(style.paddingTop), below: column.bottom - parseFloat(style.paddingBottom) - laidOut.at(-1).bottom }
-      return { paddingTop: parseFloat(style.paddingTop), paddingBottom: parseFloat(style.paddingBottom), justify: style.justifyContent, display: style.display, direction: style.flexDirection, parts, free, area: box(root), overflow: root.scrollHeight > root.clientHeight + 1 }
-    })
-    const now = await measure()
-    // Baseline: the same page with the padding this ticket replaced (`pt-10 pb-[6vh]`).
-    await page.evaluate(() => { const s = document.querySelector('[data-test="chat-new"]').firstElementChild.style; s.paddingTop = '40px'; s.paddingBottom = '6vh' })
-    const before = await measure()
-    await page.evaluate(() => { const s = document.querySelector('[data-test="chat-new"]').firstElementChild.style; s.paddingTop = ''; s.paddingBottom = '' })
-    const moved = now.parts[0].top - before.parts[0].top
-    const [heading, , composer] = now.parts
-    const f = []
-    if (!near(now.paddingTop, 0.14 * vp.height, 1)) f.push(`padding-top ${now.paddingTop} is not 14vh (${(0.14 * vp.height).toFixed(1)})`)
-    if (now.paddingBottom !== 40) f.push(`padding-bottom ${now.paddingBottom} is not 40px`)
-    if (now.display !== 'flex' || now.direction !== 'column' || now.justify !== 'center') f.push('column is not flex-centered')
-    if (!now.parts.every((b, i) => i === 0 || b.top >= now.parts[i - 1].bottom - 0.5)) f.push('heading, subtitle and composer overlap or are out of order')
-    if (now.overflow) f.push('new-chat area overflows')
-    if (heading.top < now.area.top - 0.5 || composer.bottom > now.area.bottom + 0.5) f.push('group is clipped by the new-chat area')
-    if (!near(moved, 0.1 * vp.height - 40, 1.5)) f.push(`group moved ${moved.toFixed(1)}px versus pt-10 pb-[6vh], not 10vh−40px (${(0.1 * vp.height - 40).toFixed(1)})`)
-    if (!near(now.free.above, now.free.below, 1)) f.push(`group is not centered: ${now.free.above.toFixed(1)}px free above it, ${now.free.below.toFixed(1)}px below`)
-    if (pageErrors.length) f.push(`page errors: ${pageErrors.join(' | ')}`)
-    fails.push(...tagged(label(vp), f))
-    results[label(vp)] = { paddingTop: now.paddingTop, paddingBottom: now.paddingBottom, headingTop: +heading.top.toFixed(1), composerTop: +composer.top.toFixed(1), composerBottom: +composer.bottom.toFixed(1), freeAbovePx: +now.free.above.toFixed(1), freeBelowPx: +now.free.below.toFixed(1), movedDownPx: +moved.toFixed(1), expectedMovePx: +(0.1 * vp.height - 40).toFixed(1), overflow: now.overflow }
+    results[label(vp)] = await checkNewChatLayout(page)
+    assert(!pageErrors.length, 'Page errors', pageErrors)
     await shot(page, `U01-layout-${label(vp)}`)
     await context.close()
   }
-  assert(!fails.length, `AC-003: ${fails.join('; ')}`, results)
   return results
 })
 
@@ -574,9 +549,7 @@ defineCase('U04', 'Very short window, page scrolled: menus still open above and 
 defineCase('U05', 'Narrow 390x844: @, /, Workspace, Model and Thinking are the unchanged bottom sheet (AC-005)', async () => {
   const { context, page, pageErrors } = await openNewChat(NARROW)
   const f = []; const r = {}
-  const layout = await page.evaluate(() => { const inner = document.querySelector('[data-test="chat-new"]').firstElementChild; const s = getComputedStyle(inner); return { paddingTop: parseFloat(s.paddingTop), paddingBottom: parseFloat(s.paddingBottom), headingTop: inner.querySelector('h1').getBoundingClientRect().top } })
-  r.layout = layout
-  if (!near(layout.paddingTop, 0.14 * NARROW.height, 1) || layout.paddingBottom !== 40) f.push(`padding ${layout.paddingTop}/${layout.paddingBottom} is not 14vh/40px`)
+  r.layout = await checkNewChatLayout(page)
   const thinkingVia = await ensureThinking(page).catch((e) => { f.push(`thinking: no Thinking control (${e.message})`); return null })
   const sheets = [
     ['at', () => typeTrigger(page, '@'), 'run-mention-menu'],
@@ -649,6 +622,9 @@ defineCase('U06', 'Running conversation at 1512x952: / opens the skill menu abov
 })
 
 // ---------------------------------------------------------------------------------------------
+defineCase('U07', 'Package hint and draft follow imports in Settings and other windows', () =>
+  checkChatPackageHint({ openNewChat, gql, shot, ownedRoot }))
+
 let exitCode = 0
 try {
   assert(chrome && existsSync(chrome), 'Google Chrome not found (use --browser-executable)')

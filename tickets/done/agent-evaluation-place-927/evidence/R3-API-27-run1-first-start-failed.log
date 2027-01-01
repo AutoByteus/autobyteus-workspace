@@ -1,0 +1,18 @@
+autobyteus-927 round 3, run 52734538760 (commit 95698eb), windows-2025, published 1.5.22-beta.9 installer, fresh machine.
+First start: the app's setup stops at step 2 with 'The download didn't finish'; the app log holds no reason.
+
+10:51:39 window: Starting AutoByteus…
+10:52:11 window: Setting up your AutoByteus… On Windows, AutoByteus runs in its own computer on this PC. The app sets it up once. Turn on WSL (Windows Subsystem for Linux) Already on 2 Download your AutoByteus The download didn't finish. Check your internet connection; Try again continues where it stopped. Try again Copy details 3 Set up 4 Start your AutoByteus
+11:21:41 FAIL [API-27] first start: the app sets up its Linux by itself and its server answers {"seconds":null,"window":"Setting up your AutoByteus… On Windows, AutoByteus runs in its own computer on this PC. The app sets it up once. Turn on WSL (Windows Subsystem for Linux) Already on 2 Download your AutoByteus The download didn't finish. Check your internet connection; Try again continues where it stopped. Try again"}
+11:21:42 app (first) exited code=0 signal=null
+11:21:42 RESULT 0/1 passed [API-27] first start: the app sets up its Linux by itself and its server answers
+
+--- app.log without health polls
+[2026-12-30T10:51:37.843Z] [INFO] [electron] Application started
+[2026-12-30T10:51:37.985Z] [INFO] [electron] Creating server manager for platform: win32
+[2026-12-30T10:51:38.039Z] [INFO] [electron] Browser bridge started on http://127.0.0.1:51326
+[2026-12-30T10:51:38.202Z] [INFO] [electron] Creating node-bound window for entryId=embedded-local; url=file:///C:/Users/runneradmin/AppData/Local/Programs/AutoByteus/resources/app.asar/dist/renderer/index.html
+[2026-12-30T10:51:38.229Z] [INFO] [electron] private network: all addresses DIRECT
+[2026-12-30T10:51:46.203Z] [INFO] [electron] [updater] Checking for update
+[2026-12-30T10:51:46.208Z] [INFO] [electron] [updater] Generated new staging user ID: 656e5183-5dca-503c-84a2-bff1f4129904
+[2026-12-30T10:51:47.394Z] [INFO] [electron] [updater] Update for version 1.5.22-beta.9 is not available (latest version: 1.5.21, downgrade is disallowed).

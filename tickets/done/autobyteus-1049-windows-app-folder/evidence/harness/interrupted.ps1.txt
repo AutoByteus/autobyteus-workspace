@@ -1,0 +1,37 @@
+# WIN-13 (AC-015, 017): the installer is ended while App\AutoByteus.exe exists and the copy is not finished; run again.
+#   user : a per-user copy; machine : a copy for all users (from 1.5.17)
+function Invoke-Case($variant) {
+  $folder = 'D:\AutoByteus'; $app = "$folder\App"
+  $hive = if ($variant -eq 'machine') { 'HKLM' } else { 'HKCU' }
+  if ($variant -eq 'machine') { New-OldCopy '1.5.17' $folder '/allusers' } else { New-OldCopy '1.5.21' $folder }
+  Check "the old copy is registered under $hive" ((Get-Entry $hive).listed)
+  New-Data $folder
+  Wait-Released $folder
+  $before = Get-Fingerprint $folder
+  $old = (Get-FileHash -LiteralPath "$folder\AutoByteus.exe").Hash
+  $new = Get-NewInstaller
+  $p = Start-Setup $new '--updated /S'
+  $sw = [Diagnostics.Stopwatch]::StartNew()
+  while (-not [IO.File]::Exists("$app\AutoByteus.exe") -and -not $p.HasExited -and $sw.Elapsed.TotalSeconds -lt 180) { Start-Sleep -Milliseconds 20 }
+  Stop-Tree $p.Id
+  Get-Process -ErrorAction SilentlyContinue | Where-Object ProcessName -like 'AutoByteus_personal_windows*' | ForEach-Object { Stop-Tree $_.Id }
+  Log "installer ended $([int]$sw.Elapsed.TotalMilliseconds) ms after its start"
+  Start-Sleep 3
+  Show-State 'right after the interruption' @($folder, $app)
+  $e = Get-Entry $hive
+  Check 'the interruption hit an unfinished copy' ((Test-Path "$app\AutoByteus.exe") -and -not (Test-Path "$app\Uninstall AutoByteus.exe") -and -not $e.UninstallString) "App: $(Get-Names $app); UninstallString: '$($e.UninstallString)'"
+  Check 'the old program is still there, unchanged' ((Test-Path "$folder\resources\app.asar") -and (Get-FileHash -LiteralPath "$folder\AutoByteus.exe").Hash -eq $old)
+  Assert-DataKept 'after the interruption' $before $folder
+  $code = Invoke-Setup $new '--updated /S --force-run' 300
+  Check 'the second run: exit code 0' ($code -eq 0) "exit $code"
+  Check 'the second run starts the new app' (Wait-AppFrom "$app\AutoByteus.exe" 60)
+  Stop-App
+  Show-State 'after the second run' @($folder, $app)
+  Assert-NewLayout 'after the second run' $folder $hive
+  Assert-OldGone 'after the second run' $folder
+  Assert-DataKept 'after the second run' $before $folder
+  Invoke-SilentUninstall 'the listed uninstaller' $hive
+  Assert-Uninstalled 'the listed uninstaller' $folder $hive
+  Assert-DataKept 'after the uninstall' $before $folder
+  Assert-Marker 'at the end'
+}

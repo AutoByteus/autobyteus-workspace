@@ -80,7 +80,6 @@ The approved Simplified Chinese shared-shell terminology currently includes:
 
 - `shell.navigation.agents` -> `智能体`
 - `shell.navigation.agentTeams` -> `智能体团队`
-- `shell.mobile.agent` -> `智能体`
 
 Other shared zh-CN product wording normalized during delivery includes consistent use of:
 

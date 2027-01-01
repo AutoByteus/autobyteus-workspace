@@ -1,0 +1,21 @@
+Check: IMP-40
+Command: probes/implementation/rows-timing.spec.ts copied into stores/__tests__ of a separate checkout at base and at head; vitest run, 3 runs each; load average about 5
+Commit: 23c67c5528 (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 12:22:25 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T//927-proof/rows-both.log
+---
+== base 92f0f92b86 (3 runs)
+runs 1233, of the Agent Builder 0; rows built: ordinary 1233, Agent Builder 0; median 0.8 ms, fastest 0.7 ms, slowest 2.2 ms
+ Test Files  1 passed (1)
+runs 1233, of the Agent Builder 0; rows built: ordinary 1233, Agent Builder 0; median 0.8 ms, fastest 0.7 ms, slowest 1.7 ms
+ Test Files  1 passed (1)
+runs 1233, of the Agent Builder 0; rows built: ordinary 1233, Agent Builder 0; median 0.7 ms, fastest 0.7 ms, slowest 1.6 ms
+ Test Files  1 passed (1)
+== head 449a7e401b (source equals 6e5c98b3a3) (3 runs)
+runs 1233, of the Agent Builder 31; rows built: ordinary 1202, Agent Builder 31; median 1.5 ms, fastest 1.4 ms, slowest 2.3 ms
+ Test Files  1 passed (1)
+runs 1233, of the Agent Builder 31; rows built: ordinary 1202, Agent Builder 31; median 1.6 ms, fastest 1.5 ms, slowest 2.5 ms
+ Test Files  1 passed (1)
+runs 1233, of the Agent Builder 31; rows built: ordinary 1202, Agent Builder 31; median 1.5 ms, fastest 1.3 ms, slowest 2.6 ms
+ Test Files  1 passed (1)

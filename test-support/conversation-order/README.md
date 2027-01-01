@@ -19,7 +19,7 @@ opening a conversation fitting partial copies of the history together differentl
   - **H-handover:** the founder's shape: a runtime switch (its marker, its hand-over notice as the next input's preface),
     one turn of eleven `run_bash` journal reads, then later turns that push it out of the stored window.
   - **H-toolheavy:** one turn of 120 tool calls.
-  - **H-mixed:** a preface notice with its input, a standalone notice, an inter-agent message and a compaction.
+  - **H-mixed:** tool and skill notices with one input, a standalone notice, an inter-agent message and a compaction.
   - **H-failed** (autobyteus-83): three turns that end in a usage-limit failure (one holds a provider compaction), with a
     normal turn after the first. Each failure is one card at its turn in every view and none reads as completed. The node's
     memory recorder writes each failure as a `turn_failure` record of the run's raw traces, after the turn's own records.

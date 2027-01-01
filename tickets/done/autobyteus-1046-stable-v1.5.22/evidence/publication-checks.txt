@@ -1,0 +1,30 @@
+Publication checks for v1.5.22, 2026-12-30 21:27 UTC
+
+== GitHub release
+ok   not a prerelease, not a draft
+ok   GitHub Latest is v1.5.22 | v1.5.22
+ok   30 assets, all uploaded | 30
+ok   same set of file names as v1.5.21 | missing [] extra []
+ok   four latest*.yml, six server package files
+ok   latest*.yml newer than every server file | first yml 21:26:31, last server file 20:33:32
+ok   latest-linux-arm64.yml names 1.5.22 and its files are on the release | AutoByteus_personal_linux-arm64-1.5.22.AppImage
+ok   latest-linux.yml names 1.5.22 and its files are on the release | AutoByteus_personal_linux-x64-1.5.22.AppImage
+ok   latest-mac.yml names 1.5.22 and its files are on the release | AutoByteus_personal_macos-arm64-1.5.22.zip, AutoByteus_personal_macos-arm64-1.5.22.dmg, AutoByteus_personal_macos-x64-1.5.22.zip, AutoByteus_personal_macos-x64-1.5.22.dmg
+ok   latest.yml names 1.5.22 and its files are on the release | AutoByteus_personal_windows-1.5.22.exe
+ok   release text is the curated notes | 6592 / 6592 chars
+published_at 2026-12-30T20:29:08Z
+RESULT PASS
+
+== Docker Hub, autobyteus/autobyteus-server, 21:20 UTC
+1.5.22          sha256:3501d099feea
+latest          sha256:3501d099feea
+beta            sha256:3501d099feea
+1.5.22-beta.11  sha256:bb4fd4d57eb0  unchanged
+1.5.21          sha256:ac3a7793daab  unchanged
+
+== iOS (run 52832385642, attempt 6, on fbbeacbdb7)
+Archive And Upload To App Store Connect  success  22:09:37 to 22:18:10 UTC
+** ARCHIVE SUCCEEDED **
+** EXPORT SUCCEEDED **
+UPLOAD SUCCEEDED with no errors   (22:17:57 UTC)
+Artifact version: 1.5.22

@@ -1,0 +1,7 @@
+API-07 | e02b9f2ffa | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:34:18 UTC 2026 | V
+env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR" pnpm test:native-input-history --maxWorkers=2
+ 8:34  up 4 days, 14:17, 8 users, load averages: 39.14 36.19 35.58
+ ✓ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts (2 tests) 12920ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+exit 0

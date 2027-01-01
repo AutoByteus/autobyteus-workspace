@@ -1,0 +1,74 @@
+Check: IMP-52
+Command: two conversations of the desktop app built from b0a69cf9ee, at once, real models; times from each creator's raw traces
+Commit: 0da040dee7 (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 13:33:58 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/live-dec065.log
+---
+== Conversation A, the one that was second: 'I want an agent that turns my meeting notes into tasks'
+13:23:19 start_evaluation_instance called
+13:23:19 start_evaluation_instance REFUSED: "EVALUATION_INSTANCE_LIMIT_REACHED: This node already has 6 evaluation instances, 0 of them from this conversation. Stop one of those when its test is done. If you have none to stop, wait: the others go when their tests are done. Try again every few minutes, for up to an hour, and tell the user that you are waiting. A full node is no reason to give up the test."
+13:23:22 says: The agent passed its wording review and I've written the test criteria and made-up meeting notes. I'm now waiting for a free test slot: this computer already has its maximum of six test instances running, none of them mine. I'll retry in a few minutes and keep trying for up to an hour.
+13:27:22 start_evaluation_instance called
+13:27:25 start_evaluation_instance answered ok
+13:30:13 says: Both test runs came out right. I'm now saving the records, checking them and shutting down the test instance, then I'll write the report.
+13:30:25 stop_evaluation_instance called
+13:30:26 stop_evaluation_instance answered ok
+13:30:34 says: The test runs did what you asked for: - **First notes:** it asked for your name and where to keep the list, listed your two tasks and the one you were waiting on, and asked about an item with no owner instead of guessing. - **Second notes (a Word file):** it updated a due date on the same line, tick
+13:31:01 says: The one-line fix is in, and the leftover copy of the notes is confirmed gone. The reviewer is checking the wording; once it passes, I'll retest with the Word file and give you the final result.
+13:31:12 start_evaluation_instance called
+13:31:15 start_evaluation_instance answered ok
+13:31:18 stop_evaluation_instance called
+13:31:18 stop_evaluation_instance answered ok
+13:31:21 start_evaluation_instance called
+13:31:23 start_evaluation_instance answered ok
+13:32:35 stop_evaluation_instance called
+13:32:36 stop_evaluation_instance answered ok
+13:32:38 says: Retest passed, with no leftover files. I'm writing the report and cleaning up.
+13:32:54 says: Your **Meeting Task Keeper** is ready. Start a chat with it and paste your meeting notes, or give it the path to a file. The first time, it asks what name the notes use for you and where to keep the list (it suggests `~/Documents/todo.md`). The list has two sections: ```markdown ## My tasks - [ ] Se
+
+== Conversation B, running at the same time: 'Content Reviewer' (start and stop calls up to 13:33)
+13:17:46 start_evaluation_instance called
+13:17:49 start_evaluation_instance answered ok
+13:18:12 stop_evaluation_instance called
+13:18:12 stop_evaluation_instance answered ok
+13:18:39 start_evaluation_instance called
+13:18:39 start_evaluation_instance called
+13:18:39 start_evaluation_instance called
+13:18:40 start_evaluation_instance called
+13:18:40 start_evaluation_instance called
+13:18:41 start_evaluation_instance called
+13:18:41 start_evaluation_instance answered ok
+13:18:43 start_evaluation_instance answered ok
+13:18:46 start_evaluation_instance answered ok
+13:18:48 start_evaluation_instance answered ok
+13:18:49 start_evaluation_instance answered ok
+13:18:51 start_evaluation_instance answered ok
+13:24:33 stop_evaluation_instance called
+13:24:33 stop_evaluation_instance called
+13:24:34 stop_evaluation_instance answered ok
+13:24:34 stop_evaluation_instance called
+13:24:34 stop_evaluation_instance answered ok
+13:24:34 stop_evaluation_instance called
+13:24:34 stop_evaluation_instance answered ok
+13:24:34 stop_evaluation_instance called
+13:24:35 stop_evaluation_instance answered ok
+13:24:35 stop_evaluation_instance called
+13:24:35 start_evaluation_instance called
+13:24:35 stop_evaluation_instance answered ok
+13:24:35 stop_evaluation_instance answered ok
+13:24:36 start_evaluation_instance called
+13:24:36 start_evaluation_instance called
+13:24:36 start_evaluation_instance called
+13:24:39 start_evaluation_instance answered ok
+13:24:41 start_evaluation_instance answered ok
+13:24:43 start_evaluation_instance answered ok
+13:24:45 start_evaluation_instance answered ok
+13:30:03 stop_evaluation_instance called
+13:30:03 stop_evaluation_instance called
+13:30:03 stop_evaluation_instance called
+13:30:04 stop_evaluation_instance called
+13:30:04 stop_evaluation_instance answered ok
+13:30:04 stop_evaluation_instance answered ok
+13:30:05 stop_evaluation_instance answered ok
+13:30:05 stop_evaluation_instance answered ok

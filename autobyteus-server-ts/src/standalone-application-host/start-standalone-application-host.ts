@@ -69,6 +69,7 @@ import { LLMFactory } from "autobyteus-ts/llm/llm-factory.js";
 import { createProcessAgentProviderFactoryBuilder } from "../compositions/create-process-agent-provider-factory-builder.js";
 import { createLateApplicationHost } from "../compositions/late-application-host.js";
 import { composeCollaboration, composeTaskSide, type Collaboration } from "../compositions/collaboration-composition.js";
+import { NO_WAITING_RUNS } from "../run-history/services/agent-run-history-service.js";
 import { NO_CLOSED_DELEGATIONS } from "../remote-collaboration/inbound/closed-delegations.js";
 import {
   createEpisodicCatalog, releaseProcessEpisodicCatalog, setProcessEpisodicCatalog, type EpisodicCatalog,
@@ -288,8 +289,7 @@ export const startStandaloneApplicationHost = async (
         taskRecords: taskSide.taskRecords,
         delegationIndex: taskSide.tree, viewStreams: taskSide.viewStreams,
         episodicCatalog: currentEpisodicCatalog,
-        // One notice slot, as the studio orders it: the agent runtime hand-over first (a session renewal's notice must not wait
-        // one input; autobyteus-599, DEC-007), then tool list updates, skill notices and background task notices.
+        // All eligible notices precede the input in source order, with the runtime hand-over first.
         platformInputNotices: new AgentRunPlatformNotices([
           new RuntimeHandoverNoticeService({ journals: getWorkJournalService(), readPending: readPendingRuntimeHandover }),
           ...platformNotices.sources, taskSide.agentActivity,
@@ -301,6 +301,7 @@ export const startStandaloneApplicationHost = async (
         remoteChannel: () => null,
         peerDiscovery: () => REMOTE_COLLABORATION_OFF_DISCOVERY,
         receivedFiles: files.receivedFiles, applicationHost,
+        runsPutAway: async () => {}, // Application agents cannot ask the user.
       });
     collaboration = await composeCollaboration({ appDataDir: processResources.appConfig.getAppDataDir(),
       memoryDir: processResources.appConfig.getMemoryDir(), taskSide, runs: processRunSupervisor,
@@ -308,7 +309,7 @@ export const startStandaloneApplicationHost = async (
         teamRuns: processRunSupervisor.teamRunService, orgRuns: processRunSupervisor.agentOrgRunService }),
       activeRoots: getActiveCollaborationRootDirectory(),
       // This host has no peer nodes (ARCH-REV-027: its real equivalent, as at base), so no peer closed a run of it.
-      remoteChannel: () => null, closedDelegations: NO_CLOSED_DELEGATIONS,
+      remoteChannel: () => null, closedDelegations: NO_CLOSED_DELEGATIONS, waitingRuns: NO_WAITING_RUNS,
       outgoingFiles: files.outgoingFiles,
       episodicCatalog: currentEpisodicCatalog, applicationHost,
       // autobyteus-492: this node's running agents (messages by run ID and list_running_agents).
@@ -337,7 +338,7 @@ export const startStandaloneApplicationHost = async (
       codexClientManager: getCodexAppServerClientManager(),
       requireCurrentModelIdentifier: (modelIdentifier) =>
         LLMFactory.requireCurrentModelIdentifier(modelIdentifier),
-      staticAdapterToolNames: agentToolsMcpHost.staticAdapterToolNames,
+      reservedToolNames: agentToolsMcpHost.reservedToolNames,
       selectedApplicationIds: new Set([selection.applicationId]),
       // Computers need AutoByteus Studio (autobyteus-752, DS-008).
       computers: { kind: "standalone" },

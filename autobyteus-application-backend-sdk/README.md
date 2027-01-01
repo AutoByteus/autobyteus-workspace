@@ -13,7 +13,7 @@ Backend helper package for application bundle backends executed by the AutoByteu
 
 ## External custom application guide
 
-For new external applications, use `@autobyteus/application-devkit` and the guide in `../docs/custom-application-development.md`. The starter template writes backend source under `src/backend` and packages the generated runtime backend under `dist/importable-package/applications/<app-id>/backend`.
+For new external applications, use `@autobyteus/application-devkit` and the guide in `../docs/custom-application-development.md`. Both templates put backend source under `src/backend`. The devkit packages the generated runtime backend under `dist/importable-package/applications/<app-id>/backend`.
 
 ## Usage
 

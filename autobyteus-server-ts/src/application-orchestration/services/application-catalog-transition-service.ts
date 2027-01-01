@@ -36,6 +36,7 @@ const logger = {
 type ApplicationPackageCatalogMutation<T> = Readonly<{
   kind: "import" | "update" | "reload" | "remove";
   packageId: string;
+  recoverPreviouslyInactive?: boolean;
   applyBeforeStage: () => Promise<T>;
   finalizeAfterCommit?: (value: T) => Promise<void>;
   rollbackSource: (value: T | undefined, cause: unknown) => Promise<void>;
@@ -70,6 +71,21 @@ export class ApplicationCatalogTransitionService {
     /** Gone applications' computers are removed, with no event (autobyteus-752, DS-007). */
     computers: Pick<ApplicationComputerRemoval, "removeAll">;
   }>) {}
+
+  /** Invalid applications are missing from the list. Recovery may have replaced their availability detail. */
+  packageProblem(packageId: string): Promise<string | null> {
+    return this.runExclusive(async () => {
+      const snapshot = await this.dependencies.bundleService.getCatalogSnapshot();
+      const invalid = snapshot.diagnostics.find((entry) => entry.packageId === packageId);
+      if (invalid) return invalid.message;
+      for (const application of snapshot.applications) {
+        if (application.packageId !== packageId) continue;
+        const record = await this.requireAvailability(application.id);
+        if (record.state !== "ACTIVE") return record.detail ?? `Application '${application.id}' is ${record.state}.`;
+      }
+      return null;
+    });
+  }
 
   runPackageTransition<T>(mutation: ApplicationPackageCatalogMutation<T>): Promise<T> {
     return this.runExclusive(() => this.runPackageTransitionExclusive(mutation));
@@ -153,7 +169,8 @@ export class ApplicationCatalogTransitionService {
     try {
       appliedValue = await mutation.applyBeforeStage();
       const candidate = await this.dependencies.bundleService.stagePackageCatalog(packageId);
-      committedPlan = await this.commitAndRecover(token, candidate, oldUnlistedApplicationIds);
+      committedPlan = await this.commitAndRecover(token, candidate, oldUnlistedApplicationIds,
+        mutation.recoverPreviouslyInactive ? { recoverPreviouslyInactive: true } : {});
     } catch (cause) {
       try {
         await mutation.rollbackSource(appliedValue, cause);

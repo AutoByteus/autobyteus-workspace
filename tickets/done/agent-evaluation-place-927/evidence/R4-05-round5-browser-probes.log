@@ -1,0 +1,87 @@
+# R4-05 round 5: browser probes of the composer and run list on the committed code. Commit ba389c5d47, fresh clone, 2026-12-31.
+# env -i, temporary HOME, headless Google Chrome, one probe at a time. Commands: pnpm -C autobyteus-web test:e2e:<name> --output-dir <fresh>.
+# Look for: each scripted probe Pass; dock Fail as committed (stale stand-in, FU-017) and 4/4 with the two requests answered.
+-- mention (composer-mention-discoverability)
+B01 Pass: capability gating and native exact copy across supported scope shapes
+B02 Pass: chosen-only selection, caret, native deletion/undo/whole-token/name-edit and paste
+B03 Pass: keyboard dismissal/no-match, slash skills and completed upload held rejection/acceptance
+B04 Pass: layout at 1512/1024/300 panel, scroll/resize, locale, forced colors and context isolation
+-- run-expand-motion
+Pass {"REM-01":"Pass","REM-02":"Pass","REM-03":"Pass","REM-04":"Pass","REM-05":"Pass","REM-06":"Pass","REM-07":"Pass","REM-08":"Pass"}
+-- stop-generation
+[stop-generation] SGD-01 Pass
+[stop-generation] SGD-03 Pass
+[stop-generation] SGD-05 Pass
+[stop-generation] SGD-07 Pass
+[stop-generation] SGD-02 Pass
+[stop-generation] SGD-04 Pass
+[stop-generation] SGD-06 Pass
+[stop-generation] SGD-08 Pass
+[stop-generation] SGD-09 Pass
+[stop-generation] result Pass; evidence <work>/probes/stop-generation
+-- send-delivery
+[send-delivery] SDD-01 Pass
+[send-delivery] SDD-03 Pass
+[send-delivery] SDD-04 Pass
+[send-delivery] SDD-05 Pass
+[send-delivery] SDD-06 Pass
+[send-delivery] SDD-13 Pass
+[send-delivery] SDD-07 Pass
+[send-delivery] SDD-10 Pass
+[send-delivery] SDD-11 Pass
+[send-delivery] SDD-18 Pass
+[send-delivery] SDD-20 Pass
+[send-delivery] SDD-02 Pass
+[send-delivery] SDD-08 Pass
+[send-delivery] SDD-12 Pass
+[send-delivery] SDD-09 Pass
+[send-delivery] SDD-14 Pass
+[send-delivery] SDD-15 Pass
+[send-delivery] SDD-16 Pass
+[send-delivery] SDD-17 Pass
+[send-delivery] SDD-19 Pass
+[send-delivery] result Pass; evidence <work>/probes/send-delivery
+-- unlisted-open-run
+UOR-001 Pass (131 s)
+UOR-002 Pass (76 s)
+UOR-003 Pass (72 s)
+UOR-004 Pass (48 s)
+UOR-005 Pass (45 s)
+UOR-006 Pass (46 s)
+-- workspaces-sidebar-dock, as committed
+Requests nobody answered: /ws/user-action-requests, ListApplications
+  "result": "Fail",
+-- workspaces-sidebar-dock, scratch copy with ListApplications and /ws/user-action-requests answered in fixtures/app-shell-stub.mjs (2 lines, reverted)
+Pass unanswered [] {"BR-001":"Pass","BR-002":"Pass","BR-003":"Pass","BR-004":"Pass"}
+-- live probes, claude_agent_sdk haiku, this Mac's sign-in. Stopped for the rebase (user's word) while chat-entry ran.
+-- chat-draft-rows-live: finished. Look for: D02 and D03 Pass (they click a model and a thinking level in New chat); D11 Fail as in round 4 and on base (FU-018).
+D00 Pass Seed: a real New chat send leaves no row (REQ-006) and records the run to visit
+D01 Pass AC-001 alternates + VIS-001: attachment, lone /command, skill chip and settings alone make no row; a textless New chat is not kept
+D02 Pass SCN-001 Team (AC-001/002, VIS-002/004): row at the first character; leave to a run; the row restores target, image, text, workspace, model, thinking, Ask first and member customization
+D03 Pass SCN-001 Agent (AC-002): skill chip, @ mention, image, model and thinking restored after another page; editing does not reorder
+D04 Pass SCN-002 (AC-003/004): Chat, pencil, catalog Run, Team Run, run header + and tree + start fresh and keep both drafts
+D05 Pass SCN-005 (AC-007, VIS-005) + retarget keeps the same draft: Empty draft until left, via a row, Chat or another page
+D06 Pass AC-005 alternate + RU-4: a Team launch failure and an agent failure before registration keep the user on New chat with the draft and row
+D07 Pass SCN-003 (AC-005, RU-2): real Team and Agent sends from re-entered drafts; only the sent row goes; attachments, skill and mention reach the runs
+D08 Pass REQ-006 mapping: an agent first send that fails after registration shows its error in the temp run and the row goes; other rows stay
+D09 Pass RU-1: opening another draft while a send is in flight keeps it open; the launch still lands in its run and removes only the sent row
+D10 Pass SCN-004 (AC-006): × without confirmation; focus to the next row, else previous, else Chat; discarding the open draft shows a blank New chat
+D11 Fail AC-008/009 (VIS-003/006/007): seven long drafts, one line each, geometry and colours, scroll and resize, keyboard order, focus ring, motion and reduced motion, collapsed strip unchanged — T
+D12 Pass VIS-008 / TR-010: narrow drawer (390×844, touch): same rows, × always visible, tapping a row opens the draft and closes the drawer
+D13 Pass AC-010 / REQ-011: reload → no rows, a blank New chat, no draft text in browser storage
+D14 Pass Localization zh-CN: 草稿 list, 草稿: row name, 丢弃草稿 ×, 空草稿
+-- chat-entry-live: stopped after C14. C06 and C09 Fail as in round 4 and on base (FU-018). Lines from C15 on are effects of the stop (browser closed) and are left out.
+C01 Pass Fresh data root seeds Daily Assistant (ALL_INSTALLED); pre-existing config reads as CONFIGURED
+C02 Pass Landing: / → /chat, Chat first with pencil, New chat defaults
+C03 Pass Menus: model search/runtime rows, thinking, / skills (bundled in, disabled out), @ targets, folder validation
+C04 Pass Send with two skill tags: D-13 permanent URL, server content, ALL_INSTALLED exposure, reply, reload chips, last-used model
+C05 Pass Live run view (D-17): product header and box; ⚙ run settings locked while live (REQ-011 R3, VIS-026)
+C06 Fail Terminate → Offline → ⚙ save → reload → ⚙ save → resume uses the saved model (D-08 via run settings) — locator.waitFor: Timeout 60000ms exceeded.
+C07 Pass Failed first send → /chat?id=temp-* with the error → resend → permanent URL, reply streams (D-04/D-13); folder + Ask first applied
+C08 Pass Catalog Run → New chat for the agent → first send → permanent URL and streamed reply
+C09 Fail switcher-chosen agent scopes /, switcher back to Daily Assistant, tree + preset — locator.waitFor: Timeout 30000ms exceeded.
+C10 Pass Team quick path with an attachment: uniform member config, coordinator reads the file, Team view with the unchanged box
+C11 Pass RSK-005 redirects, missing and unregistered ids, tool strip collapsed
+C12 Pass Narrow 390×844: no horizontal overflow; model menu is a bottom sheet with drill-in
+C14 Pass D-15 Rule 1 (V-D): a user-owned workspace skill wins for the Daily Assistant; a configured agent still fails fast
+-- chat-composer-polish, chat-composer-menus-open-upward: not run.

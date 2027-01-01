@@ -1,0 +1,10 @@
+==== excerpt of /tmp/autobyteus-379-checks/IMP-17-others-scripts-0639.log
+# check: IMP-17
+# command: (cd <repository root>; node --test scripts/module-cycles/check.test.mjs scripts/module-cycles/compare.test.mjs scripts/module-cycles/dependency-graph.test.mjs scripts/module-cycles/git-snapshot.test.mjs scripts/module-cycles/imports.test.mjs scripts/module-cycles/source-index.test.mjs scripts/test-catalog/catalog.test.mjs scripts/test-catalog/commands.test.mjs)
+# commit: bcf7c20f50
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 06:39 CET, load 43.06 33.96 33.81
+# tests 116
+# pass 116
+# fail 0
+exit 0

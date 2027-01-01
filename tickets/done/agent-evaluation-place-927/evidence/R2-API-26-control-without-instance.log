@@ -1,0 +1,30 @@
+Case: API-26 (round 2)
+Command: env -i ... CONTROL=1 node probes/api-e2e/chats-stay.mjs grok_build,codex_app_server
+Commit: 812f7801fa (source as 556e7b04d2; uncommitted: round 2 DUR-01 case, probes and ticket files)
+Environment: same as API-23; the runs are on the node itself, no evaluation instance
+Date: 2026-12-30 06:26:22 CET
+---
+  19.1s PASS control: grok_build runs the command on the node {"end":"TURN_COMPLETED"}
+  21.3s PASS control: codex_app_server runs the command on the node {"end":"TURN_COMPLETED"}
+ 114.4s PASS control, after the app's normal quit: grok_build: every file that held the tested agent's output still holds all of it {"files":1,"gone":[]}
+ 114.4s PASS control, after the app's normal quit: grok_build: every file named after its chat is still there {"files":20,"lost":[]}
+ 114.4s PASS control, after the app's normal quit: codex_app_server: every file that held the tested agent's output still holds all of it {"files":1,"gone":[]}
+ 114.4s FAIL control, after the app's normal quit: codex_app_server: every file named after its chat is still there {"files":3,"lost":["<run>/codex/shell_snapshots/01a2c566-7ce4-7430-aab0-ef768d15190a.1798608157929333000.sh"]}
+ 115.1s PASS control, after the app's normal quit: no database row of the test is gone [{"kind":"grok_build","file":"~/.grok/agent-host/sessions/1832c476-b46f-46bc-8365-573bf1dd0220/session.sqlite","before":2,"after":2},{"kind":"codex_app_server","file":"<run>/codex/thread_history_1.sqlite","before":1,"after":1}]
+ 115.1s control, after the app's normal quit liveness marks a runtime removed itself: ["<run>/codex/thread-writer-locks/01a2c566-7ce4-7430-aab0-ef768d15190a.lock"]
+ 115.1s FAIL control, after the app's normal quit: of 22 files the runtimes keep of this test, none is removed, shortened or rewritten {"removed":["<run>/codex/shell_snapshots/01a2c566-7ce4-7430-aab0-ef768d15190a.1798608157929333000.sh"],"rewritten":[]}
+ 115.1s control, after the app's normal quit files a runtime appended to in the meantime: []
+ 125.0s control, after the app's normal quit files that appeared in the run's vendor folders: []
+ 140.5s PASS control: grok_build: its command is running 
+ 143.5s PASS control: codex_app_server: its command is running 
+ 220.4s PASS control, after a kill and the next start: grok_build: every file that held the tested agent's output still holds all of it {"files":0,"gone":[]}
+ 220.4s FAIL control, after a kill and the next start: grok_build: every file named after its chat is still there {"files":17,"lost":["~/.grok/agent-host/sessions/79e73a55-cb2e-4fad-b1d2-e756accd5fc4/grok-started-run"]}
+ 220.4s PASS control, after a kill and the next start: codex_app_server: every file that held the tested agent's output still holds all of it {"files":1,"gone":[]}
+ 220.4s FAIL control, after a kill and the next start: codex_app_server: every file named after its chat is still there {"files":3,"lost":["<run>/codex/shell_snapshots/01a2c568-56ea-7ca0-a050-149b255be486.1798608279277966000.sh"]}
+ 220.4s PASS control, after a kill and the next start: no database row of the test is gone []
+ 220.4s control, after a kill and the next start liveness marks a runtime removed itself: []
+ 220.4s FAIL control, after a kill and the next start: of 22 files the runtimes keep of this test, none is removed, shortened or rewritten {"removed":["~/.grok/agent-host/sessions/79e73a55-cb2e-4fad-b1d2-e756accd5fc4/grok-started-run","<run>/codex/shell_snapshots/01a2c568-56ea-7ca0-a050-149b255be486.1798608279277966000.sh"],"rewritten":["~/.grok/agent-host/projects/private-tmp-api927-chats-NHE9CV-ws-DzpNpf/agent-transcripts/79e73a55-cb2e-4fad-b1d2-e756accd5fc4/79e73a55-cb2e-4fad-b1d2-e756accd5fc4.jsonl","~/.grok/agent-host/sessions/79e73a55-cb2e-4fad-b1d2-e756accd5fc4/grok-last-active-at","~/.grok/agent-host/sessions/79e73a55-cb2e-4fad-b1d2-e756accd5fc4/meta.json","~/.grok/agent-host/projects/private-tmp-api927-chats-NHE9CV-ws-DzpNpf/terminals/996708.txt"]}
+ 220.4s control, after a kill and the next start files a runtime appended to in the meantime: ["<run>/codex/sessions/2026/12/30/rollout-2026-12-30T06-24-39-01a2c568-56ea-7ca0-a050-149b255be486.jsonl"]
+ 227.3s control, after a kill and the next start files that appeared in the run's vendor folders: []
+ 227.4s PASS control: nothing of these runs still runs 
+ 228.9s 5 check(s) failed, 12 passed | test folder /private/tmp/api927/chats-NHE9CV

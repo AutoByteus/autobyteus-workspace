@@ -16,8 +16,10 @@
 
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import AgentWorkspaceSurface from '~/components/workspace/agent/AgentWorkspaceSurface.vue'
 import { useActiveContextStore } from '~/stores/activeContextStore'
+import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useWorkspaceCenterViewStore } from '~/stores/workspaceCenterViewStore'
 import { useChatComposerOptions } from '~/composables/chat/useChatComposerOptions'
@@ -26,6 +28,7 @@ import type { SkillTaggingCapability } from '~/composables/agentInput/useSkillTa
 import { DEFAULT_CHAT_AGENT_DEFINITION_ID, isTemporaryRunId } from '~/utils/chat/chatDefaults'
 import { useRunStart } from '~/composables/runSettings/useRunStart'
 import { useLocalization } from '~/composables/useLocalization'
+import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates'
 
 /**
  * The standalone agent run view (the chat run view, D-17): the product run header with ⚙ and ＋,
@@ -36,6 +39,8 @@ const { t } = useLocalization()
 const active = useActiveContextStore()
 const definitions = useAgentDefinitionStore()
 const runStart = useRunStart()
+const router = useRouter()
+const builderRuns = useAgentBuilderRunsStore()
 const center = useWorkspaceCenterViewStore()
 // The run's own agent, or a task child brought into the run with `@`.
 const target = computed(() => {
@@ -68,11 +73,17 @@ const childPlaceholder = computed(() => {
 
 /**
  * ＋ opens New chat for the agent on screen (the run's agent or a delegated copy) with its
- * workspace, approval and model config (REQ-013, CR-001).
+ * workspace, approval and model config (REQ-013, CR-001). A conversation of the Agent Builder is
+ * started on its own page (autobyteus-927).
  */
 const startNewChatForRun = async () => {
-  const config = target.value?.context.config
-  if (config) await runStart.copyAgentFromConfig(config)
+  const context = target.value?.context
+  if (!context) return
+  if (isFeatureAvailableInRuntime('agentBuilder') && builderRuns.has(context.state.runId)) {
+    await router.push('/agent-builder')
+    return
+  }
+  await runStart.copyAgentFromConfig(context.config)
 }
 // A failed first send lands on the `temp-*` context; it has no saved settings (⚙ is hidden there).
 const openSelectedRunConfig = () => { if (target.value && !isTemporaryRunId(target.value.context.state.runId)) center.showConfig() }

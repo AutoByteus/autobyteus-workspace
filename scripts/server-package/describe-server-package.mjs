@@ -80,8 +80,10 @@ function escapingLinks(packageDir, folder = packageDir) {
 function writePackageJson({ 'package-dir': packageDir, version, 'system-level-file': systemLevelFile }) {
   const outside = escapingLinks(path.resolve(packageDir))
   if (outside.length > 0) fail(`the package must be self-contained; these links point outside it: ${outside.join(', ')}`)
-  const systemLevel = JSON.parse(readFileSync(systemLevelFile, 'utf8')).level
-  if (!Number.isInteger(systemLevel) || systemLevel < 1) fail(`${systemLevelFile} has no whole-number level`)
+  const systemLevel = JSON.parse(readFileSync(systemLevelFile, 'utf8')).serverPackage?.needsLevel
+  if (!Number.isInteger(systemLevel) || systemLevel < 1) {
+    fail(`${systemLevelFile}: serverPackage.needsLevel must be a positive whole number`)
+  }
   const description = {
     version: releaseVersion(version),
     arch: process.arch,

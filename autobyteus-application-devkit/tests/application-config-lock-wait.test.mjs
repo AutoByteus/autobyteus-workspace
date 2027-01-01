@@ -1,3 +1,4 @@
+import { copyPlainProject } from './helpers/plain-project.mjs';
 // `autobyteus-app config` meets a lock another connection holds on the application's database (autobyteus-39 SR-006,
 // CR-006): a lock that is released soon is waited out and the command saves; a lock held past the bounded wait is refused
 // with the fixed line, after the wait, and changes nothing. The built CLI runs in its own process against a real standalone
@@ -10,7 +11,6 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
-import { materializeApplicationTemplate } from '../dist/index.js';
 import {
   buildConfigurationProbePackage,
   CONFIGURATION_PROBE_APPLICATION_ID,
@@ -69,7 +69,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 test.before(async () => {
   await fs.mkdir(home, { recursive: true });
-  await materializeApplicationTemplate({
+  await copyPlainProject({
     targetDirectory: projectRoot,
     applicationId: CONFIGURATION_PROBE_APPLICATION_ID,
     applicationName: 'Configuration Probe',

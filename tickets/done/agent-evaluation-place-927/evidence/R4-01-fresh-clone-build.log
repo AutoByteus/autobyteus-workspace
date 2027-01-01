@@ -1,0 +1,15 @@
+R4-01 fresh clone of 4d3e9e19fb outside the workspace tree, macOS arm64 (2026-12-31).
+Commands: pnpm install --frozen-lockfile; python3 scripts/check_repository_artifact_hygiene.py; python3 scripts/check_licensing.py; AUTOBYTEUS_BUILD_FLAVOR=personal pnpm -C autobyteus-web build:electron:mac --arm64
+Not run: signing and notarization steps of the release job (they need the release secrets).
+Repository artifact hygiene check passed.
+Tracked files scanned: 136518
+Path-length threshold: 200
+Licensing is consistent.
+Tracked files scanned: 10339
+build.log:994:  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.22.dmg
+build.log:995:  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.22.zip
+terminal.log:2:[terminal-runtime] ok target helper: <fresh-clone>/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+terminal.log:3:[terminal-runtime] ok selected helper: <fresh-clone>/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+terminal.log:5:[terminal-runtime] ok target helper: <fresh-clone>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/preb
+terminal.log:6:[terminal-runtime] ok selected helper: <fresh-clone>/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/bu
+terminal.log:7:[terminal-runtime] ok: node-pty spawn probe

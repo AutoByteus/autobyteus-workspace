@@ -1,0 +1,35 @@
+Case: CHN-02 (a visitor in Chromium elsewhere and in mainland China)
+Commit: workspace 8144a5b016 (app code and mirror script); website 21168c4
+Environment: macOS arm64; a private engine of its own (Lima VM, Docker 29.10.2), Docker Desktop off; internal network with no way out, www.niuzhirui.tech = my nginx 1.24.0 (ubuntu:24.04) with the shipped site file; website image built from its Dockerfile, DOWNLOAD_MIRROR_URL unset; test certificates; GitHub replaced by a stand-in
+Date: 2026-12-30 (times are UTC)
+Command: node CHN-02-harness-visit.mjs.txt <out> <who> <X-Real-IP>
+
+visitor: elsewhere; X-Real-IP 8.8.8.8
+answer of /rest/download-mirror: {"url":null}
+version offered: v1.5.21
+saved: AutoByteus_personal_windows-1.5.21.exe; came from http://ab878-github:8000/download/v1.5.21/AutoByteus_personal_windows-1.5.21.exe; sha256 cc1e04873e6bdb7366b45912bf7b67002b1e497032760df26230766289809d90
+lines of the browser's network log naming "niuzhirui": 0
+hosts in the network log: 127.0.0.1:3878, ab878-github:8000
+requests:
+  GET http://127.0.0.1:3878/images/download-on-the-app-store.svg
+  GET http://127.0.0.1:3878/rest/download-mirror
+  GET http://127.0.0.1:3878/rest/downloads/count
+  GET http://127.0.0.1:3878/rest/downloads
+  GET http://127.0.0.1:3878/rest/download/autobyteus/windows/1.5.21
+    307 -> http://ab878-github:8000/download/v1.5.21/AutoByteus_personal_windows-1.5.21.exe
+  GET http://ab878-github:8000/download/v1.5.21/AutoByteus_personal_windows-1.5.21.exe
+
+visitor: china; X-Real-IP 114.114.114.114
+answer of /rest/download-mirror: {"url":"https://www.niuzhirui.tech/"}
+version offered: v1.5.21
+saved: AutoByteus_personal_windows-1.5.21.exe; came from https://www.niuzhirui.tech/v1.5.21/AutoByteus_personal_windows-1.5.21.exe; sha256 cc1e04873e6bdb7366b45912bf7b67002b1e497032760df26230766289809d90
+lines of the browser's network log naming "niuzhirui": 20
+hosts in the network log: 127.0.0.1:3878, www.niuzhirui.tech
+requests:
+    302 -> /zh/
+  GET http://127.0.0.1:3878/images/download-on-the-app-store-zh-cn.svg
+  GET http://127.0.0.1:3878/rest/download-mirror
+  GET http://127.0.0.1:3878/rest/downloads/count
+  GET http://127.0.0.1:3878/rest/downloads
+  GET http://127.0.0.1:3878/rest/download/autobyteus/windows/1.5.21
+    307 -> https://www.niuzhirui.tech/v1.5.21/AutoByteus_personal_windows-1.5.21.exe

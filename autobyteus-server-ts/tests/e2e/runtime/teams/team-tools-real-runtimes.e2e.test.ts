@@ -83,7 +83,7 @@ const FIXTURE = fileURLToPath(new URL("../../../../../autobyteus-ts/tests/fixtur
 const AGY_ACCOUNT_STAND_IN = fileURLToPath(new URL("../../../fixtures/agy-failure-cli.mjs", import.meta.url));
 const ECHO = "cmr_echo";
 const OWN = ["list_projects", "create_task"];
-const NAMED = [ECHO, "create_task", "update_task", "list_projects"];
+const NAMED = [ECHO, "request_user_action", "create_task", "update_task", "list_projects"];
 const GROK_MODELS = ["grok-4.5", "grok-4.7"].map((id) => ({ id, object: "model", name: id, context_window: 256_000,
   supports_reasoning_effort: true, reasoning_effort: "high",
   reasoning_efforts: ["low", "high"].map((effort) => ({ id: effort, value: effort, label: effort, default: effort === "high" })) }));
@@ -284,7 +284,7 @@ describe.runIf(enabled)("Team tools on every runtime (real programs on the real 
     }
     teamId = (await graphql("mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}",
       { input: { name: "Runtime Crew", description: "One member per runtime", instructions: "Coordinate.", coordinatorMemberName: selected[0],
-        handoffs: [], toolNames: [ECHO, "create_task"], nodes: selected.map((runtime) => ({ memberName: runtime, ref: agents[runtime], refScope: "SHARED" })) } }))
+        handoffs: [], toolNames: [ECHO, "create_task", "request_user_action"], nodes: selected.map((runtime) => ({ memberName: runtime, ref: agents[runtime], refScope: "SHARED" })) } }))
       .createAgentTeamDefinition.id;
     const runConfig = async (runtime: Runtime) => ({ workspaceRootPath: workspace, llmModelIdentifier: await modelFor(runtime),
       llmConfig: null, autoExecuteTools: true, runtimeKind: RUNTIMES[runtime].kind });
@@ -331,6 +331,12 @@ describe.runIf(enabled)("Team tools on every runtime (real programs on the real 
     evidence.steps[`${runtime}:start`] = { offeredInRequest: request.tools, has: tools, echoResult: result.slice(0, 300) };
     expect(result).toContain(`echo-${runtime}-${after.turn!.seq}`);
     for (const tool of [ECHO, ...OWN]) expect(count(tools, tool), `${tool} in ${tools.join(", ")}`).toBe(1);
+    // autobyteus-1047 AC-012: selected by the Team, not the agent. Native lists it directly
+    // (not in search); AGY offers it eagerly, not just in the MCP server instructions.
+    const action = "request_user_action";
+    if (runtime === "native") expect(count(request.tools, action)).toBe(1);
+    else if (runtime === "antigravity") expect(count(request.tools, `mcp_${AGENT_TOOLS_SERVER}_${action}`)).toBe(1);
+    else expect(count(tools, action)).toBe(1);
     expect(count(tools, "update_task")).toBe(0);
   }, 420_000);
 

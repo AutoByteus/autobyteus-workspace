@@ -1,0 +1,26 @@
+name: sandbox premise
+on: { push: { branches: ["throwaway/evaluation-sandbox-premise"] } }
+permissions: { contents: read }
+jobs:
+  installed-desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get install -y -q bubblewrap >/dev/null
+          sysctl kernel.apparmor_restrict_unprivileged_userns
+          sudo mkdir -p /opt/premise; sudo cp "$(readlink -f "$(command -v node)")" /opt/premise/app
+          printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile premise-app /opt/premise/app flags=(unconfined) {\n  userns,\n}\n' | sudo tee /etc/apparmor.d/premise-app
+          sudo apparmor_parser -r /etc/apparmor.d/premise-app
+          cat > run.cjs <<'JS'
+          const { spawnSync, spawn } = require("node:child_process")
+          console.log("app profile:", require("node:fs").readFileSync("/proc/self/attr/current", "utf8").trim())
+          spawnSync("bash", ["try.sh"], { stdio: "inherit" })
+          console.log("== the app itself inside, with an IPC channel, and a sandbox inside the sandbox")
+          const inner = `process.on("message", m => { console.log("inside got", m, require("node:child_process").execSync("cat /proc/self/attr/current; ps -A -o pid=,ppid=,pgid=; bwrap --dev-bind / / --unshare-pid --proc /proc true && echo nested ok || echo nested refused", {encoding:"utf8"})); process.send("bye"); process.disconnect() })`
+          const child = spawn("bwrap", ["--dev-bind", "/", "/", "--unshare-pid", "--proc", "/proc", "--die-with-parent", process.execPath, "-e", inner], { stdio: ["ignore", "inherit", "inherit", "ipc"] })
+          child.on("message", m => console.log("outside got", m)); child.on("exit", c => console.log("exit", c)); child.on("error", e => console.log(e)); child.send("hello")
+          JS
+          echo "--- without the profile"; node run.cjs || true
+          echo "--- with the profile"; /opt/premise/app run.cjs || true

@@ -39,7 +39,12 @@ export const callerAndTarget = async (context: TaskDelegationToolContext, args: 
 export const statusTool = {
   name: "get_agent_status",
   description: "Read the status (running, idle, error or stopped) of a local agent or team you delegated, including each team member. " +
-    "A reason says that its last turn failed, and why; one that stopped normally has none. Starts nothing.",
+    "A reason says that its last turn failed, and why; one that stopped normally has none. Starts nothing. " +
+    "waiting_for_user says that it has asked the user for something, and what, and waits for the answer: its work is not finished. " +
+    "Only the user can answer it, in that agent's chat; you may remind the user. " +
+    "Also gives where each agent's memory is, to read or pass on: episodic_catalog (the list of all its runs), " +
+    "semantic_memory_folder (what it has learned) and work_journal_folder (what it did in this run). " +
+    "A path is left out when nothing is there yet.",
   inputSchema: new ParameterSchema(targetFields()),
   async execute(context: TaskDelegationToolContext, args: unknown) {
     const { target, services } = await callerAndTarget(context, targetSchema.parse(args));

@@ -1,0 +1,62 @@
+# R5-02 round 5: one evaluation started from the Agent Builder page, built app from bd54d4d0b7 (macOS arm64), 2026-12-31.
+# Own agent 'Note Sorter' dragged in and sent with no words; builder on Claude Sonnet (Claude Agent SDK); real AutoByteus agent package from GitHub.
+# Look for: each instance server sandboxed=1 while the app's own server is 0; installed files unchanged at the question; only agent.md after yes.
+== instances while the evaluation ran (times UTC; macOS sandbox_check)
+== 20:54:26
+instances with processes: 0
+the test node's own server pid 8378 sandboxed = 0
+instance folders: 0
+== 20:56:45
+instances with processes: 1
+  i_18182238f7 server pid 22706 sandboxed=1
+the test node's own server pid 8378 sandboxed = 0
+instance folders: 1
+== 20:56:51
+instances with processes: 2
+  i_18182238f7 server pid 22706 sandboxed=1
+  i_7088df0fb5 server pid 22739 sandboxed=1
+the test node's own server pid 8378 sandboxed = 0
+instance folders: 2
+== 21:04:15
+instances with processes: 1
+  i_7088df0fb5 server pid 22739 sandboxed=1, claude pid 24084 sandboxed=1
+the test node's own server pid 8378 sandboxed = 0
+instance folders: 1
+== 21:04:21
+instances with processes: 0
+the test node's own server pid 8378 sandboxed = 0
+instance folders: 0
+== 21:08:44
+instances with processes: 1
+  * bash pid 32993 sandboxed=0
+the test node's own server pid 8378 sandboxed = 0
+instance folders: 0
+== 21:09:57
+instances with processes: 0
+the test node's own server pid 8378 sandboxed = 0
+instance folders: 0
+== the builder's answer (its last message)
+Testing is finished and I've stopped the test instances. I recommend keeping the new version, but your installed Note Sorter is unchanged until you say yes.
+The change is to one paragraph:
+Old: "Before the groups, always write an introduction of at least three paragraphs about why sorting notes matters. Name the groups with numbers only (Group 1, Group 2)."
+New: "Name each group for what its notes share."
+What the test runs showed (four runs per version on your Claude Agent SDK account, three on Sonnet and one on Haiku, one of them with two follow-ups):
+	Old	New
+Start of each reply	three paragraphs on why sorting matters, repeated on follow-ups	the sorted list
+Group names	"Group 1", "Group 2"	such as "Things to buy" or "Work"
+Grouping	some odd mixes, such as a birthday present under groceries	no such mixes seen
+Notes lost or changed in meaning	none	none
+Numbers: you can still have them. When asked to number the groups, the new version did.
+Extra remarks: on Sonnet, the new version more often added a sentence after the list, such as a warning that a deadline may have passed. I left that alone.
+Not tested: models from other providers, very long lists, a single note, and a message with no notes.
+A reviewer passed both the analysis and the new wording.
+Shall I keep the new version? If the introduction or the number-only names were something you wanted, say which, and I'll keep that part.
+Files are in <work>/i1/data/server-data/temp_workspace/note-sorter/:
+== files of the user's agent, before against at the question
+identical: 2 files
+== before against after 'Yes, keep the new version.'
+2c2
+< 027cff11f63cb1b8  server-data/agents/note-sorter/agent.md
+---
+> 1eccadf625dc2570  server-data/agents/note-sorter/agent.md
+== evaluation instance folders left afterwards: 0

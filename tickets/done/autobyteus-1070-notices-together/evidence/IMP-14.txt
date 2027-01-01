@@ -1,0 +1,48 @@
+IMP-14 | ef7e64bbcb  | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | Fri Jan  1 09:24:58 UTC 2027
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm test:conversation-order --maxWorkers=1
+
+Excerpt: result lines and summary. Full local log: /tmp/imp-1070.DEygTj/IMP-14.txt
+[guard:web-boundary] Passed.
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 241ms
+
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts [ ../test-support/conversation-order/compaction-card.integration.test.ts ]
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ inputRowEvents ../autobyteus-server-ts/src/agent-execution/input/agent-run-input-rows.ts:48:57
+     46|   const events: AgentRunEvent[] = [];
+     47|   const presented = readPresentAsNotice(message.metadata);
+     48|   const preface = noticeTextShownWithInput(row.prefaces.map(({ text, r…
+       |                                                         ^
+     49|   if (presented) {
+     50|     // An input presented as a notice (a delegation's work packet, aut…
+ ❯ HistoryBuilder.turn ../test-support/conversation-order/syntheticRunHistory.ts:132:23
+ ❯ history ../test-support/conversation-order/compaction-card.integration.test.ts:84:11
+ ❯ ../test-support/conversation-order/compaction-card.integration.test.ts:141:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../test-support/conversation-order/conversation-order.integration.test.ts [ ../test-support/conversation-order/conversation-order.integration.test.ts ]
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ inputRowEvents ../autobyteus-server-ts/src/agent-execution/input/agent-run-input-rows.ts:48:57
+     46|   const events: AgentRunEvent[] = [];
+     47|   const presented = readPresentAsNotice(message.metadata);
+     48|   const preface = noticeTextShownWithInput(row.prefaces.map(({ text, r…
+       |                                                         ^
+     49|   if (presented) {
+     50|     // An input presented as a notice (a delegation's work packet, aut…
+ ❯ HistoryBuilder.turn ../test-support/conversation-order/syntheticRunHistory.ts:132:23
+ ❯ ordinaryTurn ../test-support/conversation-order/syntheticRunHistory.ts:212:58
+ ❯ hLong ../test-support/conversation-order/syntheticRunHistory.ts:219:36
+ ❯ ../test-support/conversation-order/conversation-order.integration.test.ts:78:56
+ ❯ ../test-support/conversation-order/conversation-order.integration.test.ts:78:40
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  11 passed (11)
+   Start at  10:25:02
+   Duration  21.03s (transform 8.28s, setup 11.70s, collect 6.18s, tests 241ms, environment 532ms, prepare 312ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1

@@ -1,0 +1,13 @@
+Check: IMP-65
+Command: pnpm -C autobyteus-web typecheck ; run in a detached checkout outside the repository (FU-002) at 652cdf914b with the CR-005 web diff applied, which is the content of 311d46d559
+Commit: 311d46d559 (dirty: 0 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 15:01:28 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/cr005-typecheck.log
+---
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 48.1s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 29.1s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS

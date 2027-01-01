@@ -80,7 +80,7 @@ export const packApplicationProject = async (input: {
   await fs.mkdir(paths.generatedApplicationRoot, { recursive: true });
   await fs.copyFile(paths.applicationManifestPath, path.join(paths.generatedApplicationRoot, 'application.json'));
   const sourceMaps = input.sourceMaps ?? false;
-  await buildFrontendAssets({ paths, sourceMaps });
+  await buildFrontendAssets({ paths, frontend: loadedConfig.config.frontend, sourceMaps });
   await buildBackendBundle({ paths, sourceMaps });
   const copiedResources = await copyApplicationResources({ paths });
   await writeBackendBundleManifest({

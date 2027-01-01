@@ -148,6 +148,7 @@ export const startNodeAccess = async (input: Readonly<{
   listen?: ListenAddress | null;
   /** The process's application page tokens: they read a phone page pass on application page routes (autobyteus-781). */
   pageTokens: PhonePagePassReader;
+  applicationInstall: ConstructorParameters<typeof LocalControlSocket>[3];
   vaultSharing: VaultSharing;
   /** The node's certificate, the one its https port answers with. */
   certificate: Pick<NodeCertificate, "ensure">;
@@ -181,7 +182,7 @@ export const startNodeAccess = async (input: Readonly<{
       localAddresses: () => getNodeNetworkService().localAddresses(),
       acceptsNetworkOf: (localAddress) => admission.acceptsNetworkOf(localAddress),
     }) });
-  const localControlSocket = new LocalControlSocket(input.appDataDir, accessCodes, new HeadlessVpnStart({ extensions: input.extensions }));
+  const localControlSocket = new LocalControlSocket(input.appDataDir, accessCodes, new HeadlessVpnStart({ extensions: input.extensions }), input.applicationInstall);
   const mcpGatewayTokens = new McpGatewayTokenService(config);
   const close = async (): Promise<void> => {
     admission.stop();

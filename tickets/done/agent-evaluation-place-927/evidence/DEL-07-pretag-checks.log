@@ -1,0 +1,52 @@
+Pre-tag checks of v1.5.24-beta.1 (RELEASE.md), in a clean detached checkout of the pushed merge commit e065727eab.
+
+commit e065727eab Merge autobyteus-927 part 3: the page Agent Builder
+install exit=0 8s
+licensing exit=0 1s
+hygiene exit=0 2s
+secret-gate-since-v1.5.23 exit=0 1s
+public-keys exit=0 3s
+prebuild exit=0 7s
+server-build exit=0 18s
+listing-verify exit=0 1s
+release-smoke exit=0 561s
+done
+
+extensions catalog | key equal: True | files present: True
+extensions catalog lists voice-input: True
+applications listing | key equal: True | files present: True
+
+applications listing: PASS: a built node verifies the released listing
+
+grok usage before: at most 80% used, reset time present, no partial failure
+
+Release smoke check
+runtime     scenario                                      result  reason
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.31)  PASS
+grok        brand-new team member (2.0.31)                PASS
+grok        different same-named skill (2.0.31)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.122)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.31)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    e065727eab54bbb434557aafa2c7645db256a96b
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 109s, antigravity 19s, autobyteus 7s, grok-versions 423s
+result    PASS
+
+Separate signed-in Grok check (exit 0, 1 passed, the one selected):
+
+GROK_RELEASE_TURN 2.0.31 {"markerPresent":true,"textBefore":true,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"callsEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+
+grok usage after: at most 80% used, on-demand use unchanged
+
+desktop signing readiness: by the release helper, witness v1.5.23 (run with a process-only HTTPS form of origin)

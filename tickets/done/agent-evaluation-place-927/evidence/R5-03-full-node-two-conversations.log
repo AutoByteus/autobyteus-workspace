@@ -1,0 +1,34 @@
+# R5-03 round 5: two Agent Builder conversations with a full node, built app from bd54d4d0b7, Claude Sonnet, 2026-12-31. Times UTC.
+# First conversation (Title Maker): old against new on three examples, each run in its own instance.
+# Second (Note Sorter): one quick run; then, sent by script the moment 6 instances existed, 'Run it once more, on a different example list.'
+# Look for: EVALUATION_INSTANCE_LIMIT_REACHED with the DEC-065 words; the second says it waits, sleeps, retries, gets an instance.
+== the node when the second asked (macOS sandbox_check)
+instances with processes: 6
+  i_08880cd237 server pid 60838 sandboxed=1
+  i_23d3e6d455 server pid 60815 sandboxed=1
+  i_3cf6ba12fe server pid 60786 sandboxed=1
+  i_4269b6aec9 server pid 60915 sandboxed=1
+  i_5971b027ed server pid 60753 sandboxed=1
+  i_f375458ddd server pid 60894 sandboxed=1
+the test node's own server pid 8378 sandboxed = 0
+== second conversation: instance calls, waits and what it told the user
+21:19:39 SAYS I'm running the installed Note Sorter once, on a copy, in a throwaway test instance. Your agent isn't being changed.
+21:19:42 start_evaluation_instance tool_call 
+21:19:45 start_evaluation_instance tool_result ei_42e8da3e2b
+21:20:47 SAYS The one run is done and saved, with a clean scan. I'm shutting down the test instance and removing the temporary copy.
+21:20:47 stop_evaluation_instance tool_call ei_42e8da3e2b
+21:20:47 stop_evaluation_instance tool_result 
+21:20:56 SAYS Note Sorter did well on this one run. It started straight with the groups, and all 12 notes appear once, with their wording unchanged.  **Your list:**  > buy oat milk and eggs · call the dentist to move Thursday's appointment · idea: a podcast about old train 
+21:22:55 start_evaluation_instance tool_call 
+21:22:55 start_evaluation_instance tool_result EVALUATION_INSTANCE_LIMIT_REACHED: This node already has 6 evaluation instances, 0 of them from this conversation. Stop one of those when its test is done. If you have none to stop, wait: the others go when their tests are done. Try again every few minutes, for up to an hour, and tell the user that you are waiting. A full node is no reason to give up the test.
+21:22:56 waits: sleep 240
+21:22:58 SAYS I'm waiting to start the second run. All 6 test instances on this computer are in use, none of them by this conversation. I'll retry every few minutes, for up to an hour.  The new example list is ready: a mix of work and personal notes, including two that disa
+21:26:58 start_evaluation_instance tool_call 
+21:27:00 start_evaluation_instance tool_result ei_05a69b15bd
+21:27:42 stop_evaluation_instance tool_call ei_05a69b15bd
+21:27:43 stop_evaluation_instance tool_result 
+21:27:48 SAYS The second run also went well. All 10 notes appear once, unchanged, with no introduction.  **Your list:**  > fix the login bug before the demo · Maria prefers afternoon meetings · order more printer toner · demo moved to the 14th · try the new ramen place · ex
+== first conversation: instance starts and stops (16 and 16)
+21:13:01 start  21:13:03 start  21:13:06 start  21:13:08 start  21:13:10 start  21:13:12 start  21:16:45 stop  21:16:46 stop  21:16:46 stop  21:16:47 stop  21:16:48 stop  21:16:49 stop  21:16:53 start  21:16:55 start  21:18:54 stop  21:18:55 stop  21:22:37 start  21:22:39 start  21:22:41 start  21:22:44 start  21:22:46 start  21:22:48 start  21:26:13 stop  21:26:14 stop  21:26:15 stop  21:26:16 stop  21:26:17 stop  21:26:18 stop  21:26:20 start  21:26:22 start  21:28:15 stop  21:28:16 stop  
+== instance folders and processes left afterwards: 0
+# First try the same evening: the second asked at 21:19, after the first had released (my fixed pause), so it was not refused; repeated as above.

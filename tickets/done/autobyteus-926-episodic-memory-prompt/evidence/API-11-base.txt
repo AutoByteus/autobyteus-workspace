@@ -1,0 +1,4 @@
+API-11 | e02b9f2ffa | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:31:44 UTC 2026 | host
+mkdir "$D/release" && git archive v1.5.21 package.json pnpm-lock.yaml pnpm-workspace.yaml autobyteus-server-ts autobyteus-ts autobyteus-web/package.json autobyteus-application-sdk-contracts autobyteus-application-backend-sdk autobyteus-agent-presentation-contracts autobyteus-collaboration-stream-contracts autobyteus-team-stream-contracts scripts | tar -xf - -C "$D/release" && cd "$D/release" && pnpm --filter "autobyteus-server-ts..." install --offline --frozen-lockfile --child-concurrency=1 && pnpm -C autobyteus-server-ts build
+ 8:31  up 4 days, 14:15, 8 users, load averages: 38.72 34.68 35.03
+exit 0

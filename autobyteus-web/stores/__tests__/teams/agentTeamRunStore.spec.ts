@@ -1,9 +1,11 @@
+import { boxBesideCard, cardSendCases, outgoing } from '~/test-support/outgoingMessage'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
 import { computed, nextTick } from 'vue'
 import { useAgentTeamRunStore } from '../../agentTeamRunStore'
 import { useTeamRunConfigStore } from '~/stores/teamRunConfigStore'
+import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore'
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore'
 import { useWorkspaceStore } from '~/stores/workspace'
 import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore'
@@ -59,7 +61,6 @@ const {
     replaceTeamContext: vi.fn(),
   },
   runHistoryStoreMock: {
-    markTeamAsActive: vi.fn(),
     markTeamAsInactive: vi.fn(),
     refreshTeamResumeConfig: vi.fn().mockResolvedValue(undefined),
     refreshTreeQuietly: vi.fn().mockResolvedValue(undefined),
@@ -541,8 +542,7 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     expect(visibleAttachmentIds.value).toEqual(['retained-image'])
 
     await useAgentTeamRunStore().sendMessageToFocusedMember(
-      worker.requirement,
-      worker.contextFilePaths,
+      outgoing(worker.requirement, worker.contextFilePaths),
     )
 
     expect(mockSendMessage).toHaveBeenCalledWith(
@@ -571,8 +571,6 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     expect(coordinator.requirement).toBe('')
     expect(coordinator.contextFilePaths).toEqual([])
     expect(coordinator.submissionPending).toBe(false)
-    // The Team's activity comes from its stream, never from a send (a child's message leaves it stopped, SR-045).
-    expect(runHistoryStoreMock.markTeamAsActive).not.toHaveBeenCalled()
   })
 
   it('finalizes attachments from an explicit source owner (a Team started from a New chat)', async () => {
@@ -583,7 +581,7 @@ describe('agentTeamRunStore current rooted execution contract', () => {
       storedFilename: 'ctx__notes.txt', displayName: 'notes.txt', phase: 'draft', type: 'Text',
     }
 
-    await useAgentTeamRunStore().sendMessageToFocusedMember('from chat', [draftFile], {
+    await useAgentTeamRunStore().sendMessageToFocusedMember(outgoing('from chat', [draftFile]), {
       attachmentDraftOwner: { kind: 'agent_draft', draftRunId: 'temp-chat-1' },
     })
 
@@ -598,7 +596,7 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     setActiveTeam(team)
     let finish!: (value: ContextAttachment[]) => void
     contextFileUploadStoreMock.finalizeDraftAttachments.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
-    const sending = useAgentTeamRunStore().sendMessageToFocusedMember('captured target', [])
+    const sending = useAgentTeamRunStore().sendMessageToFocusedMember(outgoing('captured target'))
     await vi.waitFor(() => expect(contextFileUploadStoreMock.finalizeDraftAttachments).toHaveBeenCalledOnce())
     team.view.focusAgent('team-focus-coordinator-run')
     finish([])
@@ -614,7 +612,7 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     const team = twoMemberTeam({ teamRunId: 'team-rejected' })
     setActiveTeam(team)
     contextFileUploadStoreMock.finalizeDraftAttachments.mockRejectedValueOnce(new Error('wrong Team owner'))
-    await useAgentTeamRunStore().sendMessageToFocusedMember('keep prompt', [])
+    await useAgentTeamRunStore().sendMessageToFocusedMember(outgoing('keep prompt'))
     expect(mockSendMessage).not.toHaveBeenCalled()
     expect(team.view.getAgentContext('team-rejected-worker-run')!.requirement).toBe('keep prompt')
   })
@@ -625,7 +623,7 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     vi.spyOn(team.view, 'getAgentExecutionLocation').mockReturnValue(null)
     const worker = team.view.getAgentContext('team-location-missing-worker-run')!
 
-    await expect(useAgentTeamRunStore().sendMessageToFocusedMember('do not dispatch', []))
+    await expect(useAgentTeamRunStore().sendMessageToFocusedMember(outgoing('do not dispatch')))
       .rejects.toThrow("Focused Team AgentRun 'team-location-missing-worker-run' has no exact execution location.")
 
     expect(contextFileUploadStoreMock.finalizeDraftAttachments).not.toHaveBeenCalled()
@@ -637,7 +635,7 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     const stopped = twoMemberTeam({ teamRunId: 'team-restore', focusedMemberAddress: '/worker', isActive: false })
     setActiveTeam(stopped)
 
-    await useAgentTeamRunStore().sendMessageToFocusedMember('start on this input', [])
+    await useAgentTeamRunStore().sendMessageToFocusedMember(outgoing('start on this input'))
 
     expect(mockMutate).not.toHaveBeenCalled()
     expect(mockHydrateLiveTeamRunContext).not.toHaveBeenCalled()
@@ -651,7 +649,6 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     )
     // The server starts the Team on its member's first input; its in-band snapshot and lifecycle mark it active.
     expect(stopped.view.isRootTeamActive()).toBe(false)
-    expect(runHistoryStoreMock.markTeamAsActive).not.toHaveBeenCalled()
   })
 
   it('keeps a stopped Team\'s submission pending until exact Team admission is confirmed', async () => {
@@ -661,7 +658,7 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     mockSendMessage.mockReturnValueOnce(new Promise<void>((resolve) => { admit = resolve }))
 
     let completed = false
-    const sending = useAgentTeamRunStore().sendMessageToFocusedMember('exact lazy prompt', [])
+    const sending = useAgentTeamRunStore().sendMessageToFocusedMember(outgoing('exact lazy prompt'))
       .then(() => { completed = true })
     await vi.waitFor(() => expect(mockSendMessage).toHaveBeenCalledOnce())
     expect(completed).toBe(false)
@@ -681,7 +678,7 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     setActiveTeam(stopped)
     mockSendMessage.mockRejectedValueOnce(new Error('runtime is stopping'))
 
-    await useAgentTeamRunStore().sendMessageToFocusedMember('retry this exact prompt', [attachment])
+    await useAgentTeamRunStore().sendMessageToFocusedMember(outgoing('retry this exact prompt', [attachment]))
 
     const worker = stopped.view.getAgentContext('team-retry-worker-run')!
     expect(worker.requirement).toBe('retry this exact prompt')
@@ -694,6 +691,24 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     ])
   })
 
+  it.each(cardSendCases)('a Team card answer is %s without changing the box or its notice', async (outcome, error) => {
+    const team = twoMemberTeam({ teamRunId: 'team-card', focusedMemberAddress: '/coordinator' })
+    setActiveTeam(team)
+    const member = team.view.getAgentContext('team-card-coordinator-run')!
+    Object.assign(member, boxBesideCard())
+    if (error) mockSendMessage.mockRejectedValueOnce(error)
+
+    const result = useAgentTeamRunStore().sendMessageToFocusedMember({ text: 'answer', attachments: [], draft: null })
+    if (error) await expect(result).rejects.toBe(error)
+    else await expect(result).resolves.toBe('delivered')
+
+    expect(mockSendMessage).toHaveBeenCalledWith('answer', member.state.runId, [], [], expect.objectContaining({ mentions: undefined }))
+    expect(member).toMatchObject({ ...boxBesideCard(), submissionPending: false })
+    expect(member.state.currentStatus).toBe(AgentStatus.Running)
+    expect(member.state.conversation.messages).toEqual([])
+    expect(member.state.pendingMessages.map(m => m.text)).toEqual(error && outcome !== 'unknown' ? [] : ['answer'])
+  })
+
   // autobyteus-925 UC-016: the coordinator of this Team is working.
   it('sends two messages in a row to a working member with no status in between', async () => {
     const team = twoMemberTeam({ teamRunId: 'team-working', focusedMemberAddress: '/coordinator' })
@@ -701,7 +716,7 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     const coordinator = team.view.getAgentContext('team-working-coordinator-run')!
 
     for (const text of ['first', 'second']) {
-      await useAgentTeamRunStore().sendMessageToFocusedMember(text, [])
+      await useAgentTeamRunStore().sendMessageToFocusedMember(outgoing(text))
       expect(coordinator.submissionPending).toBe(false)
     }
 
@@ -715,10 +730,10 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     setActiveTeam(team)
     const coordinator = team.view.getAgentContext('team-busy-coordinator-run')!
     coordinator.state.backgroundTasksRunning = 1
-    await useAgentTeamRunStore().sendMessageToFocusedMember('still waiting', [])
+    await useAgentTeamRunStore().sendMessageToFocusedMember(outgoing('still waiting'))
     mockSendMessage.mockRejectedValueOnce(new Error('refused'))
 
-    await useAgentTeamRunStore().sendMessageToFocusedMember('try this', [])
+    await useAgentTeamRunStore().sendMessageToFocusedMember(outgoing('try this'))
 
     expect(coordinator.state.currentStatus).toBe(AgentStatus.Running)
     expect(coordinator.state.backgroundTasksRunning).toBe(1)
@@ -740,7 +755,7 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     const worker = team.view.getAgentContext('team-lost-worker-run')!
     const statusBefore = worker.state.currentStatus
 
-    await useAgentTeamRunStore().sendMessageToFocusedMember('did it arrive', [])
+    await useAgentTeamRunStore().sendMessageToFocusedMember(outgoing('did it arrive'))
 
     expect(worker.requirement).toBe('did it arrive')
     expect(worker.messageNotDelivered).toBe(certainty)
@@ -757,7 +772,7 @@ describe('agentTeamRunStore current rooted execution contract', () => {
       setActiveTeam(team)
       vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       mockIsReady.value = false
-      const sending = useAgentTeamRunStore().sendMessageToFocusedMember('wait for me', [])
+      const sending = useAgentTeamRunStore().sendMessageToFocusedMember(outgoing('wait for me'))
       await vi.advanceTimersByTimeAsync(10_100)
       await sending
       const worker = team.view.getAgentContext('team-unready-worker-run')!
@@ -826,6 +841,24 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     expect(configStore.hasInFlightLaunch).toBe(false)
     expect(useAgentSelectionStore().subject).toEqual({ kind: 'team_run', rootTeamRunId: 'team-flat-live' })
     expect(teamContextsStoreMock.addTeamContext).toHaveBeenCalledTimes(1)
+  })
+
+  it('records a Team run of the Agent Builder with its creation, titled by who it is about (autobyteus-927)', async () => {
+    const { configStore } = configureSelectedFlatLaunchDraft()
+    const seeded = configStore.selectedDraft!
+    configStore.createDraft({ ...seeded.config, agentBuilder: { title: 'Documentation Writer' } }, seeded.focusedMemberAddress)
+    configStore.setPendingInput('/review_lead', { text: 'Compose the order.', attachments: [] })
+    let notedBeforeItIsListed = false
+    mockMutate.mockResolvedValue({ data: { createAgentTeamRun: { success: true, teamRunId: 'team-flat-live' } }, errors: [] })
+    mockHydrateLiveTeamRunContext.mockImplementation(async () => {
+      notedBeforeItIsListed = useAgentBuilderRunsStore().has('team-flat-live')
+      return teamHydrationCandidate(flatHydratedTeam())
+    })
+
+    await useAgentTeamRunStore().launchDraft(configStore.selectedDraft!)
+
+    expect(mockMutate.mock.calls[0]![0].variables.input).toMatchObject({ startedInAgentBuilder: true, initialSummary: 'Documentation Writer' })
+    expect(notedBeforeItIsListed).toBe(true)
   })
 
   it('registers the one flat Team root workspace and creates exactly one TeamRun', async () => {
@@ -1009,7 +1042,7 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     mockHydrateLiveTeamRunContext.mockResolvedValue(teamHydrationCandidate(hydrated))
     teamContextsStoreMock.addTeamContext.mockImplementation((team: AgentTeamContext) => setActiveTeam(team))
 
-    await useAgentTeamRunStore().sendMessageToFocusedMember('FIRST_SEND_EXACT', [])
+    await useAgentTeamRunStore().sendMessageToFocusedMember(outgoing('FIRST_SEND_EXACT'))
 
     const target = 'review-run'
     expect(contextFileUploadStoreMock.finalizeDraftAttachments).toHaveBeenCalledWith(expect.objectContaining({

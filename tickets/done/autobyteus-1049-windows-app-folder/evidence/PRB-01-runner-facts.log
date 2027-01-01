@@ -1,0 +1,61 @@
+Case: PRB-01
+Command: GitHub Actions run 52921088351 (throwaway test branch): e2e/run.ps1 -Script probe -Variant runner (copy: evidence/harness/probe.ps1.txt)
+Commit under test: 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd
+Environment: GitHub-hosted windows-2025 runner (Windows Server 2025)
+Date: 2026-12-31
+
+[07:09:03] case PRB-01 (probe runner) on Microsoft Windows Server 2025 Datacenter 10.0.26100, commit 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd, harness a7d39092bdaffc20c59ac72225f408932bba4cb6, run 52921088351
+[07:09:03] --- rights
+[07:09:03]   ConsentPromptBehaviorAdmin    REG_DWORD    0x0
+[07:09:03]   ConsentPromptBehaviorEnhancedAdmin    REG_DWORD    0x1
+[07:09:03]   ConsentPromptBehaviorUser    REG_DWORD    0x3
+[07:09:03]   EnableLUA    REG_DWORD    0x1
+[07:09:03]   PromptOnSecureDesktop    REG_DWORD    0x1
+[07:09:03] user runnervm8z2it\runneradmin; token is administrator: True
+[07:09:03] session 2; interactive True
+[07:09:03]   Mandatory Label\High Mandatory Level                          Label            S-1-16-12288
+[07:09:03] --- drives
+[07:09:04]   C: free 27.6 GB, used 122.3 GB
+[07:09:04]   D: free 147.0 GB, used 3.0 GB
+[07:09:04]   Temp: free 27.6 GB, used 122.3 GB
+[07:09:04] --- the window driver, on released 1.5.22: install by hand, then uninstall by hand and keep
+[07:09:09] released installer 1.5.22 : AutoByteus_personal_windows-1.5.22.exe 144339752 bytes sha256 DF0EF0E20374535C72D0194F160631BE63A784D1B2443E06E33FCDD06AAB390A
+[07:09:09] run: AutoByteus_personal_windows-1.5.22.exe 
+[07:09:10]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | C:\Users\runneradmin\AppData\Local\Programs\AutoByteus | B&rowse... | Space available: 27.6 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:09:11]   folder page proposes C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+[07:09:11]   typed D:\abtprobe
+[07:09:12]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | D:\abtprobe | B&rowse... | Space available: 146.9 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[07:09:13]   clicked Next >
+[07:09:14]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Installing | Please wait while AutoByteus is being installed.
+[07:09:26]   window: AutoByteus Setup  :: < &Back | &Finish | Cancel | Completing AutoByteus Setup | AutoByteus has been installed on your computer. Click Finish to close Setup. | &Run AutoByteus
+[07:09:27]   clicked Finish
+[07:09:31] exit code 0
+[07:09:31] PASS the installer can be driven through its windows (locales\, resources\, AutoByteus.exe, chrome_100_percent.pak, chrome_200_percent.pak, d3dcompiler_47.dll, dxcompiler.dll, dxil.dll, ffmpeg.dll, icudtl.dat, libEGL.dll, libGLESv2.dll, LICENSE.electron.txt, LICENSES.chromium.html, resources.pak, snapshot_blob.bin, Uninstall AutoByteus.exe, uninstallerIcon.ico, v8_context_snapshot.bin, vk_swiftshader_icd.json, vk_swiftshader.dll, vulkan-1.dll)
+[07:09:31] --- state: after 1.5.22 by hand
+[07:09:31]   HKCU {"listed":true,"DisplayName":"AutoByteus 1.5.22","DisplayVersion":"1.5.22","UninstallString":"\"D:\\abtprobe\\AutoByteus\\Uninstall AutoByteus.exe\" /currentuser","QuietUninstallString":"\"D:\\abtprobe\\AutoByteus\\Uninstall AutoByteus.exe\" /currentuser /S","InstallLocation":"D:\\abtprobe\\AutoByteus","KeepShortcuts":"true"}
+[07:09:31]   HKLM : no entry
+[07:09:31]   shortcut, user desktop -> D:\abtprobe\AutoByteus\AutoByteus.exe
+[07:09:31]   shortcut, user start menu -> D:\abtprobe\AutoByteus\AutoByteus.exe
+[07:09:31]   D:\abtprobe : AutoByteus\
+[07:09:31]   D:\abtprobe\AutoByteus : locales\, resources\, AutoByteus.exe, chrome_100_percent.pak, chrome_200_percent.pak, d3dcompiler_47.dll, dxcompiler.dll, dxil.dll, ffmpeg.dll, icudtl.dat, libEGL.dll, libGLESv2.dll, LICENSE.electron.txt, LICENSES.chromium.html, resources.pak, snapshot_blob.bin, Uninstall AutoByteus.exe, uninstallerIcon.ico, v8_context_snapshot.bin, vk_swiftshader_icd.json, vk_swiftshader.dll, vulkan-1.dll
+[07:09:31] run the registered command: "D:\abtprobe\AutoByteus\Uninstall AutoByteus.exe" /currentuser
+[07:09:31] run: Uninstall AutoByteus.exe /currentuser
+[07:09:31]   window: AutoByteus Uninstall :: &Next > | Cancel | Welcome to AutoByteus Uninstall | Setup will guide you through the uninstallation of AutoByteus. Before starting the uninstallation, make sure AutoByteus is not running. Click Next to continue.
+[07:09:32]   clicked Next >
+[07:09:33]   window: AutoByteus Uninstall  :: < &Back | &Finish | Cancel | Completing AutoByteus Uninstall | AutoByteus has been uninstalled from your computer. Click Finish to close Setup.
+[07:09:33]   clicked Finish
+[07:09:37] exit code 0
+[07:09:37] PASS the uninstaller can be driven through its windows (AutoByteus\)
+[07:09:37] --- a WSL import into a folder with a space and Chinese characters
+[07:09:42] wsl --import into D:\abt 探测 目录\AutoByteus\Linux : exit 0 The operation completed successfully. 
+[07:09:47] PASS wsl.exe imports into a path with a space and Chinese characters (D:\abt 探测 目录\AutoByteus\Linux)
+[07:09:48] PASS that path : the marker inside the Linux reads back (abt1049-marker)
+[07:09:48] --- a standard account
+[07:10:37]   std: user runnervm8z2it\abtstd; administrator: False
+[07:10:37]   std: session 2; interactive True
+[07:10:37]   std: windows it can read: abt
+[07:10:37]   std: asking for administrator rights: still waiting after 20 s
+[07:10:37]   std: windows then: 
+[07:10:37] --- windows visible to the administrator afterwards
+[07:10:37]   prompt process: consent
+[07:10:37] checks: 4 passed, 0 failed

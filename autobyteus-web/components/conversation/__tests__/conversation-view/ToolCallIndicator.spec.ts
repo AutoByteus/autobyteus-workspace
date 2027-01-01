@@ -319,3 +319,21 @@ describe('delegated run starts', () => {
     expect(button.attributes('aria-expanded')).toBe('false');
   });
 });
+
+it('on a phone opens any ordinary call over the chat only once', async () => {
+  phone.isPhone = true;
+  try {
+    const router = await createMobileTestRouter({ row: 'agent:run-1', screen: 'run' });
+    const wrapper = mountIndicator({ toolName: 'run_bash', invocationId: 'call', status: 'success' }, [router]);
+    const button = wrapper.get('[role=button]');
+    await button.trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.query).toEqual({ row: 'agent:run-1', screen: 'run', activityItem: 'call' });
+    await button.trigger('click');
+    await flushPromises();
+    router.back();
+    await flushPromises();
+    expect(router.currentRoute.value.query).toEqual({ row: 'agent:run-1', screen: 'run' });
+    wrapper.unmount();
+  } finally { phone.isPhone = false; }
+});

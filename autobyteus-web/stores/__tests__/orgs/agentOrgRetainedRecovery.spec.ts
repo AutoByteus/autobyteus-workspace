@@ -1,3 +1,4 @@
+import { boxBesideCard, cardSendCases, outgoing } from '~/test-support/outgoingMessage'
 import { mount } from '@vue/test-utils'
 import { computed, defineComponent, h, nextTick, watch } from 'vue'
 import { AgentStatus } from '~/types/agent/AgentStatus'
@@ -238,6 +239,32 @@ it('RET-02: active-to-inactive checkpoint rejection retries via new inspection, 
 })
 
 
+it.each(cardSendCases)('an Org card answer is %s without changing the box or its notice', async (outcome, error) => {
+  await open()
+  const target = store.activeTargetFor('org-run')!
+  if (target.access !== 'live') throw new Error('expected live target')
+  const member = target.context
+  member.state.currentStatus = AgentStatus.Running
+  Object.assign(member, boxBesideCard())
+  const send = vi.spyOn(AgentOrgStreamingService.prototype, 'sendPrepared')
+  if (error) send.mockRejectedValueOnce(error)
+  else send.mockResolvedValueOnce(undefined)
+
+  try {
+    const result = target.interaction.send({ text: 'answer', attachments: [], draft: null })
+    if (error) await expect(result).rejects.toBe(error)
+    else await expect(result).resolves.toBe('delivered')
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({
+      agentRunId: member.state.runId, content: 'answer', attachments: [], mentions: undefined,
+    }))
+  } finally { send.mockRestore() }
+
+  expect(member).toMatchObject({ ...boxBesideCard(), submissionPending: false })
+  expect(member.state.currentStatus).toBe(AgentStatus.Running)
+  expect(member.conversation.messages).toEqual([])
+  expect(member.state.pendingMessages.map(m => m.text)).toEqual(error && outcome !== 'unknown' ? [] : ['answer'])
+})
+
 it('RET-05: pending attachment submission remains excluded through the Org\'s stop and is sent once over its view\'s stream (SR-045, SR-046)', async () => {
   const socket = await open()
   const target = store.activeTargetFor('org-run')!
@@ -246,7 +273,7 @@ it('RET-05: pending attachment submission remains excluded through the Org\'s st
   const files = [{ locator: '/rest/drafts/agent-org-runs/org-run/agent-runs/agent-worker/context-files/note.txt', type: 'Text' }] as any
   const gate = deferred<any>()
   mocks.finalize.mockReturnValue(gate.promise)
-  const sending = target.interaction.send('pending message', files)
+  const sending = target.interaction.send(outgoing('pending message', files))
   const outcome = sending.catch(error => error)
   expect(mocks.finalize).toHaveBeenCalledTimes(1)
   retained.requirement = 'newer draft'
@@ -258,7 +285,7 @@ it('RET-05: pending attachment submission remains excluded through the Org\'s st
   expect(store.activeTargetFor('org-run')!.context).toBe(retained)
   expect(retained.submissionPending).toBe(true)
   expect(store.activeTargetFor('org-run')!.access).toBe('read_only')
-  await expect(target.interaction.send('duplicate', [])).rejects.toThrow()
+  await expect(target.interaction.send(outgoing('duplicate'))).rejects.toThrow()
   const finalFiles = [{ ...files[0], locator: '/rest/agent-org-runs/org-run/agent-runs/agent-worker/context-files/note.txt' }]
   gate.resolve(finalFiles); await tick()
   // The stopped Org's view still has its stream: the message goes over it (the server starts the Org on it, SR-046).
@@ -268,7 +295,7 @@ it('RET-05: pending attachment submission remains excluded through the Org\'s st
   expect(command).toMatchObject({ target_agent_run_id: retained.state.runId, content: 'pending message', context_file_paths: [finalFiles[0]!.locator] })
   stream.emit({ type: 'AGENT_COMMAND_ACK', payload: { root_subject_kind: 'agent_org', root_run_id: 'org-run', command_id: command.command_id,
     command_type: 'SEND_MESSAGE', target_agent_run_id: retained.state.runId, state: 'accepted', code: null, message: null } })
-  expect(await outcome).toBeUndefined()
+  expect(await outcome).toBe('delivered')
   expect(store.activeTargetFor('org-run')!.access).toBe('continuable')
   // Its rows, then its pending tray (autobyteus-688 C-3).
   const users = [...retained.conversation.messages, ...retained.state.pendingMessages].filter(m => m.type === 'user')

@@ -1,0 +1,33 @@
+Check: IMP-61
+Command: page-look.mjs (Chinese, window sizes, delete question) on the same build with the conversations of the live runs
+Commit: 0da040dee7 (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 14:40:51 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/final-page-look.clean.log
+---
+    2.1s PASS zh: the two ways, the by line, the placeholder and the tab are Chinese {"placeholder":"你的任务是什么？"}
+    2.1s PASS zh: no key shows in place of a text []
+    2.6s shot 118-chinese
+    3.0s PASS zh: with an agent the placeholder asks what bothers him "哪里让你不满意？"
+    3.8s shot 136-chinese-ideas
+    4.8s shot 147-chinese-his-other-window
+    7.0s shot 130-chinese-conversation
+    7.0s PASS zh: no key shows in the conversation []
+    7.1s PASS zh: the delete question {"confirm":"删除"}
+    7.5s shot 117-delete-chinese
+    7.9s PASS zh: cancelled, the conversation stays 
+    9.7s PASS back to English "What is your task?"
+   10.8s shot 104-collapsed
+   11.6s PASS narrow 870: the sentences stand below the field, the list is not beside them {"list":0,"sideways":0}
+   12.0s shot 110-narrow-window
+   12.8s PASS narrow 870: the button opens the tabs over the page 
+   13.2s shot 109-narrow-window-list-open
+   13.8s PASS narrow 870: Escape closes them 
+   15.3s PASS narrow 870: a choice closes them, the agent is in the field with the cursor there {"focused":true}
+   15.7s shot 134-narrow-window-agent-in-the-field
+   16.9s shot 123-window-780-wide
+   18.2s shot 138-low-window
+   19.2s 390 wide: sideways scroll 0 field 1
+   19.6s shot 139-phone-width
+   19.6s console errors seen: 0 []
+   19.6s checks: 11 passed, 0 failed

@@ -1,5 +1,5 @@
 <template>
-  <!-- An Activity row's details, full screen over the Activity list (autobyteus-590 D-6): a tool call's status, full summary
+  <!-- An Activity row's details, full screen over the list or chat: a tool call's status, full summary
        and its Arguments, Logs, Result and Error; a compaction's rows. Read live from the run's activities while open. -->
   <section class="fixed inset-0 z-30 flex h-[100dvh] flex-col bg-white text-slate-900" data-testid="mobile-activity-detail">
     <MobileScreenBar :title="title" @back="$emit('back')" />
@@ -16,9 +16,10 @@
               <Icon :icon="toolStatus.icon" class="h-4 w-4" aria-hidden="true" />{{ toolStatus.label }}
             </dd>
           </div>
-          <div v-if="fullSummary">
+          <div v-if="request || fullSummary">
             <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ $t('workspace.components.mobile.views.MobileActivityDetail.call') }}</dt>
-            <dd
+            <dd v-if="request" class="mt-1"><AskedRequest :request="request" /></dd>
+            <dd v-else-if="fullSummary"
               class="mt-1 whitespace-pre-wrap break-words text-slate-800"
               :class="fullSummary.kind === 'text' ? '' : 'font-mono text-[0.8125rem]'"
               data-testid="mobile-activity-detail-summary"
@@ -75,6 +76,8 @@
 </template>
 
 <script setup lang="ts">
+import AskedRequest from '~/components/userAction/AskedRequest.vue';
+import { requestFromArguments } from '~/utils/userActionRequests/askedUserAction';
 import { computed, reactive } from 'vue';
 import { Icon } from '@iconify/vue';
 import MobileScreenBar from '~/components/mobile/common/MobileScreenBar.vue';
@@ -110,6 +113,8 @@ const TONE_TEXT: Record<ToolActivityTone, string> = {
   blue: 'text-blue-700', amber: 'text-amber-800', gray: 'text-gray-600', neutral: 'text-gray-600',
 };
 
+const request = computed(() => activity.value?.kind === 'tool'
+  ? requestFromArguments(activity.value.toolName, activity.value.arguments) : null);
 const toolStatus = computed(() => toolActivityStatusPresentation(activity.value?.kind === 'tool' ? activity.value.status : 'interrupted'));
 /** The call's full summary: the whole command (with its cd) or the full path. */
 const fullSummary = computed(() => (activity.value?.kind === 'tool'
@@ -124,7 +129,7 @@ const compactionRows = computed(() => (activity.value?.kind === 'compaction' ? c
 const OPEN_UP_TO_CHARS = 4000;
 const toggled = reactive<Partial<Record<ToolActivityDetailSectionKey, boolean>>>({});
 const isOpen = (section: ToolActivityDetailSection): boolean =>
-  toggled[section.key] ?? (section.key === 'error' || section.text.length <= OPEN_UP_TO_CHARS);
+  toggled[section.key] ?? (section.key === 'error' || (!(request.value && section.key === 'arguments') && section.text.length <= OPEN_UP_TO_CHARS));
 const toggle = (section: ToolActivityDetailSection): void => { toggled[section.key] = !isOpen(section); };
 
 const sectionTitle = (section: ToolActivityDetailSection): string => {

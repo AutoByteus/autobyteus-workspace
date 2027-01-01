@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Versioning of the four application SDK packages (RELEASE.md, "Application SDK packages (npm)").
+// Versioning of the five application SDK packages (RELEASE.md, "Application SDK packages (npm)").
 //
 //   node scripts/application-sdk/application-sdk-release.mjs version <X.Y.Z>
-//       Release step. Sets the one shared version of the four packages, the starter's ranges
+//       Release step. Sets the one shared version of the five packages, all template ranges
 //       (^X.Y.Z) and MINIMUM_AUTOBYTEUS_VERSION in the devkit. Refuses, writing nothing, when no
 //       AutoByteus `v*` release carries the SDK sources yet.
 //   node scripts/application-sdk/application-sdk-release.mjs verify [--tag application-sdk-vX.Y.Z]
-//       Every run: the four versions are equal and the starter's ranges match them.
+//       Every run: the five versions are equal and all template ranges match them.
 //       With --tag (the tag-push run only): also the tag names that version, and the committed
 //       minimum equals the recomputed one. A branch has no minimum to check until an AutoByteus
 //       release carries its SDK changes, so only the tag run checks it.
@@ -27,10 +27,18 @@ export const SDK_PACKAGES = [
   { name: '@autobyteus/application-frontend-sdk', directory: 'autobyteus-application-frontend-sdk' },
   { name: '@autobyteus/application-backend-sdk', directory: 'autobyteus-application-backend-sdk' },
   { name: '@autobyteus/application-devkit', directory: 'autobyteus-application-devkit' },
+  { name: '@autobyteus/create-app', directory: 'autobyteus-create-app' },
 ];
 
 const MINIMUM_VERSION_FILE = 'autobyteus-application-devkit/src/engine/minimum-autobyteus-version.ts';
-const TEMPLATE_PACKAGE_FILE = 'autobyteus-application-devkit/templates/basic/package.json';
+const templatesRoot = (root) => path.join(root, 'autobyteus-application-devkit', 'templates');
+export const templateNames = (root) => {
+  const names = fs.readdirSync(templatesRoot(root), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+  if (!names.length) throw new Error('No application templates found.');
+  return names;
+};
+const templateFile = (root, name) => path.join(templatesRoot(root), name, 'package.json');
 const MINIMUM_SOURCE_DIRECTORIES = [
   'autobyteus-application-sdk-contracts/src',
   'autobyteus-application-frontend-sdk/src',
@@ -100,9 +108,9 @@ export const readSdkVersions = (root) => SDK_PACKAGES.map(({ name, directory }) 
   version: readJson(packageFile(root, directory)).version,
 }));
 
-// The starter's dependency ranges on the published packages, by package name.
-export const readTemplateRanges = (root) => {
-  const template = readJson(path.join(root, TEMPLATE_PACKAGE_FILE));
+// One template's dependency ranges on the published packages, by package name.
+export const readTemplateRanges = (root, templateName) => {
+  const template = readJson(templateFile(root, templateName));
   const ranges = {};
   for (const section of ['dependencies', 'devDependencies']) {
     for (const [name, range] of Object.entries(template[section] ?? {})) {
@@ -152,19 +160,22 @@ export const computeMinimumAutobyteusVersion = ({ root, git = gitInRepository(ro
 export const setVersion = ({ root, version, git = gitInRepository(root) }) => {
   parseVersion(version);
   // Computed first: when no release carries the SDK sources, nothing is written.
+  const templates = templateNames(root);
   const minimum = computeMinimumAutobyteusVersion({ root, git });
   for (const { directory } of SDK_PACKAGES) {
     const file = packageFile(root, directory);
     writeJson(file, { ...readJson(file), version });
   }
-  const templateFile = path.join(root, TEMPLATE_PACKAGE_FILE);
-  const template = readJson(templateFile);
-  for (const section of ['dependencies', 'devDependencies']) {
-    for (const name of Object.keys(template[section] ?? {})) {
-      if (SDK_PACKAGES.some((sdkPackage) => sdkPackage.name === name)) template[section][name] = `^${version}`;
+  for (const templateName of templates) {
+    const file = templateFile(root, templateName);
+    const template = readJson(file);
+    for (const section of ['dependencies', 'devDependencies']) {
+      for (const name of Object.keys(template[section] ?? {})) {
+        if (SDK_PACKAGES.some((sdkPackage) => sdkPackage.name === name)) template[section][name] = `^${version}`;
+      }
     }
+    writeJson(file, template);
   }
-  writeJson(templateFile, template);
   const minimumFile = path.join(root, MINIMUM_VERSION_FILE);
   fs.writeFileSync(
     minimumFile,
@@ -180,7 +191,7 @@ export const verifyRelease = ({ root, tag = null, git = gitInRepository(root) })
   const distinct = [...new Set(versions.map((entry) => entry.version))];
   if (distinct.length !== 1) {
     problems.push(
-      `The four packages must share one version: ${versions.map((entry) => `${entry.name}@${entry.version}`).join(', ')}.`,
+      `The five packages must share one version: ${versions.map((entry) => `${entry.name}@${entry.version}`).join(', ')}.`,
     );
     return problems;
   }
@@ -191,9 +202,11 @@ export const verifyRelease = ({ root, tag = null, git = gitInRepository(root) })
     problems.push(error.message);
     return problems;
   }
-  for (const [name, range] of Object.entries(readTemplateRanges(root))) {
-    if (range !== `^${version}`) {
-      problems.push(`The starter's range for ${name} is '${range}', expected '^${version}'.`);
+  for (const templateName of templateNames(root)) {
+    for (const [name, range] of Object.entries(readTemplateRanges(root, templateName))) {
+      if (range !== `^${version}`) {
+        problems.push(`The ${templateName} template's range for ${name} is '${range}', expected '^${version}'.`);
+      }
     }
   }
   if (tag !== null) {
@@ -222,7 +235,7 @@ export const runCli = (argv, root = defaultRepositoryRoot) => {
   const [command, ...rest] = argv;
   if (command === 'version' && rest.length === 1) {
     const { version, minimum } = setVersion({ root, version: rest[0] });
-    console.log(`The four packages and the starter's ranges are at ${version}; the minimum AutoByteus version is ${minimum}.`);
+    console.log(`The five packages and all template ranges are at ${version}; the minimum AutoByteus version is ${minimum}.`);
     return 0;
   }
   if (command === 'verify' && (rest.length === 0 || (rest.length === 2 && rest[0] === '--tag'))) {

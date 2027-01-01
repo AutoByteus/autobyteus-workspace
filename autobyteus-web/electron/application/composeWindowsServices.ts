@@ -1,3 +1,4 @@
+import { win32 as path } from 'node:path'
 import { app } from 'electron'
 import type { ElectronLaunchProfile } from '../launch-profile/electronLaunchProfile'
 import { windowsDistribution } from '../launch-profile/windowsDistribution'
@@ -11,7 +12,7 @@ import { WslHost } from '../windows/wslHost'
 /** One profile, distribution and grant owner for setup, folder dialogs and server starts. */
 export function composeWindowsServices(registry: WindowsRegistry, profile: ElectronLaunchProfile) {
   const log = (message: string) => logger.warn(message)
-  const target = windowsDistribution(profile)
+  const target = windowsDistribution(profile, path.dirname(process.execPath))
   const host = new WslHost(target)
   const folders = new WindowsSharedFolders(app.getPath('userData'), {
     profile: app.getPath('home'), testRoot: target.root, roaming: app.getPath('appData'), local: process.env.LOCALAPPDATA!,

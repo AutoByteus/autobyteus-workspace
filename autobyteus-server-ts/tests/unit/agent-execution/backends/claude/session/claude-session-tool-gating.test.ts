@@ -62,7 +62,7 @@ const createSession = (requestedToolNames: string[] = [], input: {
     "db_query",
     "read_application_state",
   ]);
-  const runtimeToolExposure = buildRuntimeAgentToolExposure(requestedToolNames, memberExecutionContext);
+  const runtimeToolExposure = buildRuntimeAgentToolExposure(requestedToolNames, { memberExecutionContext, applicationExecutionContext: null });
   const enabledTools = runtimeToolExposure.requestedToolNames.filter((toolName) =>
     supportedAgentToolsMcpNames.has(toolName),
   );
@@ -90,6 +90,7 @@ const createSession = (requestedToolNames: string[] = [], input: {
     }),
     runtimeContext: new ClaudeAgentRunContext({ workspaceSkills: createTestRunWorkspaceSkills(),
       carpenterSystemPrompt: composeSharedCarpenterPrompt({
+        episodicCatalog: null,
         semanticMemory: { agentFolder: "/memory/semantic/agent-1", globalFolder: "/memory/semantic-global", sharedIn: "node" },
         agentDefinition: new AgentDefinition({
           name: "Test agent",

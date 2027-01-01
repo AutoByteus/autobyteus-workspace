@@ -1,10 +1,14 @@
 import type { DelegationIndex } from "../../agent-collaboration/delegation/delegation-index.js";
 import type { RootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
+import { runIdentityOf } from "../../agent-collaboration/execution/task/task-execution-resource-port.js";
 import type { TaskExecutionReference } from "../../agent-collaboration/execution/task/task-execution-reference.js";
 import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
 
 /** Working means not stopped: running, initializing or idle (SR-072 F-30; contract T-5), so "stop it first" is true. */
 const WORKING = new Set(["running", "initializing", "idle"]);
+
+/** After a committed archive or delete, the local runs that no longer have a row of their own or above them. */
+export type RunsPutAway = (runs: readonly RootExecutionIdentity[]) => Promise<void>;
 
 type ActionResult = Readonly<{ success: boolean; message: string }>;
 
@@ -20,7 +24,8 @@ type ActionResult = Readonly<{ success: boolean; message: string }>;
  */
 export class DelegatedWorkGuard {
   constructor(private readonly input: Readonly<{
-    tree: Pick<DelegationIndex, "openChildrenOf" | "runDeleted">;
+    tree: Pick<DelegationIndex, "openChildrenOf" | "subtreeOf" | "runDeleted">;
+    runsPutAway: RunsPutAway;
     /** A run's own live status by its identity; `null` when it is not running. */
     statusOf(child: TaskExecutionReference): string | null;
     peerRunOf: PeerRunOf;
@@ -45,11 +50,14 @@ export class DelegatedWorkGuard {
     }
     if (action === "deleted") this.input.tree.runDeleted(run);
     const result = await perform();
-    if (action === "deleted" && result.success) {
+    if (!result.success) return result;
+    // An archive hides the whole local subtree. After a delete its children have rows of their own.
+    await this.input.runsPutAway(action === "archived" ? [run, ...this.input.tree.subtreeOf(run).map(runIdentityOf)] : [run]);
+    if (action === "deleted") {
       void this.input.receivedFiles.sweep().catch((error: unknown) =>
         console.warn(`Received files were not swept after run '${run.rootRunId}' was deleted: ${error instanceof Error ? error.message : String(error)}`));
     }
-    if (!result.success || !notAsked.length) return result;
+    if (!notAsked.length) return result;
     return { ...result, message: `${result.message} Not asked, because their nodes didn't answer: ${notAsked.join(", ")}.` };
   }
 }

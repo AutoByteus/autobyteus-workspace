@@ -8,8 +8,9 @@ import {
   BASH_OPERATING_PRACTICE_SECTION,
   FILE_AND_DIRECTORY_PRACTICE_SECTION,
   renderAgentIdentitySection,
-  renderProjectSection,
+  renderEpisodicMemorySection,
   renderGlobalSemanticMemorySection,
+  renderProjectSection,
   renderSemanticMemorySection,
   renderTeamInstructionSection,
   renderWorkingEnvironmentSection,
@@ -20,17 +21,19 @@ export type SharedCarpenterPromptComposerInput = {
   memberExecutionContext?: MemberExecutionContext | null;
   /** The Project the run was started under; its section is omitted when there is none. */
   project?: RunProjectContext | null;
+  /** Absolute path to this agent's catalog in the run's memory home, or null to omit the section. */
+  episodicCatalog: string | null;
   /**
-   * The run's semantic memory folders (absolute). Their sections follow the Project's, the agent's own first. Every
+   * The run's semantic memory folders (absolute). The agent's section precedes the global one. Every
    * agent has one; a folder is null only when it could not be prepared for this run (logged, DEC-015), and then this
    * run has no section for it.
    */
   semanticMemory: RunSemanticMemoryFolders;
 };
 
-const absoluteFolderOrNull = (folder: string | null): string | null => {
-  if (folder !== null && !path.isAbsolute(folder)) throw new Error("Semantic memory folder must be an absolute path.");
-  return folder;
+const absolutePathOrNull = (value: string | null, label: string): string | null => {
+  if (value !== null && !path.isAbsolute(value)) throw new Error(`${label} must be an absolute path.`);
+  return value;
 };
 
 export type NativeCarpenterPromptComposerInput = SharedCarpenterPromptComposerInput & {
@@ -59,9 +62,11 @@ const buildSharedCarpenterPromptSections = (
     sections.push(renderCollaborationSections(member));
   }
   if (input.project) sections.push(renderProjectSection(input.project));
+  const catalog = absolutePathOrNull(input.episodicCatalog, "Episodic catalog");
+  if (catalog !== null) sections.push(renderEpisodicMemorySection(catalog));
   const { sharedIn } = input.semanticMemory;
-  const agentFolder = absoluteFolderOrNull(input.semanticMemory.agentFolder);
-  const globalFolder = absoluteFolderOrNull(input.semanticMemory.globalFolder);
+  const agentFolder = absolutePathOrNull(input.semanticMemory.agentFolder, "Semantic memory folder");
+  const globalFolder = absolutePathOrNull(input.semanticMemory.globalFolder, "Semantic memory folder");
   if (agentFolder !== null) sections.push(renderSemanticMemorySection(agentFolder, sharedIn));
   if (globalFolder !== null) sections.push(renderGlobalSemanticMemorySection(globalFolder, sharedIn));
   return sections;

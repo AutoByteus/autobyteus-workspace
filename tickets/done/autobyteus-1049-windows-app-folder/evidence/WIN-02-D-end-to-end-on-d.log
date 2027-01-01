@@ -1,0 +1,130 @@
+Case: WIN-02-D
+Command: GitHub Actions run 52926396413 (throwaway test branch): e2e/run.ps1 -Script endtoend -Variant d (copy: evidence/harness/endtoend.ps1.txt)
+Commit under test: 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd
+Environment: GitHub-hosted windows-2025 runner (Windows Server 2025)
+Date: 2026-12-31
+
+[07:50:44] case WIN-02-D (endtoend d) on Microsoft Windows Server 2025 Datacenter 10.0.26100, commit 192aacc1e5d9acd4bdcf1bde3bbb8e131a9accbd, harness 851d919cc36c8b0ce38d8b8fc750c730398cae3d, run 52926396413
+[07:50:50] released installer 1.5.22 : AutoByteus_personal_windows-1.5.22.exe 144339752 bytes sha256 DF0EF0E20374535C72D0194F160631BE63A784D1B2443E06E33FCDD06AAB390A
+[07:50:50] run: AutoByteus_personal_windows-1.5.22.exe /S /D=D:\AutoByteus
+[07:51:00] exit code 0 after 10 s
+[07:51:00] PASS old copy 1.5.22 installed into D:\AutoByteus (exit 0)
+07:51:00 [before] start D:\AutoByteus\AutoByteus.exe
+07:51:01 [before] setup: check/running
+07:51:31 [before] setup: download/failed/DOWNLOAD_FAILED
+07:51:31 [before] failure DOWNLOAD_FAILED after 30 s: Error: Command failed: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo -NoProfile -NonInteractive -Enc
+07:51:31 [before] pressed Try again: true
+07:51:34 [before] setup: check/running
+07:52:31 [before] setup: wsl/running drive D
+07:52:31 [before] setup: wsl/needsUser drive D
+07:52:31 [before] first screen: drive D; drives [{"letter":"D","freeBytes":235040899072,"fits":true},{"letter":"C","freeBytes":26531770368,"fits":true}]
+07:52:32 [before] setup: wsl/running drive D
+07:52:50 [before] setup: download/running drive D
+07:52:50 [before] downloading; drive D; drives [{"letter":"D","freeBytes":235040899072,"fits":true},{"letter":"C","freeBytes":26531770368,"fits":true}]
+07:54:17 [before] setup: setUp/running drive D
+07:55:48 [before] setup: start/running drive D
+07:56:01 [before] setup: ready/done drive D
+07:56:03 [before] server answers; agents: 1
+07:56:03 [before] made the agent "abt1049-made-before-the-update": true ""
+[07:56:16] PASS the released 1.5.22 set itself up and data was made in it
+[07:56:18] PASS its Linux is in the program folder (D:\AutoByteus\Linux)
+[07:57:21] disk: waited 62 s for Windows to release it; still held: False
+[07:59:18] data fingerprint of D:\AutoByteus : {"disk":true,"diskId":"0x00000000000000000001000000000448","diskHash":"2D14DF936B80E88AE346BCA44A05CE9FD04E05C4EA54AC7412ECF522F27D5B9F","download":"8EC445E8B020C334AF3C18778262150784C52414AD604ED45BF510F4525E94CD","registered":"D:\\AutoByteus\\Linux"}
+[07:59:18] --- state: the released copy with its data
+[07:59:18]   HKCU {"listed":true,"DisplayName":"AutoByteus 1.5.22","DisplayVersion":"1.5.22","UninstallString":"\"D:\\AutoByteus\\Uninstall AutoByteus.exe\" /currentuser","QuietUninstallString":"\"D:\\AutoByteus\\Uninstall AutoByteus.exe\" /currentuser /S","InstallLocation":"D:\\AutoByteus","KeepShortcuts":"true"}
+[07:59:19]   HKLM : no entry
+[07:59:19]   shortcut, user desktop -> D:\AutoByteus\AutoByteus.exe
+[07:59:19]   shortcut, user start menu -> D:\AutoByteus\AutoByteus.exe
+[07:59:19]   D:\AutoByteus : downloads\, Linux\, locales\, resources\, abt1049-own-file.txt, AutoByteus.exe, chrome_100_percent.pak, chrome_200_percent.pak, d3dcompiler_47.dll, dxcompiler.dll, dxil.dll, ffmpeg.dll, icudtl.dat, libEGL.dll, libGLESv2.dll, LICENSE.electron.txt, LICENSES.chromium.html, resources.pak, snapshot_blob.bin, Uninstall AutoByteus.exe, uninstallerIcon.ico, v8_context_snapshot.bin, vk_swiftshader_icd.json, vk_swiftshader.dll, vulkan-1.dll
+[07:59:21] new installer (build run 52919485170): AutoByteus_personal_windows-1.5.22.exe 144346062 bytes sha256 858FAFCE94272F633B96DD7A40D673382FA603CE73D7657DC4A0BA97065D4DA9
+[07:59:21] the released app's feed settings were: owner: AutoByteus ; repo: autobyteus-workspace ; provider: github ; updaterCacheDirName: autobyteus-updater
+07:59:22 [update] start D:\AutoByteus\AutoByteus.exe
+07:59:23 [update] setup: check/running
+07:59:42 [update] setup: start/running
+07:59:54 [update] setup: ready/done
+07:59:54 [update] update offered: 1.5.99
+07:59:56 [update] update downloaded; "install and restart" as the button does
+[08:00:01] PASS the app offered the update, downloaded it and started the install
+[08:00:02]   process 4544 AutoByteus_personal_windows-1.5.99.exe: user runneradmin, administrator rights yes, C:\Users\runneradmin\AppData\Local\autobyteus-updater\pending\AutoByteus_personal_windows-1.5.99.exe --updated /S --force-run
+[08:00:11]   process 1396 AutoByteus.exe: user runneradmin, administrator rights yes, "D:\AutoByteus\App\AutoByteus.exe" --updated
+[08:00:12] update ended after 11 s
+[08:00:12] PASS the app ran the installer as an update (--updated /S --force-run)
+[08:00:12] PASS the new app starts by itself from App
+[08:00:14] --- state: after the app updated itself
+[08:00:14]   HKCU {"listed":true,"DisplayName":"AutoByteus 1.5.22","DisplayVersion":"1.5.22","UninstallString":"\"D:\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser","QuietUninstallString":"\"D:\\AutoByteus\\App\\Uninstall AutoByteus.exe\" /currentuser /S","InstallLocation":"D:\\AutoByteus\\App","KeepShortcuts":"true"}
+[08:00:14]   HKLM : no entry
+[08:00:14]   shortcut, user desktop -> D:\AutoByteus\App\AutoByteus.exe
+[08:00:14]   shortcut, user start menu -> D:\AutoByteus\App\AutoByteus.exe
+[08:00:14]   D:\AutoByteus : App\, downloads\, Linux\, abt1049-own-file.txt
+[08:00:14]   D:\AutoByteus\App : locales\, resources\, AutoByteus.exe, chrome_100_percent.pak, chrome_200_percent.pak, d3dcompiler_47.dll, dxcompiler.dll, dxil.dll, ffmpeg.dll, icudtl.dat, libEGL.dll, libGLESv2.dll, LICENSE.electron.txt, LICENSES.chromium.html, resources.pak, snapshot_blob.bin, Uninstall AutoByteus.exe, uninstallerIcon.ico, v8_context_snapshot.bin, vk_swiftshader_icd.json, vk_swiftshader.dll, vulkan-1.dll
+[08:00:14] PASS after the update : the program is in D:\AutoByteus\App
+[08:00:14] PASS after the update : no App inside App
+[08:00:14] PASS after the update : D:\AutoByteus itself holds no program (App\, downloads\, Linux\, abt1049-own-file.txt)
+[08:00:14] PASS after the update : InstallLocation is D:\AutoByteus\App (D:\AutoByteus\App)
+[08:00:14] PASS after the update : UninstallString and QuietUninstallString name the uninstaller in App ("D:\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser ; "D:\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S)
+[08:00:14] PASS after the update : Start menu and desktop shortcuts open App\AutoByteus.exe (user desktop -> D:\AutoByteus\App\AutoByteus.exe; user start menu -> D:\AutoByteus\App\AutoByteus.exe)
+[08:00:14] PASS after the update : the old program files are gone from D:\AutoByteus itself (App\, downloads\, Linux\, abt1049-own-file.txt)
+[08:00:14] PASS the person's own file stays
+[08:01:14] disk: waited 60 s for Windows to release it; still held: False
+[08:03:07] data fingerprint of D:\AutoByteus : {"disk":true,"diskId":"0x00000000000000000001000000000448","diskHash":"056F49BE456C278AB9F6DF8E7F6360C55D7A2EBD113885DC12D7CD8D6E2F903D","download":"8EC445E8B020C334AF3C18778262150784C52414AD604ED45BF510F4525E94CD","registered":"D:\\AutoByteus\\Linux"}
+[08:03:07] PASS after the update : the disk is the same file, still there (0x00000000000000000001000000000448 -> 0x00000000000000000001000000000448)
+[08:03:07] PASS after the update : the file in downloads is unchanged
+[08:03:07] PASS after the update : the Linux is still registered at the same place (D:\AutoByteus\Linux)
+08:03:07 [after] start D:\AutoByteus\App\AutoByteus.exe
+08:03:08 [after] setup: check/running
+08:03:26 [after] setup: start/running
+08:03:35 [after] setup: ready/done
+08:03:36 [after] server answers; "abt1049-made-before-the-update" found: true; downloaded or set up again: false
+[08:03:49] PASS the new app opens on the data, no new setup (check/running > start/running > ready/done)
+[08:04:53] disk: waited 62 s for Windows to release it; still held: False
+[08:06:48] data fingerprint of D:\AutoByteus : {"disk":true,"diskId":"0x00000000000000000001000000000448","diskHash":"847D25C7C845E175DD6044E8953F3C2DE726406B8FA3723BAFDF1C9C08066D4B","download":"8EC445E8B020C334AF3C18778262150784C52414AD604ED45BF510F4525E94CD","registered":"D:\\AutoByteus\\Linux"}
+[08:06:48] run the registered command: "D:\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser
+[08:06:48] run: Uninstall AutoByteus.exe /currentuser
+[08:06:49]   window: AutoByteus Uninstall :: &Next > | Cancel | Welcome to AutoByteus Uninstall | Setup will guide you through the uninstallation of AutoByteus. Before starting the uninstallation, make sure AutoByteus is not running. Click Next to continue.
+[08:06:49]   clicked Next >
+[08:06:51]   window: AutoByteus Uninstall  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Uninstalling | Please wait while AutoByteus is being uninstalled. | Delete file: C:\Users\runneradmin\Desktop\AutoByteus.lnk
+[08:06:52]   window: AutoByteus Uninstall :: &Yes | &No | Remove Your AutoByteus and all its data? The data is in D:\AutoByteus. Yes: Remove it permanently. No: Keep it for the next install.
+[08:06:52]   clicked No on the message (default button: No)
+[08:06:53]   window: AutoByteus Uninstall  :: < &Back | &Finish | Cancel | Completing AutoByteus Uninstall | AutoByteus has been uninstalled from your computer. Click Finish to close Setup.
+[08:06:53]   clicked Finish
+[08:06:57] exit code 0
+[08:06:57] PASS the uninstall question names the data folder (AutoByteus Uninstall :: &Yes | &No | Remove Your AutoByteus and all its data? The data is in D:\AutoByteus. Yes: Remove it permanently. No: Keep it for the next install.)
+[08:06:57] --- state: after the uninstall
+[08:06:57]   HKCU : no entry
+[08:06:57]   HKLM : no entry
+[08:06:57]   D:\AutoByteus : downloads\, Linux\, abt1049-own-file.txt
+[08:06:57]   D:\AutoByteus\App : <absent>
+[08:06:57] PASS uninstall : App is gone (downloads\, Linux\, abt1049-own-file.txt)
+[08:06:57] PASS uninstall : the entry in Windows' list is gone
+[08:06:57] PASS uninstall : no shortcut is left
+[08:06:57] disk: waited 0 s for Windows to release it; still held: False
+[08:07:05] data fingerprint of D:\AutoByteus : {"disk":true,"diskId":"0x00000000000000000001000000000448","diskHash":"847D25C7C845E175DD6044E8953F3C2DE726406B8FA3723BAFDF1C9C08066D4B","download":"8EC445E8B020C334AF3C18778262150784C52414AD604ED45BF510F4525E94CD","registered":"D:\\AutoByteus\\Linux"}
+[08:07:05] PASS after the uninstall : the disk is the same file, still there (0x00000000000000000001000000000448 -> 0x00000000000000000001000000000448)
+[08:07:05] PASS after the uninstall : the disk content is unchanged (847D25C7C845E175DD6044E8953F3C2DE726406B8FA3723BAFDF1C9C08066D4B -> 847D25C7C845E175DD6044E8953F3C2DE726406B8FA3723BAFDF1C9C08066D4B)
+[08:07:05] PASS after the uninstall : the file in downloads is unchanged
+[08:07:05] PASS after the uninstall : the Linux is still registered at the same place (D:\AutoByteus\Linux)
+[08:07:05] run: AutoByteus_personal_windows-1.5.22.exe 
+[08:07:06]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | C:\Users\runneradmin\AppData\Local\Programs\AutoByteus | B&rowse... | Space available: 24.3 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[08:07:06]   folder page proposes C:\Users\runneradmin\AppData\Local\Programs\AutoByteus
+[08:07:07]   typed D:\AutoByteus
+[08:07:08]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Choose Install Location | Choose the folder in which to install AutoByteus. | D:\AutoByteus | B&rowse... | Space available: 212.5 GB | Space required: 704.0 MB | Setup will install AutoByteus in the following folder. To install in a different folder, click Browse and select another folder. Click Next to continue. | Destination Folder
+[08:07:08]   clicked Next >
+[08:07:09]   window: AutoByteus Setup  :: < &Back | &Next > | Cancel | AutoByteus 1.5.22 | AutoByteus 1.5.22 | Installing | Please wait while AutoByteus is being installed.
+[08:07:20]   window: AutoByteus Setup  :: < &Back | &Finish | Cancel | Completing AutoByteus Setup | AutoByteus has been installed on your computer. Click Finish to close Setup. | &Run AutoByteus
+[08:07:20]   clicked Finish
+[08:07:24] exit code 0
+[08:07:24] PASS installed again through the pages
+[08:07:24] PASS new install : the program is in D:\AutoByteus\App
+[08:07:24] PASS new install : no App inside App
+[08:07:24] PASS new install : D:\AutoByteus itself holds no program (App\, downloads\, Linux\, abt1049-own-file.txt)
+[08:07:24] PASS new install : InstallLocation is D:\AutoByteus\App (D:\AutoByteus\App)
+[08:07:24] PASS new install : UninstallString and QuietUninstallString name the uninstaller in App ("D:\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser ; "D:\AutoByteus\App\Uninstall AutoByteus.exe" /currentuser /S)
+[08:07:24] PASS new install : Start menu and desktop shortcuts open App\AutoByteus.exe (user desktop -> D:\AutoByteus\App\AutoByteus.exe; user start menu -> D:\AutoByteus\App\AutoByteus.exe)
+08:07:24 [again] start D:\AutoByteus\App\AutoByteus.exe
+08:07:25 [again] setup: check/running
+08:07:43 [again] setup: start/running
+08:07:53 [again] setup: ready/done
+08:07:53 [again] server answers; "abt1049-made-before-the-update" found: true; downloaded or set up again: false
+[08:08:06] PASS the new install starts with the same data, no new setup (check/running > start/running > ready/done)
+[08:08:08] PASS at the end : the marker inside the Linux reads back (abt1049-marker)
+[08:08:08] checks: 35 passed, 0 failed

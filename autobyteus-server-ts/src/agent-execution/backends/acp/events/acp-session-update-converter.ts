@@ -16,6 +16,8 @@ type ToolCallLike = Pick<ToolCallUpdate, "toolCallId" | "title" | "kind" | "stat
 type TrackedToolCall = {
   snapshot: AcpToolCallSnapshot;
   projection: AcpToolCallProjection;
+  /** The agent gave this call a status itself, so its statuses say when it starts. */
+  statusReported: boolean;
   lifecycleStarted: boolean;
   terminal: boolean;
 };
@@ -68,7 +70,15 @@ export class AcpSessionUpdateConverter {
   private openCompaction: OpenCompaction | null = null;
   private compactionCounter = 0;
 
-  constructor(private readonly runId: string, private readonly profile: AcpAgentSessionProfile) {}
+  /**
+   * `startsCallsUnreported`: the agent reports no start and nobody approves the run's calls, so an announced call
+   * starts with the agent's next message about it that has no status.
+   */
+  constructor(
+    private readonly runId: string,
+    private readonly profile: AcpAgentSessionProfile,
+    private readonly startsCallsUnreported = false,
+  ) {}
 
   get activeTurnId(): string | null { return this.turnId; }
 
@@ -271,7 +281,10 @@ export class AcpSessionUpdateConverter {
     let tracked = previous;
     if (!tracked) {
       events.push(...this.closeOpenSegment(turnId));
-      tracked = { snapshot, projection: this.profile.projectToolCall(snapshot), lifecycleStarted: false, terminal: false };
+      tracked = {
+        snapshot, projection: this.profile.projectToolCall(snapshot),
+        statusReported: false, lifecycleStarted: false, terminal: false,
+      };
       this.toolCalls.set(update.toolCallId, tracked);
       events.push(this.event(AgentRunEventType.SEGMENT_START, {
         id: update.toolCallId, turn_id: turnId, segment_type: tracked.projection.segmentType,
@@ -280,7 +293,10 @@ export class AcpSessionUpdateConverter {
     } else {
       tracked.snapshot = snapshot;
     }
-    if (snapshot.status === "in_progress" || snapshot.status === "completed" || snapshot.status === "failed") {
+    tracked.statusReported ||= update.status != null;
+    // The second message, not the announcement: only it carries the locations a call's arguments can come from.
+    const startedUnreported = this.startsCallsUnreported && previous !== undefined && !tracked.statusReported;
+    if (startedUnreported || snapshot.status === "in_progress" || snapshot.status === "completed" || snapshot.status === "failed") {
       events.push(...this.startLifecycle(turnId, tracked));
     }
     if (snapshot.status === "completed" || snapshot.status === "failed") {

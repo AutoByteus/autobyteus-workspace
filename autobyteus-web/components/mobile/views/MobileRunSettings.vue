@@ -191,7 +191,6 @@ const busy = computed(() => store.saving || store.loadingCanonical || store.reco
 const memberRows = computed(() => {
   const d = team.value
   if (!d) return []
-  const parent = d.planner.scopesByAddress['/']!.draftSelection
   return d.executionTree.root_team.members.map(node => {
     const member = d.planner.scopesByAddress[node.address]!
     const activity = memberActivity(node.agent_run_id, !!teamActive.value)
@@ -200,7 +199,7 @@ const memberRows = computed(() => {
     return { id: node.agent_run_id, address: node.address, name: node.address.split('/').at(-1)!, activity,
       lock: access.lock, editable: access.editable && !busy.value, badge: settingsBadge(activity),
       selection: member.draftSelection, savedModelIdentifier: member.originalSelection.llmModelIdentifier,
-      preview: !equal(member.originalSelection, member.draftSelection), customized: !equal(member.draftSelection, parent) }
+      preview: !equal(member.originalSelection, member.draftSelection) }
   })
 })
 watch(() => showTeam.value && team.value ? Object.values(team.value.planner.scopesByAddress).map(scope => scope.draftSelection.runtimeKind) : [],

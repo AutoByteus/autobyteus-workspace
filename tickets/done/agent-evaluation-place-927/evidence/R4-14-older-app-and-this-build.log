@@ -1,0 +1,49 @@
+R4-14 (UC-009, design limit 2): the released desktop app 1.5.23 and the build of 4d3e9e19fb taking turns on one test data folder. 2026-12-31.
+Order: 1.5.23 (an agent chat, a team run) -> this build (lists them, continues the chat, a conversation from the page Agent Builder)
+       -> 1.5.23 (lists and continues that conversation) -> this build (again below Agent Builder, continues).
+Each start was isolated-app start on the same --data-root; the server's database of 1.5.23 was checked to be inside it.
+The three '@Agent Package' chats are my own mistyped tries on 1.5.23 (its list had not refreshed after the import).
+== 1.5.23, first time
+  agent Daily Assistant | @Agent Package | dd650827
+  agent Daily Assistant | @Agent Package | 089e0e1b
+  agent Daily Assistant | @Agent Package | 56888df5
+  agent Daily Assistant | Say hello in three words. | 46c8c234
+  team Agent Package Creator Team | Say in one short sentence what your team does. Change nothin | bad286bc
+  store file: none
+== this build, on the data 1.5.23 wrote
+  agent Daily Assistant | @Agent Package | dd650827 | builder false
+  agent Daily Assistant | @Agent Package | 089e0e1b | builder false
+  agent Daily Assistant | @Agent Package | 56888df5 | builder false
+  agent Daily Assistant | Say hello in three words. | 46c8c234 | builder false
+  team Agent Package Creator Team | Say in one short sentence what your team does. Change nothin | bad286bc | builder false
+  store file: none
+== this build, after a builder conversation
+  agent Daily Assistant | @Agent Package | dd650827 | builder false
+  agent Daily Assistant | @Agent Package | 089e0e1b | builder false
+  agent Daily Assistant | @Agent Package | 56888df5 | builder false
+  agent Daily Assistant | Say hello in three words. | 46c8c234 | builder false
+  team Agent Package Creator Team | Say in one short sentence what you can build. Change nothing | 75943126 | builder true
+  team Agent Package Creator Team | Say in one short sentence what your team does. Change nothin | bad286bc | builder false
+  store file: { "runs": [ { "kind": "agent_team", "runId": "agent_package_creator_team_416af8a6a42c4ce5b80539bb75943126" } ] } 
+== 1.5.23 again
+  agent Daily Assistant | @Agent Package | dd650827
+  agent Daily Assistant | @Agent Package | 089e0e1b
+  agent Daily Assistant | @Agent Package | 56888df5
+  agent Daily Assistant | Say hello in three words. | 46c8c234
+  team Agent Package Creator Team | Say in one short sentence what you can build. Change nothing | 75943126
+  team Agent Package Creator Team | Say in one short sentence what your team does. Change nothin | bad286bc
+  store file: { "runs": [ { "kind": "agent_team", "runId": "agent_package_creator_team_416af8a6a42c4ce5b80539bb75943126" } ] } 
+== this build again
+  agent Daily Assistant | @Agent Package | dd650827 | builder false
+  agent Daily Assistant | @Agent Package | 089e0e1b | builder false
+  agent Daily Assistant | @Agent Package | 56888df5 | builder false
+  agent Daily Assistant | Say hello in three words. | 46c8c234 | builder false
+  team Agent Package Creator Team | Say in one short sentence what you can build. Change nothing | 75943126 | builder true
+  team Agent Package Creator Team | Say in one short sentence what your team does. Change nothin | bad286bc | builder false
+  store file: { "runs": [ { "kind": "agent_team", "runId": "agent_package_creator_team_416af8a6a42c4ce5b80539bb75943126" } ] } 
+== 1.5.23, the second time: the builder conversation is listed under Workspaces and takes a message
+'Now name your two members, one line.' -> it names the Agent Package Creator and the Agent Package Reviewer.
+== this build again: opened from its row below Agent Builder; 'And which one of them judges? One line.' -> the Reviewer.
+   64.3s checks: 2 passed, 0 failed
+    2.0s Workspaces, unfolded: Workspaces Temp Workspace DA Daily Assistant (4) @Agent Package 6m @Agent Package 7m @Agent Package 8m Say hello in three words. 4m TEAMS Agent Package Creator Team (1) Say in one short sentence what your team does. Change nothing. 5m
+    2.0s rows below Agent Builder: [ 'Say in one short sentence what you can build. Change nothing.' ]

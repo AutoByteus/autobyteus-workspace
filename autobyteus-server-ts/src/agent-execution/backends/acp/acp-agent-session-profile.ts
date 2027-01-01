@@ -130,6 +130,11 @@ export interface AcpAgentSessionProfile {
   /** Time to read the tool list after configuration; null when the agent reads it during open. */
   readonly toolListReadTimeoutMs: number | null;
   projectToolCall(snapshot: AcpToolCallSnapshot): AcpToolCallProjection;
+  /**
+   * The agent does not report that a tool call has started (ACP `in_progress`): a call it announced starts right away
+   * when nobody has to approve it.
+   */
+  readonly omitsToolCallStart?: true;
   isCompactCommand?(text: string): boolean;
   /**
    * How the agent takes a message into a running turn, decided by its `initialize` answer; null or absent: such a

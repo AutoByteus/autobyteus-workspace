@@ -1,0 +1,13 @@
+==== excerpt of /tmp/check-logs/1050/IMP-31-packaged-join-1636.log
+# check: IMP-31
+# command: (cd <repository root>; ELECTRON_RUN_AS_NODE=1 caffeinate -i <worktree>/autobyteus-web/electron-dist/join-1050/AutoByteus.app/Contents/MacOS/AutoByteus /tmp/check-logs/1050/join/real-home-join.mjs <worktree>/autobyteus-web/electron-dist/join-1050/AutoByteus.app/Contents/Resources/server <worktree>/autobyteus-web/electron-dist/join-1050/AutoByteus.app/Contents/MacOS/AutoByteus yes <home>/autobyteus_org <home>/autobyteus_org/autobyteus-workspace-superrepo <home>/autobyteus_org/autobyteus-workspace-superrepo/package.json)
+# commit: 9debbd0313
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 16:01 CET, load 7.68 9.59 7.73
+{"step":"prepare","ms":328,"withoutSandbox":null}
+{"step":"healthy","ms":2873,"runsAsElectron":true}
+{"step":"inTheSandbox","result":"projectsFolder=refused otherProject=refused otherFile=refused autobyteusData=refused ownServer=open"}
+{"step":"control","result":"projectsFolder=open otherProject=open otherFile=open autobyteusData=open ownServer=open"}
+{"step":"removed","folder":true,"temporaryFolder":true}
+exit 0
+{"app":"~/autobyteus_org/autobyteus-worktrees/evaluation-instance-sandbox-1050/autobyteus-web/electron-dist/join-1050/AutoByteus.app","openedAgain":["~/autobyteus_org/autobyteus-worktrees/evaluation-instance-sandbox-1050

@@ -40,7 +40,7 @@
         <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2" :class="[dotClass, open ? 'ring-blue-50' : 'ring-white']" data-testid="mobile-run-status-dot" :data-status="presentation.kind === 'background' ? 'background' : shownStatus" />
       </span>
       <span class="min-w-0 flex-1">
-        <span class="block truncate text-[0.9375rem] leading-5 text-slate-900" :class="row.avatar === 'agent' ? 'font-medium' : 'font-semibold'" data-testid="mobile-run-name">{{ row.name }}</span>
+        <span class="flex min-w-0 items-center"><span class="truncate text-[0.9375rem] leading-5 text-slate-900" :class="row.avatar === 'agent' ? 'font-medium' : 'font-semibold'" data-testid="mobile-run-name">{{ row.name }}</span><WaitingMark :waiting="hand" /></span>
         <span v-if="row.title" class="block truncate text-[0.8125rem] leading-[1.125rem] text-slate-500" data-testid="mobile-run-title">{{ row.title }}</span>
         <span v-if="row.remote" class="mt-1 flex items-center gap-2" data-testid="mobile-run-remote-line">
           <RemoteNodeChip :node-name="row.remote.nodeName" />
@@ -65,11 +65,13 @@
 </template>
 
 <script setup lang="ts">
+import WaitingMark from '~/components/workspace/common/WaitingMark.vue';
+import { useWaitingMarks } from '~/composables/userActionRequests/useWaitingMarks';
 import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 import RemoteNodeChip from '~/components/workspace/remote/RemoteNodeChip.vue';
 import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue';
-import type { MobileRunTreeRow } from '~/utils/mobile/mobileRunListRows';
+import { openAgentRunIdOf, type MobileRunTreeRow } from '~/utils/mobile/mobileRunListRows';
 import { agentActivityPresentation } from '~/utils/agentActivityPresentation';
 import { mobileRunActivityLabel } from '~/utils/mobile/mobileRunStatusLabel';
 import { useLocalization } from '~/composables/useLocalization';
@@ -91,8 +93,11 @@ const dotClass = computed(() => presentation.value.dotClass);
 const disclosureNoun = computed(() => (props.row.avatar === 'agent' ? 'delegated work' : 'members'));
 const initials = computed(() => props.row.name.replace(/[_-]+/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2)
   .map((word) => word[0]?.toUpperCase() ?? '').join('') || 'AI');
+/** the hand: this row's agent waits for the user, or the row is folded over one that does. */
+const { handAt, anyOf } = useWaitingMarks();
+const hand = computed(() => handAt(openAgentRunIdOf(props.row)) || (props.row.hasChildren && !props.row.expanded && anyOf(props.row.waitingRunIds)));
 const accessibleLabel = computed(() => [
-  props.row.name, props.row.title, props.row.remote ? `Runs on ${props.row.remote.nodeName}` : '',
+  props.row.name, hand.value ? t('userRequest.waiting') : '', props.row.title, props.row.remote ? `Runs on ${props.row.remote.nodeName}` : '',
   unreachable.value ? 'Not reachable' : mobileRunActivityLabel({ status: props.row.status, backgroundTasksRunning: props.row.backgroundTasksRunning }, t),
 ].filter(Boolean).join(', '));
 </script>

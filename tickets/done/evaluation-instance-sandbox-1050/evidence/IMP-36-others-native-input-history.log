@@ -1,0 +1,11 @@
+==== excerpt of /tmp/check-logs/1050/IMP-36-others-native-input-history-1645.log
+# check: IMP-36
+# command: (cd <repository root>; caffeinate -i pnpm test:native-input-history --maxWorkers=2)
+# commit: 9debbd0313
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 16:05 CET, load 8.98 9.54 8.16
+[guard:web-boundary] Passed.
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  25.03s (transform 7.33s, setup 7.15s, collect 4.56s, tests 12.90s, environment 154ms, prepare 112ms)
+exit 0

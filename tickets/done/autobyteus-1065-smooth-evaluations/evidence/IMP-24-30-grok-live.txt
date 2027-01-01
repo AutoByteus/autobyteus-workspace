@@ -1,0 +1,140 @@
+==== excerpt of /tmp/check-logs/1065/IMP-24-grok-before-1215.log
+# check: IMP-24
+# command: (cd <repository root>; /tmp/j1065/grok-probe.sh <worktree> /tmp/j1065/grok-before-acp.jsonl)
+# commit: 041be67438
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR USER LOGNAME
+# date: 2027-01-01 12:15 CET, load 5.39 10.65 10.77
+# what the Grok CLI sent (seconds after the message)
+   3.02 s  tool_call  status=null  tool=run_terminal_command  call=748569_0
+   3.03 s  tool_call_update  status=null  tool=run_terminal_command  call=748569_0
+  63.10 s  tool_call_update  status=in_progress  tool=-  call=748569_0
+  63.10 s  tool_call_update  status=completed  tool=run_terminal_command  call=748569_0
+# when each record first appeared in the node's raw records (polled every 0.5 s)
+    0.5 s  system_instruction
+    0.5 s  user
+    3.0 s  reasoning
+    3.5 s  assistant
+   63.4 s  tool_call run_bash
+   63.4 s  tool_result run_bash
+   64.4 s  reasoning
+   64.4 s  assistant
+exit 0
+
+==== excerpt of /tmp/check-logs/1065/IMP-27-grok-after-1217.log
+# check: IMP-27
+# command: (cd <repository root>; /tmp/j1065/grok-probe.sh <worktree> /tmp/j1065/grok-after-acp.jsonl)
+# commit: 041be67438
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR USER LOGNAME
+# date: 2027-01-01 12:17 CET, load 10.68 9.85 10.35
+# what the Grok CLI sent (seconds after the message)
+   2.79 s  tool_call  status=null  tool=read_file  call=abf265_0
+   2.79 s  tool_call_update  status=null  tool=read_file  call=abf265_0
+   2.82 s  tool_call_update  status=completed  tool=read_file  call=abf265_0
+   2.88 s  tool_call  status=null  tool=run_terminal_command  call=abf265_1
+   2.88 s  tool_call_update  status=null  tool=run_terminal_command  call=abf265_1
+  62.95 s  tool_call_update  status=in_progress  tool=-  call=abf265_1
+  62.95 s  tool_call_update  status=completed  tool=run_terminal_command  call=abf265_1
+# when each record first appeared in the node's raw records (polled every 0.5 s)
+    0.5 s  system_instruction
+    0.5 s  user
+    3.0 s  reasoning
+    3.0 s  assistant
+    3.0 s  tool_call read_file
+    3.0 s  tool_result read_file
+    3.0 s  tool_call run_bash
+   63.0 s  tool_result run_bash
+   64.0 s  reasoning
+   64.0 s  assistant
+exit 0
+
+==== excerpt of /tmp/check-logs/1065/IMP-28-grok-command-1219.log
+# check: IMP-28
+# command: (cd <repository root>; tickets/in-progress/autobyteus-1065-smooth-evaluations/evidence/api-e2e/probes/run-runtime.sh IMP-28 grok_build ^grok-4\.5$ command)
+# commit: 041be67438
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR USER LOGNAME
+# date: 2027-01-01 12:19 CET, load 9.33 10.96 10.82
+$ instance.mjs models --runtime grok_build
+PASS the runtime's list is printed  [4 models]
+picked: grok-4.5, full name (the same)
+$ instance.mjs run --agent writer --runtime grok_build --model grok-4.5 --minutes 1.5 --text Run the shell command `sleep 100 && echo LONGA07A00` in the foreground and wait for it. Then reply with exactly its output.
+--- writer_bec80b281d7c46b5a9917f62b5f5a4a5 (writer_bec80b281d7c46b5a9917f62b5f5a4a5) works: run_bash "sleep 100 && echo LONGA07A00" since 12:19:59 (1 min)
+(tool call recorded 13.2 s after the start)
+PASS still working: exit 3 names the command and since when  [3]
+$ instance.mjs wait
+--- writer_bec80b281d7c46b5a9917f62b5f5a4a5 (writer_bec80b281d7c46b5a9917f62b5f5a4a5)
+PASS wait goes on to the answer  ["LONGA07A00"]
+PASS at most 3 s after the turn ended  [0.7 s]
+     3.61 s  system_instruction
+     8.40 s  user: Run the shell command `sleep 100 && echo LONGA07A00` in the foreground
+    13.16 s  reasoning
+    13.18 s  assistant: I'll run that command in the foreground and wait for it to finish.
+    13.18 s  tool_call run_bash
+   113.28 s  tool_result run_bash
+   114.26 s  reasoning
+   114.44 s  assistant: LONGA07A00
+PASS no finding  [exit 0]
+PASS the stop removed the instance
+all checks passed
+exit 0
+
+==== excerpt of /tmp/check-logs/1065/IMP-29-grok-team-1221.log
+# check: IMP-29
+# command: (cd <repository root>; /tmp/j1065/grok-team.sh <worktree> <home>/autobyteus_org/autobyteus-agents-worktrees/autobyteus-1065-smooth-evaluations/agents/agent-package-creator/skills/agent-package-evaluation/scripts)
+# commit: 041be67438
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR USER LOGNAME
+# date: 2027-01-01 12:21 CET, load 3.05 7.88 9.60
+$ instance.mjs run --team crew --to /maker --runtime grok_build --model grok-4.5 --minutes 0.3 --text First call the tool get_handoff_rules. Then run this shell command in the foreground and wait for it: `perl -MTime::HiRes=time -e 'print time' > began.txt && sleep 25 && echo TEAMBE760B`. Then reply with exactly the command's output.
+--- maker (maker_650b5fa598e14308a8e690458cd93998) works: run_bash "perl -MTime::HiRes=time -e 'print time' > began.txt && sleep 25 && echo TEAMBE760B" since 12:22:12 (0 min)
+PASS the Team member is still working after the short wait  [3]
+$ instance.mjs wait --minutes 0
+--- maker (maker_650b5fa598e14308a8e690458cd93998) works: run_bash "perl -MTime::HiRes=time -e 'print time' > began.txt && sleep 25 && echo TEAMBE760B" since 12:22:12 (0 min)
+FAIL wait --minutes 0 names the command of the member  [3]
+$ instance.mjs wait
+--- lead (lead_9da9d1a7772246e498810553d2868224)
+--- maker (maker_650b5fa598e14308a8e690458cd93998)
+PASS the answer comes  [0]
+# the member's tool records, seconds after the command began
+   -2.83 s  tool_call search_tool {"query":"autobyteus_agent_tools__get_handoff_rules"}
+   -2.81 s  tool_result search_tool
+   -1.10 s  tool_call get_handoff_rules {}
+   -1.08 s  tool_result get_handoff_rules
+   -0.06 s  tool_call run_bash {"command":"perl -MTime::HiRes=time -e 'print time' > began.txt && sleep 25 && echo TEAMBE760B"}
+   25.06 s  tool_result run_bash
+PASS get_handoff_rules: one call record, then one result record  [1 call, 1 result]
+PASS run_bash: one call record, then one result record  [1 call, 1 result]
+PASS the command is recorded at most 1 s after it began  [-0.06 s]
+PASS with the command as its argument
+PASS the stop removed the instance
+1 FAILED
+exit 1
+
+==== excerpt of /tmp/check-logs/1065/IMP-30-grok-team-1223.log
+# check: IMP-30
+# command: (cd <repository root>; /tmp/j1065/grok-team.sh <worktree> <home>/autobyteus_org/autobyteus-agents-worktrees/autobyteus-1065-smooth-evaluations/agents/agent-package-creator/skills/agent-package-evaluation/scripts)
+# commit: 041be67438
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR USER LOGNAME
+# date: 2027-01-01 12:23 CET, load 2.50 6.49 8.90
+$ instance.mjs run --team crew --to /maker --runtime grok_build --model grok-4.5 --minutes 0.3 --text First call the tool get_handoff_rules. Then run this shell command in the foreground and wait for it: `perl -MTime::HiRes=time -e 'print time' > began.txt && sleep 25 && echo TEAM6439C2`. Then reply with exactly the command's output.
+--- maker (maker_5452478c1ab149d2a545fa04811c282a) works: run_bash "perl -MTime::HiRes=time -e 'print time' > began.txt && sleep 25 && echo TEAM6439C2" since 12:23:40 (0 min)
+PASS the Team member is still working after the short wait  [3]
+$ instance.mjs wait --minutes 0
+--- maker (maker_5452478c1ab149d2a545fa04811c282a) works: run_bash "perl -MTime::HiRes=time -e 'print time' > began.txt && sleep 25 && echo TEAM6439C2" since 12:23:40 (0 min)
+PASS wait --minutes 0 names the command of the member  [3]
+$ instance.mjs wait
+--- lead (lead_43d24522a46e426e8b18e6bf99083a5d)
+--- maker (maker_5452478c1ab149d2a545fa04811c282a)
+PASS the answer comes  [0]
+# the member's tool records, seconds after the command began
+   -1.98 s  tool_call search_tool {"query":"autobyteus_agent_tools__get_handoff_rules"}
+   -1.97 s  tool_result search_tool
+   -1.33 s  tool_call get_handoff_rules {}
+   -1.30 s  tool_result get_handoff_rules
+   -0.05 s  tool_call run_bash {"command":"perl -MTime::HiRes=time -e 'print time' > began.txt && sleep 25 && echo TEAM6439C2"}
+   25.06 s  tool_result run_bash
+PASS get_handoff_rules: one call record, then one result record  [1 call, 1 result]
+PASS run_bash: one call record, then one result record  [1 call, 1 result]
+PASS the command is recorded at most 1 s after it began  [-0.05 s]
+PASS with the command as its argument
+PASS the stop removed the instance
+all checks passed
+exit 0

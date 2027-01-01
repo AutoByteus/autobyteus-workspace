@@ -10,7 +10,7 @@ import { ApplicationRunOwners } from "../../../src/application-orchestration/ser
 import { ApplicationRunBindingStore } from "../../../src/application-orchestration/stores/application-run-binding-store.js";
 import { ApplicationRunLookupStore } from "../../../src/application-orchestration/stores/application-run-lookup-store.js";
 import type { RunHistoryIndexRow } from "../../../src/run-history/domain/agent-run-history-index-types.js";
-import { AgentRunHistoryService } from "../../../src/run-history/services/agent-run-history-service.js";
+import { AgentRunHistoryService, NO_WAITING_RUNS } from "../../../src/run-history/services/agent-run-history-service.js";
 import { ApplicationRunVisibility } from "../../../src/run-history/services/application-run-visibility.js";
 import { WorkspaceRunHistoryService } from "../../../src/run-history/services/workspace-run-history-service.js";
 import { RunOwnedByApplicationError } from "../../../src/runtime-management/domain/application-owned-run.js";
@@ -124,7 +124,7 @@ describe("application run visibility (autobyteus-732, DS-007, SR-008)", () => {
       metadataStore: {} as never,
       visibility: { hiddenDefinitionIds: async () => new Set<string>() },
       lastActivity: { forAgentRun: async () => AT },
-      applicationRunVisibility: visibility,
+      waitingRuns: NO_WAITING_RUNS, applicationRunVisibility: visibility,
     });
     const workspaceHistory = new WorkspaceRunHistoryService({
       tree: noDelegations(),

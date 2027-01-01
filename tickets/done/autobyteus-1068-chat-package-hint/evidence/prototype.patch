@@ -1,0 +1,205 @@
+diff --git a/autobyteus-web/components/agentPackages/AutobyteusPackageLine.vue b/autobyteus-web/components/agentPackages/AutobyteusPackageLine.vue
+new file mode 100644
+index 0000000000..808cb9026c
+--- /dev/null
++++ b/autobyteus-web/components/agentPackages/AutobyteusPackageLine.vue
+@@ -0,0 +1,13 @@
++<template>
++  <p>
++    {{ before }}<a :href="AUTOBYTEUS_AGENT_PACKAGE_URL" target="_blank" rel="noopener noreferrer" :title="AUTOBYTEUS_AGENT_PACKAGE_URL" class="rounded font-medium text-blue-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-test="autobyteus-package-github">{{ link }}<Icon icon="heroicons:arrow-top-right-on-square" class="ml-1 inline h-3.5 w-3.5 align-[-0.125rem]" aria-hidden="true" /></a>{{ after }}
++    <NuxtLink :to="{ path: '/settings', query: { section: 'agent-packages', source: AUTOBYTEUS_AGENT_PACKAGE_URL } }" class="whitespace-nowrap rounded font-medium text-blue-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-test="autobyteus-package-settings">{{ action }}</NuxtLink>{{ end }}
++  </p>
++</template>
++
++<script setup lang="ts">
++import { Icon } from '@iconify/vue'
++import { AUTOBYTEUS_AGENT_PACKAGE_URL } from '~/utils/agentPackages/autobyteusAgentPackage'
++
++defineProps<{ before: string; link: string; after: string; action: string; end: string }>()
++</script>
+diff --git a/autobyteus-web/components/chat/ChatNewSurface.vue b/autobyteus-web/components/chat/ChatNewSurface.vue
+index 387b6ce824..0b7a5cb3f1 100644
+--- a/autobyteus-web/components/chat/ChatNewSurface.vue
++++ b/autobyteus-web/components/chat/ChatNewSurface.vue
+@@ -26,7 +26,7 @@
+         {{ $t('chat.new.subtitleDefaultAfterAt') }}
+       </p>
+ 
+-      <div class="mt-8 w-full max-w-3xl">
++      <div class="relative mt-8 w-full max-w-3xl">
+         <RunDraftComposer
+           v-if="draft && target"
+           ref="composerRef"
+@@ -38,6 +38,13 @@
+           :mention-source="mentionSource"
+           @layout="membersLayout = $event"
+         />
++        <AutobyteusPackageLine
++          v-if="packages.autobyteusPackageMissing"
++          class="absolute inset-x-0 top-full px-4 pb-4 pt-6 text-center text-sm leading-6 text-gray-500"
++          :before="$t('chat.new.package.before')" :link="$t('chat.new.package.link')" :after="$t('chat.new.package.after')"
++          :action="$t('chat.new.package.action')" :end="$t('chat.new.package.end')"
++          data-test="chat-new-package"
++        />
+       </div>
+     </div>
+   </div>
+@@ -46,11 +53,13 @@
+ <script setup lang="ts">
+ import { computed, nextTick, onMounted, ref } from 'vue'
+ import { useRouter } from 'vue-router'
++import AutobyteusPackageLine from '~/components/agentPackages/AutobyteusPackageLine.vue'
+ import RunDraftComposer from '~/components/chat/RunDraftComposer.vue'
+ import RunTargetSwitcher, { type RunTargetChoice } from '~/components/run-settings/RunTargetSwitcher.vue'
+ import { createChatDraftComposerTarget } from '~/composables/chat/chatDraftComposerTarget'
+ import { useRunStart } from '~/composables/runSettings/useRunStart'
+ import type { MentionCandidateSource } from '~/composables/runSettings/useMentionCandidates'
++import { useAgentPackagesStore } from '~/stores/agentPackagesStore'
+ import { useChatDraftStore } from '~/stores/chatDraftStore'
+ import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
+ import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
+@@ -62,6 +71,7 @@ const { t } = useLocalization()
+ const chatDraftStore = useChatDraftStore()
+ const agentDefinitionStore = useAgentDefinitionStore()
+ const teamDefinitionStore = useAgentTeamDefinitionStore()
++const packages = useAgentPackagesStore()
+ const runStart = useRunStart()
+ const composerRef = ref<InstanceType<typeof RunDraftComposer> | null>(null)
+ 
+@@ -116,5 +126,5 @@ const chooseTarget = async (choice: RunTargetChoice) => {
+   if (choice.kind !== 'org') void nextTick(() => composerRef.value?.focus())
+ }
+ 
+-onMounted(() => { chatDraftStore.ensureDraft() })
++onMounted(() => { chatDraftStore.ensureDraft(); void packages.readOnce() })
+ </script>
+diff --git a/autobyteus-web/components/workspace/agent/BuilderPackage.vue b/autobyteus-web/components/workspace/agent/BuilderPackage.vue
+index 7e0f0416f8..900584ee11 100644
+--- a/autobyteus-web/components/workspace/agent/BuilderPackage.vue
++++ b/autobyteus-web/components/workspace/agent/BuilderPackage.vue
+@@ -1,16 +1,17 @@
+ <template>
+   <!-- No agent or team here can do the work: this stands where he would write. The page installs nothing (autobyteus-927); he sees what the
+        package is, and imports it himself in Settings. -->
+-  <p class="max-w-xl px-4 py-3 text-center text-[0.9375rem] leading-7 text-gray-700" data-test="builder-package">
+-    {{ t('agentBuilder.package.needs.before') }}<a :href="BUILDER_PACKAGE_URL" target="_blank" rel="noopener noreferrer" :title="BUILDER_PACKAGE_URL" class="rounded font-medium text-blue-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-test="builder-package-github">{{ t('agentBuilder.package.needs.link') }}<Icon icon="heroicons:arrow-top-right-on-square" class="ml-1 inline h-3.5 w-3.5 align-[-0.125rem]" aria-hidden="true" /></a>{{ t('agentBuilder.package.needs.after') }}
+-    <NuxtLink :to="{ path: '/settings', query: { section: 'agent-packages', source: BUILDER_PACKAGE_URL } }" class="whitespace-nowrap rounded font-medium text-blue-600 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-test="builder-package-settings">{{ t('agentBuilder.package.add') }}</NuxtLink>{{ t('agentBuilder.package.end') }}
+-  </p>
++  <AutobyteusPackageLine
++    class="max-w-xl px-4 py-3 text-center text-[0.9375rem] leading-7 text-gray-700"
++    :before="t('agentBuilder.package.needs.before')" :link="t('agentBuilder.package.needs.link')" :after="t('agentBuilder.package.needs.after')"
++    :action="t('agentBuilder.package.add')" :end="t('agentBuilder.package.end')"
++    data-test="builder-package"
++  />
+ </template>
+ 
+ <script setup lang="ts">
+-import { Icon } from '@iconify/vue'
++import AutobyteusPackageLine from '~/components/agentPackages/AutobyteusPackageLine.vue'
+ import { useLocalization } from '~/composables/useLocalization'
+-import { BUILDER_PACKAGE_URL } from '~/stores/agentBuilderStore'
+ 
+ const { t } = useLocalization()
+ </script>
+diff --git a/autobyteus-web/localization/messages/en/chat.ts b/autobyteus-web/localization/messages/en/chat.ts
+index 6464ae3e75..f67c902a48 100644
+--- a/autobyteus-web/localization/messages/en/chat.ts
++++ b/autobyteus-web/localization/messages/en/chat.ts
+@@ -8,6 +8,11 @@ const chatMessages = {
+   'chat.new.placeholderDefault': 'Ask anything · / for skills · @ for an agent or team',
+   'chat.new.placeholderAgent': 'Ask {{agent}} anything…',
+   'chat.new.placeholderTeam': 'Message {{team}}…',
++  'chat.new.package.before': 'You haven\'t imported the ',
++  'chat.new.package.link': 'ready-made AutoByteus agents and agent teams',
++  'chat.new.package.after': ' yet.',
++  'chat.new.package.action': 'Import them in Settings',
++  'chat.new.package.end': '.',
+   'chat.new.starting': 'Starting {{name}} on {{runtime}}…',
+   'chat.run.placeholderDefault': 'Reply, or type / to use a skill',
+   'chat.run.placeholderAgent': 'Message {{agent}}…',
+diff --git a/autobyteus-web/localization/messages/zh-CN/chat.ts b/autobyteus-web/localization/messages/zh-CN/chat.ts
+index 3aa54a2b55..3145cdd663 100644
+--- a/autobyteus-web/localization/messages/zh-CN/chat.ts
++++ b/autobyteus-web/localization/messages/zh-CN/chat.ts
+@@ -7,6 +7,11 @@ const chatMessages = {
+   'chat.new.placeholderDefault': '随便问 · / 使用技能 · @ 选择智能体或团队',
+   'chat.new.placeholderAgent': '向 {{agent}} 提问…',
+   'chat.new.placeholderTeam': '给 {{team}} 发消息…',
++  'chat.new.package.before': '你还没有导入 ',
++  'chat.new.package.link': 'AutoByteus 现成的智能体和智能体团队',
++  'chat.new.package.after': '。',
++  'chat.new.package.action': '在设置中导入',
++  'chat.new.package.end': '。',
+   'chat.new.starting': '正在 {{runtime}} 上启动 {{name}}…',
+   'chat.run.placeholderDefault': '回复，或输入 / 使用技能',
+   'chat.run.placeholderAgent': '给 {{agent}} 发消息…',
+diff --git a/autobyteus-web/stores/agentBuilderStore.ts b/autobyteus-web/stores/agentBuilderStore.ts
+index b032640c83..9cb47aff2d 100644
+--- a/autobyteus-web/stores/agentBuilderStore.ts
++++ b/autobyteus-web/stores/agentBuilderStore.ts
+@@ -14,7 +14,6 @@ import { DEFAULT_CHAT_AGENT_DEFINITION_ID, TEMP_WORKSPACE_ID } from '~/utils/cha
+ const BUILDER_CATEGORY = 'agent-builder'
+ /** Ours, of the package `autobyteus-agents`: it stands first among several builders. Used for that order only. */
+ const OUR_BUILDER_ID = 'agent-package-creator-team'
+-export const BUILDER_PACKAGE_URL = 'https://github.com/AutoByteus/autobyteus-agents'
+ /** The builder he chose last, as `<kind>:<id>`. */
+ const CHOICE_KEY = 'autobyteus.agentBuilder.builder'
+ export const agentBuilderLastModel = createLastModelPreference('autobyteus.agentBuilder.lastModel')
+diff --git a/autobyteus-web/stores/agentPackagesStore.ts b/autobyteus-web/stores/agentPackagesStore.ts
+index eb4f3fcfaf..d83e0a2032 100644
+--- a/autobyteus-web/stores/agentPackagesStore.ts
++++ b/autobyteus-web/stores/agentPackagesStore.ts
+@@ -14,6 +14,8 @@ import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
+ import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
+ import { readSkillNameConflictError, toSkillNameConflict } from '~/utils/skills/skillNames'
+ import { createLoadedListReloader } from '~/utils/agentPackages/loadedListReloader'
++import { isAutobyteusAgentPackageSource } from '~/utils/agentPackages/autobyteusAgentPackage'
++import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
+ 
+ export type AgentPackageSourceKind =
+   | 'BUILT_IN'
+@@ -155,6 +157,12 @@ export const useAgentPackagesStore = defineStore('agentPackages', () => {
+     }
+   }
+ 
++  async function readOnce(): Promise<void> {
++    if (listReloader.isLoaded()) return
++    if (!await useWindowNodeContextStore().waitForBoundBackendReady()) return
++    await fetchAgentPackages().catch((cause) => console.error('Failed to read agent packages:', cause))
++  }
++
+   async function importAgentPackage(input: AgentPackageImportInput): Promise<void> {
+     loading.value = true
+     error.value = ''
+@@ -306,6 +314,9 @@ export const useAgentPackagesStore = defineStore('agentPackages', () => {
+     error.value = ''
+   }
+ 
++  const autobyteusPackageMissing = computed(() => agentPackages.value.length > 0
++    && !agentPackages.value.some((entry) => isAutobyteusAgentPackageSource(entry.source)))
++
+   const getAgentPackages = computed(() => agentPackages.value)
+   const getLoading = computed(() => loading.value)
+   const getCheckingUpdates = computed(() => checkingUpdates.value)
+@@ -318,6 +329,8 @@ export const useAgentPackagesStore = defineStore('agentPackages', () => {
+     actionPackageIds,
+     error,
+     fetchAgentPackages,
++    readOnce,
++    autobyteusPackageMissing,
+     reloadIfLoaded,
+     importAgentPackage,
+     removeAgentPackage,
+diff --git a/autobyteus-web/utils/agentPackages/autobyteusAgentPackage.ts b/autobyteus-web/utils/agentPackages/autobyteusAgentPackage.ts
+new file mode 100644
+index 0000000000..52b903db09
+--- /dev/null
++++ b/autobyteus-web/utils/agentPackages/autobyteusAgentPackage.ts
+@@ -0,0 +1,7 @@
++/** AutoByteus's own package of ready-made agents and agent teams, and its repository's name. */
++export const AUTOBYTEUS_AGENT_PACKAGE_URL = 'https://github.com/AutoByteus/autobyteus-agents'
++const REPOSITORY_NAME = 'autobyteus-agents'
++
++/** Whether a package's `source` (a repository address or a folder) is that package: the repository, a fork or a local clone of it. */
++export const isAutobyteusAgentPackageSource = (source: string): boolean =>
++  source.split(/[\\/]+/).filter(Boolean).at(-1)?.replace(/\.git$/i, '').toLowerCase() === REPOSITORY_NAME

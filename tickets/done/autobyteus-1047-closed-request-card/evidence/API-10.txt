@@ -1,0 +1,24 @@
+API-10 2026-12-31 macOS arm64 Node 22.23.1 be91413edc / built in 02. node --input-type=module < the following script in worktree root
+import {UserActionRequests} from './autobyteus-server-ts/dist/user-action-requests/user-action-requests.js';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+const dir=await fs.mkdtemp(path.join(os.tmpdir(),'old-ua-'));
+try{
+  const file=path.join(dir,'user-action-requests','open-requests.json');
+  await fs.mkdir(path.dirname(file));
+  const requests=[
+    {action:'answer_questions',questions:[{text:'Where?'}]},
+    {action:'review_files',reference_files:['/tmp/proof.md']},
+    {action:'other',action_name:'Check the lamp'}
+  ].map((request,i)=>({agentRunId:'test'+i,requestId:'ua_123456789'+i,run:{rootSubjectKind:'agent',rootRunId:'test'+i},request}));
+  const text=JSON.stringify({requests});
+  await fs.writeFile(file,text);
+  const state=await UserActionRequests.load(dir);
+  assert.deepEqual(state.open().map(e=>e.request),[requests[0].request,requests[2].request]);
+  assert.equal(await fs.readFile(file,'utf8'),text);
+  console.log('PASS',state.open().map(e=>e.request.action),'no rewrite');
+}finally{await fs.rm(dir,{recursive:true,force:true})}
+Ignoring invalid user action request at index 1 (run test1).
+PASS [ 'answer_questions', 'other' ] no rewrite

@@ -66,7 +66,7 @@ import { AdHocTasksLayout } from "../projects/stores/ad-hoc-tasks-layout.js";
 import { ProjectsLayout } from "../projects/stores/projects-layout.js";
 import { TaskExecutionResourceStore } from "../projects/stores/task-execution-resource-store.js";
 import type { ApplicationRunRemoval } from "../application-orchestration/services/application-orchestration-host-service.js";
-import { AgentRunHistoryService, setProcessAgentRunHistoryService } from "../run-history/services/agent-run-history-service.js";
+import { AgentRunHistoryService, setProcessAgentRunHistoryService, type WaitingRuns } from "../run-history/services/agent-run-history-service.js";
 import { AgentOrgMemberRunViewProjectionService, setProcessAgentOrgMemberRunViewProjectionService } from "../run-history/services/agent-org-member-run-view-projection-service.js";
 import { DelegatedRunAgentsReader } from "../run-history/services/delegated-run-agents-reader.js";
 import { setProcessTeamMemberRunViewProjectionService, TeamMemberRunViewProjectionService } from "../run-history/services/team-member-run-view-projection-service.js";
@@ -87,6 +87,7 @@ import { AgentRunMetadataStore } from "../run-history/store/agent-run-metadata-s
 import { peerStatuses } from "../agent-collaboration/execution/remote/peer-run-calls.js";
 import { RunTreeView } from "../agent-collaboration/delegation/run-tree-view.js";
 import type { CollaborationRootResolver } from "./collaboration-root-resolver.js";
+import { composeAgentBuilderRuns } from "./agent-builder-runs-composition.js";
 import { composeProjectRunLinks } from "./project-run-links-composition.js";
 import { createRunViewSources, type RunViewSources } from "./run-view-composition.js";
 import { createRunStatusAgentsOf } from "./run-status-agents.js";
@@ -213,6 +214,8 @@ export const composeCollaboration = async (input: Readonly<{
   running: RunningAgentsComposition;
   /** The peer-started runs their delegating node closed (autobyteus-591 DN-6), loaded; they leave the run list. */
   closedDelegations: Pick<ClosedDelegations, "has">;
+  /** The runs that wait for the user (autobyteus-1016): the run lists keep their rows past the per-agent limit. */
+  waitingRuns: WaitingRuns;
   /**
    * The host's late application host (autobyteus-80 AR-010): installed applications' runs and folders in the run lists
    * (autobyteus-732, DS-007), and the refusal of the user's delete of an application's run. Every host gives it.
@@ -236,6 +239,8 @@ export const composeCollaboration = async (input: Readonly<{
     // 5. The Project Task service, the full Task port, with the run control (SR-053), and what serves it.
     const projectRunLinks = await composeProjectRunLinks({ projectsLayout: taskSide.projectsLayout });
     releases.push(() => projectRunLinks.close());
+    const agentBuilderRuns = await composeAgentBuilderRuns({ appDataDir: input.appDataDir });
+    releases.push(() => agentBuilderRuns.close());
     const tasks = initializeProjectTaskServiceProcessInstance({
       taskExecutionResources: resources,
       adHocTasks: new AdHocTaskStore(taskSide.adHocTasksLayout),
@@ -419,7 +424,7 @@ export const composeCollaboration = async (input: Readonly<{
       fileChanges: () => getRunFileChangeProjectionService() });
     releases.push(setProcessAgentOrgMemberRunViewProjectionService(new AgentOrgMemberRunViewProjectionService({ memoryDir, peerRunOf, units: orgUnitMembers })));
     const agentRunHistory = new AgentRunHistoryService(memoryDir, { tree, workGuard: runs.delegatedWorkGuard, episodicCatalog: input.episodicCatalog,
-      applicationRunVisibility: input.applicationHost.runVisibility });
+      applicationRunVisibility: input.applicationHost.runVisibility, waitingRuns: input.waitingRuns });
     releases.push(setProcessAgentRunHistoryService(agentRunHistory));
     releases.push(setProcessTeamRunHistoryService(runs.teamRunHistoryService));
     releases.push(setProcessWorkspaceRunHistoryService(new WorkspaceRunHistoryService({ tree, closedDelegations: input.closedDelegations,

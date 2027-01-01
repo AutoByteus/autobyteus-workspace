@@ -376,6 +376,16 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/stores/__tests__/token-usage/`
   - `autobyteus-web/tests/e2e/token-usage/`
 
+### `user-action-requests`: Asking the user in an agent's chat
+- Proves: Tool selection, asking, replacing and closing requests, the list feed, recommendations, reviews, answer messages and the form.
+- Needed when: Changes to `request_user_action`, waiting for user input, sending answers or marking waiting agents.
+- Code: `autobyteus-server-ts/src/{agent-tools/user-action,user-action-requests}`; `autobyteus-web/{components/conversation/userAction,components/userAction,composables/userActionRequests,services/userActionRequests,utils/userActionRequests}`; the user action stores
+- Folders:
+  - `autobyteus-server-ts/tests/e2e/user-action-requests/`
+  - `autobyteus-server-ts/tests/unit/user-action-requests/`
+  - `autobyteus-web/stores/__tests__/user-action-requests/`
+  - `autobyteus-web/tests/e2e/user-action-requests/`
+
 ### `agent-tools`: Agent tools: host and shared rules
 - Proves: How the server gives agents its tools: the tool host and sessions, results, long command limits, the browser tools.
 - Needed when: Changes to the tool host, to the form of tool results or to the browser tools. A tool of one feature is in that feature's group.
@@ -405,7 +415,7 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/utils/mcp/`
 
 ### `running-agent-updates`: Running agents: skill and tool updates
-- Proves: What a running agent gets and is told when its skills or its tool list change: noticing the change, one notice per message, the new tools on every runtime, after a restart.
+- Proves: What a running agent gets and is told when its skills or its tool list change: noticing the change, all eligible notices with the next input, the new tools on every runtime, after a restart.
 - Needed when: Changes to skill update notices, tool list updates, or how a runtime takes a new tool list.
 - Code: `autobyteus-server-ts/src/skill-update-notices`; `autobyteus-server-ts/src/tool-list-updates`; `autobyteus-server-ts/src/compositions/platform-notice-sources.ts`
 - Folders:
@@ -504,6 +514,18 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/tests/integration/agent-definitions/`
   - `autobyteus-web/tests/stores/agent-definitions/`
   - `autobyteus-web/utils/catalog/__tests__/agent-definitions/`
+
+### `agent-builder`: Agent Builder
+- Proves: Which runs were started on the Agent Builder page (the stored record), how the web keeps them apart from the other runs, their rows below the menu item (which stand, members, deleting), and the page itself: which builder does the work, the field and the first message it sends, the tab Builder with the agents and teams, and what a conversation shows without a builder.
+- Needed when: Changes to the Agent Builder page, its record, its conversations or its rows.
+- Code: `autobyteus-server-ts/src/agent-builder`; autobyteus-web/{components,services,composables,utils,stores}/ named agentBuilder, builder
+- Folders:
+  - `autobyteus-server-ts/tests/e2e/agent-builder/`
+  - `autobyteus-server-ts/tests/unit/agent-builder/`
+  - `autobyteus-web/components/builder/__tests__/`
+  - `autobyteus-web/composables/__tests__/agent-builder/`
+  - `autobyteus-web/stores/__tests__/agent-builder/`
+  - `autobyteus-web/tests/e2e/agent-builder/`
 
 ### `agent-packages`: Agent packages
 - Proves: Agent packages and package definitions: import, reload, listing.
@@ -864,7 +886,7 @@ groups listed, because tests there build, assert or read the changed thing:
 ### `app-sdks`: Application SDKs and samples
 - Proves: The application SDK packages, devkit, contracts and the sample applications.
 - Needed when: Changes to an application SDK, the devkit or a sample application.
-- Code: `autobyteus-application-*`; `applications/`
+- Code: `autobyteus-application-*`; `autobyteus-create-app/`; `applications/`
 - Folders:
   - `applications/`
   - `autobyteus-application-backend-sdk/`
@@ -896,6 +918,15 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/tests/e2e/computers/`
   - `autobyteus-web/tests/integration/computers/`
   - `autobyteus-web/utils/__tests__/computers/`
+
+### `evaluation-instances`: Evaluation instances
+- Proves: A temporary second server for testing agents: the two tools, who may start and stop one, its folder, environment, keys and sandbox, and every way it is removed.
+- Needed when: Changes to evaluation instances, or to what an instance gets from the node: the environment rules, runtime accounts, keys, the run records or the run history it reads, and what the sandbox closes and opens (registered workspaces, where the node's program and data lie).
+- Code: `autobyteus-server-ts/src/evaluation-instances`; `autobyteus-server-ts/src/agent-tools/evaluation-instances`
+- Folders:
+  - `autobyteus-server-ts/tests/e2e/evaluation-instances/`
+  - `autobyteus-server-ts/tests/unit/agent-tools/evaluation-instances/`
+  - `autobyteus-server-ts/tests/unit/evaluation-instances/`
 
 ### `node-access`: Node access
 - Proves: Who may do what on a node: access rules, route permissions, access codes, owner credentials, reachable addresses.
@@ -1170,7 +1201,7 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-android/app/src/test/`
 
 ### `desktop-shell`: Desktop app shell
-- Proves: The Electron shell: launch profiles, embedded browser, local files, server process, the server start and stop screens; on Windows, the app's own AutoByteus in WSL (first-start setup, start, stop, port check).
+- Proves: The Electron shell: launch profiles, embedded browser, local files, server process, the server start and stop screens; on Windows, the app's own AutoByteus in WSL (first-start setup and the download of its Linux system, start, stop, port check).
 - Needed when: Changes to the desktop app outside applications and updates, including the Windows setup and start screens.
 - Code: autobyteus-web/{components,services,composables,utils,stores}/ named browser, launch-profile, local-file-protocol, server, shell; autobyteus-web/electron (outside updater and application windows); `autobyteus-web/components/windowsSetup`
 - Folders:
@@ -1281,7 +1312,7 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-team-stream-contracts/`
 
 ### `build-release`: Build, packaging and release
-- Proves: Desktop packaging, server package contents, release checks, module cycles, development scripts.
+- Proves: Desktop packaging, server package contents, release checks, the download mirror, module cycles, development scripts.
 - Needed when: Changes to builds, packaging or release scripts.
 - Code: `autobyteus-server-ts/src/distribution`; `scripts/`; `autobyteus-web/scripts`; release workflows
 - Folders:

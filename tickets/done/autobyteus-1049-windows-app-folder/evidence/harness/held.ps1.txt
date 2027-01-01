@@ -1,0 +1,21 @@
+# WIN-12 (AC-014): program files of the old copy are held open (as a virus scanner does) during the update.
+function Invoke-Case($variant) {
+  $folder = 'D:\AutoByteus'
+  New-OldCopy '1.5.21' $folder
+  New-Data $folder
+  Wait-Released $folder
+  $before = Get-Fingerprint $folder
+  $held = @('AutoByteus.exe', 'resources\app.asar', 'ffmpeg.dll')
+  $handles = $held | ForEach-Object { [IO.File]::Open("$folder\$_", 'Open', 'Read', 'Read') }
+  Log "held open for reading, without delete sharing: $($held -join ', ')"
+  $code = Invoke-Setup (Get-NewInstaller) '--updated /S --force-run' 300
+  Check 'the update succeeds: exit code 0' ($code -eq 0) "exit $code"
+  Check 'the new app starts' (Wait-AppFrom "$folder\App\AutoByteus.exe" 60)
+  Stop-App
+  Show-State 'after the update, files still held' @($folder, "$folder\resources", "$folder\App")
+  Assert-NewLayout 'update' $folder -OldFilesMayStay
+  $handles | ForEach-Object Close
+  Assert-DataKept 'after the update' $before $folder
+  Log "old files left behind: $(Get-Names $folder)"
+  Assert-Marker 'at the end'
+}

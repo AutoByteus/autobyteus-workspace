@@ -1,0 +1,21 @@
+Check: IMP-46
+Command: probes/implementation/page-delete.mjs on the built app (3a8b21b587), then a count of the node's instance folders and processes
+Commit: b0a69cf9ee (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 13:09:21 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/delete-both-130919.log
+---
+    0.3s before: { folders: 0, servers: 0, rows: 2 } run agent_package_creator_team_fda2c00f50d6428680e043afa97035a6
+    0.3s FAIL there is something to remove: this node holds evaluation instances {"folders":0,"servers":0,"rows":2}
+    2.0s PASS it works, so the question offers to stop and delete "Stop and delete"
+    2.4s shot uc-011-delete-question
+    3.0s PASS the conversation leaves the list {"rows":1}
+    3.0s PASS the page is the Agent Builder's main page again 
+    3.0s PASS the node no longer lists the run 
+    3.1s PASS AC-023: its evaluation instances are gone, folders and servers {"folders":0,"servers":0}
+    3.5s shot uc-011-after-delete
+    3.5s console errors seen: 0 []
+    3.5s checks: 5 passed, 1 failed
+NOTE: in the run above the probe's node ID pattern was one character short, so its 'folders/servers' figures counted nothing: its FAIL line shows it, and its AC-023 PASS is empty. The count below is the real one.
+deleted at about 13:07:50; before the delete 6 folders (13:06)
+at 13:09:10: folders=0 processes=0

@@ -71,11 +71,15 @@ import { getRecentEventMonitorTotalUsageText } from '~/services/eventMonitor/rec
 import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
 import EventMonitorLatestRow from './EventMonitorLatestRow.vue';
 import type { EarlierHistoryState } from '~/services/agentStreaming/earlierHistory';
+import { useRequestInFeed } from '~/composables/userActionRequests/useRequestInFeed';
+import type { ShownOpenRequest } from '~/composables/userActionRequests/useShownOpenRequest';
 import { useOwnSendFollow } from '~/composables/workspace/useOwnSendFollow';
 import { provideKeepPlace } from '~/composables/workspace/useKeepPlace';
 
 const props = withDefaults(defineProps<{
   conversation: Conversation;
+  formRequestId?: string | null;
+  openRequest?: ShownOpenRequest | null;
   /** The run's pending tray (autobyteus-688 C-3): shown after the rows, never among them. */
   pendingMessages?: readonly UserMessage[];
   runId?: string;
@@ -176,7 +180,7 @@ const invalidateIntent = (): void => {
   intentSession.value = null;
   if (gateMode.value === 'intent') gateMode.value = 'idle';
 };
-const recordDirectInput = (): number => (lastDirectInputAt = now());
+const recordDirectInput = (): number => { requestView.stop(); return lastDirectInputAt = now(); };
 const endIntentAfter = (source: IntentSource, delayMs: number): void => {
   clearTimer(intentExpiryTimer);
   const sessionId = intentSession.value?.id;
@@ -289,8 +293,10 @@ const dispatchEarlierPage = (): void => {
 };
 const retryEarlierPage = (): void => dispatchEarlierPage();
 const restoreAnchor = async (): Promise<void> => {
-  const anchor = pendingAnchor.value;
+  // The reader can scroll during the search for a card. Measure the old rows just before Vue prepends the page.
+  const anchor = props.openRequest ? captureAnchor() : pendingAnchor.value;
   if (!anchor) {
+    pendingAnchor.value = null;
     void settleScrollWork(scrollWorkEpoch.value);
     return;
   }
@@ -312,7 +318,8 @@ const restoreAnchor = async (): Promise<void> => {
 };
 const jumpToLatest = (): void => {
   beginScrollWork();
-  if (props.earlierPagesLoaded) emit('back-to-latest');
+  requestView.stop();
+  if (props.earlierPagesLoaded && !props.openRequest) emit('back-to-latest');
   pendingAnchor.value = null;
   followLatest();
 };
@@ -472,8 +479,13 @@ onBeforeUnmount(() => {
   clearTimer(loadingDelayTimer);
 });
 
-watch(() => [props.conversation.id, props.runId], resetForSubject);
-useOwnSendFollow(() => [...props.conversation.messages, ...props.pendingMessages], followLatest); // DC-007
+const requestView = useRequestInFeed(props, () => !!pendingAnchor.value, dispatchEarlierPage, getConversationScrollContainer,
+  move => writeScrollTop(el => {
+    move(el);
+    shouldStickToBottom.value = getDistanceFromBottom(el) <= 1;
+  }));
+watch(() => [props.conversation.id, props.runId], () => { resetForSubject(); requestView.reset(); });
+useOwnSendFollow(() => [...props.conversation.messages, ...props.pendingMessages], () => { requestView.stop(); followLatest(); }); // DC-007
 watch(() => props.presentationRevision, revision => {
   if (revision <= revisionBaseline.value) {
     revisionBaseline.value = revision;
@@ -483,7 +495,7 @@ watch(() => props.presentationRevision, revision => {
   revisionBaseline.value = revision;
   // A loaded earlier page is not new activity: the anchor keeps what the person reads in place.
   if (pendingAnchor.value) return;
-  if (shouldStickToBottom.value) void nextTick(scrollToBottom);
+  if (shouldStickToBottom.value) void nextTick(() => { if (shouldStickToBottom.value) scrollToBottom(); });
   else hasUnseenActivity.value = true;
 });
 watch(readingHistory, reading => {

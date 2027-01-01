@@ -1,0 +1,51 @@
+API-09 | 97d1d9d39f | Wed Dec 30 05:43:05 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+node /private/tmp/ab1032-api.znB2r2AE/desktop.mjs
+ 6:43  up 4 days, 12:26, 8 users, load averages: 36.24 54.09 55.64
+exit 1
+Initial helper closed drawer by pressing Escape after selecting High. No product assertion.
+iso-56584-a77e http://127.0.0.1:56585 148.0.7778.280
+menu gpt-e2e GPT E2E
+en composer GPT E2E Codex App Server default Medium
+Error: Timed out waiting for high
+API-09b | 97d1d9d39f | Wed Dec 30 05:43:45 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+node /private/tmp/ab1032-api.znB2r2AE/desktop.mjs
+ 6:43  up 4 days, 12:27, 8 users, load averages: 34.48 51.50 54.63
+exit 1
+iso-56584-a77e http://127.0.0.1:56585 148.0.7778.280
+menu gpt-e2e GPT E2E
+en composer GPT E2E Codex App Server default Medium
+en field reset GPT E2E · Codex App Server · Thinking: Medium · Auto-approve
+drawer-en [{"text":"GPT E2E · Codex App Server · Thinking: Medium · Auto-approve","width":357,"content":357,"blue":false},{"text":"GPT E2E · Codex App Server · Thinking: High · Auto-approve","width":321,"content":321,"blue":false},{"text":"GPT E2E · Codex App Server · Thinking: Medium · Auto-approve","width":357,"content":357,"blue":false}]
+en row reset GPT E2E · Codex App Server · Thinking: Medium · Auto-approve
+en mixed Not all members use these settings · Edit · Reset
+en reset all All 3 members use these settings · Customize members
+menu claude-opus-5-6 claude-opus-5-6
+claude-en [{"text":"GPT E2E · Codex App Server · Thinking: Medium · Auto-approve","width":357,"content":357,"blue":false},{"text":"GPT E2E · Codex App Server · Thinking: High · Auto-approve","width":321,"content":321,"blue":false},{"text":"claude-opus-5-6 · Claude Agent SDK · Auto-approve","width":321,"content":321,"blue":false}]
+en docs_team_9adb834468d14a4e99f6403acba5542d {"/planner":{"runtime":"codex_app_server","model":"gpt-e2e","llmConfig":{"reasoning_effort":"medium"},"auto":true,"workspace":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-root-FCfcU4/server-data/temp_workspace"},"/drafter":{"runtime":"codex_app_server","model":"gpt-e2e","llmConfig":{"reasoning_effort":"high"},"auto":true,"workspace":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-root-FCfcU4/server-data/temp_workspace"},"/checker":{"runtime":"claude_agent_sdk","model":"claude-opus-5-6","llmConfig":null,"auto":true,"workspace":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-root-FCfcU4/server-data/temp_workspace"}}
+New chat steps above passed. Reload cleared workspace selection: re-select the saved Team in history. Stop collecting owner request after initialization (listener was still active on CDP disconnect).
+API-09c | 97d1d9d39f | Wed Dec 30 05:44:40 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+node /private/tmp/ab1032-api.znB2r2AE/desktop.mjs
+ 6:44  up 4 days, 12:28, 8 users, load averages: 34.00 48.66 53.39
+exit 0
+iso-56584-a77e http://127.0.0.1:56585 148.0.7778.280
+saved-en [{"text":"GPT E2E · Codex App Server · Thinking: Medium · Auto-approve","width":375,"content":375,"blue":false},{"text":"GPT E2E · Codex App Server · Thinking: High · Auto-approve","width":375,"content":375,"blue":false},{"text":"claude-opus-5-6 · Claude Agent SDK · Auto-approve","width":375,"content":375,"blue":false}]
+preview-en [{"text":"GPT E2E · Codex App Server · Thinking: High · Auto-approve","width":375,"content":375,"blue":true},{"text":"GPT E2E · Codex App Server · Thinking: High · Auto-approve","width":375,"content":375,"blue":false},{"text":"claude-opus-5-6 · Claude Agent SDK · Auto-approve","width":375,"content":375,"blue":false}]
+menu gpt-e2e GPT E2E
+en closed team Temp workspace · GPT E2E · Codex App Server · Thinking: Medium · Auto-approve
+org-en [{"text":"GPT E2E · Codex App Server · Thinking: Medium · Auto-approve","width":357,"content":357,"blue":false},{"text":"Temp workspace · GPT E2E · Codex App Server · Thinking: Medium · Auto-approve","width":357,"content":357,"blue":false},{"text":"GPT E2E · Codex App Server · Thinking: Medium · Auto-approve","width":299,"content":299,"blue":false},{"text":"GPT E2E · Codex App Server · Thinking: High · Auto-approve","width":263,"content":263,"blue":false},{"text":"GPT E2E · Codex App Server · Thinking: Medium · Auto-approve","width":299,"content":299,"blue":false}]
+menu gpt-e2e GPT E2E
+zh-CN composer GPT E2E Codex App Server default Medium
+zh-CN field reset GPT E2E · Codex App Server · 思考：Medium · 自动批准
+drawer-zh-CN [{"text":"GPT E2E · Codex App Server · 思考：Medium · 自动批准","width":357,"content":357,"blue":false},{"text":"GPT E2E · Codex App Server · 思考：High · 自动批准","width":321,"content":321,"blue":false},{"text":"GPT E2E · Codex App Server · 思考：Medium · 自动批准","width":357,"content":357,"blue":false}]
+zh-CN row reset GPT E2E · Codex App Server · 思考：Medium · 自动批准
+zh-CN mixed 并非所有成员都使用这些设置 · 编辑 · 重置
+zh-CN reset all 全部 3 名成员使用这些设置 · 自定义成员
+menu claude-opus-5-6 claude-opus-5-6
+claude-zh-CN [{"text":"GPT E2E · Codex App Server · 思考：Medium · 自动批准","width":357,"content":357,"blue":false},{"text":"GPT E2E · Codex App Server · 思考：High · 自动批准","width":321,"content":321,"blue":false},{"text":"claude-opus-5-6 · Claude Agent SDK · 自动批准","width":321,"content":321,"blue":false}]
+zh-CN docs_team_c0e78a9653b6420db672c5e583770c58 {"/planner":{"runtime":"codex_app_server","model":"gpt-e2e","llmConfig":{"reasoning_effort":"medium"},"auto":true,"workspace":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-root-FCfcU4/server-data/temp_workspace"},"/drafter":{"runtime":"codex_app_server","model":"gpt-e2e","llmConfig":{"reasoning_effort":"high"},"auto":true,"workspace":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-root-FCfcU4/server-data/temp_workspace"},"/checker":{"runtime":"claude_agent_sdk","model":"claude-opus-5-6","llmConfig":null,"auto":true,"workspace":"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-root-FCfcU4/server-data/temp_workspace"}}
+saved-zh-CN [{"text":"GPT E2E · Codex App Server · 思考：Medium · 自动批准","width":375,"content":375,"blue":false},{"text":"GPT E2E · Codex App Server · 思考：High · 自动批准","width":375,"content":375,"blue":false},{"text":"claude-opus-5-6 · Claude Agent SDK · 自动批准","width":375,"content":375,"blue":false}]
+preview-zh-CN [{"text":"GPT E2E · Codex App Server · 思考：High · 自动批准","width":375,"content":375,"blue":true},{"text":"GPT E2E · Codex App Server · 思考：High · 自动批准","width":375,"content":375,"blue":false},{"text":"claude-opus-5-6 · Claude Agent SDK · 自动批准","width":375,"content":375,"blue":false}]
+menu gpt-e2e GPT E2E
+zh-CN closed team 临时工作区 · GPT E2E · Codex App Server · 思考：Medium · 自动批准
+org-zh-CN [{"text":"GPT E2E · Codex App Server · 思考：Medium · 自动批准","width":357,"content":357,"blue":false},{"text":"临时工作区 · GPT E2E · Codex App Server · 思考：Medium · 自动批准","width":357,"content":357,"blue":false},{"text":"GPT E2E · Codex App Server · 思考：Medium · 自动批准","width":299,"content":299,"blue":false},{"text":"GPT E2E · Codex App Server · 思考：High · 自动批准","width":263,"content":263,"blue":false},{"text":"GPT E2E · Codex App Server · 思考：Medium · 自动批准","width":299,"content":299,"blue":false}]
+Desktop PASS

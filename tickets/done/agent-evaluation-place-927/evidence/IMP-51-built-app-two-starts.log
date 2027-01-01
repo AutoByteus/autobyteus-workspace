@@ -1,0 +1,58 @@
+Check: IMP-51
+Command: node probes/implementation/page-models.mjs, then two sends with page-start.mjs, on the desktop app built from b0a69cf9ee
+Commit: d32cc5e860 (dirty: 5 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 13:26:33 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/927-proof/two-starts-clean.log
+---
+    3.8s shot 111-reviewer-with-another-model
+    4.6s composer: Context Files (0) (drag, paste, or upload) Temp workspace Auto-approve claude-sonnet-5-6 Claude Agent SDK Default
+    4.6s members line: Not all members use these settings · Edit · Reset
+    4.6s PASS AC-019: the creator's model stands in the field, the reviewer's in the members' settings, and the page says they differ {"composer":"Context Files (0) (drag, paste, or upload) Temp workspace Auto-approve claude-sonnet-5-6 Claude Agent SDK Default","summary":"claude-haiku-5-5 · Claude Agent SDK · Thinking: Default · Auto-approve","line":"Not all members use these settings · Edit · Reset"}
+    4.6s console errors seen: 0 []
+    4.6s checks: 1 passed, 0 failed
+    0.7s shot proof2-a-before-send
+    1.7s PASS sending starts one run, marked as the Agent Builder's {"id":"agent_package_creator_team_f4c66f95b6624ceab3e66d692d6a52a5","kind":"team","summary":"I want an agent that turns my meeting notes into tasks","builder":true}
+    6.2s shot proof2-a-just-started
+    6.2s rows below Agent Builder: [ 'I want an agent that turns my meeting notes into tasks' ]
+    6.2s Workspaces section: Workspaces No runs in any folder yet A folder is listed here once it has a run. Start one with Chat and choose its folder.
+    6.2s members: [
+  {
+    member: '/agent_package_creator',
+    model: 'sonnet',
+    runtime: 'claude_agent_sdk',
+    started: true
+  },
+  {
+    member: '/agent_package_reviewer',
+    model: 'haiku',
+    runtime: 'claude_agent_sdk',
+    started: false
+  }
+]
+    6.2s console errors seen: 0 []
+    6.2s checks: 1 passed, 0 failed
+    1.1s shot proof2-b-before-send
+    2.1s PASS sending starts one run, marked as the Agent Builder's {"id":"agent_package_creator_team_82cd4fc9331f4dc09f07b7034c2c6ad5","kind":"team","summary":"Content Reviewer","builder":true}
+    6.5s shot proof2-b-just-started
+    6.5s rows below Agent Builder: [
+  'I want an agent that turns my meeting notes into tasks',
+  'Content Reviewer'
+]
+    6.5s Workspaces section: Workspaces No runs in any folder yet A folder is listed here once it has a run. Start one with Chat and choose its folder.
+    6.5s members: [
+  {
+    member: '/agent_package_creator',
+    model: 'sonnet',
+    runtime: 'claude_agent_sdk',
+    started: true
+  },
+  {
+    member: '/agent_package_reviewer',
+    model: 'haiku',
+    runtime: 'claude_agent_sdk',
+    started: false
+  }
+]
+    6.5s console errors seen: 0 []
+    6.5s checks: 1 passed, 0 failed

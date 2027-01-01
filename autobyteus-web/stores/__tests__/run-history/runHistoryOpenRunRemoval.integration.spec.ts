@@ -96,7 +96,7 @@ describe('archive / delete of the open run', () => {
   it('archiveAgentRunGroup ("Archive all") of the open agent run leaves no context and no other run selected', async () => {
     const history = openAgentRuns();
     io.mutate.mockResolvedValueOnce({
-      data: { archiveStoredAgentRunGroup: { archivedRunIds: ['run-open', 'run-other'], activeRunIds: [], failedRunIds: [] } },
+      data: { archiveStoredAgentRunGroup: { archivedRunIds: ['run-open', 'run-other'], activeRunIds: [], failedRunIds: [], failureReasons: [] } },
       errors: [],
     });
 

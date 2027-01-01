@@ -1,0 +1,79 @@
+AC-025. SDK 0.12.0. Registry dist.integrity vs the five application-sdk-tarballs from 53138413095,
+provenance metadata, then direct comparison of public downloads to the verified tarballs.
+application-sdk-contracts latest 0.12.0 sha512 matches verified tarball sha512-g+nz5f65dLVosyToVfaOA8uadfz10RhZQ+SE+3nOJNY/aSwZsmwYbb+iCYoRekyhqMd0NMh3FGcasoSrGiv4Ng== https://slsa.dev/provenance/v1
+application-frontend-sdk latest 0.12.0 sha512 matches verified tarball sha512-Ko/FzlZYTu6zp61l4pW6OrRmwyVRtgIwg1meyBQ9Gz4gXyl9kbRPGAvQXVGnbkHUkg7P6v1cYOhIrQUb62bm7Q== https://slsa.dev/provenance/v1
+application-backend-sdk latest 0.12.0 sha512 matches verified tarball sha512-H3fkBNDdvrOJFNymt87yITwp+GoPVqcQ/luoZnvCN6vOuBtH0q6FzNgKZwye81XypC2+spyZNED/syxDCfuHLg== https://slsa.dev/provenance/v1
+application-devkit latest 0.12.0 sha512 matches verified tarball sha512-Ho45YLagvzV9fTfe5AQ4dz9fgnAipvpTLSmhgQGYwyr6PjrptKKEQuXjwsU0ry7/b8wQzf5TXFDNQkCLOQ2Prw== https://slsa.dev/provenance/v1
+create-app latest 0.12.0 sha512 matches verified tarball sha512-w3XQ6v6+4Lqdl9yFifBfuIcIcSl9r+OySVamr/WtzqlrsnJvks7Bm7A4W8e7ncT53M7kSnoZ9KPfvWz1s4jlBA== https://slsa.dev/provenance/v1
+
+application-devkit-0.12.0.tgz public tarball identical to verified artifact
+application-sdk-contracts-0.12.0.tgz public tarball identical to verified artifact
+application-backend-sdk-0.12.0.tgz public tarball identical to verified artifact
+application-frontend-sdk-0.12.0.tgz public tarball identical to verified artifact
+Waiting for 1 tarball(s)
+create-app-0.12.0.tgz public tarball identical to verified artifact
+
+> autobyteus-workspace@ application-sdk:verify-packed <repo>
+> node scripts/application-sdk/verify-packed-packages.mjs --registry
+
+[verify-packed] npm: installing create-app into an empty folder
+[verify-packed] npm: checking react
+[verify-packed] npm / react: installing the project
+[verify-packed] npm / react: typecheck and test
+[verify-packed] npm / react: a type error fails build
+[verify-packed] npm / react: pack (no AutoByteus installation)
+[verify-packed] npm / react: validate --target package (no AutoByteus installation)
+[verify-packed] npm / react: release
+[verify-packed] npm: checking vue
+[verify-packed] npm / vue: installing the project
+[verify-packed] npm / vue: typecheck and test
+[verify-packed] npm / vue: a type error fails build
+[verify-packed] npm / vue: pack (no AutoByteus installation)
+[verify-packed] npm / vue: validate --target package (no AutoByteus installation)
+[verify-packed] npm / vue: release
+[verify-packed] pnpm 10.28.2: installing create-app into an empty folder
+[verify-packed] pnpm 10.28.2: checking react
+[verify-packed] pnpm 10.28.2 / react: installing the project
+[verify-packed] pnpm 10.28.2 / react: typecheck and test
+[verify-packed] pnpm 10.28.2 / react: a type error fails build
+[verify-packed] pnpm 10.28.2 / react: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2 / react: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2 / react: release
+[verify-packed] pnpm 10.28.2: checking vue
+[verify-packed] pnpm 10.28.2 / vue: installing the project
+[verify-packed] pnpm 10.28.2 / vue: typecheck and test
+[verify-packed] pnpm 10.28.2 / vue: a type error fails build
+[verify-packed] pnpm 10.28.2 / vue: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2 / vue: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2 / vue: release
+[verify-packed] pnpm 11.29.2: installing create-app into an empty folder
+[verify-packed] pnpm 11.29.2: checking react
+[verify-packed] pnpm 11.29.2 / react: installing the project
+[verify-packed] pnpm 11.29.2 / react: typecheck and test
+[verify-packed] pnpm 11.29.2 / react: a type error fails build
+[verify-packed] pnpm 11.29.2 / react: pack (no AutoByteus installation)
+[verify-packed] pnpm 11.29.2 / react: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.2 / react: release
+[verify-packed] pnpm 11.29.2: checking vue
+[verify-packed] pnpm 11.29.2 / vue: installing the project
+[verify-packed] pnpm 11.29.2 / vue: typecheck and test
+[verify-packed] pnpm 11.29.2 / vue: a type error fails build
+[verify-packed] pnpm 11.29.2 / vue: pack (no AutoByteus installation)
+[verify-packed] pnpm 11.29.2 / vue: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.2 / vue: release
+[verify-packed] pnpm 12.31.0: installing create-app into an empty folder
+[verify-packed] pnpm 12.31.0: checking react
+[verify-packed] pnpm 12.31.0 / react: installing the project
+[verify-packed] pnpm 12.31.0 / react: typecheck and test
+[verify-packed] pnpm 12.31.0 / react: a type error fails build
+[verify-packed] pnpm 12.31.0 / react: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.31.0 / react: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 12.31.0 / react: release
+[verify-packed] pnpm 12.31.0: checking vue
+[verify-packed] pnpm 12.31.0 / vue: installing the project
+[verify-packed] pnpm 12.31.0 / vue: typecheck and test
+[verify-packed] pnpm 12.31.0 / vue: a type error fails build
+[verify-packed] pnpm 12.31.0 / vue: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.31.0 / vue: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 12.31.0 / vue: release
+[verify-packed] the registry packages at 0.12.0 install, create every template, typecheck, test, pack, validate and release

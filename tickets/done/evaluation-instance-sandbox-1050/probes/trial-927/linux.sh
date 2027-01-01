@@ -1,0 +1,3 @@
+mkdir -p /root/.claude /t/a /t/b; echo '{"claudeAiOauth":{"accessToken":"invented","refreshToken":"invented","expiresAt":4102444800000,"scopes":["user:inference"],"subscriptionType":"max"}}' > /root/.claude/.credentials.json; echo secretB > /t/b/s
+sleep 60 & 
+bwrap --dev-bind / / --tmpfs /t/b --unshare-pid --proc /proc --die-with-parent sh -c 'echo "programs seen: $(ps -ax | tail -n +2 | grep -vc "ps -ax")"; ps -ax | grep -c "[s]leep 60"; ls /t/b | wc -l; claude auth status --json | grep loggedIn; python3 -m http.server 18999 --bind 127.0.0.1 >/dev/null 2>&1 & sleep 1; curl -s -o /dev/null -w "web server %{http_code}\n" http://127.0.0.1:18999/' 2>&1 | head -8

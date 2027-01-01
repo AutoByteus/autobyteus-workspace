@@ -1,0 +1,22 @@
+Code review CRR-003, 2027-01-01. Live against stored order of a message added to a running native turn. No platform notice in any run.
+Real AgentRun, real native backend, loop, memory and tools; scripted model. No provider.
+branch = 89c9f6a561; base = git archive of c73c82f468, with this worktree's node_modules.
+Place the probe as autobyteus-server-ts/tests/integration/agent-execution/autobyteus-runtime/zz-probe.integration.test.ts, then:
+env -i PATH HOME=<scratch> TMPDIR pnpm exec vitest run <that file> --no-watch --maxWorkers=1
+A starts the turn; B and C are sent during its first request, which is held until 300 ms after them; then one tool call.
+read_file fails at once (see TOOL_EXECUTION_FAILED); it serves as the short tool. Times are ms after the run was ready.
+A first run of the probe, with run_bash 'true' (about 100 ms) and 'sleep 0.5', gave equal orders on both sides too: 10 of 10 and 3 of 3.
+
+== branch
+PROBE-TIMES read_file live A@51 B@449 C@462 SEGMENT_START@463 SEGMENT_CONTENT@463 SEGMENT_END@463 TOOL_EXECUTION_STARTED@464 tool@464 TOOL_LOG@464 TOOL_LOG@464 TOOL_EXECUTION_FAILED@464 SEGMENT_START@464 SEGMENT_CONTENT@464 SEGMENT_END@464 stored A@6 tool@377 result@393 B@421 C@424
+PROBE-RESULT read_file {"live A B C tool | stored A tool B C":10}
+PROBE-TIMES command of 0.5 s live A@42 SEGMENT_START@399 SEGMENT_CONTENT@399 SEGMENT_END@399 TOOL_EXECUTION_STARTED@399 tool@399 TOOL_LOG@399 B@1045 C@1056 TOOL_LOG@1059 TOOL_EXECUTION_SUCCEEDED@1059 TOOL_LOG@1059 SEGMENT_START@1059 SEGMENT_CONTENT@1059 SEGMENT_END@1059 stored A@1 tool@372 result@991 B@1018 C@1021
+PROBE-RESULT command of 0.5 s {"live A tool B C | stored A tool B C":3}
+      Tests  2 passed (2)
+
+== base
+PROBE-TIMES read_file live A@48 B@488 C@507 SEGMENT_START@508 SEGMENT_CONTENT@508 SEGMENT_END@508 TOOL_EXECUTION_STARTED@508 tool@508 TOOL_LOG@509 TOOL_LOG@509 TOOL_EXECUTION_FAILED@509 SEGMENT_START@509 SEGMENT_CONTENT@509 SEGMENT_END@509 stored A@5 tool@373 result@405 B@454 C@454
+PROBE-RESULT read_file {"live A B C tool | stored A tool B C":10}
+PROBE-TIMES command of 0.5 s live A@34 SEGMENT_START@416 SEGMENT_CONTENT@416 SEGMENT_END@416 TOOL_EXECUTION_STARTED@416 tool@416 TOOL_LOG@416 B@1082 C@1100 TOOL_LOG@1103 TOOL_EXECUTION_SUCCEEDED@1103 TOOL_LOG@1103 SEGMENT_START@1103 SEGMENT_CONTENT@1103 SEGMENT_END@1103 stored A@0 tool@386 result@1012 B@1036 C@1037
+PROBE-RESULT command of 0.5 s {"live A tool B C | stored A tool B C":3}
+      Tests  2 passed (2)

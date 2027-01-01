@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
 
 const { route, contexts, selection } = vi.hoisted(() => ({
   route: { path: '/chat', query: {} as Record<string, string> },
@@ -15,6 +16,7 @@ vi.mock('~/stores/agentContextsStore', () => ({
 vi.mock('~/stores/agentSelectionStore', () => ({ useAgentSelectionStore: () => selection }));
 
 import { useShellPrimaryNavigation } from '../../useShellPrimaryNavigation';
+import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
 
 /** collapsed-left-panel-expand-keeps-run (REQ-008, AC-011): the lit icon is where you are. */
 describe('useShellPrimaryNavigation highlight', () => {
@@ -26,6 +28,7 @@ describe('useShellPrimaryNavigation highlight', () => {
   };
 
   beforeEach(() => {
+    setActivePinia(createPinia());
     contexts.registered = new Set(['run-1']);
     Object.assign(selection, { selectedType: null, selectedRunId: null });
   });
@@ -63,6 +66,26 @@ describe('useShellPrimaryNavigation highlight', () => {
     expect(at('/workspace').workspaces).toBe(false);
     Object.assign(selection, { selectedType: 'team_draft', selectedRunId: 'draft-1' });
     expect(at('/workspace').workspaces).toBe(false);
+  });
+
+  it('lights Agent Builder on its page, and leaves Workspaces dark on its conversations (autobyteus-927)', () => {
+    contexts.registered.add('run-built');
+    useAgentBuilderRunsStore().noteStarted('run-built');
+    useAgentBuilderRunsStore().noteStarted('team-built');
+
+    const open = at('/chat', { id: 'run-built' });
+    expect(open).toMatchObject({ workspaces: false, chat: false });
+    expect(open.nav.agentBuilderRunId.value).toBe('run-built');
+
+    Object.assign(selection, { selectedType: 'team', selectedRunId: 'team-built' });
+    const team = at('/workspace');
+    expect(team.workspaces).toBe(false);
+    expect(team.nav.agentBuilderRunId.value).toBe('team-built');
+
+    const page = at('/agent-builder');
+    expect(page.nav.isPrimaryNavActive('agentBuilder')).toBe(true);
+    expect(page.nav.agentBuilderRunId.value).toBeNull();
+    expect(page.workspaces).toBe(false);
   });
 
   it('lights the page icon, not Workspaces, on other pages', () => {

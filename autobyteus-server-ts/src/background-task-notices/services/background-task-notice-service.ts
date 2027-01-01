@@ -3,11 +3,11 @@ import type { BackgroundTaskEnd } from "autobyteus-ts";
 import type { AgentRun } from "../../agent-execution/domain/agent-run.js";
 import { AgentRunEventType, type AgentRunEvent } from "../../agent-execution/domain/agent-run-event.js";
 import type {
-  AgentRunInputPreface,
   AgentRunPreface,
   AgentRunPrefaceContext,
 } from "../../agent-execution/domain/agent-run-input-preface.js";
-import type { AgentRunActivationKind, AgentRunLifecycleObserver } from "../../agent-execution/domain/agent-run-lifecycle-observer.js";
+import type { AgentRunPlatformNoticeSource } from "../../agent-execution/domain/agent-run-platform-notices.js";
+import type { AgentRunActivationKind } from "../../agent-execution/domain/agent-run-lifecycle-observer.js";
 import type { AgentRunInputLifecycle } from "../../agent-execution/input/agent-run-input-contract.js";
 import { BACKGROUND_TASK_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
 import {
@@ -44,7 +44,7 @@ const logger = { warn: (...args: unknown[]) => console.warn(...args) };
  * starts a turn on the idle run. If an external input comes first, the notice rides on it as its preface.
  * A notice that is not delivered keeps its ends for the next one; a cancelled one or a released run drops them.
  */
-export class BackgroundTaskNoticeService implements AgentRunInputPreface, AgentRunLifecycleObserver {
+export class BackgroundTaskNoticeService implements AgentRunPlatformNoticeSource {
   private readonly runs = new Map<string, TrackedRun>();
   private readonly settleMs: number;
   private closed = false;
@@ -71,7 +71,7 @@ export class BackgroundTaskNoticeService implements AgentRunInputPreface, AgentR
     if (tracked?.run === run) this.untrack(tracked);
   }
 
-  // --- the next external input (AgentRunInputPreface) ---
+  // --- the next external input (AgentRunPlatformNoticeSource) ---
 
   async takePreface(run: AgentRun, _context: AgentRunPrefaceContext): Promise<AgentRunPreface | null> {
     const tracked = this.current(run);

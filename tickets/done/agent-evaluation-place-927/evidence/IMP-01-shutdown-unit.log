@@ -1,0 +1,17 @@
+Check: IMP-01
+Command: vitest run tests/unit/shutdown/server-process-shutdown.test.ts, at HEAD and with the source file of the base
+Commit: 6d5ade92b9 (dirty: 2 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-29 22:12:21 CET
+Full log: /private/tmp/927-groups.FzGZwk/imp01.log
+---
+== at HEAD ==
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+== control: the same tests with the source of 91535cd232 ==
+   × stops when the parent channel breaks: cleanup and sweep once, no result sent, exit 0 3ms
+   × cancels start-up when the parent channel breaks while starting 0ms
+   × sends no result when the parent goes while its stop request is being served 53ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  3 failed | 15 passed (18)

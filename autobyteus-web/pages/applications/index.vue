@@ -50,17 +50,17 @@
         </p>
       </div>
 
-      <div v-if="loading && installed.length === 0" class="rounded-xl border border-slate-200 bg-white py-20 text-center shadow-sm">
+      <div v-if="initialLoading" class="rounded-xl border border-slate-200 bg-white py-20 text-center shadow-sm">
         <div class="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-b-2 border-blue-600"></div>
         <p class="text-slate-600">{{ $t('applications.pages.applications.index.loadingApplications') }}</p>
       </div>
 
-      <div v-else-if="error" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      <div v-else-if="error" role="alert" class="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
         <p class="font-semibold">{{ $t('applications.pages.applications.index.unableToLoadApplications') }}</p>
         <p class="mt-1">{{ error.message }}</p>
       </div>
 
-      <div v-else class="flex flex-col gap-10">
+      <div v-if="installed.length || (!initialLoading && !error)" class="flex flex-col gap-10">
         <!-- Installed: shown whenever something is installed, or (nothing installed) when there is nothing to install below -->
         <section v-if="installed.length > 0 || !showAvailable" aria-labelledby="applications-installed-title" data-testid="applications-installed">
           <h2 v-if="showAvailable" id="applications-installed-title" class="mb-3 text-base font-semibold text-slate-900">{{ $t('applicationsPage.installed') }}</h2>
@@ -178,7 +178,9 @@ import { autobyteusUpdateLink } from '~/utils/autobyteusUpdateLink'
 
 const { t: $t, resolvedLocale } = useLocalization()
 const applicationStore = useApplicationStore()
-const { applications: catalog, unavailableApplications: unavailable, loading, error } = storeToRefs(applicationStore)
+const { applications: catalog, unavailableApplications: unavailable, loading, hasFetched, error } = storeToRefs(applicationStore)
+// An empty catalog is a result too. Keep Available mounted during subsequent reads.
+const initialLoading = computed(() => loading.value && !hasFetched.value)
 const listing = useApplicationListingStore()
 const packages = useApplicationPackagesStore()
 const page = useApplicationsPageStore()
@@ -261,8 +263,16 @@ watch(() => listing.items.map((item) => item.installedPackageId).filter(Boolean)
   if (missing) void applicationStore.fetchApplications(true)
 })
 
-onMounted(() => { void page.open(); void nodeStore.initializeRegistry().catch(() => undefined) })
+const onFocus = () => { void page.readInstalled() }
+onMounted(() => {
+  window.addEventListener('focus', onFocus)
+  void page.open()
+  void nodeStore.initializeRegistry().catch(() => undefined)
+})
 // Another node binding this window opens the page again for that node.
 watch(() => windowNode.bindingRevision, () => { installDialog.value = null; void page.open() })
-onBeforeUnmount(() => page.close())
+onBeforeUnmount(() => {
+  window.removeEventListener('focus', onFocus)
+  page.close()
+})
 </script>

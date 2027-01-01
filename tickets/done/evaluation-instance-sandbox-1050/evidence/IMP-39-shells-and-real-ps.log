@@ -1,0 +1,11 @@
+# sh tickets/in-progress/evaluation-instance-sandbox-1050/evidence/IMP-39-shells-and-real-ps.sh autobyteus-server-ts
+# source at 9debbd0313, macOS 25.6.0
+/bin/sh: lines= 0
+/bin/bash: lines= 0
+/bin/zsh: lines=       0
+/bin/dash: lines= 764
+dash started by bash: lines= 764
+node exec: refused, status 126
+outside, as the control: lines= 763
+signal from dash to another program: refused
+exit 0

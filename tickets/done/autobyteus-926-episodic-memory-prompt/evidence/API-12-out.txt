@@ -1,0 +1,9 @@
+API-12 | e02b9f2ffa | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:39:31 UTC 2026 | V
+env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR" RUN_CLAUDE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/e2e/runtime/claude-runtime/claude-agent-auth-marker-reply.e2e.test.ts -t 'reports a turn on a CLI without credentials'
+ 8:39  up 4 days, 14:22, 8 users, load averages: 35.78 38.40 36.67
+ ✓ tests/e2e/runtime/claude-runtime/claude-agent-auth-marker-reply.e2e.test.ts (4 tests | 2 skipped) 3892ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 2 skipped (4)
+exit 0
+     ✓ reports a turn on a CLI without credentials as RUNTIME_NOT_SIGNED_IN, with Claude's own text as details (autobyteus-22 B) [path-claude]  1706ms
+     ✓ reports a turn on a CLI without credentials as RUNTIME_NOT_SIGNED_IN, with Claude's own text as details (autobyteus-22 B) [sdk-bundled-claude]  2184ms

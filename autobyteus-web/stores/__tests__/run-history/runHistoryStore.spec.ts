@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { print } from 'graphql';
 import { createPinia, setActivePinia } from 'pinia';
 import { useRunHistoryStore } from '../../runHistoryStore';
 import { parseAgentOrgHistoryItems } from '../../runHistoryStoreSupport';
@@ -2849,8 +2850,8 @@ describe('runHistoryStore', () => {
         members: [],
       })),
     });
-    const groupResult = (archivedRunIds: string[], activeRunIds: string[] = [], failedRunIds: string[] = []) => ({
-      data: { archiveStoredAgentRunGroup: { archivedRunIds, activeRunIds, failedRunIds } },
+    const groupResult = (archivedRunIds: string[], activeRunIds: string[] = [], failedRunIds: string[] = [], failureReasons: string[] = []) => ({
+      data: { archiveStoredAgentRunGroup: { archivedRunIds, activeRunIds, failedRunIds, failureReasons } },
       errors: [],
     });
 
@@ -2866,7 +2867,7 @@ describe('runHistoryStore', () => {
       const topologySpy = vi.spyOn(store, 'refreshRunNavigationTopology');
 
       await expect(store.archiveAgentRunGroup('/ws/a', 'agent-def-1')).resolves.toEqual({
-        archivedRunIds: ['run-1', 'run-hidden'], activeRunIds: [], failedRunIds: [],
+        archivedRunIds: ['run-1', 'run-hidden'], activeRunIds: [], failedRunIds: [], failureReasons: [],
       });
 
       expect(mutateMock).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
@@ -2891,6 +2892,19 @@ describe('runHistoryStore', () => {
       expect(outcome.activeRunIds).toEqual(['run-1']);
       expect(store.workspaceGroups[0]?.agentDefinitions[0]?.runs.map((run: any) => run.runId)).toEqual(['run-1', 'run-2']);
       expect(refreshSpy).not.toHaveBeenCalled();
+    });
+
+    it('asks for group refusal reasons and keeps the refused agent run listed', async () => {
+      const reason = "This run can't be archived while a run it delegated to is working (/editor).";
+      mutateMock.mockResolvedValueOnce(groupResult(['run-1'], [], ['run-2'], [reason]));
+      const store = useRunHistoryStore();
+      store.workspaceGroups = [agentGroupWorkspace(['run-1', 'run-2'])];
+      vi.spyOn(store, 'refreshTreeQuietly').mockResolvedValue(undefined);
+      const outcome = await store.archiveAgentRunGroup('/ws/a', 'agent-def-1');
+
+      expect(print(mutateMock.mock.calls[0]![0].mutation)).toContain('failureReasons');
+      expect(outcome).toEqual({ archivedRunIds: ['run-1'], activeRunIds: [], failedRunIds: ['run-2'], failureReasons: [reason] });
+      expect(store.workspaceGroups[0]?.agentDefinitions[0]?.runs.map(run => run.runId)).toEqual(['run-2']);
     });
 
     it('archiveAgentRunGroup throws transport errors to the caller', async () => {

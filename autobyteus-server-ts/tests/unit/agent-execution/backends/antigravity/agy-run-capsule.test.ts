@@ -34,7 +34,7 @@ describe("AGY run capsule", () => {
     await fs.writeFile(configPath, content);
   };
   const createWithDescriptor = (root: Awaited<ReturnType<typeof roots>>, runId: string) =>
-    createAgyRunCapsule({ agentDefinitionId: "test-agent", runId, memoryDir: root.memoryDir, workspacePath: root.workspacePath,
+    createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "test-agent", runId, memoryDir: root.memoryDir, workspacePath: root.workspacePath,
       identity: "Identity", configuredSkillBindings: [], mcpDescriptor });
   const expectCapsuleHasAgentTools = async (capsulePath: string) => {
     const generated = JSON.parse(await fs.readFile(path.join(capsulePath, ".agents", "mcp_config.json"), "utf8"));
@@ -52,7 +52,7 @@ describe("AGY run capsule", () => {
       return fs.realpath(dir);
     };
     const first = await skillDir("first-skill");
-    const capsule = await createAgyRunCapsule({ agentDefinitionId: "test-agent", runId: "add-mid-run", memoryDir: root.memoryDir,
+    const capsule = await createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "test-agent", runId: "add-mid-run", memoryDir: root.memoryDir,
       workspacePath: root.workspacePath, identity: "Identity", configuredSkillBindings: [globalBinding(first, "first-skill")],
       workspaceCollisionPolicy: "fail", mcpDescriptor: agentToolsDescriptor });
     const added = await skillDir("added-skill");
@@ -73,7 +73,7 @@ describe("AGY run capsule", () => {
     expect((await fs.readdir(capsule.path)).filter((entry) => entry.startsWith(".manifest-"))).toEqual([]);
 
     // Resumed (stop, then a message): the capsule keeps the link and the manifest names it.
-    const restored = await restoreAgyRunCapsule({ runId: "add-mid-run", memoryDir: root.memoryDir,
+    const restored = await restoreAgyRunCapsule({ eagerTools: [], runId: "add-mid-run", memoryDir: root.memoryDir,
       selectedWorkspacePath: root.workspacePath, mcpDescriptor: agentToolsDescriptor });
     expect(names(restored.manifest)).toEqual(["first-skill", "added-skill"]);
     expect(await fs.realpath(path.join(restored.path, ".agents", "skills", "added-skill"))).toBe(added);
@@ -86,14 +86,14 @@ describe("AGY run capsule", () => {
     warn.mockRestore();
   });
 
-  it("always configures the Agent Tools server, without a transport header", async () => {
+  it.each([true, false])("configures the server without a header and honors request opt-in (eager: %s)", async eager => {
     const root = await roots();
-    const capsule = await createAgyRunCapsule({ agentDefinitionId: "test-agent", runId: "always", memoryDir: root.memoryDir,
+    const capsule = await createAgyRunCapsule({ eagerTools: eager ? ["request_user_action"] : [], agentDefinitionId: "test-agent", runId: "always", memoryDir: root.memoryDir,
       workspacePath: root.workspacePath, identity: "Identity", configuredSkillBindings: [],
       mcpDescriptor: { ...mcpDescriptor, enabledTools: [] } });
     const generated = JSON.parse(await fs.readFile(path.join(capsule.path, ".agents", "mcp_config.json"), "utf8"));
     expect(generated).toEqual({
-      mcpServers: { autobyteus_agent_tools: { disabled: false, serverUrl: mcpDescriptor.serverUrl } },
+      mcpServers: { autobyteus_agent_tools: { disabled: false, ...(eager && { tools: { request_user_action: { eager: true } } }), serverUrl: mcpDescriptor.serverUrl } },
     });
   });
 
@@ -113,7 +113,7 @@ describe("AGY run capsule", () => {
     const capsule = await createWithDescriptor(root, "empty-global-mcp");
     await expectCapsuleHasAgentTools(capsule.path);
     expect(await fs.readFile(globalConfig, "utf8")).toBe("");
-    const restored = await restoreAgyRunCapsule({ runId: "empty-global-mcp", memoryDir: root.memoryDir,
+    const restored = await restoreAgyRunCapsule({ eagerTools: [], runId: "empty-global-mcp", memoryDir: root.memoryDir,
       selectedWorkspacePath: root.workspacePath, mcpDescriptor });
     await expectCapsuleHasAgentTools(restored.path);
   });
@@ -146,7 +146,7 @@ describe("AGY run capsule", () => {
 
   it("snapshots full identity and selected workspace without writing user .agents", async () => {
     const root = await roots();
-    const capsule = await createAgyRunCapsule({ agentDefinitionId: "test-agent", runId: "run-1", memoryDir: root.memoryDir,
+    const capsule = await createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "test-agent", runId: "run-1", memoryDir: root.memoryDir,
       workspacePath: root.workspacePath, identity: "IDENTITY-SENTINEL and enclosing team instructions",
       configuredSkillBindings: [], mcpDescriptor });
     const markdown = await fs.readFile(path.join(capsule.path, ".agents", "agents", capsule.manifest.agentName, "agent.md"), "utf8");
@@ -154,17 +154,17 @@ describe("AGY run capsule", () => {
     expect(markdown).toContain("IDENTITY-SENTINEL and enclosing team instructions");
     expect(markdown).toContain(`- Agent workspace: \`${await fs.realpath(root.workspacePath)}\``);
     expect(await fs.readdir(root.workspacePath)).toEqual([]);
-    const restored = await restoreAgyRunCapsule({ runId: "run-1", memoryDir: root.memoryDir,
+    const restored = await restoreAgyRunCapsule({ eagerTools: [], runId: "run-1", memoryDir: root.memoryDir,
       selectedWorkspacePath: root.workspacePath, mcpDescriptor });
     expect(restored.manifest.agentMarkdownHash).toBe(capsule.manifest.agentMarkdownHash);
     await fs.writeFile(path.join(capsule.path, ".agents", "agents", capsule.manifest.agentName, "agent.md"), "changed");
-    await expect(restoreAgyRunCapsule({ runId: "run-1", memoryDir: root.memoryDir,
+    await expect(restoreAgyRunCapsule({ eagerTools: [], runId: "run-1", memoryDir: root.memoryDir,
       selectedWorkspacePath: root.workspacePath, mcpDescriptor })).rejects.toThrow("snapshot changed");
   });
 
   it("writes a manifest without the removed skillAccessMode and restores a capsule whose manifest still stores it", async () => {
     const root = await roots();
-    const capsule = await createAgyRunCapsule({ agentDefinitionId: "test-agent", runId: "stored-mode", memoryDir: root.memoryDir,
+    const capsule = await createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "test-agent", runId: "stored-mode", memoryDir: root.memoryDir,
       workspacePath: root.workspacePath, identity: "Identity", configuredSkillBindings: [], mcpDescriptor });
     const manifestPath = path.join(capsule.path, "manifest.json");
     const written = JSON.parse(await fs.readFile(manifestPath, "utf8")) as Record<string, unknown>;
@@ -173,7 +173,7 @@ describe("AGY run capsule", () => {
     for (const mode of ["PRELOADED_ONLY", "NONE"]) {
       await fs.chmod(manifestPath, 0o600);
       await fs.writeFile(manifestPath, JSON.stringify({ ...written, skillAccessMode: mode }));
-      const restored = await restoreAgyRunCapsule({ runId: "stored-mode", memoryDir: root.memoryDir,
+      const restored = await restoreAgyRunCapsule({ eagerTools: [], runId: "stored-mode", memoryDir: root.memoryDir,
         selectedWorkspacePath: root.workspacePath, mcpDescriptor });
       expect(restored.manifest.runId).toBe("stored-mode");
     }
@@ -185,12 +185,12 @@ describe("AGY run capsule", () => {
     await fs.mkdir(source);
     await fs.writeFile(path.join(source, "SKILL.md"), "# Example skill");
     const binding = globalBinding(source);
-    const preloaded = await createAgyRunCapsule({ agentDefinitionId: "test-agent", runId: "preload", memoryDir: root.memoryDir,
+    const preloaded = await createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "test-agent", runId: "preload", memoryDir: root.memoryDir,
       workspacePath: root.workspacePath, identity: "Identity", configuredSkillBindings: [binding],
       workspaceCollisionPolicy: "fail", mcpDescriptor });
     expect((await fs.lstat(path.join(preloaded.path, ".agents", "skills", "example-skill"))).isSymbolicLink()).toBe(true);
     expect(await fs.readFile(path.join(preloaded.path, ".agents", "skills", "example-skill", "SKILL.md"), "utf8")).toBe("# Example skill");
-    const none = await createAgyRunCapsule({ agentDefinitionId: "test-agent", runId: "none", memoryDir: path.join(root.base, "none-memory"),
+    const none = await createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "test-agent", runId: "none", memoryDir: path.join(root.base, "none-memory"),
       workspacePath: root.workspacePath, identity: "Identity", configuredSkillBindings: [],
       mcpDescriptor });
     expect(none.manifest.skills).toEqual([]);
@@ -203,7 +203,7 @@ describe("AGY run capsule", () => {
     await fs.mkdir(source);
     await fs.writeFile(path.join(source, "SKILL.md"), "# Example skill");
     const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const capsule = await createAgyRunCapsule({ agentDefinitionId: "codex",
+    const capsule = await createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "codex",
       runId: "missing-mixed", memoryDir: root.memoryDir, workspacePath: root.workspacePath,
       identity: "Identity", configuredSkillBindings: [{ kind: "unresolved", name: "missing" }, globalBinding(source)],
       workspaceCollisionPolicy: "fail", mcpDescriptor });
@@ -214,7 +214,7 @@ describe("AGY run capsule", () => {
   it("never prints an unsafe configured name or unsafe run identity in skip warnings", async () => {
     const root = await roots();
     const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const capsule = await createAgyRunCapsule({ agentDefinitionId: "codex\nTOKEN=secret",
+    const capsule = await createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "codex\nTOKEN=secret",
       runId: "unsafe-log-run", memoryDir: root.memoryDir, workspacePath: root.workspacePath,
       identity: "Identity", configuredSkillBindings: [{ kind: "unresolved", name: "../../TOKEN=secret" }],
       workspaceCollisionPolicy: "fail", mcpDescriptor });
@@ -231,7 +231,7 @@ describe("AGY run capsule", () => {
     await fs.writeFile(path.join(source, "SKILL.md"), "# Configured");
     await fs.writeFile(path.join(userSkill, "SKILL.md"), "# User owned");
     const binding = globalBinding(source);
-    await expect(createAgyRunCapsule({ agentDefinitionId: "test-agent", runId: "collision", memoryDir: root.memoryDir,
+    await expect(createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "test-agent", runId: "collision", memoryDir: root.memoryDir,
       workspacePath: root.workspacePath, identity: "Identity", configuredSkillBindings: [binding],
       workspaceCollisionPolicy: "fail", mcpDescriptor }))
       .rejects.toThrow("Antigravity could not use skill 'example-skill': the selected workspace already has a skill with this name.");
@@ -250,7 +250,7 @@ describe("AGY run capsule", () => {
     await fs.writeFile(path.join(userSkill, "SKILL.md"), "# User owned");
     const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
-    const capsule = await createAgyRunCapsule({ agentDefinitionId: "autobyteus-daily-assistant", runId: "chat-run",
+    const capsule = await createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "autobyteus-daily-assistant", runId: "chat-run",
       memoryDir: root.memoryDir, workspacePath: root.workspacePath, identity: "Identity",
       configuredSkillBindings: [globalBinding(source), globalBinding(otherSource, "other-skill")],
       workspaceCollisionPolicy: "prefer_workspace", mcpDescriptor });
@@ -268,14 +268,14 @@ describe("AGY run capsule", () => {
     await fs.mkdir(kept); await fs.mkdir(removed);
     await fs.writeFile(path.join(kept, "SKILL.md"), "# Kept");
     await fs.writeFile(path.join(removed, "SKILL.md"), "# Removed");
-    const capsule = await createAgyRunCapsule({ agentDefinitionId: "test-agent", runId: "linked-resume", memoryDir: root.memoryDir,
+    const capsule = await createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "test-agent", runId: "linked-resume", memoryDir: root.memoryDir,
       workspacePath: root.workspacePath, identity: "Identity",
       configuredSkillBindings: [globalBinding(kept, "kept-skill"), globalBinding(removed, "removed-skill")],
       workspaceCollisionPolicy: "fail", mcpDescriptor });
     await fs.rm(removed, { recursive: true });
     const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
-    const restored = await restoreAgyRunCapsule({ runId: "linked-resume", memoryDir: root.memoryDir,
+    const restored = await restoreAgyRunCapsule({ eagerTools: [], runId: "linked-resume", memoryDir: root.memoryDir,
       selectedWorkspacePath: root.workspacePath, mcpDescriptor });
 
     expect(restored.manifest.skills.map((entry) => entry.name)).toEqual(["kept-skill", "removed-skill"]);
@@ -286,7 +286,7 @@ describe("AGY run capsule", () => {
 
   it("resumes a run created with copied skill folders", async () => {
     const root = await roots();
-    const capsule = await createAgyRunCapsule({ agentDefinitionId: "test-agent", runId: "copied-run", memoryDir: root.memoryDir,
+    const capsule = await createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "test-agent", runId: "copied-run", memoryDir: root.memoryDir,
       workspacePath: root.workspacePath, identity: "Identity", configuredSkillBindings: [], mcpDescriptor });
     // Shape written before skills were linked: a real folder holding copied files.
     const copied = path.join(capsule.path, ".agents", "skills", "copied-skill");
@@ -299,7 +299,7 @@ describe("AGY run capsule", () => {
       skills: [{ name: "copied-skill", relativePath: path.join(".agents", "skills", "copied-skill") }] }));
     const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
-    const restored = await restoreAgyRunCapsule({ runId: "copied-run", memoryDir: root.memoryDir,
+    const restored = await restoreAgyRunCapsule({ eagerTools: [], runId: "copied-run", memoryDir: root.memoryDir,
       selectedWorkspacePath: root.workspacePath, mcpDescriptor });
 
     expect(restored.manifest.skills.map((entry) => entry.name)).toEqual(["copied-skill"]);
@@ -319,10 +319,10 @@ describe("AGY run capsule", () => {
 
   it("isolates two run capsules sharing one selected workspace", async () => {
     const root = await roots();
-    const one = await createAgyRunCapsule({ agentDefinitionId: "test-agent", runId: "one", memoryDir: root.memoryDir,
+    const one = await createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "test-agent", runId: "one", memoryDir: root.memoryDir,
       workspacePath: root.workspacePath, identity: "ONE-IDENTITY", configuredSkillBindings: [],
       mcpDescriptor });
-    const two = await createAgyRunCapsule({ agentDefinitionId: "test-agent", runId: "two", memoryDir: path.join(root.base, "memory-two"),
+    const two = await createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "test-agent", runId: "two", memoryDir: path.join(root.base, "memory-two"),
       workspacePath: root.workspacePath, identity: "TWO-IDENTITY", configuredSkillBindings: [],
       mcpDescriptor });
     expect(one.path).not.toBe(two.path);
@@ -333,7 +333,7 @@ describe("AGY run capsule", () => {
 
   describe("a leftover capsule of an earlier era or a failed start (autobyteus-440)", () => {
     const create = (root: Awaited<ReturnType<typeof roots>>, runId: string, identity: string, bindings: ConfiguredAgentSkillBinding[] = []) =>
-      createAgyRunCapsule({ agentDefinitionId: "test-agent", runId, memoryDir: root.memoryDir, workspacePath: root.workspacePath,
+      createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "test-agent", runId, memoryDir: root.memoryDir, workspacePath: root.workspacePath,
         identity, configuredSkillBindings: bindings, workspaceCollisionPolicy: "fail", mcpDescriptor: mcpDescriptor as never });
 
     it("replaces the capsule of an earlier era: the new start is on fresh files, nothing of the old one stays", async () => {
@@ -403,7 +403,7 @@ describe("AGY run capsule", () => {
       const root = await roots();
       const created = await create(root, "run", "OWN-ERA");
       const bytes = await fs.readFile(path.join(created.path, "manifest.json"), "utf8");
-      const restored = await restoreAgyRunCapsule({ runId: "run", memoryDir: root.memoryDir, selectedWorkspacePath: root.workspacePath, mcpDescriptor: mcpDescriptor as never });
+      const restored = await restoreAgyRunCapsule({ eagerTools: [], runId: "run", memoryDir: root.memoryDir, selectedWorkspacePath: root.workspacePath, mcpDescriptor: mcpDescriptor as never });
       expect(restored.path).toBe(created.path);
       expect(await fs.readFile(path.join(created.path, "manifest.json"), "utf8")).toBe(bytes);
     });

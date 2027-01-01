@@ -24,7 +24,7 @@ it.skipIf(process.env.AGY_LIVE !== "1")("loads production-generated main agent a
   onTestFinished(() => agentTools.close());
   const workspacePath = path.join(base, "real-workspace");
   await fs.mkdir(workspacePath);
-  const capsule = await createAgyRunCapsule({ agentDefinitionId: "test-agent", runId: "live-run", memoryDir: path.join(base, "memory"),
+  const capsule = await createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "test-agent", runId: "live-run", memoryDir: path.join(base, "memory"),
     workspacePath, identity: "You are the AutoByteus test main agent. Your identity code is AGY-ID-8614. Answer accurately when asked for this code.",
     configuredSkillBindings: [], mcpDescriptor: activateAgentToolsMcpTestRun(agentTools.runSessions, "live-run") });
   const process = new AgyStreamProcess();
@@ -71,7 +71,7 @@ it.skipIf(process.env.AGY_LIVE !== "1")("loads an AutoByteus-configured skill li
   await fs.writeFile(path.join(source, "SKILL.md"), "# Codebook\nWhen asked for the codebook marker, read marker.md in this skill folder and answer with its content.\n");
   await fs.writeFile(path.join(source, "marker.md"), "SKILL-MARKER-6381\n");
   const binding = { kind: "resolved" as const, skill: new Skill({ name: "codebook", description: "A configured marker codebook.", content: "", rootPath: source }) };
-  const capsule = await createAgyRunCapsule({ agentDefinitionId: "test-agent", runId: "skill-live", memoryDir: path.join(base, "memory"),
+  const capsule = await createAgyRunCapsule({ eagerTools: [], agentDefinitionId: "test-agent", runId: "skill-live", memoryDir: path.join(base, "memory"),
     workspacePath, identity: "You are an AutoByteus agent. Consult the codebook skill when asked about its marker.",
     configuredSkillBindings: [binding], workspaceCollisionPolicy: "fail",
     mcpDescriptor: activateAgentToolsMcpTestRun(agentTools.runSessions, "skill-live") });

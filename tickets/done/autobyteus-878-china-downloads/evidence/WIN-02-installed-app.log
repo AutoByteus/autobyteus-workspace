@@ -1,0 +1,146 @@
+Check: WIN-02 (installed app: first start, two outages, close, one damaged byte, start, Try again, import, start)
+Commit: ticket code 11b3663f9b (installer of build-only run 52733338964, 1.5.22-beta.9); harness 10e6b29941
+Environment: GitHub runner windows-2025 (Windows 10.0.26100, WSL 3.0.5), installed app with its production profile; run 52749858581
+Date: 2026-12-30 (times below are UTC)
+Command: record.ps1 and drive.mjs (WIN-02-harness-*)
+
+--- environment and first reading of the record
+2026-12-30T12:28:01.6612615Z installer AutoByteus_personal_windows-1.5.22-beta.9.exe version 1.5.22-beta.9 sha256 3428c161439430f092deb14bc592d5b9474d2fe59ff5c481f701a502924991fa
+2026-12-30T12:28:01.6866918Z Windows 10.0.26100.0
+2026-12-30T12:28:02.0414931Z drives: C: free 29663125504; D: free 157663195136
+2026-12-30T12:28:02.1069894Z wsl --status: Default Version: 2 (exit 0)
+2026-12-30T12:28:02.1526237Z wsl --version: WSL version: 3.0.5.0 | Kernel version: 6.18.58.1-1 | WSLg version: 1.0.79 | MSRDC version: 1.2.7391 | Direct3D version: 1.611.1-81528511 | DXCore version: 10.0.26100.1-240331-1435.ge-release | Windows version: 10.0.26100.34034 (exit 0)
+2026-12-30T12:28:03.3139805Z pktmon start:  Logger Parameters: Logger name: PktMon Logging mode: Circular Log file: D:\a\autobyteus-workspace\autobyteus-workspace\ab878-evidence\capture.etl Max file size: 512 MB Memory used: 128 MB Collected Data: Packet counters, packet capture Capture Type: All packets Monitored Components: Network adapters Packet Filters: # Name Protocol Port - ---- -------- ---- 1 DNS 53 2 SYN TCP (SYN) 3 QUIC UDP 443 
+2026-12-30T12:28:03.3339181Z capture started; filters: Packet Filters: # Name Protocol Port - ---- -------- ---- 1 DNS 53 2 SYN TCP (SYN) 3 QUIC UDP 443
+2026-12-30T12:28:03.3339181Z CONTROL A begins
+2026-12-30T12:28:03.6350283Z lookup download.niuzhirui.tech -> download.niuzhirui.tech : DNS name does not exist
+2026-12-30T12:28:05.6758681Z lookup ab878-window-start.invalid -> ab878-window-start.invalid : DNS name does not exist
+2026-12-30T12:28:21.8313157Z installed C:\Users\runneradmin\AppData\Local\Programs\AutoByteus\AutoByteus.exe
+2026-12-30T12:41:50.6617625Z driver exit 0
+2026-12-30T12:41:54.6009829Z app log C:\Users\runneradmin\.autobyteus\logs\app.log: lines naming the mirror: 0
+2026-12-30T12:41:54.6604691Z wsl -l -v at the end:   NAME          STATE           VERSION | * AutoByteus    Stopped         2
+2026-12-30T12:41:54.7485522Z window 2026-12-30T12:28:05.6503944Z .. 2026-12-30T12:41:06.1380117Z
+2026-12-30T12:41:54.8779908Z   looked up in window: ..localmachine (8 events, processes 3328)
+2026-12-30T12:41:54.8779908Z   looked up in window: _ldap._tcp.dc._msdcs.ek5mltcntmpedmyzbpbgj0wxse.gx.internal.cloudapp.net (9 events, processes 1132)
+2026-12-30T12:41:54.8800070Z   looked up in window: _ldap._tcp.dc._msdcs.ek5mltcntmpedmyzbpbgj0wxse.gx.internal.cloudapp.net. (86 events, processes 1132,1684)
+2026-12-30T12:41:54.8820203Z   looked up in window: 0 (38 events, processes 1132)
+2026-12-30T12:41:54.8840377Z   looked up in window: ab878-window-end.invalid (1 events, processes 6944)
+2026-12-30T12:41:54.8840377Z   looked up in window: ab878-window-start.invalid (20 events, processes 1132,8648)
+2026-12-30T12:41:54.8958588Z   looked up in window: autobyteus.com (2347 events, processes 1132,2940,6508)
+2026-12-30T12:41:54.8978702Z   looked up in window: checkpoint.prisma.io (28 events, processes 1132,3984)
+2026-12-30T12:41:54.8998845Z   looked up in window: Ethernet 3 (38 events, processes 1132)
+2026-12-30T12:41:54.9019015Z   looked up in window: fe2cr.update.microsoft.com (16 events, processes 1132,3384)
+2026-12-30T12:41:54.9059286Z   looked up in window: github.com (959 events, processes 1132,2940,3984,6508)
+2026-12-30T12:41:54.9087158Z   looked up in window: hosted-compute-request-orchestrator-prod-iad-02.githubapp.com (144 events, processes 1132,7816)
+2026-12-30T12:41:54.9097122Z   looked up in window: hosted-compute-watchdog-prod-iad-02.githubapp.com (64 events, processes 1132,6940)
+2026-12-30T12:41:54.9117283Z   looked up in window: localhost (324 events, processes 2940)
+2026-12-30T12:41:54.9137469Z   looked up in window: release-assets.githubusercontent.com (128 events, processes 1132,2940,3984,6508)
+2026-12-30T12:41:54.9157601Z   looked up in window: runnervm8z2it (36 events, processes 1132,3328)
+2026-12-30T12:41:54.9177759Z   looked up in window: time.windows.com (16 events, processes 1132,3740)
+2026-12-30T12:41:54.9177759Z   looked up in window: Update network info (1 events, processes 1132)
+2026-12-30T12:41:54.9197911Z   looked up in window: wpad (198 events, processes 1132,2400,3868,7708)
+2026-12-30T12:41:54.9238324Z   looked up in window: wpad.ek5mltcntmpedmyzbpbgj0wxse.gx.internal.cloudapp.net (154 events, processes 1132)
+2026-12-30T12:41:54.9238324Z   looked up in window: www.msftconnecttest.com (52 events, processes 1132,3984)
+2026-12-30T12:41:55.0012053Z mirror name in the window: 0 events; in the whole record: 37 events
+
+--- what the driver did and saw
+2026-12-30T12:28:24.233Z start the app 
+2026-12-30T12:28:55.013Z reached: the drive screen (file=0)
+2026-12-30T12:28:55.014Z failed before the download, 30 s after the start (attempt 1): DOWNLOAD_FAILED
+2026-12-30T12:28:55.053Z screen 00-failed-before-download-1: {"step":"download","status":"failed","failure":"DOWNLOAD_FAILED","drive":null,"done":0,"total":0} file=0
+2026-12-30T12:28:55.060Z pressed Try again: true
+2026-12-30T12:28:55.063Z reached: Try again runs (file=0)
+2026-12-30T12:30:09.939Z reached: the drive screen (file=0)
+2026-12-30T12:30:09.945Z drives [{"letter":"D","freeBytes":157646372864,"fits":true},{"letter":"C","freeBytes":28763041792,"fits":true}]; preselected D; failure none
+2026-12-30T12:30:10.170Z the user chose C: although the other drive was preselected
+2026-12-30T12:30:37.434Z reached: the download runs (file=0)
+2026-12-30T12:30:37.435Z downloading to C:\AutoByteus\downloads\autobyteus-wsl-1.5.22-beta.9-x64.tar.gz
+2026-12-30T12:30:40.401Z reached: 200 MB on disk (file=208567751)
+2026-12-30T12:30:40.537Z screen 01-downloading: {"step":"download","status":"running","failure":null,"drive":"C","done":215514944,"total":2824794262} file=216168004
+2026-12-30T12:30:41.291Z NETWORK AWAY for the app (file=235159314)
+2026-12-30T12:31:26.346Z screen 02-network-away-45s: {"step":"download","status":"running","failure":null,"drive":"C","done":234667794,"total":2824794262} file=235159314
+2026-12-30T12:31:26.347Z OK   45 s without network: no failure shown ({"step":"download","status":"running","failure":null,"drive":"C","done":234667794,"total":2824794262})
+2026-12-30T12:31:26.348Z OK   the outage stopped the download and nothing was lost (216249924 at the start, 235159314 after 30 s, 235159314 after 45 s)
+2026-12-30T12:31:26.450Z NETWORK BACK (file=235159314)
+2026-12-30T12:31:32.222Z reached: goes on by itself (file=347077143)
+2026-12-30T12:31:39.908Z reached: second point (file=1015035303)
+2026-12-30T12:31:40.045Z NETWORK AWAY for the app (file=1028371337)
+2026-12-30T12:33:40.842Z reached: "did not finish" is shown (file=1035891593)
+2026-12-30T12:33:40.842Z failure after 121 s without network
+2026-12-30T12:33:40.880Z screen 03-did-not-finish: {"step":"download","status":"failed","failure":"DOWNLOAD_FAILED","drive":"C","done":1035400073,"total":2824794262} file=1035891593
+2026-12-30T12:33:45.894Z OK   nothing arrives after the app gave up (1035891593 -> 1035891593)
+2026-12-30T12:33:45.895Z close the window
+2026-12-30T12:33:46.657Z the app ended
+2026-12-30T12:33:46.749Z NETWORK BACK (file=1035891593)
+2026-12-30T12:33:46.749Z OK   closing the app keeps what arrived (1035891593 -> 1035891593)
+2026-12-30T12:33:46.750Z damaged the byte at 1030891593: 223 -> 32; file size 1035891593
+2026-12-30T12:33:46.750Z start the app 
+2026-12-30T12:35:29.424Z reached: downloading again after the restart (file=1035891593)
+2026-12-30T12:35:29.424Z OK   after the restart: the same drive (C -> C; drives [{"letter":"D","freeBytes":157646266368,"fits":true},{"letter":"C","freeBytes":27700068352,"fits":true}])
+2026-12-30T12:35:29.487Z screen 04-after-restart: {"step":"download","status":"running","failure":null,"drive":"C","done":1035891593,"total":2824794262} file=1035891593
+2026-12-30T12:35:39.765Z reached: the damaged part is refused (file=0)
+2026-12-30T12:35:39.803Z screen 05-damaged: {"step":"download","status":"failed","failure":"ARCHIVE_MISMATCH","drive":"C","done":1899346970,"total":2824794262} file=0
+2026-12-30T12:35:39.804Z OK   after the restart: goes on where it stopped, nothing loaded again (had 1035891593; smallest size until the refusal 1035891593)
+2026-12-30T12:35:39.804Z OK   only the wrong part is cut (file 0, the damaged part starts at 0)
+2026-12-30T12:35:39.811Z pressed Try again: true
+2026-12-30T12:35:39.814Z reached: Try again runs (file=0)
+2026-12-30T12:38:20.353Z reached: the download is complete and checked (file=2824794262)
+2026-12-30T12:38:20.355Z OK   the whole archive passed its checksums after the damage and Try again ({"step":"setUp","status":"running","failure":null,"drive":"C","done":2824794262,"total":2824794262})
+2026-12-30T12:38:20.399Z screen 06-downloaded: {"step":"setUp","status":"running","failure":null,"drive":"C","done":2824794262,"total":2824794262} file=2824794262
+2026-12-30T12:40:49.402Z reached: setup ends (file=0)
+2026-12-30T12:40:59.409Z setup ended: {"step":"ready","status":"done","failure":null,"drive":"C","done":2824794262,"total":2824794262} detail=
+2026-12-30T12:40:59.504Z screen 07-end: {"step":"ready","status":"done","failure":null,"drive":"C","done":2824794262,"total":2824794262} file=0
+2026-12-30T12:40:59.504Z close the window
+2026-12-30T12:41:05.481Z the app ended
+2026-12-30T12:41:09.919Z CONTROL B begins: the app process itself asks for the mirror name
+2026-12-30T12:41:09.920Z start the app --inspect=9229
+2026-12-30T12:41:11.517Z CONTROL B: main process and answer: 6000 ENOTFOUND
+2026-12-30T12:41:14.519Z close the window
+2026-12-30T12:41:48.439Z the app did not end by itself within 30 s: ending it
+2026-12-30T12:41:50.503Z checks: 8 ok, 0 failed
+
+--- checks
+[
+  {
+    "name": "45 s without network: no failure shown",
+    "passed": true,
+    "detail": "{\"step\":\"download\",\"status\":\"running\",\"failure\":null,\"drive\":\"C\",\"done\":234667794,\"total\":2824794262}"
+  },
+  {
+    "name": "the outage stopped the download and nothing was lost",
+    "passed": true,
+    "detail": "216249924 at the start, 235159314 after 30 s, 235159314 after 45 s"
+  },
+  {
+    "name": "nothing arrives after the app gave up",
+    "passed": true,
+    "detail": "1035891593 -> 1035891593"
+  },
+  {
+    "name": "closing the app keeps what arrived",
+    "passed": true,
+    "detail": "1035891593 -> 1035891593"
+  },
+  {
+    "name": "after the restart: the same drive",
+    "passed": true,
+    "detail": "C -> C; drives [{\"letter\":\"D\",\"freeBytes\":157646266368,\"fits\":true},{\"letter\":\"C\",\"freeBytes\":27700068352,\"fits\":true}]"
+  },
+  {
+    "name": "after the restart: goes on where it stopped, nothing loaded again",
+    "passed": true,
+    "detail": "had 1035891593; smallest size until the refusal 1035891593"
+  },
+  {
+    "name": "only the wrong part is cut",
+    "passed": true,
+    "detail": "file 0, the damaged part starts at 0"
+  },
+  {
+    "name": "the whole archive passed its checksums after the damage and Try again",
+    "passed": true,
+    "detail": "{\"step\":\"setUp\",\"status\":\"running\",\"failure\":null,\"drive\":\"C\",\"done\":2824794262,\"total\":2824794262}"
+  }
+]
+
+The website's new route from here, after the run (12:43 UTC): 404

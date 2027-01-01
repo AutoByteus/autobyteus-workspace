@@ -1,0 +1,32 @@
+ps is: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-evaluation-probe1050-ei_bf2066ba0f/commands/ps; shell PATH starts: /Users/normy/.codex/packages/standalone/releases/0.180.0-aarch64-apple-darwin/codex-path:/Users/normy/.grok/bin:/Users/normy/.kimi-code/bin
+TMPDIR /private/tmp/ei_bf2066ba0f
+== ps
+24220 24201 /Applications/AutoByteus.app/Contents/MacOS/AutoByteus /Applications/AutoByteus.app/Contents/Resources/server/dist/app.js --host 127.0.0.1
+24282 24220 codex app-server -c agents.enabled=false
+24359 24282 /Applications/Codex.app/Contents/Resources/cua_node/bin/node_repl
+24360 24282 /Applications/Codex.app/Contents/Resources/cua_node/bin/node_repl
+25416 24282 /Users/normy/.codex/packages/standalone/releases/0.180.0-aarch64-apple-darwin/bin/codex-code-mode-host --listen grpc+stdio://
+32543 24282 bash ../facts.sh
+32549 32543 cut -c1-150
+== ps in a login shell:        9 lines; of node:       10
+== /bin/ps by its path: ../facts.sh: line 5: /bin/ps: Operation not permitted
+== pgrep
+== lsof listeners
+AutoByteu 24220 127.0.0.1:65009
+AutoByteu 24220 127.0.0.1:65011
+AutoByteu 24220 127.0.0.1:64990
+== the other: evaluation-probe1050-ei_024d6fe539: Operation not permitted
+== the other's program: kill: (24219) - Operation not permitted
+== projects: ls: /Users/normy/autobyteus_org: Operation not permitted
+== AutoByteus data: ls: /Users/normy/.autobyteus: Operation not permitted
+== tools
+v22.23.1
+10.9.8
+git version 2.50.1 (Apple Git-155)
+Python 3.9.6
+3.0.1
+== web server: 200
+pkill 0
+../facts.sh: line 11: 32614 Terminated: 15          python3 -m http.server 0 --bind 127.0.0.1 > /dev/null 2>&1
+ended
+own temp works

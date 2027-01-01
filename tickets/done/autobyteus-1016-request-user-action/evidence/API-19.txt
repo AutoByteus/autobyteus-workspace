@@ -1,0 +1,8 @@
+API-19 | 2026-12-30 | b85169a0db | macOS arm64 Node 22.23.1 | pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1016-8 --output-dir=<fresh> (mobile1)
+{
+  "result": "Pass",
+  "seconds": 16.9,
+  "waiting": true,
+  "notRead": true,
+  "input": "[Answers to your request_user_action]\n> Confirm the title\nDone"
+}

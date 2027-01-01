@@ -9,6 +9,7 @@ import {
 import { createPinia, setActivePinia } from 'pinia';
 import { localizationRuntime } from '~/localization/runtime/localizationRuntime';
 import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore';
+import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
 
 const { state, teamContextsStoreMock, agentDefinitionStoreMock, teamRunConfigStoreMock,
   agentRunConfigStoreMock, selectionStoreMock, workspaceCenterViewStoreMock } = vi.hoisted(() => {
@@ -40,6 +41,10 @@ vi.mock('~/stores/agentRunConfigStore', () => ({ useAgentRunConfigStore: () => a
 vi.mock('~/stores/agentSelectionStore', () => ({ useAgentSelectionStore: () => selectionStoreMock }));
 vi.mock('~/stores/workspaceCenterViewStore', () => ({ useWorkspaceCenterViewStore: () => workspaceCenterViewStoreMock }));
 const copyTeamRun = vi.hoisted(() => vi.fn(async () => undefined));
+const push = vi.hoisted(() => vi.fn(async () => undefined));
+vi.mock('vue-router', async (original) => ({ ...await original<typeof import('vue-router')>(), useRouter: () => ({ push }) }));
+// A conversation of the Agent Builder asks whether there is a builder (autobyteus-927).
+vi.mock('~/stores/agentBuilderStore', () => ({ useAgentBuilderStore: () => ({ presence: 'ready', readDefinitions: async () => undefined }) }));
 vi.mock('~/composables/runSettings/useRunStart', () => ({ useRunStart: () => ({ copyTeamRun }) }));
 
 const buildAgent = (address: string, displayName: string, agentRunId: string, agentDefinitionId: string) =>
@@ -120,6 +125,17 @@ describe('TeamWorkspaceView current aggregate', () => {
     const wrapper = mountComponent();
     await wrapper.get('[data-test="edit-config"]').trigger('click');
     expect(workspaceCenterViewStoreMock.showConfig).toHaveBeenCalledTimes(1);
+  });
+
+  it('＋ in a conversation of the Agent Builder leads to its page, not to New chat (autobyteus-927)', async () => {
+    useAgentBuilderRunsStore().noteStarted('team-1');
+    const wrapper = mountComponent();
+
+    await wrapper.get('[data-test="new-agent"]').trigger('click');
+    await flushPromises();
+
+    expect(push).toHaveBeenCalledWith('/agent-builder');
+    expect(copyTeamRun).not.toHaveBeenCalled();
   });
 
   it('＋ opens New chat copied from this Team run (REQ-013), with the run’s workspaces as hints', async () => {

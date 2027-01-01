@@ -359,7 +359,8 @@ defineCase('R01', 'S1 AC-004/006/019: Team Run → New chat; drafter customized 
   assert(r.fastPressed === 'true' && r.thinkingAfterFast === r.thinkingBeforeFast, 'member Fast toggle changed Thinking or did not turn on', r)
   await drafter.locator(sel('chat-approval-toggle')).click(); await delay(300)
   r.summary = await drafter.locator(sel('run-member-summary')).innerText()
-  assert(/Customized/.test(r.summary) && /Codex/.test(r.summary) && /Fast/.test(r.summary) && /Ask first/.test(r.summary), 'member summary', r.summary)
+  assert(await drafter.getAttribute('data-customized') === 'true', 'Drafter has its own settings')
+  assert(!/customized|default reasoning/i.test(r.summary) && /Codex App Server · Thinking:/.test(r.summary) && /Fast/.test(r.summary) && /Ask first/.test(r.summary), 'member summary', r.summary)
   r.others = [await memberRow(drawer, '/planner').getAttribute('data-customized'), await memberRow(drawer, '/checker').getAttribute('data-customized')]
   assert(r.others.every((x) => x === 'false'), 'uncustomized members marked customized', r.others)
   r.drawerCard = await cardOverlaps(page, `${sel('run-member-settings-drawer')} ${sel('run-settings-card-/drafter')}`)
@@ -370,7 +371,7 @@ defineCase('R01', 'S1 AC-004/006/019: Team Run → New chat; drafter customized 
   await shot(page, 'VIS-011-member-panel-team-390', 390)
   await drawer.locator(sel('run-member-settings-done')).click(); await delay(500)
   r.lineCustomized = (await page.locator(sel('run-members-line-text')).innerText()).replace(/\s+/g, ' ')
-  assert(/1 of 3 customized/.test(r.lineCustomized), 'members line (customized)', r.lineCustomized)
+  assert(r.lineCustomized.trim() === 'Not all members use these settings · Edit · Reset', 'members line (customized)', r.lineCustomized)
   await shot(page, 'VIS-003-new-chat-team-members-customized-line-804', 804)
   const before = new Set(await teamRunIds(ids.docsTeam))
   await composerInput(page).click(); await page.keyboard.type('Say hello in one short sentence.')
@@ -601,7 +602,7 @@ defineCase('R05', 'S1 AC-008: Team "+" → New chat for the team, prefilled with
   const drafter = await openMember(page, drawer, '/drafter')
   r.drafterFastChip = await fastChip(drafter).getAttribute('aria-pressed').catch(() => null)
   r.drafterSummaryAfterOpen = await drafter.locator(sel('run-member-summary')).innerText()
-  if (!(r.heading === 'Docs Team' && /haiku/i.test(r.model) && /1 of 3 customized/.test(r.line))) findings.push('Team "+": root settings or customized count not copied')
+  if (!(r.heading === 'Docs Team' && /haiku/i.test(r.model) && r.line.trim() === 'Not all members use these settings · Edit · Reset')) findings.push('Team "+": root settings or mixed status not copied')
   if (!(/Codex/.test(r.drafterSummaryAfterOpen) && /Fast/.test(r.drafterSummaryAfterOpen) && /Ask first/.test(r.drafterSummaryAfterOpen) && r.drafterFastChip === 'true')) findings.push('Team "+": the member override (Codex, Fast, Ask first) was not copied')
   if (!/Fast/.test(r.drafter)) findings.push(`Team "+": the collapsed member summary omits the copied Fast setting until the row is opened ("${r.drafter.replace(/\s+/g, ' ')}")`)
   r.findings = findings
@@ -635,7 +636,7 @@ defineCase('R02', 'S2 AC-003: Org Run → Org launch page; Scout customized (Cod
   await page.locator(`${sel('chat-workspace-folder-form')} button[type="submit"]`).click(); await settle(page, 800)
   r.docsSummary = await docs.locator(sel('run-member-summary')).first().innerText()
   r.scoutSummary = await scout.locator(sel('run-member-summary')).innerText()
-  assert(/docs-team-folder/.test(r.docsSummary) && /Customized/.test(r.docsSummary), 'placed-team workspace not customized', r)
+  assert(r.docsSummary.startsWith('docs-team-folder · ') && !/customized/i.test(r.docsSummary), 'placed-team workspace first, without a status label', r)
   r.orgCards = { card: await cardOverlaps(page, sel('run-settings-card-org-launch')), scout: await cardOverlaps(page, `${sel('run-member-settings-drawer')} ${sel('run-settings-card-/scout')}`) }
   const orgFindings = [...cardFindings('Org launch card', r.orgCards.card), ...cardFindings('Org drawer member row with a long Codex model', r.orgCards.scout)]
   assert(orgFindings.length === 0, orgFindings.join('; '), r)

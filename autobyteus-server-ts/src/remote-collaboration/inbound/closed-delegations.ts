@@ -27,10 +27,11 @@ export const NO_CLOSED_DELEGATIONS: Readonly<Pick<ClosedDelegations, "has">> = O
  * naming them (`<appDataDir>/remote-collaboration/closed-delegations.json`). Absence means open. It loads once at
  * start; each change is written whole and atomically, in order. The reader is tolerant (it keeps the known fields of
  * the entries it can read); the writer is exact. Written by the delegated-run state handler and by an inbound message
- * from the delegating node (S-5); read by the run list (DN-6) in memory.
+ * from the delegating node (S-5); read by the run list (DN-6) and user request feed in memory.
  */
 export class ClosedDelegations {
   private readonly entries = new Map<string, ClosedDelegationEntry>();
+  private readonly listeners = new Set<() => void>();
   private writes: Promise<void> = Promise.resolve();
   private loaded = false;
 
@@ -64,17 +65,23 @@ export class ClosedDelegations {
     return this.entries.has(keyOf(run));
   }
 
+  /** Follows changes of the in-memory set read by `has`, not repeated close/open commands. */
+  onChange(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => { this.listeners.delete(listener); };
+  }
+
   /** Records the run as closed by its delegating node; already recorded keeps its first time (idempotent). */
   async close(run: RemoteStartedRunRef, nodeId: string): Promise<void> {
     if (this.has(run)) return this.writes;
     this.entries.set(keyOf(run), { kind: run.kind, runId: run.runId, nodeId, closedAt: this.now().toISOString() });
-    return this.write();
+    return this.changed();
   }
 
   /** Removes the run (open again, or deleted on this node); absent is a no-op. */
   async open(run: RemoteStartedRunRef): Promise<void> {
     if (!this.entries.delete(keyOf(run))) return this.writes;
-    return this.write();
+    return this.changed();
   }
 
   /**
@@ -94,11 +101,15 @@ export class ClosedDelegations {
       .catch((error: unknown) => console.warn("CLOSED_DELEGATIONS_WRITE_FAILED", { run: root, error: String(error) }));
   }
 
-  /** Writes the whole record after any earlier write; each write carries the state at its turn. */
-  private write(): Promise<void> {
+  /** Queue the whole record behind earlier writes, then notify readers of the in-memory change. */
+  private changed(): Promise<void> {
     const next = this.writes.catch(() => undefined).then(() => atomicWriteJsonFile(this.filePath,
       [...this.entries.values()].map((entry) => ({ kind: entry.kind, runId: entry.runId, nodeId: entry.nodeId, closedAt: entry.closedAt }))));
     this.writes = next;
+    for (const listener of [...this.listeners]) {
+      try { listener(); }
+      catch (error) { console.warn("CLOSED_DELEGATIONS_LISTENER_FAILED", { error: String(error) }); }
+    }
     return next;
   }
 }

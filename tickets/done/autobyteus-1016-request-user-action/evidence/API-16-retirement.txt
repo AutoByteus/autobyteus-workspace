@@ -1,0 +1,107 @@
+API-16 / 2026-12-30 / e1a61d4eb5 / macOS arm64 Node 22.23.1 / pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1016-4,MSP-1016-7,MSP-1016-9,MSP-1016-10,MSP-1016-11 --output-dir=<fresh>
+{
+  "cases": {
+    "MSP-1016-4": {
+      "result": "Pass",
+      "seconds": 5.2,
+      "answer": "From the owner of node \"alpha-node\":\n\n[Answers to your request_user_action]\n> Which day?\nTuesday\n\n> Where?\nLibrary",
+      "message": "From the owner of node \"alpha-node\":\n\nPostpone the meeting."
+    },
+    "MSP-1016-7": {
+      "result": "Pass",
+      "seconds": 6.4,
+      "notice": "Not sent: not connected to the node. Try again.",
+      "input": "[Answers to your request_user_action]\n> Which day?\nTuesday\n\n> Where?\nTerrace"
+    },
+    "MSP-1016-9": {
+      "result": "Pass",
+      "seconds": 10.4,
+      "before": [
+        [
+          {
+            "name": "release_notes_writer",
+            "status": "idle",
+            "waiting": {
+              "action": "other",
+              "action_name": "Check headings"
+            }
+          }
+        ],
+        [
+          {
+            "name": "reviewer",
+            "status": "idle",
+            "waiting": {
+              "action": "other",
+              "action_name": "Test links"
+            }
+          },
+          {
+            "name": "editor",
+            "status": "stopped"
+          }
+        ]
+      ],
+      "after": [
+        [
+          {
+            "name": "release_notes_writer",
+            "status": "idle"
+          }
+        ],
+        [
+          {
+            "name": "reviewer",
+            "status": "idle"
+          },
+          {
+            "name": "editor",
+            "status": "stopped"
+          }
+        ]
+      ]
+    },
+    "MSP-1016-10": {
+      "result": "Fail",
+      "seconds": 38.9,
+      "error": "retired on both clients without reloading",
+      "details": [
+        {
+          "action": "delete",
+          "phoneClosed": true,
+          "elapsed": 2,
+          "bothRowsGone": true
+        },
+        {
+          "action": "archive",
+          "phoneClosed": false,
+          "elapsed": 20003,
+          "bothRowsGone": true
+        }
+      ]
+    },
+    "MSP-1016-11": {
+      "result": "Pass",
+      "seconds": 8,
+      "delegatedDepth": 3,
+      "formerMember": "mate",
+      "taskClosed": true,
+      "requestGone": true
+    }
+  },
+  "summary": {
+    "cases": {
+      "MSP-1016-4": "Pass",
+      "MSP-1016-7": "Pass",
+      "MSP-1016-9": "Pass",
+      "MSP-1016-10": "Fail",
+      "MSP-1016-11": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  }
+}

@@ -1,0 +1,23 @@
+API-07 | 2026-12-30 | 89a6119c3a mac clone | macOS arm64 Node 22.23.1 pnpm 10.28.2
+env -i with PATH, disposable HOME, private TMPDIR and FFMPEG calling ffmpeg with -threads 2. nice -n 15; node autobyteus-web/tests/e2e/others/native-video-node.mjs --output-dir=<tmp>/stack --origin-host=10.0.2.2
+Read ready line, GET /info at loopback control, assert origin and proxy port, fetch /mobile/ at loopback proxy and check HTML for /mobile/_nuxt/, finally POST /stop.
+Attempt 1 reused desktop build intermediate (invalid setup):
+NATIVE_VIDEO_NODE_READY
+GET /mobile/ 404 application/json; charset=utf-8 49 characters
+POST /stop 200
+fixture exit 0 null
+After generate:electron, before rebuilding for source server:
+missing: autobyteus-web/dist/public/index.html
+present: autobyteus-web/dist/renderer/index.html
+present: autobyteus-web/dist-mobile/public/index.html
+present: autobyteus-web/resources/server/mobile-web/index.html
+Corrected setup: nice -n 15 pnpm -C autobyteus-web build:mobile-web; test -f autobyteus-web/dist/public/index.html; same fixture and assertions with fresh temp files
+└  ✨ You can now deploy dist/public to any static hosting!
+The /mobile build holds no demo code.
+Mobile web assets written to /private/tmp/ab1018-api.9LGHeHKi/mac/autobyteus-web/dist-mobile/public
+NATIVE_VIDEO_NODE_READY
+GET /mobile/ 200 text/html 3838 characters
+mobile assets base present
+POST /stop 200
+fixture exit 0 null
+exit=0

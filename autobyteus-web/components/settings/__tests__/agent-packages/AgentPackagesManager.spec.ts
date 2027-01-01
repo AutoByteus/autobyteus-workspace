@@ -6,6 +6,9 @@ import AgentPackagesManager from '../../AgentPackagesManager.vue'
 import { useAgentPackagesStore } from '~/stores/agentPackagesStore'
 import { useSkillNamesStore } from '~/stores/skillNamesStore'
 
+const route = vi.hoisted(() => ({ query: {} as Record<string, string> }))
+vi.mock('vue-router', async (original) => ({ ...await original<typeof import('vue-router')>(), useRoute: () => route }))
+
 const flushPromises = async () => {
   await Promise.resolve()
   await new Promise<void>((resolve) => setTimeout(resolve, 0))
@@ -60,7 +63,7 @@ const defaultPackages = [
 ]
 
 type PackageFixture = (typeof defaultPackages)[number] & { autoRefresh?: { state: string; message: string | null } | null }
-const mountComponent = async (packages: PackageFixture[] = defaultPackages) => {
+const mountComponent = async (packages: PackageFixture[] = defaultPackages, options: { attachTo?: HTMLElement } = {}) => {
   const pinia = createTestingPinia({
     createSpy: vi.fn,
     stubActions: true,
@@ -90,6 +93,7 @@ const mountComponent = async (packages: PackageFixture[] = defaultPackages) => {
   skillNames.runWithSkillNameChecks = vi.fn((action: () => Promise<unknown>) => action()) as typeof skillNames.runWithSkillNameChecks
 
   const wrapper = mount(AgentPackagesManager, {
+    ...options,
     global: {
       plugins: [pinia],
     },
@@ -101,6 +105,21 @@ const mountComponent = async (packages: PackageFixture[] = defaultPackages) => {
 describe('AgentPackagesManager', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    route.query = {}
+  })
+
+  it('has the address a link leads here with in the field, ready to import, and imports nothing by itself (autobyteus-927)', async () => {
+    route.query = { section: 'agent-packages', source: 'https://github.com/AutoByteus/autobyteus-agents' }
+    const scrolled = vi.fn()
+    Element.prototype.scrollIntoView = scrolled
+    const { wrapper, store } = await mountComponent(defaultPackages, { attachTo: document.body })
+
+    const field = wrapper.get('[data-testid="agent-package-source-input"]').element as HTMLInputElement
+    expect(field.value).toBe('https://github.com/AutoByteus/autobyteus-agents')
+    expect(document.activeElement).toBe(field)
+    expect(scrolled).toHaveBeenCalled()
+    expect(store.importAgentPackage).not.toHaveBeenCalled()
+    wrapper.unmount()
   })
 
   it('loads sources on mount', async () => {

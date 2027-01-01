@@ -1,0 +1,7 @@
+API-06 | 97d1d9d39f | Wed Dec 30 05:27:49 UTC 2026 | macOS arm64 v22.23.1 | cwd repo root
+pnpm -C autobyteus-web test:e2e:chat-draft-rows-live --cases D00,D02 --output-dir /private/tmp/ab1032-api.znB2r2AE/p06
+ 6:27  up 4 days, 12:11, 8 users, load averages: 52.76 46.83 42.12
+exit 1
+D00 Pass Seed: a real New chat send leaves no row (REQ-006) and records the run to visit
+D02 Fail SCN-001 Team (AC-001/002, VIS-002/004): row at the first character; leave to a run; the row restores target, image, text, workspace, model, thinking, Ask first and member customization — locator.click: Timeout 30000ms exceeded.
+  - waiting for locator('[data-test="run-target-switcher-trigger"]')

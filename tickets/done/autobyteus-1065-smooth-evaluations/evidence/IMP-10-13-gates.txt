@@ -1,0 +1,27 @@
+==== excerpt of IMP-10-test-catalog-1005.log
+# check: IMP-10
+# command: (cd <repository root>; pnpm check:test-catalog)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:05 CET, load 37.63 36.91 33.05
+check:test-catalog: 3829 test files in 83 groups, 775 folder lines; OK
+exit 0
+
+==== excerpt of IMP-12-licensing-1005.log
+# check: IMP-12
+# command: (cd <repository root>; python3 scripts/check_licensing.py)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:05 CET, load 35.33 36.45 32.91
+Licensing is consistent.
+Tracked files scanned: 10366
+exit 0
+
+==== excerpt of IMP-13-hygiene-1005.log
+# check: IMP-13
+# command: (cd <repository root>; python3 scripts/check_repository_artifact_hygiene.py)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:05 CET, load 35.33 36.45 32.91
+Tracked files scanned: 137001
+exit 0

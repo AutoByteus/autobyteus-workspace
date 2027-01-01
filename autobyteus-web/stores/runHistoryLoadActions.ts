@@ -11,6 +11,7 @@ import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
 import { useDelegatedRunsStore } from '~/stores/delegatedRunsStore';
 import { useAgentTeamRunStore } from '~/stores/agentTeamRunStore';
 import { useRunHistoryRetiredRunsStore } from '~/stores/runHistoryRetiredRuns';
+import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
 import {
   ListWorkspaceRunHistory,
 } from '~/graphql/queries/runHistoryQueries';
@@ -42,7 +43,6 @@ import { hydrateLiveRunContext } from '~/services/runHydration/runContextHydrati
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata';
 import {
-  applyMemberOrHistoryStatusSnapshot,
   applyOfflineOrTerminalCleanup,
 } from '~/services/runStatus/agentRuntimeStatusState';
 
@@ -130,6 +130,7 @@ export const fetchRunHistoryTree = async (
         if (workspaceGeneration !== store.workspaceRequestGeneration || requests !== store.agentOrgRequestSequenceById) return;
         store.workspaceGroups = result.data?.listWorkspaceRunHistory || [];
         useRunHistoryRetiredRunsStore().reconcileHistoryRead(store.workspaceGroups, limitPerAgent);
+        useAgentBuilderRunsStore().noteListed(store.workspaceGroups);
         store.historyFamilyErrors = { ...store.historyFamilyErrors, workspace: null };
         store.error = null;
         store.refreshRunNavigationTopology('workspace-history-ready');

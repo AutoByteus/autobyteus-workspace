@@ -58,6 +58,10 @@ describe("AgentToolsMcpHost", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ result: {} });
 
+    const initialized = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 3, method: "initialize", params: {} }) });
+    expect((await initialized.json()).result).not.toHaveProperty("instructions");
+
     const unsupported = await fetch(endpoint, { method: "PUT" });
     expect(unsupported.status).toBe(405);
 
@@ -83,16 +87,17 @@ describe("AgentToolsMcpHost", () => {
       .toThrow("Agent Tools MCP host is closed");
   });
 
-  it("exposes one immutable snapshot of every registered static adapter name", async () => {
+  it("exposes one immutable snapshot of the static adapter names reserved from applications", async () => {
     const host = createAgentToolsMcpHost({ peerDiscovery: OFF_DISCOVERY, loggingConfig });
     const expected = buildDefaultAgentToolMcpAdapterProviders({ peerDiscovery: OFF_DISCOVERY })
       .flatMap((provider) => provider.getAdapters())
       .map((adapter) => adapter.definition.name)
+      .filter(name => name !== "request_user_action")
       .sort((left, right) => left.localeCompare(right));
 
-    expect([...host.staticAdapterToolNames]).toEqual(expected);
-    expect(Object.isFrozen(host.staticAdapterToolNames)).toBe(true);
-    expect(() => (host.staticAdapterToolNames as Set<string>).add("late"))
+    expect([...host.reservedToolNames]).toEqual(expected);
+    expect(Object.isFrozen(host.reservedToolNames)).toBe(true);
+    expect(() => (host.reservedToolNames as Set<string>).add("late"))
       .toThrow();
     await host.close();
   });

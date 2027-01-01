@@ -1,0 +1,97 @@
+R4-12 (AC-018, AC-002): the built app from 4d3e9e19fb on a fresh data folder, started inside a sandbox profile that hides
+the developer tools from the app and from everything it starts. 2026-12-31. Claude Sonnet 5.6, this Mac's sign-in, no API key.
+== the profile (nodev/no-developer-tools.sb)
+(version 1)
+(allow default)
+(deny process-exec* file-read*
+  (regex #"/bin/git$")
+  (regex #"/libexec/git-core/")
+  (subpath "/opt/homebrew")
+  (subpath "<home>/.nvm")
+  (subpath "<home>/.hermes/node")
+  (literal "<home>/.local/bin/node")
+  (literal "<home>/.local/bin/npm")
+  (literal "<home>/.local/bin/npx")
+  (literal "/usr/local/bin/node")
+  (literal "/usr/local/bin/docker"))
+== the app's server process is sandboxed: True (sandbox_check)
+== what a shell inside the profile finds, with the server's own PATH
+git: not found
+gh: not found
+node: not found
+npm: not found
+npx: not found
+pnpm: not found
+yarn: not found
+docker: not found
+rg: not found
+brew: not found
+bun: not found
+deno: not found
+python3: RUNS /usr/bin/python3 (Python 3.9.6)
+claude: RUNS <home>/.local/bin/claude (2.1.358 (Claude Code))
+
+== the package, imported in Settings from GitHub
+    9.5s console errors seen: 0 []
+    9.5s checks: 14 passed, 0 failed
+== create (AC-002): 'I want an agent that turns my rough meeting notes into a short list of action items, one per line. Keep it small.'
+One question (where the agent should live), answered on its card. The agent then stands under Agents.
+Run on its card, notes typed: the node's default model has no key, 'Switch model' -> Claude Sonnet -> it answers:
+  - Send the invoice (Ana, Friday)
+  - Renew the domain
+== improve and keep: dragged into the Agent Builder with one wish (every item ends with its due date or (no date))
+== the builder's question and answer
+Keep the new version of Meeting Action Items? Until you say yes, your saved agent stays as it is.
+Yes, keep the new version
+No, stay with the current one
+Yes, after a change (tell me what)
+
+The new version does what you asked: in the test runs, every item ended with its due date or "(no date)". Your saved agent is unchanged until you say yes.
+
+For your standup note:
+
+Current	New
+- Send the invoice (Ana, by Friday)	- Ana: send the invoice (friday)
+- Renew the domain	- renew the domain (no date)
+
+What changes
+
+The owner moves to the front, so the date can always come last.
+Your own tasks are marked "Me:".
+A condition such as "before we sign" stays in the task, and the line ends "(no date)" because it gives no date. If you'd rather see the condition in the brackets, I can change that.
+
+Testing: I ran 47 short tests in all on your Claude account (Sonnet), more than the two dozen I estimated. The package reviewer passed the final text. I saw no missed or made-up tasks compared with your current agent.
+
+My first draft had two faults, both gone in the 20 runs of the final version:
+
+It treated "before we sign" as a date.
+In one test run it put your email address as the owner of a "me" task.
+
+One drawback: capital letters are less tidy. Some lines and days start in lower case, as in "renew the domain" and "friday". I can try to fix that if it bothers you. I didn't test long notes, notes in other languages or other models.
+
+Files are in <work>/i2/data/server-data/temp_workspace/tickets/meeting-action-items/:
+
+New version: draft/agent.md
+Test report: evaluation/round2/report.md
+== the agent's files at the question: unchanged. After 'Yes, keep the new version': agent-config.json unchanged, agent.md:
+9c9
+< Reply with the list only, one action per line, starting with "- ". Each line says what to do, plus who and by when where the notes say so; don't guess an owner or a date.
+---
+> Reply with the list only, one action per line: `- <owner>: <what to do> (<due date>)`. Leave out `<owner>:` when the notes name none, and write `Me` when they mean their writer. The due date is the day or period the notes give for doing that action, in their words; when they give none, end the line with `(no date)`. A deadline tied to an event, not to a day or period, stays in `<what to do>`, and its line ends with `(no date)`. Don't guess an owner or a date.
+== test instances of this node after it: 0 folders
+== every command both builder members ran, in both conversations (from their run records)
+tool calls: {'Skill': 8, 'Bash': 63, 'search_memory': 2, 'get_handoff_rules': 4, 'Read': 6, 'send_message_to': 14, 'request_user_action': 2, 'start_evaluation_instance': 5, 'stop_evaluation_instance': 5, 'Write': 1}
+shell commands: 63
+shell commands that name a developer tool as a program: 3
+   ('941ae58e/creator', 'git', " | head -3; cat $R/agents/content-reviewer/agent-config.json; git -C $R log -1 --format='%h %ci'; git -C $R status -sb | head -3")
+   ('941ae58e/creator', 'git', "viewer/agent-config.json; git -C $R log -1 --format='%h %ci'; git -C $R status -sb | head -3")
+   ('941ae58e/reviewer', 'git', ':" $R/agents/*/agent.md | grep -iE "meet|action|note|minute"; git -C $R status --short | head')
+uses of the Node program the app gives the instance: {'/autobyteus-evaluation-srv_SgYVd87nFa5QA': 4, '$B/node': 1}
+results that say a program or file was not there: 4
+   ('941ae58e/creator', 'Bash', 'cd <work>/i2/data/server-data; R=agent-packages/github/autobyteus__autobyte', 'ite_file\\",\\n    \\"run_bash\\",\\n    \\"get_handoff_rules\\",\\n    \\"send_message_to\\"\\n  ],\\n  \\"skillNames\\": [\\n    \\"content-review\\"\\n  ]\\n}\\n/bin/bash: git: command not found\\n/bin/bash: git: command not found\\nShell cwd was reset to ')
+   ('941ae58e/creator', 'Bash', 'cd <work>/i2/data/server-data; R=agent-packages/github/autobyteus__autobyte', ' \\"get_handoff_rules\\",\\n    \\"send_message_to\\"\\n  ],\\n  \\"skillNames\\": [\\n    \\"content-review\\"\\n  ]\\n}\\n/bin/bash: git: command not found\\n/bin/bash: git: command not found\\nShell cwd was reset to <work>/i2/data/serve')
+   ('941ae58e/reviewer', 'Bash', 'cd <work>/i2/data/server-data/agent-packages; R=github/autobyteus__autobyte', 'ion: Turns supplied software screenshots and rough teaching notes into a short narrated tutorial video package using TTS narration and ffmpeg.\\n/bin/bash: git: command not found\\nShell cwd was reset to <work>/i2/data/serve')
+   ('6f3988b0/creator', 'Bash', "sed -n '/Review 4/,$p' package-review.md python3 -I - <<'EOF' p='draft/agent.md' s=open(p)", "data/agent-packages/github/autobyteus__autobyteus-agents/agents/agent-package-creator/skills/agent-package-quality-check/scripts/compare-wording.py': [Errno 2] No such file or directory\\ndraft/agent.md: 11 sentences\\n   1  (line 2)  Meeting Acti")
+Read: the three 'git: command not found' are the builder looking at the package's git state while creating; it went on
+without it and said nothing of Git to the user. The Node it used is the program the app itself gives the instance.
+The one 'No such file' is a script path the model wrote wrongly, not a tool.

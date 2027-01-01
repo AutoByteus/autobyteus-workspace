@@ -10,7 +10,7 @@ import type { RunProjectRoot } from "../../../../src/agent-execution/domain/run-
 import type { ProjectRunLinks } from "../../../../src/run-history/domain/project-run-links.js";
 import type { RunHistoryIndexRow } from "../../../../src/run-history/domain/agent-run-history-index-types.js";
 import type { TeamRunIndexRow } from "../../../../src/run-history/domain/team-run-history-index-types.js";
-import { AgentRunHistoryService } from "../../../../src/run-history/services/agent-run-history-service.js";
+import { AgentRunHistoryService, NO_WAITING_RUNS } from "../../../../src/run-history/services/agent-run-history-service.js";
 import { ProjectRunHistoryService } from "../../../../src/run-history/services/project-run-history-service.js";
 import { NO_APPLICATION_RUN_VISIBILITY } from "../../../helpers/run-routing-fakes.js";
 
@@ -19,7 +19,7 @@ const row = (runId: string, createdAt: string, extra: Partial<RunHistoryIndexRow
   createdAt, archivedAt: null, terminatedAt: null, ...extra,
 });
 
-const agentHistory = (rows: RunHistoryIndexRow[]) => new AgentRunHistoryService("/unused", { applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
+const agentHistory = (rows: RunHistoryIndexRow[]) => new AgentRunHistoryService("/unused", { waitingRuns: NO_WAITING_RUNS, applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY, tree: noDelegations(), workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
   catalogService: { listCatalogRows: async () => rows } as never,
   statusProjectionService: { getCatalogListStatusProjection: () => ({ status: "offline", isActive: false, shouldConnectStream: false, statusSource: "TEST",
     statusPayload: { status: "offline", background_tasks_running: 0, last_turn_failed: false } }) } as never,
@@ -35,7 +35,7 @@ const teamHistory = (rows: TeamRunIndexRow[]) => ({
   listTeamRunHistory: async (include: (row: TeamRunIndexRow) => boolean = () => true) => rows.filter(include).map((r) => ({
     teamRunId: r.teamRunId, displayName: null, teamDefinitionId: r.teamDefinitionId, teamDefinitionName: r.teamDefinitionName, coordinatorAddress: "/lead",
     workspaceRootPath: "/ws", summary: "", createdAt: r.createdAt, lastActivityAt: r.createdAt, archivedAt: null, terminatedAt: null, isActive: false, members: [],
-    rootTeam: {} as never,
+    rootTeam: {} as never, startedInAgentBuilder: false,
     application: null,
   })),
 });

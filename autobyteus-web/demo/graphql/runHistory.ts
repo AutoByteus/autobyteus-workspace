@@ -43,6 +43,7 @@ export const workspaceHistory = (world: DemoWorld): HistoryGroup => {
         archivedAt: null, terminatedAt: run.terminatedAt, ...statusFields(world, run),
         hasCollaboration: run.coordinator.delegated.length > 0,
         application: null,
+        startedInAgentBuilder: false,
       })),
     })).sort((a, b) => a.agentName.localeCompare(b.agentName)),
     teamDefinitions: [...byDefinition(teamRuns)].map(([definitionId, runs]) => ({
@@ -56,6 +57,7 @@ export const workspaceHistory = (world: DemoWorld): HistoryGroup => {
         createdAt: run.createdAt, lastActivityAt: run.lastActivityAt, archivedAt: null, terminatedAt: run.terminatedAt, isActive: isLive(world, run),
         rootTeam: teamExecutionTree(run).root_team,
         application: null,
+        startedInAgentBuilder: false,
         members: run.agents.map((agent) => ({
           __typename: 'WorkspaceHistoryTeamRunMemberObject',
           memberAddress: `/${agent.memberName}`, displayName: agent.memberName!, agentRunId: agent.agentRunId, status: agent.status, lastTurnFailed: lastTurnFailedOf(agent),

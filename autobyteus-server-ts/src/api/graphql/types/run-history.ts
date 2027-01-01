@@ -1,7 +1,6 @@
 import {
   Arg,
   Field,
-  InputType,
   Int,
   Mutation,
   ObjectType,
@@ -10,7 +9,6 @@ import {
 } from "type-graphql";
 import { GraphQLJSON } from "graphql-scalars";
 import { getAgentRunHistoryService } from "../../../run-history/services/agent-run-history-service.js";
-import { getAgentRunViewProjectionService } from "../../../run-history/services/agent-run-view-projection-service.js";
 import { getStudioRunModelConfigService } from "../studio-application-api-services.js";
 import { getWorkspaceRunHistoryService } from "../../../run-history/services/workspace-run-history-service.js";
 import { getWorkspaceManager } from "../../../workspaces/workspace-manager.js";
@@ -46,6 +44,10 @@ class RunHistoryItemObject {
   /** Base's flag (SR-068): the run delegated at least once; its row's stored flag (contract §3.5). */
   @Field(() => Boolean)
   hasCollaboration!: boolean;
+
+  /** Started on the Agent Builder page (autobyteus-927): the run is listed there, not with the other runs. */
+  @Field(() => Boolean)
+  startedInAgentBuilder!: boolean;
 
   @Field(() => String)
   status!: string;
@@ -144,6 +146,10 @@ class WorkspaceHistoryTeamRunItemObject {
 
   @Field(() => Boolean)
   isActive!: boolean;
+
+  /** Started on the Agent Builder page (autobyteus-927): the run is listed there, not with the other runs. */
+  @Field(() => Boolean)
+  startedInAgentBuilder!: boolean;
 
   @Field(() => [WorkspaceHistoryTeamRunMemberObject])
   members!: WorkspaceHistoryTeamRunMemberObject[];
@@ -281,6 +287,9 @@ class ArchiveStoredAgentRunGroupMutationResult {
 
   @Field(() => [String])
   failedRunIds!: string[];
+
+  @Field(() => [String], { description: "One message per failed run, in failedRunIds order." })
+  failureReasons!: string[];
 }
 
 @Resolver()
@@ -288,7 +297,6 @@ export class RunHistoryResolver {
   private agentRunHistoryService = getAgentRunHistoryService();
   private workspaceRunHistoryService = getWorkspaceRunHistoryService();
   private workspaceManager = getWorkspaceManager();
-  private agentRunProjectionService = getAgentRunViewProjectionService();
   private runModelConfigService = getStudioRunModelConfigService();
 
   /** Omitted: the newest 6 runs per agent and folder; an explicit `null`: every run (the Runs view's window). */

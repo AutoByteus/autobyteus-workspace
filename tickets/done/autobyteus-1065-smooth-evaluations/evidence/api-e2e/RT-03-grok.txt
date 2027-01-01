@@ -1,0 +1,124 @@
+# RT-03: Grok (grok 2.0.31). The one FAIL is the still-working step (see RT-03-grok-command.txt).
+# Command (ticket folder): evidence/api-e2e/probes/run-runtime.sh RT-03 grok_build 'fast|mini|4' basic,busy.
+# Commit: app worktree a0a21bff85 (code f99a05d664), skill cb108ce. Environment: macOS (Darwin 25.6.0 arm64), Node v22.23.1, built server of the worktree, clean environment (env -i). 2027-01-01 11:09.
+
+# instance ei_11f737bfed; sandbox: on; keys not copied: 0
+
+## models
+
+$ instance.mjs models --runtime grok_build
+composer-2.5  (Composer 2.5)
+grok-4.5  (Grok 4.5)
+grok-4.6  (Grok 4.6)
+grok-4.7  (Grok 4.7)
+[exit 0, 2.8 s]
+PASS the runtime's list is printed  [4 models]
+picked: grok-4.5, full name (the same)
+
+## a turn that says something, runs a command and answers; a short wait first
+
+$ instance.mjs run --agent writer --runtime grok_build --model grok-4.5 --minutes 0.3 --text First write the single word STARTING as a message. Then run the shell command `sleep 35 && echo MARKD0F7FB` in the foreground and wait for it. Then reply with exactly the command's output and nothing else.
+AutoByteus of a version the answer does not name
+run writer_f34ac26a3303426d8ff9a198e9d9a8dd
+--- writer_f34ac26a3303426d8ff9a198e9d9a8dd (writer_f34ac26a3303426d8ff9a198e9d9a8dd) works: no tool call open, last record since 11:07:41 (0 min)
+still working: call wait again
+[exit 3, 26.5 s]
+FAIL still working: exit 3 names the command and since when  [3]
+
+$ instance.mjs wait
+run details
+workspace: <tmp>/tmp.jsfaB7WMZk/tmp/autobyteus-evaluation-srv_DOmg1rGjUUBMA897qpkEBt4OpxrK2Oei-ei_11f737bfed/work
+--- writer_f34ac26a3303426d8ff9a198e9d9a8dd (writer_f34ac26a3303426d8ff9a198e9d9a8dd)
+MARKD0F7FB
+work journal: <tmp>/tmp.jsfaB7WMZk/tmp/autobyteus-evaluation-srv_DOmg1rGjUUBMA897qpkEBt4OpxrK2Oei-ei_11f737bfed/server-data/memory/agents/writer_f34ac26a3303426d8ff9a198e9d9a8dd/work_journal
+[exit 0, 23.3 s]
+PASS wait ends with the final answer, not the first words  ["MARKD0F7FB"]
+PASS at most 3 s after the turn ended  [0.7 s]
+PASS the printed journal holds this test
+PASS the workspace is printed once
+records of the turn:
+     3.62 s  system_instruction
+     8.35 s  user: First write the single word STARTING as a message. Then run the shell 
+    12.94 s  reasoning
+    12.95 s  assistant: STARTING
+    48.02 s  tool_call run_bash
+    48.03 s  tool_result run_bash
+    48.89 s  reasoning
+    49.06 s  assistant: MARKD0F7FB
+
+## a further message at once
+
+$ instance.mjs say --text Reply with the single word SECONDC77D10. Run nothing.
+run details
+workspace: <tmp>/tmp.jsfaB7WMZk/tmp/autobyteus-evaluation-srv_DOmg1rGjUUBMA897qpkEBt4OpxrK2Oei-ei_11f737bfed/work
+--- writer_f34ac26a3303426d8ff9a198e9d9a8dd (writer_f34ac26a3303426d8ff9a198e9d9a8dd)
+SECONDC77D10
+work journal: <tmp>/tmp.jsfaB7WMZk/tmp/autobyteus-evaluation-srv_DOmg1rGjUUBMA897qpkEBt4OpxrK2Oei-ei_11f737bfed/server-data/memory/agents/writer_f34ac26a3303426d8ff9a198e9d9a8dd/work_journal
+[exit 0, 1.1 s]
+PASS the answer to this message only  ["SECONDC77D10"]
+PASS at most 3 s after the turn ended  [0.1 s]
+PASS the journal holds this message too
+records of the turn:
+    -0.91 s  reasoning
+    -0.74 s  assistant: MARKD0F7FB
+     0.07 s  user: Reply with the single word SECONDC77D10. Run nothing.
+     0.89 s  reasoning
+     1.04 s  assistant: SECONDC77D10
+
+## a further message while the agent still works (AC-007: never the answer before)
+
+$ instance.mjs run --agent writer --runtime grok_build --model grok-4.5 --minutes 0.3 --text Run the shell command `sleep 30` in the foreground and wait for it. Then reply with the single word FIRST8ADA44.
+AutoByteus of a version the answer does not name
+run writer_7dfcc63c6d7b468ea2c25a8b4903f9ea
+--- writer_7dfcc63c6d7b468ea2c25a8b4903f9ea (writer_7dfcc63c6d7b468ea2c25a8b4903f9ea) works: no tool call open, last record since 11:08:28 (0 min)
+still working: call wait again
+[exit 3, 24.6 s]
+PASS still working after the short wait  [3]
+
+$ instance.mjs say --text One more thing: reply with the single word NEWEST19B4DC (after anything you are still doing).
+run details
+workspace: <tmp>/tmp.jsfaB7WMZk/tmp/autobyteus-evaluation-srv_DOmg1rGjUUBMA897qpkEBt4OpxrK2Oei-ei_11f737bfed/work
+--- writer_7dfcc63c6d7b468ea2c25a8b4903f9ea (writer_7dfcc63c6d7b468ea2c25a8b4903f9ea)
+FIRST8ADA44
+NEWEST19B4DC
+work journal: <tmp>/tmp.jsfaB7WMZk/tmp/autobyteus-evaluation-srv_DOmg1rGjUUBMA897qpkEBt4OpxrK2Oei-ei_11f737bfed/server-data/memory/agents/writer_7dfcc63c6d7b468ea2c25a8b4903f9ea/work_journal
+[exit 0, 16.2 s]
+PASS ends with an answer to the further message, not only the earlier one  [exit 0, "FIRST8ADA44\nNEWEST19B4DC"]
+records:
+     3.64 s  system_instruction
+     6.42 s  user: Run the shell command `sleep 30` in the foreground and wait for it. Th
+     8.64 s  reasoning
+     8.65 s  assistant: I'll run `sleep 30` in the foreground and wait for it to finish.
+    24.67 s  user: One more thing: reply with the single word NEWEST19B4DC (after anythin
+    27.70 s  tool_call run_bash
+    27.70 s  tool_result run_bash
+    32.18 s  reasoning
+    32.19 s  assistant: Waiting for the still-running `sleep 30` to finish, then I'll reply wi
+    32.19 s  tool_call search_tool
+    32.19 s  tool_result search_tool
+    33.43 s  reasoning
+    38.79 s  tool_call other
+    38.79 s  tool_result other
+    40.41 s  reasoning
+    40.57 s  assistant: FIRST8ADA44 NEWEST19B4DC
+
+$ instance.mjs wait
+run details
+workspace: <tmp>/tmp.jsfaB7WMZk/tmp/autobyteus-evaluation-srv_DOmg1rGjUUBMA897qpkEBt4OpxrK2Oei-ei_11f737bfed/work
+--- writer_7dfcc63c6d7b468ea2c25a8b4903f9ea (writer_7dfcc63c6d7b468ea2c25a8b4903f9ea)
+FIRST8ADA44
+NEWEST19B4DC
+work journal: <tmp>/tmp.jsfaB7WMZk/tmp/autobyteus-evaluation-srv_DOmg1rGjUUBMA897qpkEBt4OpxrK2Oei-ei_11f737bfed/server-data/memory/agents/writer_7dfcc63c6d7b468ea2c25a8b4903f9ea/work_journal
+[exit 0, 0.1 s]
+(what a later wait shows: "FIRST8ADA44\nNEWEST19B4DC")
+
+## scan of the clean test (AC-009)
+
+$ scan-transcript.mjs 
+=== <tmp>/tmp.jsfaB7WMZk/tmp/autobyteus-evaluation-srv_DOmg1rGjUUBMA897qpkEBt4OpxrK2Oei-ei_11f737bfed/answer.json: 27 records, 4 tool calls, 0 findings
+[exit 0, 0.0 s]
+PASS no finding  [exit 0]
+PASS the stop removed the instance
+
+1 FAILED
+RT-03 exit 1

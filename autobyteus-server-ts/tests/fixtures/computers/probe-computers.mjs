@@ -32,11 +32,16 @@ const itemOf = ({ computerId, state, owner }) => ({
 });
 
 export const addProbeComputers = (ComputerManager) => {
-  const { list, startKept, desktopTarget, noteControlInput } = ComputerManager.prototype;
+  const { list, listUsable, startKept, desktopTarget, noteControlInput } = ComputerManager.prototype;
   Object.assign(ComputerManager.prototype, {
     async list() {
       const view = await list.call(this);
       return { ...view, computers: [...view.computers, ...computers().map(itemOf)] };
+    },
+    async listUsable(caller) {
+      const view = await listUsable.call(this, caller);
+      const owned = computers().filter(c => c.owner.kind === "run" && c.owner.runId === caller.runId);
+      return { computers: [...view.computers, ...owned.map(itemOf)] };
     },
     async startKept(computerId) {
       const computer = computerOf(computerId);

@@ -1,5 +1,5 @@
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
-import { platformInputPrefaceMetadata, readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
+import { combineNoticesWithInput, platformInputPrefaceMetadata, readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import type { AgentRunBackendInputDispatch } from "../input/agent-run-input-contract.js";
 import type { AgentRun } from "./agent-run.js";
@@ -7,44 +7,37 @@ import type { AgentRunInputPreface, AgentRunPreface, AgentRunPrefaceContext } fr
 
 const logger = console;
 
-/**
- * Only external inputs (user, agent, task and application messages) carry a platform notice.
- * Never a tool continuation, or a message that already is or carries a platform notice.
- */
+/** External inputs include notice inputs. Never preface a tool continuation or prefix the same input twice. */
 export const canCarryPreface = (message: AgentInputUserMessage): boolean =>
   message.senderType !== SenderType.TOOL
   && readPlatformInputPreface(message.metadata) === null;
 
-/** One provider message: the delimited notice first, then the input unchanged (sender, files, metadata). */
-export const combinePreface = (
+/** The model reads every notice, then the input. Preserve the input's sender, files and metadata. */
+export const combinePrefaces = (
   dispatch: AgentRunBackendInputDispatch,
-  preface: AgentRunPreface,
+  prefaces: readonly AgentRunPreface[],
 ): AgentRunBackendInputDispatch => {
+  if (!prefaces.length) return dispatch;
   const original = dispatch.message;
+  const notices = prefaces.map((preface) => ({
+    content: preface.text,
+    senderId: preface.presentation.senderId,
+    noticeId: preface.id,
+    recordAsNotice: preface.recordAsNotice,
+  }));
   const message = new AgentInputUserMessage(
-    `${preface.text}\n\n${original.content}`,
+    combineNoticesWithInput(notices, original.content),
     original.senderType,
     original.contextFiles,
-    {
-      ...original.metadata,
-      ...platformInputPrefaceMetadata({
-        content: preface.text,
-        senderId: preface.presentation.senderId,
-        originalContent: original.content,
-        noticeId: preface.id,
-        recordAsNotice: preface.recordAsNotice,
-      }),
-    },
+    { ...original.metadata, ...platformInputPrefaceMetadata({ notices, originalContent: original.content }) },
     original.recordingFileAttachments,
   );
-  return dispatch.kind === "start_turn"
-    ? { kind: "start_turn", message }
-    : { kind: "append_to_active_turn", turnId: dispatch.turnId, message };
+  return { ...dispatch, message };
 };
 
 /**
- * One run's side of the `AgentRunInputPreface` port (DEC-010): takes the pending notice for a
- * dispatch and settles it once the dispatch outcome is known. A failing port never affects the
+ * One run's side of the `AgentRunInputPreface` port (DEC-010): takes the pending notices for a
+ * dispatch and settles each once the dispatch outcome is known. A failing port never affects the
  * input.
  */
 export class AgentRunInputPrefaceDispatch {
@@ -53,13 +46,13 @@ export class AgentRunInputPrefaceDispatch {
     port: AgentRunInputPreface | null;
   }>) {}
 
-  async take(dispatchKind: AgentRunPrefaceContext["dispatchKind"]): Promise<AgentRunPreface | null> {
-    if (!this.input.port) return null;
+  async take(dispatchKind: AgentRunPrefaceContext["dispatchKind"]): Promise<readonly AgentRunPreface[]> {
+    if (!this.input.port) return [];
     try {
-      return await this.input.port.takePreface(this.input.run, { dispatchKind });
+      return await this.input.port.takePrefaces(this.input.run, { dispatchKind });
     } catch (error) {
       logger.warn(`[AgentRun] input preface could not be taken for run '${this.input.run.runId}': ${String(error)}`);
-      return null;
+      return [];
     }
   }
 
@@ -69,17 +62,16 @@ export class AgentRunInputPrefaceDispatch {
    * delivered; the run publishes it after its input's row (autobyteus-688 C-3). Any other
    * outcome returns it to pending.
    */
-  settle(preface: AgentRunPreface | null | undefined, forwardedTurnId: string | null | undefined): void {
+  settle(prefaces: readonly AgentRunPreface[], forwardedTurnId: string | null | undefined): void {
     const { port, run } = this.input;
-    if (!preface || !port) return;
-    try {
-      if (forwardedTurnId === undefined) {
-        port.prefaceReturned(run, preface);
-        return;
+    if (!port) return;
+    for (const preface of prefaces) {
+      try {
+        if (forwardedTurnId === undefined) port.prefaceReturned(run, preface);
+        else port.prefaceDelivered(run, preface, forwardedTurnId);
+      } catch (error) {
+        logger.warn(`[AgentRun] input preface settlement failed for run '${run.runId}': ${String(error)}`);
       }
-      port.prefaceDelivered(run, preface, forwardedTurnId);
-    } catch (error) {
-      logger.warn(`[AgentRun] input preface settlement failed for run '${run.runId}': ${String(error)}`);
     }
   }
 }

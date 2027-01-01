@@ -1,0 +1,6 @@
+API-14 | 6ef7491a61 | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:25:57 UTC 2026 | host
+pnpm check:test-catalog && python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+exit 0
+check:test-catalog: 3792 test files in 81 groups, 765 folder lines; OK
+Licensing is consistent.

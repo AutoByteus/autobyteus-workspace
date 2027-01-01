@@ -1,0 +1,16 @@
+==== excerpt of /tmp/check-logs/1050/IMP-41-mktemp-before-fix-1621.log
+# check: IMP-41
+# command: (cd autobyteus-server-ts; caffeinate -i pnpm exec vitest run --maxWorkers=2 tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts)
+# commit: 71505af026
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 16:21 CET, load 5.78 4.47 5.25
+     × on the Mac writes the profile, the commands and the login shells' list 324ms
+     × leads mktemp and Node to its own temporary folder, and leaves a call with a place of its own 300ms
+ FAIL  tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > preparing the sandbox of an evaluation instance > on the Mac writes the profile, the commands and the login shells' list
+AssertionError: expected [ 'pgrep', 'pkill', 'ps', 'top' ] to deeply equal [ 'mktemp', 'pgrep', 'pkill', …(2) ]
+ FAIL  tests/unit/evaluation-instances/evaluation-instance-sandbox.test.ts > inside the sandbox of an evaluation instance > leads mktemp and Node to its own temporary folder, and leaves a call with a place of its own
+AssertionError: expected [ …(17) ] to deeply equal []
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+   Duration  11.18s (transform 155ms, setup 178ms, import 27ms, tests 10.49s, environment 0ms)
+exit 1

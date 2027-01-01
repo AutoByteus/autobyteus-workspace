@@ -1,0 +1,12 @@
+IMP-05 | 77d11ff474edfbfb7de7895a6574f3a65f7918fe | macOS 26.7.5, arm64, Node v22.23.1, pnpm 10.28.2 | 2026-12-30 05:03:20 UTC
+pnpm -C autobyteus-web test:nuxt components/run-settings/__tests__/RunMemberRow.runtime.spec.ts components/run-settings/__tests__/RunMemberRowModelRouting.spec.ts components/run-settings/__tests__/ExistingRunSettings.copies.spec.ts components/run-settings/__tests__/RunSettingsCard.workspace.spec.ts components/mobile/views/__tests__/MobileRunSettings.teamMember.spec.ts --run --maxWorkers=1
+Output excerpt:
+ ✓ components/run-settings/__tests__/ExistingRunSettings.copies.spec.ts (13 tests) 105ms
+ ✓ components/mobile/views/__tests__/MobileRunSettings.teamMember.spec.ts (6 tests) 105ms
+ ✓ components/run-settings/__tests__/RunSettingsCard.workspace.spec.ts (8 tests) 84ms
+ ✓ components/run-settings/__tests__/RunMemberRow.runtime.spec.ts (10 tests) 41ms
+ ✓ components/run-settings/__tests__/RunMemberRowModelRouting.spec.ts (4 tests) 19ms
+ Test Files  5 passed (5)
+      Tests  41 passed (41)
+   Duration  16.57s (transform 5.15s, setup 13.36s, collect 958ms, tests 354ms, environment 766ms, prepare 449ms)
+exit 0

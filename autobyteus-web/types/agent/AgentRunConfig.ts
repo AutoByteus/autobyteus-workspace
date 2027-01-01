@@ -4,6 +4,11 @@ export type AgentRuntimeKind = string;
 export const DEFAULT_AGENT_RUNTIME_KIND: AgentRuntimeKind = 'autobyteus';
 
 
+/** A run started in the Agent Builder; `title` names who it is about and is the run's title, null for nobody. */
+export interface AgentBuilderStart {
+  title: string | null;
+}
+
 /**
  * Configuration for a running agent run.
  * 
@@ -38,6 +43,9 @@ export interface AgentRunConfig {
 
   /** projects-left-navigation: the Project a run started from New chat is started under (REQ-004); its local placement. */
   projectId?: string | null;
+
+  /** autobyteus-927: set for a run started in the Agent Builder, and sent with its creation like `projectId`. */
+  agentBuilder?: AgentBuilderStart | null;
 
   /** 
    * Whether this config is locked (read-only).

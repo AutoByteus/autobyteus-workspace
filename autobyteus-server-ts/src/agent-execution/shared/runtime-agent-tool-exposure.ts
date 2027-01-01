@@ -1,3 +1,5 @@
+import type { AgentRunConfig } from "../domain/agent-run-config.js";
+import { REQUEST_USER_ACTION_TOOL_NAME } from "../../agent-tools/user-action/request-user-action-tool-contract.js";
 import { isProjectTaskToolName } from "../../agent-tools/project-tasks/project-task-tool-contract.js";
 import { BROWSER_TOOL_NAMES } from "../../agent-tools/browser/browser-tool-contract.js";
 import { MEDIA_TOOL_NAMES } from "../../agent-tools/media/media-tool-contract.js";
@@ -47,6 +49,7 @@ export type RuntimeAgentToolExposure = {
   enabledMediaToolNames: string[];
   enabledTaskDelegationToolNames: string[];
   enabledProjectTaskToolNames: string[];
+  requestUserActionEnabled: boolean;
   sendMessageToEnabled: boolean;
   getHandoffRulesEnabled: boolean;
   publishArtifactsEnabled: boolean;
@@ -58,7 +61,7 @@ export type RuntimeAgentToolExposure = {
   listRunningAgentsEnabled: boolean;
 };
 
-/** Whether two exposures select the same tools (each is derived from its requested names). */
+/** Whether two exposures select the same tools. */
 export const isSameRuntimeAgentToolExposure = (
   left: RuntimeAgentToolExposure,
   right: RuntimeAgentToolExposure,
@@ -70,6 +73,7 @@ export const isSameRuntimeAgentToolExposure = (
     // The order of the ticks decides which of two extensions gets a name.
     && left.extensionIds.length === right.extensionIds.length
     && left.extensionIds.every((id, index) => id === right.extensionIds[index])
+    && left.requestUserActionEnabled === right.requestUserActionEnabled
     && left.sendMessageToEnabled === right.sendMessageToEnabled
     && left.getHandoffRulesEnabled === right.getHandoffRulesEnabled
     && left.publishArtifactsEnabled === right.publishArtifactsEnabled
@@ -87,19 +91,21 @@ export const selectedToolNames = async (
   ...(memberExecutionContext?.teamToolNames ? await memberExecutionContext.teamToolNames() : []),
 ];
 
+export type ToolRunConfig = Pick<AgentRunConfig, "memberExecutionContext" | "applicationExecutionContext">;
+
 export const resolveRuntimeAgentToolExposure = async (agentDefinition: {
   toolNames?: string[] | null;
   extensionIds?: readonly string[] | null;
-} | null, memberExecutionContext?: MemberExecutionContext | null): Promise<RuntimeAgentToolExposure> =>
+} | null, config: ToolRunConfig | null = null): Promise<RuntimeAgentToolExposure> =>
   buildRuntimeAgentToolExposure(
-    await selectedToolNames(agentDefinition?.toolNames, memberExecutionContext),
-    memberExecutionContext,
+    await selectedToolNames(agentDefinition?.toolNames, config?.memberExecutionContext),
+    config,
     agentDefinition?.extensionIds,
   );
 
 export const buildRuntimeAgentToolExposure = (
   toolNames: Iterable<unknown> | null | undefined,
-  memberExecutionContext?: MemberExecutionContext | null,
+  config: ToolRunConfig | null = null,
   extensionIds?: readonly string[] | null,
 ): RuntimeAgentToolExposure => {
   const normalizedConfiguredNames = Array.from(toolNames ?? [])
@@ -107,13 +113,14 @@ export const buildRuntimeAgentToolExposure = (
     .filter((value): value is string => Boolean(value));
   const requestedToolNames = Array.from(new Set([
     ...normalizedConfiguredNames,
-    ...automaticCollaborationToolNames(memberExecutionContext),
+    ...automaticCollaborationToolNames(config?.memberExecutionContext),
     ...PLATFORM_GIVEN_TOOL_NAMES,
   ]));
   const requestedToolNameSet = new Set(requestedToolNames);
 
   return {
     requestedToolNames,
+    requestUserActionEnabled: requestedToolNameSet.has(REQUEST_USER_ACTION_TOOL_NAME) && !!config?.memberExecutionContext && !config.applicationExecutionContext,
     extensionIds: Array.from(new Set(extensionIds ?? [])),
     enabledBrowserToolNames: requestedToolNames.filter((toolName) =>
       BROWSER_TOOL_NAMES.has(toolName),

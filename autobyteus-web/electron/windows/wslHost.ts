@@ -73,7 +73,8 @@ export class WslHost {
     return spawn(this.executable(wsl), [...this.rootArgs, '--start', ...args], { windowsHide: true, env: environment(launch) })
   }
 
-  async distribution(): Promise<{ drive: string; diskBytes: number } | null> {
+  /** Where Windows has our distribution registered decides where the data is: the `Linux` folder's parent. */
+  async distribution(): Promise<{ drive: string; folder: string; diskBytes: number } | null> {
     const raw = await this.powershell(String.raw`
       $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss'
       if (Test-Path $key) {
@@ -85,12 +86,9 @@ export class WslHost {
     if (!raw) return null
     const { base, diskBytes } = JSON.parse(raw)
     const actual = String(base).replace(/^\\\\\?\\/, '').replace(/\\$/, '')
-    const drive = actual[0]?.toUpperCase()
-    const expected = path.join(this.target.directory(drive), 'Linux')
-    if (actual.toLowerCase() !== expected.toLowerCase() || !Number.isSafeInteger(diskBytes)) {
-      throw new Error('AutoByteus is registered outside its setup folder.')
-    }
-    return { drive, diskBytes }
+    const folder = /^([a-z]:\\.+)\\linux$/i.exec(actual)?.[1]
+    if (!folder || !Number.isSafeInteger(diskBytes)) throw new Error('AutoByteus is registered outside its setup folder.')
+    return { drive: folder[0].toUpperCase(), folder, diskBytes }
   }
 
   import(dir: string, archive: string) {

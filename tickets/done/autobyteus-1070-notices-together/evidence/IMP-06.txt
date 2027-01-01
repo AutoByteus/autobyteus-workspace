@@ -1,0 +1,16 @@
+IMP-06 | 9fb2fc9202  | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | Fri Jan  1 09:22:48 UTC 2027
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run tests/unit/model-routing/model-router.test.ts input-shown-preface tool-list-update-service.integration background-task-notice-service.integration restart-reminder-preface.integration --maxWorkers=1 --no-watch
+
+Excerpt: result lines and summary. Full local log: /tmp/imp-1070.DEygTj/IMP-06.txt
+ ✓ tests/integration/background-task-notices/background-task-notice-service.integration.test.ts (8 tests) 1253ms
+ ✓ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts (30 tests) 3521ms
+ ✓ tests/integration/restart-resume/restart-reminder-preface.integration.test.ts (2 tests) 194ms
+ ✓ tests/unit/model-routing/model-router.test.ts (28 tests) 97ms
+ ✓ tests/unit/agent-execution/agent-runs/input-shown-preface.test.ts (13 tests) 29ms
+
+ Test Files  5 passed (5)
+      Tests  81 passed (81)
+   Start at  10:22:49
+   Duration  13.90s (transform 3.39s, setup 346ms, import 7.55s, tests 5.09s, environment 0ms)
+
+exit 0

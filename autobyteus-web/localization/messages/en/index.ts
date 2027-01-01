@@ -2,6 +2,7 @@ import windowsSetupMessages from './windowsSetup';
 import manualServerMessages from './server';
 import agentInputMessages from './agentInput.generated';
 import chatMessages from './chat';
+import agentBuilderMessages from './agentBuilder';
 import agentOrgMessages from './agentOrgs';
 import agentTeamGeneratedMessages from './agentTeams.generated';
 import agentTeamMessages from './agentTeams';
@@ -56,6 +57,7 @@ import runSettingsMessages from './runSettings';
 import workspaceFolderMessages from './workspaceFolders';
 import agentPackageDefinitionsMessages from './agentPackageDefinitions';
 import personalSettingsMessages from './personalSettings';
+import userActionRequestMessages from './userActionRequest';
 import turnFailureMessages from './turnFailure';
 import delegationCardMessages from './delegationCard';
 import tokenAreaMessages from './tokenArea';
@@ -64,6 +66,7 @@ import type { TranslationCatalog } from '../../runtime/types';
 const enMessages: TranslationCatalog = {
   ...agentInputMessages,
   ...chatMessages,
+  ...agentBuilderMessages,
   ...agentOrgMessages,
   ...agentTeamGeneratedMessages,
   ...agentTeamMessages,
@@ -120,6 +123,7 @@ const enMessages: TranslationCatalog = {
   ...workspaceFolderMessages,
   ...agentPackageDefinitionsMessages,
   ...personalSettingsMessages,
+  ...userActionRequestMessages,
   ...turnFailureMessages,
   ...delegationCardMessages,
   ...tokenAreaMessages,

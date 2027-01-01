@@ -1611,8 +1611,8 @@ describe("application framework architecture boundaries", () => {
     // autobyteus-39 (app chat voice): + ApplicationMicrophoneNotice.
     // autobyteus-72 (required extensions): + ApplicationRequiredExtensionsNotice.
     // autobyteus-68 (no runtime check for an application): − ApplicationRuntimeSignInFix.
-    expect(result.vueFiles).toHaveLength(34);
-    expect(result.templateProfiles).toEqual(["devkit-template:basic"]);
+    expect(result.vueFiles).toHaveLength(35);
+    expect(result.templateProfiles).toEqual(["devkit-template:react", "devkit-template:vue"]);
     // autobyteus-80: the application platform constructs none of the run machinery.
     expect([...result.constructionCounts.entries()]).toEqual([]);
     checker.assertNamedAssemblySelections();
@@ -1705,12 +1705,14 @@ describe("application framework architecture boundaries", () => {
       { key: "core", name: undefined, modulePath: "autobyteus-ts/tools/register-tools.js", exportName: "registerTools" },
       { key: "project_tasks", name: undefined, modulePath: "../agent-tools/project-tasks/project-task-native-tools.js", exportName: "registerProjectTaskTools" },
       { key: "memory", name: undefined, modulePath: "../agent-tools/memory/memory-native-tools.js", exportName: "registerMemoryTools" },
+      { key: "user_action", name: undefined, modulePath: "../agent-tools/user-action/request-user-action-tool.js", exportName: "registerUserActionTools" },
       { key: "browser", name: undefined, modulePath: "../agent-tools/browser/register-browser-tools.js", exportName: "registerBrowserTools" },
       { key: "task_delegation", name: undefined, modulePath: "../agent-tools/task-delegation/register-task-delegation-tools.js", exportName: "registerTaskDelegationTools" },
       { key: "delegated_agents", name: undefined, modulePath: "../agent-tools/delegated-agents/register-delegated-agents-tools.js", exportName: "registerDelegatedAgentsTools" },
       { key: "agent_communication", name: undefined, modulePath: "../agent-tools/agent-communication/register-agent-communication-tools.js", exportName: "registerAgentCommunicationTools" },
       { key: "agent_discovery", name: undefined, modulePath: "../agent-tools/agent-discovery/register-agent-discovery-tools.js", exportName: "registerAgentDiscoveryTools" },
       { key: "agent_runtimes", name: undefined, modulePath: "../agent-tools/agent-runtimes/register-agent-runtimes-tools.js", exportName: "registerAgentRuntimesTools" },
+      { key: "evaluation_instances", name: undefined, modulePath: "../agent-tools/evaluation-instances/register-evaluation-instance-tools.js", exportName: "registerEvaluationInstanceTools" },
       { key: "published_artifact", name: undefined, modulePath: "../agent-tools/published-artifacts/register-published-artifact-tools.js", exportName: "registerPublishedArtifactTools" },
       { key: "media", name: undefined, modulePath: "../agent-tools/media/register-media-tools.js", exportName: "registerMediaTools" },
       { key: "search", name: undefined, modulePath: "../agent-tools/search/register-search-tool.js", exportName: "registerProvisionedSearchTool" },

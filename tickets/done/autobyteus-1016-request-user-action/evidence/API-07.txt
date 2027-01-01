@@ -1,0 +1,83 @@
+API-07 | 2026-12-30 | 38103f05db | macOS arm64 Node 22.23.1 | RUN_TEAM_TOOLS_REAL_RUNTIMES_E2E=1 AGY_SANDBOX_PROFILE=loopback-only TEAM_TOOLS_E2E_EVIDENCE_DIR=fresh
+TEAM_TOOLS_RUNTIMES=native,codex
++ pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts --no-watch
+Agent Team Definition created successfully with ID: runtime-crew
+Agent 'member_native_84cba52a4bb44ef59fc161f3772813ce' created and stored successfully.
+AgentWorker 'member_native_84cba52a4bb44ef59fc161f3772813ce' initialized successfully. Entering main event scheduler loop.
+Agent run 'member_native_84cba52a4bb44ef59fc161f3772813ce': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+Agent run 'member_native_84cba52a4bb44ef59fc161f3772813ce': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+Agent Team Definition with ID runtime-crew updated successfully.
+Agent run 'member_native_84cba52a4bb44ef59fc161f3772813ce': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+Agent Team Definition with ID runtime-crew updated successfully.
+Agent run 'member_native_84cba52a4bb44ef59fc161f3772813ce': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentWorker 'member_native_84cba52a4bb44ef59fc161f3772813ce' asyncRun() loop has finished.
+AgentWorker 'member_native_84cba52a4bb44ef59fc161f3772813ce': Shutdown resource cleanup completed successfully.
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts (6 tests) 3859ms
+     ✓ RTT-01 (AC-002): native is offered the Team's tools and its own, each once, and runs the Team's MCP tool  638ms
+     ✓ RTT-01 (AC-002): codex is offered the Team's tools and its own, each once, and runs the Team's MCP tool  614ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit 0
+TEAM_TOOLS_RUNTIMES=claude,antigravity
++ pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts --no-watch
+Successfully registered tool definition: 'cmr_fail'
+Successfully registered tool definition: 'cmr_slow'
+Successfully registered tool definition: 'cmr_report_env_and_cwd'
+Successfully discovered and registered 5 tools for server ID: cmr
+Agent Definition created successfully with ID: member-claude
+Agent Definition created successfully with ID: member-antigravity
+Agent Team Definition created successfully with ID: runtime-crew
+Agent Team Definition with ID runtime-crew updated successfully.
+Agent Team Definition with ID runtime-crew updated successfully.
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts (6 tests) 6336ms
+     ✓ RTT-01 (AC-002): claude is offered the Team's tools and its own, each once, and runs the Team's MCP tool  638ms
+     ✓ RTT-01 (AC-002): antigravity is offered the Team's tools and its own, each once, and runs the Team's MCP tool  1013ms
+     ✓ RTT-02 (AC-003): claude takes an added and a removed Team tool while running, and hears of it  849ms
+     ✓ RTT-03 (AC-004): claude keeps its own tool and loses the other Team tools  448ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit 0
+TEAM_TOOLS_RUNTIMES=grok,deepseek
++ pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts --no-watch
+Successfully registered tool definition: 'cmr_report_env_and_cwd'
+Successfully discovered and registered 5 tools for server ID: cmr
+Agent Definition created successfully with ID: member-grok
+Agent Definition created successfully with ID: member-deepseek
+Agent Team Definition created successfully with ID: runtime-crew
+Agent Team Definition with ID runtime-crew updated successfully.
+Agent Team Definition with ID runtime-crew updated successfully.
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts (6 tests) 26388ms
+     ✓ RTT-01 (AC-002): grok is offered the Team's tools and its own, each once, and runs the Team's MCP tool  7874ms
+     ✓ RTT-01 (AC-002): deepseek is offered the Team's tools and its own, each once, and runs the Team's MCP tool  2433ms
+     ✓ RTT-02 (AC-003): grok takes an added and a removed Team tool while running, and hears of it  1648ms
+     ✓ RTT-02 (AC-003): deepseek takes an added and a removed Team tool while running, and hears of it  1215ms
+     ✓ RTT-03 (AC-004): grok keeps its own tool and loses the other Team tools  1655ms
+     ✓ RTT-03 (AC-004): deepseek keeps its own tool and loses the other Team tools  1010ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit 0
+{'claude': '2.1.358 (Claude Code)', 'antigravity': '1.6.6'}
+{'claude:start': {'has': ['request_user_action'], 'offeredInRequest': ['mcp__autobyteus_agent_tools__request_user_action']}, 'antigravity:start': {'has': ['request_user_action'], 'offeredInRequest': ['mcp_autobyteus_agent_tools_request_user_action']}, 'claude:changed': {'has': ['request_user_action']}, 'antigravity:changed': {'has': ['request_user_action']}, 'claude:removed': {'has': ['request_user_action']}, 'antigravity:removed': {'has': ['request_user_action']}}
+{'grok': 'grok 2.0.31 (6601fc1d2a9d, public 1.0.122) [unified]', 'deepseek': '0.4.0-rc.2'}
+{'grok:start': {'has': ['request_user_action'], 'offeredInRequest': []}, 'deepseek:start': {'has': ['request_user_action'], 'offeredInRequest': ['mcp__autobyteus_agent_tools__request_user_action']}, 'grok:changed': {'has': ['request_user_action']}, 'deepseek:changed': {'has': ['request_user_action']}, 'grok:removed': {'has': ['request_user_action']}, 'deepseek:removed': {'has': ['request_user_action']}}
+{'codex': 'codex-cli 0.180.0'}
+{'native:start': {'has': [], 'offeredInRequest': ['request_user_action']}, 'codex:start': {'has': ['request_user_action'], 'offeredInRequest': []}, 'native:changed': {'has': []}, 'codex:changed': {'has': ['request_user_action']}, 'native:removed': {'has': []}, 'codex:removed': {'has': ['request_user_action']}}
+TEAM_TOOLS_RUNTIMES=native,codex,claude,antigravity,grok,deepseek
++ pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts --no-watch -t RTT-01
+Agent Team Definition created successfully with ID: runtime-crew
+Agent 'member_native_d9bebf6cf9cb4c8d80326a3ec2ba6c2b' created and stored successfully.
+AgentWorker 'member_native_d9bebf6cf9cb4c8d80326a3ec2ba6c2b' initialized successfully. Entering main event scheduler loop.
+Agent run 'member_native_d9bebf6cf9cb4c8d80326a3ec2ba6c2b': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+Agent run 'member_native_d9bebf6cf9cb4c8d80326a3ec2ba6c2b': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentWorker 'member_native_d9bebf6cf9cb4c8d80326a3ec2ba6c2b' asyncRun() loop has finished.
+AgentWorker 'member_native_d9bebf6cf9cb4c8d80326a3ec2ba6c2b': Shutdown resource cleanup completed successfully.
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts (18 tests | 12 skipped) 21863ms
+     ✓ RTT-01 (AC-002): native is offered the Team's tools and its own, each once, and runs the Team's MCP tool  422ms
+     ✓ RTT-01 (AC-002): codex is offered the Team's tools and its own, each once, and runs the Team's MCP tool  409ms
+     ✓ RTT-01 (AC-002): claude is offered the Team's tools and its own, each once, and runs the Team's MCP tool  609ms
+     ✓ RTT-01 (AC-002): antigravity is offered the Team's tools and its own, each once, and runs the Team's MCP tool  1010ms
+     ✓ RTT-01 (AC-002): grok is offered the Team's tools and its own, each once, and runs the Team's MCP tool  7648ms
+     ✓ RTT-01 (AC-002): deepseek is offered the Team's tools and its own, each once, and runs the Team's MCP tool  2818ms
+ Test Files  1 passed (1)
+      Tests  6 passed | 12 skipped (18)
+exit 0

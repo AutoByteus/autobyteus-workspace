@@ -196,7 +196,7 @@ export class ClaudeAgentRunBackend implements AgentRunBackend {
    * generations read the run context.
    */
   async applyDefinitionTools(definition: AgentDefinition): Promise<AgentRunToolListApplyResult> {
-    const exposure = await resolveRuntimeAgentToolExposure(definition, this.context.config.memberExecutionContext);
+    const exposure = await resolveRuntimeAgentToolExposure(definition, this.context.config);
     const before = this.getToolNames();
     const after = this.session.applyToolExposure(exposure);
     return { kind: isSameToolNameSet(before, after) ? "unchanged" : "applied", toolNames: [...after] };

@@ -1,0 +1,54 @@
+{
+  "manifestVersion": "5",
+  "id": "__APPLICATION_ID__",
+  "name": "__APPLICATION_NAME__",
+  "description": "Say what you want to get done; the agent turns it into a task list you work through together.",
+  "icon": "ui/icon.svg",
+  "ui": {
+    "entryHtml": "ui/index.html",
+    "frontendSdkContractVersion": "7"
+  },
+  "backend": {
+    "bundleManifest": "backend/bundle.json"
+  },
+  "executionResourceSlots": [
+    {
+      "slotKey": "planner",
+      "defaultExecutionResourceRef": { "source": "bundle", "kind": "AGENT", "localId": "planner" }
+    }
+  ],
+  "agentTools": [
+    {
+      "name": "list_tasks",
+      "description": "Read the user's task list: each task's id, title and whether it is done.",
+      "inputSchema": { "type": "object", "properties": {}, "required": [] }
+    },
+    {
+      "name": "add_tasks",
+      "description": "Add tasks to the end of the user's task list. The user sees them at once.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "titles": {
+            "type": "array",
+            "description": "One short title per task, in the order to do them.",
+            "items": { "type": "string" }
+          }
+        },
+        "required": ["titles"]
+      }
+    },
+    {
+      "name": "change_task",
+      "description": "Mark one task as done or not done, or remove it from the list.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "description": "The task's id from list_tasks." },
+          "change": { "type": "string", "enum": ["done", "not_done", "remove"], "description": "What to do with the task." }
+        },
+        "required": ["id", "change"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+API-10 / 67c9123755 / Darwin arm64 v22.23.1 / 2027-01-01 07:15:03 UTC
+env -i PATH=<system> TMPDIR=<temp> HOME=<private> COREPACK_HOME=/Users/normy/.cache/node/corepack GOMAXPROCS=1 nice -n 12 bash -ec 'node /private/tmp/ab1068api.yjoMe9/probe.mjs --output-dir=/private/tmp/ab1068api.yjoMe9/API-10'
+ 8:15  up 6 days, 13:58, 8 users, load averages: 14.21 25.11 29.68
+result Pass
+cleanup {'frontend': 'terminated:50421', 'backend': 'terminated:50404', 'model': 'closed', 'tempRoot': 'removed'}
+browserErrors []
+warmupBrowserErrors []
+error None
+"159.0.8154.113"
+"Agent package directory not found: <test-root>/user-folder/gone/autobyteus-agents"
+after failure
+{"rows": [{"sourceKind": "BUILT_IN"}], "hint": true, "sameDocument": true}
+0

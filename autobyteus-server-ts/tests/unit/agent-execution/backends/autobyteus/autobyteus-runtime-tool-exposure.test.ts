@@ -51,7 +51,7 @@ describe("autobyteus runtime tool exposure", () => {
   it("adds a member's Team tools to the native baseline and its own tools, each once", async () => {
     const exposure = await resolveAutoByteusRuntimeAgentToolExposure(
       { toolNames: ["custom"], extensionIds: [] },
-      { teamScoped: true, teamToolNames: async () => ["cmr_echo", "read_file", "custom"] } as any,
+      { memberExecutionContext: { teamScoped: true, teamToolNames: async () => ["cmr_echo", "read_file", "custom"] } as any, applicationExecutionContext: null },
     );
 
     expect(exposure.requestedToolNames).toEqual([
@@ -63,7 +63,7 @@ describe("autobyteus runtime tool exposure", () => {
   it("keeps the automatic team collaboration tools additive to the native baseline", async () => {
     const exposure = await resolveAutoByteusRuntimeAgentToolExposure(
       { toolNames: [], extensionIds: [] },
-      { teamBackendKind: TeamBackendKind.MIXED, teamScoped: true } as any,
+      { memberExecutionContext: { teamBackendKind: TeamBackendKind.MIXED, teamScoped: true } as any, applicationExecutionContext: null },
     );
 
     expect(exposure.requestedToolNames).toEqual([
@@ -79,7 +79,7 @@ describe("autobyteus runtime tool exposure", () => {
   });
 
   it("gives a standalone Agent-root host the collaboration tools but no task tools and no handoff rules", async () => {
-    const exposure = await resolveAutoByteusRuntimeAgentToolExposure({ toolNames: [], extensionIds: [] }, { teamScoped: false } as any);
+    const exposure = await resolveAutoByteusRuntimeAgentToolExposure({ toolNames: [], extensionIds: [] }, { memberExecutionContext: { teamScoped: false } as any, applicationExecutionContext: null });
     expect(exposure.requestedToolNames).toEqual([
       "run_bash",
       "read_file",

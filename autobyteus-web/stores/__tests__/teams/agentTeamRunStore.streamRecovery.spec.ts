@@ -1,3 +1,4 @@
+import { outgoing } from '~/test-support/outgoingMessage'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useAgentTeamRunStore } from '../../agentTeamRunStore'
@@ -154,7 +155,7 @@ describe('agentTeamRunStore across a Team stream recovery (autobyteus-541 A)', (
   it('a send, then the commit, then success: the send waits, goes on the new stream, and lands on the new member (D-A4, D-A7)', async () => {
     vi.useFakeTimers()
     const { store, failed, first } = failedTeam()
-    const sending = store.sendMessageToFocusedMember('please continue', [])
+    const sending = store.sendMessageToFocusedMember(outgoing('please continue'))
     await vi.advanceTimersByTimeAsync(2_000)
     // Waiting: the old member shows the message and "sending"; nothing went to the failed stream.
     expect(userRows(failed)).toHaveLength(1)
@@ -178,7 +179,7 @@ describe('agentTeamRunStore across a Team stream recovery (autobyteus-541 A)', (
   it('a send whose 10 s wait ends before a later commit: the draft and its notice come back and are carried (DEC-002)', async () => {
     vi.useFakeTimers()
     const { store, failed } = failedTeam()
-    const sending = store.sendMessageToFocusedMember('later please', [attachment])
+    const sending = store.sendMessageToFocusedMember(outgoing('later please', [attachment]))
     await vi.advanceTimersByTimeAsync(10_100)
     await sending
 
@@ -215,7 +216,7 @@ describe('agentTeamRunStore across a Team stream recovery (autobyteus-541 A)', (
       throw new MessageNotDeliveredError('unknown', 'Team message admission was cancelled because Team stream recovery is required.')
     })
 
-    await store.sendMessageToFocusedMember('did it arrive?', [])
+    await store.sendMessageToFocusedMember(outgoing('did it arrive?'))
     expect(worker(live).messageNotDelivered).toBe('unknown')
     expect(worker(live).requirement).toBe('did it arrive?')
 
@@ -231,7 +232,7 @@ describe('agentTeamRunStore across a Team stream recovery (autobyteus-541 A)', (
     vi.useFakeTimers()
     const { store, failed } = failedTeam()
     worker(failed).requestedMentions = [{ kind: 'agent', definitionId: 'agent-def', name: 'Tester' }]
-    const sending = store.sendMessageToFocusedMember('ask @Tester to check', [])
+    const sending = store.sendMessageToFocusedMember(outgoing('ask @Tester to check', [], worker(failed).requestedMentions))
     await vi.advanceTimersByTimeAsync(500)
     expect(userRows(failed)).toHaveLength(0)
     expect(worker(failed).requirement).toBe('')
@@ -256,7 +257,7 @@ describe('agentTeamRunStore across a Team stream recovery (autobyteus-541 A)', (
   it('a send whose echo is already in the new conversation is not shown twice', async () => {
     vi.useFakeTimers()
     const { store, failed } = failedTeam()
-    const sending = store.sendMessageToFocusedMember('only once', [])
+    const sending = store.sendMessageToFocusedMember(outgoing('only once'))
     await vi.advanceTimersByTimeAsync(200)
     const optimistic = userRows(failed)[0]
     const messageId = optimistic?.type === 'user' ? optimistic.messageId : undefined
@@ -275,7 +276,7 @@ describe('agentTeamRunStore across a Team stream recovery (autobyteus-541 A)', (
   it('a send whose Team stream is closed while it waits gives the not-sent notice at once', async () => {
     vi.useFakeTimers()
     const { store, failed } = failedTeam()
-    const sending = store.sendMessageToFocusedMember('closing', [])
+    const sending = store.sendMessageToFocusedMember(outgoing('closing'))
     await vi.advanceTimersByTimeAsync(100)
     store.disconnectTeamStream(ROOT)
     await vi.advanceTimersByTimeAsync(100)

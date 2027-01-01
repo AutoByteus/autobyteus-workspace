@@ -1,3 +1,7 @@
+import { nextTick, reactive } from 'vue';
+import { useUserActionFormStore } from '../../userActionFormStore';
+import { useUserActionAnswersStore } from '../../userActionAnswersStore';
+import { useUserActionRequestsStore } from '../../userActionRequestsStore';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { AgentContext } from '~/types/agent/AgentContext';
@@ -479,5 +483,107 @@ describe('activeRunRoot follows the conversation binding, not the view that open
     useAgentSelectionStore().selectRun('parent', 'agent');
     expect(active.activeRunRoot).toEqual(expected);
     expect(active.canContinueFailedTurn('worker')).toBe(expected !== null);
+  });
+});
+
+describe('sending an answer', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    const context = createAgentContext('agent');
+    context.requirement = 'my own words';
+    useAgentContextsStore().runs.set('agent', context);
+    useAgentSelectionStore().selectRun('agent', 'agent');
+    ask('a');
+  });
+  const ask = (requestId: string) => useUserActionRequestsStore().applyMessage({ type: 'USER_ACTION_REQUESTS',
+    payload: { requests: [{ requestId, agentRunId: 'agent', runIds: ['agent'] }] } });
+
+  it('appends own answers with their places to the composer and closes only the request it sent for', async () => {
+    const draft = useUserActionAnswersStore().draftOf({ id: 'a', action: 'answer_questions', questions: [{ text: 'Where?' }, { text: 'Why?', recommended: 'Not mine' }] }, 'agent');
+    draft.answers[0] = 'Here';
+    const send = vi.spyOn(useAgentRunStore(), 'sendUserInputAndSubscribe').mockImplementation(async () => {
+      expect(draft.sending).toBe('message');
+      ask('b');
+      return 'delivered';
+    });
+    const active = useActiveContextStore();
+    await active.send();
+    expect(send).toHaveBeenCalledWith({ text: 'my own words\n\n[Answers to your request_user_action]\n> Where?\nHere\n\n> Why?\n(no answer)',
+      attachments: [], draft: { requirement: 'my own words', requestedMentions: [], requestedSkillNames: [] } });
+    expect(active.openRequestId).toBe('b');
+  });
+
+  it('keeps the request and its answers open when a box message is not delivered', async () => {
+    const entry = useUserActionAnswersStore().draftOf({ id: 'a', action: 'answer_questions', questions: [{ text: 'Where?' }] }, 'agent');
+    entry.answers[0] = 'Here';
+    const send = vi.spyOn(useAgentRunStore(), 'sendUserInputAndSubscribe').mockResolvedValue('not_delivered');
+    const active = useActiveContextStore();
+    await active.send();
+    expect(send).toHaveBeenCalledOnce();
+    expect(active.openRequestId).toBe('a');
+    expect(useUserActionAnswersStore().entries.get('a')?.draft.answers[0]).toBe('Here');
+  });
+
+  it.each(['delivered', 'not_delivered'] as const)('keeps an Org draft through reconnects before and during Send (%s)', async outcome => {
+    const id = 'ua_1234567890';
+    ask(id);
+    const context = createAgentContext('agent');
+    context.requirement = '';
+    context.state.conversation.messages.push({ type: 'ai', segments: [{
+      type: 'tool_call', toolName: 'request_user_action', status: 'success', result: { request_id: id },
+      arguments: { action: 'answer_questions', questions: [{ text: 'Which?', choices: ['A', 'B'] }, { text: 'Why?' }] },
+    }] } as never);
+    let resolve!: (outcome: string) => void;
+    const target = reactive({
+      kind: 'agent_org_direct_agent', browse: { kind: 'agentOrgMember', orgRunId: 'org', agentRunId: 'agent' },
+      context, access: 'live', interaction: { send: () => new Promise<string>(r => { resolve = r; }) },
+    });
+    vi.spyOn(useAgentRunCollaborationStore(), 'childTargetFor').mockReturnValue(target as never);
+    const active = useActiveContextStore();
+    const form = useUserActionFormStore();
+    const entries = useUserActionAnswersStore().entries;
+    const draft = entries.get(id)!.draft;
+    draft.answers = { 0: ['B'], 1: 'my words' };
+    const reconnect = async () => {
+      for (const access of ['read_only', 'live']) {
+        target.access = access;
+        await nextTick();
+        expect(active.openRequestId).toBe(id);
+        expect(form.formRequestId).toBe(id);
+        expect(entries.get(id)?.draft.answers).toEqual({ 0: ['B'], 1: 'my words' });
+        expect(active.currentRequirement).toBe('');
+      }
+    };
+    await reconnect();
+    const result = active.sendAnswer('agent', 'text');
+    expect(draft.sending).toBe('answer');
+    await reconnect();
+    useUserActionRequestsStore().applyMessage({ type: 'USER_ACTION_REQUESTS', payload: { requests: [] } });
+    await nextTick();
+    expect(form.formRequestId).toBe(id);
+    expect(entries.has(id)).toBe(true);
+    resolve(outcome);
+    await result;
+    expect(draft.sending).toBeNull();
+    expect(entries.has(id)).toBe(false);
+    expect(form.formRequestId).toBeNull();
+    expect(active.currentRequirement).toBe('');
+    form.$dispose();
+  });
+
+  it('checks the shown agent and pending state, keeps the request on refusal and sends without the box', async () => {
+    const send = vi.spyOn(useAgentRunStore(), 'sendUserInputAndSubscribe').mockResolvedValueOnce('not_delivered').mockResolvedValue('delivered');
+    const active = useActiveContextStore();
+    await active.sendAnswer('other', 'answer');
+    active.activeAgentContext!.submissionPending = true;
+    await active.sendAnswer('agent', 'answer');
+    expect(send).not.toHaveBeenCalled();
+    active.activeAgentContext!.submissionPending = false;
+    await active.sendAnswer('agent', 'answer');
+    expect(active.openRequestId).toBe('a');
+    await active.sendAnswer('agent', 'answer');
+    expect(send).toHaveBeenCalledWith({ text: 'answer', attachments: [], draft: null });
+    expect(active.currentRequirement).toBe('my own words');
+    expect(active.openRequestId).toBeNull();
   });
 });

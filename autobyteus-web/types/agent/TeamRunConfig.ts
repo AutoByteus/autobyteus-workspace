@@ -1,4 +1,5 @@
 import type {
+  AgentBuilderStart,
   AgentRuntimeKind,
 } from '~/types/agent/AgentRunConfig'
 import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata'
@@ -51,6 +52,8 @@ export interface TeamRunConfig {
   isLocked: boolean
   /** projects-left-navigation: the Project a Team run started from New chat is started under (REQ-004). */
   projectId?: string | null
+  /** autobyteus-927: set for a Team run started in the Agent Builder, and sent with its creation like `projectId`. */
+  agentBuilder?: AgentBuilderStart | null
 }
 
 export interface ResolvedTeamScopeView {

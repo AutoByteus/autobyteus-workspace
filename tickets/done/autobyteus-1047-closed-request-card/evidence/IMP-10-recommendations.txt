@@ -1,0 +1,22 @@
+IMP-10 · recommendations · 2026-12-31 · a8c6d1ba56 · macOS 26.7.5 arm64, Node 22.23.1 / pnpm 10.28.2
+Before: 5358fac3aa with only the new regression assertions. Initial run also had a setup warning
+for unbuilt SDK outputs. Restored the same prepared outputs as IR-001 before recording this reproduction.
+pnpm -C autobyteus-web test:nuxt stores/__tests__/user-action-requests/card.spec.ts --run --maxWorkers=2
+ FAIL  stores/__tests__/user-action-requests/card.spec.ts > clears without losing focus, ignores the next tap of a double tap, restores to untouched
+AssertionError: expected <body><div …(2)></div>
+ FAIL  stores/__tests__/user-action-requests/card.spec.ts > counts an explicit click on the preselected choice as an answer alongside a chat message
+AssertionError: expected [] to deeply equal [ { question: 'Which?', answer: 'A' } ]
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Duration  7.07s (transform 4.08s, setup 6.50s, collect 131ms, tests 77ms, environment 115ms, prepare 95ms)
+
+After: a8c6d1ba56, full web group.
+pnpm -C autobyteus-web test:nuxt stores/__tests__/user-action-requests --run --maxWorkers=2
+ ✓ stores/__tests__/user-action-requests/form.spec.ts (13 tests) 23ms
+ ✓ stores/__tests__/user-action-requests/card.spec.ts (8 tests) 78ms
+ ✓ stores/__tests__/user-action-requests/swap.spec.ts (5 tests) 18ms
+ ✓ stores/__tests__/user-action-requests/addresses.spec.ts (5 tests) 2ms
+ ✓ stores/__tests__/user-action-requests/requests.spec.ts (9 tests) 6ms
+ Test Files  5 passed (5)
+      Tests  40 passed (40)
+   Duration  9.93s (transform 4.23s, setup 16.30s, collect 362ms, tests 128ms, environment 627ms, prepare 417ms)

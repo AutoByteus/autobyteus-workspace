@@ -1,0 +1,45 @@
+IMP-14 | 2027-01-01 | Darwin arm64, Node 22.23.1, pnpm 10.28.2 | IR-002 gates, d26e2121a7 except where noted
+
+nice -n 15 pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.3s
+[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 34.6s
+[typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+[typecheck] PASS
+npm_config_workspace_concurrency=1 GOMAXPROCS=1 nice -n 15 pnpm -C autobyteus-web typecheck
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 50.9s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 28.6s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+Both exit 0. Existing Nuxt auto-import warnings. No change to either baseline.
+
+pnpm check:test-catalog
+check:test-catalog: 3834 test files in 83 groups, 775 folder lines; OK
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10426
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 137034
+git diff --check 53e433267d HEAD: clean
+
+pnpm check:module-cycles --ticket (b33daeedfb; only the test fixture changed afterwards)
+scope:     ticket (evidence before integration only)
+target:    origin/personal = c73c82f4687f0e0dd8c634a7e128d9d7c02a3e27
+base:      e2b11d6e4c06ec619629a4e901e94d849df26c3a
+candidate: b33daeedfb0ef756dbb1f8ee02c6700e981bffbd (HEAD)
+inputs:    4921 source files in 17 scopes (base), 4937 in 19 (candidate); the working tree and the index are not read
+result: no new reciprocal folder pair (exit 0)
+review: 13 finding(s) above need a recorded disposition; they do not change the exit status
+Expected changes (as IMP-09): add two templates and creator, remove basic; add four SDK edges and
+creator → devkit, remove both basic edges; two local stylesheet references. No new dependency cycle.
+
+CR-003 search: rg -n -i 'starter|templates/basic' TESTING.md autobyteus-application-backend-sdk/README.md autobyteus-application-devkit/src applications/computer-desk/README.md
+Only the Docker starter and previous release history remain:
+TESTING.md:43:| Docker starter | The starter in the server image (`autobyteus-server-ts/docker/starter/`): package selection, supervision, its socket and command, with fake server packages | `pnpm -C autobyteus-server-ts test:starter` |
+TESTING.md:69:| `server-starter` | `pnpm -C autobyteus-server-ts test:starter` |
+TESTING.md:678:  at `/opt/autobyteus/server-package`, which its starter runs while the node's
+TESTING.md:687:  level than the base provides, the starter will refuse it. Only if the test is independent of
+autobyteus-application-devkit/src/commands/pack.ts:9:  // A project with a tsconfig.json is type-checked first; one without (a 0.2.0 starter) packs as before.
+autobyteus-application-devkit/src/type-check/project-type-check.ts:6:/** A project is type-checked when it has a `tsconfig.json` at its root (a 0.2.0 starter has none: UC-007). */

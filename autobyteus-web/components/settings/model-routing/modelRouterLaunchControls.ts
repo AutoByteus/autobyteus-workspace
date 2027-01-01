@@ -1,6 +1,6 @@
 import { computed, watch, type Ref } from 'vue'
 import { useChatModelCatalog } from '~/composables/chat/useChatModelCatalog'
-import type { ChatModelSelection } from '~/stores/chatDraftStore'
+import type { ChatModelSelection } from '~/types/chat/RunDraft'
 import type { ModelRouterLaunch, ModelRoutingStatus } from '~/types/modelRouting'
 import { explicitChatModelConfig } from '~/utils/runSettings/explicitModelConfig'
 import type { UiModelConfigSchema } from '~/utils/llmConfigSchema'

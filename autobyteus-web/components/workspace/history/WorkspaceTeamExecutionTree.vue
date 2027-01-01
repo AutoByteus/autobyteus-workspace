@@ -53,7 +53,7 @@ import { isTeamRow, runTreeDisplayRows } from '~/utils/runTree/runTreeDisplayRow
 import WorkspaceStableExecutionRow from '~/components/workspace/history/WorkspaceStableExecutionRow.vue';
 import WorkspaceDelegatedRunRow from '~/components/workspace/history/WorkspaceDelegatedRunRow.vue';
 import { useLeavingTreeRows } from '~/components/workspace/history/useLeavingTreeRows';
-import { teamBranchStatus } from '~/components/workspace/history/workspaceHistoryTeamBranchStatus';
+import { teamBranchStatus } from '~/stores/runRowStatus';
 import type { TeamStatus } from '~/utils/workspaceTeamAggregateStatus';
 import { useLocalization } from '~/composables/useLocalization';
 import { useTaskWorkerTasks } from '~/composables/projects/useTaskWorkerTasks';

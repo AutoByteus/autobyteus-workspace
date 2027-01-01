@@ -1,0 +1,10 @@
+==== excerpt of /tmp/check-logs/1050/IMP-69-temporary-folder-ways-1720.log
+# check: IMP-69
+# command: (cd <repository root>; caffeinate -i node /private/tmp/check-logs/1050/join/temporary-folder-ways.mjs <worktree>/autobyteus-server-ts)
+# commit: dac1f9ef9c
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-31 17:20 CET, load 3.43 5.51 7.36
+inside:  mktemp=own mktemp-d=own mktemp-t=own mktemp-dt=own bash-login-mktemp=own bash-login-finds=commands/mktemp zsh-login-mktemp=own zsh-login-finds=commands/mktemp node=own python=own ruby=own perl=own java=shared swift-NSTemporaryDirectory=shared mktemp-by-full-path=shared
+control: mktemp=shared mktemp-d=shared mktemp-t=shared mktemp-dt=shared bash-login-mktemp=shared bash-login-finds=/usr/bin/mktemp zsh-login-mktemp=shared zsh-login-finds=/usr/bin/mktemp node=own python=own ruby=own perl=own java=shared swift-NSTemporaryDirectory=shared mktemp-by-full-path=shared
+removed: folder=true temporaryFolder=true
+exit 0

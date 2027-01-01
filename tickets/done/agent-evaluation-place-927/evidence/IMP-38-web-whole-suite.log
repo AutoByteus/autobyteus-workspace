@@ -1,0 +1,31 @@
+Check: IMP-38
+Command: env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run --maxWorkers=2
+Commit: 6e5c98b3a3 (the run started on it; a3a57bec86, made while it ran, adds ticket files only). The 5 "dirty" paths of the helper are untracked dist folders of test:integration:prepare
+Result: 2 files failed, 949 passed, 2 skipped; 4 tests failed, 8106 passed, 8 skipped. All 4 also fail on base 92f0f92b86 (IMP-39): FU-012 (1) and FU-014 (3)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-31 12:18:13 CET
+Full log: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T//927-tools/web-full-120012.log
+---
+   × Org shared composer -> exact interaction -> correlated stream > restores an untouched rejected draft/attachments and shows local error without history or replay 65ms
+     → promise resolved "undefined" instead of rejecting
+   × Org shared composer -> exact interaction -> correlated stream > defers view disposal until the exact pending submission finishes without touching another draft 60ms
+     → expected undefined to be an instance of Error
+   × observational Org history, exact deliberate continuation and retained stop > a rejected Send to the stopped Org keeps untouched input, keeps a deliberate discard and releases the root guard 61ms
+     → promise resolved "undefined" instead of rejecting
+   × WorkspaceDelegatedRunRow Task summary > click, Enter or Space on the summary locates the Task and never opens, selects or toggles the row (AC-004, AC-014) 10ms
+     → Target cannot be null or undefined.
+  summary: { kind: 'text', text: '→ /editors', title: '→ /editors' },
+  summary: { kind: 'text', text: '→ /editors', title: '→ /editors' },
+  summary: { kind: 'text', text: '→ /editors', title: '→ /editors' },
+  summary: { kind: 'text', text: '→ /editors', title: '→ /editors' },
+  summary: { kind: 'text', text: '→ /editors', title: '→ /editors' },
+  summary: { kind: 'text', text: '→ /editors', title: '→ /editors' },
+stderr | components/projects/__tests__/TaskParts.spec.ts > TaskPartOfPicker (UXJ-004; VIS-011a–e, QR-004) > removes the parent with its labelled ×, returning focus to the search (TR-007)
+stderr | components/projects/__tests__/TaskKeysAndDependencies.spec.ts > TaskDependencyPicker (UXJ-003, VIS-007–009, QR-004) > removes a chosen Task with its labelled ×, returning focus to the search
+stderr | composables/__tests__/background-tasks/useBackgroundTaskPanelView.spec.ts > useBackgroundTaskPanelView: the run stops (autobyteus-609 D-I) > live → Offline: the status owner ends a task still shown running as the run's end; an ended task keeps its end
+stdout | pages/__tests__/workspaces/workspace-chat-redirect.spec.ts > /workspace → /chat redirect for standalone agent runs > redirects a committed standalone selection change to the chat view
+stdout | pages/__tests__/workspaces/workspace-chat-redirect.spec.ts > /workspace → /chat redirect for standalone agent runs > does not redirect a stale standalone selection on mount
+stdout | pages/__tests__/workspaces/workspace-chat-redirect.spec.ts > /workspace → /chat redirect for standalone agent runs > never redirects while an Agent Org route is shown, and leaves team selections alone
+ Test Files  2 failed | 949 passed | 2 skipped (953)
+      Tests  4 failed | 8106 passed | 8 skipped (8118)
+   Duration  869.90s (transform 24.31s, setup 1241.56s, collect 98.37s, tests 91.24s, environment 122.18s, prepare 72.34s)

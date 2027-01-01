@@ -46,13 +46,14 @@ describe("required host owners", () => {
       applicationHost: { applicationRunOf: async () => null, runVisibility: present },
       remoteChannel: NO_PEER_CHANNEL, peerDiscovery: OFF_DISCOVERY,
       // autobyteus-587: the node's received files, placed by the roots and swept after a history delete (one owner).
-      receivedFiles: NO_FILES_RECEIVED,
+      receivedFiles: NO_FILES_RECEIVED, runsPutAway: async () => {},
     };
     expect(requireProcessRunSupervisorInput(complete as never)).toBe(complete);
     expect(() => requireProcessRunSupervisorInput({ ...complete, remoteChannel: undefined } as never)).toThrow("remoteChannel");
     expect(() => requireProcessRunSupervisorInput({ ...complete, peerDiscovery: undefined } as never)).toThrow("peerDiscovery");
     // autobyteus-587: the host's file transfer and its received files.
     expect(() => requireProcessRunSupervisorInput({ ...complete, receivedFiles: undefined } as never)).toThrow("receivedFiles");
+    expect(() => requireProcessRunSupervisorInput({ ...complete, runsPutAway: undefined } as never)).toThrow("runsPutAway");
     // autobyteus-80 SR-006: the platform's input notices, runtime switching and the late application host are required.
     for (const missing of ["platformInputNotices", "runtimeSwitching", "applicationHost", "turnFailureClaims"]) {
       expect(() => requireProcessRunSupervisorInput({ ...complete, [missing]: undefined } as never)).toThrow("Complete ProcessRunSupervisor input");

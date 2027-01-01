@@ -1,3 +1,5 @@
+import { testMemberExecutionContext } from "../../../fixtures/current-team-run-fixtures.js";
+import { RequestUserActionMcpAdapterProvider } from "../../../../src/agent-tools/mcp/providers/request-user-action-mcp-adapter-provider.js";
 import { describe, expect, it } from "vitest";
 import { ToolDefinition } from "autobyteus-ts/tools/registry/tool-definition.js";
 import { ToolOrigin } from "autobyteus-ts/tools/tool-origin.js";
@@ -258,7 +260,7 @@ describe("AgentToolMcpCatalog configured MCP bridge", () => {
       ],
     });
 
-    expect(catalog.listStaticAdapterToolNames()).toEqual([
+    expect(catalog.listToolNamesReservedFromApplications()).toEqual([
       "a_active_protected",
       "z_inactive_preferred",
     ]);
@@ -560,4 +562,22 @@ describe("AgentToolMcpCatalog configured MCP bridge", () => {
       configuredMcpToolSources: exposure.configuredMcpToolSources,
     }) as any, "db_query")).toEqual({ ok: false, reason: "unknown_tool" });
   });
+});
+
+it("routes the application's request_user_action to its application, never reserving this name", () => {
+  const catalog = new AgentToolMcpCatalog({ providers: [new RequestUserActionMcpAdapterProvider()] });
+  const name = "request_user_action";
+  expect(catalog.listToolNamesReservedFromApplications()).not.toContain(name);
+  const session = catalog.resolveRuntimeSessionToolExposure(buildApplicationAvailabilityContext(name) as never);
+  expect(session.toolRoutes[name]?.kind).toBe("application_agent_tool");
+  expect(catalog.resolveConfiguredSupportedToolNames(buildRuntimeAgentToolExposure([name]))).not.toContain(name);
+});
+
+it("offers the request adapter only when the chat lists it", () => {
+  const catalog = new AgentToolMcpCatalog({ providers: [new RequestUserActionMcpAdapterProvider()] });
+  const config = { memberExecutionContext: testMemberExecutionContext({}), applicationExecutionContext: null };
+  const name = "request_user_action";
+  for (const names of [[], [name]]) {
+    expect(catalog.resolveConfiguredSupportedToolNames(buildRuntimeAgentToolExposure(names, config))).toEqual(names);
+  }
 });

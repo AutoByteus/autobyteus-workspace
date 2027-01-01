@@ -1,0 +1,16 @@
+IMP-16 | d414379a53 | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | 2027-01-01 06:54:07 UTC
+python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py && pnpm check:test-catalog && git diff --check ab1bd81e79 -- autobyteus-web && scripts/check_secrets.sh origin/personal..HEAD
+Licensing is consistent.
+Tracked files scanned: 10364
+Repository artifact hygiene check passed.
+Tracked files scanned: 136904
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+> autobyteus-workspace@ check:test-catalog <worktree>
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3828 test files in 83 groups, 775 folder lines; OK
+secret gate: scanning 18 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit 0

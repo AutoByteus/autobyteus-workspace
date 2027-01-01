@@ -1,0 +1,9 @@
+API-11a / 24bf299737 / Darwin arm64 v22.23.1 / 2027-01-01 07:04:11 UTC
+env -i PATH=<system> TMPDIR=<temp> HOME=<private> COREPACK_HOME=/Users/normy/.cache/node/corepack GOMAXPROCS=1 nice -n 12 bash -ec 'pnpm check:test-catalog && python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py'
+check:test-catalog: 3829 test files in 83 groups, 775 folder lines; OK
+Licensing is consistent.
+Tracked files scanned: 10366
+Repository artifact hygiene check passed.
+Tracked files scanned: 136909
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js

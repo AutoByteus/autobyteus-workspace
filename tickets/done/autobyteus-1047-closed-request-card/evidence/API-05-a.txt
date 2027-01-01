@@ -1,0 +1,107 @@
+API-05 a ba90462c3c 2026-12-31 macOS arm64 Node 22.23.1 clean environment. Desktop Chrome and production phone bundle, scripted AGY CLI, disposable local nodes. Excerpts:
+pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1047-1,MSP-1047-2,MSP-1047-3,MSP-1047-4,MSP-1047-5,MSP-1047-6,MSP-1016-1,MSP-1016-2,MSP-1016-3,MSP-1016-4,MSP-1016-5,MSP-1016-6,MSP-1016-7,MSP-1016-8,MSP-1016-9,MSP-1016-10,MSP-1016-11,MSP-1016-12,MSP-1016-13,MSP-1016-14,MSP-996-1,MSP-996-2,MSP-996-3,MSP-996-4,MSP-996-5,MSP-996-7 --output-dir=<fresh>
+{
+  "startedAt": "2026-12-31T09:16:23.650Z",
+  "finishedAt": "2026-12-31T09:21:35.474Z",
+  "result": "Fail",
+  "summary": {
+    "cases": {
+      "MSP-1047-1": "Pass",
+      "MSP-1047-2": "Fail",
+      "MSP-1047-3": "Pass",
+      "MSP-1047-4": "Pass",
+      "MSP-1047-5": "Pass",
+      "MSP-1047-6": "Pass",
+      "MSP-1016-2": "Pass",
+      "MSP-1016-3": "Pass",
+      "MSP-1016-4": "Fail",
+      "MSP-1016-6": "Pass",
+      "MSP-1016-7": "Pass",
+      "MSP-1016-8": "Pass",
+      "MSP-1016-9": "Pass",
+      "MSP-1016-10": "Pass",
+      "MSP-1016-11": "Fail",
+      "MSP-1016-1": "Fail",
+      "MSP-1016-12": "Pass",
+      "MSP-1016-13": "Pass",
+      "MSP-1016-14": "Fail",
+      "MSP-1016-5": "Pass",
+      "MSP-996-1": "Pass",
+      "MSP-996-2": "Pass",
+      "MSP-996-3": "Pass",
+      "MSP-996-4": "Pass",
+      "MSP-996-5": "Pass",
+      "MSP-996-7": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "cases": {
+    "MSP-1047-1": {
+      "input": "[Answers to your request_user_action]\n> Which day?\nSunday\n\n> Note?\n(no answer)\n\n> Heading?\nSpring market",
+      "visible": [
+        "1. Sunday 2. No answer 3. Spring market",
+        "1. Sunday 2. No answer 3. Spring market"
+      ],
+      "summary": "1. Which day? 2. Note? 3. Heading?",
+      "before": 325,
+      "after": 325,
+      "text": "1. Which day? Friday Sunday (recommended) 2. Note? 3. Heading? Spring market (recommended)",
+      "otherTool": true,
+      "reloadBack": true
+    },
+    "MSP-1047-2": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByTestId('user-request-card').getByText(/This address opens only on/) to be visible\n",
+    "MSP-1047-3": {
+      "inputs": [
+        "Choose the rest.\n\n[Answers to your request_user_action]\n> Which day?\nSunday\n\n> Note?\n(no answer)\n\n> Heading?\nLocal fair",
+        "Choose the rest."
+      ]
+    },
+    "MSP-1047-4": {
+      "moved": "Street market",
+      "replaced": [
+        false,
+        true
+      ],
+      "input": "[Answers to your request_user_action]\n> Check the room\nDone",
+      "accessibility": "- region \"Answer 3 questions\":\n  - heading \"Answer 3 questions\" [level=3]\n  - radiogroup \"Which day?\":\n    - paragraph: Which day?\n    - radio \"Friday\"\n    - radio \"Sunday (recommended)\" [checked]\n  - paragraph: Note?\n  - text: optional\n  - textbox \"Note?\":\n    - /placeholder: Your answer\n  - paragraph: Heading?\n  - textbox \"Heading?\": Spring market\n  - text: (recommended)\n  - button \"Clear\"\n  - button \"Send\""
+    },
+    "MSP-1047-5": {
+      "input": "[Answers to your request_user_action]\n> Which day?\nFriday\n\n> Note?\n(no answer)\n\n> Heading?\n集市",
+      "displayed": "1. Friday 2. 未回答 3. 集市"
+    },
+    "MSP-1047-6": {},
+    "MSP-1016-2": {
+      "edits": "[Answers to your request_user_action]\n> Review 2 files\nShorten the guide.",
+      "approved": "[Answers to your request_user_action]\n> Review 2 files\nLooks good"
+    },
+    "MSP-1016-3": {
+      "input": "You choose the place.\n\n[Answers to your request_user_action]\n> Which day?\nMonday\n\n> Where?\n(no answer)"
+    },
+    "MSP-1016-4": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-testid=\"mobile-run-row-agent:project_task_manager_0d0f92d1ced5481ea9745ef635b71535\"] [data-testid=\"mobile-run-open\"]')\n",
+    "MSP-1016-6": {},
+    "MSP-1016-7": {
+      "input": "[Answers to your request_user_action]\n> Which day?\nTuesday\n\n> Where?\nTerrace"
+    },
+    "MSP-1016-8": {
+      "waiting": true,
+      "notRead": true,
+      "input": "[Answers to your request_user_action]\n> Confirm the title\nDone"
+    },
+    "MSP-1016-9": {},
+    "MSP-1016-10": {},
+    "MSP-1016-11": "next row mate",
+    "MSP-1016-1": "same request restored",
+    "MSP-1016-12": {
+      "hiddenWhenClosed": true,
+      "reopened": "ua_884217204e"
+    },
+    "MSP-1016-13": {},
+    "MSP-1016-14": "waiting row",
+    "MSP-1016-5": {}
+  }
+}

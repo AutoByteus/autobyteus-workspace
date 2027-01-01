@@ -35,6 +35,7 @@
     <div v-show="isExpanded" class="px-4 pb-4">
       <div class="pt-2 space-y-3 border-t border-gray-100 mt-1">
         
+        <AskedRequest v-if="request" :request="request" />
         <!-- Arguments Section -->
         <div v-if="sections.arguments">
           <div 
@@ -128,7 +129,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, reactive } from 'vue';
+import AskedRequest from '~/components/userAction/AskedRequest.vue';
+import { requestFromArguments } from '~/utils/userActionRequests/askedUserAction';
+import { ref, computed, reactive, watch } from 'vue';
 import { Icon } from '@iconify/vue';
 import type { ToolActivity } from '~/types/activity/RunActivity';
 import { useLocalization } from '~/composables/useLocalization';
@@ -147,7 +150,9 @@ const props = defineProps<{
   isHighlighted?: boolean;
 }>();
 
-const isExpanded = ref(true); 
+const request = computed(() => requestFromArguments(props.activity.toolName, props.activity.arguments));
+const isExpanded = ref(true);
+watch(() => props.isHighlighted, highlighted => { if (highlighted) isExpanded.value = true; });
 
 const sectionStates = reactive({
   args: false,

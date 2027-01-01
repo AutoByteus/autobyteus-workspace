@@ -1,0 +1,6 @@
+API-14 | 2026-12-30 | b85169a0db | macOS arm64 Node 22.23.1 | pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1016-3 --output-dir=<fresh> (mobile1)
+{
+  "result": "Pass",
+  "seconds": 2.7,
+  "input": "You choose the place.\n\n[Answers to your request_user_action]\n> Which day?\nMonday"
+}

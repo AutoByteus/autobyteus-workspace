@@ -1,0 +1,61 @@
+IMP-26 | bcc057f7e8  3 files changed, 92 insertions(+), 10 deletions(-) | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | Fri Jan  1 09:42:57 UTC 2027
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run tool-list-update-service.integration skill-update-notice-service.integration -t single\ save\|same\ skill\ that\ arrives\|pending\ when\ its\ snapshot\ fails --maxWorkers=1 --no-watch
+
+Excerpt: result lines and summary. Full local log: /tmp/imp-1070.DEygTj/IMP-26.txt
+ ❯ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts (31 tests | 1 failed | 29 skipped) 413ms
+     × a single save adds a tool and a skill to a busy run: each arrives once even when the tool posts during the skill read 241ms
+SKILL_UPDATE_SNAPSHOT_FAILED:review: Error: read failed
+ ❯ tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts (35 tests | 2 failed | 33 skipped) 62ms
+     × keeps an edit of the same skill that arrives while its preface is being computed 33ms
+     × keeps a skill pending when its snapshot fails 28ms
+
+ FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService (integration) > keeps an edit of the same skill that arrives while its preface is being computed
+AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+ ❯ tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts:389:24
+    387|     world.service.prefaceDelivered(fake.run, first!, "turn-1");
+    388|     const edit = await world.service.takePreface(fake.run);
+    389|     expect(edit?.text).toContain("has been updated");
+       |                        ^
+    390|     world.service.prefaceDelivered(fake.run, edit!, "turn-2");
+    391|     expect(await world.service.takePreface(fake.run)).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService (integration) > keeps a skill pending when its snapshot fails
+AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+ ❯ tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts:408:63
+    406|       snapshot.mockRestore();
+    407|     }
+    408|     expect((await world.service.takePreface(fake.run))?.text).toContai…
+       |                                                               ^
+    409|   });
+    410|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts > AgentRunPlatformNotices: tool list and skill notices together > a single save adds a tool and a skill to a busy run: each arrives once even when the tool posts during the skill read
+AssertionError: expected [ '', …(2) ] to have a length of 2 but got 3
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts:731:75
+    729|     const appends = agent.dispatchUserInput.mock.calls.slice(1).map(([…
+    730|     expect(appends.at(-1)).toBe("Next.");
+    731|     expect(appends.join("\n").split("[Platform notice — skill updated]…
+       |                                                                           ^
+    732|     expect(agent.notices().map((row) => row.payload.sender_id).sort())…
+    733|       [TOOL_LIST_UPDATE_NOTICE_SENDER_ID, SKILL_UPDATE_NOTICE_SENDER_I…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 1 passed | 62 skipped (66)
+   Start at  10:42:57
+   Duration  7.23s (transform 3.48s, setup 222ms, import 5.92s, tests 475ms, environment 0ms)
+
+exit 1

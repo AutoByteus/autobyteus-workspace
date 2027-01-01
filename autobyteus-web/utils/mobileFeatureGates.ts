@@ -14,6 +14,7 @@ export type MobileFeatureId =
   | 'desktopUpdates'
   | 'localFolderPicker'
   | 'projects'
+  | 'agentBuilder'
   | 'browser';
 
 const supportedMobileFeatures = new Set<MobileFeatureId>([
@@ -28,12 +29,6 @@ const supportedMobileFeatures = new Set<MobileFeatureId>([
 
 export function isMobileFeatureSupported(featureId: MobileFeatureId): boolean {
   return supportedMobileFeatures.has(featureId);
-}
-
-export function assertMobileFeatureSupported(featureId: MobileFeatureId): void {
-  if (!isMobileFeatureSupported(featureId)) {
-    throw new Error(`Feature '${featureId}' is not available in the current mobile client context.`);
-  }
 }
 
 export function isFeatureAvailableInRuntime(
@@ -56,6 +51,9 @@ export function mobileFeatureForRouteLocation(input: {
   }
   if (path.startsWith('/projects')) {
     return 'projects';
+  }
+  if (path.startsWith('/agent-builder')) {
+    return 'agentBuilder';
   }
   if (path.startsWith('/settings')) {
     const section = String(input.query?.section ?? '').toLowerCase();

@@ -1,8 +1,9 @@
 <template>
   <section class="fixed inset-0 z-10 flex h-[100dvh] flex-col bg-white text-slate-900" data-testid="mobile-run-screen" data-state="open">
     <header class="relative flex h-14 flex-shrink-0 items-center border-b border-slate-200 bg-white pl-1 pr-1">
-      <button type="button" class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" v-if="!split" aria-label="Back to runs" data-testid="mobile-run-back" @click="$emit('back')">
+      <button type="button" class="relative flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" v-if="!split" :aria-label="backLabel" data-testid="mobile-run-back" @click="$emit('back')">
         <Icon icon="heroicons:arrow-left-20-solid" class="h-6 w-6" aria-hidden="true" />
+        <WaitingBadge v-if="anotherWaits" place="right-1 top-1.5" />
       </button>
       <div class="flex h-12 min-w-0 flex-1 items-center gap-2 px-2" data-testid="mobile-run-title">
         <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full" :class="dotClass" aria-hidden="true" />
@@ -39,6 +40,8 @@
       class="min-h-0 flex-1 !overflow-clip"
       data-testid="mobile-run-conversation"
     />
+    <MobileActivityDetail v-if="navigation.openCallId.value" :run-id="target.context.state.runId"
+      :activity-id="navigation.openCallId.value" @back="navigation.back()" />
   </section>
 </template>
 
@@ -48,13 +51,16 @@ import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 import { useMobileSplitLayout } from '~/composables/mobile/useMobileSplitLayout';
 import AgentEventMonitor from '~/components/workspace/agent/AgentEventMonitor.vue';
+import WaitingBadge from '~/components/workspace/common/WaitingBadge.vue';
+import { useWaitingMarks } from '~/composables/userActionRequests/useWaitingMarks';
 import RemoteNodeChip from '~/components/workspace/remote/RemoteNodeChip.vue';
 import RemoteRunNotice from '~/components/workspace/remote/RemoteRunNotice.vue';
 import MobileRunMenu from '~/components/mobile/runScreen/MobileRunMenu.vue';
 import WorkspaceRecoveryNotice from '~/components/workspace/common/WorkspaceRecoveryNotice.vue';
 import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore';
 import { useAgentRunStreamReachabilityStore } from '~/stores/agentRunStreamReachabilityStore';
-import type { MobileView } from '~/composables/mobile/useMobileNavigation';
+import MobileActivityDetail from '~/components/mobile/views/MobileActivityDetail.vue';
+import { useMobileNavigation, type MobileView } from '~/composables/mobile/useMobileNavigation';
 import { useTargetConversation } from '~/composables/workspace/useTargetConversation';
 import type { ActiveAgentWorkspaceTarget } from '~/types/workspace/activeAgentWorkspaceTarget';
 import { useLocalization } from '~/composables/useLocalization';
@@ -63,6 +69,7 @@ import { mobileRunSubjectLine } from '~/utils/mobile/mobileRunSubjectLine';
 const props = defineProps<{ target: ActiveAgentWorkspaceTarget; parentName: string | null }>();
 defineEmits<{ (event: 'back'): void; (event: 'open-view', view: MobileView): void }>();
 /** iPad landscape (autobyteus-279): the list is beside the run, so the run has no ←. */
+const navigation = useMobileNavigation();
 const split = useMobileSplitLayout();
 
 const { displayName, readOnly, senderNameByAgentRunId, remoteView } = useTargetConversation(() => props.target);
@@ -84,6 +91,10 @@ const recoveryNotice = computed(() => props.target.kind === 'standalone_team_mem
   && recoveryStates.stateOf(props.target.team.rootRunId) === 'exhausted'
   ? t('workspace.team.recovery.exhausted') : null);
 const subtitle = computed(() => subjectLine.value.subtitle);
+/** the way back carries the hand while another agent waits. */
+const { anyWaits } = useWaitingMarks();
+const anotherWaits = computed(() => anyWaits(props.target.context.state.runId));
+const backLabel = computed(() => [t('userRequest.backToRuns'), anotherWaits.value && t('userRequest.waiting')].filter(Boolean).join('. '));
 
 /**
  * Messages for every target with a messages view, as the desktop's tab (autobyteus-565 DEC-001): a Team's or an Org's

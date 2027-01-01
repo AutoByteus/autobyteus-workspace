@@ -1,3 +1,4 @@
+import type { OutgoingUserMessage, SendOutcome } from '~/types/workspace/outgoingUserMessage'
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import type { TeamWorkspacePatch } from '~/services/runConfigEditing/existingAgentOrgWorkspaceDraft'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
@@ -9,7 +10,6 @@ import { isDraftUploadedContextAttachment, coerceDraftUploadedContextAttachment 
 import { defineStore } from 'pinia'
 import { ref, shallowReactive, watch } from 'vue'
 import type { AgentContext } from '~/types/agent/AgentContext'
-import type { ContextFilePath } from '~/types/conversation'
 import type { ActiveAgentWorkspaceTarget, WorkspaceAccess } from '~/types/workspace/activeAgentWorkspaceTarget'
 import type { OrgWorkspaceSelection } from '~/services/agentOrgExecution/agentOrgExecutionViewIndex'
 import type { AgentOrgExecutionContext } from '~/services/agentOrgExecution/agentOrgExecutionContext'
@@ -26,7 +26,7 @@ import { useContextFileUploadStore } from '~/stores/contextFileUploadStore'
 import { buildOrgMemberDraftContextFileOwner, buildOrgMemberFinalContextFileOwner } from '~/utils/contextFiles/contextFileOwner'
 import { useAgentOrgRunStore } from '~/stores/agentOrgRunStore'
 import { parseAgentOrgExecutionTree } from '~/types/collaboration/agentOrgExecution'
-import { mentionsPresentInText, toCollaboratorMentionDtos } from '~/utils/collaborators/collaboratorMentionText'
+import { toCollaboratorMentionDtos } from '~/utils/collaborators/collaboratorMentionText'
 import { createRandomId } from '~/utils/randomId'
 import { subjectOfTarget } from '~/services/delegatedRuns/delegatedRunSubjects'
 import { useDelegatedRunsStore } from '~/stores/delegatedRunsStore'
@@ -321,7 +321,8 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
   }
 
   const submit = async (id: string, agentRunId: string, address: string, context: AgentContext,
-    content: string, contextPaths: readonly ContextFilePath[]): Promise<void> => {
+    message: OutgoingUserMessage): Promise<SendOutcome> => {
+    const { text: content, attachments: contextPaths } = message
     const org = contexts.value[id]
     const access = accessFor(id, agentRunId)
     if (!org || org.getAgentContext(agentRunId) !== context || org.index.addressOf(agentRunId) !== address
@@ -331,8 +332,8 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
     let attachments = contextPaths.map((attachment) => ({ ...attachment }))
     const messageId = createRandomId()
     const dedupeKey = `member_input:${id}:${agentRunId}:${messageId}`
-    const mentions = mentionsPresentInText(content, context.requestedMentions)
-    const submission = beginLocalUserSubmission(context, { text: content, attachments, navigationTarget: null, mentions, identity: { messageId, dedupeKey } })
+    const mentions = message.draft?.requestedMentions ?? []
+    const submission = beginLocalUserSubmission(context, { text: content, attachments, navigationTarget: null, draft: message.draft, identity: { messageId, dedupeKey } })
     const key = keyFor(id, agentRunId)
     submissions.set(key, submission)
     let draftEdited = false
@@ -355,13 +356,13 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
         finalizeLocalSubmissionAttachments(submission, attachments)
       }
       await service.sendPrepared({ agentRunId, content, attachments, messageId, dedupeKey,
-        mentions: toCollaboratorMentionDtos(content, mentions) })
+        mentions: toCollaboratorMentionDtos(message.draft?.requirement ?? '', mentions) })
       acceptLocalSubmission(submission)
+      return 'delivered'
     } catch (cause) {
       // A rejected add posted nothing (draft kept); a message that did not reach the node returns its draft (540 D-5).
-      if (failLocalSubmission(submission, cause) !== 'failed') return
-      if (!draftEdited) { context.requirement = content; context.contextFilePaths = attachments; context.requestedMentions = [...mentions] }
-      throw cause
+      failLocalSubmission(submission, cause, { restoreOnFailure: !draftEdited })
+      return 'not_delivered'
     } finally {
       stopWatching()
       submissions.delete(key)
@@ -376,7 +377,7 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
     const target = contexts.value[id]?.selectedTarget()
     if (!target || !('address' in target)) return null
     const agentRunId = target.context.state.runId
-    const send = (content: string, files: readonly ContextFilePath[]) => submit(id, agentRunId, target.address, target.context, content, files)
+    const send = (message: OutgoingUserMessage) => submit(id, agentRunId, target.address, target.context, message)
     const access = accessFor(id, agentRunId)
     const liveService = () => {
       const service = services.get(id)

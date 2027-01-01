@@ -1,0 +1,8 @@
+R4-11 a test on a runtime with no key on this node (same conversation, built app). 2026-12-31.
+The user wrote: 'Test it once with DeepSeek Harness too.' The node has no DeepSeek key.
+== the builder's answer (from the conversation)
+Add a DeepSeek key in Settings → Key Vault
+Done
+The DeepSeek test hasn't run yet: there's no DeepSeek key in use, so the run was refused before Note Sorter saw any notes. This says nothing about your agent.
+To run it, choose or add a key in your own AutoByteus under Settings → Key Vault, then press Done. Enter the key only there, not in this chat. I'll then start a fresh instance and do the one run on deepseek-v4-flash.
+== test instances of this node afterwards: 0 folders

@@ -1,0 +1,36 @@
+{
+  "name": "@autobyteus/create-app",
+  "version": "0.12.0",
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AutoByteus/autobyteus-workspace.git",
+    "directory": "autobyteus-create-app"
+  },
+  "homepage": "https://github.com/AutoByteus/autobyteus-workspace/tree/personal/autobyteus-create-app#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "create-app": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@autobyteus/application-devkit": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.10",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,10 @@
+IMP-11 | 33041f2941 | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | 2027-01-01 06:48:34 UTC
+GOMAXPROCS=1 NODE_OPTIONS=--v8-pool-size=1 nice -n 12 pnpm -C autobyteus-web typecheck
+Output excerpt:
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 55.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.8s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.8s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 31.2s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+exit 0

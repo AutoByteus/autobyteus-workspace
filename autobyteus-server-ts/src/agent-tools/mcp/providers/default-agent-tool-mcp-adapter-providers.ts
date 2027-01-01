@@ -16,6 +16,8 @@ import { ModelRoutingToolsMcpAdapterProvider } from "./model-routing-tools-mcp-a
 
 import { ProjectTaskToolsMcpAdapterProvider } from "./project-task-tools-mcp-adapter-provider.js";
 import { MemoryToolsMcpAdapterProvider } from "./memory-tools-mcp-adapter-provider.js";
+import { RequestUserActionMcpAdapterProvider } from "./request-user-action-mcp-adapter-provider.js";
+import { EvaluationInstanceToolsMcpAdapterProvider } from "./evaluation-instance-tools-mcp-adapter-provider.js";
 
 /** The static adapters of a host's Agent Tools MCP; the discovery tools read the host's discovery (autobyteus-500). */
 export const buildDefaultAgentToolMcpAdapterProviders = (input: Readonly<{ peerDiscovery: PeerDiscoveryAccess }>): AgentToolMcpAdapterProvider[] => [
@@ -34,4 +36,6 @@ export const buildDefaultAgentToolMcpAdapterProviders = (input: Readonly<{ peerD
   new ModelRoutingToolsMcpAdapterProvider(),
   new ProjectTaskToolsMcpAdapterProvider(),
   new MemoryToolsMcpAdapterProvider(),
+  new RequestUserActionMcpAdapterProvider(),
+  new EvaluationInstanceToolsMcpAdapterProvider(),
 ];

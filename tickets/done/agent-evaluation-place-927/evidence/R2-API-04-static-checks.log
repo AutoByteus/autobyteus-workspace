@@ -1,0 +1,23 @@
+Case: API-04 (round 2)
+Command: pnpm -C autobyteus-server-ts typecheck; pnpm check:module-cycles --ticket; pnpm check:test-catalog; (autobyteus-server-ts) vitest run tests/architecture
+Commit: 812f7801fa (source as 556e7b04d2; uncommitted: round 2 DUR-01 case, probes and ticket files)
+Environment: macOS 25.6.0 arm64, load 35-43 on 10 cores
+Date: 2026-12-30 06:13:27 CET
+---
+--- typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.8s
+[typecheck] server tests (tsconfig.tests.json): 712 errors, exit 2, 44.1s
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS
+--- module cycles
+    new edge inside the group: evaluation-instances -> private-network  T/V/D 0/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-model-access.ts:11 -> autobyteus-server-ts/src/private-network/node-visibility.ts (V)
+    new edge inside the group: evaluation-instances -> runtime-management  T/V/D 0/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-model-access.ts:5 -> autobyteus-server-ts/src/runtime-management/runtime-kind-enum.ts (V)
+    new edge inside the group: evaluation-instances -> services  T/V/D 0/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-model-access.ts:9 -> autobyteus-server-ts/src/services/server-setting-secret-names.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+--- test catalog
+check:test-catalog: 3786 test files in 81 groups, 765 folder lines; OK
+--- architecture
+ Test Files  20 passed (20)
+      Tests  91 passed (91)

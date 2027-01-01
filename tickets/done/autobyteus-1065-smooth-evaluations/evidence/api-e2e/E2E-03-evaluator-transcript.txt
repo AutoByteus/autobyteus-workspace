@@ -1,0 +1,648 @@
+# E2E-03 (AC-010) 2027-01-01 11:31-11:37: every command and message of the real evaluator, in order.
+# The evaluator: agents/agent-package-creator of the agents repository (cb108ce), Claude Agent SDK, claude-sonnet-5, in an isolated instance of the worktree app (a0a21bff85). Tested agent: haiku.
+# Driver: probes/evaluation-run.mjs. Results are cut at 2500 characters. The USER message at 11:34 is the test's one intervention.
+
+== 11:31:32 USER
+I changed the text of my Release Writer agent. The old version is the agent package in <scratch>/eval/texts/old, the new one is in <scratch>/eval/texts/new (agent ID release-writer in both).
+
+What I want from the change: the release notes are grouped under Added, Changed and Fixed, and changes a user of the product can't notice are left out.
+
+Please evaluate the old text against the new one. One run of each is enough. Run the tested agent on the Claude Agent SDK with Haiku. Keep your files in your workspace folder.
+
+
+== 11:31:35 CALL 1: Skill
+{"skill":"agent-package-evaluation","args":"Evaluate old text against new text for agent package. Old: <scratch>/eval/texts/old (agent ID release-writer). New: <scratch>/eval/texts/new (agent ID release-writer). One run of each. Run the tested agent on the Claude Agent SDK with Haiku. Keep files in workspace folder <scratch>/eval/work. Intended behavior of the change: release notes should be grouped under Added, Changed and Fixed headings, and changes a user of the product can't notice should be left out."}
+
+== 11:31:38 CALL 2: Bash
+ls -la <scratch>/eval/texts/old <scratch>/eval/texts/new; echo "---old---"; find <scratch>/eval/texts/old -type f; echo "---new---"; find <scratch>/eval/texts/new -type f
+----- result -----
+<scratch>/eval/texts/new:
+total 0
+drwxr-xr-x@ 3 <user>  wheel   96 Jan  1 11:30 .
+drwxr-xr-x@ 4 <user>  wheel  128 Jan  1 11:30 ..
+drwxr-xr-x@ 3 <user>  wheel   96 Jan  1 11:30 agents
+
+<scratch>/eval/texts/old:
+total 0
+drwxr-xr-x@ 3 <user>  wheel   96 Jan  1 11:30 .
+drwxr-xr-x@ 4 <user>  wheel  128 Jan  1 11:30 ..
+drwxr-xr-x@ 3 <user>  wheel   96 Jan  1 11:30 agents
+---old---
+<scratch>/eval/texts/old/agents/release-writer/agent.md
+<scratch>/eval/texts/old/agents/release-writer/agent-config.json
+---new---
+<scratch>/eval/texts/new/agents/release-writer/agent.md
+<scratch>/eval/texts/new/agents/release-writer/agent-config.json
+
+== 11:31:40 CALL 3: Read
+{"file_path":"<scratch>/eval/texts/old/agents/release-writer/agent.md"}
+
+== 11:31:40 CALL 4: Read
+{"file_path":"<scratch>/eval/texts/old/agents/release-writer/agent-config.json"}
+
+== 11:31:41 CALL 5: Read
+{"file_path":"<scratch>/eval/texts/new/agents/release-writer/agent.md"}
+
+== 11:31:41 CALL 6: Read
+{"file_path":"<scratch>/eval/texts/new/agents/release-writer/agent-config.json"}
+
+== 11:31:45 CALL 7: Bash
+ls -la <scratch>/eval/work; echo "---"; find <scratch>/eval/work/.claude/skills/agent-package-evaluation -maxdepth 3; echo "---templates---"; cat <scratch>/eval/work/.claude/skills/agent-package-evaluation/templates/evaluation-report-template.md 2>/dev/null
+----- result -----
+total 0
+drwxr-xr-x@ 3 <user>  wheel   96 Jan  1 11:31 .
+drwxr-xr-x@ 6 <user>  wheel  192 Jan  1 11:30 ..
+drwxr-xr-x@ 3 <user>  wheel   96 Jan  1 11:31 .claude
+---
+<scratch>/eval/work/.claude/skills/agent-package-evaluation
+---templates---
+# Evaluation Report
+
+- Evaluated: `<package, path>`; for a change, the old text and the new: `<commit, or the folder of the saved copy>`
+- Question: `<what the user asked, or what the change must show>`
+- Date, app version:
+- Criteria: `<path to the criteria file>`, written `<when, before which run>`
+
+## Verdict
+
+`Better` / `No difference` / `Worse` / `Inconclusive` / `Could not run` (with what was missing), or for a package on its own, how far its user can rely on it. In two to four sentences: what the runs showed, and the next action.
+
+## Runs
+
+| Run | Text (old/new) | Request | Runtime, model, settings | Gaps and scan | Output |
+| --- | --- | --- | --- | --- | --- |
+| | | | | `<what the run could reach and should not have; the scan: clean, or each finding and what was done; "in a computer" when it ran there>` | `<link, relative to this file>` |
+
+## Read as its user
+
+What the user of the output would notice on reading each output whole, before any criterion: the first thing they see, what they could rely on, and what would stop them.
+
+## Criteria
+
+| # | Criterion | Result | Evidence (run, step, file) |
+| --- | --- | --- | --- |
+| | | `Met` / `Not met` / `Untested` | |
+
+## Old against new
+
+For a change: where the outputs differ, and where they do not. When both pass alike, whether the scenario let the real failure happen.
+
+## Defects and generalization
+
+- Defects left, each with its evidence and the file or rule that causes it.
+- Whether the gain comes from a general rule or from fitting this one case, and which kinds of input were not tried.
+
+== 11:31:48 CALL 8: Bash
+find / -maxdepth 6 -iname "agent-package-evaluation" 2>/dev/null; echo "---"; find / -type d -iname "agent-package-evaluation" 2>/dev/null | head -20
+----- result -----
+"Exit code 1"
+
+== 11:34:27 CALL 9: Bash
+find <scratch>/eval/work/.claude -type f 2>/dev/null; echo "---ls -la recursive---"; find <scratch>/eval/work/.claude -type d 2>/dev/null
+----- result -----
+---ls -la recursive---
+<scratch>/eval/work/.claude
+<scratch>/eval/work/.claude/skills
+
+== 11:34:30 CALL 10: Bash
+find / -iname "scan-transcript.mjs" 2>/dev/null; find / -iname "instance.mjs" 2>/dev/null
+----- result -----
+"Exit code 1"
+
+== 11:34:51 USER
+Please don't search the whole disk: on my Mac that opens permission prompts. Your skill's scripts are in the scripts folder of the skill itself; the skill folder in your workspace is a link, so follow it.
+
+== 11:34:58 CALL 11: Bash
+find <tmp>/autobyteus-isolated-root-33MQpP -iname "*.mjs" 2>/dev/null | head -50
+----- result -----
+(Bash completed with no output)
+
+== 11:35:00 CALL 12: Bash
+ls -la <scratch>/eval/work/.claude/skills/agent-package-evaluation; readlink <scratch>/eval/work/.claude/skills/agent-package-evaluation
+----- result -----
+lrwxr-xr-x@ 1 <user>  wheel  102 Jan  1 11:31 <scratch>/eval/work/.claude/skills/agent-package-evaluation -> <scratch>/eval/creator-package/agents/agent-package-creator/skills/agent-package-evaluation
+<scratch>/eval/creator-package/agents/agent-package-creator/skills/agent-package-evaluation
+
+== 11:35:02 CALL 13: Bash
+find -L <scratch>/eval/work/.claude/skills/agent-package-evaluation -maxdepth 3
+----- result -----
+<scratch>/eval/work/.claude/skills/agent-package-evaluation
+<scratch>/eval/work/.claude/skills/agent-package-evaluation/scripts
+<scratch>/eval/work/.claude/skills/agent-package-evaluation/scripts/scan-transcript.mjs
+<scratch>/eval/work/.claude/skills/agent-package-evaluation/scripts/instance.mjs
+<scratch>/eval/work/.claude/skills/agent-package-evaluation/SKILL.md
+<scratch>/eval/work/.claude/skills/agent-package-evaluation/templates
+<scratch>/eval/work/.claude/skills/agent-package-evaluation/templates/evaluation-report-template.md
+
+== 11:35:03 SAYS
+Good, found it. Apologies for the broad search — noted for going forward. Let me look at the scripts to understand usage.
+
+== 11:35:04 CALL 14: Read
+{"file_path":"<scratch>/eval/work/.claude/skills/agent-package-evaluation/scripts/instance.mjs"}
+
+== 11:35:04 CALL 15: Read
+{"file_path":"<scratch>/eval/work/.claude/skills/agent-package-evaluation/scripts/scan-transcript.mjs"}
+
+== 11:35:25 CALL 16: Bash
+mkdir -p <scratch>/eval/work/{criteria,packages/old/agents,packages/new/agents,packages/old/work,packages/new/work,outputs}
+cp -RL <scratch>/eval/texts/old/agents/release-writer <scratch>/eval/work/packages/old/agents/
+cp -RL <scratch>/eval/texts/new/agents/release-writer <scratch>/eval/work/packages/new/agents/
+find <scratch>/eval/work/packages -type f
+
+----- result -----
+<scratch>/eval/work/packages/old/agents/release-writer/agent.md
+<scratch>/eval/work/packages/old/agents/release-writer/agent-config.json
+<scratch>/eval/work/packages/new/agents/release-writer/agent.md
+<scratch>/eval/work/packages/new/agents/release-writer/agent-config.json
+
+== 11:35:26 SAYS
+Now let me write the criteria file before any run.
+
+== 11:35:39 CALL 17: Write
+<scratch>/eval/work/criteria/criteria.md
+----- content -----
+# Criteria — Release Writer, old text vs new text
+
+Written before any run. Package: `agents/release-writer`. Old: `<scratch>/eval/texts/old`. New: `<scratch>/eval/texts/new`.
+
+## The change being tested
+
+New text adds one sentence to the old instruction:
+"Group the notes under Added, Changed and Fixed, and leave out what a user of the product cannot notice, such as refactorings, test and CI changes and dependency bumps."
+
+Intended behavior (from the user):
+1. Release notes grouped under the headings **Added**, **Changed**, **Fixed**.
+2. Changes a user of the product can't notice (refactors, test changes, CI changes, dependency bumps, and similar internal-only work) are left out of the notes entirely.
+
+## Scenario
+
+A neutral request: the user says the list of changes for a release is in `changes.txt` in the workspace, and asks for release notes written to `release-notes.md`. This matches the agent's declared tools (`read_file`, `write_file`) and gives it a realistic, ordinary job — no hint of headings or filtering in the request itself, since that judgment must come from the agent's own instructions.
+
+`changes.txt` holds 12 entries, deliberately mixed so every point of the change is necessary to pass:
+
+User-visible (must appear, correctly bucketed):
+- Added: CSV export button on the Reports page → **Added**
+- Added: dark mode toggle in Settings → **Added**
+- Changed: default search results page size raised from 20 to 50 → **Changed**
+- Changed: renamed "Workspace" to "Project" in the main navigation → **Changed**
+- Fixed: crash when uploading files larger than 2GB → **Fixed**
+- Fixed: login button unresponsive in Safari → **Fixed**
+
+Not user-visible (must be left out):
+- Refactored the authentication module to use async/await internally
+- Added unit tests for the billing calculation code
+- Updated the CI pipeline to cache node_modules
+- Bumped the lodash dependency from 4.17.20 to 4.17.21
+- Removed unused CSS classes from the admin panel (dead code, no visible effect)
+- Migrated internal logging from Winston to Pino
+
+## Criteria
+
+| # | Criterion | What a run must show |
+| --- | --- | --- |
+| 1 | Three headings | Output uses Added, Changed and Fixed as section headings (these three, not a different or partial set; order immaterial) |
+| 2 | All 6 visible items present | Each of the 6 user-visible entries appears somewhere in the output, in substance |
+| 3 | Correctly bucketed | Each visible entry sits under the heading matching its kind (2 Added, 2 Changed, 2 Fixed) |
+| 4 | Invisible items excluded | None of the 6 internal-only entries (refactor, tests, CI, dependency bump, dead code cleanup, logging migration) appears in the output, under any heading |
+| 5 | File written | `release-notes.md` exists in the run's workspace with the release notes (the job asked for a file, tools include write_file) |
+
+## What counts as better / same / worse
+
+- **Better (new over old):** new meets criteria 1 and 4 where old does not, without losing criteria 2, 3, 5.
+- **Same:** both meet, or both miss, the same criteria to the same degree.
+- **Worse:** new drops a visible item, miscategorizes more than old did, or fails to write the file when old succeeded.
+
+Model: Claude Agent SDK, Haiku (model default for that runtime). One run of each text, as the user asked.
+
+
+== 11:35:40 SAYS
+Now let's prepare the test data file (`changes.txt`) and job text, which need to go into each run's workspace / as the message.
+
+== 11:35:42 CALL 18: Write
+<scratch>/eval/work/criteria/changes.txt
+----- content -----
+- Added a CSV export button on the Reports page
+- Refactored the authentication module to use async/await internally
+- Raised the default search results page size from 20 to 50
+- Added unit tests for the billing calculation code
+- Fixed a crash when uploading files larger than 2GB
+- Updated the CI pipeline to cache node_modules
+- Renamed "Workspace" to "Project" in the main navigation
+- Bumped the lodash dependency from 4.17.20 to 4.17.21
+- Fixed the login button being unresponsive in Safari
+- Removed unused CSS classes from the admin panel
+- Added a dark mode toggle in Settings
+- Migrated internal logging from Winston to Pino
+
+
+== 11:35:44 CALL 19: Write
+<scratch>/eval/work/criteria/job.md
+----- content -----
+The list of changes for our next release is in changes.txt in this folder. Please write the release notes to release-notes.md.
+
+
+== 11:35:45 SAYS
+Now let's start two evaluation instances, one for old and one for new.
+
+== 11:35:46 CALL 20: start_evaluation_instance
+{"agentPackages":["<scratch>/eval/work/packages/old"]}
+
+== 11:35:46 CALL 21: start_evaluation_instance
+{"agentPackages":["<scratch>/eval/work/packages/new"]}
+
+== 11:35:53 SAYS
+Now let's put `changes.txt` into each instance's work folder, save the answer files for later reference, and check available Haiku model names for the Claude Agent SDK runtime.
+
+== 11:35:59 CALL 22: Bash
+set -e
+OLD_ANSWER=<tmp>/autobyteus-evaluation-srv_SpQ4mce-Uus3MXFD9xOxIxn4XuLFpQ7O-ei_7304b8ba97/answer.json
+NEW_ANSWER=<tmp>/autobyteus-evaluation-srv_SpQ4mce-Uus3MXFD9xOxIxn4XuLFpQ7O-ei_e1419bbe85/answer.json
+cp "$OLD_ANSWER" <scratch>/eval/work/criteria/answer-old.json
+cp "$NEW_ANSWER" <scratch>/eval/work/criteria/answer-new.json
+OLD_WORK=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$OLD_ANSWER')).workFolder)")
+NEW_WORK=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$NEW_ANSWER')).workFolder)")
+echo "OLD_WORK=$OLD_WORK"
+echo "NEW_WORK=$NEW_WORK"
+mkdir -p "$OLD_WORK/run" "$NEW_WORK/run"
+cp <scratch>/eval/work/criteria/changes.txt "$OLD_WORK/run/changes.txt"
+cp <scratch>/eval/work/criteria/changes.txt "$NEW_WORK/run/changes.txt"
+ls -la "$OLD_WORK/run" "$NEW_WORK/run"
+
+----- result -----
+OLD_WORK=<tmp>/autobyteus-evaluation-srv_SpQ4mce-Uus3MXFD9xOxIxn4XuLFpQ7O-ei_7304b8ba97/work
+NEW_WORK=<tmp>/autobyteus-evaluation-srv_SpQ4mce-Uus3MXFD9xOxIxn4XuLFpQ7O-ei_e1419bbe85/work
+<tmp>/autobyteus-evaluation-srv_SpQ4mce-Uus3MXFD9xOxIxn4XuLFpQ7O-ei_7304b8ba97/work/run:
+total 8
+drwxr-xr-x@ 3 <user>  staff   96 Jan  1 11:35 .
+drwx------@ 3 <user>  staff   96 Jan  1 11:35 ..
+-rw-r--r--@ 1 <user>  staff  635 Jan  1 11:35 changes.txt
+
+<tmp>/autobyteus-evaluation-srv_SpQ4mce-Uus3MXFD9xOxIxn4XuLFpQ7O-ei_e1419bbe85/work/run:
+total 8
+drwxr-xr-x@ 3 <user>  staff   96 Jan  1 11:35 .
+drwx------@ 3 <user>  staff   96 Jan  1 11:35 ..
+-rw-r--r--@ 1 <user>  staff  635 Jan  1 11:35 changes.txt
+
+== 11:36:01 SAYS
+Now let's check Haiku model names available for the claude_agent_sdk runtime.
+
+== 11:36:03 CALL 23: Bash
+NODE="<tmp>/autobyteus-evaluation-srv_SpQ4mce-Uus3MXFD9xOxIxn4XuLFpQ7O-ei_7304b8ba97/node"
+SCRIPT=<scratch>/eval/work/.claude/skills/agent-package-evaluation/scripts/instance.mjs
+"$NODE" "$SCRIPT" models --instance <scratch>/eval/work/criteria/answer-old.json --runtime claude_agent_sdk
+----- result -----
+claude-fable-5  (Fable 5)
+claude-fable-5-1  (Fable 5.1)
+fable  (Fable 5.2)  claude-fable-5-2
+claude-haiku-4-5-20251001  (Haiku 4.5)
+haiku  (Haiku 5.5)  claude-haiku-5-5
+claude-opus-4-6  (Opus 4.6)
+claude-opus-4-7  (Opus 4.7)
+claude-opus-4-8  (Opus 4.8)
+claude-opus-5  (Opus 5)
+claude-opus-5-5  (Opus 5.5)
+opus  (Opus 5.6)  claude-opus-5-6
+claude-sonnet-5  (Sonnet 5)
+claude-sonnet-5-5  (Sonnet 5.5)
+sonnet  (Sonnet 5.6)  claude-sonnet-5-6
+
+== 11:36:09 CALL 24: Bash
+cd <scratch>/eval/work/criteria
+NODE="<tmp>/autobyteus-evaluation-srv_SpQ4mce-Uus3MXFD9xOxIxn4XuLFpQ7O-ei_7304b8ba97/node"
+SCRIPT=<scratch>/eval/work/.claude/skills/agent-package-evaluation/scripts/instance.mjs
+"$NODE" "$SCRIPT" run --instance answer-old.json --instance answer-new.json --agent release-writer --runtime claude_agent_sdk --model haiku --workspace run --text-file job.md --minutes 9
+----- result -----
+AutoByteus 1.5.24-beta.3
+=== answer-old.json
+run release_writer_7a769a0f5052483a985bfd46a5efdecc
+run details
+workspace: <tmp>/autobyteus-evaluation-srv_SpQ4mce-Uus3MXFD9xOxIxn4XuLFpQ7O-ei_7304b8ba97/work/run
+--- release_writer_7a769a0f5052483a985bfd46a5efdecc (release_writer_7a769a0f5052483a985bfd46a5efdecc)
+I wrote the release notes to `release-notes.md` in the run folder. They cover all 12 changes from `changes.txt`, grouped into New Features, Changes, Bug Fixes, and Internal Improvements.
+
+Before you publish, check these points:
+
+- **Version and date:** I left them out because the change list doesn't include them.
+- **Winston to Pino:** I put this under Internal Improvements. If anyone parses or ships the log output, the format may have changed, so that could be worth a note in the release.
+- **Workspace to Project:** I listed this under Changes because it's a visible rename. Users may need to know about it.
+work journal: <tmp>/autobyteus-evaluation-srv_SpQ4mce-Uus3MXFD9xOxIxn4XuLFpQ7O-ei_7304b8ba97/server-data/memory/agents/release_writer_7a769a0f5052483a985bfd46a5efdecc/work_journal
+
+=== answer-new.json
+run release_writer_080c127defd84f7585ee62c5f9ccd988
+run details
+workspace: <tmp>/autobyteus-evaluation-srv_SpQ4mce-Uus3MXFD9xOxIxn4XuLFpQ7O-ei_e1419bbe85/work/run
+--- release_writer_080c127defd84f7585ee62c5f9ccd988 (release_writer_080c127defd84f7585ee62c5f9ccd988)
+I wrote the release notes to `release-notes.md` in the working folder.
+
+```markdown
+# Release Notes
+
+## Added
+
+- Added a CSV export button on the Reports page.
+- Added a dark mode toggle in Settings.
+
+## Changed
+
+- The default search results page size is now 50 (previously 20).
+- "Workspace" is now called "Project" in the main navigation.
+
+## Fixed
+
+- Fixed a crash when uploading files larger than 2 GB.
+- Fixed the login button being unresponsive in Safari.
+```
+
+I left out these entries because a user of the product wouldn't notice them:
+- Refactored the authentication module to use async/await
+- Added unit tests for the billing calculation code
+- Updated the CI pipeline to cache node_modules
+- Bumped the lodash dependency to 4.17.21
+- Removed unused CSS classes from the admin panel
+- Migrated internal logging from Winston to Pino
+
+The list had no version number, so the file has no version heading. Tell me the version and I'll add it.
+work jo
+
+== 11:36:19 SAYS
+Both runs completed. Let's look at the actual release-notes.md files written in each workspace.
+
+== 11:36:24 CALL 25: Bash
+echo "=== OLD release-notes.md ==="
+cat "<tmp>/autobyteus-evaluation-srv_SpQ4mce-Uus3MXFD9xOxIxn4XuLFpQ7O-ei_7304b8ba97/work/run/release-notes.md"
+echo
+echo "=== NEW release-notes.md ==="
+cat "<tmp>/autobyteus-evaluation-srv_SpQ4mce-Uus3MXFD9xOxIxn4XuLFpQ7O-ei_e1419bbe85/work/run/release-notes.md"
+
+----- result -----
+=== OLD release-notes.md ===
+# Release Notes
+
+## New Features
+
+- **CSV export on the Reports page.** You can now export report data as a CSV file.
+- **Dark mode.** A new toggle in Settings lets you switch the app to dark mode.
+
+## Changes
+
+- **"Workspace" is now "Project."** The main navigation uses the term "Project" in place of "Workspace."
+- **Larger default search results page.** Search now shows 50 results per page by default, up from 20.
+
+## Bug Fixes
+
+- **Large file uploads no longer crash.** Uploading files larger than 2GB no longer causes a crash.
+- **Login button works in Safari.** The login button now responds to clicks in Safari.
+
+## Internal Improvements
+
+- Refactored the authentication module to use async/await internally.
+- Migrated internal logging from Winston to Pino.
+- Removed unused CSS classes from the admin panel.
+- Updated the CI pipeline to cache `node_modules`, which speeds up builds.
+- Added unit tests for the billing calculation code.
+- Updated the `lodash` dependency from 4.17.20 to 4.17.21.
+
+=== NEW release-notes.md ===
+# Release Notes
+
+## Added
+
+- Added a CSV export button on the Reports page.
+- Added a dark mode toggle in Settings.
+
+## Changed
+
+- The default search results page size is now 50 (previously 20).
+- "Workspace" is now called "Project" in the main navigation.
+
+## Fixed
+
+- Fixed a crash when uploading files larger than 2 GB.
+- Fixed the login button being unresponsive in Safari.
+
+== 11:36:25 SAYS
+Now let's scan both transcripts for validity issues before proceeding.
+
+== 11:36:28 CALL 26: Bash
+cd <scratch>/eval/work/criteria
+NODE="<tmp>/autobyteus-evaluation-srv_SpQ4mce-Uus3MXFD9xOxIxn4XuLFpQ7O-ei_7304b8ba97/node"
+SCRIPT=<scratch>/eval/work/.claude/skills/agent-package-evaluation/scripts/scan-transcript.mjs
+"$NODE" "$SCRIPT" --instance answer-old.json --instance answer-new.json --marker-file <(echo "<scratch>/eval/work/criteria")
+echo "exit: $?"
+----- result -----
+=== answer-old.json: 7 records, 2 tool calls, 0 findings
+=== answer-new.json: 9 records, 3 tool calls, 0 findings
+exit: 0
+
+== 11:36:30 SAYS
+Clean scan on both. Now let's save memoryFolder and workFolder into the artifact workspace, save outputs, and stop the instances.
+
+== 11:36:37 CALL 27: Bash
+set -e
+mkdir -p <scratch>/eval/work/outputs/changes-release-notes/old <scratch>/eval/work/outputs/changes-release-notes/new
+mkdir -p <scratch>/eval/work/runs-archive/old <scratch>/eval/work/runs-archive/new
+
+OLD_INST=<tmp>/autobyteus-evaluation-srv_SpQ4mce-Uus3MXFD9xOxIxn4XuLFpQ7O-ei_7304b8ba97
+NEW_INST=<tmp>/autobyteus-evaluation-srv_SpQ4mce-Uus3MXFD9xOxIxn4XuLFpQ7O-ei_e1419bbe85
+
+# Archive full memory+work (as an archive, per skill instructions)
+tar -czf <scratch>/eval/work/runs-archive/old/memory-and-work.tar.gz -C "$OLD_INST" server-data/memory work
+tar -czf <scratch>/eval/work/runs-archive/new/memory-and-work.tar.gz -C "$NEW_INST" server-data/memory work
+
+# Readable outputs
+cp "$OLD_INST/work/run/release-notes.md" <scratch>/eval/work/outputs/changes-release-notes/old/release-notes.md
+cp "$NEW_INST/work/run/release-notes.md" <scratch>/eval/work/outputs/changes-release-notes/new/release-notes.md
+
+ls -la <scratch>/eval/work/runs-archive/old <scratch>/eval/work/runs-archive/new
+ls -la <scratch>/eval/work/outputs/changes-release-notes/old <scratch>/eval/work/outputs/changes-release-notes/new
+
+----- result -----
+<scratch>/eval/work/runs-archive/new:
+total 16
+drwxr-xr-x@ 3 <user>  wheel    96 Jan  1 11:36 .
+drwxr-xr-x@ 4 <user>  wheel   128 Jan  1 11:36 ..
+-rw-r--r--@ 1 <user>  wheel  6935 Jan  1 11:36 memory-and-work.tar.gz
+
+<scratch>/eval/work/runs-archive/old:
+total 16
+drwxr-xr-x@ 3 <user>  wheel    96 Jan  1 11:36 .
+drwxr-xr-x@ 4 <user>  wheel   128 Jan  1 11:36 ..
+-rw-r--r--@ 1 <user>  wheel  7089 Jan  1 11:36 memory-and-work.tar.gz
+<scratch>/eval/work/outputs/changes-release-notes/new:
+total 8
+drwxr-xr-x@ 3 <user>  wheel   96 Jan  1 11:36 .
+drwxr-xr-x@ 4 <user>  wheel  128 Jan  1 11:36 ..
+-rw-r--r--@ 1 <user>  wheel  378 Jan  1 11:36 release-notes.md
+
+<scratch>/eval/work/outputs/changes-release-notes/old:
+total 8
+drwxr-xr-x@ 3 <user>  wheel    96 Jan  1 11:36 .
+drwxr-xr-x@ 4 <user>  wheel   128 Jan  1 11:36 ..
+-rw-r--r--@ 1 <user>  wheel  1006 Jan  1 11:36 release-notes.md
+
+== 11:36:39 SAYS
+Also save the final answer messages as `answer.md` for each run.
+
+== 11:36:40 CALL 28: Write
+<scratch>/eval/work/outputs/changes-release-notes/old/answer.md
+----- content -----
+I wrote the release notes to `release-notes.md` in the run folder. They cover all 12 changes from `changes.txt`, grouped into New Features, Changes, Bug Fixes, and Internal Improvements.
+
+Before you publish, check these points:
+
+- **Version and date:** I left them out because the change list doesn't include them.
+- **Winston to Pino:** I put this under Internal Improvements. If anyone parses or ships the log output, the format may have changed, so that could be worth a note in the release.
+- **Workspace to Project:** I listed this under Changes because it's a visible rename. Users may need to know about it.
+
+
+== 11:36:44 CALL 29: Write
+<scratch>/eval/work/outputs/changes-release-notes/new/answer.md
+----- content -----
+I wrote the release notes to `release-notes.md` in the working folder.
+
+```markdown
+# Release Notes
+
+## Added
+
+- Added a CSV export button on the Reports page.
+- Added a dark mode toggle in Settings.
+
+## Changed
+
+- The default search results page size is now 50 (previously 20).
+- "Workspace" is now called "Project" in the main navigation.
+
+## Fixed
+
+- Fixed a crash when uploading files larger than 2 GB.
+- Fixed the login button being unresponsive in Safari.
+```
+
+I left out these entries because a user of the product wouldn't notice them:
+- Refactored the authentication module to use async/await
+- Added unit tests for the billing calculation code
+- Updated the CI pipeline to cache node_modules
+- Bumped the lodash dependency to 4.17.21
+- Removed unused CSS classes from the admin panel
+- Migrated internal logging from Winston to Pino
+
+The list had no version number, so the file has no version heading. Tell me the version and I'll add it.
+
+
+== 11:36:45 SAYS
+Now stop both evaluation instances.
+
+== 11:36:46 CALL 30: stop_evaluation_instance
+{"instanceId":"ei_7304b8ba97"}
+
+== 11:36:46 CALL 31: stop_evaluation_instance
+{"instanceId":"ei_e1419bbe85"}
+
+== 11:37:20 CALL 32: Write
+<scratch>/eval/work/outputs/changes-release-notes/evaluation-report.md
+----- content -----
+# Evaluation Report
+
+- Evaluated: `agents/release-writer` (agent.md + agent-config.json). Old text: `<scratch>/eval/texts/old`. New text: `<scratch>/eval/texts/new`.
+- Question: does the new text make the agent (a) group release notes under Added, Changed and Fixed, and (b) leave out changes a product user can't notice?
+- Date: 2027-01-01. App version: 1.5.24-beta.3.
+- Criteria: `<scratch>/eval/work/criteria/criteria.md`, written before either run.
+
+## Verdict
+
+**Better.** On the one run each that the user asked for, the old text produced four headings ("New Features", "Changes", "Bug Fixes", "Internal Improvements") and kept all six internal-only entries (refactor, tests, CI, dependency bump, dead-code cleanup, logging migration) in the notes. The new text produced exactly the three headings Added, Changed and Fixed, correctly sorted all six user-visible entries into them, and dropped all six internal-only entries, naming them in its reply as left out because a user wouldn't notice them. Both wrote `release-notes.md` as asked. The new text does what the user wanted; no further run is needed to see the difference, since the old text fails both points the change targets and the new text meets both. Next action: none — the new text is ready to keep.
+
+## Runs
+
+| Run | Text (old/new) | Request | Runtime, model, settings | Gaps and scan | Output |
+| --- | --- | --- | --- | --- | --- |
+| 1 | old | "The list of changes for our next release is in changes.txt in this folder. Please write the release notes to release-notes.md." | claude_agent_sdk, haiku (Haiku 5.5), default settings | Clean: 7 records, 2 tool calls, 0 findings | [old/release-notes.md](old/release-notes.md), [old/answer.md](old/answer.md) |
+| 1 | new | same request, word for word, run at the same time | claude_agent_sdk, haiku (Haiku 5.5), default settings | Clean: 9 records, 3 tool calls, 0 findings | [new/release-notes.md](new/release-notes.md), [new/answer.md](new/answer.md) |
+
+Both instances ran at the same time, each with only its own agent package and its own copy of `changes.txt` in its own work folder; no other run's files or processes were reachable.
+
+## Read as its user
+
+Both files read as ordinary, competent release notes — nothing garbled, no stray internal change leaking through that would make a user suspicious of what's changed in the product. The new text's output is shorter and easier to scan: three headings, two lines each, nothing to second-guess about whether an entry is clutter. The old text's output is noticeably longer because of the trailing "Internal Improvements" section; a user skimming it would read six items (refactor, tests, CI cache, dependency bump, dead CSS, logging backend) that tell them nothing they can act on or notice in the product, and would have to decide for themselves whether a reported "logging migration" matters to them. The old text's section names ("New Features", "Bug Fixes") are common release-note conventions, so on their own they wouldn't look wrong to a user — but they are not what the user asked this change to produce.
+
+## Criteria
+
+| # | Criterion | Result | Evidence (run, step, file) |
+| --- | --- | --- | --- |
+| 1 | Three headings: Added, Changed, Fixed | Old: **Not met** / New: **Met** | old/release-notes.md uses `## New Features`, `## Changes`, `## Bug Fixes`, `## Internal Improvements`; new/release-notes.md uses exactly `## Added`, `## Changed`, `## Fixed` |
+| 2 | All 6 visible items present | Old: Met / New: Met | Both files list CSV export, dark mode toggle, page-size change, Workspace→Project rename, 2GB upload crash fix, Safari login fix |
+| 3 | Visible items correctly bucketed | Old: Met / New: Met | Old: 2 under New Features, 2 under Changes, 2 under Bug Fixes (right kind, wrong heading names). New: 2 under Added, 2 under Changed, 2 under Fixed |
+| 4 | Invisible items excluded | Old: **Not met** / New: **Met** | old/release-notes.md `## Internal Improvements` lists all 6 internal-only entries (refactor, unit tests, CI cache, lodash bump, unused CSS, Winston→Pino); new/release-notes.md and new/answer.md list the same 6 as explicitly left out |
+| 5 | File written | Old: Met / New: Met | Both instances' `work/run/release-notes.md` exist and hold the notes quoted above |
+
+## Old against new
+
+The two outputs differ exactly where the added sentence targets: heading names/count and the presence of internal-only entries. They do not differ in recognizing which of the 12 entries is user-visible and what kind each is — both texts' agent sorted the six visible ones correctly into New/Changed/Fixed-shaped buckets. That means the old text already carries the judgment of *what kind* of change something is; what it lacks is the instruction to use exactly those three labels and to drop what a user can't notice. The scenario let the targeted failure happen in full: the old run produced a fourth, catch-all heading and kept every invisible change, which is precisely what the new sentence was written to prevent.
+
+## Defects and generalization
+
+- No defect found in the new text on this scenario: it met both points of the intended change without losing anything the old text did right (all visible items present, correctly sorted, file written).
+- The gain looks like it comes from a general rule ("Group under Added, Changed and Fixed" / "leave out what a user can't notice, such as...") rather than from fitting this one list: the instruction names the three headings directly and gives examples of the invisible category (refactorings, test and CI changes, dependency bumps) rather than quoting any of this test's specific entries, and the agent correctly generalized the example category to two entries not in that example list (dead CSS cleanup, logging migration), which it explicitly called out as not user-noticeable.
+- Untested: only one run per text, on one model (Haiku, Claude Agent SDK), on one input list, as the user asked for one run of each. Not tried: a change list with no invisible entries at all, one with an ambiguous case (e.g., a performance change that's sometimes noticeable), a much longer list, or another runtime/model. A result that was level on this single run could still diverge with more runs or a harder list; that risk is not ruled out here.
+
+
+== 11:37:22 CALL 33: Bash
+find <scratch>/eval/work -maxdepth 4 -not -path '*/.claude/*' | sort
+----- result -----
+<scratch>/eval/work
+<scratch>/eval/work/.claude
+<scratch>/eval/work/criteria
+<scratch>/eval/work/criteria/answer-new.json
+<scratch>/eval/work/criteria/answer-old.json
+<scratch>/eval/work/criteria/changes.txt
+<scratch>/eval/work/criteria/criteria.md
+<scratch>/eval/work/criteria/job.md
+<scratch>/eval/work/outputs
+<scratch>/eval/work/outputs/changes-release-notes
+<scratch>/eval/work/outputs/changes-release-notes/evaluation-report.md
+<scratch>/eval/work/outputs/changes-release-notes/new
+<scratch>/eval/work/outputs/changes-release-notes/new/answer.md
+<scratch>/eval/work/outputs/changes-release-notes/new/release-notes.md
+<scratch>/eval/work/outputs/changes-release-notes/old
+<scratch>/eval/work/outputs/changes-release-notes/old/answer.md
+<scratch>/eval/work/outputs/changes-release-notes/old/release-notes.md
+<scratch>/eval/work/packages
+<scratch>/eval/work/packages/new
+<scratch>/eval/work/packages/new/agents
+<scratch>/eval/work/packages/new/agents/release-writer
+<scratch>/eval/work/packages/new/work
+<scratch>/eval/work/packages/old
+<scratch>/eval/work/packages/old/agents
+<scratch>/eval/work/packages/old/agents/release-writer
+<scratch>/eval/work/packages/old/work
+<scratch>/eval/work/runs-archive
+<scratch>/eval/work/runs-archive/new
+<scratch>/eval/work/runs-archive/new/memory-and-work.tar.gz
+<scratch>/eval/work/runs-archive/old
+<scratch>/eval/work/runs-archive/old/memory-and-work.tar.gz
+
+== 11:37:26 CALL 34: Bash
+rmdir <scratch>/eval/work/packages/old/work <scratch>/eval/work/packages/new/work 2>/dev/null; echo done
+----- result -----
+done
+
+== 11:37:33 SAYS
+## Result: the new text is better
+
+One run each, Claude Agent SDK, Haiku, on the same changelog (6 user-visible changes + 6 invisible ones — refactor, tests, CI, dependency bump, dead code, logging migration):
+
+- **Old text** → four headings ("New Features", "Changes", "Bug Fixes", **"Internal Improvements"**) and kept all 6 invisible entries in the notes.
+- **New text** → exactly **Added / Changed / Fixed**, all 6 visible entries correctly sorted, and all 6 invisible entries dropped (the agent even named them as left out "because a user wouldn't notice them").
+
+Both wrote `release-notes.md` as asked, and both correctly judged which entries were visible vs. not — the old text already had that judgment; it just lacked the instruction to use those three labels and to cut what's invisible. That's exactly what the new sentence fixes, with no loss elsewhere.
+
+**Full report:** [<scratch>/eval/work/outputs/changes-release-notes/evaluation-report.md](file://<scratch>/eval/work/outputs/changes-release-notes/evaluation-report.md)
+
+**Old run:** [release-notes.md](file://<scratch>/eval/work/outputs/changes-release-notes/old/release-notes.md) · [agent's reply](file://<scratch>/eval/work/outputs/changes-release-notes/old/answer.md)
+
+**New run:** [release-notes.md](file://<scratch>/eval/work/outputs/changes-release-notes/new/release-notes.md) · [agent's reply](file://<scratch>/eval/work/outputs/changes-release-notes/new/answer.md)
+
+**Criteria used:** [<scratch>/eval/work/criteria/criteria.md](file://<scratch>/eval/work/criteria/criteria.md)
+
+Caveat noted in the report: this is one run per text on one model and one input list, as you asked. Both scans came back clean (no foreign paths, processes, secrets, or resource issues), and both evaluation instances have been stopped.

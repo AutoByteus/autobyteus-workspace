@@ -10,4 +10,5 @@ export * from './agent-runtime-names.js';
 export * from './tool-summary-argument-keys.js';
 export * from './switchable-models.js';
 export * from './application-conversation-switches.js';
+export * from "./user-action-request.js";
 //# sourceMappingURL=index.d.ts.map

@@ -1,0 +1,37 @@
+#!/bin/dash
+# ps for a sandboxed evaluation instance: the real ps, for the programs of this sandbox only.
+# What selects programs (-A, -p 12, -U me) is asked first; of those, the own ones are shown in the wanted format.
+select= first=1 rest=$#
+while [ "$rest" -gt 0 ]; do
+  word=$1 dashed=1; shift; rest=$((rest - 1))
+  case $word in
+    -*) letters=${word#-} ;;
+    *[!0-9,]*) [ "$first" ] || { set -- "$@" "$word"; continue; }; letters=$word dashed= ;;
+    *) select="$select -p $word"; first=; continue ;;
+  esac
+  first= keep=
+  while [ "$letters" ]; do
+    after=${letters#?} letter=${letters%"${letters#?}"}; letters=$after
+    case $dashed$letter in
+      L|1L) exec /bin/ps -L ;;
+      1[aAdex]|[aAdex]) select="$select -$letter" ;;
+      1[Oo]|[Oo]|1[GgptUu]|[GgptU])
+        if [ "$letters" ]; then value=$letters letters=
+        elif [ "$rest" -gt 0 ]; then value=$1; shift; rest=$((rest - 1))
+        else exec /bin/ps "-$letter"; fi
+        case $letter in
+          [Oo]) set -- "$@" "-$letter" "$value" ;;
+          *) select="$select -$letter $value" ;;
+        esac ;;
+      u) set -- "$@" -o user,pid,%cpu,%mem,vsz,rss,tt,stat,start,time,command ;;
+      *) keep=$keep$letter ;;
+    esac
+  done
+  [ -z "$keep" ] || set -- "$@" "-$keep"
+done
+chosen=$(/bin/ps $select -o pid=) || [ "$chosen" ] || exec /bin/ps "$@" $select
+own=
+for pid in $chosen; do
+  [ "$pid" = $$ ] || ! kill -0 "$pid" 2>/dev/null || own=$own${own:+,}$pid
+done
+exec /bin/ps "$@" -p "${own:-99999}"
