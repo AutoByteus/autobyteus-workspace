@@ -181,13 +181,23 @@ describe("AgentRun input preface (DS-003)", () => {
     }
   });
 
-  it("returns both undelivered notices and retries both, even when another source fails", async () => {
-    const tools = source("tools"), broken = source("unavailable"), skills = source("skills");
-    broken.takePreface.mockRejectedValue(new Error("source unavailable"));
+  it.each(["take", "settle"])("one source failing to %s does not block delivery to the others", async (failure) => {
+    const tools = source("tools"), skills = source("skills");
+    const error = new Error("source unavailable");
+    if (failure === "take") tools.takePreface.mockRejectedValueOnce(error);
+    else tools.prefaceDelivered.mockImplementationOnce(() => { throw error; });
+    const harness = createHarness({ inputPreface: new AgentRunPlatformNotices([tools, skills]) });
+    await harness.run.postUserMessage(new AgentInputUserMessage("Go."));
+    await vi.waitFor(() => expect(skills.prefaceDelivered).toHaveBeenCalledOnce());
+    expect(dispatchedMessage(harness).content).toBe(failure === "take" ? "skills\n\nGo." : "tools\n\nskills\n\nGo.");
+  });
+
+  it("returns both undelivered notices and retries both on the next input", async () => {
+    const tools = source("tools"), skills = source("skills");
     const dispatchUserInput = vi.fn()
       .mockResolvedValueOnce({ forwarded: false, code: "REJECTED", message: "no", turnId: null })
       .mockResolvedValueOnce({ forwarded: true, turnId: "turn-2" });
-    const harness = createHarness({ dispatchUserInput, inputPreface: new AgentRunPlatformNotices([tools, broken, skills]) });
+    const harness = createHarness({ dispatchUserInput, inputPreface: new AgentRunPlatformNotices([tools, skills]) });
     await harness.run.postUserMessage(new AgentInputUserMessage("first"));
     await vi.waitFor(() => expect(skills.prefaceReturned).toHaveBeenCalledOnce());
     expect(dispatchedMessage(harness).content).toBe("tools\n\nskills\n\nfirst");
@@ -197,7 +207,6 @@ describe("AgentRun input preface (DS-003)", () => {
     }
     expect(harness.published.some((value) => value.eventType === AgentRunEventType.SYSTEM_TASK_NOTIFICATION)).toBe(false);
 
-    tools.prefaceDelivered.mockImplementationOnce(() => { throw new Error("failed to record delivery"); });
     await harness.run.postUserMessage(new AgentInputUserMessage("second"));
     await vi.waitFor(() => expect(skills.prefaceDelivered).toHaveBeenCalledOnce());
     expect(dispatchedMessage(harness, 1).content).toBe("tools\n\nskills\n\nsecond");

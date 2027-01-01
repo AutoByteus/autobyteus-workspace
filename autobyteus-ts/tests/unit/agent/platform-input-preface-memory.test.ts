@@ -152,6 +152,24 @@ describe('native memory for an input carrying a platform notice (SR-004, N-1)', 
     expect(linkedTraceIds(userEntry).sort()).toEqual([traces[0]!.id, traces[1]!.id].sort());
   });
 
+  it('links all recorded notices and keeps only the hand-over on the input itself', async () => {
+    const notices = [
+      { noticeId: 'handover', senderId: 'system.runtime_handover', content: 'Read the journal.', recordAsNotice: false },
+      { noticeId: 'tools', senderId: 'system.tool_list_update_notifier', content: 'New tools.' },
+      { noticeId: 'skills', senderId: SENDER, content: NOTICE },
+    ];
+    const content = ['Read the journal.', 'New tools.', NOTICE, 'Go.'].join('\n\n');
+    const message = new AgentInputUserMessage(content, SenderType.USER, [], {
+      message_id: 'input', ...platformInputPrefaceMetadata({ originalContent: 'Go.', notices }),
+    });
+    const { traces, userEntry } = await ingestAndAssemble(message);
+    expect(traces.map((item) => [item.messageId, item.content, item.preface])).toEqual([
+      ['input', 'Go.', 'Read the journal.'], ['tools', 'New tools.', undefined], ['skills', NOTICE, undefined],
+    ]);
+    expect(userEntry.content).toBe(content);
+    expect(linkedTraceIds(userEntry).sort()).toEqual(traces.map((item) => item.id).sort());
+  });
+
   // autobyteus-654 I1: a notice the conversation shows another way (the runtime hand-over, whose marker is its row) is
   // not kept as its own trace; the model still reads it, and the working-context entry links the input trace only.
   it('records only the input of a preface tagged recordAsNotice: false; the model still reads both', async () => {
