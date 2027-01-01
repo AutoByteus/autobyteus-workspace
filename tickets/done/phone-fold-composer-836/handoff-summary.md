@@ -4,7 +4,7 @@ Medium / Low, direct; independent reviews not applicable. January SR-009…012 a
 On a phone with an updated node, open a writable run, leave a draft and tap conversation text (twice if the keyboard is up). Look for a blue dot on the keyboard button. Tap it once: the same field should be ready to type with the draft and files intact. Try Stop beside the button while a run works. No changes to the input form, desktop or full-size iPad. DEC-007 physical iPhone is the founder's beta trial, not proved by the simulator. DEC-011 optional skill state component-only; no phone menu. No data transition. FU-001…005 remain for the coordinator.
 
 ## Delivery
-Verified for personal and one beta only (DEC-010). AC-019: Solution Designer communicates the released version and steps above. No store review.
+Personal merge 80e26fe66a, released and verified [v1.5.24-beta.6](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.24-beta.6) at 1f362658e1 (DEC-010). All four runs succeeded, including Intel after runner retries; 30 assets, Docker :beta and TestFlight upload 1.5.24 (467). Use the beta on the serving node and refresh the phone view. The upload does not assert availability to a particular tester. Cleanup complete; December branch retained. AC-019: Solution Designer communicates the released version and steps above. No store review.
 
 ## Pre-publication identity map
 All 16 unpushed commits carried the machine address. Reissued with a neutral team identity; same trees, messages and dates. Evidence references to original hashes correspond to:
