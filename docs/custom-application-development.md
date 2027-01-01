@@ -4,6 +4,11 @@ External AutoByteus application authors use the devkit, canonical source layout,
 
 ## From nothing to an application in AutoByteus
 
+> **Availability:** The creator, React and Vue templates and terminal install
+> described here are not in SDK 0.11.0 or earlier. Use these commands once the
+> [version table](#versions-and-compatibility) lists the next SDK release.
+> For terminal install, use at least the AutoByteus version in that row.
+
 Install Node.js **22.12 or later** yourself. Start AutoByteus on this Mac or Linux computer, then run:
 
 ```bash
@@ -32,11 +37,11 @@ and model in `src/agents/brief-writer/agent-config.json`.
 You build an application in a project of its own, outside the AutoByteus repository:
 
 - **Node.js 22.12 or later**, with npm or pnpm.
-- **An AutoByteus installation** for the commands that run the AutoByteus engine: `validate` (its standalone check), `dev` (standalone), `start` and `config`. Install the desktop app from the [releases](https://github.com/AutoByteus/autobyteus-workspace/releases), or point the devkit at one ([Choose the AutoByteus installation](#choose-the-autobyteus-installation)). `typecheck`, `pack`, `release`, `validate --target package` and `dev --host studio` need no installation (`dev --host studio` needs a running AutoByteus to import into).
+- **An AutoByteus installation** for the commands that run the AutoByteus engine: `validate` (its standalone check), `dev` (standalone), `start` and `config`. Install the desktop app from the [releases](https://github.com/AutoByteus/autobyteus-workspace/releases), or point the devkit at one ([Choose the AutoByteus installation](#choose-the-autobyteus-installation)). `typecheck`, `pack`, `release` and `validate --target package` need no engine. `install` and `dev --host studio` connect to a running AutoByteus on this computer.
 
 ## Installable packages
 
-The five packages are published to npm under `@autobyteus` (license: see [LICENSING.md](../LICENSING.md)), one shared version number:
+The SDK release publishes five packages to npm under `@autobyteus` (license: see [LICENSING.md](../LICENSING.md)), one shared version number:
 
 - `@autobyteus/create-app` for `npm create` or `pnpm create`.
 - `@autobyteus/application-devkit` for the `autobyteus-app` CLI.
@@ -374,7 +379,7 @@ local data folder, use `npm run install:app -- --autobyteus-data <folder>`.
 Run it again to reload that folder, keeping the application's data. This stops running
 work and closes the application; open it again on **Applications**. `npm run dev:studio`
 (`autobyteus-app dev --host studio`) does this at startup and after each saved change.
-It accepts the same data-folder option. Ctrl-C stops watching, not the installation.
+It accepts the same data-folder option. Remove the old `--studio-url` flag; remote URLs are no longer accepted. Ctrl-C stops watching, not the installation.
 A failed build leaves the last one in place. If AutoByteus takes a build but cannot use it,
 correct the reported problem and install again. The folder itself is linked, so keep it in place.
 

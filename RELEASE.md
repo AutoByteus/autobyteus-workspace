@@ -838,7 +838,7 @@ server code; it runs the engine of the developer's installed AutoByteus.
 
 - **Versioning.** The five share one semantic version and are always published together. A change
   of a contract version (manifest, frontend SDK, backend definition, backend bundle) or a break of the
-  devkit's engine entry (DESIGN.md rule 9, third exception) is a breaking change: a new major, or a
+  devkit's engine entry or local install request (DESIGN.md rule 9, third exception) is a breaking change: a new major, or a
   new minor while the version is `0.x`. The compatibility table (SDK version → contract versions →
   minimum AutoByteus version) is in [docs/custom-application-development.md](docs/custom-application-development.md#versions-and-compatibility);
   every release adds its row.

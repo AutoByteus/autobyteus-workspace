@@ -1,0 +1,93 @@
+API-08 | 2027-01-01 | Darwin arm64, Node 22.23.1 | 6a9cb11191 (IR-002/CRR-002)
+Isolated home and temp; selected output; absolute paths abbreviated.
+API-06 instance. npm run install:app -- --autobyteus-data <test>/studio/server-data unless otherwise marked. Reopen by Applications > unique card > Enter; compare approved body byte for byte and 1 non-new item remaining.
+First install trailing comma
+
+> @autobyteus-custom/autumn-desk@0.1.0 install:app
+> autobyteus-app install --autobyteus-data <test>/studio/server-data
+
+AutoByteus did not install the application: Invalid JSON in application-owned agent config '<test>/apps/autumn-desk/dist/importable-package/applications/autumn-desk/agents/brief-writer/agent-config.json': Expected double-quoted property name in JSON at position 179 (line 7 column 3)
+rc=1
+Modify frontend heading (Spring), query prefixes title (Edited:), install; add trailing comma; replace read_brief with read_breif; repair
+> @autobyteus-custom/garden-desk@0.1.0 install:app
+> autobyteus-app install --autobyteus-data <test>/studio/server-data
+
+Reloaded "Garden Desk" in AutoByteus. Open it again to see the new build.  exit 0
+header Garden Desk Spring
+API-06-react remaining Garden Desk Spring [ 'null', 877, 768 ]
+kept approved brief
+saved title Edited: The Library Garden at Willow End  exit 0
+> @autobyteus-custom/garden-desk@0.1.0 install:app
+> autobyteus-app install --autobyteus-data <test>/studio/server-data AutoByteus has the new build of "Garden Desk" but cannot use it: Invalid JSON in application-owned agent config '<test>/apps/garden-desk/dist/importable-package/applications/garden-desk/agents/brief-writer/agent-config.json': Expected double-quoted property name in JSON at position 182 (line 9 column 1)
+Correct it, then run this again. The application's data is kept. exit 1
+> @autobyteus-custom/garden-desk@0.1.0 install:app
+> autobyteus-app install --autobyteus-data <test>/studio/server-data AutoByteus has the new build of "Garden Desk" but cannot use it: Application setup is required: garden-desk/brief-writer: tool 'read_breif' is not registered; garden-desk/slot:brief-writer: tool 'read_breif' is not registered
+Correct it, then run this again. The application's data is kept. exit 1
+> @autobyteus-custom/garden-desk@0.1.0 install:app
+> autobyteus-app install --autobyteus-data <test>/studio/server-data
+
+Reloaded "Garden Desk" in AutoByteus. Open it again to see the new build.  exit 0
+header Garden Desk Spring
+API-06-react remaining Garden Desk Spring [ 'null', 877, 768 ]
+kept approved brief
+saved title Edited: The Library Garden at Willow End  exit 0
+Repeat typo, fix source, npm run build, choose card menu Reload and Enter
+> @autobyteus-custom/garden-desk@0.1.0 install:app
+> autobyteus-app install --autobyteus-data <test>/studio/server-data AutoByteus has the new build of "Garden Desk" but cannot use it: Application setup is required: garden-desk/brief-writer: tool 'read_breif' is not registered; garden-desk/slot:brief-writer: tool 'read_breif' is not registered
+Correct it, then run this again. The application's data is kept. exit 1
+> @autobyteus-custom/garden-desk@0.1.0 build
+> autobyteus-app pack
+
+Generated importable package at <test>/apps/garden-desk/dist/importable-package
+Put it into AutoByteus: npm run install:app (or pnpm install:app), or choose the folder on the Applications page.  exit 0
+header Garden Desk Spring
+API-06-react remaining Garden Desk Spring [ 'null', 877, 768 ]
+kept approved brief
+saved title Edited: The Library Garden at Willow End  exit 0
+Type mistake
+
+> @autobyteus-custom/garden-desk@0.1.0 install:app
+> autobyteus-app install --autobyteus-data <test>/studio/server-data
+
+src/frontend/App.tsx(104,7): error TS2322: Type 'string' is not assignable to type 'number'.
+Type check failed.
+rc=1
+Fix type, npm run dev:studio -- --autobyteus-data <test>/studio/server-data; change heading to Summer; break syntax, correct to Winter; typo then fix; SIGINT
+[typecheck] 11:20:48 AM - Starting compilation in watch mode...
+Reloaded "Garden Desk" in AutoByteus. Open it again to see the new build.
+Watching for changes. Press Ctrl-C to stop.
+[typecheck] 11:20:49 AM - Found 0 errors. Watching for file changes.
+Application source changed: src/frontend/App.tsx
+Reloaded "Garden Desk" in AutoByteus. Open it again to see the new build.
+header Garden Desk Summer
+kept approved brief
+saved title Edited: The Library Garden at Willow End  exit 0
+Application source changed: src/frontend/App.tsx
+[typecheck] 11:20:54 AM - File change detected. Starting incremental compilation...
+  [builtin:vite-transform] Unexpected token
+     ╭─[ src/frontend/App.tsx:1:13 ]
+Application rebuild failed: The page build failed (Vite).
+header Garden Desk Summer
+kept approved brief
+saved title Edited: The Library Garden at Willow End  exit 0
+[typecheck] src/frontend/App.tsx(1,13): error TS1109: Expression expected.
+[typecheck] 11:20:54 AM - Found 1 error. Watching for file changes.
+Application source changed: src/frontend/App.tsx
+[typecheck] 11:20:58 AM - File change detected. Starting incremental compilation...
+Reloaded "Garden Desk" in AutoByteus. Open it again to see the new build.
+header Garden Desk Winter
+kept approved brief
+saved title Edited: The Library Garden at Willow End  exit 0
+[typecheck] 11:20:59 AM - Found 0 errors. Watching for file changes.
+Application source changed: src/agents/brief-writer/agent-config.json
+AutoByteus has the new build of "Garden Desk" but cannot use it: Application setup is required: garden-desk/brief-writer: tool 'read_breif' is not registered; garden-desk/slot:brief-writer: tool 'read_breif' is not registered
+Correct it, then run this again. The application's data is kept.
+Application source changed: src/agents/brief-writer/agent-config.json
+Reloaded "Garden Desk" in AutoByteus. Open it again to see the new build.
+header Garden Desk Winter
+kept approved brief
+saved title Edited: The Library Garden at Willow End  exit 0
+Ctrl-C exit SIGINT
+header Garden Desk Winter
+kept approved brief
+saved title Edited: The Library Garden at Willow End  exit 0

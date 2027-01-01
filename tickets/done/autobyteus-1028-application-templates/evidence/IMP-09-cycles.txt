@@ -1,0 +1,62 @@
+IMP-09 | 2027-01-01 | Darwin arm64, Node 22.23.1, pnpm 10.28.2, npm 10.9.8 | 5e1e36200f
+pnpm check:module-cycles --ticket
+
+> autobyteus-workspace@ check:module-cycles <worktree>
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = c73c82f4687f0e0dd8c634a7e128d9d7c02a3e27
+base:      e2b11d6e4c06ec619629a4e901e94d849df26c3a
+candidate: 5e1e36200fe089f4ff18456c8ad20680dd95fb11 (HEAD)
+tool:      scripts/module-cycles 9c86a489b7b62056; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4921 source files in 17 scopes (base), 4937 in 19 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 14; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50 -> 57; depth 1 12/27/0 -> 15/33/0; depth 2 12/27/0 -> 15/33/0; depth 3 12/27/0 -> 15/33/0
+  autobyteus-application-devkit/templates/basic/src: files 2 -> none; depth 1 2/1/0 -> none; depth 2 2/1/0 -> none; depth 3 2/1/0 -> none
+  autobyteus-application-devkit/templates/react/src: files none -> 4; depth 1 none -> 2/1/0; depth 2 none -> 2/1/0; depth 3 none -> 2/1/0
+  autobyteus-application-devkit/templates/vue/src: files none -> 4; depth 1 none -> 2/1/0; depth 2 none -> 2/1/0; depth 3 none -> 2/1/0
+  autobyteus-application-frontend-sdk/src: files 50; depth 1 4/4/1; depth 2 4/4/1; depth 3 4/4/1
+  autobyteus-application-sdk-contracts/src: files 20 -> 21; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-create-app/src: files none -> 1; depth 1 none -> 1/0/0; depth 2 none -> 1/0/0; depth 3 none -> 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2308 -> 2309; depth 1 90/731/61; depth 2 324/2127/105; depth 3 380/2563/122
+  autobyteus-team-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 484; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1801; depth 1 21/73/11; depth 2 179/1090/70; depth 3 227/1377/79
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+  package directions: 23 -> 26
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: package directions added (5)
+  + autobyteus-application-devkit/templates/react -> autobyteus-application-backend-sdk (1 imports), autobyteus-application-devkit/templates/react/src/backend/index.ts:2 -> @autobyteus/application-backend-sdk (V)
+  + autobyteus-application-devkit/templates/react -> autobyteus-application-frontend-sdk (3 imports), autobyteus-application-devkit/templates/react/src/frontend/App.tsx:3 -> @autobyteus/application-frontend-sdk/agent-chat (V)
+  + autobyteus-application-devkit/templates/vue -> autobyteus-application-backend-sdk (1 imports), autobyteus-application-devkit/templates/vue/src/backend/index.ts:2 -> @autobyteus/application-backend-sdk (V)
+  + autobyteus-application-devkit/templates/vue -> autobyteus-application-frontend-sdk (3 imports), autobyteus-application-devkit/templates/vue/src/frontend/App.vue:4 -> @autobyteus/application-frontend-sdk/agent-chat (V)
+  + autobyteus-create-app -> autobyteus-application-devkit (1 imports), autobyteus-create-app/src/index.ts:2 -> @autobyteus/application-devkit (V)
+review: package directions removed (2)
+  - autobyteus-application-devkit/templates/basic -> autobyteus-application-backend-sdk (1 imports)
+  - autobyteus-application-devkit/templates/basic -> autobyteus-application-frontend-sdk (1 imports)
+review: asset references added (2)
+  +1 autobyteus-application-devkit/templates/react/src/frontend/main.tsx -> autobyteus-application-devkit/templates/react/src/frontend/styles.css (line 5)
+  +1 autobyteus-application-devkit/templates/vue/src/frontend/main.ts -> autobyteus-application-devkit/templates/vue/src/frontend/styles.css (line 5)
+review: inventory: scopes added (3)
+  + autobyteus-application-devkit/templates/react/src
+  + autobyteus-application-devkit/templates/vue/src
+  + autobyteus-create-app/src
+review: inventory: scopes removed (1)
+  - autobyteus-application-devkit/templates/basic/src
+
+result: no new reciprocal folder pair (exit 0)
+review: 13 finding(s) above need a recorded disposition; they do not change the exit status
