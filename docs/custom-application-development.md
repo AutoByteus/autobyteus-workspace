@@ -4,10 +4,9 @@ External AutoByteus application authors use the devkit, canonical source layout,
 
 ## From nothing to an application in AutoByteus
 
-> **Availability:** The creator, React and Vue templates and terminal install
-> described here are not in SDK 0.11.0 or earlier. Use these commands once the
-> [version table](#versions-and-compatibility) lists the next SDK release.
-> For terminal install, use at least the AutoByteus version in that row.
+> **Versions:** The creator, React and Vue templates and terminal installation
+> start with Application SDK **0.12.0**. Use AutoByteus **1.5.24-beta.4**
+> or later. See [Versions and compatibility](#versions-and-compatibility).
 
 Install Node.js **22.12 or later** yourself. Start AutoByteus on this Mac or Linux computer, then run:
 
@@ -76,6 +75,7 @@ The five packages always carry the same version. A version records the applicati
 | 0.9.1 | 5 | 7 | 7 | 1 | 1.5.22-beta.5 |
 | 0.10.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.6 |
 | 0.11.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.8 |
+| 0.12.0 | 5 | 7 | 7 | 1 | 1.5.24-beta.4 |
 
 **0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
 
@@ -135,6 +135,12 @@ The frontend SDK exports `ApplicationLanguage` and its `/agent-chat` entry expor
 The contracts package adds `APPLICATION_IFRAME_LANGUAGE_EVENT`, `ApplicationLanguagePayload`,
 `ApplicationLanguageEnvelope`, `isApplicationLanguageEnvelope` and `createApplicationLanguageEnvelope`.
 The iframe contract stays at 4. No manifest or contract version changed.
+
+**0.12.0:** The new `@autobyteus/create-app` package starts React and Vue projects.
+Replace `--template basic` with `--template react` or `--template vue` in scripts.
+Remove `--studio-url`: the devkit uses the local AutoByteus
+[installation request](#install-from-the-terminal) instead. Existing projects can
+keep esbuild. Manifest, frontend and backend contract versions are unchanged.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
