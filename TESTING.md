@@ -1037,7 +1037,7 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
     `npm publish tarballs/x.tgz` reads a path with a slash and no leading `./` as a GitHub
     `user/repo` and clones it over ssh; the workflow test asserted that very call against a fake, and
     the `verify` job's dry run passed an absolute path. The `publish` step is therefore run verbatim
-    (its `run:` block extracted from the workflow) with the real `npm` on `PATH`, the four real
+    (its `run:` block extracted from the workflow) with the real `npm` on `PATH`, the five real
     manifests packed as tarballs in the folder the `download-artifact` step names, a stand-in
     registry on 127.0.0.1 that answers 401 without the token, an `.npmrc` like `setup-node`'s, and
     `NPM_CONFIG_DRY_RUN=true` (npm then does everything but the final `PUT`). `git` and `ssh` are
