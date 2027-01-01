@@ -1,0 +1,5 @@
+IMP-25 | af7d73d7e5  | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | Fri Jan  1 09:33:12 UTC 2027
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10366
+exit 0

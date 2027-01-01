@@ -383,7 +383,7 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
       viewStreams: expect.objectContaining({ streamOf: expect.any(Function) }),
       episodicCatalog,
       platformInputNotices: expect.objectContaining({
-        takePreface: expect.any(Function), runPublished: expect.any(Function), runReleased: expect.any(Function),
+        takePrefaces: expect.any(Function), runPublished: expect.any(Function), runReleased: expect.any(Function),
       }),
       // A live Team run follows its definition: the definition changes it listens to and the notices it records.
       definitionChanges: mocks.hostDefinitionServices.agentDefinitionChanges,

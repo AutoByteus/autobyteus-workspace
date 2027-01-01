@@ -1,0 +1,15 @@
+# API-07 | ac5367a8d6 Darwin arm64 Node 22 | 2027-01-01 | python3 after API-04 generator
+# execute after API-04-prepare.py
+from pathlib import Path
+p=Path('autobyteus-server-ts/tests/e2e/runtime/running-agent-updates/api1070.e2e.test.ts')
+s=p.read_text().replace('one save while busy','one save while idle')
+s=s.replace('await until(()=>received().length>0,"first model call",60000);','await until(()=>received().length>0&&done()===1&&idle(),"first reply",60000);')
+s=s[:s.index('      expect(done()).toBe(0)')]+'''      await wait(3000);
+      expect(notices(stream).length).toBe(0);
+'''+s[s.index('      const n=done();'):]
+s=s[:s.index('      const immediate=')]+'''      expect(tools.turn_id).toBe(next);expect(skill.turn_id).toBe(next);
+      expect(ns.map(f=>f.payload.sender_id)).toEqual(["system.tool_list_update_notifier","system.skill_update_notifier"]);
+      const input=digest().find(r=>r.seq===2)!.markers!;
+      expect(input.filter(v=>v.startsWith("[Platform")||v.endsWith("-report-2"))).toEqual(["[Platform notice — tools updated]","[Platform notice — skill updated]","SCRIPT-"+runtime+"-report-2"]);
+'''+s[s.index('      for(const row of digest()'):]
+p.write_text(s)

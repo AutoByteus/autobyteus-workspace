@@ -1,12 +1,11 @@
 /**
  * autobyteus-526 SR-002 "One identity per notice": every platform notice has one id, given where it is made, and the
- * same id travels with every copy: the message's preface metadata (`notice_id`), the stored trace (`message_id`), the
+ * same id travels with every copy: the message's metadata (`message_id`), the stored trace (`message_id`), the
  * projection's conversation entry (`messageId`) and the published notice on the agent, collaboration and team streams
  * (`message_id`). A notice without an id (older history, R-1's two producers) carries `null`.
  */
 import { describe, expect, it } from "vitest";
 import { agentPresentationMessageSchema } from "@autobyteus/agent-presentation-contracts";
-import { readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
 import { AgentRunEventType, type AgentRunEvent } from "../../../../src/agent-execution/domain/agent-run-event.js";
 import { buildToolListUpdateNoticeMessage } from "../../../../src/tool-list-updates/services/tool-list-update-notice-builder.js";
 import { buildSkillUpdateNoticeMessage } from "../../../../src/skill-update-notices/services/skill-update-notice-builder.js";
@@ -25,8 +24,8 @@ describe("a notice's one id on every copy (autobyteus-526 SR-002)", () => {
     ["background task", buildBackgroundTaskNoticeMessage],
   ] as const)("the %s notice: its message and the notice the run publishes for it (its one event, autobyteus-688 C-3) carry the same id", (_name, build) => {
     const message = build("notice text", "notice-1");
-    expect(readPlatformInputPreface(message.metadata)?.noticeId).toBe("notice-1");
-    const events = inputRowEvents("run-1", { message, turnId: "turn-1", preface: null });
+    expect(message.metadata.message_id).toBe("notice-1");
+    const events = inputRowEvents("run-1", { message, turnId: "turn-1", prefaces: [] });
     expect(events.map((event) => event.eventType)).toEqual([AgentRunEventType.SYSTEM_TASK_NOTIFICATION]);
     expect(events[0]!.payload).toMatchObject({ content: "notice text", message_id: "notice-1", turn_id: "turn-1" });
   });

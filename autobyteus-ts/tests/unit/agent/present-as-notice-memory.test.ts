@@ -78,19 +78,19 @@ describe('an input presented as a notice (autobyteus-646 R-10)', () => {
     expect(readPresentAsNotice({})).toBeNull();
   });
 
-  it('with a preface combined in: two notice traces (the preface, then the input from its sender), no user trace; the model reads both', async () => {
+  it('with a preface combined in: two notice traces (the input, then the preface), no user trace; the model reads both', async () => {
     const details = { kind: 'sample', nested: { settings: { thinking: 'high' } } };
     const message = new AgentInputUserMessage(`${HANDOVER}\n\n${CONTINUE}`, SenderType.SYSTEM, null, {
       message_id: 'continue-1', ...presentAsNoticeMetadata({ senderId: SENDER, details }),
-      ...platformInputPrefaceMetadata({ content: HANDOVER, senderId: 'system.runtime_handover', originalContent: CONTINUE, noticeId: 'handover-1' }),
+      ...platformInputPrefaceMetadata({ originalContent: CONTINUE, notices: [{ content: HANDOVER, senderId: 'system.runtime_handover', noticeId: 'handover-1' }] }),
     });
     const { traces, userEntry } = await ingestAndAssemble(message);
     expect(traces.map((trace) => [trace.traceType, trace.content, trace.senderId, trace.messageId])).toEqual([
-      ['system_task_notification', HANDOVER, 'system.runtime_handover', 'handover-1'],
       ['system_task_notification', CONTINUE, SENDER, 'continue-1'],
+      ['system_task_notification', HANDOVER, 'system.runtime_handover', 'handover-1'],
     ]);
-    expect(traces[0]!.toDict()).not.toHaveProperty('details');
-    const stored = traces[1]!.toDict();
+    expect(traces[1]!.toDict()).not.toHaveProperty('details');
+    const stored = traces[0]!.toDict();
     expect(stored.details).toEqual(details);
     expect(RawTraceItem.fromDict(stored).details).toEqual(details);
     expect(RawTraceItem.fromDict({ ...stored, details: [] }).details).toBeUndefined();

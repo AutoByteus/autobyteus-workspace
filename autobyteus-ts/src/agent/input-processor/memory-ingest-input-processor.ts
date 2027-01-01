@@ -7,16 +7,14 @@ import { partitionRawTraceAttachments } from '../../memory/models/raw-trace-atta
 import { SenderType } from '../sender-type.js';
 import { resolveInterAgentSenderId } from '../message/inter-agent-sender.js';
 import { LLMUserMessage } from '../../llm/user-message.js';
-import { prefaceShownWithInput, readPlatformInputPreface, stripPlatformInputPreface } from '../message/platform-input-preface-metadata.js';
+import { noticeTextShownWithInput, readPlatformInputPreface, stripPlatformInputPreface } from '../message/platform-input-preface-metadata.js';
 import { readPresentAsNotice } from '../message/present-as-notice-metadata.js';
 import { readPeerOwnerNode } from '../message/peer-owner-metadata.js';
 
-/**
- * The source event of every input trace this processor writes: the user message and, for an input carrying a platform
- * notice, the notice it stores right before it. The server's run replay reads it to recognize native's preface pair
- * (autobyteus-628).
- */
+// Older native records used the input source for both halves of a notice-first pair. Replay leaves
+// new notice records in place, even next to another input written in the same millisecond.
 export const NATIVE_INPUT_TRACE_SOURCE_EVENT = 'LLMUserMessageReadyEvent';
+export const NATIVE_NOTICE_TRACE_SOURCE_EVENT = 'PlatformNotice';
 
 export class MemoryIngestInputProcessor extends BaseAgentUserInputMessageProcessor {
   static getOrder(): number {
@@ -64,47 +62,31 @@ export class MemoryIngestInputProcessor extends BaseAgentUserInputMessageProcess
     // autobyteus-646 R-10: an input presented as a notice is recorded as a system notice trace from its sender.
     const presentAsNotice = readPresentAsNotice(original.metadata);
     const preface = readPlatformInputPreface(original.metadata);
-    // autobyteus-83 REQ-011: a notice the conversation shows no row for, with an input of its own, stays on that input's trace
-    // (the model read it in front of the input; the row shows it under "Show the full message").
-    const shownPreface = preface && prefaceShownWithInput(preface) ? preface.content : undefined;
-    const recordInput = (content: string, llmMessage: LLMUserMessage) => presentAsNotice
-      ? memoryManager.appendRawTrace({
-        turnId, traceType: 'system_task_notification', content, senderId: presentAsNotice.senderId, sourceEvent: NATIVE_INPUT_TRACE_SOURCE_EVENT,
-        messageId: identity.messageId, preface: shownPreface, details: presentAsNotice.details,
-      }).id
-      : memoryManager.ingestUserMessage(llmMessage, turnId, NATIVE_INPUT_TRACE_SOURCE_EVENT, fileAttachments,
-        resolveInterAgentSenderId(original.metadata), { ...identity, preface: shownPreface });
+    const notices = preface?.notices ?? [];
+    const shownPreface = noticeTextShownWithInput(notices);
+    const input = preface
+      ? new LLMUserMessage({ ...llmUserMessage, content: stripPlatformInputPreface(llmUserMessage.content, preface) })
+      : llmUserMessage;
 
-    if (preface) {
-      // The model sees the notice and the input together; history keeps them apart: one system
-      // notice, then the input as it was sent (when there is one). The working-context entry is
-      // linked to its traces explicitly, because its content matches neither. A notice tagged not to be
-      // recorded (one the conversation shows another way) keeps only the input trace (autobyteus-654 I1).
-      const traceIds: string[] = [];
-      if (preface.recordAsNotice !== false) {
-        traceIds.push(memoryManager.appendRawTrace({
-          turnId, traceType: 'system_task_notification', content: preface.content, senderId: preface.senderId, sourceEvent: NATIVE_INPUT_TRACE_SOURCE_EVENT,
-          messageId: preface.noticeId ?? undefined,
-        }).id);
-      }
-      const inputContent = stripPlatformInputPreface(llmUserMessage.content, preface);
-      if (inputContent !== null) {
-        traceIds.push(recordInput(inputContent, new LLMUserMessage({
-          content: inputContent,
-          image_urls: llmUserMessage.image_urls,
-          audio_urls: llmUserMessage.audio_urls,
-          video_urls: llmUserMessage.video_urls,
-        })));
-      }
-      if (traceIds.length > 0) context.state.activeTurn?.recordInputRawTraceIds(triggeringEvent, traceIds);
-      console.debug(`MemoryIngestInputProcessor stored a platform notice and its input with turnId ${turnId}`);
-      return message;
+    // Record in the same order as the live rows; the model still receives the combined message.
+    const inputId = presentAsNotice
+      ? memoryManager.appendRawTrace({
+        turnId, traceType: 'system_task_notification', content: input.content, senderId: presentAsNotice.senderId,
+        sourceEvent: NATIVE_NOTICE_TRACE_SOURCE_EVENT, messageId: identity.messageId, preface: shownPreface, details: presentAsNotice.details,
+      }).id
+      : memoryManager.ingestUserMessage(input, turnId, NATIVE_INPUT_TRACE_SOURCE_EVENT, fileAttachments,
+        resolveInterAgentSenderId(original.metadata), { ...identity, preface: shownPreface });
+    const traceIds = [inputId];
+    for (const notice of notices) {
+      if (notice.recordAsNotice === false) continue;
+      traceIds.push(memoryManager.appendRawTrace({
+        turnId, traceType: 'system_task_notification', content: notice.content, senderId: notice.senderId,
+        sourceEvent: NATIVE_NOTICE_TRACE_SOURCE_EVENT, messageId: notice.noticeId,
+      }).id);
     }
 
-    const traceId = recordInput(llmUserMessage.content, llmUserMessage);
-    // Recorded against this input's event: its working-context entry links to it, and an input
-    // taken into a running turn is the turn's once this is recorded (DS-006).
-    context.state.activeTurn?.recordInputRawTraceIds(triggeringEvent, [traceId]);
+    // One working-context entry links to all of this input's traces.
+    context.state.activeTurn?.recordInputRawTraceIds(triggeringEvent, traceIds);
     console.debug(`MemoryIngestInputProcessor stored processed user input with turnId ${turnId}`);
     return message;
   }

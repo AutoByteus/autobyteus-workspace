@@ -84,10 +84,10 @@ const pendingNotice = (text: string) => {
   let pending = true;
   const counts = { delivered: 0, returned: 0 };
   return { counts, source: {
-    takePreface: async () => {
-      if (!pending) return null;
+    takePrefaces: async () => {
+      if (!pending) return [];
       pending = false;
-      return { id: "notice-1", text, presentation: { senderId: "system", content: text } };
+      return [{ id: "notice-1", text, presentation: { senderId: "system", content: text } }];
     },
     prefaceDelivered: () => { counts.delivered += 1; },
     prefaceReturned: () => { pending = true; counts.returned += 1; },

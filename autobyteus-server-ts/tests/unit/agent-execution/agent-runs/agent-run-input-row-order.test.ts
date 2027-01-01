@@ -68,10 +68,10 @@ const prefacePort = (from = 1): AgentRunInputPreface => {
   let pending: AgentRunPreface | null = { id: "preface-1", text: NOTICE, presentation: { senderId: NOTICE_SENDER, content: NOTICE } };
   let takes = 0;
   return {
-    takePreface: vi.fn(async () => {
+    takePrefaces: vi.fn(async () => {
       takes += 1;
-      if (takes < from) return null;
-      const taken = pending; pending = null; return taken;
+      if (takes < from) return [];
+      const taken = pending; pending = null; return taken ? [taken] : [];
     }),
     prefaceDelivered: vi.fn(),
     prefaceReturned: vi.fn((_run: AgentRun, preface: AgentRunPreface) => { pending = preface; }),
@@ -163,7 +163,7 @@ const KINDS: readonly InputKind[] = [
     rows: (turnId) => [[AgentRunEventType.USER_MESSAGE, { turn_id: turnId, message_id: "person-1", content: "Check the build." }]],
   },
   {
-    name: "a notice-only input (the restart notice)",
+    name: "the restart notice",
     message: () => buildRestartNotice({ agentRunId: RUN, resumedDelegated: [],
       facts: { restartedAt: "2026-12-01T09:00:00.000Z", interruptedTurn: false } as never }),
     post: (run, message) => run.postUserMessage(message, { onlyAsFirstInput: true }),
@@ -222,9 +222,6 @@ const KINDS: readonly InputKind[] = [
   },
 ];
 
-/** The kinds that can carry a platform preface: every kind that is not itself only a notice. */
-const PREFACED = KINDS.filter((kind) => !kind.name.startsWith("a notice-only"));
-
 const expectTurn = (published: readonly AgentRunEvent[], turnId: string, rows: ReadonlyArray<readonly [AgentRunEventType, Record<string, unknown>]>) => {
   const turn = turnOf(published, turnId);
   expect(turn.map((value) => value.eventType)).toEqual([AgentRunEventType.TURN_STARTED, ...rows.map(([type]) => type),
@@ -245,7 +242,7 @@ describe("Step 1 order gate: an input's row in its turn (autobyteus-688 C-3)", (
         expectTurn(harness.published, turnId, kind.rows(turnId));
       });
 
-      it.each(PREFACED.map((kind) => [kind.name, kind] as const))("%s with a platform preface: its row, then the preface", async (_name, kind) => {
+      it.each(KINDS.map((kind) => [kind.name, kind] as const))("%s with a platform preface: its row, then the preface", async (_name, kind) => {
         const harness = createHarness({ timing, preface: true });
         const turnId = await harness.enter(kind);
         // The runtime read the notice and the input as one message; the row is the input as admitted.

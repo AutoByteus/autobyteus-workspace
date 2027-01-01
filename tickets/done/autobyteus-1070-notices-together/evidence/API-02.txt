@@ -1,0 +1,29 @@
+API-02 | ac5367a8d6 | Fri Jan  1 09:56:29 UTC 2027 | env -i PATH TMPDIR HOME=<tmp> nice -n 15; Darwin arm64 Node 22.23.1. Excerpts /private/tmp/api1070.l6djGf/gates.log
++ node --test --test-concurrency=1 scripts/module-cycles/check.test.mjs scripts/module-cycles/compare.test.mjs scripts/module-cycles/dependency-graph.test.mjs scripts/module-cycles/git-snapshot.test.mjs scripts/module-cycles/imports.test.mjs scripts/module-cycles/source-index.test.mjs scripts/test-catalog/catalog.test.mjs scripts/test-catalog/commands.test.mjs
+# Subtest: base: an ancestor of HEAD is accepted (diagnostic only); a non-ancestor and an unknown name are refused
+ok 56 - base: an ancestor of HEAD is accepted (diagnostic only); a non-ancestor and an unknown name are refused
+# pass 116
+# fail 0
+exit=0
++ pnpm -C autobyteus-ts exec vitest run tests/unit/others --maxWorkers=1 --no-watch
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+exit=0
++ pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-execution/backends/running-agent-updates/immediate-tool-list-apply.test.ts tests/architecture/others tests/integration/others tests/unit/e2e-helpers tests/unit/secret-management/others tests/unit/setup tests/unit/test-setup --maxWorkers=1 --no-watch
+ Test Files  39 passed (39)
+      Tests  193 passed (193)
+exit=0
++ pnpm check:module-cycles --ticket
+target:    origin/personal = c73c82f4687f0e0dd8c634a7e128d9d7c02a3e27
+base:      c73c82f4687f0e0dd8c634a7e128d9d7c02a3e27
+candidate: ac5367a8d6d409e212934270ac0f1af7b786912c (HEAD)
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit=0
++ pnpm -C autobyteus-web test:nuxt scripts/__tests__/others tests/integration/others --run --maxWorkers=1
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
+exit=0
+nice -n 19 node autobyteus-web/tests/e2e/others/native-video-node.mjs --output-dir=<fresh> --origin-host=10.0.2.2 --secrets-file=<private> ; GET /info + POST /stop
+NATIVE_VIDEO_NODE_READY video_checker_f21b57878ed94f12ac6a947d4507e7a2
+info matches 200

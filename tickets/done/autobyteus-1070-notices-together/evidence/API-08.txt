@@ -1,0 +1,65 @@
+API-08 | ac5367a8d6 Darwin arm64 2027-01-01 Node 22.23.1 | env -i PATH TMPDIR HOME=<tmp> nice -n 15 node <scratch>/compare.mjs <message then control> | WS, history, DOM excerpts
+2027-01-01T10:02:46.741Z API-08 started
+2027-01-01T10:02:51.022Z ready 45135 http://127.0.0.1:51198 stamp { version: '1.5.24-beta.3' }
+2027-01-01T10:02:51.204Z run notice_reporter_bee150a1cae041f4b34d9e7e4aedfad2 notice-reporter notices-local:lmstudio@127.0.0.1:51200
+2027-01-01T10:02:51.389Z sent Begin report.
+2027-01-01T10:02:51.457Z model setup 0 ["Begin report."]
+2027-01-01T10:03:00.803Z browser 159.0.8154.113 http://127.0.0.1:51199
+2027-01-01T10:03:05.944Z opened [ 'Begin report.' ]
+2027-01-01T10:03:05.994Z terminated notice_reporter_bee150a1cae041f4b34d9e7e4aedfad2
+2027-01-01T10:03:06.019Z sent Resume report.
+2027-01-01T10:03:06.146Z model working 1 ["Begin report.","[Platform notice — tools updated]\n\nYour tools changed. Now available: list_project_tasks.\n\n[Platform notice — skill updated]\n\nYour skill package `briefing` has been updated (`/private/tmp/api1070.l6djGf/studio-SZmtiL/skills/briefing`).\n\nChanged files:\n- `SKILL.md` (changed)\n\nRe-read the updated files before continuing work that relies on this skill.\n\nResume report."]
+2027-01-01T10:03:06.203Z sent Include blockers.
+2027-01-01T10:03:06.204Z sent Include dates.
+2027-01-01T10:03:07.306Z model reply 2 ["[Platform notice — tools updated]\n\nYour tools changed. Now available: list_project_tasks.\n\n[Platform notice — skill updated]\n\nYour skill package `briefing` has been updated (`/private/tmp/api1070.l6djGf/studio-SZmtiL/skills/briefing`).\n\nChanged files:\n- `SKILL.md` (changed)\n\nRe-read the updated files before continuing work that relies on this skill.\n\nResume report.","Include blockers.\n\nThe user's current message is:\n\nInclude dates."]
+2027-01-01T10:03:08.193Z active ["Begin report.","Resume report.","Tools updated","Skill updated","Include blockers.","Include dates.","search_tools"] wire [["USER_MESSAGE","turn_0001","Begin report."],["SEGMENT_START","turn_0001","text"],["TURN_COMPLETED","turn_0001",null],["USER_MESSAGE","turn_0002","Resume report."],["SYSTEM_TASK_NOTIFICATION","turn_0002","system.tool_list_update_notifier"],["SYSTEM_TASK_NOTIFICATION","turn_0002","system.skill_update_notifier"],["USER_MESSAGE","turn_0002","Include blockers."],["USER_MESSAGE","turn_0002","Include dates."],["SEGMENT_START","turn_0002","tool_call"],["TOOL_EXECUTION_STARTED","turn_0002","search_tools"],["TOOL_EXECUTION_SUCCEEDED","turn_0002","search_tools"],["SEGMENT_START","turn_0002","text"],["TURN_COMPLETED","turn_0002",null]]
+2027-01-01T10:03:08.207Z history [["USER_MESSAGE","turn_0001","Begin report."],["SEGMENT_START","turn_0001","text"],["TURN_COMPLETED","turn_0001",null],["USER_MESSAGE","turn_0002","Resume report."],["SYSTEM_TASK_NOTIFICATION","turn_0002","system.tool_list_update_notifier"],["SYSTEM_TASK_NOTIFICATION","turn_0002","system.skill_update_notifier"],["TOOL_EXECUTION_STARTED","turn_0002","search_tools"],["TOOL_EXECUTION_SUCCEEDED","turn_0002","search_tools"],["USER_MESSAGE","turn_0002","Include blockers."],["USER_MESSAGE","turn_0002","Include dates."],["SEGMENT_START","turn_0002","text"],["TURN_COMPLETED","turn_0002",null]]
+2027-01-01T10:03:09.229Z reopened ["Begin report.","Resume report.","Tools updated","Skill updated","search_tools","Include blockers.","Include dates."]
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+2027-01-01T10:03:10.388Z exit 45607 [ null, 'SIGTERM' ]
+2027-01-01T10:03:10.460Z exit 45135 [ 0, null ]
+2027-01-01T10:03:15.490Z API-08-control started
+2027-01-01T10:03:20.269Z ready 50337 http://127.0.0.1:51357 stamp { version: '1.5.24-beta.3' }
+2027-01-01T10:03:20.438Z run notice_reporter_0cadc86b41af4229a89c4196b49f8e1e notice-reporter notices-local:lmstudio@127.0.0.1:51359
+2027-01-01T10:03:20.622Z sent Begin report.
+2027-01-01T10:03:20.702Z model setup 0 ["Begin report."]
+2027-01-01T10:03:29.985Z browser 159.0.8154.113 http://127.0.0.1:51358
+2027-01-01T10:03:33.574Z opened [ 'Begin report.' ]
+2027-01-01T10:03:33.628Z terminated notice_reporter_0cadc86b41af4229a89c4196b49f8e1e
+2027-01-01T10:03:33.631Z sent Resume report.
+2027-01-01T10:03:33.779Z model working 1 ["Begin report.","Resume report."]
+2027-01-01T10:03:33.815Z sent Include blockers.
+2027-01-01T10:03:33.817Z sent Include dates.
+2027-01-01T10:03:34.941Z model reply 2 ["Resume report.","Include blockers.\n\nThe user's current message is:\n\nInclude dates."]
+2027-01-01T10:03:35.816Z active ["Begin report.","Resume report.","Include blockers.","Include dates.","search_tools"] wire [["USER_MESSAGE","turn_0001","Begin report."],["SEGMENT_START","turn_0001","text"],["TURN_COMPLETED","turn_0001",null],["USER_MESSAGE","turn_0002","Resume report."],["USER_MESSAGE","turn_0002","Include blockers."],["USER_MESSAGE","turn_0002","Include dates."],["SEGMENT_START","turn_0002","tool_call"],["TOOL_EXECUTION_STARTED","turn_0002","search_tools"],["TOOL_EXECUTION_SUCCEEDED","turn_0002","search_tools"],["SEGMENT_START","turn_0002","text"],["TURN_COMPLETED","turn_0002",null]]
+2027-01-01T10:03:35.826Z history [["USER_MESSAGE","turn_0001","Begin report."],["SEGMENT_START","turn_0001","text"],["TURN_COMPLETED","turn_0001",null],["USER_MESSAGE","turn_0002","Resume report."],["TOOL_EXECUTION_STARTED","turn_0002","search_tools"],["TOOL_EXECUTION_SUCCEEDED","turn_0002","search_tools"],["USER_MESSAGE","turn_0002","Include blockers."],["USER_MESSAGE","turn_0002","Include dates."],["SEGMENT_START","turn_0002","text"],["TURN_COMPLETED","turn_0002",null]]
+2027-01-01T10:03:36.849Z reopened ["Begin report.","Resume report.","search_tools","Include blockers.","Include dates."]
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+2027-01-01T10:03:37.975Z exit 50684 [ null, 'SIGTERM' ]
+2027-01-01T10:03:38.054Z exit 50337 [ 0, null ]
+Raw trace excerpt notice_reporter_bee150a1cae041f4b34d9e7e4aedfad2
+None 1798797771.162 None SYSTEM_INSTRUCTIONS_SUPPLIED system_instruction  ## Agent Identity
+turn_0001 1798797771.401 1 LLMUserMessageReadyEvent user  Begin report.
+turn_0001 1798797771.467 2 LlmPhase assistant  Received report 0.
+None 1798797786.046 None SYSTEM_INSTRUCTIONS_SUPPLIED system_instruction  ## Agent Identity
+turn_0002 1798797786.114 1 LLMUserMessageReadyEvent user  Resume report.
+turn_0002 1798797786.118 2 PlatformNotice system_task_notification  [Platform notice — tools updated]
+turn_0002 1798797786.119 3 PlatformNotice system_task_notification  [Platform notice — skill updated]
+turn_0002 1798797787.207 4 LlmPhase assistant
+turn_0002 1798797787.218 5 PendingToolInvocationEvent tool_call search_tools
+turn_0002 1798797787.248 6 native_api_ordered_batch tool_result search_tools
+turn_0002 1798797787.277 7 LLMUserMessageReadyEvent user  Include blockers.
+turn_0002 1798797787.277 8 LLMUserMessageReadyEvent user  Include dates.
+turn_0002 1798797787.312 9 LlmPhase assistant  Received report 2.
+Raw trace excerpt notice_reporter_0cadc86b41af4229a89c4196b49f8e1e
+None 1798797800.401 None SYSTEM_INSTRUCTIONS_SUPPLIED system_instruction  ## Agent Identity
+turn_0001 1798797800.636 1 LLMUserMessageReadyEvent user  Begin report.
+turn_0001 1798797800.707 2 LlmPhase assistant  Received report 0.
+None 1798797813.639 None SYSTEM_INSTRUCTIONS_SUPPLIED system_instruction  ## Agent Identity
+turn_0002 1798797813.733 1 LLMUserMessageReadyEvent user  Resume report.
+turn_0002 1798797814.822 2 LlmPhase assistant
+turn_0002 1798797814.838 3 PendingToolInvocationEvent tool_call search_tools
+turn_0002 1798797814.861 4 native_api_ordered_batch tool_result search_tools
+turn_0002 1798797814.892 5 LLMUserMessageReadyEvent user  Include blockers.
+turn_0002 1798797814.892 6 LLMUserMessageReadyEvent user  Include dates.
+turn_0002 1798797814.944 7 LlmPhase assistant  Received report 2.

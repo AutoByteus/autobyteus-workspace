@@ -1,3 +1,4 @@
+import { buildRestartNotice } from "../../../src/restart-resume/restart-notice.js";
 import { existsSync, mkdirSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -94,7 +95,8 @@ const createWorld = async (options: Readonly<{
     signal.notifyChanged();
     await updates.service.onDefinitionsChanged();
   };
-  return { root, definitions, signal, updates, service: updates.service, save, reads, gates };
+  const inputPreface = new AgentRunPlatformNotices([updates.service]);
+  return { root, definitions, signal, updates, service: updates.service, inputPreface, save, reads, gates };
 };
 
 /**
@@ -206,7 +208,7 @@ const createAgentRun = (input: {
     await vi.waitFor(() => expect(run.getStatusSnapshot().status).not.toBe("running"));
   };
   const notices = () => published.filter((value) => value.eventType === AgentRunEventType.SYSTEM_TASK_NOTIFICATION);
-  return { run, send, endTurn, notices };
+  return { run, send, endTurn, notices, dispatchUserInput };
 };
 
 const readRecord = async (memoryDir: string) =>
@@ -220,7 +222,7 @@ describe("ToolListUpdateService", () => {
     world.definitions.set("def", ["alpha"]);
     const memoryDir = path.join(world.root, "memory", "run-1");
     const agent = createAgentRun({
-      runId: "run-1", definitionId: "def", memoryDir, inputPreface: world.service,
+      runId: "run-1", definitionId: "def", memoryDir, inputPreface: world.inputPreface,
       runtime: createRuntime(["alpha"], "immediate"),
     });
     world.service.runPublished(agent.run, "new");
@@ -249,7 +251,7 @@ describe("ToolListUpdateService", () => {
     world.definitions.set("def", ["alpha", "extension_tool"]);
     const memoryDir = path.join(world.root, "memory", "run-kit");
     const agent = createAgentRun({
-      runId: "run-kit", definitionId: "def", memoryDir, inputPreface: world.service,
+      runId: "run-kit", definitionId: "def", memoryDir, inputPreface: world.inputPreface,
       runtime: createRuntime(["alpha", "extension_tool"], "immediate", (name) => extensionOn || name !== "extension_tool"),
     });
     world.service.runPublished(agent.run, "new");
@@ -269,7 +271,7 @@ describe("ToolListUpdateService", () => {
     world.definitions.set("def", ["alpha", "search_memory"]);
     const agent = createAgentRun({
       runId: "run-2", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-2"),
-      inputPreface: world.service, runtime: createRuntime(["alpha", "search_memory"], "immediate"),
+      inputPreface: world.inputPreface, runtime: createRuntime(["alpha", "search_memory"], "immediate"),
     });
     world.service.runPublished(agent.run, "new");
     await settle();
@@ -284,7 +286,7 @@ describe("ToolListUpdateService", () => {
     world.definitions.set("def", ["alpha"]);
     const runtime = createRuntime(["alpha"], "immediate");
     const agent = createAgentRun({
-      runId: "run-3", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-3"), inputPreface: world.service, runtime,
+      runId: "run-3", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-3"), inputPreface: world.inputPreface, runtime,
     });
     world.service.runPublished(agent.run, "new");
     await settle();
@@ -340,7 +342,7 @@ describe("ToolListUpdateService", () => {
     const runtime = createRuntime(["alpha"], "immediate");
     const memoryDir = path.join(world.root, "memory", "run-stop");
     const agent = createStoppableAgentRun({
-      runId: "run-stop", agentDefinitionId: "def", memoryDir, inputPreface: world.service,
+      runId: "run-stop", agentDefinitionId: "def", memoryDir, inputPreface: world.inputPreface,
       backend: { applyDefinitionTools: runtime.applyDefinitionTools, getToolNames: runtime.getToolNames },
     });
     world.service.runPublished(agent.run, "new");
@@ -379,7 +381,7 @@ describe("ToolListUpdateService", () => {
     const runtime = createRuntime(["alpha"], "on_next_turn");
     const agent = createAgentRun({
       runId: "run-codex", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-codex"),
-      inputPreface: world.service, runtime, activeTurnAppend: true,
+      inputPreface: world.inputPreface, runtime, activeTurnAppend: true,
     });
     world.service.runPublished(agent.run, "new");
     await settle();
@@ -404,7 +406,7 @@ describe("ToolListUpdateService", () => {
     mkdirSync(memoryDir, { recursive: true });
     await fs.writeFile(path.join(memoryDir, SEEN_TOOL_NAMES_FILE_NAME), JSON.stringify({ version: 1, toolNames: ["alpha"] }));
     const restored = createAgentRun({
-      runId: "run-restored", definitionId: "def", memoryDir, inputPreface: world.service,
+      runId: "run-restored", definitionId: "def", memoryDir, inputPreface: world.inputPreface,
       runtime: createRuntime(["alpha", "beta"], "immediate"),
     });
     world.service.runPublished(restored.run, "restore");
@@ -412,7 +414,7 @@ describe("ToolListUpdateService", () => {
 
     const legacyDir = path.join(world.root, "memory", "run-legacy");
     const legacy = createAgentRun({
-      runId: "run-legacy", definitionId: "def", memoryDir: legacyDir, inputPreface: world.service,
+      runId: "run-legacy", definitionId: "def", memoryDir: legacyDir, inputPreface: world.inputPreface,
       runtime: createRuntime(["alpha", "beta"], "immediate"),
     });
     world.service.runPublished(legacy.run, "restore");
@@ -430,7 +432,7 @@ describe("ToolListUpdateService", () => {
     const restoredTools = (await resolveRuntimeAgentToolExposure({ toolNames: ["alpha"] }, null)).requestedToolNames;
     expect(restoredTools).toEqual(["alpha", "search_memory"]);
     const restored = createAgentRun({
-      runId: "run-upgraded", definitionId: "def", memoryDir, inputPreface: world.service,
+      runId: "run-upgraded", definitionId: "def", memoryDir, inputPreface: world.inputPreface,
       runtime: createRuntime(restoredTools, "immediate"),
     });
     world.service.runPublished(restored.run, "restore");
@@ -449,8 +451,8 @@ describe("ToolListUpdateService", () => {
     world.definitions.set("def-b", ["alpha"]);
     const runtimeA = createRuntime(["alpha"], "immediate");
     const runtimeB = createRuntime(["alpha"], "immediate");
-    const a = createAgentRun({ runId: "run-a", definitionId: "def-a", memoryDir: null, inputPreface: world.service, runtime: runtimeA });
-    const b = createAgentRun({ runId: "run-b", definitionId: "def-b", memoryDir: null, inputPreface: world.service, runtime: runtimeB });
+    const a = createAgentRun({ runId: "run-a", definitionId: "def-a", memoryDir: null, inputPreface: world.inputPreface, runtime: runtimeA });
+    const b = createAgentRun({ runId: "run-b", definitionId: "def-b", memoryDir: null, inputPreface: world.inputPreface, runtime: runtimeB });
     world.service.runPublished(a.run, "new");
     world.service.runPublished(b.run, "new");
     await settle();
@@ -471,7 +473,7 @@ describe("ToolListUpdateService", () => {
     const world = await createWorld();
     world.definitions.set("def", ["alpha"]);
     const runtime = createRuntime(["alpha"], "immediate");
-    const agent = createAgentRun({ runId: "run-gone", definitionId: "def", memoryDir: null, inputPreface: world.service, runtime });
+    const agent = createAgentRun({ runId: "run-gone", definitionId: "def", memoryDir: null, inputPreface: world.inputPreface, runtime });
     world.service.runPublished(agent.run, "new");
     await settle();
     // Its one re-resolution when it was tracked (autobyteus-741 DS-006).
@@ -486,7 +488,7 @@ describe("ToolListUpdateService", () => {
     world.definitions.set("def", ["alpha"]);
     const memoryDir = path.join(world.root, "memory", "run-late-folder");
     const agent = createAgentRun({
-      runId: "run-late-folder", definitionId: "def", memoryDir, inputPreface: world.service,
+      runId: "run-late-folder", definitionId: "def", memoryDir, inputPreface: world.inputPreface,
       runtime: createRuntime(["alpha"], "immediate"),
     });
     await fs.rm(memoryDir, { recursive: true }); // the runtime creates it with its first trace
@@ -525,7 +527,7 @@ describe("ToolListUpdateService", () => {
   });
 });
 
-describe("AgentRunPlatformNotices: tool list and skill notices behind one slot", () => {
+describe("AgentRunPlatformNotices: tool list and skill notices together", () => {
   const skillWorld = async (root: string) => {
     const skillDir = path.join(root, "skills", "code-review");
     await fs.mkdir(skillDir, { recursive: true });
@@ -563,45 +565,116 @@ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot",
     expect(agent.notices()[0]!.payload).toMatchObject({ sender_id: SKILL_UPDATE_NOTICE_SENDER_ID, turn_id: "turn-1" });
   });
 
-  it("carries one notice per input: tools first, the skill notice with the next input (DEC-006)", async () => {
+  it.each(["message", "wake"])("restored run: tools and skill changes arrive together with its first %s", async (kind) => {
     const world = await createWorld();
     world.definitions.set("def", ["alpha"]);
     const { skills, skillDir } = await skillWorld(world.root);
     const notices = new AgentRunPlatformNotices([world.service, skills.service]);
-    const agent = createAgentRun({
-      runId: "run-both", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-both"),
-      inputPreface: notices, runtime: createRuntime(["alpha"], "immediate"),
-    });
-    await runTracked(() => notices.runPublished(agent.run, "new"));
-    await settle();
+    const runId = "run-restored";
+    const memoryDir = path.join(world.root, "memory", runId);
+    const start = async (activation: "new" | "restore", tools: string[]) => {
+      const agent = createAgentRun({
+        runId, definitionId: "def", memoryDir, inputPreface: notices, runtime: createRuntime(tools, "immediate"),
+      });
+      await runTracked(() => notices.runPublished(agent.run, activation));
+      return agent;
+    };
+    const before = await start("new", ["alpha"]);
+    await before.send("First work.");
+    await before.endTurn();
+    await vi.waitFor(async () => expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha"]));
+    notices.runReleased(before.run);
 
+    // While stopped, the agent gains a tool and its skill changes on disk.
+    world.definitions.set("def", ["alpha", "beta"]);
+    await fs.writeFile(path.join(skillDir, "SKILL.md"), "v2");
+    const agent = await start("restore", ["alpha", "beta"]);
+    const input = kind === "message" ? new AgentInputUserMessage("Continue the work.", SenderType.USER, null, {})
+      : buildRestartNotice({ agentRunId: runId, resumedDelegated: [],
+        facts: { cause: "update", version: "1.0.0", restartedAt: "2027-01-01T07:00:00.000Z", interruptedTurn: true } });
+    await agent.run.postUserMessage(input);
+    await vi.waitFor(() => expect(agent.dispatchUserInput).toHaveBeenCalledOnce());
+    const first = agent.dispatchUserInput.mock.calls[0]![0];
+    expect(first.kind).toBe("start_turn");
+    expect(first.message.content.startsWith(TOOL_LIST_UPDATE_NOTICE_HEADER)).toBe(true);
+    expect(first.message.content).toContain("[Platform notice — skill updated]");
+    expect(first.message.content.endsWith("\n\n" + input.content)).toBe(true);
+    await agent.endTurn();
+    expect((await agent.send("Next.")).message.content).toBe("Next.");
+    expect(agent.notices().map((event) => event.payload.sender_id)).toEqual([
+      ...(kind === "wake" ? [input.metadata.sender_id] : []), TOOL_LIST_UPDATE_NOTICE_SENDER_ID, SKILL_UPDATE_NOTICE_SENDER_ID,
+    ]);
+  });
+
+  it.each(["immediate", "on_next_turn"] as const)("append with tools and skills pending (%s)", async (mode) => {
+    const world = await createWorld();
+    world.definitions.set("def", ["alpha"]);
+    const { skills, skillDir } = await skillWorld(world.root);
+    const notices = new AgentRunPlatformNotices([world.service, skills.service]);
+    const memoryDir = path.join(world.root, "memory", "run-append");
+    const agent = createAgentRun({ runId: "run-append", definitionId: "def", memoryDir,
+      inputPreface: notices, runtime: createRuntime(["alpha"], mode), activeTurnAppend: true });
+    await runTracked(() => notices.runPublished(agent.run, "new"));
+    await vi.waitFor(async () => expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha"]));
     await fs.writeFile(path.join(skillDir, "SKILL.md"), "v2");
     await skills.service.onSkillFoldersChanged([skillDir]);
     await world.save("def", ["alpha", "beta"]);
 
-    const first = await agent.send("One.");
-    expect(first.message.content.startsWith(TOOL_LIST_UPDATE_NOTICE_HEADER)).toBe(true);
-    expect(first.message.content).not.toContain("skill updated");
-    await agent.endTurn();
-    const second = await agent.send("Two.");
-    expect(second.message.content.startsWith("[Platform notice — skill updated]")).toBe(true);
-    await agent.endTurn();
-    expect((await agent.send("Three.")).message.content).toBe("Three.");
-    await vi.waitFor(() => expect(agent.notices().map((event) => event.payload.sender_id))
-      .toEqual([TOOL_LIST_UPDATE_NOTICE_SENDER_ID, SKILL_UPDATE_NOTICE_SENDER_ID]));
+    // Both changes are pending. Ask the real sources for each dispatch kind, without triggering a busy-run post.
+    const append = await notices.takePrefaces(agent.run, { dispatchKind: "append_to_active_turn" });
+    const senders = (values: typeof append) => values.map((value) => value.presentation.senderId);
+    expect(senders(append)).toEqual(mode === "immediate"
+      ? [TOOL_LIST_UPDATE_NOTICE_SENDER_ID, SKILL_UPDATE_NOTICE_SENDER_ID] : [SKILL_UPDATE_NOTICE_SENDER_ID]);
+    for (const value of append) notices.prefaceDelivered(agent.run, value, "current-turn");
+    const start = await notices.takePrefaces(agent.run, { dispatchKind: "start_turn" });
+    expect(senders(start)).toEqual(mode === "immediate" ? [] : [TOOL_LIST_UPDATE_NOTICE_SENDER_ID]);
   });
 
-  it("AC-010: a save that changes tools and skills: the tools notice with this input, the skill notice with the next", async () => {
+  it.each(["tools", "skills"])("a busy %s post carries a waiting team notice without repeating itself", async (kind) => {
+    const world = await createWorld();
+    world.definitions.set("def", ["alpha"]);
+    const { skills, skillDir } = await skillWorld(world.root);
+    const team = {
+      takePreface: vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce({
+        id: "change", text: "Team changed.", presentation: { senderId: "system.team", content: "Team changed." },
+      }),
+      runPublished: vi.fn(), runReleased: vi.fn(), prefaceDelivered: vi.fn(), prefaceReturned: vi.fn(),
+    };
+    const notices = new AgentRunPlatformNotices([world.service, skills.service, team]);
+    const memoryDir = path.join(world.root, "memory", "run-busy");
+    const agent = createAgentRun({ runId: "run-busy", definitionId: "def", memoryDir,
+      inputPreface: notices, runtime: createRuntime(["alpha"], "immediate"), activeTurnAppend: true });
+    await runTracked(() => notices.runPublished(agent.run, "new"));
+    await agent.send("Start.");
+    if (kind === "tools") {
+      await world.save("def", ["alpha", "beta"]);
+    } else {
+      await fs.writeFile(path.join(skillDir, "SKILL.md"), "v2");
+      await skills.service.onSkillFoldersChanged([skillDir]);
+    }
+    await vi.waitFor(() => expect(agent.notices()).toHaveLength(2));
+    expect(agent.dispatchUserInput).toHaveBeenCalledTimes(2);
+    const append = agent.dispatchUserInput.mock.calls[1]![0];
+    expect(append.kind).toBe("append_to_active_turn");
+    expect(append.message.content).toBe("Team changed.\n\n" + agent.notices()[0]!.payload.content);
+    expect(agent.notices().map((e) => e.payload.sender_id)).toEqual([
+      kind === "tools" ? TOOL_LIST_UPDATE_NOTICE_SENDER_ID : SKILL_UPDATE_NOTICE_SENDER_ID, "system.team",
+    ]);
+    expect(team.prefaceDelivered).toHaveBeenCalledOnce();
+  });
+
+  const prepareSingleSave = async () => {
     const world = await createWorld();
     world.definitions.set("def", ["alpha"]);
     const skillDir = path.join(world.root, "skills", "deep-research");
     await fs.mkdir(skillDir, { recursive: true });
     await fs.writeFile(path.join(skillDir, "SKILL.md"), "v1");
     const skillNames = new Map<string, string[]>([["def", []]]);
+    const integrationsStartingOnRestart = vi.fn(async (): Promise<string[]> => []);
     const skills = createSkillUpdateNotices({
       agentDefinitionService: { getAgentDefinitionById: async (id: string) => ({ id, skillNames: skillNames.get(id) ?? [] }) as never },
       definitionChanges: world.signal,
-      integrationRunAccess: null,
+      integrationRunAccess: { integrationsStartingOnRestart },
       extensionAgentKits: NO_EXTENSION_AGENT_KITS,
       skillService: { resolveConfiguredSkillsForAgent: (definition) =>
         (definition?.skillNames ?? []).map((name) => ({ name, rootPath: skillDir, description: "Research." })) as never },
@@ -609,27 +682,60 @@ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot",
     });
     closers.push(() => skills.close());
     const notices = new AgentRunPlatformNotices([world.service, skills.service]);
+    const memoryDir = path.join(world.root, "memory", "run-save");
     const agent = createAgentRun({
-      runId: "run-save", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-save"),
-      inputPreface: notices, runtime: createRuntime(["alpha"], "immediate"),
+      runId: "run-save", definitionId: "def", memoryDir,
+      inputPreface: notices, activeTurnAppend: true, runtime: createRuntime(["alpha"], "immediate"),
     });
     await runTracked(() => notices.runPublished(agent.run, "new"));
-    await settle();
+    await vi.waitFor(async () => expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha"]));
+    const save = async () => {
+      skillNames.set("def", ["deep-research"]);
+      await Promise.all([world.save("def", ["alpha", "beta"]), skills.service.onDefinitionsChanged()]);
+    };
+    return { world, agent, save, integrationsStartingOnRestart };
+  };
 
-    // One save of the definition: a tool and a skill added.
-    skillNames.set("def", ["deep-research"]);
-    await world.save("def", ["alpha", "beta"]);
-    await skills.service.onDefinitionsChanged();
-
+  it("a single save that adds both a tool and a skill sends both notices with this input", async () => {
+    const { agent, save } = await prepareSingleSave();
+    await save();
     const first = await agent.send("One.");
     expect(first.message.content.startsWith(TOOL_LIST_UPDATE_NOTICE_HEADER)).toBe(true);
-    expect(first.message.content).not.toContain("skill updated");
+    expect(first.message.content).toContain("[Platform notice — skill updated]");
+    expect(first.message.content).toContain("Your skill package `deep-research` is now available: Research.");
     await agent.endTurn();
-    const second = await agent.send("Two.");
-    expect(second.message.content.startsWith("[Platform notice — skill updated]")).toBe(true);
-    expect(second.message.content).toContain("Your skill package `deep-research` is now available: Research.");
-    await agent.endTurn();
-    expect((await agent.send("Three.")).message.content).toBe("Three.");
+    expect((await agent.send("Two.")).message.content).toBe("Two.");
+  });
+
+  it("a single save adds a tool and a skill to a busy run: each arrives once even when the tool posts during the skill read", async () => {
+    const { world, agent, save, integrationsStartingOnRestart } = await prepareSingleSave();
+    await agent.send("Start.");
+
+    // Hold the first skill computation after its snapshot until the tool notice has entered the turn.
+    let finishRead!: () => void;
+    const pending = new Promise<void>((resolve) => { finishRead = resolve; });
+    let allowTools!: () => void;
+    world.gates.set("def", new Promise<void>((resolve) => { allowTools = resolve; }));
+    integrationsStartingOnRestart.mockImplementationOnce(async () => {
+      allowTools();
+      await pending;
+      return [];
+    });
+    const saved = save();
+    try {
+      await vi.waitFor(() => expect(agent.notices().map((row) => row.payload.sender_id)).toContain(TOOL_LIST_UPDATE_NOTICE_SENDER_ID));
+    } finally {
+      allowTools();
+      finishRead();
+      await saved;
+    }
+    await vi.waitFor(() => expect(agent.notices().map((row) => row.payload.sender_id)).toContain(SKILL_UPDATE_NOTICE_SENDER_ID));
+    expect((await agent.send("Next.")).message.content).toBe("Next.");
+    const appends = agent.dispatchUserInput.mock.calls.slice(1).map(([input]) => input.message.content).join("\n");
+    expect(appends.match(/\[Platform notice — skill updated\]/g)).toHaveLength(1);
+    expect(appends.match(/\[Platform notice — tools updated\]/g)).toHaveLength(1);
+    expect(agent.notices().map((row) => row.payload.sender_id).sort()).toEqual(
+      [TOOL_LIST_UPDATE_NOTICE_SENDER_ID, SKILL_UPDATE_NOTICE_SENDER_ID].sort());
   });
 
   it("settles only the source that gave the notice, and keeps going past a failing source", async () => {
@@ -647,7 +753,7 @@ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot",
     const run = { runId: "run-x" } as AgentRun;
     notices.runPublished(run, "new");
     expect(giving.runPublished).toHaveBeenCalledWith(run, "new");
-    const preface = await notices.takePreface(run, { dispatchKind: "start_turn" });
+    const [preface] = await notices.takePrefaces(run, { dispatchKind: "start_turn" });
     expect(preface?.id).toBe("p-1");
     notices.prefaceReturned(run, preface!);
     expect(giving.prefaceReturned).toHaveBeenCalledOnce();
@@ -698,7 +804,7 @@ describe("ToolListUpdateService and configured MCP tool changes (autobyteus-741)
     const memoryDir = path.join(world.root, "memory", runId);
     await writeRecord(memoryDir, ["alpha", DROPLET]);
     const runtime = createRuntime(["alpha"], "immediate", world.isAvailable);
-    const agent = createAgentRun({ runId, definitionId: "def", memoryDir, inputPreface: world.service, runtime });
+    const agent = createAgentRun({ runId, definitionId: "def", memoryDir, inputPreface: world.inputPreface, runtime });
     world.service.runPublished(agent.run, "restore");
     return { agent, runtime, memoryDir };
   };
@@ -738,7 +844,7 @@ describe("ToolListUpdateService and configured MCP tool changes (autobyteus-741)
     world.definitions.set("def", ["alpha", DROPLET]);
     const memoryDir = path.join(world.root, "memory", "run-new");
     const runtime = createRuntime(["alpha"], "immediate", world.isAvailable);
-    const agent = createAgentRun({ runId: "run-new", definitionId: "def", memoryDir, inputPreface: world.service, runtime });
+    const agent = createAgentRun({ runId: "run-new", definitionId: "def", memoryDir, inputPreface: world.inputPreface, runtime });
     world.service.runPublished(agent.run, "new");
     await vi.waitFor(async () => expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha"]));
 
@@ -754,7 +860,7 @@ describe("ToolListUpdateService and configured MCP tool changes (autobyteus-741)
     const world = await createStartupWorld();
     world.definitions.set("def-a", ["alpha"]);
     const earlier = createAgentRun({
-      runId: "run-a", definitionId: "def-a", memoryDir: null, inputPreface: world.service, runtime: createRuntime(["alpha"], "immediate"),
+      runId: "run-a", definitionId: "def-a", memoryDir: null, inputPreface: world.inputPreface, runtime: createRuntime(["alpha"], "immediate"),
     });
     world.service.runPublished(earlier.run, "new");
     await settle();
@@ -784,7 +890,7 @@ describe("ToolListUpdateService and configured MCP tool changes (autobyteus-741)
     const world = await createStartupWorld();
     world.definitions.set("def-a", ["alpha"]);
     const earlier = createAgentRun({
-      runId: "run-a", definitionId: "def-a", memoryDir: null, inputPreface: world.service, runtime: createRuntime(["alpha"], "immediate"),
+      runId: "run-a", definitionId: "def-a", memoryDir: null, inputPreface: world.inputPreface, runtime: createRuntime(["alpha"], "immediate"),
     });
     world.service.runPublished(earlier.run, "new");
     await settle();
@@ -836,7 +942,7 @@ describe("ToolListUpdateService and configured MCP tool changes (autobyteus-741)
     world.definitions.set("def", ["alpha", "beta"]);
     const agent = createAgentRun({
       runId: "run-def", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-def"),
-      inputPreface: world.service, runtime: createRuntime(["alpha", "beta"], "immediate"),
+      inputPreface: world.inputPreface, runtime: createRuntime(["alpha", "beta"], "immediate"),
     });
     world.service.runPublished(agent.run, "new");
     await world.finishStartupLoad("registered");
@@ -878,7 +984,7 @@ describe("McpConfigService to running agents: a server disabled or deleted (auto
     world.definitions.set("def", ["alpha", DROPLET]);
     const runtime = createRuntime(["alpha", DROPLET], "immediate", (name) => name !== DROPLET || registered.has(name));
     const agent = createAgentRun({
-      runId: "run-mcp", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-mcp"), inputPreface: world.service, runtime,
+      runId: "run-mcp", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-mcp"), inputPreface: world.inputPreface, runtime,
     });
     world.service.runPublished(agent.run, "new");
     await settle();

@@ -1,0 +1,8 @@
+IMP-11 | ef7e64bbcb  | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | Fri Jan  1 09:24:39 UTC 2027
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-web guard:localization-boundary
+
+> autobyteus@1.5.24-beta.3 guard:localization-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1070-notices-together/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+exit 0

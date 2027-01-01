@@ -1,0 +1,15 @@
+IMP-28 | e7b4f606b9  1 file changed, 9 insertions(+) | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | Fri Jan  1 09:44:38 UTC 2027
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run tool-list-update-service.integration skill-update-notice-service.integration skill-update-notice-parts.test --maxWorkers=1 --no-watch
+
+Excerpt: result lines and summary. Full local log: /tmp/imp-1070.DEygTj/IMP-28.txt
+ ✓ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts (31 tests) 3845ms
+SKILL_UPDATE_SNAPSHOT_FAILED:review: Error: read failed
+ ✓ tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts (36 tests) 3520ms
+ ✓ tests/unit/skill-update-notices/skill-update-notice-parts.test.ts (23 tests) 53ms
+
+ Test Files  3 passed (3)
+      Tests  90 passed (90)
+   Start at  10:44:39
+   Duration  15.17s (transform 4.28s, setup 433ms, import 6.61s, tests 7.42s, environment 0ms)
+
+exit 0

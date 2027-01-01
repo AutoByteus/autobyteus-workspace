@@ -89,7 +89,7 @@ describe("system task notification memory trace (REQ-003, ARCH-F-004)", () => {
     accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-3", origin: "input" }));
     // The input's row, then the notice it carried (the combined provider message is never recorded).
     for (const row of rowEvents({ message: new AgentInputUserMessage("Please review PR 12."), turnId: "turn-3",
-      preface: { id: "notice-3", text: notice, presentation: { senderId: SKILL_UPDATE_NOTICE_SENDER_ID, content: notice } } })) {
+      prefaces: [{ id: "notice-3", text: notice, presentation: { senderId: SKILL_UPDATE_NOTICE_SENDER_ID, content: notice } }] })) {
       accumulator.recordRunEvent(row);
     }
 
@@ -105,12 +105,12 @@ describe("system task notification memory trace (REQ-003, ARCH-F-004)", () => {
     ]);
   });
 
-  it("records a notice-only skill update message once, as a system notice and never as a user message", async () => {
+  it("records a standalone skill update message once, as a system notice and never as a user message", async () => {
     const { accumulator, readTraces } = await setup();
     const notice = "[Platform notice — skill updated]\n\nYour skill package `deep-research` is no longer available.\n\nDo not rely on a skill that is no longer available.";
     accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-4", origin: "input" }));
-    // A notice-only input: its row events are its notice only.
-    for (const row of rowEvents({ message: buildSkillUpdateNoticeMessage(notice, "notice-4"), turnId: "turn-4", preface: null })) {
+    // A notice input: its row events are its notice only.
+    for (const row of rowEvents({ message: buildSkillUpdateNoticeMessage(notice, "notice-4"), turnId: "turn-4", prefaces: [] })) {
       accumulator.recordRunEvent(row);
     }
 

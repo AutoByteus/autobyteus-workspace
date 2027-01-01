@@ -1,5 +1,5 @@
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
-import { platformInputPrefaceMetadata } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
+import { presentAsNoticeMetadata } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
 import { SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY } from "autobyteus-ts/agent/message/system-task-notification-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { SKILL_UPDATE_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
@@ -76,15 +76,11 @@ export const buildSkillUpdateNoticeText = (changes: readonly SkillChange[]): str
   return lines.join("\n");
 };
 
-/**
- * The SYSTEM input for a busy run (delivered through the agent-message path). It is tagged as a
- * notice-only platform message, so it never carries another notice and memory records it as one
- * system notice. The native runtime does not emit its own notification for it; the service
- * publishes the run's system notice once it is forwarded.
- */
+/** The run publishes this input as its own notice, followed by any notices it carries. */
 export const buildSkillUpdateNoticeMessage = (text: string, noticeId: string): AgentInputUserMessage =>
   new AgentInputUserMessage(text, SenderType.SYSTEM, null, {
     sender_id: SKILL_UPDATE_NOTICE_SENDER_ID,
     [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
-    ...platformInputPrefaceMetadata({ content: text, senderId: SKILL_UPDATE_NOTICE_SENDER_ID, originalContent: null, noticeId }),
+    message_id: noticeId,
+    ...presentAsNoticeMetadata({ senderId: SKILL_UPDATE_NOTICE_SENDER_ID }),
   });

@@ -1,0 +1,14 @@
+IMP-29 | e7b4f606b9  1 file changed, 9 insertions(+) | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | Fri Jan  1 09:45:08 UTC 2027
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run tests/integration/tool-list-updates/crr-probe.integration.test.ts -t this\ change --maxWorkers=1 --no-watch
+
+Excerpt: result lines and summary. Full local log: /tmp/imp-1070.DEygTj/IMP-29.txt
+PROBE this change, instant runtime: {"tools x1, skill x1":100}
+PROBE this change, 30 ms append: {"tools x1, skill x1":100}
+ ✓ tests/integration/tool-list-updates/crr-probe.integration.test.ts (3 tests | 1 skipped) 40534ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 1 skipped (3)
+   Start at  10:45:09
+   Duration  47.17s (transform 4.39s, setup 226ms, import 5.89s, tests 40.53s, environment 0ms)
+
+exit 0

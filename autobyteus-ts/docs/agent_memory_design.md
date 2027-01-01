@@ -682,24 +682,24 @@ Every other input records no sender. Replay uses it to show the delivery as
 "From <Sender>:" instead of a user message; traces recorded before this field
 keep the user presentation (see the server `run_history.md`).
 
-A **platform input preface** combines a platform notice with the next input in
-one dispatch. The server uses it for skill update notices. Such an input carries
-the generic metadata tag
-`platform_input_preface { content, sender_id, original_content, notice_id }`
-(`agent/message/platform-input-preface-metadata.ts`; `readPlatformInputPreface`
-validates it; a message stored before `notice_id` reads `noticeId: null`). The core holds no feature knowledge about it.
+A **platform input preface** combines every eligible waiting notice with the
+input in one dispatch. The in-memory `platform_input_preface` tag holds a
+nonempty `notices` array and the input's own `original_content` string.
+Each notice has `content`, `sender_id`, `notice_id` and optionally
+`record_as_notice: false`. `readPlatformInputPreface` rejects the whole tag
+if any notice is malformed.
 
-- **Traces.** `MemoryIngestInputProcessor` writes two traces through
-  `MemoryManager.appendRawTrace`: a `system_task_notification` raw trace with
-  the preface `content`, `sender_id` and `notice_id` as its `message_id` (the
-  notice's one id, the same as on its published notice; autobyteus-526), then the `user` trace with
-  `original_content` (attachments unchanged). A notice-only input
-  (`original_content: null`) writes only the system trace.
+- **Traces.** `MemoryIngestInputProcessor` records the input first, keeping
+  its attachments and stripping the notices without losing processor edits.
+  A `present_as_notice` input records a system notice instead of a user
+  trace. Each carried notice with its own row follows in reading order,
+  with `notice_id` as its `message_id`. Native system notices use
+  `source_event: PlatformNotice`; user inputs keep `LLMUserMessageReadyEvent`.
 - **Shown preface** (autobyteus-83 REQ-011). When the preface has `recordAsNotice: false` (the notice is not its own row; today
   the runtime hand-over) and the input has content, the notice text is kept on the input's own trace as the optional `preface`
   (`RawTraceItem.preface`, serialized as `preface`, only on `user` and `system_task_notification` traces; a trace without it reads
-  as before): `prefaceShownWithInput` is the one rule for the native and the external-runtime writers. Nothing is migrated.
-- **Turn linkage.** Both trace IDs are recorded on the `AgentTurn`
+  as before): `noticeTextShownWithInput` is the one rule for the native and the external-runtime writers. Nothing is migrated.
+- **Turn linkage.** All of the input’s trace IDs are recorded on the `AgentTurn`
   (`recordInputRawTraceIds`). `llm-phase` passes them to
   `LLMRequestAssembler.prepareRequest` as explicit `rawTraceIds`. They are not
   recomputed by content match, because the combined content would not match.
