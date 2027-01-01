@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation review, IR-001 | N/A | Fail (Local Fix) | CR-001 |
 | CRR-002 | [code-review-report.md](code-review-report.md) | Implementation review, IR-002 | Fail | Pass | CR-001 |
+| CRR-003 | [code-review-report.md](code-review-report.md) | API/E2E failure origin, API-REV-001 | Pass | Requirement Gap | CR-002 |
 
 ## Revision Entries
 
@@ -50,3 +51,26 @@ None.
 - Score: category 1 from 7 to 10 (CR-001 resolved); overall 10. Classification `Medium` / `High` kept
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks: R-1
+
+### CRR-003 — API-REV-001: AC-005 is wrong about DeepSeek; the tool row order is older
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E failure-origin review, round 3
+- Review scope: `N/A`
+- Trigger: API/E2E engineer, API-REV-001, `Fail`, at `89c9f6a561`: API-04 (AC-005), API-08 (AC-007)
+- Relevant revisions: SR-002; ARCH-REV-002; IR-002; API-REV-001. DR: `N/A`
+- Prior authoritative result: `Pass` (CRR-002). Current: `Requirement Gap`; the source review result stands
+- Why: DeepSeek takes no message into a running turn, as the product documents already said, so AC-005 cannot be met as written. The code does what REQ-001 and UC-004 ask. The tool row that changes its place on reopening does so on the base too, without any notice ([results](evidence/code-review-002/results.txt)).
+- Supported scenario basis: one save to a working agent (UC-004); two messages in a row to a working agent (UC-006).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Resolved | Resolved | IR-002 | API-04: each of six real runtimes got one tool and one skill notice from one save |
+
+- New or remaining finding IDs: CR-002 (`Requirement Gap`). Follow-up FU-001
+- Earlier review gap: yes for AC-005; the criterion's list of runtimes was not compared with `acceptsJoin`
+- Score: not scored. Classification `Medium` / `High` kept
+- Recommended recipient: `/solution_designer`
+- Remaining risks: none beyond CR-002 and FU-001
