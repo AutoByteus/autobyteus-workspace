@@ -1,0 +1,25 @@
+# Case: REPO-01, round 2 (container suite and the five standalone-host suites)
+# Command: shard.sh <shard> <files> = env -i ... RUN_NATIVE_APP_TOOL_SEARCH_E2E=1 RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<server>/tests/fixtures/agy-failure-cli.mjs AUTOBYTEUS_TEMPORARY_COMPUTER=1 node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=1 --testTimeout=120000 <files> (cwd autobyteus-server-ts)
+# Commit: 2c1b144566 (merged tree; last code commit a3a70e7606)
+# Environment: Linux aarch64 container, Node v22.23.5, server dist equal to the merged source, devkit rebuilt, throwaway HOME, uid 0; four vitest processes, each with its own tests/.tmp (mount namespace), so each had its own test database
+# Date: 2027-01-01
+
+Files: 6 (6 passed, 0 skipped, 0 failed). Tests: 18 passed, 0 skipped, 0 failed.
+
+[shard1] ✓ tests/e2e/app-data-migrations/token-usage-earlier-usage-startup.e2e.test.ts (4 tests) 40391ms
+     ✓ shape 1: an install with a coverage record shows its earlier usage, and says from when it is known how usage is paid  6282ms
+     ✓ shape 12: without a coverage record it is the first start of the new version, also when the first migration failed  13105ms
+     ✓ shape 13: without any usage there is no such date  7499ms
+     ✓ shape 14: the standalone application host, which writes no coverage record, converts the usage and starts  7985ms
+[shard3] ✓ tests/e2e/applications/app-config/standalone-application-configuration.e2e.test.ts (3 tests) 22067ms
+     ✓ ends with the slot and the runtime's reason when signed out, and starts once signed in (AC-008)  14106ms
+[shard3] ✓ tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts (1 test) 11284ms
+[shard3] ✓ tests/e2e/applications/autobyteus-runtime/native-application-tool-search.e2e.test.ts (4 tests) 8121ms
+[shard4] ✓ tests/e2e/extensions/extension-agent-kit-application-runs.e2e.test.ts (4 tests) 48848ms
+     ✓ EAA-01: the application's own agent has the engine's tool and skill and nothing of the other extension it ticks  6750ms
+     ✓ EAA-02: a member of the application's own team gets the same  6876ms
+     ✓ EAA-03: a user's agent the application starts gets nothing of the other extension, also after its ticks change  23537ms
+     ✓ EAA-04: the user's own run of that agent has both extensions' tools and skills  5126ms
+[shard1] ✓ tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts (2 tests) 26416ms
+     ✓ LRN-1 Studio: both routes list this node's running roots, a peer's with node, and are refused with node once the nodes are unpaired  14475ms
+     ✓ LRN-2 application host: on each route an application's agent gets the same outcome from list_running_agents as from list_available_agents  9907ms

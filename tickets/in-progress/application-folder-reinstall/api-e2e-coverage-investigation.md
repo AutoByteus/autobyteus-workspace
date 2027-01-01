@@ -11,7 +11,7 @@
 - Implementation Handoff: [implementation-handoff.md](implementation-handoff.md); [implementation-revision-record.md](implementation-revision-record.md) (IR-002)
 - Code Review Report: [code-review-report.md](code-review-report.md); [code-review-revision-record.md](code-review-revision-record.md) (CRR-002 Pass)
 - API/E2E Revision Record: [api-e2e-revision-record.md](api-e2e-revision-record.md), `API-REV-001` after the first result
-- Current Investigation Round: 1
+- Current Investigation Round: 2 (the merged tree; "Round 2" below). The sections above it are round 1's plan
 - Trigger: code review passed, CRR-002
 - Commit under test: `df63240059` (last code commit `52eb9d7ce4`); base `9e355bd872`
 
@@ -103,6 +103,8 @@ Evaluated after the cases ran. The ticket adds no test file and moves none; the 
 
 Compared with the plan's pick: no difference. No group needed a correction.
 
+Round 2: `IR-003` added cases in `integration/application-packages` (local install) and `unit/application-packages` (command service). Both are in `app-catalog`, which still holds one feature: installing, replacing, reloading and removing application packages, now also through the terminal tool's socket request. `app-sdks` has no test the ticket changed.
+
 ## Existing Durable Coverage Inventory
 
 | Path / Test | Current Assertion Or Intent | Related | Validity Decision | Evidence | Action |
@@ -175,6 +177,41 @@ Compared with the plan's pick: no difference. No group needed a correction.
 ## Ambiguities Or Reroute Triggers
 
 None.
+
+## Round 2: The Merged Tree
+
+- Trigger: code review `CRR-003` Pass, after delivery `DR-001` and implementation `IR-003`
+- Commit under test: `2c1b144566` (last code commit `a3a70e7606`); merged base `02fd3a1d79`. Old-code control: the 10 changed server files compiled from `02fd3a1d79`
+- The guideline and catalog changed on the base (`TESTING.md`, `TEST-CATALOG.md`): the added parts concern the Application SDK and devkit release checks; `IMP-40` checked the catalog on the merged tree
+- New upstream behaviour that reaches this ticket: `autobyteus-app install` and `dev --host studio` (autobyteus-1028) put a folder into a running node over its local control socket
+- Group pick: round 1's groups, and `app-sdks` for the tool that now calls the changed command
+- Rerun plan: the implementation's, in its handoff. Reused as recorded: `IMP-35` to `IMP-46` (all on `a3a70e7606` or later; only documents since). What it leaves unrun, and what this round runs:
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| REU-05 | AC-010 | No user sequence | gates, codegen, typechecks | Reused | IMP-35 to IMP-40, IMP-46 | merged tree |
+| REU-06 | AC-001 to AC-006, AC-008, AC-009 | No user sequence | server suites, devkit, web specs, the merged page | Reused | IMP-41 to IMP-45 | merged tree |
+| REPO-01 | UC-007 | UC-*, as written | standalone host | Existing Test | the container suite and the five standalone-host suites, as round 1 | not in the rerun plan |
+| REPO-02 | UC-007, AC-003 | UC-*, as written | browser | Existing Test | `test:e2e:application-listing` | not run on the merged tree |
+| REPO-03 | UC-001 to UC-007 | No user sequence | server application E2E | Existing Test | `tests/e2e/applications` without the two files IMP-41 ran | not in the rerun plan; the base changed much around it |
+| REPO-04 | UC-005 to UC-007 | No user sequence | server unit, integration, architecture | Existing Test | the 20 files of round 1 | merged code under them |
+| REPO-05 | UC-001 (the Replace question's names) | UC-*, as written | browser | Existing Test | `test:e2e:application-name-language` | not run on the merged tree |
+| API-02 | UC-001 · AC-002 | Passed (round 1) | built server, real workers and agents, stand-in model | Temporary Probe | as round 1: one folder rebuilt per version, Replace while running with conversations | Replace now also recovers, and the base changed the agent runtime around it |
+| API-03 | UC-003–UC-005 · AC-005–AC-008 | Passed (round 1) | built node as `nobody` | Temporary Probe | as round 1, and the terminal install request for the same folder | added while running: `IMP-41` ran as root (3 skipped), and the merge changed the command service, so AC-007 had no direct proof as a user who is not root |
+| API-09 | UC-001, UC-003 · REQ-003 | Passed (round 1) | built server as `nobody` | Temporary Probe | as round 1, inside the API-10 node | FU-005 may be fixed by the merge; AC-007 as a user who is not root on the merged tree |
+| API-10 | UC-001 · AC-001, AC-002, 1028 UC-014 | Passed | the real `autobyteus-app install` and the page's API on one built node | Temporary Probe | tool installs, page asks and replaces; page installs, tool reloads; tool again while the application runs; restart | the reviewer's first point |
+| API-11 | UC-001 · AC-002, 1028 UC-018 | Passed | same node | Temporary Probe | a build the node cannot use arrives by the tool; corrected and packed; installed from the page, Replace | the reviewer's third point |
+
+### Round 2 Reality Checks
+
+| Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts | Result | For `Drop` |
+| --- | --- | --- | --- | --- | --- | --- |
+| API-10 | A developer installs from the terminal, later picks the same folder on the page; an owner who linked a folder on the page later runs the tool on it | A developer who uses both | 0 | nothing | Passed | |
+| API-11 | His new build names a tool that does not exist; the tool says AutoByteus cannot use it; he corrects it, packs, and installs the folder on the page | The same developer | 0 | nothing | Passed | |
+| API-12 | A build without `applications/` arrives by `autobyteus-app install` for an application with a saved key | nobody: `install` and `dev` pack into a staging folder and rename it into place, and stop before sending when the pack fails; `pack` and `release` never contact a node | the folder would have to lose `applications/` between the rename and the request | — | Drop | no supported way through the tool. The page's Reload of such a folder is `ALL-162-02`; the integration step of IMP-41 covers the refusal on the socket |
+
+- Durable coverage added by me in round 2: none planned; `local-application-install.integration.test.ts` and the command-service cases of IR-003 guard the meeting point
+- Not rerun: `REL-01`. The ticket's only build input is seven lines of `generated/graphql.ts`, and `codegen:check` and both typechecks passed on the merged tree (`IMP-36`, `38`, `39`). `API-01`, `04`, `05` and `BRW-01`: their code paths are guarded on the merged tree by `IMP-41`, `IMP-44`, API-09 and API-10; the folder check and stored shapes are unchanged by the merge
 
 ## Investigation Decision
 

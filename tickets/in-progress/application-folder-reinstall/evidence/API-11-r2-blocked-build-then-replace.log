@@ -1,0 +1,20 @@
+# Case: API-11 (a build the node cannot use arrives by the tool; corrected; Replace on the page, then again by the tool)
+# Command: tool-install-run.sh (fresh devkit plain projects with a brief-writer agent and a secret field, then setpriv --reuid=65534 --regid=65534 --clear-groups env -i ... node tool-install.mjs <WT> <run>; probe kept beside this file as API-10-r2-probe.mjs.txt)
+# Commit: 2c1b144566 (merged tree; last code commit a3a70e7606)
+# Environment: Linux aarch64 container, Node v22.23.5, built node (dist/app.js) and the real devkit CLI (autobyteus-app install / pack) as uid 65534, local control socket, throwaway data folder and HOME
+# Date: 2027-01-01
+
+Checks: 11, failed: 0.
+
+{"check":"6 the tool says the node cannot use the build","ok":true,"value":{"code":1,"out":"AutoByteus has the new build of \"Tool App\" but cannot use it: Application setup is required: tool-app/brief-writer: tool 'wrong_brief_tool' is not registered\nCorrect it, then run this again. The application's data is kept."}}
+{"check":"6 it cannot be opened","ok":true,"value":{"status":503,"state":null,"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532466175746f627974657573253246776f726b73706163652532462e636f646578253246776f726b74726565732532466170706c69636174696f6e2d666"}}
+{"label":"6 settings while blocked","value":{"status":200,"secretSet":true,"greetingSaved":true}}
+{"check":"7 pack of the correction","ok":true,"value":"{\"code\":0,\"out\":\"Generated importable package at <WT>/autobyteus-application-devkit/.a162-tool-app/dist/importable-package\\nPut it into AutoByteus: npm run install:app (or pnpm install:app), o…"}
+{"check":"7 still cannot be opened before the page is used","ok":true,"value":null}
+{"check":"7 page install asks","ok":true,"value":{"errors":[{"message":"importable-package is already installed.","code":"APPLICATION_ALREADY_INSTALLED"}]}}
+{"check":"7 Replace answers ok","ok":true,"value":{"ok":true}}
+{"check":"7 Replace brings the blocked application back","ok":true,"value":{"status":200,"state":"ready","detail":null}}
+{"check":"7 the corrected build, settings and key kept","ok":true,"value":{"description":"build 4","saved":{"status":200,"secretSet":true,"greetingSaved":true}}}
+{"check":"8 blocked again","ok":true,"value":{"code":1,"out":"AutoByteus has the new build of \"Tool App\" but cannot use it: Application setup is required: tool-app/brief-writer: tool 'wrong_brief_tool' is not registered\nCorrect it, then run this again. The application's data is kept."}}
+{"check":"8 the corrected build through the tool","ok":true,"value":{"code":0,"out":"Reloaded \"Tool App\" in AutoByteus. Open it again to see the new build."}}
+{"check":"8 it can be opened, key kept","ok":true,"value":"ready"}

@@ -1,0 +1,96 @@
+# Case: REPO-03, round 2 (tests/e2e/applications without the two files IMP-41 ran on this code)
+# Command: shard.sh <shard> <files> = env -i ... RUN_NATIVE_APP_TOOL_SEARCH_E2E=1 RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<server>/tests/fixtures/agy-failure-cli.mjs AUTOBYTEUS_TEMPORARY_COMPUTER=1 node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=1 --testTimeout=120000 <files> (cwd autobyteus-server-ts)
+# Commit: 2c1b144566 (merged tree; last code commit a3a70e7606)
+# Environment: Linux aarch64 container, Node v22.23.5, server dist equal to the merged source, devkit rebuilt, throwaway HOME, uid 0; four vitest processes, each with its own tests/.tmp (mount namespace), so each had its own test database
+# Date: 2027-01-01
+
+Files: 28 (25 passed, 3 skipped, 0 failed). Tests: 123 passed, 15 skipped, 0 failed.
+
+[shard3] ✓ tests/e2e/applications/app-catalog/application-listing.e2e.test.ts (9 tests) 7802ms
+[shard3] ✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts (6 tests) 24611ms
+     ✓ LS-01 a package whose entry carries every retired key and allows nothing imports; any change saves and the next run starts with it (AC-015, AC-016, REQ-016)  1721ms
+     ✓ LS-02 a member's Thinking on the inherited model runs on that model; the team Model change as the web saves it runs everyone on the new model without it (AC-013, walks (a)/(b))  975ms
+     ✓ LS-03 a member's Thinking saved with its model keeps that model when an app update changes the team's own model; the others run the new model (walk (c))  883ms
+     ✓ LS-04 saved settings follow a changed team: A keeps its own model, B's are dropped, C follows the team, no issue; then A's agent changes and A follows (AC-017, REQ-015)  1192ms
+     ✓ LS-05 a row a released build wrote for another (shared) team: the app runs its own team with the row's team values; the other team's member is dropped (AC-016, REQ-014)  445ms
+     ✓ LS-06 a team on Antigravity or on Grok reads runnable signed out, asking no runtime; its start then says why (CR-005, autobyteus-68)  10222ms
+[shard3] ✓ tests/e2e/applications/app-config/application-setup-asks-no-runtime-built-server.e2e.test.ts (1 test) 9048ms
+     ✓ a start, an import, a reload, two setup reads, Save and Reset start no program of the runtime and ask no model list (AC-005)  1045ms
+[shard3] ✓ tests/e2e/applications/app-config/standalone-application-configuration.e2e.test.ts (3 tests) 22067ms
+     ✓ ends with the slot and the runtime's reason when signed out, and starts once signed in (AC-008)  14106ms
+[shard3] ↓ tests/e2e/applications/app-pages/application-agent-conversation-claude-background-task.e2e.test.ts (1 test | 1 skipped)
+[shard3] ↓ tests/e2e/applications/app-pages/application-agent-conversation-codex-failure.e2e.test.ts (1 test | 1 skipped)
+[shard1] ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts (8 tests) 50365ms
+     ✓ CONV-01: tool events carry the call's ID, the declared tool name, its arguments, then its outcome and error  1321ms
+     ✓ CONV-04: while a turn runs the read says working, shutDownIfIdle leaves it (false), and the page's Stop ends the turn with the binding still ATTACHED  1518ms
+     ✓ CONV-05: shutDownIfIdle when quiet ends the run idle; sending without reopening is refused; the page's reopen continues the same run with its memory  406ms
+     ✓ CONV-06: a long conversation reads in pages back to its start without gaps or repeats; a cursor that is not one is refused  13016ms
+     ✓ CONV-07: after a restart of the node the ended conversation reads back, and reopen continues it with its memory  8169ms
+     ✓ CONV-08: a background task outlives its turn: shutDownIfIdle at the turn end leaves the run; once the task has ended, shutDownIfIdle stops it  12450ms
+     ✓ CONV-03: a failed turn ends with one ERROR (no TURN_COMPLETED after it) and shows as TURN_FAILURE in the read, at once; the binding is FAILED, an idle shutdown ends it, and reopen continues the run  2537ms
+[shard2] ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (24 tests) 155288ms
+[shard3] ✓ tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts (4 tests) 11533ms
+     ✓ agent: refused on first and later inputs, Continue and reopen  812ms
+     ✓ agent: missing on first and later inputs, Continue and reopen  870ms
+     ✓ team member: refused on first and later inputs, Continue and reopen  757ms
+     ✓ team member: missing on first and later inputs, Continue and reopen  864ms
+[shard1] ✓ tests/e2e/applications/app-pages/application-listing-contract-cut.e2e.test.ts (2 tests) 34909ms
+[shard3] ✓ tests/e2e/applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts (5 tests) 18363ms
+     ✓ OA-01 a paired phone starts and configures an application, but never stops, reloads, changes link trust or writes a secret; the owner can act (AC-007, NAS-63, NAS-75)  594ms
+     ✓ LT-01 stores link trust on the node, keeps it across a restart and forgets it with the package (REQ-007)  5180ms
+     ✓ LT-02 starts on a global database written before table T existed: no migration, ask, trust stores again  4414ms
+[shard3] ✓ tests/e2e/applications/app-pages/application-page-isolation.e2e.test.ts (8 tests) 19704ms
+     ✓ API-10b admits Origin null on the page's own routes: preflight with a grant, backend query, and the notifications, backend-route and agent-communication WebSockets (AC-002 node side)  3167ms
+     ✓ API-10g rotates the tokens on a node restart (the old one gives 404, the descriptor gives a working new one) and keeps the page working on re-entry (AC-007)  7431ms
+[shard3] ✓ tests/e2e/applications/app-pages/application-removed-never-started-restart.e2e.test.ts (1 test) 15764ms
+     ✓ imports an app, removes its package without opening it, and starts again  15712ms
+[shard2] ✓ tests/e2e/applications/app-pages/application-required-extensions.e2e.test.ts (8 tests) 18863ms
+     ✓ a failed install and a missing setup stay not ready; a removed extension is not installed again  450ms
+     ✓ after a restart without the catalog an installed extension is still ready  8087ms
+[shard3] ✓ tests/e2e/applications/app-pages/application-run-control.e2e.test.ts (6 tests) 18718ms
+     ✓ ARC-01 gives an imported application its own short folder, -2 to a second package with the same ID, and runs its agents in workspace/ (AC-009)  726ms
+     ✓ ARC-02 the running feed lists the app on connect and on change, with its working agents, in every window; a wrong credential gets nothing (AC-003)  1035ms
+     ✓ ARC-03 Agent activity says Working and Done; the user's stop of one app run ends it as Stopped through the app; a member run alone cannot be stopped (REQ-011, SR-007)  397ms
+     ✓ ARC-04 Stop ends the working run as Stopped, keeps Done, stops the worker, marks the app stopped in every window and refuses page traffic (AC-005)  1629ms
+     ✓ ARC-05 after a restart the app is still stopped and its ended runs still hidden; Enter starts a new worker and keeps its settings (AC-005)  7508ms
+[shard1] ✓ tests/e2e/applications/app-pages/application-run-deletion.e2e.test.ts (4 tests) 25488ms
+     ✓ ARD-01 an application deletes a team run it started: team and member folders, Runs-list rows, memory, binding, journal and lookup rows go; Agent activity re-reads; a second delete changes nothing  2290ms
+     ✓ ARD-02 a second application cannot delete the first one's binding or the user's run: each call resolves and nothing is deleted (AC-006)  2027ms
+     ✓ ARD-03 a working application team shows its real status in its team view and the Runs list, refuses commands, and is stopped then deleted while it works (UC-021, AC-008)  2706ms
+     ✓ ARD-04 the node restarts while an application team run and a user run are busy: the binding stays ATTACHED; the application's next input continues the same member run with the application's tool and no restart reminder, while the user's run gets one (AC-014)  10057ms
+[shard3] ✓ tests/e2e/applications/app-pages/application-run-request.e2e.test.ts (1 test) 9718ms
+     ✓ names an app-started single-agent run and team run by their first input, in Agent activity and in the run history  947ms
+[shard2] ✓ tests/e2e/applications/app-pages/application-runs-outside-collaboration.e2e.test.ts (4 tests) 34349ms
+     ✓ AOC-01: a user's agent's message by run ID to a working app team member and to a working app agent answers not running; neither receives it (AC-015)  4247ms
+     ✓ AOC-02: list_running_agents lists the user's own working run and none of the application's runs (AC-015)  1098ms
+     ✓ AOC-04: a peer node's agent's message with node to a working app team member here answers not running (AC-015)  17685ms
+[shard2] ✓ tests/e2e/applications/app-pages/application-update-reaches-agents.e2e.test.ts (7 tests) 45762ms
+     ✓ AC-004 a member added while a page listens to the whole team answers, and the page is shown the answer  4172ms
+     ✓ AC-001, AC-002, AC-004 replaced while it runs, it is stopped and stays stopped; after Enter old and new conversations use the new version  4788ms
+     ✓ AC-004 a member that returns in a later version has its history  3801ms
+     ✓ AC-003 replaced while a turn is held open, the turn is stopped and another application is not touched  2399ms
+     ✓ AC-002 not running after a restart of the node, its open conversations continue on the new version, still open, without a stop  13098ms
+     ✓ AC-001 an older version installed over it gives the older texts and members  2433ms
+     ✓ AC-005 the user's own team, edited: new and continued runs use the new texts, also a member stopped alone; what runs keeps them  5136ms
+[shard3] ✓ tests/e2e/applications/app-pages/application-update-skill-folders.e2e.test.ts (2 tests) 19868ms
+     ✓ replaced while it runs: both conversations go on with the moved skills, and the renamed agent starts a new one  1481ms
+     ✓ replaced while its program is off: both open conversations stay open and go on with the moved skills  9951ms
+[shard3] ✓ tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts (1 test) 11284ms
+[shard3] ✓ tests/e2e/applications/app-runtime/application-codex-not-installed-built-server.e2e.test.ts (3 tests) 12425ms
+     ✓ with a codex that ends at once with 127, 20 starts each fail with the sentence and the server keeps serving (AC-006)  2198ms
+     ✓ once Codex is installed, the same application starts its agent and its team and they answer, with no restart  365ms
+[shard3] ✓ tests/e2e/applications/app-runtime/application-model-no-longer-offered-built-server.e2e.test.ts (2 tests) 9273ms
+     ✓ a single agent's first start goes through, and its first message fails with the provider's words naming the model (AC-007)  543ms
+[shard3] ✓ tests/e2e/applications/app-runtime/application-sign-in-and-send-again-built-server.e2e.test.ts (2 tests) 11212ms
+     ✓ signed out, the agent's and the team member's first message say so, in the conversation and in the run's record  477ms
+     ✓ after Sign in, the next message to each gets an answer in the same conversation, with nothing reopened (AC-003)  616ms
+[shard3] ✓ tests/e2e/applications/app-runtime/application-team-member-leaving.e2e.test.ts (2 tests) 14224ms
+     ✓ replaced while it works, it keeps the application's tool, and the file it publishes reaches the application as its own  1831ms
+     ✓ removed while it works, it goes on until the page's Stop for the whole team, which reaches it  2636ms
+[shard3] ✓ tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts (8 tests | 2 skipped) 15853ms
+     ✓ TAE-2 single agent: after failed turns the application's tool runs and the binding is ATTACHED again (AC-004)  529ms
+     ✓ TAE-4 team: after failed turns the application's tool runs and the binding is ATTACHED again (AC-003)  469ms
+     ✓ TAE-5 team: one member fails while the other is in its turn; the other's tool runs and the run is attached again (AC-005)  580ms
+     ✓ TAE-8 team: a member's compaction pauses, is retried and pauses again, then succeeds; told for each pause, attached after (AC-010)  8808ms
+[shard3] ✓ tests/e2e/applications/autobyteus-runtime/native-application-tool-search.e2e.test.ts (4 tests) 8121ms
+[shard3] ↓ tests/e2e/applications/computers/application-computers-live.e2e.test.ts (11 tests | 11 skipped)

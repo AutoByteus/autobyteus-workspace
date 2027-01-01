@@ -1,0 +1,250 @@
+/**
+ * autobyteus-162 round 2: API-10 (terminal install over a page-installed folder and the reverse), API-11 (a build the
+ * node cannot use, then Replace of the corrected one) and API-09 (a second linked folder that may not be read), on one
+ * built node, with the real `autobyteus-app install` / `pack` and the Applications page's API.
+ * usage: node tool-install.mjs <worktree> <runDir>   (run as a user who is not root)
+ * Every check prints one JSON line; observations of recorded follow-ups are printed without being checks.
+ */
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import net from 'node:net';
+import path from 'node:path';
+
+const [worktree, runDir] = process.argv.slice(2);
+const serverRoot = path.join(worktree, 'autobyteus-server-ts');
+const devkit = path.join(worktree, 'autobyteus-application-devkit');
+const { attachOwnerCredential, createTestOwnerCredential } =
+  await import(path.join(worktree, 'test-support/node-access/owner-credential-attachment.mjs'));
+const data = path.join(runDir, 'data');
+const toolProject = path.join(devkit, '.a162-tool-app');
+const pageProject = path.join(devkit, '.a162-page-app');
+const folderOf = (project) => path.join(project, 'dist', 'importable-package');
+const childEnv = { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR };
+
+let failed = 0;
+const show = (label, value) => console.log(JSON.stringify({ label, value }));
+const check = (label, ok, value) => {
+  console.log(JSON.stringify({ check: label, ok: Boolean(ok), value }));
+  if (!ok) failed += 1;
+};
+const short = (value) => {
+  const text = JSON.stringify(value) ?? '';
+  return text.length > 260 ? `${text.slice(0, 260)}…` : value;
+};
+
+const port = await new Promise((resolve) => {
+  const probe = net.createServer();
+  probe.listen(0, '127.0.0.1', () => { const { port: free } = probe.address(); probe.close(() => resolve(free)); });
+});
+const url = `http://127.0.0.1:${port}`;
+let child; let detach; let serverOutput = '';
+const startNode = async () => {
+  fs.mkdirSync(data, { recursive: true });
+  fs.writeFileSync(path.join(data, '.env'), `APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=${url}\n`);
+  const credential = createTestOwnerCredential();
+  serverOutput = '';
+  child = spawn(process.execPath, [path.join(serverRoot, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(port), '--data-dir', data], {
+    cwd: serverRoot, stdio: 'pipe',
+    env: { ...childEnv, NODE_ENV: 'test', CHECKPOINT_DISABLE: '1',
+      NODE_OPTIONS: `--import ${path.join(serverRoot, 'tests/setup/user-install-node.mjs')}`,
+      OLLAMA_HOSTS: 'http://127.0.0.1:9', LMSTUDIO_HOSTS: 'http://127.0.0.1:9',
+      AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL: credential },
+  });
+  child.stdout.on('data', (chunk) => { serverOutput += chunk; });
+  child.stderr.on('data', (chunk) => { serverOutput += chunk; });
+  const deadline = Date.now() + 120_000;
+  while (!serverOutput.includes(`Server listening on 127.0.0.1:${port}`)) {
+    if (child.exitCode !== null || Date.now() > deadline) throw new Error(`node did not start:\n${serverOutput.slice(-3000)}`);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  detach = attachOwnerCredential(url, credential);
+};
+const stopNode = async () => {
+  detach?.();
+  if (child.exitCode !== null) return;
+  const closed = new Promise((resolve) => child.once('close', resolve));
+  child.kill('SIGTERM');
+  await closed;
+};
+
+const cli = (project, ...args) => new Promise((resolve) => {
+  const run = spawn(process.execPath, [path.join(devkit, 'dist/cli.js'), ...args], { cwd: project, env: childEnv });
+  let out = '';
+  run.stdout.on('data', (chunk) => { out += chunk; });
+  run.stderr.on('data', (chunk) => { out += chunk; });
+  run.on('close', (code) => resolve({ code, out: out.trim() }));
+});
+const toolInstall = (project) => cli(project, 'install', '--autobyteus-data', data);
+
+const gql = async (query, variables = {}) => (await fetch(`${url}/graphql`, {
+  method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query, variables }),
+})).json();
+const rest = async (method, route, body) => {
+  const response = await fetch(`${url}/rest${route}`, {
+    method, headers: body === undefined ? {} : { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await response.text();
+  let parsed = text;
+  try { parsed = JSON.parse(text); } catch { /* not JSON */ }
+  return { status: response.status, body: parsed };
+};
+const pageInstall = async (folder, replace) => {
+  const answer = await gql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }',
+    { input: { sourceKind: 'LOCAL_PATH', source: folder, replace } });
+  return answer.errors ? { errors: answer.errors.map((error) => ({ message: error.message, code: error.extensions?.code })) } : { ok: true };
+};
+const pageReload = async (packageId) => {
+  const answer = await gql('mutation($id: String!) { reloadApplicationPackage(packageId: $id) { packageId } }', { id: packageId });
+  return answer.errors ? { errors: answer.errors.map((error) => ({ message: error.message, code: error.extensions?.code })) } : { ok: true };
+};
+const packageIds = async () => (await gql('{ applicationPackages { packageId } }')).data.applicationPackages.map((entry) => entry.packageId);
+const packageOf = async (project) => (await packageIds()).filter((id) => decodeURIComponent(id).includes(path.basename(project)));
+const application = async (local) => (await gql('{ listApplications { id localApplicationId name description } }')).data.listApplications
+  .find((entry) => entry.localApplicationId === local) ?? null;
+const route = (id) => `/applications/${encodeURIComponent(id)}`;
+const ensureReady = async (id) => {
+  const answer = await rest('POST', `${route(id)}/backend/ensure-ready`);
+  return { status: answer.status, state: answer.body?.state ?? null, detail: answer.body?.detail?.slice?.(0, 200) ?? null };
+};
+const engine = async (id) => (await rest('GET', `${route(id)}/backend/status`)).body?.state ?? null;
+const saved = async (id) => {
+  const answer = await rest('GET', `${route(id)}/configuration`);
+  const text = JSON.stringify(answer.body);
+  return { status: answer.status, secretSet: text.includes('"secretState":"SET"'), greetingSaved: text.includes('"hola"') };
+};
+const save = async (id) => rest('PUT', `${route(id)}/configuration`, { changes: [
+  { key: 'apiKey', action: 'SET_SECRET', secret: 'a162-probe-secret-value' },
+  { key: 'greeting', action: 'SET_VALUE', value: 'hola' },
+] });
+const kept = (view) => view.status === 200 && view.secretSet && view.greetingSaved;
+
+const setDescription = (project, description) => {
+  const file = path.join(project, 'application.json');
+  fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), description }, null, 2));
+};
+const setTools = (project, toolNames) => {
+  const file = path.join(project, 'src/agents/brief-writer/agent-config.json');
+  fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), toolNames }, null, 2));
+};
+
+try {
+  show('run as', { uid: process.getuid() });
+  await startNode();
+
+  // 1. The developer installs from the terminal; the owner sets the application up.
+  let tool = await toolInstall(toolProject);
+  check('1 terminal install of a new folder', tool.code === 0 && tool.out.includes('Installed "Tool App"'), tool);
+  const toolApp = (await application('tool-app')).id;
+  check('1 it can be opened', (await ensureReady(toolApp)).state === 'ready', await engine(toolApp));
+  await save(toolApp);
+  check('1 settings and key saved', kept(await saved(toolApp)), await saved(toolApp));
+
+  // 2. The same folder on the page: it asks, and nothing changes.
+  let page = await pageInstall(folderOf(toolProject), false);
+  check('2 page install of the terminal-installed folder asks', page.errors?.[0]?.code === 'APPLICATION_ALREADY_INSTALLED', page);
+  check('2 nothing stopped or changed', (await engine(toolApp)) === 'ready' && kept(await saved(toolApp)), await engine(toolApp));
+
+  // 3. Replace on the page.
+  page = await pageInstall(folderOf(toolProject), true);
+  check('3 Replace answers ok', page.ok, page);
+  check('3 settings and key kept', kept(await saved(toolApp)), await saved(toolApp));
+  check('3 one install of the folder', (await packageOf(toolProject)).length === 1, (await packageOf(toolProject)).length);
+  check('3 it can be opened', (await ensureReady(toolApp)).state === 'ready', await engine(toolApp));
+
+  // 4. The reverse: linked on the page first, then the tool.
+  const packed = await cli(pageProject, 'pack');
+  check('4 pack', packed.code === 0, short(packed));
+  page = await pageInstall(folderOf(pageProject), false);
+  check('4 page install of the second folder', page.ok, page);
+  const pageApp = (await application('page-app')).id;
+  await ensureReady(pageApp);
+  await save(pageApp);
+  check('4 settings and key saved', kept(await saved(pageApp)), await saved(pageApp));
+  setDescription(pageProject, 'build 2');
+  tool = await toolInstall(pageProject);
+  check('4 terminal install over the page-installed folder reloads, no question', tool.code === 0 && tool.out.includes('Reloaded "Page App"'), tool);
+  check('4 the new build is served', (await application('page-app')).description === 'build 2', (await application('page-app')).description);
+  check('4 settings and key kept', kept(await saved(pageApp)), await saved(pageApp));
+  check('4 still one install of the folder, two in all', (await packageOf(pageProject)).length === 1 && (await packageIds()).length === 2, await packageIds());
+  check('4 it can be opened', (await ensureReady(pageApp)).state === 'ready', await engine(pageApp));
+
+  // 5. The tool again while the application runs.
+  await ensureReady(toolApp);
+  setDescription(toolProject, 'build 2');
+  tool = await toolInstall(toolProject);
+  check('5 terminal install while it runs', tool.code === 0 && tool.out.includes('Reloaded "Tool App"'), tool);
+  show('5 engine right after', await engine(toolApp));
+  check('5 opened again: the new build, settings and key kept',
+    (await ensureReady(toolApp)).state === 'ready' && (await application('tool-app')).description === 'build 2' && kept(await saved(toolApp)),
+    { description: (await application('tool-app')).description, saved: await saved(toolApp) });
+
+  // 6. API-11: a build the node cannot use arrives by the tool.
+  setTools(toolProject, ['wrong_brief_tool']);
+  setDescription(toolProject, 'build 3');
+  tool = await toolInstall(toolProject);
+  check('6 the tool says the node cannot use the build', tool.code !== 0 && /has the new build of .*but cannot use it/s.test(tool.out) && tool.out.includes('wrong_brief_tool'), tool);
+  const blocked = await ensureReady(toolApp);
+  check('6 it cannot be opened', blocked.state !== 'ready', blocked);
+  show('6 settings while blocked', await saved(toolApp));
+
+  // 7. Corrected and packed (no node is told), then the folder is installed on the page: Replace.
+  setTools(toolProject, []);
+  setDescription(toolProject, 'build 4');
+  const repacked = await cli(toolProject, 'pack');
+  check('7 pack of the correction', repacked.code === 0, short(repacked));
+  check('7 still cannot be opened before the page is used', (await ensureReady(toolApp)).state !== 'ready', await engine(toolApp));
+  page = await pageInstall(folderOf(toolProject), false);
+  check('7 page install asks', page.errors?.[0]?.code === 'APPLICATION_ALREADY_INSTALLED', page);
+  page = await pageInstall(folderOf(toolProject), true);
+  check('7 Replace answers ok', page.ok, page);
+  const recovered = await ensureReady(toolApp);
+  check('7 Replace brings the blocked application back', recovered.state === 'ready', recovered);
+  check('7 the corrected build, settings and key kept', (await application('tool-app')).description === 'build 4' && kept(await saved(toolApp)),
+    { description: (await application('tool-app')).description, saved: await saved(toolApp) });
+
+  // 8. Blocked again, corrected by the tool alone.
+  setTools(toolProject, ['wrong_brief_tool']);
+  tool = await toolInstall(toolProject);
+  check('8 blocked again', tool.code !== 0, short(tool));
+  setTools(toolProject, []);
+  setDescription(toolProject, 'build 5');
+  tool = await toolInstall(toolProject);
+  check('8 the corrected build through the tool', tool.code === 0 && tool.out.includes('Reloaded "Tool App"'), tool);
+  check('8 it can be opened, key kept', (await ensureReady(toolApp)).state === 'ready' && kept(await saved(toolApp)), await engine(toolApp));
+
+  // 9. API-09: the other linked folder may not be read (recorded follow-ups FU-004 and FU-005).
+  const otherApplications = path.join(folderOf(pageProject), 'applications');
+  const [toolPackage] = await packageOf(toolProject);
+  fs.chmodSync(otherApplications, 0o000);
+  let unreadable = null;
+  try { fs.readdirSync(otherApplications); } catch (error) { unreadable = error.code; }
+  check('9 the other folder may not be read', unreadable === 'EACCES', unreadable);
+  show('9 FU-004 observed: Reload of the first folder', await pageReload(toolPackage));
+  show('9 FU-004 observed: the first application', await ensureReady(toolApp));
+  tool = await toolInstall(toolProject);
+  show('9 FU-004 observed: terminal install of the first folder', short(tool));
+  check('9 both installs are still listed', (await packageIds()).length === 2, (await packageIds()).length);
+  fs.chmodSync(otherApplications, 0o755);
+  show('9 before the Reload with permission back', await ensureReady(toolApp));
+  page = await pageReload(toolPackage);
+  check('9 permission back: package Reload answers ok', page.ok, page);
+  const restored = await ensureReady(toolApp);
+  check('9 FU-005: that Reload restores the quarantined application', restored.state === 'ready', restored);
+  check('9 settings and key kept', kept(await saved(toolApp)), await saved(toolApp));
+
+  // 10. Restart of the node.
+  await stopNode();
+  await startNode();
+  check('10 both installs after a restart', (await packageIds()).length === 2, await packageIds());
+  for (const [local, id] of [['tool-app', toolApp], ['page-app', pageApp]]) {
+    const ready = await ensureReady(id);
+    check(`10 ${local} opens, settings and key kept`, ready.state === 'ready' && kept(await saved(id)), { ready, saved: await saved(id) });
+  }
+} catch (error) {
+  failed += 1;
+  console.log(JSON.stringify({ error: String(error?.stack ?? error).slice(0, 1500) }));
+} finally {
+  await stopNode().catch(() => undefined);
+}
+show('done', { failedChecks: failed });
+process.exit(failed ? 1 : 0);

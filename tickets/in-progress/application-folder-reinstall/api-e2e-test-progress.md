@@ -32,3 +32,23 @@
 | 2027-01-01T14:50:31Z | REPO-04 | Started | - | tests of the modules b55fc6459c touched that no later run covered |
 | 2027-01-01T14:52:44Z | REPO-04 | Completed | Pass | 20 files, 167 tests passed, 2 skipped (root-only guards) |
 | 2027-01-01T14:52:44Z | API-06 | Completed | Pass | hygiene, licensing, secrets, test catalog on 4c3553c2c7 |
+| 2027-01-01T15:29:21Z | ROUND-2 | Checkpoint | - | merged tree 2c1b144566; server dist verified against source; devkit rebuilt |
+| 2027-01-01T15:29:59Z | REPO-01 | Started | - | round 2, shard 1 |
+| 2027-01-01T15:29:59Z | REPO-03 | Started | - | round 2, shards 1-3, private tests/.tmp each |
+| 2027-01-01T15:29:59Z | REPO-04 | Started | - | round 2, shard 1 |
+| 2027-01-01T15:31:42Z | API-02 | Started | - | round 2, folder-replace probe derived from the autobyteus-87 suite |
+| 2027-01-01T15:33:48Z | API-02 | Completed | Pass | 9/9 on 2c1b144566; API-02-r2-replace-while-running.log |
+| 2027-01-01T15:36:50Z | REPO-01 | Completed | Pass | 6 files, 18 passed; REPO-01-r2-container-and-standalone-suites.log |
+| 2027-01-01T15:36:50Z | REPO-03 | Completed | Pass | 28 files (25 passed, 3 live-gated skipped), 123 passed, 15 skipped; REPO-03-r2-application-e2e.log |
+| 2027-01-01T15:36:50Z | REPO-04 | Completed | Pass | 20 files, 167 passed, 2 skipped; REPO-04-r2-tests-of-touched-modules.log |
+| 2027-01-01T15:37:07Z | REPO-02 | Started | - | round 2 |
+| 2027-01-01T15:38:09Z | API-10 | Started | - | with API-11 and API-09, built node as nobody, real autobyteus-app install |
+| 2027-01-01T15:38:18Z | REPO-05 | Started | - | round 2 |
+| 2027-01-01T15:38:41Z | API-10 | Completed | Pass | all checks of steps 1-5 and 10; API-10-r2-terminal-and-page-install.log |
+| 2027-01-01T15:38:41Z | API-11 | Completed | Pass | steps 6-8; API-11-r2-blocked-build-then-replace.log |
+| 2027-01-01T15:38:41Z | API-09 | Completed | Pass | step 9: nothing lost; FU-004 still reproduces, FU-005 does not on 2c1b144566; API-09-r2-other-folder-unreadable.log |
+| 2027-01-01T15:38:53Z | REPO-02 | Completed | Pass | P01-P14; REPO-02-r2-application-listing-probe.log |
+| 2027-01-01T15:40:25Z | API-03 | Started | - | round 2 rerun as nobody: own folder unreadable |
+| 2027-01-01T15:40:54Z | API-03 | Completed | Pass | round 2, as nobody; API-03-r2-nonroot-permissions.log |
+| 2027-01-01T15:40:54Z | REPO-05 | Completed | Pass | NL-01..NL-15; REPO-05-r2-application-name-language.log |
+| 2027-01-01T15:43:02Z | API-06 | Started | - | round 2, after the documents commit |
