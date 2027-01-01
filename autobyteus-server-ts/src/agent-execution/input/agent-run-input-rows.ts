@@ -1,6 +1,6 @@
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { partitionRawTraceAttachments } from "autobyteus-ts/memory/models/raw-trace-attachments.js";
-import { prefaceShownWithInput, readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
+import { noticeTextShownWithInput } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
 import { readPresentAsNotice } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
 import { readPeerOwnerNode } from "autobyteus-ts/agent/message/peer-owner-metadata.js";
 import { AgentRunEventType, type AgentRunEvent } from "../domain/agent-run-event.js";
@@ -8,11 +8,11 @@ import type { AgentRunPreface } from "../domain/agent-run-input-preface.js";
 import type { AgentRunTurnStartOrigin } from "../domain/agent-run-event-turn-id.js";
 import { detailsOf, interAgentMessageRowPayload, prefaceOf, userMessageRowPayload } from "./agent-run-input-row-payloads.js";
 
-/** An input entering a turn (autobyteus-688 C-3): its message, the turn, and the platform notice it carried, if any. */
+/** An input entering a turn (autobyteus-688 C-3): its message, the turn, and the platform notices it carried, if any. */
 export type AgentRunInputRow = Readonly<{
   message: AgentInputUserMessage;
   turnId: string;
-  preface: AgentRunPreface | null;
+  prefaces: readonly AgentRunPreface[];
 }>;
 
 /**
@@ -39,24 +39,14 @@ const notice = (runId: string, turnId: string, payload: Readonly<{
   },
 });
 
-/**
- * The events an input publishes as it enters its turn, by input kind (design-spec.md C-3): its row, then the platform
- * notice it carried. An input that only is a notice, or is presented as one, publishes that notice and no row. The
- * events are run events like any other: the run stamps their time as it delivers them.
- */
+/** The input's own row (possibly a notice), then each carried notice in the order the model read them. */
 export const inputRowEvents = (runId: string, row: AgentRunInputRow): AgentRunEvent[] => {
   const { message, turnId } = row;
   const metadata = (message.metadata ?? {}) as Record<string, unknown>;
   const events: AgentRunEvent[] = [];
-  const ownPreface = readPlatformInputPreface(message.metadata);
   const presented = readPresentAsNotice(message.metadata);
-  // The notice the runtime read in front of this input, when the input shows it ("Show the full message", REQ-011).
-  const preface = row.preface && prefaceShownWithInput({ recordAsNotice: row.preface.recordAsNotice, originalContent: message.content })
-    ? row.preface.text : undefined;
-  if (ownPreface && ownPreface.originalContent === null) {
-    // A notice-only input (a restart notice): its notice, no row; the recorder keeps no user trace for it.
-    events.push(notice(runId, turnId, { senderId: ownPreface.senderId, content: message.content, messageId: ownPreface.noticeId }));
-  } else if (presented) {
+  const preface = noticeTextShownWithInput(row.prefaces.map(({ text, recordAsNotice }) => ({ content: text, recordAsNotice })));
+  if (presented) {
     // An input presented as a notice (a delegation's work packet, autobyteus-646 R-10): the notice, with its own id.
     events.push(notice(runId, turnId, { senderId: presented.senderId, content: message.content, messageId: text(metadata.message_id), preface, details: presented.details }));
   } else if (metadata.input_origin === "inter_agent_delivery") {
@@ -72,9 +62,9 @@ export const inputRowEvents = (runId: string, row: AgentRunInputRow): AgentRunEv
       fileAttachments, media, senderPeerNode: readPeerOwnerNode(message.metadata), preface,
     }) });
   }
-  if (row.preface) {
-    events.push(notice(runId, turnId, { senderId: row.preface.presentation.senderId, content: row.preface.presentation.content,
-      messageId: row.preface.id }));
+  for (const carried of row.prefaces) {
+    events.push(notice(runId, turnId, { senderId: carried.presentation.senderId, content: carried.presentation.content,
+      messageId: carried.id }));
   }
   return events;
 };

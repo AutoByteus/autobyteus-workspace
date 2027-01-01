@@ -27,7 +27,7 @@ import type { AgentRunProviderInputNormalizer } from "../input/agent-run-provide
 import type { AgentRunContext } from "./agent-run-context.js";
 import { AgentRunEventType, stampForDelivery, type AgentRunEvent } from "./agent-run-event.js";
 import type { AgentRunInputPreface, AgentRunPreface } from "./agent-run-input-preface.js";
-import { AgentRunInputPrefaceDispatch, canCarryPreface, combinePreface } from "./agent-run-input-preface-dispatch.js";
+import { AgentRunInputPrefaceDispatch, canCarryPreface, combinePrefaces } from "./agent-run-input-preface-dispatch.js";
 import { AgentRunInputRowLedger } from "../input/agent-run-input-row-ledger.js";
 import { inputRowEvents } from "../input/agent-run-input-rows.js";
 import type { AgentOperationResult } from "./agent-operation-result.js";
@@ -41,8 +41,8 @@ import {
 
 type AgentRunEventListener = (event: AgentRunEvent) => void;
 type ClaimedInputDispatch = { claim: AgentRunInputDispatchClaim; commandToken: number | null;
-  /** The platform notice combined into this dispatch, until its delivery is settled. */
-  preface?: AgentRunPreface | null };
+  /** The platform notices combined into this dispatch, until their delivery is settled. */
+  prefaces: readonly AgentRunPreface[] };
 
 type AgentRunOptions = {
   context: AgentRunContext<unknown | null>; backend: AgentRunBackend;
@@ -370,14 +370,14 @@ export class AgentRun {
     });
     if (!claim) return null;
     if (claim.dispatch.kind === "append_to_active_turn") {
-      return { claim, commandToken: null };
+      return { claim, commandToken: null, prefaces: [] };
     }
     const commandToken = this.lifecycleState.beginCommand();
     if (commandToken === null) {
       throw new Error("AgentRun input start was claimed without an idle canonical lifecycle.");
     }
     this.dispatchCanonicalStatus();
-    return { claim, commandToken };
+    return { claim, commandToken, prefaces: [] };
   }
 
   private startInputDispatch(input: ClaimedInputDispatch): void {
@@ -401,8 +401,9 @@ export class AgentRun {
       this.executionAdmissionFence.assertOpen();
       let dispatch = this.providerInputNormalizer.normalizeForProvider(input.claim.dispatch);
       if (canCarryPreface(dispatch.message)) {
-        input.preface = await this.prefaces.take(dispatch.kind);
-        if (input.preface) { dispatch = combinePreface(dispatch, input.preface); this.inputRows.holdPreface(input.claim, input.preface); }
+        input.prefaces = await this.prefaces.take(dispatch.kind);
+        dispatch = combinePrefaces(dispatch, input.prefaces);
+        this.inputRows.holdPrefaces(input.claim, input.prefaces);
       }
       result = await this.backend.dispatchUserInput(dispatch);
     } catch (error) {
@@ -426,7 +427,7 @@ export class AgentRun {
     result: AgentRunBackendInputDispatchResult | null,
     failure: unknown,
   ): Promise<void> {
-    this.settlePreface(input, result?.forwarded === true && !result.interruptedBeforeDelivery ? result.turnId : undefined);
+    this.settlePrefaces(input, result?.forwarded === true && !result.interruptedBeforeDelivery ? result.turnId : undefined);
     await this.dispatchQueue.enqueue(this.runId, () => {
       if (!this.inputAdmissionState.awaitsResult(input.claim)) return;
       if (result) {
@@ -460,13 +461,13 @@ export class AgentRun {
     });
   }
 
-  /** Settles the notice combined into a dispatch (undefined turn: not forwarded). */
-  private settlePreface(input: ClaimedInputDispatch, forwardedTurnId: string | null | undefined): void {
-    const preface = input.preface;
-    input.preface = null;
+  /** Settles the notices combined into a dispatch (undefined turn: not forwarded). */
+  private settlePrefaces(input: ClaimedInputDispatch, forwardedTurnId: string | null | undefined): void {
+    const prefaces = input.prefaces;
+    input.prefaces = [];
     // A forwarded notice is published with its input's row (C-3); one that was not returns to pending.
-    if (forwardedTurnId === undefined) this.inputRows.dropPreface(input.claim);
-    this.prefaces.settle(preface, forwardedTurnId);
+    if (forwardedTurnId === undefined) this.inputRows.dropPrefaces(input.claim);
+    this.prefaces.settle(prefaces, forwardedTurnId);
   }
 
   private reconcileRecovery(): void {

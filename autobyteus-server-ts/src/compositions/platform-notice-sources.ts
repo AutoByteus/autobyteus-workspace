@@ -11,7 +11,7 @@ import { TeamChangeNoticeSource } from "../agent-team-execution/membership/team-
 
 /** The platform notice subsystems both hosts run: tool list updates, skill, background task and team change notices. */
 export type PlatformNoticeSources = Readonly<{
-  /** The notice sources in their slot order (one notice per input). */
+  /** The notice sources in the order their notices precede the input. */
   sources: readonly AgentRunPlatformNoticeSource[];
   /** Where team members' notices of a membership change wait (the team run manager records them, DS-006). */
   teamChangeNotices: TeamChangeNoticeSource;

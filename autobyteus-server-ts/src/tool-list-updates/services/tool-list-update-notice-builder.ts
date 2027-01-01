@@ -1,5 +1,5 @@
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
-import { platformInputPrefaceMetadata } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
+import { presentAsNoticeMetadata } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
 import { SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY } from "autobyteus-ts/agent/message/system-task-notification-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { TOOL_LIST_UPDATE_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
@@ -18,15 +18,11 @@ export const buildToolListUpdateNoticeText = (diff: ToolListDiff): string => {
   return [TOOL_LIST_UPDATE_NOTICE_HEADER, "", `Your tools changed. ${parts.join(" ")}`].join("\n");
 };
 
-/**
- * The SYSTEM input for a busy run whose runtime takes the change at once (delivered through the
- * agent-message path). Tagged as a notice-only platform message, so it never carries another
- * notice and memory records it as one system notice. The service publishes the run's system
- * notice once it is forwarded.
- */
+/** The run publishes this input as its own notice, followed by any notices it carries. */
 export const buildToolListUpdateNoticeMessage = (text: string, noticeId: string): AgentInputUserMessage =>
   new AgentInputUserMessage(text, SenderType.SYSTEM, null, {
     sender_id: TOOL_LIST_UPDATE_NOTICE_SENDER_ID,
     [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
-    ...platformInputPrefaceMetadata({ content: text, senderId: TOOL_LIST_UPDATE_NOTICE_SENDER_ID, originalContent: null, noticeId }),
+    message_id: noticeId,
+    ...presentAsNoticeMetadata({ senderId: TOOL_LIST_UPDATE_NOTICE_SENDER_ID }),
   });

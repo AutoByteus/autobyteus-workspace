@@ -1,6 +1,6 @@
 import { formatTaskDuration as duration, type BackgroundTaskEnd, type BackgroundTaskStart } from "autobyteus-ts";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
-import { platformInputPrefaceMetadata } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
+import { presentAsNoticeMetadata } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
 import { SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY } from "autobyteus-ts/agent/message/system-task-notification-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { BACKGROUND_TASK_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
@@ -40,14 +40,11 @@ export const buildBackgroundTaskNoticeText = (
   return lines.join("\n");
 };
 
-/**
- * The SYSTEM input that delivers the notice (it starts a turn on an idle run). Tagged as a notice-only platform
- * message, so it never carries another notice and memory records it as one system notice; the service publishes
- * the run's system notice once it is forwarded.
- */
+/** The run publishes this input as its own notice, followed by any notices it carries. */
 export const buildBackgroundTaskNoticeMessage = (text: string, noticeId: string): AgentInputUserMessage =>
   new AgentInputUserMessage(text, SenderType.SYSTEM, null, {
     sender_id: BACKGROUND_TASK_NOTICE_SENDER_ID,
     [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
-    ...platformInputPrefaceMetadata({ content: text, senderId: BACKGROUND_TASK_NOTICE_SENDER_ID, originalContent: null, noticeId }),
+    message_id: noticeId,
+    ...presentAsNoticeMetadata({ senderId: BACKGROUND_TASK_NOTICE_SENDER_ID }),
   });

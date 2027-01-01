@@ -2,8 +2,9 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import type { AgentDefinition } from "../../agent-definition/domain/models.js";
 import type { AgentRun } from "../../agent-execution/domain/agent-run.js";
-import type { AgentRunInputPreface, AgentRunPreface } from "../../agent-execution/domain/agent-run-input-preface.js";
-import type { AgentRunActivationKind, AgentRunLifecycleObserver } from "../../agent-execution/domain/agent-run-lifecycle-observer.js";
+import type { AgentRunPreface } from "../../agent-execution/domain/agent-run-input-preface.js";
+import type { AgentRunPlatformNoticeSource } from "../../agent-execution/domain/agent-run-platform-notices.js";
+import type { AgentRunActivationKind } from "../../agent-execution/domain/agent-run-lifecycle-observer.js";
 import type { AgentRunInputLifecycle } from "../../agent-execution/input/agent-run-input-contract.js";
 import { SKILL_UPDATE_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
 import type { IntegrationRunAccess } from "../../credential-proxy/integration-run-access.js";
@@ -61,7 +62,7 @@ const logger = { warn: (...args: unknown[]) => console.warn(...args) };
  * notice and a revert or identical save none.
  * A failed delivery keeps the change pending for the run's next input (REQ-013).
  */
-export class SkillUpdateNoticeService implements AgentRunInputPreface, AgentRunLifecycleObserver {
+export class SkillUpdateNoticeService implements AgentRunPlatformNoticeSource {
   private readonly states = new Map<string, RunNoticeState>();
   /** Restored runs whose check against what they saw before is still being prepared. */
   private readonly restoring = new Set<AgentRun>();
@@ -107,7 +108,7 @@ export class SkillUpdateNoticeService implements AgentRunInputPreface, AgentRunL
     this.untrack(run);
   }
 
-  // --- the next external input (AgentRunInputPreface) ---
+  // --- the next external input (AgentRunPlatformNoticeSource) ---
 
   /** Any dispatch kind can carry a skill notice: the runtime reads skill files when it needs them. */
   async takePreface(run: AgentRun): Promise<AgentRunPreface | null> {

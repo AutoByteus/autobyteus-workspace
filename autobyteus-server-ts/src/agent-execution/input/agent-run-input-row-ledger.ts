@@ -14,7 +14,7 @@ const REMEMBERED_TURN_STARTS = 16;
 /**
  * autobyteus-688 C-3: one run's input rows. It answers the row step's "which input starts this turn" from the run's
  * admission state, publishes each input's row once (a recovery dispatch of an input whose row was published starts no
- * second one), and holds the platform notice combined into an input's dispatch until that input's row is published.
+ * second one), and holds the platform notices combined into an input's dispatch until that input's row is published.
  *
  * An input's row goes right after the start of the turn it starts. A turn the runtime started on its own
  * (`origin: "provider"`, autobyteus-695) starts no input. An input that enters a turn already started (appended to the
@@ -22,19 +22,19 @@ const REMEMBERED_TURN_STARTS = 16;
  */
 export class AgentRunInputRowLedger implements AgentRunInputRowSource {
   private readonly published = new Set<number>();
-  private readonly prefaces = new Map<number, AgentRunPreface>();
+  private readonly prefaces = new Map<number, readonly AgentRunPreface[]>();
   /** The run's latest turn starts, any origin: a forward into one of them is into a turn already started. */
   private readonly startedTurns = new Set<string>();
 
   constructor(private readonly admission: TurnStartLookup) {}
 
-  /** The notice combined into a claim's dispatch: published after the claim's row. */
-  holdPreface(claim: AgentRunInputDispatchClaim, preface: AgentRunPreface): void {
-    if (!this.published.has(claim.entrySequence)) this.prefaces.set(claim.entrySequence, preface);
+  /** The notices combined into a claim's dispatch: published after the claim's row. */
+  holdPrefaces(claim: AgentRunInputDispatchClaim, prefaces: readonly AgentRunPreface[]): void {
+    if (prefaces.length && !this.published.has(claim.entrySequence)) this.prefaces.set(claim.entrySequence, prefaces);
   }
 
-  /** A dispatch that was not forwarded returns its notice to pending: its input no longer carries it. */
-  dropPreface(claim: AgentRunInputDispatchClaim): void {
+  /** A dispatch that was not forwarded returns its notices to pending. */
+  dropPrefaces(claim: AgentRunInputDispatchClaim): void {
     this.prefaces.delete(claim.entrySequence);
   }
 
@@ -60,8 +60,8 @@ export class AgentRunInputRowLedger implements AgentRunInputRowSource {
 
   private take(sequence: number, message: AgentInputUserMessage, turnId: string): AgentRunInputRow {
     this.published.add(sequence);
-    const preface = this.prefaces.get(sequence) ?? null;
+    const prefaces = this.prefaces.get(sequence) ?? [];
     this.prefaces.delete(sequence);
-    return { message, turnId, preface };
+    return { message, turnId, prefaces };
   }
 }
