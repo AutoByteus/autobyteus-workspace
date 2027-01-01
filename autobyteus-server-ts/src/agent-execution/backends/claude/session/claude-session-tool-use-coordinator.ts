@@ -1,4 +1,5 @@
-import { asObject, asString, type ClaudeSessionEvent } from "../claude-runtime-shared.js";
+import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
+import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
 import type { ClaudeRunContext } from "../backend/claude-agent-run-context.js";
 import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
 import { ToolApprovalStopReason } from "../../../domain/tool-approval-stop-reason.js";
@@ -131,16 +132,6 @@ export class ClaudeSessionToolUseCoordinator {
       message: denialReason,
       toolUseID: invocationId,
     };
-  }
-
-  async requestToolApprovalDecision(input: {
-    runContext: ClaudeRunContext;
-    invocationId: string;
-    toolName: string;
-    toolInput: Record<string, unknown>;
-    signal?: AbortSignal;
-  }): Promise<ClaudeToolApprovalDecision> {
-    return this.resolveToolApprovalDecision(input);
   }
 
   processToolLifecycleChunk(runContext: ClaudeRunContext, chunk: unknown): void {

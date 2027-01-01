@@ -1,11 +1,7 @@
-import {
-  asNonEmptyRawString,
-  asObject,
-  asString,
-  type ClaudeSessionEvent,
-} from "../claude-runtime-shared.js";
+import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
+import { asNonEmptyRawString, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
 import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
-import { resolveClaudeIncrementalDelta } from "./claude-session-output-events.js";
+import { resolveClaudeResultRemainder } from "./claude-session-output-events.js";
 
 type ClaudeTextSegmentSource =
   | "full_message"
@@ -154,9 +150,8 @@ export class ClaudeTextSegmentProjector {
       return;
     }
 
-    const incrementalDelta = resolveClaudeIncrementalDelta({
-      normalizedDelta: resultText,
-      source: "result",
+    const incrementalDelta = resolveClaudeResultRemainder({
+      resultText,
       assistantOutput: this.assistantOutput,
       hasObservedStreamingDelta: this.hasObservedStreamingDelta,
     });

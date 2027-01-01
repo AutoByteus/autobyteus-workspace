@@ -1,4 +1,5 @@
-import { asObject, asString, logger, type ClaudeSessionEvent } from "../claude-runtime-shared.js";
+import { logger, type ClaudeSessionEvent } from "../claude-runtime-shared.js";
+import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
 import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
 import type { ClaudeTurnSettlement } from "./claude-turn-tracker.js";
 

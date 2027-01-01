@@ -80,7 +80,8 @@ const openLiveSession = async (
   options: ClaudeSdkStreamingSessionOptions,
 ): Promise<LiveSession> => {
   if (!claudeHome) throw new Error("Claude live home is not started");
-  const session = await client.beginStreamingSession({ resolveOptions: async () => options }).open();
+  const opening = client.beginStreamingSession({ resolveOptions: async () => options });
+  const session = await opening.open();
   const frames: Array<Record<string, unknown>> = [];
   const results: Array<Record<string, unknown>> = [];
   let waiter: (() => void) | null = null;
@@ -114,7 +115,7 @@ const openLiveSession = async (
       }
       return results[consumed++]!;
     },
-    close: () => session.requestClose(),
+    close: () => { void opening.release(); },
   };
 };
 

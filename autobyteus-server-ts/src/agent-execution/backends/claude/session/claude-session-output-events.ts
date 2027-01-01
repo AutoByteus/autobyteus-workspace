@@ -1,49 +1,21 @@
 import { redactProviderSecrets } from "autobyteus-ts";
-import {
-  asObject,
-  asString,
-  type ClaudeSessionEvent,
-} from "../claude-runtime-shared.js";
+import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
+import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
 import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
 import { RUNTIME_NOT_SIGNED_IN, runtimeNotSignedInText } from "../../../domain/runtime-not-signed-in-error.js";
 import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js";
 import type { ClaudeTurnFailure } from "./claude-turn-tracker.js";
 
-export const resolveClaudeIncrementalDelta = (options: {
-  normalizedDelta: string;
-  source: "stream_delta" | "assistant_message" | "result" | "unknown";
+/** The part of the result's text that the turn has not shown yet; null when nothing is left. */
+export const resolveClaudeResultRemainder = (input: {
+  resultText: string;
   assistantOutput: string;
   hasObservedStreamingDelta: boolean;
 }): string | null => {
-  const {
-    normalizedDelta,
-    source,
-    assistantOutput,
-    hasObservedStreamingDelta,
-  } = options;
-
-  if (source === "stream_delta") {
-    return normalizedDelta;
-  }
-
-  if (source === "result" && assistantOutput.length > 0 && !hasObservedStreamingDelta) {
-    return null;
-  }
-
-  if (!hasObservedStreamingDelta || (source !== "assistant_message" && source !== "result")) {
-    return normalizedDelta;
-  }
-
-  if (normalizedDelta.startsWith(assistantOutput)) {
-    const suffix = normalizedDelta.slice(assistantOutput.length);
-    return suffix.length > 0 ? suffix : null;
-  }
-
-  if (assistantOutput.startsWith(normalizedDelta)) {
-    return null;
-  }
-
-  return null;
+  if (!input.hasObservedStreamingDelta) return input.assistantOutput.length > 0 ? null : input.resultText;
+  return input.resultText.startsWith(input.assistantOutput)
+    ? input.resultText.slice(input.assistantOutput.length) || null
+    : null;
 };
 
 export const isClaudeTurnTerminalChunk = (chunk: unknown): boolean => {

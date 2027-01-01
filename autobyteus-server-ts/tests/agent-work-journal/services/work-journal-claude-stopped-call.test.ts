@@ -98,7 +98,7 @@ const openRun = async (memoryDir: string, autoExecuteTools: boolean) => {
           claude.emit({ type: "result", subtype: "error_during_execution", session_id: SESSION_ID,
             user_message_uuids: [claude.sent[0]!.uuid], terminal_reason: "aborted_tools", is_error: true });
         });
-        return { stillQueued: [], cancelled: [] };
+        return { cancelled: [] };
       });
       await session.interrupt(accepted.turnId);
       await flushClaudeSession();

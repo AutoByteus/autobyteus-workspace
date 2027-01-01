@@ -5,12 +5,8 @@ import {
 import { resolveAgentRunErrorEvidence } from "../../../domain/agent-run-error-evidence.js";
 import type { AgentRuntimeLifecycleSnapshot } from "../../../domain/agent-runtime-lifecycle-snapshot.js";
 import { serializePayload } from "../../../../services/agent-streaming/payload-serialization.js";
-import {
-  asNonEmptyRawString,
-  asObject,
-  asString,
-  type ClaudeSessionEvent,
-} from "../claude-runtime-shared.js";
+import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
+import { asNonEmptyRawString, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
 import { normalizeClaudeAgentToolsToolNameForEvent } from "../agent-tools-mcp/claude-agent-tools-mcp-tool-name.js";
 import { normalizeClaudeBrowserToolResult } from "./claude-browser-tool-result-normalizer.js";
 import { normalizeClaudeMediaToolResult } from "../media/claude-media-tool-result-normalizer.js";
@@ -428,14 +424,10 @@ export class ClaudeSessionEventConverter {
     ];
   }
 
-  private createStatusEvent(
-    claudeEventName: string,
-    payload: Record<string, unknown> = {},
-  ): AgentRunEvent {
+  private createStatusEvent(claudeEventName: string): AgentRunEvent {
     const snapshot = this.getLifecycleSnapshot();
     return this.createEvent(claudeEventName, AgentRunEventType.AGENT_STATUS, {
       status: snapshot.availability === "offline" ? "offline" : snapshot.phase,
-      ...payload,
     });
   }
 

@@ -2,7 +2,8 @@ import type { HookCallback } from "@anthropic-ai/claude-agent-sdk";
 import { COMMAND_HELD_BACK_NOTE, runningCommandMovedNote } from "autobyteus-ts";
 import type { ClaudeSdkHooks } from "../../../../runtime-management/claude/client/claude-sdk-client.js";
 import { UnreadMessageWatch } from "../../shared/unread-message-watch.js";
-import { asObject, asString, logger } from "../claude-runtime-shared.js";
+import { logger } from "../claude-runtime-shared.js";
+import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
 import type { ClaudeBackgroundTaskRegistry } from "./claude-background-task-registry.js";
 
 /**

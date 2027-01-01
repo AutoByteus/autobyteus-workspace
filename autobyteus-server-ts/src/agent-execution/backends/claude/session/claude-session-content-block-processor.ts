@@ -1,5 +1,5 @@
 import type { ClaudeRunContext } from "../backend/claude-agent-run-context.js";
-import { asObject, asString } from "../claude-runtime-shared.js";
+import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
 import { isClaudeNoCredential } from "./claude-session-output-events.js";
 import type { ClaudeSessionToolUseCoordinator } from "./claude-session-tool-use-coordinator.js";
 import type { ClaudeTextSegmentProjector } from "./claude-text-segment-projector.js";

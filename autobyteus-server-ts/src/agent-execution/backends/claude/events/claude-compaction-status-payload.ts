@@ -1,5 +1,5 @@
 import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js";
-import { asString } from "../claude-runtime-shared.js";
+import { asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
 
 export type ClaudeCompactionSourceSurface =
   | "claude.status_compacting"

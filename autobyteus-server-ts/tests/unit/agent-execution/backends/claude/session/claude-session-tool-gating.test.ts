@@ -123,7 +123,6 @@ const createSession = (requestedToolNames: string[] = [], input: {
         handleToolPermissionCheck: vi.fn(async () => ({ behavior: "allow" })),
         processToolLifecycleChunk: vi.fn(),
         processToolLifecycleContentBlock: vi.fn(),
-        requestToolApprovalDecision: vi.fn(),
         clearPendingToolApprovals: vi.fn(),
       } as any,
       agentToolMcpRunSessions: {

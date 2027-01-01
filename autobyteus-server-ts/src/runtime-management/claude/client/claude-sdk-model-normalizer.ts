@@ -3,7 +3,7 @@ import { getLlmProviderDisplayName } from "autobyteus-ts/llm/provider-display-na
 import { LLMProvider } from "autobyteus-ts/llm/providers.js";
 import { LLMRuntime } from "autobyteus-ts/llm/runtimes.js";
 import { ParameterDefinition, ParameterSchema, ParameterType } from "autobyteus-ts";
-import { asObject, asString } from "../../../agent-execution/backends/claude/claude-runtime-shared.js";
+import { asObject, asString } from "./claude-sdk-values.js";
 
 const asBoolean = (value: unknown): boolean | null => {
   if (typeof value === "boolean") {

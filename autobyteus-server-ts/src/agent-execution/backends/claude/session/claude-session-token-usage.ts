@@ -1,4 +1,5 @@
-import { asObject, asString, type ClaudeSessionEvent } from "../claude-runtime-shared.js";
+import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
+import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
 import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
 import { claudeModelId, type ClaudeSdkQueryKind, type ClaudeSdkSelectedBinding, type ClaudeSdkSelectedMatchState } from "../../../domain/claude-sdk-usage.js";
 import type { Billing } from "../../../../token-usage/domain/runtime-model.js";

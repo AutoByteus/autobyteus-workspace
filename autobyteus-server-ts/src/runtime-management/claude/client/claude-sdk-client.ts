@@ -4,14 +4,9 @@ import path from "node:path";
 import os from "node:os";
 import { randomUUID } from "node:crypto";
 import { beginClaudeSdkSessionOpening, type ClaudeSdkSessionOpening } from "./claude-sdk-session-opening.js";
-import type { HookCallbackMatcher, HookEvent } from "@anthropic-ai/claude-agent-sdk";
+import type { HookCallbackMatcher, HookEvent, PermissionMode } from "@anthropic-ai/claude-agent-sdk";
 import type { ModelInfoWithSelectionPresentation } from "../../../llm-management/domain/model-selection-presentation.js";
-import {
-  asString,
-  CLAUDE_AGENT_SDK_MODULE_NAME,
-  logger,
-  type ClaudeSdkPermissionMode,
-} from "../../../agent-execution/backends/claude/claude-runtime-shared.js";
+import { asString } from "./claude-sdk-values.js";
 import { buildClaudeRelaySpawnEnvironment, buildClaudeSignInSpawnEnvironment } from "./claude-sdk-spawn-environment.js";
 import type { ProviderRelayAccessGrant } from "../../../credential-proxy/provider-relays/provider-relay-access.js";
 import { processNodeRelayAccess } from "../../../credential-proxy/provider-relays/provider-relay-process-access.js";
@@ -23,6 +18,8 @@ import { getClaudeRuntimeSettingSources } from "./claude-sdk-setting-sources.js"
 import { withClaudeControlQuery } from "./claude-sdk-control-query.js";
 import { isDeadlineExceeded, type ReadDeadline } from "../../read-deadline.js";
 import type { ClaudeSdkSessionBinding } from "./claude-sdk-session-binding.js";
+
+const CLAUDE_AGENT_SDK_MODULE_NAME = "@anthropic-ai/claude-agent-sdk";
 
 type ClaudeSdkFunctionName = "query";
 
@@ -55,10 +52,9 @@ export type ClaudeSdkStreamingSessionOptions = {
   additionalDirectories?: readonly string[];
   mcpServers?: Record<string, unknown> | null;
   allowedTools?: Iterable<string> | null;
-  permissionMode?: ClaudeSdkPermissionMode;
+  permissionMode?: PermissionMode;
   canUseTool?: ClaudeSdkCanUseTool;
   stderr?: ClaudeSdkStderrCallback;
-  debugFile?: string;
   effort?: "low" | "medium" | "high" | "xhigh" | "max";
   /** Variables added to this run session's CLI process (the run's integration variables); never a credential. */
   extraEnvironment?: Readonly<Record<string, string>>;
@@ -219,15 +215,15 @@ export class ClaudeSdkClient {
         // Only the run session's spawn gets the run's variables (not the model-listing or control queries).
         const spawnEnvironment = { ...this.resolveSpawnEnvironment(options.providerRelay ?? null, options.account), ...(options.extraEnvironment ?? {}) };
         control.assertAccepting();
-        if (asString(spawnEnvironment.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS)) logger.warn("Claude CLI background tasks disabled by inherited CLAUDE_CODE_DISABLE_BACKGROUND_TASKS operator environment.");
+        if (asString(spawnEnvironment.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS)) console.warn("Claude CLI background tasks disabled by inherited CLAUDE_CODE_DISABLE_BACKGROUND_TASKS operator environment.");
         const queryOptions = this.buildQueryOptions(options, spawnEnvironment);
-        if (!options.debugFile && /^(1|true)$/i.test(spawnEnvironment.DEBUG_CLAUDE_AGENT_SDK ?? "")) {
+        if (/^(1|true)$/i.test(spawnEnvironment.DEBUG_CLAUDE_AGENT_SDK ?? "")) {
           const root = spawnEnvironment.CLAUDE_CONFIG_DIR || path.join(spawnEnvironment.HOME || os.homedir(), ".claude");
           const directory = path.join(root, "debug");
           await fs.promises.mkdir(directory, { recursive: true });
           control.assertAccepting();
           queryOptions.debugFile = path.join(directory, `autobyteus-cli-${randomUUID()}.log`);
-          logger.info("Claude CLI debug log:", queryOptions.debugFile);
+          console.info("Claude CLI debug log:", queryOptions.debugFile);
         }
         const originalPermission = options.canUseTool;
         if (originalPermission) queryOptions.canUseTool = async (...args: Parameters<ClaudeSdkCanUseTool>) => {
@@ -301,7 +297,6 @@ export class ClaudeSdkClient {
     }
     return {
       model: options.model,
-      ...(options.debugFile ? { debugFile: options.debugFile } : {}),
       ...(options.systemPrompt ? { systemPrompt: options.systemPrompt } : {}),
       pathToClaudeCodeExecutable,
       permissionMode: options.permissionMode ?? "default",

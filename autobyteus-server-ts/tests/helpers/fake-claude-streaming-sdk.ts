@@ -118,7 +118,7 @@ export class FakeClaudeStreamingSession implements ClaudeSdkStreamingSession {
 
   private nextInterruptOutcome(): ClaudeSdkInterruptOutcome {
     const next = this.interruptOutcomes.shift();
-    if (!next) return { stillQueued: [], cancelled: [] };
+    if (!next) return { cancelled: [] };
     return typeof next === "function" ? next(this) : next;
   }
 
