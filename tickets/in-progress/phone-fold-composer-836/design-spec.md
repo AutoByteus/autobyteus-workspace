@@ -4,7 +4,7 @@ All code paths are in `autobyteus-web/` unless they say otherwise.
 
 ## Solution And Approval Basis
 
-- Solution revision: SR-009 (2027-01-01). It replaces December's design (SR-003/SR-004, in git history); the ARCH-REV-002 pass covered only that one.
+- Solution revision: SR-010 (2027-01-01). It replaces December's design (SR-003/SR-004, in git history); the ARCH-REV-002 pass covered only that one.
 - Approved requirements: `requirements-doc.md` (SR-009). Evidence: `investigation-notes.md` (B-01 to B-13).
 - Behavior-defining supplement: the Product spec for round 3 (link in the requirements). Its reference code shows the behavior; this design decides the owners.
 - User approval of the design: not required.
@@ -89,7 +89,7 @@ Not affected. The fold is state of the open screen; nothing is stored or exchang
 - **DS-002:** `icon -> PhoneFoldedComposer emits unfold -> usePhoneComposerFold.unfold: show the region's element, folded = false, focus the field, all in the tap -> the system opens the keyboard -> DS-005`. For 500 ms the region takes no tap and a press on the monitor does not move the focus.
 - **DS-003:** `Stop -> PhoneFoldedComposer -> composer target.interrupt() -> activeContextStore.interruptGeneration() -> runInterrupt`. **DS-003R:** `interruptPending or the run's status changes -> resolveRunStopAction -> "stopping", then no Stop`.
 - **DS-004:** `the soft keyboard comes or goes -> useKeyboardShown -> the fold owner: folded and a text field focused? -> the folded buttons are away until the keyboard has gone`.
-- **DS-005:** `the region or the keyboard changes the room -> the feed's element changes size -> useSizeChange -> AgentConversationFeed: at the latest? scroll to the latest : read the position again`. The keyboard changes the page's room through `useKeyboardResizesContent` in Chrome, and through the app's own insets in the Android app (B-07).
+- **DS-005:** `the region or the keyboard changes the room -> the feed's element changes size -> useSizeChange -> AgentConversationFeed: at the latest? scroll to the latest : read the position again`. A scroll event that comes before the size change was handled does not change "at the latest". The keyboard changes the page's room through `useKeyboardResizesContent` in Chrome, and through the app's own insets in the Android app (B-07).
 - **DS-006:** `another run | a not-delivered notice | no box | no phone size -> folded = false`.
 
 ## Ownership Map
@@ -181,7 +181,7 @@ MobileRunTargetView (components/mobile/runScreen/MobileRunTargetView.vue; modifi
 | `resolveRunStopAction({ status, interruptPending }): 'interrupt' \| 'stopping' \| null` | `resolveAgentPrimaryAction` answers `stopping` for `'stopping'`, and `interrupt` for `'interrupt'` without a draft, as today |
 | `hasUnsentInput({ requirement, contextFilePaths, requestedSkillNames }): boolean` | Text other than spaces, files or skill tags |
 | `isTextField(element: Element \| null): boolean` | Moved, unchanged |
-| `useSizeChange(element: Ref<HTMLElement \| null>, enabled: () => boolean, changed: () => void)` | A `ResizeObserver` that lives with the component; `changed` runs directly in the observer |
+| `useSizeChange(element: Ref<HTMLElement \| null>, enabled: () => boolean, changed: () => void)` returns `{ pending: () => boolean }` | A `ResizeObserver` that lives with the component; `changed` runs directly in the observer. `pending()` is true while the element's height is no longer the one handled last; always false when not enabled |
 | `AgentConversationFeed` prop `keepLatestInView?: boolean` (default `false`) | The monitor passes the fold's `available` |
 | `PhoneFoldedComposer` prop `controls: string`, event `unfold` | The region's id |
 
@@ -201,7 +201,7 @@ MobileRunTargetView (components/mobile/runScreen/MobileRunTargetView.vue; modifi
 | `composables/mobile/useMobileKeyboardScrollRestore.ts` | Modify | Imports `isTextField` |
 | `services/runSubmission/agentPrimaryAction.ts` | Modify | The two rules |
 | `stores/voiceInputStore.ts` | Modify | `isDictating` |
-| `assets/css/phone-conversation.css` | Modify | 60 px at the feed's end while folded; the phone layout is the containing block |
+| `assets/css/phone-conversation.css` | Modify | 3.75rem at the feed's end while folded (60 px at Standard; it grows with the Text size, as the buttons do); the phone layout is the containing block |
 | `localization/messages/en/agents.ts`, `zh-CN/agents.ts` | Modify | Two spoken names |
 | The form's three files, `MessagePrimaryActionButton.vue`, `useComposerTarget.ts`, `AgentContext.ts`, `MobileDesktopViewer.vue`, `useFieldAboveKeyboard.ts`, `runInterrupt.ts` | Keep | On a spine, unchanged |
 
@@ -223,8 +223,11 @@ if (stop === 'stopping') return { kind: 'stopping', enabled: false };
 if (stop === 'interrupt' && !input.hasDraft) return { kind: 'interrupt', enabled: true };
 
 // AgentConversationFeed.vue: the feed keeps its own end in view
-useSizeChange(conversationScrollContainer, () => props.keepLatestInView,
+const room = useSizeChange(conversationScrollContainer, () => props.keepLatestInView,
   () => { if (shouldStickToBottom.value) scrollToBottom(); else updatePinnedStateFromScrollPosition(); });
+// handleConversationScroll: a scroll event can come after the room changed and before the observer's turn. Measured then,
+// a feed at its latest would count as read further up.
+if (!room.pending()) updatePinnedStateFromScrollPosition(el);
 
 // usePhoneComposerFold.ts: everything inside the tap, or iOS opens no keyboard
 const unfold = () => { region.style.display = ''; foldedState.value = false; settle(); field()?.focus(); };
@@ -260,6 +263,7 @@ const unfold = () => { region.style.display = ''; foldedState.value = false; set
 | UC-019 | Fixed: `useKeyboardHeight` answers only for a focused field, and a tap on the card's Send moves the focus first. The buttons would come back under the finger, so `useKeyboardShown` does not ask for the focus |
 | UC-020 with a request card's field focused | Pass: the field's scroll comes one frame after the feed's (B-08) |
 | UC-020 when the box grows by one line | Fixed: the feed's check after updates ignores up to 40 px, so the size change scrolls directly |
+| UC-020 when the box grows for the recording line | Fixed (SR-010): Product measured that a scroll event can arrive between the growth and the observer, and the feed's own scroll handler would then give up "at the latest". `pending()` guards it |
 | UC-022, another run, rotation | Pass |
 | UC-007 to UC-009, 023 | Pass: gate, no diff in the form, the same answers for the node desktop |
 | Ownership, dependencies, inventory | Pass: two passes settled; every dependency is on a spine; every file in the area is listed |
@@ -270,5 +274,6 @@ const unfold = () => { region.style.display = ''; foldedState.value = false; set
 - **Words:** `agents.composerFold.open` = "Open the message box" / "打开消息框"; `agents.composerFold.openWithDraft` = "Open the message box. Your draft is waiting." / "打开消息框。你的草稿还在。".
 - **Look:** the Product spec's sizes, places and colors. The icon is `ph:keyboard`.
 - **Tests:** the phone's fold belongs to the test group `phone` (`components/workspace/agent/__tests__/phone/`, `composables/mobile/__tests__/`); evaluate each touched group as `TESTING.md` asks. Phone probe cases take the IDs `MSP-836-<n>`.
-- **Android walk:** Product's `round-3/android-walk.mjs` shows the steps. Use your own emulator. On a fresh one, Chrome's "ad privacy" page covers the chat after the start and makes the first step fail; close it first.
+- **Scripts that show the steps:** Product's `round-3/sweep.mjs` and `round-3/android-walk.mjs`, and my `evidence/product-round-3-final/touch-check.mjs`. Chrome moves a finger tap to a control within a few millimetres, so tap well away from cards when a fold is expected.
+- **Android walk:** run it in Chrome and in the Android app (AC-004, AC-017); Product ran it only in Chrome. Use your own emulator. On a fresh one, Chrome's "ad privacy" page covers the chat after the start and makes the first step fail; close it first.
 - **Nothing is released** without the founder's word.

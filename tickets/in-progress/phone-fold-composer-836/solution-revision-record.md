@@ -100,3 +100,13 @@
 - **Design: revised.** Five rules that the Product reference decides again go to their owners in the product; two of these owners are new since December or were missed (`useKeyboardHeight`, the feed's own "at the latest"). The whole-page keyboard setting is gone.
 - **Classification:** Medium / Low (December: Medium / High). ARCH-REV-002 covered December's design only.
 - **Remaining before the handoff:** Product's final spec and its accepted commit.
+
+### SR-010 — Product's final spec accepted; ready for implementation (2027-01-01)
+
+- **Delivered:** the spec and screens in the design repository's `personal`, final commit 9871168d (reference 794f579e).
+- **Four changes after my first test**, so I tested the final commit myself: the pencil is gone; the latest message stays whole when the box grows for dictation; the room under the folded conversation grows with the Text size; an Agent Builder notice counts as "no box".
+- **My test** (`evidence/product-round-3-final/`): real touches in Chrome at 412 px Standard, 412 px Largest and 360 px Largest; 0 failed checks, no page errors. It covers the fold, the icon, the draft, the double tap, a growing box, dictation (4 times at two of the sizes, once at the third), the room under the last message and a reader further up. One tap of mine opened a tool card instead of folding: it was 14 px from the card, and Chrome moves a finger tap to the nearest control. Correct behavior.
+- **Not rerun by me on this commit:** the Android walk and the sweep. Product reran both (29 steps; 124 screens, 0 failed). The changes don't touch the tap or keyboard rules.
+- **Approval:** the final spec is approved through my test, under the founder's rule (SR-002).
+- **Design:** the feed ignores a scroll event that arrives before its size change was handled; the room is in rem. Requirements unchanged, except for the link to the spec.
+- **Classification:** Medium / Low, unchanged. Route: `/implementation_engineer`, directly, by the handoff rules.

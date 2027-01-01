@@ -11,7 +11,7 @@
   - He approves a round through my own test (2026-12-14): "if you have validated by yourself then I would say it's automatic approve". Round 3 passed it (SR-008).
   - He left the icon to me ("you know the best in the industry") and needs no phone link for this round ("No, you don't have to switch tail scale on. No worries.").
   - All of this is within his direction, so I approved the baseline and told him.
-- **Behavior-defining supplement:** the Product Team's UI/UX spec for round 3, `tickets/.../phone-fold-composer-836/ui-ux-spec.md` in `/Users/normy/autobyteus_org/autobyteus-web-design`. Its accepted commit is recorded in `solution-revision-record.md` when Product delivers it. Where it and this document differ, this document decides.
+- **Behavior-defining supplement:** the Product Team's UI/UX spec for round 3, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/phone-fold-composer-836/ui-ux-spec.md`, with VIS-001 to VIS-008 and VIS-011 to VIS-014 beside it (design repository `personal`, final commit 9871168d, reference 794f579e; tested by me, SR-010). Where it and this document differ, this document decides.
 - December's requirements (UC-006, UC-010 to UC-016, AC-007, AC-008, AC-010, DEC-005, DEC-006) are in git history. Dropped IDs are not reused.
 - Authorities read: `requirements-engineering.md`, `ticket-scope.md`, `reality-check.md`, `finding-the-cause.md` (2027-01-01).
 
