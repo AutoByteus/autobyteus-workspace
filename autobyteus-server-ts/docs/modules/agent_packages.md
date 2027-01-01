@@ -26,6 +26,17 @@ package folder's auto-refresh state.
 - `src/agent-packages/services/package-edit-capture.ts` (backup and capture of
   the user's edits before a GitHub update replaces the folder)
 
+## What Makes A Package Root
+
+A package root is a folder that holds at least one of `agents/`, `agent-teams/`,
+`agent-orgs/` or `applications/` (`validatePackageRoot`,
+`src/agent-packages/utils/package-root-summary.ts`). One rule decides it for a
+local import, a GitHub install and update, and an
+[evaluation instance](./evaluation_instances.md), so a package one of them takes
+the others take too. The package list counts shared agents, team-local agents,
+agent teams and applications, not Agent Orgs: a package that holds only Orgs is
+imported and shows zeros there.
+
 ## Source Ownership Model
 
 | Source kind | Ownership | Supported lifecycle |
