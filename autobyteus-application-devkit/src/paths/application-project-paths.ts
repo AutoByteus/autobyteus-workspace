@@ -6,8 +6,6 @@ export type ResolvedApplicationProjectPaths = {
   projectRoot: string;
   applicationManifestPath: string;
   sourceFrontendRoot: string;
-  sourceFrontendEntryPoint: string;
-  sourceFrontendEntryHtml: string;
   sourceBackendRoot: string;
   sourceBackendEntryPoint: string;
   sourceMigrationsRoot: string | null;
@@ -91,7 +89,7 @@ const assertNoOverlap = (leftPath: string, rightPath: string, message: string): 
   }
 };
 
-const resolveOptionalChildPath = (
+export const resolveOptionalChildPath = (
   parentPath: string,
   rawPath: string | null,
   fieldName: string,
@@ -162,12 +160,6 @@ export const resolveApplicationProjectPaths = (input: {
     projectRoot,
     applicationManifestPath: path.join(projectRoot, 'application.json'),
     sourceFrontendRoot,
-    sourceFrontendEntryPoint: resolveOptionalChildPath(
-      sourceFrontendRoot,
-      input.config.frontend.entryPoint,
-      'frontend.entryPoint',
-    )!,
-    sourceFrontendEntryHtml: resolveOptionalChildPath(sourceFrontendRoot, input.config.frontend.entryHtml, 'frontend.entryHtml')!,
     sourceBackendRoot,
     sourceBackendEntryPoint: resolveOptionalChildPath(sourceBackendRoot, input.config.backend.entryPoint, 'backend.entryPoint')!,
     sourceMigrationsRoot: resolveOptionalChildPath(sourceBackendRoot, input.config.backend.migrationsDir, 'backend.migrationsDir'),

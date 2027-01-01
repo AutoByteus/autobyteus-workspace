@@ -31,6 +31,7 @@ import { registerMobileWebStaticRoutes } from "../api/static/mobile-web.js";
 import { registerRestRoutes } from "../api/rest/index.js";
 import { registerWebsocketRoutes } from "../api/websocket/index.js";
 import { registerGraphql } from "../api/graphql/index.js";
+import { LocalApplicationInstall } from "../application-packages/services/local-application-install.js";
 import { ApplicationPackageRegistryService } from "../application-packages/services/application-package-registry-service.js";
 import type { ApplicationPlatformRuntime } from "../application-platform/runtime/application-platform-runtime.js";
 import { configureStudioApplicationApiServices } from "../api/graphql/studio-application-api-services.js";
@@ -340,10 +341,8 @@ export const buildStudioServer = async (input: {
     void files.receivedFiles.sweep().catch((error: unknown) =>
       console.warn(`Received files were not swept at startup: ${error instanceof Error ? error.message : String(error)}`));
     currentEpisodicCatalog.start({ taskTitles: currentCollaboration.tasks });
-    // autobyteus-437: the node access gate (every request needs a credential) and its credential services.
     const pageTokens = new ApplicationPageTokens(); // one per process: a restart makes new application page tokens and phone page passes
     const vaultSharing = composeVaultSharing(input.appConfig.getAppDataDir());
-    const currentNodeAccess = nodeAccess = await startNodeAccess({ vaultSharing: vaultSharing.sharing, certificate: vaultSharing.certificate, appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen, pageTokens, extensions: nodeExtensions });
     const restartResume = composeRestartResume({ appDataDir: input.appConfig.getAppDataDir(), rootResolver, tree: taskSide.tree, closedTasks: taskSide.closedTasks,
       orgHistory: processRunSupervisor.agentOrgRunHistoryCatalogService, containers: taskSide.containers, reminders: restartReminders,
       running: running.runningAgents, runFiles: new RunOwnAgentsReader(input.appConfig.getMemoryDir()),
@@ -358,8 +357,9 @@ export const buildStudioServer = async (input: {
     });
     const currentApplicationRuntime = applicationServices.applicationRuntime;
     applicationRuntime = currentApplicationRuntime;
+    const currentNodeAccess = nodeAccess = await startNodeAccess({ vaultSharing: vaultSharing.sharing, certificate: vaultSharing.certificate, appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen, pageTokens, extensions: nodeExtensions,
+      applicationInstall: new LocalApplicationInstall(applicationServices.packageCommandService, currentApplicationRuntime.lifecycle) });
     releaseApplicationHost = applicationRuns.bind(currentApplicationRuntime.hostManagement);
-    // autobyteus-752 DS-009: the computer sweeps start once the application side listens to the computers.
     void computers.manager.start();
     await composeEvaluationInstances({ appConfig: input.appConfig, workspaces: workspaceManager, running: running.runningAgents, containers: taskSide.containers, history: restartResume.history });
     const runModelConfigService = new StudioRunModelConfigService({

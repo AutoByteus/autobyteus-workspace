@@ -1,0 +1,50 @@
+2027-01-01 Darwin arm64, Node 22.23.1, pnpm 10.28.2; integrated 92a7b14c40 over 3892730627. Selected output.
+clean: env -i PATH="$PATH" HOME=<fresh resolved home> TMPDIR=<test temp>
+
+$ python3 scripts/check_licensing.py ; exit 0
+Licensing is consistent.
+
+$ python3 scripts/check_repository_artifact_hygiene.py ; exit 0
+Repository artifact hygiene check passed.
+
+$ pnpm check:test-catalog ; exit 0
+check:test-catalog: 3837 test files in 83 groups, 775 folder lines; OK
+
+$ pnpm check:contract-dist ; exit 0
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+
+$ clean pnpm -C autobyteus-server-ts typecheck ; exit 0
+[typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+[typecheck] PASS
+
+$ clean pnpm -C autobyteus-web typecheck ; exit 0
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+
+$ pnpm check:module-cycles ; exit 0
+scope:     integrated (strict)
+base:      38927306276aa3830e7d3a52698de09219d93ffc
+candidate: 92a7b14c4010b2c224c43ae321f1ff0018f4e2f0 (HEAD)
+review: package directions added (5)
+review: package directions removed (2)
+review: asset references added (2)
+review: inventory: scopes added (3)
+review: inventory: scopes removed (1)
+result: no new reciprocal folder pair (exit 0)
+review: 13 finding(s) above need a recorded disposition; they do not change the exit status
+
+$ clean pnpm -C autobyteus-server-ts test:integration:prepare ; exit 0
+Integration test prerequisites are present.
+
+$ clean pnpm -C autobyteus-server-ts exec vitest run tests/integration/background-task-notices/background-task-notice-service.integration.test.ts tests/integration/restart-resume/restart-reminder-preface.integration.test.ts tests/integration/skill-update-notices/native-skill-notice-history.integration.test.ts tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts tests/unit/agent-collaboration/collaboration/configured-agent-execution-handle.test.ts tests/unit/agent-collaboration/message-sender/message-sender-runtime-marks.test.ts tests/unit/agent-execution/agent-runs/agent-run-input-preface.test.ts tests/unit/agent-execution/agent-runs/agent-run-input-row-order.test.ts tests/unit/agent-execution/agent-runs/agent-run-manager.test.ts tests/unit/agent-execution/agent-runs/input-shown-preface.test.ts tests/unit/agent-execution/agent-runs/platform-notice-identity.test.ts tests/unit/agent-execution/backends/antigravity/agy-stop-keeps-the-run.test.ts tests/unit/agent-memory/external-runtime-user-message-identity.test.ts tests/unit/agent-memory/message-sender-recording.test.ts tests/unit/agent-memory/runtime-memory-event-accumulator.test.ts tests/unit/agent-memory/runtime-memory-system-task-notification.test.ts tests/unit/model-routing/model-router.test.ts tests/unit/restart-resume/account-change-notice.test.ts tests/unit/restart-resume/restart-notice.test.ts tests/unit/restart-resume/restart-resumer.test.ts tests/unit/run-events/usage-limit-listener.test.ts tests/unit/runtime-handover-notices/runtime-handover-notice-service.test.ts tests/unit/skill-update-notices/skill-update-notice-parts.test.ts tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts tests/integration/application-packages/local-application-install.integration.test.ts tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts tests/e2e/runtime/app-config/application-setup-without-default-runtime-startup.e2e.test.ts tests/e2e/runtime/app-config/application-setup-without-default-runtime-import.e2e.test.ts tests/e2e/node-access/node-access-model.e2e.test.ts --no-watch --maxWorkers=1 ; exit 0
+ Test Files  30 passed (30)
+      Tests  506 passed (506)
+
+$ clean pnpm -C autobyteus-ts exec vitest run tests/unit/agent/platform-input-preface-memory.test.ts tests/unit/agent/present-as-notice-memory.test.ts --no-watch --maxWorkers=1 ; exit 0
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+
+$ clean pnpm test:conversation-order --maxWorkers=1 ; exit 0
+ Test Files  3 passed (3)
+      Tests  85 passed (85)

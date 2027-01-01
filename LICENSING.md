@@ -16,6 +16,7 @@ Copyright (C) 2026 Yu Zheng (AutoByteus)
 | `autobyteus-application-backend-sdk`: SDK for building the backend of your own AutoByteus applications | Apache-2.0 |
 | `autobyteus-application-frontend-sdk`: SDK for building the frontend of your own AutoByteus applications | Apache-2.0 |
 | `autobyteus-application-sdk-contracts`: shared contracts used by the application SDKs | Apache-2.0 |
+| `autobyteus-create-app`: terminal entry point for creating applications | Apache-2.0 |
 | `autobyteus-application-devkit` (including `templates/`): tooling and templates for creating and packing your own applications | Apache-2.0 |
 | `autobyteus-agent-presentation-contracts`: wire contracts that applications use to talk to AutoByteus | Apache-2.0 |
 | `autobyteus-collaboration-stream-contracts`: wire contracts that applications use to talk to AutoByteus | Apache-2.0 |

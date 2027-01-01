@@ -1,0 +1,151 @@
+IMP-13 | 2027-01-01 | Darwin arm64, Node 22.23.1, pnpm 10.28.2 | CR-002 | IR-002 Test Impact Plan
+Pre-edit 53e433267d, unchanged catalog and lock through d26e2121a7. Inventory and reuse, NOT a new test run.
+Compare each vitest importer in git show 39abc5fc48:pnpm-lock.yaml vs HEAD. From each package,
+resolve vitest/package.json, then resolve vite/package.json from that runner. Vitest accepts
+^6.0.0 || ^7.0.0 || ^8.0.0. No new pin or lockfile change in IR-002.
+
+Package                              Vitest   previous  current  resolved
+applications/brief-studio            4.1.12   7.3.7     8.4.6    8.4.6
+applications/computer-desk           4.1.12   7.3.7     8.4.6    8.4.6
+applications/socratic-math-teacher   4.1.12   7.3.7     8.4.6    8.4.6
+autobyteus-application-backend-sdk   4.1.12   7.3.7     8.4.6    8.4.6
+autobyteus-server-ts                 4.1.12   7.3.7     8.4.6    8.4.6
+autobyteus-ts                        4.1.12   7.3.7     8.4.6    8.4.6
+
+REUSED: CRR-001, Review Scope (git show 53e433267d:tickets/in-progress/autobyteus-1028-application-templates/code-review-report.md)
+on IR-001 through 5e1e36200f, Vite 8.4.6. S = autobyteus-server-ts/tests:
+C1: S/architecture, unit/{computers,application-packages,node-access}, unit/application-orchestration/application-catalog-transition-service.test.ts: 56 files / 504 passed.
+C2: S/unit/{api,projects,agent-packages}, including decorated GraphQL: 110 files / 737 passed.
+autobyteus-ts/tests/unit: 342 files / 2,573 passed. app-sdks: backend SDK 14, brief-studio 1, computer-desk 3, socratic-math-teacher 28 passed.
+504 + 737 + 2,573 + 46 = 3,860. Backend SDK type-test.ts files are compiled by tsc, not these Vitest cases.
+IMP-01: 95 passed in 8 files; six files also in C1. Additional files (I below):
+S/unit/application-platform/application-platform-lifecycle.test.ts and S/integration/application-packages/local-application-install.integration.test.ts.
+Do not add all 95 to the review total. No runner inputs changed in IR-002.
+
+Catalog inventory: pnpm --silent test-catalog:files <all 83 group IDs from TEST-CATALOG.md>.
+Files, not cases. Keep existing tests (Still Valid). For server-unit U and server-integration N,
+subtract C1, C2 and the two additional I files above to get the unrun files. E is server-e2e,
+not a routine unit/integration run. See TESTING.md for per-layer isolation and gates.
+
+Server groups                     U      C1      C2       I  U left       N       I  N left       E
+acp-runtime                      17       -       -       -      17       -       -       -       -
+agent-builder                     1       -       -       -       1       -       -       -       1
+agent-definitions                19       -       3       -      16       3       -       3       9
+agent-packages                   20       -      10       -      10       2       -       2       3
+agent-runs                       71       -       1       -      70       8       -       8      14
+agent-runtimes-page               5       -       1       -       4       -       -       -       3
+agent-tools                      16       -       -       -      16       3       -       3       2
+antigravity-runtime              31       -       -       -      31       -       -       -      29
+app-catalog                      15       9       2       -       4       2       1       1       2
+app-config                        1       -       1       -       -       2       -       2       7
+app-pages                        13       -      13       -       -       -       -       -      18
+app-runtime                      92       1       3       1      87      22       -      22       5
+autobyteus-runtime               12       -       -       -      12       3       -       3      12
+background-tasks                  3       -       1       -       2       1       -       1       3
+build-release                     4       2       -       -       2       -       -       -       -
+claude-runtime                   40       -       -       -      40       6       -       6      15
+codex-runtime                    32       -       -       -      32      12       -      12      11
+collaboration                   103       -       3       -     100       2       -       2      17
+compaction                        4       -       -       -       4       -       -       -       3
+computers                        24      15       4       -       5       2       -       2      11
+context-files                     9       -       -       -       9       4       -       4       3
+deepseek-runtime                  3       -       -       -       3       -       -       -       4
+embeddings                        7       -       -       -       7       1       -       1       1
+evaluation-instances              8       -       -       -       8       -       -       -       1
+extensions                       15       -       2       -      13       1       -       1       4
+file-explorer                    19       -       1       -      18       5       -       5       6
+file-shares                       3       -       1       -       2       -       -       -       -
+github-connection                 5       -       -       -       5       -       -       -       4
+grok-runtime                     10       -       -       -      10       -       -       -       5
+integrations                      5       -       -       -       5       6       -       6       4
+llm-providers                    20       -       1       -      19       -       -       -       5
+mcp-and-tool-lists               15       -       2       -      13       5       -       5      12
+media-tools                       6       -       -       -       6       -       -       -       2
+memory                           51       -       6       -      45       1       -       1      11
+memory-sync                      16       -       -       -      16       -       -       -       3
+migrations                       22       -       1       -      21       1       -       1       6
+model-routing                    15       -       -       -      15       -       -       -       3
+node-access                      15      11       -       -       4       -       -       -       5
+nodes                            13       -       -       -      13       1       -       1       2
+orgs                             19       -       1       -      18       2       -       2       6
+others                           37      18       -       -      19       1       -       1       -
+person-profile                    2       -       1       -       1       -       -       -       1
+projects                         42       -      34       -       8       1       -       1      26
+remote-access                    16       -       -       -      16       -       -       -       2
+remote-collaboration             34       -       2       -      32       -       -       -       7
+restart-resume                   16       -       -       -      16       2       -       2       7
+run-history                      68       -       3       -      65       4       -       4      10
+run-settings                      -       -       -       -       -       -       -       -       1
+running-agent-updates             6       -       -       -       6       3       -       3       5
+runtime-accounts                  2       -       -       -       2       -       -       -      11
+runtime-availability             13       -       -       -      13       -       -       -       3
+runtime-installs                  9       -       -       -       9       -       -       -       1
+runtime-switch                   13       -       -       -      13       -       -       -       8
+secrets                          16       -       -       -      16       -       -       -       9
+server-lifecycle                 45       -       3       -      42       2       -       2       4
+settings                          2       -       1       -       1       1       -       1       1
+skills                           20       -       1       -      19       1       -       1       5
+streaming                        19       -       -       -      19       -       -       -       1
+team-org-definitions             14       -       -       -      14       2       -       2       4
+teams                            46       -       1       -      45       8       -       8      10
+terminal                          2       -       -       -       2       2       -       2       1
+token-usage                      28       -       -       -      28       5       -       5      15
+updates                          10       -       1       -       9       -       -       -       2
+user-action-requests              4       -       -       -       4       -       -       -       1
+user-files                       15       -       4       -      11       2       -       2       2
+work-journal                     21       -       -       -      21       -       -       -       6
+workspaces                       12       -       2       -      10       -       -       -       3
+Total                          1311      56     110       1    1144     129       1     128     398
+
+server-unit remaining by folder under S/ (files):
+agent-work-journal/: perf (1), rendering (12), services (8)
+app-data-migrations/: application-memory-folders (2), application-short-folders (1),
+  extension-private-network-tailscale-id (1), label-saved-keys (1), message-sender-marks (1),
+  peer-private-network-provider (1), peers-to-node-keys (1), remove-docker-desktop-computers (1),
+  sandboxes-to-computers (1), token-usage-earlier-usage-rows (1)
+unit/: agent-builder (1), agent-collaboration (79), agent-communication (3), agent-customization (5),
+  agent-definition (7), agent-episodic-catalog (7), agent-execution (211), agent-memory (28),
+  agent-org-definition (1), agent-org-execution (17), agent-package-definitions (10), agent-team-definition (3),
+  agent-team-execution (46), agent-tools (44), app-data-migrations (5), application-agent-communication (3),
+  application-agent-streaming (5), application-agent-tools (2), application-backend (7),
+  application-backend-api-gateway (2), application-bundles (4), application-computers (2), application-engine
+  (11), application-orchestration (35), application-platform (14), application-storage (4),
+  available-agent-runtimes (5), built-in-agents (2), collaboration-definition-admission (10), compositions (15),
+  config (9), context-files (8), credential-proxy (5), desktop-streams (2), distribution (1), e2e-helpers (12),
+  embeddings (7), evaluation-instances (7), extensions (13), file-explorer (14), file-shares (2),
+  github-connection (5), launch-preferences (1), llm-management (17), logging (4), mcp-gateway (2),
+  mcp-server-management (11), memory-search (7), memory-sync (16), migrations (1), model-routing (15),
+  node-desktop (1), node-files (1), node-update (1), person-profile (1), personal-settings (3), private-network
+  (12), remote-access (16), remote-collaboration (32), restart-resume (16), run-events (3), run-history (65),
+  runtime-handover-notices (3), runtime-management (47), scripts (1), secret-management (19), server-addressing
+  (4), server-lifecycle (2), services (43), setup (2), shutdown (3), skill-update-notices (2), skills (14),
+  standalone-agent-run-root (12), standalone-application-host (3), startup (8), test-setup (1), token-usage
+  (22), tool-list-updates (1), update-notifications (9), user-action-requests (4), utils (5), workspaces (9)
+
+server-integration remaining by folder under S/ (files):
+integration/: agent (3), agent-collaboration (1), agent-definition (4), agent-execution (16), agent-memory (1),
+  agent-org-execution (1), agent-package-definitions (1), agent-team-definition (1), agent-team-execution (8),
+  agent-tools (3), api (9), app-data-migrations (1), application-backend (17), application-computers (1),
+  application-configuration (2), application-orchestration (4), application-packages (1), application-platform
+  (1), background-task-notices (1), collaboration-definition-admission (1), credential-proxy (6),
+  desktop-streams (1), embeddings (1), extensions (1), file-explorer (5), mcp-gateway (3), mcp-server-management
+  (2), others (1), private-network (1), projects (1), restart-resume (1), run-history (4), runtime-execution
+  (4), runtime-management (4), services (4), skill-update-notices (2), skills (1), terminal (2), token-usage
+  (5), tool-list-updates (1), utils (1)
+
+These folders all share the transformer and setup (including repository_prisma interop).
+Keep the unrun unit and integration files selected for API/E2E, especially module mocks, dynamic
+imports and server composition with plugins. Passing GraphQL and real local installs covers two
+paths, not every import graph. Select E2E by journey, including applicable gated cases; this
+runner change alone is not a request for unrelated live traffic. server-real-release (extensions)
+stays gated; server-release-record (migrations) is release-only and must not run here. The Docker
+starter and WSL tests use node:test, not this transformer.
+
+autobyteus-ts groups           unit    int.
+others                            2       -
+ts-agent                         93      33
+ts-llm                           81      34
+ts-memory                        50       -
+ts-other                         42       8
+ts-tools                         74      41
+Keep the 116 integration files selected separately under their own live/host prerequisites.

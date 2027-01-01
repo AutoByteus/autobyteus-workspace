@@ -493,6 +493,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 
 ## Applications
 
+- **Application template:** a complete TypeScript project copied by `autobyteus-app create`.
+  The React and Vue templates show the same small Brief Studio, including its agent and backend.
+
 - **Application page:** an application's UI as the node serves it to a host (Studio's iframe). It runs in an opaque
   origin: Studio sandboxes the iframe and the node sends a `sandbox` Content-Security-Policy with it. It is not the
   application's backend and not the Applications page of Studio.

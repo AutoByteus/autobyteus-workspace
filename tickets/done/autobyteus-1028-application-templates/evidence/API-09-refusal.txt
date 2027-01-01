@@ -1,0 +1,28 @@
+API-09 | 2027-01-01 | Darwin arm64, Node 22.23.1 | 6a9cb11191 (IR-002/CRR-002)
+Isolated home and temp; selected output; absolute paths abbreviated.
+Temporary Vitest-only probe (not typechecked), API-05 external project
+import {it, expect} from 'vitest';
+import backend from './src/backend/index.js';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {createTestHandlerContext} from '@autobyteus/application-backend-sdk/testing';
+
+it('startAgent refusal reaches caller and leaves zero briefs', async () => {
+  const root=mkdtempSync(tmpdir()+'/probe-');
+  try {
+    const file=root+'/app.sqlite';
+    const db=new DatabaseSync(file);
+    db.exec(readFileSync('src/backend/migrations/001_create_briefs.sql','utf8'));db.close();
+    const context=createTestHandlerContext({
+      storage:{appDatabasePath:file},
+      agentResources:{requireRunnable:async()=>({resourceKind:'AGENT',leaves:[{workspaceRootPath:root,agentDefinitionId:'brief-writer',runtimeKind:'codex_app_server',llmModelIdentifier:'gpt-6.1-terra',llmConfig:null}]})},
+      agentExecution:{startAgent:async()=>{throw Error('Runtime refused this launch')}}
+    });
+    await expect(backend.commands.startBrief({topic:'Design a park'},context)).rejects.toThrow('Runtime refused this launch');
+    expect(await backend.queries.briefs({},context)).toEqual([]);
+  } finally {rmSync(root,{recursive:true})}
+});
+> vitest run --maxWorkers=1 --reporter=verbose refusal.test.ts
+ ✓ refusal.test.ts > startAgent refusal reaches caller and leaves zero briefs 4ms
+      Tests  1 passed (1)

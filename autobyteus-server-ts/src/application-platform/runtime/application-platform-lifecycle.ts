@@ -24,6 +24,19 @@ export class ApplicationPlatformLifecycle {
     return this.state;
   }
 
+  readiness(): { state: "ready" } | { state: "starting" } | { state: "unavailable"; reason: string } {
+    switch (this.state) {
+      case "ready": return { state: "ready" };
+      case "held":
+      case "failed":
+        return { state: "unavailable", reason: this.failure?.message ?? "The application platform failed to start." };
+      case "stopping":
+      case "stopped":
+        return { state: "unavailable", reason: "AutoByteus is stopping. Start it again." };
+      default: return { state: "starting" };
+    }
+  }
+
   getFailure(): Error | null {
     return this.failure;
   }

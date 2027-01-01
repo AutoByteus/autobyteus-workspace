@@ -1,0 +1,115 @@
+diff --git a/autobyteus-application-devkit/src/commands/create.ts b/autobyteus-application-devkit/src/commands/create.ts
+index 7e47692767..c969ea0020 100644
+--- a/autobyteus-application-devkit/src/commands/create.ts
++++ b/autobyteus-application-devkit/src/commands/create.ts
+@@ -21,6 +21,7 @@ export const runCreateCommand = async (args: string[]): Promise<void> => {
+     applicationId,
+     applicationName,
+     packageName: readStringFlag(options, 'package-name'),
++    template: readStringFlag(options, 'template'),
+     force: readBooleanFlag(options, 'force'),
+   });
+   // The editor shows the declared agent-tool and settings types right after the install.
+diff --git a/autobyteus-application-devkit/src/config/application-devkit-config.ts b/autobyteus-application-devkit/src/config/application-devkit-config.ts
+index 6109a5ac67..c5e6166523 100644
+--- a/autobyteus-application-devkit/src/config/application-devkit-config.ts
++++ b/autobyteus-application-devkit/src/config/application-devkit-config.ts
+@@ -14,6 +14,7 @@ export type ApplicationDevkitOutputConfig = {
+ export type ApplicationDevkitFrontendConfig = {
+   entryPoint?: string | null;
+   entryHtml?: string | null;
++  builder?: 'esbuild' | 'vite' | null;
+ };
+ 
+ export type ApplicationDevkitBackendConfig = {
+@@ -54,6 +55,7 @@ export type ResolvedApplicationDevkitConfig = {
+   frontend: {
+     entryPoint: string;
+     entryHtml: string;
++    builder: 'esbuild' | 'vite';
+   };
+   backend: {
+     entryPoint: string;
+@@ -93,6 +95,7 @@ export const DEFAULT_APPLICATION_DEVKIT_CONFIG: ResolvedApplicationDevkitConfig
+   frontend: {
+     entryPoint: 'app.ts',
+     entryHtml: 'index.html',
++    builder: 'esbuild',
+   },
+   backend: {
+     entryPoint: 'index.ts',
+@@ -146,6 +149,7 @@ export const resolveApplicationDevkitConfig = (
+     frontend: {
+       entryPoint: readOptionalString(config?.frontend?.entryPoint, defaults.frontend.entryPoint)!,
+       entryHtml: readOptionalString(config?.frontend?.entryHtml, defaults.frontend.entryHtml)!,
++      builder: config?.frontend?.builder ?? defaults.frontend.builder,
+     },
+     backend: {
+       entryPoint: readOptionalString(config?.backend?.entryPoint, defaults.backend.entryPoint)!,
+diff --git a/autobyteus-application-devkit/src/package/package-assembler.ts b/autobyteus-application-devkit/src/package/package-assembler.ts
+index a478554667..20d96ebb4c 100644
+--- a/autobyteus-application-devkit/src/package/package-assembler.ts
++++ b/autobyteus-application-devkit/src/package/package-assembler.ts
+@@ -8,6 +8,7 @@ import type { ValidationResult } from '../validation/validation-result.js';
+ import { buildBackendBundle } from './backend-builder.js';
+ import { writeBackendBundleManifest } from './backend-bundle-manifest-writer.js';
+ import { buildFrontendAssets } from './frontend-builder.js';
++import { buildViteFrontend } from './vite-frontend-builder.js';
+ import { copyApplicationResources } from './resource-copier.js';
+ 
+ export type ApplicationSourceManifest = {
+@@ -80,7 +81,7 @@ export const packApplicationProject = async (input: {
+   await fs.mkdir(paths.generatedApplicationRoot, { recursive: true });
+   await fs.copyFile(paths.applicationManifestPath, path.join(paths.generatedApplicationRoot, 'application.json'));
+   const sourceMaps = input.sourceMaps ?? false;
+-  await buildFrontendAssets({ paths, sourceMaps });
++  await (loadedConfig.config.frontend.builder === 'vite' ? buildViteFrontend : buildFrontendAssets)({ paths, sourceMaps });
+   await buildBackendBundle({ paths, sourceMaps });
+   const copiedResources = await copyApplicationResources({ paths });
+   await writeBackendBundleManifest({
+diff --git a/autobyteus-application-devkit/src/template/template-materializer.ts b/autobyteus-application-devkit/src/template/template-materializer.ts
+index a48f0f72fa..3004847c9f 100644
+--- a/autobyteus-application-devkit/src/template/template-materializer.ts
++++ b/autobyteus-application-devkit/src/template/template-materializer.ts
+@@ -9,6 +9,7 @@ export type ApplicationTemplateOptions = {
+   applicationName: string;
+   packageName?: string | null;
+   force?: boolean | null;
++  template?: string | null;
+ };
+ 
+ export type ApplicationTemplateResult = {
+@@ -39,7 +40,7 @@ const TEMPLATE_FILE_NAMES: ReadonlyMap<string, string> = new Map([['gitignore',
+ 
+ const isTextTemplateFile = (filePath: string): boolean => {
+   const extension = path.extname(filePath).toLowerCase();
+-  return ['.json', '.mjs', '.ts', '.html', '.css', '.md', '.svg', '.yaml', ''].includes(extension);
++  return ['.json', '.mjs', '.ts', '.tsx', '.vue', '.sql', '.html', '.css', '.md', '.svg', '.yaml', ''].includes(extension);
+ };
+ 
+ const toSafePackageName = (applicationId: string): string => (
+@@ -123,8 +124,8 @@ export const materializeApplicationTemplate = async (
+   await fs.mkdir(projectRoot, { recursive: true });
+ 
+   const sourceRoot = await resolveExistingTemplateRoot();
+-  await copyTemplateTree({
+-    sourceRoot,
++  for (const layer of options.template ? ['common', options.template] : ['basic']) await copyTemplateTree({
++    sourceRoot: path.join(path.dirname(sourceRoot), layer),
+     targetRoot: projectRoot,
+     variables: {
+       APPLICATION_ID: applicationId,
+diff --git a/autobyteus-application-devkit/src/type-check/project-type-check.ts b/autobyteus-application-devkit/src/type-check/project-type-check.ts
+index e54517075f..a1e31aeea5 100644
+--- a/autobyteus-application-devkit/src/type-check/project-type-check.ts
++++ b/autobyteus-application-devkit/src/type-check/project-type-check.ts
+@@ -17,6 +17,9 @@ export const projectHasTypeCheck = async (projectRoot: string): Promise<boolean>
+ /** The project's own `tsc` (the compiler its editor uses), resolved from its `package.json`. */
+ export const resolveProjectTypeScript = (projectRoot: string): string => {
+   const projectRequire = createRequire(path.join(path.resolve(projectRoot), 'package.json'));
++  try {
++    return projectRequire.resolve('vue-tsc/bin/vue-tsc.js');
++  } catch { /* not a Vue project */ }
+   try {
+     return projectRequire.resolve('typescript/bin/tsc');
+   } catch {

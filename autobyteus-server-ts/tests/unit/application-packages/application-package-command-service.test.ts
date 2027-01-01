@@ -11,6 +11,36 @@ afterEach(async () => {
 });
 
 describe("ApplicationPackageCommandService catalog-transition boundary", () => {
+  it("links once, reloads the same folder with recovery and reports its current problem", async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "package-command-"));
+    tempRoots.push(root);
+    await fs.mkdir(path.join(root, "applications"));
+    let linked = false;
+    const registry = {
+      getBuiltInRootPath: () => "", getBundledSourceRootPath: () => "",
+      findRegistryEntryById: async (packageId: string) => linked ? { packageId } : null,
+      addAdditionalRootPath: vi.fn(),
+      upsertLinkedLocalPackage: async () => { linked = true; },
+      listApplicationPackages: async () => [],
+    };
+    const catalogTransition = {
+      runPackageTransition: vi.fn(async (change: { applyBeforeStage(): Promise<void> }) => change.applyBeforeStage()),
+      packageProblem: vi.fn().mockResolvedValueOnce("Unknown tool").mockResolvedValueOnce(null),
+    };
+    const service = new ApplicationPackageCommandService({
+      registry, provider: { validatePackageRoot: vi.fn() }, catalogTransition, definitionChanges: { notifyChanged: vi.fn() },
+    } as never);
+    await expect(service.installOrReloadFolder(root)).resolves.toEqual({ done: "installed", problem: "Unknown tool" });
+    await expect(service.installOrReloadFolder(root)).resolves.toEqual({ done: "reloaded", problem: null });
+    const [first, second] = catalogTransition.runPackageTransition.mock.calls;
+    expect(first[0]).not.toHaveProperty("recoverPreviouslyInactive");
+    expect(second[0]).toMatchObject({ kind: "reload", recoverPreviouslyInactive: true });
+    expect(registry.addAdditionalRootPath).toHaveBeenCalledOnce();
+    const file = path.join(root, "unchecked.tgz");
+    await fs.writeFile(file, "not a package");
+    await expect(service.installOrReloadFolder(file)).rejects.toThrow("not a package file");
+  });
+
   it("gives local-import source mutation and rollback to the catalog transition owner", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "package-command-"));
     tempRoots.push(root);

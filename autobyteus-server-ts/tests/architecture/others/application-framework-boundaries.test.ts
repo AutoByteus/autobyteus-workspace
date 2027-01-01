@@ -1611,8 +1611,8 @@ describe("application framework architecture boundaries", () => {
     // autobyteus-39 (app chat voice): + ApplicationMicrophoneNotice.
     // autobyteus-72 (required extensions): + ApplicationRequiredExtensionsNotice.
     // autobyteus-68 (no runtime check for an application): − ApplicationRuntimeSignInFix.
-    expect(result.vueFiles).toHaveLength(34);
-    expect(result.templateProfiles).toEqual(["devkit-template:basic"]);
+    expect(result.vueFiles).toHaveLength(35);
+    expect(result.templateProfiles).toEqual(["devkit-template:react", "devkit-template:vue"]);
     // autobyteus-80: the application platform constructs none of the run machinery.
     expect([...result.constructionCounts.entries()]).toEqual([]);
     checker.assertNamedAssemblySelections();

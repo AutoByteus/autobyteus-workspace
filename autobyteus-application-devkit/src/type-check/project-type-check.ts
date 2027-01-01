@@ -1,6 +1,5 @@
 import fs from 'node:fs/promises';
-import { spawn } from 'node:child_process';
-import { createRequire } from 'node:module';
+import { resolveProjectTool, runProjectTool } from '../project-tools/project-tool.js';
 import path from 'node:path';
 import { writeApplicationDeclarations } from './application-declarations-writer.js';
 
@@ -14,33 +13,28 @@ export const projectHasTypeCheck = async (projectRoot: string): Promise<boolean>
   }
 };
 
-/** The project's own `tsc` (the compiler its editor uses), resolved from its `package.json`. */
-export const resolveProjectTypeScript = (projectRoot: string): string => {
-  const projectRequire = createRequire(path.join(path.resolve(projectRoot), 'package.json'));
-  try {
-    return projectRequire.resolve('typescript/bin/tsc');
-  } catch {
-    throw new Error(
-      `TypeScript is not installed in ${path.resolve(projectRoot)}: add it with "npm install --save-dev typescript" (or pnpm add -D typescript).`,
-    );
-  }
+// A hoisted vue-tsc is not a request to check this project with it.
+export const resolveProjectTypeChecker = async (projectRoot: string): Promise<string> => {
+  const manifest = await fs.readFile(path.join(projectRoot, 'package.json'), 'utf8').catch((error) => {
+    if (error.code === 'ENOENT') return '{}';
+    throw error;
+  });
+  const { dependencies, devDependencies } = JSON.parse(manifest);
+  const vue = dependencies?.['vue-tsc'] ?? devDependencies?.['vue-tsc'];
+  return resolveProjectTool(projectRoot, vue !== undefined ? 'vue-tsc' : 'tsc');
 };
 
 /**
- * Type-checks a project once: refreshes its application declarations, then runs the project's `tsc -b` over its
+ * Type-checks a project once: refreshes its application declarations, then runs the project's checker in build mode over its
  * `tsconfig.json`, whose errors (file:line) go to the terminal. Returns `'no-tsconfig'` without a `tsconfig.json`;
  * throws when TypeScript is missing or the check fails.
  */
 export const runProjectTypeCheck = async (projectRoot: string): Promise<'checked' | 'no-tsconfig'> => {
   const root = path.resolve(projectRoot);
   if (!await projectHasTypeCheck(root)) return 'no-tsconfig';
-  const tsc = resolveProjectTypeScript(root);
+  const toolPath = await resolveProjectTypeChecker(root);
   await writeApplicationDeclarations(root);
-  const exitCode = await new Promise<number | null>((resolve, reject) => {
-    const child = spawn(process.execPath, [tsc, '-b', 'tsconfig.json'], { cwd: root, stdio: ['ignore', 'inherit', 'inherit'] });
-    child.once('error', reject);
-    child.once('close', (code) => resolve(code));
-  });
+  const exitCode = await runProjectTool({ projectRoot: root, toolPath, args: ['-b', 'tsconfig.json'] });
   if (exitCode !== 0) throw new Error('Type check failed.');
   return 'checked';
 };

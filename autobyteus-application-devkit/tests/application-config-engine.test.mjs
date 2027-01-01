@@ -1,3 +1,4 @@
+import { copyPlainProject } from './helpers/plain-project.mjs';
 // `autobyteus-app config` through the engine boundary (autobyteus-39 SR-007, SR-008), against fake engines: real
 // folders and real processes, whose `dist/index.js` the real runner imports. No AutoByteus server is needed; the real
 // export is exercised by `test:engine-config`.
@@ -8,7 +9,6 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { materializeApplicationTemplate } from '../dist/index.js';
 import { resolveAutoByteusInstallation } from '../dist/engine/autobyteus-installation.js';
 import {
   CANNOT_CONFIGURE_MESSAGE,
@@ -53,7 +53,7 @@ const captureConsole = async (work) => {
 /** A project (for the target resolver) and a package whose manifest declares the fields `set` types by. */
 const createProject = async (root) => {
   const projectRoot = path.join(root, 'project');
-  await materializeApplicationTemplate({ targetDirectory: projectRoot, applicationId: APP_ID, applicationName: 'Sample' });
+  await copyPlainProject({ targetDirectory: projectRoot, applicationId: APP_ID, applicationName: 'Sample' });
   const packageRoot = path.join(root, 'package');
   await fs.mkdir(path.join(packageRoot, 'applications', APP_ID), { recursive: true });
   await fs.writeFile(path.join(packageRoot, 'applications', APP_ID, 'application.json'), JSON.stringify({

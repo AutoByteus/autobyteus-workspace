@@ -1,3 +1,4 @@
+import { copyPlainProject } from './helpers/plain-project.mjs';
 // The devkit commands through the real CLI (`dist/cli.js`) with the engine boundary:
 // which commands need an AutoByteus installation, what they say without one, and the
 // `dev` loop (rebuild, restart, engine crash, Ctrl-C) against a fake engine.
@@ -8,7 +9,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { materializeApplicationTemplate, packApplicationProject } from '../dist/index.js';
+import { packApplicationProject } from '../dist/index.js';
 import {
   createFakeInstallation,
   createFakeServerFolder,
@@ -62,7 +63,7 @@ const cleanEnvironment = () => {
 
 const createStarter = async (name) => {
   const target = path.join(tempRoot, `${name}-${Date.now()}`, 'sample-app');
-  await materializeApplicationTemplate({
+  await copyPlainProject({
     targetDirectory: target,
     applicationId: 'sample-app',
     applicationName: 'Sample App',

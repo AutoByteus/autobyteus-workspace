@@ -3,11 +3,16 @@ import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import type { InstallationLookupOptions } from './engine/autobyteus-installation.js';
 
+import { APPLICATION_TEMPLATES } from './template/application-templates.js';
+
 const HELP = `Usage: autobyteus-app <command> [options]
 
 Commands:
-  create <dir> --id <local-id> --name <name>   Create a starter custom app project
-  typecheck [--project-root <path>]            Type-check the project (tsc -b over its tsconfig.json)
+  create <dir> [--template <${APPLICATION_TEMPLATES.map(({ value }) => value).join('|')}>] [--id <id>] [--name <name>]
+                                               Ask and install, or just write with --template
+  install [--project-root <path>] [--autobyteus-data <folder>]
+                                               Build and install or reload in the local AutoByteus
+  typecheck [--project-root <path>]            Type-check the project (tsc or vue-tsc)
   pack [--project-root <path>] [--out <path>] [--source-maps]
                                                Type-check (with a tsconfig.json), then build
                                                dist/importable-package; --source-maps adds inline maps
@@ -16,7 +21,8 @@ Commands:
   validate [--package-root <path>] [--target package|standalone] [--autobyteus <path>]
                                                Validate a generated package root
   dev [--host standalone|studio] [--autobyteus <path>] [options]
-                                               Build/watch in a real application host
+                                               Watch and rebuild with esbuild or the project's Vite.
+  dev --host studio [--autobyteus-data <folder>]  Install at the start and after each change
   start [--project-root <path>] [--autobyteus <path>] [options]
                                                Run an existing build standalone
   config <list|set|set-secret|clear> [--autobyteus <path>] [options]
@@ -46,6 +52,10 @@ export const runCli = async (
     case 'create':
       const { runCreateCommand } = await import('./commands/create.js');
       await runCreateCommand(args);
+      return;
+    case 'install':
+      const { runInstallCommand } = await import('./commands/install.js');
+      await runInstallCommand(args);
       return;
     case 'typecheck':
       const { runTypecheckCommand } = await import('./commands/typecheck.js');

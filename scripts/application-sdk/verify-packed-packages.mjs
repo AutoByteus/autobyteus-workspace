@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// The packed-package check for the four application SDK packages (RELEASE.md, "Application SDK
-// packages (npm)"; AC-001, AC-002). Run it after building the four packages.
+// The packed-package check for the five application SDK packages (RELEASE.md, "Application SDK
+// packages (npm)"; AC-001, AC-002). Run it after building the five packages.
 //
 //   node scripts/application-sdk/verify-packed-packages.mjs [--keep <dir>] [--installed-pnpm-only]
-//       Packs the four packages (`pnpm pack`, which resolves `workspace:` ranges), inspects each
+//       Packs the five packages (`pnpm pack`, which resolves `workspace:` ranges), inspects each
 //       tarball, then installs them from the tarballs into empty folders with npm and with pnpm,
-//       creates a starter with the packed devkit, checks the starter's files (.gitignore, the
+//       creates a project with the packed devkit, checks the project's files (.gitignore, the
 //       pnpm build approval) and runs `pnpm install`, `typecheck`, `test`, `build` (pack),
 //       `validate --target package` and `release` in it, and checks that a type error fails `build`
-//       (autobyteus-810). Publishes nothing. `--keep <dir>` leaves the four tarballs in <dir> (the publish job
+//       (autobyteus-810). Publishes nothing. `--keep <dir>` leaves the five tarballs in <dir> (the publish job
 //       publishes exactly these files).
 //       pnpm runs once with the pnpm that runs this script and once with each newer pnpm line
 //       (11 and the latest), installed with npm into the scratch folder, because pnpm 11 and later
@@ -16,30 +16,31 @@
 //       (Not through corepack: corepack cannot start pnpm 12 and later, which have no `bin/pnpm.cjs`.)
 //       `--installed-pnpm-only` skips the newer lines (no network for them).
 //   node scripts/application-sdk/verify-packed-packages.mjs --registry
-//       The same install and starter steps against the registry, after publishing (AC-011).
+//       The same install and project steps against the registry, after publishing (AC-011).
 //
-// The starter is installed in a folder outside the repository: nothing here uses a checkout.
+// The project is installed in a folder outside the repository: nothing here uses a checkout.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { SDK_PACKAGES, defaultRepositoryRoot, readSdkVersions } from './application-sdk-release.mjs';
+import { SDK_PACKAGES, defaultRepositoryRoot, templateNames, readSdkVersions } from './application-sdk-release.mjs';
 
+const CREATE = '@autobyteus/create-app';
 const CONTRACTS = '@autobyteus/application-sdk-contracts';
 const DEVKIT = '@autobyteus/application-devkit';
 const SMOKE_APPLICATION_ID = 'smoke-app';
-// The starter files npm and pnpm would drop or the install needs; the devkit's `create` writes them.
-const STARTER_GITIGNORE_ENTRIES = ['node_modules/', 'dist/', '.autobyteus/'];
+// The project files npm and pnpm would drop or the install needs; the devkit's `create` writes them.
+const PROJECT_GITIGNORE_ENTRIES = ['node_modules/', 'dist/', '.autobyteus/'];
 // pnpm lines checked besides the pnpm that runs this script (pnpm 10 in the repository).
 const NEWER_PNPM_SPECS = ['11', 'latest'];
 const DEPENDENCY_SECTIONS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
 const SERVER_IMPORT = /(?:from|import\s*\(|require\s*\()\s*['"]autobyteus-server-ts['"]/;
 
 const log = (message) => console.log(`[verify-packed] ${message}`);
-// A type error the starter's `build` must refuse (autobyteus-810, AC-001).
+// A type error the project's `build` must refuse (autobyteus-810, AC-001).
 const TYPE_ERROR_PROBE = "\nconst typeCheckProbe: number = 'not a number';\nvoid typeCheckProbe;\n";
 
-// NODE_ENV=production makes npm and pnpm skip devDependencies (the starter's devkit): the check
+// NODE_ENV=production makes npm and pnpm skip devDependencies (the project's devkit): the check
 // stands for a developer's own install, so it does not inherit the caller's NODE_ENV. A pnpm on
 // PATH may be corepack's: it must neither ask before downloading a pnpm nor write a
 // `packageManager` pin into a project.
@@ -99,7 +100,7 @@ const packPackages = (root, outputDirectory, version) => {
   for (const { name, directory } of SDK_PACKAGES) {
     const packageRoot = path.join(root, directory);
     if (!fs.existsSync(path.join(packageRoot, 'dist', 'index.js'))) {
-      throw new Error(`${name} is not built (${directory}/dist/index.js is missing). Build the four packages first.`);
+      throw new Error(`${name} is not built (${directory}/dist/index.js is missing). Build the five packages first.`);
     }
     const packed = JSON.parse(run('pnpm', ['pack', '--json', '--pack-destination', outputDirectory], { cwd: packageRoot }));
     tarballs[name] = path.resolve(outputDirectory, path.basename(packed.filename));
@@ -126,10 +127,8 @@ const inspectTarball = (name, tarball, version, scratch, sourceLicense) => {
     for (const required of [
       'package/dist/cli.js',
       'package/dist/engine/autobyteus-engine-runner.js',
-      'package/templates/basic/package.json',
-      // npm and pnpm never pack a file named `.gitignore`; the starter keeps it as `gitignore`.
-      'package/templates/basic/gitignore',
-      'package/templates/basic/pnpm-workspace.yaml',
+      ...templateNames(defaultRepositoryRoot).flatMap((template) =>
+        ['package.json', 'gitignore', 'pnpm-workspace.yaml'].map((file) => `package/templates/${template}/${file}`)),
     ]) {
       if (!entries.includes(required)) problems.push(`${name}: the tarball has no ${required}.`);
     }
@@ -162,7 +161,7 @@ const inspectTarball = (name, tarball, version, scratch, sourceLicense) => {
   return problems;
 };
 
-// How a project depends on the four packages: tarballs (before publishing; the contracts
+// How a project depends on the five packages: tarballs (before publishing; the contracts
 // package is overridden so the devkit's own range resolves to the tarball too), or the registry.
 const dependencySpecs = (tarballs, version) => Object.fromEntries(SDK_PACKAGES.map(({ name }) => [
   name,
@@ -171,6 +170,10 @@ const dependencySpecs = (tarballs, version) => Object.fromEntries(SDK_PACKAGES.m
 
 // npm reads the override from package.json. pnpm 11 and later no longer read the `pnpm` field of
 // package.json, so a pnpm project carries it in pnpm-workspace.yaml (pnpm 10 reads both).
+const overrides = (specs, tools) => tools
+  ? { [DEVKIT]: specs[DEVKIT], [CONTRACTS]: specs[CONTRACTS] }
+  : { [CONTRACTS]: specs[CONTRACTS] };
+
 const withPackedDependencies = (manifest, specs, packageManager, tarballs) => {
   const next = { ...manifest };
   for (const section of ['dependencies', 'devDependencies']) {
@@ -179,20 +182,21 @@ const withPackedDependencies = (manifest, specs, packageManager, tarballs) => {
       if (specs[name]) next[section][name] = specs[name];
     }
   }
-  if (tarballs && packageManager.name === 'npm') next.overrides = { [CONTRACTS]: specs[CONTRACTS] };
+  if (tarballs && packageManager.name === 'npm') next.overrides = overrides(specs, Boolean(manifest.dependencies?.[CREATE]));
   return next;
 };
 
 // Adds the contracts override to the project's pnpm-workspace.yaml, keeping what is already in it
-// (the starter ships the build approval there). A JSON string is a valid YAML string.
-const addPnpmOverride = (folder, specs) => {
+// (the project ships the build approval there). A JSON string is a valid YAML string.
+const addPnpmOverride = (folder, specs, tools = false) => {
   const file = path.join(folder, 'pnpm-workspace.yaml');
   const existing = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
   const separator = existing === '' || existing.endsWith('\n') ? '' : '\n';
-  fs.writeFileSync(file, `${existing}${separator}overrides:\n  ${JSON.stringify(CONTRACTS)}: ${JSON.stringify(specs[CONTRACTS])}\n`);
+  const lines = Object.entries(overrides(specs, tools)).map(([name, spec]) => `  ${JSON.stringify(name)}: ${JSON.stringify(spec)}\n`);
+  fs.writeFileSync(file, `${existing}${separator}overrides:\n${lines.join('')}`);
 };
 
-// One run of the starter's install: a package manager and how to start it. `name` picks the
+// One run of the project's install: a package manager and how to start it. `name` picks the
 // command's flags and where the override lives; `label` names the run in the output.
 const NPM = { name: 'npm', label: 'npm', command: 'npm', prefix: [] };
 
@@ -224,28 +228,28 @@ const resolvePnpmRuns = ({ scratch, installedOnly }) => {
   return runs;
 };
 
-const checkStarterFiles = (project, label) => {
+const checkProjectFiles = (project, label) => {
   const problems = [];
   const gitignoreFile = path.join(project, '.gitignore');
   if (!fs.existsSync(gitignoreFile)) {
-    problems.push(`${label}: the starter has no .gitignore.`);
+    problems.push(`${label}: the project has no .gitignore.`);
   } else {
     const entries = fs.readFileSync(gitignoreFile, 'utf8').split('\n').map((line) => line.trim()).filter(Boolean);
-    for (const entry of STARTER_GITIGNORE_ENTRIES) {
-      if (!entries.includes(entry)) problems.push(`${label}: the starter's .gitignore does not list ${entry}.`);
+    for (const entry of PROJECT_GITIGNORE_ENTRIES) {
+      if (!entries.includes(entry)) problems.push(`${label}: the project's .gitignore does not list ${entry}.`);
     }
   }
-  if (fs.existsSync(path.join(project, 'gitignore'))) problems.push(`${label}: the starter has a stray 'gitignore' file.`);
+  if (fs.existsSync(path.join(project, 'gitignore'))) problems.push(`${label}: the project has a stray 'gitignore' file.`);
   const workspaceFile = path.join(project, 'pnpm-workspace.yaml');
   if (!fs.existsSync(workspaceFile)) {
-    problems.push(`${label}: the starter has no pnpm-workspace.yaml (pnpm 11 and later need the esbuild build approval).`);
+    problems.push(`${label}: the project has no pnpm-workspace.yaml (pnpm 11 and later need the esbuild build approval).`);
   } else if (!/^allowBuilds:\n(?:[ \t]+.*\n)*?[ \t]+esbuild: true$/m.test(fs.readFileSync(workspaceFile, 'utf8'))) {
-    problems.push(`${label}: the starter's pnpm-workspace.yaml does not approve esbuild's build script (allowBuilds).`);
+    problems.push(`${label}: the project's pnpm-workspace.yaml does not approve esbuild's build script (allowBuilds).`);
   }
   return problems;
 };
 
-const installAndBuildStarter = ({ packageManager, scratch, tarballs, version }) => {
+const checkTemplates = ({ packageManager, scratch, tarballs, version }) => {
   const { label } = packageManager;
   const runPackageManager = (args, options) => run(packageManager.command, [...packageManager.prefix, ...args], options);
   const specs = dependencySpecs(tarballs, version);
@@ -253,62 +257,72 @@ const installAndBuildStarter = ({ packageManager, scratch, tarballs, version }) 
   const tools = path.join(folder, 'tools');
   fs.mkdirSync(tools);
   writeJson(path.join(tools, 'package.json'), withPackedDependencies(
-    { name: 'smoke-tools', version: '0.0.0', private: true, dependencies: { [DEVKIT]: specs[DEVKIT] } },
+    { name: 'smoke-tools', version: '0.0.0', private: true, dependencies: { [CREATE]: specs[CREATE] } },
     specs,
     packageManager,
     tarballs,
   ));
   if (packageManager.name === 'pnpm') {
-    // The folder stands for `pnpm dlx`, which does not check build scripts; only the starter is
+    // The folder stands for `pnpm dlx`, which does not check build scripts; only the project is
     // the user's own project, and it must carry its approval itself.
     fs.writeFileSync(path.join(tools, 'pnpm-workspace.yaml'), 'allowBuilds:\n  esbuild: true\n');
-    if (tarballs) addPnpmOverride(tools, specs);
+    if (tarballs) addPnpmOverride(tools, specs, true);
   }
-  log(`${label}: installing the devkit into an empty folder`);
+  log(`${label}: installing create-app into an empty folder`);
   runPackageManager(['install'], { cwd: tools });
 
-  const project = path.join(folder, SMOKE_APPLICATION_ID);
-  log(`${label}: create a starter with the installed devkit`);
+  return templateNames(defaultRepositoryRoot).flatMap((template) => {
+    log(`${label}: checking ${template}`);
+    return checkProject({ packageManager, runPackageManager, template, folder, tools, specs, tarballs, version });
+  });
+};
+
+const checkProject = ({ packageManager, runPackageManager, template, folder, tools, specs, tarballs, version }) => {
+  const label = `${packageManager.label} / ${template}`;
+  const project = path.join(folder, template);
   run(process.execPath, [
-    path.join(tools, 'node_modules', '@autobyteus', 'application-devkit', 'dist', 'cli.js'),
-    'create', project, '--id', SMOKE_APPLICATION_ID, '--name', 'SmokeApp',
+    path.join(tools, 'node_modules', '@autobyteus', 'create-app', 'dist', 'index.js'),
+    project, '--template', template, '--id', SMOKE_APPLICATION_ID, '--name', 'SmokeApp',
   ], { cwd: folder });
-  const problems = checkStarterFiles(project, label);
-  const starterManifestFile = path.join(project, 'package.json');
-  const starterManifest = readJson(starterManifestFile);
+  const problems = checkProjectFiles(project, label);
+  const projectManifestFile = path.join(project, 'package.json');
+  const projectManifest = readJson(projectManifestFile);
   if (tarballs) {
-    writeJson(starterManifestFile, withPackedDependencies(starterManifest, specs, packageManager, tarballs));
+    writeJson(projectManifestFile, withPackedDependencies(projectManifest, specs, packageManager, tarballs));
     if (packageManager.name === 'pnpm') addPnpmOverride(project, specs);
   } else {
-    for (const [name, range] of Object.entries({ ...starterManifest.dependencies, ...starterManifest.devDependencies })) {
+    for (const [name, range] of Object.entries({ ...projectManifest.dependencies, ...projectManifest.devDependencies })) {
       if (specs[name] && range !== `^${version}`) {
-        throw new Error(`The starter pins ${name} to '${range}', expected '^${version}'.`);
+        throw new Error(`The project pins ${name} to '${range}', expected '^${version}'.`);
       }
     }
   }
-  log(`${label}: installing the starter`);
+  log(`${label}: installing the project`);
   runPackageManager(['install'], { cwd: project });
 
-  // The starter depends on three of the packages directly; the contracts package is the devkit's
+  // The project depends on three of the packages directly; the contracts package is the devkit's
   // and the SDKs' own dependency, so it sits next to the devkit (flat for npm, in the store for pnpm).
   const devkitFolder = fs.realpathSync(path.join(project, 'node_modules', '@autobyteus', 'application-devkit'));
   for (const { name } of SDK_PACKAGES) {
+    if (name === CREATE) continue;
     const installed = name === CONTRACTS
       ? path.join(path.dirname(devkitFolder), 'application-sdk-contracts', 'package.json')
       : path.join(project, 'node_modules', ...name.split('/'), 'package.json');
-    if (!fs.existsSync(installed)) problems.push(`${label}: ${name} is not installed for the starter.`);
-    else if (readJson(installed).version !== version) problems.push(`${label}: ${name} is not at ${version} in the starter.`);
+    if (!fs.existsSync(installed)) problems.push(`${label}: ${name} is not installed for the project.`);
+    else if (readJson(installed).version !== version) problems.push(`${label}: ${name} is not at ${version} in the project.`);
   }
   log(`${label}: typecheck and test`);
   runPackageManager(['run', 'typecheck'], { cwd: project });
   runPackageManager(['run', 'test'], { cwd: project });
   log(`${label}: a type error fails build`);
-  const page = path.join(project, 'src', 'frontend', 'app.ts');
+  const frontend = path.join(project, 'src', 'frontend');
+  const vue = fs.existsSync(path.join(frontend, 'App.vue'));
+  const page = path.join(frontend, vue ? 'App.vue' : 'App.tsx');
   const pageSource = fs.readFileSync(page, 'utf8');
-  fs.writeFileSync(page, `${pageSource}${TYPE_ERROR_PROBE}`);
+  fs.writeFileSync(page, vue ? pageSource.replace('</script>', TYPE_ERROR_PROBE + '</script>') : pageSource + TYPE_ERROR_PROBE);
   try {
     const output = runExpectingFailure(packageManager.command, [...packageManager.prefix, 'run', 'build'], { cwd: project });
-    if (!/src[\\/]frontend[\\/]app\.ts\(\d+,\d+\): error TS2322/.test(output)) {
+    if (!/src[\\/]frontend[\\/]App\.(?:tsx|vue)\(\d+,\d+\): error TS2322/.test(output)) {
       problems.push(`${label}: build failed on the type error without naming it:\n${output}`);
     }
   } finally {
@@ -325,7 +339,7 @@ const installAndBuildStarter = ({ packageManager, scratch, tarballs, version }) 
   });
   log(`${label}: release`);
   runPackageManager(['run', 'release'], { cwd: project });
-  const releaseFile = path.join(project, 'dist', `${SMOKE_APPLICATION_ID}-${starterManifest.version}.tar.gz`);
+  const releaseFile = path.join(project, 'dist', `${SMOKE_APPLICATION_ID}-${projectManifest.version}.tar.gz`);
   if (!fs.existsSync(releaseFile)) problems.push(`${label}: release did not write ${releaseFile}.`);
   return problems;
 };
@@ -346,7 +360,7 @@ const main = () => {
   const options = parseArguments(process.argv.slice(2));
   const root = defaultRepositoryRoot;
   const versions = new Set(readSdkVersions(root).map((entry) => entry.version));
-  if (versions.size !== 1) throw new Error('The four packages must share one version (run application-sdk:verify).');
+  if (versions.size !== 1) throw new Error('The five packages must share one version (run application-sdk:verify).');
   const [version] = versions;
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'abx-verify-packed-'));
   const problems = [];
@@ -355,7 +369,7 @@ const main = () => {
     if (!options.registry) {
       const tarballDirectory = options.keep ?? path.join(scratch, 'tarballs');
       fs.mkdirSync(tarballDirectory, { recursive: true });
-      log(`packing the four packages at ${version}`);
+      log(`packing the five packages at ${version}`);
       tarballs = packPackages(root, tarballDirectory, version);
       for (const { name, directory } of SDK_PACKAGES) {
         const sourceLicense = readJson(path.join(root, directory, 'package.json')).license;
@@ -365,7 +379,7 @@ const main = () => {
     if (problems.length === 0) {
       const packageManagers = [NPM, ...resolvePnpmRuns({ scratch, installedOnly: options.installedPnpmOnly })];
       for (const packageManager of packageManagers) {
-        problems.push(...installAndBuildStarter({ packageManager, scratch, tarballs, version }));
+        problems.push(...checkTemplates({ packageManager, scratch, tarballs, version }));
       }
     }
   } finally {
@@ -376,8 +390,8 @@ const main = () => {
     return 1;
   }
   log(options.registry
-    ? `the registry packages at ${version} install, create a starter, typecheck, test, pack, validate and release`
-    : `the packed packages at ${version} install, create a starter, typecheck, test, pack, validate and release`);
+    ? `the registry packages at ${version} install, create every template, typecheck, test, pack, validate and release`
+    : `the packed packages at ${version} install, create every template, typecheck, test, pack, validate and release`);
   return 0;
 };
 
