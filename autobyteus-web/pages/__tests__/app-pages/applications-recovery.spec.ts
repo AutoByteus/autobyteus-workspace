@@ -5,7 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import type { UnavailableApplication } from '~/stores/applicationStore'
 import { useApplicationListingStore } from '~/stores/applicationListingStore'
 import { useApplicationsPageStore } from '~/stores/applicationsPageStore'
-import { catalogAnswer, nodeRefusedApplication, readApplicationCatalog } from '~/test-support/applicationCatalogFixture'
+import { catalogAnswer, nodeApplication, nodeRefusedApplication, readApplicationCatalog } from '~/test-support/applicationCatalogFixture'
 import Applications from '../../applications/index.vue'
 
 const { navigate, query, windowNode } = vi.hoisted(() => ({
@@ -24,7 +24,7 @@ const render = async (sourceKind: UnavailableApplication['sourceKind'], refusal:
   vi.spyOn(page, 'open').mockResolvedValue()
   const reload = vi.spyOn(page, 'reload').mockResolvedValue()
   const reinstall = vi.spyOn(page, 'reinstall').mockResolvedValue()
-  await readApplicationCatalog(query, [], [nodeRefusedApplication({
+  await readApplicationCatalog(query, [nodeApplication({ id: 'notes', name: 'Notes' })], [nodeRefusedApplication({
     sourceKind, refusal, id: 'todo-id', name: 'Todo', packageId: 'pkg', installedVersion: '1.0.0', listingId: sourceKind === 'LISTING' ? 'acme/todo' : null,
   })])
   if (sourceKind === 'LISTING') {
@@ -56,10 +56,16 @@ describe('Applications recovery actions', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('Cannot reach the node')
     expect(wrapper.text()).toContain('Todo')
-    query.mockResolvedValue({ data: { ...catalogAnswer([]).data, applicationPackages: [] } })
+    await wrapper.get('[data-testid="application-card"] > button').trigger('click')
+    expect(navigate).toHaveBeenCalledWith('/applications/notes')
+    query.mockResolvedValue({ data: {
+      ...catalogAnswer([nodeApplication({ id: 'briefs', name: 'Brief Studio' })]).data,
+      applicationPackages: [],
+    } })
     window.dispatchEvent(new Event('focus'))
     await flushPromises()
     expect(wrapper.text()).not.toContain('Cannot reach the node')
+    expect(wrapper.text()).toContain('Brief Studio')
     expect(listing).not.toHaveBeenCalled()
     wrapper.unmount()
     window.dispatchEvent(new Event('focus'))
