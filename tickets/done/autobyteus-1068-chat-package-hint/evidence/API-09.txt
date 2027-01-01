@@ -1,0 +1,45 @@
+API-09 / 67c9123755 / Darwin arm64 v22.23.1 / 2027-01-01 07:14:12 UTC
+env -i PATH=<system> TMPDIR=<temp> HOME=<private> COREPACK_HOME=/Users/normy/.cache/node/corepack GOMAXPROCS=1 nice -n 12 bash -ec 'node /private/tmp/ab1068api.yjoMe9/probe.mjs --output-dir=/private/tmp/ab1068api.yjoMe9/API-09'
+ 8:14  up 6 days, 13:57, 8 users, load averages: 16.73 27.29 30.67
+result Fail
+cleanup {'frontend': 'terminated:46271', 'backend': 'terminated:46251', 'model': 'closed', 'tempRoot': 'removed'}
+browserErrors []
+warmupBrowserErrors []
+error reverse order locator('[data-test="run-target-switcher-trigger"]')
+API-09 / 67c9123755 / Darwin arm64 v22.23.1 / 2027-01-01 07:15:52 UTC
+env -i PATH=<system> TMPDIR=<temp> HOME=<private> COREPACK_HOME=/Users/normy/.cache/node/corepack GOMAXPROCS=1 nice -n 12 bash -ec 'node /private/tmp/ab1068api.yjoMe9/probe.mjs --output-dir=/private/tmp/ab1068api.yjoMe9/API-09b'
+ 8:15  up 6 days, 13:59, 8 users, load averages: 11.61 22.69 28.52
+result Fail
+cleanup {'frontend': 'terminated:56051', 'backend': 'terminated:55627', 'model': 'closed', 'tempRoot': 'removed'}
+browserErrors []
+warmupBrowserErrors []
+error overlap
+API-09 / 67c9123755 / Darwin arm64 v22.23.1 / 2027-01-01 07:17:24 UTC
+env -i PATH=<system> TMPDIR=<temp> HOME=<private> COREPACK_HOME=/Users/normy/.cache/node/corepack GOMAXPROCS=1 nice -n 12 bash -ec 'node /private/tmp/ab1068api.yjoMe9/probe.mjs --output-dir=/private/tmp/ab1068api.yjoMe9/API-09c'
+ 8:17  up 6 days, 14 hrs, 8 users, load averages: 8.78 18.75 26.37
+result Pass
+cleanup {'frontend': 'terminated:61967', 'backend': 'terminated:61941', 'model': 'closed', 'tempRoot': 'removed'}
+browserErrors []
+warmupBrowserErrors []
+error None
+browser "159.0.8154.113"
+zh-CN copy ["你还没有导入 AutoByteus 智能体包。","在设置中导入，即可获得现成的智能体和智能体团队。"]
+zh-CN {"collision":false,"fragments":[[709.328125,829.078125,69,92],[829.078125,1034.5,69,92],[829.078125,1014.5,69,92],[1034.5,1053.65625,69,92]],"first":{"x":347,"y":64,"width":1069,"height":33,"bottom":97},"last":{"x":347,"y":97,"width":1069,"height":33,"bottom":130},"title":{"x":764.078125,"y":321.5,"width":234.84375,"height":43,"bottom":364.5},"field":{"x":498.5,"y":510.5,"width":766,"height":68,"bottom":578.5},"tools":{"x":1398,"y":10,"width":30,"height":30,"bottom":40},"colors":["rgb(77, 77, 77)","rgb(37, 99, 235)","rgb(37, 99, 235)"],"weights":["400","500","500"],"px":20,"lh":33,"align":"center","importRows":1,"wrap":"keep-all","width":1117,"scroll":0,"overflow":0}
+zh-CN-narrow {"collision":false,"fragments":[[116.5625,228.1875,51,72],[228.1875,323.4375,51,72],[165.390625,256.765625,79,100],[228.1875,323.4375,51,72],[165.390625,236.765625,79,100],[256.765625,274.609375,79,100]],"first":{"x":66,"y":48,"width":308,"height":56,"bottom":104},"last":{"x":66,"y":104,"width":308,"height":56,"bottom":160},"title":{"x":115.640625,"y":246.59375,"width":208.703125,"height":38,"bottom":284.59375},"field":{"x":67,"y":434.59375,"width":306,"height":68,"bottom":502.59375},"tools":{"x":348,"y":10,"width":30,"height":30,"bottom":40},"colors":["rgb(77, 77, 77)","rgb(37, 99, 235)","rgb(37, 99, 235)"],"weights":["400","500","500"],"px":18,"lh":28,"align":"center","importRows":1,"wrap":"keep-all","width":340,"scroll":0,"overflow":0}
+en copy ["You haven't imported the AutoByteus agent package yet.","Import it in Settings to get ready‑made agents and agent teams."]
+en {"collision":false,"fragments":[[620.5,844.234375,69,92],[844.234375,1105.59375,69,92],[844.234375,1085.59375,69,92],[1105.59375,1142.484375,69,92]],"first":{"x":347,"y":64,"width":1069,"height":33,"bottom":97},"last":{"x":347,"y":97,"width":1069,"height":33,"bottom":130},"title":{"x":764.078125,"y":321.5,"width":234.84375,"height":43,"bottom":364.5},"field":{"x":498.5,"y":510.5,"width":766,"height":68,"bottom":578.5},"tools":{"x":1398,"y":10,"width":30,"height":30,"bottom":40},"colors":["rgb(77, 77, 77)","rgb(37, 99, 235)","rgb(37, 99, 235)"],"weights":["400","500","500"],"px":20,"lh":33,"align":"center","importRows":1,"wrap":"keep-all","width":1117,"scroll":0,"overflow":0}
+en-narrow {"collision":false,"fragments":[[119.46875,320.515625,51,72],[82.453125,323.375,79,100],[82.453125,303.375,79,100],[323.375,357.546875,79,100]],"first":{"x":66,"y":48,"width":308,"height":56,"bottom":104},"last":{"x":66,"y":104,"width":308,"height":56,"bottom":160},"title":{"x":115.640625,"y":246.59375,"width":208.703125,"height":38,"bottom":284.59375},"field":{"x":67,"y":434.59375,"width":306,"height":68,"bottom":502.59375},"tools":{"x":348,"y":10,"width":30,"height":30,"bottom":40},"colors":["rgb(77, 77, 77)","rgb(37, 99, 235)","rgb(37, 99, 235)"],"weights":["400","500","500"],"px":18,"lh":28,"align":"center","importRows":1,"wrap":"keep-all","width":340,"scroll":0,"overflow":0}
+reverse Upload files true
+reverse run-target-switcher-trigger true
+reverse chat-package-import true
+reverse chat-package-github true
+keyboard "textarea ↔ upload ↔ title ↔ Settings ↔ GitHub, visible ring on Settings"
+new tab "https://github.com/AutoByteus/autobyteus-agents"
+tools {"collision":false,"fragments":[[474.96875,676.015625,51,72],[437.953125,678.875,79,100],[437.953125,658.875,79,100],[678.875,713.046875,79,100]],"first":{"x":347,"y":48,"width":457,"height":56,"bottom":104},"last":{"x":347,"y":104,"width":457,"height":56,"bottom":160},"title":{"x":458.078125,"y":239.5,"width":234.84375,"height":43,"bottom":282.5},"field":{"x":348,"y":448.5,"width":455,"height":68,"bottom":516.5},"tools":null,"colors":["rgb(77, 77, 77)","rgb(37, 99, 235)","rgb(37, 99, 235)"],"weights":["400","500","500"],"px":18,"lh":28,"align":"center","importRows":1,"wrap":"keep-all","width":505,"scroll":0,"overflow":0}
+team {"collision":false,"fragments":[[620.5,844.234375,69,92],[844.234375,1105.59375,69,92],[844.234375,1085.59375,69,92],[1105.59375,1142.484375,69,92]],"first":{"x":347,"y":64,"width":1069,"height":33,"bottom":97},"last":{"x":347,"y":97,"width":1069,"height":33,"bottom":130},"title":{"x":794.96875,"y":322.5,"width":173.046875,"height":43,"bottom":365.5},"field":{"x":498.5,"y":483.5,"width":766,"height":68,"bottom":551.5},"tools":{"x":1398,"y":10,"width":30,"height":30,"bottom":40},"colors":["rgb(77, 77, 77)","rgb(37, 99, 235)","rgb(37, 99, 235)"],"weights":["400","500","500"],"px":20,"lh":33,"align":"center","importRows":1,"wrap":"keep-all","width":1117,"scroll":0,"overflow":0}
+long {"collision":false,"fragments":[[471.140625,676.75,32,53],[676.75,917.671875,32,53],[676.75,897.671875,32,53],[917.671875,951.84375,32,53]],"first":{"x":347,"y":28,"width":729,"height":30,"bottom":58},"last":{"x":347,"y":58,"width":729,"height":30,"bottom":88},"title":{"x":624.96875,"y":120,"width":173.046875,"height":43,"bottom":163},"field":{"x":348,"y":281,"width":727,"height":220,"bottom":501},"tools":{"x":1058,"y":10,"width":30,"height":30,"bottom":40},"colors":["rgb(77, 77, 77)","rgb(37, 99, 235)","rgb(37, 99, 235)"],"weights":["400","500","500"],"px":18,"lh":30,"align":"center","importRows":1,"wrap":"keep-all","width":777,"scroll":53,"overflow":0}
+members reached "All 1 members use these settings\n·\nCustomize members"
+starting "Starting Daily Assistant on AutoByteus…"
+send {"collision":false,"fragments":[[620.5,844.234375,69,92],[844.234375,1105.59375,69,92],[844.234375,1085.59375,69,92],[1105.59375,1142.484375,69,92]],"first":{"x":347,"y":64,"width":1069,"height":33,"bottom":97},"last":{"x":347,"y":97,"width":1069,"height":33,"bottom":130},"title":{"x":780.078125,"y":308.5,"width":202.84375,"height":43,"bottom":351.5},"field":{"x":498.5,"y":497.5,"width":766,"height":68,"bottom":565.5},"tools":{"x":1398,"y":10,"width":30,"height":30,"bottom":40},"colors":["rgb(77, 77, 77)","rgb(37, 99, 235)","rgb(37, 99, 235)"],"weights":["400","500","500"],"px":20,"lh":33,"align":"center","importRows":1,"wrap":"keep-all","width":1117,"scroll":0,"overflow":0}
+unreadable {"failed":1,"hints":0,"typed":"Draft without a list"}
+Pass: /private/tmp/ab1068api.yjoMe9/API-09c/result.json

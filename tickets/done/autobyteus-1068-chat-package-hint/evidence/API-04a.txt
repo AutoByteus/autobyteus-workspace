@@ -1,0 +1,5 @@
+API-04a / f5e9b87a3a / Darwin arm64 v22.23.1 / 2027-01-01 07:05:43 UTC
+env -i PATH=<system> TMPDIR=<temp> HOME=<private> COREPACK_HOME=/Users/normy/.cache/node/corepack GOMAXPROCS=1 nice -n 12 bash -ec 'pnpm -C autobyteus-web test:nuxt composables/__tests__/web-shell/useShellPrimaryNavigation.capabilities.spec.ts --run --maxWorkers=1'
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+ Test Files  1 passed (1)
+      Tests  3 passed (3)

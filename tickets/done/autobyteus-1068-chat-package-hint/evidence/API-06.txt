@@ -1,0 +1,8 @@
+API-06 / 67c9123755 / Darwin arm64 v22.23.1 / 2027-01-01 07:10:31 UTC
+env -i PATH=<system> TMPDIR=<temp> HOME=<private> COREPACK_HOME=/Users/normy/.cache/node/corepack GOMAXPROCS=1 nice -n 12 bash -ec 'pnpm -C autobyteus-web test:e2e:chat-composer-polish --cases T06 --output-dir /private/tmp/ab1068api.yjoMe9/API-06'
+ 8:10  up 6 days, 13:53, 8 users, load averages: 28.87 27.36 31.05
+result per scenario
+cleanup [{'pid': 27406, 'stop': 'SIGTERM'}, {'pid': 26440, 'stop': 'SIGTERM'}, {'removed': '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/chat-composer-polish-KmEkT9'}]
+browserErrors []
+T06 Pass Layout at 1440×1000 and 1280×700: centered with package hint; no overlap/clipping; menus inside viewport (AC-009)
+{"title": "Layout at 1440×1000 and 1280×700: centered with package hint; no overlap/clipping; menus inside viewport (AC-009)", "result": "Pass", "ms": 7956, "details": {"1440x1000": {"thinkingTriggerSettledMs": null, "layout": {"hint": {"top": 97, "bottom": 130}, "title": {"top": 378.5, "bottom": 421.5}, "subtitle": {"top": 469.5, "bottom": 489.5}, "composer": {"top": 521.5, "bottom": 681.5}, "expectedTop": 378.5, "expectedScroll": 0, "scroll": 0, "height": 1000}, "wsBox": {"x": 506.5, "y": 218.5, "right": 890.5, "bottom": 638.5}, "thBox": null}, "1280x700": {"thinkingTriggerSettledMs": null, "layout": {"hint": {"top": 58, "bottom": 88}, "title": {"top": 207.5, "bottom": 250.5}, "subtitle": {"top": 298.5, "bottom": 318.5}, "composer": {"top": 350.5, "bottom": 510.5}, "expectedTop": 207.5, "expectedScroll": 0, "scroll": 0, "height": 700}, "wsBox": {"x": 426.5, "y": 47.5, "right": 810.5, "bottom": 467.5}, "thBox": null}}}

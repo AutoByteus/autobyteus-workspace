@@ -1,0 +1,6 @@
+API-02a / f20f01b5c6 / Darwin arm64 v22.23.1 / 2027-01-01 06:58:14 UTC
+env -i PATH=<system> TMPDIR=<temp> HOME=<private> GOMAXPROCS=1 nice -n 12 bash -ec 'node --test --test-concurrency=1 scripts/module-cycles/*.test.mjs scripts/test-catalog/*.test.mjs && pnpm -C autobyteus-ts exec vitest run tests/unit/others --maxWorkers=1'
+# pass 116
+# fail 0
+ Test Files  2 passed (2)
+      Tests  4 passed (4)

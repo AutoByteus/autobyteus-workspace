@@ -1,0 +1,6 @@
+API-02d / 24bf299737 / Darwin arm64 v22.23.1 / 2027-01-01 07:00:47 UTC
+env -i PATH=<system> TMPDIR=<temp> HOME=<private> COREPACK_HOME=/Users/normy/.cache/node/corepack GOMAXPROCS=1 nice -n 12 bash -ec 'pnpm test:native-input-history && pnpm test:conversation-order'
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+ Test Files  3 passed (3)
+      Tests  85 passed (85)

@@ -1,0 +1,41 @@
+IMP-13 | 33041f2941 | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | 2027-01-01 06:50:23 UTC
+Step: Nuxt dev /chat in one headless Chrome window on isolated loopback node. Temporary home/data, dev credentials, local model fixture. See implementation-handoff.md for interactions and screenshot key.
+Setup used a temporary preview script (not a test runner or part of the change):
+mkdir -p "$D/home" && env -i PATH="$PATH" HOME="$D/home" TMPDIR="$TMPDIR" COREPACK_HOME="$HOME/.cache/node/corepack" GOMAXPROCS=1 NODE_OPTIONS=--v8-pool-size=1 nice -n 12 node "$D/ui.mjs" --browser-executable="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --output-dir="$D/preview1"
+Warmup browser errors: []
+English: You haven't imported the AutoByteus agent package yet. Import it in Settings to get ready‑made agents and agent teams.
+Input autofocus: true repo: https://github.com/AutoByteus/autobyteus-agents target: _blank title: https://github.com/AutoByteus/autobyteus-agents
+Chat type: [{"color":"rgb(77, 77, 77)","fontSize":"20px","fontWeight":"400","lineHeight":"33px","textAlign":"center"},{"color":"rgb(37, 99, 235)","fontSize":"20px","fontWeight":"500","lineHeight":"33px","textAlign":"center"},{"color":"rgb(37, 99, 235)","fontSize":"20px","fontWeight":"500","lineHeight":"33px","textAlign":"center"}]
+{"label":"missing","window":{"width":1440,"height":900},"heading":{"x":776.078125,"y":325.5,"width":178.84375,"height":35},"field":{"x":498.5,"y":510.5,"width":766,"height":68},"hint":{"firstLine":64,"end":130,"size":"20px","lineHeight":"33px"},"tools":{"x":1398,"y":10,"width":30,"height":30},"pageWidth":1117,"extraWidth":0,"scroll":0}
+{"label":"missing","window":{"width":1024,"height":640},"heading":{"x":568.078125,"y":177.296875,"width":178.84375,"height":35},"field":{"x":348,"y":362.296875,"width":651,"height":68},"hint":{"firstLine":28,"end":88,"size":"18px","lineHeight":"30px"},"tools":{"x":982,"y":10,"width":30,"height":30},"pageWidth":701,"extraWidth":0,"scroll":0}
+{"label":"missing","window":{"width":390,"height":780},"heading":{"x":127.640625,"y":250.59375,"width":152.703125,"height":30},"field":{"x":67,"y":434.59375,"width":306,"height":68},"hint":{"firstLine":48,"end":160,"size":"18px","lineHeight":"28px"},"tools":{"x":348,"y":10,"width":30,"height":30},"pageWidth":340,"extraWidth":0,"scroll":0}
+Repo hover underline
+Settings link keyboard focus: true
+Tab run-target-switcher-trigger
+Tab null
+Shift+Tab run-target-switcher-trigger
+Shift+Tab chat-package-import
+Settings prefilled: https://github.com/AutoByteus/autobyteus-agents focused: true
+Resumed draft: A new draft
+Members: All 1 members use these settings · Customize members
+{"label":"team","window":{"width":1440,"height":900},"heading":{"x":806.96875,"y":326.5,"width":117.046875,"height":35},"field":{"x":498.5,"y":483.5,"width":766,"height":68},"hint":{"firstLine":64,"end":130,"size":"20px","lineHeight":"33px"},"tools":{"x":1398,"y":10,"width":30,"height":30},"pageWidth":1117,"extraWidth":0,"scroll":0}
+{"label":"team-long","window":{"width":1100,"height":560},"heading":{"x":636.96875,"y":124,"width":117.046875,"height":35},"field":{"x":348,"y":281,"width":727,"height":220},"hint":{"firstLine":28,"end":88,"size":"18px","lineHeight":"30px"},"tools":{"x":1058,"y":10,"width":30,"height":30},"pageWidth":777,"extraWidth":0,"scroll":53}
+Chinese: 你还没有导入 AutoByteus 智能体包。 在设置中导入，即可获得现成的智能体和智能体团队。
+{"label":"zh","window":{"width":1440,"height":900},"heading":{"x":776.078125,"y":325.5,"width":178.84375,"height":35},"field":{"x":498.5,"y":510.5,"width":766,"height":68},"hint":{"firstLine":64,"end":130,"size":"20px","lineHeight":"33px"},"tools":{"x":1398,"y":10,"width":30,"height":30},"pageWidth":1117,"extraWidth":0,"scroll":0}
+{"label":"zh","window":{"width":390,"height":780},"heading":{"x":127.640625,"y":250.59375,"width":152.703125,"height":30},"field":{"x":67,"y":434.59375,"width":306,"height":68},"hint":{"firstLine":48,"end":160,"size":"18px","lineHeight":"28px"},"tools":{"x":348,"y":10,"width":30,"height":30},"pageWidth":340,"extraWidth":0,"scroll":0}
+{"label":"tools","window":{"width":1280,"height":800},"heading":{"x":470.078125,"y":243.5,"width":178.84375,"height":35},"field":{"x":348,"y":448.5,"width":455,"height":68},"hint":{"firstLine":48,"end":104,"size":"18px","lineHeight":"28px"},"tools":null,"pageWidth":505,"extraWidth":0,"scroll":0}
+Starting: Starting Daily Assistant on AutoByteus… hint visible: true
+Builder: Agent Builder needs the AutoByteus agent package. Add it in Settings.
+Builder type: [{"color":"rgb(77, 77, 77)","fontSize":"15px","fontWeight":"400","lineHeight":"28px","textAlign":"center"},{"color":"rgb(37, 99, 235)","fontSize":"15px","fontWeight":"500","lineHeight":"28px","textAlign":"center"},{"color":"rgb(37, 99, 235)","fontSize":"15px","fontWeight":"500","lineHeight":"28px","textAlign":"center"}]
+Builder GitHub: https://github.com/AutoByteus/autobyteus-agents
+Builder Settings source: https://github.com/AutoByteus/autobyteus-agents
+{"label":"present","window":{"width":1440,"height":900},"heading":{"x":776.078125,"y":325.5,"width":178.84375,"height":35},"field":{"x":498.5,"y":510.5,"width":766,"height":68},"hint":null,"tools":{"x":1398,"y":10,"width":30,"height":30},"pageWidth":1117,"extraWidth":0,"scroll":0}
+Same heading/field boxes? 1440 true
+{"label":"present","window":{"width":1024,"height":640},"heading":{"x":568.078125,"y":177.296875,"width":178.84375,"height":35},"field":{"x":348,"y":362.296875,"width":651,"height":68},"hint":null,"tools":{"x":982,"y":10,"width":30,"height":30},"pageWidth":701,"extraWidth":0,"scroll":0}
+Same heading/field boxes? 1024 true
+{"label":"present","window":{"width":390,"height":780},"heading":{"x":127.640625,"y":250.59375,"width":152.703125,"height":30},"field":{"x":67,"y":434.59375,"width":306,"height":68},"hint":null,"tools":{"x":348,"y":10,"width":30,"height":30},"pageWidth":340,"extraWidth":0,"scroll":0}
+Same heading/field boxes? 390 true
+Browser errors: []
+Cleanup: {"frontend":"terminated:99895","backend":"terminated:99080","model":"closed","tempRoot":"removed"}
+Pass: <temporary-preview>/preview1/result.json
+exit 0

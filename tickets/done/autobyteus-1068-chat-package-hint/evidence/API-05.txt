@@ -1,0 +1,17 @@
+API-05 / 67c9123755 / Darwin arm64 v22.23.1 / 2027-01-01 07:09:37 UTC
+env -i PATH=<system> TMPDIR=<temp> HOME=<private> COREPACK_HOME=/Users/normy/.cache/node/corepack GOMAXPROCS=1 nice -n 12 bash -ec 'pnpm -C autobyteus-web test:e2e:agent-builder --output-dir=/private/tmp/ab1068api.yjoMe9/API-05 --browser-executable="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"'
+ 8:09  up 6 days, 13:53, 8 users, load averages: 19.83 25.99 30.86
+result Pass
+cleanup {'frontend': 'terminated:20228', 'backend': 'terminated:20185', 'model': 'closed', 'tempRoot': 'removed'}
+browserErrors []
+warmupBrowserErrors []
+error None
+ABP-001 Pass no builder: the sentence, its two links, nothing installed
+{"title": "no builder: the sentence, its two links, nothing installed", "result": "Pass", "checks": {"the sentence names the package": {"ok": true, "detail": "Agent Builder needs the AutoByteus agent package. Add it in Settings."}, "its link is the GitHub page": true, "no message field and no tab Builder": true, "nothing is installed": {"ok": true, "detail": 1}}}
+ABP-002 Pass the package imported in Settings: the page is ready without a reload
+ABP-003 Pass sample sentences write into the field and never send
+ABP-004 Pass an agent in the field, sent without typing, is listed below the menu item only
+ABP-005 Pass two runtimes for the builder's members, and the conversation reopened after a reload
+ABP-006 Pass a second builder: a choice, ours chosen at first, the message goes to the chosen one
+ABP-007 Pass a normal chat with the builder stays under Workspaces, the builder conversations of its folder do not
+ABP-008 Pass a working conversation is deleted from its row
