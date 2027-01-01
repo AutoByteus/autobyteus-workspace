@@ -1,3 +1,4 @@
+import { LOCAL_APPLICATION_INSTALL_REQUEST, NODE_LOCAL_CONTROL_SOCKET, type LocalApplicationInstallAnswer } from "@autobyteus/application-sdk-contracts";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import net from "node:net";
@@ -18,6 +19,7 @@ import type { CreatedSetupCode } from "./setup-code-service.js";
  *   ← one look at starting this node's own VPN, answered at once; the launcher asks again every second:
  *     `{"state":"installing"|"starting"}`, `{"state":"running","joinCode":…,"expiresAt":…,"port":…,"address":…}` or
  *     `{"error":…,"message":…}`
+ *   → `application-install {"folder":"/absolute/package/folder"}\n` (the local devkit)
  *   ← `{"error":"UNKNOWN_REQUEST"}\n` for anything else (an older launcher's `setup-code` included: update it)
  *
  * The codes are written only to the client that asked; never to a file or a log.
@@ -30,8 +32,9 @@ type AccessCodeParts = Readonly<{ nodeId: string; address: string | null; otherA
 
 /** The longest Unix socket path the platforms accept (macOS: 104 bytes including the terminator; Linux: 108). */
 const MAX_UNIX_SOCKET_PATH_BYTES = 103;
-/** A `vpn-start` carries an address, which may be a domain name. */
-const MAX_REQUEST_BYTES = 512;
+/** Leave room for an absolute folder path and JSON escaping. */
+const MAX_REQUEST_BYTES = 8 * 1024;
+const INSTALL_PREFIX = LOCAL_APPLICATION_INSTALL_REQUEST + " ";
 
 /** The one step the socket asks of the VPN start (the node's private network implements it). */
 type VpnStart = Readonly<{ advance(request: Readonly<{ port: unknown; address: unknown }>): Promise<object> }>;
@@ -47,7 +50,7 @@ export const localControlSocketPath = (dataDir: string, platform: NodeJS.Platfor
     const id = createHash("sha256").update(resolvedDataDir.toLowerCase(), "utf8").digest("hex").slice(0, 24);
     return { ok: true, path: `\\\\.\\pipe\\autobyteus-node-${id}` };
   }
-  const socketPath = path.join(resolvedDataDir, "node-access", "local-control.sock");
+  const socketPath = path.join(resolvedDataDir, NODE_LOCAL_CONTROL_SOCKET);
   if (Buffer.byteLength(socketPath, "utf8") > MAX_UNIX_SOCKET_PATH_BYTES) {
     return {
       ok: false,
@@ -59,12 +62,14 @@ export const localControlSocketPath = (dataDir: string, platform: NodeJS.Platfor
 };
 
 export class LocalControlSocket {
+  private readonly connections = new Set<net.Socket>();
   private server: net.Server | null = null;
 
   constructor(
     private readonly dataDir: string,
     private readonly accessCodes: Readonly<{ parts(): Promise<AccessCodeParts> }>,
     private readonly vpnStart: VpnStart,
+    private readonly applications: { install(request: unknown): Promise<LocalApplicationInstallAnswer> },
   ) {}
 
   /** Opens the socket. A path the platform cannot use is reported and the node starts without the socket. */
@@ -97,10 +102,15 @@ export class LocalControlSocket {
     const server = this.server;
     this.server = null;
     if (!server) return;
-    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await new Promise<void>((resolve) => {
+      server.close(() => resolve());
+      for (const connection of this.connections) connection.destroy();
+    });
   }
 
   private answer(socket: net.Socket): void {
+    this.connections.add(socket);
+    socket.once("close", () => this.connections.delete(socket));
     let received = "";
     socket.setEncoding("utf8");
     socket.setTimeout(5_000, () => socket.destroy());
@@ -108,15 +118,23 @@ export class LocalControlSocket {
     socket.on("data", (chunk: string) => {
       received += chunk;
       const newline = received.indexOf("\n");
-      if (newline < 0 && received.length < MAX_REQUEST_BYTES) return;
+      const line = newline < 0 ? received : received.slice(0, newline);
+      const tooLong = Buffer.byteLength(line) > MAX_REQUEST_BYTES;
+      if (newline < 0 && !tooLong) return;
       socket.removeAllListeners("data");
-      const request = (newline < 0 ? received : received.slice(0, newline)).trim();
+      socket.setTimeout(0); // Five seconds to read the request, not to complete an install.
+      const request = tooLong ? "" : line.trim();
       void this.reply(request).then((reply) => socket.end(`${JSON.stringify(reply)}\n`), () => socket.end(`${JSON.stringify({ error: "FAILED" })}\n`));
     });
   }
 
   private async reply(request: string): Promise<unknown> {
     if (request === ACCESS_CODE_REQUEST) return this.accessCodes.parts();
+    if (request.startsWith(INSTALL_PREFIX)) {
+      let value: unknown;
+      try { value = JSON.parse(request.slice(INSTALL_PREFIX.length)); } catch { value = null; }
+      return this.applications.install(value);
+    }
     if (request.startsWith(VPN_START_REQUEST)) {
       const asked = vpnRequestOf(request.slice(VPN_START_REQUEST.length));
       return asked ? this.vpnStart.advance(asked) : { error: "FAILED", message: "The request could not be read." };

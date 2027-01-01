@@ -98,7 +98,7 @@ const buildHarness = (input: {
     getAvailability: vi.fn(async (applicationId: string) => ({
       applicationId,
       state: "ACTIVE",
-      detail: null,
+      detail: null as string | null,
       updatedAt: "now",
     })),
   };
@@ -154,6 +154,23 @@ const buildHarness = (input: {
 };
 
 describe("ApplicationCatalogTransitionService", () => {
+  it("reports an invalid package from the catalog before consulting availability (AC-018)", async () => {
+    const problem = "Invalid JSON in application-owned agent config";
+    const { service, availability } = buildHarness({ oldDiagnostics: [{ ...invalid("app-b"), message: problem } as ReturnType<typeof invalid>] });
+    await expect(service.packageProblem("pkg-a")).resolves.toBe(problem);
+    expect(availability.getAvailability).not.toHaveBeenCalled();
+    await expect(service.packageProblem("pkg-c")).resolves.toBeNull();
+    expect(availability.getAvailability).toHaveBeenCalledExactlyOnceWith("app-c");
+  });
+
+  it("reports the first blocked application the catalog lists", async () => {
+    const { service, availability } = buildHarness();
+    availability.getAvailability.mockResolvedValueOnce({
+      applicationId: "app-a", state: "QUARANTINED", updatedAt: "now", detail: "Unknown tool",
+    });
+    await expect(service.packageProblem("pkg-a")).resolves.toBe("Unknown tool");
+  });
+
   it("drains only old target-package participants before mutation and commits paired target slices before recovery", async () => {
     const harness = buildHarness({ packageCandidate: candidate([]) });
     const mutationValue = { removed: true };
