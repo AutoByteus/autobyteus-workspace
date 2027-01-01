@@ -11,3 +11,16 @@ packages:
   - "autobyteus-agent-presentation-contracts"
   - "autobyteus-collaboration-stream-contracts"
   - "applications/*"
+
+# Nuxt 3 types and Electron's plugins import the web app's Vite; don't let
+# pnpm supply the devkit test toolchain's major through implicit hoisting.
+packageExtensions:
+  '@nuxt/schema@3':
+    peerDependencies:
+      vite: '*'
+  'vite-plugin-electron@0.28':
+    peerDependencies:
+      vite: '*'
+  'vite-plugin-electron-renderer@0.14':
+    peerDependencies:
+      vite: '*'
