@@ -23,7 +23,15 @@ async function positions(page, shot, missing) {
       if (missing) {
         const words = area.querySelectorAll('[data-test="chat-package-hint"] p')
         const toggle = document.querySelector('[data-test="start-surface-tools-toggle"]')
-        if (words.length !== 2 || words[0].getBoundingClientRect().top < toggle.getBoundingClientRect().bottom ||
+        // The text and tools share the top band in a low window. Check the actual
+        // text fragments, not the paragraph box, which covers the entire width.
+        const tools = toggle.getBoundingClientRect()
+        const overlap = Array.from(words).some(line => {
+          const range = document.createRange()
+          range.selectNodeContents(line)
+          return Array.from(range.getClientRects()).some(r => r.top < tools.bottom && r.right > tools.left)
+        })
+        if (words.length !== 2 || overlap ||
             words[1].getBoundingClientRect().bottom + 32 > rect('chat-new-target').top) {
           throw new Error('Package hint missing or crowding the tools or title')
         }
