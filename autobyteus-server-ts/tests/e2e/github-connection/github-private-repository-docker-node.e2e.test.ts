@@ -122,7 +122,7 @@ describe.skipIf(!READY)("A Docker node's own GitHub connection reads a private r
       const privateAnswer = masked(refusal(await gql(IMPORT, { source: privateUrl })));
       const publicAnswer = refusal(await gql(IMPORT, { source: "https://github.com/octocat/Hello-World" }));
       expect(privateAnswer, "downloaded and validated on the Docker node like a public repository").toBe(publicAnswer);
-      expect(privateAnswer).toBe("Agent package must contain at least one directory: 'agents', 'agent-teams', or 'applications'.");
+      expect(privateAnswer).toBe("Agent package must contain at least one directory: 'agents', 'agent-teams', 'agent-orgs', or 'applications'.");
       expect((await gql(`mutation{disconnectGitHub{connected login}}`)).data?.disconnectGitHub).toEqual({ connected: false, login: null });
     } finally {
       detach();

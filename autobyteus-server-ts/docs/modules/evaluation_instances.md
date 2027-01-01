@@ -1,7 +1,7 @@
 # Evaluation Instances
 
-An **evaluation instance** is a second, temporary process of this node's server with an empty data folder, for testing agents and
-agent teams (autobyteus-927). An agent starts one with `start_evaluation_instance`, runs its tests through the instance's own API
+An **evaluation instance** is a second, temporary process of this node's server with an empty data folder, for testing agents,
+agent teams and Agent Orgs (autobyteus-927). An agent starts one with `start_evaluation_instance`, runs its tests through the instance's own API
 and removes it with `stop_evaluation_instance`. The instance runs in a light [sandbox](#sandbox) of the system: its agents see only
 the instance's own programs and can't reach other instances, the user's projects or AutoByteus data (autobyteus-1050). It is no
 box against hostile code: sign-ins, tools and network are this computer's, with the user's rights.
@@ -25,17 +25,21 @@ Both are opt-in: an agent gets them only when its definition lists them. They wo
 | --- | --- |
 | `instanceId` | `ei_` and 10 hex characters |
 | `address` | `http://127.0.0.1:<port>` |
+| `answerFile` | This answer as a file of the instance, readable by this user only, so that a script is given the file and nobody types the answer. It goes with the instance |
+| `appVersion` | The app's release, of the desktop app or a Docker node's server package; missing for a server run from source |
+| `agentPackages` | The package folders in use, as absolute paths |
 | `credentialFile` | A file with the credential of the instance's API, never the credential itself |
 | `nodeJsProgram` | A program file that runs JavaScript with this node's own program |
 | `memoryFolder` | The instance's run records |
 | `workFolder` | An empty folder for the project the tested agent works on: a full copy (a clone, not a git worktree of the caller's) in a folder of its own there, given as the run's workspace. The caller reads it, and worktrees made beside it, from outside |
 | `withoutSandbox` | Only when the computer can't make the sandbox: why. The instance's agents then see the whole computer, so one evaluation runs at a time |
-| `agents`, `teams` | What the packages brought, with the IDs that start a run; `loadIssue` when a file is broken |
+| `agents`, `teams`, `orgs` | What the packages brought, with the IDs that start a run; `loadIssue` when a file is broken |
 | `keysNotCopied` | Keys in use, or custom providers, the instance does not have, each with a reason; never the key |
 
-An empty list is left out, by the [tool result rule](./agent_tools.md#tool-result-rule).
+An empty list is left out, by the [tool result rule](./agent_tools.md#tool-result-rule); in `answerFile` it is `[]`.
 
-The package folders (each with `agents/` or `agent-teams/`) are used in place, not copied.
+A package folder is taken by the rule of an import (`validatePackageRoot`), so the two can't differ. A test needs one with
+`agents/`, `agent-teams/` or `agent-orgs/`. The folders are used in place, not copied.
 
 `stop_evaluation_instance { instanceId }` answers `{ "stopped": true }`. Only the run that started an instance stops it.
 
@@ -59,7 +63,8 @@ nothing behind.
 
 `<temporary folder>/autobyteus-evaluation-<node ID>-<instance ID>/`, new, owner-only (0700), never inside this node's data folder. It
 holds `credential` (0600), `node` (the JavaScript program file), `server-data/` (the instance's data folder, with an empty `.env`),
-`server.log`, `instance.json` (`{pid}`), `work/` (`workFolder`) and, with an added Antigravity account, `agy`. For the sandbox it
+`server.log`, `instance.json` (`{pid}`), `work/` (`workFolder`), once the instance is ready `answer.json` (0600, the start's
+answer; `answerFile`) and, with an added Antigravity account, `agy`. For the sandbox it
 also holds `sandbox` (what the system is told), `launch` (the program file that starts the server in it) and, on macOS,
 `commands/`. Everything else (the calling conversation, the port) is in memory only.
 

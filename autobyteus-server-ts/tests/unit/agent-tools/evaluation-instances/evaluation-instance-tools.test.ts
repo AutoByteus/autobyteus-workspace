@@ -11,8 +11,10 @@ import { setEvaluationInstances, type EvaluationInstances } from "../../../../sr
 
 const NAMES = ["start_evaluation_instance", "stop_evaluation_instance"];
 const STARTED = {
-  instanceId: "ei_0123456789", address: "http://127.0.0.1:4100", credentialFile: "/i/credential", nodeJsProgram: "/i/node",
+  instanceId: "ei_0123456789", address: "http://127.0.0.1:4100", answerFile: "/i/answer.json", appVersion: "9.8.7",
+  agentPackages: ["/packages/new"], credentialFile: "/i/credential", nodeJsProgram: "/i/node",
   memoryFolder: "/i/server-data/memory", agents: [{ id: "checker", name: "Checker" }], teams: [],
+  orgs: [],
 };
 
 const calls: unknown[] = [];
@@ -63,11 +65,20 @@ describe("the evaluation instance tools", () => {
     expect(description).toContain("run one evaluation at a time");
   });
 
+  it("name the answer's fields a script and a report use, and what a package folder holds", () => {
+    const [start] = new EvaluationInstanceToolsMcpAdapterProvider().getAdapters();
+    for (const field of ["answerFile", "appVersion", "agentPackages", "orgs"]) {
+      expect(start!.definition.description).toContain(field);
+    }
+    expect(JSON.stringify((start!.definition.inputSchema as ParameterSchema).toJsonSchema()))
+      .toContain("each with an `agents/`, `agent-teams/` or `agent-orgs/` folder");
+  });
+
   it("start for the calling run and answer where the instance is", async () => {
     bind();
     const answer = await mcp("start_evaluation_instance", { agentPackages: ["/packages/new "] });
     expect(answer.isError).toBeFalsy();
-    const { teams: _noTeam, ...expected } = STARTED; // the platform's result rule leaves an empty list out
+    const { teams: _noTeam, orgs: _noOrg, ...expected } = STARTED; // the platform's result rule leaves an empty list out
     expect(JSON.parse(answer.content[0]!.text)).toEqual(expected);
     expect(JSON.parse(await native("start_evaluation_instance", { agentPackages: ["/packages/new"] }, "run_native") as string)).toEqual(expected);
     expect(calls).toEqual([

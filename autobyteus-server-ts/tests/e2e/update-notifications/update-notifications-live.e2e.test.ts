@@ -140,7 +140,7 @@ describe("Update notifications and automatic updates at the real server boundary
           `---\nname: UN E2E Agent\ndescription: Update notifications fixture\n---\n\nRevision ${revision.slice(0, 7)}.\n`);
         await fs.writeFile(path.join(dir, "agents", "un-e2e-agent", "agent-config.json"), JSON.stringify({ toolNames: [], skillNames: [] }));
       } else {
-        await fs.writeFile(path.join(dir, "README.md"), "Not an agent package.\n"); // no agents/, agent-teams/ or applications/
+        await fs.writeFile(path.join(dir, "README.md"), "Not an agent package.\n"); // none of agents/, agent-teams/, agent-orgs/ or applications/
       }
     } else {
       await fs.writeFile(path.join(dir, "SKILL.md"), `---\nname: un-e2e-writer\ndescription: Update notifications fixture\n---\nRevision ${revision.slice(0, 7)}.\n`);

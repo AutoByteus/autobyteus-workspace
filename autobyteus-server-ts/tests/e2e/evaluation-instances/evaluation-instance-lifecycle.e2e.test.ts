@@ -16,6 +16,8 @@
  *   EVI-6  a tested agent inside the instance's sandbox (autobyteus-1050) sees only its own programs and can't reach a
  *          project, the node's data or another instance; it works in the work folder. On the Mac it also starts, uses
  *          and stops an instance of its own there. Skipped, with the reason, where this computer can't make the sandbox.
+ *   EVI-7  a script is handed the start's answer as a file, with the app's release and the packages; a package that has
+ *          only Agent Orgs is imported like any other, and its Org runs (autobyteus-1065).
  *
  * Prerequisite: pnpm -C autobyteus-server-ts build. From autobyteus-server-ts under TESTING.md's clean environment:
  * pnpm exec vitest run tests/e2e/evaluation-instances --no-watch
@@ -151,9 +153,10 @@ const clientOf = (address: string, credential: string) => {
 };
 
 type Answer = {
-  instanceId: string; address: string; credentialFile: string; nodeJsProgram: string; memoryFolder: string;
-  workFolder: string; withoutSandbox?: string;
-  agents?: { id: string; name: string }[]; keysNotCopied?: { key: string; reason: string }[];
+  instanceId: string; address: string; answerFile: string; appVersion?: string; agentPackages: string[];
+  credentialFile: string; nodeJsProgram: string; memoryFolder: string; workFolder: string; withoutSandbox?: string;
+  agents?: { id: string; name: string }[]; orgs?: { id: string; name: string }[];
+  keysNotCopied?: { key: string; reason: string }[];
 };
 type Instance = { answer: Answer; folder: string; pid: number; credential: string; client: ReturnType<typeof clientOf> };
 
@@ -293,7 +296,8 @@ describe("evaluation instances of a built server", () => {
     await fs.writeFile(path.join(echo, "agent.md"), "---\nname: Echo\ndescription: Echo of the test.\ncategory: test\n---\nYou do short test orders.\n");
     await fs.writeFile(path.join(echo, "agent-config.json"), JSON.stringify({ toolNames: [] }));
     model = await startModel();
-    own = await node("own");
+    // A server run from source knows no release.
+    own = await node("own", { AUTOBYTEUS_RELEASE_VERSION: "" });
     await addProvider(own, "Stand-in A", "a", keyA);
     await addProvider(own, "Stand-in B", "b", keyB);
     await prepareBuilder(own);
@@ -336,6 +340,8 @@ describe("evaluation instances of a built server", () => {
     expect(answer.address).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
     expect(answer.agents).toEqual([{ id: "echo", name: "Echo" }]);
     expect(answer).not.toHaveProperty("teams");
+    expect(answer).not.toHaveProperty("appVersion");
+    expect(answer.agentPackages).toEqual([testedPackage]);
     expect(answer.keysNotCopied?.map((one) => one.key)).toEqual(["Stand-in B"]);
     expect(JSON.stringify(answer)).not.toContain(keyB);
     expect(JSON.stringify(answer)).not.toContain(credential.trim());
@@ -444,6 +450,74 @@ describe("evaluation instances of a built server", () => {
     expect(result).toContain("takes its models from another node's relay");
     expect(await relayed.folders()).toEqual([]);
   }, 240_000);
+
+  it("EVI-7 hands a script the answer as a file, and runs an Agent Org of a package that has nothing else", async () => {
+    const orgPackage = path.join(root, "orgs-only");
+    const org = path.join(orgPackage, "agent-orgs", "writing-org");
+    const writer = path.join(org, "agents", "writer");
+    await fs.mkdir(writer, { recursive: true });
+    await fs.writeFile(path.join(org, "org.md"), "---\nname: Writing Org\ndescription: Org of the test.\n---\n\nWrite.\n");
+    await fs.writeFile(path.join(org, "org-config.json"), JSON.stringify({ members: [
+      { memberName: "writer", ref: "agent-org-owned-agent:writing-org:writer", refType: "agent", refScope: "org_local" },
+    ], handoffs: [], avatarUrl: null, defaultLaunchConfig: null }));
+    await fs.writeFile(path.join(writer, "agent.md"), "---\nname: Writer\ndescription: Writer of the test.\ncategory: test\n---\nYou do short test orders.\n");
+    await fs.writeFile(path.join(writer, "agent-config.json"), JSON.stringify({ toolNames: [] }));
+    const nothing = path.join(root, "nothing");
+    await fs.mkdir(nothing);
+
+    const released = await node("released", { AUTOBYTEUS_RELEASE_VERSION: "9.8.7-test" });
+    await addProvider(released, "Stand-in A", "a", keyA);
+    await prepareBuilder(released);
+    const builder = await builderRun(released, "Stand-in A");
+
+    const refused = await builder.order(`START ${nothing}`);
+    expect(refused).toContain("EVALUATION_INSTANCE_PACKAGE_INVALID");
+    expect(refused).toContain(nothing);
+    expect(await released.folders()).toEqual([]);
+
+    const { answer, folder, client } = await startInstance(builder, orgPackage);
+    expect(answer.answerFile).toBe(path.join(folder, "answer.json"));
+    expect((await fs.stat(answer.answerFile)).mode & 0o777).toBe(0o600);
+    // The file keeps the empty lists that the tool's answer leaves out.
+    const written = JSON.parse(await fs.readFile(answer.answerFile, "utf8")) as Json;
+    expect(Object.fromEntries(Object.entries(written).filter(([, value]) => !(Array.isArray(value) && !value.length)))).toEqual(answer);
+    expect(answer.appVersion).toBe("9.8.7-test");
+    expect(answer.agentPackages).toEqual([orgPackage]);
+    expect(answer.orgs).toEqual([{ id: "writing-org", name: "Writing Org" }]);
+    // Imported as Settings imports it.
+    expect((await client.gql("{agentPackages{path}}")).agentPackages).toContainEqual({ path: orgPackage });
+
+    const made = (await client.gql("mutation($i:CreateAgentOrgRunInput!){createAgentOrgRun(input:$i){success message agentOrgRunId}}", { i: {
+      agentOrgDefinitionId: answer.orgs![0]!.id, teamOverrides: [], agentOverrides: [],
+      rootConfiguration: { workspaceRootPath: mkdtempSync(path.join(answer.workFolder, "ws-")), runtimeKind: "autobyteus",
+        llmModelIdentifier: await client.modelOf("Stand-in A"), llmConfig: null, autoExecuteTools: true } } })).createAgentOrgRun;
+    expect(made.success, made.message).toBe(true);
+    const orgRunId: string = made.agentOrgRunId;
+    const { rows } = (await client.gql("query($r:String!){runTree(kind:\"agent_org\",runId:$r)}", { r: orgRunId })).runTree as { rows: Json[] };
+    const writerRunId: string = rows.find((row) => row.address === "/writer")!.openTarget.agentRunId;
+
+    const socket = new WebSocket(`${answer.address.replace("http", "ws")}/ws/agent-org/${orgRunId}`,
+      { headers: { authorization: `Bearer ${(await fs.readFile(answer.credentialFile, "utf8")).trim()}` } });
+    const messageId = `evi-${randomUUID()}`;
+    socket.on("message", (raw) => {
+      if ((JSON.parse(String(raw)) as { type?: string }).type !== "CONNECTED") return;
+      socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { content: "hello", context_file_paths: [], image_urls: [],
+        message_id: messageId, dedupe_key: messageId, root_subject_kind: "agent_org", root_run_id: orgRunId,
+        target_agent_run_id: writerRunId, command_id: messageId } }));
+    });
+    try {
+      await until(async () => {
+        const records = (await fs.readdir(answer.memoryFolder, { recursive: true }))
+          .find((entry) => entry.endsWith(path.join(writerRunId, "raw_traces_active.jsonl")));
+        return records && (await fs.readFile(path.join(answer.memoryFolder, records), "utf8")).includes("stand-in answers");
+      }, "the Org's agent answers", 90_000);
+    } finally {
+      socket.close();
+    }
+
+    expect(await builder.order(`STOP ${answer.instanceId}`)).toBe('{"stopped":true}');
+    expect(existsSync(answer.answerFile)).toBe(false);
+  }, 300_000);
 
   it("EVI-6 keeps a tested agent to its own programs and folders, also in an instance it starts there", async ({ skip }) => {
     // A node whose home folder holds a project and the package to test.
