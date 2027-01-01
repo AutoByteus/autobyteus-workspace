@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-006; requirements baseline SR-001 with REQ-011, approved as its Document Status says
+- Current solution revision ID: SR-008; requirements baseline SR-001 with REQ-011 and REQ-012, approved as its Document Status says
 - User approval of the design: `Not required`
 - Design status: `Ready`
 - Investigation notes: `investigation-notes.md` (evidence E-01 to E-20)
@@ -15,11 +15,14 @@ Paths: `S/` is `autobyteus-server-ts/` in the superrepo worktree, `K/` is `agent
 
 `EvaluationInstances.start` (`S/src/evaluation-instances/evaluation-instances.ts`) checks the packages, makes the folder, starts the server, fills it and returns `StartedEvaluationInstance`, which both tool forms pass on as it is. The evaluator types that answer into a file, because `K/scripts/instance.mjs` reads one. `instance.mjs` has one command per step; `wait` polls every 5 s and wants 30 idle seconds for every kind of run. `scan-transcript.mjs` gets each folder and marker as an argument. The owners are right; the handwork comes from what they don't hand over.
 
+Grok (UC-012): `AcpSessionUpdateConverter.applyToolCall` reports a call as started when its status is `in_progress` or terminal, as the protocol says. Grok announces a call in two messages at once, both without a status, runs it about 0.1 s later and sends `in_progress` only with output (SD-01). The converter is shared with DeepSeek, which sends `in_progress` at once.
+
 ## Task Size And Architectural Risk (Mandatory)
 
-- Task size: `Medium`: five source files of one server area and the package rule, one skill with two scripts.
+- Task size: `Medium`: five source files of one server area and the package rule, one skill with two scripts; for REQ-012 four source files of the ACP runtimes, a few lines each.
 - Architectural risk: `Low`: optional fields added to an answer whose only program reader is the changed script; no stored data, route, GraphQL type, security boundary or lifecycle changes. The new file holds no secret, has mode 0600 and goes with the folder that is deleted today. The import accepts one more folder name that definition loading already reads (E-18).
-- Escalation trigger: a need for a new server API, a change of run creation or of the WebSocket protocol, or any key in the new file.
+  REQ-012 is Low too: an existing event comes earlier, only for Grok and only without approval. Its readers (records, app, file changes, application streams) get that order from the other runtimes today, also an approval after the start (Claude). Nothing stored changes its shape.
+- Escalation trigger: a change of the shared converter for a profile that doesn't ask for it; a need for a new server API, a change of run creation or of the WebSocket protocol, or any key in the new file.
 
 ## Architecture Investigation Evidence
 
@@ -31,10 +34,10 @@ The start hands over its answer as a file with all a script needs. The script do
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001 to UC-008; the files under Target Mapping.
+- In scope: UC-001 to UC-008, UC-012; the files under Target Mapping.
 - Derived consumers: of `StartedEvaluationInstance`: the tool contract's text and docs (updated), both tool forms (pass it on unchanged), the script (reads the new fields).
-- Deliberately left alone: run creation and its model checks in the app (DEC-001); the sandbox; keys; the package summary's counts (FU-001); `wait`'s rule for more than one agent.
-- Follow-ups: FU-001.
+- Deliberately left alone: run creation and its model checks in the app (DEC-001); the sandbox; keys; the package summary's counts (FU-001); `wait`'s rule for more than one agent; both scripts for UC-012 (they read the record); the protocol's default for a missing status; Grok in approval mode (DEC-008).
+- Follow-ups: FU-001, FU-002.
 
 ## Use Cases And Production Paths (Mandatory)
 
@@ -47,6 +50,7 @@ The start hands over its answer as a file with all a script needs. The script do
 | UC-006 | Changed | FOLDER, `--allow`, `--marker` typed | the answer files of all tests | DS-004 |
 | UC-007 | Changed | `validatePackageRoot` refuses | accepts `agent-orgs` | DS-005 |
 | UC-008 | Changed | - | a rule in `K/SKILL.md`, section 5 | - |
+| UC-012 | Changed | Grok's message -> `AcpAgentSession` -> converter: no start until `in_progress` -> record at the first output or the end | the same path; the converter reports the start at the first update after the announcement -> record | DS-006 |
 | UC-010, UC-011 | Passing | `remove()` deletes the folder; creation reads no list | unchanged | DS-001 |
 
 ## Relevant Supplemental Task Artifacts
@@ -115,6 +119,7 @@ Example of the file:
 | DS-002 | Primary | UC-003, 004 | - | `run --text` | Each agent's last message | `instance.mjs` | The one command |
 | DS-003 | Bounded local | UC-005, 009 | DS-002 at "wait" | A sent message, or `wait` | Finished, or what still runs | `instance.mjs`, function `untilFinished` | One finish rule |
 | DS-004 | Primary | UC-006 | - | The scan command | Findings per test | `scan-transcript.mjs` | Validity of a run |
+| DS-006 | Primary | UC-012 | - | Grok's tool messages | The `tool_call` record and the card | `AcpSessionUpdateConverter` | The start of a call |
 | DS-005 | Primary | UC-007 | - | Import in Settings | The Org is listed | `AgentPackageService` | One package rule |
 
 ## Primary Execution Spine(s)
@@ -122,6 +127,7 @@ Example of the file:
 - DS-001: `tool call -> EvaluationInstances.start -> checkedPackages (validatePackageRoot) -> folder, sandbox, server -> fillInstance (keys, packages, definitions) -> EvaluationInstanceFolder.writeAnswer -> answer`
 - DS-002, for each instance at the same time: `run -> offered model name -> create the run (API) -> write test-run.json -> send the message (socket) -> wait (DS-003) -> print`
 - DS-004: `answer files -> for each: own folders, foreign markers -> transcripts -> findings`
+- DS-006: `Grok's tool_call, tool_call_update -> AcpAgentSession -> AcpSessionUpdateConverter.applyToolCall -> TOOL_EXECUTION_STARTED -> RuntimeMemoryEventAccumulator (record), app`
 - DS-005: `Settings -> importAgentPackage -> AgentPackageService -> validatePackageRoot -> register the root -> definitions reload`
 
 ## Bounded Local / Internal Spines
@@ -169,6 +175,15 @@ instance.mjs (K/scripts; modified)
 scan-transcript.mjs (K/scripts; modified)
 - Decides: what is foreign to a test
 ```
+
+## The Start Of A Call On Grok (REQ-012)
+
+- **The profile says what its agent leaves out.** `AcpAgentSessionProfile` gets one optional field, `readonly omitsToolCallStart?: true`: the agent doesn't report that a call has started, and its announced calls start right away when nobody has to approve them. Only `grokBuildSessionProfile` sets it.
+- **The session decides whether it counts.** `AcpAgentSession` knows `autoExecuteTools`; it builds the converter with `startsCallsUnreported = autoExecuteTools && profile.omitsToolCallStart === true`. The converter gets this one boolean, not the run's mode.
+- **The converter applies it in one place**, `applyToolCall`: a call that is already tracked and gets a further message **without a status** starts its lifecycle. So the start comes with Grok's second message, not with the announcement: only that one carries the locations, from which an edit's path can come, so the recorded arguments stay as today. An explicit `pending` is respected. When no second message comes, the start comes as today.
+- The snapshot's status stays what the agent reported (`pending`). `hasOpenToolCall` and `openToolCalls` go by the end of a call and don't change.
+- A restored run without approval can still be asked by Grok; AutoByteus approves by itself. The approval then follows the start. The record takes the first of both once, and the card stays at running.
+- Rejected: `in_progress` as the default status in the shared converter (wrong by the protocol, and for approvals); rewriting Grok's messages before the converter (a second place that interprets them); a start at the announcement (arguments differ); a timer (guesses).
 
 ## Off-Spine Concerns Around The Spine
 
@@ -254,6 +269,11 @@ New process-wide bindings: none.
 | `S/src/compositions/evaluation-instance-composition.ts` | Modify | Passes the version |
 | `S/src/agent-tools/evaluation-instances/evaluation-instance-tool-contract.ts` | Modify | Tool texts |
 | `S/src/agent-packages/utils/package-root-summary.ts` | Modify | `agent-orgs` counts; message |
+| `S/src/agent-execution/backends/acp/acp-agent-session-profile.ts` | Modify | `omitsToolCallStart` |
+| `S/src/agent-execution/backends/acp/events/acp-session-update-converter.ts`, `.../acp/session/acp-agent-session.ts` | Modify | The start of a call; passes the boolean |
+| `S/src/agent-execution/backends/grok/grok-build-session-profile.ts` | Modify | Sets the field, with the reason |
+| `S/docs/modules/grok_build_runtime.md` | Modify | Tool projection: when a call counts as started, and why |
+| `S/tests/unit/agent-execution/backends/acp/acp-session-update-converter.test.ts`, `.../acp/acp-agent-session.test.ts` | Modify | AC-013, its refusals, and a profile without the field |
 | `S/src/node-update/node-update-routes.ts`, both tool forms, `agent-package-service.ts`, `github-agent-package-installer.ts` | Keep | Use or pass on |
 | `S/docs/modules/evaluation_instances.md` | Modify | Answer table, the folder, packages |
 | `S/tests/unit/evaluation-instances/evaluation-instances.test.ts`, `S/tests/unit/agent-tools/evaluation-instances/evaluation-instance-tools.test.ts`, `S/tests/unit/agent-packages/package-root-summary.test.ts`, `S/tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts` | Modify | AC-001 to AC-004 |
@@ -294,6 +314,7 @@ New process-wide bindings: none.
 
 1. Superrepo: the package rule, then the answer's fields, client, file, tool texts, docs, tests.
 2. Agents repository: the scripts, then the skill text.
+   Then REQ-012, a commit of its own.
 3. Live checks of both together on a build of the ticket's branch, then one real evaluation by an evaluator with the new skill (AC-010).
 4. Each repository merges on its own, in any order. No release; the app part reaches users with the next one the user decides.
 
@@ -318,11 +339,13 @@ New process-wide bindings: none.
 | UC-005: right after sending; further message; no record; time over | Fixed | `messageId` in the state, written before sending |
 | UC-006: a shared package; a stopped instance | Fixed | Shared is own; its saved answer still gives markers |
 | UC-007, UC-008, UC-009, UC-010, UC-011 | Pass | - |
+| UC-012: silent, with output, two calls at once, refused, interrupted, restored, approval mode, DeepSeek | Fixed | Start at the second message, for the arguments; only without approval |
 | Dependencies, inventory, claims | Pass | - |
 
 ## Guidance For Implementation
 
-- Reproduction to start from: `None`.
+- Reproduction to start from: `None` for REQ-001 to REQ-011. For REQ-012 `evidence/api-e2e/probes/grok-tool-updates.mjs` (the late record) and `evidence/solution-design/probes/grok-acp-driver.mjs` (Grok's messages alone); facts in `evidence/solution-design/SD-01-grok-start-signal.md`.
+- REQ-012 tests: the recorded messages in `tests/fixtures/grok-acp/` (`prompt.jsonl` without approval, `permission.jsonl` with it) are from Grok 1.0.41; 2.0.31 sends the same two messages. Live Grok uses the signed-in account, few short turns.
 - `autobyteus-agents/AGENTS.md` applies there: change only that repository; no synchronizing elsewhere. Skill text follows that repository's plain, short style; keep every rule not named here.
 - The repository `autobyteus-agents` has no test runner. Check the scripts against a live instance, and the finish rule and scan also against saved and prepared records; keep the evidence in this ticket's folder, without private content.
 - Don't disturb the Creator team, its instances or its files. Its journals are private; the repositories are public.

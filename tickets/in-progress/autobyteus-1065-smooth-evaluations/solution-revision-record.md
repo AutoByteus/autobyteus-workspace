@@ -11,6 +11,7 @@
 | SR-005 | Design | Implementation engineer's message, 2027-01-01 | Skill text, step 5 | Ready | Ready | REQ-008, REQ-010 | Scan text fits more tests than a node holds |
 | SR-006 | Requirements | `/code_reviewer`, CRR-001, 2027-01-01; the user's decision | CR-001 | Approved | Approved | AC-008, AC-010, DEC-007 | Grok is not required; no change of the software |
 | SR-007 | Evidence | The user's question, relayed by `/code_reviewer`, 2027-01-01 | CR-001 | Approved | Approved | DEC-007, FU-004 | The cause on Grok is settled; no change of the software |
+| SR-008 | Mixed | The user, 2027-01-01 | CR-001, FU-004 | Approved, Ready | Approved, Ready | UC-012, REQ-012, AC-013, DEC-008 | A call on Grok is recorded when it starts |
 
 ## Revision Entries
 
@@ -72,3 +73,14 @@
 - Corrected: DeepSeek is not affected; SR-006 and the first FU-004 said it was.
 - Changed: DEC-007's sentence on DeepSeek, FU-004. Requirements, design and software unchanged.
 - Next action: the fix is its own Task (FU-004); this ticket goes on.
+
+### SR-008 — A call on Grok is recorded when it starts
+
+- Classification: user change to intended behavior.
+- Trigger: the user's answer to SR-007, 2027-01-01: "if we can just make up for it, then let's include that in this ticket. How about that? I think it's better, right?"
+- Changed: requirements UC-012, REQ-012, AC-013, DEC-008, Non-Goals; design "The Start Of A Call On Grok" with its rows; FU-004 taken in.
+- Not changed: REQ-001 to REQ-011, both scripts, the skill (`cb108ce`), the agents repository. Their evidence stays valid; DEC-007 stays: evaluations don't need Grok.
+- Approval: the user, for taking it in. The limit to runs without approval by the Solution Designer, user informed.
+- Size and risk: Medium / Low, as before.
+- Delivery was asked to hold and confirmed: nothing merged or pushed.
+- Next action: `/implementation_engineer`.

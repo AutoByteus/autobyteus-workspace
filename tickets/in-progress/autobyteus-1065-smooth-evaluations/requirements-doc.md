@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-006
+- Current solution revision ID: SR-008
 - Package identifier: autobyteus-1065-smooth-evaluations
 - Request / ticket: Project Task autobyteus-1065, part 2 (holds the former Tasks 1039, 1066 and agents-141)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
 - Requirements owner: Solution Designer
 - Date: 2027-01-01
 - Approved by and reference: the direction by the user, 2027-01-01 ("Then we do it in the 3 tickets together in one ticket"); packages of any kind by the user, 2027-01-01 (DEC-002); the remaining details by the Solution Designer within the direction, user informed (DEC-001, DEC-003 to DEC-006)
-- Exact approved requirements baseline: SR-001 with REQ-011 of SR-004, which the user approved on 2027-01-01 ("Okay, I think this makes sense"), and DEC-007 of SR-006, the user's decision of 2027-01-01
+- Exact approved requirements baseline: SR-001 with REQ-011 of SR-004, which the user approved on 2027-01-01 ("Okay, I think this makes sense"), DEC-007 of SR-006 and REQ-012 of SR-008 (DEC-008), both the user's decisions of 2027-01-01
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -39,6 +39,7 @@ Validity of all rows: `Supported Normal Scenario`, seen in the 18 saved evaluati
 | UC-009 | User | A Team or Org run, or an agent that delegated, is waited for | Done after all are idle for 30 s | As now | Passing through | Same | Same as current |
 | UC-010 | System | An instance is stopped, swept or its start refused | Everything of it is deleted | As now | Passing through | Same | Same as current |
 | UC-011 | User | A person starts a chat or a Team in the app | No extra wait for a model list | As now | Passing through | Creation does not read the list | Same as current |
+| UC-012 | User | An agent on Grok, in the app or in a test, runs a long command without asking for approval | The app's records and the Work Journal have the call from the moment it starts, and `wait` names it while it runs | A call that fails or is refused ends as now | Changed; `Supported Normal Scenario`, seen in RT-03 | Recorded at the command's first output or its end | As on Claude, Codex, Gemini and DeepSeek |
 
 ### Rejected Or Unclear Scenarios
 
@@ -51,7 +52,7 @@ Validity of all rows: `Supported Normal Scenario`, seen in the 18 saved evaluati
 
 ### In Scope
 
-UC-001 to UC-008, in two repositories: `autobyteus-workspace-superrepo` (the start, its tool texts and docs, the package rule) and `autobyteus-agents` (skill `agent-package-evaluation`: text and two scripts).
+UC-001 to UC-008 and UC-012, in two repositories: `autobyteus-workspace-superrepo` (the start, its tool texts and docs, the package rule, the record of a running call on Grok) and `autobyteus-agents` (skill `agent-package-evaluation`: text and two scripts).
 
 ### Out Of Scope
 
@@ -62,11 +63,12 @@ UC-001 to UC-008, in two repositories: `autobyteus-workspace-superrepo` (the sta
 ### Non-Goals
 
 - Faster agents or models. Evaluations without a start tool.
-- Evaluations on Grok or DeepSeek (DEC-007). The script still takes them; nothing is promised or checked for them.
+- Evaluations on Grok or DeepSeek (DEC-007). The script still takes them; beyond UC-012 nothing is promised for them.
+- Grok in approval mode: a call Grok judges harmless and doesn't ask about is still recorded at its first output or its end (DEC-008).
 
 ### Preserved Behavior Boundary
 
-UC-009 to UC-011. The tested agents' work stays as it is: nothing new is given to them. No key or credential in an answer, a file or a command line beyond today's `credentialFile`.
+UC-009 to UC-011, and every other runtime's record of a call. The tested agents' work stays as it is: nothing new is given to them. No key or credential in an answer, a file or a command line beyond today's `credentialFile`.
 
 ### Prerequisites
 
@@ -92,6 +94,7 @@ None.
 | REQ-009 | The scan does not report a sandboxed instance's own programs | UC-006 | Medium | First trial | DEC-005 | Report, row 4 |
 | REQ-010 | The skill tells the new way, shorter than today where the handwork goes, and has the rule of UC-008 | UC-001 to UC-008 | High | The evaluator acts by this text | N/A | Task C |
 | REQ-011 | With the answers the script prints where each agent's Work Journal lies, and the run's workspace; the skill says to read the journal for how an agent worked and the workspace for what it made | UC-003, UC-005 | High | The user, 2027-01-01: the evaluator wants to "inspect the work journal from the running agent or agent team", and the workspace folder. Today it has to find each run's folder itself | E-21 | The user |
+| REQ-012 | On Grok, a tool call of a run that executes tools without approval is recorded as running when it starts, not when it first prints or ends | UC-012 | Medium | The user: "if we can just make up for it, then let's include that in this ticket". Grok never reports a start | SD-01 | DEC-008 |
 
 ## Acceptance Criteria
 
@@ -109,6 +112,7 @@ None.
 | AC-010 | REQ-010 | all | An evaluator with the new skill does a real evaluation, old text against new | It writes no answer file, no helper script and no marker list by hand; its verdict has the evidence it has today | - | Real evaluation on Claude Opus 5.6, high effort (DEC-007), compared with the 18 |
 | AC-011 | - | UC-009 to UC-011 | The existing tests of the area; creating a run in the app | Pass unchanged in meaning; no model list is read at creation | - | Existing suites |
 | AC-012 | REQ-011 | UC-003, UC-005 | A finished test of an agent and of a Team; a later `wait` | For each agent the path of its `work_journal` folder, which holds the journal of this test; once per run the workspace | An agent without a journal: said so | Live evaluation |
+| AC-013 | REQ-012 | UC-012 | Real Grok, tools without approval: a silent command of 20 s or more; the same in a Team member; an AutoByteus tool call | The `tool_call` record is there at most 1 s after Grok announced the call, while the command runs, with the arguments it has today; `wait --minutes 0` names the command. The result comes at the end, once | With approval: a call that waits for approval is not recorded as running before it is approved. A denied, failed or interrupted call ends as now. DeepSeek unchanged | Unit with recorded messages; live with Grok |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -153,6 +157,7 @@ None.
 | DEC-005 | Which program lines does the scan report? | Own programs were reported | Exceptions per program, or only lines with a marker | In a sandboxed instance only lines with a marker. A list of the whole computer shows the user's own AutoByteus server with its data folder, which is a marker, so a look outside is still found. Without a sandbox as today | Solution Designer | Decided |
 | DEC-006 | How does a later command know the run and the message? | Typing run IDs per instance is handwork | Type them, or remember them | The script keeps them in a small file in the instance's folder; it goes with the instance | Solution Designer | Decided |
 | DEC-007 | On which runtimes must an evaluation work, and what proves it? | On Grok a command is recorded only when it ends, so the wait can't name it while it runs (API/E2E RT-03, CRR-001) | Read the agent's stream as a second source; change the server's shared converter; or don't require Grok | The user, 2027-01-01: Grok is not expected to be used for evaluating agent packages, its models are not smart enough; "as long as" it is proven on Claude "we fulfilled the ticket". To API/E2E he named the proof the same day, as it reported: a real evaluation by the Creator team on Claude Opus 5.6 with high effort. Claude, Codex and Gemini are the runtimes that matter. So AC-008 is required there, and AC-010 is proven with Opus 5.6, high. The software is not changed for Grok; its wrong line there is accepted. DeepSeek is not among them; it announces a call's start correctly (SD-01) | User | Decided |
+| DEC-008 | Is the late record on Grok repaired here? | It is the runtime's functionality, not the evaluation's, so first a follow-up (FU-004) | SD-01: Grok leaves out the start; our shared code follows the protocol; the Grok part can make up for it | The user, 2027-01-01: "if we can just make up for it, then let's include that in this ticket … I think it's better". So here, for runs without approval. In approval mode nothing tells an unasked call from one about to be asked until the question comes; calling it running before the user has agreed would be wrong, so that stays (Solution Designer) | User | Decided |
 
 ## Traceability
 
@@ -168,6 +173,7 @@ None.
 | REQ-008, REQ-009 | UC-006 | AC-009 |
 | REQ-010 | UC-001 to UC-008 | AC-010 |
 | REQ-011 | UC-003, UC-005 | AC-012 |
+| REQ-012 | UC-012 | AC-013 |
 
 ## Architecture Phase Input
 
