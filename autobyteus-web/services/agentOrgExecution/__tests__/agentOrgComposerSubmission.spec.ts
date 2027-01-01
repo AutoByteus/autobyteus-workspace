@@ -71,6 +71,13 @@ const ack = (state = 'accepted') => {
     code: state === 'accepted' ? null : 'REJECTED', message: state === 'accepted' ? null : 'Input was rejected',
   } })
 }
+// The Org reports a refused command in that member's conversation; a handled send no longer throws.
+const expectLocalRejection = (context: Awaited<ReturnType<typeof open>>['context']) => {
+  expect(context.conversation.messages.at(-1)).toMatchObject({
+    type: 'ai',
+    segments: [expect.objectContaining({ code: 'LOCAL_SUBMISSION_ERROR', message: 'Input was rejected' })],
+  })
+}
 const presentation = (message: unknown) => {
   const id = socket.sent.at(-1)!.payload.target_agent_run_id
   const context = useAgentOrgContextsStore().contextFor('org-run')!
@@ -252,14 +259,13 @@ describe('Org shared composer -> exact interaction -> correlated stream', () => 
     const { active, context } = await open()
     context.requirement = 'retry me'; context.contextFilePaths = [attachment()]
     const outcome = active.send()
-    const rejected = expect(outcome).rejects.toThrow('Input was rejected')
     ack('rejected')
-    await rejected; await flushPromises()
+    await outcome; await flushPromises()
     expect(context.requirement).toBe('retry me')
     expect(wrapper!.find('textarea').element.value).toBe('retry me')
     expect(context.contextFilePaths).toEqual([attachment()])
     expect(context.submissionPending).toBe(false)
-    expect(context.conversation.messages.at(-1)).toMatchObject({ segments: [expect.objectContaining({ code: 'LOCAL_SUBMISSION_ERROR' })] })
+    expectLocalRejection(context)
     expect(mocks.historyRefresh).not.toHaveBeenCalled()
     expect(mocks.navigation).not.toHaveBeenCalled()
     expect(socket.sent).toHaveLength(1)
@@ -400,7 +406,7 @@ describe('Org shared composer -> exact interaction -> correlated stream', () => 
   it('defers view disposal until the exact pending submission finishes without touching another draft', async () => {
     const { org, active, context } = await open()
     context.requirement = 'pending'
-    const outcome = active.send().catch((error) => error)
+    const outcome = active.send()
     org.select({ kind: 'agent_execution', agentRunId: 'agent-team-worker-configured' })
     const other = active.activeAgentContext!
     other.requirement = 'other'
@@ -408,7 +414,9 @@ describe('Org shared composer -> exact interaction -> correlated stream', () => 
     expect(useAgentOrgContextsStore().contextFor('org-run')).toBe(org)
     expect(socket.readyState).toBe(Socket.OPEN)
     ack('rejected')
-    expect(await outcome).toBeInstanceOf(Error)
+    await outcome
+    expect(useAgentOrgContextsStore().contextFor('org-run')).toBeNull()
+    expectLocalRejection(context)
     expect(context.submissionPending).toBe(false)
     expect(context.requirement).toBe('pending')
     expect(other.requirement).toBe('other')
@@ -527,15 +535,19 @@ describe('observational Org history, exact deliberate continuation and retained 
     const { store, active, context } = await inactive()
     context.contextFilePaths = [attachment()]
     await wrapper!.get('textarea').setValue('untouched')
-    const first = active.send(); const rejected = expect(first).rejects.toThrow('Input was rejected')
+    const first = active.send()
     await vi.waitFor(() => expect(socket.sent).toHaveLength(1))
-    ack('rejected'); await rejected
+    ack('rejected'); await first
+    expectLocalRejection(context)
+    const firstError = context.conversation.messages.at(-1)
     expect(context.requirement).toBe('untouched'); expect(context.contextFilePaths).toEqual([attachment()])
     expect(context.submissionPending).toBe(false); expect(store.operations).toEqual({})
-    const sent = active.send(); const failure = expect(sent).rejects.toThrow('Input was rejected')
+    const sent = active.send()
     await vi.waitFor(() => expect(socket.sent).toHaveLength(2))
     await wrapper!.get('textarea').setValue('next'); await wrapper!.get('textarea').setValue('')
-    ack('rejected'); await failure; await flushPromises()
+    ack('rejected'); await sent; await flushPromises()
+    expectLocalRejection(context)
+    expect(context.conversation.messages.at(-1)).not.toBe(firstError)
     expect(context.requirement).toBe(''); expect(context.contextFilePaths).toEqual([])
     expect(wrapper!.get('textarea').element.value).toBe(''); expect(Socket.instances).toHaveLength(1)
     expect(store.operations).toEqual({})
