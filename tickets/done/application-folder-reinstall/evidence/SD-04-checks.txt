@@ -1,0 +1,32 @@
+SD-04: suites with SD-01, env -i, --maxWorkers=2, Linux aarch64 container, root
+Server: tests/unit/{application-packages,application-orchestration,application-bundles,application-platform,api} tests/integration/{application-packages,application-configuration,application-backend} tests/e2e/{applications,runtime/app-pages,runtime/app-config} the container suite, tests/architecture
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts > application execution-event journal recovery > lets reload/reentry dispatch existing journal state once the application is active again (autobyteus-296)
+Caused by: TypeError: this.dependencies.bundleService.requirePackageFolder is not a function
+ Test Files  1 failed | 203 passed | 4 skipped (208)
+      Tests  1 failed | 1396 passed | 22 skipped (1419)
+(the one failure: a stand-in without requirePackageFolder; fixed in SD-01, below)
+      Tests  541 passed | 3 skipped (544)
+Web: components/applications stores/__tests__/app-catalog stores/__tests__/app-pages localization
+ Test Files  54 passed (54)
+      Tests  384 passed (384)
+Typecheck:
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 19.0s
+[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 65.1s
+[typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+[typecheck] PASS
+Cycles:
+  autobyteus-server-ts/src: files 2275; depth 1 87/708/61; depth 2 318/2088/105 -> 318/2089/105; depth 3 374/2516/122 -> 374/2517/122
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+result: no new reciprocal folder pair (exit 0)
+
+SD-04, round 2 (SR-003, after ARCH-REV-001): the revised SD-01, built, same environment
+Server: tests/unit/{application-packages,application-orchestration,application-bundles,application-platform,application-storage,api} tests/integration/{application-packages,application-configuration,application-backend} tests/e2e/applications, the container suite, tests/architecture
+ Test Files  204 passed | 4 skipped (208)
+      Tests  1397 passed | 22 skipped (1419)
+Typecheck: production errors 0; test-file errors 711 in 242 files (baseline); PASS
+Cycles (check.mjs --ticket): 75/217/248, 0 new pairs; one new edge inside the existing group, application-orchestration/services -> application-bundles/utils (disposition in design-spec.md)
+Web: not rerun, no web file changed since round 1
+
+The reviewer's one failure, application-update-reaches-agents.e2e.test.ts (ORPHANED after a restart): not seen again.
+ passed in the run above, 6 of 6 repeats together with tests/e2e/applications/app-catalog, and 5 of 5 alone with 20 busy processes on 10 cores (about 160 s each)

@@ -20,7 +20,7 @@ vi.mock('~/composables/useApplicationEntry', () => ({ useApplicationEntry: () =>
 
 const application = { id: 'bundle-app__pkg__brief-studio', packageId: 'pkg', name: 'Brief Studio', description: 'Create and review briefs.', iconAssetPath: null }
 const pkg = (sourceKind: ApplicationPackageListItem['sourceKind'], fields: Partial<ApplicationPackageListItem> = {}): ApplicationPackageListItem => ({
-  packageId: 'pkg', displayName: 'briefs', sourceKind, applicationCount: 1, isPlatformOwned: false, isRemovable: true, ...fields,
+  packageId: 'pkg', displayName: 'briefs', sourceKind, isRemovable: true, ...fields,
 })
 const listed = (fields: Partial<ApplicationListingItem> = {}): ApplicationListingItem => ({
   listingId: 'brief-studio', name: 'Brief Studio', description: null, publisher: 'AutoByteus', version: '1.2.0', icon: null, translations: null,

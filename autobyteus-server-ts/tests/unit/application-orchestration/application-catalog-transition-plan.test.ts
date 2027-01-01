@@ -11,7 +11,7 @@ const candidate = (applications: string[], invalid: string[] = []) => ({
 });
 
 const goneOf = (oldValid: string[], oldInvalid: string[], next: ReturnType<typeof candidate>) =>
-  buildApplicationCatalogTransitionPlan({ oldApplicationIds: oldValid, oldInvalidApplicationIds: oldInvalid, candidate: next })
+  buildApplicationCatalogTransitionPlan({ oldApplicationIds: oldValid, oldUnlistedApplicationIds: oldInvalid, candidate: next })
     .goneApplicationIds;
 
 describe("application catalog transition plan: gone applications (autobyteus-39 DEC-005)", () => {
@@ -20,7 +20,7 @@ describe("application catalog transition plan: gone applications (autobyteus-39 
   });
 
   it("a reload that makes A invalid: nothing is gone, though A is no longer valid", () => {
-    const plan = buildApplicationCatalogTransitionPlan({ oldApplicationIds: ["A", "B"], oldInvalidApplicationIds: [], candidate: candidate(["B"], ["A"]) });
+    const plan = buildApplicationCatalogTransitionPlan({ oldApplicationIds: ["A", "B"], oldUnlistedApplicationIds: [], candidate: candidate(["B"], ["A"]) });
     expect(plan.goneApplicationIds).toEqual([]);
     expect(plan.removedApplicationIds).toEqual(["A"]);
   });

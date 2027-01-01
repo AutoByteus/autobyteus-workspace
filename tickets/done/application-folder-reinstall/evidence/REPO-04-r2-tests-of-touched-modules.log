@@ -1,0 +1,59 @@
+# Case: REPO-04, round 2 (the files of round 1)
+# Command: shard.sh <shard> <files> = env -i ... RUN_NATIVE_APP_TOOL_SEARCH_E2E=1 RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<server>/tests/fixtures/agy-failure-cli.mjs AUTOBYTEUS_TEMPORARY_COMPUTER=1 node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=1 --testTimeout=120000 <files> (cwd autobyteus-server-ts)
+# Commit: 2c1b144566 (merged tree; last code commit a3a70e7606)
+# Environment: Linux aarch64 container, Node v22.23.5, server dist equal to the merged source, devkit rebuilt, throwaway HOME, uid 0; four vitest processes, each with its own tests/.tmp (mount namespace), so each had its own test database
+# Date: 2027-01-01
+
+Files: 20 (20 passed, 0 skipped, 0 failed). Tests: 167 passed, 2 skipped, 0 failed.
+
+[shard1] ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 26440ms
+     ✓ closes retired symbols and provider-specific construction below supported roots  3667ms
+     ✓ keeps configured Agent and flat-Team construction inside their owned factories  1602ms
+     ✓ keeps AgentTeamRunManager creation explicit and process access lookup-only  651ms
+     ✓ binds exactly one production flat-Team factory, in the one process run root (autobyteus-80)  708ms
+     ✓ closes complete Agent manager and AgentRun construction to production roots  7116ms
+     ✓ selects one host validator and propagates it to the one process lifecycle root (autobyteus-80)  4909ms
+     ✓ keeps context translation provider-neutral and all path authority explicit  5937ms
+     ✓ creates one frozen context path value per host and gives it to the one run root (autobyteus-80)  670ms
+     ✓ rejects retired root-bound execution construction symbols  967ms
+[shard1] ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 16551ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  3489ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  4363ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  3713ms
+     ✓ guards SR-003 completion-only correlation and the two lifecycle control callsites  512ms
+     ✓ guards the revised root-neutral Agent and flat-Team execution boundary  2377ms
+     ✓ autobyteus-80: only application-platform/execution and the Model Router call the owner's Stop; the run services route every other Stop  737ms
+     ✓ autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration  796ms
+[shard4] ✓ tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts (3 tests) 2018ms
+     ✓ OW-01: an Org's own agents and an application's agents are named with their team or org  415ms
+     ✓ OW-02: a rename shows at once, and a definition that cannot be read never fails the search  381ms
+     ✓ OW-03: a definition that is gone leaves its ID, or its folder name when the folder says none  334ms
+[shard1] ✓ tests/integration/agent-definition/agent-definitions/md-centric-provider.integration.test.ts (7 tests) 70ms
+[shard1] ✓ tests/integration/agent-definition/agent-definitions/org-owned-cached-graphql.integration.test.ts (4 tests) 358ms
+[shard1] ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts (15 tests | 1 skipped) 9574ms
+     ✓ AC-016: a lookup inside the settle window applies the detected change first  619ms
+     ✓ AC-004: a broken edit keeps the last good agent usable with an issue; fixing it clears the issue  321ms
+     ✓ AC-006: a 50-file burst is coalesced into a bounded number of publications  2866ms
+     ✓ AC-007: skill edits inside a package produce no reload and no notification  2015ms
+     ✓ AC-011: an imported root is watched; a removed root is released and its later edits are ignored  1873ms
+     ✓ AC-012: a watcher that cannot be set up reports UNAVAILABLE and manual Reload still works  1523ms
+[shard1] ✓ tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts (1 test) 100ms
+[shard1] ✓ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts (1 test) 431ms
+     ✓ lists and executes the shipped Brief Studio handler over tokenless MCP with exact Team binding isolation  430ms
+[shard1] ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts (5 tests) 2889ms
+     ✓ discovers Brief Studio as an imported package, drives the app-owned GraphQL API, and projects live execution events through REST/WS  706ms
+     ✓ preserves same-binding early final projection when the packaged Brief Studio GraphQL client launches through the hosted backend mount  556ms
+     ✓ shows the draft of a writer that was replaced while it drafted: delivered live (autobyteus-87 AC-004)  395ms
+     ✓ shows the draft of a writer that was replaced while it drafted: missed live and found by the catch-up (autobyteus-87 AC-004)  868ms
+     ✓ rejects unexpected Brief Studio producers without committing projection state  362ms
+[shard1] ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts (17 tests) 476ms
+[shard1] ✓ tests/unit/agent-definition/team-local-agent-discovery.test.ts (2 tests) 24ms
+[shard1] ✓ tests/unit/collaboration-definition-admission/application-team-start-admission.test.ts (2 tests) 53ms
+[shard1] ✓ tests/unit/collaboration-definition-admission/definition-authoring.test.ts (24 tests) 73ms
+[shard1] ✓ tests/unit/collaboration-definition-admission/optional-avatar-placement.test.ts (3 tests) 214ms
+[shard1] ✓ tests/unit/collaboration-definition-admission/refused-definition-saves.test.ts (16 tests) 277ms
+[shard1] ✓ tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts (7 tests | 1 skipped) 119ms
+[shard1] ✓ tests/unit/collaboration-definition-admission/tolerant-team-package-reading.test.ts (1 test) 48ms
+[shard1] ✓ tests/unit/compositions/host-definition-services.test.ts (3 tests) 8ms
+[shard1] ✓ tests/unit/memory-search/memory-owners.test.ts (5 tests) 138ms
+[shard1] ✓ tests/unit/personal-settings/personal-settings-write-forms.test.ts (14 tests) 522ms

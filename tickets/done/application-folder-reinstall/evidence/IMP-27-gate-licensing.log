@@ -1,0 +1,5 @@
+# IMP-27 | 9f186ad211 | 2026-12-30T10:14:34Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10207
+# exit 0

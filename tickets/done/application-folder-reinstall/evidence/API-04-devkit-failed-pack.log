@@ -1,0 +1,42 @@
+# Case: API-04 (a developer's autobyteus-app pack fails, then install again, Reload, fix)
+# Command: env -i HOME=... node devkit-probe.mjs (the worktree's devkit CLI creates and packs a starter application)
+# Commit: df63240059 (old-code control: the 10 changed server files compiled from 9e355bd872)
+# Environment: Linux aarch64 container, Node v22.23.5, built server, devkit dist of the worktree, throwaway data root
+# Date: 2026-12-30
+
+===== api04-note.txt =====
+First run (superseded): it expected a source error to leave a half-written folder. It does not: pack type-checks before it writes,
+so the previous build stays whole (8 expectations of the probe failed for that reason). A bundling failure (case 4 below) does leave one.
+
+===== devkit.jsonl =====
+{"label":"1 first pack","value":{"exit":0,"says":[],"holds":{"manifest":true,"ui":true,"backend":true,"backendEntry":true}}}
+{"label":"2 install","value":{"listed":["p162-notes"],"unavailable":[],"installed":true,"vault":0}}
+{"label":"2 save secret","value":{"status":200,"vault":1}}
+{"label":"3 backend source error: pack fails and the previous build stays whole","value":{"exit":1,"says":["src/backend/index.ts(45,15): error TS1110: Type expected.","src/backend/index.ts(45,17): error TS1109: Expression expected."],"holds":{"manifest":true,"ui":true,"backend":true,"backendEntry":true}}}
+{"label":"3 backend: install again asks","value":[{"message":"importable-package is already installed.","code":"APPLICATION_ALREADY_INSTALLED"}]}
+{"label":"3 backend: replace with the previous build","value":{"listed":["p162-notes"],"unavailable":[],"installed":true,"vault":1}}
+{"label":"3 backend: Reload","value":{"listed":["p162-notes"],"unavailable":[],"installed":true,"vault":1}}
+{"label":"3 backend: still installed, secret kept","value":{"listed":["p162-notes"],"unavailable":[],"installed":true,"vault":1}}
+{"label":"3 frontend source error: pack fails and the previous build stays whole","value":{"exit":1,"says":["src/frontend/app.ts(45,15): error TS1110: Type expected.","src/frontend/app.ts(45,17): error TS1109: Expression expected."],"holds":{"manifest":true,"ui":true,"backend":true,"backendEntry":true}}}
+{"label":"3 frontend: install again asks","value":[{"message":"importable-package is already installed.","code":"APPLICATION_ALREADY_INSTALLED"}]}
+{"label":"3 frontend: replace with the previous build","value":{"listed":["p162-notes"],"unavailable":[],"installed":true,"vault":1}}
+{"label":"3 frontend: Reload","value":{"listed":["p162-notes"],"unavailable":[],"installed":true,"vault":1}}
+{"label":"3 frontend: still installed, secret kept","value":{"listed":["p162-notes"],"unavailable":[],"installed":true,"vault":1}}
+{"label":"4 bundling error: pack fails and leaves a half-written folder","value":{"exit":1,"says":["Build failed with 1 error:"],"holds":{"manifest":true,"ui":true,"backend":false,"backendEntry":false}}}
+{"label":"4 install again without an answer","value":[{"message":"Application bundle '<FX>/p162-notes/dist/importable-package/applications/p162-notes' is invalid: backend.bundleManifest file 'backend/bundle.json' does not exist.","code":"APPLICATION_PACKAGE_REFUSED"}]}
+{"label":"4 after it: still installed, secret kept","value":{"listed":["p162-notes"],"unavailable":[],"installed":true,"vault":1}}
+{"label":"4 install again with replace","value":[{"message":"Application bundle '<FX>/p162-notes/dist/importable-package/applications/p162-notes' is invalid: backend.bundleManifest file 'backend/bundle.json' does not exist.","code":"APPLICATION_PACKAGE_REFUSED"}]}
+{"label":"4 after Replace: still installed, secret kept","value":{"listed":["p162-notes"],"unavailable":[],"installed":true,"vault":1}}
+{"label":"4 catalog then","value":{"listed":["p162-notes"],"unavailable":[],"installed":true,"vault":1}}
+{"label":"4 Reload","value":"ok"}
+{"label":"4 after Reload: still installed, secret kept","value":{"listed":[],"unavailable":["P162 Notes"],"installed":true,"vault":1}}
+{"label":"4 catalog after Reload","value":{"listed":[],"unavailable":["P162 Notes"],"installed":true,"vault":1}}
+{"label":"4 backend/reload","value":{"status":200,"body":{"applicationId":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246746d702532466170693136322532466465766b6974253246703136322d6e6f74657325324664697374253246696d706f727461626c652d7061636b616765__703136322d6e6f746573","state":"QUARANTINED","detail":"Application is no longer present in the current catalog.","updatedAt":"2026-12-30T11:27:24.342Z"}}}
+{"label":"4 after backend/reload: still installed, secret kept","value":{"listed":[],"unavailable":["P162 Notes"],"installed":true,"vault":1}}
+{"label":"5 fixed pack","value":{"exit":0}}
+{"label":"5 install again asks","value":[{"message":"importable-package is already installed.","code":"APPLICATION_ALREADY_INSTALLED"}]}
+{"label":"5 replace","value":{"listed":["p162-notes"],"unavailable":[],"installed":true,"vault":1}}
+{"label":"5 the application is back with its secret","value":{"listed":["p162-notes"],"unavailable":[],"installed":true,"vault":1}}
+{"label":"6 the rebuilt application starts","value":{"status":200,"state":"ready"}}
+{"label":"6 configuration","value":[["apiKey",{"kind":"SECRET","secretState":"SET"}]]}
+{"label":"done","value":{"failedChecks":0}}

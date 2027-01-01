@@ -1,0 +1,40 @@
+# IMP-25 | 7dc482e741 | 2026-12-30T10:10:30Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) pnpm -C autobyteus-web test:nuxt components/applications --run --maxWorkers=2
+# excerpt of 281 lines (full log outside the repository: /home/autobyteus/.cache/imp162/run/IMP-25-web-card-specs.log)
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts (7 tests) 1732ms
+ ✓ components/applications/__tests__/applicationShownNames.spec.ts (16 tests) 279ms
+ ✓ components/applications/__tests__/ApplicationUnavailableCard.spec.ts (45 tests) 249ms
+ ✓ components/applications/__tests__/ApplicationInstallDialog.spec.ts (21 tests) 221ms
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts (10 tests) 162ms
+ ✓ components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts (11 tests) 125ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.conversationSwitches.spec.ts (5 tests) 90ms
+ ✓ components/applications/__tests__/ApplicationCard.spec.ts (12 tests) 86ms
+ ✓ components/applications/setup/__tests__/ApplicationConfigurationSection.spec.ts (7 tests) 95ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts (8 tests) 97ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts (13 tests) 96ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.newConversationsNote.spec.ts (5 tests) 89ms
+ ✓ components/applications/__tests__/ApplicationIframeHost.spec.ts (6 tests) 63ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts (6 tests) 75ms
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.catalogLoad.spec.ts (7 tests) 78ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.configuration.spec.ts (5 tests) 78ms
+ ✓ components/applications/setup/__tests__/ApplicationTeamLaunchProfileEditor.spec.ts (13 tests) 67ms
+ ✓ components/applications/__tests__/applicationRunOwnership.spec.ts (10 tests) 91ms
+ ✓ components/applications/__tests__/ApplicationRequiredExtensionsNotice.spec.ts (7 tests) 56ms
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts (9 tests) 59ms
+ ✓ components/applications/fullMode/__tests__/ApplicationStopDialog.spec.ts (5 tests) 54ms
+ ✓ components/applications/setup/__tests__/ApplicationAgentLaunchProfileEditor.spec.ts (10 tests) 43ms
+ ✓ components/applications/__tests__/ApplicationRemoveDialog.spec.ts (4 tests) 35ms
+ ✓ components/applications/__tests__/ApplicationAvailableCard.spec.ts (8 tests) 29ms
+ ✓ components/applications/__tests__/ApplicationInfoDialog.spec.ts (3 tests) 23ms
+ ✓ components/applications/setup/__tests__/ApplicationLaunchReadinessNotice.spec.ts (5 tests) 19ms
+ ✓ components/applications/__tests__/ApplicationMicrophoneNotice.spec.ts (3 tests) 17ms
+ ✓ components/applications/fullMode/__tests__/ApplicationKeptPage.spec.ts (3 tests) 14ms
+ Test Files  28 passed (28)
+      Tests  264 passed (264)
+# last lines:
+ Test Files  28 passed (28)
+      Tests  264 passed (264)
+   Start at  10:10:35
+   Duration  99.68s (transform 12.13s, setup 146.98s, collect 7.63s, tests 4.12s, environment 21.80s, prepare 10.93s)
+
+# exit 0

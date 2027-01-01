@@ -83,6 +83,15 @@ it("reports the catalog's own invalid JSON after working and blocked builds; eit
   expect(await attempt(broken)).toEqual(blocked);
   expect(await attempt(valid)).toEqual({ state: "reloaded", problem: null });
   expect(await attempt(broken)).toEqual(blocked);
+  // autobyteus-162 REQ-004: a build that left no applications/ is refused by name and nothing is forgotten.
+  const applications = path.join(packageRoot, "applications");
+  await fs.rename(applications, `${applications}.aside`);
+  expect(await install(packageRoot)).toEqual({
+    error: "REFUSED", message: `${packageRoot} is not an application package: it has no 'applications' folder.`,
+  });
+  expect(await fs.readFile(note, "utf8")).toBe("keep me");
+  await fs.rename(`${applications}.aside`, applications);
+  expect(await attempt(broken)).toEqual(blocked);
   await fs.writeFile(file, valid);
   await commands.reloadApplicationPackage(app.packageId);
   await expect(node.applicationRuntime.hostManagement.catalogTransition.packageProblem(app.packageId)).resolves.toBeNull();

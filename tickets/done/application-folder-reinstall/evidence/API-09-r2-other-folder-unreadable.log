@@ -1,0 +1,17 @@
+# Case: API-09 (a second linked folder may not be read: recorded follow-ups FU-004 and FU-005 on the merged tree)
+# Command: tool-install-run.sh (fresh devkit plain projects with a brief-writer agent and a secret field, then setpriv --reuid=65534 --regid=65534 --clear-groups env -i ... node tool-install.mjs <WT> <run>; probe kept beside this file as API-10-r2-probe.mjs.txt)
+# Commit: 2c1b144566 (merged tree; last code commit a3a70e7606)
+# Environment: Linux aarch64 container, Node v22.23.5, built node (dist/app.js) and the real devkit CLI (autobyteus-app install / pack) as uid 65534, local control socket, throwaway data folder and HOME
+# Date: 2027-01-01
+
+Checks: 5, failed: 0.
+
+{"check":"9 the other folder may not be read","ok":true,"value":"EACCES"}
+{"label":"9 FU-004 observed: Reload of the first folder","value":{"errors":[{"message":"Application package 'application-local:<WT>%2Fautobyteus-application-devkit%2F.a162-tool-app%2Fdist%2Fimportable-package' transition and rollback failed.","code":"APPLICATION_PACKAGE_REFUSED"}]}}
+{"label":"9 FU-004 observed: the first application","value":{"status":503,"state":null,"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532466175746f627974657573253246776f726b73706163652532462e636f646578253246776f726b74726565732532466170706c69636174696f6e2d666"}}
+{"label":"9 FU-004 observed: terminal install of the first folder","value":"{\"code\":1,\"out\":\"AutoByteus did not install the application: EACCES: permission denied, open '<WT>/autobyteus-application-devkit/.a162-page-app/dist/importable-package/applications/page-app/ag…"}
+{"check":"9 both installs are still listed","ok":true,"value":2}
+{"label":"9 before the Reload with permission back","value":{"status":503,"state":null,"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532466175746f627974657573253246776f726b73706163652532462e636f646578253246776f726b74726565732532466170706c69636174696f6e2d666"}}
+{"check":"9 permission back: package Reload answers ok","ok":true,"value":{"ok":true}}
+{"check":"9 FU-005: that Reload restores the quarantined application","ok":true,"value":{"status":200,"state":"ready","detail":null}}
+{"check":"9 settings and key kept","ok":true,"value":{"status":200,"secretSet":true,"greetingSaved":true}}

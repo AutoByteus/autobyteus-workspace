@@ -1,14 +1,12 @@
 import gql from 'graphql-tag'
 
-export const ApplicationPackageListFields = gql`
+const ApplicationPackageListFields = gql`
   fragment ApplicationPackageListFields on ApplicationPackage {
     packageId
     displayName
     sourceKind
     sourceSummary
     fileName
-    applicationCount
-    isPlatformOwned
     isRemovable
   }
 `

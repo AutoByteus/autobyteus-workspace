@@ -75,7 +75,7 @@
         data-testid="application-card-failed"
       >
         <Icon icon="heroicons:exclamation-circle" class="mt-0.5 h-4 w-4 shrink-0 text-red-500" aria-hidden="true" />
-        <span>
+        <span class="min-w-0 break-words">
           <span lang="en">{{ failure }}</span>
           <span v-if="failureKept" class="mt-1 block text-red-700" data-testid="application-card-still-installed">{{ failureKept }}</span>
         </span>

@@ -2,6 +2,7 @@ import fsPromises from "node:fs/promises";
 import path from "node:path";
 import type { FileApplicationBundleProvider } from "../../application-bundles/providers/file-application-bundle-provider.js";
 import { ApplicationPackageError, errorMessage } from "../application-package-error.js";
+import type { ApplicationPackageRegistryEntry } from "../domain/application-package-registry-snapshot.js";
 import type {
   ApplicationPackageArchiveInstaller,
   StagedApplicationPackage,
@@ -16,9 +17,8 @@ import {
   buildFileApplicationPackageId,
   buildListingApplicationPackageId,
   buildLocalApplicationPackageId,
-  validateApplicationPackageRoot,
 } from "../utils/application-package-root-summary.js";
-import { resolveApplicationImportPath } from "./application-import-path.js";
+import { requireApplicationPackageFolder, resolveApplicationImportPath } from "./application-import-path.js";
 import type { ApplicationCatalogTransitionService } from "../../application-orchestration/services/application-catalog-transition-service.js";
 import type { ApplicationPackageRegistryService } from "./application-package-registry-service.js";
 import type { AgentDefinitionChangeSignal } from "../../agent-definition/services/agent-definition-change-signal.js";
@@ -58,7 +58,8 @@ export class ApplicationPackageCommandService {
     }
     const found = await resolveApplicationImportPath(source);
     if (found.kind === "folder") {
-      return this.importFolderPackage(found.path);
+      await this.installFolder(found.path, input.replace === true);
+      return this.dependencies.registry.listApplicationPackages();
     }
     const fileName = path.basename(found.path);
     if (!input.acceptUncheckedFile) {
@@ -71,22 +72,34 @@ export class ApplicationPackageCommandService {
     return this.dependencies.registry.listApplicationPackages();
   }
 
+  /**
+   * What the application tool's local install asks for: a folder that is installed already is reloaded, without a
+   * question, and any other is installed. `problem` says why AutoByteus cannot use what the folder holds now.
+   */
   async installOrReloadFolder(folder: string): Promise<{ done: "installed" | "reloaded"; problem: string | null }> {
     const found = await resolveApplicationImportPath(folder);
     if (found.kind !== "folder") throw new Error("Give a built application folder, not a package file.");
-    const packageId = buildLocalApplicationPackageId(found.path);
-    const existing = await this.dependencies.registry.findRegistryEntryById(packageId);
-    if (existing) await this.reloadApplicationPackage(packageId);
-    else await this.importFolderPackage(found.path);
+    const entry = await this.dependencies.registry.findRegistryEntryByRootPath(found.path);
+    // AutoByteus's own package folder is not one to reload from here: installFolder refuses it.
+    const installed = entry?.isPlatformOwned ? null : entry;
+    const packageId = installed?.packageId ?? buildLocalApplicationPackageId(found.path);
+    if (installed) await this.reloadApplicationPackage(packageId);
+    else await this.installFolder(found.path, false);
     const problem = await this.dependencies.catalogTransition.packageProblem(packageId);
-    return { done: existing ? "reloaded" : "installed", problem };
+    return { done: installed ? "reloaded" : "installed", problem };
   }
 
   async reloadApplicationPackage(
     packageId: string,
   ): Promise<ApplicationPackageListItem[]> {
     const target = await this.requirePackage(packageId);
-    await this.withBusy(target.packageId, () => this.dependencies.catalogTransition.runPackageTransition({
+    await this.withBusy(target.packageId, () => this.reload(target));
+    return this.dependencies.registry.listApplicationPackages();
+  }
+
+  /** Takes the package from its folder again; the caller holds the package's busy. */
+  private async reload(target: ApplicationPackageRegistryEntry): Promise<void> {
+    await this.dependencies.catalogTransition.runPackageTransition({
       kind: "reload",
       recoverPreviouslyInactive: true,
       packageId: target.packageId,
@@ -100,9 +113,8 @@ export class ApplicationPackageCommandService {
           `Package '${target.packageId}' source cannot be restored automatically after reload failure: ${cause instanceof Error ? cause.message : String(cause)}`,
         );
       },
-    }));
+    });
     this.announceDefinitionChanges();
-    return this.dependencies.registry.listApplicationPackages();
   }
 
   async removeApplicationPackage(
@@ -296,32 +308,52 @@ export class ApplicationPackageCommandService {
     this.dependencies.definitionChanges.notifyChanged();
   }
 
-  private async importFolderPackage(
-    resolvedPath: string,
-  ): Promise<ApplicationPackageListItem[]> {
-    validateApplicationPackageRoot(resolvedPath);
-    if (resolvedPath === this.dependencies.registry.getBuiltInRootPath()) {
+  /**
+   * Installs the application package folder at `rootPath`, linked where it is. A folder that is already an installed
+   * package's holds what to install, so installing it again is taking that package from its folder again; as for a
+   * package file, only when `replace` says so (the owner was asked).
+   */
+  private async installFolder(rootPath: string, replace: boolean): Promise<void> {
+    const { registry, provider, catalogTransition } = this.dependencies;
+    await requireApplicationPackageFolder(rootPath);
+    if (rootPath === registry.getBuiltInRootPath()) {
       throw new Error("Path is already the built-in application package root.");
     }
-    if (resolvedPath === this.dependencies.registry.getBundledSourceRootPath()) {
+    if (rootPath === registry.getBundledSourceRootPath()) {
       throw new Error("Path is already the bundled platform application source root.");
     }
-    const packageId = buildLocalApplicationPackageId(resolvedPath);
-    await this.dependencies.provider.validatePackageRoot(resolvedPath, packageId);
-    await this.withBusy(packageId, () => this.dependencies.catalogTransition.runPackageTransition({
-      kind: "import",
-      packageId,
-      applyBeforeStage: async () => {
-        this.dependencies.registry.addAdditionalRootPath(resolvedPath);
-        await this.dependencies.registry.upsertLinkedLocalPackage(resolvedPath);
-      },
-      rollbackSource: async () => {
-        this.safeRemoveRoot(resolvedPath);
-        await this.dependencies.registry.removePackageRecord(packageId).catch(() => undefined);
-      },
-    }));
-    this.announceDefinitionChanges();
-    return this.dependencies.registry.listApplicationPackages();
+    const installed = await registry.findRegistryEntryByRootPath(rootPath);
+    const packageId = installed?.packageId ?? buildLocalApplicationPackageId(rootPath);
+    await provider.validatePackageRoot(rootPath, packageId);
+    await this.withBusy(packageId, async () => {
+      if (installed) {
+        if (!replace) {
+          throw new ApplicationPackageError(
+            "APPLICATION_ALREADY_INSTALLED",
+            `${installed.displayName} is already installed.`,
+            { packageId, name: installed.displayName },
+          );
+        }
+        await this.reload(installed);
+        return;
+      }
+      let rootAdded = false;
+      await catalogTransition.runPackageTransition({
+        kind: "import",
+        packageId,
+        applyBeforeStage: async () => {
+          registry.addAdditionalRootPath(rootPath);
+          rootAdded = true;
+          await registry.upsertLinkedLocalPackage(rootPath);
+        },
+        rollbackSource: async () => {
+          if (!rootAdded) return;
+          this.safeRemoveRoot(rootPath);
+          await registry.removePackageRecord(packageId).catch(() => undefined);
+        },
+      });
+      this.announceDefinitionChanges();
+    });
   }
 
   private async requirePackage(packageId: string) {

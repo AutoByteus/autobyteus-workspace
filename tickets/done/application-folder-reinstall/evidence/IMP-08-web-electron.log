@@ -1,0 +1,18 @@
+# IMP-08 | 1a57177326 | 2026-12-30T09:38:45Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) pnpm -C autobyteus-web test:electron --run electron/links/__tests__/externalLinkIpc.spec.ts --maxWorkers=2
+
+> autobyteus@1.5.22-beta.8 test:electron autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run electron/links/__tests__/externalLinkIpc.spec.ts --maxWorkers=2
+
+
+ RUN  v3.2.7 autobyteus-web/electron
+
+Downloading Electron binary...
+ ✓ links/__tests__/externalLinkIpc.spec.ts (5 tests) 6ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  09:38:46
+   Duration  13.11s (transform 45ms, setup 0ms, collect 36ms, tests 6ms, environment 0ms, prepare 89ms)
+
+# exit 0

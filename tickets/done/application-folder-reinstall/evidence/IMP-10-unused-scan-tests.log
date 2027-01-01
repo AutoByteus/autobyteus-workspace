@@ -1,0 +1,116 @@
+# IMP-10 | 1a57177326 | 2026-12-30T09:42:08Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) node /home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Aimplementation-engineer/scripts/unused-scan.cjs autobyteus-server-ts tsconfig.tests.json . <scratch>/changed-tests.txt
+changed TS files: 13; files read for uses: 13; leads: 112
+key      autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts:94 owner
+key      autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts:98 refreshedAt
+key      autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:13 packageId
+key      autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:14 agentTools
+key      autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:151 applicationAgentToolCatalog
+key      autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:154 availability
+key      autobyteus-web/components/applications/__tests__/ApplicationInstallDialog.spec.ts:31 packages
+key-all  autobyteus-server-ts/tests/e2e/applications/app-config/application-configuration.e2e.test.ts:539 options
+key-all  autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts:106 refreshedAt
+key-all  autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts:125 owner
+key-all  autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts:125 participants
+key-all  autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts:137 applicationId
+key-all  autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts:137 detail
+key-all  autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts:137 state
+key-all  autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts:137 updatedAt
+key-all  autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-plan.test.ts:10 refreshedAt
+key-all  autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-plan.test.ts:6 owner
+key-all  autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-plan.test.ts:7 scope
+key-all  autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-plan.test.ts:8 applications
+key-all  autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-plan.test.ts:9 diagnostics
+key-all  autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:18 applicationId
+key-all  autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:18 packageId
+key-all  autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:25 owner
+key-all  autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:26 scope
+key-all  autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:29 applications
+key-all  autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:30 diagnostics
+key-all  autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:31 refreshedAt
+key-all  autobyteus-server-ts/tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts:65 id
+key-all  autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:388 displayName
+key-all  autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:388 isPlatformOwned
+key-all  autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:388 packageId
+key-all  autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:388 packageRootPath
+key-all  autobyteus-web/components/applications/__tests__/ApplicationInstallDialog.spec.ts:13 getApolloClient
+key-all  autobyteus-web/components/applications/__tests__/ApplicationInstallDialog.spec.ts:13 query
+member   autobyteus-server-ts/tests/e2e/applications/app-config/application-configuration.e2e.test.ts:161 data
+member   autobyteus-server-ts/tests/e2e/applications/app-config/application-configuration.e2e.test.ts:161 errors
+member   autobyteus-server-ts/tests/e2e/applications/app-config/application-configuration.e2e.test.ts:161 message
+member   autobyteus-server-ts/tests/e2e/applications/app-config/application-configuration.e2e.test.ts:236 database
+member   autobyteus-server-ts/tests/e2e/applications/app-config/application-configuration.e2e.test.ts:81 database
+member   autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts:54 agentTools
+member   autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts:54 configurationFields
+member   autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts:83 value_json
+member   autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts:100 first
+member   autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts:100 status
+member   autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts:258 code
+member   autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts:258 reason
+member   autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts:58 applicationId
+member   autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts:58 bindingId
+member   autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts:58 runId
+member   autobyteus-server-ts/tests/unit/api/rest/app-pages/application-pages.test.ts:66 first
+member   autobyteus-server-ts/tests/unit/api/rest/app-pages/application-pages.test.ts:66 opened
+member   autobyteus-server-ts/tests/unit/api/rest/app-pages/application-pages.test.ts:66 status
+member   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:121 computerId
+member   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:121 error
+member   autobyteus-server-ts/tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts:320 applicationId
+member   autobyteus-server-ts/tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts:320 detail
+member   autobyteus-server-ts/tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts:320 state
+member   autobyteus-server-ts/tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts:320 updatedAt
+member   autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:28 kind
+member   autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:28 packageId
+member   autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:33 isPlatformOwned
+member   autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:45 name
+member   autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:45 rootPath
+member   autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:45 version
+member   autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:92 acceptUncheckedFile
+member   autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:92 replace
+member   autobyteus-web/components/applications/__tests__/ApplicationInstallDialog.spec.ts:203 name
+member   autobyteus-web/components/applications/__tests__/ApplicationInstallDialog.spec.ts:59 name
+param    autobyteus-server-ts/tests/e2e/extensions/extension-agent-kit-application-runs.e2e.test.ts:55 until(ms) calls: 2
+param    autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts:98 passPath(applicationId) calls: 14
+param    autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts:98 passPath(deviceId) calls: 14
+return   autobyteus-server-ts/tests/e2e/extensions/extension-agent-kit-application-runs.e2e.test.ts:135 generic: argument of until -> (await replies(run, marker))[before]
+return   autobyteus-server-ts/tests/e2e/extensions/extension-agent-kit-application-runs.e2e.test.ts:148 generic: argument of until -> (lines().length > before ? lines().at(-1) : null)
+return   autobyteus-server-ts/tests/e2e/extensions/extension-agent-kit-application-runs.e2e.test.ts:155 dropped: send -> backend("sendInput", { bindingId, memberAddress: member?.mem
+return   autobyteus-server-ts/tests/e2e/extensions/extension-agent-kit-application-runs.e2e.test.ts:54 every call drops it: wait calls: 3
+return   autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts:149 generic: applyBeforeStage -> kind
+return   autobyteus-server-ts/tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts:161 dropped: argument of screenConnections.forEach -> connection.destroy()
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:169 generic: applyBeforeStage -> mutationValue
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:219 generic: applyBeforeStage -> undefined
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:260 generic: applyBeforeStage -> undefined
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:275 generic: applyBeforeStage -> "first"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:284 generic: applyBeforeStage -> "second"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:320 generic: applyBeforeStage -> "mutated"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:343 generic: applyBeforeStage -> "mutated"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:352 generic: applyBeforeStage -> "next"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:366 generic: applyBeforeStage -> "imported"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:430 generic: applyBeforeStage -> "imported"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:445 generic: applyBeforeStage -> "removed"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:460 generic: applyBeforeStage -> "applied"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:473 generic: applyBeforeStage -> "reloaded"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:490 generic: applyBeforeStage -> "removed"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:504 generic: applyBeforeStage -> undefined
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:523 generic: applyBeforeStage -> "removed"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:546 generic: applyBeforeStage -> "removed"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:594 generic: applyBeforeStage -> "removed"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:612 generic: applyBeforeStage -> "updated"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:630 generic: applyBeforeStage -> "applied"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:643 generic: applyBeforeStage -> "updated"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:659 generic: applyBeforeStage -> "reloaded"
+return   autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts:685 generic: applyBeforeStage -> "removed"
+return   autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:77 dropped: argument of vi.fn -> value
+return   autobyteus-server-ts/tests/unit/application-packages/application-package-command-service.test.ts:102 dropped: argument of vi.fn -> value
+return   autobyteus-web/components/applications/__tests__/ApplicationInstallDialog.spec.ts:188 every call drops it: folder calls: 2
+return   autobyteus-web/components/applications/__tests__/ApplicationInstallDialog.spec.ts:50 every call drops it: nodeRuns calls: 5
+return   autobyteus-web/components/applications/__tests__/ApplicationInstallDialog.spec.ts:59 every call drops it: installProbeAndAnother calls: 1
+return   autobyteus-web/components/applications/__tests__/ApplicationInstallDialog.spec.ts:64 every call drops it: escape calls: 2
+supplied autobyteus-server-ts/tests/e2e/applications/app-config/application-configuration.e2e.test.ts:157 data
+supplied autobyteus-server-ts/tests/e2e/applications/app-config/application-configuration.e2e.test.ts:157 errors
+supplied autobyteus-server-ts/tests/e2e/applications/app-config/application-configuration.e2e.test.ts:161 data
+supplied autobyteus-server-ts/tests/e2e/applications/app-config/application-configuration.e2e.test.ts:161 errors
+supplied autobyteus-server-ts/tests/unit/application-packages/application-package-command-service-archive.test.ts:21 finalizeAfterCommit
+supplied autobyteus-server-ts/tests/unit/application-packages/application-package-command-service.test.ts:94 finalizeAfterCommit
+# exit 0

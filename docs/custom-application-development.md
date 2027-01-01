@@ -671,7 +671,7 @@ Limits, so that you can rely on them correctly:
   delivery paths; it does not stop an application from sending a secret elsewhere on purpose.
 - Removing an application's package removes the vault entries of its secrets. So does a package reload or a
   single-application reload after which the application is gone from its package (its folder deleted, or its
-  `application.json` missing). An application whose manifest is present but invalid is not gone: its secrets are kept
+  `application.json` missing). A reload whose package folder is gone or cannot be read is refused and removes nothing. An application whose manifest is present but invalid is not gone: its secrets are kept
   and read `Set` again once the manifest is fixed. Non-secret values are kept with the application's other platform
   state. After a re-import the secrets read `Not set`. A transition that fails and is rolled back removes nothing.
 - Standalone hosts have no setup page: configure a standalone application with `autobyteus-app config` (below). Until
@@ -727,7 +727,7 @@ Nothing here changes the manifest or the page contract.
 ## When the user installs a new version of your application
 
 Installing over an installed application (a second package file, **Update** or **Reinstall** from the list, **Reload** of
-a folder) keeps its data, its configuration and its bindings, and your new version reaches the conversations without a
+a folder, or installing that folder again and confirming **Replace**) keeps its data, its configuration and its bindings, and your new version reaches the conversations without a
 restart of AutoByteus (autobyteus-87):
 
 - **A running application is stopped first,** exactly as the user's Stop does, and stays stopped until the user enters it

@@ -1,0 +1,14 @@
+# IMP-33 | 52eb9d7ce4 | 2026-12-30T10:28:16Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) bash autobyteus-ios/scripts/prepare-demo-web.sh --build
+# excerpt of 349 lines (full log outside the repository: /home/autobyteus/.cache/imp162/run/IMP-33-demo-build.log)
+> node ./scripts/build-mobile-web.mjs --demo
+ℹ ✓ built in 41.13s
+✔ Client built in 41146ms
+ℹ ✓ built in 25ms
+✔ Server built in 86ms
+[nitro] ✔ Generated public dist/public
+[nitro] ✔ You can preview this build using npx serve dist/public
+The demo answers all 285 compiled operations (handled or listed as unreachable).
+Demo web assets written to autobyteus-web/dist-mobile-demo/public
+Demo web content copied to autobyteus-ios/DemoWeb (13M).
+# exit 0

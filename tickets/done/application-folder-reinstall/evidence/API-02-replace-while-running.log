@@ -1,0 +1,32 @@
+# Case: API-02 (replace and reload while the application runs, with conversations)
+# Command: run-vitest-probe.sh replace-running.probe.test.ts replace-running head
+# Commit: df63240059 (old-code control: the 10 changed server files compiled from 9e355bd872)
+# Environment: Linux aarch64 container, Node v22.23.5, built server with real application workers and agent runs, stand-in model, throwaway data root; old code not run for this case
+# Date: 2026-12-30
+
+===== api02-note.txt =====
+First run: 2 of 9 failed on my own assertion (the whole configuration view equal across versions whose team members differ:
+V1 helper, V2 checker). The assertion now compares the saved choices and the member every version has (/probe). Rerun: 9 of 9.
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { …(4) } to deeply equal { …(4) }
+AssertionError: expected { team: 'TEAM-TEXT-V3', …(3) } to match object { team: 'TEAM-TEXT-V3', …(1) }
+      Tests  2 failed | 7 passed (9)
+
+===== api02.txt =====
+stdout | tests/.tmp/api162-probe/replace-running.probe.test.ts > an application replaced, and a team edited, reach their agents without a restart (autobyteus-87) > P162 installed again while it runs, without an answer: it asks, and nothing is stopped or changed
+P162 asked: [{"message":"probe-app is already installed.","locations":[{"line":1,"column":52}],"path":["importApplicationPackage"],"extensions":{"code":"APPLICATION_ALREADY_INSTALLED","application":{"packageId":"application-local:%2Fvar%2Ftmp%2Fapi162%2Ftmp%2Faua-fK36UG%2Fdev%2Fprobe-app","name":"probe-app"}}}]
+stdout | tests/.tmp/api162-probe/replace-running.probe.test.ts > an application replaced, and a team edited, reach their agents without a restart (autobyteus-87) > P162 the folder moved while it runs: Reload names it and nothing is stopped or changed; all works when it is back
+P162 reload refused: [{"message":"There is no file or folder at /var/tmp/api162/tmp/aua-fK36UG/dev/probe-app on this node.","locations":[{"line":1,"column":26}],"path":["reloadApplicationPackage"],"extensions":{"code":"APPLICATION_PACKAGE_REFUSED"}}]
+stdout | tests/.tmp/api162-probe/replace-running.probe.test.ts > an application replaced, and a team edited, reach their agents without a restart (autobyteus-87) > P162 the folder moved while it runs: Reload names it and nothing is stopped or changed; all works when it is back
+P162 backend/reload: {"status":409,"body":{"detail":"There is no file or folder at /var/tmp/api162/tmp/aua-fK36UG/dev/probe-app on this node.","code":"APPLICATION_PACKAGE_REFUSED"}}
+ ✓ tests/.tmp/api162-probe/replace-running.probe.test.ts (9 tests) 33350ms
+     ✓ AC-004 a member added while a page listens to the whole team answers, and the page is shown the answer  4241ms
+     ✓ AC-001, AC-002, AC-004 replaced while it runs, it is stopped and stays stopped; after Enter old and new conversations use the new version  5129ms
+     ✓ AC-004 a member that returns in a later version has its history  3318ms
+     ✓ AC-003 replaced while a turn is held open, the turn is stopped and another application is not touched  2205ms
+     ✓ AC-002 not running after a restart of the node, its open conversations continue on the new version, still open, without a stop  7859ms
+     ✓ AC-001 an older version installed over it gives the older texts and members  2453ms
+     ✓ P162 the folder moved while it runs: Reload names it and nothing is stopped or changed; all works when it is back  2483ms
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Duration  34.40s (transform 307ms, setup 276ms, import 144ms, tests 33.35s, environment 0ms)

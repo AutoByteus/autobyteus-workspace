@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { APPLICATION_PACKAGE_MAX_BYTES } from "../../../src/application-packages/installers/application-package-archive-installer.js";
-import { resolveApplicationImportPath } from "../../../src/application-packages/services/application-import-path.js";
+import { requireApplicationPackageFolder, resolveApplicationImportPath } from "../../../src/application-packages/services/application-import-path.js";
 
 const posix = process.platform !== "win32";
 const canBeRefusedByPermissions = posix && process.getuid?.() !== 0;
@@ -106,5 +106,28 @@ describe("resolveApplicationImportPath", () => {
       code: "APPLICATION_PACKAGE_REFUSED",
       message: expect.stringContaining(`AutoByteus cannot read ${inFolder("a")}: ELOOP`),
     });
+  });
+});
+
+describe("requireApplicationPackageFolder", () => {
+  const refusalOf = (folderPath: string, message: string) =>
+    expect(requireApplicationPackageFolder(folderPath)).rejects.toMatchObject({ code: "APPLICATION_PACKAGE_REFUSED", message });
+
+  it("takes a folder with an applications folder", async () => {
+    await fs.mkdir(path.join(inFolder("package"), "applications"), { recursive: true });
+    await expect(requireApplicationPackageFolder(inFolder("package"))).resolves.toBeUndefined();
+  });
+
+  it("names a folder that is gone, and one that holds no applications folder", async () => {
+    await refusalOf(inFolder("moved"), `There is no file or folder at ${inFolder("moved")} on this node.`);
+    await fs.mkdir(inFolder("plain"));
+    await refusalOf(inFolder("plain"), `${inFolder("plain")} is not an application package: it has no 'applications' folder.`);
+  });
+
+  it.skipIf(!canBeRefusedByPermissions)("says AutoByteus is not allowed to read an unreadable applications folder", async () => {
+    const applications = path.join(inFolder("package"), "applications");
+    await fs.mkdir(applications, { recursive: true });
+    await lock(applications);
+    await refusalOf(inFolder("package"), `AutoByteus is not allowed to read ${applications}.`);
   });
 });

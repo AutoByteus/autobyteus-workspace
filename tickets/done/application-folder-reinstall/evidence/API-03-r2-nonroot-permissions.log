@@ -1,0 +1,37 @@
+# Case: API-03, round 2 (a package folder that may not be read, node and tool not root)
+# Command: PROBE=nonroot-folder folder-run.sh (setpriv --reuid=65534 --regid=65534 --clear-groups env -i ... node nonroot-folder.mjs <WT> <run>; harness of API-10-r2-probe.mjs.txt, steps in API-03-r2-probe-steps.mjs.txt)
+# Commit: 2c1b144566 (merged tree; last code commit a3a70e7606)
+# Environment: Linux aarch64 container, Node v22.23.5, built node as uid 65534, local control socket, throwaway data folder and HOME; chmod 000
+# Date: 2027-01-01
+
+Checks: 26, failed: 0.
+
+{"label":"run as","value":{"uid":65534}}
+{"check":"1 pack","ok":true,"value":0}
+{"check":"1 install from the page","ok":true,"value":{"listed":true,"installed":1}}
+{"check":"1 settings and key saved","ok":true,"value":{"status":200,"secretSet":true,"greetingSaved":true}}
+{"check":"2 may not be read","ok":true,"value":"EACCES"}
+{"check":"2 Reload is refused by name","ok":true,"value":{"errors":[{"message":"AutoByteus is not allowed to read <WT>/autobyteus-application-devkit/.a162-page-app/dist/importable-package/applications.","code":"APPLICATION_PACKAGE_REFUSED"}]}}
+{"check":"2 backend/reload is refused by name","ok":true,"value":{"status":409,"body":{"detail":"AutoByteus is not allowed to read <WT>/autobyteus-application-devkit/.a162-page-app/dist/importable-package/applications.","code":"APPLICATION_PACKAGE_REFUSED"}}}
+{"check":"2 install again without an answer is refused","ok":true,"value":{"errors":[{"message":"AutoByteus is not allowed to read <WT>/autobyteus-application-devkit/.a162-page-app/dist/importable-package/applications.","code":"APPLICATION_PACKAGE_REFUSED"}]}}
+{"check":"2 install again with Replace is refused","ok":true,"value":{"errors":[{"message":"AutoByteus is not allowed to read <WT>/autobyteus-application-devkit/.a162-page-app/dist/importable-package/applications.","code":"APPLICATION_PACKAGE_REFUSED"}]}}
+{"check":"2 the terminal install request is refused","ok":true,"value":{"error":"REFUSED","message":"AutoByteus is not allowed to read <WT>/autobyteus-application-devkit/.a162-page-app/dist/importable-package/applications."}}
+{"check":"2 still listed and installed","ok":true,"value":{"listed":true,"installed":1}}
+{"check":"2 permission back: Reload","ok":true,"value":{"status":200,"secretSet":true,"greetingSaved":true}}
+{"check":"3 may not be read","ok":true,"value":"EACCES"}
+{"check":"3 Reload is refused by name","ok":true,"value":{"errors":[{"message":"AutoByteus is not allowed to read <WT>/autobyteus-application-devkit/.a162-page-app/dist/importable-package.","code":"APPLICATION_PACKAGE_REFUSED"}]}}
+{"check":"3 backend/reload is refused by name","ok":true,"value":{"status":409,"body":{"detail":"AutoByteus is not allowed to read <WT>/autobyteus-application-devkit/.a162-page-app/dist/importable-package.","code":"APPLICATION_PACKAGE_REFUSED"}}}
+{"check":"3 install again without an answer is refused","ok":true,"value":{"errors":[{"message":"AutoByteus is not allowed to read <WT>/autobyteus-application-devkit/.a162-page-app/dist/importable-package.","code":"APPLICATION_PACKAGE_REFUSED"}]}}
+{"check":"3 install again with Replace is refused","ok":true,"value":{"errors":[{"message":"AutoByteus is not allowed to read <WT>/autobyteus-application-devkit/.a162-page-app/dist/importable-package.","code":"APPLICATION_PACKAGE_REFUSED"}]}}
+{"check":"3 the terminal install request is refused","ok":true,"value":{"error":"REFUSED","message":"AutoByteus is not allowed to read <WT>/autobyteus-application-devkit/.a162-page-app/dist/importable-package."}}
+{"check":"3 still listed and installed","ok":true,"value":{"listed":true,"installed":1}}
+{"check":"3 permission back: Reload","ok":true,"value":{"status":200,"secretSet":true,"greetingSaved":true}}
+{"check":"4 started unreadable: not listed, still installed","ok":true,"value":{"listed":false,"installed":1}}
+{"check":"4 Reload is refused by name","ok":true,"value":{"errors":[{"message":"AutoByteus is not allowed to read <WT>/autobyteus-application-devkit/.a162-page-app/dist/importable-package/applications.","code":"APPLICATION_PACKAGE_REFUSED"}]}}
+{"check":"4 nothing removed","ok":true,"value":{"listed":false,"installed":1}}
+{"check":"4 permission back: Reload","ok":true,"value":{"listed":true,"installed":1}}
+{"check":"4 opens with settings and key","ok":true,"value":{"status":200,"secretSet":true,"greetingSaved":true}}
+{"check":"5 Remove works while unreadable","ok":true,"value":{"listed":false,"installed":0}}
+{"check":"5 the folder is left alone","ok":true,"value":["page-app"]}
+{"label":"done","value":{"failedChecks":0}}
+exit=0

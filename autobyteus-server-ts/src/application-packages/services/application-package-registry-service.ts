@@ -90,6 +90,14 @@ export class ApplicationPackageRegistryService {
     return snapshot.packages.find((entry) => entry.packageId === packageId) ?? null;
   }
 
+  /** The installed package whose folder is `rootPath`, however it came to the node. */
+  async findRegistryEntryByRootPath(
+    rootPath: string,
+  ): Promise<ApplicationPackageRegistryEntry | null> {
+    const snapshot = await this.getRegistrySnapshot();
+    return snapshot.packages.find((entry) => entry.packageRootPath === rootPath) ?? null;
+  }
+
   getBuiltInRootPath(): string {
     return path.resolve(this.rootSettingsStore.getBuiltInRootPath());
   }

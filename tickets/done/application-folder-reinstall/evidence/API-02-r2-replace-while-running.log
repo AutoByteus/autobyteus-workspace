@@ -1,0 +1,24 @@
+# Case: API-02, round 2 (replace, move and remove an installed folder while the application runs, with conversations)
+# Command: python3 -I make-replace-probe.py <worktree>; node node_modules/vitest/vitest.mjs run tests/.tmp/a162-probe/replace-running.probe.test.ts --no-watch --maxWorkers=1 (cwd autobyteus-server-ts, env -i, throwaway HOME/TMPDIR)
+# Commit: 2c1b144566 (merged tree; last code commit a3a70e7606)
+# Environment: Linux aarch64 container, Node v22.23.5, built server with real application workers and agent runs, stand-in model
+# Probe: derived from tests/e2e/applications/app-pages/application-update-reaches-agents.e2e.test.ts (one folder rebuilt per version; own-team case replaced by the three P162 cases)
+# Date: 2027-01-01
+
+P162 asked: [{"message":"probe-app is already installed.","locations":[{"line":1,"column":52}],"path":["importApplicationPackage"],"extensions":{"code":"APPLICATION_ALREADY_INSTALLED","application":{"packageId":"application-local:%2Fvar%2Ftmp%2Fa162%2Fapi02%2Ft%2Faua-K2LeWf%2Fdev%2Fprobe-app","name":"probe-app"}}}]
+P162 reload refused: [{"message":"There is no file or folder at /var/tmp/a162/api02/t/aua-K2LeWf/dev/probe-app on this node.","locations":[{"line":1,"column":26}],"path":["reloadApplicationPackage"],"extensions":{"code":"APPLICATION_PACKAGE_REFUSED"}}]
+P162 backend/reload: {"status":409,"body":{"detail":"There is no file or folder at /var/tmp/a162/api02/t/aua-K2LeWf/dev/probe-app on this node.","code":"APPLICATION_PACKAGE_REFUSED"}}
+P162 removed and installed again: choices and conversations are there
+ ✓ tests/.tmp/a162-probe/replace-running.probe.test.ts (9 tests) 47912ms
+     ✓ AC-004 a member added while a page listens to the whole team answers, and the page is shown the answer  5564ms
+     ✓ AC-001, AC-002, AC-004 replaced while it runs, it is stopped and stays stopped; after Enter old and new conversations use the new version  7281ms
+     ✓ AC-004 a member that returns in a later version has its history  4399ms
+     ✓ AC-003 replaced while a turn is held open, the turn is stopped and another application is not touched  3254ms
+     ✓ AC-002 not running after a restart of the node, its open conversations continue on the new version, still open, without a stop  12509ms
+     ✓ AC-001 an older version installed over it gives the older texts and members  2758ms
+     ✓ P162 the folder moved while it runs: Reload names it and nothing is stopped or changed; all works when it is back  1368ms
+     ✓ P162 removed while it runs: it stops and the folder stays; installed again it has its choices and conversations  1011ms
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Duration  49.38s (transform 405ms, setup 364ms, import 178ms, tests 47.91s, environment 0ms)
+exit=0

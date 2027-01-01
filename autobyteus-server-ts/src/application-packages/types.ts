@@ -7,7 +7,7 @@ export type ApplicationPackageImportInput = {
   source: string;
   /** The owner agreed to install a file AutoByteus has not checked. A folder ignores it. */
   acceptUncheckedFile?: boolean;
-  /** The owner agreed to replace the application already installed from a file. A folder ignores it. */
+  /** The owner agreed to replace the application already installed from this folder, or from a file of the same application. */
   replace?: boolean;
 };
 

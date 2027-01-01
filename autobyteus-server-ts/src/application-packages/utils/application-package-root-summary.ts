@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { ApplicationPackageError } from "../application-package-error.js";
 import type { ApplicationPackageSummary } from "../types.js";
 
 const countApplicationsIn = (directoryPath: string): number => {
@@ -30,7 +31,10 @@ const countApplicationsIn = (directoryPath: string): number => {
 export const validateApplicationPackageRoot = (packageRoot: string): void => {
   const applicationsDir = path.join(packageRoot, "applications");
   if (!fs.existsSync(applicationsDir) || !fs.statSync(applicationsDir).isDirectory()) {
-    throw new Error("This folder is not an application package: it has no 'applications' folder.");
+    throw new ApplicationPackageError(
+      "APPLICATION_PACKAGE_REFUSED",
+      `${packageRoot} is not an application package: it has no 'applications' folder.`,
+    );
   }
 };
 

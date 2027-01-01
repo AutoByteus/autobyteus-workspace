@@ -23,11 +23,11 @@ import { useApplicationPackagesStore, type ApplicationPackageListItem } from '..
 
 const folder: ApplicationPackageListItem = {
   packageId: 'application-local:abc', displayName: 'todo', sourceKind: 'LOCAL_PATH', sourceSummary: '/work/todo', fileName: null,
-  applicationCount: 1, isPlatformOwned: false, isRemovable: true,
+  isRemovable: true,
 }
 const fromFile: ApplicationPackageListItem = {
   packageId: 'application-file:todo', displayName: 'todo', sourceKind: 'FILE', sourceSummary: null, fileName: 'todo-1.0.0.tar.gz',
-  applicationCount: 1, isPlatformOwned: false, isRemovable: true,
+  isRemovable: true,
 }
 const refused = { graphQLErrors: [{ extensions: { code: 'NODE_ROUTE_NOT_PERMITTED' } }], message: 'refused' }
 /** A refusal as the Apollo client raises it: the node's sentence, its code and, for a replace, the application. */

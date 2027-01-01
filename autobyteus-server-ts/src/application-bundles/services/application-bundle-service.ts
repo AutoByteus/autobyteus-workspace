@@ -9,6 +9,7 @@ import type { UnavailableApplication } from "../domain/unavailable-application.j
 import { appConfigProvider } from "../../config/app-config-provider.js";
 import { FileApplicationBundleProvider } from "../providers/file-application-bundle-provider.js";
 import type { ApplicationPackageRegistrySnapshot } from "../../application-packages/domain/application-package-registry-snapshot.js";
+import { requireApplicationPackageFolder } from "../../application-packages/services/application-import-path.js";
 import { ApplicationPackageRegistryService } from "../../application-packages/services/application-package-registry-service.js";
 import { ApplicationPackageRootSettingsStore } from "../../application-packages/stores/application-package-root-settings-store.js";
 import { ApplicationPackageRegistryStore } from "../../application-packages/stores/application-package-registry-store.js";
@@ -32,10 +33,9 @@ export type ApplicationBundleCatalogCandidate = Readonly<{
   refreshedAt: string;
 }>;
 
-export type PreparedApplicationBundleCatalogSlice = Readonly<{
+type PreparedApplicationBundleCatalogSlice = Readonly<{
   owner: ApplicationBundleService;
   candidate: ApplicationBundleCatalogCandidate;
-  removedApplicationIds: ReadonlySet<string>;
   nextSnapshot: ApplicationCatalogSnapshot;
   nextBundleById: Map<string, ApplicationBundle>;
   nextAgentSources: Map<string, ApplicationOwnedDefinitionSource>;
@@ -107,16 +107,10 @@ export class ApplicationBundleService {
     this.applicationOwnedTeamSourceById = nextApplicationOwnedTeamSourceById;
   }
 
-  private async populateCacheFromRegistrySnapshot(
-    registrySnapshot: ApplicationPackageRegistrySnapshot,
-  ): Promise<void> {
-    this.populateFromSnapshot(await this.provider.getCatalogSnapshot(registrySnapshot));
+  private async populateCache(): Promise<void> {
+    this.populateFromSnapshot(await this.provider.getCatalogSnapshot(await this.packageRegistryService.getRegistrySnapshot()));
     this.cachePopulated = true;
     this.populatePromise = null;
-  }
-
-  private async populateCache(): Promise<void> {
-    await this.populateCacheFromRegistrySnapshot(await this.packageRegistryService.getRegistrySnapshot());
   }
 
   private async ensureCache(): Promise<void> {
@@ -129,13 +123,7 @@ export class ApplicationBundleService {
     await this.populatePromise;
   }
 
-  async getCatalogSnapshot(
-    registrySnapshot?: ApplicationPackageRegistrySnapshot,
-  ): Promise<ApplicationCatalogSnapshot> {
-    if (registrySnapshot) {
-      await this.populateCacheFromRegistrySnapshot(registrySnapshot);
-      return structuredClone(this.snapshot);
-    }
+  async getCatalogSnapshot(): Promise<ApplicationCatalogSnapshot> {
     await this.ensureCache();
     return structuredClone(this.snapshot);
   }
@@ -199,6 +187,16 @@ export class ApplicationBundleService {
   async getDiagnosticByApplicationId(applicationId: string): Promise<ApplicationCatalogDiagnostic | null> {
     await this.ensureCache();
     return this.snapshot.diagnostics.find((diagnostic) => diagnostic.applicationId === applicationId) ?? null;
+  }
+
+  /**
+   * Refuses, naming the folder, when an installed package's folder is gone or cannot be read. Staging would read it as a
+   * package without applications, and each of them would count as gone.
+   */
+  async requirePackageFolder(packageId: string): Promise<void> {
+    const { packages } = await this.packageRegistryService.getRegistrySnapshot();
+    const entry = packages.find((candidate) => candidate.packageId === packageId);
+    if (entry) await requireApplicationPackageFolder(entry.packageRootPath);
   }
 
   async stagePackageCatalog(packageId: string): Promise<ApplicationBundleCatalogCandidate> {
@@ -309,7 +307,6 @@ export class ApplicationBundleService {
     return Object.freeze({
       owner: this,
       candidate,
-      removedApplicationIds,
       nextSnapshot,
       nextBundleById,
       nextAgentSources,
@@ -339,7 +336,7 @@ export class ApplicationBundleService {
   async resolveUiAsset(
     applicationId: string,
     relativeAssetPath: string,
-  ): Promise<{ absolutePath: string; relativePath: string }> {
+  ): Promise<{ absolutePath: string }> {
     const bundle = await this.getApplicationById(applicationId);
     if (!bundle) {
       throw new Error(`Application bundle not found: ${applicationId}`);
@@ -363,10 +360,7 @@ export class ApplicationBundleService {
       throw new Error(`Application asset not found: ${normalizedRelativePath}`);
     }
 
-    return {
-      absolutePath,
-      relativePath: normalizedRelativePath,
-    };
+    return { absolutePath };
   }
 
   async getApplicationOwnedAgentSourceById(

@@ -1,0 +1,28 @@
+# Case: API-06, round 2 (repository gates)
+# Command: python3 scripts/check_repository_artifact_hygiene.py; python3 scripts/check_licensing.py; bash scripts/check_secrets.sh origin/personal..HEAD; corepack pnpm check:test-catalog
+# Commit: 59e3fd8aed (merged tree 2c1b144566 plus this round's documents and evidence)
+# Environment: Linux aarch64 container, Node v22.23.5, gitleaks from /root/.local/bin
+# Date: 2027-01-01
+
+== hyg
+Repository artifact hygiene check passed.
+Tracked files scanned: 137521
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0
+
+== lic
+Licensing is consistent.
+Tracked files scanned: 10433
+exit=0
+
+== sec
+secret gate: scanning 25 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit=0
+
+== cat
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/application-folder-reinstall
+> node scripts/test-catalog/check.mjs
+check:test-catalog: 3837 test files in 83 groups, 775 folder lines; OK
+exit=0

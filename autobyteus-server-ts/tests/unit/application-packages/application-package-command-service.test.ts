@@ -19,6 +19,8 @@ describe("ApplicationPackageCommandService catalog-transition boundary", () => {
     const registry = {
       getBuiltInRootPath: () => "", getBundledSourceRootPath: () => "",
       findRegistryEntryById: async (packageId: string) => linked ? { packageId } : null,
+      findRegistryEntryByRootPath: async (rootPath: string) => linked
+        ? { packageId: `application-local:${encodeURIComponent(rootPath)}` } : null,
       addAdditionalRootPath: vi.fn(),
       upsertLinkedLocalPackage: async () => { linked = true; },
       listApplicationPackages: async () => [],
@@ -49,6 +51,7 @@ describe("ApplicationPackageCommandService catalog-transition boundary", () => {
     const registry = {
       getBuiltInRootPath: () => path.join(root, "built-in"),
       getBundledSourceRootPath: () => path.join(root, "bundled"),
+      findRegistryEntryByRootPath: vi.fn(async () => null),
       addAdditionalRootPath: vi.fn(() => order.push("root.add")),
       upsertLinkedLocalPackage: vi.fn(async () => { order.push("record.upsert"); }),
       listApplicationPackages: vi.fn(async () => []),
@@ -217,6 +220,7 @@ describe("ApplicationPackageCommandService catalog-transition boundary", () => {
     const registry = {
       getBuiltInRootPath: () => path.join(root, "built-in"),
       getBundledSourceRootPath: () => path.join(root, "bundled"),
+      findRegistryEntryByRootPath: vi.fn(async () => null),
       addAdditionalRootPath: vi.fn(),
       upsertLinkedLocalPackage: vi.fn(async () => undefined),
       listApplicationPackages: vi.fn(async () => []),

@@ -1,0 +1,59 @@
+# IMP-10 | 1a57177326 | 2026-12-30T09:41:53Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) node /home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Aimplementation-engineer/scripts/unused-scan.cjs autobyteus-server-ts tsconfig.build.json . <scratch>/changed-src.txt
+changed TS files: 13; files read for uses: 829; leads: 55
+export   autobyteus-web/stores/applicationPackagesStore.ts:64 useApplicationPackagesStore
+export-local autobyteus-server-ts/src/application-bundles/services/application-bundle-service.ts:36 PreparedApplicationBundleCatalogSlice
+export-local autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts:36 ApplicationPackageCatalogMutation
+export-local autobyteus-web/stores/applicationPackagesStore.ts:18 ApplicationPackageSourceKind
+export-local autobyteus-web/stores/applicationPackagesStore.ts:20 ApplicationPackageImportSourceKind
+export-local autobyteus-web/stores/applicationPackagesStore.ts:22 ApplicationPackageListItem
+export-local autobyteus-web/stores/applicationPackagesStore.ts:35 ApplicationPackageImportInput
+export-local autobyteus-web/stores/applicationPackagesStore.ts:46 ApplicationImportQuestion
+member   autobyteus-server-ts/src/application-bundles/services/application-bundle-service.ts:373 getApplicationOwnedTeamSourceById
+member   autobyteus-server-ts/src/application-orchestration/domain/application-catalog-transition-plan.ts:10 addedApplicationIds
+member   autobyteus-server-ts/src/application-orchestration/domain/application-catalog-transition-plan.ts:6 oldApplicationIds
+member   autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts:208 recoverPreviouslyInactive
+member   autobyteus-server-ts/src/application-packages/application-package-error.ts:17 name
+member   autobyteus-server-ts/src/application-packages/application-package-error.ts:17 packageId
+member   autobyteus-server-ts/src/application-packages/services/application-package-registry-service.ts:140 listingId
+member   autobyteus-server-ts/src/application-packages/services/application-package-registry-service.ts:141 rootPath
+member   autobyteus-server-ts/src/application-packages/services/application-package-registry-service.ts:142 name
+member   autobyteus-server-ts/src/application-packages/services/application-package-registry-service.ts:143 version
+member   autobyteus-server-ts/src/application-packages/services/application-package-registry-service.ts:149 applicationId
+member   autobyteus-server-ts/src/application-packages/services/application-package-registry-service.ts:150 rootPath
+member   autobyteus-server-ts/src/application-packages/services/application-package-registry-service.ts:151 fileName
+member   autobyteus-server-ts/src/application-packages/types.ts:50 updatedAt
+member   autobyteus-web/stores/applicationPackagesStore.ts:23 packageId
+member   autobyteus-web/stores/applicationPackagesStore.ts:24 displayName
+member   autobyteus-web/stores/applicationPackagesStore.ts:25 sourceKind
+member   autobyteus-web/stores/applicationPackagesStore.ts:27 sourceSummary
+member   autobyteus-web/stores/applicationPackagesStore.ts:29 fileName
+member   autobyteus-web/stores/applicationPackagesStore.ts:30 applicationCount
+member   autobyteus-web/stores/applicationPackagesStore.ts:31 isPlatformOwned
+member   autobyteus-web/stores/applicationPackagesStore.ts:32 isRemovable
+member   autobyteus-web/stores/applicationPackagesStore.ts:36 sourceKind
+member   autobyteus-web/stores/applicationPackagesStore.ts:38 source
+member   autobyteus-web/stores/applicationPackagesStore.ts:40 acceptUncheckedFile
+member   autobyteus-web/stores/applicationPackagesStore.ts:42 replace
+member   autobyteus-web/stores/applicationPackagesStore.ts:47 kind
+member   autobyteus-web/stores/applicationPackagesStore.ts:48 application
+member   autobyteus-web/stores/applicationPackagesStore.ts:48 kind
+member   autobyteus-web/stores/applicationPackagesStore.ts:48 name
+member   autobyteus-web/stores/applicationPackagesStore.ts:48 packageId
+member   autobyteus-web/stores/applicationPackagesStore.ts:54 name
+member   autobyteus-web/stores/applicationPackagesStore.ts:54 packageId
+return   autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts:114 generic: argument of this.runExclusive -> this.requireAvailability(normalizedApplicationId)
+return   autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts:75 generic: argument of this.runExclusive -> this.runPackageTransitionExclusive(mutation)
+return   autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts:99 generic: argument of this.runExclusive -> this.requireAvailability(normalizedApplicationId)
+return   autobyteus-web/stores/applicationPackagesStore.ts:134 generic: argument of run -> null
+return   autobyteus-web/stores/applicationPackagesStore.ts:137 generic: argument of run -> question
+return   autobyteus-web/stores/applicationPackagesStore.ts:143 generic: argument of run -> mutate(RELOAD_APPLICATION_PACKAGE, 'reloadApplicationPackage
+return   autobyteus-web/stores/applicationPackagesStore.ts:146 generic: argument of run -> mutate(REMOVE_APPLICATION_PACKAGE, 'removeApplicationPackage
+supplied autobyteus-web/stores/applicationPackagesStore.ts:27 sourceSummary
+supplied autobyteus-web/stores/applicationPackagesStore.ts:29 fileName
+supplied autobyteus-web/stores/applicationPackagesStore.ts:40 acceptUncheckedFile
+supplied autobyteus-web/stores/applicationPackagesStore.ts:42 replace
+supplied autobyteus-web/stores/applicationPackagesStore.ts:54 application
+supplied autobyteus-web/stores/applicationPackagesStore.ts:54 extensions
+supplied autobyteus-web/stores/applicationPackagesStore.ts:54 graphQLErrors
+# exit 0

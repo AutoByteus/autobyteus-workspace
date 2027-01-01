@@ -1,0 +1,8 @@
+# IMP-46 | b2c45e1b2c | 2027-01-01T15:20:32Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog .
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3837 test files in 83 groups, 775 folder lines; OK
+# exit 0

@@ -1,0 +1,67 @@
+try {
+  show('run as', { uid: process.getuid() });
+  await startNode();
+  const folder = folderOf(pageProject);
+  const applications = path.join(folder, 'applications');
+  const denied = (p) => { try { fs.readdirSync(p); return null; } catch (error) { return error.code; } };
+  const state = async () => ({ listed: Boolean(await application('page-app')), installed: (await packageOf(pageProject)).length });
+  const same = (value) => value.listed && value.installed === 1;
+  const refusal = (answer, what) => answer.errors?.[0]?.code === 'APPLICATION_PACKAGE_REFUSED' && answer.errors[0].message === `AutoByteus is not allowed to read ${what}.`;
+  const backendRefusal = (answer, what) => answer.status === 409 && answer.body?.detail === `AutoByteus is not allowed to read ${what}.`;
+
+  const packed = await cli(pageProject, 'pack');
+  check('1 pack', packed.code === 0, packed.code);
+  check('1 install from the page', (await pageInstall(folder, false)).ok, await state());
+  const [id] = await packageOf(pageProject);
+  const app = (await application('page-app')).id;
+  await ensureReady(app);
+  await save(app);
+  check('1 settings and key saved', kept(await saved(app)), await saved(app));
+
+  for (const [step, target] of [['2', applications], ['3', folder]]) {
+    fs.chmodSync(target, 0o000);
+    check(`${step} may not be read`, denied(target) === 'EACCES', denied(target));
+    let answer = await pageReload(id);
+    check(`${step} Reload is refused by name`, refusal(answer, target), answer);
+    const backend = await rest('POST', `${route(app)}/backend/reload`);
+    check(`${step} backend/reload is refused by name`, backendRefusal(backend, target), backend);
+    answer = await pageInstall(folder, false);
+    check(`${step} install again without an answer is refused`, refusal(answer, target), answer);
+    answer = await pageInstall(folder, true);
+    check(`${step} install again with Replace is refused`, refusal(answer, target), answer);
+    const terminal = await installOverSocket(folder);
+    check(`${step} the terminal install request is refused`, terminal.error === 'REFUSED' && terminal.message === `AutoByteus is not allowed to read ${target}.`, terminal);
+    check(`${step} still listed and installed`, same(await state()), await state());
+    fs.chmodSync(target, 0o755);
+    answer = await pageReload(id);
+    check(`${step} permission back: Reload`, answer.ok && (await ensureReady(app)).state === 'ready' && kept(await saved(app)), await saved(app));
+  }
+
+  await stopNode();
+  fs.chmodSync(applications, 0o000);
+  await startNode();
+  let now = await state();
+  check('4 started unreadable: not listed, still installed', !now.listed && now.installed === 1, now);
+  const answer = await pageReload(id);
+  check('4 Reload is refused by name', refusal(answer, applications), answer);
+  now = await state();
+  check('4 nothing removed', now.installed === 1, now);
+  fs.chmodSync(applications, 0o755);
+  check('4 permission back: Reload', (await pageReload(id)).ok, await state());
+  check('4 opens with settings and key', (await ensureReady(app)).state === 'ready' && kept(await saved(app)), await saved(app));
+
+  await stopNode();
+  fs.chmodSync(applications, 0o000);
+  await startNode();
+  const removed = await gql('mutation($id: String!) { removeApplicationPackage(packageId: $id) { packageId } }', { id });
+  check('5 Remove works while unreadable', !removed.errors && (await state()).installed === 0, removed.errors ?? (await state()));
+  fs.chmodSync(applications, 0o755);
+  check('5 the folder is left alone', fs.readdirSync(applications).includes('page-app'), fs.readdirSync(applications));
+} catch (error) {
+  failed += 1;
+  console.log(JSON.stringify({ error: String(error?.stack ?? error).slice(0, 1500) }));
+} finally {
+  await stopNode().catch(() => undefined);
+}
+show('done', { failedChecks: failed });
+process.exit(failed ? 1 : 0);

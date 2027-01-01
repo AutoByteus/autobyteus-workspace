@@ -79,7 +79,7 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.file.warning': '{{fileName}} 不在列表中。只有信任发送者时才安装。',
   'applicationsPage.file.install': '安装',
   'applicationsPage.file.replaceTitle': '替换 {{name}}？',
-  'applicationsPage.file.replaceText': '{{name}} 已从文件安装。它的数据和设置会保留。',
+  'applicationsPage.file.replaceText': '{{name}} 已安装。它的数据和设置会保留。',
   'applicationsPage.file.replaceStops': '它正在运行。替换会停止它和它的智能体。下次进入时它会重新启动。',
   'applicationsPage.file.replace': '替换',
   'applicationsPage.working': '正在安装…',

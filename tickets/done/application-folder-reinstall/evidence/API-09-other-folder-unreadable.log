@@ -1,0 +1,48 @@
+# Case: API-09 (steps 6-10: a second linked folder may not be read)
+# Command: same run as API-03
+# Commit: df63240059 (old-code control: the 10 changed server files compiled from 9e355bd872)
+# Environment: Linux aarch64 container, Node v22.23.5, built server run as uid 65534 (setpriv), sanitized test environment, throwaway data root and folders; chmod 000
+# Date: 2026-12-30
+
+===== api09-head.txt =====
+{"label":"which code","value":{"side":"head","uid":65534,"headOnlyFindByRootPath":true}}
+{"label":"6 two folders installed","value":{"listed":true,"installed":true,"vault":1,"firstApplication":"ready"}}
+{"label":"6 the other folder: permission","value":"EACCES"}
+{"label":"6 Reload of the first folder","value":[{"message":"Application package 'application-local:%2Fvar%2Ftmp%2Fapi162%2Fnonroot%2Fhead%2Fdev%2Fmy-app' transition and rollback failed.","code":"APPLICATION_PACKAGE_REFUSED"}]}
+{"label":"6 after that Reload","value":{"listed":true,"installed":true,"vault":1,"firstApplication":null}}
+{"label":"6 ensure-ready, in full","value":{"status":503,"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246746d702532466170693136322532466e6f6e726f6f74253246686561642532466465762532466d792d617070__666f6c6465722d617070' is currently quarantined: Package 'application-local:%2Fvar%2Ftmp%2Fa","code":null}}
+{"label":"6 the first install, its application and key stay after Reload","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"7 Replace of the first folder","value":[{"message":"Application package 'application-local:%2Fvar%2Ftmp%2Fapi162%2Fnonroot%2Fhead%2Fdev%2Fmy-app' transition and rollback failed.","code":"APPLICATION_PACKAGE_REFUSED"}]}
+{"label":"7 after that Replace","value":{"listed":true,"installed":true,"vault":1,"firstApplication":null}}
+{"label":"7 a failed Replace does not remove the install (REQ-003)","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"8 permission back: Reload of the first folder","value":"ok"}
+{"label":"8 first ensure-ready, in full","value":{"status":503,"state":null,"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246746d702532466170693136322532466e6f6e726f6f74253246686561642532466465762532466d792d617070__666f6c6465722d617070' is currently quarantined: Package 'application-local:%2Fvar%2Ftmp%2Fa","code":null}}
+{"label":"8 after it","value":{"listed":true,"installed":true,"vault":1,"firstApplication":null}}
+{"label":"8 ensure-ready, in full","value":{"status":503,"body":"{\"detail\":\"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246746d702532466170693136322532466e6f6e726f6f74253246686561642532466465762532466d792d617070__666f6c6465722d617070' is currently quarantined: Package 'application-local:%2Fvar%2Ftmp%2Fapi162%2Fnonroot%2Fhead%2Fdev%"}}
+{"label":"8 a second package Reload","value":"ok"}
+{"label":"8 ensure-ready after it","value":{"status":503,"body":"{\"detail\":\"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246746d702532466170693136322532466e6f6e726f6f74253246686561642532466465762532466d792d617070__666f6c6465722d617070' is currently quarantined: Package 'application-local:%2Fvar%2Ftmp%2Fapi162%2Fnonroot%2Fhead%2Fdev%"}}
+{"label":"9 the application's own backend/reload","value":{"status":200,"code":null,"detail":null,"state":"ACTIVE"}}
+{"label":"9 ensure-ready after it","value":{"status":200,"body":"{\"applicationId\":\"bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246746d702532466170693136322532466e6f6e726f6f74253246686561642532466465762532466d792d617070__666f6c6465722d617070\",\"state\":\"ready\",\"ready\":true,\"startedAt\":\"2026-12-30T11:23:35.604Z\",\"lastFailure\":null,\"exposures\":{\"sup"}}
+{"label":"10 ensure-ready after a node restart","value":{"status":200,"body":"{\"applicationId\":\"bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246746d702532466170693136322532466e6f6e726f6f74253246686561642532466465762532466d792d617070__666f6c6465722d617070\",\"state\":\"ready\",\"ready\":true,\"startedAt\":\"2026-12-30T11:23:40.385Z\",\"lastFailure\":null,\"exposures\":{\"sup"}}
+{"label":"10 the first application works after a restart, key kept","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"done","value":{"failedChecks":0}}
+
+===== api09-base.txt =====
+{"label":"which code","value":{"side":"base","uid":65534,"headOnlyFindByRootPath":false}}
+{"label":"6 two folders installed","value":{"listed":true,"installed":true,"vault":1,"firstApplication":"ready"}}
+{"label":"6 the other folder: permission","value":"EACCES"}
+{"label":"6 Reload of the first folder","value":[{"message":"Application package 'application-local:%2Fvar%2Ftmp%2Fapi162%2Fnonroot%2Fbase%2Fdev%2Fmy-app' transition and rollback failed.","code":"APPLICATION_PACKAGE_REFUSED"}]}
+{"label":"6 after that Reload","value":{"listed":true,"installed":true,"vault":1,"firstApplication":null}}
+{"label":"6 ensure-ready, in full","value":{"status":503,"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246746d702532466170693136322532466e6f6e726f6f74253246626173652532466465762532466d792d617070__666f6c6465722d617070' is currently quarantined: Package 'application-local:%2Fvar%2Ftmp%2Fa","code":null}}
+{"label":"6 the first install, its application and key stay after Reload","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"8 permission back: Reload of the first folder","value":"ok"}
+{"label":"8 first ensure-ready, in full","value":{"status":503,"state":null,"detail":"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246746d702532466170693136322532466e6f6e726f6f74253246626173652532466465762532466d792d617070__666f6c6465722d617070' is currently quarantined: Package 'application-local:%2Fvar%2Ftmp%2Fa","code":null}}
+{"label":"8 after it","value":{"listed":true,"installed":true,"vault":1,"firstApplication":null}}
+{"label":"8 ensure-ready, in full","value":{"status":503,"body":"{\"detail\":\"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246746d702532466170693136322532466e6f6e726f6f74253246626173652532466465762532466d792d617070__666f6c6465722d617070' is currently quarantined: Package 'application-local:%2Fvar%2Ftmp%2Fapi162%2Fnonroot%2Fbase%2Fdev%"}}
+{"label":"8 a second package Reload","value":"ok"}
+{"label":"8 ensure-ready after it","value":{"status":503,"body":"{\"detail\":\"Application 'bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246746d702532466170693136322532466e6f6e726f6f74253246626173652532466465762532466d792d617070__666f6c6465722d617070' is currently quarantined: Package 'application-local:%2Fvar%2Ftmp%2Fapi162%2Fnonroot%2Fbase%2Fdev%"}}
+{"label":"9 the application's own backend/reload","value":{"status":200,"code":null,"detail":null,"state":"ACTIVE"}}
+{"label":"9 ensure-ready after it","value":{"status":200,"body":"{\"applicationId\":\"bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246746d702532466170693136322532466e6f6e726f6f74253246626173652532466465762532466d792d617070__666f6c6465722d617070\",\"state\":\"ready\",\"ready\":true,\"startedAt\":\"2026-12-30T11:23:55.275Z\",\"lastFailure\":null,\"exposures\":{\"sup"}}
+{"label":"10 ensure-ready after a node restart","value":{"status":200,"body":"{\"applicationId\":\"bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246766172253246746d702532466170693136322532466e6f6e726f6f74253246626173652532466465762532466d792d617070__666f6c6465722d617070\",\"state\":\"ready\",\"ready\":true,\"startedAt\":\"2026-12-30T11:23:59.900Z\",\"lastFailure\":null,\"exposures\":{\"sup"}}
+{"label":"10 the first application works after a restart, key kept","value":{"listed":true,"installed":true,"vault":1}}
+{"label":"done","value":{"failedChecks":0}}

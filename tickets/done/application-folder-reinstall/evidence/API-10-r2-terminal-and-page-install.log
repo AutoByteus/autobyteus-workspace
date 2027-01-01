@@ -1,0 +1,31 @@
+# Case: API-10 (terminal install over a page-installed folder and the reverse; tool while running; restart)
+# Command: tool-install-run.sh (fresh devkit plain projects with a brief-writer agent and a secret field, then setpriv --reuid=65534 --regid=65534 --clear-groups env -i ... node tool-install.mjs <WT> <run>; probe kept beside this file as API-10-r2-probe.mjs.txt)
+# Commit: 2c1b144566 (merged tree; last code commit a3a70e7606)
+# Environment: Linux aarch64 container, Node v22.23.5, built node (dist/app.js) and the real devkit CLI (autobyteus-app install / pack) as uid 65534, local control socket, throwaway data folder and HOME
+# Date: 2027-01-01
+
+Checks: 22, failed: 0.
+
+{"check":"1 terminal install of a new folder","ok":true,"value":{"code":0,"out":"Installed \"Tool App\" in AutoByteus. Open it on the Applications page."}}
+{"check":"1 it can be opened","ok":true,"value":"ready"}
+{"check":"1 settings and key saved","ok":true,"value":{"status":200,"secretSet":true,"greetingSaved":true}}
+{"check":"2 page install of the terminal-installed folder asks","ok":true,"value":{"errors":[{"message":"importable-package is already installed.","code":"APPLICATION_ALREADY_INSTALLED"}]}}
+{"check":"2 nothing stopped or changed","ok":true,"value":"ready"}
+{"check":"3 Replace answers ok","ok":true,"value":{"ok":true}}
+{"check":"3 settings and key kept","ok":true,"value":{"status":200,"secretSet":true,"greetingSaved":true}}
+{"check":"3 one install of the folder","ok":true,"value":1}
+{"check":"3 it can be opened","ok":true,"value":"ready"}
+{"check":"4 pack","ok":true,"value":"{\"code\":0,\"out\":\"Generated importable package at <WT>/autobyteus-application-devkit/.a162-page-app/dist/importable-package\\nPut it into AutoByteus: npm run install:app (or pnpm install:app), o…"}
+{"check":"4 page install of the second folder","ok":true,"value":{"ok":true}}
+{"check":"4 settings and key saved","ok":true,"value":{"status":200,"secretSet":true,"greetingSaved":true}}
+{"check":"4 terminal install over the page-installed folder reloads, no question","ok":true,"value":{"code":0,"out":"Reloaded \"Page App\" in AutoByteus. Open it again to see the new build."}}
+{"check":"4 the new build is served","ok":true,"value":"build 2"}
+{"check":"4 settings and key kept","ok":true,"value":{"status":200,"secretSet":true,"greetingSaved":true}}
+{"check":"4 still one install of the folder, two in all","ok":true,"value":["application-local:<WT>%2Fautobyteus-application-devkit%2F.a162-page-app%2Fdist%2Fimportable-package","application-local:<WT>%2Fautobyteus-application-devkit%2F.a162-tool-app%2Fdist%2Fimportable-package"]}
+{"check":"4 it can be opened","ok":true,"value":"ready"}
+{"check":"5 terminal install while it runs","ok":true,"value":{"code":0,"out":"Reloaded \"Tool App\" in AutoByteus. Open it again to see the new build."}}
+{"label":"5 engine right after","value":"stopped"}
+{"check":"5 opened again: the new build, settings and key kept","ok":true,"value":{"description":"build 2","saved":{"status":200,"secretSet":true,"greetingSaved":true}}}
+{"check":"10 both installs after a restart","ok":true,"value":["application-local:<WT>%2Fautobyteus-application-devkit%2F.a162-page-app%2Fdist%2Fimportable-package","application-local:<WT>%2Fautobyteus-application-devkit%2F.a162-tool-app%2Fdist%2Fimportable-package"]}
+{"check":"10 tool-app opens, settings and key kept","ok":true,"value":{"ready":{"status":200,"state":"ready","detail":null},"saved":{"status":200,"secretSet":true,"greetingSaved":true}}}
+{"check":"10 page-app opens, settings and key kept","ok":true,"value":{"ready":{"status":200,"state":"ready","detail":null},"saved":{"status":200,"secretSet":true,"greetingSaved":true}}}

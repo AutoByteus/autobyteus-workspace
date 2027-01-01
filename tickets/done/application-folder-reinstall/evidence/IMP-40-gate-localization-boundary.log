@@ -1,0 +1,8 @@
+# IMP-40 | a3a70e7606 | 2027-01-01T15:11:34Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) pnpm -C autobyteus-web guard:localization-boundary
+
+> autobyteus@1.5.24-beta.5 guard:localization-boundary autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+# exit 0
