@@ -367,6 +367,47 @@ describe("SkillUpdateNoticeService (integration)", () => {
     expect(await world.service.takePreface(fake.run)).toBeNull();
   });
 
+  it("keeps an edit of the same skill that arrives while its preface is being computed", async () => {
+    const world = await createWorld();
+    world.defineAgent("def-a", []);
+    const fake = createRun(world, { runId: "run-a", definitionId: "def-a" });
+    await publish(world, fake);
+    const dir = await world.createSkill("research");
+    world.install("research", dir);
+    await world.saveAgent("def-a", ["research"]);
+
+    // The version being announced is already snapshotted. A folder change now belongs to the next diff.
+    world.integrationRunAccess.integrationsStartingOnRestart.mockImplementationOnce(async () => {
+      await write(path.join(dir, "SKILL.md"), "edited after snapshot");
+      await world.service.onSkillFoldersChanged([dir]);
+      return [];
+    });
+    const first = await world.service.takePreface(fake.run);
+    expect(first?.text).toContain("now available");
+    world.service.prefaceDelivered(fake.run, first!, "turn-1");
+    const edit = await world.service.takePreface(fake.run);
+    expect(edit?.text).toContain("has been updated");
+    world.service.prefaceDelivered(fake.run, edit!, "turn-2");
+    expect(await world.service.takePreface(fake.run)).toBeNull();
+  });
+
+  it("keeps a skill pending when its snapshot fails", async () => {
+    const world = await createWorld();
+    const dir = await world.createSkill("review");
+    world.useSkills("def-a", { review: dir });
+    const fake = createRun(world, { runId: "run-a", definitionId: "def-a" });
+    await publish(world, fake);
+    await write(path.join(dir, "SKILL.md"), "edited");
+    await world.service.onSkillFoldersChanged([dir]);
+    const snapshot = vi.spyOn(SkillFolderSnapshotter.prototype, "snapshot").mockRejectedValueOnce(new Error("read failed"));
+    try {
+      expect(await world.service.takePreface(fake.run)).toBeNull();
+    } finally {
+      snapshot.mockRestore();
+    }
+    expect((await world.service.takePreface(fake.run))?.text).toContain("has been updated");
+  });
+
   it("AC-009: a failed busy delivery or a returned preface keeps the change for the next input", async () => {
     const world = await createWorld();
     const skillDir = await world.createSkill("code-review");

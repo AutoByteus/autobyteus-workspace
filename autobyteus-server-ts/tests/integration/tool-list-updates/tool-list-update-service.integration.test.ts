@@ -663,17 +663,18 @@ describe("AgentRunPlatformNotices: tool list and skill notices together", () => 
     expect(team.prefaceDelivered).toHaveBeenCalledOnce();
   });
 
-  it("a single save that adds both a tool and a skill sends both notices with this input", async () => {
+  const prepareSingleSave = async () => {
     const world = await createWorld();
     world.definitions.set("def", ["alpha"]);
     const skillDir = path.join(world.root, "skills", "deep-research");
     await fs.mkdir(skillDir, { recursive: true });
     await fs.writeFile(path.join(skillDir, "SKILL.md"), "v1");
     const skillNames = new Map<string, string[]>([["def", []]]);
+    const integrationsStartingOnRestart = vi.fn(async (): Promise<string[]> => []);
     const skills = createSkillUpdateNotices({
       agentDefinitionService: { getAgentDefinitionById: async (id: string) => ({ id, skillNames: skillNames.get(id) ?? [] }) as never },
       definitionChanges: world.signal,
-      integrationRunAccess: null,
+      integrationRunAccess: { integrationsStartingOnRestart },
       extensionAgentKits: NO_EXTENSION_AGENT_KITS,
       skillService: { resolveConfiguredSkillsForAgent: (definition) =>
         (definition?.skillNames ?? []).map((name) => ({ name, rootPath: skillDir, description: "Research." })) as never },
@@ -681,24 +682,55 @@ describe("AgentRunPlatformNotices: tool list and skill notices together", () => 
     });
     closers.push(() => skills.close());
     const notices = new AgentRunPlatformNotices([world.service, skills.service]);
+    const memoryDir = path.join(world.root, "memory", "run-save");
     const agent = createAgentRun({
-      runId: "run-save", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-save"),
-      inputPreface: notices, runtime: createRuntime(["alpha"], "immediate"),
+      runId: "run-save", definitionId: "def", memoryDir,
+      inputPreface: notices, activeTurnAppend: true, runtime: createRuntime(["alpha"], "immediate"),
     });
     await runTracked(() => notices.runPublished(agent.run, "new"));
-    await settle();
+    await vi.waitFor(async () => expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha"]));
+    const save = async () => {
+      skillNames.set("def", ["deep-research"]);
+      await Promise.all([world.save("def", ["alpha", "beta"]), skills.service.onDefinitionsChanged()]);
+    };
+    return { world, agent, save, integrationsStartingOnRestart };
+  };
 
-    // One save of the definition: a tool and a skill added.
-    skillNames.set("def", ["deep-research"]);
-    await world.save("def", ["alpha", "beta"]);
-    await skills.service.onDefinitionsChanged();
-
+  it("a single save that adds both a tool and a skill sends both notices with this input", async () => {
+    const { agent, save } = await prepareSingleSave();
+    await save();
     const first = await agent.send("One.");
     expect(first.message.content.startsWith(TOOL_LIST_UPDATE_NOTICE_HEADER)).toBe(true);
     expect(first.message.content).toContain("[Platform notice — skill updated]");
     expect(first.message.content).toContain("Your skill package `deep-research` is now available: Research.");
     await agent.endTurn();
     expect((await agent.send("Two.")).message.content).toBe("Two.");
+  });
+
+  it("a single save adds a tool and a skill to a busy run: each arrives once even when the tool posts during the skill read", async () => {
+    const { world, agent, save, integrationsStartingOnRestart } = await prepareSingleSave();
+    await agent.send("Start.");
+
+    // Hold the first skill computation after its snapshot until the tool notice has entered the turn.
+    let finishRead!: () => void;
+    const pending = new Promise<void>((resolve) => { finishRead = resolve; });
+    world.gates.set("def", new Promise<void>((allowTools) => {
+      integrationsStartingOnRestart.mockImplementationOnce(async () => { allowTools(); await pending; return []; });
+    }));
+    const saved = save();
+    try {
+      await vi.waitFor(() => expect(agent.notices().map((row) => row.payload.sender_id)).toContain(TOOL_LIST_UPDATE_NOTICE_SENDER_ID));
+    } finally {
+      finishRead();
+    }
+    await saved;
+    // The following input is a barrier after both posts, not the trigger of either notice.
+    await agent.send("Next.");
+    const appends = agent.dispatchUserInput.mock.calls.slice(1).map(([input]) => input.message.content);
+    expect(appends.at(-1)).toBe("Next.");
+    expect(appends.join("\n").split("[Platform notice — skill updated]")).toHaveLength(2);
+    expect(agent.notices().map((row) => row.payload.sender_id).sort()).toEqual(
+      [TOOL_LIST_UPDATE_NOTICE_SENDER_ID, SKILL_UPDATE_NOTICE_SENDER_ID].sort());
   });
 
   it("settles only the source that gave the notice, and keeps going past a failing source", async () => {
