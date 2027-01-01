@@ -2,10 +2,10 @@
 
 ## Solution And Approval Basis
 
-- Requirements: requirements-doc.md, **Approved** SR-001, widened in SR-003 (UC-001–003, REQ-001–003, AC-001–004, DEC-001–006). Task autobyteus-163.
+- Requirements: requirements-doc.md, **Approved** SR-001, widened in SR-003 and SR-004 (UC-001–003, REQ-001–003, AC-001–004, DEC-001–006). Task autobyteus-163.
 - User approval of the design: Not required.
 - Evidence: investigation-notes.md E1–E9 (E7 measured on the trial).
-- Design: SR-003, **Ready**, 2027-01-01 UTC, Solution Designer.
+- Design: SR-004, **Ready**, 2027-01-01 UTC, Solution Designer.
 - Authorities read: `references/design-principles.md`, `DESIGN.md` (2026-12-31). No conflict.
 
 ## Current-State Read
@@ -16,7 +16,7 @@ C = `autobyteus-server-ts/src/runtime-management/claude/client`; A = `autobyteus
 
 ## Task Size And Architectural Risk (Mandatory)
 
-- **task_size: Small.** 21 source files (+66/−148), of which 10 change only import lines; 11 test files. Together +154/−181 lines.
+- **task_size: Small.** 21 source files (+69/−154), of which 10 change only import lines; 11 test files. Together +157/−187 lines.
 - **architectural_risk: Low.** The readers move unchanged, what goes is dead, and one function is rewritten and compared with the old one; no API, data, build input or gate changes; the graph is measured.
 - Escalation trigger: a new folder pair, a cycle finding, or an emitted-JavaScript difference outside AC-002.
 
@@ -29,18 +29,18 @@ C = `autobyteus-server-ts/src/runtime-management/claude/client`; A = `autobyteus
 | E4 | An identical copy next to the new home | Use the shared one | — |
 | E5 | The SDK has the type; our placement grew the cycle | Use the SDK's type | — |
 | E7, E8 | Graph, types, tests, faults measured | Expected result | None |
-| E9 | Nine dead pieces in the touched files | Remove them | — |
+| E9 | Ten dead pieces in the touched files | Remove them | — |
 
 ## Intended Change
 
-`evidence/SD-01-trial.diff` is the whole change.
+`evidence/SD-01-trial.diff`, then `evidence/IMP-14-dead-returns-proposal.diff` on top, is the whole change.
 
 1. **New `C/claude-sdk-values.ts`**: `asObject`, `asString`, `asNonEmptyRawString`, `asArray`, bodies unchanged.
 2. **`A/claude-runtime-shared.ts`** keeps `logger` (without `error`) and `ClaudeSessionEvent` only. `toLowerTrimmed` is deleted.
 3. **`C/claude-sdk-client.ts`**: reads from `./claude-sdk-values.js`; the package name is a local constant; `logger.warn` and `logger.info` become `console.warn` and `console.info`; `permissionMode` has the SDK's type `PermissionMode`; the option `debugFile` and its two conditions go.
 4. **`C/claude-sdk-control-query.ts`, `claude-sdk-model-normalizer.ts`**: import line only. **`claude-sdk-executable-path.ts`**: its copies of `asString` and `logger` go. **`claude-sdk-streaming-session.ts`**: import line; `stillQueued` and `requestClose` go.
 5. **`A/session/claude-session-config.ts`**: `PermissionMode` from the SDK replaces `ClaudeSdkPermissionMode`; `resolveClaudePermissionMode` goes and its comment moves to `DEFAULT_CLAUDE_PERMISSION_MODE`.
-6. **13 files of A** take the readers from C; `logger` and `ClaudeSessionEvent` still come from `claude-runtime-shared.ts`. Of these files, four also lose dead code: `requestToolApprovalDecision` (tool-use coordinator), `origin` (turn tracker), the `payload` parameter (event converter), and the unused branches of `resolveClaudeIncrementalDelta` (output events). The last becomes `resolveClaudeResultRemainder`; its caller, the text segment projector, follows.
+6. **13 files of A** take the readers from C; `logger` and `ClaudeSessionEvent` still come from `claude-runtime-shared.ts`. Of these files, four also lose dead code: `requestToolApprovalDecision` and two returned values nobody reads (tool-use coordinator), `origin` (turn tracker), the `payload` parameter (event converter), and the unused branches of `resolveClaudeIncrementalDelta` (output events). The last becomes `resolveClaudeResultRemainder`; its caller, the text segment projector, follows.
 7. **Tests.** New `tests/unit/runtime-management/claude/client/claude-sdk-values.test.ts` for the four readers; new cases for the result's remaining text and for what `release()` closes. The test of `resolveClaudePermissionMode` goes; the bootstrapper's tests hold the value (fault F9). Test doubles lose the removed members, except that the double in `tests/helpers/fake-claude-streaming-sdk.ts` keeps its own `requestClose`, which the session tests read to see that a session was closed (AR-003). Two live suites close through `release()`.
 
 ## Change Scope (Mandatory)
@@ -48,7 +48,7 @@ C = `autobyteus-server-ts/src/runtime-management/claude/client`; A = `autobyteus
 - In scope: UC-001 changed; UC-002 and UC-003 pass through. Files as above.
 - Derived consumers: N/A, no stored or exchanged structure changes.
 - Deliberately left alone: the options and exports of FU-002; `A/backend/claude-agent-run-backend.ts`, an untouched file with its own small log helper (FU-003); the private readers of E6; the name `claude-runtime-shared.ts`, which now fits its content; `A/index.ts` (FU-001).
-- `claude-session-tool-use-coordinator.ts` goes from 535 to 526 lines. It is over the size limit, as before; splitting it is no part of this pair.
+- `claude-session-tool-use-coordinator.ts` goes from 535 to 523 lines. It is over the size limit, as before; splitting it is no part of this pair.
 - Follow-ups: FU-001, FU-002, FU-003.
 
 ## Terminology
@@ -167,7 +167,7 @@ The readers serve DS-002 and DS-003 and are owned by C.
 ## Removal / Decommission Plan (Mandatory)
 
 - Removed: `toLowerTrimmed`, `ClaudeSdkPermissionMode`, the second `asString` and the private `logger` in C, the export of the package name.
-- Removed, dead before this change (E9): `logger.error`, `resolveClaudePermissionMode`, `requestToolApprovalDecision`, the option `debugFile`, `stillQueued`, the unused branches of `resolveClaudeIncrementalDelta`, `origin` of the active turn, `requestClose`, the `payload` parameter of `createStatusEvent`.
+- Removed, dead before this change (E9): `logger.error`, `resolveClaudePermissionMode`, `requestToolApprovalDecision`, the option `debugFile`, `stillQueued`, the unused branches of `resolveClaudeIncrementalDelta`, `origin` of the active turn, `requestClose`, the `payload` parameter of `createStatusEvent`, the returned values of `upsertObservedToolInvocation` and `consumeObservedToolInvocation`.
 
 ## Backward-Compatibility Rejection Log (Mandatory)
 

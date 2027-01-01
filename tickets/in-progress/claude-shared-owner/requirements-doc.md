@@ -2,7 +2,7 @@
 
 ## Document Status
 
-- Status: **Approved** (SR-001, scope of the cleanup widened in SR-003, 2027-01-01) by the Solution Designer, within the user's standing direction for Task 98 and Task autobyteus-163's saved text. No decision needs the user.
+- Status: **Approved** (SR-001, scope of the cleanup widened in SR-003 and SR-004, 2027-01-01) by the Solution Designer, within the user's standing direction for Task 98 and Task autobyteus-163's saved text. No decision needs the user.
 - Task **autobyteus-163** (part of autobyteus-98). Requested by /project_task_manager. Base origin/personal `751733192f`.
 - Evidence: investigation-notes.md E1–E9. S = `autobyteus-server-ts`.
 - Authorities read: requirements-engineering.md, ticket-scope.md, finding-the-cause.md, reality-check.md, handoff.md, `DESIGN.md`, `TESTING.md`.
@@ -67,8 +67,8 @@
 
 | ID | Requirement · use case | Condition → expected outcome | Verification intent |
 | --- | --- | --- | --- |
-| AC-001 | REQ-001 · UC-001 | `git grep agent-execution -- autobyteus-server-ts/src/runtime-management` finds no import. `CLAUDE_AGENT_SDK_MODULE_NAME` exists once; `ClaudeSdkPermissionMode` and `toLowerTrimmed` nowhere in code; the nine pieces of E9 no longer declared where E9 names them (AR-003: `requestClose` stays a local function of `claude-sdk-session-opening.ts` and a member of the test double in `tests/helpers/fake-claude-streaming-sdk.ts`; `debugFile` is also the SDK's own option). `--noUnusedLocals --noUnusedParameters` reports nothing in the touched source files. | Search; `tsc` |
-| AC-002 | REQ-002 · UC-002, UC-003 | Emitted JavaScript differs only by import lines, the moved readers, the local SDK name, three `logger` calls that become `console` calls, the removed copies of `asString` and `logger`, the removed `toLowerTrimmed` and the nine removals of E9. The rewritten `resolveClaudeResultRemainder` answers as the old function did for `source: "result"`. | Emitted-JS comparison (SD-03); old against new (SD-02) |
+| AC-001 | REQ-001 · UC-001 | `git grep agent-execution -- autobyteus-server-ts/src/runtime-management` finds no import. `CLAUDE_AGENT_SDK_MODULE_NAME` exists once; `ClaudeSdkPermissionMode` and `toLowerTrimmed` nowhere in code; the ten pieces of E9 no longer where E9 names them (AR-003: `requestClose` stays a local function of `claude-sdk-session-opening.ts` and a member of the test double in `tests/helpers/fake-claude-streaming-sdk.ts`; `debugFile` is also the SDK's own option). `--noUnusedLocals --noUnusedParameters` reports nothing in the touched source files. | Search; `tsc` |
+| AC-002 | REQ-002 · UC-002, UC-003 | Emitted JavaScript differs only by import lines, the moved readers, the local SDK name, three `logger` calls that become `console` calls, the removed copies of `asString` and `logger`, the removed `toLowerTrimmed` and the ten removals of E9. The rewritten `resolveClaudeResultRemainder` answers as the old function did for `source: "result"`. | Emitted-JS comparison (SD-03); old against new (SD-02) |
 | AC-003 | REQ-002 · UC-002, UC-003 | Every suite with `claude` in its path or naming a touched file, and the architecture tests, pass; live suites skip by their gates. The built client loads the real SDK. | Suites, under `env -i`; one probe |
 | AC-004 | REQ-003 · All | `check.mjs`: 74/216/247 (base 75/217/248), 0 new pairs, no finding. Server typecheck: production 0, tests 711 in 242. Web typecheck at its baseline. | Gates |
 
