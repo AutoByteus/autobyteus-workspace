@@ -31,8 +31,8 @@ type ComputedNotice = Readonly<{
 type RunNoticeState = {
   /** Used skill names that changed since the run last saw them, not yet delivered. */
   dirty: Set<string>;
-  /** A notice handed to a dispatch or posted, until its delivery settles. */
-  inFlight: { id: string; notice: ComputedNotice; names: ReadonlySet<string> } | null;
+  /** One owner from the start of the skill reads until delivery settles. */
+  inFlight: "computing" | { id: string; notice: ComputedNotice; names: ReadonlySet<string> } | null;
   /**
    * Skill names a definition change gave the run while it was active: the run was prepared without them, so an
    * integration they grant may not be held yet. (A name the run hears about at restore came with its activation.)
@@ -118,37 +118,20 @@ export class SkillUpdateNoticeService implements AgentRunPlatformNoticeSource {
     if (this.restoring.has(run)) await this.deps.tracker.whenTracked(run.runId);
     const tracked = this.deps.tracker.getTrackedRun(run.runId);
     if (!tracked || tracked.run !== run) return null;
-    const state = this.states.get(run.runId);
-    if (!state || state.dirty.size === 0 || state.inFlight) return null;
-    const names = new Set(state.dirty);
-    const notice = await this.computeNotice(tracked, names);
-    for (const name of names) state.dirty.delete(name);
-    if (notice.text === null) {
-      await this.recordDelivered(run.runId, notice);
-      return null;
-    }
-    const id = randomUUID();
-    state.inFlight = { id, notice, names };
+    const claim = await this.claimNotice(tracked);
+    if (!claim) return null;
     return Object.freeze({
-      id,
-      text: notice.text,
-      presentation: Object.freeze({ senderId: SKILL_UPDATE_NOTICE_SENDER_ID, content: notice.text }),
+      ...claim,
+      presentation: Object.freeze({ senderId: SKILL_UPDATE_NOTICE_SENDER_ID, content: claim.text }),
     });
   }
 
   prefaceDelivered(run: AgentRun, preface: AgentRunPreface, _turnId: string | null): void {
-    const state = this.states.get(run.runId);
-    if (!state?.inFlight || state.inFlight.id !== preface.id) return;
-    const { notice } = state.inFlight;
-    state.inFlight = null;
-    void this.recordDelivered(run.runId, notice);
+    this.settle(run.runId, preface.id, true);
   }
 
   prefaceReturned(run: AgentRun, preface: AgentRunPreface): void {
-    const state = this.states.get(run.runId);
-    if (!state?.inFlight || state.inFlight.id !== preface.id) return;
-    for (const name of state.inFlight.names) state.dirty.add(name);
-    state.inFlight = null;
+    this.settle(run.runId, preface.id, false);
   }
 
   // --- skill folder changes (DS-002) ---
@@ -253,33 +236,57 @@ export class SkillUpdateNoticeService implements AgentRunPlatformNoticeSource {
     await this.deliverIfBusy(run.runId);
   }
 
+  /**
+   * A save can start a busy post and a tool notice that asks for a preface. Claim before
+   * the first read, and leave a fresh set for changes (even to the same skill) during it.
+   */
+  private async claimNotice(tracked: TrackedRun): Promise<{ id: string; text: string } | null> {
+    const { runId } = tracked.run;
+    const state = this.states.get(runId);
+    if (!state || !state.dirty.size || state.inFlight) return null;
+    const names = state.dirty;
+    state.dirty = new Set();
+    state.inFlight = "computing";
+    let notice: ComputedNotice;
+    try {
+      notice = await this.computeNotice(tracked, names, state);
+    } catch (error) {
+      for (const name of names) state.dirty.add(name);
+      state.inFlight = null;
+      logger.warn(`SKILL_UPDATE_NOTICE_COMPUTE_FAILED:${runId}: ${String(error)}`);
+      return null;
+    }
+    if (this.closed || !this.deps.tracker.isCurrent(tracked)) return null;
+    if (notice.text === null) {
+      state.inFlight = null;
+      await this.recordDelivered(runId, notice);
+      return null;
+    }
+    const id = randomUUID();
+    state.inFlight = { id, notice, names };
+    return { id, text: notice.text };
+  }
+
+  private settle(runId: string, id: string, delivered: boolean): void {
+    const state = this.states.get(runId);
+    const claim = state?.inFlight;
+    if (!state || !claim || claim === "computing" || claim.id !== id) return;
+    state.inFlight = null;
+    if (!delivered) {
+      for (const name of claim.names) state.dirty.add(name);
+      return;
+    }
+    void this.recordDelivered(runId, claim.notice).then(() => this.deliverIfBusy(runId));
+  }
+
   /** Sends a busy run its notice now through the agent-message path; an idle run stays marked. */
   private async deliverIfBusy(runId: string): Promise<void> {
     const tracked = this.deps.tracker.getTrackedRun(runId);
-    const state = this.states.get(runId);
-    if (!tracked || !state || state.dirty.size === 0 || state.inFlight) return;
-    if (tracked.run.getStatusSnapshot().status !== "running") return;
-    const names = new Set(state.dirty);
-    const notice = await this.computeNotice(tracked, names);
-    if (state.inFlight || this.deps.tracker.getTrackedRun(runId)?.run !== tracked.run) return;
-    for (const name of names) state.dirty.delete(name);
-    if (notice.text === null) {
-      await this.recordDelivered(runId, notice);
-      return;
-    }
-    const text = notice.text;
-    const id = randomUUID();
-    state.inFlight = { id, notice, names };
-    const settle = (delivered: boolean): void => {
-      if (state.inFlight?.id !== id) return;
-      state.inFlight = null;
-      if (!delivered) {
-        for (const name of names) state.dirty.add(name);
-        return;
-      }
-      // The run shows the notice in the turn it enters (its row step, autobyteus-688 C-3).
-      void this.recordDelivered(runId, notice).then(() => this.deliverIfBusy(runId));
-    };
+    if (!tracked || !this.states.get(runId)?.dirty.size || tracked.run.getStatusSnapshot().status !== "running") return;
+    const claim = await this.claimNotice(tracked);
+    if (!claim || !this.deps.tracker.isCurrent(tracked)) return;
+    const { id, text } = claim;
+    const settle = (delivered: boolean): void => this.settle(runId, id, delivered);
     try {
       const result = await tracked.run.postUserMessage(buildSkillUpdateNoticeMessage(text, id), {
         lifecycleObserver: (fact: AgentRunInputLifecycle) => {
@@ -300,9 +307,8 @@ export class SkillUpdateNoticeService implements AgentRunPlatformNoticeSource {
    * in the folder each name resolves to now. Unchanged versions in a new folder are recorded
    * without a notice.
    */
-  private async computeNotice(tracked: TrackedRun, names: ReadonlySet<string>): Promise<ComputedNotice> {
+  private async computeNotice(tracked: TrackedRun, names: ReadonlySet<string>, state: RunNoticeState): Promise<ComputedNotice> {
     const changes: SkillChange[] = [];
-    const addedWhileActive = this.states.get(tracked.run.runId)?.addedWhileActive;
     const snapshots: SkillFolderSnapshot[] = [];
     const removedNames: string[] = [];
     for (const name of [...names].sort()) {
@@ -311,6 +317,7 @@ export class SkillUpdateNoticeService implements AgentRunPlatformNoticeSource {
       try {
         current = dir ? await this.deps.snapshotter.snapshot({ name, rootPath: dir }) : null;
       } catch (error) {
+        state.dirty.add(name);
         logger.warn(`SKILL_UPDATE_SNAPSHOT_FAILED:${name}: ${String(error)}`);
         continue;
       }
@@ -319,7 +326,7 @@ export class SkillUpdateNoticeService implements AgentRunPlatformNoticeSource {
         ? {
             ...versionChange,
             description: tracked.descriptions.get(name) ?? "",
-            integrationNames: addedWhileActive?.has(name) ? await this.integrationsStartingOnRestart(tracked, name) : [],
+            integrationNames: state.addedWhileActive.has(name) ? await this.integrationsStartingOnRestart(tracked, name) : [],
           }
         : versionChange;
       if (change) changes.push(change);
