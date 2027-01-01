@@ -1,0 +1,54 @@
+MSP-836-5 27fb8d640a 2027-01-01T14:54:09.521Z macOS arm64 Node 22.23.1 Chrome touch pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-836-5 --output-dir=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.1IYz54vHNV/B
+{
+  "MSP-836-5": {
+    "result": "Pass",
+    "seconds": 5,
+    "corner": {
+      "x": 290.84375,
+      "y": 705.90625,
+      "width": 54.34375,
+      "height": 54.34375
+    },
+    "bottom": {
+      "top": 938,
+      "gap": 0,
+      "last": 688.390625,
+      "bottom": 772
+    },
+    "reopened": {
+      "top": 1020,
+      "gap": 0,
+      "last": 606.390625,
+      "bottom": 616.203125
+    },
+    "grown": {
+      "top": 1068,
+      "gap": 0,
+      "last": 558.390625,
+      "bottom": 568.203125
+    },
+    "reading": {
+      "top": 538,
+      "gap": 400,
+      "last": 1088.390625,
+      "bottom": 772
+    },
+    "resumed": {
+      "top": 538,
+      "gap": 530,
+      "last": 1088.390625,
+      "bottom": 568.203125
+    }
+  },
+  "summary": {
+    "cases": {
+      "MSP-836-5": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  }
+}
