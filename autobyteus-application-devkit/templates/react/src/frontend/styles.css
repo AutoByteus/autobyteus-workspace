@@ -30,5 +30,5 @@
 .page p { white-space: pre-wrap; line-height: 1.75; }
 .page [role="alert"] { color: #993526; }
 @media (width < 900px) {
-  .page.chatting { padding-bottom: 60vh; }
+  .abc-room .page.chatting { padding-bottom: 60dvh; }
 }

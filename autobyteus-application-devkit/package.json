@@ -42,7 +42,7 @@
     "typescript": "^5.9.3",
     "vite": "^8.4.6",
     "vitest": "^5.1.2",
-    "vue": "^3.5.49",
+    "vue": "3.5.44",
     "vue-tsc": "^3.4.5"
   },
   "license": "Apache-2.0",
