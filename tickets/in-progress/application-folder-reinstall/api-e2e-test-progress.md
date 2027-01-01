@@ -52,3 +52,4 @@
 | 2027-01-01T15:40:54Z | API-03 | Completed | Pass | round 2, as nobody; API-03-r2-nonroot-permissions.log |
 | 2027-01-01T15:40:54Z | REPO-05 | Completed | Pass | NL-01..NL-15; REPO-05-r2-application-name-language.log |
 | 2027-01-01T15:43:02Z | API-06 | Started | - | round 2, after the documents commit |
+| 2027-01-01T15:43:35Z | API-06 | Completed | Pass | four gates on 59e3fd8aed; API-06-r2-repository-gates.log |
