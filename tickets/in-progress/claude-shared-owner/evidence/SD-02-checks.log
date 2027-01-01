@@ -1,0 +1,95 @@
+# SD-02 · checks of the trial (local branch trial-163-local, base 751733192fbb2166fb2e7f6565f6ac16094fe4eb), 2026-12-31 to 2027-01-01 UTC
+
+## Cycle check (scripts/module-cycles/check.mjs --ticket)
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 751733192fbb2166fb2e7f6565f6ac16094fe4eb
+base:      751733192fbb2166fb2e7f6565f6ac16094fe4eb
+candidate: a7587d9ae61411e0b8551d0e4a3f0e799a06a294 (HEAD)
+tool:      scripts/module-cycles 9c86a489b7b62056; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4943 source files in 19 scopes (base), 4944 in 19 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 14; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 57; depth 1 15/33/0; depth 2 15/33/0; depth 3 15/33/0
+  autobyteus-application-devkit/templates/react/src: files 4; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-devkit/templates/vue/src: files 4; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 50; depth 1 4/4/1; depth 2 4/4/1; depth 3 4/4/1
+  autobyteus-application-sdk-contracts/src: files 21; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-create-app/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2309 -> 2310; depth 1 90/733/61 -> 90/732/60; depth 2 324/2131/105 -> 324/2130/104; depth 3 380/2567/122 -> 380/2566/121
+  autobyteus-team-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 484; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1807; depth 1 21/73/11; depth 2 179/1094/70; depth 3 227/1381/79
+  total pairs: depth 1 75 -> 74; depth 2 217 -> 216; depth 3 248 -> 247
+  package directions: 26
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 3
+  gone autobyteus-server-ts/src depth 1: agent-execution <-> runtime-management
+  gone autobyteus-server-ts/src depth 2: agent-execution/backends <-> runtime-management/claude
+  gone autobyteus-server-ts/src depth 3: agent-execution/backends/claude <-> runtime-management/claude/client
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+## Server typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.9s
+[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 63.7s
+[typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+[typecheck] PASS
+
+## Web typecheck
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 84.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.8s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.3s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 49.9s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+
+## Server build
+AgentFactory (Singleton) initialized.
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+
+## vitest: unit
+ Test Files  40 passed (40)
+      Tests  398 passed (398)
+
+## vitest: int
+ Test Files  2 passed | 4 skipped (6)
+      Tests  2 passed | 24 skipped (26)
+
+## vitest: e2e
+ Test Files  1 passed | 14 skipped (15)
+      Tests  8 passed | 84 skipped (92)
+
+## vitest: arch
+ Test Files  20 passed (20)
+      Tests  91 passed (91)
+
+## Faults. First list: existing tests. Second list (F1-F5 again): only the new claude-sdk-values.test.ts
+F1 asObject accepts arrays | exit 0 | failing 0 | NOT CAUGHT
+F2 asString does not trim | exit 1 | failing 3 | tests/unit/agent-execution/backends/claude/session/claude-session-output-events.test.ts > Claude terminal error text > does not truncate ordinary messages
+F3 asString accepts blanks | exit 1 | failing 5 | tests/unit/agent-execution/backends/claude/session/claude-session-output-events.test.ts > Claude terminal error text > falls back without stringifying unusable errors [nu
+F4 raw reader trims | exit 1 | failing 1 | tests/unit/agent-execution/backends/claude/events/claude-session-event-converter.test.ts > ClaudeSessionEventConverter > preserves every non-empty native text delta byte 
+F5 asArray always empty | exit 1 | failing 91 | tests/integration/agent-execution/claude-runtime/claude-session-manager.integration.test.ts > ClaudeSessionManager explicit Agent Tools activator > materializes an activa
+F6 wrong SDK package name | exit 0 | failing 0 | NOT CAUGHT
+F7 background-task warning lost | exit 1 | failing 1 | tests/unit/runtime-management/claude/client/claude-sdk-client.test.ts > ClaudeSdkClient > warns once per open when the operator's environment disables CLI background task
+F8 debug-log line lost | exit 0 | failing 0 | NOT CAUGHT
+F9 default permission mode plan | exit 1 | failing 3 | tests/unit/agent-execution/backends/claude/backend/claude-session-bootstrapper.test.ts > ClaudeSessionBootstrapper > keeps team autoExecuteTools as AutoByteus approval st
+F1 asObject accepts arrays | exit 1 | failing 1 | tests/unit/runtime-management/claude/client/claude-sdk-values.test.ts > Claude SDK value readers > reads an object, and answers null for an array or another kind
+F2 asString does not trim | exit 1 | failing 1 | tests/unit/runtime-management/claude/client/claude-sdk-values.test.ts > Claude SDK value readers > reads a trimmed string, and answers null for a blank or another kind
+F3 asString accepts blanks | exit 1 | failing 1 | tests/unit/runtime-management/claude/client/claude-sdk-values.test.ts > Claude SDK value readers > reads a trimmed string, and answers null for a blank or another kind
+F4 raw reader trims | exit 1 | failing 1 | tests/unit/runtime-management/claude/client/claude-sdk-values.test.ts > Claude SDK value readers > reads a raw string with its spaces, and answers null for an empty one o
+F5 asArray always empty | exit 1 | failing 1 | tests/unit/runtime-management/claude/client/claude-sdk-values.test.ts > Claude SDK value readers > reads an array, and answers an empty one for another kind
+
+## Real SDK from the built client: loadModuleSafe() -> module loaded, query is a function

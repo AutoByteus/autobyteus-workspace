@@ -1,0 +1,94 @@
+# Round 38 · runtime-management no longer imports agent-execution
+
+## Document Status
+
+- Status: **Approved** (SR-001, 2027-01-01) by the Solution Designer, within the user's standing direction for Task 98 and Task autobyteus-163's saved text. No decision needs the user.
+- Task **autobyteus-163** (part of autobyteus-98). Requested by /project_task_manager. Base origin/personal `751733192f`.
+- Evidence: investigation-notes.md E1–E8. S = `autobyteus-server-ts`.
+- Authorities read: requirements-engineering.md, ticket-scope.md, finding-the-cause.md, reality-check.md, handoff.md, `DESIGN.md`, `TESTING.md`.
+
+## Problem And Desired Outcome
+
+- **The problem.** `agent-execution` runs agents and uses `runtime-management`, which knows the installed runtimes and their SDKs (120 imports). Four files of the Claude SDK client import back, all from one file of the Claude backend (E1, E2). So neither folder can be read or changed on its own.
+- **Desired.** Only `agent-execution` → `runtime-management` remains. Nothing the node does changes.
+
+## Use Cases
+
+| ID | Kind · status | Actor and trigger | Current behavior (evidence) | Desired | Validity · basis |
+| --- | --- | --- | --- | --- | --- |
+| UC-001 | Structure · Changed | A maintainer changes the Claude SDK client | It depends on the Claude backend that depends on it (E1, E2) | The client depends on nothing in `agent-execution` | Task text |
+| UC-002 | Behaviour · Passing through | The user runs an agent on Claude: text, tools, background tasks, compaction, token use, errors | Each SDK message is read with four small readers (E2) | Unchanged | Task text |
+| UC-003 | Behaviour · Passing through | The node lists Claude's models or checks the sign-in | The client loads the SDK and reads its answer with the same readers | Unchanged | Task text |
+
+### Rejected Or Unclear Scenarios
+
+- None.
+
+## Scope Guardrail (Mandatory)
+
+### In Scope
+
+- The right owner for what the four files take from `claude-runtime-shared.ts`, with every importer following.
+- In the touched files only: what this leaves unused, and copies of the moved pieces.
+
+### Out Of Scope
+
+- Any behaviour, message text or value.
+- Other folder pairs; the two Claude files with their own value readers (E6); the barrel files of follow-ups.md.
+- Rule files.
+
+### Non-Goals
+
+- One shared set of value readers for the whole server.
+
+### Preserved Behavior Boundary
+
+- Emitted JavaScript as AC-002 states.
+
+### Prerequisites
+
+- None.
+
+### Review Authority
+
+- Standing user rule: architecture review, then an independent code review.
+
+## Requirements
+
+| ID | Use cases | Requirement | Basis |
+| --- | --- | --- | --- |
+| REQ-001 | UC-001 | No file of `S/src/runtime-management` imports from `S/src/agent-execution`. Each moved piece has one owner; nothing unused stays behind. | Task text; E1–E5 |
+| REQ-002 | UC-002, UC-003 | No behaviour change. | Task text; E7 |
+| REQ-003 | All | No new folder pair at any depth; typecheck at its baseline. | Task text; E7 |
+
+## Acceptance Criteria
+
+| ID | Requirement · use case | Condition → expected outcome | Verification intent |
+| --- | --- | --- | --- |
+| AC-001 | REQ-001 · UC-001 | `git grep agent-execution -- autobyteus-server-ts/src/runtime-management` finds no import. `CLAUDE_AGENT_SDK_MODULE_NAME` exists once; `ClaudeSdkPermissionMode` and `toLowerTrimmed` nowhere in code. | Search |
+| AC-002 | REQ-002 · UC-002, UC-003 | Emitted JavaScript differs only by import lines, the moved readers, the local SDK name, two `logger` calls that become `console` calls, the removed copy of `asString` and the removed `toLowerTrimmed`. | Emitted-JS comparison (SD-03) |
+| AC-003 | REQ-002 · UC-002, UC-003 | The tests of the catalog group `claude-runtime` pass; live suites skip by their gates. The built client loads the real SDK. | Suites, under `env -i`; one probe |
+| AC-004 | REQ-003 · All | `check.mjs`: 74/216/247 (base 75/217/248), 0 new pairs, no finding. Server typecheck: production 0, tests 711 in 242. Web typecheck at its baseline. | Gates |
+
+## Data Continuity And Acceptable Loss
+
+- Nothing stored changes.
+
+## External Contracts And Dependencies
+
+- No API, CLI, file or environment contract changes.
+
+## Decisions
+
+| ID | Reasoning and decision | Owner · status |
+| --- | --- | --- |
+| DEC-001 | The readers go to the Claude SDK client's folder: they read what the SDK returns, and both the client and the backend need them. The backend already depends on that folder. | Solution Designer · Decided |
+| DEC-002 | Our type `ClaudeSdkPermissionMode` goes; both users take `PermissionMode` from the SDK. Ours was a hand-made copy of it with two values missing. Keeping it in `claude-sdk-client.ts` would pull `claude-session-config.ts` into the large import cycle (E5). Only the value `"default"` is used, as before. | Solution Designer · Decided |
+| DEC-003 | The client calls `console` directly, as its folder does. The old `logger` only forwarded to `console`, so the output is the same. | Solution Designer · Decided |
+| DEC-004 | No fresh-start proof (DESIGN.md rule 12): no build input changes. | Solution Designer · Decided |
+| DEC-005 | Architecture review, then code review; finalization without asking; no release or tag. The secret scan runs before any push. | User, Project Task Manager · Applies |
+
+## Traceability
+
+- UC-001 → REQ-001, REQ-003 → AC-001, AC-004
+- UC-002, UC-003 → REQ-002 → AC-002, AC-003
