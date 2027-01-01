@@ -7,7 +7,7 @@
 
 ## Current Implementation Summary
 
-Initial [IR-001](implementation-revision-record.md), SR-002, ARCH-REV-002. CRR, API-REV, DR and triggering findings: N/A. Branch `codex/autobyteus-1070-notices-together`; base and finalization target `origin/personal` at `c73c82f468`. Code and tests through `7ea05b8506`.
+Rework [IR-002](implementation-revision-record.md), SR-002, ARCH-REV-002. Trigger: [review](code-review-report.md) and [record](code-review-revision-record.md), CRR-001 / CR-001 (High, Local Fix). API-REV and DR: N/A. Branch `codex/autobyteus-1070-notices-together`; base and finalization target `origin/personal` at `c73c82f468`. Code and tests through `e7b4f606b9`.
 
 The model receives the eligible notices, separated by a blank line, then the input in **one dispatch**. A restart wake or other platform notice is itself a valid input. The conversation shows that input first, followed by the separate labelled notices. There is no separate skill turn.
 
@@ -21,9 +21,9 @@ The model receives the eligible notices, separated by a blank line, then the inp
 | --- | --- | --- | --- |
 | UC-001 / 001, 002 | All eligible notices once, then input; none left for the next message | AgentRun.executeInputDispatch → AgentRunInputPrefaceDispatch → AgentRunPlatformNotices asks each registered source once (hand-over, reminder, tools, skills, background, team). combinePrefaces preserves sender, files and metadata | 01→06, 07, 18 |
 | UC-002 / 003 | Wake carries pending notices, not an extra copy of the restart | restart-notice uses present_as_notice + message_id; the resumer already claims the reminder. Account change keeps its existing path | 06, 07 |
-| UC-003 / 004 | A platform input can carry other notices | Tool, skill and background builders plus ModelRouter use the same presentation metadata as restart. A source already in flight gives no second copy. ConfiguredAgentExecutionHandle emits accepted member inputs; the presentation adapter filters these notices | 06, 07 |
+| UC-003 / 004 | A platform input can carry other notices | Tool, skill and background builders plus ModelRouter use the same presentation metadata as restart. SkillUpdateNoticeService.claimNotice takes pending names before its first read; a busy post and another notice asking for a preface cannot take the same change. ConfiguredAgentExecutionHandle emits accepted member inputs; the presentation adapter filters these notices | 06, 07, 26→28, 29 |
 | UC-004 / 005 | Append eligibility preserved | Dispatch kind goes to each source; tools and skills for immediate, skills now and tools next start for on_next_turn. No change to a backend's ability to append | 06, 07, 18; mode tests, not live runtimes |
-| UC-005 / 006, QR-001 | No premature delivery, retry all, isolate failures | AgentRun claim and input ledger hold/drop lists. Settle each by id with its own source on forward or return. Guards on take and settlement | 07, 18 |
+| UC-005 / 006, QR-001 | No premature delivery, retry all, isolate failures | AgentRun claim and input ledger hold/drop lists. Settle each by id with its own source on forward or return. Guards on take and settlement. Skill settlement restores undelivered names without overwriting newer edits | 07, 18, 28 |
 | UC-006 / 007 | Input, then each notice, including when another input immediately follows | inputRowEvents; native MemoryIngestInputProcessor writes in display order with PlatformNotice source and links trace ids. External recorder consumes the same events. Hand-over marker stays separate; only its full text rides on input. Replay leaves current order alone | 05 native, 06 external, 07, 15–17 |
 | UC-007 / 008 | One or no waiting notices | Single prefix or untouched dispatch with no tag; model text preserved in working context | 04, 06, 07, 17, 18 |
 | UC-008 / 008 | No prefix on tool results or repeated turn | canCarryPreface excludes TOOL and already combined messages. Compaction recovery still outside the ordinary take path | 18 tool and compaction block, 16 compaction display; recovery path inspected |
@@ -33,6 +33,7 @@ Scope Guardrail met: **Yes**. No change to notice copy, per-source eligibility p
 
 ## Key Files Or Areas
 
+- IR-002 only: `3e4a622f34` regression cases, `d6caa10ba1` skill-update-notice-service.ts, `e7b4f606b9` strengthened checks in the two integration suites. Both skill delivery paths now share a claim and settlement. A new pending set receives edits during reads. Failed reads, failed posts and returned prefaces keep their names pending. No new public contract, storage, dependency or product change.
 - `d3ac8c3199`: regression tests in tool-list-update-service. `72b6ca2319`: core agent/message/platform-input-preface-metadata, memory ingest **and** server run-history replay together. `b7d3173523`: server agent-execution domain/input, five posters, services, configured handle and composition comments.
 - `6e7b79190d`, `9fb2fc9202`, `38c9833d3c`, `7ea05b8506`: focused suites and fixtures. `ef7e64bbcb`: six module docs and TEST-CATALOG; conversation-order README with its fixture.
 
@@ -46,7 +47,7 @@ Bug Fix; Missing Invariant (take all eligible notices), Shared Structure Loosene
 
 ## Legacy / Compatibility Removal Check
 
-No compatibility mechanisms or superseded behavior retained. Removed obsolete in-scope single/null tag, singular port and ledger paths, handle filter and associated dead code. Source take remains singular by design. One ordered tag with a required original string and ids; malformed or empty lists do not strip text. Shared guidance reapplied; no known dead code elsewhere, follow-ups or design deviations. Source guardrails met vs `6fcba3cc35`: maximum 499 nonblank lines (agent-run and build-studio-server); maximum 87 changed lines (metadata). No file over 500 or delta over 220.
+No compatibility mechanisms or superseded behavior retained. Removed obsolete in-scope single/null tag, singular port and ledger paths, handle filter and associated dead code. Source take remains singular by design. One ordered tag with a required original string and ids; malformed or empty lists do not strip text. Shared guidance reapplied; no known dead code elsewhere, follow-ups or design deviations. Source guardrails met vs `6fcba3cc35`: maximum 499 nonblank lines (agent-run and build-studio-server); maximum 114 changed lines (skill service, 350 nonblank). No file over 500 or delta over 220.
 
 ## Persisted Data Transition Check
 
@@ -57,6 +58,15 @@ No compatibility mechanisms or superseded behavior retained. Removed obsolete in
 Local Darwin arm64, Node 22.23.1, pnpm 10.28.2 at repo root, installed workspace and generated prerequisites. Checks under env -i with PATH, temporary HOME and TMPDIR; no provider credentials. No new package, dependency edge between packages, exported network contract, GraphQL operation, contract package or build input. No fresh-clone packaging trigger. Generated dist folders are not ticket files.
 
 ## Test Impact Plan
+
+### IR-002 delta (selected at bcc057f7e8 before the fix)
+
+CRR-001 / CR-001, SC-1. One save starts both definition passes, so the two checks can overlap while skills are being read (reviewer: 78/100, 72/100 duplicates). Exercise this with a gated integration read after the snapshot, not timed sleeps. While a preface is computing, a folder edit to the same skill must remain pending. A failed read or undelivered notice must be retriable. UC-003/005, REQ-003, AC-004/006.
+
+- running-agent-updates, kind 1/3; only the internal skill claim changes. Search all catalog files for `SkillUpdateNoticeService|createSkillUpdateNotices|SkillFolderSnapshotter`: three hits. Add cases to tool-list-update-service and skill-update-notice-service integration; skill-update-notice-parts still valid. Re-run these; no public names or contracts changed.
+- Reuse IR-001 results for all unrelated paths, including native/external recording, message order, other producers, core build and web guards. No change to those imports or fixtures. Rebuild integration prerequisites and refresh the cheap gates. Reviewer probe is evidence, not a catalog test. No broader scope.
+
+### IR-001 plan
 
 IR-001, selected before editing code at 6fcba3cc35. Requirements and design SR-002, including AC-007. The stopped-run sequence happened to a team member; the wake is the first dispatch after a restart. People send follow-ups while the agent is busy, and the next native request consumes both back to back (ARCH-REV-001, 30/40 same-time misorders with the first design). Freeze Date, not delivery, to test that. The undelivered and failed-source scenarios are the existing explicit guarantees. No load or invented races.
 
@@ -105,7 +115,7 @@ Selected: IMP-01, 04–07, 14–18 (narrow tests); prerequisites and gates in Ch
 | model-routing | 21 → 21 | Still one feature | Request posted to router agent |
 | others | 59 → 59 | Existing cross-feature exception | Multi-writer history harness still spans core, server, clients; no feature-specific suite moved here |
 | restart-resume | 28 → 28 | Still one feature | Wake, reminder claim, restart and account notices |
-| running-agent-updates | 15 → 15 | Still one feature | Coupled skill and tool changes, history and append |
+| running-agent-updates | 15 → 15 | Still one feature | Coupled skill and tool changes, history and append; IR-002 adds busy overlap, edit and read failure cases to two existing suites |
 | runtime-switch | 24 → 24 | Still one feature | Hand-over marker semantics |
 | ts-agent | 126 → 126 | Still one feature | Ingest, tag and working context |
 
@@ -142,7 +152,7 @@ Environment L = local environment above. Each linked file gives the commit, time
 | IMP-25 | `python3 scripts/check_licensing.py` | af7d73d7e5 | L | Licensing incl. evidence | all | Pass | [log](evidence/IMP-25.txt) | Licensing is consistent. |
 
 - Failure origins: IMP-01 used only the test change committed as `d3ac8c3199`. The real services exposed the first-only selection and blocked wake. IMP-06 reran all three successfully. IMP-05: setting an event time did not freeze the external recorder's Date.now; fixed the test clock and used actual platform sender ids. IMP-06 reran both external cases. IMP-14: the synthetic helper still passed the former nullable row field. Replaced with a list and made H-mixed exercise two notices; IMP-16 reran the entire harness. No outstanding failed checks.
-- Reuse: production final at `b7d3173523`; later changes are tests, docs and evidence only. IMP-17 and IMP-18 rerun the two suites extended after IMP-16 started. The long Nuxt logs include startup/import warnings and expected missing files in new test memory directories. No typecheck baselines modified. Whitespace check against the design commit is clean; against the ticket base there is an extra EOF blank line in upstream evidence/prototype-after.txt (not modified in IR-001).
+- IR-001 reuse: production for that round final at `b7d3173523`; later changes are tests, docs and evidence only. IMP-17 and IMP-18 rerun the two suites extended after IMP-16 started. The long Nuxt logs include startup/import warnings and expected missing files in new test memory directories. No typecheck baselines modified. Whitespace check against the design commit is clean; against the ticket base there is an extra EOF blank line in upstream evidence/prototype-after.txt (not modified in IR-001).
 - IMP-19 ticket mode: target origin/personal and merge base `c73c82f468`, HEAD `7ea05b8506`; no warnings or findings. No base merged this round. Delivery must run the integrated gate on its own commit.
 - Not run: live providers, real restart, full API or client journeys, whole groups (including the remainder of others). Those need independent downstream selection and execution. This change did not alter a global bootstrap or require a whole-suite implementation check.
 
