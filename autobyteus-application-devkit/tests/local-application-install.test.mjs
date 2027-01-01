@@ -31,6 +31,19 @@ const localNode = async (t) => {
   return { dataFolder, requests, replies };
 };
 
+test('Windows refuses terminal install and explains how to install the release file', async () => {
+  const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+  try {
+    Object.defineProperty(process, 'platform', { value: 'win32' });
+    await assert.rejects(
+      installInLocalAutoByteus({ packageRoot: 'example', dataFolder: 'test-data' }),
+      /Windows.*autobyteus-app release.*Applications page/,
+    );
+  } finally {
+    Object.defineProperty(process, 'platform', platform);
+  }
+});
+
 test('local control: one absolute folder; distinct refusals including an older node', { skip: process.platform === 'win32' }, async (t) => {
   const { dataFolder, requests, replies } = await localNode(t);
   const packageRoot = path.join(dataFolder, 'folder "A"');
