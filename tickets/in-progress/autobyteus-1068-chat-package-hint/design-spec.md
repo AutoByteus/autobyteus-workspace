@@ -81,7 +81,7 @@ ChatNewSurface (existing, modified)
 - Decides: after: where the line stands, and asks for the list when it opens
 ```
 
-Ownership overlap check, one pass: "the package's address" had one owner that would get a second user, so it moves to the utility and leaves `agentBuilderStore`. "Is the package there" (`agentPackagesStore`) and "is there a builder" (`agentBuilderStore.presence`, `:90-93`) stay separate: different inputs (package list, definitions' category) and different answers today for a user with an older import (INV-03) or with a builder from another package.
+Ownership overlap check, one pass: "the package's address" had one owner that would get a second user, so it moves to the utility and leaves `agentBuilderStore`. "Is the package there" (`agentPackagesStore`) and "is there a builder" (`agentBuilderStore.presence`, `:75-78`) stay separate: different inputs (package list, definitions' category) and different answers today for a user with an older import (INV-03) or with a builder from another package.
 
 ## Details That Are Decided
 
@@ -109,7 +109,7 @@ Ownership overlap check, one pass: "the package's address" had one owner that wo
 | --- | --- | --- |
 | `utils/agentPackages/autobyteusAgentPackage.ts` | Add | The package's identity |
 | `components/agentPackages/AutobyteusPackageLine.vue` | Add | The sentence with its two links |
-| `stores/agentPackagesStore.ts` (about 340 lines after) | Modify | `readOnce`, `autobyteusPackageMissing` |
+| `stores/agentPackagesStore.ts` (334 lines now, about 350 after) | Modify | `readOnce`, `autobyteusPackageMissing` |
 | `components/chat/ChatNewSurface.vue` | Modify | Shows the line |
 | `components/workspace/agent/BuilderPackage.vue` | Modify | Its words and look, through the shared line |
 | `stores/agentBuilderStore.ts` | Modify | `BUILDER_PACKAGE_URL` removed |
@@ -130,7 +130,7 @@ Removal: `BUILDER_PACKAGE_URL` → `AUTOBYTEUS_AGENT_PACKAGE_URL`; the markup in
 | UC-003 | GitHub, old import, fork, local clone: recognized by `source`, never by content | Holds; the walk over an old import turned down the `agent-builder` category (DEC-002) |
 | UC-004 | The feed reloads only loaded lists; `readOnce` marks it loaded | Holds (INV-07) |
 | UC-005 | Same words, classes and links through the shared line | Holds |
-| UC-006 | The line is outside the flow: same field position; menus open upward and cover nothing below | Holds (INV-07) |
+| UC-006 | The line is outside the flow: same field position; menus open upward and cover nothing below | Holds (INV-07). The members line of a team is inside the wrapper, so the line stands below it; measure it (AC-006) |
 
 ## Guidance For Implementation
 

@@ -21,14 +21,14 @@ All paths are below `autobyteus-web/` unless they name another folder.
 
 | ID | Source | Finding | Established |
 | --- | --- | --- | --- |
-| INV-01 | `components/workspace/agent/BuilderPackage.vue`; `components/settings/AgentPackagesManager.vue:160-163, 251-254` | The Agent Builder's line: GitHub link, and a link to `/settings?section=agent-packages&source=<address>`. Settings fills the address in and puts the cursor there; the user presses Import Package | Read, Reproduced |
-| INV-02 | `stores/agentBuilderStore.ts:16-19, 86-93` | That line shows when no top-level agent or team has the category `agent-builder`. The package's address is a constant of this store | Read |
+| INV-01 | `components/workspace/agent/BuilderPackage.vue`; `components/settings/AgentPackagesManager.vue:161-163, 250-254` | The Agent Builder's line: GitHub link, and a link to `/settings?section=agent-packages&source=<address>`. Settings fills the address in and puts the cursor there; the user presses Import Package | Read, Reproduced |
+| INV-02 | `stores/agentBuilderStore.ts:14-17, 61-78` | That line shows when no top-level agent or team has the category `agent-builder`. The package's address is a constant of this store | Read |
 | INV-03 | Repository `AutoByteus/autobyteus-agents`: `git log --diff-filter=A origin/main -- agent-teams/agent-package-creator-team/team-config.json` | The builder team was added on 2026-12-23. An earlier import that was not updated has no agent or team with the category | Measured |
-| INV-04 | `autobyteus-server-ts/src/agent-packages/services/agent-package-mappers.ts:142-195`, `agent-package-service.ts:100-126`; the user's own package registry, read only | Each listed package has `source`: the repository's address for GitHub, the folder for a local one. The built-in entry is always in the list. The user has the package as a local folder `autobyteus-agents` | Read, Measured |
-| INV-05 | `stores/agentPackagesStore.ts:105-112, 131-156`, `services/agentPackages/agentPackageDefinitionChangeFeed.ts:36-54`, `app.vue:59` | The store reads the list only when Settings opens. Once loaded, it is read again after every package change on the node and after each reconnect or change of node. Import and removal in this window replace the list at once | Read, Reproduced |
-| INV-06 | `git grep ChatNewSurface`: rendered by `pages/chat.vue` only; `utils/mobileFeatureGates.ts:21-29, 60-63`; `demo/graphql/unreachable-operations.json:95` | The phone does not show this page, and Settings is closed there | Read |
+| INV-04 | `autobyteus-server-ts/src/agent-packages/services/agent-package-mappers.ts:130-177`, `agent-package-service.ts:100-126`; the user's own package registry, read only | Each listed package has `source`: the repository's address for GitHub, the folder for a local one. The built-in entry is always in the list. The user has the package as a local folder `autobyteus-agents` | Read, Measured |
+| INV-05 | `stores/agentPackagesStore.ts:91-98, 131-156`, `services/agentPackages/agentPackageDefinitionChangeFeed.ts:31-46, 64-68`, `app.vue:59` | The store reads the list only when Settings opens. Once loaded, it is read again after every package change on the node and after each reconnect or change of node. Import and removal in this window replace the list at once | Read, Reproduced |
+| INV-06 | `git grep ChatNewSurface`: rendered by `pages/chat.vue` only; `utils/mobileFeatureGates.ts:20-32, 58-61`; `demo/graphql/unreachable-operations.json:95` | The phone does not show this page, and Settings is closed there | Read |
 | INV-07 | Prototype (`evidence/prototype.patch`) in an isolated node and browser, `evidence/prototype-probe.mjs` | See below | Measured |
-| INV-08 | `stores/agentDefinitionStore.ts:129-134` | The stores that New chat uses wait for the node with `windowNodeContextStore.waitForBoundBackendReady()` before their first read | Read |
+| INV-08 | `stores/agentDefinitionStore.ts:127-132` | The stores that New chat uses wait for the node with `windowNodeContextStore.waitForBoundBackendReady()` before their first read | Read |
 
 ## Prototype (INV-07)
 
@@ -45,6 +45,7 @@ Built server of this worktree, its own data root, Nuxt dev server, Chrome. Resul
 | Removed by another client with New chat open | The line comes without a reload |
 | A folder `autobyteus-agents` imported by another client | The line goes without a reload |
 | Time of the list on the node with the real package | 4 ms |
+| Not run in the prototype | A team chosen on New chat (its members line), an unreadable package list |
 
 Checks on the prototype: `pnpm typecheck` passes; web boundary and localization guards pass; 248 of 249 tests pass in the chat, builder, packages store, web-shell page and localization folders. The one failure is expected: `BuilderPageParts.spec.ts:132` looks for the two links' old test IDs.
 
