@@ -107,7 +107,7 @@ describe.skipIf(process.platform === "win32")("LocalControlSocket", () => {
     await expect(ask(dir, "vpn-start {}\n")).resolves.toEqual({ state: "installing" });
     expect(advance.mock.calls).toEqual([[{ port: 51821, address: "vpn.example.com" }], [{ port: null, address: null }]]);
     // The last one never ends its line: the node stops reading at its limit and answers.
-    for (const unreadable of ["vpn-start [1]\n", "vpn-start {\n", `vpn-start {"address":"${"a".repeat(600)}`]) {
+    for (const unreadable of ["vpn-start [1]\n", "vpn-start {\n", `vpn-start {"address":"${"a".repeat(8192)}`]) {
       await expect(ask(dir, unreadable)).resolves.toEqual({ error: "FAILED", message: "The request could not be read." });
     }
     expect(advance).toHaveBeenCalledTimes(2);

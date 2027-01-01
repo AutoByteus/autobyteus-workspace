@@ -123,7 +123,7 @@ export class LocalControlSocket {
       if (newline < 0 && !tooLong) return;
       socket.removeAllListeners("data");
       socket.setTimeout(0); // Five seconds to read the request, not to complete an install.
-      const request = tooLong ? "" : line.trim();
+      const request = tooLong ? (line.startsWith(VPN_START_REQUEST) ? VPN_START_REQUEST : "") : line.trim();
       void this.reply(request).then((reply) => socket.end(`${JSON.stringify(reply)}\n`), () => socket.end(`${JSON.stringify({ error: "FAILED" })}\n`));
     });
   }
