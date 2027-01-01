@@ -46,6 +46,26 @@ describe('Applications recovery actions', () => {
     navigate.mockReset()
   })
 
+  it('rereads on focus, keeps cards through a failed read and stops listening on leaving', async () => {
+    const { wrapper } = await render('FILE')
+    const page = useApplicationsPageStore()
+    const read = vi.spyOn(page, 'readInstalled')
+    const listing = vi.spyOn(useApplicationListingStore(), 'read')
+    query.mockRejectedValue(new Error('Cannot reach the node'))
+    window.dispatchEvent(new Event('focus'))
+    await flushPromises()
+    expect(wrapper.text()).toContain('Cannot reach the node')
+    expect(wrapper.text()).toContain('Todo')
+    query.mockResolvedValue({ data: { applications: [], unavailableApplications: [], applicationPackages: [] } })
+    window.dispatchEvent(new Event('focus'))
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('Cannot reach the node')
+    expect(listing).not.toHaveBeenCalled()
+    wrapper.unmount()
+    window.dispatchEvent(new Event('focus'))
+    expect(read).toHaveBeenCalledTimes(2)
+  })
+
   it.each([[true, '/settings?section=updates'], [false, '/nodes']] as const)('opens host updates (embedded: %s)', async (embedded, path) => {
     windowNode.isEmbeddedWindow = embedded
     const { wrapper } = await render('FILE', 'NEEDS_NEWER_AUTOBYTEUS')

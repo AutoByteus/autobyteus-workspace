@@ -55,12 +55,12 @@
         <p class="text-slate-600">{{ $t('applications.pages.applications.index.loadingApplications') }}</p>
       </div>
 
-      <div v-else-if="error" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      <div v-else-if="error" role="alert" class="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
         <p class="font-semibold">{{ $t('applications.pages.applications.index.unableToLoadApplications') }}</p>
         <p class="mt-1">{{ error.message }}</p>
       </div>
 
-      <div v-else class="flex flex-col gap-10">
+      <div v-if="installed.length || (!loading && !error)" class="flex flex-col gap-10">
         <!-- Installed: shown whenever something is installed, or (nothing installed) when there is nothing to install below -->
         <section v-if="installed.length > 0 || !showAvailable" aria-labelledby="applications-installed-title" data-testid="applications-installed">
           <h2 v-if="showAvailable" id="applications-installed-title" class="mb-3 text-base font-semibold text-slate-900">{{ $t('applicationsPage.installed') }}</h2>
@@ -261,8 +261,16 @@ watch(() => listing.items.map((item) => item.installedPackageId).filter(Boolean)
   if (missing) void applicationStore.fetchApplications(true)
 })
 
-onMounted(() => { void page.open(); void nodeStore.initializeRegistry().catch(() => undefined) })
+const onFocus = () => { void page.readInstalled() }
+onMounted(() => {
+  window.addEventListener('focus', onFocus)
+  void page.open()
+  void nodeStore.initializeRegistry().catch(() => undefined)
+})
 // Another node binding this window opens the page again for that node.
 watch(() => windowNode.bindingRevision, () => { installDialog.value = null; void page.open() })
-onBeforeUnmount(() => page.close())
+onBeforeUnmount(() => {
+  window.removeEventListener('focus', onFocus)
+  page.close()
+})
 </script>

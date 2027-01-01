@@ -40,6 +40,8 @@ interface State {
   removing: RemoveTarget | null
 }
 
+// A focus event can follow Refresh. Join the same read, but never a read of another node.
+const installedReads = new WeakMap<object, { revision: number; read: Promise<void> }>()
 const markTimers = new Map<string, ReturnType<typeof setTimeout>>()
 
 export const useApplicationsPageStore = defineStore('applicationsPage', {
@@ -76,11 +78,22 @@ export const useApplicationsPageStore = defineStore('applicationsPage', {
       this.failures = {}
     },
 
-    /** Refresh: the installed applications again and, for an owner, the list (fetched now). */
+    async readInstalled(): Promise<void> {
+      const revision = useWindowNodeContextStore().bindingRevision
+      const current = installedReads.get(this)
+      if (current && current.revision === revision) return current.read
+
+      const reads: Promise<unknown>[] = [useApplicationStore().fetchApplications(true).catch(() => undefined)]
+      if (this.isOwner) reads.push(useApplicationPackagesStore().fetchApplicationPackages().catch(() => undefined))
+      const read = Promise.all(reads).then(() => undefined)
+      installedReads.set(this, { revision, read })
+      try { await read } finally {
+        if (installedReads.get(this)?.read === read) installedReads.delete(this)
+      }
+    },
+
     async refresh(): Promise<void> {
-      const reads: Promise<unknown>[] = [useApplicationStore().fetchApplications(true)]
-      if (this.isOwner) reads.push(useApplicationListingStore().read(true), useApplicationPackagesStore().fetchApplicationPackages().catch(() => undefined))
-      await Promise.all(reads)
+      await Promise.all([this.readInstalled(), this.isOwner && useApplicationListingStore().read(true)])
     },
 
     mark(packageId: string, mark: CardMark): void {

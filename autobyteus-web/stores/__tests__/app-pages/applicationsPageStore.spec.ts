@@ -58,6 +58,20 @@ describe('applicationsPageStore', () => {
     expect(packages.fetchApplicationPackages).toHaveBeenCalledOnce()
   })
 
+  it('joins installed reads without downloading the public list and respects a non-owner', async () => {
+    const store = useApplicationsPageStore()
+    await Promise.all([store.readInstalled(), store.readInstalled()])
+    expect(catalog.fetchApplications).toHaveBeenCalledExactlyOnceWith(true)
+    expect(packages.fetchApplicationPackages).toHaveBeenCalledOnce()
+    expect(listing.read).not.toHaveBeenCalled()
+    packages.notOwner = true
+    // A new store observes the new access in this non-reactive fixture.
+    setActivePinia(createPinia())
+    await useApplicationsPageStore().readInstalled()
+    expect(catalog.fetchApplications).toHaveBeenCalledTimes(2)
+    expect(packages.fetchApplicationPackages).toHaveBeenCalledOnce()
+  })
+
   describe('owner window', () => {
     it('opens with the installed applications, the list and the installs', async () => {
       const store = useApplicationsPageStore()
