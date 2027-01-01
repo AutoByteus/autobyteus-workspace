@@ -2,47 +2,47 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (Approved, SR-001)
-- Upstream Investigation Notes: `investigation-notes.md` (E1–E8)
+- Upstream Requirements Doc: `requirements-doc.md` (Approved, SR-001, widened by SR-003)
+- Upstream Investigation Notes: `investigation-notes.md` (E1–E9)
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-002, commit `eeb4f336f9`)
-- Supplemental Task Artifacts Reviewed: `solution-handoff.md`; `follow-ups.md` (FU-001); `evidence/SD-01` to `SD-03`
-- My evidence: `evidence/AR-01-dead-code-fix.diff`, on top of SD-01
-- Relevant Solution Revision IDs: SR-001, SR-002
+- Reviewed Design Spec: `design-spec.md` (SR-003, commit `74cc54b539`)
+- Supplemental Task Artifacts Reviewed: `solution-handoff.md`; `follow-ups.md` (FU-001–FU-003); `evidence/SD-01` to `SD-03`
+- My evidence: `evidence/AR-01-dead-code-fix.diff` (round 1; now contained in SD-01)
+- Relevant Solution Revision IDs: SR-001–SR-003
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
-- Trigger: the SR-002 package
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
-- Current-State Evidence Basis: base `751733192f`, still `origin/personal`. I applied SD-01 in a scratch worktree (the same tree as `trial-163-local`) and built it. C and A are the two folders as design-spec.md names them.
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
+- Trigger: SR-003, the revision for AR-001 and AR-002
+- Prior Review Round Reviewed: ARCH-REV-001 (Fail 9.8)
+- Latest Authoritative Round: 2
+- Current-State Evidence Basis: base `751733192f`, still `origin/personal`. I applied the new SD-01 in a scratch worktree (the same server tree as `trial-163-local`), built it and compared it with the old SD-01 plus my fix. C and A are the two folders as design-spec.md names them.
 
 ## Routing Classification Review
 
 - Task size: `Small`. Architectural risk: `Low`.
 - Independent Architecture Review required by the classification: `No` by size and risk, `Yes` by the user's standing rule for the improvement rounds. This is not a routing inconsistency.
-- Classification evidence or correction required: none. The fix for AR-001 does not change it.
+- Classification evidence or correction required: none.
 
 ## Use Cases And Behavior Basis
 
 - Overall Basis Status: `Confirmed`
-- Every blocking `Design Impact` finding is traceable to a requirement: Yes (REQ-001).
+- Every blocking `Design Impact` finding is traceable to a requirement: N/A, no blocking finding.
 - Use cases missing from the design: none found.
 
 | UC ID | UC Status | Design Alignment | Trigger / Evidence | Spines Coherent | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-001 (the client depends on nothing in `agent-execution`) | Changed | Pass | My search and cycle check | Pass | Confirmed | AR-001 for "nothing unused stays" |
-| UC-002 (a run on Claude) | Passing through | Pass | The bodies move unchanged; suites | Pass | Confirmed | None |
+| UC-001 (the client depends on nothing in `agent-execution`) | Changed | Pass | My search and cycle check | Pass | Confirmed | AR-003 (wording of AC-001) |
+| UC-002 (a run on Claude) | Passing through | Pass | The readers move unchanged; the rewritten function answers as before; suites | Pass | Confirmed | None |
 | UC-003 (model list, sign-in check) | Passing through | Pass | The built client loads the real SDK; suites | Pass | Confirmed | None |
 
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Purpose/Scope | Linked | Complete | Consistent | Status/Approval | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `evidence/SD-01-trial.diff` | Pass | Pass | Pass | Pass | Pass | AR-001 |
+| `evidence/SD-01-trial.diff` | Pass | Pass | Pass | Pass | Pass | None |
 | `evidence/SD-02-checks.log` | Pass | Pass | Pass | Pass. My typecheck and cycle totals are the same | Pass | None |
-| `evidence/SD-03-emitted-js.diff` | Pass | Pass | Pass | Pass. Apart from imports it shows only what AC-002 lists | Pass | Renew with SD-01 |
-| `follow-ups.md` | Pass | Pass | Pass | Pass | Pass | AR-001, last point |
+| `evidence/SD-03-emitted-js.diff` | Pass | Pass | Pass | Pass. It shows what AC-002 lists | Pass | None |
+| `follow-ups.md` | Pass | Pass | Pass | Pass | Pass | None |
 
 ## Task Design Health Assessment Verdict
 
@@ -50,13 +50,19 @@
 | --- | --- | --- | --- |
 | Assessment present | Pass | design-spec, "Task Design Health Assessment" | None |
 | Root cause explicit | Pass | A piece in the wrong folder (E1, E2) | None |
-| Decision explicit | Pass | DEC-001–DEC-005 | None |
-| Decision supported | Pass, one reason is wrong | DEC-003: AR-002 | AR-002 |
+| Decision explicit | Pass | DEC-001–DEC-006 | None |
+| Decision supported | Pass | E1–E9 | None |
 
-### The two points you asked about
+### The two points of round 1
 
 1. **DEC-001 (the readers go to C): accepted.** Both the client and the backend read SDK values with them, and the backend already depends on C. So the edge points the way the spine does. The event converter also reads the backend's own events with them, but those events carry the SDK's values.
 2. **DEC-002 (the SDK's `PermissionMode`): accepted.** The SDK owns this type, and our copy missed two values. Production passes only `"default"`. The import is type-only, and the backend already imports types from this package (`claude-command-backgrounding.ts:1`).
+
+### The new points of round 2
+
+1. **DEC-005 (`requestClose` of the session goes): accepted.** Production closes a Claude session only through the opening's `release()` (`claude-session-process.ts:138`). That call ends the input and closes the query itself, and a new test holds both.
+2. **The two live suites that now call `release()`: accepted, read and not run.** `release()` lets the CLI end by closing its input first, and production closes the same way. Frames that arrive afterwards end the reading loop with an error, which the integration suite already catches. The other suite reads no frame after its result.
+3. **The `payload` parameter of `createStatusEvent`: accepted.** Its one caller never passed it.
 
 ## Data Contract Verdict
 
@@ -85,15 +91,15 @@
 | Readers of SDK values | `C/claude-sdk-values.ts` | One owner | Yes | None |
 | The SDK's package name | `C/claude-sdk-client.ts` | One owner | Yes | None |
 | Permission type | The SDK | One owner | Yes | None |
-| Session event, log helper | `A/claude-runtime-shared.ts` | One owner | Yes for the event. `A/backend/claude-agent-run-backend.ts:20` has its own copy of the log helper, on the base too | Untouched file: see Residual Risks |
+| Session event, log helper | `A/claude-runtime-shared.ts` | One owner | Yes for the event. `A/backend/claude-agent-run-backend.ts:20` has its own copy of the log helper, on the base too | Untouched file: FU-003 |
 
 ## Dependency Graph Verdict
 
-`Pass`. `check.mjs` on my build: 75 / 217 / 248 → 74 / 216 / 247, 0 new pairs, no finding. The pair is gone at depths 1, 2 and 3. No file of `runtime-management` names `agent-execution` any more. The cause is removed (a misplaced piece moved to its owner), not only the edge. With my fix on top the result is the same.
+`Pass`. `check.mjs` on my build: 75 / 217 / 248 → 74 / 216 / 247, 0 new pairs, no finding. The pair is gone at depths 1, 2 and 3. No file of `runtime-management` names `agent-execution` any more. The cause is removed (a misplaced piece moved to its owner), not only the edge.
 
 ## Interface Boundary Verdict
 
-`Pass`.
+`Pass`. A streaming session now has one way to be closed.
 
 ## Subsystem / Capability-Area Allocation Verdict
 
@@ -117,7 +123,7 @@
 
 ## Removal / Decommission Completeness Verdict
 
-`Fail`. The touched files hold dead code that the plan does not list: AR-001.
+`Pass`. The nine dead pieces are in the plan and in SD-01. My scans of the touched files show no other dead code, and the change leaves nothing new without a reader. FU-002 has the options only tests set and the needless exports.
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -127,7 +133,7 @@
 
 | Area | Realistic | Temporary Seams | Cleanup | Verdict |
 | --- | --- | --- | --- | --- |
-| One change | Pass | Pass | AR-001 | Pass |
+| One change | Pass | Pass | Pass | Pass |
 
 ## Example Adequacy Verdict
 
@@ -139,17 +145,19 @@
 
 ### What I ran
 
-| Check | On SD-01 | On SD-01 with my fix |
-| --- | --- | --- |
-| Build | exit 0 | exit 0 |
-| Cycle check | 74 / 216 / 247, 0 new, no finding | The same |
-| `pnpm typecheck` (server) | PASS: production 0, tests 711 in 242 | The same |
-| Every suite that names a touched file or has `claude` in its path, and the architecture tests; no live gates | 78 files passed, 21 skipped; 582 tests passed, 115 skipped | 78 files passed, 21 skipped; 581 tests passed, 115 skipped. One test fewer: it tested only `resolveClaudePermissionMode` |
-| Built client loads the real SDK | `query` is a function | Not repeated |
+| Check, on the new SD-01 | Result |
+| --- | --- |
+| Comparison with the old SD-01 plus my fix | The two further removals, the two live suites, and the new and changed tests. Nothing else |
+| Build | exit 0 |
+| Cycle check | 74 / 216 / 247, 0 new, no finding |
+| `pnpm typecheck` (server) | PASS: production 0, tests 711 in 242 |
+| Unused names in the touched source files | None |
+| Every suite that names a touched file or has `claude` in its path, and the architecture tests; no live gates | 78 files passed, 21 skipped; 584 tests passed, 115 skipped |
+| Built client loads the real SDK | Yes, in round 1. That code is unchanged |
 
 ### Not run by me
 
-The web typecheck, the nine faults of SD-02, the secret scan, the live Claude suites, and anything on macOS or Windows.
+The web typecheck, the 18 faults of SD-02, the secret scan, the live Claude suites, and anything on macOS or Windows.
 
 ## Material Premise Validation
 
@@ -161,44 +169,22 @@ None.
 
 ## Review Decision
 
-**Fail** (`Design Impact`): one `Medium` and one `Low` finding. The solution itself is right. Only the cleanup of the touched files is incomplete, and `evidence/AR-01-dead-code-fix.diff` has it, tested.
+**Pass.** AR-001 and AR-002 are resolved; see ARCH-REV-002 in the revision record. One new `Low` finding remains, which implementation can correct in passing.
 
 ## Findings
 
-### AR-001 — Dead code in the touched files is not in the removal plan (`Medium`, category 10)
+### AR-003 — AC-001 asks for a search that cannot come back empty (`Low`, category 1)
 
-- **Rule:** dead code in the files a change touches goes with the change, also when it was dead before (Principle 17; `ticket-scope.md`, "This ticket"). The Scope Guardrail narrows this to "what this leaves unused". The design already goes further itself: `toLowerTrimmed` was dead before.
-- **What is dead,** each confirmed by a search over `src` and `tests`:
-
-| # | Where | What | Why it is dead |
-| --- | --- | --- | --- |
-| 1 | `A/claude-runtime-shared.ts` | `logger.error` | No user of this `logger` calls it |
-| 2 | `A/session/claude-session-config.ts` | `resolveClaudePermissionMode` | Only its own test calls it. The design edits its type, and "Key Tradeoffs" names it as the thing that answers `"default"`. Production uses `DEFAULT_CLAUDE_PERMISSION_MODE` |
-| 3 | `A/session/claude-session-tool-use-coordinator.ts` | `requestToolApprovalDecision` | Nobody calls it; one test fake lists it |
-| 4 | `C/claude-sdk-client.ts` | The session option `debugFile` and its two conditions | Nobody sets it, tests included. The debug log of `DEBUG_CLAUDE_AGENT_SDK` stays |
-| 5 | `C/claude-sdk-streaming-session.ts` | `stillQueued` of the interrupt outcome | Filled and never read |
-| 6 | `A/session/claude-session-output-events.ts` | The branches of `resolveClaudeIncrementalDelta` for every `source` but `"result"` | Its one caller always passes `"result"` |
-| 7 | `A/session/claude-turn-tracker.ts` | `origin` of the active turn | Written and never read; the listener gets its value directly |
-
-- **Problem it causes:** a reader takes these for behaviour the product has. Item 2 already misled this design.
-- **Protects:** REQ-001 ("nothing unused stays behind").
-- **Required update:** add the seven removals to the plan and to SD-01, widen In Scope and AC-002 to match, renew SD-02 and SD-03, and correct "Key Tradeoffs".
-- **My fix:** `evidence/AR-01-dead-code-fix.diff`. For item 6 I wrote a smaller function, `resolveClaudeResultRemainder`. It gave the same answer as the old one in all 1,860 cases I compared. You are free to solve it another way.
-- **Record, do not change here:** these run in production, so they are not dead, but they have no production reason. A row in `follow-ups.md` for the unused-code sweep is enough.
-  - Options only tests set: `createUuid` and `createTurnId` (`claude-turn-tracker.ts`), `now` (`claude-call-usage-tracker.ts` and `claude-background-task-registry.ts`).
-  - 18 exports of the touched files that no other file imports.
-
-### AR-002 — The reason of DEC-003 is not true (`Low`, category 1)
-
-- **Where:** DEC-003: "The client calls `console` directly, as its folder does."
-- **What the code does:** on the base no file of C calls `console` directly. The only other log line in C goes through a private `logger` that just forwards to `console.warn` (`claude-sdk-executable-path.ts`, a touched file). The decision is still right.
-- **Required update:** correct the sentence, or make it true by removing that small `logger`. My fix does the second.
+- **Where:** AC-001 says the nine pieces of E9 are "nowhere in code". `design-spec.md`, Intended Change 7, says "Test doubles lose the removed members".
+- **What the code has:** three of the names live on for other things. `requestClose` is a local function in `claude-sdk-session-opening.ts:39`, and a member of the test double `FakeClaudeStreamingSession`, which the session tests read to see that a session was closed. `debugFile` is the SDK's own option, and `origin` is a common word.
+- **Problem it causes:** whoever checks AC-001 by a search gets hits and cannot tell whether it holds. The code is right.
+- **Required update:** say "no longer declared where E9 names them", and name the test double's `requestClose` as the one that stays.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 9.5 | AR-002 |
+| 1 | `Use Cases And Behavior Basis` | 9.5 | AR-003 |
 | 2 | `Data Contract And Persisted Data` | N/A | |
 | 3 | `Data-Flow Spines` | 10 | |
 | 4 | `Boundary Encapsulation` | 10 | |
@@ -207,27 +193,27 @@ None.
 | 7 | `Interface Boundaries` | 10 | |
 | 8 | `Shared Structures` | 10 | |
 | 9 | `Owner-To-File Mapping` | 10 | |
-| 10 | `Removal And Legacy` | 8 | AR-001 |
+| 10 | `Removal And Legacy` | 10 | |
 | 11 | `Design Walk` | 10 | |
 
-- Overall: **9.8** (average of ten categories). Category 10 is below the bar of 9.5.
+- Overall: **9.95** (average of ten categories). Every category meets the bar of 9.5.
 
 ## Classification
 
-`Design Impact`
+None (Pass)
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`
 
 ## Residual Risks
 
-- **Suggestions for follow-ups, untouched files:** `A/backend/claude-agent-run-backend.ts:20` has its own copy of the log helper. `ClaudeSession.permissionMode` (`A/session/claude-session.ts:178`) has no reader.
-- The live Claude suites stay unrun, as the package says.
+- The live Claude suites stay unrun. Two of them have a changed close step that only the typecheck and my reading cover.
+- **Suggestion for FU-003, untouched file:** `ClaudeSession.permissionMode` (`A/session/claude-session.ts:178`) has no reader.
 
 ## Latest Authoritative Result
 
-- Review Decision: **Fail**
+- Review Decision: **Pass**
 - Material-Premise Gate: N/A
-- Score: overall 9.8 / 10; category 1 is 9.5 (AR-002), category 10 is 8 (AR-001)
-- Notes: next round, I compare the new SD-01 with SD-01 plus AR-01 first.
+- Score: overall 9.95 / 10; category 1 is 9.5 (AR-003)
+- Notes: implementation applies the new SD-01 only; it contains AR-01.
