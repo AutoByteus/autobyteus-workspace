@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AgentStatus } from '~/types/agent/AgentStatus';
-import { hasSendableDraft, resolveAgentPrimaryAction } from '../agentPrimaryAction';
+import { resolveRunStopAction, hasUnsentInput, hasSendableDraft, resolveAgentPrimaryAction } from '../agentPrimaryAction';
 
 const resolve = (overrides: Partial<Parameters<typeof resolveAgentPrimaryAction>[0]> = {}) =>
   resolveAgentPrimaryAction({
@@ -70,5 +70,32 @@ describe('hasSendableDraft', () => {
     expect(hasSendableDraft(draft('describe this', [], [file]))).toBe(true);
     expect(hasSendableDraft(draft('', ['writer']))).toBe(true);
     expect(hasSendableDraft(draft(''))).toBe(false);
+  });
+});
+
+describe('resolveRunStopAction (phone-fold-composer-836: one Stop rule for the box and the folded Stop)', () => {
+  it('is Stop while the run works, Stopping once a Stop was sent, and nothing otherwise', () => {
+    expect(resolveRunStopAction({ status: AgentStatus.Running, interruptPending: false })).toBe('interrupt');
+    expect(resolveRunStopAction({ status: AgentStatus.Running, interruptPending: true })).toBe('stopping');
+    for (const status of [AgentStatus.Idle, AgentStatus.Initializing, AgentStatus.Offline, AgentStatus.Error]) {
+      expect(resolveRunStopAction({ status, interruptPending: false })).toBeNull();
+      expect(resolveRunStopAction({ status, interruptPending: true })).toBeNull();
+    }
+  });
+});
+
+describe('hasUnsentInput (phone-fold-composer-836: the folded box shows a dot)', () => {
+  const draft = (requirement: string, requestedSkillNames: string[] = [], contextFilePaths: unknown[] = []) =>
+    ({ requirement, requestedSkillNames, contextFilePaths });
+
+  it('counts typed text (whitespace ignored), context files or skill tags', () => {
+    const file = { kind: 'workspace_path', locator: '/tmp/a.png', type: 'Image' };
+    expect(hasUnsentInput(draft(''))).toBe(false);
+    expect(hasUnsentInput(draft('  \n'))).toBe(false);
+    expect(hasUnsentInput(draft('half a thought'))).toBe(true);
+    expect(hasUnsentInput(draft('', ['writer']))).toBe(true);
+    // Files alone wait in the box even though they cannot be sent alone (hasSendableDraft says no).
+    expect(hasUnsentInput(draft('', [], [file]))).toBe(true);
+    expect(hasSendableDraft(draft('', [], [file]))).toBe(false);
   });
 });

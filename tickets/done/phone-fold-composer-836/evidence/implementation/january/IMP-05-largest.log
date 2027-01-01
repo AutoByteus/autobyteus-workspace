@@ -1,0 +1,12 @@
+IMP-05 — 2027-01-01 95e30af6fe macOS arm64 Node 22.23.1; production /mobile in headless Chrome 159 at 360×800, Largest. Mobile touch; steps in IMP-08 notes.
+open {"folded":false,"buttons":false,"stop":false,"dot":false,"header":4.4375,"ih":800,"vv":800,"meta":true,"focus":"BODY","inBox":false,"box":148,"chars":0,"top":1248,"gap":12,"last":637.734375,"svg":false}
+fold {"folded":true,"buttons":true,"stop":false,"dot":false,"header":4.4375,"ih":800,"vv":800,"meta":true,"focus":"BODY","inBox":false,"box":0,"chars":0,"top":1178,"gap":0,"width":54.34375,"iconY":725.90625,"last":707.734375,"svg":true}
+keyboard {"folded":false,"buttons":false,"stop":false,"dot":false,"header":4.4375,"ih":800,"vv":800,"meta":true,"focus":"TEXTAREA","inBox":true,"box":148,"chars":0,"top":1260,"gap":0,"last":625.734375,"svg":false}
+grown {"folded":false,"buttons":false,"stop":false,"dot":false,"header":4.4375,"ih":800,"vv":800,"meta":true,"focus":"TEXTAREA","inBox":true,"box":196,"chars":71,"top":1308,"gap":0,"last":577.734375,"svg":false}
+draft {"folded":true,"buttons":true,"stop":false,"dot":true,"header":4.4375,"ih":800,"vv":800,"meta":true,"focus":"BODY","inBox":false,"box":0,"chars":71,"top":1178,"gap":0,"width":54.34375,"iconY":725.90625,"last":707.734375,"svg":true}
+double {"folded":false,"buttons":false,"stop":false,"dot":false,"header":4.4375,"ih":800,"vv":800,"meta":true,"focus":"TEXTAREA","inBox":true,"box":196,"chars":71,"top":1308,"gap":0,"last":577.734375,"svg":false}
+reading {"folded":true,"buttons":true,"stop":false,"dot":true,"header":4.4375,"ih":800,"vv":800,"meta":true,"focus":"BODY","inBox":false,"box":0,"chars":71,"top":142,"gap":1036,"width":54.34375,"iconY":725.90625,"last":1743.734375,"svg":true}
+reading-keyboard {"folded":false,"buttons":false,"stop":false,"dot":false,"header":4.4375,"ih":800,"vv":800,"meta":true,"focus":"TEXTAREA","inBox":true,"box":196,"chars":71,"top":142,"gap":1166,"last":1743.734375,"svg":false}
+viewport restored
+PASS browser main
+exit=0

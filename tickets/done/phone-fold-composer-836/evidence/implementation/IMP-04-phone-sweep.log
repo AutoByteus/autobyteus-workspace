@@ -1,0 +1,973 @@
+# IMP-04 phone-touch sweep of the production phone build (design step 7a; AC-001, 002, 004, 005, 006, 009)
+# command: APP_PATH=/ CHROME=<chromium-1208> PW_FROM=node_modules/.pnpm/playwright-core@1.58.2/node_modules node proof/sweep-836.mjs http://127.0.0.1:8836 <out> (all four configs)
+# build: autobyteus-web build:mobile-web --demo at 3fc6a459e5 (the production phone code with its sample world in the page), served by proof/stand-in-node.mjs; the code it runs is unchanged since (72f3c71bb6 touched tests only)
+# commit: 72f3c71bb6
+# env: macOS 26.5.2, node v22.23.1, headless Chromium 1208 with touch, device scale 2; 412x915 and 360x780, Standard and Largest Text size
+# date: 2026-12-14T12:38:22Z
+
+412-standard 40 runs
+412-standard Project Task Manager — Dispatch the approved desktop app Tasks {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+412-standard software engineering team — Image context files don’t reach the model on the first turn {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard solution designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard implementation engineer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+412-standard code searcher — Find where context files are attached {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+412-standard code reviewer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard agent package creator — Package the release-notes agent for the agent store {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard software engineering team — Members of a delegated team can’t reach the package creator {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard solution designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard implementation engineer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard code reviewer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard marketing team — Plan the 1.6 launch campaign across email, social and the website {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+412-standard campaign lead {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":false,"last message clears the button":true,"Stop while folded":true}
+412-standard copywriter {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard market researcher — Compare competitor pricing pages for the desktop app {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard support team — Triage the open desktop support threads {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard triage lead {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard answer writer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard Daily Assistant — Summarize the 1.6 release notes for the pilot customers {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard Product Launch Org — Prepare the 1.6 launch {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+412-standard launch lead {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":false,"last message clears the button":true,"Stop while folded":true}
+412-standard content writer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard release manager {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard Personal Assistant — Plan the week: school pickups, dentist, budget review {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard Codex — Fix the failing probe test on the base branch {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard Writing Coach — Tighten the opening of the pilot email {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard Billing Team — Review the invoice export migration {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard solution designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard implementation engineer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard code reviewer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard Weekly Planner — Which Tasks are blocked this week? {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard Agent Package Creator — Make a Product Video Producer package for the marketing team {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard Travel Planner — Compare two flights to Berlin for the March trip {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard Refactoring Assistant — Rename the export helpers and update the imports {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard Documentation Team — Simplify the NFS Guide and remove redundant steps {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard solution designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard implementation engineer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard code reviewer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-standard Contract Reader — Summarize the lease renewal and list what to ask the landlord {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest 40 runs
+412-largest Project Task Manager — Dispatch the approved desktop app Tasks {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+412-largest software engineering team — Image context files don’t reach the model on the first turn {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest solution designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest implementation engineer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+412-largest code searcher — Find where context files are attached {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+412-largest code reviewer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest agent package creator — Package the release-notes agent for the agent store {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest software engineering team — Members of a delegated team can’t reach the package creator {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest solution designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest implementation engineer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest code reviewer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest marketing team — Plan the 1.6 launch campaign across email, social and the website {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+412-largest campaign lead {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":false,"last message clears the button":true,"Stop while folded":true}
+412-largest copywriter {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest market researcher — Compare competitor pricing pages for the desktop app {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest support team — Triage the open desktop support threads {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest triage lead {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest answer writer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest Daily Assistant — Summarize the 1.6 release notes for the pilot customers {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest Product Launch Org — Prepare the 1.6 launch {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+412-largest launch lead {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":false,"last message clears the button":true,"Stop while folded":true}
+412-largest content writer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest release manager {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest Personal Assistant — Plan the week: school pickups, dentist, budget review {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest Codex — Fix the failing probe test on the base branch {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest Writing Coach — Tighten the opening of the pilot email {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest Billing Team — Review the invoice export migration {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest solution designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest implementation engineer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest code reviewer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest Weekly Planner — Which Tasks are blocked this week? {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest Agent Package Creator — Make a Product Video Producer package for the marketing team {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest Travel Planner — Compare two flights to Berlin for the March trip {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest Refactoring Assistant — Rename the export helpers and update the imports {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest Documentation Team — Simplify the NFS Guide and remove redundant steps {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest solution designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest implementation engineer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest code reviewer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+412-largest Contract Reader — Summarize the lease renewal and list what to ask the landlord {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard 40 runs
+360-standard Project Task Manager — Dispatch the approved desktop app Tasks {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+360-standard software engineering team — Image context files don’t reach the model on the first turn {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard solution designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard implementation engineer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+360-standard code searcher — Find where context files are attached {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+360-standard code reviewer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard agent package creator — Package the release-notes agent for the agent store {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard software engineering team — Members of a delegated team can’t reach the package creator {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard solution designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard implementation engineer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard code reviewer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard marketing team — Plan the 1.6 launch campaign across email, social and the website {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+360-standard campaign lead {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":false,"last message clears the button":true,"Stop while folded":true}
+360-standard copywriter {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard market researcher — Compare competitor pricing pages for the desktop app {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard support team — Triage the open desktop support threads {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard triage lead {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard answer writer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard Daily Assistant — Summarize the 1.6 release notes for the pilot customers {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard Product Launch Org — Prepare the 1.6 launch {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+360-standard launch lead {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":false,"last message clears the button":true,"Stop while folded":true}
+360-standard content writer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard release manager {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard Personal Assistant — Plan the week: school pickups, dentist, budget review {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard Codex — Fix the failing probe test on the base branch {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard Writing Coach — Tighten the opening of the pilot email {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard Billing Team — Review the invoice export migration {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard solution designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard implementation engineer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard code reviewer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard Weekly Planner — Which Tasks are blocked this week? {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard Agent Package Creator — Make a Product Video Producer package for the marketing team {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard Travel Planner — Compare two flights to Berlin for the March trip {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard Refactoring Assistant — Rename the export helpers and update the imports {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard Documentation Team — Simplify the NFS Guide and remove redundant steps {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard solution designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard implementation engineer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard code reviewer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-standard Contract Reader — Summarize the lease renewal and list what to ask the landlord {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest 40 runs
+360-largest Project Task Manager — Dispatch the approved desktop app Tasks {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+360-largest software engineering team — Image context files don’t reach the model on the first turn {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest solution designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest implementation engineer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+360-largest code searcher — Find where context files are attached {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+360-largest code reviewer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest agent package creator — Package the release-notes agent for the agent store {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest software engineering team — Members of a delegated team can’t reach the package creator {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest solution designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest implementation engineer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest code reviewer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest marketing team — Plan the 1.6 launch campaign across email, social and the website {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+360-largest campaign lead {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":false,"last message clears the button":true,"Stop while folded":true}
+360-largest copywriter {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest market researcher — Compare competitor pricing pages for the desktop app {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest support team — Triage the open desktop support threads {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest triage lead {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest answer writer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest Daily Assistant — Summarize the 1.6 release notes for the pilot customers {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest Product Launch Org — Prepare the 1.6 launch {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true}
+360-largest launch lead {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":false,"last message clears the button":true,"Stop while folded":true}
+360-largest content writer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest release manager {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest Personal Assistant — Plan the week: school pickups, dentist, budget review {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest Codex — Fix the failing probe test on the base branch {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest Writing Coach — Tighten the opening of the pilot email {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest Billing Team — Review the invoice export migration {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest solution designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest implementation engineer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest code reviewer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest Weekly Planner — Which Tasks are blocked this week? {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest Agent Package Creator — Make a Product Video Producer package for the marketing team {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest Travel Planner — Compare two flights to Berlin for the March trip {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest Refactoring Assistant — Rename the export helpers and update the imports {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest Documentation Team — Simplify the NFS Guide and remove redundant steps {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest solution designer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest implementation engineer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest code reviewer {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+360-largest Contract Reader — Summarize the lease renewal and list what to ask the landlord {"opens with box open (or no box)":true,"scrolling does not fold":true,"no control folds":true,"plain tap folds":true,"button unfolds with the field focused":true,"field focused, no keyboard: first tap folds, dot shows the draft":true,"draft kept":true,"last message clears the button":true,"Stop while folded":true}
+160 run screens, 8 failed checks
+pass  412-standard  Project Task Manager — Dispatch the approved desktop app Tasks
+        box 121px, with Context Files row
+        no control folds: 6 controls tapped
+        last message clears the button: last content ends at 620, button top 855
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-standard  software engineering team — Image context files don’t reach the model on the first turn
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 767, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  solution designer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 816, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  implementation engineer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 559, button top 855
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-standard  code searcher — Find where context files are attached
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 741, button top 855
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-standard  code reviewer
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 481, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  agent package creator — Package the release-notes agent for the agent store
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 487, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  software engineering team — Members of a delegated team can’t reach the package creator
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 791, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  solution designer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 816, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  implementation engineer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 559, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  code reviewer
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 481, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  marketing team — Plan the 1.6 launch campaign across email, social and the website
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 595, button top 855
+        Stop while folded: n/a (this run did not start working on the sent message)
+FAIL  412-standard  campaign lead  -> draft kept
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 595, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  copywriter
+        box 121px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 428, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  designer
+        box 121px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 403, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  market researcher — Compare competitor pricing pages for the desktop app
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 462, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  support team — Triage the open desktop support threads
+        box 121px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 490, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  triage lead
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 668, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  answer writer
+        box 121px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 403, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Daily Assistant — Summarize the 1.6 release notes for the pilot customers
+        box 121px, with Context Files row
+        no control folds: 7 controls tapped
+        last message clears the button: last content ends at 822, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Product Launch Org — Prepare the 1.6 launch
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 483, button top 855
+        Stop while folded: n/a (this run did not start working on the sent message)
+FAIL  412-standard  launch lead  -> draft kept
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 483, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  content writer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 536, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  release manager
+        box 121px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 428, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Personal Assistant — Plan the week: school pickups, dentist, budget review
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 324, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Codex — Fix the failing probe test on the base branch
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 273, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Writing Coach — Tighten the opening of the pilot email
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 273, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Billing Team — Review the invoice export migration
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 506, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  solution designer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 684, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  implementation engineer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 559, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  code reviewer
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 481, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Weekly Planner — Which Tasks are blocked this week?
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 273, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Agent Package Creator — Make a Product Video Producer package for the marketing team
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 324, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Travel Planner — Compare two flights to Berlin for the March trip
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 299, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Refactoring Assistant — Rename the export helpers and update the imports
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 273, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Documentation Team — Simplify the NFS Guide and remove redundant steps
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 506, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  solution designer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 684, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  implementation engineer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 559, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  code reviewer
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 481, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-standard  Contract Reader — Summarize the lease renewal and list what to ask the landlord
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 324, button top 855
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Project Task Manager — Dispatch the approved desktop app Tasks
+        box 133px, with Context Files row
+        no control folds: 6 controls tapped
+        last message clears the button: last content ends at 737, button top 841
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-largest   software engineering team — Image context files don’t reach the model on the first turn
+        box 133px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 818, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   solution designer
+        box 133px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 815, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   implementation engineer
+        box 133px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 723, button top 841
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-largest   code searcher — Find where context files are attached
+        box 133px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 818, button top 841
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  412-largest   code reviewer
+        box 133px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 603, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   agent package creator — Package the release-notes agent for the agent store
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 675, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   software engineering team — Members of a delegated team can’t reach the package creator
+        box 133px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 818, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   solution designer
+        box 133px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 815, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   implementation engineer
+        box 133px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 723, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   code reviewer
+        box 133px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 603, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   marketing team — Plan the 1.6 launch campaign across email, social and the website
+        box 133px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 818, button top 841
+        Stop while folded: n/a (this run did not start working on the sent message)
+FAIL  412-largest   campaign lead  -> draft kept
+        box 133px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 818, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   copywriter
+        box 133px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 545, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   designer
+        box 133px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 545, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   market researcher — Compare competitor pricing pages for the desktop app
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 675, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   support team — Triage the open desktop support threads
+        box 133px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 702, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   triage lead
+        box 133px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 815, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   answer writer
+        box 133px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 544, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Daily Assistant — Summarize the 1.6 release notes for the pilot customers
+        box 133px, with Context Files row
+        no control folds: 7 controls tapped
+        last message clears the button: last content ends at 818, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Product Launch Org — Prepare the 1.6 launch
+        box 133px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 560, button top 841
+        Stop while folded: n/a (this run did not start working on the sent message)
+FAIL  412-largest   launch lead  -> draft kept
+        box 133px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 560, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   content writer
+        box 133px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 725, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   release manager
+        box 133px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 577, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Personal Assistant — Plan the week: school pickups, dentist, budget review
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 378, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Codex — Fix the failing probe test on the base branch
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 378, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Writing Coach — Tighten the opening of the pilot email
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 347, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Billing Team — Review the invoice export migration
+        box 133px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 664, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   solution designer
+        box 133px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 815, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   implementation engineer
+        box 133px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 723, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   code reviewer
+        box 133px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 603, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Weekly Planner — Which Tasks are blocked this week?
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 315, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Agent Package Creator — Make a Product Video Producer package for the marketing team
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 378, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Travel Planner — Compare two flights to Berlin for the March trip
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 378, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Refactoring Assistant — Rename the export helpers and update the imports
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 347, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Documentation Team — Simplify the NFS Guide and remove redundant steps
+        box 133px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 664, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   solution designer
+        box 133px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 815, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   implementation engineer
+        box 133px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 723, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   code reviewer
+        box 133px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 603, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  412-largest   Contract Reader — Summarize the lease renewal and list what to ask the landlord
+        box 133px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 378, button top 841
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Project Task Manager — Dispatch the approved desktop app Tasks
+        box 121px, with Context Files row
+        no control folds: 6 controls tapped
+        last message clears the button: last content ends at 645, button top 720
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-standard  software engineering team — Image context files don’t reach the model on the first turn
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 686, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  solution designer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 681, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  implementation engineer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 609, button top 720
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-standard  code searcher — Find where context files are attached
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 686, button top 720
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-standard  code reviewer
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 505, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  agent package creator — Package the release-notes agent for the agent store
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 564, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  software engineering team — Members of a delegated team can’t reach the package creator
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 686, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  solution designer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 681, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  implementation engineer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 609, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  code reviewer
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 505, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  marketing team — Plan the 1.6 launch campaign across email, social and the website
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 686, button top 720
+        Stop while folded: n/a (this run did not start working on the sent message)
+FAIL  360-standard  campaign lead  -> draft kept
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 686, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  copywriter
+        box 121px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 452, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  designer
+        box 121px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 427, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  market researcher — Compare competitor pricing pages for the desktop app
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 564, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  support team — Triage the open desktop support threads
+        box 121px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 592, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  triage lead
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 681, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  answer writer
+        box 121px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 403, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Daily Assistant — Summarize the 1.6 release notes for the pilot customers
+        box 121px, with Context Files row
+        no control folds: 7 controls tapped
+        last message clears the button: last content ends at 687, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Product Launch Org — Prepare the 1.6 launch
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 483, button top 720
+        Stop while folded: n/a (this run did not start working on the sent message)
+FAIL  360-standard  launch lead  -> draft kept
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 483, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  content writer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 586, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  release manager
+        box 121px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 428, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Personal Assistant — Plan the week: school pickups, dentist, budget review
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 324, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Codex — Fix the failing probe test on the base branch
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 299, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Writing Coach — Tighten the opening of the pilot email
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 299, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Billing Team — Review the invoice export migration
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 506, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  solution designer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 681, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  implementation engineer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 609, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  code reviewer
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 505, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Weekly Planner — Which Tasks are blocked this week?
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 273, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Agent Package Creator — Make a Product Video Producer package for the marketing team
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 324, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Travel Planner — Compare two flights to Berlin for the March trip
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 324, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Refactoring Assistant — Rename the export helpers and update the imports
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 299, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Documentation Team — Simplify the NFS Guide and remove redundant steps
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 531, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  solution designer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 681, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  implementation engineer
+        box 121px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 609, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  code reviewer
+        box 121px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 505, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-standard  Contract Reader — Summarize the lease renewal and list what to ask the landlord
+        box 121px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 324, button top 720
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Project Task Manager — Dispatch the approved desktop app Tasks
+        box 148px, with Context Files row
+        no control folds: 6 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-largest   software engineering team — Image context files don’t reach the model on the first turn
+        box 148px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   solution designer
+        box 148px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 680, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   implementation engineer
+        box 148px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-largest   code searcher — Find where context files are attached
+        box 148px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: n/a (this run did not start working on the sent message)
+pass  360-largest   code reviewer
+        box 148px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 633, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   agent package creator — Package the release-notes agent for the agent store
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 675, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   software engineering team — Members of a delegated team can’t reach the package creator
+        box 148px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   solution designer
+        box 148px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 680, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   implementation engineer
+        box 148px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   code reviewer
+        box 148px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 633, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   marketing team — Plan the 1.6 launch campaign across email, social and the website
+        box 148px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: n/a (this run did not start working on the sent message)
+FAIL  360-largest   campaign lead  -> draft kept
+        box 148px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   copywriter
+        box 148px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 607, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   designer
+        box 148px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 575, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   market researcher — Compare competitor pricing pages for the desktop app
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 675, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   support team — Triage the open desktop support threads
+        box 148px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   triage lead
+        box 148px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 681, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   answer writer
+        box 148px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 544, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Daily Assistant — Summarize the 1.6 release notes for the pilot customers
+        box 148px, with Context Files row
+        no control folds: 7 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Product Launch Org — Prepare the 1.6 launch
+        box 148px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 591, button top 706
+        Stop while folded: n/a (this run did not start working on the sent message)
+FAIL  360-largest   launch lead  -> draft kept
+        box 148px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 591, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   content writer
+        box 148px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   release manager
+        box 148px, with Context Files row
+        no control folds: 2 controls tapped
+        last message clears the button: last content ends at 577, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Personal Assistant — Plan the week: school pickups, dentist, budget review
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 410, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Codex — Fix the failing probe test on the base branch
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 378, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Writing Coach — Tighten the opening of the pilot email
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 378, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Billing Team — Review the invoice export migration
+        box 148px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   solution designer
+        box 148px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 680, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   implementation engineer
+        box 148px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   code reviewer
+        box 148px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 633, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Weekly Planner — Which Tasks are blocked this week?
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 315, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Agent Package Creator — Make a Product Video Producer package for the marketing team
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 378, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Travel Planner — Compare two flights to Berlin for the March trip
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 410, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Refactoring Assistant — Rename the export helpers and update the imports
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 347, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Documentation Team — Simplify the NFS Guide and remove redundant steps
+        box 148px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   solution designer
+        box 148px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 680, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   implementation engineer
+        box 148px, with Context Files row
+        no control folds: 4 controls tapped
+        last message clears the button: last content ends at 683, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   code reviewer
+        box 148px, with Context Files row
+        no control folds: 3 controls tapped
+        last message clears the button: last content ends at 633, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+pass  360-largest   Contract Reader — Summarize the lease renewal and list what to ask the landlord
+        box 148px, with Context Files row
+        no control folds: 1 controls tapped
+        last message clears the button: last content ends at 410, button top 706
+        Stop while folded: stopping shown: true, gone after stop: true
+exit=0

@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted } from 'vue';
 
-/** Keep the Settings bar on screen when the on-screen keyboard opens. Restore the viewport on exit. */
+/** Keep the Settings or run screen header on screen when the on-screen keyboard opens. Restore the viewport on exit. */
 const KEY = 'interactive-widget';
 
 export const useKeyboardResizesContent = (): void => {

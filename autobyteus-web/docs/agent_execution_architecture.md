@@ -451,6 +451,12 @@ node refuses, shows the message and its error as rows of their own (`showFailedS
 `services/agentStreaming/pendingTray.ts`): the running turn's cards are left alone, and a working agent keeps its status,
 its waiting messages and its background task count.
 
+On a phone, [folding the message box](remote_access.md) leaves the draft on its run context.
+The open form can offer Send during a turn. The folded form never offers Send:
+`PhoneFoldedComposer` uses `resolveRunStopAction` directly for a writable target,
+so a waiting draft does not hide Stop. It uses the same interrupt and pending state.
+The draft indicator reads `hasUnsentInput`, not sendability: files alone count for the dot.
+
 Interrupt dispatch and interrupt result are control traffic, not lifecycle or
 transcript events (autobyteus-533). The composer's Stop, on desktop and phone and
 for every run kind, goes `activeContextStore.interruptGeneration` → `runInterrupt`

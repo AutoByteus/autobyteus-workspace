@@ -3,8 +3,9 @@
        (autobyteus-525); the desktop keeps its own. -->
   <div
     class="flex h-full min-h-0 flex-col gap-3 overflow-hidden overscroll-none p-4"
-    :class="{ 'phone-conversation': phoneConversation }"
+    :class="{ 'phone-conversation': phoneConversation, 'composer-folded': folded }"
     data-testid="agent-event-monitor"
+    @mousedown="onMouseDown"
   >
     <AgentConversationFeed
       class="min-h-0 flex-1"
@@ -24,6 +25,9 @@
       :can-load-earlier="earlier.canLoadEarlier.value"
       :earlier-pages-loaded="historyContext?.state.earlierPagesLoaded === true"
       :enable-event-monitor-file-actions="true"
+      :keep-latest-in-view="available"
+      @pointerdown.capture="onFeedPointerDown"
+      @click="onFeedClick"
       @file-path-action="handleFilePathAction"
       @load-earlier="earlier.loadEarlier"
       @back-to-latest="earlier.backToLatest"
@@ -45,7 +49,10 @@
          would write. -->
     <BuilderPackage v-if="builderMissing" class="shrink-0 self-center" />
     <ApplicationOwnedRunNotice v-else-if="!readOnly && owningApplication" class="m-3 shrink-0" :application="owningApplication" />
-    <div v-else-if="!readOnly" class="shrink-0">
+    <div
+      v-else-if="hasComposer" v-show="!folded" :id="composerRegionId" ref="composerRegion"
+      class="shrink-0" :class="{ 'pointer-events-none': settling }" data-testid="agent-event-monitor-composer"
+    >
       <slot name="composerContext" />
       <!-- A mentioned unit that could not be involved in this run (REQ-008); hidden otherwise. -->
       <CollaboratorAddFailureNotice />
@@ -55,16 +62,21 @@
         <AgentUserInputForm :before-send="beforeSend" :skill-tagging="skillTagging" :placeholder="composerPlaceholder" />
       </slot>
     </div>
+    <PhoneFoldedComposer v-if="folded" v-show="!buttonsAway" :controls="composerRegionId" @unfold="unfold" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue';
+import { computed, onBeforeUnmount, provide, ref, shallowRef, useId, watch } from 'vue';
 import { useWorkspaceToolReveal } from '~/composables/layout/useWorkspaceToolReveal';
 import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
 import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime';
 import '~/assets/css/phone-conversation.css';
 import type { Conversation } from '~/types/conversation';
+import PhoneFoldedComposer from '~/components/agentInput/PhoneFoldedComposer.vue';
+import { usePhoneComposerFold } from '~/composables/agentInput/usePhoneComposerFold';
+import { useComposerTarget } from '~/composables/agentInput/useComposerTarget';
+import { useVoiceInputStore } from '~/stores/voiceInputStore';
 import AgentUserInputForm from '~/components/agentInput/AgentUserInputForm.vue';
 import BuilderPackage from '~/components/workspace/agent/BuilderPackage.vue';
 import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
@@ -143,6 +155,21 @@ const revealTool = useWorkspaceToolReveal();
 const mobileNavigation = isMobileRemoteAccessRuntime() ? useMobileNavigation() : null;
 /** The phone's conversation layout; never on the desktop. */
 const phoneConversation = isMobileRemoteAccessRuntime();
+const hasComposer = computed(() => !props.readOnly && !props.owningApplication && !builderMissing.value);
+const composerRegion = ref<HTMLElement | null>(null);
+const composerRegionId = `run-composer-${useId()}`;
+const target = phoneConversation ? useComposerTarget() : null;
+const voice = phoneConversation ? useVoiceInputStore() : null;
+const { available, folded, buttonsAway, settling, onFeedPointerDown, onFeedClick, onMouseDown, unfold } =
+  usePhoneComposerFold({
+    phoneRuntime: phoneConversation,
+    hasComposer,
+    runId: () => effectiveRunId.value,
+    notDelivered: () => target?.value?.context.messageNotDelivered,
+    dictating: () => voice?.isDictating ?? false,
+    region: composerRegion,
+    field: () => composerRegion.value?.querySelector('textarea') ?? null,
+  });
 let isLive = true;
 onBeforeUnmount(() => { isLive = false; });
 const earlier = useEarlierHistory({ context: () => props.historyContext ?? null, subject: () => props.browseSubject });

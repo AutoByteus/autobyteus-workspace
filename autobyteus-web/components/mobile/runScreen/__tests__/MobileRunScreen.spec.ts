@@ -48,6 +48,22 @@ const mountScreen = async (parentName: string | null = null) => {
 describe('MobileRunScreen', () => {
   beforeEach(() => { pinia = createPinia(); setActivePinia(pinia); active.state = reactive({ target: null }); remote.unreachable = false; remote.onOtherNode = false; });
 
+  it('asks the keyboard to resize the run screen only while it is open', async () => {
+    const meta = document.createElement('meta');
+    meta.name = 'viewport';
+    meta.content = 'width=device-width';
+    document.head.prepend(meta);
+    try {
+      active.state!.target = targetOf('standalone_agent', 'run-1', 'Daily Assistant');
+      const { wrapper } = await mountScreen();
+      expect(meta.content).toBe('width=device-width, interactive-widget=resizes-content');
+      wrapper.unmount();
+      expect(meta.content).toBe('width=device-width');
+    } finally {
+      meta.remove();
+    }
+  });
+
   it('keeps the same chat mounted under details even for an unavailable call, and on Back', async () => {
     active.state!.target = targetOf('standalone_agent', 'run-1', 'Daily Assistant');
     const { router, wrapper } = await mountScreen();
