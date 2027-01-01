@@ -42,5 +42,5 @@
 - Intended behavior changed: `No`. REQ-001 always said "every notice … that may go with that kind of input", and no runtime behaves differently from what was built and reviewed.
 - Approval: the Solution Designer within the direction; the user informed.
 - No source, test or design change, so the reviews of SR-002 (ARCH-REV-002) and of the source (CRR-002) still hold. Classification `Medium`, `High`, unchanged.
-- Accepted without a real run: Grok Build 1. It refuses the message in the same code as DeepSeek, which ran; an existing unit test covers its version.
+- Accepted without a real run (DEC-007; its row was added to the requirements on the delivery engineer's request): Grok Build 1. It refuses the message in the same code as DeepSeek, which ran; an existing unit test covers its version.
 - Handoff: `handoff-sr-003.md`. Next action: API/E2E judges API-04, API-07 and API-08 again from its existing evidence.
