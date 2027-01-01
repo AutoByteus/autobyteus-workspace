@@ -5,6 +5,10 @@ Vault → Others**. The update goes through application configuration, changes
 only that field and takes effect on the next lookup. Other nodes do not get
 these secrets through key sharing.
 
+When the Applications window regains focus, the page reads the installed catalog and
+(for an owner) its packages again, so a terminal install appears immediately. It does
+not fetch the public list on focus. A failed read leaves existing cards under the error.
+
 ## Scope
 
 Shows Applications as a first-class top-level module (always on since autobyteus-774: there is no switch), installs and manages the node's applications on the Applications page, launches the generic application shell without creating a platform-owned execution, hosts bundled application UIs inside the iframe surface, and lets each application backend own its own runtime orchestration.

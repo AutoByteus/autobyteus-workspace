@@ -2,17 +2,43 @@
 
 External AutoByteus application authors use the devkit, canonical source layout, package validator, and the real standalone or Studio hosts described here.
 
+## From nothing to an application in AutoByteus
+
+Install Node.js **22.12 or later** yourself. Start AutoByteus on this Mac or Linux computer, then run:
+
+```bash
+npm create @autobyteus/app@latest my-app
+# or: pnpm create @autobyteus/app my-app
+```
+
+Choose **React** or **Vue**, accept **My App** or type another name, then answer **Yes**
+to **Put it into AutoByteus now?** The command installs the project's packages with the
+package manager you used. Switch to **Applications** in AutoByteus and open your application.
+Enter a topic, ask for a change in chat, then approve the brief. Each new brief has its own conversation.
+
+```bash
+cd my-app
+npm run dev:studio    # install each change; reopen the application after a reload
+# or: npm run dev     # try it separately in a browser with separate data
+```
+
+If you answered **No**, use `npm run install:app` when you are ready. If package installation
+failed, run `npm install` in the project first. With pnpm use `pnpm install` and `pnpm run`
+instead. The writer uses Codex, model `gpt-6.1-terra`. Sign in to Codex or change the runtime
+and model in `src/agents/brief-writer/agent-config.json`.
+
 ## Before you start
 
 You build an application in a project of its own, outside the AutoByteus repository:
 
-- **Node.js 22 or later**, with npm or pnpm.
+- **Node.js 22.12 or later**, with npm or pnpm.
 - **An AutoByteus installation** for the commands that run the AutoByteus engine: `validate` (its standalone check), `dev` (standalone), `start` and `config`. Install the desktop app from the [releases](https://github.com/AutoByteus/autobyteus-workspace/releases), or point the devkit at one ([Choose the AutoByteus installation](#choose-the-autobyteus-installation)). `typecheck`, `pack`, `release`, `validate --target package` and `dev --host studio` need no installation (`dev --host studio` needs a running AutoByteus to import into).
 
 ## Installable packages
 
-The four packages are published to npm under `@autobyteus` (license: see [LICENSING.md](../LICENSING.md)), one shared version number:
+The five packages are published to npm under `@autobyteus` (license: see [LICENSING.md](../LICENSING.md)), one shared version number:
 
+- `@autobyteus/create-app` for `npm create` or `pnpm create`.
 - `@autobyteus/application-devkit` for the `autobyteus-app` CLI.
 - `@autobyteus/application-frontend-sdk` for `startApplication(...)`.
 - `@autobyteus/application-backend-sdk` for `defineApplication(...)`.
@@ -22,7 +48,7 @@ The devkit contains no AutoByteus server code. The standalone check, the standal
 
 ### Versions and compatibility
 
-The four packages always carry the same version. A version records the application contract versions it writes and the minimum AutoByteus installation required by its devkit. A change of a contract version is a breaking change of the SDK version.
+The five packages always carry the same version. A version records the application contract versions it writes and the minimum AutoByteus installation required by its devkit. A change of a contract version is a breaking change of the SDK version.
 
 | SDK version | Manifest | Frontend SDK | Backend definition | Backend bundle | Minimum AutoByteus |
 | --- | --- | --- | --- | --- | --- |
@@ -123,7 +149,8 @@ my-autobyteus-app/
   src/
     frontend/
       index.html
-      app.ts
+      main.tsx, App.tsx     # Vue: main.ts, App.vue
+      public/
       styles.css
     backend/
       index.ts
@@ -146,27 +173,36 @@ my-autobyteus-app/
 
 Developers edit `src/**`, `application.json`, the `tsconfig` files and `autobyteus-app.config.ts`. The devkit also reads an `autobyteus-app.config.mjs` (a project from devkit 0.2.0 or earlier keeps working); a project with both is refused. The runtime `ui/` and `backend/` folders are generated only inside `dist/importable-package/applications/<app-id>/` because the production AutoByteus package contract still expects those names.
 
-Do not use generated `ui/` or `backend/` trees as source. Maintained repository samples use checked-in devkit configuration when their authoring roots differ from the starter defaults.
+Do not use generated `ui/` or `backend/` trees as source. Maintained repository samples use checked-in devkit configuration when their authoring roots differ from the template defaults.
 
-## Create a starter
+## Create an application from a template
+
+For scripts or coding agents, specify the template. This **only writes files**; it asks
+nothing and runs neither install. Choose a new or empty folder.
 
 ```bash
-pnpm dlx --package @autobyteus/application-devkit autobyteus-app create my-autobyteus-app --id my-autobyteus-app --name "My AutoByteus App"
-cd my-autobyteus-app
-pnpm install
+npm create @autobyteus/app@latest my-app -- --template react
+# or: pnpm create @autobyteus/app my-app --template vue
+cd my-app
+npm install
+npm run install:app
 ```
 
-With npm: `npx --package @autobyteus/application-devkit autobyteus-app create my-autobyteus-app --id my-autobyteus-app --name "My AutoByteus App"`, then `npm install`. The starter's dependencies point at the published version of the packages.
+The underlying command is `autobyteus-app create <dir> [--template react|vue] [--id <id>] [--name <name>]`.
+The folder `my-app` gives the id `my-app` and name **My App**. Without a terminal, supply
+`--template`. Both projects contain the same small Brief Studio: a typed page and backend,
+one agent, two tools, a database migration, a notification, chat and a backend test.
+See the generated README for three changes to try.
 
-The starter has a `.gitignore` (`node_modules/`, `dist/`, `.autobyteus/`) and a `pnpm-workspace.yaml` that approves esbuild's install script: pnpm 11 and later fail `pnpm install` on a dependency whose build script nobody approved (pnpm 10 only warns). Keep that file in your project; npm ignores it. pnpm 11 and later also hold back a package version that is less than a day old (`minimumReleaseAge`); on the first install of a fresh SDK version pnpm adds the four `@autobyteus/application-*` versions (for example `@autobyteus/application-devkit@0.1.1`) to `minimumReleaseAgeExclude` in that same file and goes on, and the entries can stay.
+The template has a `.gitignore` (`node_modules/`, `dist/`, `.autobyteus/`) and a `pnpm-workspace.yaml` that approves esbuild's install script: pnpm 11 and later fail `pnpm install` on a dependency whose build script nobody approved (pnpm 10 only warns). Keep that file in your project; npm ignores it. pnpm 11 and later also hold back a package version that is less than a day old (`minimumReleaseAge`); on the first install of a fresh SDK version pnpm adds the four `@autobyteus/application-*` versions (for example `@autobyteus/application-devkit@0.1.1`) to `minimumReleaseAgeExclude` in that same file and goes on, and the entries can stay.
 
-The starter frontend calls `startApplication(...)` once. It does not include a dev-only alternate startup path.
+The template frontend calls `startApplication(...)` once. It does not include a dev-only alternate startup path.
 
 Local application ids must start with a letter or number and contain only letters, numbers, underscores, or hyphens. The id becomes the generated package directory name under `applications/<app-id>/`.
 
 ## TypeScript
 
-The starter is TypeScript in the page and the backend, and its scripts check it:
+The template is TypeScript in the page and the backend, and its scripts check it:
 
 ```bash
 pnpm typecheck   # autobyteus-app typecheck: both programs, errors with file and line
@@ -174,9 +210,9 @@ pnpm test        # vitest run: the backend handler tests
 pnpm build       # type-checks, then packs; a type error writes nothing
 ```
 
-`pnpm dev` checks the types beside the reload ([Develop in either real host](#develop-in-either-real-host)). The type check is your project's own TypeScript (`tsc -b`, the compiler your editor uses); the devkit brings none, and a project without `typescript` installed is told to add it.
+`pnpm dev` checks the types beside the reload ([Develop in either real host](#develop-in-either-real-host)). The type check is your project's own TypeScript (`tsc -b`, or `vue-tsc -b` when declared); the devkit brings none, and a project without `typescript` installed is told to add it.
 
-**Two programs.** `tsconfig.json` only names `tsconfig.backend.json` (Node types, no DOM: `document` in backend code is an error) and `tsconfig.frontend.json` (DOM). Both extend `tsconfig.base.json`, which sets `noEmit`: the devkit's esbuild builds the code, so `tsc` only checks. Keep `noEmit` in a `tsconfig` of your own, or `tsc -b` writes `.js` files next to your sources. The frontend program also has Node types, because the page imports the backend's types (below) and those files use Node; the cost is that a Node global such as `process` in page code is not flagged.
+**Two programs.** `tsconfig.json` only names `tsconfig.backend.json` (Node types, no DOM: `document` in backend code is an error) and `tsconfig.frontend.json` (DOM). Both extend `tsconfig.base.json`, which sets `noEmit`: esbuild or Vite builds the code, so `tsc` only checks. Keep `noEmit` in a `tsconfig` of your own, or `tsc -b` writes `.js` files next to your sources. The frontend program also has Node types, because the page imports the backend's types (below) and those files use Node; the cost is that a Node global such as `process` in page code is not flagged.
 
 **Typed backend calls.** A query or command declares its input type, and the page names the backend once:
 
@@ -204,7 +240,7 @@ A wrong query name, a wrong or missing input field and a wrong use of the result
 
 **Shared types.** Put types both sides use in a file both programs read, for example `src/backend/types.ts`, and import them with `import type` in the page. Use `import type` for every SDK type import too (`verbatimModuleSyntax`).
 
-**Application declarations.** Every devkit command that checks types (and `create`, and `dev` on each saved change, when the file's content changes) writes `.autobyteus/types/application-declarations.d.ts` from `application.json`'s `agentTools` and `configurationFields`. With it, an agent tool handler's input is typed from the tool's `inputSchema`, a handler for a tool `application.json` does not declare is a type error, and `context.configuration` values and secret keys are typed by field (each value `| null`, also one with a `default`: see [Using the configuration in the backend](#using-the-configuration-in-the-backend)). Do not edit or commit the file (the starter gitignores `.autobyteus/`); without it the same code compiles untyped.
+**Application declarations.** Every devkit command that checks types (and `create`, and `dev` on each saved change, when the file's content changes) writes `.autobyteus/types/application-declarations.d.ts` from `application.json`'s `agentTools` and `configurationFields`. With it, an agent tool handler's input is typed from the tool's `inputSchema`, a handler for a tool `application.json` does not declare is a type error, and `context.configuration` values and secret keys are typed by field (each value `| null`, also one with a `default`: see [Using the configuration in the backend](#using-the-configuration-in-the-backend)). Do not edit or commit the file (the template gitignores `.autobyteus/`); without it the same code compiles untyped.
 
 **Tests.** `createTestHandlerContext` from `@autobyteus/application-backend-sdk/testing` builds the context a handler receives, from only the parts a test gives; a part it did not give fails with a message that names it:
 
@@ -216,9 +252,30 @@ const context = createTestHandlerContext({ storage });
 await expect(backend.queries.listLeads({ limit: 1 }, context)).resolves.toHaveLength(1);
 ```
 
-**React or other JSX.** Add `"jsx": "react-jsx"` to `tsconfig.frontend.json`, include `src/frontend/**/*.tsx`, and name the `.tsx` entry in `autobyteus-app.config.ts` (`frontend.entryPoint`). The devkit's esbuild builds `.tsx` as it builds `.ts`.
+### The page with React
 
-**Projects from devkit 0.2.0 and earlier** keep working unchanged: without a `tsconfig.json` nothing is type-checked, and an `autobyteus-app.config.mjs` is still read. To adopt the checks, copy the starter's four `tsconfig` files and its `typecheck` and `test` scripts.
+The React template starts at `src/frontend/index.html`, with `main.tsx` mounting `App.tsx`.
+Vite uses `@vitejs/plugin-react`; the project's `tsc -b` checks the JSX and typed backend calls.
+
+### The page with Vue
+
+The Vue template starts at the same HTML file. `main.ts` mounts `App.vue` with
+`@vitejs/plugin-vue`. Naming `vue-tsc` in dependencies or devDependencies selects
+`vue-tsc -b`, including expressions in Vue templates.
+
+Both set `frontend: { builder: 'vite' }` in `autobyteus-app.config.ts`. Vite is a project
+dependency, not part of the devkit. To add a plugin, install it with `npm install -D <package>`,
+import it in `vite.config.ts` and add it to `plugins` alongside the framework plugin.
+The devkit also accepts `.mts`, `.js` and `.mjs` configs. It watches the config and rebuilds
+with relative links. Put static files in `src/frontend/public/`; Vite copies them to the UI root.
+
+### A page without a framework
+
+Leave out `frontend.builder` or set it to `'esbuild'`. Only this builder takes
+`frontend.entryPoint` and `frontend.entryHtml` (defaults: `app.ts` and `index.html`).
+It bundles the entry as `app.js` and copies static files from the frontend folder.
+
+**Projects from devkit 0.2.0 and earlier** keep working unchanged: without a `tsconfig.json` nothing is type-checked, and an `autobyteus-app.config.mjs` is still read. To adopt the checks, copy the template's four `tsconfig` files and its `typecheck` and `test` scripts.
 
 ## Pack an importable package
 
@@ -254,9 +311,11 @@ autobyteus-app validate --package-root dist/importable-package --target package
 
 The devkit validator checks package-root shape, application manifest v5 fields, generated UI files, the backend bundle manifest v1 seven-flag exposure authority, backend entry file presence, v6 frontend-SDK and v7 backend-definition versions, application-owned agent-tool declarations, and manifest path containment.
 
-When the application enables standalone (the starter does) or you pass `--target standalone`, `validate` then runs the engine's standalone package check in your AutoByteus installation, with the engine's own diagnostics and the same pass/fail result AutoByteus gives when it runs the package. `--target package` runs only the devkit's checks and needs no installation. Server import/discovery validation remains the authoritative production gate.
+When the application enables standalone (the template does) or you pass `--target standalone`, `validate` then runs the engine's standalone package check in your AutoByteus installation, with the engine's own diagnostics and the same pass/fail result AutoByteus gives when it runs the package. `--target package` runs only the devkit's checks and needs no installation. Server import/discovery validation remains the authoritative production gate.
 
 ## Release it, share it, list it
+
+`release` uploads nothing. You host the file and our public list points to it.
 
 A packed application reaches other people in three ways. None needs a GitHub link: AutoByteus no longer imports an
 application from a repository URL.
@@ -299,17 +358,29 @@ autobyteus-app dev
 
 The default command builds a disposable package, starts the real selected-application standalone host in your AutoByteus installation's engine, prints the URL, opens the browser, and rebuilds and restarts the host when resolved application inputs change. No backend URL or application ID override is required. A failing rebuild keeps the previous package and reports the error. Ctrl-C (or closing the terminal) stops the host; no host process is left running. If the engine process itself stops unexpectedly, `dev` says so and keeps watching; the next change starts a new host.
 
-With a `tsconfig.json`, `dev` (in both hosts) also runs your project's `tsc -b --watch`. Its lines start with `[typecheck]`: a type error is shown there and cleared when you fix it, but it never stops or delays a reload, so you can try a half-finished change. Editing `application.json` refreshes the [application declarations](#typescript). `dev` builds with inline source maps.
+With a `tsconfig.json`, `dev` (in both hosts) also runs your project's `tsc -b --watch` or `vue-tsc -b --watch`. Its lines start with `[typecheck]`: a type error is shown there and cleared when you fix it, but it never stops or delays a reload, so you can try a half-finished change. Editing `application.json` refreshes the [application declarations](#typescript). `dev` builds with inline source maps.
 
 **Handler errors.** When a backend handler throws, the caller gets the error's message only, as before. Its stack, with secrets redacted, goes to the application's `logs/worker.stderr.log` and, in the standalone host (`dev`, `start`), to that terminal too; with source maps (`dev`, `pack --source-maps`) it names your `.ts` file and line. In Studio the stack is in the worker log only. This needs an AutoByteus that reports stacks (1.5.16-beta.6 or later, the minimum of SDK 0.3.0); with an older one the log has the message only.
 
 `dev` opens the application in a Chrome or Edge window that it controls. On a machine without Chrome or Edge (a server, a container, a CI job) a literal `pnpm dev` starts the host and then exits with code 1; run `pnpm dev --no-open` (npm: `npm run dev -- --no-open`) there. It starts the same host, prints the URL and keeps running until Ctrl-C, and you open the URL in your own browser. To use a Chrome or Edge in a non-standard place instead, set `AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE` to its executable.
 
-```bash
-autobyteus-app dev --host studio --studio-url http://127.0.0.1:8000
-```
+## Install from the terminal
 
-Studio mode packs the configured output, imports or finds that exact local package through the public API of a running AutoByteus, and requests package reload after rebuild. It needs no installation on disk, only a running AutoByteus. A reload stops a running application as the user's Stop does (autobyteus-87): its page closes and its runs end, so open the application again in Studio to see the new build.
+`npm run install:app` runs `autobyteus-app install`: it checks types, builds the project and
+asks the running AutoByteus on this computer to link the built folder. It needs no address,
+password or access code. Run it from the same computer account as AutoByteus. For another
+local data folder, use `npm run install:app -- --autobyteus-data <folder>`.
+
+Run it again to reload that folder, keeping the application's data. This stops running
+work and closes the application; open it again on **Applications**. `npm run dev:studio`
+(`autobyteus-app dev --host studio`) does this at startup and after each saved change.
+It accepts the same data-folder option. Ctrl-C stops watching, not the installation.
+A failed build leaves the last one in place. If AutoByteus takes a build but cannot use it,
+correct the reported problem and install again. The folder itself is linked, so keep it in place.
+
+For an older AutoByteus, update it or install the folder on **Applications → Install from file
+or folder**. For Docker, another computer or Windows, run `npm run release` and install the
+resulting file there instead.
 
 Both development modes use the same atomic package publication path. A watched
 rebuild never exposes a partially assembled package to either host.

@@ -830,13 +830,13 @@ deluser autobyteus-downloads
 
 ## Application SDK packages (npm)
 
-The four packages `@autobyteus/application-sdk-contracts`, `-frontend-sdk`, `-backend-sdk` and
-`-devkit` are published to npm, public, under the license `LICENSING.md` names for them. This is separate from the `v*` app releases: its
+The five packages `@autobyteus/application-sdk-contracts`, `-frontend-sdk`, `-backend-sdk`,
+`-devkit` and `@autobyteus/create-app` are published to npm, public, under the license `LICENSING.md` names for them. This is separate from the `v*` app releases: its
 own tag prefix (`application-sdk-v*`, which no `v*` workflow matches), its own workflow
 (`.github/workflows/release-application-sdk.yml`) and its own credential. The devkit contains no
 server code; it runs the engine of the developer's installed AutoByteus.
 
-- **Versioning.** The four share one semantic version and are always published together. A change
+- **Versioning.** The five share one semantic version and are always published together. A change
   of a contract version (manifest, frontend SDK, backend definition, backend bundle) or a break of the
   devkit's engine entry (DESIGN.md rule 9, third exception) is a breaking change: a new major, or a
   new minor while the version is `0.x`. The compatibility table (SDK version → contract versions →
@@ -853,7 +853,7 @@ server code; it runs the engine of the developer's installed AutoByteus.
 - **When.** The release owner decides. The minimum must be an existing `v*` release, so SDK changes
   ship after an AutoByteus release that carries them (the next beta suffices).
 - **Steps.** On a finalize branch from `origin/personal` (see [Finalization Target](#finalization-target)):
-  1. `pnpm application-sdk:version X.Y.Z` sets the four versions, the starter's ranges (`^X.Y.Z`) and the
+  1. `pnpm application-sdk:version X.Y.Z` sets the five versions, each template's ranges (`^X.Y.Z`) and the
      minimum. It refuses, writing nothing, when no AutoByteus release carries the SDK sources
      (release AutoByteus first).
   2. Add the row to the compatibility table (contract versions from
@@ -863,10 +863,10 @@ server code; it runs the engine of the developer's installed AutoByteus.
   4. Watch the run: `gh run list --workflow release-application-sdk.yml --limit 1`, then
      `gh run watch <id> --exit-status`. `verify` must pass before `publish` starts.
   5. From the tagged commit, `pnpm application-sdk:verify-packed --registry` installs the published
-     packages in empty folders (npm and pnpm), creates a starter, runs its `typecheck` and `test`, packs,
+     packages in empty folders (npm and pnpm), creates each template, runs its `typecheck` and `test`, packs,
      validates and releases it; `npm view
      @autobyteus/application-devkit version` shows the version. The registry can lag behind the
-     `publish` job: right after a green run `npm view` may answer `E404` for all four, and one
+     `publish` job: right after a green run `npm view` may answer `E404` for all five, and one
      package can take several minutes longer than the rest (the first publish took up to six). Retry
      `npm view <package>@<version> --prefer-online` for ten minutes before treating a missing version
      as a failure. npm puts a placeholder version `0.0.0-stage` ("Temporary package placeholder for
@@ -874,17 +874,17 @@ server code; it runs the engine of the developer's installed AutoByteus.
      published version. Compare the registry's `dist.integrity` with the sha512 of the tarballs the
      `verify` job uploaded (`gh run download <run-id> -n application-sdk-tarballs`): they are the same
      files.
-- **Checks before publishing** (the workflow's `verify` job, on every run): build the four packages,
-  their tests, `pnpm application-sdk:verify` (equal versions, starter ranges; on a tag also the tag
-  name and the minimum), `pnpm application-sdk:verify-packed` (packs the four; rejects a `workspace:`
+- **Checks before publishing** (the workflow's `verify` job, on every run): build the five packages,
+  their tests, `pnpm application-sdk:verify` (equal versions, template ranges; on a tag also the tag
+  name and the minimum), `pnpm application-sdk:verify-packed` (packs the five; rejects a `workspace:`
   range, a server dependency or an unexpected file; installs the tarballs with npm and with pnpm (the
   repository's, 11 and the latest; the last two are installed with npm into the script's scratch folder,
-  because corepack cannot start pnpm 12 and later) in empty folders outside the repository; creates a
-  starter, checks its `.gitignore` and `pnpm-workspace.yaml`, installs it and runs its `typecheck` and
+  because corepack cannot start pnpm 12 and later) in empty folders outside the repository; uses the packed create package to create each
+  template, checks its `.gitignore` and `pnpm-workspace.yaml`, installs it and runs its `typecheck` and
   `test`, checks that a type error fails `build`, then runs `build` (`pack`), `validate --target package`
   and `release`), and `npm publish --dry-run` on each tarball.
   `publish` then publishes exactly the tarballs `verify` made.
-- **Dry run.** Publishing happens only for a tag push. Before merging a change to the four packages,
+- **Dry run.** Publishing happens only for a tag push. Before merging a change to the five packages,
   `scripts/application-sdk/`, the workflow or the lockfile, push the ticket branch (after the
   [Secret Gate](#secret-gate)) and confirm its `verify` run passed:
   `gh run list --workflow release-application-sdk.yml --branch <ticket-branch>`, then
@@ -897,7 +897,7 @@ server code; it runs the engine of the developer's installed AutoByteus.
 - **Credential.** An npm granular access token with publish rights to `@autobyteus/*` only, stored by
   the owner as the secret `NPM_TOKEN` of the GitHub environment `npm-publish` (deployment tags
   `application-sdk-v*` only). It is read by one step of the `publish` job; it is never printed, committed
-  or sent to anyone, and no agent holds it. After the first publish the owner may switch the four
+  or sent to anyone, and no agent holds it. After the first publish the owner may switch the five
   packages to npm trusted publishing and delete the token (the job already has `id-token: write`).
 - **Owner setup (once).** Create the npm organization `autobyteus`; create the GitHub environment
   `npm-publish` with the deployment tag rule `application-sdk-v*`; store `NPM_TOKEN` in it. Nothing
