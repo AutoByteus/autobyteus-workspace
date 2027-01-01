@@ -57,3 +57,25 @@ Authorities read: `references/design-principles.md` (updated), `DESIGN.md` (re-r
 | ID | Type | Description | Status |
 | --- | --- | --- | --- |
 | U-002 | Unknown | `interactive-widget=resizes-content` in the Android app's WebView and in the iOS app's WKWebView (both load /mobile) | Implementation verifies on the Android emulator (app) and the iOS simulator (app), with the keyboard up |
+
+## Investigation For The Smaller Scope (2027-01-01, base `origin/personal` b48cd48868)
+
+Authorities read: `design-principles.md`, `requirements-engineering.md`, `ticket-scope.md`, `reality-check.md`, `finding-the-cause.md`, `handoff.md`, `project-documents.md`, the repository's `DESIGN.md` (in full), and the test catalog and layer parts of `TESTING.md`. All paths are in `autobyteus-web/`.
+
+| ID | Source | Finding | How |
+| --- | --- | --- | --- |
+| B-01 | `components/workspace/agent/AgentEventMonitor.vue:45-57,137-138` | The box region shows when there is no Agent Builder notice, no application's run and the run is not read-only. The builder notice never shows on the phone (`utils/mobileFeatureGates.ts`). `phoneConversation` is decided once here. | Read |
+| B-02 | `services/runSubmission/agentPrimaryAction.ts:29-33` | Since autobyteus-925 a working run answers `stopping` when a Stop is pending, `interrupt` only without a draft, and otherwise goes on to the send rules. The folded Stop needs the same rule without the draft. | Read |
+| B-03 | `composables/mobile/useKeyboardHeight.ts` (new since December, autobyteus-986), one user: `components/mobile/views/MobileDesktopViewer.vue:200` | It already owns "what the soft keyboard takes": the tallest window seen per width minus the height seen now, with 100 px as the least for a keyboard. It answers only while one given field has the focus. December's fold had its own detector, and so does the Product reference (module state): a second owner now. | Read |
+| B-04 | `composables/mobile/useMobileKeyboardScrollRestore.ts:13-20` | It already decides "is this a text field" (private to the file). The reference decides it again. | Read |
+| B-05 | `components/workspace/agent/AgentConversationFeed.vue:120-142,262-300` (script lines) | The feed owns "at the latest message" (`shouldStickToBottom`, 40 px), the scroll to it, and the gate that keeps its own scrolls from loading earlier pages. It checks after an update, not when its own size changes. The reference adds a second owner that reads `.conv-feed` from outside and writes `scrollTop` past that gate. The file has 512 lines (496 not blank). | Read |
+| B-06 | `composables/mobile/useKeyboardResizesContent.ts`, one user: `pages/settings.vue:364`; `components/mobile/MobilePairedShell.vue` (`<MobileRunScreen v-if>`) | The viewport setting the run screen needs exists. The run screen is mounted only while it is the open screen, so setting it there leaves every other phone screen as it is. | Read |
+| B-07 | `autobyteus-android/.../ui/SystemBarInsets.kt:18-30` | The Android app gives the page's view the keyboard's room itself (`Type.ime()`), so the page is resized there without the viewport setting. U-002's Android half is settled by reading; the emulator walk confirms it. | Read |
+| B-08 | `composables/userActionRequests/useFieldAboveKeyboard.ts` | When the feed's size changes while a card's field has the focus, the card scrolls that field into view in the next animation frame. A scroll to the latest made directly in the size change therefore comes first, and the field wins. | Read |
+| B-09 | `stores/userActionFormStore.ts:12-23,60-64` | A request card takes no input for its first 500 ms. It is tied to the arrival of a form, not to the message box. | Read |
+| B-10 | `stores/voiceInputStore.ts:100-117`; seven readers combine `isStarting`, `isRecording`, `isTranscribing` | The store has the three states but no single "dictating" answer. | Read (grep) |
+| B-11 | `services/runInterrupt/runInterrupt.ts` | One owner of what a Stop shows. The folded Stop calls the composer target's `interrupt`, as the box does (`AgentUserInputTextArea.vue:334`). | Read |
+| B-12 | Product reference 1f1ac8e2..2c2714f8 | The behavior; my test of it is in SR-008. | Ran |
+| B-13 | Branch `codex/phone-fold-composer-836-december` | December's `PhoneFoldedComposer.vue`, `resolveRunStopAction` and `hasUnsentInput` and their tests can be taken over; the fold composable needs the changes of this round. | Read |
+
+Supplements: `product-design-request-2.md` (the brief), the Product spec for round 3 (normative), `evidence/product-round-3-check/` (my test).

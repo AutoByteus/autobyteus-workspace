@@ -2,95 +2,103 @@
 
 ## Document Status
 
-- Status: `Draft` (reopened 2027-01-01 in a smaller scope, SR-007; the December approval covers the December design only)
-- Current solution revision ID: `SR-001`
-- Package identifier: `phone-fold-composer-836`
-- Request / ticket: autobyteus-836 (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
-- Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), with the founder's words verbatim in the Task (2026-12-14)
+- Status: `Approved` (SR-009, 2027-01-01)
+- Package: `phone-fold-composer-836`; Task autobyteus-836 (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
+- Requested by: the project task manager (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`); the founder resumed the Task himself on 2027-01-01 in a smaller scope (his words: `product-design-request-2.md`).
 - Requirements owner: Solution Designer
-- Approved by and reference:
-  - The founder confirmed the behavior (round 1: "our agent inputs becomes like a keyboard icon when I click it again it goes back again you know that's the behavior").
-  - He delegated the round-2 approval to the Solution Designer's validation (2026-12-14: "if you have validated by yourself then I would say it's automatic approve"). My validation of 103cd6a7 is in SR-002.
-  - The requirements are within the direction.
-- Behavior-defining supplements: the Product Team's approved UI/UX spec `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/phone-fold-composer-836/ui-ux-spec.md`, with VIS-001…011 in `visual-references/`. Design repository `personal` @ 315a48e2; approved revision 103cd6a7; source pin b8485fcf1b. Its transitions TR-001…010 and its Implementation Fidelity Boundary are normative.
+- **Approval:**
+  - The founder set the behavior (2027-01-01): "if I tap in the main screen area, then the chat component ... just goes into as a keyboard ... I want to do input again. I just click it again."
+  - He approves a round through my own test (2026-12-14): "if you have validated by yourself then I would say it's automatic approve". Round 3 passed it (SR-008).
+  - He left the icon to me ("you know the best in the industry") and needs no phone link for this round ("No, you don't have to switch tail scale on. No worries.").
+  - All of this is within his direction, so I approved the baseline and told him.
+- **Behavior-defining supplement:** the Product Team's UI/UX spec for round 3, `tickets/.../phone-fold-composer-836/ui-ux-spec.md` in `/Users/normy/autobyteus_org/autobyteus-web-design`. Its accepted commit is recorded in `solution-revision-record.md` when Product delivers it. Where it and this document differ, this document decides.
+- December's requirements (UC-006, UC-010 to UC-016, AC-007, AC-008, AC-010, DEC-005, DEC-006) are in git history. Dropped IDs are not reused.
+- Authorities read: `requirements-engineering.md`, `ticket-scope.md`, `reality-check.md`, `finding-the-cause.md` (2027-01-01).
 
 ## Problem And Desired Outcome
 
-- **Problem:** on the phone, the message box is always open at the bottom of a run's conversation and takes about a sixth of the screen (S-01).
-- **Desired outcome:**
-  - a tap on the conversation folds the box into a small keyboard-like button at the bottom right;
-  - a tap on the button brings the box back, with nothing lost;
-  - phone only.
-- **Definition of done (Task):** the founder sees how it behaves (screens) before it is built and checks it on his phone. Nothing is released without his word.
-
-## Scope Since SR-007 (2027-01-01, the founder: "this ticket is just about, if I tap in the main screen area ...")
-
-- **In:** UC-001 to UC-005 (fold, unfold, what never folds, Stop while folded, the waiting dot), with UC-007 to UC-009 preserved.
-- **Out:** UC-006 and UC-010 (setting rows) become follow-up FU-003. The keyboard setting on every `/mobile` screen (AC-007, UC-011 to UC-016, DEC-006) is dropped; a blank screen after unfolding is solved on the run screen only.
-- **Open, with the Product Team (`product-design-request-2.md`):** the icon (keyboard or pencil); the fold during dictation (848), with a draft while the run works (925), and around agents' request cards.
-- The rows below are December's and are revised when the new design is approved.
+- **Problem:** on the phone, the message box always stands under a run's conversation and takes about a sixth of the screen.
+- **Desired outcome:** a tap on the conversation turns the box into one small keyboard icon at the bottom right. A tap on the icon brings the box back, ready to type, with nothing lost. Phone only.
 
 ## Use Cases
 
-| UC | Actor / Trigger | Steps And Outcome | Status | Current | Desired | Evidence |
-| --- | --- | --- | --- | --- | --- | --- |
-| UC-001 | Phone user reading a run | Tap the conversation (not a link or control) → the box folds into the bottom-right button; the conversation gains the room | New | Box always open | As described | S-01, S-03 |
-| UC-002 | Phone user | Tap the button → the box opens with the draft, attached files and skill tags as they were | New | — | As described | S-05 |
-| UC-003 | Phone user scrolling, selecting text, or tapping a link, file, tool card or button in the conversation | No fold | New (guard) | — | No accidental fold | Task leads |
-| UC-004 | Phone user while the agent works | Stop stays reachable when folded (how: Product design) | New | Stop is in the box (S-06) | Reachable | S-06 |
-| UC-005 | Phone user with a draft or files waiting | The folded button shows that something is waiting | New | — | Shown | Task leads |
-| UC-006 | Phone user (Switch model card after a failed turn; same rows in New run) | Labels like "Runtime" do not break mid-word, and values show as much as fits | Fix in passing | "Runti / me"; values cut short (S-01, S-07) | Readable | S-01 |
-| UC-007 | Phone user | The input form (Context Files row with "(drag, paste, or upload)" and +, the thumbnails, the hint) stays exactly as today; only the whole form folds | Preserved (founder, 2026-12-14: "you shouldn't change my agent input form because I need you like upload files context files") | Today's form | Unchanged | S-01; founder's screenshot 2026-12-14 |
-| UC-008 | Desktop user | Unchanged | Preserved | — | — | S-03 |
-| UC-009 | Read-only run, or a run an application owns | No box today; no button | Preserved | — | — | S-03 |
-| UC-010 | Phone user on New run, a run's Settings, a choice or text sheet, or an application's settings | The same setting rows (`MobileSettingRowShell`) show whole labels and values with the rest of the row (UC-006's change passes through) | Passing through (found in design, A-07) | Rows as today | Whole labels; values use the rest of the row | investigation A-07 |
-| UC-011 | Phone user pairing by pasting a link (`MobilePairingBootstrap.vue:74`) | With the keyboard up, the paste field and its button stay visible above the keyboard; the page resizes | Passing through (ARCH-REV-001 AR-001) | Page pans in Android Chrome | Resized; field and button visible | AR-001 |
-| UC-012 | Phone user on New run (`MobileRunSetup.vue:10`) and its sheets: choice-sheet search (`MobileChoiceSheet.vue:21`), text sheet (`MobileTextSheet.vue:20`); the same sheets open from a run's Settings and the Switch model card | With the keyboard up, the screen's header or the sheet's title and the focused field stay above the keyboard | Passing through (AR-001) | Pans | Resized | AR-001 |
-| UC-013 | Phone user configuring an application (`MobileApplicationConfigure.vue:69`) | With the keyboard up, the header and the field stay visible | Passing through (AR-001) | Pans | Resized | AR-001 |
-| UC-014 | Phone user searching Files (`MobileFiles.vue:7`) | With the keyboard up, the search field and the bar stay; the results fill the space above the keyboard | Passing through (AR-001) | Pans | Resized | AR-001 |
-| UC-015 | Phone user controlling the node desktop with the keyboard (Control; `MobileNodeDesktop.vue:121-133`) | With the keyboard up, the screen bar stays; the remote picture refits, whole, into the space above the keyboard (Control never zooms: `usePictureZoom.ts:31`); taps on the picture still land at the right desktop point after the refit; typing reaches the node | Passing through (AR-001); the Solution Designer's decision DEC-006 | Pans: the bar slides off, and the keyboard covers the picture's lower part | Resized and refit, no code change | AR-001 |
-| UC-016 | Phone user pasting into the node desktop's clipboard (`MobileNodeDesktopClipboard.vue:17,84-95`) | The paste row with Send stays in view: its existing keep-in-view on `resize`/`visualViewport` resize still applies | Passing through (AR-001) | Kept in view | Unchanged | AR-001 |
+"The box" is everything under the conversation: the message box with its notices.
+
+| UC | Actor / trigger | Outcome | Status | Current behavior | Validity and evidence |
+| --- | --- | --- | --- | --- | --- |
+| UC-001 | A phone user reads a run and taps the conversation | The box folds into the icon; the conversation gets the room | New | The box is always open (S-01) | Normal; the founder's request |
+| UC-002 | He taps the icon | The box is back with its text, files and skill tags, the cursor in its field and the keyboard open | New | — | Normal; the founder's request |
+| UC-003 | He scrolls, swipes, presses long, clears a text selection, or taps something that acts on a tap (link, button, file, tool card, picture), or anywhere on an agent's request card | Only that happens; nothing folds | New (guard) | — | Normal; everyday reading |
+| UC-004 | The agent works and the box is folded | Stop stands beside the icon, also when a draft waits; pressed, it shows it is stopping, then goes | New | Stop is in the box; with a draft, Send replaces it (autobyteus-925) | Normal |
+| UC-005 | Text, files or skill tags wait in the folded box | The icon has a blue dot, and its spoken name says a draft waits | New | — | Normal |
+| UC-017 | The keyboard is open and he taps the conversation | The keyboard closes; the next tap folds. If he closed the keyboard with Android's Back, the first tap folds | New | The keyboard closes | Normal; the founder's first round ("I first click once ... then ... the second time") |
+| UC-018 | He dictates into the box (starting, recording, transcribing) and taps the conversation | Nothing folds | New (guard) | — | Normal; the box is the only place that shows the recording (autobyteus-848) |
+| UC-019 | The box is folded and he types an answer in an agent's request card | The icon and Stop step aside while the keyboard is up, so they don't cover the card's Send | New | — | Normal; request cards open with the box folded too |
+| UC-020 | The box unfolds or grows, or the keyboard opens, while the latest message is in view | The latest message stays in view. A reader further up keeps their place | New | The box covers the last lines (blank screen in round 1) | Normal; the founder's first round |
+| UC-021 | He taps the icon twice quickly while a draft waits | The box unfolds; nothing is sent | New (guard) | — | Normal; a double tap is a habit, and Send appears where the icon was |
+| UC-022 | A message did not reach the node while the box is folded | The box opens with its draft and notice | New | The notice shows in the box (autobyteus-540) | Normal; one coincidence (the connection) |
+| UC-007 | Anyone who uses the box | The form is exactly as today | Preserved | — | The founder: "you shouldn't change my agent input form because I need you like upload files context files" |
+| UC-008 | Desktop user; iPad user | Unchanged; the box never folds | Preserved | — | Phone only, his request |
+| UC-009 | A run without a box (read-only, an application's run, a computer that can't be reached, the Agent Builder's notice) | No icon | Preserved | No box | `AgentEventMonitor.vue:45-52` |
+| UC-023 | Anyone who uses the node desktop's keyboard on the phone (autobyteus-986) | Unchanged | Passing through | `useKeyboardHeight.ts`, used by `MobileDesktopViewer.vue:200` | Its keyboard measure is extended for this ticket (design) |
+
+### Rejected scenarios
+
+- Remembering the fold for the next time a run opens: nobody asked for it. A run opens with the box open.
+- Folding when a message is sent: not asked for.
 
 ## Scope Guardrail
 
-- **Out of scope:**
-  - the desktop composer;
-  - message sending, attachments and stop behavior themselves;
-  - releases.
-- **Non-goals:**
-  - a new composer design beyond folding, and the two fixes in passing.
-- **Preserved:**
-  - UC-008 and UC-009;
-  - every draft and attachment rule (the context owns the draft, S-05).
-
-## Decisions
-
-| ID | Question | Reasoning And Recommendation | Owner | Status |
-| --- | --- | --- | --- | --- |
-| DEC-001 | Do the screens go to the Product Team first? | The Task's "Done when" says the founder sees how it behaves (screens) before it is built. That is a product-experience request. **Decided:** a Product Design request (New Request), with these use cases and leads. | Solution Designer | Decided |
-| DEC-002 | Can the draft survive folding? | The context owns the draft text, files and skill tags (S-05), so hiding the box loses nothing. **Feasible.** | Solution Designer | Decided (evidence) |
-| DEC-004 | Change the input form on the phone? | The founder said no (2026-12-14, verbatim in UC-007). **Decided by the founder:** the form is unchanged; only folding is added. | Founder | Decided |
-| DEC-003 | Which devices? | The founder said "mobile phone". The phone UI also runs on iPad, and iPad landscape has its own split layout. Recommendation for the Product Team to confirm: phone widths. iPad keeps the open box unless the design shows a reason. | Product / founder | Open (in the brief) |
+- **In scope:** UC-001 to UC-005, UC-017 to UC-022.
+- **Out of scope:** the form's look and functions; sending, attaching and stopping themselves; phone screens other than the run screen; releases.
+- **Follow-ups:** FU-001 to FU-005 (`follow-ups.md`).
+- **Prerequisites:** none.
 
 ## Acceptance Criteria
 
-| AC | UC | Observable outcome | Verification |
+Proof on the phone means the production `/mobile` build.
+
+| AC | UC | Observable outcome | Proof |
 | --- | --- | --- | --- |
-| AC-001 | UC-001, UC-003 | On a phone (shorter side < 600 px or window < 600 px), a plain tap on the conversation folds the box into the 44 px keyboard button (VIS-002). Scroll, swipe, long press, clearing a selection, and taps on controls (TR-002) never fold. | Component tests plus a browser sweep with touch |
-| AC-002 | UC-002 | The button brings the box back as it was, focused in the same tap. Draft, files and skill tags are kept. | Component tests; Android emulator walk |
-| AC-003 | UC-001 | With the keyboard up (focus plus `visualViewport` reduced), the first tap only closes it. After Android Back (keyboard gone, focus kept), one tap folds. | Android emulator walk with Gboard |
-| AC-004 | UC-004 | While the run works and the box is folded, Stop sits left of the button. Stopping shows a spinner, then Stop goes away (VIS-004/005). | Component tests; sweep |
-| AC-005 | UC-005 | A dot shows for text (ignoring whitespace), files or skill tags (VIS-003). The accessible name says the draft is waiting. | Component tests |
-| AC-006 | UC-001 | Folded, the conversation gets 60 px of room at its end; the last message ends above the button (VIS-006). | Sweep |
-| AC-007 | UC-002, UC-011…016 | With the keyboard up, in Android Chrome and in the Android app, each keyboard-taking `/mobile` screen meets its use case's outcome (UC-002, UC-011…016): header or sheet title kept, focused field visible, the node desktop refit and its taps right (VIS-007/008). | Android emulator walk, in Chrome and the Android app, over the run screen, pairing paste, New run with its sheets, application configure, Files search, node desktop Control and clipboard paste; plus iOS Simulator on the run screen, New run and node desktop Control |
-| AC-008 | UC-006 | Setting-row labels never break inside a word. Values take the rest of the row, cut with "…" (VIS-009/010). | Component tests plus screenshots at Largest, 360 and 412 px |
-| AC-009 | UC-007, UC-008, UC-009 | The box's form is unchanged; the desktop is unchanged; no button on read-only, application-owned or unreachable runs; iPad keeps the box (VIS-011); opening another run or widening resets the fold (TR-010); a not-delivered notice opens the box (TR-008). | Component tests; a file diff of the form components |
-| AC-010 | R-001 | On a real iPhone, the unfold tap opens the keyboard. | The founder's device check (no iPhone available to the team; DEC-005) |
+| AC-001 | 001 | On a phone, in both orientations, one plain tap on the conversation (text, empty space, code, a table) folds the box into the icon at the bottom right | Component tests; a phone probe case |
+| AC-002 | 003 | Each guard in UC-003 leaves the box open. A tap on a choice in a request card picks it and does not fold | Component tests; a phone probe case |
+| AC-003 | 002 | The icon brings the box back with its text, files and skill tags, and its field has the focus within the same tap | Component tests; a phone probe case |
+| AC-004 | 017 | With the keyboard open the tap only closes it, and the next tap folds. After Android's Back the first tap folds. This holds in Chrome and in the Android app | Android emulator with its real keyboard, in both |
+| AC-005 | 004 | Folded and working: Stop is left of the icon, with and without a waiting draft. Pressed, it shows "Stopping…", then goes when the run stops | Component tests; a phone probe case |
+| AC-006 | 005 | The dot and the spoken name show for text other than spaces, for files, and for skill tags, and for nothing else | Component tests |
+| AC-017 | 020 | At the latest message, unfolding, a growing box and an opening keyboard keep the latest message in view, and the run's header stays on the screen. Further up, the place is kept | Android emulator, in Chrome and the app; a phone probe case |
+| AC-011 | 018 | No tap folds from the press on the microphone until the text is in the box | Component tests |
+| AC-012 | 019 | With the box folded and the keyboard up for a request card's field, the icon and Stop are away until the keyboard has gone | Component tests; Android emulator |
+| AC-013 | 021 | A fast double tap on the icon with a draft waiting unfolds the box and sends nothing; the field keeps the focus | A phone probe case |
+| AC-014 | 022, 009 | A message that did not reach the node opens the box. Another run opens with the box open. A run without a box has no icon | Component tests |
+| AC-015 | 001 | Folded, the last message can scroll clear of the icon, also with the Largest text size | A phone probe case |
+| AC-009 | 007, 008, 023 | The form's files have no diff. The desktop and iPad never fold. The viewport setting is back to normal on every other phone screen. The node desktop's keyboard tests pass unchanged | Diff; component tests; existing tests |
+| AC-016 | 002 | On an iPhone, the tap on the icon opens the keyboard | iOS Simulator with its software keyboard; the founder's check on his phone (DEC-007) |
 
-DEC-006 (Solution Designer, UC-015): with the page resized for the keyboard, the node desktop in Control refits its picture into the space above the keyboard. Control has no zoom, so nothing the user set is lost, the whole remote screen stays visible while typing, and the bar stays. **Decided:** keep this (no code change); the walk proves taps map correctly after the refit. If they do not, it is a Design Impact (fallback F-1 in the design).
+## Experience
 
-DEC-005 (Solution Designer, the proof of AC-010): the team has no iPhone, but this Mac has the iOS Simulator with its software keyboard. **Decided:** the evidence is an iOS Simulator run of the iOS app (the unfold tap shows the software keyboard), plus the founder's device check on a real iPhone. The focus stays synchronous in the tap, which is Apple's condition for the keyboard.
+- The icon is a keyboard in a 44 px white circle at the bottom right; Stop is the box's own red Stop, left of it. Exact sizes, colors, places and words: the Product spec.
+- English and Chinese words for the icon's spoken name.
+
+## Data Continuity
+
+Nothing is stored. The draft stays on the run's `AgentContext`, as today.
+
+## Decisions
+
+| ID | Question | Decision and reason | Owner |
+| --- | --- | --- | --- |
+| DEC-002 | Can the draft survive the fold? | Yes. The run's context owns it; the box stays mounted and hidden | Solution Designer (evidence) |
+| DEC-003 | Which devices? | Phones: the screen's shorter side, or the window, is under 600 px. iPads keep the box | Solution Designer with Product |
+| DEC-004 | Change the input form? | No | The founder, 2026-12-14 |
+| DEC-007 | How is the iPhone proved? | The team has no iPhone. The Simulator shows that the software keyboard opens; the founder checks his phone before a release. Left unproven until then: a real iPhone. Low risk: the field gets the focus inside the tap, which is what Safari asks for | Solution Designer |
+| DEC-008 | Which icon? | The keyboard. A pencil means "write something new" or "edit" here and in other apps | Solution Designer, left to me by the founder |
+| DEC-009 | Product's three additions (stay at the latest message; half a second without taps on the returned box; the tap is not handed to Chrome's search panel) | Accepted. The first repairs the founder's blank screen; the second prevents an unfinished message from being sent, which can't be undone; the third keeps Google's panel from covering the icon in Chrome, a supported way to open `/mobile` | Solution Designer |
+
+## Assumptions And Risks
+
+- Dictation has been tried only with a simulated microphone; the rule reads the voice store's state, which existing tests cover.
 
 ## Readiness
 
-`Approved`: the requirements and the supplement are ready for design.
+Ready for design: all use cases have a basis, every criterion has a proof, and no decision waits for the founder.

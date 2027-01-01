@@ -91,3 +91,12 @@
 - **Next:** his answer, Product's final spec with one icon, then the requirements and the design.
 - **Icon (2027-01-01):** the keyboard, my choice. The founder asked which is typical and left it to my judgement: "Well, you know the best in the industry." Reason: a pencil usually means writing something new or editing (Gmail's compose button; New chat and edit file in AutoByteus). He can still change it when he tries it on his phone.
 - **No phone link (2027-01-01):** the founder: "No, you don't have to switch tail scale on. No worries." The round is approved through my own test, under his December rule (SR-002). He checks the behaviour on his phone in the built app before any release; nothing is released without his word.
+
+### SR-009 — Requirements approved and design revised for the smaller scope (2027-01-01)
+
+- **Trigger:** round 3 passed (SR-008); the icon is settled and no phone link is needed.
+- **Base:** rebased on `origin/personal` b48cd48868.
+- **Requirements: Approved** by the Solution Designer, within the founder's direction (the references are in the document). New UC-017 to UC-023 for what the product gained since December; December's UC-006, UC-010 to UC-016 and AC-007, AC-008, AC-010 are out.
+- **Design: revised.** Five rules that the Product reference decides again go to their owners in the product; two of these owners are new since December or were missed (`useKeyboardHeight`, the feed's own "at the latest"). The whole-page keyboard setting is gone.
+- **Classification:** Medium / Low (December: Medium / High). ARCH-REV-002 covered December's design only.
+- **Remaining before the handoff:** Product's final spec and its accepted commit.

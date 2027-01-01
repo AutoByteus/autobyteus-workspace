@@ -1,517 +1,274 @@
 # Design Spec
 
+All code paths are in `autobyteus-web/` unless they say otherwise.
+
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-004` (ARCH-REV-001 AR-001…003 resolved)
-- **Approved requirements:** `requirements-doc.md` (Approved, SR-002/SR-003). Approval:
-  - the founder confirmed the behavior;
-  - he delegated the round-2 approval to the Solution Designer's validation, in his words (SR-002).
-- **Behavior-defining supplement:** the Product UI/UX spec `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/phone-fold-composer-836/ui-ux-spec.md`, with VIS-001…011. Approved 2026-12-14; design repository `personal` @ 315a48e2; source pin b8485fcf1b. Its TR-001…010 and Implementation Fidelity Boundary are normative.
-- User approval of the design: `Not required`.
-- Design status: `Ready`.
-- Investigation notes: `investigation-notes.md` (S-01…S-08, A-01…A-09).
-- **Authorities read (2026-12-14):**
-  - `references/design-principles.md` (updated);
-  - `/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/DESIGN.md` (re-read; rules 11–13);
-  - `references/design-examples.md`, not needed for this shape.
-- Conflicts or discrepancies: none.
+- Solution revision: SR-009 (2027-01-01). It replaces December's design (SR-003/SR-004, in git history); the ARCH-REV-002 pass covered only that one.
+- Approved requirements: `requirements-doc.md` (SR-009). Evidence: `investigation-notes.md` (B-01 to B-13).
+- Behavior-defining supplement: the Product spec for round 3 (link in the requirements). Its reference code shows the behavior; this design decides the owners.
+- User approval of the design: not required.
+- Authorities read (2027-01-01): `design-principles.md`, the repository's `DESIGN.md`, and the catalog and layer parts of `TESTING.md`. `design-examples.md` was not needed for this shape.
+- Conflicts: none.
 
 ## Current-State Read
 
-- **The phone run screen:** `MobileRunTargetView` mounts `AgentEventMonitor` for every phone run (A-09). `AgentEventMonitor` is the conversation feed, status lines, and the composer region with its slot and `AgentUserInputForm` (`AgentEventMonitor.vue:1-54`). It is shared with the desktop, and `phoneConversation = isMobileRemoteAccessRuntime()` (`:117`).
-- **The draft:** the run's `AgentContext` owns the draft (`requirement`, `contextFilePaths`, `requestedSkillNames`), so hiding the box loses nothing (S-05, A-04).
-- **Stop:** `resolveAgentPrimaryAction` decides the primary action (send / interrupt / stopping) (A-02). The text area renders it and calls `target.interrupt()` (A-03).
-- **The keyboard:** the phone pages are their own build (`isMobileWebBuild`), with Nuxt's default viewport (A-05). In Android Chrome the default keyboard mode pans the page, which causes the blank screen (Product round 2 evidence).
-- **The setting rows:** `MobileSettingRowShell` caps the value at 55% and lets the label break inside a word inside the feed (A-07, VIS-009/010).
+- Every phone run is an `AgentEventMonitor` inside `MobileRunTargetView` (B-01, B-06). The monitor holds the feed and the box region, and is shared with the desktop.
+- The run's `AgentContext` owns the draft, so a hidden box loses nothing.
+- Four owners this change needs exist already: the Stop rule (B-02), the soft keyboard's measure (B-03), "is this a text field" (B-04), and "at the latest message" with the scroll to it (B-05).
 
-## Task Size And Architectural Risk (Mandatory)
+## Task Size And Architectural Risk
 
-- **Task size:** `Medium`. Two new files (a composable and a component), six modified files and tests, inside the existing phone-UI and composer owners.
-- **Architectural risk:** `High`.
-  - The keyboard viewport rule changes how **every** `/mobile` screen meets the on-screen keyboard. That screen-wide blast radius runs across three engines: Android Chrome, the Android app's WebView, and the iOS app's WKWebView.
-  - Two of those (U-002) are unverified, and iOS keyboard focus is proved only in the Simulator.
-  - The setting-row change passes through five phone surfaces (UC-010).
-  - No contract, persistence or security change.
-- **Escalation trigger:** if a keyboard-taking screen (UC-002, UC-011…016) misses its outcome in Chrome or the Android app (header lost, content jumping, a field hidden by the keyboard, node-desktop taps off target after the refit), implementation stops and returns a `Design Impact` with screenshots. **The fallbacks are decided here.** The Solution Designer picks one with the evidence, and none is coded speculatively:
-  - **F-1, scope the setting to the run screen.** The fold host's run screen sets `interactive-widget=resizes-content` while it is mounted and restores the default when it leaves; the static head keeps the default. Use it when a non-run screen gets worse and the run screen is fine.
-  - **F-2, the Android app's own keyboard mode.** `android:windowSoftInputMode="adjustResize"` on `MainActivity` (`autobyteus-android/app/src/main/AndroidManifest.xml`). Use it when Chrome is right but the Android app's WebView ignores the meta.
-  - **F-3, a local fix on one screen.** One screen keeps its field in view itself, as `MobileNodeDesktopClipboard.vue:84-95` already does. Use it when one screen's field is hidden and the others are right.
-  - **iOS:** the app's WKWebView keeps its own keyboard behavior (Safari ignores the meta). A regression there is a Design Impact with no prepared fallback.
-
-## Architecture Investigation Evidence
-
-| Source | Reference | Observation | Decision Supported | Uncertainty |
-| --- | --- | --- | --- | --- |
-| A-01 | reference delta | The fold, folded buttons, viewport and row changes; the baseline equals production for the touched shared files | The shape follows the reference, which is traceability only | — |
-| A-02, A-03 | `agentPrimaryAction.ts:23-58`; `AgentUserInputTextArea.vue:139-149,318-323`; `useComposerTarget.ts:32-36,78` | One owner of the stop rule and of draft checks; Stop goes through `target.interrupt` | O-1, O-2 (one owner) | — |
-| A-04 | `AgentContext.ts:18-30` | Draft fields and `messageNotDelivered` live on the context | The dot reads the context; TR-008 | — |
-| A-05 | `nuxt.config.ts:12`; `build-mobile-web.mjs:58-64` | The mobile build has its own config flag | D-5: static viewport for the mobile build | U-002 |
-| A-06 | `useMobileSplitLayout.ts` and others | No existing phone-size rule | D-2: a new rule in the fold owner | — |
-| A-07 | `MobileSettingRowShell.vue` and its 5 users | Shared row | D-6; UC-010 | — |
-| A-09 | `MobileRunTargetView.vue:22-43` | Every phone run uses `AgentEventMonitor` | One integration point | — |
+- **`task_size`: Medium.** Three new files and about ten modified ones, inside existing owners.
+- **`architectural_risk`: Low.** No contract, stored data, security, concurrency or deployment change. All new behavior is behind the phone gate and reaches one screen. December's High came from the keyboard setting on every `/mobile` screen; that is dropped. The behavior was proved on the real keyboard (SR-008).
+- **Escalation trigger:** return a Design Impact when the Android app's page is not resized by the keyboard (against B-07), when the iOS Simulator does not open the keyboard on the icon's tap, or when the desktop or the node desktop's keyboard must change behavior.
 
 ## Intended Change
 
-- **Fold on phones:** a plain tap on the conversation folds the composer region into a corner keyboard button, which brings it back with the field focused. Stop shows while the run works, and a dot shows when input is waiting.
-- **Keyboard:** the phone build resizes for the on-screen keyboard.
-- **Setting rows:** labels stay whole.
+On a phone's run screen, a plain tap on the conversation hides the box region and shows a keyboard icon in the corner. The icon brings the region back with its field focused.
 
-## Change Scope (Mandatory)
+## Change Scope
 
-- **In scope:**
-  - UC-001…006: fold, unfold, no accidental fold, Stop folded, the dot, setting rows;
-  - UC-010 (passing through);
-  - UC-011…016: the keyboard-taking phone screens, passing through the viewport change (SR-004);
-  - AC-001…010;
-  - areas: `components/workspace/agent/AgentEventMonitor.vue`, the new `composables/agentInput/usePhoneComposerFold.ts`, the new `components/agentInput/PhoneFoldedComposer.vue`, `services/runSubmission/agentPrimaryAction.ts`, `nuxt.config.ts` (mobile build viewport), `components/mobile/MobileSettingRowShell.vue`, `assets/css/phone-conversation.css`, `localization/messages/{en,zh-CN}/agents.ts`, and their tests.
-- **Derived consumers:**
-  - `resolveAgentPrimaryAction`'s Running branch now delegates to `resolveRunStopAction`; its result is unchanged, and the text area is unchanged (AC-009);
-  - `MobileSettingRowShell`'s five users (UC-010) get the new row layout.
-- **Deliberately left alone:**
-  - the composer form (`AgentUserInputForm`, `AgentUserInputTextArea`, `ContextFilePathInputArea`, placeholder copy): DEC-004, the founder;
-  - the desktop composer;
-  - `MobileRunTargetView` and `useMobileSplitLayout`;
-  - the native Android and iOS shells (no `windowSoftInputMode` change unless U-002 forces a `Design Impact`);
-  - Stop's disabled-while-stopping state (the Product spec's open note; today's behavior).
-- **Follow-ups:** FU-001 (attachments for runs on another node, if the founder wants it; he was offered it 2026-12-14 and has not asked); FU-002 (`ToolCallRejectionModal.vue` imported by nothing).
+- **In:** the files in the mapping below.
+- **Left alone:** the form (`AgentUserInputForm`, `AgentUserInputTextArea`, `ContextFilePathInputArea`; DEC-004), `MessagePrimaryActionButton`, the native apps, `nuxt.config.ts`, `MobileSettingRowShell.vue`, every other phone screen.
+- **Follow-ups:** FU-001 to FU-005.
 
 ## Terminology
 
-- **Composer region:** the area under the conversation that holds the box (`AgentEventMonitor`'s `composerContext` slot, the notices, and the `composer` slot or `AgentUserInputForm`).
-- **Fold / unfold:** hide and show the composer region on a phone. It stays mounted.
-- **On-screen keyboard showing:** the composer field has focus and `visualViewport` is reduced by the keyboard.
-- No project glossary term is added: these are UI words, not domain words.
+- **Box region:** the element under the conversation that holds the box and its notices.
+- **Fold / unfold:** hide and show the box region on a phone. It stays mounted.
+- UI words only; `GLOSSARY.md` does not change.
 
-## Use Cases And Production Paths (Mandatory)
+## Use Cases And Production Paths
 
-| UC | Status | Current Path (Evidence) | Target Path | Spines |
+| UC | Status | Target path | Spines |
+| --- | --- | --- | --- |
+| UC-001, 003, 017, 018 | New | tap on the feed → tap rule → fold, close the keyboard, or nothing | DS-001, DS-001L |
+| UC-002, 021 | New | icon → unfold, focus, half a second without taps on the region | DS-002 |
+| UC-004 | New | folded Stop → composer target's `interrupt` | DS-003, DS-003R |
+| UC-005 | New | the draft on the context → dot and spoken name | DS-001 (its end) |
+| UC-019 | New | the keyboard shows while a text field in the feed has the focus → the folded buttons step aside | DS-004 |
+| UC-020 | New | the feed's size changes → the feed keeps its latest message in view; the page is resized by the keyboard | DS-005 |
+| UC-022, and another run | New | not-delivered notice, run change, no longer a phone size, no box → unfolded | DS-006 |
+| UC-007, 008, 009 | Preserved | no file of the form changes; the gate `phone runtime and phone size and a box exists` | DS-001 gate |
+| UC-023 | Passing through | `useKeyboardHeight` gives `MobileDesktopViewer` the same answers | — |
+
+## Task Design Health Assessment
+
+- Posture: feature. Root cause: no design issue found in the product for this scope. Refactor needed now: no, beyond making three existing rules readable by a second user.
+- **Structural triggers**
+
+| Trigger | Where | Response |
+| --- | --- | --- |
+| Ownership overlap | The Product reference decides five things again that have an owner: the folded Stop, the keyboard's measure, the text field test, "at the latest" with its scroll, and the three dictation states | Each uses its owner; see the overlap check |
+| Behavior by absence | "Has a box" would be read from a missing element | `hasComposer` is computed once in the monitor and drives both the template and the fold |
+| Hidden dependency | The reference's detector keeps module state and listens from import on | The measure lives in the component's instance |
+| Size | `AgentConversationFeed.vue` has 512 lines | The size observer is its own file; the feed gains only its prop, import and call, and does not grow past that |
+
+- **Deviation (encapsulation):** the fold focuses the box's field through the region's `textarea`, not through a method of the form. Reason: the form must stay without a diff (DEC-004). It is safe because the region holds exactly one `textarea`; a test asserts that.
+
+## Data Contract And Persisted Data
+
+Not affected. The fold is state of the open screen; nothing is stored or exchanged.
+
+## Data-Flow Spines
+
+| Spine | Scope | UC | Attached at | Owner |
 | --- | --- | --- | --- | --- |
-| UC-001 | New | — | conversation `click` → `usePhoneComposerFold.onConversationClick` → fold → region hidden, `PhoneFoldedComposer` shown | DS-001 |
-| UC-002 | New | — | `PhoneFoldedComposer` keyboard button → `unfold()` → region shown and field focused in the same tap | DS-002 |
-| UC-003 | New (guard) | — | DS-001's tap rule refuses non-plain taps (TR-002) | DS-001 local |
-| UC-004 | New | Stop is only in the text area (A-03) | `PhoneFoldedComposer` → `resolveRunStopAction` → `target.interrupt()` | DS-003 |
-| UC-005 | New | — | `PhoneFoldedComposer` → `hasUnsentInput(context)` → dot and spoken name | DS-001 |
-| UC-006 | Changed | `MobileSettingRowShell` 55% value cap (A-07) | New row layout plus card-wide picker CSS | DS-004 |
-| UC-007 | Preserved | Form as today | Untouched; only its region hides | — |
-| UC-008 | Preserved | Desktop | Fold never available off the phone runtime | DS-001 gate |
-| UC-009 | Preserved | No box on read-only, app-owned or unreachable runs (A-09) | `hasComposer` false → no fold, no button | DS-001 gate |
-| UC-010 | Passing through | 5 row users (A-07) | New row layout | DS-004 |
-| Keyboard (AC-007) | Changed | Default viewport (A-05) | Mobile build viewport `interactive-widget=resizes-content` | DS-005 |
-| UC-011 pairing paste | Passing through | `MobilePairingBootstrap.vue:74`; pans | Resized: field and button above the keyboard | DS-005 |
-| UC-012 New run and its sheets (also from run Settings and Switch model) | Passing through | `MobileRunSetup.vue:10`, `MobileChoiceSheet.vue:21`, `MobileTextSheet.vue:20`; sheets are `fixed inset-0 … justify-end` with `max-h-[85dvh]` (`MobileBottomSheet.vue:6,8`) | Resized: the sheet sits on the keyboard, title and field visible | DS-005 |
-| UC-013 application configure | Passing through | `MobileApplicationConfigure.vue:69` | Resized | DS-005 |
-| UC-014 Files search | Passing through | `MobileFiles.vue:7` | Resized: bar and field kept, results above the keyboard | DS-005 |
-| UC-015 node desktop Control keyboard | Passing through (DEC-006) | `MobileNodeDesktop.vue:5-6` (`fixed inset-0 h-[100dvh]`), `:121-133` (keyboard bridge textarea), `:223-226` (`openKeyboard` focus in the tap), `:261` (`object-fit: contain`); `usePictureZoom.ts:31` (Control keeps the picture fitted; a resize returns to fit) | Resized: the bar stays; the picture refits whole above the keyboard; noVNC maps taps on the refit picture (no code change) | DS-005, DS-007 |
-| UC-016 node desktop clipboard paste | Passing through | `MobileNodeDesktopClipboard.vue:84-95` keeps the paste row in view on `resize`/`visualViewport` resize | Unchanged; its handler still fires on the resize | DS-005 |
+| DS-001 | Primary | 001, 003, 005, 017, 018 | — | `usePhoneComposerFold` |
+| DS-001L | Bounded local | 001, 003, 017, 018 | DS-001 at the fold owner | `usePhoneComposerFold` |
+| DS-002 | Primary | 002, 021 | — | `usePhoneComposerFold` |
+| DS-003 | Primary | 004 | — | the composer target |
+| DS-003R | Return/event | 004 | DS-003 at the composer target | `runInterrupt` (existing) |
+| DS-004 | Return/event | 019 | DS-001 at the fold owner | `usePhoneComposerFold` |
+| DS-005 | Primary | 020 | — | `AgentConversationFeed` |
+| DS-006 | Return/event | 022, 009 | DS-001 at the fold owner | `usePhoneComposerFold` |
 
-## Relevant Supplemental Task Artifacts
-
-| Artifact | Purpose | IDs | Relationship | Status |
-| --- | --- | --- | --- | --- |
-| Product `ui-ux-spec.md` plus `visual-references/` | Normative UI | UC-001…007, TR-001…010, VIS-001…011 | Behavior and look the design realizes | Approved |
-| Product `round-2-sweep/sweep.mjs`, `emulator-walk.mjs` | Proof scripts on the reference | AC-001…007 | Implementation adapts them to the production `/mobile` build | Evidence |
-
-## Task Design Health Assessment (Mandatory)
-
-- Change posture: `Feature` (with a small `Behavior Change` for the setting rows).
-- Current design issue found: `No` in production. The reference has two second owners, O-1 and O-2, which this design does not carry over.
-- **Structural triggers:**
-  - **Ownership overlap / derived data (Principles 10, 14):**
-    - the folded Stop's Running/interruptPending rule repeats `resolveAgentPrimaryAction:29-31`. **Response:** extract `resolveRunStopAction(status, interruptPending)` in `agentPrimaryAction.ts`; `resolveAgentPrimaryAction` and the folded Stop both use it;
-    - "input waiting" (text, files or skill tags) is a new fact beside `hasSendableDraft`. **Response:** `hasUnsentInput(draft)` in the same module, the owner of draft checks; separate from `hasSendableDraft` because its rule differs (files count here, not there: `:52-58`).
-  - **Capability-area reuse (Principle 7):**
-    - the phone-size rule: searched matchMedia, `screen.width`, innerWidth and 600/768/1024 breakpoints (A-06); no holder. **Decision:** create it inside the fold owner;
-    - the viewport: searched `viewport` and `interactive-widget` (A-05); no explicit holder, the Nuxt default applies. **Decision:** the mobile build's `app.head` in `nuxt.config.ts`.
-  - **Hidden dependency (Principle 13):** the reference's keyboard detector keeps module-level state and adds listeners at import. **Response:** the detector lives in the composable instance, with listeners added on mount and removed on unmount.
-  - **Behavior by absence (Principle 8):** "has a box" is decided once (`hasComposer`) and used by both the template's `v-if` and the fold, not inferred from a missing element.
-  - **Ruled out:**
-    - data contract and persisted data: nothing stored or exchanged;
-    - empty indirection: `PhoneFoldedComposer` owns presentation plus the stop call, and the composable owns the fold rules; neither only forwards.
-- **Deviation (Principle 13 / encapsulation, AR-003):** the fold owner reaches the box's text field through the DOM (`region.querySelector('textarea')`), not through an API of `AgentUserInputTextArea`.
-  - Reason: DEC-004 keeps the form's components byte-unchanged. Adding a `focus()` expose and a ref chain through `AgentUserInputForm` would change two form files to serve one call.
-  - Why it causes no problem the practice prevents: the region holds exactly one textarea: `AgentUserInputTextArea.vue:14`. `ContextFilePathInputArea.vue:9` is an `<input>`, and the notices have none. The `composer` slot has no users (git grep), and the phone passes no slots (`MobileRunTargetView.vue:27-43`). The only coupling is "the box's field is the region's textarea".
-  - The guarding test: `AgentEventMonitor` tests assert that the region contains exactly one textarea for each composer variant and that `unfold` focuses it. A future second textarea in the region fails that test.
-- Root cause: `No Design Issue Found` (feature).
-- Refactor needed now: `No`, beyond extracting `resolveRunStopAction` (part of this change).
-
-## Data Contract
-
-`Not Affected`: the fold state is screen-local UI state. Nothing is stored, and no shape crosses a boundary. The viewport meta is page configuration, not data.
-
-## Persisted Data / State Transition Decision
-
-`Not Affected`.
-
-## Data-Flow Spine Inventory
-
-| Spine | Scope | UC | Attached At | Start | End | Owner | Why |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| DS-001 | Primary | UC-001, 003, 005, 008, 009 | - | tap on the conversation | region hidden, folded buttons shown | `usePhoneComposerFold` (instance in `AgentEventMonitor`) | Fold |
-| DS-001L | Bounded local | UC-001, 003 | DS-001 at `usePhoneComposerFold.onConversationClick` | pointerdown and click | fold / close keyboard / ignore | `usePhoneComposerFold` | The tap rule (TR-001, 002, 004) |
-| DS-002 | Primary | UC-002 | - | keyboard button tap | region shown, field focused | `usePhoneComposerFold.unfold` | Unfold with synchronous focus (TR-003) |
-| DS-003 | Primary | UC-004 | - | Stop tap (folded) | interrupt sent; Stop gone when the run stops | `PhoneFoldedComposer` → composer target | Stop while folded (TR-006/007) |
-| DS-003R | Return/Event | UC-004 | DS-003 at the composer target's `interrupt` | run status changes | Stop state recomputed | `resolveRunStopAction` | "Stopping…", then gone |
-| DS-004 | Primary | UC-006, 010 | - | a setting row renders | label whole; value takes the rest | `MobileSettingRowShell` | Rows |
-| DS-005 | Primary | AC-007 | - | the field gets focus, keyboard opens | page resized; header stays | mobile build `app.head.viewport` (browser) | Keyboard |
-| DS-007 | Return/Event | UC-015 | DS-005 at the browser's layout resize | layout viewport shrinks (keyboard) | picture refit, noVNC coordinates updated | `usePictureZoom` / noVNC (existing, unchanged) | Taps stay on target after the refit |
-| DS-006 | Bounded local | TR-008, TR-010 | DS-001 at `usePhoneComposerFold` | run change, availability lost, `messageNotDelivered` set | `folded = false` | `usePhoneComposerFold` | Resets |
-
-**Area** (UC-011…016 screens added by SR-004, all `Keep`):
-- `MobilePairingBootstrap.vue`, `MobileRunSetup.vue`, `MobileChoiceSheet.vue`, `MobileTextSheet.vue`, `MobileBottomSheet.vue`, `MobileApplicationConfigure.vue`, `MobileFiles.vue`, `MobileNodeDesktop.vue`, `MobileNodeDesktopClipboard.vue`, `composables/usePictureZoom.ts`;
-- `AgentEventMonitor.vue`;
-- `usePhoneComposerFold.ts` (new);
-- `PhoneFoldedComposer.vue` (new);
-- `agentPrimaryAction.ts`;
-- `useComposerTarget.ts` (Keep);
-- `AgentUserInputTextArea.vue` (Keep);
-- `MessagePrimaryActionButton.vue` (Keep, reused);
-- `MobileRunTargetView.vue` (Keep);
-- `MobileSettingRowShell.vue`;
-- `phone-conversation.css`;
-- `nuxt.config.ts`;
-- en/zh-CN `agents.ts`;
-- `AgentContext.ts` (Keep).
-
-## Primary Execution Spine(s)
-
-- **DS-001:** `Conversation tap (AgentEventMonitor feed) -> usePhoneComposerFold.onConversationClick (available? hasComposer? tap rule) -> fold(): blur field, folded = true -> AgentEventMonitor hides the region (v-show) -> PhoneFoldedComposer renders (dot from hasUnsentInput)`
-- **DS-002:** `Keyboard button (PhoneFoldedComposer) -> emit unfold -> usePhoneComposerFold.unfold(): show the region now, folded = false, focus the field in the same handler -> browser opens the keyboard -> viewport resizes (DS-005)`
-- **DS-003:** `Stop (PhoneFoldedComposer, kind from resolveRunStopAction) -> target.interrupt() -> activeContextStore.interruptGeneration() -> run status -> DS-003R`
-- **DS-004:** `MobileSettingRowShell render -> label (whole words, min-content) + value (flex-1, truncate)`
-- **DS-005:** `/mobile page head (viewport ..., interactive-widget=resizes-content) -> keyboard opens -> layout viewport shrinks -> header and conversation stay above the box`
-
-## Return Or Event Spine(s)
-
-- **DS-003R** (`DS-003 at target.interrupt`): the run's `currentStatus` and `interruptPending` change on the context, and `PhoneFoldedComposer`'s computed (via `resolveRunStopAction`) moves `interrupt` → `stopping` → null.
-
-## Bounded Local / Internal Spines
-
-- **DS-001L** (attached at `DS-001 at usePhoneComposerFold.onConversationClick`):
-  `pointerdown (capture): note time, selection, keyboard showing -> click: target acts on tap? ignore -> selection cleared? ignore -> long press (> 500 ms)? ignore -> keyboard showing? blur only -> fold()`.
-  It matters because it is the whole of TR-001, TR-002 and TR-004.
-- **DS-006** (attached at `DS-001 at usePhoneComposerFold`): watchers on the run id, availability and `messageNotDelivered` set `folded = false` (TR-008, TR-010).
-
-## Spine Narratives (Mandatory)
-
-| Spine | Narrative | Nodes | Owner | Off-Spine |
-| --- | --- | --- | --- | --- |
-| DS-001 | A plain tap on a phone's conversation folds the box; the corner button appears, with the dot when input waits | monitor, fold owner, folded component | fold owner | phone-size rule, keyboard detector |
-| DS-002 | The button shows the box and focuses its field within the tap, so iOS and Android open the keyboard | folded component, fold owner | fold owner | — |
-| DS-003 | Stop while folded uses the run's own stop rule and interrupt | folded component, composer target | composer target (interrupt), `agentPrimaryAction` (rule) | — |
-| DS-005 | The phone build tells the browser to resize for the keyboard | page head | mobile build config | — |
-
-## Spine Actors / Main-Line Nodes
-
-`AgentEventMonitor`, `usePhoneComposerFold`, `PhoneFoldedComposer`, the composer target (`useComposerTarget`), `agentPrimaryAction`, `MobileSettingRowShell`, the mobile build head.
+- **DS-001:** `tap on the feed -> AgentEventMonitor (binds pointerdown and click) -> usePhoneComposerFold (gate, tap rule) -> folded -> the monitor hides the region, pads the feed's end -> PhoneFoldedComposer (icon, dot, Stop)`
+- **DS-001L:** `pointerdown: note the time, a selection, the keyboard -> click: no phone or no box? leave -> on something that acts on a tap? leave -> keep the tap (preventDefault) -> selection or long press (over 500 ms)? leave -> keyboard open with a text field focused? blur it, leave -> already folded or dictating? leave -> fold`
+- **DS-002:** `icon -> PhoneFoldedComposer emits unfold -> usePhoneComposerFold.unfold: show the region's element, folded = false, focus the field, all in the tap -> the system opens the keyboard -> DS-005`. For 500 ms the region takes no tap and a press on the monitor does not move the focus.
+- **DS-003:** `Stop -> PhoneFoldedComposer -> composer target.interrupt() -> activeContextStore.interruptGeneration() -> runInterrupt`. **DS-003R:** `interruptPending or the run's status changes -> resolveRunStopAction -> "stopping", then no Stop`.
+- **DS-004:** `the soft keyboard comes or goes -> useKeyboardShown -> the fold owner: folded and a text field focused? -> the folded buttons are away until the keyboard has gone`.
+- **DS-005:** `the region or the keyboard changes the room -> the feed's element changes size -> useSizeChange -> AgentConversationFeed: at the latest? scroll to the latest : read the position again`. The keyboard changes the page's room through `useKeyboardResizesContent` in Chrome, and through the app's own insets in the Android app (B-07).
+- **DS-006:** `another run | a not-delivered notice | no box | no phone size -> folded = false`.
 
 ## Ownership Map
 
 ```text
 usePhoneComposerFold (composables/agentInput/usePhoneComposerFold.ts; planned)
-- Decides: whether the fold is available (phone runtime AND phone size: screen's shorter side < 600 or window < 600, re-read on resize);
-  which taps fold (TR-001/002, the acts-on-tap rule, long press > 500 ms, selection); whether the keyboard is showing
-  (field focused AND visualViewport reduced by more than max(120 px, 15%) from the tallest height seen at this width); when to reset (TR-008, TR-010)
-- Holds or writes: folded (ref); the keyboard detector's tallest height per width (instance state); pointerdown notes
-- Creates: none
-- Starts: visualViewport and window resize listeners (on mount, removed on unmount)
-- Publishes to: none (exposes refs and handlers to its host)
-- Used by: DS-001, DS-001L, DS-002, DS-006
-- Does not own: the draft (AgentContext); the Stop rule (agentPrimaryAction); whether a box exists (AgentEventMonitor's hasComposer, passed in)
+- Decides: whether the fold applies (phone runtime, and the screen's shorter side or the window under 600 px); which
+  taps fold; what a tap does with the keyboard open; when the folded buttons step aside; when the box opens by itself
+- Holds: folded, buttonsAway, settling; what was true at the last pointerdown
+- Starts: a window resize listener (phone size); the 500 ms settling timer. Both end with the component
+- Publishes to: none; returns state and handlers to its host
+- Used by: DS-001, 001L, 002, 004, 006
+- Does not own: the keyboard's measure (useKeyboardHeight.ts), the text field test (utils/textField.ts), dictation
+  (voiceInputStore), whether a box exists (the monitor), the draft (AgentContext)
 
 PhoneFoldedComposer (components/agentInput/PhoneFoldedComposer.vue; planned)
-- Decides: nothing beyond presentation (button, dot, Stop placement, spoken name)
-- Holds or writes: none
-- Creates: none
-- Starts: none
-- Publishes to: emits `unfold`; calls target.interrupt()
-- Used by: DS-001 (render), DS-002 (button), DS-003
-- Does not own: the waiting rule (hasUnsentInput); the stop rule (resolveRunStopAction); the interrupt (composer target)
+- Decides: how the two buttons look and are spoken
+- Holds, creates, starts: none
+- Publishes to: emits unfold; calls the composer target's interrupt
+- Used by: DS-001, 002, 003
+- Does not own: the Stop rule and the waiting rule (agentPrimaryAction)
 
-AgentEventMonitor (components/workspace/agent/AgentEventMonitor.vue; existing, modified)
-- Decides: Now: whether the composer region renders (`!readOnly`, owningApplication: :42-43). After: the same, once, as `hasComposer`, used by the template and passed to the fold owner
-- Holds or writes: Now: filePreviewStatus (:110). After: plus the composer region element ref and its id
-- Creates: the region id (useId)
-- Starts: none
-- Publishes to: binds the feed's pointerdown/click to the fold owner; renders PhoneFoldedComposer
-- Used by: DS-001, DS-002
-- Does not own: the fold rules (usePhoneComposerFold)
+AgentEventMonitor (components/workspace/agent/AgentEventMonitor.vue; modified)
+- Decides: Now: whether the box region shows (:45-52). After: the same, as `hasComposer`
+- Holds: Now: filePreviewStatus, builderStore. After: also the region's element and id
+- Used by: DS-001, 002
+- Does not own: any fold rule
 
-agentPrimaryAction (services/runSubmission/agentPrimaryAction.ts; existing, modified)
-- Decides: Now: the composer's primary action (:23-45); whether a draft is sendable (:57-58).
-  After: plus resolveRunStopAction(status, interruptPending) → 'interrupt' | 'stopping' | null (used by :29-31's branch) and hasUnsentInput(draft) (text, files or skill tags)
-- Holds or writes / Creates / Starts / Publishes to: none
-- Used by: DS-003, DS-003R, DS-001 (dot); the text area (unchanged)
-- Does not own: the interrupt call (composer target)
+AgentConversationFeed (components/workspace/agent/AgentConversationFeed.vue; modified)
+- Decides: Now: at the latest, and the scroll to it, after updates. After: also when its own size changes, if its host asks
+- Used by: DS-005
 
-MobileSettingRowShell (components/mobile/MobileSettingRowShell.vue; existing, modified)
-- Decides: Now: label flex-1, value capped at 55%. After: label whole-word (min-content, no break inside a word), value flex-1, truncated
-- Used by: DS-004 (UC-006, UC-010)
+useKeyboardHeight.ts (composables/mobile; modified)
+- Decides: Now: what the keyboard takes while one field has the focus. After: also whether a keyboard shows at all
+- Used by: DS-001L, DS-004; UC-023
 
-Mobile build head (nuxt.config.ts app.head.viewport when isMobileWebBuild; existing, modified)
-- Decides: After: the /mobile and demo builds' viewport includes interactive-widget=resizes-content
+agentPrimaryAction (services/runSubmission/agentPrimaryAction.ts; modified)
+- Decides: Now: the box's main action; whether a draft can be sent. After: also, from the same code, the run's Stop
+  alone, and whether anything waits
+- Used by: DS-003, 003R, DS-001 (the dot)
+
+voiceInputStore (stores/voiceInputStore.ts; modified)
+- Decides: After: also `isDictating`, from its own three states
+- Used by: DS-001L
+
+MobileRunTargetView (components/mobile/runScreen/MobileRunTargetView.vue; modified)
+- Starts: After: the viewport setting while the run screen is open (useKeyboardResizesContent)
 - Used by: DS-005
 ```
 
-## Thin Entry Facades / Public Wrappers
+## Ownership Overlap Check
 
-None.
+**Pass 1**
 
-## Off-Spine Concerns Around The Spine
-
-| Concern | Spine | Serves | Responsibility | Why | Risk If Misplaced |
-| --- | --- | --- | --- | --- | --- |
-| Phone-size rule | DS-001 | fold owner | Fold only on phones (DEC-003) | iPad keeps the box | In the monitor, it would mix with layout |
-| Keyboard detector | DS-001L | fold owner | TR-004 vs. Android Back | Round-2 bug 2 | Module-level state leaks across instances and tests |
-| Localization keys | DS-001 | folded component | Spoken names | a11y | — |
-
-## Existing Capability / Subsystem Reuse Check
-
-| Need | Search Terms | Places Searched | Found | Decision | Why New |
-| --- | --- | --- | --- | --- | --- |
-| Stop rule | interrupt, stopping, interruptPending, primary action | `services/runSubmission`, `components/agentInput` | `agentPrimaryAction.ts:29-31` | Extend (extract `resolveRunStopAction`) | — |
-| Waiting input | hasDraft, sendable, requirement.trim, contextFilePaths.length | the same, plus `stores` | `hasSendableDraft` (`:57-58`), different rule | Extend (`hasUnsentInput` beside it) | Files count for "waiting" but not for "sendable" |
-| Stop button look | MessagePrimaryActionButton | `components/agentInput` | `MessagePrimaryActionButton.vue` | Reuse | — |
-| Phone size | matchMedia, screen.width, innerWidth, 600/768/1024 | `composables`, `components/mobile`, `utils`, css | `useMobileSplitLayout` (1024, two panes) | Create New (in the fold owner) | It decides a different layout |
-| Keyboard showing | visualViewport, keyboard, resize | the same, plus `components/mobile/views` | `MobileNodeDesktopClipboard.vue:84-95` (keeps one row in view on `visualViewport` resize; it decides nothing about whether a keyboard is showing) | Create New (in the fold owner) | The clipboard handler scrolls one row into view on every resize; it holds no tallest-height baseline and answers no "is the keyboard showing" question. The fold needs that answer (TR-004 vs Android Back). Different rule; the clipboard handler is a Keep (UC-016). |
-| Viewport | viewport, interactive-widget, app.head | `nuxt.config.ts`, `app.vue`, layouts | the Nuxt default | Extend the config | — |
-
-## Main Domain Subject Naming Check
-
-| Subject | Name | Natural | Consistent | Drift | Action |
-| --- | --- | --- | --- | --- | --- |
-| Fold owner | `usePhoneComposerFold` | Yes | Yes (`composer` is the box everywhere: `useComposerTarget`) | Low | — |
-| Folded buttons | `PhoneFoldedComposer` | Yes | Yes | Low | — |
-| Stop rule | `resolveRunStopAction` | Yes | Yes (beside `resolveAgentPrimaryAction`) | Low | — |
-| Waiting input | `hasUnsentInput` | Yes | Yes (distinct from `hasSendableDraft`) | Low | — |
-
-## Ownership Overlap Check (Mandatory)
-
-### Pass 1
-
-| Item | Owners (`path:line`) | Verdict | Owner Chosen / Reason | What Changes |
-| --- | --- | --- | --- | --- |
-| Stop state (interrupt/stopping) | `agentPrimaryAction.ts:29-31`; reference `PhoneFoldedComposer` stopKind | One owner | `agentPrimaryAction` (`resolveRunStopAction`) | The folded Stop and `resolveAgentPrimaryAction` both call it |
-| Interrupt call | `AgentUserInputTextArea.vue:318-323` and the folded Stop, both `target.interrupt()` | One owner (the composer target) | The two call sites call one owner's method; there is no policy to share | — |
-| "Input waiting" | reference `PhoneFoldedComposer.waiting`; `hasSendableDraft` | Separate owners | `hasSendableDraft` (`:57-58`) excludes files; "waiting" includes them. A change to the send rule (for example letting files alone be sent) touches only `hasSendableDraft`. Both live in one module. | `hasUnsentInput` added |
-| Box exists | `AgentEventMonitor.vue:42-43` template; reference `hasComposer` | One owner | `hasComposer` in the monitor, used by the template and the fold | Template uses `hasComposer` |
-| Keyboard state | reference module-level detector | One owner | The fold owner's instance | No module state |
-
-### Pass 2
-
-Re-check of the "separate" verdict: the cited lines show different inputs (files), and the requirement change named touches one. No new item. Settled.
-
-## Ownership Boundaries
-
-- The fold owner is the only place that decides fold, unfold and resets.
-- The monitor hosts it and renders.
-- The folded component renders and calls the composer target.
-- Stop rules live in `agentPrimaryAction`, and the interrupt lives in the composer target.
-
-## Boundary Encapsulation Map
-
-| Boundary | Encapsulates | Callers | Forbidden Bypass | Fix |
-| --- | --- | --- | --- | --- |
-| `usePhoneComposerFold` | tap rule, keyboard detector, phone-size rule, resets | `AgentEventMonitor` | The monitor or component setting `folded` directly, or reading the detector | Add to the composable's API |
-| composer target | `interrupt` → store | folded Stop, text area | The folded Stop calling `activeContextStore.interruptGeneration` directly | Use `target.interrupt` |
-
-## Dependency Rules
-
-| From | To | Used By | Rule |
+| Item | Owners | Verdict | What changes |
 | --- | --- | --- | --- |
-| `components/workspace/agent/AgentEventMonitor.vue` | `composables/agentInput/usePhoneComposerFold.ts` | DS-001/002/006 | Allowed |
-| `components/workspace/agent/AgentEventMonitor.vue` | `components/agentInput/PhoneFoldedComposer.vue` | DS-001 render | Allowed |
-| `components/agentInput/PhoneFoldedComposer.vue` | `composables/agentInput/useComposerTarget.ts` | DS-003, the dot | Allowed |
-| `components/agentInput/PhoneFoldedComposer.vue` | `services/runSubmission/agentPrimaryAction.ts` | DS-003, the dot | Allowed |
-| `components/agentInput/PhoneFoldedComposer.vue` | `components/agentInput/MessagePrimaryActionButton.vue` | DS-003 | Allowed |
-| `components/workspace/agent/AgentEventMonitor.vue` | `utils/remoteAccess/mobileRuntime.ts` | DS-001 gate (existing edge, `:117`; it passes `phoneRuntime` to the fold owner) | Allowed (Keep) |
-| `composables/agentInput/usePhoneComposerFold.ts` | `utils/remoteAccess/mobileRuntime.ts` | — | Forbidden: the runtime flag is passed in as `phoneRuntime` |
-| `components/agentInput/PhoneFoldedComposer.vue` | `composables/useLocalization.ts` | spoken names | Allowed |
-| `components/agentInput/PhoneFoldedComposer.vue` | `@iconify/vue` | the keyboard icon | Allowed |
-| `composables/agentInput/usePhoneComposerFold.ts` | `vue` | refs, watchers, lifecycle | Allowed |
-| `composables/agentInput/usePhoneComposerFold.ts` | `components/**` | — | Forbidden |
-| `components/agentInput/PhoneFoldedComposer.vue` | `stores/**` (direct interrupt) | — | Forbidden (boundary bypass) |
-| `services/runSubmission/agentPrimaryAction.ts` | `components/**`, `composables/**` | — | Forbidden |
+| A working run's Stop | `agentPrimaryAction.ts:29-33`; the reference's `stopKind` | One owner: `agentPrimaryAction` | `resolveRunStopAction` is extracted; both use it |
+| Anything waiting in the box | `hasSendableDraft` (`agentPrimaryAction.ts:59`); the reference's `waiting` | Two rules, one module. `hasSendableDraft` leaves files out on purpose (its comment); the dot counts them. Letting files be sent alone would change only the first | `hasUnsentInput` beside it |
+| The keyboard shows | `useKeyboardHeight.ts:10-32`; the reference's detector | One owner: `useKeyboardHeight.ts`, with its 100 px | `useKeyboardShown` in that file, from the same measure |
+| Is this a text field | `useMobileKeyboardScrollRestore.ts:13-20`; the reference's `isTextField` | One owner | Moved to `utils/textField.ts`; both import it |
+| At the latest, and the scroll to it | `AgentConversationFeed.vue` (`shouldStickToBottom`, `scrollToBottom`); the reference's `useStayAtLatest` | One owner: the feed. A write from outside would pass the gate that keeps its scrolls from loading earlier pages | The feed reacts to its own size change |
+| Dictation is going on | The store's three states, combined by seven readers and by the reference | One owner: the store | `isDictating`. The fold uses it; the seven readers are FU-005 |
+| Half a second without taps | `userActionFormStore.ts:60-64`; the fold's settling | Separate. The store's starts when a form arrives and is read by the card; the fold's starts when the person unfolds the box. Giving a new card a longer pause would not touch the box | — |
+| A field kept above the keyboard | `useFieldAboveKeyboard.ts`; the feed's stay at the latest | Separate. One holds a card's focused field, the other the feed's end. With both, the field wins, because it scrolls one frame later (B-08) | The feed scrolls directly in the size change, not in a later frame |
+| A box exists | The template's conditions; the reference's `hasComposer` | One owner: the monitor | The template uses `hasComposer` |
 
-- **Contracts:** none.
-- **Collaborators:**
-  - the fold owner receives all of these from its host as call arguments: `phoneRuntime` (boolean), `hasComposer` (computed), `runId` (getter), `notDelivered` (getter of the composer target's `context.messageNotDelivered`), `region` (the composer region element ref) and `field` (getter);
-  - no process-wide binding is added;
-  - `useComposerTarget` is an existing function that reads the active composer target from the run stores (it is not an injection); `PhoneFoldedComposer` calls it, as `AgentUserInputForm` does.
+**Pass 2:** nothing new. Each "separate" verdict names a change that touches only one owner. Settled.
 
-## Interface Boundary Mapping
+## Boundaries And Dependencies
 
-| Interface | Subject | Responsibility | Identity | Notes |
-| --- | --- | --- | --- | --- |
-| `usePhoneComposerFold({ phoneRuntime: boolean, hasComposer: Ref<boolean>, runId: () => string, notDelivered: () => unknown, region: Ref<HTMLElement \| null>, field: () => HTMLTextAreaElement \| null })` → `{ folded: Readonly<Ref<boolean>>, available: Readonly<Ref<boolean>>, onFeedPointerDown, onFeedClick, unfold }` | The run screen's composer region | Fold rules | One host instance per monitor | Owns rules; not a forwarder. `field` is the host's getter `() => region.value?.querySelector('textarea') ?? null`: the region's only text field (the box's). `unfold` shows `region` synchronously and focuses `field()` in the same handler. |
-| `PhoneFoldedComposer` prop `controls: string` | The folded button | `aria-controls` target | The composer region element's id (`useId()` in the monitor) | Emits `unfold` |
-| `resolveRunStopAction(status, interruptPending)` | The run's stop state | `'interrupt' \| 'stopping' \| null` | — | Used by `resolveAgentPrimaryAction` |
-| `hasUnsentInput({ requirement, contextFilePaths, requestedSkillNames })` | The composer's draft | Anything waiting | — | Beside `hasSendableDraft` |
-
-## Interface Boundary Check
-
-| Interface | Singular | Explicit | Risk | Action |
-| --- | --- | --- | --- | --- |
-| all four | Yes | Yes | Low | — |
-
-## Subsystem / Capability-Area Allocation
-
-| Area | Owns | Spines | Decision |
+| From | To | Used by | Rule |
 | --- | --- | --- | --- |
-| `composables/agentInput`, `components/agentInput` (composer) | fold rules, folded buttons | DS-001…003 | Extend |
-| `services/runSubmission` | stop rule, draft checks | DS-003 | Extend |
-| `components/mobile` | setting rows | DS-004 | Modify |
-| build config | viewport | DS-005 | Modify |
+| `AgentEventMonitor.vue` | `usePhoneComposerFold.ts`, `PhoneFoldedComposer.vue`, `useComposerTarget.ts`, `voiceInputStore.ts` | DS-001, 002, 006 | Allowed |
+| `usePhoneComposerFold.ts` | `composables/mobile/useKeyboardHeight.ts`, `utils/textField.ts`, `vue` | DS-001L, 004 | Allowed |
+| `useMobileKeyboardScrollRestore.ts` | `utils/textField.ts` | its own rule | Allowed |
+| `PhoneFoldedComposer.vue` | `useComposerTarget.ts`, `agentPrimaryAction.ts`, `MessagePrimaryActionButton.vue`, `useLocalization.ts`, `@iconify/vue` | DS-001, 003 | Allowed |
+| `AgentConversationFeed.vue` | `composables/useSizeChange.ts` | DS-005 | Allowed |
+| `MobileRunTargetView.vue` | `composables/mobile/useKeyboardResizesContent.ts` | DS-005 | Allowed |
+| `usePhoneComposerFold.ts` | any store, component or runtime flag | — | Forbidden: its host passes them in |
+| `PhoneFoldedComposer.vue` | `activeContextStore` for Stop | — | Forbidden: use the composer target |
+| Monitor or fold | the feed's `scrollTop`, or `.conv-feed` | — | Forbidden: the feed owns its scroll |
 
-## Draft File Responsibility Mapping
+## Interfaces
 
-As the final mapping.
+| Interface | Notes |
+| --- | --- |
+| `usePhoneComposerFold({ phoneRuntime: boolean, hasComposer: Ref<boolean>, runId: () => string, notDelivered: () => unknown, dictating: () => boolean, region: Ref<HTMLElement \| null>, field: () => HTMLTextAreaElement \| null })` returns `{ available, folded, buttonsAway, settling, onFeedPointerDown, onFeedClick, onMouseDown, unfold }` | `folded` is true only while the fold applies and a box exists |
+| `useKeyboardShown(): Readonly<Ref<boolean>>` | Whether the soft keyboard takes at least `KEYBOARD_LEAST_PX`, whatever has the focus. Both functions of the file share one measure of the tallest window per width |
+| `resolveRunStopAction({ status, interruptPending }): 'interrupt' \| 'stopping' \| null` | `resolveAgentPrimaryAction` answers `stopping` for `'stopping'`, and `interrupt` for `'interrupt'` without a draft, as today |
+| `hasUnsentInput({ requirement, contextFilePaths, requestedSkillNames }): boolean` | Text other than spaces, files or skill tags |
+| `isTextField(element: Element \| null): boolean` | Moved, unchanged |
+| `useSizeChange(element: Ref<HTMLElement \| null>, enabled: () => boolean, changed: () => void)` | A `ResizeObserver` that lives with the component; `changed` runs directly in the observer |
+| `AgentConversationFeed` prop `keepLatestInView?: boolean` (default `false`) | The monitor passes the fold's `available` |
+| `PhoneFoldedComposer` prop `controls: string`, event `unfold` | The region's id |
 
-## Reusable Owned Structures Check
+## Target File Mapping
 
-| Logic | File | Owner | Why | Redundant Removed | Overlap Removed | Must Not Become |
-| --- | --- | --- | --- | --- | --- | --- |
-| Stop rule | `agentPrimaryAction.ts` | runSubmission | Two consumers | Yes | Yes | A second primary-action resolver |
-
-## Shared Structure Tightness Check
-
-N/A: no new shared type beyond the two functions.
-
-## Final File Responsibility Mapping
-
-| File | Owner | Concern |
+| Path | Change | Responsibility |
 | --- | --- | --- |
-| `composables/agentInput/usePhoneComposerFold.ts` | fold owner | All fold rules (about 140 lines) |
-| `components/agentInput/PhoneFoldedComposer.vue` | folded buttons | Corner buttons (about 70 lines) |
-| `components/workspace/agent/AgentEventMonitor.vue` | run conversation host | Host and render (143 → about 185 lines) |
-| `services/runSubmission/agentPrimaryAction.ts` | primary action and draft rules | Plus 2 functions |
-| `components/mobile/MobileSettingRowShell.vue` | setting row | Layout |
-| `assets/css/phone-conversation.css` | phone conversation styles | Folded end padding (60 px); card-wide Switch model picker |
-| `nuxt.config.ts` | build config | Mobile viewport |
-| `localization/messages/{en,zh-CN}/agents.ts` | copy | 2 keys |
+| `composables/agentInput/usePhoneComposerFold.ts` | Add | All fold rules |
+| `components/agentInput/PhoneFoldedComposer.vue` | Add | The corner buttons |
+| `composables/useSizeChange.ts` | Add | One element's size changes |
+| `utils/textField.ts` | Add (moved code) | The text field test |
+| `components/workspace/agent/AgentEventMonitor.vue` | Modify | `hasComposer`; the region's `v-show`, ref, id and settling class; feed handlers; folded class; renders the buttons. `position: relative` only with the phone layout |
+| `components/workspace/agent/AgentConversationFeed.vue` | Modify | The prop and the size change |
+| `components/mobile/runScreen/MobileRunTargetView.vue` | Modify | `useKeyboardResizesContent()` |
+| `composables/mobile/useKeyboardResizesContent.ts` | Modify | Its comment names both screens |
+| `composables/mobile/useKeyboardHeight.ts` | Modify | `useKeyboardShown`, shared measure |
+| `composables/mobile/useMobileKeyboardScrollRestore.ts` | Modify | Imports `isTextField` |
+| `services/runSubmission/agentPrimaryAction.ts` | Modify | The two rules |
+| `stores/voiceInputStore.ts` | Modify | `isDictating` |
+| `assets/css/phone-conversation.css` | Modify | 60 px at the feed's end while folded; the phone layout is the containing block |
+| `localization/messages/en/agents.ts`, `zh-CN/agents.ts` | Modify | Two spoken names |
+| The form's three files, `MessagePrimaryActionButton.vue`, `useComposerTarget.ts`, `AgentContext.ts`, `MobileDesktopViewer.vue`, `useFieldAboveKeyboard.ts`, `runInterrupt.ts` | Keep | On a spine, unchanged |
 
-## Applied Patterns
+Folders follow the existing layout. No pattern beyond composables is applied.
 
-None.
+## Removal Plan
 
-## Target Subsystem / Folder / File Mapping
+- `resolveAgentPrimaryAction`'s own Running test is replaced by `resolveRunStopAction`.
+- The private `isTextField` in `useMobileKeyboardScrollRestore.ts` is replaced by `utils/textField.ts`.
+- No dead code found in the touched files (each export has a product user).
+- Compatibility kept: none. Rejected: adding a `focus()` method to the form (DEC-004), and the whole-page keyboard setting of December.
 
-| Path | Kind | Change | Owner | Responsibility | Must Not Contain | Replaced By |
-| --- | --- | --- | --- | --- | --- | --- |
-| `autobyteus-web/composables/agentInput/usePhoneComposerFold.ts` | File | Add | fold owner | TR-001…004, 008, 010; phone rule; keyboard detector | Module-level mutable state; component imports | — |
-| `autobyteus-web/components/agentInput/PhoneFoldedComposer.vue` | File | Add | folded buttons | VIS-002…005 | Its own stop or waiting rule | — |
-| `autobyteus-web/components/workspace/agent/AgentEventMonitor.vue` | File | Modify | host | `hasComposer`; region `v-show`, id and ref; feed handlers; folded class | Fold rules | — |
-| `autobyteus-web/services/runSubmission/agentPrimaryAction.ts` | File | Modify | rules | `resolveRunStopAction`, `hasUnsentInput` | UI code | — |
-| `autobyteus-web/components/mobile/MobileSettingRowShell.vue` | File | Modify | row | Whole labels; value flex | — | — |
-| `autobyteus-web/assets/css/phone-conversation.css` | File | Modify | styles | `.composer-folded` end padding; picker width | — | — |
-| `autobyteus-web/nuxt.config.ts` | File | Modify | config | `app.head.viewport` for `isMobileWebBuild` | — | (The reference's runtime `useKeyboardResizesContent` is not adopted) |
-| `autobyteus-web/localization/messages/en/agents.ts`, `zh-CN/agents.ts` | File | Modify | copy | `agents.composerFold.open`, `openWithDraft` | — | — |
-| `autobyteus-web/components/agentInput/AgentUserInputTextArea.vue`, `AgentUserInputForm.vue`, `ContextFilePathInputArea.vue`, `MessagePrimaryActionButton.vue` | File | Keep | composer | Unchanged (DEC-004) | — | — |
-| `autobyteus-web/composables/agentInput/useComposerTarget.ts`, `types/agent/AgentContext.ts`, `components/mobile/runScreen/MobileRunTargetView.vue` | File | Keep | — | Unchanged | — | — |
-| `autobyteus-web/components/mobile/MobilePairingBootstrap.vue`, `newRun/MobileRunSetup.vue`, `newRun/MobileChoiceSheet.vue`, `newRun/MobileTextSheet.vue`, `MobileBottomSheet.vue`, `applications/MobileApplicationConfigure.vue`, `views/MobileFiles.vue`, `views/MobileNodeDesktop.vue`, `views/MobileNodeDesktopClipboard.vue`, `composables/usePictureZoom.ts` | File | Keep | their screens | Pass through the viewport change (UC-011…016); unchanged unless a fallback is chosen | — | — |
-| `autobyteus-android/app/src/main/AndroidManifest.xml` | File | Keep (F-2 only if chosen) | Android shell | — | — | — |
-| Tests: `composables/agentInput/__tests__/usePhoneComposerFold.spec.ts`, `components/agentInput/__tests__/PhoneFoldedComposer.spec.ts`, `services/runSubmission/__tests__/agentPrimaryAction.spec.ts` (extend), `components/workspace/agent/__tests__/…` (monitor fold), `components/mobile/__tests__/MobileSettingRowShell.spec.ts` (extend or add) | File | Add / Modify | tests | AC-001…009 | — | — |
+## Shapes To Follow
 
-## Folder Boundary Check
+```ts
+// agentPrimaryAction.ts: one Stop rule
+const stop = resolveRunStopAction(input);
+if (stop === 'stopping') return { kind: 'stopping', enabled: false };
+if (stop === 'interrupt' && !input.hasDraft) return { kind: 'interrupt', enabled: true };
 
-| Folder | Depth | Clear | Risk | Note |
-| --- | --- | --- | --- | --- |
-| `composables/agentInput`, `components/agentInput` | composer UI | Yes | Low | Beside `useComposerTarget` and the box |
+// AgentConversationFeed.vue: the feed keeps its own end in view
+useSizeChange(conversationScrollContainer, () => props.keepLatestInView,
+  () => { if (shouldStickToBottom.value) scrollToBottom(); else updatePinnedStateFromScrollPosition(); });
 
-## Derived Layering
+// usePhoneComposerFold.ts: everything inside the tap, or iOS opens no keyboard
+const unfold = () => { region.style.display = ''; foldedState.value = false; settle(); field()?.focus(); };
+```
 
-N/A.
+- Judge a tap by `event.composedPath()` up to the feed, not by `event.target`'s parents: a request card redraws its choice before the click is judged.
+- The list of things that act on a tap is the reference's, with `[data-user-action-request]` (a request card, answered ones too).
 
-## Legacy Removal Policy (Mandatory)
+## Change Sequence
 
-- Obsolete: the 55% value cap in `MobileSettingRowShell` (replaced).
-- Compatibility kept: `None`.
+1. `agentPrimaryAction.ts`, `textField.ts`, `useKeyboardShown`, `isDictating`, each with its tests; existing tests stay green.
+2. `useSizeChange` and the feed.
+3. `usePhoneComposerFold` and `PhoneFoldedComposer`, ported from `codex/phone-fold-composer-836-december` and changed to this design.
+4. The monitor, `MobileRunTargetView`, styles and words.
+5. Proof on the `/mobile` build, then the emulator and the Simulator.
 
-## Removal / Decommission Plan (Mandatory)
+## Tradeoffs And Risks
 
-| Item | Why | Replaced By | Notes |
-| --- | --- | --- | --- |
-| `resolveAgentPrimaryAction`'s inline Running branch (`agentPrimaryAction.ts:29-31`) | Its rule moves to one function | `resolveRunStopAction` | Same results |
-| `MobileSettingRowShell` `max-w-[55%] flex-shrink-0` value and `flex-1` label | The new row layout | Whole-label plus flex value | UC-006 |
+- `keepLatestInView` is a prop, not the feed's default, so the desktop stays as it is. The same covered last line can happen on the desktop with a growing box; nobody has reported it.
+- A pinch-zoomed page also shows a smaller window. The keyboard answer is used only together with a focused text field, so reading while zoomed folds as usual.
+- On an Android tablet the run screen also resizes for the keyboard, without the fold: its header stays.
+- A real iPhone stays unproved until the founder's check (DEC-007).
 
-No dead code was found in the touched files (search of the exports of the touched modules; none unused).
+## Design Walk
 
-## Backward-Compatibility Rejection Log (Mandatory)
-
-| Candidate | Why Considered | Decision | Replacement |
-| --- | --- | --- | --- |
-| A runtime viewport mutation (reference `useKeyboardResizesContent`) beside the default head | Copying the reference | Rejected | The static mobile-build head; one owner, no mount/unmount mutation |
-
-## Concrete Examples / Shape Guidance
-
-| Topic | Good | Avoided | Why |
-| --- | --- | --- | --- |
-| Folded Stop | `const stop = computed(() => resolveRunStopAction(ctx.state.currentStatus, ctx.interruptPending))`, then `target.interrupt()` | `ctx.state.currentStatus === Running ? (ctx.interruptPending ? 'stopping' : 'interrupt') : null` in the component | One stop rule |
-| Unfold | `region.style.display = ''; folded.value = false; field.focus()` in the click handler | `folded.value = false; nextTick(() => field.focus())` | iOS opens the keyboard only for a focus inside the gesture |
-| Viewport | `app.head.viewport: isMobileWebBuild ? 'width=device-width, initial-scale=1, interactive-widget=resizes-content' : undefined` | Editing `meta[name=viewport]` on mount | Static, one owner |
-
-## Change / Refactor Sequence
-
-1. `agentPrimaryAction.ts`: extract `resolveRunStopAction`, add `hasUnsentInput`, with unit tests. The existing tests stay green.
-2. `usePhoneComposerFold.ts`, with unit tests (jsdom: tap rule, long press, selection, keyboard detector with a stubbed `visualViewport`, resets).
-3. `PhoneFoldedComposer.vue`, with tests (dot, spoken names, Stop states, interrupt call).
-4. `AgentEventMonitor.vue` wiring and `phone-conversation.css`; monitor tests: phone fold, desktop and iPad no fold, read-only and app-owned no button, TR-008/010.
-5. `MobileSettingRowShell.vue`, with tests and screenshots at Largest (VIS-009/010; UC-010 surfaces).
-6. `nuxt.config.ts` viewport; `build:mobile-web` and `build:mobile-web --demo` both pass.
-7. **Proof, in this order:**
-   - (a) a phone-touch sweep on the production `/mobile` build (adapt Product's `sweep.mjs`), at 412/360 px, Standard/Largest;
-   - (b) an Android emulator walk in Chrome **and in the Android app** (Gboard), with the keyboard up, on every keyboard-taking screen (AC-007, U-002):
-     - the run screen;
-     - the pairing paste field (UC-011);
-     - New run, its choice-sheet search and text sheet, also opened from a run's Settings and the Switch model card (UC-012);
-     - application configure (UC-013);
-     - Files search (UC-014);
-     - node desktop Control: type, then tap a known point on the refit picture and confirm where it lands on the node (UC-015);
-     - node desktop clipboard paste (UC-016).
-
-     A failure triggers the escalation and its fallbacks F-1…F-3;
-   - (c) the iOS app in the iOS Simulator: the unfold tap shows the software keyboard (AC-010, DEC-005); with the keyboard up, check the run screen, New run and node desktop Control.
-
-## Key Tradeoffs
-
-- **A static viewport for the whole mobile build** gives one owner and no flash before scripts run. Its blast radius is every phone screen; step 7b checks that.
-- **The keyboard heuristic** (a reduction of more than max(120 px, 15%)) is a measured threshold, per the spec. It does not prescribe exact numbers; the tests stub `visualViewport`.
-
-## Risks
-
-- **U-002:** `interactive-widget` in the Android app's WebView and the iOS app's WKWebView. The escalation trigger and fallbacks F-1…F-3 apply.
-- **UC-015:** the refit of the node desktop with the keyboard up (DEC-006) is proved by the walk's tap-point check.
-- **iOS** focus proof is in the Simulator; the real device is the founder's check (DEC-005).
-- **Feed controls** not covered by the acts-on-tap list might fold. The sweep taps every control on every run; any miss is fixed by `data-no-fold` or the list.
-
-## Design Walk (Mandatory)
-
-| Walk | Result | What Failed And What Changed |
-| --- | --- | --- |
-| UC-001 (plain tap, phone) | Pass | — |
-| UC-001 with the keyboard up (TR-004) | Pass | — |
-| UC-001 after Android Back (focus kept, no keyboard) | Fixed | The reference's module-level detector became an instance detector (Principle 13) |
-| UC-002 unfold on iOS | Fixed | Focus moved inside the handler, with the region shown synchronously |
-| UC-003 (each non-fold tap) | Pass | DS-001L |
-| UC-004 Stop folded / stopping / gone | Fixed | The stop rule now has one owner (O-1) |
-| UC-005 dot (text, files, skills) | Fixed | `hasUnsentInput` has one owner (O-2) |
-| UC-006, UC-010 rows | Pass | — |
-| UC-011…016 keyboard screens | Fixed (ARCH-REV-001 AR-001) | Listed with outcomes; the node desktop refit decided (DEC-006); added to walk 7b; fallbacks F-1…F-3 listed |
-| Dependencies (AR-002) | Fixed | The runtime flag is passed in; localization and icon edges listed |
-| Interfaces (AR-003) | Fixed | `controls` and `field`/`region` defined; DOM coupling recorded as a deviation with its guarding test |
-| UC-007 form untouched | Pass | Keep rows |
-| UC-008 desktop / UC-009 no box / iPad | Pass | `hasComposer` plus the availability gate |
-| TR-008 not delivered → open; TR-010 run change, widen → open | Pass | DS-006 |
-| Overlap check settled | Pass | Two passes |
-| Dependencies all used by a spine; none hidden | Pass | — |
-| Change inventory covers the area | Pass | — |
+| Walk | Result |
+| --- | --- |
+| UC-001, 003 | Pass |
+| UC-017, with Android's Back | Pass: after Back the window grows, `useKeyboardShown` is false although the field keeps the focus, so the first tap folds |
+| UC-002 on iOS | Pass: shown and focused inside the tap |
+| UC-004 with a waiting draft | Fixed: today's rule answers Send there, so the Stop rule had to be its own function |
+| UC-005, 018, 021 | Pass |
+| UC-019 | Fixed: `useKeyboardHeight` answers only for a focused field, and a tap on the card's Send moves the focus first. The buttons would come back under the finger, so `useKeyboardShown` does not ask for the focus |
+| UC-020 with a request card's field focused | Pass: the field's scroll comes one frame after the feed's (B-08) |
+| UC-020 when the box grows by one line | Fixed: the feed's check after updates ignores up to 40 px, so the size change scrolls directly |
+| UC-022, another run, rotation | Pass |
+| UC-007 to UC-009, 023 | Pass: gate, no diff in the form, the same answers for the node desktop |
+| Ownership, dependencies, inventory | Pass: two passes settled; every dependency is on a spine; every file in the area is listed |
 
 ## Guidance For Implementation
 
-- **Reproduction to start from:**
-  - the founder's round-1 bugs (first tap not folding after Android Back; blank above the box) reproduce on the production `/mobile` build in Android Chrome (Product evidence `round-2-sweep/emulator/before-*.png`);
-  - the blank screen reproduces today without the fold, by tapping the box on a short conversation.
-- **Copy:**
-  - `agents.composerFold.open` = "Open the message box" / "打开消息框";
-  - `agents.composerFold.openWithDraft` = "Open the message box. Your draft is waiting." / "打开消息框。你的草稿还在。".
-- **Visuals:** follow the spec's dimensions exactly (44 px buttons, `bottom-4 right-3 z-30`, `gap-2`, `ph:keyboard` 24 px, `blue-600` 10 px dot with a white ring, 60 px end padding).
-- **Releases:** no release; the founder checks on his phone before any release.
+- **Start from:** branch `codex/phone-fold-composer-836` (on `origin/personal` b48cd48868). Port from `codex/phone-fold-composer-836-december`; do not merge it. Reinstall dependencies first: the worktree still has December's.
+- **Words:** `agents.composerFold.open` = "Open the message box" / "打开消息框"; `agents.composerFold.openWithDraft` = "Open the message box. Your draft is waiting." / "打开消息框。你的草稿还在。".
+- **Look:** the Product spec's sizes, places and colors. The icon is `ph:keyboard`.
+- **Tests:** the phone's fold belongs to the test group `phone` (`components/workspace/agent/__tests__/phone/`, `composables/mobile/__tests__/`); evaluate each touched group as `TESTING.md` asks. Phone probe cases take the IDs `MSP-836-<n>`.
+- **Android walk:** Product's `round-3/android-walk.mjs` shows the steps. Use your own emulator. On a fresh one, Chrome's "ad privacy" page covers the chat after the start and makes the first step fail; close it first.
+- **Nothing is released** without the founder's word.
