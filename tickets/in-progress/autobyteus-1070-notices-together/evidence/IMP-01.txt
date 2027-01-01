@@ -1,0 +1,81 @@
+IMP-01 | 6fcba3cc35  1 file changed, 38 insertions(+), 27 deletions(-) | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | Fri Jan  1 09:16:18 UTC 2027
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts -t restored\ run:\ tools\|single\ save --no-watch
+
+Excerpt: result lines and summary. Full local log: /tmp/imp-1070.DEygTj/IMP-01.txt
+ ❯ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts (26 tests | 3 failed | 23 skipped) 269ms
+     × restored run: tools and skill changes arrive together with its first message 126ms
+     × restored run: tools and skill changes arrive together with its first wake 61ms
+     × a single save that adds both a tool and a skill sends both notices with this input 81ms
+
+ FAIL  tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts > AgentRunPlatformNotices: tool list and skill notices together > restored run: tools and skill changes arrive together with its first message
+AssertionError: expected '[Platform notice — tools updated]\n\n…' to contain '[Platform notice — skill updated]'
+
+- Expected
++ Received
+
+- [Platform notice — skill updated]
++ [Platform notice — tools updated]
++
++ Your tools changed. Now available: beta.
++
++ Continue the work.
+
+ ❯ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts:599:35
+    597|     expect(first.kind).toBe("start_turn");
+    598|     expect(first.message.content.startsWith(TOOL_LIST_UPDATE_NOTICE_HE…
+    599|     expect(first.message.content).toContain("[Platform notice — skill …
+       |                                   ^
+    600|     expect(first.message.content.endsWith("\n\n" + input.content)).toB…
+    601|     await agent.endTurn();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts > AgentRunPlatformNotices: tool list and skill notices together > restored run: tools and skill changes arrive together with its first wake
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts:598:78
+    596|     const first = agent.dispatchUserInput.mock.calls[0]![0];
+    597|     expect(first.kind).toBe("start_turn");
+    598|     expect(first.message.content.startsWith(TOOL_LIST_UPDATE_NOTICE_HE…
+       |                                                                              ^
+    599|     expect(first.message.content).toContain("[Platform notice — skill …
+    600|     expect(first.message.content.endsWith("\n\n" + input.content)).toB…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts > AgentRunPlatformNotices: tool list and skill notices together > a single save that adds both a tool and a skill sends both notices with this input
+AssertionError: expected '[Platform notice — tools updated]\n\n…' to contain '[Platform notice — skill updated]'
+
+- Expected
++ Received
+
+- [Platform notice — skill updated]
++ [Platform notice — tools updated]
++
++ Your tools changed. Now available: beta.
++
++ One.
+
+ ❯ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts:640:35
+    638|     const first = await agent.send("One.");
+    639|     expect(first.message.content.startsWith(TOOL_LIST_UPDATE_NOTICE_HE…
+    640|     expect(first.message.content).toContain("[Platform notice — skill …
+       |                                   ^
+    641|     expect(first.message.content).toContain("Your skill package `deep-…
+    642|     await agent.endTurn();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 23 skipped (26)
+   Start at  10:16:19
+   Duration  6.70s (transform 4.14s, setup 231ms, import 5.67s, tests 269ms, environment 0ms)
+
+exit 1

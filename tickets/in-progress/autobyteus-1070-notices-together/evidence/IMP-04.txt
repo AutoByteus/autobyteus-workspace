@@ -1,0 +1,13 @@
+IMP-04 | 6e7b79190d  | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | Fri Jan  1 09:21:24 UTC 2027
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-ts exec vitest run tests/unit/agent/platform-input-preface-memory.test.ts tests/unit/agent/present-as-notice-memory.test.ts --maxWorkers=1 --no-watch
+
+Excerpt: result lines and summary. Full local log: /tmp/imp-1070.DEygTj/IMP-04.txt
+ ✓ tests/unit/agent/platform-input-preface-memory.test.ts (10 tests) 28ms
+ ✓ tests/unit/agent/present-as-notice-memory.test.ts (6 tests) 36ms
+
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+   Start at  10:21:25
+   Duration  1.23s (transform 390ms, setup 60ms, import 917ms, tests 63ms, environment 0ms)
+
+exit 0
