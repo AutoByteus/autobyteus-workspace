@@ -1,0 +1,65 @@
+IMP-07 — 2027-01-01 on 462ed975db (demo compiled at 95e30af6fe; only a unit test changed between the two), Xcode 26.1.1, iPhone 17 Pro iOS 26.1 Simulator, macOS 26.7.5 arm64.
+After IMP-04 --demo, autobyteus-ios/scripts/prepare-demo-web.sh. Copy autobyteus-ios into scratch, add this temporary XCTest to AutoByteusMobileUITests and run scripts/generate-project.sh in the copy. Use a fresh simulator (simctl create). No native product edits. No script injected in the page; no second tap before typing.
+The first attempt found the keyboard but queried TextView instead of the WKWebView's Message TextField. The captured AX tree had the Message TextField Keyboard Focused. Fixed this locator in the scratch test; no app change.
+The paired screenshots show iOS's viewport pan: no pinned header while typing on the iPhone (Product round 3 iPhone keyboard exception); the last message and field are visible above the software keyboard. Not a physical phone.
+Full run log: /tmp/fold836-jan/ios2.log
+[2027-01-01 462ed975db macOS 26.7.5 arm64, Node v22.23.1] xcodebuild -project /tmp/fold836-jan/ios/AutoByteusMobile.xcodeproj -scheme AutoByteusMobile -destination id=FD0B8CA9-6FF9-4BB0-8B88-20673E236171 -jobs 2 -parallel-testing-enabled NO -derivedDataPath /tmp/fold836-jan/dd -only-testing:AutoByteusMobileUITests/FoldCheck -resultBundlePath /tmp/fold836-jan/ios2.xcresult test
+Test Case '-[AutoByteusMobileUITests.FoldCheck testIconOpensTheSoftwareKeyboard]' started.
+    t =    10.03s Added attachment named 'open'
+    t =    10.03s Tap StaticText (First Match)
+    t =    11.49s         Checking existence of `"Open the message box" Button`
+    t =    11.53s Checking existence of `Keyboard (First Match)`
+    t =    11.66s Added attachment named 'folded'
+    t =    11.66s Tap "Open the message box" Button
+    t =    13.16s         Checking existence of `Keyboard (First Match)`
+    t =    13.18s Checking existence of `"Open the message box" Button`
+    t =    14.34s         Checking existence of `"Message" TextField`
+    t =    14.54s Added attachment named 'keyboard'
+    t =    14.54s Type 'Review' into Target Application 'org.autobyteus.mobile'
+    t =    15.12s Added attachment named 'draft'
+Test Case '-[AutoByteusMobileUITests.FoldCheck testIconOpensTheSoftwareKeyboard]' passed (15.530 seconds).
+** TEST SUCCEEDED **
+exit=0
+
+import XCTest
+
+// AC-016: use the app's own demo WKWebView and its production mobile bundle. XCUITest real button tap, no JS focus.
+final class FoldCheck: XCTestCase {
+    func testIconOpensTheSoftwareKeyboard() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment["AUTOBYTEUS_RESET_SAVED_NODES"] = "1"
+        app.launch()
+        func shot(_ name: String) {
+            let item = XCTAttachment(screenshot: app.screenshot())
+            item.name = name
+            item.lifetime = .keepAlways
+            add(item)
+        }
+        let demo = app.buttons["start.tryDemo"]
+        XCTAssertTrue(demo.waitForExistence(timeout: 40))
+        demo.tap()
+        let web = app.webViews
+        XCTAssertTrue(web.staticTexts["Welcome to the demo"].waitForExistence(timeout: 90))
+        let team = web.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'software engineering team, Image context'")).firstMatch
+        XCTAssertTrue(team.waitForExistence(timeout: 40))
+        team.tap()
+        let text = web.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'The requirements are approved'")).firstMatch
+        XCTAssertTrue(text.waitForExistence(timeout: 60))
+        shot("open")
+        text.tap()
+        let icon = web.buttons["Open the message box"].firstMatch
+        XCTAssertTrue(icon.waitForExistence(timeout: 15))
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        shot("folded")
+        icon.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 15), "The keyboard opens on the icon tap alone")
+        XCTAssertFalse(icon.exists)
+        let field = web.textFields["Message"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        shot("keyboard")
+        app.typeText("Review")
+        XCTAssertEqual(field.value as? String, "Review")
+        shot("draft")
+    }
+}

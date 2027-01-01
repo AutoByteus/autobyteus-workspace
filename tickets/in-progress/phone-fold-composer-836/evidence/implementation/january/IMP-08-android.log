@@ -1,0 +1,47 @@
+IMP-08 — 2027-01-01 95e30af6fe; adb taps on an Android 15/API 35 Play emulator (arm64, 1080×2400, 420 dpi, hw.keyboard=no, Gboard), Chrome 124.0.6367.219 and debug app (WebView 159.0.8154.58), real /mobile bundle from worktree node, scripted AGY. macOS arm64, Node 22.23.1.
+=== app-main ===
+screen offset px 128
+open {"folded":false,"buttons":false,"stop":false,"dot":false,"header":3.6190476417541504,"ih":841,"vv":842,"meta":true,"focus":"BODY","inBox":false,"box":121,"chars":0,"top":747.8095092773438,"gap":12,"last":706.5833206176758,"svg":false}
+fold {"folded":true,"buttons":true,"stop":false,"dot":false,"header":3.6190476417541504,"ih":841,"vv":842,"meta":true,"focus":"BODY","inBox":false,"box":0,"chars":0,"top":691.047607421875,"gap":-1,"width":44,"iconY":781.5238037109375,"last":763.3452224731445,"svg":true}
+keyboard {"folded":false,"buttons":false,"stop":false,"dot":false,"header":3.6190476417541504,"ih":529,"vv":529,"meta":true,"focus":"TEXTAREA","inBox":true,"box":121,"chars":0,"top":1072.3809814453125,"gap":0,"last":382.0119094848633,"svg":false}
+grown {"folded":false,"buttons":false,"stop":false,"dot":false,"header":3.6190476417541504,"ih":529,"vv":529,"meta":true,"focus":"TEXTAREA","inBox":true,"box":169,"chars":71,"top":1120.3809814453125,"gap":0,"last":334.0119094848633,"svg":false}
+first-tap {"folded":false,"buttons":false,"stop":false,"dot":false,"header":3.6190476417541504,"ih":841,"vv":842,"meta":true,"focus":"BODY","inBox":false,"box":169,"chars":71,"top":808,"gap":0,"last":646.3928909301758,"svg":false}
+draft {"folded":true,"buttons":true,"stop":false,"dot":true,"header":3.6190476417541504,"ih":841,"vv":842,"meta":true,"focus":"BODY","inBox":false,"box":0,"chars":71,"top":691.047607421875,"gap":-1,"width":44,"iconY":781.5238037109375,"last":763.3452224731445,"svg":true}
+back {"folded":false,"buttons":false,"stop":false,"dot":false,"header":3.6190476417541504,"ih":841,"vv":842,"meta":true,"focus":"TEXTAREA","inBox":true,"box":169,"chars":71,"top":808,"gap":0,"last":646.3928909301758,"svg":false}
+after-back {"folded":true,"buttons":true,"stop":false,"dot":true,"header":3.6190476417541504,"ih":841,"vv":842,"meta":true,"focus":"BODY","inBox":false,"box":0,"chars":71,"top":691.047607421875,"gap":-1,"width":44,"iconY":781.5238037109375,"last":763.3452224731445,"svg":true}
+reading {"folded":true,"buttons":true,"stop":false,"dot":true,"header":3.6190476417541504,"ih":841,"vv":842,"meta":true,"focus":"BODY","inBox":false,"box":0,"chars":71,"top":142.09524536132812,"gap":548,"width":44,"iconY":781.5238037109375,"last":1312.2976150512695,"svg":true}
+reading-keyboard {"folded":false,"buttons":false,"stop":false,"dot":false,"header":3.6190476417541504,"ih":529,"vv":529,"meta":true,"focus":"TEXTAREA","inBox":true,"box":169,"chars":71,"top":142.09524536132812,"gap":978,"last":1312.2976150512695,"svg":false}
+viewport restored
+PASS app main
+=== app-card ===
+screen offset px 128
+card-folded {"folded":true,"buttons":true,"stop":false,"dot":false,"header":3.6190476417541504,"ih":841,"vv":842,"meta":true,"focus":"BODY","inBox":false,"box":0,"chars":0,"top":0,"gap":0,"width":44,"iconY":781.5238037109375,"last":382.1845245361328,"svg":true}
+card-keyboard {"folded":true,"buttons":false,"stop":false,"dot":false,"header":3.6190476417541504,"ih":529,"vv":529,"meta":true,"focus":"TEXTAREA","inBox":false,"box":0,"chars":0,"top":0,"gap":0,"width":0,"iconY":0,"last":382.1845245361328,"svg":true}
+card-back {"folded":true,"buttons":true,"stop":false,"dot":false,"header":3.6190476417541504,"ih":841,"vv":842,"meta":true,"focus":"TEXTAREA","inBox":false,"box":0,"chars":0,"top":0,"gap":0,"width":44,"iconY":781.5238037109375,"last":382.1845245361328,"svg":true}
+PASS app card
+=== app-stop ===
+screen offset px 128
+working {"folded":true,"buttons":true,"stop":true,"dot":true,"header":3.6190476417541504,"ih":841,"vv":842,"meta":true,"focus":"BODY","inBox":false,"box":0,"chars":19,"top":0,"gap":0,"width":44,"iconY":781.5238037109375,"last":225.02381134033203,"svg":true}
+stopped {"folded":true,"buttons":true,"stop":false,"dot":true,"header":3.6190476417541504,"ih":841,"vv":842,"meta":true,"focus":"BODY","inBox":false,"box":0,"chars":19,"top":0,"gap":0,"width":44,"iconY":781.5238037109375,"last":225.02381134033203,"svg":true}
+PASS app stop
+=== chrome-main ===
+screen offset px 275
+open {"folded":false,"buttons":false,"stop":false,"dot":false,"header":3.6190476417541504,"ih":786,"vv":786,"meta":true,"focus":"BODY","inBox":false,"box":121,"chars":0,"top":803.047607421875,"gap":12,"last":651.3452224731445,"svg":false}
+fold {"folded":true,"buttons":true,"stop":false,"dot":false,"header":3.6190476417541504,"ih":786,"vv":786,"meta":true,"focus":"BODY","inBox":false,"box":0,"chars":0,"top":746.2857055664062,"gap":0,"width":44,"iconY":726.2857055664062,"last":708.1071853637695,"svg":true}
+keyboard {"folded":false,"buttons":false,"stop":false,"dot":false,"header":3.6190476417541504,"ih":474,"vv":474,"meta":true,"focus":"TEXTAREA","inBox":true,"box":121,"chars":0,"top":1127.238037109375,"gap":0,"last":327.1547622680664,"svg":false}
+grown {"folded":false,"buttons":false,"stop":false,"dot":false,"header":3.6190476417541504,"ih":474,"vv":474,"meta":true,"focus":"TEXTAREA","inBox":true,"box":169,"chars":71,"top":1175.238037109375,"gap":0,"last":279.1547622680664,"svg":false}
+first-tap {"folded":false,"buttons":false,"stop":false,"dot":false,"header":3.6190476417541504,"ih":786,"vv":786,"meta":true,"focus":"BODY","inBox":false,"box":169,"chars":71,"top":863.2380981445312,"gap":0,"last":591.1547927856445,"svg":false}
+draft {"folded":true,"buttons":true,"stop":false,"dot":true,"header":3.6190476417541504,"ih":786,"vv":786,"meta":true,"focus":"BODY","inBox":false,"box":0,"chars":71,"top":746.2857055664062,"gap":0,"width":44,"iconY":726.2857055664062,"last":708.1071853637695,"svg":true}
+back {"folded":false,"buttons":false,"stop":false,"dot":false,"header":3.6190476417541504,"ih":786,"vv":786,"meta":true,"focus":"TEXTAREA","inBox":true,"box":169,"chars":71,"top":863.2380981445312,"gap":0,"last":591.1547927856445,"svg":false}
+after-back {"folded":true,"buttons":true,"stop":false,"dot":true,"header":3.6190476417541504,"ih":786,"vv":786,"meta":true,"focus":"BODY","inBox":false,"box":0,"chars":71,"top":746.2857055664062,"gap":0,"width":44,"iconY":726.2857055664062,"last":708.1071853637695,"svg":true}
+reading {"folded":true,"buttons":true,"stop":false,"dot":true,"header":3.6190476417541504,"ih":786,"vv":786,"meta":true,"focus":"BODY","inBox":false,"box":0,"chars":71,"top":141.7142791748047,"gap":604,"width":44,"iconY":726.2857055664062,"last":1312.678596496582,"svg":true}
+reading-keyboard {"folded":false,"buttons":false,"stop":false,"dot":false,"header":3.6190476417541504,"ih":474,"vv":474,"meta":true,"focus":"TEXTAREA","inBox":true,"box":169,"chars":71,"top":141.7142791748047,"gap":1033,"last":1312.678596496582,"svg":false}
+viewport restored
+PASS chrome main
+=== chrome-card ===
+screen offset px 275
+card-folded {"folded":true,"buttons":true,"stop":false,"dot":false,"header":3.6190476417541504,"ih":786,"vv":786,"meta":true,"focus":"BODY","inBox":false,"box":0,"chars":0,"top":0,"gap":0,"width":44,"iconY":726.2857055664062,"last":382.1845245361328,"svg":true}
+card-keyboard {"folded":true,"buttons":false,"stop":false,"dot":false,"header":3.6190476417541504,"ih":474,"vv":474,"meta":true,"focus":"TEXTAREA","inBox":false,"box":0,"chars":0,"top":0,"gap":0,"width":0,"iconY":0,"last":382.1845245361328,"svg":true}
+card-back {"folded":true,"buttons":true,"stop":false,"dot":false,"header":3.6190476417541504,"ih":786,"vv":786,"meta":true,"focus":"TEXTAREA","inBox":false,"box":0,"chars":0,"top":0,"gap":0,"width":44,"iconY":726.2857055664062,"last":382.1845245361328,"svg":true}
+PASS chrome card
+preview server shutdown: removed root: true remaining nodes: 0
