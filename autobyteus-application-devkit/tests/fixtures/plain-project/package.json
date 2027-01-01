@@ -6,7 +6,7 @@
   "scripts": {
     "typecheck": "autobyteus-app typecheck",
     "build": "autobyteus-app pack",
-    "test": "vitest run",
+    "test": "pnpm -C ../../.. exec vitest run tests/fixtures/plain-project/src/backend/index.test.ts",
     "validate": "autobyteus-app validate --package-root dist/importable-package",
     "dev": "autobyteus-app dev",
     "dev:studio": "autobyteus-app dev --host studio",
@@ -21,7 +21,7 @@
     "@autobyteus/application-devkit": "^0.11.0",
     "@types/node": "^22.19.11",
     "typescript": "^5.9.3",
-    "vitest": "~4.0.18"
+    "vitest": "^5.1.2"
   },
   "license": "Apache-2.0"
 }

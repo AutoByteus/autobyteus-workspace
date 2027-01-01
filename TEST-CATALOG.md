@@ -886,7 +886,7 @@ groups listed, because tests there build, assert or read the changed thing:
 ### `app-sdks`: Application SDKs and samples
 - Proves: The application SDK packages, devkit, contracts and the sample applications.
 - Needed when: Changes to an application SDK, the devkit or a sample application.
-- Code: `autobyteus-application-*`; `applications/`
+- Code: `autobyteus-application-*`; `autobyteus-create-app/`; `applications/`
 - Folders:
   - `applications/`
   - `autobyteus-application-backend-sdk/`
