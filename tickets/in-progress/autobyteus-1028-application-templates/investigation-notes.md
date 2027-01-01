@@ -11,7 +11,7 @@
 - Finalization target: `origin/personal`
 - Bootstrap result: worktree created, `pnpm install --frozen-lockfile` and the four SDK builds succeeded (2027-01-01)
 - Bootstrap blocker: none
-- Current solution revision ID: `SR-004`
+- Current solution revision ID: `SR-006`
 - Authorities read (2027-01-01): `references/requirements-engineering.md`, `ticket-scope.md`, `reality-check.md`, `finding-the-cause.md`, `design-principles.md`, `project-documents.md`, `handoff.md`; repository `DESIGN.md`, `TESTING.md` and `RELEASE.md` (Application SDK packages), `GLOSSARY.md` (Applications, Starter)
 - Skill files updated on 2027-01-01 (`SKILL.md`, `ticket-scope.md`, `reality-check.md`, `design-principles.md`) were read again; nothing here had to change for them
 - Investigation status: complete
@@ -21,8 +21,9 @@
 - Original request (the user, relayed in the Task): "Our application build tool must work with React and View as well. It's extremely important. React with TypeScript, View with TypeScript, you know. Otherwise, it's quite limited ... the users are limited with what kind of front-end technology they can choose." "the goal is that with this template, and with those commands, they can immediately bring up a vertical AI application and install this application inside the software itself, then they can immediately experiment with it. In the sample template we want to make it really easy. It has a sample UI, and the fundamental things should always be there, the agent itself as well, so that they can really experiment with it."
 - Clarification (Task comment, 2027-01-01): "We have to make our tools better ... what kind of front-end framework you want to use; we provide those templates; based on them there is a very simple application which can be brought up super quickly, and then continue to iterate."
 - Clarification (the user in the conversation with the Solution Designer, 2027-01-01): "So basically the goal is that I can just from the terminal, right? ... select template. ... there's a sample vertical AI application. And that is a template. ... We have two, right? One is like socratic mathematics and the other one is briefing or something. We can make the briefing as a template and it supports two, right? ... on the terminal, I can basically start one, use different templates. I remember earlier we can deploy, right? We can install to the software as well." This replaced SR-001's third template, its task-list sample and installing only through the page.
+- Clarifications (the user in the same conversation, 2027-01-01): "I open my terminal ... How do I create one application based on a certain template? Give my application name. And then I can install this application in the software. Then I can see it immediately." On Node.js: "it's their responsibility because they are developers". On publishing: "We keep it like it is, but ... we can create a follow-up ticket for maybe in the future". On the whole journey: "I'm satisfied with the process you described."
 - Constraints: public repository, no private application named, invented data; nobody uses the tool yet, so built applications need not shape the design; no rewriting of existing applications; no release without the user's word; look at the local branch `codex/vertical-ai-application-sdk-experience`, do not merge it.
-- Initial ambiguity: what happens to today's starter; what the sample does; how the page is built. Answered by DEC-001 to DEC-008.
+- Initial ambiguity: what happens to today's starter; what the sample does; how the page is built. Answered by DEC-001 to DEC-012.
 
 ## Product And Domain Understanding
 
@@ -53,6 +54,9 @@
 | 2027-01-01 | Code | `compositions/build-studio-server.ts:347-460`, `node-access-composition.ts:184-196`, `application-orchestration-startup-gate.ts:53` | Order at the start | The socket opens before the application services exist and before they are ready; the node access is first used at `:449`; `awaitReady()` exists | Design |
 | 2027-01-01 | Code | `autobyteus-web/electron/appDataPaths.ts`, `electron/server/windowsServerManager.ts` | Where the desktop app keeps its data | `~/.autobyteus/server-data`; on Windows the server runs in its own Linux | REQ-011 |
 | 2027-01-01 | Code | `applications/brief-studio/` | The user names it as the template | About 3,950 lines: researcher and writer, GraphQL, five migrations, artifact recovery | DEC-003 |
+| 2027-01-01 | Code | `autobyteus-web/pages/applications/index.vue:246-266`, `stores/applicationsPageStore.ts:58-88`, `stores/applicationStore.ts:182` | How the page gets its list | Read at opening and by Refresh; Refresh also makes the node download the signed list. Other places already listen to the window's `focus` (`WslNetworkSetupCard.vue:116`) | REQ-014 |
+| 2027-01-01 | Code | `RELEASE.md:831-913`, `.github/workflows/release-application-sdk.yml`, `scripts/application-sdk/*`, `scripts/check_licensing.py:39`, `scripts/tests/test_application_sdk_release_workflow.py:45,103`, `pnpm-workspace.yaml` | What a fifth SDK package touches | The workflow packs and publishes every tarball `verify-packed` keeps; the npm token covers the scope `@autobyteus/*`, so the owner has nothing to set up | DEC-009 |
+| 2027-01-01 | Doc | `docs/custom-application-development.md:259-292` | How publishing works today | `release` writes the file and prints the entry; the developer hosts the file and opens a pull request on `AutoByteus/autobyteus-applications`; checks, then a maintainer signs the list | DEC-011, FU-003 |
 
 ## Existing Use Cases And Supported Product Paths
 
@@ -102,6 +106,7 @@ Machine: macOS 26 arm64, Node 22.23.1, npm 10.9.8, AutoByteus 1.5.24-beta.1, pac
 | P-9 | `dev --host studio` against the isolated app, and with its default address | Install by the command | HTTP 401 (the devkit sends no credential); its default `http://127.0.0.1:8000` is not where a desktop app listens (29695) | Reproduced | DEC-005, REQ-011, REQ-012. It contradicts the Task's statement that this path works | Results here |
 | P-10 | Architecture boundary test, licensing check and test catalog with `templates/react` and `templates/vue` in place | Readers of the templates | Boundary test 26/26 after the two inventory numbers; the others pass unchanged | Reproduced | Change inventory | Results here |
 | P-12 | `check:module-cycles` and its tests in a scratch clone: (a) both templates beside `basic`; (b) both, with `basic` removed | The reviewed package list | (a) exit 0, tests 89/89, when placeholder package names are not registered. (b) exit 0, no new pairs, with one rule for any `templates/<name>` and `templates/basic/src` out of `REQUIRED_ROOTS`; 4 of 89 tool tests fail only because their fixtures name `templates/basic`. A new template in `REQUIRED_ROOTS` makes the comparison impossible (exit 2), because the base revision lacks it | Reproduced | Change inventory | Results here |
+| P-13 | `npx @autobyteus/application-devkit --help`; `pnpm dlx` of the same with pnpm 10.28.2, 11.29.2, 12.31.0; npm registry lookup | Starting a tool without installing it, as `npm create` and `pnpm create` do | Runs on all four; `esbuild`'s install script stops none of them. `@autobyteus/create-app` is not taken | Reproduced (the create package itself does not exist yet) | REQ-013 | Results here |
 | P-11 | `npm audit` in a new React project | Security of a fresh install | None from the template's own versions; 1 low and 2 high from the devkit's `esbuild` 0.27 and `tar` | Measured | QR-002, FU-002 | Results here |
 
 - Temporary diagnostics: the prototype's devkit changes and templates were in the worktree; reverted, `git status` shows no product change. Scratch folder `/tmp/ab1028`; the isolated instance is stopped and its data removed.
@@ -115,6 +120,7 @@ Machine: macOS 26 arm64, Node 22.23.1, npm 10.9.8, AutoByteus 1.5.24-beta.1, pac
 | @vitejs/plugin-react, @vitejs/plugin-vue | 6.4.0, 6.1.2 | Work with Vite 8 | P-1 | — |
 | react / vue | 19.3.1 / 3.5.49 | — | P-1 | — |
 | vue-tsc | 3.4.5 | `-b`, `-b --watch --preserveWatchOutput`; needs TypeScript 5 | P-4 | — |
+| @clack/prompts | 1.9.1 | Terminal choice list, text with a suggestion, yes/no, Ctrl-C reported as cancel; MIT, four small dependencies, Node 20.12+ | npm registry, 2027-01-01 | — |
 | SDK chat panel | 0.11.0 | `mountAgentChat({ roomFor })` adds 400 px on the right of a page wider than 900 px; below that it is a sheet of `min(58dvh, 520px)` at the bottom | Prototype | The page must leave room itself when narrow |
 
 ## Persisted Data And State Facts
