@@ -117,9 +117,9 @@ Do not rely on a skill that is no longer available.
 
 **Idle, stopped or restored run:**
 - The run is never woken and no turn is started.
-- The notice stays pending and is **combined with the run's next external input in one turn**: `AgentRun` asks the input-preface port at dispatch, and the provider message becomes the notice block, a blank line, then the input unchanged.
+- The notice stays pending and is **combined with the run's next external input in one turn**: `AgentRun` asks the input-preface port at dispatch, and the provider message contains every eligible notice, separated by blank lines, then the input unchanged.
 - The notice counts as delivered only when its text reaches the provider with a forwarded dispatch; any other outcome returns it to pending.
-- Compaction-recovery dispatches, tool continuations and notices themselves never carry a notice.
+- A notice input, including a restart wake, carries other waiting notices too. Compaction recovery and tool continuations never do.
 
 **Delivery guarantee:** at least once. An uncertain dispatch can re-deliver a notice. A run that becomes busy just as a change settles may take the idle path instead (accepted race R-4).
 
@@ -127,8 +127,8 @@ Do not rely on a skill that is no longer available.
 
 - **Web.** The notice reaches the web as a system notice (`SYSTEM_TASK_NOTIFICATION` → `SystemTaskNotificationSegment`), labelled **Skill updated** (zh-CN 技能已更新). The user's own message is shown unchanged.
 - **External runtimes** (Codex, Claude, Antigravity, ACP, Grok): the server memory recorder writes the notice as a `system_task_notification` raw trace (the skill sender is allow-listed, with an explicit `turn_id`), and the user's original message as the user trace.
-- **Native AutoByteus:** the combined dispatch carries a generic `platform_input_preface { content, sender_id, original_content }` tag. Core memory writes a `system_task_notification` trace plus the user trace with the original content. The model's working context keeps the combined text it actually saw. See the core [agent memory design](../../../autobyteus-ts/docs/agent_memory_design.md).
-- **Replay.** Reopened history shows one system notice plus the user's message as typed, on every runtime.
+- **Native AutoByteus:** the combined dispatch carries a generic `platform_input_preface { notices, original_content }` tag. Core memory writes the original input first, then a trace for each recorded notice. The model's working context keeps the combined text it actually saw. See the core [agent memory design](../../../autobyteus-ts/docs/agent_memory_design.md).
+- **Replay.** Reopened history shows the input as sent, then the same labelled notices in live order.
 
 ## Persisted State
 
@@ -142,7 +142,7 @@ Do not rely on a skill that is no longer available.
 
 ## Lifecycle And Composition
 
-- `build-studio-server.ts` and `start-standalone-application-host.ts` create the subsystem through `compositions/platform-notice-sources.ts` and pass its service, behind `AgentRunPlatformNotices` together with [Tool List Updates](./tool_list_updates.md) and the background task notices (tool list first, then skills, then background tasks), to `ProcessRunSupervisor` as `platformInputNotices`. The supervisor wires that single slot into `AgentRunManager` as `inputPreface` and `lifecycleObserver`. One input carries at most one notice: when both are pending, the tool list notice goes with this input and the skill notice with the next. The skill service ignores the dispatch kind.
+- `build-studio-server.ts` and `start-standalone-application-host.ts` create the subsystem through `compositions/platform-notice-sources.ts` and pass its service, behind `AgentRunPlatformNotices` together with [Tool List Updates](./tool_list_updates.md) and the background task notices (tool list first, then skills, then background tasks), to `ProcessRunSupervisor` as `platformInputNotices`. The supervisor wires that single slot into `AgentRunManager` as `inputPreface` and `lifecycleObserver`. When both are eligible, the same input carries the tool list notice followed by the skill notice. The skill service ignores the dispatch kind.
 - Shutdown closes the notices (unsubscribe from definition changes, then the watcher, then the service, which waits for a definition pass in progress, then the tracker, which waits for tracking and record writes in progress) before the run supervisor. At process shutdown the server's cleanup first calls `PlatformNoticeSources.stopFileWatchesForProcessExit()`, which gives the skill watcher `stopForProcessExit()`: it ends event handling (settle timer, pending changes, listeners) without closing the OS watches, whose close can block the main thread for seconds on a busy Mac; the process exit releases them, and the `close()` that follows has nothing left to close. Every other close, including the per-folder close when the last run using a folder ends, still closes the OS watches.
 
 ## Ownership Rules
