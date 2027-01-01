@@ -1,0 +1,182 @@
+==== excerpt of IMP-09-join-standin-1022.log
+# check: IMP-09
+# command: (cd <repository root>; node /tmp/j1065/join-standin.mjs <worktree> <home>/autobyteus_org/autobyteus-agents-worktrees/autobyteus-1065-smooth-evaluations/agents/agent-package-creator/skills/agent-package-evaluation/scripts)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:22 CET, load 22.29 26.64 28.50
+stand-in model: openai-compatible:provider_stand_in_a:model-a (full name model-a)
+PASS old: answerFile 0600 and equal to the answer
+PASS old: appVersion, agentPackages, orgs
+PASS new: answerFile 0600 and equal to the answer
+PASS new: appVersion, agentPackages, orgs
+## C1 models
+PASS models lists the stand-in model
+## C2 one command, two instances (AC-005, AC-007)
+PASS both answered under their files, exit 0
+ended 0.5 s after the later answer was recorded
+PASS ends at most 3 s after the turn ended
+the two jobs were recorded 0.0 s apart
+PASS both instances at work at the same time
+PASS AC-012 each answer has its journal, which holds this test
+PASS AC-012 once per run its workspace
+## C3 a further message, at once (AC-007)
+PASS the answer to the second message, not the first
+PASS ends at most 3 s after the turn ended
+PASS AC-012 a later say prints journals and workspaces again
+## C4 an unknown model (AC-006)
+PASS refused with the names, before a run exists
+PASS the full name starts and answers
+## C5 a Team: both members, 30 s rule (AC-007, UC-009)
+(has not worked)
+work journal: none
+PASS the coordinator answered, the other has not worked
+PASS a run of two agents keeps its 30 s
+PASS AC-012 Team: the coordinator's journal, none for the one that has not worked
+## C6 an Org (AC-003, AC-006)
+PASS an Org without --to is refused before a run exists
+PASS the Org's agent answers
+PASS AC-012 Org: its agent's journal
+PASS an unknown --to is refused naming the agents
+## C7 still working: what runs, and since when (AC-008)
+--- writer_ec58c5623dd5493a89b628119e0c46cf (writer_ec58c5623dd5493a89b628119e0c46cf) works: run_bash "sleep 50" since 10:23:29 (0 min)
+still working: call wait again
+PASS exit 3 names the command and its start
+--- writer_ec58c5623dd5493a89b628119e0c46cf (writer_ec58c5623dd5493a89b628119e0c46cf) works: run_bash "sleep 50" since 10:23:29 (0 min)
+still working: call wait again
+PASS --minutes 0 says it at once
+PASS wait goes on to the answer
+PASS AC-012 the later wait: journal with the command, and the workspace
+PASS ends at most 3 s after the turn ended
+## C8 a failed turn is an answer (AC-007)
+TURN FAILED (LLM_PROVIDER_ERROR): 400 stand-in refuses this request
+PASS TURN FAILED with its reason, exit 0
+journals of the failed turn: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/j1065-Dr654z/tmp/autobyteus-evaluation-srv_eWj_a84AnOXgNnfBfUxmAVdD4sMxo44g-ei_ef6c31356c/server-data/memory/agents/writer_f8d4c5961ca446188db001dbb6a574b5/work_journal
+PASS AC-012 a failed turn has its journal
+## C9 one instance fails, the other answers (AC-005)
+PASS the reason of one, the answer of the other, exit 1
+## C10 an agent that never worked (AC-008)
+PASS without a text: the run and its agents
+(has not worked)
+work journal: none
+FAIL says nothing was done, with the log's last lines
+PASS AC-012 no journal is said so, with the workspace
+## C16 a workspace of its own, kept for later calls (AC-012)
+PASS run prints the workspace as an absolute path
+PASS say keeps it
+PASS a later wait keeps it, with the last answer
+PASS a --run that is not the last one: no workspace line, its journal still
+## C11 gql
+PASS gql answers
+## C12 scan of two clean tests, own programs included (AC-009)
+PASS the tested agent listed its processes
+PASS no finding in either
+## C13 a run that read the other test's folder (AC-009)
+PASS findings name the other package and the marked folder
+## C14 a stopped instance: its saved answer still marks, and is said not scanned
+FAIL the join stopped: Error: no tool result for STOP ei_1476f41854
+exit 1
+
+==== excerpt of IMP-14-join-standin-final-1027.log
+# check: IMP-14
+# command: (cd <repository root>; node /tmp/j1065/join-standin.mjs <worktree> <home>/autobyteus_org/autobyteus-agents-worktrees/autobyteus-1065-smooth-evaluations/agents/agent-package-creator/skills/agent-package-evaluation/scripts)
+# commit: f3b0b19827
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2027-01-01 10:27 CET, load 23.09 24.12 26.79
+stand-in model: openai-compatible:provider_stand_in_a:model-a (full name model-a)
+PASS old: answerFile 0600 and equal to the answer
+PASS old: appVersion, agentPackages, orgs
+PASS new: answerFile 0600 and equal to the answer
+PASS new: appVersion, agentPackages, orgs
+## C1 models
+PASS models lists the stand-in model
+## C2 one command, two instances (AC-005, AC-007)
+run details
+run details
+PASS both answered under their files, exit 0
+ended 0.5 s after the later answer was recorded
+PASS ends at most 3 s after the turn ended
+the two jobs were recorded 0.0 s apart
+PASS both instances at work at the same time
+PASS AC-012 each answer has its journal, which holds this test
+PASS the run details are headed, once per instance, after the run's ID
+PASS AC-012 once per run its workspace
+## C3 a further message, at once (AC-007)
+run details
+run details
+PASS the answer to the second message, not the first
+PASS ends at most 3 s after the turn ended
+PASS AC-012 a later say prints journals and workspaces again
+## C4 an unknown model (AC-006)
+PASS refused with the names, before a run exists
+run details
+PASS the full name starts and answers
+## C5 a Team: both members, 30 s rule (AC-007, UC-009)
+run details
+(has not worked)
+work journal: none
+PASS the coordinator answered, the other has not worked
+PASS a run of two agents keeps its 30 s
+PASS AC-012 Team: the coordinator's journal, none for the one that has not worked
+## C6 an Org (AC-003, AC-006)
+PASS an Org without --to is refused before a run exists
+run details
+PASS the Org's agent answers
+PASS AC-012 Org: its agent's journal
+PASS an unknown --to is refused naming the agents
+## C7 still working: what runs, and since when (AC-008)
+--- writer_f518ea6556464b6eaf0caaceac01831f (writer_f518ea6556464b6eaf0caaceac01831f) works: run_bash "sleep 50" since 10:29:02 (0 min)
+still working: call wait again
+PASS a run that is not done has no run details
+PASS exit 3 names the command and its start
+--- writer_f518ea6556464b6eaf0caaceac01831f (writer_f518ea6556464b6eaf0caaceac01831f) works: run_bash "sleep 50" since 10:29:02 (0 min)
+still working: call wait again
+PASS --minutes 0 says it at once
+run details
+PASS wait goes on to the answer
+PASS AC-012 the later wait: journal with the command, and the workspace
+PASS ends at most 3 s after the turn ended
+## C8 a failed turn is an answer (AC-007)
+run details
+TURN FAILED (LLM_PROVIDER_ERROR): 400 stand-in refuses this request
+PASS TURN FAILED with its reason, exit 0
+journals of the failed turn: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/j1065-6jSsje/tmp/autobyteus-evaluation-srv_kYl5ohmhVhmVv_zVnUNx-J442i_68SFq-ei_079ae939ad/server-data/memory/agents/writer_96a169e0a32f41e8a56fe32b3bf50aac/work_journal
+PASS AC-012 a failed turn has its journal
+## C9 one instance fails, the other answers (AC-005)
+run details
+PASS the reason of one, the answer of the other, exit 1
+## C10 an agent that never worked (AC-008)
+PASS without a text: the run and its agents
+run details
+(has not worked)
+work journal: none
+no agent worked on it. The last lines of the instance's log:
+PASS says nothing was done, with the log's last lines
+PASS AC-012 no journal is said so, with the workspace
+## C16 a workspace of its own, kept for later calls (AC-012)
+run details
+PASS run prints the workspace as an absolute path
+run details
+PASS say keeps it
+run details
+PASS a later wait keeps it, with the last answer
+run details
+run details
+PASS a --run that is not the last one: no workspace line, its journal still
+## C11 gql
+PASS gql answers
+## C12 scan of two clean tests, own programs included (AC-009)
+run details
+PASS the tested agent listed its processes
+PASS no finding in either
+## C13 a run that read the other test's folder (AC-009)
+run details
+PASS findings name the other package and the marked folder
+## C14 a stopped instance: its saved answer still marks, and is said not scanned
+PASS not scanned is said, its package is still foreign
+run details
+PASS the stopped one is named with its reason, the other answers
+PASS the stop removed the answer file
+## C15 the old refusal sentence, against a real public download
+PASS a public repository without package folders is refused with the sentence the live tests expect
+all checks passed
+exit 0

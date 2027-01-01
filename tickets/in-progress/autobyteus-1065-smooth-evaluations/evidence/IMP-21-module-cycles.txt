@@ -1,0 +1,17 @@
+==== excerpt of IMP-21-module-cycles-ticket-1045.log
+# check: IMP-21
+# command: (cd <repository root>; pnpm check:module-cycles --ticket)
+# commit: f99a05d664
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR USER LOGNAME
+# date: 2027-01-01 10:45 CET, load 9.12 18.28 22.44
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 83 members; prior groups [83]; members that were in no cyclic group: none
+    new edge inside the group: compositions -> node-update  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/evaluation-instance-composition.ts:16 -> autobyteus-server-ts/src/node-update/node-update-routes.ts (V)
+    new edge inside the group: evaluation-instances -> agent-packages  T/V/D 0/1/0  autobyteus-server-ts/src/evaluation-instances/evaluation-instance-contents.ts:2 -> autobyteus-server-ts/src/agent-packages/utils/package-root-summary.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 253 members; prior groups [253]; members that were in no cyclic group: none
+    new edge inside the group: compositions -> node-update  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/evaluation-instance-composition.ts:16 -> autobyteus-server-ts/src/node-update/node-update-routes.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 285 members; prior groups [285]; members that were in no cyclic group: none
+    new edge inside the group: compositions -> node-update  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/evaluation-instance-composition.ts:16 -> autobyteus-server-ts/src/node-update/node-update-routes.ts (V)
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
