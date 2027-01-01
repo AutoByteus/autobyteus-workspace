@@ -1,0 +1,24 @@
+IMP-11 — 2027-01-01. macOS 26.7.5 arm64, Node 22.23.1. Commands, commits and excerpts in order. Original logs under /tmp/fold836-tap.
+
+node.log: [2027-01-01 40bb835e09 macOS 26.7.5 arm64, Node v22.23.1] nice -n 15 bash -ec pnpm exec tsc -p tsconfig.build.json --noCheck --declaration false --declarationMap false --sourceMap false && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs
+exit=0
+
+mobile.log: [2027-01-01 40bb835e09 macOS 26.7.5 arm64, Node v22.23.1] nice -n 16 pnpm -C autobyteus-web build:mobile-web
+│
+└  ✨ You can now deploy dist/public to any static hosting!
+The /mobile build holds no demo code.
+Mobile web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/phone-fold-one-tap-836/autobyteus-web/dist-mobile/public
+exit=0
+
+android.log: [2027-01-01 40bb835e09 macOS 26.7.5 arm64, Node v22.23.1] nice -n 16 ./gradlew :app:assembleDebug --offline --max-workers=1 --no-daemon -Pkotlin.compiler.execution.strategy=in-process
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 27s
+35 actionable tasks: 35 executed
+exit=0
+
+Scope: no release builds. With high shared load, use only the preview inputs:
+- node.log from autobyteus-server-ts; IMP-10 checked types already, so emit only JS + copy assets + identity. An initial scratch command disabled declarations without disabling declarationMap (TS5069); fixed the command above, not tsconfig.
+- mobile.log from repo root: real /mobile only (one worker each for Rayon, libuv, Go and V8); no separate demo build.
+- android.log from autobyteus-android, JDK 21 with one active processor, API 35 SDK. Only debug.
+- iOS wrapper build and runtime details: IMP-13. No native source change.

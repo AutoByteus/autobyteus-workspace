@@ -1,0 +1,47 @@
+IMP-12 — 2027-01-01. 40bb835e09. macOS 26.7.5 arm64, Node 22.23.1. Android 15/API 35 Play AVD, Pixel 6, 1080×2400 at 420dpi (2.625), hw.keyboard=no, show_ime_with_hard_keyboard=1. Gboard 14.2.09.629370537-preload-arm64-v8a. Debug app WebView 124.0.6367.219 and Chrome 124.0.6367.219. IMP-11 real /mobile, not the demo. Direct interactions: adb -s emulator-5594 shell input tap; measurements and Input.insertText over each client's CDP socket. See IMP-12-steps.md. Full measurement logs below, CSS px.
+=== app-main offset 128 physical px ===
+open {"h":842,"v":842,"header":3.6190476417541504,"top":2487.238037109375,"gap":13,"height":649,"focus":"BODY","box":true,"chars":0,"dot":false,"clearance":9.7738037109375}
+keyboard {"h":530,"v":530,"header":3.6190476417541504,"top":2811.428466796875,"gap":1,"height":337,"focus":"TEXTAREA","box":true,"chars":25,"dot":false,"clearance":21.964263916015625}
+resize [{"height":337,"top":2811,"gap":1,"clear":22},{"height":466,"top":2742,"gap":1,"clear":30},{"height":778,"top":2430,"gap":1,"clear":30}]
+one {"h":842,"v":842,"header":3.6190476417541504,"top":2430.09521484375,"gap":1,"height":778,"focus":"BODY","box":false,"chars":25,"dot":true,"button":44,"right":11.80950927734375,"bottom":15.71429443359375,"clearance":29.7738037109375}
+repeat {"h":842,"v":842,"header":3.6190476417541504,"top":2430.09521484375,"gap":1,"height":778,"focus":"BODY","box":false,"chars":25,"dot":true,"button":44,"right":11.80950927734375,"bottom":15.71429443359375,"clearance":29.7738037109375}
+reopened {"h":530,"v":530,"header":3.6190476417541504,"top":2811.428466796875,"gap":1,"height":337,"focus":"TEXTAREA","box":true,"chars":25,"dot":false,"clearance":21.964263916015625}
+back {"h":842,"v":842,"header":3.6190476417541504,"top":2499.428466796875,"gap":1,"height":649,"focus":"TEXTAREA","box":true,"chars":25,"dot":false,"clearance":21.96429443359375}
+resize [{"height":649,"top":2499,"gap":1,"clear":22},{"height":778,"top":2430,"gap":1,"clear":30}]
+after-back {"h":842,"v":842,"header":3.6190476417541504,"top":2430.09521484375,"gap":1,"height":778,"focus":"BODY","box":false,"chars":25,"dot":true,"button":44,"right":11.80950927734375,"bottom":15.71429443359375,"clearance":29.7738037109375}
+reading {"h":530,"v":530,"header":3.6190476417541504,"top":229.7142791748047,"gap":2582,"height":337,"focus":"TEXTAREA","box":true,"chars":25,"dot":false,"clearance":-2559.749969482422}
+resize [{"height":337,"top":230,"gap":2582,"clear":-2560},{"height":466,"top":230,"gap":2513,"clear":-2483},{"height":778,"top":230,"gap":2201,"clear":-2171}]
+kept {"h":842,"v":842,"header":3.6190476417541504,"top":229.7142791748047,"gap":2201,"height":778,"focus":"BODY","box":false,"chars":25,"dot":true,"button":44,"right":11.80950927734375,"bottom":15.71429443359375,"clearance":-2170.6071166992188}
+PASS app main
+=== app-card offset 128 physical px ===
+card-open {"h":842,"v":842,"header":3.6190476417541504,"top":0,"gap":0,"height":649,"focus":"BODY","box":true,"chars":0,"answer":0,"dot":false}
+card-input {"h":530,"v":530,"header":3.6190476417541504,"top":0,"gap":0,"height":337,"focus":"TEXTAREA","box":true,"chars":0,"answer":7,"dot":false}
+resize [{"height":337,"top":0,"gap":0},{"height":466,"top":0,"gap":0},{"height":778,"top":0,"gap":0}]
+card-one {"h":842,"v":842,"header":3.6190476417541504,"top":0,"gap":0,"height":778,"focus":"BODY","box":false,"chars":0,"answer":7,"dot":false,"button":44,"right":11.80950927734375,"bottom":15.71429443359375}
+card-again {"h":530,"v":530,"header":3.6190476417541504,"top":0,"gap":0,"height":466,"focus":"TEXTAREA","box":false,"chars":0,"answer":7,"dot":false,"button":0,"right":412,"bottom":530}
+resize [{"height":466,"top":0,"gap":0},{"height":778,"top":0,"gap":0}]
+card-back {"h":842,"v":842,"header":3.6190476417541504,"top":0,"gap":0,"height":778,"focus":"BODY","box":false,"chars":0,"answer":7,"dot":false,"button":44,"right":11.80950927734375,"bottom":15.71429443359375}
+PASS app card
+=== chrome-main offset 275 physical px ===
+open {"h":786,"v":786,"header":3.6190476417541504,"top":2543.238037109375,"gap":13,"height":593,"focus":"BODY","box":true,"chars":0,"dot":false,"clearance":9.7738037109375}
+keyboard {"h":474,"v":474,"header":3.6190476417541504,"top":2867.428466796875,"gap":1,"height":281,"focus":"TEXTAREA","box":true,"chars":25,"dot":false,"clearance":21.964263916015625}
+resize [{"height":281,"top":2867,"gap":1,"clear":22},{"height":410,"top":2798,"gap":1,"clear":30},{"height":722,"top":2486,"gap":1,"clear":30}]
+one {"h":786,"v":786,"header":3.6190476417541504,"top":2486.09521484375,"gap":1,"height":722,"focus":"BODY","box":false,"chars":25,"dot":true,"button":44,"right":11.80950927734375,"bottom":15.71429443359375,"clearance":29.7738037109375}
+repeat {"h":786,"v":786,"header":3.6190476417541504,"top":2486.09521484375,"gap":1,"height":722,"focus":"BODY","box":false,"chars":25,"dot":true,"button":44,"right":11.80950927734375,"bottom":15.71429443359375,"clearance":29.7738037109375}
+reopened {"h":474,"v":474,"header":3.6190476417541504,"top":2867.428466796875,"gap":1,"height":281,"focus":"TEXTAREA","box":true,"chars":25,"dot":false,"clearance":21.964263916015625}
+back {"h":786,"v":786,"header":3.6190476417541504,"top":2555.428466796875,"gap":1,"height":593,"focus":"TEXTAREA","box":true,"chars":25,"dot":false,"clearance":21.96429443359375}
+resize [{"height":593,"top":2555,"gap":1,"clear":22},{"height":722,"top":2486,"gap":1,"clear":30}]
+after-back {"h":786,"v":786,"header":3.6190476417541504,"top":2486.09521484375,"gap":1,"height":722,"focus":"BODY","box":false,"chars":25,"dot":true,"button":44,"right":11.80950927734375,"bottom":15.71429443359375,"clearance":29.7738037109375}
+reading {"h":474,"v":474,"header":3.6190476417541504,"top":229.7142791748047,"gap":2638,"height":281,"focus":"TEXTAREA","box":true,"chars":25,"dot":false,"clearance":-2615.749969482422}
+resize [{"height":281,"top":230,"gap":2638,"clear":-2616},{"height":722,"top":230,"gap":2257,"clear":-2227}]
+kept {"h":786,"v":786,"header":3.6190476417541504,"top":229.7142791748047,"gap":2257,"height":722,"focus":"BODY","box":false,"chars":25,"dot":true,"button":44,"right":11.80950927734375,"bottom":15.71429443359375,"clearance":-2226.6071166992188}
+PASS chrome main
+=== chrome-card offset 275 physical px ===
+card-open {"h":786,"v":786,"header":3.6190476417541504,"top":0,"gap":0,"height":593,"focus":"BODY","box":true,"chars":0,"answer":0,"dot":false}
+card-input {"h":474,"v":474,"header":3.6190476417541504,"top":54.85714340209961,"gap":0,"height":281,"focus":"TEXTAREA","box":true,"chars":0,"answer":7,"dot":false}
+resize [{"height":281,"top":55,"gap":0},{"height":410,"top":0,"gap":0},{"height":722,"top":0,"gap":0}]
+card-one {"h":786,"v":786,"header":3.6190476417541504,"top":0,"gap":0,"height":722,"focus":"BODY","box":false,"chars":0,"answer":7,"dot":false,"button":44,"right":11.80950927734375,"bottom":15.71429443359375}
+card-again {"h":474,"v":474,"header":3.6190476417541504,"top":0,"gap":0,"height":410,"focus":"TEXTAREA","box":false,"chars":0,"answer":7,"dot":false,"button":0,"right":412,"bottom":474}
+resize [{"height":410,"top":0,"gap":0},{"height":722,"top":0,"gap":0}]
+card-back {"h":786,"v":786,"header":3.6190476417541504,"top":0,"gap":0,"height":722,"focus":"BODY","box":false,"chars":0,"answer":7,"dot":false,"button":44,"right":11.80950927734375,"bottom":15.71429443359375}
+PASS chrome card
