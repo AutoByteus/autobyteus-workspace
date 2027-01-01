@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-002`
-- Approved requirements baseline: `requirements-doc.md` at SR-001, approved by the Solution Designer within the direction; reference: its message to the user in its conversation, 2027-01-01
+- Current solution revision ID: `SR-004`
+- Approved requirements baseline: `requirements-doc.md` at SR-003, approved by the Solution Designer within the direction the user set in the Task and in his message of 2027-01-01; reference: the Solution Designer's messages in its conversation with the user, 2027-01-01
 - Behavior-defining supplements: none
 - User approval of the design: `Not required` (the Task does not ask for it)
 - Design status: `Ready`
@@ -15,15 +15,17 @@
 
 `autobyteus-app create` copies one folder, `templates/basic`, into a new project and replaces three placeholders. `pack` type-checks with the project's own `tsc -b`, then `package-assembler.ts` builds `ui/` (one esbuild call over the page entry, other files copied), `backend/` (esbuild), copies agents and validates. `dev` repeats that on each change and runs `tsc -b --watch` beside it. AutoByteus and the standalone host read only the finished package; nothing after `ui/` exists depends on how the page was built.
 
-The structure is healthy. Two facts shape the design: the page build is one function with no choice in it, and "find a tool of the project and run it" exists inside the type check only. Besides the devkit, five places read `templates/basic` (release script, `verify-packed`, module-cycles, the server's boundary test, devkit tests), and each treats a template as a complete project.
+`dev --host studio` packs, then asks a node over HTTP to import and reload the folder. Every node has refused that with 401 since each request needs a credential (NA-1). The same node already has a second door: its local control socket, which only the account it runs under can open, answers the access-code and VPN commands (`autobyteus-server-ts/src/node-access/services/local-control-socket.ts`; NA-5). Installing a folder is one call, `ApplicationPackageCommandService.importApplicationPackage`, and reloading another, `reloadApplicationPackage`.
+
+The structure is healthy. Three facts shape the design: the page build is one function with no choice in it; "find a tool of the project and run it" exists inside the type check only; the local control socket answers requests within 5 s and reads at most 512 bytes, which an install may exceed. Besides the devkit, five places read `templates/basic` (release script, `verify-packed`, module-cycles, the server's boundary test, devkit tests), and each treats a template as a complete project.
 
 ## Task Size And Architectural Risk (Mandatory)
 
-- Task size: `Medium`
-- Size rationale: about 12 source files in one package (`autobyteus-application-devkit/src`), three template folders (content), three repository scripts and their tests, five documents. No runtime of AutoByteus changes. The many template files are content, not architecture.
+- Task size: `Large`
+- Size rationale: two packages change behavior (the devkit: about 15 source files; the server: the local request and its service), one shared contract file is added, two template folders, three repository scripts and their tests, and seven documents. The template files themselves are content.
 - Architectural risk: `High`
-- Risk rationale: the devkit's public contract changes (a new field of its config type, a required option of `create` and of the exported `materializeApplicationTemplate`), and the release check that guards what developers install is changed. No persistence, security, concurrency or deployment change.
-- Escalation trigger: a change of the application package, its manifest or a runtime contract turns out to be needed; or Vite cannot run as a child process in one of the supported setups.
+- Risk rationale: a new request on the node's local control socket, which belongs to the access model; a new contract between the separately released devkit and AutoByteus (`DESIGN.md` rule 9); the devkit's public config type and commands change. No persisted-data change.
+- Escalation trigger: a change of the application package or its manifest turns out to be needed; the local request would need a credential or a wider right than "install or reload this folder"; Vite cannot run as a child process in a supported setup.
 
 ## Architecture Investigation Evidence
 
@@ -34,37 +36,43 @@ The structure is healthy. Two facts shape the design: the page build is one func
 | Notes P-4, Architecture Investigation Findings | `vue-tsc` takes the same arguments as `tsc`; packages resolve upward from a project | The checker is chosen by what `package.json` names | None |
 | Notes P-6 | Vite's `--base ./` output runs in the opaque-origin page | Page build arguments | None |
 | Notes P-10, P-12 | What the repository's checks accept | Change inventory | None |
+| `local-control-socket.ts:36-38,64-135`; `application-package-command-service.ts:52-101,282-306`; `application-orchestration-startup-gate.ts:53`; `build-studio-server.ts:347-360`; `application-import-path.ts` | The socket, its limits, the install and reload calls, readiness of the application side, the order of composition; a folder is linked where it is, so a rebuild plus reload shows the new build | The local request | The request end to end was not prototyped; each half runs today. AC-003, AC-017 |
+| `DESIGN.md` rule 9 (third exception); `RELEASE.md` (minimum AutoByteus version follows the SDK contracts' sources) | The devkit and AutoByteus are released apart; a change in the contracts package raises the devkit's minimum by itself | The request's shape lives in `application-sdk-contracts` | None |
 | `src/paths/application-project-paths.ts`, search of all readers | The two page entry paths are used only by `frontend-builder.ts` | They move into the esbuild builder | None |
 
 ## Intended Change
 
-A developer chooses a template at `create`. A project may say that its own Vite builds its page. The type check uses `vue-tsc` where the project has it. Each template is a complete small application with an agent.
+A developer chooses React or Vue at `create`. A project may say that its own Vite builds its page, and the type check uses `vue-tsc` where the project has it. `autobyteus-app install` builds the project and has the AutoByteus on this computer install or reload it, over the node's local control socket; `dev --host studio` uses the same way. Each template is a complete small Brief Studio with an agent.
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001 to UC-008, UC-010, UC-012, UC-013; the devkit's `create`, config, page build, type check and watch; the templates; the release scripts that read them; guide, READMEs, `TESTING.md`, `RELEASE.md`, `GLOSSARY.md`.
+- In scope: UC-001, UC-002, UC-004 to UC-008, UC-010, UC-012 to UC-015. The devkit's `create`, `install`, config, page build, type check, watch and Studio mode; the templates; the node's local control socket and a folder install-or-reload in the package service; the SDK contracts (one new file); the release scripts that read the templates; guide, READMEs, `TESTING.md`, `RELEASE.md`, `GLOSSARY.md`, `DESIGN.md` rule 9, the node access model and the applications module document.
 - Derived consumers of the changed structures:
   - resolved config `frontend`: `application-project-paths.ts` (loses the two entry paths), `frontend-builder.ts` (chooses), `application-project-watch.ts` (watches the Vite config). No other reader.
-  - template list: release script, `verify-packed`, module-cycles, server boundary test, devkit tests; the licensing check and the test catalog already cover any folder there.
-- Deliberately left alone: the validators and the package format (same for both builders); the backend build; `dev`'s rebuild-and-restart (DEC-006); `applications/*` and `tests/fixtures/starter-0.2.0` (UC-011); `dev --host studio`'s code.
-- Follow-ups: FU-001, FU-002.
+  - template folders: release script, `verify-packed`, module-cycles, server boundary test, devkit tests; the licensing check and the test catalog already cover any folder there.
+  - local control socket requests: the node-access CLI, the Docker launcher and its VPN command keep theirs unchanged.
+- Deliberately left alone: the validators and the package format; the backend build; `dev`'s rebuild-and-restart (DEC-006); the Applications page and its install dialog; `applications/*` (their `dev:studio` scripts work again without a change) and `tests/fixtures/starter-0.2.0`; the GraphQL package operations (the page uses them).
+- Follow-ups: FU-002. FU-001 is part of this ticket since SR-003.
 
 ## Terminology
 
 - **Application template:** a complete application project in `autobyteus-application-devkit/templates/<name>/` that `create` copies. Added to `GLOSSARY.md` (Applications). What `create` writes is the developer's **project**. Texts this ticket touches stop saying "starter" for it: the glossary's Starter is the program in a Docker image.
 - **Page builder:** what turns `src/frontend` into the package's `ui/`: `esbuild` or `vite`.
+- **Local install request:** the devkit's request to the node on the same computer to install or reload one application folder, over the local control socket.
 
 ## Use Cases And Production Paths (Mandatory)
 
 | UC ID | Status | Current Production Path (Evidence) | Target Production Path | Spine IDs |
 | --- | --- | --- | --- | --- |
-| UC-001, UC-002, UC-003 | New / Changed | `cli.ts` → `commands/create.ts` → `template-materializer.ts` (one folder) → declarations writer | The same path; the command reads the template name first and the materializer copies that template | DS-001 |
+| UC-001, UC-002 | New | `cli.ts` → `commands/create.ts` → `template-materializer.ts` (one folder) → declarations writer | The same path; the command reads the template name first and the materializer copies that template | DS-001 |
 | UC-004 | Changed | Writes `basic` | `create` → template name refused before anything is written | DS-001 |
 | UC-005 | Changed | `commands/typecheck.ts`, `pack.ts`, `release.ts` → `runProjectTypeCheck` → `tsc -b` | The same; `tsc` or `vue-tsc` | DS-002 |
 | UC-006 | Changed | `pack.ts` → `packApplicationProject` → `buildFrontendAssets` (esbuild) → backend → validate | The same; `buildFrontendAssets` uses the project's page builder | DS-002 |
 | UC-007 | Changed | watcher → atomic pack → host restart; `tsc -b --watch` beside | The same, plus the Vite config as a watched input | DS-003, DS-004 |
-| UC-008 | New | Applications page → install from folder → page → backend → agent | Unchanged path in AutoByteus; new content of the templates | DS-005 |
-| UC-009, UC-011 | Passing through | Reload; projects without the new field | Unchanged | DS-002, DS-003 |
+| UC-008 | New | Page → backend → agent | Unchanged path in AutoByteus; new content of the templates | DS-005 |
+| UC-014 | New | None | `install` → type check → atomic pack → local install request → node installs or reloads | DS-007 |
+| UC-015 | Changed | `studio-development-session.ts` → HTTP client → 401 | The same session → local install request | DS-003, DS-007 |
+| UC-009, UC-011, UC-016 | Passing through | Applications page; projects without the new field; access code and VPN start | Unchanged | DS-002, DS-003, DS-007 |
 | UC-010 | New | `dev` → host refuses the slot with its reason | Unchanged path; README text | DS-003 |
 | UC-012 | Changed | `application-sdk-release.mjs` and `verify-packed-packages.mjs` over one template | The same over every folder in `templates/` | DS-006 |
 | UC-013 | Changed | Guide, README | Rewritten sections | N/A (documents) |
@@ -73,8 +81,8 @@ A developer chooses a template at `create`. A project may say that its own Vite 
 
 | Artifact Path | Purpose | Related IDs | Relationship To This Design | Status |
 | --- | --- | --- | --- | --- |
-| `evidence/design-prototype/react/`, `vue/` | Tested projects | REQ-001, REQ-003 | Starting point for the templates; their package.json has the versions to use | Evidence |
-| `evidence/design-prototype/devkit-src.patch`, `vite-frontend-builder.ts` | Prototype of the devkit change | REQ-004, REQ-005 | Shows the Vite call; this spec replaces its structure (`common` folder, checker by resolvability, choice inside the assembler) | Evidence, superseded where different |
+| `evidence/design-prototype/react/`, `vue/` | Tested projects with a task-list sample | REQ-001, REQ-003 | Starting point for the templates' structure, versions, page, chat and styles; the sample itself becomes the small Brief Studio | Evidence |
+| `evidence/design-prototype/devkit-src.patch`, `vite-frontend-builder.ts` | Prototype of the devkit change | REQ-004, REQ-005 | Shows the Vite call; this spec replaces its structure (`common` folder, checker by resolvability, choice inside the assembler, `basic`) | Evidence, superseded where different |
 
 ## Task Design Health Assessment (Mandatory)
 
@@ -83,18 +91,19 @@ A developer chooses a template at `create`. A project may say that its own Vite 
 - Structural triggers:
   - *Third use of the same mechanism:* `project-type-check.ts` and `project-type-check-watch.ts` each start a tool with `process.execPath`; Vite would be the third. Response: one owner, `project-tools/project-tool.ts`.
   - *A second variant behind one call:* the page build gains a second kind. Response: a union in the config and one place that chooses, `frontend-builder.ts`; the variants live in their own files.
-  - *File size:* not reached (largest touched source file is under 200 lines; `tests/application-devkit.test.mjs` is 878 lines and gets no new tests, they go in new files).
-- Deliberate deviations: **Principle 14 (shared structures)**: the sample application's backend, agent, migration, styles and base configs exist three times, once per template. Every reader treats a template as a complete project, a maintainer can open and type-check it as one, and a developer reading the repository sees what they will get. A merge step at `create` would need every reader to know it. The copies cannot drift: a test compares them byte by byte (AC-014).
-- Root cause classification: `No Design Issue Found` for the feature; `File Placement Or Responsibility Drift` (minor) for the two above
-- Refactor needed now: `Yes`, limited to those two
+  - *Two ways to the same node operation:* the HTTP client of `dev --host studio` and the new request would both install a folder. Response: one, the request; the client is removed.
+  - *File size:* `build-studio-server.ts` has 505 lines; the change moves one statement and adds none (below). `tests/application-devkit.test.mjs` (878 lines) gets no new tests and loses the HTTP client's. All other touched source files stay under 350 lines.
+- Deliberate deviations: **Principle 14 (shared structures)**: the sample application's backend, agent, migration, styles and base configs exist twice, once per template. Every reader treats a template as a complete project, a maintainer can open and type-check it as one, and a developer reading the repository sees what they will get. A merge step at `create` would need every reader to know it. The copies cannot drift: a test compares them byte by byte (AC-014).
+- Root cause classification: `No Design Issue Found` for the feature; `File Placement Or Responsibility Drift` (minor) for the tool and the page build
+- Refactor needed now: `Yes`, limited to those two and the removal of the HTTP client
 - Evidence: notes, Source Log
 - Design response and rationale: both extractions are needed for the feature itself; nothing else is restructured
 - Intentional deferrals: none
 
 ## Data Contract (Mandatory When The Change Stores Or Exchanges Data)
 
-- Contract location: this section. Two contracts change: the devkit config (written by the developer, read by the devkit) and the `create` command.
-- Shown to the user: the template choice, in the message of 2027-01-01. The config field is an implementation detail of the templates.
+- Contract location: this section. Three contracts: the devkit config (written by the developer, read by the devkit); the commands; the local install request (devkit to node), which `application-sdk-contracts` owns and the node access model (NA-5) documents.
+- Shown to the user: the commands and the way the install reaches AutoByteus, in the messages of 2027-01-01.
 
 **1. `autobyteus-app.config.ts`, field `frontend`**
 
@@ -122,66 +131,104 @@ frontend: { builder: 'esbuild'; entryPoint: string; entryHtml: string } | { buil
 | --- | --- | --- | --- | --- | --- |
 | Devkit config | Developer's project → devkit | `frontend.builder` | Who builds the page; left out: `esbuild` | Developer (the template sets it) | `application-devkit-config.ts` |
 | Devkit config | As above | `frontend.entryPoint`, `entryHtml` | Inputs of the esbuild builder only | Developer | As above |
-| `create` command | Terminal → devkit | `--template <react\|vue\|basic>` | Which application template to copy; required | Developer | `commands/create.ts` through `application-templates.ts` |
+| `create` command | Terminal → devkit | `--template <react\|vue>` | Which application template to copy; required | Developer | `commands/create.ts` through `application-templates.ts` |
+| `install` command | Terminal → devkit | `--project-root`, `--autobyteus-data <folder>` | The project; the data folder of the AutoByteus to install into, left out: `~/.autobyteus/server-data`, the desktop app's | Developer | `commands/install.ts` |
+| `dev --host studio` | Terminal → devkit | `--autobyteus-data`; `--studio-url` is gone | As above | Developer | `commands/dev.ts` |
+| Local install request | Devkit → node, local control socket | `folder` | Absolute path of a built application package folder | Devkit | `local-control-socket.ts`, then the install answer |
+| Local install answer | Node → devkit | `state` or `error` and `message` | Installed or reloaded, or the node's reason | Node | Devkit |
 | Project `package.json` | Project → devkit | `dependencies` / `devDependencies` naming `vue-tsc` | The project's types are checked with `vue-tsc` | Developer | `project-type-check.ts` |
 
-**2. Refusals** (exit 1, one line, nothing written)
+**2. Local install request** (`application-sdk-contracts/src/local-application-install.ts`): one line in, one JSON line out, as the socket's other requests
+
+```ts
+/** The node's local control socket, relative to its data folder. */
+export const NODE_LOCAL_CONTROL_SOCKET = 'node-access/local-control.sock';
+export const LOCAL_APPLICATION_INSTALL_REQUEST = 'application-install';
+export type LocalApplicationInstallRequest = { folder: string };
+export type LocalApplicationInstallAnswer =
+  | { state: 'installed' | 'reloaded' }
+  | { error: 'REFUSED'; message: string };   // the node's own reason, in words
+```
+
+```text
+→ application-install {"folder":"/Users/me/my-app/dist/importable-package"}
+← {"state":"installed"}
+← {"state":"reloaded"}
+← {"error":"REFUSED","message":"This folder is not an application package: it has no 'applications' folder."}
+← {"error":"UNKNOWN_REQUEST"}        an AutoByteus older than this request
+```
+
+The node decides between install and reload: it reloads when this folder is installed already. The answer comes when the work is done. It is the third exception of `DESIGN.md` rule 9 (what the devkit relies on in an AutoByteus of another version) and grows only by optional fields.
+
+**3. Refusals** (exit 1, one line, nothing written or installed)
 
 | Case | Text |
 | --- | --- |
-| `create` without `--template` | `create requires --template <react\|vue\|basic>: react (React page), vue (Vue page) or basic (page without a framework).` |
-| Unknown template | `There is no application template 'svelte'. Choose react (React page), vue (Vue page) or basic (page without a framework).` |
+| `create` without `--template` | `create requires --template react or --template vue (the framework of the page).` |
+| Unknown template | `There is no application template 'svelte'. Choose react or vue.` |
 | Unknown builder | `frontend.builder must be 'esbuild' or 'vite', not 'webpack'.` |
 | `vite` with an entry field | `frontend.entryPoint and frontend.entryHtml belong to the esbuild builder. With frontend.builder 'vite' the page starts at index.html in source.frontendDir.` |
 | No Vite config file | `frontend.builder is 'vite', but <project> has no vite.config.ts (or .mts, .js, .mjs).` |
 | A tool is missing | `Vite is not installed in <project>: add it with "npm install --save-dev vite" (or pnpm add -D vite).` The same sentence for TypeScript (today's text) and `vue-tsc` |
 | The page does not build | Vite's own error, then `The page build failed (Vite).` |
+| `install`: no socket, or nobody answers on it | `AutoByteus is not running on this computer. Start it, then run this again.` |
+| `install`: `UNKNOWN_REQUEST` | `This AutoByteus cannot install from the terminal yet. Update AutoByteus, or install <folder> on its Applications page (Install from file or folder).` |
+| `install`: the connection ends without an answer, or nothing comes for 2 minutes | `AutoByteus did not answer. Look at its Applications page, then run this again.` |
+| `install`: `REFUSED` | `AutoByteus did not install the application: <message>` |
+| `install` on Windows | `On Windows, AutoByteus runs in its own Linux and cannot be reached from here. Run "autobyteus-app release" and install the file on the Applications page.` |
+| `dev --studio-url` | `--studio-url is gone: dev --host studio uses the AutoByteus on this computer.` |
 
 - Identities: a template is identified by its folder name.
 - Invariants: a template named in the list has a folder and the reverse (test); the two entry fields exist only with esbuild (types and the refusal).
-- Examples: React and Vue templates: `frontend: { builder: 'vite' }`. Basic and every existing project: field left out.
+- Examples: both templates: `frontend: { builder: 'vite' }`. Every existing project: field left out.
+- The request carries no credential and returns none. Opening the socket is the permission, as for the access code, which gives more.
 
 ### Data Contract Validation
 
 | UC ID | Flow Step | Reads | Writes | Served? |
 | --- | --- | --- | --- | --- |
-| UC-001–003 | `create` | `--template` | Project | Yes |
+| UC-001, UC-002 | `create` | `--template` | Project | Yes |
 | UC-004 | Refusal | Missing or unknown name | Nothing | Yes |
 | UC-005 | Choose the checker | `package.json` | — | Yes (first draft used "is it installed"; changed, see notes) |
 | UC-006, UC-007 | Choose the page builder | `frontend.builder` | `ui/` | Yes |
+| UC-014 | First install, install again, each refusal | Folder, package records of the node | Package record (by the existing service) | Yes: no package ID is needed, because the node derives it from the folder |
+| UC-015 | Start, each change | As UC-014 | As UC-014 | Yes |
+| UC-016 | `access-code`, `vpn-start` | — | — | Yes: unchanged requests |
 | UC-011 | Existing config without `builder`, with or without the entry fields | Defaults | — | Yes: same values as before |
 
 - Checks run: the prototype ran the `builder` field in both templates (P-1 to P-6).
-- Changes the validation caused: the checker choice.
+- Changes the validation caused: the checker choice; the answer no longer names the application, because the devkit knows its name from `application.json`.
 
 ## Persisted Data / State Transition Decision
 
-`Not Affected`: no stored AutoByteus data or package format changes. A template's `001_create_tasks.sql` creates a new application's own database.
+`Not Affected`: no stored AutoByteus data or package format changes; an install writes the same package record as the Applications page. A template's `001_create_briefs.sql` creates a new application's own database.
 
 ## Data-Flow Spine Inventory
 
 | Spine ID | Scope | Use Case(s) | Attached At | Start | End | Governing Owner | Why It Matters |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| DS-001 | Primary End-to-End | UC-001–004 | - | `create` command | Project folder | `template-materializer.ts` | The first thing a developer does |
+| DS-001 | Primary End-to-End | UC-001, UC-002, UC-004 | - | `create` command | Project folder | `template-materializer.ts` | The first thing a developer does |
 | DS-002 | Primary End-to-End | UC-005, UC-006, UC-011 | - | `typecheck`, `pack` or `release` command | Validated package | `package-assembler.ts` | Carries both page builders |
-| DS-003 | Primary End-to-End | UC-007, UC-010, UC-011 | - | `dev` command | Page in the host | `development/` session | Iterating |
-| DS-004 | Bounded Local | UC-007 | DS-003 at the project watcher | File change | New package | `application-project-watch.ts` | Gains one input |
-| DS-005 | Primary End-to-End | UC-008 | - | Goal typed in the page | Task list updated | The template's backend | What the developer learns |
+| DS-003 | Primary End-to-End | UC-007, UC-010, UC-011, UC-015 | - | `dev` command | Page in the host | `development/` session | Iterating |
+| DS-004 | Bounded Local | UC-007, UC-015 | DS-003 at the project watcher | File change | New package | `application-project-watch.ts` | Gains one input |
+| DS-005 | Primary End-to-End | UC-008 | - | Topic typed in the page | Brief shown, changed, approved | The template's backend | What the developer learns |
 | DS-006 | Primary End-to-End | UC-012 | - | Release script | Every template checked | `scripts/application-sdk/` | No template is published unchecked |
+| DS-007 | Primary End-to-End | UC-014, UC-015, UC-016 | - | `install` command (or the `dev` session) | Application installed or reloaded in the node | Node: `ApplicationPackageCommandService` | The user's goal |
 
-**Area:** `autobyteus-application-devkit/src/{cli.ts,commands,config,paths,package,type-check,template,development,project-tools}`, `templates/*`, `tests/`; `scripts/application-sdk/`, `scripts/module-cycles/source-index.mjs`; the server's boundary test; the documents.
+**Area:** `autobyteus-application-devkit/src/{cli.ts,commands,config,paths,package,type-check,template,development,project-tools,local-autobyteus}`, `templates/*`, `tests/`; `autobyteus-application-sdk-contracts/src/local-application-install.ts`; `autobyteus-server-ts/src/{node-access/services/local-control-socket.ts,application-packages/services,compositions}`; `scripts/application-sdk/`, `scripts/module-cycles/source-index.mjs`; the server's boundary test; the documents.
 
 ## Primary Execution Spine(s)
 
 - DS-001: `cli.ts → runCreateCommand → readApplicationTemplateName → materializeApplicationTemplate → writeApplicationDeclarations → next steps printed`
 - DS-002: `cli.ts → runPackCommand → runProjectTypeCheck (project tool: tsc | vue-tsc) → packApplicationProject → buildFrontendAssets → (esbuild builder | Vite builder → project tool: vite) → buildBackendBundle → validate → next step printed`
-- DS-003: `cli.ts → runDevCommand → session → atomic pack (DS-002 from packApplicationProject) → host → browser`
-- DS-005: `GoalForm → backend command start → agentExecution.startAgent(initialInput) → agent → add_tasks tool → task store → notification tasks.changed → page → query board`; afterwards `chat panel → agent → list_tasks / change_task → …` and `checkbox → command setDone → …`
+- DS-003: `cli.ts → runDevCommand → standalone session → atomic pack (DS-002 from packApplicationProject) → host → browser`, or `→ Studio session → atomic pack → DS-007 from the request`
+- DS-005: `TopicForm → backend command startBrief → agentExecution.startAgent(initialInput) → brief row with its conversation → agent → write_brief tool → brief store → notification briefs.changed → page → query`; afterwards `chat panel → agent → read_brief, write_brief → …` and `Approve → command approveBrief → …`
 - DS-006: `application-sdk:version → every templates/*/package.json`; `verify-packed → per package manager: install the packed devkit once → per template: create → install → typecheck → test → type error refused → build → validate → release`
+- DS-007: `cli.ts → runInstallCommand → runProjectTypeCheck → packApplicationProjectAtomically → installInLocalAutoByteus → (socket) LocalControlSocket → LocalApplicationInstall → ApplicationPackageCommandService.installOrReloadFolder → import or reload transition → answer → outcome printed`
 
 ## Return Or Event Spine(s)
 
-The application's own notification (`tasks.changed`, DS-005 at the task store's callers) is the existing `publishNotification` → `notifications.subscribe` path of the SDK.
+The application's own notification (`briefs.changed`, DS-005 at the brief store's callers) is the existing `publishNotification` → `notifications.subscribe` path of the SDK. An install sends no event to an open Applications page: it shows the application the next time it is opened, or after its **Refresh** button, and the command's text says so.
 
 ## Bounded Local / Internal Spines
 
@@ -193,13 +240,14 @@ DS-004 at `watchApplicationProject`: `change → onChange (atomic pack) → refr
 | --- | --- | --- | --- | --- |
 | DS-001 | The command reads its options and the template name; an unknown or missing name ends it before the target folder is touched. The materializer copies that template's folder, renames `gitignore` and replaces the placeholders in text files. | create command, materializer | Materializer | Template list |
 | DS-002 | The type check runs the project's checker. The assembler then asks for the page; the frontend builder clears `ui/` and calls the builder the config names. The Vite builder finds the config file, runs the project's Vite into `ui/`, and turns a non-zero exit into an error. The rest is unchanged. | type check, assembler, frontend builder | Assembler | Project tool |
-| DS-003/004 | As today; a failed page build keeps the previous package, because the atomic pack only swaps a finished one. | session, watcher | Session | Type check watch |
-| DS-005 | The page has no list before the first goal. `start` starts the agent with the goal as its first message, so a conversation exists before the chat opens. The agent's tools and the user's ticks change the same table and publish one notification; the page reads the board again. *Start over* ends the conversation and empties the table. | page, backend, agent | The template's backend | Chat panel |
+| DS-003/004 | As today; a failed page build keeps the previous package, because the atomic pack only swaps a finished one. In Studio mode nothing is then sent to the node. | session, watcher | Session | Type check watch |
+| DS-005 | `startBrief` starts the agent with the topic as its first message and stores the brief with that conversation, so the chat can open at once. The agent's tools find their brief by the conversation they are called from, so an agent can change only its own brief. Writing and approving publish one notification; the page reads again. Deleting a brief deletes its conversation. | page, backend, agent | The template's backend | Chat panel |
 | DS-006 | The script finds the templates by folder, so a new one is checked without a change. | release script, verify script | Scripts | — |
+| DS-007 | The command stops at a type error or a failed build, before anything is sent. The finished folder replaces the old one in one step, then the request names it. The node reads one line, and because installing can take longer than the socket's 5 s rule, that rule ends once the request is read. The socket opens early in the node's start, so the install first waits for `lifecycle.awaitReady()`. When the node closes, it ends open connections and does not wait for an install. The package service derives the package from the folder: unknown, it imports it; known, it reloads it, which stops a running application as the page's Reload does. One answer comes back and the devkit says in words what happened. | install command, local control socket, package service | Package service | Local client, request reading |
 
 ## Spine Actors / Main-Line Nodes
 
-Create command, template materializer, project type check, package assembler, frontend builder, esbuild and Vite builders, project watcher.
+Create and install commands, template materializer, project type check, package assembler, frontend builder, esbuild and Vite builders, project watcher, local control socket, application package command service.
 
 ## Ownership Map
 
@@ -242,6 +290,29 @@ package/vite-frontend-builder.ts (planned)
 
 config/application-devkit-config.ts (existing, modified)
 - Decides: defaults and refusals of the config; After: also frontend.builder
+
+local-autobyteus/local-application-install.ts (planned)
+- Decides: where this computer's AutoByteus keeps its data by default, how long to wait (2 minutes), the sentence for each outcome
+- Used by: commands/install.ts, development/studio-development-session.ts
+- Does not own: the request's shape (application-sdk-contracts); building the package; whether it is an install or a reload (the node)
+
+development/studio-development-session.ts (existing, modified)
+- Decides: pack at the start and after each change. Now: imports and reloads through HTTP. After: sends the local request
+
+application-sdk-contracts: local-application-install.ts (planned)
+- Decides: the socket's place in the data folder, the request's name, its fields and its answers
+
+server: node-access/services/local-control-socket.ts (existing, modified)
+- Decides: who reaches it (file mode), how requests are read and answered, what closing does to open connections. Now: two requests, 512 bytes, 5 s. After: three, 8 KiB (a path), 5 s for reading the request; closing ends the open connections
+- Does not own: what an application folder is, or any word of an install answer
+
+server: application-packages/services/local-application-install.ts (planned)
+- Decides: reads the request's value (an absolute folder, nothing else), waits until the application side has started, and turns the result or the refusal into the answer
+- Used by: the local control socket, as HeadlessVpnStart is for `vpn-start`
+
+server: application-packages/services/application-package-command-service.ts (existing, modified)
+- Decides: every lifecycle action of a package. After: also installOrReloadFolder, which chooses between its own import and reload
+
 development/application-project-watch.ts (existing, modified)
 - Decides: which paths rebuild the application; After: also the Vite config with that builder
 ```
@@ -257,8 +328,10 @@ development/application-project-watch.ts (existing, modified)
 | Concern | Spine | Serves | Responsibility | Why It Exists | Risk If Misplaced |
 | --- | --- | --- | --- | --- | --- |
 | Project tool | DS-002, DS-004 | Type check, Vite builder | Find and start a tool of the project | Three users | Three ways to find and start tools |
-| Template list | DS-001 | Create, help | Names and descriptions | One list for refusal, help and types | The refusal and the help disagree |
-| Next-step texts | DS-001, DS-002 | The developer | Printed by the commands | REQ-007 | In the assembler they would also appear in `dev` and `release` |
+| Template list | DS-001 | Create, help | Names | One list for refusal, help and types | The refusal and the help disagree |
+| Local client | DS-007 | Install command, Studio session | Talks to the socket, says the outcome | Two users | Two sets of sentences |
+| Reading the request | DS-007 | Package service | Value → call → answer | The socket stays free of applications, the service free of the socket | Installing rules inside access code |
+| Next-step texts | DS-001, DS-002, DS-007 | The developer | Printed by the commands | REQ-007 | In the assembler they would also appear in `dev` and `release` |
 
 ## Existing Capability / Subsystem Reuse Check
 
@@ -267,6 +340,9 @@ development/application-project-watch.ts (existing, modified)
 | Find and start a tool of the project | `createRequire`, `process.execPath`, `spawn(` | devkit `src` | `type-check/project-type-check.ts:18-27,40`, `-watch.ts:31`; `engine/` starts AutoByteus's engine, not a project tool | Create New from the existing code | The page build cannot depend on the type check |
 | Config file candidates | `resolveApplicationDevkitConfigCandidatePaths` | devkit `src/config` | That function, for the devkit's own config | Same shape, new function in the Vite builder | Other file |
 | Template list | `templates/basic`, `TEMPLATE` | devkit, `scripts/`, server tests | Path constants only | Create New in the devkit; scripts read folders | — |
+| Install a folder into a running node | `importApplicationPackage`, `reloadApplicationPackage`, `StudioApplicationClient` | devkit, server, web | `application-package-command-service.ts:52,74`; devkit `studio-application-client.ts` (HTTP, refused) | Extend the service; remove the client | — |
+| A way to a node on this computer without a credential | `local-control`, `access-code` | server, launcher scripts | `local-control-socket.ts` | Extend | — |
+| Turning a socket request into a service call | `HeadlessVpnStart` | `private-network/` | Same shape for the VPN | Create New beside the package service | Other subject |
 | Chat with an agent in the page | `mountAgentChat` | frontend SDK | `agent-chat` | Reuse | — |
 
 ## Main Domain Subject Naming Check
@@ -274,9 +350,9 @@ development/application-project-watch.ts (existing, modified)
 | Subject | Name | Natural? | Same Everywhere? | Drift Risk | Corrective Action |
 | --- | --- | --- | --- | --- | --- |
 | What `create` copies | Application template | Yes | After this change: glossary, CLI, guide | "Starter" | Replaced in the texts this ticket touches, and in `scripts/application-sdk/` where code is edited |
-| Template without a framework | `basic` | Yes | Yes | None | Keep |
+| The command that installs | `install`; script `install:app` | Yes | The page says "Install" | `install` as a script name runs on every `npm install` | The script is `install:app`, never `install` |
 | Who builds the page | `frontend.builder` | Yes | `frontend` is the config's word for the page | None | — |
-| The sample's agent | Planner | Yes | `planner` slot, agent id and chat name | None | — |
+| The sample | Brief Studio's idea: briefs, an agent "Brief Writer" | Yes | `brief` in table, tools, queries and page | Confusion with the repository's Brief Studio | The project carries the developer's own name; the README points to the full Brief Studio |
 
 ## Ownership Overlap Check (Mandatory)
 
@@ -286,14 +362,17 @@ development/application-project-watch.ts (existing, modified)
 | 1 | Clearing `ui/` | esbuild builder, Vite's `--emptyOutDir` | One owner | `frontend-builder.ts` clears and creates it; `--emptyOutDir` stays in the call only because Vite otherwise warns about an output folder outside its root | As stated |
 | 1 | The page's entry names | `application-project-paths.ts:132-137`, esbuild builder | One owner | The esbuild builder; they mean nothing with Vite | Two fields leave `ResolvedApplicationProjectPaths`. Their "stay inside the frontend folder" check moves with them |
 | 1 | The list of templates | `application-templates.ts`, folders read by the scripts, module-cycles' reviewed list | Separate owners | The devkit's list is its public choice. The scripts check whatever would be packed. The module-cycles list is a reviewed rule by that tool's design. A test makes the first two equal; module-cycles stops on an unknown folder by itself | Test |
-| 1 | The sample application's files | Three templates | Separate copies by decision | Task Design Health Assessment | Test AC-014 |
+| 1 | The sample application's files | Two templates | Separate copies by decision | Task Design Health Assessment | Test AC-014 |
+| 1 | Installing a folder from the devkit | HTTP client, local request | One owner | The local request | The client and its test are removed |
+| 1 | "Is this folder installed already" | devkit (today `findPackageId`), package service | One owner | The package service: it derives the ID from the folder | The devkit no longer asks |
+| 1 | The socket's path and the request's shape | server, devkit | One owner | `application-sdk-contracts`; the server's path function uses the constant | Both import it |
 | 2 | Which files are a Vite config | Vite builder, watcher | One owner | Vite builder exports the candidate paths | Watcher imports them |
 | 2 | "Is the page type-checked with Vue support" | `project-type-check.ts`, its watch | One owner | `project-type-check.ts` | Watch calls it |
 | 3 | — | — | Nothing new | — | — |
 
 ## Ownership Boundaries
 
-The assembler sees one page build and never Vite or esbuild. The builders know the project only through `ResolvedApplicationProjectPaths` and their own resolved config. The devkit has no dependency on Vite, React or Vue: the project brings them.
+The assembler sees one page build and never Vite or esbuild. The builders know the project only through `ResolvedApplicationProjectPaths` and their own resolved config. The devkit has no dependency on Vite, React or Vue: the project brings them. On the node, the socket is the permission and the package service the authority: nothing between them decides what may be installed beyond "an absolute folder".
 
 ## Boundary Encapsulation Map
 
@@ -301,6 +380,8 @@ The assembler sees one page build and never Vite or esbuild. The builders know t
 | --- | --- | --- | --- | --- |
 | `buildFrontendAssets` | The two builders | `package-assembler.ts` | The assembler importing a builder or reading `frontend.builder` | Extend its input |
 | `project-tool.ts` | `createRequire`, the tool's `bin`, `spawn` | Type check, watch, Vite builder | A second `createRequire` on a project | Extend the tool table |
+| `installInLocalAutoByteus` | The socket, the waiting, the sentences | `install.ts`, Studio session | A second connection to a node from the devkit | Extend its answer |
+| `ApplicationPackageCommandService` | Registry, transition, installer | `LocalApplicationInstall`, GraphQL | The socket calling the registry or the transition | Add a method there |
 | `readApplicationTemplateName` | The template list | `create.ts` | Building a path from an unchecked name | — |
 
 ## Dependency Rules
@@ -314,11 +395,22 @@ The assembler sees one page build and never Vite or esbuild. The builders know t
 | `package/vite-frontend-builder.ts` | `project-tools/project-tool.ts` | DS-002 | Allowed |
 | `type-check/*` | `project-tools/project-tool.ts` | DS-002, DS-004 | Allowed |
 | `development/application-project-watch.ts` | `package/vite-frontend-builder.ts` (config candidates) | DS-004 | Allowed (`development` already imports `package`) |
+| `commands/install.ts` | `type-check/`, `development/atomic-application-pack.ts`, `local-autobyteus/` | DS-007 | Allowed |
+| `development/studio-development-session.ts` | `local-autobyteus/` | DS-003 | Allowed |
+| `local-autobyteus/` | `application-sdk-contracts`, `node:net` | DS-007 | Allowed |
+| `local-autobyteus/` | `engine/`, `package/`, `development/` | — | Forbidden |
+| server `node-access/` | `application-sdk-contracts` | The socket's path and request name | Allowed |
+| server `node-access/` | `application-packages/` | — | Forbidden: the socket takes an interface, as for the VPN |
+| server `application-packages/services/local-application-install.ts` | the command service, `application-sdk-contracts` | DS-007 | Allowed |
 | `project-tools/` | `package`, `type-check`, `config`, `development` | — | Forbidden |
 | `package/` | `type-check/`, `development/` | — | Forbidden |
 | devkit `src` | `vite`, `react`, `vue`, `vue-tsc` | — | Forbidden; dev dependencies for tests only |
 
-Runtime contracts: none new. Process-wide bindings: none.
+| Contract | Owner: Path | Files That Import It | Spine And Step |
+| --- | --- | --- | --- |
+| Local install request and answer | `autobyteus-application-sdk-contracts/src/local-application-install.ts` | devkit `local-autobyteus/local-application-install.ts`; server `local-control-socket.ts`, `local-application-install.ts` | DS-007 |
+
+Collaborators on the node: `startNodeAccess` receives the local application install as an input and passes it to the socket's constructor, as it does for the VPN start. `build-studio-server.ts` calls `startNodeAccess` before it creates the application services; nothing between those two statements uses the node access, so the call moves below them and no later binding is needed. `LocalApplicationInstall` takes the package command service and the application runtime's `lifecycle` (`awaitReady` only). Process-wide bindings added: none.
 
 ## Interface Boundary Mapping
 
@@ -329,6 +421,11 @@ Runtime contracts: none new. Process-wide bindings: none.
 | `runProjectTool({ projectRoot, toolPath, args }): Promise<number \| null>` | As above | Starts it with inherited output and waits | — | Type check, Vite |
 | `resolveProjectTypeChecker(projectRoot): Promise<string>` | The project's checker | `vue-tsc` when the project's `package.json` names it, else `tsc` | Project root | Replaces `resolveProjectTypeScript` |
 | `buildFrontendAssets({ paths, frontend, sourceMaps })` | The page | As above | `frontend`: the resolved union | |
+| `installInLocalAutoByteus({ packageRoot, dataFolder }): Promise<'installed' \| 'reloaded'>` | The AutoByteus on this computer | Sends the request; throws the sentence of a refusal | Absolute folders | Devkit |
+| `LocalControlSocket` request `application-install` | The node | Hands the value to its collaborator and writes the answer | One JSON object | Node |
+| `LocalApplicationInstall.install(request: unknown): Promise<LocalApplicationInstallAnswer>` | One request | Checks the value, waits for `awaitReady()`, calls the service, words the refusal | `{ folder }` | Translates; not a forwarder |
+| `ApplicationPackageCommandService.installOrReloadFolder(folder): Promise<'installed' \| 'reloaded'>` | A linked folder package | Import or reload; a file is refused | Absolute folder; package ID derived from it | |
+| `packApplicationProjectAtomically({ …, sourceMaps })` | A package folder | As today; `dev` passes `true`, `install` `false` | | |
 | `resolveViteConfigCandidatePaths(projectRoot): string[]` | Vite config files | `vite.config.ts`, `.mts`, `.js`, `.mjs`, in this order; the first that exists is used | Project root | Also watched |
 | `readApplicationTemplateName(value: string \| null): ApplicationTemplateName` | Template name | Returns it or throws the refusal | — | |
 | `materializeApplicationTemplate({ template, … })` | A new project | As today; `template` is required | `ApplicationTemplateName` | Exported API |
@@ -348,6 +445,8 @@ Runtime contracts: none new. Process-wide bindings: none.
 | `type-check/` | Checking types | DS-002, DS-004 | Extend |
 | `project-tools/` | The project's own tools | DS-002, DS-004 | Create New |
 | `templates/` | The application templates | DS-005 | Extend |
+| `local-autobyteus/` | Reaching the AutoByteus on this computer | DS-007 | Create New |
+| server `node-access/`, `application-packages/` | The local request; installing | DS-007 | Extend |
 | `scripts/application-sdk/` | Release and packed checks | DS-006 | Extend |
 
 ## Draft File Responsibility Mapping
@@ -383,11 +482,17 @@ Devkit, `autobyteus-application-devkit/`:
 | Path | Kind | Change | Owner / Boundary | Responsibility | Must Not Contain | Replaced By |
 | --- | --- | --- | --- | --- | --- | --- |
 | `src/project-tools/project-tool.ts` | File | Add | Project tool | The table of three tools; find, start, run | Which tool to use | |
-| `src/template/application-templates.ts` | File | Add | Template list | `APPLICATION_TEMPLATES` (`react`, `vue`, `basic` with descriptions), `ApplicationTemplateName`, `readApplicationTemplateName` | File access | |
+| `src/template/application-templates.ts` | File | Add | Template list | `APPLICATION_TEMPLATES` (`react`, `vue`), `ApplicationTemplateName`, `readApplicationTemplateName` | File access | |
 | `src/template/template-materializer.ts` | File | Modify | Materializer | Copies `templates/<template>`; text files also `.tsx`, `.vue`, `.sql` | The list | `TEMPLATE_ROOT` and `resolveExistingTemplateRoot` removed |
 | `src/commands/create.ts` | File | Modify | Command | `--template`; next steps as in the example below | | |
-| `src/commands/pack.ts` | File | Modify | Command | Next step: install or Reload | | |
-| `src/cli.ts` | File | Modify | CLI | HELP: `create … --template <react\|vue\|basic>`; type check and page build wording; what `dev --host studio` needs | | |
+| `src/commands/pack.ts` | File | Modify | Command | Next step: `install:app`, or the folder on the page | | |
+| `src/commands/install.ts` | File | Add | Command | Type check, atomic pack, install, outcome | The socket | |
+| `src/commands/dev.ts` | File | Modify | Command | Studio mode: `--autobyteus-data`; `--studio-url` refused | | |
+| `src/local-autobyteus/local-application-install.ts` | File | Add | Local client | See Ownership Map | The request's shape | |
+| `src/development/studio-development-session.ts` | File | Modify | Studio session | Sends the local request after each pack | HTTP | |
+| `src/development/atomic-application-pack.ts` | File | Modify | Atomic pack | `sourceMaps` given by the caller | | |
+| `src/development/studio-application-client.ts` | File | Remove | — | — | | `local-autobyteus/local-application-install.ts` and the node |
+| `src/cli.ts` | File | Modify | CLI | HELP: `create … --template <react\|vue>`, `install`, `dev --host studio`; type check and page build wording | | |
 | `src/config/application-devkit-config.ts` | File | Modify | Config | The union, its defaults and refusals | | |
 | `src/paths/application-project-paths.ts` | File | Modify | Paths | Without the two page entry paths; export `resolveOptionalChildPath` for the esbuild builder | | `esbuild-frontend-builder.ts` |
 | `src/package/frontend-builder.ts` | File | Modify | Page build | Clears `ui/`, chooses the builder | Build arguments | |
@@ -398,18 +503,45 @@ Devkit, `autobyteus-application-devkit/`:
 | `src/type-check/project-type-check-watch.ts` | File | Modify | Watch | Uses the project tool | | |
 | `src/development/application-project-watch.ts` | File | Modify | Watcher | Adds the Vite config candidates with that builder | | |
 | `src/index.ts` | File | Modify | Public API | Exports the new types, `APPLICATION_TEMPLATES` | | |
-| `src/package/backend-builder.ts`, `resource-copier.ts`, `backend-bundle-manifest-writer.ts`, `src/validation/*`, `src/commands/{typecheck,release,validate,dev,start,config}.ts`, other `src/development/*` | File | Keep | | | | |
-| `templates/react/`, `templates/vue/` | Folder | Add | Template | From `evidence/design-prototype/`, plus `README.md` and `vite.config.ts` as there | A private name, a router, a UI library | |
-| `templates/basic/` | Folder | Modify | Template | The same application with `app.ts` (plain TypeScript); same backend, agent, styles, base configs | | Echo backend, status page, `.gitkeep` files |
+| `src/package/backend-builder.ts`, `resource-copier.ts`, `backend-bundle-manifest-writer.ts`, `src/validation/*`, `src/commands/{typecheck,release,validate,start,config}.ts`, other `src/development/*` | File | Keep | | | | |
+| `templates/react/`, `templates/vue/` | Folder | Add | Template | The small Brief Studio on the structure of `evidence/design-prototype/` | A private name, a router, a UI library | |
+| `templates/basic/` | Folder | Remove | — | — | | The two templates; for the tests `tests/fixtures/plain-project/` |
+| `tests/fixtures/plain-project/` | Folder | Add (moved) | Tests | Today's `basic` with its name and id filled in: a page without a framework, for the tests of the esbuild builder and the engine | An agent | |
+| `tests/helpers/plain-project.mjs` | File | Add | Tests | Copies the fixture with an id and a name | | |
 | `package.json` | File | Modify | Package | devDependencies for the tests: `vite`, `@vitejs/plugin-react`, `@vitejs/plugin-vue`, `react`, `react-dom`, their types, `vue`, `vue-tsc`, in the templates' ranges; new test files in `test` | New `dependencies` | |
-| `tests/application-templates.test.mjs` | File | Add | Tests | AC-002, AC-014, the list equals the folders, no placeholder left in any created file, every template checks, packs and validates, AC-008 per template | | |
+| `tests/application-templates.test.mjs` | File | Add | Tests | AC-002, AC-014, the list equals the folders, no placeholder left in any created file, no script named `install`, every template checks, packs and validates, AC-008 per template | | |
 | `tests/vite-frontend-builder.test.mjs` | File | Add | Tests | AC-010, output and source maps, watched config paths (AC-009) | | |
-| `tests/*.test.mjs` that create a project (8 files) | File | Modify | Tests | Pass `template: 'basic'`; the icon's new place where named | | |
+| `tests/local-application-install.test.mjs` | File | Add | Tests | AC-018 and the Studio session against a stand-in socket in a temporary data folder | | |
+| `tests/*.test.mjs` that create a project (8 files) | File | Modify | Tests | The plain project, except where `create` itself is tested; the HTTP client's test is removed | | |
 | `README.md` | File | Modify | Docs | Commands, templates, builders | | |
 
-Every template holds: `README.md`, `application.json`, `autobyteus-app.config.ts`, `package.json`, `gitignore`, `pnpm-workspace.yaml`, four `tsconfig` files, `src/agents/planner/{agent.md,agent-config.json}`, `src/backend/{index.ts,task-store.ts,index.test.ts,migrations/001_create_tasks.sql}`, `src/frontend/{index.html,styles.css,…}`. React adds `vite.config.ts`, `main.tsx`, `App.tsx`; Vue `vite.config.ts`, `main.ts`, `App.vue`; basic `app.ts`. The icon is `src/frontend/public/icon.svg` with Vite and `src/frontend/icon.svg` in basic (both become `ui/icon.svg`). `tsconfig.backend.json` includes `*.config.ts`, so it is the same file in all three.
+Each template holds: `README.md`, `application.json`, `autobyteus-app.config.ts`, `package.json`, `vite.config.ts`, `gitignore`, `pnpm-workspace.yaml`, four `tsconfig` files, `src/agents/brief-writer/{agent.md,agent-config.json}`, `src/backend/{index.ts,brief-store.ts,index.test.ts,migrations/001_create_briefs.sql}`, `src/frontend/{index.html,styles.css,public/icon.svg}` and the page: React `main.tsx`, `App.tsx`; Vue `main.ts`, `App.vue`.
 
-Files that may differ between templates: `README.md`, `package.json`, `autobyteus-app.config.ts`, `tsconfig.frontend.json`, `vite.config.ts`, `src/frontend/index.html` and the page's own source files. Every other file must exist in all three and be identical; the icon is compared by content.
+Files that may differ between the templates: `README.md`, `package.json`, `tsconfig.frontend.json`, `vite.config.ts`, `src/frontend/index.html` and the page's own source files. Every other file must exist in both and be identical.
+
+Scripts: `typecheck`, `test`, `build`, `validate`, `dev`, `dev:studio`, `install:app`, `start`, `release`.
+
+**The sample application:**
+
+- Table `briefs`: `id`, `topic`, `title`, `body`, `status` (`writing`, `draft`, `approved`), `conversation_id`.
+- Queries and commands: `briefs` (the list), `startBrief { topic }`, `approveBrief { id }`, `deleteBrief { id }`.
+- Agent tools: `read_brief`, `write_brief { title, body }`. Each finds its brief by `context.caller.bindingId`; without one it answers an error that says to try again (the agent can be faster than the row). Writing an approved brief makes it a draft again.
+- The body is plain text and shown with its line breaks; no Markdown library.
+- The agent writes from what it knows and what its runtime offers, 150 to 300 words, and says so when it is not sure. Its chat answers stay short, because the brief is on the page.
+
+Server and contracts:
+
+| Path | Kind | Change | Owner / Boundary | Responsibility | Must Not Contain | Replaced By |
+| --- | --- | --- | --- | --- | --- | --- |
+| `autobyteus-application-sdk-contracts/src/local-application-install.ts` | File | Add | Contract | See Data Contract; exported by `index.ts` | Code beyond constants and types | |
+| `autobyteus-server-ts/src/node-access/services/local-control-socket.ts` | File | Modify | Socket | Third request; 8 KiB; the 5 s rule only until the request is read; `close()` ends the open connections; path from the contract's constant | Application words | |
+| `autobyteus-server-ts/src/application-packages/services/local-application-install.ts` | File | Add | Request reading | See Ownership Map | | |
+| `autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts` | File | Modify | Packages | `installOrReloadFolder` | | |
+| `autobyteus-server-ts/src/compositions/node-access-composition.ts` | File | Modify | Composition | One more input for the socket | | |
+| `autobyteus-server-ts/src/compositions/build-studio-server.ts` | File | Modify | Composition | `startNodeAccess` after the application services, with the local install; the file does not grow | | |
+| `autobyteus-server-ts/tests/unit/node-access/local-control-socket.test.ts`, a test of `local-application-install.ts`, the command service's test | File | Modify / Add | Tests | AC-019, slow answers, closing during an install, install before the start is complete, install and reload | | |
+| `autobyteus-server-ts/docs/design/node_access_model.md` (NA-5, scenario table), `docs/modules/applications.md` | File | Modify | Documents | The request, who may use it, its answers | | |
+| `DESIGN.md` rule 9, third exception | File | Modify | Document | The devkit also relies on the local install request | | |
 
 Repository:
 
@@ -417,16 +549,16 @@ Repository:
 | --- | --- | --- | --- | --- |
 | `scripts/application-sdk/application-sdk-release.mjs` | File | Modify | Reads every `templates/*/package.json`: sets and checks the ranges, names the template in a problem; no template found is a problem | A list of names |
 | `scripts/application-sdk/application-sdk-release.test.mjs` | File | Modify | Two templates in the fixture, one wrong (AC-013) | |
-| `scripts/application-sdk/verify-packed-packages.mjs` | File | Modify | Per package manager: the tools folder once, then every template. Required tarball files for each template folder. The type-error probe goes into `app.ts`, `App.tsx`, or the script block of `App.vue` | |
-| `scripts/module-cycles/source-index.mjs` and its test | File | Modify | `templates/react` and `templates/vue` in `NESTED_SRC_PACKAGES`; a manifest whose name is a placeholder (`__…__`) is not registered as an importable package. **Not** in `REQUIRED_ROOTS`: the base revision lacks them and the comparison would stop (P-12) | |
-| `autobyteus-server-ts/tests/architecture/others/application-framework-boundaries.test.ts` | File | Modify | `.vue` count 35 and the `templateProfiles` number, measured after the change | A weaker assertion |
+| `scripts/application-sdk/verify-packed-packages.mjs` | File | Modify | Per package manager: the tools folder once, then every template. Required tarball files for each template folder. The type-error probe goes into `App.tsx` or the script block of `App.vue` | |
+| `scripts/module-cycles/source-index.mjs` and its tests | File | Modify | One rule for any folder `autobyteus-application-devkit/templates/<name>` instead of the name `basic`, so that the base and the new revision are both classified; `templates/basic/src` leaves `REQUIRED_ROOTS` and no template enters it (the comparison needs each required root on both sides, P-12); a manifest whose name is a placeholder (`__…__`) is not registered as an importable package | A rule for a folder that is gone |
+| `autobyteus-server-ts/tests/architecture/others/application-framework-boundaries.test.ts` | File | Modify | `.vue` count 35 and the `templateProfiles` number, measured after the change: `["devkit-template:react", "devkit-template:vue"]` | A weaker assertion |
 | `pnpm-lock.yaml` | File | Modify | The devkit's new devDependencies | |
 | `docs/custom-application-development.md` | File | Modify | See Documents below | |
 | `TESTING.md` (rows at :53, :85), `RELEASE.md` (Application SDK packages) | File | Modify | "every application template" instead of "a starter" | |
 | `GLOSSARY.md` (Applications) | File | Modify | **Application template** | |
 | `scripts/test-catalog/`, `scripts/check_licensing.py`, `LICENSING.md`, `applications/*` | File | Keep | Already cover the new folders, or out of scope | |
 
-**Documents.** The guide gets, near its start, "From nothing to an application in AutoByteus": the commands for React and for Vue, install from the folder, Reload. "Create a starter" becomes "Create an application from a template" with the three templates and what the sample shows. "React or other JSX" becomes "The page with React", "The page with Vue" and "A page without a framework": builder, config, type check, adding a plugin, where static files go. Node.js 22.12 or later (Vite 8 and vitest 5 need it). The Studio mode text says that it needs an AutoByteus that accepts requests without a credential, which a current one does not, and points to the folder install; `:1137` the same. The template README covers REQ-008.
+**Documents.** The guide gets, near its start, "From nothing to an application in AutoByteus": the commands for React and for Vue up to `install:app`. "Create a starter" becomes "Create an application from a template" with the two templates and what the sample shows. "React or other JSX" becomes "The page with React", "The page with Vue" and "A page without a framework": builder, config, type check, adding a plugin, where static files go. Node.js 22.12 or later (Vite 8 and vitest 5 need it). "Install from the terminal" describes `install` and `dev --host studio`, what they need and what they do not (Docker, another computer, Windows: a package file). The compatibility table gets no row here; `RELEASE.md` adds it at the release. The template README covers REQ-008 and points to the repository's full Brief Studio as the next example.
 
 ## Folder Boundary Check
 
@@ -434,15 +566,16 @@ Repository:
 | --- | --- | --- | --- | --- |
 | `src/project-tools/` | Off-Spine Concern | Yes | Low | One file, but it serves `package/` and `type-check/`, which must not import each other |
 | `templates/<name>/` | Content | Yes | Low | Each a complete project |
+| `src/local-autobyteus/` | Off-Spine Concern | Yes | Low | One file with two users in `commands/` and `development/`; `engine/` is about an installation, this is about a running AutoByteus |
 
 ## Derived Layering
 
-`commands → development → package | type-check → project-tools`; `config` and `paths` below them, as today.
+`commands → development → package | type-check → project-tools`, and `commands | development → local-autobyteus`; `config` and `paths` below them, as today.
 
 ## Legacy Removal Policy (Mandatory)
 
-- Obsolete in this scope: the status-and-echo starter; `create` without a template; the unreachable template root.
-- Compatibility wrappers kept: `None`. The default `esbuild` builder is not a fallback: it is the builder of the `basic` template and of pages without a framework.
+- Obsolete in this scope: the `basic` template; `create` without a template; the unreachable template root; the HTTP client of Studio mode and `--studio-url`.
+- Compatibility wrappers kept: `None`. The default `esbuild` builder is not a fallback: it builds pages without a framework, as the repository's applications have. The node answers one request shape; an older AutoByteus is told apart by its own `UNKNOWN_REQUEST`, not served.
 
 ## Removal / Decommission Plan (Mandatory)
 
@@ -451,14 +584,16 @@ Repository:
 | `TEMPLATE_ROOT`, `resolveExistingTemplateRoot` | Dead: `dist/templates` is never written (`tsconfig.build.json` compiles only `src`; the package ships `templates/`) | `templates/<template>` |
 | `resolveProjectTypeScript` | Replaced | `resolveProjectTypeChecker`, `resolveProjectTool` |
 | `sourceFrontendEntryPoint`, `sourceFrontendEntryHtml` in the paths | Only the esbuild builder needs them | `esbuild-frontend-builder.ts` |
-| `templates/basic`: echo query, status page, `dev:studio` script, `.gitkeep` files, README text on JSX by hand | The sample application; FU-001 | The new content |
+| `templates/basic` | No agent, no framework; the user wants React and Vue | `templates/react`, `templates/vue`; its files move to the tests' fixture |
+| `studio-application-client.ts`, its test, `--studio-url` | Refused by every node (401) | The local install request |
 | Guide: "React or other JSX" settings by hand | The React template | New section |
 
 ## Backward-Compatibility Rejection Log (Mandatory)
 
 | Candidate | Why Considered | Decision | Clean-Cut Replacement |
 | --- | --- | --- | --- |
-| `create` without `--template` writes `basic` | Today's command | `Rejected` (DEC-002) | The refusal names the three |
+| `create` without `--template` writes `basic` | Today's command | `Rejected` (DEC-002) | The refusal names both |
+| Keep `--studio-url` and the HTTP client beside the local request | A node on another computer | `Rejected`: it has not worked since nodes need a credential | Removed |
 | Optional `template` in `materializeApplicationTemplate` | Exported | `Rejected` | Required |
 | Keep the entry paths in the paths type as nullable | Exported type | `Rejected` | Removed |
 
@@ -471,73 +606,89 @@ node <vite bin> build <frontendDir> --config <vite.config.ts> --base ./ --outDir
      --emptyOutDir --logLevel warn [--sourcemap inline]
 ```
 
-**The end of `create`:**
+**The whole path in the terminal:**
 
 ```text
-Created a React application at /…/my-app
-Next:
-  cd my-app
-  npm install       (or pnpm install)
-  npm run dev       try it on its own; needs AutoByteus installed
-  npm run build     build it for AutoByteus
+npx --package @autobyteus/application-devkit autobyteus-app create my-app --template react --id my-app --name "My App"
+cd my-app
+npm install
+npm run dev              try it in its own window
+npm run install:app      build it and put it into AutoByteus
 ```
+
+**The end of `install`:**
+
+```text
+Installed "My App" in AutoByteus. Open it on the Applications page.
+(Page already open? Choose Refresh.)
+```
+
+The second time: `Reloaded "My App" in AutoByteus. Open it again to see the new build.`
 
 **The end of `build`** (`pack`; not in `dev` or `release`):
 
 ```text
 Generated importable package at /…/my-app/dist/importable-package
-In AutoByteus: Applications → Install from file or folder, with that path.
-Installed from there already? Choose Reload in the application's ⋯ menu.
+Put it into AutoByteus: npm run install:app (or pnpm install:app).
 ```
 
 | Topic | Good | Avoided | Why |
 | --- | --- | --- | --- |
 | Choosing the checker | `package.json` names `vue-tsc` | "`vue-tsc` can be resolved" | A parent folder's `vue-tsc` would change how a React project is checked, and every template would be checked with it in the devkit's tests |
 | Styles | Every rule below `.page` | `button { … }` | The chat panel is in the same page |
-| Narrow pages | `.page.chatting` leaves 60 % of the height free below 900 px | No padding | The chat covers the end of the list |
+| Which brief an agent writes | By the conversation the tool is called from | A brief id in the tool's input | The agent cannot change another brief, and the developer learns the pattern |
+| Narrow pages | `.page.chatting` leaves 60 % of the height free below 900 px | No padding | The chat covers the end of the brief |
 
 ## Change / Refactor Sequence
 
 1. `project-tools/project-tool.ts`; type check and watch on it. No behavior change; existing tests stay green.
-2. Split the page build; move the entry paths; config union with refusals; Vite builder; watcher.
-3. Template list, `create`, materializer; `templates/react`, `templates/vue` from the prototype; `templates/basic` rewritten; tests pass `template`.
-4. Messages and HELP.
-5. Scripts, module-cycles, boundary test, lockfile.
-6. Documents.
-7. Real runs: AC-003 to AC-005, AC-009 and AC-012, in `dev` and in an isolated AutoByteus.
+2. The tests' plain project in place of the `basic` template. Split the page build; move the entry paths; config union with refusals; Vite builder; watcher.
+3. Contract file; `installOrReloadFolder`, `LocalApplicationInstall`, the socket's request, the composition order, with their tests.
+4. Devkit: local client, `install`, Studio session on it; remove the HTTP client.
+5. Template list, `create`, materializer; `templates/react`, `templates/vue`; remove `templates/basic`.
+6. Messages and HELP; scripts, module-cycles, boundary test, lockfile.
+7. Documents.
+8. Real runs: AC-003 to AC-005, AC-009, AC-012, AC-017, AC-020, with an isolated AutoByteus built from this branch (`isolated-app start --build`, `--autobyteus-data` naming its data folder).
 
 ## Key Tradeoffs
 
-- Three copies of the sample application against a merge step at `create`: see the deviation above.
+- Two copies of the sample application against a merge step at `create`: see the deviation above.
 - Vite as a child process costs about half a second per rebuild against in-process, and keeps the devkit's environment clean and the project in charge of its Vite version.
-- The devkit's own install grows by the test tools of three templates; only in the repository.
+- The local request against an access code: nothing to paste and no stored credential, at the price of a small change in AutoByteus that developers get only with its next release.
+- The devkit's own install grows by the test tools of two templates; only in the repository.
 
 ## Risks
 
-- `verify-packed` grows from 4 runs to 12: about 2 to 3 minutes more in the SDK `verify` job. Acceptable; the tools folder is installed once per package manager.
-- The basic page with the sample application was not prototyped (R-1); AC-005 runs it.
+- The socket is part of the access model. It gains one narrow right: install or reload a folder. The account that can open it can already ask for an access code with every right (NA-5), so nobody gains anything.
+- An install during AutoByteus's start: before the socket opens the command gets "not running"; after that the request waits until the application side is ready, and a failed start is answered as `REFUSED` with its reason.
+- `verify-packed` grows from 4 runs to 8: about 1 to 2 minutes more in the SDK `verify` job.
+- The small Brief Studio was not prototyped; the same parts ran with another sample (P-5, P-6). AC-003 to AC-005 run it.
 - A dependency's new minor can break a template between releases (R-2), as with today's starter.
+- The devkit's minimum AutoByteus rises with the next SDK release, because the contracts change; that release must follow an AutoByteus release that has this change (`RELEASE.md` enforces it).
 
 ## Design Walk (Mandatory)
 
 | Walk | Result | What Failed And What Changed |
 | --- | --- | --- |
-| UC-001–003 create | `Fixed` | `.sql`, `.tsx` and `.vue` were not text files for the materializer: added, with a test that no placeholder is left |
+| UC-001, UC-002 create | `Fixed` | `.sql`, `.tsx` and `.vue` were not text files for the materializer: added, with a test that no placeholder is left |
 | UC-004 refusal | `Pass` | The name is read before the target folder is touched |
 | UC-005 type check | `Fixed` | Checker by resolvability replaced by `package.json` |
 | UC-006 build, missing Vite, missing config, failing page | `Pass` | The atomic pack keeps the old package |
 | UC-007 dev | `Fixed` | Vite config files were not watched |
-| UC-008 use | `Pass` | Ran in both hosts; the goal stays in the box when `start` fails (the form is only replaced once a conversation exists) |
-| UC-009 reload, UC-010 signed out | `Pass` | — |
+| UC-008 use | `Fixed` | The agent may call its tool before the brief's row is stored: the tool answers "try again" instead of failing the run |
+| UC-014 install, install again, not running, too old, refused, Windows | `Fixed` | The 5 s rule would cut a slow install, and 512 bytes a long path; the socket opens before the application side has started, so the install waits for it; a closing node would have waited for an open install, so closing ends the connections; `install` as a script name would run at every package install |
+| UC-015 Studio mode, broken build | `Pass` | Nothing is sent for a failed build |
+| UC-016 access code, VPN start | `Pass` | Requests and answers unchanged; the socket opens a little later in the start, still before the node listens, and the launcher repeats its requests |
+| UC-009 page, UC-010 signed out | `Pass` | Same package record as the page's own install |
 | UC-011 existing projects | `Pass` | No `builder`: same resolved values, same esbuild call |
-| UC-012 release checks | `Fixed` | `REQUIRED_ROOTS` must not grow (P-12); the type-error probe cannot be appended to a `.vue` file |
-| UC-013 documents | `Fixed` | Node 22.12, and the computer section at `:1137` |
+| UC-012 release checks | `Fixed` | Module-cycles needs one rule for both revisions (P-12); the type-error probe cannot be appended to a `.vue` file |
+| UC-013 documents | `Fixed` | Node 22.12; the computer section at `:1137` becomes true again |
 | Overlap check, dependencies, inventory | `Pass` | Every template reader listed; each removal has its replacement |
 
 ## Guidance For Implementation
 
 - Reproduction to start from: none. Start the templates from `evidence/design-prototype/`.
-- Sample texts are English and plain. The sample's agent starts with `codex_app_server` and `gpt-6.1-terra` (DEC-004).
+- Sample texts are English and plain. The agent starts with `codex_app_server` and `gpt-6.1-terra` (DEC-004).
 - Real runs use an isolated instance (`docs/isolated-app-instances.md`) and a throwaway `CODEX_HOME`, never the user's AutoByteus or CLI settings.
 - Before the merge, push the ticket branch so the SDK `verify` job runs (`RELEASE.md`, Dry run), after the Secret Gate.
 - No SDK version change, no compatibility-table row and no tag in this ticket.

@@ -3,7 +3,7 @@
 ## Investigation Meta
 
 - Package identifier: `autobyteus-1028-application-templates`
-- Request / ticket: Task `autobyteus-1028`, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`; read in full 2027-01-01 (one comment), and again before approval
+- Request / ticket: Task `autobyteus-1028`, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`; read in full 2027-01-01 (one comment), and again before approval and before the handoff
 - Workspace root: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1028-application-templates`
 - Repository mode: `Git`
 - Task worktree / branch: the workspace root, `codex/autobyteus-1028-application-templates`
@@ -11,16 +11,18 @@
 - Finalization target: `origin/personal`
 - Bootstrap result: worktree created, `pnpm install --frozen-lockfile` and the four SDK builds succeeded (2027-01-01)
 - Bootstrap blocker: none
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-004`
 - Authorities read (2027-01-01): `references/requirements-engineering.md`, `ticket-scope.md`, `reality-check.md`, `finding-the-cause.md`, `design-principles.md`, `project-documents.md`, `handoff.md`; repository `DESIGN.md`, `TESTING.md` and `RELEASE.md` (Application SDK packages), `GLOSSARY.md` (Applications, Starter)
+- Skill files updated on 2027-01-01 (`SKILL.md`, `ticket-scope.md`, `reality-check.md`, `design-principles.md`) were read again; nothing here had to change for them
 - Investigation status: complete
 
 ## Initial Request And Clarifications
 
 - Original request (the user, relayed in the Task): "Our application build tool must work with React and View as well. It's extremely important. React with TypeScript, View with TypeScript, you know. Otherwise, it's quite limited ... the users are limited with what kind of front-end technology they can choose." "the goal is that with this template, and with those commands, they can immediately bring up a vertical AI application and install this application inside the software itself, then they can immediately experiment with it. In the sample template we want to make it really easy. It has a sample UI, and the fundamental things should always be there, the agent itself as well, so that they can really experiment with it."
 - Clarification (Task comment, 2027-01-01): "We have to make our tools better ... what kind of front-end framework you want to use; we provide those templates; based on them there is a very simple application which can be brought up super quickly, and then continue to iterate."
+- Clarification (the user in the conversation with the Solution Designer, 2027-01-01): "So basically the goal is that I can just from the terminal, right? ... select template. ... there's a sample vertical AI application. And that is a template. ... We have two, right? One is like socratic mathematics and the other one is briefing or something. We can make the briefing as a template and it supports two, right? ... on the terminal, I can basically start one, use different templates. I remember earlier we can deploy, right? We can install to the software as well." This replaced SR-001's third template, its task-list sample and installing only through the page.
 - Constraints: public repository, no private application named, invented data; nobody uses the tool yet, so built applications need not shape the design; no rewriting of existing applications; no release without the user's word; look at the local branch `codex/vertical-ai-application-sdk-experience`, do not merge it.
-- Initial ambiguity: what happens to today's starter; what the sample does; how the page is built. Answered by DEC-001 to DEC-006.
+- Initial ambiguity: what happens to today's starter; what the sample does; how the page is built. Answered by DEC-001 to DEC-008.
 
 ## Product And Domain Understanding
 
@@ -41,18 +43,23 @@
 | 2027-01-01 | Code | `scripts/module-cycles/source-index.mjs:30,35-42,104-116` | Who reads the template | Reviewed list of package roots; two manifests with the same name stop the check; every template is named `__PACKAGE_NAME__` | Design |
 | 2027-01-01 | Code | `autobyteus-server-ts/tests/architecture/others/application-framework-boundaries.test.ts:1614-1615` | Who reads the template | Inventory: number of `.vue` files (34) and `templateProfiles` (1) | Design |
 | 2027-01-01 | Code | `scripts/test-catalog/catalog.mjs:241`, `scripts/check_licensing.py`, `LICENSING.md` | Who reads the template | Already cover every folder under `templates/` | None |
-| 2027-01-01 | Code | devkit tests | Who uses the starter's content | 8 files create it; they use its layout, `src/frontend/app.ts` and its icon, not its queries. The suites that run a real engine give their own built package, so the starter's agent is never started there | Tests pass `template: 'basic'` |
+| 2027-01-01 | Code | devkit tests | Who uses the starter's content | 8 files create it; they use its layout, `src/frontend/app.ts` and its icon, not its queries. The suites that run a real engine give their own built package, so the starter's agent is never started there | Tests get a plain project of their own |
 | 2027-01-01 | Code | Branch `codex/vertical-ai-application-sdk-experience` (31b1719ae8) | The Task asks to look at it | Starters `basic`, `react-vite` and `vue-vite` over a shared `common` folder, `create --template` with `basic` as default, a small assistant agent. Written for older SDK contracts and part of a much wider change. Taken from it: the project's own Vite builds the page. Not taken: the `common` folder (every reader here treats a template as a complete project) and the silent default | Not merged, not deleted |
 | 2027-01-01 | Doc | `docs/custom-application-development.md:130-215,250,290-318,1137`; devkit `README.md`; `templates/basic/README.md` | What developers are told | One starter; "React or other JSX" is three settings by hand; Studio mode is described as a working way to install; `:1137` tells computer-application developers to use `pnpm dev:studio` | REQ-010 |
 | 2027-01-01 | Doc | `RELEASE.md` Application SDK packages; `TESTING.md:53,85` | Release checks | A branch push that touches these paths runs `verify`; text says "the starter" | Update both |
-| 2027-01-01 | Code | `autobyteus-server-ts/docs/design/node_access_model.md` (NA-1); `autobyteus-web/shared/embeddedServerClientEndpoint.ts:2` | `dev --host studio` | Every request to a node needs a credential, loopback included; the desktop app's node listens on 29695 | FU-001 |
+| 2027-01-01 | Code | `autobyteus-server-ts/docs/design/node_access_model.md` (NA-1); `autobyteus-web/shared/embeddedServerClientEndpoint.ts:2` | `dev --host studio` | Every request to a node needs a credential, loopback included; the desktop app's node listens on 29695 | REQ-011, REQ-012 |
+| 2027-01-01 | Code | `autobyteus-server-ts/src/node-access/services/local-control-socket.ts` | A way into the running AutoByteus without a credential | One line in, one JSON line out; file mode 0600 in a 0700 folder, so only the node's own account; `access-code` and `vpn-start`, anything else `UNKNOWN_REQUEST`; 512 bytes, 5 s; `close()` waits for open connections | REQ-011 |
+| 2027-01-01 | Code | `application-package-command-service.ts:52-101,282-306`, `application-catalog-transition-service.ts`, `application-import-path.ts` | What installing a folder is | The folder is linked where it is; its package ID comes from the path; a reload first stops the running application and keeps its data; a package file needs the owner's yes, a folder does not | DEC-008 |
+| 2027-01-01 | Code | `compositions/build-studio-server.ts:347-460`, `node-access-composition.ts:184-196`, `application-orchestration-startup-gate.ts:53` | Order at the start | The socket opens before the application services exist and before they are ready; the node access is first used at `:449`; `awaitReady()` exists | Design |
+| 2027-01-01 | Code | `autobyteus-web/electron/appDataPaths.ts`, `electron/server/windowsServerManager.ts` | Where the desktop app keeps its data | `~/.autobyteus/server-data`; on Windows the server runs in its own Linux | REQ-011 |
+| 2027-01-01 | Code | `applications/brief-studio/` | The user names it as the template | About 3,950 lines: researcher and writer, GraphQL, five migrations, artifact recovery | DEC-003 |
 
 ## Existing Use Cases And Supported Product Paths
 
 | UC ID | Kind | Supported Trigger Or Governing Contract | Current Path / Lifecycle | Current Outcome / Invariants | Evidence | Confidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-001, UC-002 | User | `create --template react` / `vue` | No current supported behavior | — | `src/commands/create.ts` | High |
-| UC-003, UC-004 | User | `autobyteus-app create <dir> --id --name` | Writes `templates/basic` | Page shows status and echo; no agent | `templates/basic/` | High |
+| UC-004 | User | `autobyteus-app create <dir> --id --name` | Writes `templates/basic` | Page shows status and echo; no agent | `templates/basic/` | High |
 | UC-005 | User | `typecheck`, `pack`, `release` | Declarations written, then the project's `tsc -b` | An error stops the build | Source log | High |
 | UC-006 | User | `pack`, `validate`, `release` | esbuild page + esbuild backend → package | React works by hand, Vue not at all | Source log | High |
 | UC-007 | User | `dev` | Build, host, browser; rebuild on change; `tsc -b --watch` beside | A failed rebuild keeps the last package | `src/development/` | High |
@@ -66,7 +73,7 @@
 
 ### Payload Or Content Surfaces
 
-- `templates/<name>/` folders (three complete projects), read by the materializer, the release script, `verify-packed`, the module-cycles check, the architecture boundary test, the test catalog and the licensing check.
+- `templates/<name>/` folders (two complete projects), read by the materializer, the release script, `verify-packed`, the module-cycles check, the architecture boundary test, the test catalog and the licensing check.
 
 ### Structural Surfaces
 
@@ -75,7 +82,8 @@
 ### Potential Structural Impacts
 
 - External contract: the devkit's public config type and the CLI gain a choice; the exported `materializeApplicationTemplate` needs a template. The application package format does not change (Confirmed: the assembler, manifest writer and validators need no change).
-- Persistence, security, concurrency, deployment: absent. Vite runs code from the project (its config and plugins) on the developer's machine, as the project's `autobyteus-app.config.ts`, `vitest` and `tsc` already do.
+- Security: a third request on the node's local control socket (REQ-011). It gives nothing the account does not have: the same socket gives out an access code with full rights.
+- Persistence, deployment: absent. Vite runs code from the project (its config and plugins) on the developer's machine, as the project's `autobyteus-app.config.ts`, `vitest` and `tsc` already do.
 
 ## Runtime, Probe, Or Reproduction Findings
 
@@ -91,9 +99,9 @@ Machine: macOS 26 arm64, Node 22.23.1, npm 10.9.8, AutoByteus 1.5.24-beta.1, pac
 | P-6 | Isolated desktop AutoByteus (`pnpm --silent isolated-app start`), install from the folder | The same in the real application page (origin `null`) | Installed, entered, planned; a chat message marked one task done and removed one; both templates | Reproduced | REQ-005 | `evidence/vue-in-autobyteus-narrow.png` |
 | P-7 | The React package rebuilt, then ⋯ → Reload | New build | AutoByteus answered "Reloaded". The page was not reopened after it in this probe | Partly reproduced | AC-003 covers the rest | Results here |
 | P-8 | Runtime signed out | `dev` | Ends with `Application setup is required: react-tasks/slot:planner: Codex App Server authentication is unavailable: no logged-in account.` | Reproduced | REQ-008 | Results here |
-| P-9 | `dev --host studio` against the isolated app, and with its default address | Install by the command | HTTP 401 (the devkit sends no credential); its default `http://127.0.0.1:8000` is not where a desktop app listens (29695) | Reproduced | DEC-005, FU-001. It contradicts the Task's statement that this path works | Results here |
+| P-9 | `dev --host studio` against the isolated app, and with its default address | Install by the command | HTTP 401 (the devkit sends no credential); its default `http://127.0.0.1:8000` is not where a desktop app listens (29695) | Reproduced | DEC-005, REQ-011, REQ-012. It contradicts the Task's statement that this path works | Results here |
 | P-10 | Architecture boundary test, licensing check and test catalog with `templates/react` and `templates/vue` in place | Readers of the templates | Boundary test 26/26 after the two inventory numbers; the others pass unchanged | Reproduced | Change inventory | Results here |
-| P-12 | `check:module-cycles` and its tests in a scratch clone with both templates committed | The reviewed package list | Passes (exit 0, no new pairs; tests 89/89) when the two folders are in `NESTED_SRC_PACKAGES` and placeholder package names are not registered. Adding them to `REQUIRED_ROOTS` makes the comparison impossible (exit 2), because the base revision does not have them | Reproduced | Change inventory | Results here |
+| P-12 | `check:module-cycles` and its tests in a scratch clone: (a) both templates beside `basic`; (b) both, with `basic` removed | The reviewed package list | (a) exit 0, tests 89/89, when placeholder package names are not registered. (b) exit 0, no new pairs, with one rule for any `templates/<name>` and `templates/basic/src` out of `REQUIRED_ROOTS`; 4 of 89 tool tests fail only because their fixtures name `templates/basic`. A new template in `REQUIRED_ROOTS` makes the comparison impossible (exit 2), because the base revision lacks it | Reproduced | Change inventory | Results here |
 | P-11 | `npm audit` in a new React project | Security of a fresh install | None from the template's own versions; 1 low and 2 high from the devkit's `esbuild` 0.27 and `tar` | Measured | QR-002, FU-002 | Results here |
 
 - Temporary diagnostics: the prototype's devkit changes and templates were in the worktree; reverted, `git status` shows no product change. Scratch folder `/tmp/ab1028`; the isolated instance is stopped and its data removed.
@@ -111,7 +119,7 @@ Machine: macOS 26 arm64, Node 22.23.1, npm 10.9.8, AutoByteus 1.5.24-beta.1, pac
 
 ## Persisted Data And State Facts
 
-Not affected: a template's own new database (`src/backend/migrations/001_create_tasks.sql`) is created in new applications only.
+Not affected: a template's own new database (`src/backend/migrations/001_create_briefs.sql`) is created in new applications only.
 
 ## Product Design Request Context
 
@@ -130,7 +138,7 @@ Not affected: a template's own new database (`src/backend/migrations/001_create_
 
 | ID | Type | Description | Why It Matters | Resolution / Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| R-1 | Risk | The template page without a framework was not prototyped with the sample application | DEC-001 | Same backend, agent and styles as the two that ran; AC-005 runs it | Open for implementation |
+| R-1 | Risk | The small Brief Studio and the install request end to end were not prototyped | REQ-003, REQ-011 | The same parts ran with the task-list sample (P-5, P-6); both halves of the install run today (Source Log); AC-003 to AC-005 and AC-017 run them | Open for implementation |
 | R-2 | Risk | A later minor of a template's dependency breaks new projects | Ranges, not a lockfile, as today | `verify-packed` at each SDK change and release | Accepted |
 
 ## Architecture Investigation Findings
@@ -143,4 +151,4 @@ Not affected: a template's own new database (`src/backend/migrations/001_create_
 
 ## Requirement Implications
 
-P-9 changed the plan: the Task assumed `dev --host studio` installs an application. It does not, so installing goes through the Applications page (DEC-005).
+P-9 changed the plan: the Task assumed `dev --host studio` installs an application. It does not, and SR-001 therefore installed through the Applications page. The user then asked for the terminal explicitly, so the ticket now adds the install command and repairs that mode (DEC-005, REQ-011, REQ-012).
