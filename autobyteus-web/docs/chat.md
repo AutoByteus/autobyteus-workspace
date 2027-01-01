@@ -289,24 +289,22 @@ workspace (path on hover). While starting, the line under the composer reads
 
 ### New chat placement
 
-`ChatNewSurface.vue` keeps the heading, and the composer with the line under it
-(`RunDraftComposer.vue`; a page passes `sendable` when it has something to send with an empty
-field, and may put chips into the field), flex-centred in a column with `pt-[14vh] pb-10` padding (previously
-`pt-10 pb-[6vh]`). The larger top padding moves the group down by 10vh − 40px
-(about 56px in a 952px-tall window), which leaves room above the composer for
-its menus.
+`ChatNewSurface.vue` centres the heading and `RunDraftComposer.vue` between
+two flexible spaces. The upper one starts at 14vh and the lower at 2.5rem;
+they share the remaining height equally. This keeps room above the composer
+for its menus. The hint uses the space above the heading without moving it
+or the field. If the hint needs more space, the heading and field move down
+just enough and the page scrolls.
 
 ### Ready-made agents and agent teams
 
 When the node lacks the [AutoByteus agent package](https://github.com/AutoByteus/autobyteus-agents),
-New chat shows `ChatPackageHint.vue` below the field (below the members line
-for a team). **Import in Settings** opens **Settings → Agent Packages** with
-the address filled in and leaves any draft intact. **View on GitHub** opens the
-repository. Only pressing **Import Package** in Settings starts the import.
-
-Both actions wrap together below the sentence on narrow pages. The hint never
-moves the heading or field. It disappears while the first message is starting
-and returns if the start fails and the draft stays open.
+New chat shows `ChatPackageHint.vue` at the top of the page, above the heading.
+The two centred sentences stay visible for any agent or team, including while
+the first message starts. The package name opens GitHub in a new tab.
+**Import it in Settings** opens **Settings → Agent Packages** with the address
+filled in and leaves the draft intact. Only pressing **Import Package** there
+starts the import.
 
 `ChatNewSurface.vue` asks `agentPackagesStore.readOnce()` for the node's list
 without delaying the draft. Until the list is known, including after a failed

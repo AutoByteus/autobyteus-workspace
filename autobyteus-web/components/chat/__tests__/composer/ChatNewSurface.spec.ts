@@ -45,9 +45,17 @@ afterEach(async () => {
 
 describe('New chat package hint', () => {
   it.each([
-    ['en', "You haven't imported the ready-made agents and agent teams yet.", 'Import in Settings', 'View on GitHub'],
-    ['zh-CN', '你还没有导入现成的智能体和智能体团队。', '在设置中导入', '在 GitHub 上查看'],
-  ] as const)('offers the prefilled import before the GitHub link once absence is known: %s', async (locale, sentence, action, link) => {
+    {
+      locale: 'en',
+      lines: ["You haven't imported the AutoByteus agent package yet.", 'Import it in Settings to get ready‑made agents and agent teams.'],
+      links: ['AutoByteus agent package', 'Import it in Settings'],
+    },
+    {
+      locale: 'zh-CN',
+      lines: ['你还没有导入 AutoByteus 智能体包。', '在设置中导入，即可获得现成的智能体和智能体团队。'],
+      links: ['AutoByteus 智能体包', '在设置中导入'],
+    },
+  ] as const)('offers GitHub and the prefilled import above the title once absence is known: $locale', async ({ locale, lines, links }) => {
     await useLocalization().setPreference(locale)
     query.mockResolvedValueOnce({ data: { agentPackages: [builtIn] } })
     const { wrapper, router } = openChat()
@@ -56,8 +64,10 @@ describe('New chat package hint', () => {
     await flushPromises()
 
     const hint = wrapper.get(hintSelector)
-    expect(hint.get('p').text()).toBe(sentence)
-    expect(hint.findAll('a').map((a) => a.text())).toEqual([action, link])
+    const title = wrapper.get('[data-test="chat-new-target"]')
+    expect(hint.element.compareDocumentPosition(title.element)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(hint.findAll('p').map((p) => p.text())).toEqual(lines)
+    expect(hint.findAll('a').map((a) => a.text())).toEqual(links)
     const github = hint.get('[data-test="chat-package-github"]')
     expect(github.attributes('href')).toBe(url)
     expect(github.attributes('title')).toBe(url)
@@ -69,17 +79,14 @@ describe('New chat package hint', () => {
     wrapper.unmount()
   })
 
-  it('hides the hint while sending, then restores it if the draft stays after a failed start', async () => {
+  it('keeps the hint in place while starting a message', async () => {
     query.mockResolvedValueOnce({ data: { agentPackages: [builtIn] } })
     const { wrapper, draft } = openChat()
     await flushPromises()
-    expect(wrapper.find(hintSelector).exists()).toBe(true)
+    const hint = wrapper.get(hintSelector).element
     draft.starting = true
     await nextTick()
-    expect(wrapper.find(hintSelector).exists()).toBe(false)
-    draft.starting = false
-    await nextTick()
-    expect(wrapper.find(hintSelector).exists()).toBe(true)
+    expect(wrapper.get(hintSelector).element).toBe(hint)
     expect(query).toHaveBeenCalledOnce()
     wrapper.unmount()
   })

@@ -5,7 +5,12 @@
     :style="{ '--members-panel-width': `${membersLayout.width}px` }"
     data-test="chat-new"
   >
-    <div class="flex flex-1 flex-col items-center justify-center px-4 pb-10 pt-[14vh] sm:px-6">
+    <!-- Split the extra height equally, as before. The upper space grows to fit the hint
+         on short pages; leave room for the title's upward offset. -->
+    <div class="flex shrink-0 grow basis-[14vh] flex-col">
+      <ChatPackageHint v-if="draft && packages.autobyteusPackageMissing" class="pb-[4.5rem]" />
+    </div>
+    <div class="flex shrink-0 flex-col items-center px-4 sm:px-6">
       <!-- The heading is who you talk to, and where you choose what to run (REQ-008/019). -->
       <div class="relative -top-6 flex max-w-full items-center justify-center sm:-top-10" data-test="chat-new-target">
         <RunTargetSwitcher
@@ -26,7 +31,7 @@
         {{ $t('chat.new.subtitleDefaultAfterAt') }}
       </p>
 
-      <div class="relative mt-8 w-full max-w-3xl">
+      <div class="mt-8 w-full max-w-3xl">
         <RunDraftComposer
           v-if="draft && target"
           ref="composerRef"
@@ -38,9 +43,9 @@
           :mention-source="mentionSource"
           @layout="membersLayout = $event"
         />
-        <ChatPackageHint v-if="draft && !draft.starting && packages.autobyteusPackageMissing" />
       </div>
     </div>
+    <div class="shrink-0 grow basis-10" />
   </div>
 </template>
 
