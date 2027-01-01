@@ -1,4 +1,4 @@
-# IMP-10 | 4e67588732 | 2027-01-01T20:27:29Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# IMP-10 | fe6fc0f230 | 2027-01-01T20:50:06Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
 # (cd ) node <scratch>/emit.cjs
 source files changed against 751733192f: 21; emitted JavaScript differs in 21; the built dist equals the transpiled HEAD source in 21 of 21
 === autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-message-normalizers.ts
@@ -107,10 +107,19 @@ source files changed against 751733192f: 21; emitted JavaScript differs in 21; t
 @@ -1 +1 @@
 -import { asObject, asString } from "../claude-runtime-shared.js";
 +import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
-@@ -73,3 +72,0 @@
--    }
+@@ -74,3 +73,0 @@
 -    async requestToolApprovalDecision(input) {
 -        return this.resolveToolApprovalDecision(input);
+-    }
+@@ -296 +292,0 @@
+-        return next;
+@@ -389 +385 @@
+-            return null;
++            return;
+@@ -391 +386,0 @@
+-        const observed = existing.get(invocationId) ?? null;
+@@ -396 +390,0 @@
+-        return observed;
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-text-segment-projector.ts
 @@ -1 +1 @@

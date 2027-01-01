@@ -1,6 +1,6 @@
-# IMP-12 | 4e67588732 | 2027-01-01T20:37:00Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# IMP-12 | fe6fc0f230 | 2027-01-01T20:55:36Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
 # (cd ) node /home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Aimplementation-engineer/scripts/unused-scan.cjs autobyteus-server-ts tsconfig.build.json . <scratch>/changed-src.txt
-changed TS files: 21; files read for uses: 845; leads: 104
+changed TS files: 21; files read for uses: 845; leads: 102
 export-local autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:4 ClaudeCompactionSourceSurface
 export-local autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts:164 deriveClaudeAgentRunStatusHint
 export-local autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts:25 ClaudeBackgroundTaskCarryOver
@@ -87,8 +87,6 @@ member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-st
 member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:8 type
 member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:9 source
 return   autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts:26 every call drops it: moveCommandToBackground (interface) calls: 1
-return   autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:380 every call drops it: upsertObservedToolInvocation calls: 3
-return   autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:511 every call drops it: consumeObservedToolInvocation calls: 2
 return   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:134 every call drops it: runInClaudeSdkSessionSpawnCriticalSection calls: 1
 return   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:174 generic: argument of withClaudeControlQuery -> typeof control.supportedModels === "function" ? normalizeMod
 return   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:199 generic: argument of withClaudeControlQuery -> (usage as (opts: { skipBehaviors: boolean }) => Promise<unkn
