@@ -10,6 +10,7 @@
 | SR-004 | Design | Design for SR-003 | N/A | Needs Revision | Ready | REQ-001 to REQ-012 | Design complete; Large, High |
 | SR-005 | Requirements | The user's messages on the journey, 2027-01-01 | N/A | Approved at SR-003 | Approved by the user | REQ-001, REQ-002, REQ-007, REQ-009, REQ-010 changed; REQ-013, REQ-014 added | `npm create` with questions, install in the same go, the page shows it by itself |
 | SR-006 | Design | Design for SR-005 | N/A | Needs Revision | Ready | REQ-001 to REQ-014 | Design complete; Large, High |
+| SR-007 | Requirements and design | ARCH-REV-001, round 1 | AR-001 to AR-008 | Approved at SR-005; design reviewed `Fail` at SR-006 | Approved; Ready | REQ-011, REQ-012, REQ-014 clarified; UC-018, AC-023, DEC-013 added | What the second install says and repairs; eight findings resolved |
 
 ## Revision Entries
 
@@ -150,3 +151,39 @@
 - Downstream impact: independent architecture review
 - Remaining gaps: R-1
 - Next action: architecture review
+
+### SR-007 — Design review round 1 resolved
+
+- Phase and classification: Design Impact, with a small completion of the requirements
+- Trigger: `design-review-report.md`, ARCH-REV-001, round 1, `Fail`
+- Triggering finding IDs: AR-001 to AR-008. Each passes the reality check: a developer making his first changes (AR-001, AR-002), starting AutoByteus because the command told him to (AR-003), coming back to the window after sleep (AR-004), a Windows developer creating a project (AR-008); AR-005 to AR-007 are about structure and the repository's checks
+- Prior authoritative status: requirements `Approved` at SR-005, design `Fail` at SR-006
+- Current authoritative status: requirements `Approved` at SR-007, design `Ready`
+- IDs affected: UC-018, AC-023, DEC-013 added; REQ-011, AC-018, AC-022 completed; UC-009 changes in one point (**Reload** brings a corrected application back)
+
+| Finding | Resolution |
+| --- | --- |
+| AR-001 | The answer carries `problem`; the package service reads the outcome after the import or reload; the command says it and exits 1 |
+| AR-002 | Every package reload sets `recoverPreviouslyInactive`, the page's **Reload** included (DEC-013). FU-006 is narrowed to updates |
+| AR-003 | The simpler answer: `STARTING`, "run this again in a moment". The lifecycle owns `readiness()`. Evidence row corrected |
+| AR-004 | The message stands above the listed applications |
+| AR-005 | The create package is laid out and built as the other SDK packages; the packed check's override and its project check are named |
+| AR-006 | `computer-pairing.ts` imports the constant; the materializer exports its folder rule |
+| AR-007 | Edges added; the one inside the cyclic group is avoided by an interface the asking file declares |
+| AR-008 | One fixed command line through the shell on Windows, covered by a test of the pure function |
+| Suggestions | Taken: `pnpm install` in the text, the name as JSON, the short data folder path |
+
+- Scenario-basis changes: UC-018 is supported normal use (REQ-008)
+- Why recorded: design correction and completed requirements
+- Canonical sections changed: `requirements-doc.md`, `design-spec.md` (Data Contract 2 and 3, DS-007, DS-008, ownership, overlap, dependencies, interfaces, inventory, walk), `investigation-notes.md`, `follow-ups.md` (FU-006)
+- Supplemental artifacts: none
+- Product design evidence: N/A
+- Intended behavior changed: `Yes`, completed for a case the user's direction covers ("continue to iterate")
+- Approval: by the Solution Designer within the direction the user approved at SR-005; the user informed in the conversation, 2027-01-01
+- Behavior-defining supplements: none
+- Affected design/review basis: SR-006 is replaced
+- Classification: `Large`, `High` (unchanged)
+- Handoff: `handoff.md` in the ticket folder
+- Downstream impact: architecture review round 2
+- Remaining gaps: R-1
+- Next action: architecture review round 2

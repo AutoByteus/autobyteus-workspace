@@ -1,10 +1,10 @@
 # Handoff — autobyteus-1028
 
-- **Result:** `Architecture Design Complete` (SR-006), 2027-01-01
+- **Result:** `Architecture Design Complete` (SR-007), 2027-01-01
 - **Task:** `autobyteus-1028` in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`, delegated by `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
 - **Size / risk:** `Large` / `High`: a new request on the node's local control socket (access model NA-5), a new contract between the separately released devkit and AutoByteus (`DESIGN.md` rule 9), the devkit's public config type and commands. No persisted-data or package-format change.
-- **Requirements:** `Approved` at SR-005 by the user, 2027-01-01: "I'm satisfied with the process you described." (Solution Designer's conversation)
-- **Next:** independent architecture review
+- **Requirements:** `Approved` at SR-007. The user approved SR-005 on 2027-01-01 ("I'm satisfied with the process you described"); UC-018 and DEC-013 were added within that direction by the Solution Designer, the user informed
+- **Next:** architecture review, round 2 (round 1: ARCH-REV-001, `Fail`, AR-001 to AR-008; each resolution is in `solution-revision-record.md`, SR-007)
 
 ## First, for every teammate who receives this ticket
 
@@ -26,12 +26,13 @@ The user's goal: from the terminal alone, a developer picks a template, starts i
 
 ## Please look at
 
-1. The local install request: the contract's place in `application-sdk-contracts`, its rights, and the socket's changed limits (`design-spec.md`, Data Contract 2; DS-007).
-2. `startNodeAccess` moving below the application services, and the install waiting for `awaitReady()`.
-3. Two complete copies of the sample application, kept equal by a test, instead of a merge step at `create` (deviation from Principle 14).
-4. The `frontend` config as a union, and the entry paths leaving the exported `ResolvedApplicationProjectPaths`.
-5. New since SR-004: `create` with questions (`commands/create.ts`, `create/`), the fifth SDK package `@autobyteus/create-app` that only starts it, and the Applications page reading its list on window focus (DS-001, DS-008).
-6. One module-cycles rule for any template folder instead of a list of names.
+1. What the request answers when AutoByteus cannot use a build, and the reload that now brings a corrected application back for every caller (AR-001, AR-002; DEC-013).
+2. The local install request: the contract's place in `application-sdk-contracts`, its rights, and the socket's changed limits (`design-spec.md`, Data Contract 2; DS-007).
+3. `startNodeAccess` moving below the application services, and the request answering `STARTING` from the lifecycle's own `readiness()` (AR-003).
+4. Two complete copies of the sample application, kept equal by a test, instead of a merge step at `create` (deviation from Principle 14).
+5. The `frontend` config as a union, and the entry paths leaving the exported `ResolvedApplicationProjectPaths`.
+6. New since SR-004: `create` with questions (`commands/create.ts`, `create/`), the fifth SDK package `@autobyteus/create-app` that only starts it, and the Applications page reading its list on window focus (DS-001, DS-008).
+7. One module-cycles rule for any template folder instead of a list of names.
 
 ## Constraints
 
@@ -45,7 +46,7 @@ The user's goal: from the terminal alone, a developer picks a template, starts i
 - R-1: the small Brief Studio and the install request end to end were not prototyped; each part ran on its own. AC-003 to AC-005 and AC-017 run them.
 - R-2: a template dependency's new minor can break new projects between releases, as today.
 - Developers get the terminal install only with the next AutoByteus release and the next SDK release, in that order; neither is part of this ticket.
-- Follow-ups, none urgent: FU-002 (advisories from the devkit's `tar` and `esbuild`) and FU-004 (Windows) go out when the ticket leaves the team; FU-003 (publishing in one command) and FU-005 (the older examples, Brief Studio first) came from the user and are sent already.
+- Follow-ups, none urgent: FU-002 (advisories from the devkit's `tar` and `esbuild`) FU-004 (Windows) and FU-006 (updates of a blocked application) go out when the ticket leaves the team; FU-003 (publishing in one command) and FU-005 (the older examples, Brief Studio first) came from the user and are sent already.
 
 ## Route
 

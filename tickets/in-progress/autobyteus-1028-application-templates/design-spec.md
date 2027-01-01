@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-006`
-- Approved requirements baseline: `requirements-doc.md` at SR-005, approved by the user on 2027-01-01 ("I'm satisfied with the process you described", Solution Designer's conversation)
+- Current solution revision ID: `SR-007`
+- Approved requirements baseline: `requirements-doc.md` at SR-007: approved by the user on 2027-01-01 at SR-005 ("I'm satisfied with the process you described", Solution Designer's conversation); UC-018 and DEC-013 added by the Solution Designer within that direction, the user informed
 - Behavior-defining supplements: none
 - User approval of the design: `Not required` (the Task does not ask for it)
 - Design status: `Ready`
@@ -37,7 +37,7 @@ The structure is healthy. Three facts shape the design: the page build is one fu
 | Notes P-6 | Vite's `--base ./` output runs in the opaque-origin page | Page build arguments | None |
 | Notes P-10, P-12 | What the repository's checks accept | Change inventory | None |
 | Notes P-13 | A tool starts without an install on npm 10 and pnpm 10, 11, 12 | The create package | `npm create` with the real package: AC-021 |
-| `local-control-socket.ts:36-38,64-135`; `application-package-command-service.ts:52-101,282-306`; `application-orchestration-startup-gate.ts:53`; `build-studio-server.ts:347-360`; `application-import-path.ts` | The socket, its limits, the install and reload calls, readiness of the application side, the order of composition; a folder is linked where it is, so a rebuild plus reload shows the new build | The local request | The request end to end was not prototyped; each half runs today. AC-003, AC-017 |
+| `local-control-socket.ts:36-38,64-135`; `application-package-command-service.ts:52-101,282-306`; `application-platform-lifecycle.ts:148-165`; `build-studio-server.ts:347-360`; `application-import-path.ts` | The socket, its limits, the install and reload calls, readiness of the application side, the order of composition; a folder is linked where it is, so a rebuild plus reload shows the new build | The local request | The request end to end was not prototyped; each half runs today. AC-003, AC-017 |
 | `DESIGN.md` rule 9 (third exception); `RELEASE.md` (minimum AutoByteus version follows the SDK contracts' sources) | The devkit and AutoByteus are released apart; a change in the contracts package raises the devkit's minimum by itself | The request's shape lives in `application-sdk-contracts` | None |
 | `src/paths/application-project-paths.ts`, search of all readers | The two page entry paths are used only by `frontend-builder.ts` | They move into the esbuild builder | None |
 
@@ -47,13 +47,15 @@ The structure is healthy. Three facts shape the design: the page build is one fu
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001, UC-002, UC-004 to UC-008, UC-010, UC-012 to UC-015, UC-017. The create package; The devkit's `create`, `install`, config, page build, type check, watch and Studio mode; the templates; the node's local control socket and a folder install-or-reload in the package service; the SDK contracts (one new file); the Applications page's reading of its list; the release scripts, the release workflow and the licensing check; guide, READMEs, `TESTING.md`, `RELEASE.md`, `GLOSSARY.md`, `DESIGN.md` rule 9, the node access model and the applications module document.
+- In scope: UC-001, UC-002, UC-004 to UC-008, UC-010, UC-012 to UC-015, UC-017, UC-018. The create package; The devkit's `create`, `install`, config, page build, type check, watch and Studio mode; the templates; the node's local control socket, a folder install-or-reload with its outcome in the package service, and a reload that brings a corrected application back; the SDK contracts (one new file); the Applications page's reading of its list; the release scripts, the release workflow and the licensing check; guide, READMEs, `TESTING.md`, `RELEASE.md`, `GLOSSARY.md`, `DESIGN.md` rule 9, the node access model and the applications module document.
 - Derived consumers of the changed structures:
   - resolved config `frontend`: `application-project-paths.ts` (loses the two entry paths), `frontend-builder.ts` (chooses), `application-project-watch.ts` (watches the Vite config). No other reader.
   - template folders: release script, `verify-packed`, module-cycles, server boundary test, devkit tests; the licensing check and the test catalog already cover any folder there.
+  - the socket's path: the server's `local-control-socket.ts` and `computers/computer-pairing.ts:11` use the contract's constant. Copies that stay, because they are shell and Python: `scripts/public/docker/autobyteus-docker.d/bash/commands.sh:162` and the launcher's test.
+  - the result of a package reload: the GraphQL reload (the page) and the new request; both get the recovery (DEC-013).
   - local control socket requests: the node-access CLI, the Docker launcher and its VPN command keep theirs unchanged.
 - Deliberately left alone: the validators and the package format; the backend build; `dev`'s rebuild-and-restart (DEC-006); the Applications page otherwise, and its install dialog; `release` and the public list; `applications/*` (their `dev:studio` scripts work again without a change) and `tests/fixtures/starter-0.2.0`; the GraphQL package operations (the page uses them).
-- Follow-ups: FU-002 to FU-005. FU-001 is part of this ticket since SR-003.
+- Follow-ups: FU-002 to FU-006. FU-001 is part of this ticket since SR-003.
 
 ## Terminology
 
@@ -75,6 +77,7 @@ The structure is healthy. Three facts shape the design: the page build is one fu
 | UC-014 | New | None | `install` → type check → atomic pack → local install request → node installs or reloads | DS-007 |
 | UC-015 | Changed | `studio-development-session.ts` → HTTP client → 401 | The same session → local install request | DS-003, DS-007 |
 | UC-017 | Changed | `pages/applications/index.vue` mounts → `applicationsPageStore.open()`; **Refresh** → `refresh()` | Window `focus` → `applicationsPageStore.readInstalled()` | DS-008 |
+| UC-018 | Changed | Applications page → `reloadApplicationPackage` → `runPackageTransition` → the application stays blocked | The same path, which now recovers a corrected application; UC-014 and UC-015 also get the outcome back | DS-007 |
 | UC-009, UC-011, UC-016 | Passing through | Applications page; projects without the new field; access code and VPN start | Unchanged | DS-002, DS-003, DS-007 |
 | UC-010 | New | `dev` → host refuses the slot with its reason | Unchanged path; README text | DS-003 |
 | UC-012 | Changed | `application-sdk-release.mjs` and `verify-packed-packages.mjs` over one template | The same over every folder in `templates/` | DS-006 |
@@ -139,7 +142,7 @@ frontend: { builder: 'esbuild'; entryPoint: string; entryHtml: string } | { buil
 | `install` command | Terminal → devkit | `--project-root`, `--autobyteus-data <folder>` | The project; the data folder of the AutoByteus to install into, left out: `~/.autobyteus/server-data`, the desktop app's | Developer | `commands/install.ts` |
 | `dev --host studio` | Terminal → devkit | `--autobyteus-data`; `--studio-url` is gone | As above | Developer | `commands/dev.ts` |
 | Local install request | Devkit → node, local control socket | `folder` | Absolute path of a built application package folder | Devkit | `local-control-socket.ts`, then the install answer |
-| Local install answer | Node → devkit | `state` or `error` and `message` | Installed or reloaded, or the node's reason | Node | Devkit |
+| Local install answer | Node → devkit | `state`, `problem`; or `error`, `message` | What was done and whether the application can be used; or why nothing was done | Node | Devkit |
 | Project `package.json` | Project → devkit | `dependencies` / `devDependencies` naming `vue-tsc` | The project's types are checked with `vue-tsc` | Developer | `project-type-check.ts` |
 
 **2. Local install request** (`application-sdk-contracts/src/local-application-install.ts`): one line in, one JSON line out, as the socket's other requests
@@ -150,19 +153,34 @@ export const NODE_LOCAL_CONTROL_SOCKET = 'node-access/local-control.sock';
 export const LOCAL_APPLICATION_INSTALL_REQUEST = 'application-install';
 export type LocalApplicationInstallRequest = { folder: string };
 export type LocalApplicationInstallAnswer =
-  | { state: 'installed' | 'reloaded' }
-  | { error: 'REFUSED'; message: string };   // the node's own reason, in words
+  | { state: 'installed' | 'reloaded'; problem: string | null } // problem: why AutoByteus cannot use this build
+  | { error: 'STARTING' }                    // the application side has not started yet: ask again
+  | { error: 'REFUSED'; message: string };   // nothing was installed or reloaded; the node's own reason
 ```
 
 ```text
 → application-install {"folder":"/Users/me/my-app/dist/importable-package"}
-← {"state":"installed"}
-← {"state":"reloaded"}
+← {"state":"installed","problem":null}
+← {"state":"reloaded","problem":null}
+← {"state":"reloaded","problem":"Application setup is required: … tool 'read_breif' is not registered"}
+← {"error":"STARTING"}
 ← {"error":"REFUSED","message":"This folder is not an application package: it has no 'applications' folder."}
 ← {"error":"UNKNOWN_REQUEST"}        an AutoByteus older than this request
 ```
 
-The node decides between install and reload: it reloads when this folder is installed already. The answer comes when the work is done. It is the third exception of `DESIGN.md` rule 9 (what the devkit relies on in an AutoByteus of another version) and grows only by optional fields.
+The node decides between install and reload: it reloads when this folder is installed already. The answer comes when the work is done. What each result says:
+
+| What happened in the node | Answer |
+| --- | --- |
+| First install, usable | `installed`, no problem |
+| First install, a package the import's validation refuses | `REFUSED` with its reason; nothing is installed |
+| First install, taken but blocked by a definition error | `installed` with the problem |
+| Reload, usable, also after a correction | `reloaded`, no problem |
+| Reload, the package is invalid or blocked | `reloaded` with the problem |
+| The import or reload itself fails (busy, a running application that does not stop, a failed change) | `REFUSED`; for an `AggregateError` the reason is its first error, not "transition and rollback failed" |
+| Not ready | `STARTING`; held or failed: `REFUSED` with the lifecycle's reason |
+
+The request is the third exception of `DESIGN.md` rule 9 (what the devkit relies on in an AutoByteus of another version) and grows only by optional fields.
 
 **3. Refusals** (exit 1, one line, nothing written or installed)
 
@@ -171,7 +189,7 @@ The node decides between install and reload: it reloads when this folder is inst
 | `create` without `--template`, no terminal | `create needs --template react or --template vue (the framework of the page) when it cannot ask.` |
 | No id from the folder name | `The folder name <name> gives no application id. Add --id <id> (letters, digits, - and _).` |
 | `create`: folder not empty | Today's text, before any question |
-| `create`: packages not installed | The package manager's own error, then `The project is in <dir>, but its packages are not installed. Run: cd <dir> && npm install` |
+| `create`: packages not installed | The package manager's own error, then `The project is in <dir>, but its packages are not installed. Run: cd <dir> && npm install` (with pnpm: `pnpm install`) |
 | Unknown template | `There is no application template 'svelte'. Choose react or vue.` |
 | Unknown builder | `frontend.builder must be 'esbuild' or 'vite', not 'webpack'.` |
 | `vite` with an entry field | `frontend.entryPoint and frontend.entryHtml belong to the esbuild builder. With frontend.builder 'vite' the page starts at index.html in source.frontendDir.` |
@@ -182,6 +200,8 @@ The node decides between install and reload: it reloads when this folder is inst
 | `install`: `UNKNOWN_REQUEST` | `This AutoByteus cannot install from the terminal yet. Update AutoByteus, or install <folder> on its Applications page (Install from file or folder).` |
 | `install`: the connection ends without an answer, or nothing comes for 2 minutes | `AutoByteus did not answer. Look at its Applications page, then run this again.` |
 | `install`: `REFUSED` | `AutoByteus did not install the application: <message>` |
+| `install`: a problem | `AutoByteus has the new build of "My App" but cannot use it: <problem>` and `Correct it, then run this again. The application's data is kept.` Exit 1 |
+| `install`: `STARTING` | `AutoByteus is still starting. Run this again in a moment.` |
 | `install` on Windows | `On Windows, AutoByteus runs in its own Linux and cannot be reached from here. Run "autobyteus-app release" and install the file on the Applications page.` |
 | `dev --studio-url` | `--studio-url is gone: dev --host studio uses the AutoByteus on this computer.` |
 
@@ -200,12 +220,13 @@ The node decides between install and reload: it reloads when this folder is inst
 | UC-005 | Choose the checker | `package.json` | — | Yes (first draft used "is it installed"; changed, see notes) |
 | UC-006, UC-007 | Choose the page builder | `frontend.builder` | `ui/` | Yes |
 | UC-014 | First install, install again, each refusal | Folder, package records of the node | Package record (by the existing service) | Yes: no package ID is needed, because the node derives it from the folder |
+| UC-018 | Broken build installed; corrected; installed again or reloaded on the page | Folder; availability record of the package's application | Package record, availability | Yes: the record has state and reason |
 | UC-015 | Start, each change | As UC-014 | As UC-014 | Yes |
 | UC-016 | `access-code`, `vpn-start` | — | — | Yes: unchanged requests |
 | UC-011 | Existing config without `builder`, with or without the entry fields | Defaults | — | Yes: same values as before |
 
 - Checks run: the prototype ran the `builder` field in both templates (P-1 to P-6).
-- Changes the validation caused: the checker choice; the answer no longer names the application, because the devkit knows its name from `application.json`.
+- Changes the validation caused: the checker choice; the answer's `problem` and `STARTING` (design review, AR-001, AR-003); the answer no longer names the application, because the devkit knows its name from `application.json`.
 
 ## Persisted Data / State Transition Decision
 
@@ -253,8 +274,8 @@ DS-004 at `watchApplicationProject`: `change → onChange (atomic pack) → refr
 | DS-003/004 | As today; a failed page build keeps the previous package, because the atomic pack only swaps a finished one. In Studio mode nothing is then sent to the node. | session, watcher | Session | Type check watch |
 | DS-005 | `startBrief` starts the agent with the topic as its first message and stores the brief with that conversation, so the chat can open at once. The agent's tools find their brief by the conversation they are called from, so an agent can change only its own brief. Writing and approving publish one notification; the page reads again. Deleting a brief deletes its conversation. | page, backend, agent | The template's backend | Chat panel |
 | DS-006 | The script finds the templates by folder, so a new one is checked without a change. The project is created through the packed create package, with `--template`. | release script, verify script | Scripts | — |
-| DS-007 | The command stops at a type error or a failed build, before anything is sent. The finished folder replaces the old one in one step, then the request names it. The node reads one line, and because installing can take longer than the socket's 5 s rule, that rule ends once the request is read. The socket opens early in the node's start, so the install first waits for `lifecycle.awaitReady()`. When the node closes, it ends open connections and does not wait for an install. The package service derives the package from the folder: unknown, it imports it; known, it reloads it, which stops a running application as the page's Reload does. One answer comes back and the devkit says in words what happened. | install command, local control socket, package service | Package service | Local client, request reading |
-| DS-008 | The page listens to the window's focus while it is mounted. The store reads the installed applications and, for an owner, the packages; never the public list. A read that is still running is not started a second time. | page, store | Page store | — |
+| DS-007 | The command stops at a type error or a failed build, before anything is sent. The finished folder replaces the old one in one step, then the request names it. The node reads one line, and because installing can take longer than the socket's 5 s rule, that rule ends once the request is read. The socket opens early in the node's start, so the install first asks the lifecycle whether the application side is ready and answers `STARTING` when it is not. After the import or reload the package service reads what became of the package's application, because a reload also succeeds for a package the node cannot use. A reload takes a corrected application back into service. When the node closes, it ends open connections and does not wait for an install. The package service derives the package from the folder: unknown, it imports it; known, it reloads it, which stops a running application as the page's Reload does. One answer comes back and the devkit says in words what happened. | install command, local control socket, package service | Package service | Local client, request reading |
+| DS-008 | The page listens to the window's focus while it is mounted. The store reads the installed applications and, for an owner, the packages; never the public list. When a read fails and applications are listed, the page shows the message above them and keeps them; only an empty page shows the message alone. This holds for Refresh too. A read that is still running is not started a second time. | page, store | Page store | — |
 
 ## Spine Actors / Main-Line Nodes
 
@@ -263,12 +284,12 @@ Create package, create and install commands, create questions, package install, 
 ## Ownership Map
 
 ```text
-autobyteus-create-app: bin/create-app.js (planned)
+autobyteus-create-app: src/index.ts (planned)
 - Decides: nothing; calls the devkit's runCreateCommand with its arguments and prints a refusal as the devkit's CLI does
 - Used by: npm create, pnpm create
 
 commands/create.ts (existing, modified)
-- Decides: the order: folder check, asking or not, writing, packages, AutoByteus, the closing text. Name and id from the folder
+- Decides: the order: folder check (the materializer's rule), asking or not, writing, packages, AutoByteus, the closing text. Name and id from the folder
 - Used by: cli.ts, the create package
 - Does not own: how a question looks, how a package manager is called, how AutoByteus is reached
 
@@ -277,7 +298,7 @@ create/create-questions.ts (planned)
 - Returns: { template, name, installInAutoByteus }; on Windows the third is not asked
 
 create/project-package-install.ts (planned)
-- Decides: npm or pnpm; runs its `install` and a script of the project in the project folder with inherited output
+- Decides: npm or pnpm; runs its `install` and a script of the project in the project folder with inherited output. On Windows, where npm and pnpm are `.cmd` files, it starts one fixed command line through the shell; elsewhere the program with its arguments. The words of that line are fixed, never input
 - Does not own: what the script does
 
 web: stores/applicationsPageStore.ts (existing, modified)
@@ -293,6 +314,7 @@ template/application-templates.ts (planned)
 template/template-materializer.ts (existing, modified)
 - Decides: Now: file names, which files are text, the package name. After: the same, for the template it is given
 - Creates: the project folder
+- Decides also, and exports for the create command: whether a folder may take a new project (assertTargetDirectoryReady)
 - Used by: DS-001; package API
 - Does not own: the list of templates
 
@@ -338,11 +360,20 @@ server: node-access/services/local-control-socket.ts (existing, modified)
 - Does not own: what an application folder is, or any word of an install answer
 
 server: application-packages/services/local-application-install.ts (planned)
-- Decides: reads the request's value (an absolute folder, nothing else), waits until the application side has started, and turns the result or the refusal into the answer
+- Decides: reads the request's value (an absolute folder, nothing else), asks whether the application side is ready, and turns the result or the refusal into the answer
 - Used by: the local control socket, as HeadlessVpnStart is for `vpn-start`
 
 server: application-packages/services/application-package-command-service.ts (existing, modified)
-- Decides: every lifecycle action of a package. After: also installOrReloadFolder, which chooses between its own import and reload
+- Decides: every lifecycle action of a package. After: also installOrReloadFolder, which chooses between its own import and reload and returns whether the application can be used; its reload takes a corrected application back into service
+
+server: application-orchestration/services/application-catalog-transition-service.ts (existing, modified)
+- Decides: how a package change is staged, committed and recovered. After: also which change recovers an application that was blocked before (the mutation says so), and the read packageProblem
+
+server: application-platform/runtime/application-platform-lifecycle.ts (existing, modified)
+- Decides: the state of the application side. After: also readiness(), its own states in three words: ready, starting, or unavailable with the reason (held, failed, stopping)
+
+server: computers/computer-pairing.ts (existing, modified)
+- Uses the contract's socket path; no other change
 
 development/application-project-watch.ts (existing, modified)
 - Decides: which paths rebuild the application; After: also the Vite config with that builder
@@ -404,7 +435,10 @@ development/application-project-watch.ts (existing, modified)
 | 1 | The first install into AutoByteus | `create`, `install` | One owner | `commands/install.ts`; `create` runs the project's `install:app` | `create` never talks to AutoByteus |
 | 1 | Reading the installed applications | `applicationsPageStore.refresh`, new focus read | One owner | `readInstalled` | `refresh` calls it and adds the public list |
 | 1 | "Is this folder installed already" | devkit (today `findPackageId`), package service | One owner | The package service: it derives the ID from the folder | The devkit no longer asks |
-| 1 | The socket's path and the request's shape | server, devkit | One owner | `application-sdk-contracts`; the server's path function uses the constant | Both import it |
+| 1 | The socket's path and the request's shape | server `local-control-socket.ts:50` and `computers/computer-pairing.ts:11`, devkit | One owner | `application-sdk-contracts`; all three import the constant. The Docker launcher's shell script and its test keep a copy: they cannot import it | `computer-pairing.ts` changes |
+| 1 | May this folder take a new project | `template-materializer.ts:53`, planned `commands/create.ts` | One owner | The materializer, which needs it as exported API | It exports the rule; the command calls it before the questions |
+| 1 | Is the application side ready | `awaitReady` and the startup gate's `awaitReady`, the new request | One owner | The lifecycle, which knows all its states | `readiness()` there |
+| 1 | Can the package's application be used | availability service, the new request | One owner | The availability record; the transition service reads it for a package | `packageProblem` |
 | 2 | Which files are a Vite config | Vite builder, watcher | One owner | Vite builder exports the candidate paths | Watcher imports them |
 | 2 | "Is the page type-checked with Vue support" | `project-type-check.ts`, its watch | One owner | `project-type-check.ts` | Watch calls it |
 | 3 | — | — | Nothing new | — | — |
@@ -444,6 +478,13 @@ The assembler sees one page build and never Vite or esbuild. The builders know t
 | server `node-access/` | `application-sdk-contracts` | The socket's path and request name | Allowed |
 | server `node-access/` | `application-packages/` | — | Forbidden: the socket takes an interface, as for the VPN |
 | server `application-packages/services/local-application-install.ts` | the command service, `application-sdk-contracts` | DS-007 | Allowed |
+| server `application-packages/services/local-application-install.ts` | `application-platform/` | — | Forbidden: it declares the one-method interface `readiness()` and the composition passes the lifecycle. So no edge is added inside the server's cyclic group |
+| server `compositions/build-studio-server.ts` | `application-packages/services/local-application-install.ts` | DS-007, creates it | Allowed |
+| server `computers/computer-pairing.ts` | `application-sdk-contracts` | The socket's path (computer pairing, unchanged path) | Allowed |
+| `commands/install.ts` | `development/application-development-project-state.ts` | DS-007: output folder and application name | Allowed (`dev` uses the same) |
+| `commands/create.ts` | `validation/local-application-id.ts` | DS-001: the id from the folder name | Allowed |
+| `package/esbuild-frontend-builder.ts` | `paths/application-project-paths.ts` | DS-002: `resolveOptionalChildPath` | Allowed |
+| `src/index.ts` | `commands/create.ts` | DS-001: the export for the create package | Allowed |
 | `project-tools/` | `package`, `type-check`, `config`, `development` | — | Forbidden |
 | `package/` | `type-check/`, `development/` | — | Forbidden |
 | devkit `src` | `vite`, `react`, `vue`, `vue-tsc` | — | Forbidden; dev dependencies for tests only |
@@ -452,7 +493,7 @@ The assembler sees one page build and never Vite or esbuild. The builders know t
 | --- | --- | --- | --- |
 | Local install request and answer | `autobyteus-application-sdk-contracts/src/local-application-install.ts` | devkit `local-autobyteus/local-application-install.ts`; server `local-control-socket.ts`, `local-application-install.ts` | DS-007 |
 
-Collaborators on the node: `startNodeAccess` receives the local application install as an input and passes it to the socket's constructor, as it does for the VPN start. `build-studio-server.ts` calls `startNodeAccess` before it creates the application services; nothing between those two statements uses the node access, so the call moves below them and no later binding is needed. `LocalApplicationInstall` takes the package command service and the application runtime's `lifecycle` (`awaitReady` only). Process-wide bindings added: none.
+Collaborators on the node: `startNodeAccess` receives the local application install as an input and passes it to the socket's constructor, as it does for the VPN start. `build-studio-server.ts` calls `startNodeAccess` before it creates the application services; nothing between those two statements uses the node access, so the call moves below them and no later binding is needed. `LocalApplicationInstall` takes the package command service and the application runtime's `lifecycle` (`readiness` only, through its own interface). Process-wide bindings added: none.
 
 ## Interface Boundary Mapping
 
@@ -463,10 +504,14 @@ Collaborators on the node: `startNodeAccess` receives the local application inst
 | `runProjectTool({ projectRoot, toolPath, args }): Promise<number \| null>` | As above | Starts it with inherited output and waits | — | Type check, Vite |
 | `resolveProjectTypeChecker(projectRoot): Promise<string>` | The project's checker | `vue-tsc` when the project's `package.json` names it, else `tsc` | Project root | Replaces `resolveProjectTypeScript` |
 | `buildFrontendAssets({ paths, frontend, sourceMaps })` | The page | As above | `frontend`: the resolved union | |
-| `installInLocalAutoByteus({ packageRoot, dataFolder }): Promise<'installed' \| 'reloaded'>` | The AutoByteus on this computer | Sends the request; throws the sentence of a refusal | Absolute folders | Devkit |
+| `installInLocalAutoByteus({ packageRoot, dataFolder }): Promise<{ state: 'installed' \| 'reloaded'; problem: string \| null }>` | The AutoByteus on this computer | Sends the request; throws the sentence of a refusal | Absolute folders | Devkit |
 | `LocalControlSocket` request `application-install` | The node | Hands the value to its collaborator and writes the answer | One JSON object | Node |
-| `LocalApplicationInstall.install(request: unknown): Promise<LocalApplicationInstallAnswer>` | One request | Checks the value, waits for `awaitReady()`, calls the service, words the refusal | `{ folder }` | Translates; not a forwarder |
-| `ApplicationPackageCommandService.installOrReloadFolder(folder): Promise<'installed' \| 'reloaded'>` | A linked folder package | Import or reload; a file is refused | Absolute folder; package ID derived from it | |
+| `LocalApplicationInstall.install(request: unknown): Promise<LocalApplicationInstallAnswer>` | One request | Checks the value, asks `readiness()`, calls the service, words the refusal | `{ folder }` | Translates; not a forwarder |
+| `ApplicationPackageCommandService.installOrReloadFolder(folder): Promise<{ done: 'installed' \| 'reloaded'; problem: string \| null }>` | A linked folder package | Import or reload, then `packageProblem`; a file is refused | Absolute folder; package ID derived from it | |
+| `ApplicationCatalogTransitionService.packageProblem(packageId): Promise<string \| null>` | A package's applications | The reason of the first one that is not `ACTIVE`, invalid ones included; `null` when all are | Package ID | Read only, in turn with the transitions |
+| `ApplicationPackageCatalogMutation.recoverPreviouslyInactive?: boolean` | One package change | The package reload sets it; import, update and remove do not. A rollback never recovers | — | The option of `reloadAndReenter`, passed on |
+| `ApplicationPlatformLifecycle.readiness(): { state: 'ready' } \| { state: 'starting' } \| { state: 'unavailable'; reason: string }` | The application side | Its state now; never waits or throws | — | |
+| `packageManagerCommand({ packageManager, args, platform })` | npm or pnpm | Command, arguments and options to start | `args` from a closed set | Pure, so a test covers Windows without Windows |
 | `packApplicationProjectAtomically({ …, sourceMaps })` | A package folder | As today; `dev` passes `true`, `install` `false` | | |
 | `resolveViteConfigCandidatePaths(projectRoot): string[]` | Vite config files | `vite.config.ts`, `.mts`, `.js`, `.mjs`, in this order; the first that exists is used | Project root | Also watched |
 | `readApplicationTemplateName(value: string \| null): ApplicationTemplateName` | Template name | Returns it or throws the refusal | — | |
@@ -532,7 +577,7 @@ Devkit, `autobyteus-application-devkit/`:
 | --- | --- | --- | --- | --- | --- | --- |
 | `src/project-tools/project-tool.ts` | File | Add | Project tool | The table of three tools; find, start, run | Which tool to use | |
 | `src/template/application-templates.ts` | File | Add | Template list | `APPLICATION_TEMPLATES` (`react`, `vue`), `ApplicationTemplateName`, `readApplicationTemplateName` | File access | |
-| `src/template/template-materializer.ts` | File | Modify | Materializer | Copies `templates/<template>`; text files also `.tsx`, `.vue`, `.sql` | The list | `TEMPLATE_ROOT` and `resolveExistingTemplateRoot` removed |
+| `src/template/template-materializer.ts` | File | Modify | Materializer | Copies `templates/<template>`; text files also `.tsx`, `.vue`, `.sql`; exports its folder rule; writes the name into a `.json` file as JSON text | The list | `TEMPLATE_ROOT` and `resolveExistingTemplateRoot` removed |
 | `src/commands/create.ts` | File | Modify | Create command | See Ownership Map | A prompt library, `spawn` | |
 | `src/create/create-questions.ts` | File | Add | Questions | `@clack/prompts`; the three questions | Writing files | |
 | `src/create/project-package-install.ts` | File | Add | Package install | npm or pnpm; install, run a script | AutoByteus | |
@@ -562,8 +607,8 @@ Devkit, `autobyteus-application-devkit/`:
 | `package.json` | File | Modify | Package | devDependencies for the tests: `vite`, `@vitejs/plugin-react`, `@vitejs/plugin-vue`, `react`, `react-dom`, their types, `vue`, `vue-tsc`, in the templates' ranges; new test files in `test`. One new dependency: `@clack/prompts` `^1.9.1` | Vite, React or Vue in `dependencies` | |
 | `tests/application-templates.test.mjs` | File | Add | Tests | AC-002, AC-014, the list equals the folders, no placeholder left in any created file, no script named `install`, every template checks, packs and validates, AC-008 per template | | |
 | `tests/vite-frontend-builder.test.mjs` | File | Add | Tests | AC-010, output and source maps, watched config paths (AC-009) | | |
-| `tests/local-application-install.test.mjs` | File | Add | Tests | AC-018 and the Studio session against a stand-in socket in a temporary data folder | | |
-| `tests/application-create.test.mjs` | File | Add | Tests | AC-002; AC-021: order and outcomes with given answers and stand-in package managers on `PATH`; cancel at each question | | |
+| `tests/local-application-install.test.mjs` | File | Add | Tests | AC-018: each answer, its sentence and exit code; the Studio session, which goes on after a problem; against a stand-in socket in a temporary data folder | | |
+| `tests/application-create.test.mjs` | File | Add | Tests | AC-002; AC-021: order and outcomes with given answers and stand-in package managers on `PATH`; cancel at each question; the command started for npm and pnpm on Windows and elsewhere; a name with a quotation mark | | |
 | `tests/*.test.mjs` that create a project (8 files) | File | Modify | Tests | The plain project, except where `create` itself is tested; the HTTP client's test is removed | | |
 | `README.md` | File | Modify | Docs | Commands, templates, builders | | |
 
@@ -588,10 +633,13 @@ Server and contracts:
 | `autobyteus-application-sdk-contracts/src/local-application-install.ts` | File | Add | Contract | See Data Contract; exported by `index.ts` | Code beyond constants and types | |
 | `autobyteus-server-ts/src/node-access/services/local-control-socket.ts` | File | Modify | Socket | Third request; 8 KiB; the 5 s rule only until the request is read; `close()` ends the open connections; path from the contract's constant | Application words | |
 | `autobyteus-server-ts/src/application-packages/services/local-application-install.ts` | File | Add | Request reading | See Ownership Map | | |
-| `autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts` | File | Modify | Packages | `installOrReloadFolder` | | |
+| `autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts` | File | Modify | Packages | `installOrReloadFolder`; its reload sets `recoverPreviouslyInactive` | | |
+| `autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts` | File | Modify | Transition | The mutation's option; `packageProblem` | | |
+| `autobyteus-server-ts/src/application-platform/runtime/application-platform-lifecycle.ts` | File | Modify | Lifecycle | `readiness()` | | |
+| `autobyteus-server-ts/src/computers/computer-pairing.ts` | File | Modify | Computer pairing | The contract's constant | | |
 | `autobyteus-server-ts/src/compositions/node-access-composition.ts` | File | Modify | Composition | One more input for the socket | | |
 | `autobyteus-server-ts/src/compositions/build-studio-server.ts` | File | Modify | Composition | `startNodeAccess` after the application services, with the local install; the file does not grow | | |
-| `autobyteus-server-ts/tests/unit/node-access/local-control-socket.test.ts`, a test of `local-application-install.ts`, the command service's test | File | Modify / Add | Tests | AC-019, slow answers, closing during an install, install before the start is complete, install and reload | | |
+| `autobyteus-server-ts/tests/unit/node-access/local-control-socket.test.ts`, a test of `local-application-install.ts`, the command service's test | File | Modify / Add | Tests | AC-019, slow answers, closing during an install; each row of the answer table; `readiness()` in every state; with a real node (the existing `application-reinstall` and `application-reload-repair` tests' way): a refused second install, a wrong tool name, its correction by the request and by the page's reload (AC-018, AC-023) | | |
 | `autobyteus-server-ts/docs/design/node_access_model.md` (NA-5, scenario table), `docs/modules/applications.md` | File | Modify | Documents | The request, who may use it, its answers | | |
 | `DESIGN.md` rule 9, third exception | File | Modify | Document | The devkit also relies on the local install request | | |
 
@@ -599,9 +647,9 @@ Create package and web app:
 
 | Path | Kind | Change | Owner / Boundary | Responsibility | Must Not Contain | Replaced By |
 | --- | --- | --- | --- | --- | --- | --- |
-| `autobyteus-create-app/{package.json,bin/create-app.js,README.md,LICENSE}` | Folder | Add | Create package | `@autobyteus/create-app`, version as the other SDK packages, Apache-2.0; its one dependency is `@autobyteus/application-devkit` `workspace:*`, which packs to the exact version. Plain JavaScript, no build | Logic of its own | |
+| `autobyteus-create-app/{package.json,tsconfig.json,tsconfig.build.json,src/index.ts,README.md,LICENSE}` | Folder | Add | Create package | `@autobyteus/create-app`, laid out and built as the other SDK packages (`src/` → `dist/index.js`), so the repository's rules for them hold unchanged; `bin` `create-app` is `dist/index.js`. Version as the others, Apache-2.0; its one dependency is `@autobyteus/application-devkit` `workspace:*`, which packs to the exact version | Logic of its own | |
 | `autobyteus-web/stores/applicationsPageStore.ts` | File | Modify | Page store | `readInstalled`; `refresh` uses it | | |
-| `autobyteus-web/pages/applications/index.vue` | File | Modify | Page | `focus` listener while mounted | | |
+| `autobyteus-web/pages/applications/index.vue` | File | Modify | Page | `focus` listener while mounted; the error box replaces the list only when nothing is listed, otherwise it stands above it | | |
 | Tests of both (AC-022), `autobyteus-web/docs/applications.md` | File | Modify | Tests, document | | | |
 
 Repository:
@@ -610,11 +658,11 @@ Repository:
 | --- | --- | --- | --- | --- |
 | `scripts/application-sdk/application-sdk-release.mjs` | File | Modify | Reads every `templates/*/package.json`: sets and checks the ranges, names the template in a problem; no template found is a problem. `SDK_PACKAGES` gains the create package | A list of template names |
 | `scripts/application-sdk/application-sdk-release.test.mjs` | File | Modify | Two templates in the fixture, one wrong (AC-013) | |
-| `scripts/application-sdk/verify-packed-packages.mjs` | File | Modify | Per package manager: the tools folder once, then every template, created through the packed create package. Required tarball files for each template folder. The type-error probe goes into `App.tsx` or the script block of `App.vue` | |
+| `scripts/application-sdk/verify-packed-packages.mjs` | File | Modify | Per package manager: the tools folder once, then every template, created through the packed create package (`node tools/node_modules/@autobyteus/create-app/dist/index.js`). The tools folder installs that package and overrides the devkit and the contracts with the tarballs, since it names the devkit's exact unpublished version. The check "installed in the created project" leaves the create package out: a project does not depend on it. Required tarball files for each template folder. The type-error probe goes into `App.tsx` or the script block of `App.vue` | |
 | `scripts/module-cycles/source-index.mjs` and its tests | File | Modify | One rule for any folder `autobyteus-application-devkit/templates/<name>` instead of the name `basic`, so that the base and the new revision are both classified; `templates/basic/src` leaves `REQUIRED_ROOTS` and no template enters it (the comparison needs each required root on both sides, P-12); a manifest whose name is a placeholder (`__…__`) is not registered as an importable package | A rule for a folder that is gone |
 | `autobyteus-server-ts/tests/architecture/others/application-framework-boundaries.test.ts` | File | Modify | `.vue` count 35 and the `templateProfiles` number, measured after the change: `["devkit-template:react", "devkit-template:vue"]` | A weaker assertion |
-| `pnpm-workspace.yaml`, `pnpm-lock.yaml` | File | Modify | The create package; the devkit's new dependencies | |
-| `scripts/check_licensing.py`, `LICENSING.md`, `.github/workflows/release-application-sdk.yml` (path filter; its texts say "four"), `scripts/tests/test_application_sdk_release_workflow.py` | File | Modify | The fifth package | |
+| `pnpm-workspace.yaml`, `pnpm-lock.yaml` | File | Modify | The create package; the devkit's new dependencies. `module-cycles` needs no rule for it: it has `src/` | |
+| `scripts/check_licensing.py`, `LICENSING.md`, `.github/workflows/release-application-sdk.yml` (path filter, a build step for it; its texts say "four"), `scripts/tests/test_application_sdk_release_workflow.py` | File | Modify | The fifth package | |
 | `docs/custom-application-development.md` | File | Modify | See Documents below | |
 | `TESTING.md` (rows at :53, :85), `RELEASE.md` (Application SDK packages) | File | Modify | "every application template" instead of "a starter"; five packages | |
 | `GLOSSARY.md` (Applications) | File | Modify | **Application template** | |
@@ -712,7 +760,7 @@ Put it into AutoByteus: npm run install:app (or pnpm install:app).
 
 1. `project-tools/project-tool.ts`; type check and watch on it. No behavior change; existing tests stay green.
 2. The tests' plain project in place of the `basic` template. Split the page build; move the entry paths; config union with refusals; Vite builder; watcher.
-3. Contract file; `installOrReloadFolder`, `LocalApplicationInstall`, the socket's request, the composition order, with their tests.
+3. Contract file, also for `computer-pairing.ts`; the reload's recovery, `packageProblem`, `readiness()`; `installOrReloadFolder`, `LocalApplicationInstall`, the socket's request, the composition order, with their tests.
 4. Devkit: local client, `install`, Studio session on it; remove the HTTP client.
 5. Template list, `create` with `--template`, materializer; `templates/react`, `templates/vue`; remove `templates/basic`. Then the questions, the package install and the create package.
 6. Messages and HELP; scripts, module-cycles, boundary test, lockfile.
@@ -730,7 +778,9 @@ Put it into AutoByteus: npm run install:app (or pnpm install:app).
 ## Risks
 
 - The socket is part of the access model. It gains one narrow right: install or reload a folder. The account that can open it can already ask for an access code with every right (NA-5), so nobody gains anything.
-- An install during AutoByteus's start: before the socket opens the command gets "not running"; after that the request waits until the application side is ready, and a failed start is answered as `REFUSED` with its reason.
+- An install during AutoByteus's start: before the socket opens the command says "not running", after that "still starting". Both tell the developer to run it again; nothing waits.
+- Every package reload now takes a blocked application back when it can. If it still cannot run, it is blocked with the new reason, as after the existing repair.
+- A socket path may have at most 103 bytes: isolated data folders for the real runs need a short path.
 - `verify-packed` grows from 4 runs to 8: about 1 to 2 minutes more in the SDK `verify` job.
 - The small Brief Studio was not prototyped; the same parts ran with another sample (P-5, P-6). AC-003 to AC-005 run it.
 - A dependency's new minor can break a template between releases (R-2), as with today's starter.
@@ -742,19 +792,20 @@ Put it into AutoByteus: npm run install:app (or pnpm install:app).
 
 | Walk | Result | What Failed And What Changed |
 | --- | --- | --- |
-| UC-001, UC-002 create with questions | `Fixed` | `.sql`, `.tsx` and `.vue` were not text files for the materializer: added, with a test that no placeholder is left. The folder is checked before the questions, so nobody answers for nothing. A package install that fails must not be followed by the AutoByteus step |
+| UC-001, UC-002 create with questions | `Fixed` | `.sql`, `.tsx` and `.vue` were not text files for the materializer: added, with a test that no placeholder is left. The folder is checked before the questions, so nobody answers for nothing. A package install that fails must not be followed by the AutoByteus step. npm and pnpm do not start on Windows without a shell (AR-008) |
 | UC-004 without questions | `Pass` | The template name is read before the folder is touched; a program without a terminal never waits for an answer |
 | UC-005 type check | `Fixed` | Checker by resolvability replaced by `package.json` |
 | UC-006 build, missing Vite, missing config, failing page | `Pass` | The atomic pack keeps the old package |
 | UC-007 dev | `Fixed` | Vite config files were not watched |
 | UC-008 use | `Fixed` | The agent may call its tool before the brief's row is stored: the tool answers "try again" instead of failing the run |
-| UC-014 install, install again, not running, too old, refused, Windows | `Fixed` | The 5 s rule would cut a slow install, and 512 bytes a long path; the socket opens before the application side has started, so the install waits for it; a closing node would have waited for an open install, so closing ends the connections; `install` as a script name would run at every package install |
+| UC-014 install, install again, not running, too old, refused, Windows | `Fixed` | The 5 s rule would cut a slow install, and 512 bytes a long path; the socket opens before the application side has started, so it answers `STARTING` (`awaitReady()` would have thrown, AR-003); a closing node would have waited for an open install, so closing ends the connections; `install` as a script name would run at every package install |
 | UC-015 Studio mode, broken build | `Pass` | Nothing is sent for a failed build |
-| UC-017 page | `Pass` | The focus read leaves the public list alone; a side-by-side window shows the application at the first click into it |
+| UC-017 page | `Fixed` | A failed read hid the list (AR-004): the message stands above it. The focus read leaves the public list alone; a side-by-side window shows the application at the first click into it |
+| UC-018 a mistake only AutoByteus sees, then its correction | `Fixed` | A reload succeeds for a package the node cannot use, and keeps a corrected application blocked (AR-001, AR-002): the service reads and returns the outcome, and every reload recovers. Walked: trailing comma (invalid, comes back), wrong tool name (blocked, comes back), still wrong (new reason), first install refused (nothing installed), `dev:studio` (prints the problem, goes on) |
 | UC-016 access code, VPN start | `Pass` | Requests and answers unchanged; the socket opens a little later in the start, still before the node listens, and the launcher repeats its requests |
-| UC-009 page, UC-010 signed out | `Pass` | Same package record as the page's own install |
+| UC-009 page, UC-010 signed out | `Pass` | Same package record as the page's own install. A signed-out runtime does not block an application in AutoByteus, so it is never reported as a problem of the build |
 | UC-011 existing projects | `Pass` | No `builder`: same resolved values, same esbuild call |
-| UC-012 release checks | `Fixed` | Module-cycles needs one rule for both revisions (P-12); the type-error probe cannot be appended to a `.vue` file |
+| UC-012 release checks | `Fixed` | Module-cycles needs one rule for both revisions (P-12); the type-error probe cannot be appended to a `.vue` file; a create package without `src/` and `dist/` broke two checks (AR-005): it is laid out as the others |
 | UC-013 documents | `Fixed` | Node 22.12; the computer section at `:1137` becomes true again |
 | Overlap check, dependencies, inventory | `Pass` | Every template reader listed; each removal has its replacement |
 
