@@ -1,0 +1,22 @@
+IMP-09 — 2027-01-01. macOS 26.7.5 arm64, Node 22.23.1. Commands, commits and excerpts in order. Original logs under /tmp/fold836-tap.
+Red: production de55aea067 plus only the updated spec from 40bb835e09. Green: 40bb835e09.
+
+red.log: [2027-01-01 de55aea067 macOS 26.7.5 arm64, Node v22.23.1] pnpm -C autobyteus-web test:nuxt usePhoneComposerFold.spec.ts --run --maxWorkers=1
+   × usePhoneComposerFold > one plain tap blurs the focused textarea and folds with the keyboard up (AC-004) 8ms
+   × usePhoneComposerFold > one plain tap blurs the focused input and folds with the keyboard up (AC-004) 3ms
+   × usePhoneComposerFold > folds even if the request field loses focus between pointerdown and click 2ms
+AssertionError: expected false to be true // Object.is equality
+AssertionError: expected false to be true // Object.is equality
+ Test Files  1 failed (1)
+      Tests  3 failed | 14 passed (17)
+exit=1
+
+green.log: [2027-01-01 40bb835e09 macOS 26.7.5 arm64, Node v22.23.1] pnpm -C autobyteus-web test:nuxt usePhoneComposerFold.spec.ts AgentEventMonitor.phoneFold.spec.ts PhoneFoldedComposer.spec.ts useKeyboardHeight.spec.ts AgentConversationFeed.spec.ts --run --maxWorkers=1
+ ✓ components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.spec.ts (24 tests) 226ms
+ ✓ composables/mobile/__tests__/usePhoneComposerFold.spec.ts (17 tests) 60ms
+ ✓ components/workspace/agent/__tests__/phone/AgentEventMonitor.phoneFold.spec.ts (14 tests) 226ms
+ ✓ composables/mobile/__tests__/useKeyboardHeight.spec.ts (10 tests) 48ms
+ ✓ components/workspace/agent/__tests__/phone/PhoneFoldedComposer.spec.ts (10 tests) 68ms
+ Test Files  5 passed (5)
+      Tests  75 passed (75)
+exit=0

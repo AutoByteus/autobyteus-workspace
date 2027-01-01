@@ -4,12 +4,41 @@ All code paths are in `autobyteus-web/` unless they say otherwise.
 
 ## Solution And Approval Basis
 
-- Solution revision: SR-010 (2027-01-01). It replaces December's design (SR-003/SR-004, in git history); the ARCH-REV-002 pass covered only that one.
-- Approved requirements: `requirements-doc.md` (SR-009). Evidence: `investigation-notes.md` (B-01 to B-13).
+- Solution revision: SR-013 (2027-01-01): one tap folds with the keyboard open; see "SR-013: what changes" below. The rest (SR-010) is built and released in v1.5.24-beta.6. SR-010 replaces December's design (SR-003/SR-004, in git history); the ARCH-REV-002 pass covered only that one.
+- Approved requirements: `requirements-doc.md` (SR-013). Evidence: `investigation-notes.md` (B-01 to B-13).
 - Behavior-defining supplement: the Product spec for round 3 (link in the requirements). Its reference code shows the behavior; this design decides the owners.
 - User approval of the design: not required.
 - Authorities read (2027-01-01): `design-principles.md`, the repository's `DESIGN.md`, and the catalog and layer parts of `TESTING.md`. `design-examples.md` was not needed for this shape.
 - Conflicts: none.
+
+## SR-013: What Changes
+
+This section is the whole change for this round. The rest of the document describes the code as it stands.
+
+- **Now:** `onFeedClick` in `composables/agentInput/usePhoneComposerFold.ts` closes the keyboard and returns when the keyboard was showing, so the box needs a second tap.
+- **After:** that early return is gone. The same tap blurs the focused text field (the system then closes the keyboard) and folds:
+
+```ts
+if (hadSelection || hasTextSelection() || (downAt && Date.now() - downAt > LONG_PRESS_MS)) return;
+// One tap puts the keyboard away and folds (DEC-012). Folded or dictating, it only puts the keyboard away.
+const active = document.activeElement;
+if (active instanceof HTMLElement && isTextField(active)) active.blur();
+if (folded.value || options.dictating()) return;
+foldedState.value = true;
+```
+
+- **Remove** `keyboardWasShowing`, `keyboardOpen` and the separate blur of a field inside the region: nothing else uses them. `keyboardShown` stays for `buttonsAway` (UC-019). Correct the comment above `downAt`.
+- **Why it holds:** the draft is on the run's context and the box stays mounted, as with any fold. `buttonsAway` is set only while the box is already folded, so the icon is there at once. The feed gets two size changes, the fold and then the keyboard; `keepLatestInView` handles each, and a reader further up keeps the place. Prove that on the real keyboard.
+
+| File | Change |
+| --- | --- |
+| `composables/agentInput/usePhoneComposerFold.ts` | As above |
+| `composables/mobile/__tests__/usePhoneComposerFold.spec.ts` | The TR-004 case becomes: keyboard showing, one tap folds and the field loses the focus. Add: a request card's field focused with the keyboard up, one tap folds; already folded, or dictating, with the keyboard up, the tap only blurs; a second tap changes nothing. The Android Back and under-100-px cases stay |
+| `docs/remote_access.md:69` | The two sentences about the first tap become the one-tap rule (delivery's docs sync checks it) |
+
+- **Left alone:** every other file, above all the form, the icon, the dot and Stop ("That was perfect").
+- **Task size: Small. Architectural risk: Low.** One rule in its one owner, behind the phone gate; no contract, data, or other screen. Return a Design Impact when the latest message or the reader's place jumps because of the two size changes, or when a fold during the closing keyboard leaves the icon in the wrong place.
+- **Walk:** UC-017 from the box and from a card: pass. UC-018 (dictating): the tap never folds, pass. UC-019 (folded, typing in a card): the tap closes the keyboard and the icon returns when it has gone, pass. UC-003: the guards come before this rule, pass. UC-021: untouched, pass.
 
 ## Current-State Read
 
@@ -19,6 +48,7 @@ All code paths are in `autobyteus-web/` unless they say otherwise.
 
 ## Task Size And Architectural Risk
 
+- SR-013 alone: Small / Low (above). The first round:
 - **`task_size`: Medium.** Three new files and about ten modified ones, inside existing owners.
 - **`architectural_risk`: Low.** No contract, stored data, security, concurrency or deployment change. All new behavior is behind the phone gate and reaches one screen. December's High came from the keyboard setting on every `/mobile` screen; that is dropped. The behavior was proved on the real keyboard (SR-008).
 - **Escalation trigger:** return a Design Impact when the Android app's page is not resized by the keyboard (against B-07), when the iOS Simulator does not open the keyboard on the icon's tap, or when the desktop or the node desktop's keyboard must change behavior.
@@ -85,7 +115,7 @@ Not affected. The fold is state of the open screen; nothing is stored or exchang
 | DS-006 | Return/event | 022, 009 | DS-001 at the fold owner | `usePhoneComposerFold` |
 
 - **DS-001:** `tap on the feed -> AgentEventMonitor (binds pointerdown and click) -> usePhoneComposerFold (gate, tap rule) -> folded -> the monitor hides the region, pads the feed's end -> PhoneFoldedComposer (icon, dot, Stop)`
-- **DS-001L:** `pointerdown: note the time, a selection, the keyboard -> click: no phone or no box? leave -> on something that acts on a tap? leave -> keep the tap (preventDefault) -> selection or long press (over 500 ms)? leave -> keyboard open with a text field focused? blur it, leave -> already folded or dictating? leave -> fold`
+- **DS-001L:** `pointerdown: note the time, a selection -> click: no phone or no box? leave -> on something that acts on a tap? leave -> keep the tap (preventDefault) -> selection or long press (over 500 ms)? leave -> a text field focused? blur it -> already folded or dictating? leave -> fold`
 - **DS-002:** `icon -> PhoneFoldedComposer emits unfold -> usePhoneComposerFold.unfold: show the region's element, folded = false, focus the field, all in the tap -> the system opens the keyboard -> DS-005`. For 500 ms the region takes no tap and a press on the monitor does not move the focus.
 - **DS-003:** `Stop -> PhoneFoldedComposer -> composer target.interrupt() -> activeContextStore.interruptGeneration() -> runInterrupt`. **DS-003R:** `interruptPending or the run's status changes -> resolveRunStopAction -> "stopping", then no Stop`.
 - **DS-004:** `the soft keyboard comes or goes -> useKeyboardShown -> the fold owner: folded and a text field focused? -> the folded buttons are away until the keyboard has gone`.
@@ -256,7 +286,7 @@ const unfold = () => { region.style.display = ''; foldedState.value = false; set
 | Walk | Result |
 | --- | --- |
 | UC-001, 003 | Pass |
-| UC-017, with Android's Back | Pass: after Back the window grows, `useKeyboardShown` is false although the field keeps the focus, so the first tap folds |
+| UC-017, with Android's Back | Pass: a tap folds whatever the keyboard does (SR-013) |
 | UC-002 on iOS | Pass: shown and focused inside the tap |
 | UC-004 with a waiting draft | Fixed: today's rule answers Send there, so the Stop rule had to be its own function |
 | UC-005, 018, 021 | Pass |
@@ -270,6 +300,7 @@ const unfold = () => { region.style.display = ''; foldedState.value = false; set
 
 ## Guidance For Implementation
 
+- **SR-013 starts from:** branch `codex/phone-fold-one-tap-836`, worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/phone-fold-one-tap-836`, on `origin/personal` d8564b8bde. The next line was for the first round.
 - **Start from:** branch `codex/phone-fold-composer-836` (on `origin/personal` b48cd48868). Port from `codex/phone-fold-composer-836-december`; do not merge it. Reinstall dependencies first: the worktree still has December's.
 - **Words:** `agents.composerFold.open` = "Open the message box" / "打开消息框"; `agents.composerFold.openWithDraft` = "Open the message box. Your draft is waiting." / "打开消息框。你的草稿还在。".
 - **Look:** the Product spec's sizes, places and colors. The icon is `ph:keyboard`.

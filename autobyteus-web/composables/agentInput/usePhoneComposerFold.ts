@@ -46,7 +46,6 @@ export const usePhoneComposerFold = (options: PhoneComposerFoldOptions) => {
   const folded = computed(() => foldedState.value && available.value && options.hasComposer.value);
 
   const keyboardShown = options.phoneRuntime ? useKeyboardShown() : ref(false);
-  const keyboardOpen = () => keyboardShown.value && isTextField(document.activeElement);
   const buttonsAway = ref(false);
   // A tap on a request card's Send blurs its field before the keyboard is gone. Keep the buttons out of the way.
   watch(keyboardShown, (shown) => {
@@ -62,15 +61,13 @@ export const usePhoneComposerFold = (options: PhoneComposerFoldOptions) => {
     onBeforeUnmount(() => window.removeEventListener('resize', onResize));
   }
 
-  // What was true when the tap began: a long press, a selection the tap clears, a keyboard the tap closes.
+  // Remember when the press began and any selection the tap might clear.
   let downAt = 0;
   let hadSelection = false;
-  let keyboardWasShowing = false;
   const onFeedPointerDown = () => {
     if (!available.value || !options.hasComposer.value) return;
     downAt = Date.now();
     hadSelection = hasTextSelection();
-    keyboardWasShowing = keyboardOpen();
   };
 
   const onFeedClick = (event: MouseEvent) => {
@@ -83,13 +80,10 @@ export const usePhoneComposerFold = (options: PhoneComposerFoldOptions) => {
     // Even when already folded, don't let Chrome cover the button with its search panel.
     event.preventDefault();
     if (hadSelection || hasTextSelection() || (downAt && Date.now() - downAt > LONG_PRESS_MS)) return;
+    // One tap dismisses the keyboard and folds. Already folded or dictating, only dismiss the keyboard.
     const active = document.activeElement;
-    if (keyboardWasShowing || keyboardOpen()) {
-      if (active instanceof HTMLElement && isTextField(active)) active.blur();
-      return;
-    }
+    if (active instanceof HTMLElement && isTextField(active)) active.blur();
     if (folded.value || options.dictating()) return;
-    if (active instanceof HTMLElement && options.region.value?.contains(active)) active.blur();
     foldedState.value = true;
   };
 

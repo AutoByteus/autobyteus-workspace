@@ -1,0 +1,85 @@
+IMP-13 — 2027-01-01. 40bb835e09. macOS 26.7.5 arm64, Xcode 26.1.1. One owned iPhone 17 Pro iOS 26.1 Simulator. Real paired /mobile build, not the demo. UX checks only.
+See IMP-12-steps.md for the isolated node. In scratch copy autobyteus-ios; embed existing local DemoWeb only as the unrelated required Xcode resource. Add temporary FoldTap.swift to AutoByteusMobileUITests and run scripts/generate-project.sh. No native edits on branch. A local-only-source relay on the host’s LAN IP reaches the loopback test node (Simulator needs an accepted address). Pair once by URL as in NativeVideoRealNodeUITests, not recorded. No active user account. XCTest drives the real WKWebView and its software keyboard.
+First cold start built the UI runner but stalled before launching tests. Stopped the test-owned simulator and runner to protect shared machine load; no product assertion. Initial build command:
+[2027-01-01 40bb835e09 macOS 26.7.5 arm64, Node v22.23.1] nice -n 10 xcodebuild -project /tmp/fold836-tap/ios/AutoByteusMobile.xcodeproj -scheme AutoByteusMobile -destination id=BEE7DC82-19F1-426A-A5C0-4B2B8D73CD8F -jobs 1 -parallel-testing-enabled NO -derivedDataPath /tmp/fold836-tap/dd -only-testing:AutoByteusMobileUITests/FoldTap -resultBundlePath /tmp/fold836-tap/ios1.xcresult test
+Excerpts only: private simulator logs and result bundles under /tmp/fold836-tap discarded after export (one-use link).
+
+ios2.log: [2027-01-01 a898bf03f1 macOS 26.7.5 arm64, Node v22.23.1] nice -n 10 xcodebuild -project /tmp/fold836-tap/ios/AutoByteusMobile.xcodeproj -scheme AutoByteusMobile -destination id=BEE7DC82-19F1-426A-A5C0-4B2B8D73CD8F -jobs 1 -parallel-testing-enabled NO -derivedDataPath /tmp/fold836-tap/dd -only-testing:AutoByteusMobileUITests/FoldTap -resultBundlePath /tmp/fold836-tap/ios2.xcresult test-without-building
+Test Case '-[AutoByteusMobileUITests.FoldTap testMain]' started.
+    t =     8.91s Tap Button (First Match)
+    t =    12.63s Tap "Message" TextField
+    t =    14.17s         Checking existence of `Keyboard (First Match)`
+    t =    14.19s Type 'Review' into Target Application 'org.autobyteus.mobile'
+    t =    15.83s Added attachment named 'keyboard'
+    t =    15.94s Tap "Report complete." StaticText
+    t =    18.78s         Checking existence of `Keyboard (First Match)`
+    t =    19.97s Added attachment named 'one'
+    t =    20.07s Checking existence of `Keyboard (First Match)`
+836 one: icon (346.0, 876.0, 44.0, 44.0), draft true, keyboard false
+836 last line (12.0, 821.0, 132.0, 23.0) above (346.0, 876.0, 44.0, 44.0)
+    t =    20.58s Tap "Report complete." StaticText
+    t =    23.13s         Checking existence of `Keyboard (First Match)`
+    t =    24.33s Added attachment named 'repeat'
+    t =    24.43s Checking existence of `Keyboard (First Match)`
+836 repeat: icon (346.0, 876.0, 44.0, 44.0), draft true, keyboard false
+    t =    29.27s Added attachment named 'reading'
+836 reader anchor Chapter 17. P y=156.0
+    t =    29.31s Tap Button (First Match)
+    t =    31.18s         Checking existence of `Keyboard (First Match)`
+    t =    32.59s Added attachment named 'reading-keyboard'
+    t =    32.59s Tap Target Application 'org.autobyteus.mobile'[0.52, 0.21]
+    t =    35.48s         Checking existence of `Keyboard (First Match)`
+    t =    36.68s Added attachment named 'kept'
+    t =    36.79s Checking existence of `Keyboard (First Match)`
+836 kept: icon (346.0, 814.0, 44.0, 44.0), draft true, keyboard false
+836 after Chapter 17. P y=94.0
+Test Case '-[AutoByteusMobileUITests.FoldTap testMain]' failed (37.540 seconds).
+Test Case '-[AutoByteusMobileUITests.FoldTap testRequest]' started.
+    t =     4.52s Tap Button (First Match)
+Test Case '-[AutoByteusMobileUITests.FoldTap testRequest]' failed (27.326 seconds).
+** TEST EXECUTE FAILED **
+exit=65
+/tmp/fold836-tap/ios/AutoByteusMobileUITests/FoldTap.swift:84: error: -[AutoByteusMobileUITests.FoldTap testMain] : XCTAssertEqualWithAccuracy failed: ("156.0") is not equal to ("94.0") +/- ("2.0")
+/tmp/fold836-tap/ios/AutoByteusMobileUITests/FoldTap.swift:92: error: -[AutoByteusMobileUITests.FoldTap testRequest] : XCTAssertTrue failed
+
+ios3prep.log: [2027-01-01 a898bf03f1 macOS 26.7.5 arm64, Node v22.23.1] nice -n 10 xcodebuild -project /tmp/fold836-tap/ios/AutoByteusMobile.xcodeproj -scheme AutoByteusMobile -destination id=BEE7DC82-19F1-426A-A5C0-4B2B8D73CD8F -jobs 1 -parallel-testing-enabled NO -derivedDataPath /tmp/fold836-tap/dd -only-testing:AutoByteusMobileUITests/FoldTap -resultBundlePath /tmp/fold836-tap/ios3prep.xcresult build-for-testing
+** TEST BUILD SUCCEEDED **
+exit=0
+
+ios3.log: [2027-01-01 a898bf03f1 macOS 26.7.5 arm64, Node v22.23.1] nice -n 10 xcodebuild test-without-building -xctestrun /tmp/fold836-tap/dd/Build/Products/AutoByteusMobile_iphonesimulator26.1-arm64.xctestrun -destination id=BEE7DC82-19F1-426A-A5C0-4B2B8D73CD8F -jobs 1 -parallel-testing-enabled NO -only-testing:AutoByteusMobileUITests/FoldTap/testRequest -resultBundlePath /tmp/fold836-tap/ios3.xcresult
+Test Case '-[AutoByteusMobileUITests.FoldTap testRequest]' started.
+    t =    17.80s Tap Button (First Match)
+    t =    21.22s Tap TextView (First Match)
+    t =    22.70s         Checking existence of `Keyboard (First Match)`
+    t =    22.79s Type 'Library' into Target Application 'org.autobyteus.mobile'
+    t =    24.13s Added attachment named 'card-keyboard'
+    t =    24.25s Tap "Waiting for your input." StaticText
+    t =    27.09s         Checking existence of `Keyboard (First Match)`
+    t =    28.03s Added attachment named 'card-one'
+    t =    28.10s Checking existence of `Keyboard (First Match)`
+836 card-one: icon (346.0, 814.0, 44.0, 44.0), draft false, keyboard false
+    t =    29.98s         Checking existence of `Keyboard (First Match)`
+    t =    30.85s Tap "Waiting for your input." StaticText
+    t =    33.68s         Checking existence of `Keyboard (First Match)`
+    t =    34.62s Added attachment named 'card-back'
+    t =    34.68s Checking existence of `Keyboard (First Match)`
+836 card-back: icon (346.0, 814.0, 44.0, 44.0), draft false, keyboard false
+Test Case '-[AutoByteusMobileUITests.FoldTap testRequest]' passed (35.117 seconds).
+** TEST EXECUTE SUCCEEDED **
+exit=0
+
+Setup and interpretation
+- The product code is 40bb835e09. During preview HEAD became a898bf03f1 (only the requirement/spec reference and solution record changed).
+- ios2: paired WKWebView. Tap Daily Assistant → Message. Type “Review” on the real keyboard. Tap “Report complete.” once. The keyboard and box are gone; last line and icon visible. Tap the same text again. Drag to earlier chapters, tap the keyboard icon, check “Review”, then tap once in the feed. A native keyboard tutorial was visible in the reopened state. The screenshots below use XCTest attachments, not accessibility frames.
+- The runner reported two failures (see ios2). One was an invalid coordinate comparison. XCUIElement.frame's y origin on the web view shifted by exactly 62 pt both for the static text (“Chapter 17”, 156 → 94) and for the icon (876 → 814); even 876 alone is off the 874 pt screen. The relative offset is unchanged at −720 pt. Compare the actual 1206×2622 screenshots: reading vs kept are byte-for-byte identical, including the header, top line, last visible line, icon and dot. No visual jump. One and repeat are also identical. The direct rendered check, not the failed absolute AX assertion, is the evidence. No rerun needed for a failed measurement disproved by identical screenshots.
+- The other failure was a locator: the request field is a TextView with label “Where should we meet?”, not Message's TextField. Rebuilt only the scratch runner, then selected just testRequest. Tap that field in Planning Desk with the composer open, type “Library”, tap “Waiting for your input.” outside the card, check keyboard hidden and composer folded without a dot. Tap the same field again, check the icon hides and returns when the keyboard closes, answer unchanged.
+
+Byte comparison on exported attachments:
+cmp one.png repeat.png
+exit=0
+9c654311b8f805a5f7b506db4b45ab8609dec91e21311aa61828e01d3110ee05  one.png
+9c654311b8f805a5f7b506db4b45ab8609dec91e21311aa61828e01d3110ee05  repeat.png
+cmp reading.png kept.png
+exit=0
+12487a091e397f8f50ea6e8eec36a5a6dd0d88aa726cf8794a8e70af30a7d2ef  reading.png
+12487a091e397f8f50ea6e8eec36a5a6dd0d88aa726cf8794a8e70af30a7d2ef  kept.png

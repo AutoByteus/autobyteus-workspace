@@ -1,0 +1,59 @@
+MSP-836-5 daacd60c3e 2027-01-01T17:47:36.926Z macOS arm64 Node v22.23.1 Chrome touch pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-836-1,MSP-836-2,MSP-836-3,MSP-836-4,MSP-836-5 --output-dir=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.DVsh7wbmaH/C
+{
+  "MSP-836-5": {
+    "result": "Pass",
+    "seconds": 5.4,
+    "corner": {
+      "x": 290.84375,
+      "y": 705.90625,
+      "width": 54.34375,
+      "height": 54.34375
+    },
+    "bottom": {
+      "top": 938,
+      "gap": 0,
+      "last": 688.390625,
+      "bottom": 772
+    },
+    "reopened": {
+      "top": 1020,
+      "gap": 0,
+      "last": 606.390625,
+      "bottom": 616.203125
+    },
+    "grown": {
+      "top": 1068,
+      "gap": 0,
+      "last": 558.390625,
+      "bottom": 568.203125
+    },
+    "reading": {
+      "top": 538,
+      "gap": 400,
+      "last": 1088.390625,
+      "bottom": 772
+    },
+    "resumed": {
+      "top": 538,
+      "gap": 530,
+      "last": 1088.390625,
+      "bottom": 568.203125
+    }
+  },
+  "summary": {
+    "cases": {
+      "MSP-836-1": "Pass",
+      "MSP-836-2": "Pass",
+      "MSP-836-3": "Pass",
+      "MSP-836-4": "Pass",
+      "MSP-836-5": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "finishedAt": "2027-01-01T17:48:40.074Z"
+}

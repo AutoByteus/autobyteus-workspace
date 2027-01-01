@@ -73,3 +73,69 @@ A and B: frontendExited true, serversLeft 0, rootRemoved true. Closed contexts; 
 
 ## Latest authoritative result
 **Pass, 95%**, API-REV-001, direct to Delivery Engineer. AC-016 hardware check DEC-007 and DEC-011 optional skill state as above. REQ-REL-001: after validation and merge, one beta per RELEASE.md including Android, TestFlight upload and server image (a beta already containing this change counts); no stable or store review. Solution Designer tells founder version and how to try it.
+
+## API-REV-002 — one-tap fold, 2027-01-01
+Small / Low direct. Root cwd phone-fold-one-tap-836, personal base d8564b8bde, daacd60c3e (production 40bb835e09). I2 = evidence/implementation/one-tap; E2 = evidence/api-e2e/one-tap. Mac arm64 26.7.5, Node 22.23.1. Previous evidence paths retained under round 1. No previous failure outstanding.
+
+### Cases
+|ID|AC|Command or steps / environment|Result|Evidence and look for / reuse basis|
+|---|---|---|---|---|
+|R1|001–006,009,011–014,017|Reused IMP-09: pnpm -C autobyteus-web test:nuxt usePhoneComposerFold.spec.ts AgentEventMonitor.phoneFold.spec.ts PhoneFoldedComposer.spec.ts useKeyboardHeight.spec.ts AgentConversationFeed.spec.ts --run --maxWorkers=1|Pass|I2/IMP-09-gesture.log: de55aea067 plus new spec failed both field types and lost-focus path; 40bb835e09 17 owner, 14 monitor, 10 buttons, 10 height and 24 feed passed. R1 prior desktop and viewer checks unchanged; no old keyboard assertion reused.|
+|OTH|others|Reused IMP-10 others.log and readers.log commands in I2/IMP-10-gates.log (Nuxt single worker, server vitest --no-watch, clean HOME for readers), plus prior OTH commands|Pass|18 web + 33 server reader tests current at 40bb835e09. Prior OTH.log and R1 script/server lines above for non-intersecting tests. No input/order or backend behavior changed by the gesture.|
+|BUILD|phone|Reused IMP-11 server JS emit after typecheck, assets + identity and nice -n 16 pnpm -C autobyteus-web build:mobile-web; Android debug build|Pass|I2/IMP-11-builds.log: no demo code, exits 0, same dist inputs on disk. No non-ticket changes after 40bb835e09.|
+|R2|004/012/016/017|Reused IMP-12-steps.md: Pixel 6 API 35 emulator, Gboard, app WebView 124 and Chrome 124 (adb + CDP); I2/IMP-13-ios.log xcodebuild iPhone 17 Pro iOS 26.1 Simulator, paired WKWebView|Pass on rendered behavior|I2/IMP-12-android.log four PASS; IMP-13-ios.log one/repeat/kept, card-one/back and screenshots with those names. Keyboard + “Review” → one touch → no keyboard, clear last line and dotted icon. “Library” retained with no false dot. First scratch start stalled; ios2 exited 65 (absolute frame and wrong field locator), **not** a green XCTest. TextView request retest exit 0. See OBS for position. a898bf03f1 docs only.|
+|OBS|004/012/017|python3 verify.py tickets/in-progress/phone-fold-composer-836/evidence/implementation/one-tap (script in log); inspect I2/IMP-13-{keyboard,one,reading,reading-keyboard,card-keyboard,card-one}.png against logged taps|Pass|E2/OBS.log: both Android gap 1 through resizes, top 229.714 unchanged, Back and repeat states equal after fold. Three iOS byte pairs equal; AX Chapter 17 and icon both shift −62 pt, relative displacement 0. No rendered jump or bad corner. Not a new live device run.|
+
+### Confidence after repository checks and broader validation decision
+Criteria 90 (paired guard and stop regression outstanding), directness 95 (red/green plus IMEs), integration 90 (node pairing, not yet wire and file), environment 95 (production in emulator and Simulator, not hardware), recovery 90 (repeated and Back, double tap with attachment not refreshed), user surface 90 (need Largest and touch controls), durable quality 95 (new regression and existing phone journeys). Mean 92.1%. **Required:** run MSP-836-1…5 on rebuilt /mobile via disposable paired nodes to close these gaps. Not another simulated keyboard; OS evidence already current. No Electron change.
+
+### Cases continued
+|ID|AC|Command or steps / environment|Result|Evidence and look for / reuse basis|
+|---|---|---|---|---|
+|MSP-836-1|001/002/003|C, clean HOME, Chrome mobile; exact command in log|Pass|E2/MSP-836-1-C.log: foldedOn, reclaimed, corner|
+|MSP-836-2|002|C, clean HOME, Chrome mobile; exact command in log|Pass|E2/MSP-836-2-C.log: Tuesday, open|
+|MSP-836-3|003/006/013|C, clean HOME, Chrome mobile; exact command in log|Pass|E2/MSP-836-3-C.log: elapsed, sends, sameFieldFocused|
+|MSP-836-4|005|C, clean HOME, Chrome mobile; exact command in log|Pass|E2/MSP-836-4-C.log: stops, busy, ack|
+|MSP-836-5|015/017|C, clean HOME, Chrome mobile; exact command in log|Pass|E2/MSP-836-5-C.log: gap, corner, reading vs resumed|
+|MSP-836-3 (skill only)|003/006|No reachable tag writer on /mobile|Not Tested|DEC-011 unchanged; R1 component proof only.|
+
+C = 2027-01-01 on daacd60c3e. env -i PATH="$PATH" HOME=<resolved private temp>/home TMPDIR="$TMPDIR" COREPACK_HOME="$HOME/.cache/node/corepack" and the pnpm command in each case log, one probe, fresh output, no provider. Real paired Chrome touch against the production mobile UI, disposable Alpha/Beta nodes and scripted replies, no OS keyboard in C. Case logs are excerpts from mobile-shell-probe.json, not network captures. Same header for E2/MSP-836-{1-landscape,3-restored,4-stopping,5-largest}.png respectively: table corner, focused file draft, pending spinner beside dot, clear last line. Choice assertion checks aria-checked, not animation color. Exit 0; unknownBrowserErrors 0; frontendExited true, serversLeft 0, rootRemoved true. No private-network transport exercised (long temp path, optional caller socket unavailable); no reliance on it for the paired phone path.
+
+### Cases continued — gates
+|ID|AC|Command or steps / environment|Result|Evidence and look for / reuse basis|
+|---|---|---|---|---|
+|GATE|all|Clean e163dc2788: pnpm check:module-cycles --ticket; pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; git diff --check d8564b8bde..HEAD|Pass|E2/GATE.log ticket target origin/personal and base d8564b8bde, 0 new pairs, review no finding, 3,841 tests in 83 groups and exits 0. I2/IMP-10-gates.log web/server production 0, test baselines 84/711, guards pass; IMP-14-scope.log three web paths only. No test ID change since round 1 GATE; no new TS, codegen or contract trigger since IMP-10. Postcommit secret gate recorded at handoff.|
+
+### Acceptance-Criteria Proof — SR-013
+Numbers 1–5 below mean MSP-836-1…5, run C. Consult the corresponding Cases rows for the result files. This replaces round 1's AC-004 outcome; it does not retroactively fail the earlier approved rule.
+
+|AC|Cases|Outcome|
+|---|---|---|
+|004|R1, R2, OBS|Proven: one outside tap from either field blurs and folds; retained draft dot, repeated tap inert, Back alone does not fold, after Back one tap folds. Android restored 312 px of IME space, 44 px button ~12 right/16 bottom; iOS rendered icon below “Report complete.”, draft visible on reopen. Both kept the request answer.|
+|017|R1, R2, OBS, 5|Proven: Android header y 3.62, feed 337→466→778 app / 281→410→722 Chrome; reader unchanged, iOS rendered pair identical after allowed keyboard pan. C latest gap 0 even after growth; reading top 538→538.|
+|001,002|R1, 1, 2|Proven: 129 px reclaimed; both orientations; guarded selection, gestures and request choice leave box open.|
+|003,006|R1, R2, 3, 4|Proven: file and text survive with focus; real empty card case has no false dot, simulated skill state and spoken names covered. Production skill part Accepted Unverified Risk DEC-011, no phone writer.|
+|005|R1, 4|Proven: pending Stop and one accepted interrupt, draft intact.|
+|009|R1, GATE|Proven: no form or viewport diff. Desktop/iPad exclusion and prior viewer checks stand.|
+|011|R1|Proven: dictating veto across simulated phases and focused field loses focus without folding. No microphone change.|
+|012|R1, R2, OBS|Proven: folded request hides controls until keyboard gone. Android icon 44→0→44, retained answer; iOS final pair equal.|
+|013|3|Proven: 99 ms double tap, 0 sends, same field focused.|
+|014|R1|Proven: notice, run switch and absent-composer gates.|
+|015|5|Proven: Largest clearance 17.52 px.|
+|016|R2|Proven in Simulator (IMP-13 reading-keyboard and prior IMP-07 typing). Physical iPhone Only The User Can Check DEC-007; no physical phone available here.|
+|018,019|Delivery / Solution Designer|Pending by design. REQ-REL-002 requires one qualifying beta after merge and telling founder how to try; not claimed validated here.|
+
+### Final confidence and result
+|Category|Final|Support and remaining limit|
+|---|---:|---|
+|Requirements|95%|All team-verifiable product criteria proven. More OS versions would widen coverage.|
+|Directness|95%|Regression distinguishes both rules; paired native keyboards, not just focus. Additional IMEs could vary.|
+|Integration|95%|Real pairing, upload and interrupt ACK with scripted turns. Live inference not part of tap handling.|
+|Environment|95%|Actual production mobile bundle in paired hosts and fresh Chrome; no release-build claim.|
+|Edges / recovery|95%|Early blur, Back, repeat, card, double tap, busy stop and failure notice; dictation phases simulated.|
+|User surface|95%|Both hosts, orientations, Largest and measurable scroll retention. No desktop shell change.|
+|Durable coverage|95%|17 gesture expectations/tests plus monitor and five real journeys. OS keyboard transitions still require device checks on future changes.|
+
+Mean 95%, no material remaining risk. Broader validation Required and completed. Accepted/user-only parts excluded under DEC-011/007. No new failure or follow-up. Private temporary home, raw logs and outputs removed after receipt and excerpts. Left generated SDK dist inputs untracked. No merge, push or release.
+
+**API-REV-002 Pass — 95%.** Small / Low. Test review Not Required — direct low-risk route. This round only IR-002 changed autobyteus-web/composables/mobile/__tests__/usePhoneComposerFold.spec.ts (40bb835e09); no API/E2E durable test edits, moves or deletions. Next: Delivery Engineer, one beta including the change, no duplicate, stable release or store review.

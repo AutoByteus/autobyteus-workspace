@@ -14,3 +14,8 @@ API-REV-001 on b48cd48868 plus the ticket, refreshed with origin/personal 02fd3a
 | RELEASE.md | No change | Standard beta; no new publication path, platform, migration or gate. |
 
 No form was replaced. The shared field classifier replaces a private check; keyboard measurement is shared with the desktop viewer, not a new global setting. FU-001…005 remain outside scope. Pass; proceed with archive and the requested beta.
+
+## DR-002 — one tap, 2027-01-01
+Small / Low direct; reviews not applicable. API-REV-002, SR-013. Bootstrap and refreshed origin/personal both d8564b8bde; see integrated gate on b1c70e4807 in release-deployment-report.md.
+
+Pass. Checked autobyteus-web/docs/remote_access.md against the integrated gesture and IMP-12/13 evidence. IR-002 already replaces the two-tap description with one tap to dismiss and fold, including outside an answer field. Android Back still dismisses only the keyboard. No other durable edit needed: agent_execution_architecture.md still describes the unchanged Stop and draft ownership, DESIGN.md has no new principle, TESTING.md already covers the IME/paired checks, RELEASE.md still governs standard betas. The keyboard-open early return and pointer-down keyboard snapshot are gone; keyboard visibility still controls request-card button clearance. No new follow-up. Continue to archive and one new beta.

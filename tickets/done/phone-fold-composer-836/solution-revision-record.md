@@ -126,3 +126,16 @@
 - **Decision:** the component tests are enough (`components/workspace/agent/__tests__/phone/AgentEventMonitor.phoneFold.spec.ts`, "keeps the text, file and skill through the tap", and the dot's tests). MSP-836-3 proves text, a file, the focus and the double tap on the phone build.
 - **Unproved:** a skill tag in the folded box on the production phone build. Low risk: nobody can reach it today, and tags sit on the same draft as text and files. A ticket that brings tags to the phone tests it then.
 - **Requirements' intended behavior, design and code:** unchanged.
+
+### SR-013 — One tap folds, also with the keyboard open (2027-01-01)
+
+- **Trigger:** the founder tried v1.5.24-beta.6 on his phone: folding takes two taps. Through the PM and then to me: "it feels weird when I have to click like two tabs and then it was collapsed to the keyboard icon ... Why not one tab, right? Whenever I click the middle". He calls the rest "super nice" and the blue dot "perfect".
+- **Cause:** not a defect. UC-017 and AC-004 asked for it: with the keyboard open, the first tap only closes it. I kept that rule without asking him, although he had complained about two taps in December. December's fix covered only the other cause (the keyboard already closed with Android's Back).
+- **Not confirmed:** whether the keyboard was open when he saw it. Every tap on the icon opens it, so it usually is. The new rule folds in one tap in both cases, so the answer does not change the work.
+- **How other chat apps do it:** a short web search found no reliable description. The decision rests on his words, not on that.
+- **Requirements:** UC-017 and AC-004 changed, DEC-012 and REQ-REL-002 added. Approved by the founder with the words above.
+- **Design:** one early return removed from `usePhoneComposerFold.ts`. No change to the form, icon, dot or Stop.
+- **Product:** the spec's TR-004 says two taps. The Product designer is asked to correct it. The screens do not change, so the build does not wait.
+- **Classification:** Small / Low for this round. Route: `/implementation_engineer`, directly. The ticket folder is back in `tickets/in-progress/`; the delivered round's records stay as they are.
+- **Beta confirmed by the founder (2027-01-01):** "remember we need to do a beta releas thanks". REQ-REL-002 now carries his own words. Nothing else changes.
+- **Product's correction received (2027-01-01):** design repository `personal` @ 52b6eadf. TR-004 now says one tap; no screen changed. Its two added cases (dictating: the tap only closes the keyboard; already folded, typing in a card: the keyboard closes and the icon returns) are the ones in `design-spec.md`, SR-013. Product walked it in Chrome on an Android emulator with the real keyboard; the Android app and an iPhone remain for the build.
