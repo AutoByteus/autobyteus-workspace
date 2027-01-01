@@ -1,7 +1,8 @@
 // What a delegator reads with `get_agent_status` about a delegated agent or member whose turn failed, on the BUILT server
 // (autobyteus-998: REQ-001, REQ-002, REQ-005, REQ-006; AC-001 … AC-006, AC-009; UC-001 … UC-005).
-// Every answer also names where each agent's memory is (autobyteus-379: its AC-001, AC-002, AC-007 and UC-004): the
-// expected answers hold all three paths, once the product has written the places.
+// Every answer also names where each agent's memory is (autobyteus-379: its AC-001, AC-002, AC-007 and UC-004): an
+// expected answer holds exactly the places that are there. A run whose only turn failed has no journal yet; every agent
+// that has finished a turn has all three (asserted in 005, and for single cases in 001, 006, 010 and 011).
 //
 // The node is `dist/app.js` as a child process on its own data root, private HOME and database. Nothing real is called:
 // - delegator, native runtime: a test-owned HTTP endpoint answers LM Studio's model list and chat completions;
@@ -228,8 +229,14 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
   };
   const memberPlaces = (teamRunId: string, agentRunId: string) => placesOf("worker", "agent_teams", teamRunId, agentRunId);
   const agentPlaces = (agentRunId: string) => placesOf("writer", "agents", agentRunId);
-  /** A journal is written after a turn ends, a catalog some seconds after a journal changed. */
-  const written = (...places: Places[]) => until(() => places.every((place) => Object.values(place).every((entry) => existsSync(entry))),
+  /** The places that are there now: an answer names exactly these. */
+  const there = (places: Places): Json => Object.fromEntries(Object.entries(places).filter(([, entry]) => existsSync(entry)));
+  /**
+   * Waits for a run's places: a catalog comes some seconds after a journal of its definition changed, a journal after a
+   * turn that was completed or interrupted. `journal: false` for a run that has had no such turn.
+   */
+  const written = (places: Places, { journal = true } = {}) => until(() => Object.entries(places)
+    .every(([name, entry]) => (!journal && name === "work_journal_folder") || existsSync(entry)),
     `the memory places ${JSON.stringify(places)}`, 60_000);
   /** Each path opens: the journal is this run's own, and the catalog lists it. */
   const opens = async (places: Places, agentRunId: string) => {
@@ -240,7 +247,7 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
       `the catalog lists ${agentRunId}`, 60_000);
   };
   const agentAnswer = (agentRunId: string, state: Json) =>
-    ({ target_agent_run_id: agentRunId, name: expect.any(String), ...state, ...agentPlaces(agentRunId) });
+    ({ target_agent_run_id: agentRunId, name: expect.any(String), ...state, ...there(agentPlaces(agentRunId)) });
 
   // --- definitions and the two delegators -----------------------------------------------------------------------------
 
@@ -344,7 +351,7 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
     const agentRunId = (await delegate(from, "writer", "Draft the release notes.")).target_agent_run_id as string;
     const target = { target_agent_run_id: agentRunId };
     await from.statusWhen(target, (answer) => answer.status === "error" && Boolean(answer.reason), "the agent failed");
-    await written(agentPlaces(agentRunId));
+    await written(agentPlaces(agentRunId), { journal: false });
     const live = await from.status(target);
     await node.setCodex("ok");
     return { agentRunId, target, live };
@@ -364,7 +371,8 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
     await userWrites(teamRunId, tester, "Run the checks.", "error");
     await node.setCodex("ok");
     await from.statusWhen(target, (answer) => Boolean(byName(answer).reviewer.reason && byName(answer).tester.reason), "both failures are recorded");
-    await written(...[lead, reviewer, tester].map((agentRunId) => memberPlaces(teamRunId, agentRunId)));
+    await written(memberPlaces(teamRunId, lead));
+    for (const failed of [reviewer, tester]) await written(memberPlaces(teamRunId, failed), { journal: false });
     const live = await from.status(target);
     return { teamRunId, target, lead, reviewer, tester, live };
   };
@@ -372,7 +380,7 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
   const crewAnswer = (crew: { teamRunId: string; lead: string; reviewer: string; tester: string }, team: string,
     lead: Json, reviewer: Json, tester: Json) => {
     const member = (name: string, agentRunId: string, state: Json) =>
-      ({ name, target_agent_run_id: agentRunId, ...state, ...memberPlaces(crew.teamRunId, agentRunId) });
+      ({ name, target_agent_run_id: agentRunId, ...state, ...there(memberPlaces(crew.teamRunId, agentRunId)) });
     return { target_team_run_id: crew.teamRunId, name: expect.any(String), status: team, members: {
       lead: member("lead", crew.lead, lead), reviewer: member("reviewer", crew.reviewer, reviewer), tester: member("tester", crew.tester, tester) } };
   };
@@ -404,6 +412,10 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
     await agentDefinition("writer", []);
     await teamDefinition("crew", ["lead", "reviewer", "tester"]);
     await teamDefinition("duo", ["lead", "helper"]);
+    // The writer finishes a turn of its own first, so its catalog is there before any delegated writer fails.
+    const own = await createRun(ids.writer!, { runtimeKind: CODEX.runtime, llmModelIdentifier: CODEX.model });
+    sendE2eSendMessageCommand((await node.open(`agent/${own}`)).socket, { agent_run_id: own, content: "Draft the outline." });
+    await written(agentPlaces(own));
   }, 300_000);
 
   afterAll(async () => {
@@ -421,7 +433,12 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
     const crew = await crewWithTwoFailedMembers(manager);
     record("DSR-E2E-001", "live", crew.live);
     expect(keyed(crew.live)).toEqual(crewAnswer(crew, "error", idle, errorBecause(LIMIT_MESSAGE), errorBecause(SERVER_ERROR_MESSAGE)));
-    for (const agentRunId of [crew.lead, crew.reviewer, crew.tester]) await opens(memberPlaces(crew.teamRunId, agentRunId), agentRunId);
+    expect(byName(crew.live).lead).toMatchObject(memberPlaces(crew.teamRunId, crew.lead));
+    await opens(memberPlaces(crew.teamRunId, crew.lead), crew.lead);
+    record("DSR-E2E-001", "what each member has on disk", Object.fromEntries((["lead", "reviewer", "tester"] as const).map((name) => {
+      const runFolder = path.join(node.memory, "agent_teams", crew.teamRunId, crew[name]);
+      return [name, { rawTraces: existsSync(path.join(runFolder, "raw_traces_active.jsonl")), places: Object.keys(there(memberPlaces(crew.teamRunId, crew[name]))) }];
+    })));
 
     // The native runtime keeps this opt-in tool searchable: its requests carry `search_tools`, which names it and returns
     // its definition, the description included, to the model.
@@ -464,7 +481,6 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
     record("DSR-E2E-003", "live", [byUser.live, byRestart.live]);
     for (const agent of [byUser, byRestart]) {
       expect(agent.live).toEqual(agentAnswer(agent.agentRunId, errorBecause(LIMIT_MESSAGE)));
-      await opens(agentPlaces(agent.agentRunId), agent.agentRunId);
     }
     await userStops(byUser.target);
     const expected = (agentRunId: string) => agentAnswer(agentRunId, stoppedBecause(LIMIT_MESSAGE));
@@ -503,17 +519,31 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
     const agent = await failedAgent(manager);
 
     await userContinues(crew.teamRunId, crew.reviewer);
-    const oneBack = await manager.statusWhen(crew.target, (answer) => byName(answer).reviewer.status === "idle", "the continued member finished");
+    await manager.statusWhen(crew.target, (answer) => byName(answer).reviewer.status === "idle", "the continued member finished");
+    await written(memberPlaces(crew.teamRunId, crew.reviewer));
+    const oneBack = await manager.status(crew.target);
     record("DSR-E2E-005", "after the user's Continue on the reviewer", oneBack);
     expect(keyed(oneBack)).toEqual(crewAnswer(crew, "error", idle, idle, errorBecause(SERVER_ERROR_MESSAGE)));
 
     await manager.send(crew.tester, "Please run the checks again.");
     await manager.send(agent.agentRunId, "Please try again.");
-    const worked = await manager.statusWhen(crew.target, (answer) => byName(answer).tester.status === "idle", "the messaged member finished");
-    const agentWorked = await manager.statusWhen(agent.target, (answer) => answer.status === "idle", "the messaged agent finished");
+    await manager.statusWhen(crew.target, (answer) => byName(answer).tester.status === "idle", "the messaged member finished");
+    await manager.statusWhen(agent.target, (answer) => answer.status === "idle", "the messaged agent finished");
+    // Everyone has finished a turn now: each agent has all three places, and each opens (autobyteus-379 AC-001).
+    const members = (["lead", "reviewer", "tester"] as const).map((name) => ({ name, agentRunId: crew[name], places: memberPlaces(crew.teamRunId, crew[name]) }));
+    for (const member of members) await written(member.places);
+    await written(agentPlaces(agent.agentRunId));
+    const worked = await manager.status(crew.target);
+    const agentWorked = await manager.status(agent.target);
     record("DSR-E2E-005", "all worked again", [worked, agentWorked]);
     expect(keyed(worked)).toEqual(crewAnswer(crew, "idle", idle, idle, idle));
     expect(agentWorked).toEqual(agentAnswer(agent.agentRunId, idle));
+    for (const member of members) {
+      expect(byName(worked)[member.name], member.name).toMatchObject(member.places);
+      await opens(member.places, member.agentRunId);
+    }
+    expect(agentWorked).toMatchObject(agentPlaces(agent.agentRunId));
+    await opens(agentPlaces(agent.agentRunId), agent.agentRunId);
 
     await userStops(crew.target);
     await userStops(agent.target);
@@ -539,7 +569,10 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
     expect(switched).toEqual(agentAnswer(agent.agentRunId, stoppedBecause(LIMIT_MESSAGE)));
 
     await manager.send(agent.agentRunId, "Carry on with the notes. CASE:DSR-006");
-    const worked = await manager.statusWhen(agent.target, (answer) => answer.status === "idle", "the agent finished on the native runtime");
+    await manager.statusWhen(agent.target, (answer) => answer.status === "idle", "the agent finished on the native runtime");
+    await written(agentPlaces(agent.agentRunId));
+    const worked = await manager.status(agent.target);
+    expect(worked).toMatchObject(agentPlaces(agent.agentRunId));
     record("DSR-E2E-006", "worked on the native runtime", worked);
     expect(worked).toEqual(agentAnswer(agent.agentRunId, idle));
     expect(lm.requests.some((request) => textOf((request.messages as Json[]).at(-1)?.content).includes("CASE:DSR-006")), "the native model served it").toBe(true);
@@ -563,6 +596,7 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
     }
 
     await userStops(stoppedMidTurn.target);
+    await written(agentPlaces(stoppedMidTurn.agentRunId));
     const byUser = await manager.status(stoppedMidTurn.target);
     record("DSR-E2E-007", "the retry stopped by a user", byUser);
     expect(byUser).toEqual(plain(stoppedMidTurn.agentRunId, "stopped"));
@@ -585,7 +619,7 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
     await userWrites(teamRunId, first.helper.target_agent_run_id, "Check the notes.", "error");
     await node.setCodex("ok");
     const duoPlaces = (name: "lead" | "helper") => memberPlaces(teamRunId, first[name].target_agent_run_id);
-    await written(duoPlaces("lead"), duoPlaces("helper"));
+    for (const name of ["lead", "helper"] as const) await written(duoPlaces(name), { journal: false });
     const agent = await failedAgent(manager);
     const failedAt = Date.now();
     record("DSR-E2E-008", "live", [await manager.status(team), agent.live]);
@@ -595,8 +629,8 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
     const answers = [await manager.status(team), await manager.status(agent.target)];
     record("DSR-E2E-008", `shut down by themselves ${Math.round((Date.now() - failedAt) / 1000)} s after the last failure`, answers);
     expect(keyed(answers[0]!)).toEqual({ target_team_run_id: teamRunId, name: expect.any(String), status: "stopped", members: {
-      lead: { name: "lead", target_agent_run_id: first.lead.target_agent_run_id, ...stoppedBecause(LIMIT_MESSAGE), ...duoPlaces("lead") },
-      helper: { name: "helper", target_agent_run_id: first.helper.target_agent_run_id, ...stoppedBecause(LIMIT_MESSAGE), ...duoPlaces("helper") } } });
+      lead: { name: "lead", target_agent_run_id: first.lead.target_agent_run_id, ...stoppedBecause(LIMIT_MESSAGE), ...there(duoPlaces("lead")) },
+      helper: { name: "helper", target_agent_run_id: first.helper.target_agent_run_id, ...stoppedBecause(LIMIT_MESSAGE), ...there(duoPlaces("helper")) } } });
     expect(answers[1]).toEqual(agentAnswer(agent.agentRunId, stoppedBecause(LIMIT_MESSAGE)));
   }, 300_000);
 
@@ -630,7 +664,7 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
     expect(delegated.delegated, JSON.stringify(delegated)).toBe(true);
     const target = { target_agent_run_id: delegated.target_agent_run_id as string };
     await until(async () => { const answer = await call("get_agent_status", target); return answer.status === "error" && Boolean(answer.reason); }, "the agent failed", 45_000);
-    await written(agentPlaces(target.target_agent_run_id));
+    await written(agentPlaces(target.target_agent_run_id), { journal: false });
     const live = await call("get_agent_status", target);
     record("DSR-E2E-009", "live, over MCP", live);
     expect(live).toEqual(agentAnswer(target.target_agent_run_id, errorBecause(LIMIT_MESSAGE)));
@@ -658,6 +692,7 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
     record("DSR-E2E-010", "live", live);
     expect(shown.message).toContain(REFUSAL_MESSAGE);
     expect(live).toEqual(agentAnswer(agentRunId, errorBecause(shown.message)));
+    expect(live).toMatchObject(agentPlaces(agentRunId));
 
     await node.restart();
     expect(await isLive(target), "a delegated run does not come back by itself").toBe(false);
@@ -673,14 +708,11 @@ describe.runIf(ENABLED)("get_agent_status says why a delegated agent's last turn
     const agentRunId = (await delegate(manager, "writer", "Draft the release notes. HOLD_TURN:600000")).target_agent_run_id as string;
     const target = { target_agent_run_id: agentRunId };
     const places = agentPlaces(agentRunId);
-    // The writer has earlier runs in this suite; on its own this case waits for nothing but its semantic folder.
-    const known = () => Object.fromEntries(Object.entries(places).filter(([name, place]) => name !== "work_journal_folder" && existsSync(place)));
-
     const working = await manager.statusWhen(target, (answer) => answer.status === "running", "the first turn is running");
     record("DSR-E2E-011", "running its first turn", working);
     expect(existsSync(places.work_journal_folder), "no journal yet, and the read made none").toBe(false);
-    expect(working).toEqual({ ...target, name: expect.any(String), status: "running", ...known() });
-    expect(working.semantic_memory_folder).toBe(places.semantic_memory_folder);
+    expect(working).toEqual(agentAnswer(agentRunId, { status: "running" }));
+    expect(working).toMatchObject({ episodic_catalog: places.episodic_catalog, semantic_memory_folder: places.semantic_memory_folder });
 
     await userStops(target);
     await written(places);
