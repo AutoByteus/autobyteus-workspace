@@ -113,6 +113,7 @@ export const useVoiceInputStore = defineStore('voiceInput', {
   }),
 
   getters: {
+    isDictating: (state): boolean => state.isStarting || state.isRecording || state.isTranscribing,
     dictatesOn: (state) => (entryId: string): boolean => state.computer?.entryId === entryId,
 
     /** The microphone button shows only when the dictation node answers available (REQ-002; desktop REQ-006, REQ-008). */
@@ -176,7 +177,7 @@ export const useVoiceInputStore = defineStore('voiceInput', {
     },
 
     async startRecording(request: VoiceInputRecordingRequest): Promise<void> {
-      if (this.isStarting || this.isRecording || this.isTranscribing) return;
+      if (this.isDictating) return;
       const source = request.source;
       const generation = ++this.startupAttemptGeneration;
       this.isStarting = true;
@@ -311,7 +312,7 @@ export const useVoiceInputStore = defineStore('voiceInput', {
     },
 
     async cancelOperationForSource(source: VoiceInputRecordingSource): Promise<void> {
-      if (this.recordingSource !== source || (!this.isStarting && !this.isRecording && !this.isTranscribing)) return;
+      if (this.recordingSource !== source || !this.isDictating) return;
       await this.cleanup();
     },
 

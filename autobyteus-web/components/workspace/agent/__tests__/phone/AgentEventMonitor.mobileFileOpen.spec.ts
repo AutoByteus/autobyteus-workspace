@@ -38,7 +38,8 @@ const conversationNaming = (path: string): Conversation => ({
 
 const mountOnPhone = async (path: string) => {
   const pinia = createPinia(); setActivePinia(pinia);
-  phone.target = { context: { state: { runId: 'member-B' }, config: {} }, workspaceRootPath: '/owned/B' };
+  // An active target as the store gives one: its read subject too (the monitor's composer target reads it, autobyteus-836).
+  phone.target = { context: { state: { runId: 'member-B' }, config: {} }, workspaceRootPath: '/owned/B', access: 'live', browse: { kind: 'run', runId: 'member-B' } };
   io.query.mockReset().mockResolvedValue({ data: { workspaceMetadata: {
     workspaceId: 'B', workspaceRootPath: '/owned/B', displayName: 'B', kind: 'filesystem' } } });
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/mobile', component: { render: () => null } }] });

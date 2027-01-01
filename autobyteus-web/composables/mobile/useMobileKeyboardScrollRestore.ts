@@ -1,4 +1,5 @@
 import { onBeforeUnmount, onMounted } from 'vue';
+import { isTextField } from '~/utils/textField';
 
 /**
  * The `/mobile` page's own scroll comes back when the keyboard closes (autobyteus-738 D-1, REQ-006). To reveal a focused
@@ -10,15 +11,6 @@ import { onBeforeUnmount, onMounted } from 'vue';
  *
  * Owns the document scroll only (not the conversation's own scroll containers). Mounted once, by `MobileRemoteAccessShell`.
  */
-const TEXT_INPUT_TYPES = new Set(['', 'text', 'search', 'email', 'url', 'tel', 'password', 'number']);
-
-const isTextField = (element: Element | null): boolean => {
-  if (!element) return false;
-  if (element instanceof HTMLTextAreaElement) return true;
-  if (element instanceof HTMLInputElement) return TEXT_INPUT_TYPES.has(element.type.toLowerCase());
-  return element instanceof HTMLElement && element.isContentEditable;
-};
-
 export const useMobileKeyboardScrollRestore = (): void => {
   /** The document's scroll and the visual viewport's height when a text field took focus; null when none is focused. */
   let remembered: { x: number; y: number; viewportHeight: number | null } | null = null;

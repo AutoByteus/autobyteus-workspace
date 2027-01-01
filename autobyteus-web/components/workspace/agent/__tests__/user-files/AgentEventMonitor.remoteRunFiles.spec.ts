@@ -53,7 +53,7 @@ const conversationOf = (runId: string, path: string, answer = `The notes are in 
 
 const mountRunView = async (runId: string, path: string, answer?: string) => {
   const pinia = createPinia(); setActivePinia(pinia);
-  active.target = { context: { state: { runId }, config: { workspaceId: 'ws-1' } }, workspaceRootPath: '/owned/B' };
+  active.target = { context: { state: { runId }, config: { workspaceId: 'ws-1' } }, workspaceRootPath: '/owned/B', access: 'live', browse: { kind: 'run', runId } };
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/mobile', component: { render: () => null } }] });
   await router.push('/mobile?screen=run'); await router.isReady();
   const wrapper = mount(AgentEventMonitor, {

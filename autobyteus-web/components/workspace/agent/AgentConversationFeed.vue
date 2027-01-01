@@ -62,6 +62,7 @@
 
 <script setup lang="ts">
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue';
+import { useSizeChange } from '~/composables/useSizeChange';
 import { useOncePerFrame } from '~/composables/useOncePerFrame';
 import { Icon } from '@iconify/vue';
 import type { Conversation, UserMessage } from '~/types/conversation';
@@ -91,6 +92,7 @@ const props = withDefaults(defineProps<{
   peerRunNode?: string | null;
   interAgentSenderNameById?: Record<string, string>;
   compactionActivities?: readonly CompactionActivity[];
+  keepLatestInView?: boolean;
   showTokenCosts?: boolean;
   showTotalUsage?: boolean;
   presentationRevision?: number;
@@ -270,6 +272,8 @@ const updatePinnedStateFromScrollPosition = (el?: HTMLElement | null): void => {
   if (shouldStickToBottom.value) hasUnseenActivity.value = false;
 };
 const scrollToBottom = (): void => { writeScrollTop(el => { el.scrollTop = el.scrollHeight; }); };
+const room = useSizeChange(conversationScrollContainer, () => props.keepLatestInView,
+  () => { if (shouldStickToBottom.value) scrollToBottom(); else updatePinnedStateFromScrollPosition(); });
 const followLatest = (): void => { shouldStickToBottom.value = true; hasUnseenActivity.value = false; void nextTick(scrollToBottom); };
 const captureAnchor = (): EarlierPageAnchor | null => {
   const el = getConversationScrollContainer();
@@ -346,7 +350,7 @@ const maybeRequestEarlier = (el: HTMLElement): void => {
 };
 const handleConversationScroll = (event: Event): void => {
   const el = event.currentTarget as HTMLElement | null;
-  updatePinnedStateFromScrollPosition(el);
+  if (!room.pending()) updatePinnedStateFromScrollPosition(el);
   if (el) maybeRequestEarlier(el);
 };
 const handleWheelInput = (event: WheelEvent): void => {
