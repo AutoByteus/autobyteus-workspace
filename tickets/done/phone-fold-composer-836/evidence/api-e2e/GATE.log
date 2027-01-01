@@ -1,0 +1,100 @@
+GATE 2027-01-01T14:54:15Z 27fb8d640a macOS arm64 Node v22.23.1 pnpm -C autobyteus-web test:nuxt tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts --run --maxWorkers=2
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts (5 tests) 20ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  15:54:18
+   Duration  8.52s (transform 5.01s, setup 7.98s, collect 17ms, tests 20ms, environment 212ms, prepare 121ms)
+
+exit=0
+GATE 2027-01-01T14:54:26Z 27fb8d640a macOS arm64 Node v22.23.1 pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/phone-fold-composer-836
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3841 test files in 83 groups, 775 folder lines; OK
+exit=0
+GATE 2027-01-01T14:54:28Z 27fb8d640a macOS arm64 Node v22.23.1 python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10440
+exit=0
+GATE 2027-01-01T14:54:30Z 27fb8d640a macOS arm64 Node v22.23.1 python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 137437
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0
+GATE 2027-01-01T14:54:32Z 27fb8d640a macOS arm64 Node v22.23.1 pnpm check:module-cycles --ticket
+
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/phone-fold-composer-836
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 02fd3a1d79c84f73716da5c5ca1dbbc3a0903018
+base:      b48cd488688a33d3907973014b130eb41685a50c
+candidate: 27fb8d640a45ced192f361f4305ae3e4fc2d9959 (HEAD)
+tool:      scripts/module-cycles 9c86a489b7b62056; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4939 source files in 19 scopes (base), 4943 in 19 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 14; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 57; depth 1 15/33/0; depth 2 15/33/0; depth 3 15/33/0
+  autobyteus-application-devkit/templates/react/src: files 4; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-devkit/templates/vue/src: files 4; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 50; depth 1 4/4/1; depth 2 4/4/1; depth 3 4/4/1
+  autobyteus-application-sdk-contracts/src: files 21; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-create-app/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2309; depth 1 90/733/61; depth 2 324/2129/105; depth 3 380/2565/122
+  autobyteus-team-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 484; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1803 -> 1807; depth 1 21/73/11; depth 2 179/1092/70 -> 179/1094/70; depth 3 227/1379/79 -> 227/1381/79
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+  package directions: 26
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+  folders at depth 2 of autobyteus-web: unchanged, 100 members; prior groups [100]; members that were in no cyclic group: none
+    new edge inside the group: composables/agentInput -> composables/mobile  T/V/D 0/1/0  autobyteus-web/composables/agentInput/usePhoneComposerFold.ts:2 -> autobyteus-web/composables/mobile/useKeyboardHeight.ts (V)
+    new edge inside the group: composables/agentInput -> utils  T/V/D 0/1/0  autobyteus-web/composables/agentInput/usePhoneComposerFold.ts:3 -> autobyteus-web/utils/textField.ts (V)
+  folders at depth 3 of autobyteus-web: unchanged, 117 members; prior groups [117]; members that were in no cyclic group: none
+    new edge inside the group: composables/agentInput -> composables/mobile  T/V/D 0/1/0  autobyteus-web/composables/agentInput/usePhoneComposerFold.ts:2 -> autobyteus-web/composables/mobile/useKeyboardHeight.ts (V)
+    new edge inside the group: composables/agentInput -> utils  T/V/D 0/1/0  autobyteus-web/composables/agentInput/usePhoneComposerFold.ts:3 -> autobyteus-web/utils/textField.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+exit=0
+GATE 2027-01-01T14:54:38Z 27fb8d640a macOS arm64 Node v22.23.1 pnpm -C autobyteus-web typecheck
+
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 49.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 29.2s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+exit=0
+GATE 2027-01-01T14:56:08Z 27fb8d640a macOS arm64 Node v22.23.1 pnpm -C autobyteus-server-ts typecheck
+
+
+> autobyteus-server-ts@0.1.1 typecheck /Users/normy/autobyteus_org/autobyteus-worktrees/phone-fold-composer-836/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.5s
+[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 36.2s
+[typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+[typecheck] PASS
+exit=0

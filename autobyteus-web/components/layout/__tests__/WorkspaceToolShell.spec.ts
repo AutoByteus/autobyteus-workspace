@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPinia, getActivePinia, setActivePinia } from 'pinia';
+import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { computed, defineComponent, h, nextTick, ref } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { taskBearingView } from '~/services/agentOrgExecution/__tests__/taskBearingOrgFixture';
@@ -43,8 +43,9 @@ const previousBridge = window.electronAPI;
 const flush = async () => { await flushPromises(); await nextTick(); await new Promise(resolve => setTimeout(resolve, 0)); };
 const metadata = (id: string) => ({ workspaceId: id, workspaceRootPath: `/workspace/${id}`, displayName: id, kind: 'filesystem' as const });
 let sequence = 0;
+let pinia: ReturnType<typeof createPinia>;
 beforeEach(() => {
-  setActivePinia(createPinia()); io.query.mockReset(); io.mutate.mockReset(); io.route.query = {};
+  pinia = setActivePinia(createPinia()); io.query.mockReset(); io.mutate.mockReset(); io.route.query = {};
   vi.spyOn(useWindowNodeContextStore(), 'waitForBoundBackendReady').mockResolvedValue(true);
   const right = useRightPanel();
   right.setRightPanelVisible(true); right.setRightPanelWorkspaceWidth(null);
@@ -52,13 +53,14 @@ beforeEach(() => {
 });
 afterEach(async () => {
   wrappers.splice(0).forEach(wrapper => wrapper.unmount()); await flush();
+  // The real monitor creates route-dependent stores. Stop them before the next case changes the shared route.
+  disposePinia(pinia);
   window.electronAPI = previousBridge; vi.restoreAllMocks();
 });
 
 // Real selected-context hydration and Files ownership. Only external GraphQL/tree/editor/native
 // I/O is controlled; shell, responsive resolver, tabs lifecycle, drawer and content/error DOM are real.
 const setupSelectedB = async () => {
-  const pinia = getActivePinia()!;
   const workspace = useWorkspaceStore(), files = useFileExplorerStore();
   workspace.workspaces.A = { workspaceId: 'A', name: 'A', absolutePath: '/workspace/A', workspaceConfig: {} };
   workspace.cacheWorkspaceMetadata(metadata('A'));
@@ -72,6 +74,7 @@ const setupSelectedB = async () => {
   view.execution_tree.rootOrg.members[2].members.forEach((agent: any) => { agent.launchConfiguration.workspaceRootPath = '/workspace/B'; });
   io.query.mockImplementation(async ({ query, variables }: any) => {
     const op = query.definitions.find((entry: any) => entry.kind === 'OperationDefinition')?.name?.value;
+    if (op === 'GetPersonProfile') return { data: { personProfile: null } };
     if (op === 'GetWorkspaceMetadata') throw new Error('initial projection unavailable');
     if (variables.agentRunId) return { data: { getAgentOrgMemberFileChanges: [] } };
     return { data: { getAgentOrgRunInspection: { root_subject_kind: 'agent_org', root_run_id: orgRunId, root_org: view } } };

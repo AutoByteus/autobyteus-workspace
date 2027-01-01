@@ -1,0 +1,35 @@
+IMP-01 — 2027-01-01 on 462ed975db macOS 26.7.5 arm64 Node 22.23.1; scratch diagnostic with Pinia identity markers in WorkspaceToolShell.spec.ts (reverted).
+pnpm -C autobyteus-web test:nuxt WorkspaceToolShell.spec.ts agentOrgComposerSubmission.spec.ts --run --maxWorkers=1
+Full log: /tmp/fold836-jan/diag.log
+SHELL PINIA columns: last allocated Org number, stage, (for files: number open on B), active Pinia number, route Org.
+Test 10 gets Pinia 9 back after resetting the shared route. Its file is still open; a reload does not wait for the test-controlled first read. Later selections use the wrong store. Disposing Pinia after unmount fixes isolation (ec0b1716a8).
+Org: 8c1c3343e5 changed agentOrgContextsStore.submit to handle refused ACKs and return not_delivered instead of throwing. activeContextStore.send awaits deliver and resolves. Verify the per-message error, exact refusal, disposal and draft outcomes (cc1473d258).
+
+SHELL PINIA 8 selected 8 shell-org-8
+SHELL PINIA 8 files 0 8 shell-org-8
+SHELL PINIA 8 new 9 shell-org-8
+SHELL PINIA 8 reset 9 undefined
+SHELL PINIA 8 setup 9 undefined
+SHELL PINIA 9 selected 9 shell-org-9
+SHELL PINIA 9 files 0 9 shell-org-9
+SHELL PINIA 9 new 10 shell-org-9
+SHELL PINIA 9 reset 10 undefined
+SHELL PINIA 9 setup 9 undefined
+SHELL PINIA 10 selected 9 shell-org-10
+SHELL PINIA 10 files 1 9 shell-org-10
+SHELL PINIA 10 bridge 1 9 shell-org-10
+SHELL PINIA 10 new 11 shell-org-10
+SHELL PINIA 10 reset 11 undefined
+SHELL PINIA 10 setup 11 undefined
+SHELL PINIA 11 selected 9 shell-org-11
+SHELL PINIA 11 new 12 shell-org-11
+SHELL PINIA 11 reset 12 undefined
+SHELL PINIA 11 setup 12 undefined
+AssertionError: expected <aside …(7)>…(1)</aside> to be null
+TypeError: Cannot read properties of null (reading 'context')
+TypeError: Cannot read properties of null (reading 'context')
+AssertionError: promise resolved "undefined" instead of rejecting
+AssertionError: expected undefined to be an instance of Error
+AssertionError: promise resolved "undefined" instead of rejecting
+ Test Files  2 failed (2)
+      Tests  9 failed | 33 passed (42)

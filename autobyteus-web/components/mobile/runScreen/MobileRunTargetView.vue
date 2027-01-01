@@ -49,6 +49,7 @@
 import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
+import { useKeyboardResizesContent } from '~/composables/mobile/useKeyboardResizesContent';
 import { useMobileSplitLayout } from '~/composables/mobile/useMobileSplitLayout';
 import AgentEventMonitor from '~/components/workspace/agent/AgentEventMonitor.vue';
 import WaitingBadge from '~/components/workspace/common/WaitingBadge.vue';
@@ -70,6 +71,7 @@ const props = defineProps<{ target: ActiveAgentWorkspaceTarget; parentName: stri
 defineEmits<{ (event: 'back'): void; (event: 'open-view', view: MobileView): void }>();
 /** iPad landscape (autobyteus-279): the list is beside the run, so the run has no ←. */
 const navigation = useMobileNavigation();
+useKeyboardResizesContent();
 const split = useMobileSplitLayout();
 
 const { displayName, readOnly, senderNameByAgentRunId, remoteView } = useTargetConversation(() => props.target);

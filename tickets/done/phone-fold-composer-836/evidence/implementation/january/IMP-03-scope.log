@@ -1,0 +1,20 @@
+IMP-03 scope — 2027-01-01 on 462ed975db macOS 26.7.5 arm64; effective nonempty lines and diff check vs personal b48cd48868.
+git diff --exit-code b48cd48868 HEAD -- autobyteus-web/components/agentInput/{AgentUserInputForm,AgentUserInputTextArea,ContextFilePathInputArea,MessagePrimaryActionButton}.vue autobyteus-web/nuxt.config.ts autobyteus-{ios,android}
+exit=0
+git diff --numstat b48cd48868 HEAD -- autobyteus-web; nonempty line counts before->after (excluding tests)
+4 + 0  84 -> 87  autobyteus-web/assets/css/phone-conversation.css
+1 + 1  1 -> 1  autobyteus-web/assets/icons/phone-icon-bundle.json
+75 + 0  0 -> 69  autobyteus-web/components/agentInput/PhoneFoldedComposer.vue
+2 + 0  100 -> 102  autobyteus-web/components/mobile/runScreen/MobileRunTargetView.vue
+5 + 1  496 -> 500  autobyteus-web/components/workspace/agent/AgentConversationFeed.vue
+30 + 3  170 -> 197  autobyteus-web/components/workspace/agent/AgentEventMonitor.vue
+125 + 0  0 -> 111  autobyteus-web/composables/agentInput/usePhoneComposerFold.ts
+38 + 25  53 -> 64  autobyteus-web/composables/mobile/useKeyboardHeight.ts
+1 + 1  16 -> 16  autobyteus-web/composables/mobile/useKeyboardResizesContent.ts
+1 + 9  68 -> 62  autobyteus-web/composables/mobile/useMobileKeyboardScrollRestore.ts
+19 + 0  0 -> 17  autobyteus-web/composables/useSizeChange.ts
+3 + 0  107 -> 110  autobyteus-web/localization/messages/en/agents.ts
+3 + 0  107 -> 110  autobyteus-web/localization/messages/zh-CN/agents.ts
+14 + 4  55 -> 63  autobyteus-web/services/runSubmission/agentPrimaryAction.ts
+3 + 2  291 -> 292  autobyteus-web/stores/voiceInputStore.ts
+8 + 0  0 -> 7  autobyteus-web/utils/textField.ts

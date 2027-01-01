@@ -1,0 +1,27 @@
+MSP-836-3 4fdab77827 2027-01-01T14:53:08.747Z macOS arm64 Node 22.23.1 Chrome touch pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-836-1,MSP-836-2,MSP-836-3,MSP-836-4,MSP-836-5 --output-dir=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.1IYz54vHNV/A
+{
+  "MSP-836-3": {
+    "result": "Pass",
+    "seconds": 3.5,
+    "elapsed": 98,
+    "sends": 0,
+    "sameFieldFocused": true,
+    "filename": "review-836.txt",
+    "draft": "Check the references first"
+  },
+  "summary": {
+    "cases": {
+      "MSP-836-1": "Pass",
+      "MSP-836-2": "Pass",
+      "MSP-836-3": "Pass",
+      "MSP-836-4": "Pass",
+      "MSP-836-5": "Fail"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  }
+}

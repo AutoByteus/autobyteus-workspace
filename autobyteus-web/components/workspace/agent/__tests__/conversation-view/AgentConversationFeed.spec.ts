@@ -92,6 +92,35 @@ const mockAnimationFramesWithTimers = () => {
 };
 
 describe('AgentConversationFeed', () => {
+  it('keeps the latest across a resize before the observer runs, without pulling a reader down', async () => {
+    let resize!: () => void;
+    const disconnect = vi.fn();
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(private callback: () => void) {}
+      observe(el: HTMLElement) { if (el.classList.contains('conv-feed')) resize = this.callback; }
+      disconnect = disconnect;
+    });
+    const wrapper = mount(AgentConversationFeed, { props: { conversation: emptyConversation('room') } });
+    await nextTick();
+    const feed = wrapper.get<HTMLElement>('.conv-feed');
+    defineFeedGeometry(feed.element, 600);
+    expect(resize).toBeUndefined();
+    await wrapper.setProps({ keepLatestInView: true });
+    Object.defineProperty(feed.element, 'clientHeight', { configurable: true, value: 300 });
+    await feed.trigger('scroll'); // the growing box caused a scroll before the observer's turn
+    resize();
+    expect(feed.element.scrollTop).toBe(1000);
+    feed.element.scrollTop = 100;
+    await feed.trigger('scroll');
+    Object.defineProperty(feed.element, 'clientHeight', { configurable: true, value: 400 });
+    resize();
+    expect(feed.element.scrollTop).toBe(100);
+    expect(wrapper.emitted('load-earlier')).toBeUndefined();
+    await wrapper.setProps({ keepLatestInView: false });
+    expect(disconnect).toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
   it('renders canonical user and ai message components in order', () => {
     const wrapper = mount(AgentConversationFeed, {
       props: {

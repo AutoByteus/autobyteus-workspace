@@ -8,12 +8,16 @@
 .conv-speaker { display: none; }
 
 .phone-conversation {
+  position: relative;
   --pc-lh: 1.5;
   --pc-gap: 12px; /* the side margin of everything in the conversation and the composer */
   padding: 0 0 8px;
   gap: 8px;
 }
 .phone-conversation.phone-conversation > .shrink-0 { padding: 0 var(--pc-gap); }
+
+/* Let the latest message scroll clear of the folded buttons, including at the largest text size. */
+.phone-conversation.composer-folded .conv-feed { padding-bottom: 3.75rem; }
 
 /* ---- rows ---- */
 .phone-conversation .conv-feed { font-size: 1.0625rem; line-height: var(--pc-lh); }

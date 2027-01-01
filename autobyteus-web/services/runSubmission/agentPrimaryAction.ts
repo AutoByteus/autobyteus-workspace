@@ -20,6 +20,13 @@ export interface ResolveAgentPrimaryActionInput {
   hasDraft: boolean;
 }
 
+// The folded box always offers Stop while the run works, even when the open box offers Send.
+export const resolveRunStopAction = (
+  { status, interruptPending }: Pick<ResolveAgentPrimaryActionInput, 'status' | 'interruptPending'>,
+): 'interrupt' | 'stopping' | null => status === AgentStatus.Running
+  ? (interruptPending ? 'stopping' : 'interrupt')
+  : null;
+
 export const resolveAgentPrimaryAction = (
   input: ResolveAgentPrimaryActionInput,
 ): AgentPrimaryAction => {
@@ -27,10 +34,9 @@ export const resolveAgentPrimaryAction = (
     return { kind: 'disabled', enabled: false, reason: 'no_context' };
   }
   // A working agent takes a message into its turn (autobyteus-925): with something to send, today's rules decide below.
-  if (input.status === AgentStatus.Running) {
-    if (input.interruptPending) return { kind: 'stopping', enabled: false };
-    if (!input.hasDraft) return { kind: 'interrupt', enabled: true };
-  }
+  const stop = resolveRunStopAction(input);
+  if (stop === 'stopping') return { kind: 'stopping', enabled: false };
+  if (stop === 'interrupt' && !input.hasDraft) return { kind: 'interrupt', enabled: true };
   if (input.status === AgentStatus.Initializing) {
     return { kind: 'disabled', enabled: false, reason: 'initializing' };
   }
@@ -58,3 +64,7 @@ export interface SendableDraft {
  */
 export const hasSendableDraft = (draft: SendableDraft): boolean =>
   Boolean(draft.requirement.trim()) || draft.requestedSkillNames.length > 0;
+
+/** The folded box marks waiting files too, even though files alone cannot be sent. */
+export const hasUnsentInput = (draft: SendableDraft & { contextFilePaths: readonly unknown[] }): boolean =>
+  hasSendableDraft(draft) || draft.contextFilePaths.length > 0;
