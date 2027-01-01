@@ -14,15 +14,16 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-002
 - Implementation Handoff Reviewed As Context: /home/autobyteus/workspace/.codex/worktrees/application-folder-reinstall/tickets/in-progress/application-folder-reinstall/implementation-handoff.md
 - Implementation Revision Record Reviewed As Context: /home/autobyteus/workspace/.codex/worktrees/application-folder-reinstall/tickets/in-progress/application-folder-reinstall/implementation-revision-record.md
-- Relevant Implementation Revision IDs: IR-001, IR-002
+- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003
 - Code Review Revision Record: /home/autobyteus/workspace/.codex/worktrees/application-folder-reinstall/tickets/in-progress/application-folder-reinstall/code-review-revision-record.md
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: 2
-- Review Scope: `Targeted Delta Review`. The fix `52eb9d7ce4` changes only the seven lines CR-001 names, in one generated file. Everything it does not reach is carried from CRR-001.
-- Trigger: Implementation Engineer, IR-002 (the fix for CRR-001); the review itself is Ryan's standing rule for every change
-- Prior Review Round Reviewed: 1 (CRR-001, Fail)
-- Latest Authoritative Round: 2
-- Failure-origin and delivery fields: `N/A`
+- Current Code Review Revision ID: `CRR-003`
+- Current Review Round: 3
+- Review Scope: `Targeted Delta Review` of what the base merge changed. Evidence: compared line by line, the ticket's diff against its base is the same before the merge (`9e355bd872`..`df63240059`) and after it (`02fd3a1d79`..HEAD), except the lines of `2a28f4c8a8` and `a3a70e7606`. Those change no interface, data shape or step of DS-001 to DS-005. What they do not reach is carried from CRR-002; both merged source files were read whole.
+- Trigger: Implementation Engineer, IR-003 (`Local Fix` for delivery DR-001); independent review by Ryan's standing rule
+- Prior Review Round Reviewed: 2 (CRR-002, Pass)
+- Latest Authoritative Round: 3
+- Failure-origin fields: `N/A`. Delivery evidence: /home/autobyteus/workspace/.codex/worktrees/application-folder-reinstall/tickets/in-progress/application-folder-reinstall/release-deployment-report.md, /home/autobyteus/workspace/.codex/worktrees/application-folder-reinstall/tickets/in-progress/application-folder-reinstall/delivery-revision-record.md (DR-001)
+- API/E2E evidence: /home/autobyteus/workspace/.codex/worktrees/application-folder-reinstall/tickets/in-progress/application-folder-reinstall/api-e2e-revision-record.md (API-REV-001, Pass on `df63240059`, before the merge)
 
 ## Routing Classification Review
 
@@ -34,12 +35,12 @@
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: base `9e355bd872` to head `edf24d6c2e`: 10 server source files, 6 web files and the generated GraphQL file, 15 test files and one test preload, 7 docs.
-  - `1a57177326`: its added and removed lines equal `evidence/SD-01-trial.diff`.
-  - Not in the design, reviewed on their own: `b55fc6459c` and `c9f1a8447d` (dead code) and `7dc482e741` (one class on the card).
-  - `52eb9d7ce4`: the fix for CR-001.
-- Files / areas reviewed: the whole diff; the command service and the transition service around the changes; the bundle service, registry, storage and settings owners they ask; every caller of a changed signature.
-- Explicit exclusions: the files under `evidence/` as code.
+- Changed implementation and behavior reviewed in this round: `2a28f4c8a8` (merge of `origin/personal` `02fd3a1d79`, read with `--remerge-diff`) and `a3a70e7606` (three unit cases, one integration step, two doc sentences). HEAD `ed630a7ae0`; the commits after `a3a70e7606` are documents and evidence.
+  - The one conflict: the `commitAndRecover` call in `application-catalog-transition-service.ts`.
+  - The one adaptation: `installOrReloadFolder` in `application-package-command-service.ts`.
+- Also read: autobyteus-1028's requirements for the terminal install (REQ-011, UC-014, UC-018, DEC-013, AC-018, AC-023); the registry lookup, `requirePackageFolder`, `recoverParticipants`, `LocalApplicationInstall` and the tool's refusal text; what the base changed in `application-*`, in the Applications page and in the tests that reach this ticket's code; the docs of both install paths.
+- Files both sides changed: nine. One had the conflict; git merged the other eight. In the four docs among them I read the passages on installing and reloading: no contradiction.
+- Explicit exclusions: the base's own code, and the files under `evidence/` as code.
 
 ## Use Cases And Behavior Basis
 
@@ -52,13 +53,15 @@
 
 | UC ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Or Newly Discovered Supported Behavior Evidence |
 | --- | --- | --- | --- |
-| UC-001 | Confirmed | `installFolder` asks the registry whose folder it is. Without `replace` it throws before any transition; with it, it runs the same `reload` as the Reload button, under the package's own ID. The dialog's stop sentence covers every application of the package. | — |
+| UC-001 | Confirmed | Since the merge Replace also brings a blocked application back, because it shares `reload` with the Reload button. That is autobyteus-1028 DEC-013 ("every reload brings a corrected application back") and this ticket's DEC-003 (Replace is a reload). `installFolder` asks the registry whose folder it is. Without `replace` it throws before any transition; with it, it runs the same `reload` as the Reload button, under the package's own ID. The dialog's stop sentence covers every application of the package. | — |
 | UC-002 | Confirmed | `validatePackageRoot` runs before busy and before the question, so a broken folder changes nothing. | — |
 | UC-003 | Confirmed | `requirePackageFolder` is the first step of a `reload` transition, before the live snapshot, the stop and the preparation. The built-in package passes, because the registry snapshot restores its folder first. | — |
 | UC-004 | Confirmed | `reloadAndReenter` checks before it prepares anything; its one caller, the REST route, turns the refusal into 409. An application the catalog does not list skips the check and is answered as before. | — |
 | UC-005 | Confirmed | A removal does not check the folder. It adds the stored applications of that package only, by the package ID inside the application ID; the clean-up still runs only after a commit. | — |
 | UC-006 | Confirmed | The rule for a gone application is unchanged. | — |
 | UC-007 | Confirmed | Same order for a first install. Its rollback now undoes only what this install added. A list or file install does not pass the new code. | — |
+| autobyteus-1028 UC-014, UC-018 (preserved) | Confirmed | Socket → `LocalApplicationInstall` → `installOrReloadFolder` → registry by folder. Installed: `reloadApplicationPackage` under the package's own ID, no question, no validation first, then `packageProblem`. Not installed: `installFolder(path, false)`, which validates first, so a refused first install leaves nothing. AutoByteus's own folder still ends in `installFolder`'s refusal. | — |
+| UC-003 on the terminal path | Confirmed | The same `reload` transition asks `requirePackageFolder` first, so a build without `applications/` is refused by name. The base answered `reloaded` and forgot the applications; REQ-004 refuses it. | — |
 | UC-008 | Confirmed | The preload hides `/.dockerenv` from this suite's server only; no production code. | — |
 
 ## Supported Product Scenario And Reachability Gate (Mandatory)
@@ -68,6 +71,7 @@
 | S-01 | UC-001, UC-002, UC-007 | `User` | Owner | Install what his folder holds now | "Install from file or folder" | `Normal` | dialog → command service → transition | asked, then replaced; or refused | requirements | `Supported Normal Scenario` | `Use` |
 | S-02 | UC-003, UC-004 | `User` | Owner | Reload after the folder was moved | card, documented route | `Explicit Edge` | transition → folder check | refused, nothing changed | requirements | `Supported Explicit Edge Scenario` | `Use` |
 | S-03 | UC-005 | `User` | Owner | Remove an application whose folder is gone | card | `Explicit Edge` | transition `remove` | removed with its keys | requirements | `Supported Explicit Edge Scenario` | `Use` |
+| S-05 | autobyteus-1028 UC-014, UC-018 | `User` | Developer | Put his new build into AutoByteus, and correct one it cannot use | `autobyteus-app install`, `dev --host studio` | `Normal` | socket → command service → transition | installed or reloaded, with the reason when unusable; data kept | autobyteus-1028 requirements | `Supported Normal Scenario` | `Use` |
 | S-04 | Contract | `Contract` | — | No dead code; `generated/graphql.ts` equals what codegen prints | `web-generated-graphql-current.test.ts`, `codegen:check` | `Normal` | — | — | Principle 17; TESTING.md "Cheap gates"; web README | `Supported Normal Scenario` | `Use` |
 
 ### Candidate Finding And Mechanism Gate
@@ -77,6 +81,10 @@
 | C-01 | `b55fc6459c` takes two fields out of the web's query fragment; `autobyteus-web/generated/graphql.ts` still has them | S-04 | N/A (contract) | A repository test fails on this branch and would fail on `personal` | My run on `64234e761d`: 1 failed | `Promote` | `This ticket` | CR-001, resolved |
 | C-02 | The server still offers `applicationCount` and `isPlatformOwned`, which the web no longer asks for | S-04 | N/A (structure) | — | The registry service reads both itself (`application-package-registry-service.ts:75`); tests and probes ask for `applicationCount` | `Reject` | — | The requirements keep the GraphQL shape. |
 | C-03 | If a Replace fails after it began, the owner reads "transition and rollback failed" | S-01 | The folder passes validation and then fails at readiness | Same path as Reload today; nothing is removed | `reload`'s `rollbackSource` | `Reject` | — | Known and recorded as FU-001. |
+| C-05 | The tool, pointed at a folder that a list or file install keeps, now reloads that package | S-05 | Nobody: these folders lie in AutoByteus's own data, and the tool sends the project's build folder | Reload of that package, as its own Reload button does; nothing is lost | `application-package-command-service.ts:82` | `Reject` | — | No machinery was added for it: it follows from using the registry's existing question, and it fits REQ-011. Asking by the path-built ID would be a second answer to "whose folder is this?" |
+| C-06 | A build without `applications/` is now refused on the terminal path; the base reloaded it | S-05 | One failed or interrupted build | Refused before the stop; the tool prints the reason | the new integration step; `runPackageTransitionExclusive`, first step | `Reject` | — | This is REQ-004, and it agrees with autobyteus-1028 ("its data kept") |
+| C-07 | The new integration step checks a note file, which would stay even if the application were forgotten | S-05 | N/A (test) | The step still fails on the base's behavior: the answer would be `reloaded`, and afterwards the folder is `reloaded`, not `installed` | `local-application-install.integration.test.ts:86-94` | `Reject` | — | Keys kept on a refused reload are proven by `ALL-162-02` (vault entry) and by the order case of the transition unit test; same code path |
+| C-08 | The rollback commit does not pass `recoverPreviouslyInactive` | S-01 | N/A (structure) | As on the base; a folder reload has no source to put back and does not reach it | `application-catalog-transition-service.ts`, rollback | `Reject` | — | Unchanged by the merge |
 | C-04 | The folder is checked twice during an install | S-01 | N/A (structure) | Two cheap file calls | `application-package-command-service.ts:59,300` | `Reject` | — | The first call only tells a folder from a file. |
 
 ## Structural / Design Checks
@@ -89,16 +97,16 @@
 | Persisted-data transition decision followed | 2 | `Pass` | `Not Affected` | None |
 | Reusable owned structures | 2 | `Pass` | One folder check for install and both reloads | None |
 | Shared-structure tightness | 2 | `Pass` | The transition plan loses two unread fields | None |
-| Data-flow spine preserved | 3 | `Pass` | DS-001 to DS-005 in the code's order | None |
+| Data-flow spine preserved | 3 | `Pass` | DS-001 to DS-005 in the code's order; the terminal install enters DS-003 or DS-002 | None |
 | Off-spine concern clarity | 3 | `Pass` | Unchanged | None |
 | Task design health assessment present and preserved | 4 | `Pass` | No restructuring needed, none done | None |
-| Ownership boundaries: no second owner | 4 | `Pass` | Registry: whose folder. Import path: can it be read. Storage: which applications are known | None |
+| Ownership boundaries: no second owner | 4 | `Pass` | Registry: whose folder, now for the terminal install too (the base asked by a path-built ID). Import path: can it be read. Storage: which applications are known | None |
 | Existing capability reuse | 4 | `Pass` | The question, `reload` and the path check are reused | None |
 | Repeated coordination ownership | 4 | `Pass` | The check sits where both reloads pass | None |
 | No unjustified duplication | 4 | `Pass` | None added | None |
 | Empty indirection | 4 | `Pass` | One forwarding method of the bundle service is gone | None |
 | Authoritative Boundary Rule | 4 | `Pass` | The transition asks the bundle service, not the registry behind it | None |
-| Dependency graph | 5 | `Pass — deviation recorded, reason holds` | IMP-27: 75/217/248 pairs, 0 new. One new edge inside an existing group, accepted in design-spec "Dependencies": the target file has no imports | None |
+| Dependency graph | 5 | `Pass — deviation recorded, reason holds` | IMP-40 on the merged tree: 75/217/248 pairs, 0 new. One new edge inside an existing group, accepted in design-spec "Dependencies": the target file has no imports | None |
 | Visible dependencies | 5 | `Pass` | `listApplicationIds` comes with the storage owner already passed in | None |
 | Interface clarity | 6 | `Pass` | `requirePackageFolder(packageId)` and `findRegistryEntryByRootPath(rootPath)` each have one subject | None |
 | Separation of concerns | 7 | `Pass` | No file gained a second responsibility | None |
@@ -111,20 +119,22 @@
 | No stale or compatibility-only tests | 11 | `Pass` | API-31's last part follows DEC-005 | None |
 | Test plan: tests outside the picked groups | 11 | `Pass` | `None` | None |
 | Test plan: folder and name of added, moved or renamed tests | 11 | `Pass` | No test file added, moved or renamed | None |
-| Test plan: catalog entries and check | 11 | `Pass` | IMP-27 | None |
+| Test plan: catalog entries and check | 11 | `Pass` | IMP-40, IMP-46 | None |
 | Test plan: Group Evaluation | 11 | `Pass` | All five groups with changed tests are answered "Still one feature" | None |
+| Rerun plan covers the four places the sides meet | 11 | `Pass` | All four groups ran on `a3a70e7606`. I compared it with the base-changed tests that reach this ticket's code: those left out changed for other reasons (a model name, a route list, an agent-package summary, a tool exposure) | None |
+| Merge decisions held by tests | 11 | `Pass` | Asking by the path-built ID fails a case; dropping the exclusion of AutoByteus's own folder fails a case (my runs) | None |
 | API/E2E readiness | 11 | `Pass` | Evidence complete; gaps named under Residual Risks | None |
 
 ## Source File Size And Structure Audit (If Applicable)
 
-No file is over 500 lines and no file grows by more than 25 lines. The largest:
+Non-empty lines, before = the merged base `02fd3a1d79`. No file is over 500. The merge changed only the two files it names below; the others are carried from CRR-002.
 
 | Source File | Before | After | `>500` Hard-Limit Check | `>220` Delta Check | SoC / Ownership Check | Placement Check | Preliminary Classification | Required Action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `application-bundles/services/application-bundle-service.ts` | 374 | 368 | `Pass` | Pass | Pass | Pass | — | None |
-| `application-packages/services/application-package-command-service.ts` | 316 | 341 | `Pass` | Pass | Pass | Pass | — | None |
+| `application-packages/services/application-package-command-service.ts` | 327 | 358 | `Pass` | Pass | Pass | Pass | — | None |
 | web `components/applications/ApplicationCard.vue` | 273 | 273 | `Pass` | Pass | Pass | Pass | — | None |
-| `application-orchestration/services/application-catalog-transition-service.ts` | 245 | 257 | `Pass` | Pass | Pass | Pass | — | None |
+| `application-orchestration/services/application-catalog-transition-service.ts` | 261 | 273 | `Pass` | Pass | Pass | Pass | — | None |
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -140,7 +150,7 @@ None.
 
 ## Docs-Impact Verdict
 
-- Docs impact: `Yes`, done in this change (`1be30567c7`); the texts match the code.
+- Docs impact: `Yes`, done (`1be30567c7`; the terminal path in `a3a70e7606`). In the four docs both tickets touch, the passages on installing and reloading do not contradict each other.
 - Files or areas likely affected: none further.
 
 ## Additional Material Premise Validation (When Required)
@@ -163,15 +173,16 @@ None. The architecture review's two premises are confirmed.
 | 10 | `Cleanup Completeness` | 10 | None |
 | 11 | `Tests And API/E2E Readiness` | 10 | None |
 
-- Overall: 10/10. The user's bar of 9.4 in every category is met. Category 10 is scored again on the current code; the others are carried from CRR-001.
+- Overall: 10/10. The user's bar of 9.4 in every category is met. Categories 1, 3, 4, 5, 10 and 11 are scored again on the merged code; the others are carried from CRR-002.
 
 ## Findings
 
-None open. CR-001 is resolved (`code-review-revision-record.md`, CRR-002).
+None. CR-001 stays resolved: `codegen:check` passes on the merged tree (IMP-36).
 
 ## Follow-ups
 
 - Follow-ups this review added: None
+- FU-005: in the code, the merged package Reload now passes `recoverPreviouslyInactive`, which is the missing option it names. Its own way in (a failed transition) has not been reproduced on the merged tree, so the row stays. FU-004 stands: the base only renamed a field there.
 
 ## Classification
 
@@ -183,10 +194,10 @@ None open. CR-001 is resolved (`code-review-revision-record.md`, CRR-002).
 
 ## Residual Risks
 
-- What I ran myself: the comparison with SD-01, caller searches, the file-size count, the unused-export and unread-return scans of the server (with a production compile, 0 errors), the generated-file test (failed before the fix, passes on the head), and codegen into a scratch folder (the committed file is now identical). The other results are the implementer's (IMP-01 to IMP-34), the designer's (SD-03 to SD-05) and the architecture reviewer's.
-- `origin/personal` has moved to `e34ade4fb5`. A trial merge has no conflict; I did not build or test the merged tree.
-- Seen once by the architecture reviewer and not again: a conversation marked `ORPHANED` after a restart (FU-003). This change does not touch that path.
-- Nobody ran Windows, macOS, the real Claude and Codex suites, computers on Docker, or the released-build upgrade suites. The unreadable folder was checked only at unit level, as a user who is not root.
+- What I ran myself, on HEAD: the two command-service unit files, the transition-service unit file and the local-install integration test (4 files, 72 passed), and the two command-service files with each of two merge decisions taken out (each fails a case; source restored). The third, `recoverPreviouslyInactive`, I checked by reading. The other results are the implementer's (IMP-35 to IMP-46).
+- `origin/personal` is at `1f362658e1`, 20 commits past the merged base. A trial merge is clean and no file is shared with this ticket; nobody built that tree.
+- Nobody ran on the merged tree: real Claude and Codex, computers on Docker, the released-build upgrade suites, the listing and name-language browser probes (they passed before the merge), Windows, macOS.
+- Carried: FU-003 (a conversation once marked `ORPHANED` after a restart) was seen once; this change does not touch that path.
 
 ## Latest Authoritative Result
 
@@ -197,4 +208,4 @@ None open. CR-001 is resolved (`code-review-revision-record.md`, CRR-002).
 - Score: overall 10/10; no category below 10
 - Failure Origin: `N/A`
 - Recommended Recipient: `/api_e2e_engineer`
-- Notes: `b55fc6459c`, `c9f1a8447d` and `7dc482e741`, which were not in the design, are approved.
+- Notes: both merge decisions are approved: the registry is asked by folder, and Replace recovers a blocked application.

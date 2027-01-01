@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review / IR-001 | N/A | Fail | CR-001 |
 | CRR-002 | `code-review-report.md` | Implementation Review / IR-002 | Fail | Pass | CR-001 (resolved) |
+| CRR-003 | `code-review-report.md` | Implementation Review / IR-003 (DR-001) | Pass | Pass | None |
 
 ## Revision Entries
 
@@ -58,5 +59,30 @@ None
 
 - New or remaining finding IDs: None
 - Material score or classification changes: category 10 from 8 to 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: report, Residual Risks
+
+### CRR-003 — `The base merge and the terminal install`
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Targeted Delta Review`: what `2a28f4c8a8` and `a3a70e7606` changed; the rest of the ticket's diff is the same before and after the merge
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md`, IR-003; delivery blockers 1 and 2
+- Relevant solution revision IDs: SR-001 to SR-003
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001 (before the merge)
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: `Pass`, 10/10 (CRR-002)
+- Current authoritative result: `Pass`, 10/10, no category below 10
+- What changed in the review result and why: the result now holds for the merged tree. The conflict keeps both sides; the terminal install asks the registry by folder and keeps autobyteus-1028's behavior, except that a build without `applications/` is refused (REQ-004).
+- Supported product scenario / material-premise basis changes: S-05 added, the terminal install of autobyteus-1028
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: None
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: report, Residual Risks
