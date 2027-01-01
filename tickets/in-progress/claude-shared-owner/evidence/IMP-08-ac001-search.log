@@ -1,0 +1,34 @@
+# IMP-08 | 4e67588732 | 2027-01-01T20:28:01Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) bash <scratch>/ac001.sh
+none: an import of agent-execution in src/runtime-management
+none: the words agent-execution anywhere in src/runtime-management
+declarations of CLAUDE_AGENT_SDK_MODULE_NAME outside tickets:
+autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:22:const CLAUDE_AGENT_SDK_MODULE_NAME = "@anthropic-ai/claude-agent-sdk";
+count: 1
+none: ClaudeSdkPermissionMode or toLowerTrimmed outside tickets
+none: E9.1 logger.error
+E9.1 logger.error in files that import the shared logger:
+4
+none
+none: E9.2 resolveClaudePermissionMode
+none: E9.3 requestToolApprovalDecision
+none: E9.4 the session option debugFile
+none: E9.5 stillQueued
+none: E9.6 resolveClaudeIncrementalDelta
+E9.7 origin in the active turn's type and in openTurn:
+none
+142:        const opened = this.openTurn(false);
+292:    const turn = this.openTurn(true);
+363:  private openTurn(cliTurnOpen: boolean): ActiveCanonicalTurn {
+none: E9.8 requestClose of the streaming session
+none: E9.9 a payload parameter of createStatusEvent
+kept on purpose, other things with those names (AR-003):
+autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-session-opening.ts:39:  const requestClose = () => {
+autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-session-opening.ts:85:      try { requestClose(); } catch (error) { closeFault = error; }
+autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts:27:  readonly requestClose = vi.fn(() => this.end());
+autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts:182:            if (cancelled) { session.requestClose(); throw new Error("CLAUDE_OPENING_CLOSED"); }
+autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts:189:          owned?.requestClose();
+autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:225:          queryOptions.debugFile = path.join(directory, `autobyteus-cli-${randomUUID()}.log`);
+autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:226:          console.info("Claude CLI debug log:", queryOptions.debugFile);
+fail=0
+# exit 0

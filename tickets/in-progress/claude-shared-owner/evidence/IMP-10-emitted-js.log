@@ -1,0 +1,206 @@
+# IMP-10 | 4e67588732 | 2027-01-01T20:27:29Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) node <scratch>/emit.cjs
+source files changed against 751733192f: 21; emitted JavaScript differs in 21; the built dist equals the transpiled HEAD source in 21 of 21
+=== autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-message-normalizers.ts
+@@ -1 +1 @@
+-import { asObject, asString, } from "./claude-runtime-shared.js";
++import { asObject, asString } from "../../../runtime-management/claude/client/claude-sdk-values.js";
+
+=== autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-shared.ts
+@@ -1 +0,0 @@
+-export const CLAUDE_AGENT_SDK_MODULE_NAME = "@anthropic-ai/claude-agent-sdk";
+@@ -5 +3,0 @@
+-    error: (...args) => console.error(...args),
+@@ -7,7 +4,0 @@
+-export const asObject = (value) => value && typeof value === "object" && !Array.isArray(value)
+-    ? value
+-    : null;
+-export const asString = (value) => typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+-export const asNonEmptyRawString = (value) => typeof value === "string" && value.length > 0 ? value : null;
+-export const asArray = (value) => (Array.isArray(value) ? value : []);
+-export const toLowerTrimmed = (value) => value.trim().toLowerCase();
+
+=== autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts
+@@ -2 +2 @@
+-import { asString } from "../claude-runtime-shared.js";
++import { asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+
+=== autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
+@@ -4 +4 @@
+-import { asNonEmptyRawString, asObject, asString, } from "../claude-runtime-shared.js";
++import { asNonEmptyRawString, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+@@ -321 +321 @@
+-    createStatusEvent(claudeEventName, payload = {}) {
++    createStatusEvent(claudeEventName) {
+@@ -325 +324,0 @@
+-            ...payload,
+
+=== autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts
+@@ -1 +1 @@
+-import { asArray, asObject, asString } from "../claude-runtime-shared.js";
++import { asArray, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+
+=== autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-call-usage-tracker.ts
+@@ -1 +1,2 @@
+-import { asObject, asString, logger } from "../claude-runtime-shared.js";
++import { logger } from "../claude-runtime-shared.js";
++import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+
+=== autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts
+@@ -3 +3,2 @@
+-import { asObject, asString, logger } from "../claude-runtime-shared.js";
++import { logger } from "../claude-runtime-shared.js";
++import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+
+=== autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-compaction-operation-tracker.ts
+@@ -1 +1,2 @@
+-import { asObject, asString, logger } from "../claude-runtime-shared.js";
++import { logger } from "../claude-runtime-shared.js";
++import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+
+=== autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-config.ts
+@@ -2 +1,0 @@
+-export const resolveClaudePermissionMode = (_autoExecuteTools) => DEFAULT_CLAUDE_PERMISSION_MODE;
+
+=== autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts
+@@ -1 +1 @@
+-import { asObject, asString } from "../claude-runtime-shared.js";
++import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+
+=== autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
+@@ -2 +2 @@
+-import { asObject, asString, } from "../claude-runtime-shared.js";
++import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+@@ -6,19 +6,6 @@
+-export const resolveClaudeIncrementalDelta = (options) => {
+-    const { normalizedDelta, source, assistantOutput, hasObservedStreamingDelta, } = options;
+-    if (source === "stream_delta") {
+-        return normalizedDelta;
+-    }
+-    if (source === "result" && assistantOutput.length > 0 && !hasObservedStreamingDelta) {
+-        return null;
+-    }
+-    if (!hasObservedStreamingDelta || (source !== "assistant_message" && source !== "result")) {
+-        return normalizedDelta;
+-    }
+-    if (normalizedDelta.startsWith(assistantOutput)) {
+-        const suffix = normalizedDelta.slice(assistantOutput.length);
+-        return suffix.length > 0 ? suffix : null;
+-    }
+-    if (assistantOutput.startsWith(normalizedDelta)) {
+-        return null;
+-    }
+-    return null;
++export const resolveClaudeResultRemainder = (input) => {
++    if (!input.hasObservedStreamingDelta)
++        return input.assistantOutput.length > 0 ? null : input.resultText;
++    return input.resultText.startsWith(input.assistantOutput)
++        ? input.resultText.slice(input.assistantOutput.length) || null
++        : null;
+
+=== autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts
+@@ -1 +1 @@
+-import { asObject, asString } from "../claude-runtime-shared.js";
++import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+
+=== autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts
+@@ -1 +1 @@
+-import { asObject, asString } from "../claude-runtime-shared.js";
++import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+@@ -73,3 +72,0 @@
+-    }
+-    async requestToolApprovalDecision(input) {
+-        return this.resolveToolApprovalDecision(input);
+
+=== autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-text-segment-projector.ts
+@@ -1 +1 @@
+-import { asNonEmptyRawString, asObject, asString, } from "../claude-runtime-shared.js";
++import { asNonEmptyRawString, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+@@ -3 +3 @@
+-import { resolveClaudeIncrementalDelta } from "./claude-session-output-events.js";
++import { resolveClaudeResultRemainder } from "./claude-session-output-events.js";
+@@ -104,3 +104,2 @@
+-        const incrementalDelta = resolveClaudeIncrementalDelta({
+-            normalizedDelta: resultText,
+-            source: "result",
++        const incrementalDelta = resolveClaudeResultRemainder({
++            resultText,
+
+=== autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts
+@@ -2 +2 @@
+-import { asArray, asObject, asString } from "../claude-runtime-shared.js";
++import { asArray, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+@@ -76 +76 @@
+-                const opened = this.openTurn("input", false);
++                const opened = this.openTurn(false);
+@@ -204 +204 @@
+-        const turn = this.openTurn("provider", true);
++        const turn = this.openTurn(true);
+@@ -276 +276 @@
+-    openTurn(origin, cliTurnOpen) {
++    openTurn(cliTurnOpen) {
+@@ -279 +278,0 @@
+-            origin,
+
+=== autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
+@@ -6 +6 @@
+-import { asString, CLAUDE_AGENT_SDK_MODULE_NAME, logger, } from "../../../agent-execution/backends/claude/claude-runtime-shared.js";
++import { asString } from "./claude-sdk-values.js";
+@@ -15,0 +16 @@
++const CLAUDE_AGENT_SDK_MODULE_NAME = "@anthropic-ai/claude-agent-sdk";
+@@ -132 +133 @@
+-                    logger.warn("Claude CLI background tasks disabled by inherited CLAUDE_CODE_DISABLE_BACKGROUND_TASKS operator environment.");
++                    console.warn("Claude CLI background tasks disabled by inherited CLAUDE_CODE_DISABLE_BACKGROUND_TASKS operator environment.");
+@@ -134 +135 @@
+-                if (!options.debugFile && /^(1|true)$/i.test(spawnEnvironment.DEBUG_CLAUDE_AGENT_SDK ?? "")) {
++                if (/^(1|true)$/i.test(spawnEnvironment.DEBUG_CLAUDE_AGENT_SDK ?? "")) {
+@@ -140 +141 @@
+-                    logger.info("Claude CLI debug log:", queryOptions.debugFile);
++                    console.info("Claude CLI debug log:", queryOptions.debugFile);
+@@ -203 +203,0 @@
+-            ...(options.debugFile ? { debugFile: options.debugFile } : {}),
+
+=== autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-control-query.ts
+@@ -2 +2 @@
+-import { asObject } from "../../../agent-execution/backends/claude/claude-runtime-shared.js";
++import { asObject } from "./claude-sdk-values.js";
+
+=== autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-executable-path.ts
+@@ -2,3 +2 @@
+-const logger = {
+-    warn: (...args) => console.warn(...args),
+-};
++import { asString } from "./claude-sdk-values.js";
+@@ -13 +10,0 @@
+-const asString = (value) => typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+@@ -57 +54 @@
+-        logger.warn(`Ignoring unusable Claude executable path '${candidate}'. Falling back to auto-discovery/default.`);
++        console.warn(`Ignoring unusable Claude executable path '${candidate}'. Falling back to auto-discovery/default.`);
+
+=== autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-model-normalizer.ts
+@@ -5 +5 @@
+-import { asObject, asString } from "../../../agent-execution/backends/claude/claude-runtime-shared.js";
++import { asObject, asString } from "./claude-sdk-values.js";
+
+=== autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts
+@@ -1 +1 @@
+-import { asObject, asString } from "../../../agent-execution/backends/claude/claude-runtime-shared.js";
++import { asObject, asString } from "./claude-sdk-values.js";
+@@ -90 +89,0 @@
+-            stillQueued: asUuidList(response?.still_queued),
+@@ -122,4 +120,0 @@
+-    }
+-    requestClose() {
+-        this.input.end();
+-        this.query.close();
+
+=== autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-values.ts
+@@ -0,0 +1,6 @@
++export const asObject = (value) => value && typeof value === "object" && !Array.isArray(value)
++    ? value
++    : null;
++export const asString = (value) => typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
++export const asNonEmptyRawString = (value) => typeof value === "string" && value.length > 0 ? value : null;
++export const asArray = (value) => (Array.isArray(value) ? value : []);
+
+# exit 0

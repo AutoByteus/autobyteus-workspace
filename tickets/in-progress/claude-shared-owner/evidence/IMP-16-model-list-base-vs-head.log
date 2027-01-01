@@ -1,0 +1,156 @@
+# IMP-16 | 4e67588732 vs base 751733192f | 2027-01-01T20:45:13Z | claude 2.1.358, private network (loopback only), no login, fresh empty HOME per run
+# new ClaudeModelCatalog().listModels() written to JSON by a temporary vitest file; once with autobyteus-server-ts/src at HEAD, once with it checked out at the base, then restored
+head: 4171 bytes, sha256 7630ce024c384b2618f6a7ac50281a12c9ef70308e92d756c4c699675cb3ee6e
+base: 4171 bytes, sha256 7630ce024c384b2618f6a7ac50281a12c9ef70308e92d756c4c699675cb3ee6e
+cmp: identical
+--- list (identical on both) ---
+[
+  {
+    "model_identifier": "opus",
+    "display_name": "Opus",
+    "description": "Opus 5.6 · For complex work and everyday tasks · $4/$20 per Mtok",
+    "value": "opus",
+    "canonical_name": "claude-opus-5-6",
+    "provider_id": "ANTHROPIC",
+    "provider_name": "Anthropic",
+    "provider_type": "ANTHROPIC",
+    "runtime": "api",
+    "config_schema": {
+      "type": "object",
+      "properties": {
+        "reasoning_effort": {
+          "description": "Controls Claude thinking depth. Higher effort may improve quality but increase latency.",
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      },
+      "required": []
+    },
+    "max_context_tokens": null,
+    "active_context_tokens": null,
+    "max_input_tokens": null,
+    "max_output_tokens": null,
+    "resolved_model_metadata": null,
+    "selection_presentation": {
+      "recommended": true,
+      "aliasOfModelIdentifier": null
+    }
+  },
+  {
+    "model_identifier": "fable",
+    "display_name": "Fable",
+    "description": "Fable 5.2 · For your toughest challenges · $8/$40 per Mtok",
+    "value": "fable",
+    "canonical_name": "claude-fable-5-2",
+    "provider_id": "ANTHROPIC",
+    "provider_name": "Anthropic",
+    "provider_type": "ANTHROPIC",
+    "runtime": "api",
+    "config_schema": {
+      "type": "object",
+      "properties": {
+        "reasoning_effort": {
+          "description": "Controls Claude thinking depth. Higher effort may improve quality but increase latency.",
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      },
+      "required": []
+    },
+    "max_context_tokens": null,
+    "active_context_tokens": null,
+    "max_input_tokens": null,
+    "max_output_tokens": null,
+    "resolved_model_metadata": null,
+    "selection_presentation": {
+      "recommended": false,
+      "aliasOfModelIdentifier": null
+    }
+  },
+  {
+    "model_identifier": "sonnet",
+    "display_name": "Sonnet",
+    "description": "Sonnet 5.6 · Most efficient for simpler tasks · $2/$10 per Mtok",
+    "value": "sonnet",
+    "canonical_name": "claude-sonnet-5-6",
+    "provider_id": "ANTHROPIC",
+    "provider_name": "Anthropic",
+    "provider_type": "ANTHROPIC",
+    "runtime": "api",
+    "config_schema": {
+      "type": "object",
+      "properties": {
+        "reasoning_effort": {
+          "description": "Controls Claude thinking depth. Higher effort may improve quality but increase latency.",
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      },
+      "required": []
+    },
+    "max_context_tokens": null,
+    "active_context_tokens": null,
+    "max_input_tokens": null,
+    "max_output_tokens": null,
+    "resolved_model_metadata": null,
+    "selection_presentation": {
+      "recommended": false,
+      "aliasOfModelIdentifier": null
+    }
+  },
+  {
+    "model_identifier": "haiku",
+    "display_name": "Haiku",
+    "description": "Haiku 5.5 · Fastest for quick answers · $0.10/$0.50 per Mtok ($0.50/$2.50 for prompts over 100k)",
+    "value": "haiku",
+    "canonical_name": "claude-haiku-5-5",
+    "provider_id": "ANTHROPIC",
+    "provider_name": "Anthropic",
+    "provider_type": "ANTHROPIC",
+    "runtime": "api",
+    "config_schema": {
+      "type": "object",
+      "properties": {
+        "reasoning_effort": {
+          "description": "Controls Claude thinking depth. Higher effort may improve quality but increase latency.",
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      },
+      "required": []
+    },
+    "max_context_tokens": null,
+    "active_context_tokens": null,
+    "max_input_tokens": null,
+    "max_output_tokens": null,
+    "resolved_model_metadata": null,
+    "selection_presentation": {
+      "recommended": false,
+      "aliasOfModelIdentifier": null
+    }
+  }
+]

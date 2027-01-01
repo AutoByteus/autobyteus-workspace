@@ -1,0 +1,108 @@
+# IMP-12 | 4e67588732 | 2027-01-01T20:37:00Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) node /home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Aimplementation-engineer/scripts/unused-scan.cjs autobyteus-server-ts tsconfig.build.json . <scratch>/changed-src.txt
+changed TS files: 21; files read for uses: 845; leads: 104
+export-local autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:4 ClaudeCompactionSourceSurface
+export-local autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts:164 deriveClaudeAgentRunStatusHint
+export-local autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts:25 ClaudeBackgroundTaskCarryOver
+export-local autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts:30 ClaudeBackgroundTaskChangeListener
+export-local autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-call-usage-tracker.ts:26 ClaudeCallUsageTrackerInput
+export-local autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-compaction-operation-tracker.ts:6 ClaudeCompactionFrameContext
+export-local autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-compaction-operation-tracker.ts:8 ClaudeCompactionCloseReason
+export-local autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts:21 isClaudeTurnTerminalChunk
+export-local autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts:35 buildClaudeTokenUsageEvent
+export-local autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts:19 ClaudeInputRegistration
+export-local autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts:23 ClaudeInterruptPlan
+export-local autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts:70 resolveClaudeFrameKind
+export-local autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts:77 classifyClaudeFrame
+export-local autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:26 ClaudeSdkModuleLike
+export-local autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:33 ClaudeSdkCanUseToolOptions
+export-local autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:37 ClaudeSdkCanUseTool
+export-local autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:43 ClaudeSdkStderrCallback
+export-local autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-control-query.ts:6 ClaudeSdkQueryFunction
+export-local autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-control-query.ts:9 ClaudeSdkControlQuery
+export-local autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:34 CLAUDE_CONTEXT_USAGE_TIMEOUT_MS
+export-local autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:36 ClaudeSdkSelectedModelResolution
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:40 kind
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:41 runtime_kind
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:42 provider
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:43 source_surface
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:44 boundary_key
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:45 provider_session_id
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:46 provider_event_id
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:47 provider_timestamp
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:48 turn_id
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:49 status
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:50 rotation_eligible
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:51 semantic_compaction
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts:66 tool_name
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts:93 code
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts:94 message
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:123 behavior
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:124 updatedInput
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:125 toolUseID
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:131 behavior
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:132 message
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:133 toolUseID
+key-all  autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:299 model
+key-all  autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:301 pathToClaudeCodeExecutable
+key-all  autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:302 permissionMode
+key-all  autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:305 env
+key-all  autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:306 tools
+key-all  autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:307 disallowedTools
+key-all  autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:314 settingSources
+key-all  autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:316 includePartialMessages
+member   autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts:119 taskId
+member   autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:237 signal
+member   autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:33 reason
+member   autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts:21 code
+member   autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts:21 message
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:153 setCachedModuleForTesting
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:199 skipBehaviors
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:27 query
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:29 query
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:34 toolUseID
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:76 detail
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:10 data
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:10 media_type
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:10 type
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:11 type
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:11 url
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:122 cancelQueued
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:139 messages
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:146 initialized
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:151 capabilities
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:155 send
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:16 type
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:160 interruptAndCancelQueued
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:17 uuid
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:172 moveCommandToBackground
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:178 resolveSelectedModel
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:18 parent_tool_use_id
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:183 readContextUsage
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:19 content
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:19 message
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:19 role
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:6 text
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:6 type
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:8 type
+member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts:9 source
+return   autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts:26 every call drops it: moveCommandToBackground (interface) calls: 1
+return   autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:380 every call drops it: upsertObservedToolInvocation calls: 3
+return   autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:511 every call drops it: consumeObservedToolInvocation calls: 2
+return   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:134 every call drops it: runInClaudeSdkSessionSpawnCriticalSection calls: 1
+return   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:174 generic: argument of withClaudeControlQuery -> typeof control.supportedModels === "function" ? normalizeMod
+return   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:199 generic: argument of withClaudeControlQuery -> (usage as (opts: { skipBehaviors: boolean }) => Promise<unkn
+return   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:239 generic: argument of unInClaudeSdkSessionSpawnCriticalSection -> withGuardedProcessCwd(options.workingDirectory, async () =>
+supplied autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:309 signal
+supplied autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:8 signal
+supplied autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:9 toolUseID
+supplied autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts:124 createUuid
+supplied autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts:125 createTurnId
+supplied autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:27 query
+supplied autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:28 default
+supplied autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:29 query
+supplied autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:34 toolUseID
+supplied autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:74 supportedModels
+supplied autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:75 backgroundTasks
+supplied autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:76 getContextUsage
+# exit 0
