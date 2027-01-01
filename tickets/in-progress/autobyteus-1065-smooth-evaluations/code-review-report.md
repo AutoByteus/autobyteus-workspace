@@ -5,15 +5,16 @@
 ## Review Round Meta
 
 - Review Entry Point: `API/E2E Failure-Origin Review`; no source audit and no scorecard
-- Code Review Revision Record: `code-review-revision-record.md`; current: `CRR-001`. Prior round: none (direct route, no earlier code review)
+- Code Review Revision Record: `code-review-revision-record.md`; current: `CRR-002`, round 2. Prior round: 1 (`CRR-001`, `Design Impact`)
 - Trigger: `/api_e2e_engineer`, `API-REV-001` (Fail), `api-e2e-execution-coverage-report.md`
 - Failing case: RT-03. Criterion: AC-008 (REQ-007, UC-005)
-- Relevant revisions: `SR-001` to `SR-005`, `IR-001`, `API-REV-001`; architecture review and delivery `N/A`
+- Round 2, trigger: `/solution_designer`, `SR-006` and `SR-007`. Checked: the two revisions, `evidence/solution-design/`, and the evidence for AC-008 on the runtimes `DEC-007` names. No source changed since round 1
+- Relevant revisions: `SR-001` to `SR-007`, `IR-001`, `API-REV-001`, `API-REV-002`; architecture review and delivery `N/A`
 - Code: `a0a21bff85` (source `f99a05d664`) and `cb108ce` in `autobyteus-agents`
 
 ## Routing Classification Review
 
-`Medium` / `Low`, direct route: right for what was built. It must be judged again if the answer to CR-001 changes the server (below).
+`Medium` / `Low`, direct route: right for what was built. Unchanged by the answer to CR-001: no source changes.
 
 ## Reality Check Of The Failing Case
 
@@ -40,6 +41,8 @@ Not a missed review: the direct route had none. The recordings named above would
 
 ### CR-001: on Grok, `wait` says "no tool call open" while a command runs
 
+**Closed in round 2 by a decision, not by a change of the software.** `DEC-007` (the user, 2027-01-01, as the Solution Designer and API/E2E record it): evaluations have to work on Claude, Codex and Gemini, not on Grok, and the wrong line on Grok is accepted. AC-008 is proven on those three: `IMP-16-17-join-claude.txt`, `RT-01-codex.txt`, `RT-02-antigravity-command.txt` each name the command and its start time. The late record on Grok is FU-004, with its own Task. The text below is round 1's.
+
 - Protects: AC-008, REQ-007, UC-005.
 - Evidence: `evidence/api-e2e/RT-03-grok-command.txt`: `works: no tool call open, last record since 11:09:34 (1 min)`; the record came at 113.32 s, with the result. The line is not only incomplete but wrong: the evaluator is led to think that the agent is stuck.
 - Scope: this ticket's criterion fails, so it is not a follow-up. Who owns the fix depends on the way chosen.
@@ -55,28 +58,34 @@ Not a missed review: the direct route had none. The recordings named above would
 - If the script's way is chosen, the late record on Grok stays for the other readers; that is then a follow-up for the designer to record.
 - Classification: `Design Impact`.
 
+## Round 2: The Cause, Settled By The Solution Designer
+
+`evidence/solution-design/SD-01-grok-start-signal.md`, with real Grok 2.0.31 and the real DeepSeek program:
+
+- Grok never reports that a command has started; its `in_progress` only carries output. By the protocol a missing status means "not started yet", so the deviation is Grok's.
+- The shared converter is right, and DeepSeek is not affected.
+- Our Grok profile could make up for it when tools run without approval: the command started 0.06 to 0.11 s after its announcement in every run. Calls that Grok does not ask about in approval mode still need an answer. FU-004 says both.
+
 ## Other Observations In RT-03
 
-- The second `FAIL`, one scan finding for Grok's own bundled skill file, is FU-003. A follow-up is right: the rule for paths outside the own folders is the old one, and UC-006 keeps the "findings as now". AC-009 says "no findings" for a clean run, so the designer may want to say there what counts as clean on Grok.
-- DeepSeek shares the converter. Whether its CLI also reports `in_progress` late is unknown; the recordings have none of it.
+- The second `FAIL`, one scan finding for Grok's own bundled skill file, is FU-003, withdrawn with `DEC-007`.
 
 ## Follow-ups
 
-None added. FU-002 and FU-003 read: outside this ticket and not urgent, right.
+None added. FU-001, FU-002 and FU-004 read: outside this ticket and not urgent, right.
 
 ## Classification
 
-`Design Impact`
+`N/A`: no finding is open
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/delivery_engineer`, which has the package from `API-REV-002` (Pass)
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` confirmed (`CRR-001`, round 1)
+- Review Decision: failure resolved (`CRR-002`, round 2); CR-001 closed by `DEC-007`
 - Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass` (UC-005 as written)
-- Score: `N/A`
-- Recommended Recipient: `/solution_designer`
-- Notes: all other criteria stay proven as API/E2E recorded them. After the fix: source review of the change, then RT-03 again, with the scripts on every runtime the fix touches
+- Supported Product Scenario Gate: `Pass`; Grok is no longer a required runtime of UC-005
+- Score: `N/A`. Test-code review: `Not Applicable`, no durable test changed in `API-REV-001` or `API-REV-002`
+- Recommended Recipient: `/delivery_engineer`
