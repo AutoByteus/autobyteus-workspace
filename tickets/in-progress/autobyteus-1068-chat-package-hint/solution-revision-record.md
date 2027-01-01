@@ -12,3 +12,4 @@
 - Decisions: DEC-001 (words), DEC-002 (recognized by the package list, not by the builder's category), DEC-003 (place), DEC-004 (no close button).
 - Design: `task_size=Small`, `architectural_risk=Low`. Evidence: INV-01 to INV-08, with a prototype run on an isolated node.
 - Remaining gaps: none.
+- Clarification (2027-01-01, question of the Implementation Engineer): "no icon" in REQ-005 means no icon beside the sentence; the external-link mark of the GitHub link stays, as in the prototype. Intended behavior unchanged.
