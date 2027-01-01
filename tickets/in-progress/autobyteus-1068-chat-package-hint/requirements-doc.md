@@ -12,7 +12,7 @@
 - Approved by and reference: `User`. He tried the running design (`f94beac0`) and wrote on 2027-01-01: "Approved. For this ticket we need to release a new beta version."
 - Exact approved requirements baseline / solution revision: this document at SR-005
 - Behavior-defining supplements: the Product Team's design of ticket `chat-package-hint-1068`, design commit `f94beac0` (UI section below)
-- Release: not requested. The ticket ends with the merge, verification and cleanup
+- Release: a new beta version, requested by the user on 2027-01-01, after the merge
 
 ## Problem And Desired Outcome
 
@@ -125,4 +125,3 @@ None.
 
 - Use cases, scope, requirements and criteria complete, testable and traceable: `Yes`. Rejected scenarios recorded: `Yes`. Decisions carry reasoning: `Yes`. No `Needs user` decision.
 - Approval recorded, basis recorded, ready for architecture design: `Yes` (SR-005)
-- Release: the user asks for a new beta version with this ticket (2027-01-01).
