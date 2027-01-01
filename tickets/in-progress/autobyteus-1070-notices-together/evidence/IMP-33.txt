@@ -1,0 +1,8 @@
+IMP-33 | badeef9c25  | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | Fri Jan  1 09:46:13 UTC 2027
+env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1070-notices-together
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3829 test files in 83 groups, 775 folder lines; OK
+exit 0

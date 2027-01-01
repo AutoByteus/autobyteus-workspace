@@ -121,6 +121,26 @@ Selected: IMP-01, 04–07, 14–18 (narrow tests); prerequisites and gates in Ch
 
 ## Checks Run
 
+### IR-002 / CR-001
+
+Same L environment. Commands, exact test filters and check dates are in the linked headers. No base merged. The only production delta since IR-001 is SkillUpdateNoticeService; the two integration files exercising it were rerun, not the unrelated tests that shared the original commands. IMP-27/28/29 had only the Test Impact Plan unstaged. The probe was copied from [CRR-001](evidence/code-review-001/one-save-tool-and-skill.probe.ts.txt) to the path in IMP-29 and removed after use; no change to the probe. Its timing samples supplement the deterministic assertions in IMP-28.
+
+| Check | Command or steps | Commit | Env | Exercises | AC | Result | Evidence | Look for |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| IMP-26 | Vitest: single save and late/failed reads | bcc057f7e8 + tests from 3e4a622f34 and plan | L | Both claim paths before fix | 004,006 | Fail (expected) | [log](evidence/IMP-26.txt) | 3 failed, 1 passed. Splitting on skill header gave 3 pieces (two copies); no preface for edit or retry |
+| IMP-27 | `pnpm -C autobyteus-server-ts test:integration:prepare` | d6caa10ba1 | L | Rebuilt server and prerequisites | 004,006 | Pass | [log](evidence/IMP-27.txt) | Integration test prerequisites are present. |
+| IMP-28 | Server Vitest: tool-list-update-service, skill-update-notice-service, skill-update-notice-parts | e7b4f606b9 | L | Shared claim, edit during preface, return, failed post and read; restored and busy inputs | 001,003–006 | Pass | [log](evidence/IMP-28.txt) | 90 passed (31, 36, 23). Snapshot failure injected by retry test |
+| IMP-29 | Server Vitest: crr-probe, both “this change” variants | e7b4f606b9 | L | Real services, composite and AgentRun; immediate and 30 ms runtime doubles | 004 | Pass | [log](evidence/IMP-29.txt) | Both tallies: {"tools x1, skill x1":100}. Old-rule control filtered |
+| IMP-30 | `python3 scripts/check_licensing.py` | badeef9c25 | L | Licensing | all | Pass | [log](evidence/IMP-30.txt) | Licensing is consistent. |
+| IMP-31 | `python3 scripts/check_repository_artifact_hygiene.py` | badeef9c25 | L | Tracked files | all | Pass | [log](evidence/IMP-31.txt) | 137050 |
+| IMP-32 | `pnpm -C autobyteus-server-ts typecheck` | badeef9c25 | L | Production and test types | all | Pass | [log](evidence/IMP-32.txt) | 0 production; test baseline 711 in 242 files |
+| IMP-33 | `pnpm check:test-catalog` | badeef9c25 | L | Test grouping | all | Pass | [log](evidence/IMP-33.txt) | 3829 test files in 83 groups |
+| IMP-34 | `pnpm check:module-cycles --ticket` | badeef9c25 | L | Module graph | all | Pass | [log](evidence/IMP-34.txt) | 0 new reciprocal folder pairs |
+
+IMP-34 ticket target origin/personal and base `c73c82f468`, HEAD `badeef9c25`, no warnings or findings. The local fix does not change what an eligible notice says, the row stream or scheduling policy. The busy post is now in flight as soon as its read starts, not after it finishes. Delivery uncertainty retains the existing at-least-once guarantee. Live verification remains outstanding.
+
+### IR-001
+
 Environment L = local environment above. Each linked file gives the commit, time, tool versions and exact command including filters on line 2. For Vitest rows the table names the selection; use that line (with a fresh HOME) to repeat it. Long logs are excerpted with the unabridged local path in the file (/tmp/imp-1070.DEygTj/). Evidence through IMP-22 committed at `af7d73d7e5`. These are implementation checks, not API/E2E acceptance.
 
 | Check | Command or steps | Commit | Env | Exercises | AC | Result | Evidence | Look for |
