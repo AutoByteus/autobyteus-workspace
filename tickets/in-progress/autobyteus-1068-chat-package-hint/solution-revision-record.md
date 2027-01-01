@@ -27,6 +27,7 @@
 ## SR-003 — The Product Team's design is integrated
 
 - Classification: Refinement after the returned Product design.
+- Specification: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/chat-package-hint-1068/ui-ux-spec.md`, integrated as `679fbd6e`, the hint unchanged since `637d5273`.
 - Result checked: the running design, walked by the Solution Designer (`investigation-notes.md`, Product Design Findings). No change asked.
 - Approval: the Solution Designer, 2027-01-01, under the user's standing rule for returned designs; the user is informed and has the link to try it.
 - Intended behavior changed: `Yes`: words, the import as a button and first, GitHub second, away while a message starts. Unchanged: REQ-003, REQ-004, REQ-006, DEC-002 to DEC-004.

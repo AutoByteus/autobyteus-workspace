@@ -95,7 +95,7 @@ None.
 ## UI, Interaction, And Experience Requirements
 
 - Applicable: `Yes`. Designed by the Product Team at the user's request (SR-002), approved by the Solution Designer on 2027-01-01 after trying it.
-- UI/UX specification and final references: design commit `637d5273` in `/Users/normy/autobyteus_org/autobyteus-web-design`; its specification and final pictures are linked here when the Product Team has integrated it
+- UI/UX specification and final references: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/chat-package-hint-1068/ui-ux-spec.md` and `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/chat-package-hint-1068/visual-references/` (VIS-001 to VIS-012). Approved as `637d5273`, integrated unchanged in `679fbd6e` on the design repository's `personal`. In VIS-011 only the filled-in address counts; the page Settings → Agent Packages stays as the app has it
 - The pictures `evidence/hint-*.png` show the first version of SR-001. They are superseded and not normative.
 
 ## Data Continuity And Acceptable Loss

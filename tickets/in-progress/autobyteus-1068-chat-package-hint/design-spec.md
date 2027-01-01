@@ -91,6 +91,7 @@ Ownership overlap check, one pass: "the package's address" had one owner that wo
 - **Unknown.** The built-in entry is always in the list (INV-04), so an empty list means "not read": `autobyteusPackageMissing` is false. A failed read is logged and leaves it so; the next opening of New chat reads again.
 - **`readOnce`** waits for the node like the definition stores (INV-08), then uses the existing `fetchAgentPackages`. It must not reject: New chat does not depend on it. Do not read the list on each opening; the feed keeps it current.
 - **Place and look.** As the design's `components/chat/ChatPackageHint.vue` at `637d5273`: the composer's wrapper in `ChatNewSurface.vue` is `relative`, the hint is `absolute inset-x-0 top-full` in it. So it stands below the members line and takes no part in the centring. Sentence and the pair of actions wrap as two groups. Take its classes as they are.
+- **Not in `RunDraftComposer.vue`.** The members line and "Starting …" stand there, but the Agent Builder uses it too; the hint is New chat's only.
 - **When.** `draft && !draft.starting && packages.autobyteusPackageMissing`.
 - **Words.** `chat.package.{missing,import,github}` in `localization/messages/{en,zh-CN}/chat.ts`, texts of REQ-002. The `chat.new.package.*` keys of SR-001 go.
 - **Test IDs.** `chat-package-hint`, `chat-package-import`, `chat-package-github`. The Builder's `builder-package`, `builder-package-github` and `builder-package-settings` stay as on the base.

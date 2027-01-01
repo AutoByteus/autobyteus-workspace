@@ -16,7 +16,7 @@ The user wants New chat, the first page, to tell someone without the AutoByteus 
 - `AutobyteusPackageLine.vue` goes. `BuilderPackage.vue` gets its own markup and test IDs back; only address and route come from the utility, which now also owns the route.
 - Unchanged: recognition, `readOnce`, `autobyteusPackageMissing`, their tests, the removal of `BUILDER_PACKAGE_URL`.
 
-Words, rules and criteria: `requirements-doc.md` (REQ-001, REQ-002, REQ-005, AC-001, AC-006 changed). Files, owners and decided details: `design-spec.md`. Look: the Product Team's design linked in the requirements' UI section, running at http://127.0.0.1:4068/chat.
+Words, rules and criteria: `requirements-doc.md` (REQ-001, REQ-002, REQ-005, AC-001, AC-006 changed). Files, owners and decided details: `design-spec.md`. Look: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/chat-package-hint-1068/ui-ux-spec.md` and its `visual-references/`; component to take over: `/Users/normy/autobyteus_org/autobyteus-web-design/components/chat/ChatPackageHint.vue`; running at http://127.0.0.1:4068/chat.
 
 ## Good to know
 

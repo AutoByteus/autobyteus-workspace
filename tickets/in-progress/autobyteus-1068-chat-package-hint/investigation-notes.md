@@ -65,5 +65,5 @@ Checks on the prototype: `pnpm typecheck` passes; web boundary and localization 
 | --- | --- | --- | --- |
 | `evidence/prototype.patch` | The tried code, a starting point for implementation | REQ-001 to REQ-006 | Not normative |
 | `evidence/prototype-probe.mjs` | The journey that was run. It was started from `autobyteus-web/tests/e2e/agent-builder/` (its relative imports need that place) | AC-001, 002, 004, 006 | Not normative |
-| Design commit `637d5273` | The Product Team's specification and final references | REQ-001, REQ-002, REQ-005 | Approved by the Solution Designer, 2027-01-01 |
+| `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/chat-package-hint-1068/ui-ux-spec.md` with `visual-references/` (integrated `679fbd6e`) | The Product Team's specification and final references | REQ-001, REQ-002, REQ-005 | Approved by the Solution Designer, 2027-01-01 |
 | `evidence/*.png` | Pictures of the prototype of SR-001, superseded | AC-001, AC-006 | Not normative |
