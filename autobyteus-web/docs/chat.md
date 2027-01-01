@@ -296,6 +296,22 @@ field, and may put chips into the field), flex-centred in a column with `pt-[14v
 (about 56px in a 952px-tall window), which leaves room above the composer for
 its menus.
 
+### Ready-made agents and agent teams
+
+When the node lacks the [AutoByteus agent package](https://github.com/AutoByteus/autobyteus-agents),
+New chat shows a line below the field, after any members or starting line. It
+doesn't move the heading or field. The first link opens the repository;
+**Import them in Settings** opens **Settings → Agent Packages** with its address
+filled in. Only pressing **Import Package** there starts the import.
+
+`ChatNewSurface.vue` asks `agentPackagesStore.readOnce()` for the node's list
+without delaying the draft. Until the list is known, including after a failed
+first read, there is no line. An import or removal updates the line without
+a reload, including changes from another window via the package change feed.
+A GitHub repository (including a fork) or local folder named `autobyteus-agents`
+counts regardless of version. This is different from asking whether the node
+has an [Agent Builder](./agent_builder.md).
+
 ### New chat menu placement
 
 On windows 640px wide or more, the New chat `@`, `/`, Workspace, Model and

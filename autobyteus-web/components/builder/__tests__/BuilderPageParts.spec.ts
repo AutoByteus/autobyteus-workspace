@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({ store: null as any }))
 vi.mock('~/stores/agentBuilderStore', async () => {
   const { reactive } = await import('vue')
   mocks.store = reactive({})
-  return { useAgentBuilderStore: () => mocks.store, BUILDER_PACKAGE_URL: 'https://github.com/AutoByteus/autobyteus-agents' }
+  return { useAgentBuilderStore: () => mocks.store }
 })
 vi.mock('~/composables/builder/agentBuilderComposerTarget', () => ({ createAgentBuilderComposerTarget: () => ({ send: vi.fn() }) }))
 
@@ -129,8 +129,9 @@ describe('the field of the Agent Builder page (autobyteus-927)', () => {
     const wrapper = openMain()
 
     expect(wrapper.find('[data-test="composer"]').exists()).toBe(false)
-    expect(wrapper.get('[data-test="builder-package-github"]').attributes('href')).toBe('https://github.com/AutoByteus/autobyteus-agents')
-    expect(JSON.parse(wrapper.get('[data-test="builder-package-settings"]').attributes('data-to')!)).toEqual({
+    expect(wrapper.get('[data-test="builder-package"]').text()).toBe('Agent Builder needs the AutoByteus agent package. Add it in Settings.')
+    expect(wrapper.get('[data-test="autobyteus-package-github"]').attributes('href')).toBe('https://github.com/AutoByteus/autobyteus-agents')
+    expect(JSON.parse(wrapper.get('[data-test="autobyteus-package-settings"]').attributes('data-to')!)).toEqual({
       path: '/settings', query: { section: 'agent-packages', source: 'https://github.com/AutoByteus/autobyteus-agents' },
     })
   })

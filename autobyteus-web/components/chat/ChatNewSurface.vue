@@ -26,7 +26,7 @@
         {{ $t('chat.new.subtitleDefaultAfterAt') }}
       </p>
 
-      <div class="mt-8 w-full max-w-3xl">
+      <div class="relative mt-8 w-full max-w-3xl">
         <RunDraftComposer
           v-if="draft && target"
           ref="composerRef"
@@ -38,6 +38,17 @@
           :mention-source="mentionSource"
           @layout="membersLayout = $event"
         />
+        <!-- Below the composer's members and starting lines, outside the centred flow so the field never jumps. -->
+        <AutobyteusPackageLine
+          v-if="packages.autobyteusPackageMissing"
+          class="absolute inset-x-0 top-full px-4 pb-4 pt-6 text-center text-sm leading-6 text-gray-500"
+          :before="$t('chat.new.package.before')"
+          :link="$t('chat.new.package.link')"
+          :after="$t('chat.new.package.after')"
+          :action="$t('chat.new.package.action')"
+          :end="$t('chat.new.package.end')"
+          data-test="chat-new-package"
+        />
       </div>
     </div>
   </div>
@@ -46,11 +57,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import AutobyteusPackageLine from '~/components/agentPackages/AutobyteusPackageLine.vue'
 import RunDraftComposer from '~/components/chat/RunDraftComposer.vue'
 import RunTargetSwitcher, { type RunTargetChoice } from '~/components/run-settings/RunTargetSwitcher.vue'
 import { createChatDraftComposerTarget } from '~/composables/chat/chatDraftComposerTarget'
 import { useRunStart } from '~/composables/runSettings/useRunStart'
 import type { MentionCandidateSource } from '~/composables/runSettings/useMentionCandidates'
+import { useAgentPackagesStore } from '~/stores/agentPackagesStore'
 import { useChatDraftStore } from '~/stores/chatDraftStore'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
@@ -62,6 +75,7 @@ const { t } = useLocalization()
 const chatDraftStore = useChatDraftStore()
 const agentDefinitionStore = useAgentDefinitionStore()
 const teamDefinitionStore = useAgentTeamDefinitionStore()
+const packages = useAgentPackagesStore()
 const runStart = useRunStart()
 const composerRef = ref<InstanceType<typeof RunDraftComposer> | null>(null)
 
@@ -116,5 +130,8 @@ const chooseTarget = async (choice: RunTargetChoice) => {
   if (choice.kind !== 'org') void nextTick(() => composerRef.value?.focus())
 }
 
-onMounted(() => { chatDraftStore.ensureDraft() })
+onMounted(() => {
+  chatDraftStore.ensureDraft()
+  void packages.readOnce()
+})
 </script>

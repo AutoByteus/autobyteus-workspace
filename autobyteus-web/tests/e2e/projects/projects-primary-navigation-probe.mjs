@@ -88,6 +88,7 @@ try {
       // page asks its questions before the next step leaves it is timing, so they are answered here.
       const data = {
         GetProjects: { projects: [] }, GetTasksWithoutProject: { tasksWithoutProject: [] },
+        GetAgentPackages: { agentPackages: [] },
         GetSkills: { skills: [] }, GetRuntimeAvailabilityKinds: { runtimeAvailabilityKinds: [] },
         GetProviderModelCatalogSnapshots: { providerModelCatalogSnapshots: [] },
       }[body.operationName]

@@ -311,9 +311,9 @@ try {
     await menu('Agent Builder');
     await by('builder-package').waitFor();
     check('the sentence names the package', (await by('builder-package').innerText()).includes('Agent Builder needs the AutoByteus agent package.'), await by('builder-package').innerText());
-    check('its link is the GitHub page', (await by('builder-package-github').getAttribute('href')) === PACKAGE_URL);
+    check('its link is the GitHub page', (await by('autobyteus-package-github').getAttribute('href')) === PACKAGE_URL);
     check('no message field and no tab Builder', (await by('chat-composer').count()) === 0 && (await builderTab().count()) === 0);
-    await by('builder-package-settings').click();
+    await by('autobyteus-package-settings').click();
     const input = page.locator('[data-testid="agent-package-source-input"]');
     await input.waitFor();
     await waitFor('the address filled in', async () => (await input.inputValue()) === PACKAGE_URL, 15000);
