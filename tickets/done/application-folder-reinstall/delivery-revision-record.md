@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | DR-001 | API-REV-001 Pass | N/A | Blocked: base refresh needs a Local Fix | Delivery report, DEL-01 log |
 | DR-002 | API-REV-002 Pass | Blocked | Base merged and verified | Delivery report, docs sync, handoff summary, release notes, DEL-02 log |
+| DR-003 | Verified archive | Verified | Merged and pushed; no release | Delivery report, DEL-03 log |
 
 ## Revision Entries
 
@@ -35,3 +36,10 @@
 - Terminal return to the Solution Designer: `Not yet eligible` (merge, user's checkout and cleanup pending).
 - Next recipient/action: archive, finalize.
 
+### DR-003 — Merged into `personal`
+
+- Delivery round and trigger: finalization of the DR-002 result.
+- Current authoritative result: merge `b7f5d619b2` pushed to `origin/personal`; 6 of 6 gates passed on it; the user's checkout fast-forwarded to it. No release.
+- Release/publication/deployment report: [release-deployment-report.md](release-deployment-report.md); log [DEL-03](evidence/DEL-03-finalization.log).
+- Terminal return to the Solution Designer: sent after this record is pushed and cleanup is done.
+- Next recipient/action: cleanup, then `Delivery Completed`.

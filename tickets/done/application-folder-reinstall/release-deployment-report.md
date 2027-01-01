@@ -89,7 +89,13 @@ None.
 - Ticket branch: `codex/application-folder-reinstall`
 - Ticket branch push result: not pushed (the guide merges the local ticket branch)
 - Finalization target: `origin` `personal`
-- Repository finalization status: `Pending`
+- Ticket branch commit result: `fab294f305`
+- Target advanced after verification: `No` (fetched again before the merge: `1f362658e1`)
+- Merge into target result: **`b7f5d619b2d8546c6089751527d8911e1f8405d2`**, parents `1f362658e1` and `fab294f305`, tree equal to the ticket tip
+- Gates on the merge, all passed: module cycles 75/217/248 with 0 new; test catalog 3841 files; licensing; artifact hygiene; Secret Gate over 29 commits. The typechecks stand: the merge's tree is the ticket tip, whose source is that of `39e4de8ed7`. Log: [DEL-03](evidence/DEL-03-finalization.log)
+- Push target branch result: `1f362658e1..b7f5d619b2`, confirmed by `git ls-remote`
+- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): updated from `9e355bd872` to `b7f5d619b2` by fast-forward (no local commit). Its untracked folders are still there. The later records commit is reported in the terminal message.
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
@@ -100,7 +106,7 @@ None.
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree path: `/home/autobyteus/workspace/.codex/worktrees/application-folder-reinstall`
-- Result: `Pending`
+- Planned after this record is pushed: remove the worktree and the local branches `codex/application-folder-reinstall` and `finalize/application-folder-reinstall`. No remote ticket branch exists. The result is reported in the terminal message.
 
 ## Environment Or Persisted-Data Transition Notes
 
@@ -114,4 +120,7 @@ Revert the merge commit on `personal` if installing or reloading an application 
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: `No`
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required)
+- Applicable safe cleanup: follows this record; result in the terminal message
+- Unresolved blocker: `None`

@@ -1,0 +1,82 @@
+# DEL-03 · autobyteus-162 finalization into personal · 2027-01-01T15:51Z
+# ticket tip fab294f305; merge b7f5d619b2; parents 1f362658e1 fab294f305; tree equal to the ticket tip
+
+## gates on the merge b7f5d619b2 (before the push)
+step 0: # exit=0 (0s)
+step 5: # exit=0 (2s)
+step 4: # exit=0 (9s)
+step 2: # exit=0 (9s)
+step 3: # exit=0 (9s)
+step 1: # exit=0 (14s)
+## git rev-parse HEAD origin/personal
+b7f5d619b2d8546c6089751527d8911e1f8405d2
+1f362658e1951affa30bbfef2fd24897a89b9608
+# exit=0 (0s)
+## pnpm check:module-cycles
+> autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/application-folder-reinstall
+> node scripts/module-cycles/check.mjs
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 1f362658e1951affa30bbfef2fd24897a89b9608
+base:      1f362658e1951affa30bbfef2fd24897a89b9608
+candidate: b7f5d619b2d8546c6089751527d8911e1f8405d2 (HEAD)
+tool:      scripts/module-cycles 9c86a489b7b62056; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4943 source files in 19 scopes (base), 4943 in 19 (candidate); the working tree and the index are not read
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 14; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 57; depth 1 15/33/0; depth 2 15/33/0; depth 3 15/33/0
+  autobyteus-application-devkit/templates/react/src: files 4; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-devkit/templates/vue/src: files 4; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 50; depth 1 4/4/1; depth 2 4/4/1; depth 3 4/4/1
+  autobyteus-application-sdk-contracts/src: files 21; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-create-app/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2309; depth 1 90/733/61; depth 2 324/2129/105 -> 324/2131/105; depth 3 380/2565/122 -> 380/2567/122
+  autobyteus-team-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 484; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1807; depth 1 21/73/11; depth 2 179/1094/70; depth 3 227/1381/79
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+  package directions: 26
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 253 members; prior groups [253]; members that were in no cyclic group: none
+    new edge inside the group: application-orchestration/services -> application-bundles/utils  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 285 members; prior groups [285]; members that were in no cyclic group: none
+    new edge inside the group: application-orchestration/services -> application-bundles/utils  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+# exit=0 (14s)
+## pnpm check:test-catalog
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/application-folder-reinstall
+> node scripts/test-catalog/check.mjs
+check:test-catalog: 3841 test files in 83 groups, 775 folder lines; OK
+# exit=0 (9s)
+## python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10441
+# exit=0 (9s)
+## python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 137626
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dis
+# exit=0 (9s)
+## bash scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 29 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit=0 (2s)
+steps ok: 6/6
+
+## push
+1f362658e1..b7f5d619b2  HEAD -> personal (secret gate over 29 commits: PASS); git ls-remote: b7f5d619b2d8546c6089751527d8911e1f8405d2
+
+## user's checkout /home/autobyteus/workspace/autobyteus-workspace
+git merge --ff-only: 9e355bd872 -> b7f5d619b2; no lock, no local commit; untracked folders still there
