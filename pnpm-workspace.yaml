@@ -6,6 +6,7 @@ packages:
   - "autobyteus-application-backend-sdk"
   - "autobyteus-application-frontend-sdk"
   - "autobyteus-application-devkit"
+  - "autobyteus-create-app"
   - "autobyteus-team-stream-contracts"
   - "autobyteus-agent-presentation-contracts"
   - "autobyteus-collaboration-stream-contracts"

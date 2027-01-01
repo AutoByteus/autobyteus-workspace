@@ -1,4 +1,4 @@
-# __APPLICATION_NAME__
+# Sample App
 
 This is a custom AutoByteus application source project, in TypeScript.
 

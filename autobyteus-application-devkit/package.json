@@ -15,7 +15,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "test": "pnpm --filter \"@autobyteus/application-devkit...\" run build && node --import ./tests/helpers/raised-minimum.mjs --test tests/application-devkit.test.mjs tests/application-typecheck.test.mjs tests/application-release.test.mjs tests/autobyteus-installation.test.mjs tests/autobyteus-engine.test.mjs tests/autobyteus-cli-engine.test.mjs tests/application-config-engine.test.mjs tests/application-config-format.test.mjs tests/hidden-line-editor.test.mjs tests/minimum-autobyteus-version.test.mjs",
+    "test": "pnpm --filter \"@autobyteus/application-devkit...\" run build && node --import ./tests/helpers/raised-minimum.mjs --test tests/application-devkit.test.mjs tests/application-typecheck.test.mjs tests/application-release.test.mjs tests/autobyteus-installation.test.mjs tests/autobyteus-engine.test.mjs tests/autobyteus-cli-engine.test.mjs tests/application-config-engine.test.mjs tests/application-config-format.test.mjs tests/hidden-line-editor.test.mjs tests/minimum-autobyteus-version.test.mjs tests/application-templates.test.mjs tests/vite-frontend-builder.test.mjs tests/application-create.test.mjs tests/local-application-install.test.mjs",
     "test:engine-config:prepare": "pnpm -C ../autobyteus-server-ts build && pnpm build",
     "test:engine-config": "pnpm test:engine-config:prepare && node --test tests/application-config-export.test.mjs tests/application-config-command.test.mjs tests/application-config-terminal.test.mjs tests/application-config-lock-wait.test.mjs"
   },
@@ -25,15 +25,25 @@
     "esbuild": "^0.27.3",
     "playwright-core": "^1.48.0",
     "semver": "^7.7.4",
-    "tar": "^7.5.22"
+    "tar": "^7.5.22",
+    "@clack/prompts": "^1.9.1"
   },
   "devDependencies": {
     "@autobyteus/application-backend-sdk": "workspace:*",
     "@autobyteus/application-frontend-sdk": "workspace:*",
     "@types/node": "^25.0.10",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@types/semver": "^7.7.1",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.12"
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.49",
+    "vue-tsc": "^3.4.5"
   },
   "license": "Apache-2.0",
   "repository": {

@@ -1,0 +1,34 @@
+/* The SDK chat shares this document. Keep element styles inside the page. */
+.page {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: clamp(16px, 5vw, 48px) 16px;
+  font: 16px/1.6 system-ui, sans-serif;
+  color: #203335;
+  overflow-wrap: anywhere;
+}
+.page header, .page .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.page header { justify-content: space-between; padding-bottom: 20px; border-bottom: 1px solid #d5dfde; }
+.page h1 { margin: 0; font-size: 19px; letter-spacing: -.04em; }
+.page h1::before { content: ''; display: inline-block; vertical-align: middle; margin-right: 10px;
+  width: 30px; height: 30px; background: url('/icon.svg') center / contain; }
+.page form, .page article { margin: 36px 0; }
+.page h2, .page label { font: bold clamp(26px, 4vw, 36px)/1.2 Georgia, serif; letter-spacing: -.02em; }
+.page select, .page textarea { box-sizing: border-box; padding: 10px; font: inherit; color: inherit;
+  background: #f7faf9; border: 1px solid #aec5c1; border-radius: 8px; }
+.page textarea { display: block; width: 100%; margin: 18px 0; min-height: 120px; resize: vertical; padding: 16px; }
+.page select { max-width: min(100%, 270px); font-size: 15px; }
+.page button { border: 0; border-radius: 8px; padding: 12px 18px; font: 600 15px system-ui;
+  color: white; background: #115b55; cursor: pointer; }
+.page button.plain { background: #edf3f2; color: #304643; }
+.page button.danger { background: #993526; }
+.page button:hover:not(:disabled) { filter: brightness(.9); }
+.page button:disabled { opacity: .55; cursor: default; }
+.page :focus-visible { outline: 3px solid #328480; outline-offset: 3px; }
+.page .status { margin-right: auto; text-transform: uppercase; font-size: 13px; font-weight: 700;
+  letter-spacing: .1em; color: #115b55; }
+.page p { white-space: pre-wrap; line-height: 1.75; }
+.page [role="alert"] { color: #993526; }
+@media (width < 900px) {
+  .page.chatting { padding-bottom: 60vh; }
+}

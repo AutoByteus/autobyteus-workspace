@@ -1,3 +1,4 @@
+import { copyPlainProject } from './helpers/plain-project.mjs';
 // `autobyteus-app config` against a real standalone data dir (autobyteus-39 REQ-008, AC-009): the built CLI in its own
 // process, with the host stopped and with the built host (`autobyteus-app start`) running on the same data dir, for the
 // `start` data dir and for `--dev`. The values are synthetic; the secret is piped on stdin and must never appear in
@@ -9,7 +10,6 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
-import { materializeApplicationTemplate } from '../dist/index.js';
 import {
   buildConfigurationProbePackage,
   CONFIGURATION_PROBE_APPLICATION_ID,
@@ -123,7 +123,7 @@ const query = async (host, name, input = {}) => {
 
 test.before(async () => {
   await fs.mkdir(home, { recursive: true });
-  await materializeApplicationTemplate({
+  await copyPlainProject({
     targetDirectory: projectRoot,
     applicationId: CONFIGURATION_PROBE_APPLICATION_ID,
     applicationName: 'Configuration Probe',

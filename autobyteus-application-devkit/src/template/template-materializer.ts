@@ -1,9 +1,11 @@
+import { readApplicationTemplateName, type ApplicationTemplateName } from './application-templates.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeLocalApplicationId } from '../validation/local-application-id.js';
 
 export type ApplicationTemplateOptions = {
+  template: ApplicationTemplateName;
   targetDirectory: string;
   applicationId: string;
   applicationName: string;
@@ -18,28 +20,13 @@ export type ApplicationTemplateResult = {
   packageName: string;
 };
 
-const TEMPLATE_ROOT = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '..',
-  'templates',
-  'basic',
-);
-
-const SOURCE_TEMPLATE_ROOT = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '..',
-  '..',
-  'templates',
-  'basic',
-);
-
 // npm and pnpm never put a file named `.gitignore` in a package, so the starter keeps it as
 // `gitignore` and the starter written for the user gets the real name.
 const TEMPLATE_FILE_NAMES: ReadonlyMap<string, string> = new Map([['gitignore', '.gitignore']]);
 
 const isTextTemplateFile = (filePath: string): boolean => {
   const extension = path.extname(filePath).toLowerCase();
-  return ['.json', '.mjs', '.ts', '.html', '.css', '.md', '.svg', '.yaml', ''].includes(extension);
+  return ['.json', '.mjs', '.ts', '.tsx', '.vue', '.sql', '.html', '.css', '.md', '.svg', '.yaml', ''].includes(extension);
 };
 
 const toSafePackageName = (applicationId: string): string => (
@@ -50,11 +37,12 @@ const toSafePackageName = (applicationId: string): string => (
     || 'custom-autobyteus-application'
 );
 
-const assertTargetDirectoryReady = async (targetDirectory: string, force: boolean): Promise<void> => {
+export const assertTargetDirectoryReady = async (targetDirectory: string, force: boolean): Promise<void> => {
   let entries: string[] = [];
   try {
     entries = await fs.readdir(targetDirectory);
-  } catch {
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
     return;
   }
   if (entries.length > 0 && !force) {
@@ -62,21 +50,13 @@ const assertTargetDirectoryReady = async (targetDirectory: string, force: boolea
   }
 };
 
-const renderTemplateContent = (content: string, variables: Record<string, string>): string => (
-  Object.entries(variables).reduce(
-    (nextContent, [key, value]) => nextContent.replaceAll(`__${key}__`, value),
-    content,
-  )
-);
-
-const resolveExistingTemplateRoot = async (): Promise<string> => {
-  try {
-    await fs.access(TEMPLATE_ROOT);
-    return TEMPLATE_ROOT;
-  } catch {
-    return SOURCE_TEMPLATE_ROOT;
-  }
-};
+const renderTemplateContent = (content: string, file: string, variables: Record<string, string>): string =>
+  content.replace(/__(APPLICATION_ID|APPLICATION_NAME|PACKAGE_NAME)__/g, (_, key: string) => {
+    const value = variables[key];
+    if (file.endsWith('.json')) return JSON.stringify(value).slice(1, -1);
+    if (file.endsWith('.html')) return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    return value;
+  });
 
 const copyTemplateTree = async (input: {
   sourceRoot: string;
@@ -105,13 +85,14 @@ const copyTemplateTree = async (input: {
       continue;
     }
     const content = await fs.readFile(sourcePath, 'utf8');
-    await fs.writeFile(targetPath, renderTemplateContent(content, input.variables), 'utf8');
+    await fs.writeFile(targetPath, renderTemplateContent(content, sourcePath, input.variables), 'utf8');
   }
 };
 
 export const materializeApplicationTemplate = async (
   options: ApplicationTemplateOptions,
 ): Promise<ApplicationTemplateResult> => {
+  const template = readApplicationTemplateName(options.template);
   const applicationId = normalizeLocalApplicationId(options.applicationId, 'Application id');
   const applicationName = options.applicationName.trim();
   if (!applicationName) {
@@ -122,7 +103,7 @@ export const materializeApplicationTemplate = async (
   await assertTargetDirectoryReady(projectRoot, Boolean(options.force));
   await fs.mkdir(projectRoot, { recursive: true });
 
-  const sourceRoot = await resolveExistingTemplateRoot();
+  const sourceRoot = fileURLToPath(new URL(`../../templates/${template}/`, import.meta.url));
   await copyTemplateTree({
     sourceRoot,
     targetRoot: projectRoot,

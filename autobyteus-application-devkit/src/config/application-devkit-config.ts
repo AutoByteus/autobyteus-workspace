@@ -11,7 +11,16 @@ export type ApplicationDevkitOutputConfig = {
   packageRoot?: string | null;
 };
 
-export type ApplicationDevkitFrontendConfig = {
+export type ApplicationDevkitFrontendConfig = ApplicationDevkitEsbuildFrontendConfig | ApplicationDevkitViteFrontendConfig;
+
+export type ApplicationDevkitViteFrontendConfig = {
+  builder: 'vite';
+  entryPoint?: never;
+  entryHtml?: never;
+};
+
+export type ApplicationDevkitEsbuildFrontendConfig = {
+  builder?: 'esbuild';
   entryPoint?: string | null;
   entryHtml?: string | null;
 };
@@ -51,10 +60,7 @@ export type ResolvedApplicationDevkitConfig = {
   output: {
     packageRoot: string;
   };
-  frontend: {
-    entryPoint: string;
-    entryHtml: string;
-  };
+  frontend: { builder: 'esbuild'; entryPoint: string; entryHtml: string } | { builder: 'vite' };
   backend: {
     entryPoint: string;
     targetRuntimeSemver: string;
@@ -80,6 +86,8 @@ const DEFAULT_SUPPORTED_EXPOSURES: ApplicationBackendSupportedExposures = {
   webSockets: false,
 };
 
+const defaultFrontend = { builder: 'esbuild', entryPoint: 'app.ts', entryHtml: 'index.html' } as const;
+
 export const DEFAULT_APPLICATION_DEVKIT_CONFIG: ResolvedApplicationDevkitConfig = {
   source: {
     frontendDir: 'src/frontend',
@@ -90,10 +98,7 @@ export const DEFAULT_APPLICATION_DEVKIT_CONFIG: ResolvedApplicationDevkitConfig 
   output: {
     packageRoot: 'dist/importable-package',
   },
-  frontend: {
-    entryPoint: 'app.ts',
-    entryHtml: 'index.html',
-  },
+  frontend: defaultFrontend,
   backend: {
     entryPoint: 'index.ts',
     targetRuntimeSemver: '>=22 <23',
@@ -124,6 +129,24 @@ const readPort = (value: number | null | undefined, fallback: number): number =>
   return value;
 };
 
+const resolveFrontend = (frontend: ApplicationDevkitConfig['frontend']): ResolvedApplicationDevkitConfig['frontend'] => {
+  const builder: unknown = frontend?.builder;
+  if (frontend?.builder === 'vite') {
+    if ('entryPoint' in frontend || 'entryHtml' in frontend) {
+      throw new Error("frontend.entryPoint and frontend.entryHtml belong to the esbuild builder. With frontend.builder 'vite' the page starts at index.html in source.frontendDir.");
+    }
+    return { builder: 'vite' };
+  }
+  if (builder !== undefined && builder !== 'esbuild') {
+    throw new Error(`frontend.builder must be 'esbuild' or 'vite', not '${builder}'.`);
+  }
+  return {
+    builder: 'esbuild',
+    entryPoint: readOptionalString(frontend?.entryPoint, defaultFrontend.entryPoint)!,
+    entryHtml: readOptionalString(frontend?.entryHtml, defaultFrontend.entryHtml)!,
+  };
+};
+
 export const resolveApplicationDevkitConfig = (
   config: ApplicationDevkitConfig | null | undefined,
 ): ResolvedApplicationDevkitConfig => {
@@ -143,10 +166,7 @@ export const resolveApplicationDevkitConfig = (
     output: {
       packageRoot: readOptionalString(config?.output?.packageRoot, defaults.output.packageRoot)!,
     },
-    frontend: {
-      entryPoint: readOptionalString(config?.frontend?.entryPoint, defaults.frontend.entryPoint)!,
-      entryHtml: readOptionalString(config?.frontend?.entryHtml, defaults.frontend.entryHtml)!,
-    },
+    frontend: resolveFrontend(config?.frontend),
     backend: {
       entryPoint: readOptionalString(config?.backend?.entryPoint, defaults.backend.entryPoint)!,
       targetRuntimeSemver: readOptionalString(

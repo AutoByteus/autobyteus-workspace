@@ -1,3 +1,4 @@
+import { copyPlainProject } from './helpers/plain-project.mjs';
 // `autobyteus-app release` through the real CLI (autobyteus-810, UC-010, AC-011): the package file in the listing
 // contract's layout (C-2, read back with `tar.list`), its sha256, the printed listing entry, and the refusals.
 // Installing the file through a running AutoByteus is API/E2E's proof; this test does not copy the server's filter.
@@ -14,7 +15,6 @@ import {
   APPLICATION_FRONTEND_SDK_CONTRACT_VERSION,
   APPLICATION_MANIFEST_VERSION,
 } from '@autobyteus/application-sdk-contracts';
-import { materializeApplicationTemplate } from '../dist/index.js';
 import { writePackageFile } from '../dist/release/package-file-writer.js';
 import { linkStarterToolchain } from './helpers/starter-toolchain.mjs';
 
@@ -31,7 +31,7 @@ after(async () => {
 
 const createStarter = async (name) => {
   const target = path.join(tempRoot, `${name}-${Date.now()}`, 'sample-app');
-  await materializeApplicationTemplate({ targetDirectory: target, applicationId: 'sample-app', applicationName: 'Sample App' });
+  await copyPlainProject({ targetDirectory: target, applicationId: 'sample-app', applicationName: 'Sample App' });
   await linkStarterToolchain(target);
   return target;
 };

@@ -7,20 +7,25 @@
     "typecheck": "autobyteus-app typecheck",
     "build": "autobyteus-app pack",
     "test": "vitest run",
-    "validate": "autobyteus-app validate --package-root dist/importable-package",
+    "validate": "autobyteus-app validate --target package --package-root dist/importable-package",
     "dev": "autobyteus-app dev",
     "dev:studio": "autobyteus-app dev --host studio",
     "start": "autobyteus-app start",
-    "release": "autobyteus-app release"
+    "release": "autobyteus-app release",
+    "install:app": "autobyteus-app install"
   },
   "dependencies": {
     "@autobyteus/application-backend-sdk": "^0.11.0",
-    "@autobyteus/application-frontend-sdk": "^0.11.0"
+    "@autobyteus/application-frontend-sdk": "^0.11.0",
+    "vue": "^3.5.49"
   },
   "devDependencies": {
     "@autobyteus/application-devkit": "^0.11.0",
     "@types/node": "^22.19.11",
+    "@vitejs/plugin-vue": "^6.1.2",
     "typescript": "^5.9.3",
-    "vitest": "~4.0.18"
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.5"
   }
 }
