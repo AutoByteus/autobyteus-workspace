@@ -3,6 +3,7 @@
 | Revision ID | Phase | Trigger | Finding IDs | Prior Status | Current Status | Affected IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed | Task autobyteus-1068 | N/A | N/A | Requirements Approved, design Ready | UC-001 to UC-006, REQ-001 to REQ-006, AC-001 to AC-007 | One line under New chat's field, shared with the Agent Builder's |
+| SR-002 | Requirements | The user, 2027-01-01 | N/A | Requirements Approved, design Ready | Requirements Draft, design Needs Revision | REQ-002, REQ-005, AC-001, AC-006, DEC-001, DEC-003, DEC-004 | Product Design requested; implementation paused |
 
 ## SR-001 — Baseline
 
@@ -13,3 +14,11 @@
 - Design: `task_size=Small`, `architectural_risk=Low`. Evidence: INV-01 to INV-08, with a prototype run on an isolated node.
 - Remaining gaps: none.
 - Clarification (2027-01-01, question of the Implementation Engineer): "no icon" in REQ-005 means no icon beside the sentence; the external-link mark of the GitHub link stays, as in the prototype. Intended behavior unchanged.
+
+## SR-002 — The Product Team designs the hint
+
+- Classification: change of the user's direction for the look.
+- Trigger, the user's words in the Solution Designer's conversation, 2027-01-01: "Is there a link there? Is there a link? Or maybe you can just dedicate to the product team. Ask the product team to design the UI."
+- Affected: REQ-002, REQ-005, AC-001, AC-006, DEC-001, DEC-003, DEC-004. Unchanged: REQ-001, REQ-003, REQ-004, REQ-006 and how the package is recognized (DEC-002).
+- Approval impact: SR-001's approval no longer covers the affected items. Implementation was asked to pause.
+- Next: the Product Team's design, then its integration, renewed approval and a new size and risk classification.

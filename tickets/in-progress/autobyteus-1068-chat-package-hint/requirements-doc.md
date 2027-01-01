@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Status: `Draft` (the words, place and look of the line, REQ-002 and REQ-005 with DEC-001, DEC-003 and DEC-004, are with the Product Team; the rest stands as approved at SR-001)
+- Current solution revision ID: `SR-002`
 - Package identifier: `autobyteus-1068-chat-package-hint`
 - Request / ticket: autobyteus-1068
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
@@ -92,7 +92,7 @@ None.
 
 ## UI, Interaction, And Experience Requirements
 
-- Applicable: `Yes`, one line. The user gave its design to the Solution Designer, so no Product Design request.
+- Applicable: `Yes`. On 2027-01-01 the user asked for the Product Team to design it (SR-002): `handoff-product-design.md`. Their approved design replaces REQ-002 and REQ-005.
 - Pictures of the prototype: `evidence/hint-1440x900.png`, `hint-1024x640.png`, `hint-390x780.png`, `hint-zh-CN.png`, `settings-opened-from-hint.png`, `after-import.png`.
 
 ## Data Continuity And Acceptable Loss
@@ -121,4 +121,4 @@ None.
 ## Readiness Check
 
 - Use cases, scope, requirements and criteria complete, testable and traceable: `Yes`. Rejected scenarios recorded: `Yes`. Decisions carry reasoning: `Yes`. No `Needs user` decision.
-- Approval recorded, basis recorded, ready for architecture design: `Yes`
+- Approval recorded, basis recorded, ready for architecture design: `No` since SR-002, until the Product Team's design is approved and integrated

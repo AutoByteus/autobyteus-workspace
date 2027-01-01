@@ -5,7 +5,7 @@
 - Current solution revision ID: `SR-001`
 - Approved requirements: `requirements-doc.md` at SR-001, approved by the Solution Designer within the direction
 - User approval of the design: `Not required`
-- Design status: `Ready`
+- Design status: `Needs Revision` since SR-002: the place, look and words of the line are with the Product Team
 - Investigation notes: `investigation-notes.md`
 - Authorities read (2027-01-01): `design-principles.md`, repository `DESIGN.md`. No conflict found
 
