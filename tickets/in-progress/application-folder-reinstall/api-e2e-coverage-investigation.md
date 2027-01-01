@@ -133,6 +133,7 @@ Compared with the plan's pick: no difference. No group needed a correction.
 | REL-01 | all | No user sequence | fresh clone, release job | Temporary Probe | Linux ARM64 desktop job after a frozen install | changed build input |
 | API-09 | UC-001, UC-003 · REQ-003 (added during the run, after API-01's control showed that a broken other folder fails a transition) | Passed | built server run as `nobody`, two linked folders | Temporary Probe | the second folder becomes unreadable; Reload and Replace of the first; permission back | does a new path (folder Replace) keep the install when the old transition failure hits it |
 | REPO-03 | UC-001 to UC-007 (added during the run) | No user sequence | server application E2E, web application specs | Existing Test | `vitest run tests/e2e/applications`; web `components/applications`, `stores/__tests__/app-catalog` | the dead-code commit came after the implementer's run of these E2E directories |
+| REPO-04 | UC-005 to UC-007 (added while finishing) | No user sequence | server unit, integration, architecture; memory-search E2E | Existing Test | the 19 test files outside the later runs that import the three server modules `b55fc6459c` touched, and `search-memory-owners.e2e.test.ts` with the scripted CLI | their last run (IMP-07, IMP-11 on `1a57177326`) is older than that commit |
 | API-06 | all | No user sequence | repository gates after my commits | Existing Test | secret scan, hygiene, licensing, catalog | evidence committed |
 
 - Test progress log needed: `Yes`
@@ -169,7 +170,7 @@ Compared with the plan's pick: no difference. No group needed a correction.
 | --- | --- | --- | --- | --- |
 | Windows, macOS | Linux only here | low: `stat` and `opendir` as used today | No | none |
 | Real Claude and Codex, Docker computers, released-build upgrade suites | need accounts, hosts or releases; no changed path is specific to them | low | No | none |
-| The merged tree with today's `origin/personal` | delivery integrates | a clash outside the trial merge | No | delivery's rerun plan |
+| The merged tree with today's `origin/personal` | delivery integrates | one conflict and one unflagged break found by reading the trial merge (`02fd3a1d79`); see the execution report | No | resolve, then delivery's rerun plan |
 
 ## Ambiguities Or Reroute Triggers
 

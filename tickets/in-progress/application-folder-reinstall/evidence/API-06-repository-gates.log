@@ -1,0 +1,21 @@
+# Case: API-06 (repository gates after the evidence commit 4c3553c2c7)
+# Command: python3 scripts/check_repository_artifact_hygiene.py; python3 scripts/check_licensing.py; bash scripts/check_secrets.sh origin/personal..HEAD (gitleaks in /root/.local/bin); pnpm check:test-catalog
+# Commit: 4c3553c2c7 (documents and evidence only on top of df63240059)
+# Environment: Linux aarch64 container; origin/personal at 02fd3a1d79
+# Date: 2026-12-30
+
+== artifact-hygiene
+Repository artifact hygiene check passed.
+Tracked files scanned: 135623
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+== licensing
+Licensing is consistent.
+Tracked files scanned: 10207
+== secrets
+secret gate: scanning 17 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+== test-catalog
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/application-folder-reinstall
+> node scripts/test-catalog/check.mjs
+check:test-catalog: 3783 test files in 80 groups, 762 folder lines; OK
