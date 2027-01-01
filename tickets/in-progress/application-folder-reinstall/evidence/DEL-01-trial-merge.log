@@ -1,0 +1,49 @@
+# DEL-01 · autobyteus-162 delivery · trial merge, not applied · 2027-01-01T15:00Z
+# HEAD 76b5d9554f (code validated: df63240059); origin/personal 02fd3a1d79; merge base 9e355bd872; behind/ahead 637/18
+
+## git merge-tree --write-tree --name-only HEAD origin/personal
+3bc00757ec3a49c741f3686640e71fca289b3fbf
+autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts
+
+Auto-merging GLOSSARY.md
+Auto-merging autobyteus-server-ts/docs/modules/applications.md
+Auto-merging autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts
+CONFLICT (content): Merge conflict in autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts
+Auto-merging autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts
+Auto-merging autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts
+Auto-merging autobyteus-server-ts/tests/unit/application-packages/application-package-command-service.test.ts
+Auto-merging autobyteus-web/docs/applications.md
+Auto-merging autobyteus-web/generated/graphql.ts
+Auto-merging docs/custom-application-development.md
+
+## files changed on both sides (outside tickets/)
+autobyteus-server-ts/docs/modules/applications.md
+autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts
+autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts
+autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts
+autobyteus-server-ts/tests/unit/application-packages/application-package-command-service.test.ts
+autobyteus-web/docs/applications.md
+autobyteus-web/generated/graphql.ts
+docs/custom-application-development.md
+GLOSSARY.md
+
+## conflict hunk (merged tree, application-catalog-transition-service.ts)
+172: <<<<<<< HEAD
+173:       committedPlan = await this.commitAndRecover(token, candidate, oldUnlistedApplicationIds);
+174: =======
+175:       committedPlan = await this.commitAndRecover(token, candidate, oldInvalidApplicationIds,
+176:         mutation.recoverPreviouslyInactive ? { recoverPreviouslyInactive: true } : {});
+177: >>>>>>> origin/personal
+
+## break git does not report (merged tree, application-package-command-service.ts)
+75:  async installOrReloadFolder(folder: string): Promise<{ done: "installed" | "reloaded"; problem: string | null }> {
+79:    const existing = await this.dependencies.registry.findRegistryEntryById(packageId);
+81:    else await this.importFolderPackage(found.path);
+310:  private async installFolder(rootPath: string, replace: boolean): Promise<void> {
+319:    const installed = await registry.findRegistryEntryByRootPath(rootPath);
+358:    const target = await this.dependencies.registry.findRegistryEntryById(normalized);
+
+## names the branch removed that the merged tree still uses (src, tests, web stores/components/pages/localization; generated excluded)
+importFolderPackage -> application-package-command-service.ts
+oldInvalidApplicationIds -> application-catalog-transition-service.ts (inside the conflict hunk)
+No other. Not compiled: a typecheck of the merged code may show more.
