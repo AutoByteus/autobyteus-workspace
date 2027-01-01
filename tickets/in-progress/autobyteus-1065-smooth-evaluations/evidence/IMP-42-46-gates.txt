@@ -1,0 +1,50 @@
+==== excerpt of /tmp/check-logs/1065/IMP-42-test-catalog-1254.log
+# check: IMP-42
+# command: (cd <repository root>; pnpm check:test-catalog)
+# commit: 739159eeb6
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR USER LOGNAME
+# date: 2027-01-01 12:54 CET, load 5.57 5.28 5.29
+> autobyteus-workspace@ check:test-catalog <worktree>
+check:test-catalog: 3829 test files in 83 groups, 775 folder lines; OK
+exit 0
+
+==== excerpt of /tmp/check-logs/1065/IMP-43-module-cycles-1254.log
+# check: IMP-43
+# command: (cd <repository root>; pnpm check:module-cycles --ticket)
+# commit: 739159eeb6
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR USER LOGNAME
+# date: 2027-01-01 12:54 CET, load 5.57 5.28 5.29
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+
+==== excerpt of /tmp/check-logs/1065/IMP-44-licensing-1255.log
+# check: IMP-44
+# command: (cd <repository root>; python3 scripts/check_licensing.py)
+# commit: 739159eeb6
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR USER LOGNAME
+# date: 2027-01-01 12:55 CET, load 5.28 5.23 5.28
+Licensing is consistent.
+Tracked files scanned: 10366
+exit 0
+
+==== excerpt of /tmp/check-logs/1065/IMP-45-hygiene-1255.log
+# check: IMP-45
+# command: (cd <repository root>; python3 scripts/check_repository_artifact_hygiene.py)
+# commit: 739159eeb6
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR USER LOGNAME
+# date: 2027-01-01 12:55 CET, load 5.28 5.23 5.28
+Repository artifact hygiene check passed.
+Tracked files scanned: 137075
+exit 0
+
+==== excerpt of /tmp/check-logs/1065/IMP-46-secrets-1255.log
+# check: IMP-46
+# command: (cd <repository root>; scripts/check_secrets.sh)
+# commit: 739159eeb6
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR USER LOGNAME
+# date: 2027-01-01 12:55 CET, load 5.10 5.19 5.26
+secret gate: scanning 12 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit 0

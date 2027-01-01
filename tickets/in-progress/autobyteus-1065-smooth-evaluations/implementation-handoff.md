@@ -212,7 +212,7 @@ Group Evaluation: `acp-runtime` 17 → 17 test files, still one feature (new cas
 
 ## Checks Run
 
-Server sources were tested as the working tree on `f3b0b19827` and committed unchanged as `f99a05d664`; the scripts of IMP-14 and IMP-17 are those of `cb108ce` (only `SKILL.md` text changed after them). Environment: macOS (Darwin 25.6.0 arm64), Node 22.23.1, pnpm 10.28.2, a clean environment with `PATH`, `HOME`, `TMPDIR` (from IMP-17 also `USER`, `LOGNAME`). `S/` is where server commands ran. Evidence files are in `<T>/evidence/`. IMP-24 to IMP-41 are IR-002's: IMP-24 ran on `041be67438` before the change, IMP-25 to IMP-35 on `041be67438` plus the working tree that was committed unchanged as `a9c5fef298`, and the later ones on `a9c5fef298`. IMP-01 to IMP-23 were not repeated, except as IMP-31 to IMP-41 cover their groups again.
+Server sources were tested as the working tree on `f3b0b19827` and committed unchanged as `f99a05d664`; the scripts of IMP-14 and IMP-17 are those of `cb108ce` (only `SKILL.md` text changed after them). Environment: macOS (Darwin 25.6.0 arm64), Node 22.23.1, pnpm 10.28.2, a clean environment with `PATH`, `HOME`, `TMPDIR` (from IMP-17 also `USER`, `LOGNAME`). `S/` is where server commands ran. Evidence files are in `<T>/evidence/`. IMP-24 to IMP-41 are IR-002's: IMP-24 ran on `041be67438` before the change, IMP-25 to IMP-35 on `041be67438` plus the working tree that was committed unchanged as `a9c5fef298`, IMP-36 to IMP-41 on `a9c5fef298`, and the gates IMP-42 to IMP-46 after the documents' commit. IMP-01 to IMP-23 were not repeated, except as IMP-31 to IMP-41 cover their groups again.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -255,6 +255,11 @@ Server sources were tested as the working tree on `f3b0b19827` and committed unc
 | IMP-39 | `node --test` of the module-cycle and test-catalog script tests | `a9c5fef298` | as above | `others` | preserved | Pass | same | `pass 116`, `fail 0` |
 | IMP-40 | `unread-names.py 041be67438 HEAD autobyteus-server-ts/src` | `a9c5fef298` | as above | the four changed source files | - | Pass | `IMP-40-41-dead-code.txt` | six `old export` lines, none new |
 | IMP-41 | `tsc --noEmit --noUnusedLocals --noUnusedParameters` | `a9c5fef298` | as above | server | - | Pass | same | `exit 2` with 39 reports, as IMP-20; none in `backends/acp` or `backends/grok` |
+| IMP-42 | `pnpm check:test-catalog` | `739159eeb6` | as above | test catalog | - | Pass | `IMP-42-46-gates.txt` | 3829 test files in 83 groups; `OK` |
+| IMP-43 | `pnpm check:module-cycles --ticket` | `739159eeb6` | as above | server imports | - | Pass | same | `no new reciprocal folder pair`; the three review lines are IMP-21's, IR-002 adds no import |
+| IMP-44 | `python3 scripts/check_licensing.py` | `739159eeb6` | as above | repository | - | Pass | same | `Licensing is consistent.` |
+| IMP-45 | `python3 scripts/check_repository_artifact_hygiene.py` | `739159eeb6` | as above | repository | - | Pass | same | `Repository artifact hygiene check passed.` |
+| IMP-46 | `scripts/check_secrets.sh` | `739159eeb6` | as above | the branch's 12 commits | - | Pass | same | `secret gate: PASS` |
 
 IMP-21's three review lines are two new imports, both meant: `compositions → node-update` (the composition passes the app's version in; `node-update` owns reading it) and `evaluation-instances → agent-packages` (the one package rule, DEC-002).
 
