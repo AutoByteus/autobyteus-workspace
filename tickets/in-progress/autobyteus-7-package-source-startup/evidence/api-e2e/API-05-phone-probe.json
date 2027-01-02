@@ -1,0 +1,139 @@
+{
+  "startedAt": "2027-01-02T06:29:26.805Z",
+  "result": "Pass",
+  "node": "v22.23.2",
+  "servers": {
+    "alpha": {
+      "port": 35173,
+      "nodeId": "srv_fG5EaPEQmyd1y3xPb3FnlFg2PrBNgmHR",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "beta": {
+      "port": 45339,
+      "nodeId": "srv_fZDRzpWKjOBv3q8Jb8ZD15JzBMK2vQ4R",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "sk7": {
+      "port": 43785,
+      "nodeId": "srv_qVkMY3AeRnBcOAPmsZTbXQ0EmcYWal9Y",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_adfeeae5dc5a46d8aa19c471b950b2de",
+    "writerRun": "release_notes_writer_a215dceb6f89483a86031e3c66e50a99",
+    "squadRun": "docs_review_team_92c24aa35359405aade1a831877adaba",
+    "reviewer": "release_notes_writer_fc37f8c80cc046a4b5e3e8ab5efd5e7c",
+    "memberDelegated": "fact_checker_6c44e2002944476694bd0462f01c0ad8",
+    "remoteAgentRun": "publisher_fd9b10ef2a334b23815c038507e0f0fc",
+    "remoteTeamRun": "studio_team_4299f9e0f8f14ef7ba2034197373ca59",
+    "plain": [
+      "fact_checker_397d5833378c43fa834eb0cf392a6854",
+      "fact_checker_8283f2e393354fb8a359a8860794e102",
+      "fact_checker_2fc6e2aa3f22462596d2ca42cf62b58f"
+    ],
+    "org": "delivery_org_202f11916bb74fe2b31b194b62709180",
+    "orgPlanner": "release_notes_writer_60d17318793b48edbd5783741a050fa4",
+    "reviewOrg": "review_org_4f65f3333af24752a60c47a5ef1bf403",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_a2017fb7ae964b94a76515fc84d5469c",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_47d4c02501d34c21b9bec2dde8facadc",
+    "deliveryLead": "fact_checker_50032ea5c22642e694ff7d316dd4956b",
+    "deliveryMate": "release_notes_writer_9da83004a580425693f3a69225def43f",
+    "leadDelegated": "changelog_helper_e7327c9c0a1f49b288d1e0d5c6eb4d6f",
+    "approver": "approver_533d7fb693494bb2877e16675ea6acb6",
+    "taskA": "launch-37d68b-1",
+    "taskB": "launch-37d68b-2"
+  },
+  "cases": {
+    "MSP-7-1": {
+      "result": "Pass",
+      "seconds": 8.4,
+      "done": "Done. Send your message again.",
+      "button": {
+        "left": 65.59375,
+        "right": 201.4375,
+        "width": 135.84375,
+        "height": 32,
+        "text": "Use new location"
+      },
+      "boxAfterRefusal": "",
+      "turns": 1
+    }
+  },
+  "browserErrors": [
+    {
+      "case": "MSP-7-1",
+      "line": "phone-sk7 console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401, no credential)"
+    },
+    {
+      "case": "MSP-7-1",
+      "line": "phone-sk7 console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401, no credential)"
+    },
+    {
+      "case": "MSP-7-1",
+      "line": "phone-sk7 console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401, no credential)"
+    },
+    {
+      "case": "MSP-7-1",
+      "line": "phone-sk7 console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401, no credential)"
+    },
+    {
+      "case": "MSP-7-1",
+      "line": "phone-sk7 console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401, no credential)"
+    },
+    {
+      "case": "MSP-7-1",
+      "line": "phone-sk7 console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401, no credential)"
+    },
+    {
+      "case": "MSP-7-1",
+      "line": "phone-sk7 console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (401, no credential)"
+    }
+  ],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-7-1": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2027-01-02T06:30:13.351Z"
+}

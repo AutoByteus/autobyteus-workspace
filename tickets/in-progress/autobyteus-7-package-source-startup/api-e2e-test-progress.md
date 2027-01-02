@@ -15,3 +15,5 @@
 | 2027-01-02 07:21 | API-03 | Completed | Pass | 5/5 (API-03-old-skill-links-e2e.log); control without cleanup and replace fails 4/5, dist restored |
 | 2027-01-02 07:23 | API-04 | Started |  | delegated agent and application agent refusals; log API-04-without-a-card-e2e.log |
 | 2027-01-02 07:27 | API-04 | Completed | Pass | 2/2; delegator and application each got both texts (DELEGATOR_GOT / APPLICATION_GOT lines) |
+| 2027-01-02 07:29 | API-05 | Started |  | phone probe case MSP-7-1, output in scratch probe-msp7 |
+| 2027-01-02 07:30 | API-05 | Completed | Pass | MSP-7-1 Pass (API-05-phone-probe.json, 3 screenshots); note: refused first message is not kept on screen or in the box |
