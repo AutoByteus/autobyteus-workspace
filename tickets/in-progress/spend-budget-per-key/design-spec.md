@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Solution revision: SR-019, 2027-01-02. Design status: `Ready`
+- Solution revision: SR-020, 2027-01-02. Design status: `Ready`
 - Requirements: `requirements-doc.md`, `Approved`, SR-016, **part A only** (UC-022 to UC-033, REQ-108, 109, 111 to 114, AC-110, 111, 114 to 122). Approved by the founder, reference there
 - Contract: `data-contract.md`, sections 1, 2, 5 (part A) and 7
 - User approval of the design: not required beyond DEC-111 (stored data), which is given
@@ -301,7 +301,11 @@ Take from the design, with the app's file as the base (A-13):
 
 | File | Take |
 | --- | --- |
-| `W/components/settings/vault/VaultKeyList.vue`, `VaultKeyField.vue`, `VaultKeyNewRow.vue`, `VaultOptionKeys.vue` | All differences |
+| `W/components/settings/vault/VaultKeyList.vue`, `VaultKeyField.vue`, `VaultKeyNewRow.vue`, `VaultOptionKeys.vue` | All differences for organizations, and nothing else. The design was made on a version from before autobyteus-912, so in `VaultKeyList.vue` the app's rows for adding stay (`openRows`, `openRow`, `closeRow`, the `watchEffect`, the button without a condition on open rows): |
+| | - "Add organization" is there wherever one can be added; each click opens one more row |
+| | - The "Default" row opens by itself only when the provider has no organization at all. One without a key is an organization. Cancel: when there is an organization or another open row |
+| | - "Remove key" and "Remove" leave open rows and their text alone |
+| | - The heads show from two rows on, open ones counted: `organizations.length + openRows.length > 1` |
 | `VaultKeysTab.vue` | `ringDot` with `ready`, comments |
 | `VaultManager.vue`, `VaultName.vue`, `VaultOtherSecretsTab.vue`, `VaultSecretInput.vue` | Nothing |
 | `W/types/keyVault.ts`, `W/services/keyVaultApi.ts`, `W/stores/keyVaultStore.ts` | The organization parts; not `hasSpend`, `spend`, `setBudget`, `readSpend`, `forgetNodeRuntimeReading` |

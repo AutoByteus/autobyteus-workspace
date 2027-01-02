@@ -138,3 +138,10 @@
 - Approval: by me, within the direction. No behavior of today changes, and the promise kept for the conversion is the one that matters to the owner: nothing is lost, the app opens. The founder is told.
 - Changed: `requirements-doc.md` AC-114, DEC-114; `design-spec.md` shapes V9, V10, C5, C6, port, tests, walk; `data-contract.md` section 7; `investigation-notes.md` A-15. No new or changed production part. Still `Large`, `High`.
 - Next: architecture review of this clarification, then implementation.
+
+## SR-020 (2027-01-02): the page keeps its rows for adding (autobyteus-912)
+
+- Trigger: the implementation engineer's question. The design's `VaultKeyList.vue` comes from before autobyteus-912 and would bring back "Add" that hides and a single new row that is lost on Remove. The founder on 2026-12-22: "I think the button should always be there".
+- Checked: the four components compared line by line; only `VaultKeyList.vue` is concerned. I had missed it when I compared the design with the app (A-13).
+- Changed: `design-spec.md`, Pages; `requirements-doc.md`, preserved behavior and AC-121. Rules K-8 and K-9 and the pictures VIS-004, 005 and 014 are read with this exception; the Product Team is asked to correct them.
+- Approval: none needed, his earlier words apply. No change of structure, so no new architecture review.
