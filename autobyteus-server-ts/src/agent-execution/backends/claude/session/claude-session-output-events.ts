@@ -18,9 +18,6 @@ export const resolveClaudeResultRemainder = (input: {
     : null;
 };
 
-export const isClaudeTurnTerminalChunk = (chunk: unknown): boolean =>
-  asString(asObject(chunk)?.type)?.toLowerCase() === "result";
-
 /** "please run /login" alone is not an authentication marker of its own: Claude says it after "Invalid API key" too. */
 const AUTHENTICATION_FAILURE_MARKERS = ["authentication_failed", "please run /login"] as const;
 const NOT_SIGNED_IN_MARKER = "not logged in";
@@ -45,26 +42,16 @@ const assistantMessageText = (payload: Record<string, unknown>): string | null =
  * field (2.1.280), the "Not logged in" wording. The one predicate for the result's classification and for not
  * projecting the synthetic message as a reply. A reply that only mentions the words is not an error and never matches.
  */
-export const isClaudeNoCredential = (chunkOrResult: unknown): boolean => {
-  const payload = asObject(chunkOrResult);
-  if (!payload) return false;
-  const isResult = isClaudeTurnTerminalChunk(payload);
+export const isClaudeNoCredential = (payload: Record<string, unknown>): boolean => {
+  const isResult = asString(payload.type)?.toLowerCase() === "result";
   if (isResult ? payload.is_error !== true && !asString(payload.error) : payload.is_api_error_message !== true) return false;
   if (payload.api_error === "no_credential") return true;
   const text = isResult ? resolveResultErrorText(payload) : assistantMessageText(payload);
   return text?.toLowerCase().includes(NOT_SIGNED_IN_MARKER) ?? false;
 };
 
-export const resolveClaudeTurnTerminalError = (
-  chunk: unknown,
-): ClaudeTurnFailure | null => {
-  if (!isClaudeTurnTerminalChunk(chunk)) {
-    return null;
-  }
-  const payload = asObject(chunk);
-  if (!payload) {
-    return null;
-  }
+/** The failure a turn's `result` frame reports; null when the turn succeeded. */
+export const resolveClaudeTurnTerminalError = (payload: Record<string, unknown>): ClaudeTurnFailure | null => {
   // Only SDK fields decide failure: on a successful result, `result` is the agent's own reply.
   const errorCode = asString(payload.error) ?? asString(payload.code);
   if (payload.is_error !== true && !errorCode) {

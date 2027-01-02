@@ -16,7 +16,7 @@ const buildRunContext = (input: { autoExecuteTools?: boolean } = {}): ClaudeRunC
   }) as ClaudeRunContext;
 
 /** A frame as the session hands it on: its content blocks, in order. */
-const observe = (coordinator: ClaudeSessionToolUseCoordinator, runContext: ClaudeRunContext, chunk: unknown): void => {
+const observe = (coordinator: ClaudeSessionToolUseCoordinator, runContext: ClaudeRunContext, chunk: Record<string, unknown>): void => {
   processOrderedClaudeContentBlocks({
     chunk, runContext, toolingCoordinator: coordinator,
     textProjector: new ClaudeTextSegmentProjector({ turnId: "turn", getSessionId: () => "session", emitEvent: () => undefined }),

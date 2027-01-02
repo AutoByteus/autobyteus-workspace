@@ -6,7 +6,7 @@ const row = (extra: Record<string, unknown> = {}) => ({
   inputTokens: 10, outputTokens: 2, cacheReadInputTokens: 3, cacheCreationInputTokens: 4,
   provider: 'firstParty', costUSD: 0.04, costBasis: 'list', ...extra,
 });
-const build = (chunk: unknown, queryKind: 'create' | 'resume' = 'create') => buildClaudeTokenUsageEvent({
+const build = (chunk: Record<string, unknown>, queryKind: 'create' | 'resume' = 'create') => buildClaudeTokenUsageEvent({
   chunk, runId: 'run-1', turnId: 'turn-1', sessionId: 'session-1', model: 'opus[1m]', queryKind,
   selectedBinding: { selectedModelValue: 'opus[1m]', selectedResolvedRawModelId: 'claude-opus-5-5[1m]', resolution: 'resolved' },
 });

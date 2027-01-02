@@ -123,10 +123,9 @@ export class ClaudeSessionToolUseCoordinator {
       };
     }
 
-    const denialReason = decision.reason ?? "Tool execution denied by user.";
     return {
       behavior: "deny",
-      message: denialReason,
+      message: decision.reason,
       toolUseID: invocationId,
     };
   }
@@ -206,7 +205,7 @@ export class ClaudeSessionToolUseCoordinator {
     toolInput: Record<string, unknown>;
     signal?: AbortSignal;
     autoApproveReason: string | null;
-  }): Promise<ClaudeToolApprovalDecision> {
+  }): Promise<{ approved: true } | { approved: false; reason: string }> {
     const autoApproveReason = input.runContext.runtimeContext.autoExecuteTools
       ? "auto_execute_tools_enabled"
       : input.autoApproveReason;
@@ -221,10 +220,7 @@ export class ClaudeSessionToolUseCoordinator {
           reason: autoApproveReason,
         },
       });
-      return {
-        approved: true,
-        reason: autoApproveReason,
-      };
+      return { approved: true };
     }
 
     const decision = await this.awaitToolApprovalDecision(input);
@@ -240,7 +236,7 @@ export class ClaudeSessionToolUseCoordinator {
           ...(decision.reason ? { reason: decision.reason } : {}),
         },
       });
-      return decision;
+      return { approved: true };
     }
 
     const denialReason = decision.reason ?? "Tool execution denied by user.";

@@ -21,8 +21,6 @@ import type { ClaudeSdkSessionBinding } from "./claude-sdk-session-binding.js";
 
 const CLAUDE_AGENT_SDK_MODULE_NAME = "@anthropic-ai/claude-agent-sdk";
 
-type ClaudeSdkFunctionName = "query";
-
 export type ClaudeSdkModuleLike = {
   query?: (...args: unknown[]) => unknown;
   default?: {
@@ -160,7 +158,7 @@ export class ClaudeSdkClient {
    * deadline's own time-out, which reaches the caller so the read can say "timed out" (CR-002).
    */
   async listModels(options: Readonly<{ deadline?: ReadDeadline; account: RuntimeAccountEnvironment }>): Promise<ModelInfoWithSelectionPresentation[]> {
-    const queryFn = this.resolveFunction(await this.loadModuleSafe(), "query");
+    const queryFn = this.resolveQueryFunction(await this.loadModuleSafe());
     if (!queryFn) return [];
     let spawnEnvironment: Record<string, string | undefined>;
     try {
@@ -190,7 +188,7 @@ export class ClaudeSdkClient {
    * sends no message, so it spends no tokens. Throws when it cannot be read; the caller keeps only what it needs.
    */
   async readUsage(options: Readonly<{ deadline: ReadDeadline; account: RuntimeAccountEnvironment }>): Promise<unknown> {
-    const queryFn = this.resolveFunction(await this.loadModuleSafe(), "query");
+    const queryFn = this.resolveQueryFunction(await this.loadModuleSafe());
     if (!queryFn) throw new Error("Claude SDK query API is unavailable.");
     const env = this.resolveSpawnEnvironment(processNodeRelayAccess("anthropic", "claude_agent_sdk"), options.account);
     return withClaudeControlQuery({ queryFn, env, deadline: options.deadline }, async (control) => {
@@ -210,7 +208,7 @@ export class ClaudeSdkClient {
         control.assertAccepting();
         const sdk = await this.loadModuleSafe();
         control.assertAccepting();
-        const queryFn = this.resolveFunction(sdk, "query");
+        const queryFn = this.resolveQueryFunction(sdk);
         if (!queryFn) throw new Error("Claude SDK query API is unavailable.");
         // Only the run session's spawn gets the run's variables (not the model-listing or control queries).
         const spawnEnvironment = { ...this.resolveSpawnEnvironment(options.providerRelay ?? null, options.account), ...(options.extraEnvironment ?? {}) };
@@ -260,20 +258,17 @@ export class ClaudeSdkClient {
     }
   }
 
-  private resolveFunction(
-    sdk: ClaudeSdkModuleLike | null,
-    functionName: ClaudeSdkFunctionName,
-  ): ((...args: unknown[]) => unknown) | null {
+  private resolveQueryFunction(sdk: ClaudeSdkModuleLike | null): ((...args: unknown[]) => unknown) | null {
     if (!sdk) {
       return null;
     }
 
-    const candidate = sdk[functionName];
+    const candidate = sdk.query;
     if (typeof candidate === "function") {
       return candidate as (...args: unknown[]) => unknown;
     }
 
-    const nested = sdk.default?.[functionName];
+    const nested = sdk.default?.query;
     if (typeof nested === "function") {
       return nested as (...args: unknown[]) => unknown;
     }
@@ -310,12 +305,10 @@ export class ClaudeSdkClient {
         ? { sessionId: options.sessionBinding.sessionId }
         : { resume: options.sessionBinding.sessionId }),
       ...(options.mcpServers ? { mcpServers: options.mcpServers } : {}),
-      ...(options.stderr ? { stderr: options.stderr } : {}),
       settingSources,
       // Per-call usage arrives only on `message_delta` stream events (token-meter-accuracy D-2).
       includePartialMessages: true,
       ...(options.effort ? { effort: options.effort } : {}),
-      ...(options.canUseTool ? { canUseTool: options.canUseTool } : {}),
       ...(options.hooks ? { hooks: options.hooks } : {}),
     };
   }

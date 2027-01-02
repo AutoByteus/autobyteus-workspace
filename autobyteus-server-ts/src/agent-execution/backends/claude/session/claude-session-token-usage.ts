@@ -33,7 +33,7 @@ const isZeroedErrorResult = (
  * `modelUsage` for the fold's remainder; it is not a model call and carries no context reading.
  */
 export const buildClaudeTokenUsageEvent = (input: {
-  chunk: unknown;
+  chunk: Record<string, unknown>;
   runId: string;
   turnId: string;
   sessionId: string;
@@ -42,9 +42,7 @@ export const buildClaudeTokenUsageEvent = (input: {
   selectedBinding?: ClaudeSdkSelectedBinding;
   billing?: Billing;
 }): ClaudeSessionEvent | null => {
-  const chunk = asObject(input.chunk);
-  if (!chunk) return null;
-  const result = asObject(chunk.result) ?? chunk;
+  const result = asObject(input.chunk.result) ?? input.chunk;
   if (asString(result.type)?.toLowerCase() !== "result") return null;
 
   const parsed = parseClaudeSdkResultUsage(result);
@@ -99,7 +97,7 @@ export const buildClaudeTokenUsageEvent = (input: {
 
 /** Emits the usage observation for `chunk`; returns whether an event was emitted (IC-5). */
 export const emitClaudeTokenUsageEvent = (
-  chunk: unknown,
+  chunk: Record<string, unknown>,
   runId: string,
   turnId: string,
   sessionId: string,

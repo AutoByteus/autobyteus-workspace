@@ -101,22 +101,12 @@ export class ClaudeTextSegmentProjector {
         input.contentBlockIndex,
       );
     }
-    if (this.emitTextDelta(segmentId, text, "full_message", { aggregate: true })) {
+    if (this.emitTextDelta(segmentId, text, "full_message")) {
       this.completeSegment(segmentId);
     }
   }
 
-  processChunk(chunk: unknown): void {
-    if (typeof chunk === "string") {
-      this.emitGenericStreamDelta(chunk);
-      return;
-    }
-
-    const payload = asObject(chunk);
-    if (!payload) {
-      return;
-    }
-
+  processChunk(payload: Record<string, unknown>): void {
     if (asString(payload.type)?.toLowerCase() === "result") {
       this.processResultPayload(payload);
       return;
@@ -157,9 +147,8 @@ export class ClaudeTextSegmentProjector {
       return;
     }
 
-    const activeSegmentId = this.openGenericStreamSegmentId();
-    if (activeSegmentId) {
-      this.emitTextDelta(activeSegmentId, incrementalDelta, "result");
+    if (this.activeGenericStreamSegmentId) {
+      this.emitTextDelta(this.activeGenericStreamSegmentId, incrementalDelta, "result");
       return;
     }
 
@@ -200,32 +189,13 @@ export class ClaudeTextSegmentProjector {
     return `${this.input.turnId}:claude-text:result:${this.resultSegmentSequence}`;
   }
 
-  private openGenericStreamSegmentId(): string | null {
-    const segmentId = this.activeGenericStreamSegmentId;
-    return segmentId && this.segmentsById.get(segmentId)?.completed === false ? segmentId : null;
-  }
-
   private emitTextDelta(
     segmentId: string,
     delta: string,
     source: ClaudeTextSegmentSource,
-    options: { aggregate?: boolean } = {},
   ): boolean {
     const segment = this.getOrCreateSegment(segmentId);
     if (segment.completed) {
-      return false;
-    }
-
-    let incrementalDelta = delta;
-    if (options.aggregate && segment.text.length > 0) {
-      if (delta.startsWith(segment.text)) {
-        incrementalDelta = delta.slice(segment.text.length);
-      } else if (segment.text.startsWith(delta)) {
-        return false;
-      }
-    }
-
-    if (incrementalDelta.length === 0) {
       return false;
     }
 
@@ -242,8 +212,8 @@ export class ClaudeTextSegmentProjector {
       });
     }
 
-    segment.text += incrementalDelta;
-    this.assistantOutput += incrementalDelta;
+    segment.text += delta;
+    this.assistantOutput += delta;
     if (source === "generic_stream") {
       this.hasObservedStreamingDelta = true;
     }
@@ -253,7 +223,7 @@ export class ClaudeTextSegmentProjector {
         id: segmentId,
         turnId: this.input.turnId,
         sessionId: this.input.getSessionId(),
-        delta: incrementalDelta,
+        delta,
       },
     });
     return true;
@@ -261,7 +231,7 @@ export class ClaudeTextSegmentProjector {
 
   private completeSegment(segmentId: string): void {
     const segment = this.segmentsById.get(segmentId);
-    if (!segment || segment.completed || segment.text.length === 0) {
+    if (!segment) {
       return;
     }
 

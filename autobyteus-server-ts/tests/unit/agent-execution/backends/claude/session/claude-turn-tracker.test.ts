@@ -84,7 +84,7 @@ describe("classifyClaudeFrame", () => {
   it("classifies every captured frame kind; only system/init opens and unknown kinds are ignored", () => {
     expect(classifyClaudeFrame("system/init")).toBe("opener");
     expect(classifyClaudeFrame("result")).toBe("terminal");
-    for (const kind of ["assistant", "user", "stream_event", "system/compact_boundary", "system/status", "system/thinking_tokens", "tool_progress", "tool_use_summary"]) {
+    for (const kind of ["assistant", "user", "system/compact_boundary", "system/status", "system/thinking_tokens", "tool_progress", "tool_use_summary"]) {
       expect(classifyClaudeFrame(kind)).toBe("content");
     }
     for (const kind of ["system/background_tasks_changed", "system/task_started", "system/task_updated", "system/task_progress", "system/task_notification"]) {

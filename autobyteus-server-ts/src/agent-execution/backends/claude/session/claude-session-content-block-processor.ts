@@ -5,16 +5,12 @@ import type { ClaudeSessionToolUseCoordinator } from "./claude-session-tool-use-
 import type { ClaudeTextSegmentProjector } from "./claude-text-segment-projector.js";
 
 export const processOrderedClaudeContentBlocks = (input: {
-  chunk: unknown;
+  chunk: Record<string, unknown>;
   textProjector: ClaudeTextSegmentProjector;
   runContext: ClaudeRunContext;
   toolingCoordinator: ClaudeSessionToolUseCoordinator;
 }): boolean => {
-  const payload = asObject(input.chunk);
-  if (!payload) {
-    return false;
-  }
-
+  const payload = input.chunk;
   const messagePayload = asObject(payload.message);
   const contentBlocks = asArray(messagePayload?.content);
   if (contentBlocks.length === 0) {

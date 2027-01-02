@@ -51,7 +51,6 @@ type FrameClass = "opener" | "terminal" | "content" | "task" | "ignored";
 const CONTENT_FRAME_KINDS = new Set([
   "assistant",
   "user",
-  "stream_event",
   "tool_progress",
   "tool_use_summary",
   "system/compact_boundary",

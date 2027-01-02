@@ -64,7 +64,7 @@ describe("Claude terminal error text", () => {
   ])("classifies the real not-logged-in result of %s as not signed in, with Claude's text as details (autobyteus-22 AC-B2)", (_label, frames) => {
     expect(resolveClaudeTurnTerminalError(claudeResultFrame(frames))).toEqual(NOT_SIGNED_IN);
     const synthetic = frames.find((frame) => frame.type === "assistant");
-    expect(isClaudeNoCredential(synthetic)).toBe(true);
+    expect(isClaudeNoCredential(synthetic!)).toBe(true);
     expect(isClaudeNoCredential(claudeResultFrame(frames))).toBe(true);
   });
 
@@ -106,8 +106,7 @@ describe("Claude terminal error text", () => {
     expect(resolve({ result: "Overloaded." })?.code).toBe("CLAUDE_RUNTIME_RESULT_ERROR");
   });
 
-  it("does not classify unrelated events or a successful result as errors just for an errors field", () => {
-    expect(resolveClaudeTurnTerminalError({ type: "assistant", is_error: true, errors: ["unavailable"] })).toBeNull();
+  it("does not classify a successful result as an error just for an errors field", () => {
     expect(resolveClaudeTurnTerminalError({ type: "result", is_error: false, errors: ["unavailable"] })).toBeNull();
   });
 

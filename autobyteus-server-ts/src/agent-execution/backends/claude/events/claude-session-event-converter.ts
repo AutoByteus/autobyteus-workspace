@@ -186,7 +186,7 @@ export class ClaudeSessionEventConverter {
         logProviderSegmentAdmissionRejection({
           runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK,
           runId: this.runId,
-          nativeEventName: event.method.trim(),
+          nativeEventName: event.method,
           reasonCode: error.reasonCode,
         });
         return [];
@@ -196,7 +196,7 @@ export class ClaudeSessionEventConverter {
   }
 
   private convertExact(event: ClaudeSessionEvent): AgentRunEvent[] {
-    const claudeEventName = event.method.trim();
+    const claudeEventName = event.method;
     const payload = asObject(event.params) ?? {};
     const turnId = resolveTurnId(payload);
 
@@ -445,11 +445,7 @@ export class ClaudeSessionEventConverter {
         ? { id: segmentId, turn_id: segmentTurnId, delta: payload.delta }
         : eventType === AgentRunEventType.SEGMENT_END
           ? { id: segmentId, turn_id: segmentTurnId,
-              ...(payload.metadata !== undefined ? { metadata: payload.metadata } : {}),
-              ...(payload.interrupted !== undefined ? { interrupted: payload.interrupted } : {}),
-              ...(payload.reason !== undefined ? { reason: payload.reason } : {}),
-              ...(payload.failed !== undefined ? { failed: payload.failed } : {}),
-              ...(payload.error !== undefined ? { error: payload.error } : {}) }
+              ...(payload.metadata !== undefined ? { metadata: payload.metadata } : {}) }
           : payload;
     const event: AgentRunEvent = {
       eventType,
