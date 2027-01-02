@@ -1,0 +1,593 @@
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-message-normalizers.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-message-normalizers.ts
+index 774a9ec871..f8ff69a8ba 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-message-normalizers.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-message-normalizers.ts
+@@ -9,7 +9,6 @@ export const resolveClaudeStreamChunkSessionId = (chunk: unknown): string | null
+     asString(payload.sessionId) ??
+     asString(payload.session_id) ??
+     asString(payload.threadId) ??
+-    asString(payload.thread_id) ??
+-    null
++    asString(payload.thread_id)
+   );
+ };
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
+index 2e40d1ba8c..01752c3d29 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
+@@ -44,25 +44,13 @@ const resolveInvocationId = (payload: Record<string, unknown>): string | null =>
+ const resolveTurnId = (payload: Record<string, unknown>): string | null =>
+   asString(payload.turnId) ?? asString(payload.turn_id);
+ 
+-const normalizeToolNameForEvent = (value: string | null): string | null => {
+-  if (!value) {
+-    return null;
+-  }
+-  const trimmed = value.trim();
+-  const agentToolsToolName = normalizeClaudeAgentToolsToolNameForEvent(trimmed);
+-  if (agentToolsToolName !== trimmed) {
+-    return agentToolsToolName;
+-  }
+-  return trimmed;
+-};
+-
+ const resolveToolName = (payload: Record<string, unknown>): string | null =>
+-  normalizeToolNameForEvent(asString(payload.tool_name));
++  normalizeClaudeAgentToolsToolNameForEvent(asString(payload.tool_name));
+ 
+ const normalizeSerializedToolName = (
+   payload: Record<string, unknown>,
+ ): Record<string, unknown> => {
+-  const toolName = normalizeToolNameForEvent(asString(payload.tool_name));
++  const toolName = resolveToolName(payload);
+   return toolName ? { ...payload, tool_name: toolName } : payload;
+ };
+ 
+@@ -248,7 +236,7 @@ export class ClaudeSessionEventConverter {
+         return [this.createEvent(claudeEventName, AgentRunEventType.SYSTEM_TASK_NOTIFICATION, {
+           sender_id: senderId,
+           content,
+-          message_id: asString(payload.message_id) ?? null,
++          message_id: asString(payload.message_id),
+           ...(turnId ? { turn_id: turnId } : {}),
+         })];
+       }
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts
+index c555f59ecf..de094dc7ec 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts
+@@ -1,5 +1,5 @@
+ import type { ClaudeRunContext } from "../backend/claude-agent-run-context.js";
+-import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
++import { asArray, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+ import { isClaudeNoCredential } from "./claude-session-output-events.js";
+ import type { ClaudeSessionToolUseCoordinator } from "./claude-session-tool-use-coordinator.js";
+ import type { ClaudeTextSegmentProjector } from "./claude-text-segment-projector.js";
+@@ -16,9 +16,7 @@ export const processOrderedClaudeContentBlocks = (input: {
+   }
+ 
+   const messagePayload = asObject(payload.message);
+-  const contentBlocks = Array.isArray(messagePayload?.content)
+-    ? (messagePayload.content as unknown[])
+-    : [];
++  const contentBlocks = asArray(messagePayload?.content);
+   if (contentBlocks.length === 0) {
+     return false;
+   }
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
+index 3fea94fbfc..e9226d775f 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
+@@ -1,6 +1,6 @@
+ import { redactProviderSecrets } from "autobyteus-ts";
+ import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
+-import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
++import { asArray, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+ import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
+ import { RUNTIME_NOT_SIGNED_IN, runtimeNotSignedInText } from "../../../domain/runtime-not-signed-in-error.js";
+ import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js";
+@@ -18,13 +18,8 @@ export const resolveClaudeResultRemainder = (input: {
+     : null;
+ };
+ 
+-export const isClaudeTurnTerminalChunk = (chunk: unknown): boolean => {
+-  const payload =
+-    chunk && typeof chunk === "object" && !Array.isArray(chunk)
+-      ? (chunk as Record<string, unknown>)
+-      : null;
+-  return asString(payload?.type)?.toLowerCase() === "result";
+-};
++export const isClaudeTurnTerminalChunk = (chunk: unknown): boolean =>
++  asString(asObject(chunk)?.type)?.toLowerCase() === "result";
+ 
+ /** "please run /login" alone is not an authentication marker of its own: Claude says it after "Invalid API key" too. */
+ const AUTHENTICATION_FAILURE_MARKERS = ["authentication_failed", "please run /login"] as const;
+@@ -36,16 +31,12 @@ const resolveResultErrorText = (payload: Record<string, unknown>): string | null
+     asString(payload.error_message) ??
+     asString(payload.error);
+   if (scalarText) return scalarText;
+-  return Array.isArray(payload.errors)
+-    ? payload.errors.map(asString).filter((value): value is string => value !== null).join("\n") || null
+-    : null;
++  return asArray(payload.errors).map(asString).filter((value): value is string => value !== null).join("\n") || null;
+ };
+ 
+ const assistantMessageText = (payload: Record<string, unknown>): string | null => {
+-  const content = asObject(payload.message)?.content;
+-  return Array.isArray(content)
+-    ? content.map((block) => asString(asObject(block)?.text)).filter((text): text is string => text !== null).join("\n") || null
+-    : null;
++  const content = asArray(asObject(payload.message)?.content);
++  return content.map((block) => asString(asObject(block)?.text)).filter((text): text is string => text !== null).join("\n") || null;
+ };
+ 
+ /**
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-state-input.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-state-input.ts
+index a1f7bfb652..7a23c99f81 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-state-input.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-state-input.ts
+@@ -1,6 +1,5 @@
+ import type { IntegrationRunAccess } from "../../../../credential-proxy/integration-run-access.js";
+ import type { ProviderRelayAccess } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
+-import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
+ import type { ClaudeRunContext } from "../backend/claude-agent-run-context.js";
+ import type { ClaudeSessionToolUseCoordinator } from "./claude-session-tool-use-coordinator.js";
+ import type { ClaudeSdkClient } from "../../../../runtime-management/claude/client/claude-sdk-client.js";
+@@ -25,5 +24,4 @@ export type ClaudeSessionStateInput = {
+   runContext: ClaudeRunContext;
+   providerSessionLifecycle: ClaudeProviderSessionLifecycle;
+   dependencies: ClaudeSessionDependencies;
+-  listeners?: Set<(event: ClaudeSessionEvent) => void>;
+ };
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts
+index 9ee6ac1638..2cd76b56e7 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts
+@@ -108,7 +108,7 @@ export const emitClaudeTokenUsageEvent = (
+   selectedBinding: ClaudeSdkSelectedBinding,
+   billing: Billing,
+   emitEvent: (event: ClaudeSessionEvent) => void,
+-  seriesRestart = false,
++  seriesRestart: boolean,
+ ): boolean => {
+   const event = buildClaudeTokenUsageEvent({ chunk, runId, turnId, sessionId, model, queryKind, selectedBinding, billing });
+   if (!event) return false;
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts
+index 0276feeb48..c97f990a5a 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts
+@@ -19,7 +19,7 @@ type PendingClaudeToolApproval = {
+ };
+ 
+ type ObservedClaudeToolInvocation = {
+-  toolName: string | null;
++  toolName: string;
+   toolInput: Record<string, unknown>;
+   segmentStartedEmitted: boolean;
+   lifecycleStartedEmitted: boolean;
+@@ -52,7 +52,7 @@ export class ClaudeSessionToolUseCoordinator {
+     runId: string,
+     invocationId: string,
+     approved: boolean,
+-    reason: string | null = null,
++    reason: string | null,
+   ): Promise<void> {
+     const pendingApprovals = this.pendingToolApprovalsByRunId.get(runId);
+     const pendingApproval = pendingApprovals?.get(invocationId);
+@@ -97,10 +97,7 @@ export class ClaudeSessionToolUseCoordinator {
+       asString(options.toolUseID) ??
+       `${runContext.runId}:tool:${Date.now()}:${Math.random().toString(16).slice(2, 10)}`;
+     const toolName = asString(toolNameRaw) ?? "unknown_tool";
+-    const toolInput =
+-      toolInputRaw && typeof toolInputRaw === "object" && !Array.isArray(toolInputRaw)
+-        ? { ...toolInputRaw }
+-        : {};
++    const toolInput = { ...asObject(toolInputRaw) };
+ 
+     this.upsertObservedToolInvocation(runContext.runId, invocationId, {
+       toolName,
+@@ -134,26 +131,6 @@ export class ClaudeSessionToolUseCoordinator {
+     };
+   }
+ 
+-  processToolLifecycleChunk(runContext: ClaudeRunContext, chunk: unknown): void {
+-    const payload = asObject(chunk);
+-    if (!payload) {
+-      return;
+-    }
+-
+-    const messagePayload = asObject(payload.message);
+-    const contentBlocks = Array.isArray(messagePayload?.content)
+-      ? (messagePayload?.content as unknown[])
+-      : [];
+-
+-    const messageType = asString(payload.type);
+-    for (const blockRaw of contentBlocks) {
+-      this.processToolLifecycleContentBlock(runContext, {
+-        messageType,
+-        block: blockRaw,
+-      });
+-    }
+-  }
+-
+   processToolLifecycleContentBlock(
+     runContext: ClaudeRunContext,
+     input: {
+@@ -172,14 +149,7 @@ export class ClaudeSessionToolUseCoordinator {
+       if (!invocationId || !toolName) {
+         return;
+       }
+-      const toolInput =
+-        (block.input && typeof block.input === "object" && !Array.isArray(block.input)
+-          ? (block.input as Record<string, unknown>)
+-          : null) ??
+-        (block.arguments && typeof block.arguments === "object" && !Array.isArray(block.arguments)
+-          ? (block.arguments as Record<string, unknown>)
+-          : null) ??
+-        {};
++      const toolInput = asObject(block.input) ?? asObject(block.arguments) ?? {};
+       this.upsertObservedToolInvocation(runContext.runId, invocationId, {
+         toolName,
+         toolInput,
+@@ -235,11 +205,11 @@ export class ClaudeSessionToolUseCoordinator {
+     toolName: string;
+     toolInput: Record<string, unknown>;
+     signal?: AbortSignal;
+-    autoApproveReason?: string | null;
++    autoApproveReason: string | null;
+   }): Promise<ClaudeToolApprovalDecision> {
+     const autoApproveReason = input.runContext.runtimeContext.autoExecuteTools
+       ? "auto_execute_tools_enabled"
+-      : input.autoApproveReason ?? null;
++      : input.autoApproveReason;
+     if (autoApproveReason) {
+       this.emitEvent(input.runContext, {
+         method: ClaudeSessionEventName.ITEM_COMMAND_EXECUTION_APPROVED,
+@@ -387,9 +357,9 @@ export class ClaudeSessionToolUseCoordinator {
+     const toolInput = Object.keys(observed.toolInput).length > 0
+       ? { ...observed.toolInput }
+       : { ...(existing?.toolInput ?? observed.toolInput) };
+-    const toolName = observed.toolName && observed.toolName !== "unknown_tool"
++    const toolName = observed.toolName !== "unknown_tool"
+       ? observed.toolName
+-      : existing?.toolName ?? observed.toolName ?? null;
++      : existing?.toolName ?? observed.toolName;
+     const next: ObservedClaudeToolInvocation = {
+       toolName,
+       toolInput,
+@@ -403,7 +373,7 @@ export class ClaudeSessionToolUseCoordinator {
+ 
+   private emitToolSegmentStartIfNeeded(runContext: ClaudeRunContext, invocationId: string): void {
+     const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
+-    if (!observed || observed.segmentStartedEmitted || !observed.toolName) {
++    if (!observed || observed.segmentStartedEmitted) {
+       return;
+     }
+     observed.segmentStartedEmitted = true;
+@@ -428,7 +398,7 @@ export class ClaudeSessionToolUseCoordinator {
+     invocationId: string,
+   ): void {
+     const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
+-    if (!observed || observed.lifecycleStartedEmitted || !observed.toolName) {
++    if (!observed || observed.lifecycleStartedEmitted) {
+       return;
+     }
+     observed.lifecycleStartedEmitted = true;
+@@ -449,7 +419,7 @@ export class ClaudeSessionToolUseCoordinator {
+     completionMetadata: ClaudeToolCompletionMetadata,
+   ): void {
+     const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
+-    if (!observed || observed.segmentEndedEmitted || !observed.toolName) {
++    if (!observed || observed.segmentEndedEmitted) {
+       return;
+     }
+     observed.segmentEndedEmitted = true;
+@@ -477,7 +447,7 @@ export class ClaudeSessionToolUseCoordinator {
+     completionMetadata: Pick<ClaudeToolCompletionMetadata, "result" | "error">,
+   ): void {
+     const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
+-    if (!observed || observed.terminalLifecycleEmitted || !observed.toolName) {
++    if (!observed || observed.terminalLifecycleEmitted) {
+       return;
+     }
+     observed.terminalLifecycleEmitted = true;
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
+index 8b45153de3..bc3e1482b5 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
+@@ -8,6 +8,7 @@ import {
+   logger,
+   type ClaudeSessionEvent,
+ } from "../claude-runtime-shared.js";
++import { asObject } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+ import { resolveClaudeStreamChunkSessionId } from "../claude-runtime-message-normalizers.js";
+ import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
+ import { logRawClaudeSessionChunkDetails } from "../events/claude-session-event-debug.js";
+@@ -58,7 +59,7 @@ export type ClaudeSessionInputResult =
+   | Readonly<{ accepted: false; code: string; message: string }>;
+ 
+ const isFrameOfType = (frame: unknown, type: string, subtype?: string): boolean => {
+-  const payload = frame && typeof frame === "object" ? (frame as Record<string, unknown>) : null;
++  const payload = asObject(frame);
+   return payload?.type === type && (subtype === undefined || payload.subtype === subtype);
+ };
+ 
+@@ -69,7 +70,7 @@ const isFrameOfType = (frame: unknown, type: string, subtype?: string): boolean
+ export class ClaudeSession {
+   readonly runContext: ClaudeRunContext;
+   private readonly dependencies: ClaudeSessionDependencies;
+-  readonly listeners: Set<(event: ClaudeSessionEvent) => void>;
++  private readonly listeners = new Set<(event: ClaudeSessionEvent) => void>();
+   private currentStatus: ClaudeSessionStatus = "IDLE";
+   private isInterruptingActiveTurn = false;
+   private rawClaudeChunkSequence = 0;
+@@ -96,7 +97,6 @@ export class ClaudeSession {
+     this.runContext = input.runContext;
+     this.providerSessionLifecycle = input.providerSessionLifecycle;
+     this.dependencies = input.dependencies;
+-    this.listeners = input.listeners ?? new Set();
+     this.runContext.runtimeContext.activeTurnId = null;
+     this.selectedBinding = bindClaudeSelectedModel.initial(this.model);
+     this.agentToolsMcpSessionState = new ClaudeAgentToolsMcpSessionState(
+@@ -171,14 +171,6 @@ export class ClaudeSession {
+     return this.sessionConfig.model;
+   }
+ 
+-  get workingDirectory(): string {
+-    return this.sessionConfig.workingDirectory;
+-  }
+-
+-  get permissionMode(): ClaudeSessionConfig["permissionMode"] {
+-    return this.sessionConfig.permissionMode;
+-  }
+-
+   isActive(): boolean {
+     return this.dependencies.isRunSessionActive();
+   }
+@@ -255,7 +247,7 @@ export class ClaudeSession {
+   async approveTool(
+     invocationId: string,
+     approved: boolean,
+-    reason: string | null = null,
++    reason: string | null,
+   ): Promise<void> {
+     await this.dependencies.toolingCoordinator.approveTool(
+       this.runId,
+@@ -477,7 +469,6 @@ export class ClaudeSession {
+       toolingCoordinator: this.dependencies.toolingCoordinator,
+     });
+     if (!processedOrderedContent) {
+-      this.dependencies.toolingCoordinator.processToolLifecycleChunk(this.runContext, frame);
+       textProjector.processChunk(frame);
+     }
+   }
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-text-segment-projector.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-text-segment-projector.ts
+index 5778fe17bd..e7dcad9d5d 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-text-segment-projector.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-text-segment-projector.ts
+@@ -27,8 +27,9 @@ const resolveChunkIdentity = (payload: Record<string, unknown>): string | null =
+   asString(payload.messageId);
+ 
+ const extractFullContentBlockText = (blockRaw: unknown): string | null => {
+-  if (typeof blockRaw === "string" && blockRaw.length > 0) {
+-    return blockRaw;
++  const rawText = asNonEmptyRawString(blockRaw);
++  if (rawText) {
++    return rawText;
+   }
+ 
+   const block = asObject(blockRaw);
+@@ -45,13 +46,12 @@ const extractFullContentBlockText = (blockRaw: unknown): string | null => {
+     asNonEmptyRawString(block.text) ??
+     asNonEmptyRawString(block.delta) ??
+     asNonEmptyRawString(block.textDelta) ??
+-    asNonEmptyRawString(block.text_delta) ??
+-    null
++    asNonEmptyRawString(block.text_delta)
+   );
+ };
+ 
+ const extractGenericStreamDelta = (payload: Record<string, unknown>): string | null => {
+-  const nested = asObject(payload.message) ?? asObject(payload.content) ?? null;
++  const nested = asObject(payload.message) ?? asObject(payload.content);
+   return (
+     asNonEmptyRawString(payload.delta) ??
+     asNonEmptyRawString(payload.textDelta) ??
+@@ -59,8 +59,7 @@ const extractGenericStreamDelta = (payload: Record<string, unknown>): string | n
+     asNonEmptyRawString(payload.output_text_delta) ??
+     asNonEmptyRawString(nested?.delta) ??
+     asNonEmptyRawString(nested?.textDelta) ??
+-    asNonEmptyRawString(nested?.text_delta) ??
+-    null
++    asNonEmptyRawString(nested?.text_delta)
+   );
+ };
+ 
+@@ -144,8 +143,7 @@ export class ClaudeTextSegmentProjector {
+   private processResultPayload(payload: Record<string, unknown>): void {
+     const resultText =
+       asNonEmptyRawString(payload.result) ??
+-      asNonEmptyRawString(payload.text) ??
+-      null;
++      asNonEmptyRawString(payload.text);
+     if (!resultText) {
+       return;
+     }
+diff --git a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
+index 04f297d08a..20bb84e503 100644
+--- a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
++++ b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
+@@ -289,7 +289,7 @@ export class ClaudeSdkClient {
+     const settingSources = getClaudeRuntimeSettingSources();
+     const allowedTools = new Set<string>();
+     for (const toolName of options.allowedTools ?? []) {
+-      const normalizedToolName = asString(toolName)?.trim();
++      const normalizedToolName = asString(toolName);
+       if (!normalizedToolName) {
+         continue;
+       }
+diff --git a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-model-normalizer.ts b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-model-normalizer.ts
+index 25bde4dbe5..e0540f170a 100644
+--- a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-model-normalizer.ts
++++ b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-model-normalizer.ts
+@@ -3,7 +3,7 @@ import { getLlmProviderDisplayName } from "autobyteus-ts/llm/provider-display-na
+ import { LLMProvider } from "autobyteus-ts/llm/providers.js";
+ import { LLMRuntime } from "autobyteus-ts/llm/runtimes.js";
+ import { ParameterDefinition, ParameterSchema, ParameterType } from "autobyteus-ts";
+-import { asObject, asString } from "./claude-sdk-values.js";
++import { asArray, asObject, asString } from "./claude-sdk-values.js";
+ 
+ const asBoolean = (value: unknown): boolean | null => {
+   if (typeof value === "boolean") {
+@@ -22,12 +22,8 @@ const asBoolean = (value: unknown): boolean | null => {
+ };
+ 
+ const toStringArray = (value: unknown): string[] => {
+-  if (!Array.isArray(value)) {
+-    return [];
+-  }
+-
+   const values: string[] = [];
+-  for (const entry of value) {
++  for (const entry of asArray(value)) {
+     const normalized = asString(entry);
+     if (normalized && !values.includes(normalized)) {
+       values.push(normalized);
+@@ -59,10 +55,7 @@ export const resolveCanonicalModelId = (descriptor: NormalizedModelDescriptor):
+ 
+ export const toModelInfo = (descriptor: NormalizedModelDescriptor): ModelInfo => ({
+   model_identifier: descriptor.identifier,
+-  display_name:
+-    (typeof descriptor.displayName === "string" && descriptor.displayName.trim().length > 0
+-      ? descriptor.displayName.trim()
+-      : null) ?? descriptor.identifier,
++  display_name: descriptor.displayName ?? descriptor.identifier,
+   description: descriptor.description,
+   value: descriptor.identifier,
+   canonical_name: resolveCanonicalModelId(descriptor) ?? descriptor.identifier,
+@@ -98,11 +91,9 @@ export const normalizeModelDescriptors = (value: unknown): NormalizedModelDescri
+   const objectValue = asObject(value);
+   const asArrayLike = Array.isArray(value)
+     ? value
+-    : objectValue?.models && Array.isArray(objectValue.models)
++    : Array.isArray(objectValue?.models)
+       ? (objectValue.models as unknown[])
+-      : objectValue?.data && Array.isArray(objectValue.data)
+-        ? (objectValue.data as unknown[])
+-        : [];
++      : asArray(objectValue?.data);
+ 
+   const descriptors = new Map<string, NormalizedModelDescriptor>();
+   for (const row of asArrayLike) {
+diff --git a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts
+index 943017311c..3bab55f64d 100644
+--- a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts
++++ b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts
+@@ -1,4 +1,4 @@
+-import { asObject, asString } from "./claude-sdk-values.js";
++import { asArray, asObject, asString } from "./claude-sdk-values.js";
+ import { resolveClaudeSdkSelectedModelForQuery } from "./claude-sdk-selected-model-binding.js";
+ import type { ClaudeSdkQueryLike } from "./claude-sdk-client.js";
+ 
+@@ -107,9 +107,7 @@ export class ClaudeSdkInputChannel implements AsyncIterable<ClaudeSdkUserMessage
+ }
+ 
+ const asUuidList = (value: unknown): string[] =>
+-  Array.isArray(value)
+-    ? value.map((entry) => asString(entry)).filter((entry): entry is string => entry !== null)
+-    : [];
++  asArray(value).map((entry) => asString(entry)).filter((entry): entry is string => entry !== null);
+ 
+ const readInitCapabilities = (frame: unknown): ReadonlySet<string> | null => {
+   const payload = asObject(frame);
+diff --git a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts
+index 3b55f91594..1595ca6b32 100644
+--- a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts
+@@ -121,7 +121,6 @@ const createSession = (requestedToolNames: string[] = [], input: {
+       sdkClient: sdkClient as any,
+       toolingCoordinator: {
+         handleToolPermissionCheck: vi.fn(async () => ({ behavior: "allow" })),
+-        processToolLifecycleChunk: vi.fn(),
+         processToolLifecycleContentBlock: vi.fn(),
+         clearPendingToolApprovals: vi.fn(),
+       } as any,
+diff --git a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.test.ts b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.test.ts
+index 71f6a8a881..5bd0d719d4 100644
+--- a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.test.ts
+@@ -1,3 +1,5 @@
++import { processOrderedClaudeContentBlocks } from "../../../../../../src/agent-execution/backends/claude/session/claude-session-content-block-processor.js";
++import { ClaudeTextSegmentProjector } from "../../../../../../src/agent-execution/backends/claude/session/claude-text-segment-projector.js";
+ import { describe, expect, it } from "vitest";
+ import type { ClaudeRunContext } from "../../../../../../src/agent-execution/backends/claude/backend/claude-agent-run-context.js";
+ import type { ClaudeSessionEvent } from "../../../../../../src/agent-execution/backends/claude/claude-runtime-shared.js";
+@@ -15,6 +17,14 @@ const buildRunContext = (
+     },
+   }) as ClaudeRunContext;
+ 
++/** A frame as the session hands it on: its content blocks, in order. */
++const observe = (coordinator: ClaudeSessionToolUseCoordinator, runContext: ClaudeRunContext, chunk: unknown): void => {
++  processOrderedClaudeContentBlocks({
++    chunk, runContext, toolingCoordinator: coordinator,
++    textProjector: new ClaudeTextSegmentProjector({ turnId: "turn", getSessionId: () => "session", emitEvent: () => undefined }),
++  });
++};
++
+ const createCoordinator = () => {
+   const events: ClaudeSessionEvent[] = [];
+   const coordinator = new ClaudeSessionToolUseCoordinator(
+@@ -32,7 +42,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
+     const { coordinator, events } = createCoordinator();
+     const runContext = buildRunContext();
+ 
+-    coordinator.processToolLifecycleChunk(runContext, {
++    observe(coordinator, runContext, {
+       type: "assistant",
+       message: {
+         content: [
+@@ -47,7 +57,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
+         ],
+       },
+     });
+-    coordinator.processToolLifecycleChunk(runContext, {
++    observe(coordinator, runContext, {
+       type: "user",
+       message: {
+         content: [
+@@ -127,7 +137,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
+     const { coordinator, events } = createCoordinator();
+     const runContext = buildRunContext({ autoExecuteTools: true });
+ 
+-    coordinator.processToolLifecycleChunk(runContext, {
++    observe(coordinator, runContext, {
+       type: "assistant",
+       message: {
+         content: [
+@@ -208,7 +218,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
+       },
+       { toolUseID: "toolu-write-2" },
+     );
+-    coordinator.processToolLifecycleChunk(runContext, {
++    observe(coordinator, runContext, {
+       type: "assistant",
+       message: {
+         content: [
+@@ -299,7 +309,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
+     const { coordinator, events } = createCoordinator();
+     const runContext = buildRunContext();
+ 
+-    coordinator.processToolLifecycleChunk(runContext, {
++    observe(coordinator, runContext, {
+       type: "assistant",
+       message: {
+         content: [
+@@ -315,7 +325,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
+         ],
+       },
+     });
+-    coordinator.processToolLifecycleChunk(runContext, {
++    observe(coordinator, runContext, {
+       type: "user",
+       message: {
+         content: [

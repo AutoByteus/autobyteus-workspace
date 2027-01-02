@@ -2,9 +2,9 @@
 
 ## Document Status
 
-- Status: **Approved** (SR-001, scope of the cleanup widened in SR-003 and SR-004, 2027-01-01) by the Solution Designer, within the user's standing direction for Task 98 and Task autobyteus-163's saved text. No decision needs the user.
+- Status: **Approved** (SR-001, scope of the cleanup widened in SR-003, SR-004 and SR-005, 2027-01-02) by the Solution Designer, within the user's standing direction for Task 98 and Task autobyteus-163's saved text. No decision needs the user.
 - Task **autobyteus-163** (part of autobyteus-98). Requested by /project_task_manager. Base origin/personal `751733192f`.
-- Evidence: investigation-notes.md E1–E9. S = `autobyteus-server-ts`.
+- Evidence: investigation-notes.md E1–E10. S = `autobyteus-server-ts`.
 - Authorities read: requirements-engineering.md, ticket-scope.md, finding-the-cause.md, reality-check.md, handoff.md, `DESIGN.md`, `TESTING.md`.
 
 ## Problem And Desired Outcome
@@ -29,13 +29,13 @@
 ### In Scope
 
 - The right owner for what the four files take from `claude-runtime-shared.ts`, with every importer following.
-- In the touched files: dead code, also when it was dead before (E9), and copies of the moved pieces.
+- In the touched files: dead code, also when it was dead before (E9), and copies of the moved pieces, also written inline (E10).
 - The tests that used any of it.
 
 ### Out Of Scope
 
 - Any behaviour, message text or value.
-- Options of the touched files that only tests set, and exports only their own file uses (FU-002): production runs them.
+- Options of the touched files that only tests set, members only tests read, and exports only their own file uses (FU-002, FU-005).
 - Other folder pairs; the two Claude files with their own value readers (E6); the barrel files of follow-ups.md.
 - Rule files.
 
@@ -59,7 +59,7 @@
 
 | ID | Use cases | Requirement | Basis |
 | --- | --- | --- | --- |
-| REQ-001 | UC-001 | No file of `S/src/runtime-management` imports from `S/src/agent-execution`. Each moved piece has one owner. No dead code stays in the touched source files. | Task text; E1–E5, E9 |
+| REQ-001 | UC-001 | No file of `S/src/runtime-management` imports from `S/src/agent-execution`. Each moved piece has one owner. No dead code and no copy of a moved piece stays in the touched source files. | Task text; E1–E5, E9, E10 |
 | REQ-002 | UC-002, UC-003 | No behaviour change. | Task text; E7 |
 | REQ-003 | All | No new folder pair at any depth; typecheck at its baseline. | Task text; E7 |
 
@@ -67,8 +67,8 @@
 
 | ID | Requirement · use case | Condition → expected outcome | Verification intent |
 | --- | --- | --- | --- |
-| AC-001 | REQ-001 · UC-001 | `git grep agent-execution -- autobyteus-server-ts/src/runtime-management` finds no import. `CLAUDE_AGENT_SDK_MODULE_NAME` exists once; `ClaudeSdkPermissionMode` and `toLowerTrimmed` nowhere in code; the ten pieces of E9 no longer where E9 names them (AR-003: `requestClose` stays a local function of `claude-sdk-session-opening.ts` and a member of the test double in `tests/helpers/fake-claude-streaming-sdk.ts`; `debugFile` is also the SDK's own option). `--noUnusedLocals --noUnusedParameters` reports nothing in the touched source files. | Search; `tsc` |
-| AC-002 | REQ-002 · UC-002, UC-003 | Emitted JavaScript differs only by import lines, the moved readers, the local SDK name, three `logger` calls that become `console` calls, the removed copies of `asString` and `logger`, the removed `toLowerTrimmed` and the ten removals of E9. The rewritten `resolveClaudeResultRemainder` answers as the old function did for `source: "result"`. | Emitted-JS comparison (SD-03); old against new (SD-02) |
+| AC-001 | REQ-001 · UC-001 | `git grep agent-execution -- autobyteus-server-ts/src/runtime-management` finds no import. `CLAUDE_AGENT_SDK_MODULE_NAME` exists once; `ClaudeSdkPermissionMode` and `toLowerTrimmed` nowhere in code; the pieces of E9 and the copies of E10 no longer where those rows name them (AR-003: `requestClose` stays a local function of `claude-sdk-session-opening.ts` and a member of the test double in `tests/helpers/fake-claude-streaming-sdk.ts`; `debugFile` is also the SDK's own option). `--noUnusedLocals --noUnusedParameters` reports nothing in the touched source files. | Search; `tsc` |
+| AC-002 | REQ-002 · UC-002, UC-003 | Emitted JavaScript differs only by import lines, the moved readers, the local SDK name, three `logger` calls that become `console` calls, the removed copies of `asString` and `logger`, the removed `toLowerTrimmed`, the removals of E9 and the readers called in place of the copies of E10. The rewritten `resolveClaudeResultRemainder` answers as the old function did for `source: "result"`. Every function SR-005 rewrites answers as before. | Emitted-JS comparison (SD-03); old against new (SD-02, SD-05) |
 | AC-003 | REQ-002 · UC-002, UC-003 | Every suite with `claude` in its path or naming a touched file, and the architecture tests, pass; live suites skip by their gates. The built client loads the real SDK. | Suites, under `env -i`; one probe |
 | AC-004 | REQ-003 · All | `check.mjs`: 74/216/247 (base 75/217/248), 0 new pairs, no finding. Server typecheck: production 0, tests 711 in 242. Web typecheck at its baseline. | Gates |
 

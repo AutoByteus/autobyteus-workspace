@@ -36,7 +36,17 @@ C = `autobyteus-server-ts/src/runtime-management/claude/client`; A = `autobyteus
 |  | 9. The `payload` parameter of `createStatusEvent` in `A/events/claude-session-event-converter.ts`: its one caller leaves it out. | |
 |  | 10. The values that `upsertObservedToolInvocation` and `consumeObservedToolInvocation` return in `A/session/claude-session-tool-use-coordinator.ts`: none of their five calls reads them. My scans do not look at returned values. | |
 |  | Two returned values nobody reads stay. `moveCommandToBackground` passes on the SDK's own answer, whether a command was moved; dropping it would hide what the SDK said, and it runs through `claude-session-process.ts`, which this ticket does not touch. `runInClaudeSdkSessionSpawnCriticalSection` is a general queue around any operation and returns that operation's result. | |
-|  | The other hits stay: SDK types, calls through an interface, members read by destructuring, and the options and exports of FU-002. | |
+|  | Items 11–13 are the Code Reviewer's (CRR-001, CR-001); 14–16 are from the scans repeated on all 23 files for SR-005, one of them new (`scan-noop-nullish.cjs`). | |
+|  | 11. `processToolLifecycleChunk` of the tool-use coordinator, and its call in `A/session/claude-session.ts`: called only for a frame without content blocks, and it only loops over content blocks. | |
+|  | 12. `null` as the tool name of an observed call in the coordinator: nothing stores it, so four checks, one condition and one fallback never apply. | |
+|  | 13. Defaults every caller overrides: `autoApproveReason` of `resolveToolApprovalDecision`, `reason` of `approveTool` (coordinator and `ClaudeSession`), `seriesRestart` of `emitClaudeTokenUsageEvent`. | |
+|  | 14. In `A/session/claude-session.ts`, which item 11 touches: the getters `permissionMode` and `workingDirectory`, which nobody reads, and the option `listeners` (also in `claude-session-state-input.ts`), which nobody passes. | |
+|  | 15. Six fallbacks `?? null` after a value that is never undefined (`claude-runtime-message-normalizers.ts`, `claude-session-event-converter.ts`, four in `claude-text-segment-projector.ts`), and a `.trim()` after `asString`, which trims (`claude-sdk-client.ts`). | |
+|  | 16. `normalizeToolNameForEvent` in `A/events/claude-session-event-converter.ts`: it repeats the empty check and the trim of the function it calls, and its last condition returns the same value either way. | |
+|  | The other hits stay: SDK types, calls through an interface, members read by destructuring, and the pieces of FU-002 and FU-005. | |
+| E10 | Inline copies of the readers in the touched files, 14 places. Found by the Code Reviewer (CRR-001, CR-002), seven: `asObject` in `claude-session-output-events.ts` (`isClaudeTurnTerminalChunk`) and three times in the coordinator; `asArray` in the coordinator (goes with E9, 11), `claude-session-content-block-processor.ts` and `claude-sdk-streaming-session.ts`. Found by my search for SR-005, seven more: `asObject` in `claude-session.ts` (`isFrameOfType`; it let an array through, whose `type` is never set, so the answer is the same); `asArray` twice in `claude-session-output-events.ts` and twice in `claude-sdk-model-normalizer.ts`; `asString` in `toModelInfo` there, on a value that `asString` already read; `asNonEmptyRawString` in `claude-text-segment-projector.ts`. | `grep` for `typeof`, `Array.isArray` and `.trim()` in the 23 files |
+|  | Left, because their rule differs: `toolUseCommand` (keeps the spaces of a command), `asBoolean`, the checks that choose between kinds of value, and the paths and names that do not come from the SDK. | Read |
+| E11 | SR-005 on the trial: old and new give the same answer in all comparisons (isolated functions on 60,000 random frames, whole turns on 20,000 random sequences, 3,367 permission checks); the comparison catches all 11 faults put in. Gates as in E7; 584 tests passed, 115 skipped. | SD-05, SD-06 |
 
 ## Documents
 
@@ -49,3 +59,6 @@ C = `autobyteus-server-ts/src/runtime-management/claude/client`; A = `autobyteus
 | `evidence/SD-01-trial.diff` | The whole change against the base |
 | `evidence/SD-02-checks.log` | Results of every check |
 | `evidence/SD-03-emitted-js.diff` | Emitted JavaScript, base against trial, per source file |
+| `evidence/SD-04-sr005.diff` | The code of SR-005, on top of `b39aa52f3c` |
+| `evidence/SD-05-checks.log` | Results of every check of SR-005 |
+| `evidence/SD-06-compare.test.ts.txt` | The old-against-new comparison, with how to run it |
