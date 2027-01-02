@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | Implementation review, round 2, IR-002 and IR-003 | Fail | Fail | CR-001 to CR-006 resolved; CR-007 new |
 | CRR-003 | `code-review-report.md` | Implementation review, round 3, IR-004 | Fail | Pass | CR-007 resolved |
 | CRR-004 | `code-review-report.md` | Failure-origin review, API-REV-001 | Pass | Fail | CR-008, CR-009 new |
+| CRR-005 | `code-review-report.md` | Implementation review, round 5, IR-005 | Fail | Pass | CR-008, CR-009 resolved |
 
 ## Revision Entries
 
@@ -119,3 +120,31 @@ None open before this round.
 - Material score or classification changes: category 1 of CRR-003 corrected from 10 to 7, because both defects could be seen in the source; Large / High confirmed
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the relatives named in both findings are from reading, not run
+
+### CRR-005: the refused app's page, and the open Applications page
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation review, round 5
+- Review scope: `Targeted Delta Review`, `6ae3a48d65..91add45702`
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md`, CR-008, CR-009
+- Relevant solution revision IDs: SR-010
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-005 (`91add45702`)
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-004)
+- Current authoritative result: Pass, 10 overall
+- What changed in the review result and why: both defects and their relatives are fixed at the right owners, by the existing catalog notice and without new polling.
+- Supported product scenario / material-premise basis changes: S-6 added, from the two failed cases
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior status | Current status | Evidence |
+| --- | --- | --- | --- |
+| CR-008 | Open, High | Resolved | `ApplicationShell.vue`, `applicationStore.ts`, `useMobileApplicationOpening.ts` and their specs; IMP-17, IMP-18 |
+| CR-009 | Open, Medium | Resolved | `applicationsPageStore.ts`, `applications-recovery.spec.ts` with real stores; IMP-17, IMP-18 |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 1 from 7 to 10; Large / High confirmed
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: both fixes were checked with controlled node answers only; the real node and the 2 seconds are API/E2E's
