@@ -10,7 +10,8 @@ import type { NodeCertificate } from "../node-https/node-certificate.js";
 import { nodeHttpsAddresses } from "../node-https/node-https-addresses.js";
 import type { NodeNetwork } from "../remote-access/domain/models.js";
 import type { ConnectedView, NodeKeyrings } from "../secret-management/keyrings/node-keyrings.js";
-import type { KeyChange } from "../secret-management/keyrings/own-keyrings.js";
+import { organizationGone } from "../secret-management/keyrings/keyring-index.js";
+import type { OrganizationChange } from "../secret-management/keyrings/own-keyrings.js";
 import type { SearchProvisioningService } from "../agent-tools/search/search-provisioning-service.js";
 import type { GeminiConfigurationService } from "../llm-management/services/gemini-configuration-service.js";
 import { KeyVaultRefusal } from "./key-vault-refusal.js";
@@ -37,7 +38,7 @@ const required = (value: string | undefined, field: "value" | "servingConfig", m
 
 /**
  * The commands of Settings → Key Vault for this node's keys. Each works through the owner of its part: the keyrings
- * decide labels and the key in use, the Gemini and search services their active choice.
+ * decide labels and the organization in use, the Gemini and search services their active choice.
  */
 export class KeyVault {
   constructor(private readonly deps: Readonly<{
@@ -121,7 +122,7 @@ export class KeyVault {
       this.editable();
       if (this.deps.sharing.enabled) throw new KeyVaultRefusal("VAULT_SHARING_AND_CONNECTION", "Turn off sharing before connecting.");
       const rings = await keys.connect(address.trim(), accessKey?.trim());
-      const available = rings.filter(ring => ring.keys.some(key => key.id === (ring.choice ?? ring.inUse)));
+      const available = rings.filter(ring => ring.organizations.some(item => item.key && item.id === (ring.choice ?? ring.inUse)));
       for (const prefix of ["provider.google.", "search."]) {
         const options = available.filter(ring => ring.id.startsWith(prefix));
         if (options.length === 1) await this.useItsServiceWhenNoneChosen(options[0]!.id);
@@ -158,55 +159,68 @@ export class KeyVault {
     }
   }
 
-  addKey(keyring: string, input: KeyInput) {
+  addOrganization(keyring: string, input: KeyInput) {
     return this.own(() => this.add(keyring, input));
   }
 
-  changeKey(keyring: string, keyId: string, input: KeyInput) {
-    return this.own(() => this.edit(keyring, keyId, input));
+  changeOrganization(keyring: string, organizationId: string, input: KeyInput) {
+    return this.own(() => this.edit(keyring, organizationId, input));
   }
 
   private async add(keyring: string, input: KeyInput): Promise<KeyringSummary> {
     this.requireKeyring(keyring);
     const value = SecretValue.fromString(required(input.value, "value", "Enter a key."));
-    const facts = this.factsOf(keyring, {
-      ...input,
-      ...(keyring === SEARCH_KEYRINGS.vertex_ai_search ? { servingConfig: input.servingConfig ?? "" } : {}),
-    });
+    const facts = this.newKeyFacts(keyring, input);
     if (keyring === QWEN_KEYRING) await this.deps.checkQwenKey({ baseUrl: facts.baseUrl, value });
-    await this.deps.keyrings().addKey(keyring, { label: input.label ?? "", value, ...facts });
+    await this.deps.keyrings().addOrganization(keyring, { label: input.label ?? "", value, ...facts });
     const changed = await this.keyring(keyring);
     if (changed.inUse) await this.useItsServiceWhenNoneChosen(keyring);
     return changed;
   }
 
-  private async edit(keyring: string, keyId: string, input: KeyInput): Promise<KeyringSummary> {
+  private async edit(keyring: string, organizationId: string, input: KeyInput): Promise<KeyringSummary> {
     this.requireKeyring(keyring);
-    const facts = this.factsOf(keyring, input);
-    const value = input.value?.trim() ? SecretValue.fromString(input.value.trim()) : undefined;
-    const change: KeyChange = {
+    const item = (await this.keyring(keyring)).organizations.find(org => org.id === organizationId);
+    if (!item) throw organizationGone();
+    const entering = !item.key && (input.value !== undefined || input.baseUrl !== undefined
+      || input.servingConfig !== undefined || input.label === undefined);
+    const value = entering ? SecretValue.fromString(required(input.value, "value", "Enter a key."))
+      : input.value?.trim() ? SecretValue.fromString(input.value.trim()) : undefined;
+    const facts = entering ? this.newKeyFacts(keyring, input) : this.factsOf(keyring, input);
+    const change: OrganizationChange = {
       ...facts,
       ...(input.label === undefined ? {} : { label: input.label }),
       ...(value ? { value } : {}),
     };
-    if (keyring === QWEN_KEYRING && (value || facts.baseUrl !== undefined)) await this.checkChangedQwenKey(keyId, change);
-    await this.deps.keyrings().changeKey(keyring, keyId, change);
+    if (keyring === QWEN_KEYRING && (value || facts.baseUrl !== undefined)) {
+      if (entering && value) await this.deps.checkQwenKey({ baseUrl: facts.baseUrl, value });
+      else await this.checkChangedQwenKey(organizationId, change);
+    }
+    await this.deps.keyrings().changeOrganization(keyring, organizationId, change);
     return this.keyring(keyring);
   }
 
-  removeKey(keyring: string, keyId: string): Promise<KeyringSummary> {
+  removeOrganization(keyring: string, organizationId: string): Promise<KeyringSummary> {
     return this.own(async () => {
       this.requireKeyring(keyring);
-      await this.deps.keyrings().removeKey(keyring, keyId);
+      await this.deps.keyrings().removeOrganization(keyring, organizationId);
       return this.keyring(keyring);
     });
   }
 
-  useKey(keyring: string, keyId: string): Promise<KeyringSummary> {
+  removeKey(keyring: string, organizationId: string): Promise<KeyringSummary> {
+    return this.own(async () => {
+      this.requireKeyring(keyring);
+      await this.deps.keyrings().removeKey(keyring, organizationId);
+      return this.keyring(keyring);
+    });
+  }
+
+  useOrganization(keyring: string, organizationId: string): Promise<KeyringSummary> {
     return this.change(async keys => {
       this.editable();
       this.requireKeyring(keyring);
-      await keys.use(keyring, keyId);
+      await keys.useOrganization(keyring, organizationId);
       return this.keyring(keyring);
     });
   }
@@ -217,16 +231,21 @@ export class KeyVault {
 
   private showTestKeys(keyrings: readonly KeyringSummary[]): boolean {
     return this.deps.readSetting(VAULT_TEST_KEYS_SETTING)?.trim().toLowerCase() === "true"
-      || keyrings.some(({ id, keys }) => TEST_KEYRINGS.includes(id) && keys.length > 0);
+      || keyrings.some(({ id, organizations }) => TEST_KEYRINGS.includes(id) && organizations.some(item => item.key));
   }
 
-  /** A keyring without keys is answered too, so the page always gets the one it changed. */
+  /** A keyring without organizations is answered too, so the page always gets the one it changed. */
   private async keyring(id: string): Promise<KeyringSummary> {
-    return (await this.deps.keyrings().list()).find((keyring) => keyring.id === id) ?? { id, inUse: null, keys: [] };
+    return (await this.deps.keyrings().list()).find((keyring) => keyring.id === id) ?? { id, inUse: null, organizations: [] };
   }
 
   private requireKeyring(id: string): void {
     if (!isKeyringId(id)) throw new KeyVaultRefusal("VAULT_KEY_NOT_FOUND", "This node has no such provider or service.");
+  }
+
+  private newKeyFacts(keyring: string, input: KeyInput): KeyFacts {
+    return this.factsOf(keyring, keyring === SEARCH_KEYRINGS.vertex_ai_search
+      ? { servingConfig: input.servingConfig ?? "" } : input);
   }
 
   /** Only a Qwen key has an address and only a Vertex AI Search key a serving config. */
@@ -239,9 +258,9 @@ export class KeyVault {
   }
 
   /** Tries the key as it will be saved: what did not change comes from the saved key. A new label needs no test. */
-  private async checkChangedQwenKey(keyId: string, change: KeyChange): Promise<void> {
-    const saved = await this.deps.keyrings().readKey(QWEN_KEYRING, keyId);
-    if (!saved) throw new KeyVaultRefusal("VAULT_KEY_NOT_FOUND", "This key no longer exists.");
+  private async checkChangedQwenKey(organizationId: string, change: OrganizationChange): Promise<void> {
+    const saved = await this.deps.keyrings().readKey(QWEN_KEYRING, organizationId);
+    if (!saved) throw organizationGone();
     if (!change.value && change.baseUrl === checkedQwenBaseUrl(saved.baseUrl ?? "")) return;
     await this.deps.checkQwenKey({ baseUrl: change.baseUrl ?? saved.baseUrl, value: change.value ?? saved.value });
   }

@@ -114,8 +114,8 @@ describe("the environment of an evaluation instance", () => {
 });
 
 describe("the keys an evaluation instance gets", () => {
-  const ring = (id: string, inUse: string | null, choice?: string | null) => ({ id, inUse, keys: [], ...(choice === undefined ? {} : { choice }) });
-  const resolved = async (keyring: string) => ({ keyring, keyId: "k", label: `label of ${keyring}`, value: secret(`value of ${keyring}`) });
+  const ring = (id: string, inUse: string | null, choice?: string | null) => ({ id, inUse, organizations: [], ...(choice === undefined ? {} : { choice }) });
+  const resolved = async (keyring: string) => ({ keyring, organizationId: "k", label: `label of ${keyring}`, value: secret(`value of ${keyring}`) });
   const own = (keyrings: unknown[]) => () => ({ vault: { kind: "own", state: "READY" }, keyrings });
 
   it("copies the keyrings with a key in use and the custom providers, never the keys of our live tests", async () => {

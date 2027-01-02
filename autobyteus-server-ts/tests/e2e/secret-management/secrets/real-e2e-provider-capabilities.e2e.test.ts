@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 // From autobyteus-ts source, the same module graph the live harness builds its LLMs from.
 import { LLMUserMessage } from '../../../../../autobyteus-ts/src/llm/user-message.js';
-import type { ClaudeSdkStreamingSession } from '../../../../src/runtime-management/claude/client/claude-sdk-streaming-session.js';
+import type { ClaudeSdkSessionOpening } from '../../../../src/runtime-management/claude/client/claude-sdk-session-opening.js';
 import {
   LiveE2eHarness,
   type LiveE2ePreflight,
@@ -221,19 +221,21 @@ run('value-safe one-database-vault managed-provider capabilities', () => {
       if (scenario.operation === 'claude-api-key') {
         const tempDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'claude-api-key-real-e2e-'));
         let relay: Awaited<ReturnType<typeof execution.createApiKeyClaudeClient>> | undefined;
-        let session: ClaudeSdkStreamingSession | null = null;
+        let opening: ClaudeSdkSessionOpening | undefined;
         try {
           const opened = await safeExternalOperation(scenarioId, () => execution.createApiKeyClaudeClient(tempDirectory));
           relay = opened;
           for (const [name, value] of Object.entries(opened.env)) vi.stubEnv(name, value);
-          session = await safeExternalOperation(scenarioId, () => opened.client.beginStreamingSession({ resolveOptions: () => ({ account: null,
+          opening = opened.client.beginStreamingSession({ resolveOptions: () => ({ account: null,
             systemPrompt: '',
             sessionBinding: { kind: 'create', sessionId: randomUUID() },
             model: scenario.model!,
             workingDirectory: tempDirectory,
             mcpServers: {},
             allowedTools: [],
-          }) }).open());
+          }) });
+          const live = opening;
+          const session = await safeExternalOperation(scenarioId, () => live.open());
           session.send({
             type: 'user',
             uuid: randomUUID(),
@@ -242,7 +244,7 @@ run('value-safe one-database-vault managed-provider capabilities', () => {
           });
           let observedEvents = 0;
           await safeExternalOperation(scenarioId, async () => {
-            for await (const event of session!.messages) {
+            for await (const event of session.messages) {
               assertEvidenceClean(event);
               observedEvents += 1;
               if ((event as { type?: unknown }).type === 'result') break;
@@ -251,7 +253,7 @@ run('value-safe one-database-vault managed-provider capabilities', () => {
           expect(observedEvents).toBeGreaterThan(0);
         } finally {
           vi.unstubAllEnvs();
-          session?.requestClose();
+          await opening?.release();
           await relay?.close();
           await fs.rm(tempDirectory, { recursive: true, force: true });
         }

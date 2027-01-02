@@ -1,0 +1,10 @@
+# API-13 | 7f7300e723 + API tests | Darwin arm64 Node 22.23.1 | Sat Jan  2 10:03:56 CET 2027 | env -i PATH scratch HOME TMPDIR COREPACK_HOME LANG telemetry off
+# pnpm -C autobyteus-server-ts exec vitest run tests/e2e/app-data-migrations/provider-organizations-startup.e2e.test.ts --no-watch --maxWorkers=1 
+ ✓ tests/e2e/app-data-migrations/provider-organizations-startup.e2e.test.ts (3 tests) 16014ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  16.93s (transform 292ms, setup 246ms, import 162ms, tests 16.01s, environment 0ms)
+
+## Earlier runs of the third test (both stopped on my own wrong expectation, not on product behaviour)
+1) expected GET /rest/vault to refuse; it answers 200 with {"vault":{"kind":"own","state":"CORRUPT"},"keyrings":[]}.
+2) expected code VAULT_UNAVAILABLE from /rest/vault/others; the route answers 503 {"code":"UNAVAILABLE"} (key-vault-routes.ts).

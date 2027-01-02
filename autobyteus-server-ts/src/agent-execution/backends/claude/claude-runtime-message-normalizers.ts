@@ -1,7 +1,4 @@
-import {
-  asObject,
-  asString,
-} from "./claude-runtime-shared.js";
+import { asObject, asString } from "../../../runtime-management/claude/client/claude-sdk-values.js";
 
 export const resolveClaudeStreamChunkSessionId = (chunk: unknown): string | null => {
   const payload = asObject(chunk);
@@ -12,7 +9,6 @@ export const resolveClaudeStreamChunkSessionId = (chunk: unknown): string | null
     asString(payload.sessionId) ??
     asString(payload.session_id) ??
     asString(payload.threadId) ??
-    asString(payload.thread_id) ??
-    null
+    asString(payload.thread_id)
   );
 };

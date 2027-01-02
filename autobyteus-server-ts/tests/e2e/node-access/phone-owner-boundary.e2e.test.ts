@@ -158,7 +158,7 @@ describe("A paired phone's credential (autobyteus-782): only what a phone may do
     phone = exchange.json.credential as string;
     expect(phone).toMatch(/^mra_/);
 
-    expect((await request("owner", "POST", `/rest/vault/keyrings/${ANTHROPIC_RING}/keys`, { label: "Owner", value: storedKey })).status).toBe(201);
+    expect((await request("owner", "POST", `/rest/vault/keyrings/${ANTHROPIC_RING}/organizations`, { label: "Owner", value: storedKey })).status).toBe(201);
     // The owner's provider address: the only place the stored key may go.
     await ok("owner", "mutation($k: String!, $v: String!) { updateServerSetting(key: $k, value: $v) }",
       { k: "ANTHROPIC_BASE_URL", v: ownerProvider.url });
@@ -182,7 +182,7 @@ describe("A paired phone's credential (autobyteus-782): only what a phone may do
 
     for (const [method, route, body] of [
       ["GET", "/rest/vault", undefined],
-      ["POST", `/rest/vault/keyrings/${ANTHROPIC_RING}/keys`, { label: "Phone", value: "sk-782-phone" }],
+      ["POST", `/rest/vault/keyrings/${ANTHROPIC_RING}/organizations`, { label: "Phone", value: "sk-782-phone" }],
       ["GET", "/rest/vault/sharing", undefined],
     ] as const) {
       const answer = await request("phone", method, route, body);

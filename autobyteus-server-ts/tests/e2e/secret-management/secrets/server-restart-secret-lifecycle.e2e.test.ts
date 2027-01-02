@@ -100,7 +100,7 @@ describe('server restart one-database secret-vault lifecycle', () => {
       instructionCode: null,
     });
     const saved = await addKey(firstServer.serverUrl, 'provider.lmstudio.api-key', syntheticCanary);
-    expect(saved.inUse).toBe(saved.keys[0]!.id);
+    expect(saved.inUse).toBe(saved.organizations[0]!.id);
     expect(JSON.stringify(saved)).not.toContain(syntheticCanary);
     expect((await lmStudioStatus(firstServer.serverUrl)).storageState).toBe('CONFIGURED');
     await firstServer.stop();

@@ -431,7 +431,7 @@ groups listed, because tests there build, assert or read the changed thing:
 ### `skills`: Skills
 - Proves: Skill definitions, sources, linking, on-demand loading.
 - Needed when: Changes to skills; for what running agents are told pick `running-agent-updates`.
-- Code: `autobyteus-server-ts/src/skills`; autobyteus-web/{components,services,composables,utils,stores}/ named skills
+- Code: `autobyteus-server-ts/src/skills`; autobyteus-web/{components,services,composables,utils,stores}/ named skills; `autobyteus-ts/src/skills`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/runtime/skills/`
   - `autobyteus-server-ts/tests/e2e/skills/`
@@ -446,6 +446,8 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/stores/__tests__/skills/`
   - `autobyteus-web/tests/e2e/skills/`
   - `autobyteus-web/utils/skills/`
+  - `autobyteus-ts/tests/unit/skills/`
+  - `autobyteus-ts/tests/integration/skills/`
 
 ### `memory`: Agent memory
 - Proves: Agent memory, semantic memory, memory search, the memory views and journal store.
@@ -939,7 +941,7 @@ groups listed, because tests there build, assert or read the changed thing:
 ### `node-access`: Node access
 - Proves: Who may do what on a node: access rules, route permissions, access codes, owner credentials, reachable addresses.
 - Needed when: Changes to who may do what on a node. Any new route.
-- Code: `autobyteus-server-ts/src/node-access`; `autobyteus-server-ts/src/server-addressing`; autobyteus-web/{components,services,composables,utils,stores}/ named nodeaccess; `autobyteus-web/electron/nodeAccess`
+- Code: `autobyteus-server-ts/src/node-access`; `autobyteus-server-ts/src/server-addressing`; autobyteus-web/{components,services,composables,utils,stores}/ named nodeaccess; `autobyteus-web/electron/nodeAccess`; `autobyteus-ts/src/node-certificate`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/node-access/`
   - `autobyteus-server-ts/tests/unit/node-access/`
@@ -950,16 +952,18 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/services/__tests__/node-access/`
   - `autobyteus-web/stores/__tests__/node-access/`
   - `autobyteus-web/utils/__tests__/node-access/`
+  - `autobyteus-ts/tests/unit/node-certificate/`
 
 ### `secrets`: Secrets and the Key Vault
 - Proves: Stored secrets: the vault, provider credentials, importing keys, sharing them with other nodes, the test vault, the Key Vault page.
 - Needed when: Changes to how a secret is stored, read, imported or shared.
-- Code: `autobyteus-server-ts/src/secret-management`; `autobyteus-web/components/settings/vault`
+- Code: `autobyteus-server-ts/src/secret-management`; `autobyteus-web/components/settings/vault`; `autobyteus-ts/src/secrets`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/secret-management/secrets/`
   - `autobyteus-server-ts/tests/unit/secret-management/secrets/`
   - `autobyteus-server-ts/tests/unit/services/secrets/`
   - `autobyteus-web/components/settings/__tests__/secrets/`
+  - `autobyteus-ts/tests/unit/secrets/`
 
 ### `remote-access`: Remote access and phone pairing
 - Proves: Remote access, phone pairing and access codes, including the computer's Phone Setup.
@@ -1293,21 +1297,35 @@ groups listed, because tests there build, assert or read the changed thing:
 - Folders:
   - `autobyteus-ts/tests/unit/memory/`
 
-### `ts-other`: autobyteus-ts: other
-- Proves: Multimedia, prompts, secrets, skills, utilities and the public surface of autobyteus-ts.
-- Needed when: Changes to those parts of autobyteus-ts.
-- Code: `autobyteus-ts/src/{multimedia,node-certificate,prompt,secrets,skills,utils}`
+### `ts-multimedia`: autobyteus-ts: multimedia
+- Proves: Media model selection and provider client behavior in autobyteus-ts.
+- Needed when: Changes to media clients, models or their factories.
+- Code: `autobyteus-ts/src/multimedia`
+- Folders:
+  - `autobyteus-ts/tests/unit/multimedia/`
+
+### `ts-prompt`: autobyteus-ts: prompt construction
+- Proves: Building prompts from templates.
+- Needed when: Changes to prompt templates or their builder.
+- Code: `autobyteus-ts/src/prompt`
+- Folders:
+  - `autobyteus-ts/tests/unit/prompt/`
+
+### `ts-public-surface`: autobyteus-ts: public surface
+- Proves: The package exposes only the intended runtime surface.
+- Needed when: Changes to the package manifest, public exports or provider boundaries.
+- Code: `autobyteus-ts/package.json`; `autobyteus-ts/src`
 - Folders:
   - `autobyteus-ts/tests/integration/public-surface/`
-  - `autobyteus-ts/tests/integration/skills/`
-  - `autobyteus-ts/tests/integration/utils/`
-  - `autobyteus-ts/tests/unit/multimedia/`
-  - `autobyteus-ts/tests/unit/node-certificate/`
   - `autobyteus-ts/tests/unit/package/`
-  - `autobyteus-ts/tests/unit/prompt/`
-  - `autobyteus-ts/tests/unit/secrets/`
-  - `autobyteus-ts/tests/unit/skills/`
   - `autobyteus-ts/tests/unit/ts-other/`
+
+### `ts-utils`: autobyteus-ts: shared utilities
+- Proves: The utility functions shared by the library's consumers.
+- Needed when: Changes to the shared utility layer.
+- Code: `autobyteus-ts/src/utils`
+- Folders:
+  - `autobyteus-ts/tests/integration/utils/`
   - `autobyteus-ts/tests/unit/utils/`
 
 ### `stream-contracts`: Stream contract packages

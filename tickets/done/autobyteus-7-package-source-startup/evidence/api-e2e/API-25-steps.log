@@ -1,0 +1,135 @@
+== 2027-01-02 08:15:56
+await page.waitForTimeout(4000);
+await page.getByRole('button', { name: 'Settings' }).first().click();
+await page.getByTestId('settings-nav-agent-packages').click();
+await page.getByTestId('agent-package-source-input').fill('<scratch>/pkg/autobyteus-agents');
+await page.getByTestId('agent-package-import-button').click();
+await page.locator('[data-testid="agent-package-row-local_path"]').waitFor({ timeout: 60_000 });
+await page.getByTestId('settings-nav-back').click();
+await page.getByRole('button', { name: 'Agents', exact: true }).first().click();
+await page.getByPlaceholder('Search agents by name or description...').fill('Content Reviewer');
+await page.waitForTimeout(1200);
+await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+await page.getByPlaceholder('Ask Content Reviewer anything…').waitFor();
+await page.getByRole('button', { name: /^Model: / }).click();
+await page.getByRole('menuitem', { name: 'Codex App Server' }).click();
+await page.waitForTimeout(3000);
+log(await page.evaluate(() => [...document.querySelectorAll('[role=menuitemradio]')].filter((el) => el.getClientRects().length).map((el) => el.innerText.replace(/\s+/g, ' ').slice(0, 40))));
+-- output
+["GPT-5.6-Luna","GPT-6-Astra","GPT-6-Luna","GPT-6-Sol","GPT-6.1 Terra","GPT-6.1-Sol","GPT-6.2-Astra","GPT-6.2-Sol","GPT-6.3-Astra"]
+== 2027-01-02 08:16:10
+await page.getByRole('menuitemradio', { name: /GPT-6\.1 Terra/ }).click();
+await page.keyboard.press('Escape');
+await page.waitForTimeout(800);
+const model = await page.getByRole('button', { name: /^Model: / }).getAttribute('aria-label');
+log(model, (await ids()).split(' | ').filter((s) => /Thinking/.test(s)));
+if (!/Terra on Codex/i.test(model)) throw new Error('model not selected: ' + model);
+await page.getByPlaceholder('Ask Content Reviewer anything…').fill('Use your content-review skill. Review in one short sentence: "The cat sit on the mat."');
+await page.getByRole('button', { name: 'Send message' }).click();
+await page.waitForFunction(() => /sits/i.test((document.querySelector('main') || document.body).innerText), null, { timeout: 240_000 });
+await page.waitForTimeout(8000);
+log((await text('main')).replace(/\s+/g, ' ').slice(-300));
+await shot('r25-01-codex-answer');
+-- output
+Model: GPT-6.1 Terra on Codex App Server. Change model [" <Thinking: Low. Change>"]
+r subject “cat.” - Fix: Change “sit” to “sits.” - Scorecard: Grammar 8/10; clarity 10/10; concision 10/10. - Verdict: Send Back; correct the verb agreement. EOF" get_handoff_rules Review Sent Back: “sit” should be “sits” for subject–verb agreement (review). Context Files (0) (drag, paste, or upload)
+links after the first answer:
+  <scratch>/desk/R25/server-data/temp_workspace/.codex/skills/content-review -> <scratch>/pkg/autobyteus-agents/agents/content-reviewer/skills/content-review
+<scratch>/desk/R25/server-data/temp_workspace/.codex/skills
+(end of list)
+== 2027-01-02 08:16:31 forced quit
+killing 11 processes:       9 autobyteus;      1 codex;      1 codex-code-mode;
+still alive: 0
+== restarted; server.log lines about the run's skills:
+Running runs after the restart: 1 brought back, 0 skipped, 0 failed
+links:
+  <scratch>/desk/R25/server-data/temp_workspace/.codex/skills/content-review -> <scratch>/pkg/autobyteus-agents/agents/content-reviewer/skills/content-review
+== 2027-01-02 08:16:55
+await page.waitForTimeout(5000);
+const row = page.locator('[data-test="workspace-row"]').getByRole('button', { name: 'Temp Workspace' });
+if (await row.getAttribute('aria-expanded') !== 'true') { await row.click(); await page.waitForTimeout(1200); }
+const first = page.locator('[data-test="workspace-agent-run-row"]').first();
+if (!(await first.count())) { await page.locator('[data-test="workspace-agent-row"]').first().click(); await page.waitForTimeout(1200); }
+await first.click();
+await page.waitForTimeout(2000);
+await page.getByPlaceholder(/Ask/).first().fill('Use your content-review skill again on: "He go home."');
+await page.getByRole('button', { name: 'Send message' }).click();
+await page.waitForFunction(() => /goes/i.test((document.querySelector('main') || document.body).innerText.split('He go home.').slice(-1)[0]), null, { timeout: 240_000 });
+await page.waitForTimeout(8000);
+log('continued:', (await text('main')).replace(/\s+/g, ' ').slice(-220));
+await page.getByRole('button', { name: 'Settings' }).first().click();
+await page.getByTestId('settings-nav-agent-packages').click();
+await page.locator('[data-testid="agent-package-row-local_path"]').getByRole('button', { name: 'Remove' }).click();
+await page.getByTestId('agent-packages-success').waitFor({ timeout: 60_000 });
+log((await page.getByTestId('agent-packages-success').innerText()).replace(/\s+/g, ' '));
+-- output
+continued:  | Matches approved texts | N/A | None supplied. | ## Disputes None supplied. EOF" get_handoff_rules Review Sent Back: Change “go” to “goes” for subject–verb agreement (review). Context Files (0) (drag, paste, or upload)
+Agent package removed.
+links after removing the package while the run is open:
+  <scratch>/desk/R25/server-data/temp_workspace/.codex/skills/content-review -> <scratch>/pkg/autobyteus-agents/agents/content-reviewer/skills/content-review
+(end of list)
+== 2027-01-02 08:17:27
+await page.getByTestId('agent-package-source-input').fill('https://github.com/AutoByteus/autobyteus-agents');
+await page.getByTestId('agent-package-import-button').click();
+await page.locator('[data-testid="agent-package-row-github_repository"]').waitFor({ timeout: 180_000 });
+await page.getByTestId('settings-nav-back').click();
+await page.getByRole('button', { name: 'Agents', exact: true }).first().click();
+await page.getByPlaceholder('Search agents by name or description...').fill('Content Reviewer');
+await page.waitForTimeout(1200);
+await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+await page.getByPlaceholder('Ask Content Reviewer anything…').waitFor();
+await page.getByRole('button', { name: /^Model: / }).click();
+await page.getByRole('menuitem', { name: 'Codex App Server' }).click();
+await page.getByRole('menuitemradio', { name: /GPT-6\.1 Terra/ }).click({ timeout: 20_000 });
+await page.keyboard.press('Escape');
+await page.waitForTimeout(800);
+const model = await page.getByRole('button', { name: /^Model: / }).getAttribute('aria-label');
+if (!/Terra on Codex/i.test(model)) throw new Error('model not selected: ' + model);
+await page.getByPlaceholder('Ask Content Reviewer anything…').fill('Review in one short sentence: "Dogs is loyal."');
+await page.getByRole('button', { name: 'Send message' }).click();
+await page.waitForTimeout(15000);
+log('second chat:', (await text('main')).replace(/\s+/g, ' ').slice(0, 600));
+await shot('r25-02-second-refused');
+-- output
+second chat: CR Review in one short sentence: "Dogs is lo… Error CR Content Reviewer An Error Occurred The skill 'content-review' is still used from its old location by Content Reviewer. Stop that agent, then send your message again. Old location: <scratch>/pkg/autobyteus-agents New location: <scratch>/desk/R25/server-data/agent-packages/github/autobyteus__autobyteus-agents Context Files (0) (drag, paste, or upload)
+== 2027-01-02 08:17:54
+const row = page.locator('[data-test="workspace-row"]').getByRole('button', { name: 'Temp Workspace' });
+if (await row.getAttribute('aria-expanded') !== 'true') { await row.click(); await page.waitForTimeout(1200); }
+const first = page.locator('[data-test="workspace-agent-run-row"]').filter({ hasText: 'cat sit' });
+if (!(await first.count())) { await page.locator('[data-test="workspace-agent-row"]').first().click(); await page.waitForTimeout(1200); }
+await first.locator('[title="Terminate run"], [data-test="terminate-agent-run"], [data-testid="terminate-agent-run"]').first().click();
+await page.waitForTimeout(5000);
+log('terminate buttons left:', await page.getByTitle('Terminate run').count());
+-- output
+terminate buttons left: 0
+links after terminating the first Codex run:
+  <scratch>/desk/R25/server-data/temp_workspace/.codex/skills/content-review -> <scratch>/pkg/autobyteus-agents/agents/content-reviewer/skills/content-review
+(end of list)
+== 2027-01-02 08:17:59
+log('on screen:', (await text('main')).replace(/\s+/g, ' ').slice(0, 60));
+await page.getByPlaceholder(/Ask/).first().fill('Review in one short sentence: "Dogs is loyal."');
+await page.getByRole('button', { name: 'Send message' }).click();
+await page.waitForTimeout(20000);
+log('after resend:', (await text('main')).replace(/\s+/g, ' ').slice(-500));
+log('buttons:', await page.locator('[data-testid="old-skill-links-replace"]').count());
+await shot('r25-03-after-stop-resend');
+-- output
+on screen: CR Review in one short sentence: "Dogs is lo… Error CR Conte
+after resend: s lo… Error CR Content Reviewer Old skill links are in the way This workspace still gets 1 skill from an old location, so the agent could not start. Old location: <scratch>/pkg/autobyteus-agents New location: <scratch>/desk/R25/server-data/agent-packages/github/autobyteus__autobyteus-agents Skills: content-review Choose Use new location on this message in AutoByteus, or delete the old links, and send the message again. Use new location Context Files (0) (drag, paste, or upload)
+buttons: 1
+== 2027-01-02 08:18:24
+await page.locator('[data-testid="old-skill-links-replace"]').click();
+await page.locator('[data-testid="old-skill-links-done"], [data-testid="old-skill-links-error"]').first().waitFor({ timeout: 30_000 });
+log(await page.locator('[data-testid="old-skill-links-action"]').innerText());
+await page.getByPlaceholder(/Ask/).first().fill('Review in one short sentence: "Dogs is loyal."');
+await page.getByRole('button', { name: 'Send message' }).click();
+await page.waitForFunction(() => /Dogs are|agreement|plural/i.test((document.querySelector('main') || document.body).innerText.replace(/"Dogs is loyal\."/g, '')), null, { timeout: 240_000 });
+await page.waitForTimeout(8000);
+log('answer:', (await text('main')).replace(/\s+/g, ' ').slice(-220));
+await shot('r25-04-answers');
+-- output
+Done. Send your message again.
+answer: tra | 10 | No surplus. | | Approved texts | N/A | None supplied. | ## Disputes None supplied. EOF" get_handoff_rules Review Sent Back: “Dogs” is plural, so change “is” to “are.” Context Files (0) (drag, paste, or upload)
+links after Use new location and the answer:
+  <scratch>/desk/R25/server-data/temp_workspace/.codex/skills/content-review -> <scratch>/desk/R25/server-data/agent-packages/github/autobyteus__autobyteus-agents/agents/content-reviewer/skills/content-review
+(end of list)

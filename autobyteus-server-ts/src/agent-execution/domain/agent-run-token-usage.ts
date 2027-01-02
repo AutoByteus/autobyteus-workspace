@@ -75,7 +75,7 @@ export interface TokenUsageUpdatedPayload {
   /** How the call was paid: an adapter reports what its own sign-in says, `UsageBillingResolver` decides. */
   billing: Billing;
   /** The Key Vault key the call was paid with, or null when none did or this node does not know it. */
-  key_id: string | null;
+  provider_organization_id: string | null;
   selected_match_state?: ClaudeSdkSelectedMatchState | null;
   selected_model_value?: string | null;
   selected_resolved_raw_model_id?: string | null;
@@ -321,7 +321,7 @@ export const createTokenUsageUpdatedPayload = (input: {
     model_identifier: isSdk ? sdkModelIdentifier : asString(source.model_identifier) ?? asString(usage?.model_identifier),
     model_value: isSdk ? sdkModelIdentifier : asString(source.model_value) ?? asString(usage?.model_value),
     billing: isBilling(source.billing) ? source.billing : "unknown",
-    key_id: asString(source.key_id),
+    provider_organization_id: asString(source.provider_organization_id),
     selected_match_state: sdkMatchState,
     selected_model_value: isSdk ? asString(source.selected_model_value) : null,
     selected_resolved_raw_model_id: sdkResolvedRawId,

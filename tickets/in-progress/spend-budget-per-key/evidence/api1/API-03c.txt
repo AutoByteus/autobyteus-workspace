@@ -1,0 +1,5 @@
+# API-03c | 7f7300e723 + API tests | Darwin arm64 Node 22.23.1 | Sat Jan  2 09:25:47 CET 2027 | env -i PATH scratch HOME TMPDIR COREPACK_HOME LANG telemetry off
+# pnpm test:conversation-order 
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  148.38s (transform 8.85s, setup 25.82s, collect 11.95s, tests 145.12s, environment 674ms, prepare 442ms)

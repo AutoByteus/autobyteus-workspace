@@ -1,0 +1,42 @@
+# API-02 | 7f7300e723 | Darwin arm64 Node 22.23.1 | Sat Jan  2 09:24:02 CET 2027 | env -i HOME PATH LANG NUXT_TELEMETRY_DISABLED=1 (build only)
+set -e
+git clone -q --no-local . $SCRATCH/b
+cd $SCRATCH/b
+git checkout -q 7f7300e723
+python3 scripts/check_licensing.py
+python3 scripts/check_repository_artifact_hygiene.py
+pnpm install --frozen-lockfile
+cd autobyteus-web
+ulimit -n 65536 || ulimit -n 10240 || true
+NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64
+cd ..
+ENGINES_DIR="$(find autobyteus-web/resources/server/node_modules -maxdepth 6 -type d -path '*/@prisma/engines' | head -n1)"
+test -n "$ENGINES_DIR"
+echo "Prisma engines dir: $ENGINES_DIR"
+test -f "$ENGINES_DIR/schema-engine-darwin-arm64"
+CLIENT_DIR="$(find autobyteus-web/resources/server/node_modules -maxdepth 10 -type d -path '*/node_modules/.prisma/client' | head -n1)"
+test -n "$CLIENT_DIR"
+echo "Prisma client dir: $CLIENT_DIR"
+test -f "$CLIENT_DIR/libquery_engine-darwin-arm64.dylib.node"
+node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs \
+  --server-root autobyteus-web/resources/server \
+  --platform darwin \
+  --arch arm64
+APP_SERVER_ROOT="$(find autobyteus-web/electron-dist -path '*/AutoByteus.app/Contents/Resources/server' -type d -print -quit)"
+test -n "$APP_SERVER_ROOT"
+node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs \
+  --server-root "$APP_SERVER_ROOT" \
+  --platform darwin \
+  --arch arm64
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 35.0s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.24-beta.7.dmg.blockmap
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.24-beta.7.zip.blockmap
+Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+[terminal-runtime] ok target helper: $SCRATCH/b/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: $SCRATCH/b/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok target helper: $SCRATCH/b/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: $SCRATCH/b/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+exit:0

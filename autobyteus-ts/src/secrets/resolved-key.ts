@@ -12,7 +12,7 @@ export type KeyFacts = Readonly<{
 /** One key as a consumer uses it: the value with the facts that belong to it. Never stored. */
 export type ResolvedKey = KeyFacts & Readonly<{
   keyring: string;
-  keyId: string;
+  organizationId: string;
   label: string;
   value: SecretValue;
   /** The other node's vault it came from, or `null` for this node's own. */

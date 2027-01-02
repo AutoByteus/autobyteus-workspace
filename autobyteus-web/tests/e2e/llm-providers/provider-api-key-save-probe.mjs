@@ -166,8 +166,8 @@ try {
   const rowSave = index => rows.nth(index).getByTestId('vault-save');
   const typed = async () => JSON.stringify(await Promise.all((await rows.all()).map(async row =>
     [await row.getByTestId('vault-label-input').inputValue(), await row.getByTestId('vault-key-input').inputValue()])));
-  const work = id('key-Work');
-  const personal = id('key-Personal');
+  const work = id('organization-Work');
+  const personal = id('organization-Personal');
   const endpoint = frontendUrl + '/settings?section=vault&provider=ANTHROPIC';
   await page.goto(endpoint, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
   await id('keys-ANTHROPIC').waitFor({ timeout: timeoutMs });
@@ -177,11 +177,28 @@ try {
   await page.screenshot({ path: path.join(outputDir, 'before-save.png') });
   await rowKey(0).fill(markers[4]);
   await id('add').click();
-  assert(await rows.count() === 2, 'Add key did not add a row');
+  assert(await rows.count() === 2, 'Add organization did not add a row');
   assert(await rowName(1).evaluate(element => element === document.activeElement), 'The added row did not take the focus');
+  // AC-118: neither layer relies on the other to check required fields.
+  const posts = [];
+  const count = request => { if (request.method() === 'POST' && request.url().endsWith('/organizations')) posts.push(1); };
+  page.on('request', count);
+  for (const [label, value, message] of [[' ', markers[0], 'Enter a label.'], ['Work', ' ', 'Enter the API key.']]) {
+    await rowName(1).fill(label);
+    await rowKey(1).fill(value);
+    await rowSave(1).click();
+    assert(await rows.nth(1).getByTestId('vault-form-error').innerText() === message, 'Required field not named in its row');
+    const invalid = await fetch(backendUrl + '/rest/vault/keyrings/provider.anthropic.api-key/organizations', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ label, value }),
+    });
+    assert(invalid.status === 400 && (await invalid.json()).code === 'VAULT_INPUT_INVALID', 'Server accepted incomplete row');
+  }
+  page.off('request', count);
+  assert(!posts.length, 'Incomplete row posted');
+  evidence.cases['API-CASE-005'] = { result: 'Pass', missingFieldsRejectedInPageAndServer: true };
   await rowName(1).fill('Work');
   // Simulate a server-side duplicate (a concurrent save) at the REST boundary.
-  await page.route('**/rest/vault/keyrings/provider.anthropic.api-key/keys', route =>
+  await page.route('**/rest/vault/keyrings/provider.anthropic.api-key/organizations', route =>
     route.fulfill({ status: 409, json: { code: 'VAULT_LABEL_TAKEN' }, headers: {
       'access-control-allow-origin': frontendUrl, 'access-control-allow-credentials': 'true',
     } }), { times: 1 });
@@ -198,7 +215,7 @@ try {
   assert(await typed() === JSON.stringify([['Default', markers[4]]]), 'Saving the second row first lost the Default row');
   await page.screenshot({ path: path.join(outputDir, 'second-row-saved.png') });
   await write(rowSave(0), 201);
-  await id('key-Default').waitFor();
+  await id('organization-Default').waitFor();
   await waitFor('no open row', async () => await rows.count() === 0);
   const saved = work.getByTestId('vault-key-input');
   assert(await saved.inputValue() === '', 'Saved value was not cleared');
@@ -228,11 +245,72 @@ try {
   await personal.getByTestId('vault-remove').click();
   await id('remove-confirm').waitFor();
   await write(id('remove-yes'), 200);
+  await personal.getByTestId('vault-no-key').waitFor();
+  await personal.getByTestId('vault-in-use').waitFor();
+  assert(await typed() === JSON.stringify([['Unsaved', markers[5]]]), 'Remove key did not keep the open row');
+  await personal.getByTestId('vault-remove').click();
+  await write(id('remove-yes'), 200);
   await id('no-key-in-use').waitFor();
   await work.getByTestId('vault-use').waitFor();
   assert(await typed() === JSON.stringify([['Unsaved', markers[5]]]), 'Remove did not keep the open row');
   await id('add-cancel').click();
   await waitFor('the cancelled row to close', async () => await rows.count() === 0);
+  // AC-121: a provider at both widths, not the phone bundle (which has no Key Vault).
+  const layouts = [];
+  const inspect = async count => {
+    for (const language of ['en', 'zh-CN']) {
+      const window = await browser.newContext({ locale: language, timezoneId: 'UTC' });
+      try {
+        await attachToBrowserContext(window);
+        await window.addInitScript(value => localStorage.setItem('autobyteus.localization.preference-mode', value), language);
+        for (const width of [1512, 390]) {
+          const view = await window.newPage();
+          view.on('pageerror', () => evidence.browserErrors.push('layout page error'));
+          view.on('console', message => { if (message.type() === 'error') evidence.browserErrors.push('layout console error'); });
+          await view.setViewportSize({ width, height: 859 });
+          await view.goto(endpoint, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+          await view.getByTestId('vault-organization-Work').waitFor();
+          const organizations = view.locator('[data-testid^="vault-organization-"]');
+          assert(await organizations.count() === count, 'Wrong organization count');
+          const add = view.getByTestId('vault-add');
+          await add.waitFor();
+          assert((await add.innerText()).trim() === (language === 'en' ? 'Add organization' : '添加机构'), 'Wrong Add label');
+          assert(await view.getByTestId('vault-head').isVisible() === (count === 2 && width > 390), 'Wrong column heads');
+          const text = await view.getByTestId('settings-vault-panel').innerText();
+          assert(!/budgets|spending|预算|支出/i.test(text), 'Budget UI on the Key Vault');
+          assert(await view.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Horizontal page overflow');
+          for (const field of await organizations.getByTestId('vault-key-input').all()) {
+            assert(await field.inputValue() === '', 'Saved key rendered');
+          }
+          layouts.push({ width, language, organizations: count });
+          await view.screenshot({ path: path.join(outputDir, `organizations-${count}-${language}-${width}.png`) });
+          await view.close();
+        }
+      } finally { await window.close(); }
+    }
+  };
+  await write(work.getByTestId('vault-use'), 200);
+  await work.getByTestId('vault-in-use').waitFor();
+  await inspect(2);
+  await work.getByTestId('vault-remove').click();
+  await write(id('remove-yes'), 200);
+  await work.getByTestId('vault-no-key').waitFor();
+  await work.getByTestId('vault-in-use').waitFor();
+  await saved.fill(markers[1]);
+  await write(work.getByTestId('vault-save'), 200);
+  await work.getByTestId('vault-no-key').waitFor({ state: 'detached' });
+  await work.getByTestId('vault-in-use').waitFor();
+  const spare = id('organization-Default');
+  for (const step of ['key', 'organization']) {
+    await spare.getByTestId('vault-remove').click();
+    assert((await id('remove-confirm').innerText()).includes(step), 'Confirmation does not say what is removed');
+    await write(id('remove-yes'), 200);
+    if (step === 'key') await spare.getByTestId('vault-no-key').waitFor();
+  }
+  await spare.waitFor({ state: 'detached' });
+  await inspect(1);
+  evidence.cases['API-CASE-004'] = { result: 'Pass', reEntered: true, layouts };
+  assert(evidence.browserErrors.length === browserErrorsAfterRejection, 'Browser errors after the deliberate rejection');
   assert(evidence.browserErrors.slice(browserErrorsAfterRejection).every(item => !/Cannot assign to read only|Failed to save API key/i.test(item)),
     'Read-only mutation or false save error after successful browser save');
   evidence.cases['API-CASE-002'] = { result: 'Pass', initialAnthropic: false, firstAndRepeatSave: true,

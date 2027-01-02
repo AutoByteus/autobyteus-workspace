@@ -1,0 +1,24 @@
+IMP-04 / consumers | autobyteus-1097 part A | 2027-01-02 | 36521b8348
+Darwin arm64 / Node v22.23.1 / pnpm 10.28.2. From the ticket worktree under env -i
+(PATH, scratch HOME, TMPDIR, LANG=en_US.UTF-8, NUXT_TELEMETRY_DISABLED=1, additions below).
+No live provider gate. Local full logs: /tmp/imp1097.BWfDKm. Output excerpts below.
+
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/app-data-migrations/{app-data-migration-registry-order,app-data-migration-runner}.test.ts tests/unit/agent-execution/events/token-usage/token-usage-{event-enrichment-transformer,run-persistence-transformer-lifecycle}.test.ts tests/unit/secret-management/secrets/{local-environment-secret-import-service,mcp-secret-resolver,provider-credential-catalog,secret-management-provider-api-key-resolver,secret-vault-inspection-service}.test.ts tests/architecture/others/{agent-provider-composition-boundaries,e2e-node-credential-paths,node-access-boundaries,runtime-labels-source-check}.test.ts --no-watch
+
+✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts (25 tests) 32ms
+✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 8033ms
+✓ tests/unit/agent-execution/events/token-usage/token-usage-event-enrichment-transformer.test.ts (3 tests) 7ms
+✓ tests/unit/secret-management/secrets/local-environment-secret-import-service.test.ts (6 tests) 36ms
+✓ tests/architecture/others/node-access-boundaries.test.ts (5 tests) 1612ms
+✓ tests/unit/secret-management/secrets/secret-vault-inspection-service.test.ts (4 tests) 121ms
+✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 90ms
+✓ tests/unit/agent-execution/events/token-usage/token-usage-run-persistence-transformer-lifecycle.test.ts (3 tests) 7ms
+✓ tests/unit/secret-management/secrets/provider-credential-catalog.test.ts (31 tests) 5ms
+✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts (5 tests) 3ms
+✓ tests/unit/secret-management/secrets/secret-management-provider-api-key-resolver.test.ts (6 tests) 5ms
+✓ tests/unit/secret-management/secrets/mcp-secret-resolver.test.ts (6 tests) 5ms
+✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1503ms
+Test Files  13 passed (13)
+Tests  112 passed (112)
+Start at  08:48:05
+Duration  21.17s (transform 3.06s, setup 806ms, import 7.18s, tests 11.46s, environment 1ms)

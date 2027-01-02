@@ -164,7 +164,7 @@ const resetText = computed(() => isUsageLimit.value && resetAt.value
   ? t('turnFailure.resets', { time: localTime(resetAt.value, String(resolvedLocale.value || 'en')) })
   : '');
 /**
- * A turn that failed because of a key says which provider, key and vault, and what to do; "Open
+ * A turn that failed because of a key says which provider, organization and vault, and what to do; "Open
  * Key Vault" opens that provider's keys, or Sharing when the connection is the problem. The phone has no Key Vault page.
  */
 const keyProblem = computed(() => props.segment.keyProblem ?? null);
@@ -184,7 +184,7 @@ const keyFacts = computed(() => {
   const problem = keyProblem.value;
   if (!problem) return '';
   const inTitle = ['NO_KEY_IN_USE', 'KEY_REMOVED', 'KEY_REJECTED_BY_PROVIDER'].includes(problem.problem);
-  const key = inTitle ? null : problem.label ? t('turnFailure.key.key', keyNames.value) : t('turnFailure.key.provider', keyNames.value);
+  const key = inTitle ? null : problem.label ? t('turnFailure.key.payer', keyNames.value) : t('turnFailure.key.provider', keyNames.value);
   const from = problem.vault ? t('turnFailure.key.vault', problem.vault) : t('turnFailure.key.ownVault');
   return [key, from].filter(Boolean).join(' · ');
 });

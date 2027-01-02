@@ -26,7 +26,7 @@ export type RelayCredentialRoute = Readonly<{
   attach(credential: RelayCredential): Readonly<Record<string, string>>;
 }>;
 
-/** The API-key route: its credential is always a labelled key of the vault. */
+/** The API-key route uses the selected organization's key from the vault. */
 type VaultKeyRoute = RelayCredentialRoute & Readonly<{ source: Extract<RelayCredentialSource, { kind: "vault" }> }>;
 
 /**

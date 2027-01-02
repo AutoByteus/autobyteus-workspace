@@ -309,12 +309,12 @@ try {
   node.env.AUTOBYTEUS_ALLOWED_ORIGINS = frontendUrl; // the node accepts its frontend's origin (autobyteus-416)
   await startNode(node);
   for (const [providerId, apiKey] of Object.entries(KEYS)) {
-    const response = await fetch(node.url + '/rest/vault/keyrings/provider.' + providerId.toLowerCase() + '.api-key/keys', {
+    const response = await fetch(node.url + '/rest/vault/keyrings/provider.' + providerId.toLowerCase() + '.api-key/organizations', {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ label: 'Probe', value: apiKey }),
     });
     const ring = await response.json();
-    assert(response.status === 201 && ring.inUse === ring.keys[0].id, providerId + ' key saved and in use');
+    assert(response.status === 201 && ring.inUse === ring.organizations[0].id, providerId + ' key saved and in use');
   }
   // A second node: every CLI signed out (Grok missing) and no key.
   remoteFakes = await createFakes(path.join(ownedRoot, 'remote'), false);
@@ -519,13 +519,20 @@ try {
   await kase('MRP-07', 'No key, e-mail or account value in the page, its GraphQL responses, the nodes\' output, logs or data files; providers asked only at their usage endpoints (REQ-008)', async () => {
     const secrets = [...Object.values(KEYS), CUSTOM_KEY, ...await fakes.secrets(), ...await remoteFakes.secrets(), 'FAKE-SECRET-probe-xai-user', 'FAKE-SECRET-probe-xai-team'];
     const files = [];
-    const walk = async dir => { for (const entry of await fs.readdir(dir, { withFileTypes: true })) { const full = path.join(dir, entry.name); if (entry.isDirectory()) await walk(full); else files.push(full); } };
+    const walk = async dir => {
+      for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+        if (entry.isSocket()) continue; // node-access/local-control.sock is a live IPC endpoint, not a data file.
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) await walk(full);
+        else files.push(full);
+      }
+    };
     await walk(node.dataRoot);
     await walk(remoteNode.dataRoot);
     const corpora = { page: await page.content(), graphqlResponses: graphqlResponses.join('\n') };
     for (const name of ['backend', 'remote-backend']) corpora[`${name}Output`] = await fs.readFile(path.join(outputDir, `${name}.log`), 'utf8');
     for (const file of files) corpora[path.relative(ownedRoot, file)] = await fs.readFile(file, 'latin1');
-    const hits = Object.entries(corpora).flatMap(([where, content]) => secrets.filter(secret => content.includes(secret)).map(secret => `${where}: ${secret}`));
+    const hits = Object.entries(corpora).flatMap(([where, content]) => secrets.some(secret => content.includes(secret)) ? [where] : []);
     const providerRequests = (await fakes.read('provider-usage.json.requests.log')).split('\n').filter(Boolean);
     evidence.cases['MRP-07-scan'] = { secrets: secrets.length, graphqlResponses: graphqlResponses.length, dataFiles: files.length, hits, providerRequests: [...new Set(providerRequests)] };
     assert(graphqlResponses.length > 5, 'responses captured');

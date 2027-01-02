@@ -4,7 +4,7 @@
 
 Provider catalogs, discovery, value-free credential status and custom
 OpenAI-compatible providers. Built-in key management belongs to
-[Key Vault](secret_management.md#labelled-keys-and-runs).
+[Key Vault](secret_management.md#provider-organizations-and-runs).
 
 ## TS Source
 
@@ -106,8 +106,10 @@ are part of the selected key, not an independent server setting.
   and `deleteCustomProvider` manage custom providers. Replacement checks the
   proposed credential against the provider before saving it.
 - `saveGeminiVertexProject` and `useGeminiMode` manage non-key configuration.
-  AI Studio and Vertex Express keys are separate keyrings.
-- Built-in key writes, selection and removal use the owner REST API under
+  AI Studio and Vertex Express have separate keyrings. The mode determines
+  how to connect. The vault resolves the selected organization's key or
+  reports why it is unavailable; a missing key does not change modes.
+- Built-in organization and key changes use the owner REST API under
   `/rest/vault/keyrings`. Qwen checks the endpoint/key pair before committing.
   No write requires a catalog reload.
 
@@ -401,7 +403,7 @@ asks Claude Code for the one-hour cache by default.
 
 - Built-in provider IDs are stable enum-backed values such as `OPENAI`,
   `ANTHROPIC`, `GEMINI`, `LMSTUDIO`, and `OLLAMA`.
-- Key Vault reports labels and selection, never stored values. The Qwen URL follows the selected key.
+- Key Vault reports organization labels and selection, never stored values. The Qwen URL follows the selected key.
 - Gemini keeps three exact construction modes while projecting into the same
   provider-centered list: AI Studio supplies `{apiKey}`, Vertex Express
   supplies `{vertexai: true, apiKey}`, and Vertex Project supplies

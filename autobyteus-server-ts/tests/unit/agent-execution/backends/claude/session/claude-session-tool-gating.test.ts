@@ -43,7 +43,7 @@ const createMemberExecutionContext = () =>
     deliverInterAgentMessage: vi.fn().mockResolvedValue({ accepted: true }),
   });
 
-const createSession = (requestedToolNames: string[] = [], input: {
+const createSession = (requestedToolNames: string[], input: {
   memberExecutionContext?: MemberExecutionContext | null;
   applicationExecutionContext?: ApplicationExecutionContext | null;
 } = {}) => {
@@ -121,9 +121,7 @@ const createSession = (requestedToolNames: string[] = [], input: {
       sdkClient: sdkClient as any,
       toolingCoordinator: {
         handleToolPermissionCheck: vi.fn(async () => ({ behavior: "allow" })),
-        processToolLifecycleChunk: vi.fn(),
         processToolLifecycleContentBlock: vi.fn(),
-        requestToolApprovalDecision: vi.fn(),
         clearPendingToolApprovals: vi.fn(),
       } as any,
       agentToolMcpRunSessions: {
@@ -144,7 +142,6 @@ const createSession = (requestedToolNames: string[] = [], input: {
 
   return {
     session,
-    sdkClient,
     submit,
     openStreamingSession,
     activateForRun,

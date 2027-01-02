@@ -84,8 +84,8 @@ describe("address-selected test keys (C8)", () => {
       seen.push(req.method + " " + req.url);
       req.resume();
       res.end(JSON.stringify(req.method === "GET"
-        ? { node: { name: "Synthetic" }, keyrings: [{ id, keys: [{ ...key, id: "one" }], inUse: "one" }] }
-        : { ...key, keyId: "one", value: marker }));
+        ? { node: { name: "Synthetic" }, keyrings: [{ id, organizations: [{ id: "one", label: key.label, key: { addedAt: key.addedAt } }], inUse: "one" }] }
+        : { ...key, organizationId: "one", value: marker }));
     });
     const provider = http.createServer((req, res) => {
       req.resume();

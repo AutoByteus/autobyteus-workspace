@@ -205,7 +205,8 @@ model TokenUsageAnalyticsDailyFacet {
   usageReportCount                     BigInt   @default(0) @map("usage_report_count")
   latestObservedAt                     DateTime @map("latest_observed_at")
   billing                              String   @default("unknown")
-  keyId                                String?  @map("key_id")
+  // The SQL column key_id remains untouched as the pre-conversion backup.
+  providerOrganizationId               String?  @map("provider_organization_id")
 
   @@unique([bucketStart, facetKey])
   @@index([bucketStart, runtimeKind])
@@ -276,7 +277,8 @@ model TokenUsageRunRuntimeModel {
   modelIdentifier                      String?  @map("model_identifier")
   modelValue                           String?  @map("model_value")
   billing                              String
-  keyId                                String?  @map("key_id")
+  // The SQL column key_id remains untouched as the pre-conversion backup.
+  providerOrganizationId               String?  @map("provider_organization_id")
   firstObservedAt                      DateTime @map("first_observed_at")
   modelCallCount                       BigInt   @default(0) @map("model_call_count")
   accountingInputTokens                BigInt   @default(0) @map("accounting_input_tokens")

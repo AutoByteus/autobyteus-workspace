@@ -1,11 +1,7 @@
-import {
-  asNonEmptyRawString,
-  asObject,
-  asString,
-  type ClaudeSessionEvent,
-} from "../claude-runtime-shared.js";
+import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
+import { asNonEmptyRawString, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
 import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
-import { resolveClaudeIncrementalDelta } from "./claude-session-output-events.js";
+import { resolveClaudeResultRemainder } from "./claude-session-output-events.js";
 
 type ClaudeTextSegmentSource =
   | "full_message"
@@ -31,8 +27,9 @@ const resolveChunkIdentity = (payload: Record<string, unknown>): string | null =
   asString(payload.messageId);
 
 const extractFullContentBlockText = (blockRaw: unknown): string | null => {
-  if (typeof blockRaw === "string" && blockRaw.length > 0) {
-    return blockRaw;
+  const rawText = asNonEmptyRawString(blockRaw);
+  if (rawText) {
+    return rawText;
   }
 
   const block = asObject(blockRaw);
@@ -49,13 +46,12 @@ const extractFullContentBlockText = (blockRaw: unknown): string | null => {
     asNonEmptyRawString(block.text) ??
     asNonEmptyRawString(block.delta) ??
     asNonEmptyRawString(block.textDelta) ??
-    asNonEmptyRawString(block.text_delta) ??
-    null
+    asNonEmptyRawString(block.text_delta)
   );
 };
 
 const extractGenericStreamDelta = (payload: Record<string, unknown>): string | null => {
-  const nested = asObject(payload.message) ?? asObject(payload.content) ?? null;
+  const nested = asObject(payload.message) ?? asObject(payload.content);
   return (
     asNonEmptyRawString(payload.delta) ??
     asNonEmptyRawString(payload.textDelta) ??
@@ -63,8 +59,7 @@ const extractGenericStreamDelta = (payload: Record<string, unknown>): string | n
     asNonEmptyRawString(payload.output_text_delta) ??
     asNonEmptyRawString(nested?.delta) ??
     asNonEmptyRawString(nested?.textDelta) ??
-    asNonEmptyRawString(nested?.text_delta) ??
-    null
+    asNonEmptyRawString(nested?.text_delta)
   );
 };
 
@@ -106,22 +101,12 @@ export class ClaudeTextSegmentProjector {
         input.contentBlockIndex,
       );
     }
-    if (this.emitTextDelta(segmentId, text, "full_message", { aggregate: true })) {
+    if (this.emitTextDelta(segmentId, text, "full_message")) {
       this.completeSegment(segmentId);
     }
   }
 
-  processChunk(chunk: unknown): void {
-    if (typeof chunk === "string") {
-      this.emitGenericStreamDelta(chunk);
-      return;
-    }
-
-    const payload = asObject(chunk);
-    if (!payload) {
-      return;
-    }
-
+  processChunk(payload: Record<string, unknown>): void {
     if (asString(payload.type)?.toLowerCase() === "result") {
       this.processResultPayload(payload);
       return;
@@ -148,15 +133,13 @@ export class ClaudeTextSegmentProjector {
   private processResultPayload(payload: Record<string, unknown>): void {
     const resultText =
       asNonEmptyRawString(payload.result) ??
-      asNonEmptyRawString(payload.text) ??
-      null;
+      asNonEmptyRawString(payload.text);
     if (!resultText) {
       return;
     }
 
-    const incrementalDelta = resolveClaudeIncrementalDelta({
-      normalizedDelta: resultText,
-      source: "result",
+    const incrementalDelta = resolveClaudeResultRemainder({
+      resultText,
       assistantOutput: this.assistantOutput,
       hasObservedStreamingDelta: this.hasObservedStreamingDelta,
     });
@@ -164,9 +147,8 @@ export class ClaudeTextSegmentProjector {
       return;
     }
 
-    const activeSegmentId = this.openGenericStreamSegmentId();
-    if (activeSegmentId) {
-      this.emitTextDelta(activeSegmentId, incrementalDelta, "result");
+    if (this.activeGenericStreamSegmentId) {
+      this.emitTextDelta(this.activeGenericStreamSegmentId, incrementalDelta, "result");
       return;
     }
 
@@ -207,32 +189,13 @@ export class ClaudeTextSegmentProjector {
     return `${this.input.turnId}:claude-text:result:${this.resultSegmentSequence}`;
   }
 
-  private openGenericStreamSegmentId(): string | null {
-    const segmentId = this.activeGenericStreamSegmentId;
-    return segmentId && this.segmentsById.get(segmentId)?.completed === false ? segmentId : null;
-  }
-
   private emitTextDelta(
     segmentId: string,
     delta: string,
     source: ClaudeTextSegmentSource,
-    options: { aggregate?: boolean } = {},
   ): boolean {
     const segment = this.getOrCreateSegment(segmentId);
     if (segment.completed) {
-      return false;
-    }
-
-    let incrementalDelta = delta;
-    if (options.aggregate && segment.text.length > 0) {
-      if (delta.startsWith(segment.text)) {
-        incrementalDelta = delta.slice(segment.text.length);
-      } else if (segment.text.startsWith(delta)) {
-        return false;
-      }
-    }
-
-    if (incrementalDelta.length === 0) {
       return false;
     }
 
@@ -249,8 +212,8 @@ export class ClaudeTextSegmentProjector {
       });
     }
 
-    segment.text += incrementalDelta;
-    this.assistantOutput += incrementalDelta;
+    segment.text += delta;
+    this.assistantOutput += delta;
     if (source === "generic_stream") {
       this.hasObservedStreamingDelta = true;
     }
@@ -260,7 +223,7 @@ export class ClaudeTextSegmentProjector {
         id: segmentId,
         turnId: this.input.turnId,
         sessionId: this.input.getSessionId(),
-        delta: incrementalDelta,
+        delta,
       },
     });
     return true;
@@ -268,7 +231,7 @@ export class ClaudeTextSegmentProjector {
 
   private completeSegment(segmentId: string): void {
     const segment = this.segmentsById.get(segmentId);
-    if (!segment || segment.completed || segment.text.length === 0) {
+    if (!segment) {
       return;
     }
 

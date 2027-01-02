@@ -52,7 +52,7 @@ describe("DeepSeek provider relay", () => {
       resolveKey: async consumer => {
         expect(providerCredentialCatalog.resolve(consumer)).toBe(keyring);
         if (!keyStored) throw new SecretVaultError("NOT_FOUND", false, "NO_KEY_IN_USE", { keyProblem });
-        return { keyring, keyId: "work", label: "Work", value: SecretValue.fromString(KEY), vault: null };
+        return { keyring, organizationId: "work", label: "Work", value: SecretValue.fromString(KEY), vault: null };
       },
     };
     const management = () => service as SecretManagementService;

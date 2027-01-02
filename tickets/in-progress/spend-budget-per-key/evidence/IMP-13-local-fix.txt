@@ -1,0 +1,86 @@
+IMP-13 / CRR-001 Local Fix | autobyteus-1097 part A | 2027-01-02 | 8b4dafdd59
+Darwin arm64 / Node v22.23.1 / pnpm 10.28.2. Ticket worktree, env -i
+(PATH, scratch HOME, TMPDIR, LANG=en_US.UTF-8, NUXT_TELEMETRY_DISABLED=1).
+No live provider gate. Local logs and check snippets in /tmp/imp1097.BWfDKm/ir3*.
+
+CR-001 / CR-002. pnpm -s test-catalog:files streaming computers at 668bfa58af
+and 8b4dafdd59; identical file lists (diff exit 0). Full decisions: Test Impact Plan.
+## streaming: Live run streaming (63 files)
+server-e2e (1)
+server-unit (19)
+web-nuxt (42)
+web-probe (1)
+## computers: Computers (60 files)
+server-e2e (11)
+server-integration (2)
+server-unit (24)
+web-nuxt (21)
+web-probe (2)
+
+Compared git diff --name-only 6db0e7a26c..8b4dafdd59 with every member of
+listTestFiles and its group via scripts/test-catalog/catalog.mjs (resolve).
+Compared those groups with the Selected groups column of implementation-handoff.md.
+Cataloged files changed: 48 of 3843
+Changed groups: agent-runtimes-page, app-pages, autobyteus-runtime, computers, conversation-view, deepseek-runtime, evaluation-instances, integrations, llm-providers, migrations, node-access, remote-collaboration, runtime-availability, secrets, server-lifecycle, stream-contracts, streaming, token-usage
+Changed files outside selected groups: 0
+The separate streaming unit run at 10513a2753 is recorded in code-review-report.md
+CR-001, not a second run here. The stream E2E and contention probe were not run.
+
+CR-002. node /tmp/imp1097.BWfDKm/ir3-selection.cjs, in the worktree.
+Ran only the selection loop and guard from loadVaultNeedles in computer-live.e2e.test.ts,
+ending immediately before vault.resolve(id). Counted selected IDs instead of resolving.
+Inputs: one ring per case; selection null, missing ID, or a match with key metadata
+absent (null) or present (empty object). No secrets, vault, provider or test server.
+Before: 668bfa58af (exit 1).
+empty: 0 selected, expected 0 PASS
+no choice: 0 selected, expected 0 PASS
+unknown choice: 1 selected, expected 0 FAIL
+selected key removed: 1 selected, expected 0 FAIL
+selected key removed, other available: 1 selected, expected 0 FAIL
+selected key available: 1 selected, expected 1 PASS
+After: working copy committed as 8b4dafdd59 (exit 0).
+empty: 0 selected, expected 0 PASS
+no choice: 0 selected, expected 0 PASS
+unknown choice: 0 selected, expected 0 PASS
+selected key removed: 0 selected, expected 0 PASS
+selected key removed, other available: 0 selected, expected 0 PASS
+selected key available: 1 selected, expected 1 PASS
+
+CR-002 / CR-003. (cd autobyteus-server-ts && nice -n 10 node /tmp/imp1097.BWfDKm/ir3-check.cjs)
+TypeScript compiler API: tsconfig.tests.json narrowed to the four changed files
+and ambient declarations. Syntax and semantic diagnostics for those files (exit 0):
+tests/e2e/computers/computer-live.e2e.test.ts: 0 diagnostics
+src/agent-execution/events/processors/token-usage/usage-billing-resolver.ts: 0 diagnostics
+src/credential-proxy/provider-relays/provider-relays.ts: 0 diagnostics
+src/secret-management/run-keys.ts: 0 diagnostics
+
+CR-003. nice -n 10 pnpm -C autobyteus-server-ts exec vitest run tests/unit/secret-management/secrets/key-names-and-held-keys.test.ts --no-watch
+ ✓ tests/unit/secret-management/secrets/key-names-and-held-keys.test.ts (4 tests) 12ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+git diff --check 668bfa58af..8b4dafdd59 (exit 0)
+pnpm check:test-catalog
+check:test-catalog: 3843 test files in 86 groups, 775 folder lines; OK
+python3 scripts/check_licensing.py
+Licensing is consistent.
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+nice -n 10 pnpm check:module-cycles --ticket
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 6db0e7a26c431ad622348689797705cc5efecbb1
+base:      6db0e7a26c431ad622348689797705cc5efecbb1
+candidate: 8b4dafdd599cf74aa4bcd284688a6cb079cec56a (HEAD)
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+After the IR-003 evidence commit dc371d07a1, same environment and date:
+git diff --check 668bfa58af..dc371d07a1 (exit 0)
+scripts/check_secrets.sh
+secret gate: scanning 17 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 137711

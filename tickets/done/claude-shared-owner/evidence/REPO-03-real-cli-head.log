@@ -1,0 +1,34 @@
+# REPO-03 | 37e8695f66 | 2027-01-02T08:11:16Z | Linux aarch64, Node v22.23.5, claude 2.1.358, env -i, throwaway HOME, private network (loopback only), uid 0
+# (cd autobyteus-server-ts) unshare --user --map-root-user --net; RUN_CLAUDE_BUSY_MESSAGE_LOOPBACK=1 RUN_CLAUDE_RESTORE_LOOPBACK=1 RUN_CLAUDE_CLI_INTEGRATION=1 vitest run claude-busy-agent-message-loopback.e2e claude-keyed-session-restore.e2e claude-session-resume-check.integration --maxWorkers=2
+# then RUN_CLAUDE_E2E=1 vitest run claude-agent-auth-marker-reply.e2e -t 'without credentials' --maxWorkers=2   (the 2 skipped are the signed-in cases)
+# excerpt: per-case results and totals (full logs outside the repository)
+private network: loopback only
+2.1.358 (Claude Code)
+ ✓ tests/e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts (9 tests) 92294ms
+     ✓ BCM-01 reads the message in the same turn, keeps the command and its output, and is told its end  13084ms
+     ✓ BCM-02 holds back the step's second command and reads two messages in order  9957ms
+     ✓ BCM-03 lets the agent stop the command with TaskStop and run an adjusted one  6774ms
+     ✓ BCM-04 returns the normal result when the command ends within 3 s of the message  6215ms
+     ✓ BCM-05a does not run a message that Stop caught waiting  8815ms
+     ✓ BCM-05b keeps a moved command running after Stop  9489ms
+     ✓ BCM-06 moves nothing during a long MCP tool call  9473ms
+     ✓ BCM-07 leaves a pending approval as it is and moves the command once it runs  15053ms
+     ✓ BCM-08 leaves no process when the run is ended after a move  7860ms
+ ✓ tests/e2e/runtime/claude-runtime/claude-keyed-session-restore.e2e.test.ts (1 test) 21898ms
+   ✓ restores a keyed Claude session directly without a handover  21897ms
+ ✓ tests/integration/agent-execution/claude-runtime/claude-session-resume-check.integration.test.ts (2 tests) 183ms
+ Test Files  3 passed (3)
+      Tests  12 passed (12)
+   Start at  08:08:54
+   Duration  116.92s (transform 535ms, setup 423ms, import 709ms, tests 114.37s, environment 0ms)
+exit=0
+private network: loopback only
+2.1.358 (Claude Code)
+ ✓ tests/e2e/runtime/claude-runtime/claude-agent-auth-marker-reply.e2e.test.ts (4 tests | 2 skipped) 3467ms
+     ✓ reports a turn on a CLI without credentials as RUNTIME_NOT_SIGNED_IN, with Claude's own text as details (autobyteus-22 B) [path-claude]  1601ms
+     ✓ reports a turn on a CLI without credentials as RUNTIME_NOT_SIGNED_IN, with Claude's own text as details (autobyteus-22 B) [sdk-bundled-claude]  1865ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 2 skipped (4)
+   Start at  08:10:54
+   Duration  15.10s (transform 8.04s, setup 375ms, import 10.56s, tests 3.47s, environment 0ms)
+exit=0

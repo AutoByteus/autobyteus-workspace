@@ -1,0 +1,470 @@
+# API-11: live run; commit ec15cf78af (code 2a91edf235); env -i, real HOME for CLI sign-ins
+# vars: RUN_LIVE_SKILL_DEFINITION_E2E=1 LIVE_SKILL_DEFINITION_RUNTIMES=claude_agent_sdk,codex_app_server
+# file: tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.12 <worktree>/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:<worktree>/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:2580530) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Platform detection: Windows=false
+App root directory: <worktree>/autobyteus-server-ts
+App data directory: <worktree>/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: <scratch>/tmp/live-skill-definition-QCah95/app-data
+Updated config file path to <scratch>/tmp/live-skill-definition-QCah95/app-data/.env
+Loading environment from: <scratch>/tmp/live-skill-definition-QCah95/app-data/.env
+◇ injected env (2) from ../../../../../../..<scratch>/tmp/live-skill-definition-QCah95/app-data/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: <worktree>/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: <worktree>/autobyteus-server-ts
+APP DATA DIRECTORY: <scratch>/tmp/live-skill-definition-QCah95/app-data
+DB DIRECTORY: <scratch>/tmp/live-skill-definition-QCah95/app-data/db
+LOGS DIRECTORY: <scratch>/tmp/live-skill-definition-QCah95/app-data/logs
+DOWNLOAD DIRECTORY: <scratch>/tmp/live-skill-definition-QCah95/app-data/download
+MEMORY DIRECTORY: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory
+============================================================
+Initialized server settings service with 43 predefined settings
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Creating temp workspace at: <scratch>/tmp/live-skill-definition-QCah95/app-data/temp_workspace
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/live-skill-definition-QCah95/app-data/temp_workspace.
+Initialized TempWorkspace at <scratch>/tmp/live-skill-definition-QCah95/app-data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Successfully registered tool definition: 'delegate_task'
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+Registered required tool unit: Task Delegation Tools
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Successfully registered tool definition: 'request_user_action'
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Registered required tool unit: User Action Tools
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Successfully registered tool definition: 'start_evaluation_instance'
+Successfully registered tool definition: 'stop_evaluation_instance'
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Registered required tool unit: Evaluation Instance Tools
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'switch_agent_runtime_account'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Registered required tool unit: Browser Tools
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Successfully registered tool definition: 'search_web'
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Agent Definition created successfully with ID: skill-definition-claude-agent-sdk-3645b48b
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Creating new workspace for rootPath: <scratch>/tmp/live-skill-definition-QCah95/workspace-claude_agent_sdk
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/live-skill-definition-QCah95/workspace-claude_agent_sdk.
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Created and registered workspace ID: agent_ws_06efc27aa89a517856a4481f526e0ee2d9c36be456543ad4d469168cb29fa490
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Creating new workspace for rootPath: <scratch>/tmp/live-skill-definition-QCah95/workspace-claude_agent_sdk
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/live-skill-definition-QCah95/workspace-claude_agent_sdk.
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Reusing registered workspace ID: agent_ws_06efc27aa89a517856a4481f526e0ee2d9c36be456543ad4d469168cb29fa490
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_claude_agent_sdk_3645b48b_c8e9e80603cb4f248fe1dcd4b270fe46/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Agent websocket attached for run skill_definition_claude_agent_sdk_3645b48b_c8e9e80603cb4f248fe1dcd4b270fe46
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Created agent session 59d4b503-40b4-48de-80ef-b0ff33e1b928 for run skill_definition_claude_agent_sdk_3645b48b_c8e9e80603cb4f248fe1dcd4b270fe46
+Agent WebSocket connected: session=59d4b503-40b4-48de-80ef-b0ff33e1b928, run=skill_definition_claude_agent_sdk_3645b48b_c8e9e80603cb4f248fe1dcd4b270fe46
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_claude_agent_sdk_3645b48b_c8e9e80603cb4f248fe1dcd4b270fe46/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+prisma:info Starting a sqlite pool with 9 connections.
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Agent Definition with ID skill-definition-claude-agent-sdk-3645b48b updated successfully.
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_claude_agent_sdk_3645b48b_c8e9e80603cb4f248fe1dcd4b270fe46/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_claude_agent_sdk_3645b48b_c8e9e80603cb4f248fe1dcd4b270fe46/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_claude_agent_sdk_3645b48b_c8e9e80603cb4f248fe1dcd4b270fe46/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Agent Definition with ID skill-definition-claude-agent-sdk-3645b48b updated successfully.
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Agent Definition with ID skill-definition-claude-agent-sdk-3645b48b updated successfully.
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Creating new workspace for rootPath: <scratch>/tmp/live-skill-definition-QCah95/workspace-claude_agent_sdk
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/live-skill-definition-QCah95/workspace-claude_agent_sdk.
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Reusing registered workspace ID: agent_ws_06efc27aa89a517856a4481f526e0ee2d9c36be456543ad4d469168cb29fa490
+
+(node:2580530) [CLAUDE_SDK_CAN_USE_TOOL_SHADOWED] Warning: canUseTool will not be invoked for: Skill. Bare allowedTools entries auto-approve the whole tool before the callback is consulted. To gate every tool call, use a PreToolUse hook; or remove the bare names from allowedTools so they fall through to canUseTool. Allow rules from settings files can also shadow the callback but are not visible here.
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_claude_agent_sdk_3645b48b_c8e9e80603cb4f248fe1dcd4b270fe46/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_claude_agent_sdk_3645b48b_c8e9e80603cb4f248fe1dcd4b270fe46/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Closed agent session 59d4b503-40b4-48de-80ef-b0ff33e1b928
+Agent WebSocket disconnected: 59d4b503-40b4-48de-80ef-b0ff33e1b928
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_claude_agent_sdk_3645b48b_c8e9e80603cb4f248fe1dcd4b270fe46/raw_traces_manifest.json
+
+ ✓ tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message 25947ms
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Agent Definition created successfully with ID: skill-definition-codex-app-server-56288b3d
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Creating new workspace for rootPath: <scratch>/tmp/live-skill-definition-QCah95/workspace-codex_app_server
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/live-skill-definition-QCah95/workspace-codex_app_server.
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Created and registered workspace ID: agent_ws_a453a9d91232663bba9c3909b51eb961b09b4ad8c1e3f877fd15ae4d2ef35302
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Creating new workspace for rootPath: <scratch>/tmp/live-skill-definition-QCah95/workspace-codex_app_server
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/live-skill-definition-QCah95/workspace-codex_app_server.
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Reusing registered workspace ID: agent_ws_a453a9d91232663bba9c3909b51eb961b09b4ad8c1e3f877fd15ae4d2ef35302
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "<scratch>/tmp/live-skill-definition-QCah95/codex-home" under the system temporary directory "<scratch>/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory.
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_codex_app_server_56288b3d_b5c2a3f6953940b0b873133c0c8650c8/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Agent websocket attached for run skill_definition_codex_app_server_56288b3d_b5c2a3f6953940b0b873133c0c8650c8
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Created agent session b03f09bb-e46d-47cd-a28e-6e774acf7c97 for run skill_definition_codex_app_server_56288b3d_b5c2a3f6953940b0b873133c0c8650c8
+Agent WebSocket connected: session=b03f09bb-e46d-47cd-a28e-6e774acf7c97, run=skill_definition_codex_app_server_56288b3d_b5c2a3f6953940b0b873133c0c8650c8
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_codex_app_server_56288b3d_b5c2a3f6953940b0b873133c0c8650c8/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Agent Definition with ID skill-definition-codex-app-server-56288b3d updated successfully.
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_codex_app_server_56288b3d_b5c2a3f6953940b0b873133c0c8650c8/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Agent Definition with ID skill-definition-codex-app-server-56288b3d updated successfully.
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Agent Definition with ID skill-definition-codex-app-server-56288b3d updated successfully.
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "<scratch>/tmp/live-skill-definition-QCah95/codex-home" under the system temporary directory "<scratch>/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory.
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+[CodexAppServerClient] stderr: 2027-01-02T06:51:46.839245Z ERROR codex_app_server: Project-local config, hooks, and exec policies are disabled in the following folders until the project is trusted, but skills still load.
+    1. <scratch>/tmp/live-skill-definition-QCah95/workspace-codex_app_server/.codex
+       To load project-local config, hooks, and exec policies, add <scratch>/tmp/live-skill-definition-QCah95/workspace-codex_app_server as a trusted project in <scratch>/tmp/live-skill-definition-QCah95/codex-home/config.toml.
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Creating new workspace for rootPath: <scratch>/tmp/live-skill-definition-QCah95/workspace-codex_app_server
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/live-skill-definition-QCah95/workspace-codex_app_server.
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Reusing registered workspace ID: agent_ws_a453a9d91232663bba9c3909b51eb961b09b4ad8c1e3f877fd15ae4d2ef35302
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "<scratch>/tmp/live-skill-definition-QCah95/codex-home" under the system temporary directory "<scratch>/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory.
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+[CodexAppServerClient] stderr: 2027-01-02T06:51:46.962812Z ERROR codex_app_server: Project-local config, hooks, and exec policies are disabled in the following folders until the project is trusted, but skills still load.
+    1. <scratch>/tmp/live-skill-definition-QCah95/workspace-codex_app_server/.codex
+       To load project-local config, hooks, and exec policies, add <scratch>/tmp/live-skill-definition-QCah95/workspace-codex_app_server as a trusted project in <scratch>/tmp/live-skill-definition-QCah95/codex-home/config.toml.
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+[CodexAppServerClient] stderr: WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "<scratch>/tmp/live-skill-definition-QCah95/codex-home" under the system temporary directory "<scratch>/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory.
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+[CodexAppServerClient] stderr: 2027-01-02T06:51:47.087349Z ERROR codex_app_server: Project-local config, hooks, and exec policies are disabled in the following folders until the project is trusted, but skills still load.
+    1. <scratch>/tmp/live-skill-definition-QCah95/workspace-codex_app_server/.codex
+       To load project-local config, hooks, and exec policies, add <scratch>/tmp/live-skill-definition-QCah95/workspace-codex_app_server as a trusted project in <scratch>/tmp/live-skill-definition-QCah95/codex-home/config.toml.
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_codex_app_server_56288b3d_b5c2a3f6953940b0b873133c0c8650c8/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_codex_app_server_56288b3d_b5c2a3f6953940b0b873133c0c8650c8/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Closed agent session b03f09bb-e46d-47cd-a28e-6e774acf7c97
+Agent WebSocket disconnected: b03f09bb-e46d-47cd-a28e-6e774acf7c97
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_codex_app_server_56288b3d_b5c2a3f6953940b0b873133c0c8650c8/raw_traces_manifest.json
+
+ ✓ tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > codex_app_server: an added skill is set up and followed without a restart; a removed one is announced; both survive a stop between the save and the message 25962ms
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk without auto-execute (AR-003, R-001): the Skill tool loads a skill added mid-run to a zero-skills run; every approval asked is recorded
+Agent Definition created successfully with ID: skill-definition-claude-approval-08c35740
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk without auto-execute (AR-003, R-001): the Skill tool loads a skill added mid-run to a zero-skills run; every approval asked is recorded
+Creating new workspace for rootPath: <scratch>/tmp/live-skill-definition-QCah95/workspace-claude-approval
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/live-skill-definition-QCah95/workspace-claude-approval.
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk without auto-execute (AR-003, R-001): the Skill tool loads a skill added mid-run to a zero-skills run; every approval asked is recorded
+Created and registered workspace ID: agent_ws_3723eac14bb72917725d37187f2bb4c7e6bb06d1aab588b37db6050c5bddccba
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk without auto-execute (AR-003, R-001): the Skill tool loads a skill added mid-run to a zero-skills run; every approval asked is recorded
+Creating new workspace for rootPath: <scratch>/tmp/live-skill-definition-QCah95/workspace-claude-approval
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/live-skill-definition-QCah95/workspace-claude-approval.
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk without auto-execute (AR-003, R-001): the Skill tool loads a skill added mid-run to a zero-skills run; every approval asked is recorded
+Reusing registered workspace ID: agent_ws_3723eac14bb72917725d37187f2bb4c7e6bb06d1aab588b37db6050c5bddccba
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk without auto-execute (AR-003, R-001): the Skill tool loads a skill added mid-run to a zero-skills run; every approval asked is recorded
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_claude_approval_08c35740_f14b02508ace475aba129ee7a2ab913f/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk without auto-execute (AR-003, R-001): the Skill tool loads a skill added mid-run to a zero-skills run; every approval asked is recorded
+Agent websocket attached for run skill_definition_claude_approval_08c35740_f14b02508ace475aba129ee7a2ab913f
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk without auto-execute (AR-003, R-001): the Skill tool loads a skill added mid-run to a zero-skills run; every approval asked is recorded
+Created agent session 169be5cf-c876-4ec6-b2b2-652c658e5250 for run skill_definition_claude_approval_08c35740_f14b02508ace475aba129ee7a2ab913f
+Agent WebSocket connected: session=169be5cf-c876-4ec6-b2b2-652c658e5250, run=skill_definition_claude_approval_08c35740_f14b02508ace475aba129ee7a2ab913f
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk without auto-execute (AR-003, R-001): the Skill tool loads a skill added mid-run to a zero-skills run; every approval asked is recorded
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_claude_approval_08c35740_f14b02508ace475aba129ee7a2ab913f/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk without auto-execute (AR-003, R-001): the Skill tool loads a skill added mid-run to a zero-skills run; every approval asked is recorded
+Agent Definition with ID skill-definition-claude-approval-08c35740 updated successfully.
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk without auto-execute (AR-003, R-001): the Skill tool loads a skill added mid-run to a zero-skills run; every approval asked is recorded
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_claude_approval_08c35740_f14b02508ace475aba129ee7a2ab913f/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk without auto-execute (AR-003, R-001): the Skill tool loads a skill added mid-run to a zero-skills run; every approval asked is recorded
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_claude_approval_08c35740_f14b02508ace475aba129ee7a2ab913f/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk without auto-execute (AR-003, R-001): the Skill tool loads a skill added mid-run to a zero-skills run; every approval asked is recorded
+Closed agent session 169be5cf-c876-4ec6-b2b2-652c658e5250
+Agent WebSocket disconnected: 169be5cf-c876-4ec6-b2b2-652c658e5250
+
+stderr | tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk without auto-execute (AR-003, R-001): the Skill tool loads a skill added mid-run to a zero-skills run; every approval asked is recorded
+Memory file missing: <scratch>/tmp/live-skill-definition-QCah95/app-data/memory/agents/skill_definition_claude_approval_08c35740_f14b02508ace475aba129ee7a2ab913f/raw_traces_manifest.json
+
+ ✓ tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts > a skill added to or removed from a running agent's definition (live E2E) > claude_agent_sdk without auto-execute (AR-003, R-001): the Skill tool loads a skill added mid-run to a zero-skills run; every approval asked is recorded 9850ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:50:11
+   Duration  111.83s (transform 9.37s, setup 255ms, import 12.66s, tests 62.25s, environment 0ms)
+
+exit=0

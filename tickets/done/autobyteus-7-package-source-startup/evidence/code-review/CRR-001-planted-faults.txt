@@ -1,0 +1,25 @@
+Check: CRR-001 planted faults (one text replacement each, in a scratch checkout of 2a91edf235, removed afterwards)
+Command: vitest run tests/unit/agent-execution/backends/shared/skills tests/unit/agent-execution/backends/skills tests/unit/agent-execution/running-agent-updates
+Environment: Linux, Node 22, env with its own HOME and TMPDIR. Date: 2027-01-02
+
+no fault                                                   85 passed
+F1  share entry passes the link's target, not its text     85 passed   SURVIVES -> CR-001 (the shared-folder probe fails on it)
+F2  a settled run does not count                           3 failed
+F3  removal ignores the users of a link                    1 failed
+F4  a sibling in use is offered                            1 failed
+F5  a sibling the new location lacks is offered            1 failed
+F6  replace without the text check                         1 failed
+F7  no `end` after a refusal                               85 passed   harmless: every factory's failed preparation calls release(), which ends the run
+F8  no `end` at release                                    5 failed
+F9  locations without the two-part floor                   8 failed
+F10 begin keeps the old offer                              1 failed
+F11 no settle after a mid-run add                          1 failed
+F12 no begin for a mid-run add                             1 failed
+F13 `held` ignored in explain                              85 passed   only the two-path share (MP-003) has a holder that `uses` does not name
+F14 temporary workspace skipped                            2 failed
+F15 shared folder not skipped                              1 failed
+F16 removal compares folders instead of texts              85 passed   differs only for another spelling of the same absolute path
+F17 `end` before the links are released                    85 passed   order only; the removal step is synchronous, no ordinary sequence hits it
+F18 a dead sibling is offered                              85 passed   a dead link is replaced at start anyway
+
+Shared-folder probe (CRR-001-shared-folder-probe.test.ts.txt): as delivered 3 passed; with F1 1 failed (relative link offered).

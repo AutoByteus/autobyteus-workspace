@@ -1,0 +1,135 @@
+# API-11 temporary journey (not durable coverage) | c2834314ae | source as run; $SCRATCH = the run's scratch folder
+
+## Server side (vitest; 'old-test-runtime-bootstrap' = the current bootstrap pointed at the built v1.5.24-beta.7 server)
+import { randomUUID } from "node:crypto";
+import fs from "node:fs";
+import { createServer } from "node:http";
+import { spawn } from "node:child_process";
+import path from "node:path";
+import { expect, it, vi } from "vitest";
+import { executeGraphql, removeOwnedTestRuntime, startBuiltTestServer, testRuntimeRoot, reserveLoopbackPort } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { startBuiltTestServer as oldServer } from "../../../../../test-support/live-e2e/old-test-runtime-bootstrap.mjs";
+import { addKey, vaultRequest } from "../../helpers/key-vault.js";
+import { startStandaloneAgent } from "../../helpers/delegated-copy-live-gate.js";
+import { tokenUsageQueries } from "../../helpers/token-usage-graphql.js";
+import { cannedStream } from "../../helpers/anthropic-stream.js";
+it('cross-version usage UI', async () => {
+const root = path.join(testRuntimeRoot, "upgrade-ui-" + randomUUID());
+const model = "claude-sonnet-5-5", ring = "provider.anthropic.api-key", route = "/keyrings/" + ring;
+const calls = [];
+const values = [randomUUID(),randomUUID(),randomUUID()];
+const provider = createServer((req,res)=>{ req.resume(); calls.push(values.indexOf(req.headers['x-api-key']));
+res.writeHead(200,{'content-type':'text/event-stream'});res.end(cannedStream(model)); });
+let node;
+try {
+  await new Promise(resolve=>provider.listen(0,"127.0.0.1",resolve));
+  const port = await reserveLoopbackPort();
+  const options = {runtimeRoot:root,environment:{
+    ANTHROPIC_BASE_URL:"http://127.0.0.1:"+provider.address().port,
+    AUTOBYTEUS_ALLOWED_ORIGINS:'http://127.0.0.1:'+port, OLLAMA_HOSTS:"http://127.0.0.1:9",LMSTUDIO_HOSTS:"http://127.0.0.1:9"}};
+  const graphql = (q,v)=>q.includes('deleteAgentDefinition')? Promise.resolve({}):executeGraphql(node.serverUrl,q,v);
+  const turn = async name=>{
+    await graphql('mutation{ensureProviderModelCatalog(providerId:"ANTHROPIC",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}');
+    const a=await startStandaloneAgent({ url:new URL(node.serverUrl),graphql,name,workspaceRootPath:fs.mkdtempSync(path.join(root,'person-')),instructions:"Answer OK.",toolNames:[],launch:{runtimeKind:"autobyteus",model}});
+    try{
+      a.send("Answer OK.");
+      await vi.waitFor(()=>expect(a.frames.find(f=>f.type==="TURN_COMPLETED")).toBeTruthy(),{timeout:30000});
+      return a.runId;
+    }finally{await a.close()}
+  };
+  node=await oldServer(options);
+  const result=await vaultRequest(node.serverUrl,route+"/keys","POST",{label:"Company",value:values[0]},201);
+  const id=result.inUse;
+  const before=await turn('Before');
+  await node.stop();node=null;
+  node=await startBuiltTestServer(options);
+  const org=route+"/organizations/";
+  await vaultRequest(node.serverUrl,org+id,'PATCH',{value:values[1]});
+  const after=await turn('After');
+  const second=await addKey(node.serverUrl,ring,values[2],"Private");
+  const other=second.organizations.find(item=>item.label==='Private').id;
+  await vaultRequest(node.serverUrl,route+'/in-use','PUT',{organizationId:other});
+  const third=await turn('Retired');
+  await vaultRequest(node.serverUrl,org+other+'/key','DELETE');
+  await vaultRequest(node.serverUrl,org+other,'DELETE');
+  expect(calls).toEqual([0,1,2]);
+  for(const runId of [before,after,third]){
+    const summary=await tokenUsageQueries(graphql).summaryOf(runId);
+    expect(summary.runtimeModels[0].organization.id).toBe(runId===third?other:id);
+    console.info('Usage proof', summary.runtimeModels[0].organization.state,summary.grossInputTokens,summary.outputTokens);
+  }
+  const proc=spawn(process.execPath,['tests/e2e/llm-providers/temp11.mjs'],{cwd:'../autobyteus-web',env:{...process.env},stdio:['pipe','inherit','inherit']});
+  proc.stdin.end(JSON.stringify({port,backendUrl:node.serverUrl,cred:node.ownerCredential,before,after,third}));
+  expect(await new Promise(resolve=>proc.once('close',resolve))).toBe(0);
+} finally {provider.close();await node?.stop();await removeOwnedTestRuntime(root);}
+},360000);
+
+## Browser part (after the provider-api-key-save probe's process helpers)
+let s='';for await (const chunk of process.stdin) s+=chunk;
+const {port:frontendPort,cred,backendUrl,before,after,third}=JSON.parse(s);
+const frontendUrl='http://127.0.0.1:'+frontendPort;
+const ownedRoot=await fs.mkdtemp(path.join(os.tmpdir(),'p11-'));
+let browser,frontend;
+try{
+  const envFile = path.join(ownedRoot, 'web.env');
+  await fs.writeFile(envFile, '');
+  frontend = start('pnpm', ['exec', 'nuxt', 'dev', '--dotenv', envFile, '--host', '127.0.0.1', '--port', String(frontendPort)], webDir,
+    { ...process.env, NODE_ENV: 'development', BACKEND_NODE_BASE_URL: backendUrl }, path.join(outputDir, 'frontend.log'));
+  await waitFor('frontend readiness', async () => {
+    if (exited(frontend)) throw new Error(`frontend exited ${frontend.exitCode}/${frontend.signalCode}`);
+    return fetch(`${frontendUrl}/settings?section=vault`).then(response => response.ok).catch(() => false);
+  });
+  browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  const context = await browser.newContext({ viewport: { width: 1512, height: 859 }, locale: 'en-US', timezoneId: 'UTC' });
+  await context.setExtraHTTPHeaders({authorization:'Bearer '+cred});
+  await context.route(url=>!url.href.startsWith(backendUrl+'/')&&!url.href.startsWith(frontendUrl+'/'), r=>r.abort());
+  await context.addInitScript(()=>{if(!localStorage.getItem('autobyteus.localization.preference-mode'))localStorage.setItem('autobyteus.localization.preference-mode','en')});
+  const page=await context.newPage();
+  let errors=0;
+  const note=(t)=>{ errors++; if(errors<9) console.log('Usage proof error',String(t).replaceAll(cred,'redacted').slice(0,240)); };
+  page.on('pageerror',e=>note('page '+e.message));
+  page.on('console',m=>{ if(m.type()==='error') note('console '+m.text()+' @ '+(m.location()?.url||'').split('?')[0]) });
+  page.setDefaultTimeout(25000);
+  await page.goto(frontendUrl+'/settings?section=token-usage',{waitUntil:'domcontentloaded',timeout:120000});
+  const section=page.locator('[data-testid="detailed-usage-section"]');
+  await section.getByRole('combobox').selectOption('ORGANIZATION');
+  const rows=section.locator('.usage-list > ul > li');
+  await rows.filter({hasText:'Company'}).first().waitFor();
+  console.log('Usage proof rows', (await rows.allInnerTexts()).join(';').replace(/\s+/g,' '));
+  assert(await rows.count()===2 && await rows.filter({hasText:/removed organization/i}).count()===1,'wrong count');
+  const figures=async name=>(await rows.filter({hasText:name}).innerText()).replace(/\s+/g,' ');
+  assert(/Input: 20 .*Output: 2\b/.test(await figures('Company')),'old and new usage of Company not summed');
+  assert(/Input: 10 .*Output: 1\b/.test(await figures(/removed organization/i)),'removed organization figures');
+  await section.screenshot({path:outputDir+'/stats.png'});
+  const named=/Billed to “Company”/, removed=/Billed to a removed organization/;
+  for(const [id,n] of [[before,'before'],[after,'after'],[third,'removed']]){
+    await page.goto(frontendUrl+'/chat?id='+id,{waitUntil:'domcontentloaded'});
+    await page.locator('[data-test="right-side-tab-list"] [data-tab-name="usage"]').click();
+    const meter=page.locator('[data-testid="token-tab"]');
+    await meter.getByText(n==='removed'?removed:named).first().waitFor();
+    await meter.screenshot({path:outputDir+'/'+n+'.png'});
+    console.log('Usage proof meter',n,(await meter.innerText()).split('\n').filter(l=>/Billed/.test(l)).join(' | '));
+  }
+  await page.goto(frontendUrl+'/settings?section=token-usage',{waitUntil:'domcontentloaded'});
+  await page.getByRole('tab',{name:'Run details'}).click();
+  for(const [id,n] of [[before,'before'],[after,'after'],[third,'removed']]){
+    const button=page.getByTestId('run-details-'+id);
+    await button.click();
+    const detail=page.locator('[id="'+await button.getAttribute('aria-controls')+'"]');
+    await detail.getByText(n==='removed'?removed:named).first().waitFor();
+    assert(await detail.getByText(n==='removed'?named:removed).count()===0,'wrong payer in details '+n);
+    console.log('Usage proof run details',n,(await detail.innerText()).split('\n').filter(l=>/Billed/.test(l)).join(' | '));
+  }
+  await page.getByTestId('run-details-'+third).scrollIntoViewIfNeeded();
+  await page.screenshot({path:outputDir+'/run-details.png'});
+  await page.evaluate(()=>localStorage.setItem('autobyteus.localization.preference-mode','zh-CN'));
+  await page.setViewportSize({width:390,height:859});
+  await page.goto(frontendUrl+'/settings?section=token-usage',{waitUntil:'domcontentloaded'});
+  await section.getByRole('combobox').selectOption('ORGANIZATION');
+  await rows.filter({hasText:'Company'}).first().waitFor();
+  await rows.filter({hasText:'已移除的机构'}).first().waitFor();
+  await section.screenshot({path:outputDir+'/stats-zh.png'});
+  console.log('Usage proof browser errors',errors);
+  assert(!errors,'browser error');
+} catch(e) { console.log('Usage proof exception',String(e).replaceAll(cred,'redacted').slice(0,200));process.exitCode=1; }
+finally {await browser?.close();await stop(frontend);}

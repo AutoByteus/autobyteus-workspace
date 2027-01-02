@@ -102,7 +102,9 @@ copy. Mutations are thin adapters over `AgentPackageService`:
 - `importAgentPackage(input)` links a local path or installs a GitHub
   repository archive (a public repository, or a private one through this
   node's GitHub connection).
-- `removeAgentPackage(packageId)` removes a non-default package source.
+- `removeAgentPackage(packageId)` removes a non-default package source, and the
+  unused workspace links to its skills (see
+  [Old skill links](./skills.md#old-skill-links)).
 - `reloadAgentPackage(packageId)` validates and rescans a local package without
   mutating its folder.
 - `checkAgentPackageUpdates(packageIds?)` refreshes managed GitHub

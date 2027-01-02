@@ -97,7 +97,7 @@ export class LocalEnvironmentSecretImportService {
             imports.filter(({ id }) => !isKeyringId(id)),
           );
         } else {
-          // A vault from before labels, or a new one: the next start labels what it finds.
+          // Before the first startup conversion, import the fixed entries directly.
           await entries.write({ save: imports });
         }
         return {

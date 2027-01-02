@@ -63,7 +63,7 @@ const keyInput = (body: unknown): KeyInput => Object.fromEntries(
 );
 
 type KeyringRequest = FastifyRequest<{ Params: { keyring: string }; Body: unknown }>;
-type KeyRequest = FastifyRequest<{ Params: { keyring: string; keyId: string }; Body: unknown }>;
+type OrganizationRequest = FastifyRequest<{ Params: { keyring: string; organizationId: string }; Body: unknown }>;
 
 /**
  * Settings → Key Vault (data contract C13), owner actions (node-route-permissions). The sole owner answer with a value
@@ -93,14 +93,16 @@ export async function registerKeyVaultRoutes(app: FastifyInstance, { keyVault, o
   app.post("/vault/connection/check", async (_req, reply) => answer(reply, () => keyVault.view(true)));
 
   app.get("/vault", async (_request, reply) => answer(reply, () => keyVault.view()));
-  app.post("/vault/keyrings/:keyring/keys", async (request: KeyringRequest, reply) =>
-    answer(reply, () => keyVault.addKey(request.params.keyring, keyInput(request.body)), 201));
-  app.patch("/vault/keyrings/:keyring/keys/:keyId", async (request: KeyRequest, reply) =>
-    answer(reply, () => keyVault.changeKey(request.params.keyring, request.params.keyId, keyInput(request.body))));
-  app.delete("/vault/keyrings/:keyring/keys/:keyId", async (request: KeyRequest, reply) =>
-    answer(reply, () => keyVault.removeKey(request.params.keyring, request.params.keyId)));
+  app.post("/vault/keyrings/:keyring/organizations", async (request: KeyringRequest, reply) =>
+    answer(reply, () => keyVault.addOrganization(request.params.keyring, keyInput(request.body)), 201));
+  app.patch("/vault/keyrings/:keyring/organizations/:organizationId", async (request: OrganizationRequest, reply) =>
+    answer(reply, () => keyVault.changeOrganization(request.params.keyring, request.params.organizationId, keyInput(request.body))));
+  app.delete("/vault/keyrings/:keyring/organizations/:organizationId", async (request: OrganizationRequest, reply) =>
+    answer(reply, () => keyVault.removeOrganization(request.params.keyring, request.params.organizationId)));
+  app.delete("/vault/keyrings/:keyring/organizations/:organizationId/key", async (request: OrganizationRequest, reply) =>
+    answer(reply, () => keyVault.removeKey(request.params.keyring, request.params.organizationId)));
   app.put("/vault/keyrings/:keyring/in-use", async (request: KeyringRequest, reply) =>
-    answer(reply, () => keyVault.useKey(request.params.keyring, text(request.body, "keyId") ?? "")));
+    answer(reply, () => keyVault.useOrganization(request.params.keyring, text(request.body, "organizationId") ?? "")));
 
   const others = async () => ({ owners: await otherSecrets.list() });
   app.get("/vault/others", async (_request, reply) => answer(reply, others));

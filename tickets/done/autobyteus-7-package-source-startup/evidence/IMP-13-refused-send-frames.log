@@ -1,0 +1,13 @@
+Check: IMP-13 (observation about existing web behavior, not a pass/fail of this change)
+Command: headless Chrome: send into a stopped single-agent chat whose start is refused; record /ws/agent frames. Three rounds each of old links and an unrelated failure (the fake Codex refuses threads).
+Commit: 2a91edf235
+Environment: Linux (Ubuntu), Google Chrome via playwright-core, own data root and ports
+Date: 2027-01-02
+Copied from the run's output (milliseconds since the page opened; "<" received, ">" sent).
+
+links   user message shown: false; 6809 SEND CLICK 6882 < CONNECTED 6882 > SEND_MESSAGE 6888 < AGENT_STREAM_SNAPSHOT 7136 < AGENT_COMMAND_ACK code=OLD_SKILL_LINKS state=failed
+threads user message shown: false; 6762 SEND CLICK 6862 < CONNECTED 6864 > SEND_MESSAGE 6889 < AGENT_STREAM_SNAPSHOT 7192 < AGENT_COMMAND_ACK code=ACTIVATION_FAILED state=failed
+links   user message shown: false; 6809 SEND CLICK 6873 < CONNECTED 6875 > SEND_MESSAGE 6882 < AGENT_STREAM_SNAPSHOT 7117 < AGENT_COMMAND_ACK code=OLD_SKILL_LINKS state=failed
+threads user message shown: false; 6749 SEND CLICK 6841 < CONNECTED 6841 > SEND_MESSAGE 6849 < AGENT_STREAM_SNAPSHOT 7184 < AGENT_COMMAND_ACK code=ACTIVATION_FAILED state=failed
+links   user message shown: false; 6888 SEND CLICK 6948 < CONNECTED 6948 > SEND_MESSAGE 6953 < AGENT_STREAM_SNAPSHOT 7213 < AGENT_COMMAND_ACK code=OLD_SKILL_LINKS state=failed
+threads user message shown: false; 6881 SEND CLICK 6981 < CONNECTED 6982 > SEND_MESSAGE 7000 < AGENT_STREAM_SNAPSHOT 7333 < AGENT_COMMAND_ACK code=ACTIVATION_FAILED state=failed

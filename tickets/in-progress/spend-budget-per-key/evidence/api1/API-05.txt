@@ -1,0 +1,8 @@
+# API-05 | 7f7300e723 + API tests | Darwin arm64 Node 22.23.1 | Sat Jan  2 09:24:06 CET 2027 | env -i PATH scratch HOME TMPDIR COREPACK_HOME LANG telemetry off
+# pnpm -C autobyteus-server-ts exec vitest run tests/e2e/app-data-migrations/provider-organizations-startup.e2e.test.ts --no-watch --maxWorkers=1 
+ ✓ tests/e2e/app-data-migrations/provider-organizations-startup.e2e.test.ts (2 tests) 18335ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  20.18s (transform 358ms, setup 321ms, import 144ms, tests 18.33s, environment 0ms)
+   ✓ keeps every labelled key, its facts, both usage columns and the original encrypted rows through a second start  9016ms
+   ✓ opens with a failed conversion and working other secrets, then retries on the next start  9317ms

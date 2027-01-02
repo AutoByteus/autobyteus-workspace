@@ -1,0 +1,13 @@
+# API-28 control (CR-005): MSP-7-1 with a temporary second error card without the button; commit 1fc1c9e6ce plus that edit; expected to fail on 'one card'
+
+> autobyteus@1.5.24-beta.7 test:e2e:mobile-shell <worktree>/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-7-1 --output-dir=<scratch>/probe3 --browser-executable=/usr/bin/google-chrome
+
+(node:2612704) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[mobile-shell] MSP-7-1 …
+CONTROL button blocks (old count): 1 | error cards (new count): 2
+[mobile-shell] MSP-7-1 Fail: one card
+mobile-shell probe: Fail
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1

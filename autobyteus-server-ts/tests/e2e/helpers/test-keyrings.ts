@@ -1,5 +1,6 @@
 import { disableEnvironmentProviderApiKeySource } from "autobyteus-ts/secrets/provider-api-key-resolver.js";
-import { KEYRING_IDS } from "../../../src/secret-management/catalog/provider-credential-catalog.js";
+import { KEYRING_INDEX_ENTRY_ID } from "../../../src/secret-management/keyrings/keyring-index.js";
+import { SecretValue } from "autobyteus-ts/secrets/secret-value.js";
 import { getSecretVaultRuntime, resetSecretVaultRuntimeForTests } from "../../../src/secret-management/secret-vault-runtime.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
@@ -28,13 +29,16 @@ export const openOwnVault = async (): Promise<() => Promise<void>> => {
 };
 
 /**
- * The node's own vault with its keyring index, which the startup migration label-saved-keys makes on a real server: for
+ * The node's own vault with its keyring index, which the startup migration provider-organizations makes on a real server: for
  * a suite that saves synthetic keys.
  */
 export const openFixtureKeyrings = async (): Promise<() => Promise<void>> => {
   const close = await openOwnVault();
   try {
-    await getSecretVaultRuntime().requireOwners().ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    const { entries } = getSecretVaultRuntime().requireOwners();
+    if (!await entries.has(KEYRING_INDEX_ENTRY_ID)) {
+      await entries.write({ save: [{ id: KEYRING_INDEX_ENTRY_ID, value: SecretValue.fromString('{"keyrings":{}}') }] });
+    }
     return close;
   } catch (error) {
     await close();

@@ -58,6 +58,19 @@ describe('AIMessage.vue', () => {
     expect(wrapper.text()).toContain('SN');
   });
 
+  it('hands its run to the error segment, which may offer an action for that run', () => {
+    const wrapper = mount(AIMessage, {
+      props: {
+        message: { ...baseMessage, segments: [{ type: 'error', code: 'OLD_SKILL_LINKS', message: 'Old links.' }] },
+        runId: 'agent-1',
+        messageIndex: 0,
+      },
+      global: { stubs: globalStubs },
+    });
+
+    expect(wrapper.findComponent({ name: 'ErrorSegment' }).props('runId')).toBe('agent-1');
+  });
+
   it('passes sender display name to inter-agent segment when mapping exists', () => {
     const messageWithInterAgentSegment: AIMessageType = {
       ...baseMessage,

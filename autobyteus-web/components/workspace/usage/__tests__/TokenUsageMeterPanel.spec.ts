@@ -140,7 +140,7 @@ describe("a run's usage", () => {
     setActivePinia(createPinia());
     useRunStatusStore().hold = (() => () => undefined) as never;
     const earlier = await openRun({ billedCost: null, otherCost: 0.4, runtimeModels: rows(usageRowAnswer({
-      runtimeModelKey: 'earlier', runtimeKind: null, modelDisplayName: null, billing: 'unknown', key: null, estimatedApiTotalCost: 0.4 })) });
+      runtimeModelKey: 'earlier', runtimeKind: null, modelDisplayName: null, billing: 'unknown', organization: null, estimatedApiTotalCost: 0.4 })) });
     expect(earlier.text()).toContain('Earlier usage');
     expect(earlier.text()).toContain('Not split by runtime and model');
   });

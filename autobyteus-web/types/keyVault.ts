@@ -25,18 +25,25 @@ export const vaultKeyringId = (option: string): string => {
 }
 export const vaultOption = (id: string) => Object.keys(keyrings).find(option => keyrings[option] === id)
 
+/** The secret's facts, never the secret. They come and go with it. */
 export interface VaultKey {
-  id: string
-  label: string
   addedAt: string | null
   baseUrl?: string
   servingConfig?: string
 }
 
+/** The owner's account at one provider, which pays. Its key can be exchanged or removed; the organization stays. */
+export interface VaultOrganization {
+  id: string
+  label: string
+  key: VaultKey | null
+}
+
 export interface VaultKeyring {
   id: string
+  /** The organization new runs use, also while it has no key. */
   inUse: string | null
-  keys: VaultKey[]
+  organizations: VaultOrganization[]
   choice?: string | null
 }
 

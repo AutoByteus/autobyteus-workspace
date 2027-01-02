@@ -191,7 +191,7 @@ export declare const agentOrgAgentFrameSchema: z.ZodDiscriminatedUnion<[z.ZodObj
                     subscription: "subscription";
                     local: "local";
                 }>;
-                key: z.ZodNullable<z.ZodObject<{
+                organization: z.ZodNullable<z.ZodObject<{
                     id: z.ZodString;
                     label: z.ZodNullable<z.ZodString>;
                     state: z.ZodEnum<{
@@ -725,7 +725,7 @@ export declare const agentOrgExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z
                         subscription: "subscription";
                         local: "local";
                     }>;
-                    key: z.ZodNullable<z.ZodObject<{
+                    organization: z.ZodNullable<z.ZodObject<{
                         id: z.ZodString;
                         label: z.ZodNullable<z.ZodString>;
                         state: z.ZodEnum<{

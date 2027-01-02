@@ -11,10 +11,10 @@ type SummaryAnswer = Omit<TokenUsageRunSummaryFieldsFragment, '__typename'>;
 const none = { status: 'not_applicable', pricePerMillion: null } as const;
 const single = (pricePerMillion: number) => ({ status: 'single', pricePerMillion });
 
-/** AutoByteus's own runtime on Claude Sonnet 5.5, billed to the key "Company": 400,000 in, 7,000 out, $0.51. */
+/** AutoByteus's own runtime on Claude Sonnet 5.5, billed to the organization "Company": 400,000 in, 7,000 out, $0.51. */
 export const usageRowAnswer = (overrides: Partial<RowAnswer> = {}): RowAnswer => ({
   runtimeModelKey: 'autobyteus|sonnet|company', runtimeKind: 'autobyteus', modelDisplayName: 'Claude Sonnet 5.5', billing: 'per_token',
-  key: { id: 'key-company', label: 'Company', state: 'named' }, modelCallCount: 18,
+  organization: { id: 'key-company', label: 'Company', state: 'named' }, modelCallCount: 18,
   grossInputTokens: 400_000, standardInputTokens: 100_000, cacheReadInputTokens: 250_000, cacheCreationInputTokens: 50_000,
   cacheCreation5mInputTokens: 40_000, cacheCreation1hInputTokens: 10_000, outputTokens: 7_000, reasoningOutputTokens: 2_000,
   cacheReadInputTokenRate: 0.625, cacheState: 'positive', estimatedApiStandardInputCost: 0.2,
@@ -29,7 +29,7 @@ export const usageRowAnswer = (overrides: Partial<RowAnswer> = {}): RowAnswer =>
 /** Codex on GPT-6.1 Terra in a subscription: 120,000 in, 3,000 out, $0.20 at API prices. */
 export const codexRowAnswer = (overrides: Partial<RowAnswer> = {}): RowAnswer => usageRowAnswer({
   runtimeModelKey: 'codex|terra|subscription', runtimeKind: 'codex_app_server', modelDisplayName: 'GPT-6.1 Terra', billing: 'subscription',
-  key: null, modelCallCount: 4, grossInputTokens: 120_000, standardInputTokens: 20_000, cacheReadInputTokens: 100_000,
+  organization: null, modelCallCount: 4, grossInputTokens: 120_000, standardInputTokens: 20_000, cacheReadInputTokens: 100_000,
   cacheCreationInputTokens: 0, cacheCreation5mInputTokens: 0, cacheCreation1hInputTokens: 0, outputTokens: 3_000, reasoningOutputTokens: 0,
   cacheReadInputTokenRate: 100_000 / 120_000, estimatedApiStandardInputCost: 0.1, estimatedApiCacheReadInputCost: 0.05,
   estimatedApiCacheCreationInputCost: null, estimatedApiCacheCreation5mInputCost: null, estimatedApiCacheCreation1hInputCost: null,

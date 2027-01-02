@@ -450,14 +450,14 @@ describe("AutoByteus Anthropic run resumes with a stored config key no schema de
         });
       }
       const two = await addKey(owner, ring, markers.B, "Work");
-      const work = two.keys.find(key => key.label === "Work")!.id;
+      const work = two.organizations.find(key => key.label === "Work")!.id;
       const before = presented.length;
       const held = await open();
       await sendTurn(held.ws, held.frames, "first");
       const old = await open();
       await sendTurn(old.ws, old.frames, "before stop");
       await stop(old.id);
-      await vaultRequest(owner, route + "/in-use", "PUT", { keyId: work });
+      await vaultRequest(owner, route + "/in-use", "PUT", { organizationId: work });
       if (sharing) await vaultRequest(mainUrl.origin, "/connection/check", "POST");
       await sendTurn(held.ws, held.frames, "held after Use");
       const fresh = await open();

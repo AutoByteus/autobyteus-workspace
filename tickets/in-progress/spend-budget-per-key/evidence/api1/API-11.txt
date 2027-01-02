@@ -1,0 +1,31 @@
+# API-11 | 7f7300e723 + API tests | Darwin arm64 Node 22.23.1 | Sat Jan  2 09:53:10 CET 2027 | env -i PATH scratch HOME TMPDIR COREPACK_HOME LANG telemetry off
+# pnpm -C autobyteus-server-ts exec vitest run tests/e2e/secret-management/secrets/temp11.e2e.test.ts --no-watch --maxWorkers=1 
+ ✓ tests/e2e/secret-management/secrets/temp11.e2e.test.ts (1 test) 35729ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  46.01s (transform 6.85s, setup 201ms, import 9.55s, tests 35.73s, environment 0ms)
+
+## Result lines (final run)
+Usage proof named 10 1
+Usage proof named 10 1
+Usage proof removed 10 1
+Usage proof rows Anthropic · Company Input: 20 Cache hit: Not reported Output: 2 <$0.01;Anthropic · removed organization Input: 10 Cache hit: Not reported Output: 1 <$0.01
+Usage proof meter before Billed to “Company”
+Usage proof meter after Billed to “Company”
+Usage proof meter removed Billed to a removed organization
+Usage proof run details before Billed to “Company”
+Usage proof run details after Billed to “Company”
+Usage proof run details removed Billed to a removed organization
+Usage proof browser errors 0
+
+## Earlier runs of this case (same journey)
+1) killed during server start by the runtime hand-over: no result.
+2) stopped on the script's own wrong expectation (looked for '22' in the Company row; the row shows Input 20, Output 2).
+3) all payer assertions passed, 4 browser errors counted but not printed.
+4) passed with messages captured, 0 errors (warm web cache).
+5) web dependency cache removed in the scratch copy: 4 errors reproduced, printed below (development server re-bundling):
+Usage proof error console Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep) @ http://LOOPBACK/_nuxt/node_modules/.cache/vite/client/deps/@mdit_plugin-katex.js
+Usage proof error console TypeError: Failed to fetch dynamically imported module: http://LOOPBACK/_nuxt/pages/chat.vue @ http://LOOPBACK/_nuxt/@fsCLONE/node_modules/.pnpm/vue-router@4.6.4_vue@3.5.44_t
+Usage proof error console [nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://LOOPBACK/_nuxt/pages/chat.vue @ http://LOOPBACK/_nuxt/@fsCLONE/node
+Usage proof error console Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep) @ http://LOOPBACK/_nuxt/node_modules/.cache/vite/client/deps/katex.js
+6) same cache rebuilt: the final run above, 0 errors.

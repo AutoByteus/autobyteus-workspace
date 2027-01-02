@@ -32,6 +32,7 @@ import {
   planExposedWorkspaceSkillRequests,
   RunWorkspaceSkills,
 } from "../../shared/run-workspace-skills.js";
+import { getOldWorkspaceSkillLinks, type OldWorkspaceSkillLinks } from "../../shared/old-workspace-skill-links.js";
 import type { AcpAgentLaunchProfile } from "../../../../runtime-management/acp/acp-agent-launch-profile.js";
 import type { AcpAgentSessionProfile } from "../acp-agent-session-profile.js";
 import { AcpAgentRunBackend } from "./acp-agent-run-backend.js";
@@ -60,6 +61,8 @@ export type AcpAgentRunBackendFactoryDependencies = Readonly<{
   instructionCapture?: SystemInstructionCaptureService;
   /** The agents' semantic memory folders; the process instance by default. */
   semanticMemory?: AgentSemanticMemory;
+  /** Who reads which skill link; the process instance by default. */
+  oldSkillLinks?: OldWorkspaceSkillLinks;
   /** The run's integration variables for the agent process (`null`: none on this host). */
   integrationRunAccess: IntegrationRunAccess | null;
   /** The runs' provider relay access (`null`: this host runs no credential proxy). */
@@ -102,6 +105,7 @@ export class AcpAgentRunBackendFactory implements AgentRunBackendFactory {
       materializer: this.deps.skillMaterializer,
       skillService: this.deps.skills,
       planRequests: planExposedWorkspaceSkillRequests,
+      oldLinks: this.deps.oldSkillLinks ?? getOldWorkspaceSkillLinks(),
     });
     const run = { owner, workspaceSkills };
     const operation = createBackendPreparation({
@@ -174,6 +178,7 @@ export class AcpAgentRunBackendFactory implements AgentRunBackendFactory {
       requests: exposedWorkspaceSkillRequests(bindings),
       workspaceCollisionPolicy: workspaceCollisionPolicyForScope(this.deps.skills.resolveSkillScope(definition)),
       assertPreparing: assertAccepting,
+      agentName: definition.name,
     });
     const exposure = await resolveRuntimeAgentToolExposure(definition, config);
     const episodicCatalog = await episodicCatalogOfRun(config);

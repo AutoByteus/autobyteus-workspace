@@ -1,0 +1,5 @@
+# API-04g | 7f7300e723 + API tests | Darwin arm64 Node 22.23.1 | Sat Jan  2 09:34:46 CET 2027 | env -i PATH scratch HOME TMPDIR COREPACK_HOME LANG telemetry off
+# pnpm test:native-input-history --maxWorkers=2 
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  25.92s (transform 8.13s, setup 6.70s, collect 5.96s, tests 12.88s, environment 122ms, prepare 101ms)

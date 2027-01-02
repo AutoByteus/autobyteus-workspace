@@ -184,6 +184,12 @@ export class SkillService {
     return inspection;
   }
 
+  /** The skills a package holds, whether or not the catalog uses its copy of a name. */
+  listPackageSkills(packageRoot: string): Skill[] {
+    return scanSkillCatalogSource({ path: packageRoot, layout: "definition_root", tier: 2 }, this.getDiscoveryDependencies())
+      .map((record) => record.skill);
+  }
+
   countSkillsInSource(directory: string, layout: SkillCatalogSource["layout"]): number {
     try {
       return new Set(scanSkillCatalogSource({ path: directory, layout, tier: 3 }, this.getDiscoveryDependencies())

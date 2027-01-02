@@ -1,0 +1,156 @@
+# API-08 | 7f7300e723 + API tests | Darwin arm64 Node 22.23.1 | Sat Jan  2 09:35:56 CET 2027 | env -i PATH scratch HOME TMPDIR COREPACK_HOME LANG telemetry off
+# PLAYWRIGHT_CHROME_EXECUTABLE_PATH=/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome pnpm -C autobyteus-web test:e2e:provider-api-key-save --skip-server-build --output-dir=$SCRATCH/layout 
+Pass: $SCRATCH/layout/result.json
+{
+  "result": "Pass",
+  "cases": {
+    "API-CASE-005": {
+      "result": "Pass",
+      "missingFieldsRejectedInPageAndServer": true
+    },
+    "API-CASE-001": {
+      "result": "Pass",
+      "rejectedWrite": true
+    },
+    "API-CASE-004": {
+      "result": "Pass",
+      "reEntered": true,
+      "layouts": [
+        {
+          "width": 1512,
+          "language": "en",
+          "organizations": 2
+        },
+        {
+          "width": 390,
+          "language": "en",
+          "organizations": 2
+        },
+        {
+          "width": 1512,
+          "language": "zh-CN",
+          "organizations": 2
+        },
+        {
+          "width": 390,
+          "language": "zh-CN",
+          "organizations": 2
+        },
+        {
+          "width": 1512,
+          "language": "en",
+          "organizations": 1
+        },
+        {
+          "width": 390,
+          "language": "en",
+          "organizations": 1
+        },
+        {
+          "width": 1512,
+          "language": "zh-CN",
+          "organizations": 1
+        },
+        {
+          "width": 390,
+          "language": "zh-CN",
+          "organizations": 1
+        }
+      ]
+    },
+    "API-CASE-002": {
+      "result": "Pass",
+      "initialAnthropic": false,
+      "firstAndRepeatSave": true,
+      "refreshConfigured": true,
+      "unrelatedOpenAIUnchanged": true,
+      "valueFreeResponse": true,
+      "noReadOnlyError": true,
+      "confirmedRemoveWithoutFallback": true
+    },
+    "API-CASE-003": {
+      "result": "Pass",
+      "addKeyBeforeFirstKey": true,
+      "addedRowFocused": true,
+      "secondRowSavedFirst": true,
+      "typedDefaultRowKeptAndSaved": true,
+      "openRowKeptByRemove": true,
+      "cancelClosedRow": true
+    }
+  },
+  "writes": [
+    {
+      "method": "POST",
+      "status": 409,
+      "valueFree": true
+    },
+    {
+      "method": "POST",
+      "status": 201,
+      "valueFree": true
+    },
+    {
+      "method": "POST",
+      "status": 201,
+      "valueFree": true
+    },
+    {
+      "method": "PATCH",
+      "status": 200,
+      "valueFree": true
+    },
+    {
+      "method": "POST",
+      "status": 201,
+      "valueFree": true
+    },
+    {
+      "method": "PUT",
+      "status": 200,
+      "valueFree": true
+    },
+    {
+      "method": "DELETE",
+      "status": 200,
+      "valueFree": true
+    },
+    {
+      "method": "DELETE",
+      "status": 200,
+      "valueFree": true
+    },
+    {
+      "method": "PUT",
+      "status": 200,
+      "valueFree": true
+    },
+    {
+      "method": "DELETE",
+      "status": 200,
+      "valueFree": true
+    },
+    {
+      "method": "PATCH",
+      "status": 200,
+      "valueFree": true
+    },
+    {
+      "method": "DELETE",
+      "status": 200,
+      "valueFree": true
+    },
+    {
+      "method": "DELETE",
+      "status": 200,
+      "valueFree": true
+    }
+  ],
+  "browserErrors": [
+    "console: Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "cleanup": {
+    "frontend": "terminated:67330",
+    "backend": "terminated:67007",
+    "tempRoot": "removed"
+  }
+}

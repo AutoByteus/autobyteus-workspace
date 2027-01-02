@@ -14,7 +14,7 @@ const RUN_COLUMNS = new Set([
 ]);
 const RUNTIME_MODEL_COLUMNS = new Set([
   "id", "run_id", "runtime_model_key", "runtime_kind", "model_provider", "provider_name", "model_identifier",
-  "model_value", "billing", "key_id", "first_observed_at", "model_call_count", "accounting_input_tokens",
+  "model_value", "billing", "provider_organization_id", "first_observed_at", "model_call_count", "accounting_input_tokens",
   "standard_input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "cache_creation_5m_input_tokens",
   "cache_creation_1h_input_tokens", "accounting_output_tokens", "reasoning_output_tokens", "estimated_api_input_cost",
   "estimated_api_standard_input_cost", "estimated_api_cache_read_input_cost", "estimated_api_cache_creation_input_cost",
@@ -24,7 +24,7 @@ const RUNTIME_MODEL_COLUMNS = new Set([
 ]);
 const ANALYTICS_COLUMNS = new Set([
   "id", "bucket_start", "facet_key", "identity_key", "provider_key", "model_key", "runtime_kind",
-  "model_provider", "provider_name", "model_identifier", "model_value", "billing", "key_id", "cache_state",
+  "model_provider", "provider_name", "model_identifier", "model_value", "billing", "provider_organization_id", "cache_state",
   "pricing_summary_json", "accounting_input_tokens", "accounting_output_tokens", "accounting_total_tokens", "standard_input_tokens",
   "cache_miss_input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens",
   "cache_creation_5m_input_tokens", "cache_creation_1h_input_tokens", "reasoning_output_tokens",

@@ -1,4 +1,4 @@
-import { asArray, asObject, asString } from "../claude-runtime-shared.js";
+import { asArray, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
 import type {
   AgentBackgroundTask,
   AgentBackgroundTaskKind,
@@ -55,8 +55,6 @@ const TERMINAL_UPDATE_STATUSES: Readonly<Record<string, AgentBackgroundTaskStatu
 
 const notificationStatus = (status: string | null): AgentBackgroundTaskStatus =>
   status === "failed" ? "failed" : status === "stopped" ? "stopped" : "completed";
-
-const nonEmpty = (value: string | null): string | null => (value && value.length > 0 ? value : null);
 
 const contentBlocks = (frame: Record<string, unknown>): Record<string, unknown>[] =>
   asArray(asObject(frame.message)?.content).flatMap((block) => {
@@ -165,11 +163,11 @@ export class ClaudeBackgroundTaskRegistry {
         this.enterBackground(taskId);
       }
       const terminal = TERMINAL_UPDATE_STATUSES[asString(patch?.status) ?? ""];
-      if (terminal) this.finishTask(taskId, terminal, nonEmpty(asString(patch?.error)), NO_CLAUDE_TASK_END);
+      if (terminal) this.finishTask(taskId, terminal, asString(patch?.error), NO_CLAUDE_TASK_END);
       return;
     }
     if (subtype === "task_notification") {
-      const summary = nonEmpty(asString(frame.summary));
+      const summary = asString(frame.summary);
       const end = readClaudeTaskEnd({ status: asString(frame.status), summary, reason: asString(frame.reason) });
       this.finishTask(taskId, notificationStatus(asString(frame.status)), summary, end);
       this.recordCompletion(taskId, frame);

@@ -63,11 +63,11 @@ describe("ClaudeSdkStreamingSession", () => {
     const query = createQuery([], { still_queued: [], cancelled: ["b-uuid"] });
     const session = createClaudeSdkStreamingSession(query, new ClaudeSdkInputChannel(), () => undefined, Promise.resolve({}));
 
-    await expect(session.interruptAndCancelQueued()).resolves.toEqual({ stillQueued: [], cancelled: ["b-uuid"] });
+    await expect(session.interruptAndCancelQueued()).resolves.toEqual({ cancelled: ["b-uuid"] });
     expect(query.interrupt).toHaveBeenCalledWith({ cancelQueued: true });
 
     const olderCli = createClaudeSdkStreamingSession(createQuery([], undefined), new ClaudeSdkInputChannel(), () => undefined, Promise.resolve({}));
-    await expect(olderCli.interruptAndCancelQueued()).resolves.toEqual({ stillQueued: [], cancelled: [] });
+    await expect(olderCli.interruptAndCancelQueued()).resolves.toEqual({ cancelled: [] });
   });
 
   it("moves a tool call's command to the background through backgroundTasks, and passes the CLI's refusal on", async () => {
@@ -83,21 +83,19 @@ describe("ClaudeSdkStreamingSession", () => {
     await expect(open(createQuery([])).moveCommandToBackground("toolu-1")).rejects.toThrow("unavailable");
   });
 
-  it("writes sends into the input channel and close ends the channel and closes the query", async () => {
-    const query = createQuery([]);
+  it("writes sends into the input channel, and refuses one after the channel ended", async () => {
     const channel = new ClaudeSdkInputChannel();
-    const session = createClaudeSdkStreamingSession(query, channel, () => undefined, Promise.resolve({}));
+    const session = createClaudeSdkStreamingSession(createQuery([]), channel, () => undefined, Promise.resolve({}));
     const received: string[] = [];
     const reader = (async () => {
       for await (const next of channel) received.push(next.uuid);
     })();
 
     session.send(message("m1", "hello"));
-    session.requestClose();
+    channel.end();
     await reader;
 
     expect(received).toEqual([]);
-    expect(query.close).toHaveBeenCalledTimes(1);
     expect(() => session.send(message("m2", "late"))).toThrow("CLAUDE_SESSION_INPUT_CLOSED");
   });
 });

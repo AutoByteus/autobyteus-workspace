@@ -43,7 +43,7 @@ export class EvaluationInstanceClient {
 
   /** `null` when the key is stored and in use, otherwise the instance's reason. */
   async addKey(keyring: string, key: InstanceKey, timeoutMs: number): Promise<string | null> {
-    const response = await this.post(`/rest/vault/keyrings/${encodeURIComponent(keyring)}/keys`, key, timeoutMs);
+    const response = await this.post(`/rest/vault/keyrings/${encodeURIComponent(keyring)}/organizations`, key, timeoutMs);
     if (response.status === 201) return null;
     const refusal = await response.json().catch(() => null) as { message?: unknown } | null;
     return typeof refusal?.message === "string" ? refusal.message : `The instance answered ${response.status}.`;

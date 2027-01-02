@@ -1,0 +1,38 @@
+# REPO-01 | 37e8695f66 | 2027-01-02T08:07:19Z | Linux aarch64, Node v22.23.5, env -i, throwaway HOME, uid 0
+# (cd autobyteus-server-ts) vitest run --no-watch tests/e2e/runtime/runtime-availability tests/e2e/runtime/agent-runtimes-page tests/e2e/runtime/runtime-accounts tests/unit/runtime-management/runtime-availability tests/unit/available-agent-runtimes tests/unit/agent-tools/agent-runtimes/runtime-availability --maxWorkers=2 --testTimeout=120000   (after pnpm build of this commit)
+# excerpt: per-file results, skips, the Claude usage read's CLI frames, totals (7220 lines in the full log, outside the repository)
+ ✓ tests/e2e/runtime/runtime-accounts/runtime-account-switch-agents.e2e.test.ts (24 tests) 265542ms
+ ✓ tests/e2e/runtime/runtime-availability/available-agent-runtimes-graphql.e2e.test.ts (7 tests) 114844ms
+ ✓ tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts (28 tests) 2182ms
+ ✓ tests/e2e/runtime/agent-runtimes-page/agent-runtimes-graphql.e2e.test.ts (15 tests) 29901ms
+ ✓ tests/unit/runtime-management/runtime-availability/agent-runtime-strategies.test.ts (49 tests) 2178ms
+ ↓ tests/e2e/runtime/runtime-availability/available-agent-runtimes-live-agents.e2e.test.ts (12 tests | 12 skipped)
+ ✓ tests/e2e/runtime/runtime-accounts/runtime-account-switch-restart-built-server.e2e.test.ts (2 tests) 53988ms
+ ✓ tests/e2e/runtime/runtime-accounts/application-account-switch.e2e.test.ts (14 tests) 53654ms
+ ✓ tests/e2e/runtime/runtime-accounts/runtime-accounts-graphql.e2e.test.ts (7 tests) 14745ms
+ ✓ tests/e2e/runtime/runtime-accounts/runtime-account-switch-org-units.e2e.test.ts (5 tests) 42682ms
+ ✓ tests/unit/agent-tools/agent-runtimes/runtime-availability/list-available-agent-runtimes-tool.test.ts (15 tests) 15ms
+ ✓ tests/e2e/runtime/agent-runtimes-page/agent-runtimes-running-agents.e2e.test.ts (4 tests) 6623ms
+ ✓ tests/e2e/runtime/runtime-accounts/runtime-account-switch-by-agent-members.e2e.test.ts (3 tests) 17419ms
+ ✓ tests/e2e/runtime/runtime-accounts/runtime-account-switch-by-agent.e2e.test.ts (4 tests) 36338ms
+ ✓ tests/unit/available-agent-runtimes/available-agent-runtimes-accounts.test.ts (11 tests) 643ms
+ ✓ tests/e2e/runtime/runtime-accounts/runtime-account-switch-every-runtime.e2e.test.ts (5 tests | 1 skipped) 18427ms
+ ✓ tests/unit/runtime-management/runtime-availability/usage-limits/usage-limit-parsers.test.ts (22 tests) 13ms
+ ✓ tests/unit/available-agent-runtimes/available-agent-runtimes-concurrency.test.ts (5 tests) 181ms
+ ✓ tests/e2e/runtime/runtime-accounts/runtime-account-switch-by-agent-timing.e2e.test.ts (3 tests | 2 skipped) 70860ms
+ ✓ tests/e2e/runtime/agent-runtimes-page/agent-runtimes-sign-in-before-check.e2e.test.ts (3 tests) 1532ms
+ ✓ tests/unit/runtime-management/runtime-availability/probe-time-bound.test.ts (6 tests) 1515ms
+ ✓ tests/e2e/runtime/runtime-availability/runtime-capability-graphql.e2e.test.ts (4 tests) 1559ms
+ ✓ tests/unit/available-agent-runtimes/usage-limit-model-matching.test.ts (3 tests) 3ms
+ ✓ tests/e2e/runtime/runtime-accounts/runtime-account-first-sign-in.e2e.test.ts (4 tests) 10383ms
+ ✓ tests/e2e/runtime/runtime-accounts/claude-sign-in-with-inherited-api-key.e2e.test.ts (1 test) 1019ms
+ ✓ tests/unit/runtime-management/runtime-availability/read-deadline.test.ts (3 tests) 310ms
+ ✓ tests/unit/runtime-management/runtime-availability/runtime-availability-antigravity-signed-out.test.ts (2 tests) 5ms
+ ✓ tests/unit/runtime-management/runtime-availability/runtime-availability-service.test.ts (2 tests) 5ms
+ ✓ tests/unit/available-agent-runtimes/available-agent-runtimes-dependencies.test.ts (1 test) 26ms
+AAR-EVIDENCE AAR-01 claude-stdin-frames ["control_request initialize","control_request get_usage"]
+ Test Files  28 passed | 1 skipped (29)
+      Tests  249 passed | 15 skipped (264)
+   Start at  07:52:00
+   Duration  839.49s (transform 17.01s, setup 2.41s, import 84.75s, tests 746.59s, environment 2ms)
+exit=0

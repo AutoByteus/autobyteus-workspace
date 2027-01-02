@@ -1,6 +1,5 @@
 import type { IntegrationRunAccess } from "../../../../credential-proxy/integration-run-access.js";
 import type { ProviderRelayAccess } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
-import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
 import type { ClaudeRunContext } from "../backend/claude-agent-run-context.js";
 import type { ClaudeSessionToolUseCoordinator } from "./claude-session-tool-use-coordinator.js";
 import type { ClaudeSdkClient } from "../../../../runtime-management/claude/client/claude-sdk-client.js";
@@ -25,5 +24,4 @@ export type ClaudeSessionStateInput = {
   runContext: ClaudeRunContext;
   providerSessionLifecycle: ClaudeProviderSessionLifecycle;
   dependencies: ClaudeSessionDependencies;
-  listeners?: Set<(event: ClaudeSessionEvent) => void>;
 };

@@ -29,7 +29,7 @@ const notAuthorized = (cause?: unknown): SecretVaultError =>
 
 /**
  * The one door every feature asks for a secret: it authorizes the consumer by the catalog and takes a provider key
- * from this node's keyrings (the key in use) and every other secret from its single entry. Callers never learn
+ * from this node's keyrings (the organization in use) and every other secret from its single entry. Callers never learn
  * which. A provider key is saved and removed only on the Key Vault page.
  */
 export class SecretManagementService {
@@ -77,7 +77,7 @@ export class SecretManagementService {
     return this.withEvent("RESOLVE", () => this.keyrings.resolve(keyring));
   }
 
-  /** The label of the consumer's key in use, or why there is none; never a value. */
+  /** The label of the consumer's organization in use, or why there is none; never a value. */
   async describeKey(consumer: SecretConsumerIdentity): Promise<KeyDescription> {
     const keyring = this.requireKeyring(consumer);
     return this.withEvent("STATUS", () => this.keyrings.describe(keyring));

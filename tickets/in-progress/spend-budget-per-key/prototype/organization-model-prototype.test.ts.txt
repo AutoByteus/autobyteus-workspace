@@ -1,0 +1,164 @@
+// Contract prototype (autobyteus-937, part A with B): the real encrypted Key Vault and the server's complete database, both new and
+// temporary, with invented keys and usage. Today's code writes today's vault; then it is converted as the contract says.
+// Run: copy to autobyteus-server-ts/tests/unit/organization-model-prototype.test.ts, then vitest with the config beside this file.
+import { readdirSync, readFileSync } from 'node:fs';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { SecretValue } from 'autobyteus-ts/secrets/secret-value.js';
+import { secretId } from 'autobyteus-ts/secrets/vault/secret-id.js';
+import { initializePrisma, shutdownPrisma } from 'repository_prisma';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { ApplicationDatabaseLocation } from '../../src/config/application-database-location.js';
+import { SecretVaultBootstrap } from '../../src/secret-management/bootstrap/secret-vault-bootstrap.js';
+import { KEYRING_IDS } from '../../src/secret-management/catalog/provider-credential-catalog.js';
+import { addedKeyEntryId, KEYRING_INDEX_ENTRY_ID, newKeyId } from '../../src/secret-management/keyrings/keyring-index.js';
+import { SecretVaultRepository } from '../../src/secret-management/persistence/secret-vault-repository.js';
+import { createVaultOwners, type VaultOwners } from '../../src/secret-management/vault-owners.js';
+
+type Key = { addedAt: string | null; baseUrl?: string; servingConfig?: string };
+type Organization = { id: string; label: string; entryId: string; key: Key | null };
+type Ring = { inUse: string | null; organizations: Organization[] };
+type Index = { keyrings: Record<string, Ring> };
+
+const ANTHROPIC = 'provider.anthropic.api-key', DEEPSEEK = 'provider.deepseek.api-key', QWEN = 'provider.qwen.api-key';
+const secret = (text: string) => SecretValue.fromString(`invented-${text}`);
+let directory: string, databasePath: string, owners: VaultOwners, db: DatabaseSync;
+
+beforeEach(async () => {
+  await shutdownPrisma();
+  directory = await fs.mkdtemp(path.join(os.tmpdir(), 'organization-model-')); await fs.chmod(directory, 0o700);
+  const location = ApplicationDatabaseLocation.fromConfiguredFileUrl('file:application.db', directory);
+  databasePath = location.databasePath;
+  const created = new DatabaseSync(databasePath), migrations = path.resolve('prisma/migrations');
+  for (const name of readdirSync(migrations).filter((entry) => /^\d/.test(entry)).sort()) created.exec(readFileSync(path.join(migrations, name, 'migration.sql'), 'utf8'));
+  created.close();
+  await initializePrisma({ datasourceUrl: location.databaseUrl });
+  const repository = new SecretVaultRepository();
+  owners = createVaultOwners(repository, await new SecretVaultBootstrap(location, repository).initializeOrVerify());
+  db = new DatabaseSync(databasePath);
+});
+afterEach(async () => { db?.close(); owners?.entries.close(); await shutdownPrisma(); await fs.rm(directory, { recursive: true, force: true }); });
+
+// ---- the new owner of the record, as small as the contract ----
+const readIndex = async (): Promise<Index> => JSON.parse((await owners.entries.read(KEYRING_INDEX_ENTRY_ID)).revealToTrustedConsumer());
+const write = (index: Index, save: { id: ReturnType<typeof secretId>; value: SecretValue }[] = [], remove: ReturnType<typeof secretId>[] = []) =>
+  owners.entries.write({ save: [{ id: KEYRING_INDEX_ENTRY_ID, value: SecretValue.fromString(JSON.stringify(index)) }, ...save], remove });
+const convert = async () => {
+  const released = await readIndex() as unknown as { keyrings: Record<string, { inUse: string | null; keys: ({ id: string; label: string; entryId: string } & Key)[] }> };
+  await write({ keyrings: Object.fromEntries(Object.entries(released.keyrings).map(([ring, { inUse, keys }]) => [ring, { inUse, organizations: keys.map(({ id, label, entryId, ...key }) => ({ id, label, entryId, key })) }])) });
+};
+const find = (index: Index, ring: string, id: string) => index.keyrings[ring]!.organizations.find((entry) => entry.id === id)!;
+const add = async (ring: string, label: string, value: SecretValue) => {
+  const index = await readIndex(), id = newKeyId(), entryId = addedKeyEntryId(ring, id);
+  const current = index.keyrings[ring] ??= { inUse: null, organizations: [] };
+  if (!current.organizations.length) current.inUse = id;
+  current.organizations.push({ id, label, entryId, key: { addedAt: new Date().toISOString() } });
+  await write(index, [{ id: entryId, value }]); return id;
+};
+const putKey = async (ring: string, id: string, value: SecretValue) => {
+  const index = await readIndex(), organization = find(index, ring, id);
+  organization.key = { addedAt: new Date().toISOString() }; await write(index, [{ id: secretId(organization.entryId), value }]);
+};
+const removeKey = async (ring: string, id: string) => {
+  const index = await readIndex(), organization = find(index, ring, id);
+  organization.key = null; await write(index, [], [secretId(organization.entryId)]);
+};
+const removeOrganization = async (ring: string, id: string) => {
+  const index = await readIndex(), { entryId, key } = find(index, ring, id), current = index.keyrings[ring]!;
+  current.organizations = current.organizations.filter((entry) => entry.id !== id); if (current.inUse === id) current.inUse = null;
+  await write(index, [], key ? [secretId(entryId)] : []);
+};
+const use = async (ring: string, id: string) => { const index = await readIndex(); find(index, ring, id); index.keyrings[ring]!.inUse = id; await write(index); };
+/** What a call gets: who pays and the secret, or why not. */
+const resolve = async (ring: string) => {
+  const index = await readIndex(), id = index.keyrings[ring]?.inUse;
+  if (!id) return { problem: 'NO_KEY_IN_USE' };
+  const organization = find(index, ring, id);
+  if (!organization.key) return { problem: 'KEY_REMOVED', label: organization.label };
+  return { id, label: organization.label, secret: (await owners.entries.read(secretId(organization.entryId))).revealToTrustedConsumer() };
+};
+
+// ---- usage and budgets in the same database ----
+const ID = 'provider_organization_id', FACETS = 'token_usage_analytics_daily_facets';
+const migrateTables = () => db.exec(`ALTER TABLE ${FACETS} RENAME COLUMN key_id TO ${ID}; ALTER TABLE token_usage_run_runtime_models RENAME COLUMN key_id TO ${ID};
+  CREATE TABLE provider_organization_monthly_budgets (${ID} TEXT NOT NULL, from_month TEXT NOT NULL, budget_usd REAL, stop_when_left_usd REAL, PRIMARY KEY (${ID}, from_month));
+  CREATE TABLE provider_organization_single_month_budgets (${ID} TEXT NOT NULL, month TEXT NOT NULL, budget_usd REAL NOT NULL, stop_when_left_usd REAL NOT NULL, PRIMARY KEY (${ID}, month));`);
+let row = 0;
+const spend = (day: string, id: string, cost: number, column = ID) => db.prepare(`INSERT INTO ${FACETS} (bucket_start,facet_key,identity_key,provider_key,model_key,runtime_kind,cache_state,pricing_summary_json,latest_observed_at,billing,${column},estimated_api_total_cost)
+  VALUES (?,?,?,'p','m','autobyteus','reported','{}',1,'per_token',?,?)`).run(Date.parse(`${day}T00:00:00Z`), `f${row += 1}`, `i${row}`, id, cost);
+const monthly = (id: string, month: string, budget: number, stop: number) => db.prepare('INSERT INTO provider_organization_monthly_budgets VALUES (?,?,?,?)').run(id, month, budget, stop);
+const single = (id: string, month: string, budget: number, stop: number) => db.prepare('INSERT INTO provider_organization_single_month_budgets VALUES (?,?,?,?)').run(id, month, budget, stop);
+const spendOf = (id: string, month: string) => {
+  const end = new Date(`${month}-01T00:00:00Z`), start = end.getTime(); end.setUTCMonth(end.getUTCMonth() + 1);
+  const spent = (db.prepare(`SELECT COALESCE(SUM(estimated_api_total_cost),0) AS s FROM ${FACETS} WHERE ${ID}=? AND bucket_start>=? AND bucket_start<?`).get(id, start, end.getTime()) as { s: number }).s;
+  const budget = (db.prepare(`SELECT budget_usd AS b FROM provider_organization_single_month_budgets WHERE ${ID}=? AND month=?`).get(id, month)
+    ?? db.prepare(`SELECT budget_usd AS b FROM provider_organization_monthly_budgets WHERE ${ID}=? AND from_month<=? ORDER BY from_month DESC LIMIT 1`).get(id, month)) as { b: number } | undefined;
+  return { spent, budget: budget?.b ?? null };
+};
+/** The relationships that must hold after every step. */
+const checkRelationships = async () => {
+  const { keyrings } = await readIndex(), all = Object.values(keyrings).flatMap(({ organizations }) => organizations);
+  expect(new Set(all.map(({ id }) => id)).size).toBe(all.length);                                 // an ID is one organization
+  expect(new Set(all.map(({ entryId }) => entryId)).size).toBe(all.length);                       // a secret's place belongs to one organization
+  for (const { inUse, organizations } of Object.values(keyrings)) {
+    if (inUse) expect(organizations.some(({ id }) => id === inUse)).toBe(true);                   // "in use" always leads to an organization
+    expect(new Set(organizations.map(({ label }) => label.toLowerCase())).size).toBe(organizations.length);
+  }
+  const stored = (db.prepare(`SELECT secret_id FROM secret_entries WHERE secret_id LIKE 'provider.%'`).all() as { secret_id: string }[]).map((entry) => entry.secret_id).sort();
+  expect(stored).toEqual(all.filter(({ key }) => key).map(({ entryId }) => entryId).sort());     // a secret exists exactly when there is a key
+};
+const secrets = () => db.prepare(`SELECT * FROM secret_entries WHERE secret_id LIKE 'provider.%' ORDER BY secret_id`).all();
+
+/** Today's vault, written by today's code. */
+const todaysVault = async () => {
+  const { entries, ownKeyrings, keyrings } = owners;
+  await entries.write({ save: [{ id: secretId(ANTHROPIC), value: secret('old') }, { id: secretId(QWEN), value: secret('qwen') }] });
+  await ownKeyrings.labelSavedKeys(KEYRING_IDS, { [QWEN]: { baseUrl: 'https://regional.example/v1' } });
+  const first = await keyrings.resolve(ANTHROPIC);
+  await ownKeyrings.update(ANTHROPIC, first.keyId, { label: 'Company', value: secret('company') });
+  const other = await ownKeyrings.add(ANTHROPIC, { label: 'Private', value: secret('private') });
+  return { company: first.keyId, own: other.id };
+};
+
+it('R1 converts a real vault: every label, choice, address and secret is the same, and no secret is written again', async () => {
+  const { company, own } = await todaysVault(); await owners.keyrings.use(ANTHROPIC, own);
+  const before = secrets(); await convert(); migrateTables();
+  expect(secrets()).toEqual(before); await checkRelationships();
+  expect(await resolve(ANTHROPIC)).toEqual({ id: own, label: 'Private', secret: 'invented-private' });
+  await use(ANTHROPIC, company); expect(await resolve(ANTHROPIC)).toMatchObject({ id: company, label: 'Company', secret: 'invented-company' });
+  expect((await readIndex()).keyrings[QWEN]!.organizations[0]!.key).toEqual({ addedAt: null, baseUrl: 'https://regional.example/v1' });
+});
+
+it('R2 usage from before the update belongs to the converted organization', async () => {
+  const { company } = await todaysVault(); spend('2026-12-28', company, 12.4, 'key_id');
+  await convert(); migrateTables(); expect(spendOf(company, '2026-12')).toEqual({ spent: 12.4, budget: null });
+});
+
+it('R3 an expired key: removed, refused, a new one put in; budget, spending and choice stay', async () => {
+  const { company } = await todaysVault(); await convert(); migrateTables();
+  monthly(company, '2027-01', 100, 4); spend('2027-01-10', company, 61.4);
+  await removeKey(ANTHROPIC, company); await checkRelationships();
+  expect(await resolve(ANTHROPIC)).toEqual({ problem: 'KEY_REMOVED', label: 'Company' }); expect(spendOf(company, '2027-01')).toEqual({ spent: 61.4, budget: 100 });
+  await putKey(ANTHROPIC, company, secret('new')); await checkRelationships();
+  expect(await resolve(ANTHROPIC)).toEqual({ id: company, label: 'Company', secret: 'invented-new' }); expect(spendOf(company, '2027-01')).toEqual({ spent: 61.4, budget: 100 });
+});
+
+it('R4 two accounts of one provider, also of DeepSeek, which has no organizations: own keys, budgets and spending', async () => {
+  await todaysVault(); await convert(); migrateTables();
+  const company = await add(DEEPSEEK, 'Company', secret('deepseek-1')), own = await add(DEEPSEEK, 'Private', secret('deepseek-2')); await checkRelationships();
+  monthly(company, '2027-01', 100, 4); monthly(own, '2027-01', 20, 0); spend('2027-01-05', company, 96); spend('2027-01-06', own, 3);
+  expect([spendOf(company, '2027-01'), spendOf(own, '2027-01')]).toEqual([{ spent: 96, budget: 100 }, { spent: 3, budget: 20 }]);
+  expect(await resolve(DEEPSEEK)).toMatchObject({ id: company }); await use(DEEPSEEK, own); expect(await resolve(DEEPSEEK)).toMatchObject({ id: own, secret: 'invented-deepseek-2' });
+  single(company, '2027-01', 300, 3); expect(['2027-01', '2027-02'].map((month) => spendOf(company, month).budget)).toEqual([300, 100]); expect(spendOf(own, '2027-01').budget).toBe(20);
+});
+
+it('R5 removing an organization ends it: its secret is gone, its usage stays, the same label later is a new one', async () => {
+  const { company, own } = await todaysVault(); await convert(); migrateTables(); monthly(company, '2027-01', 100, 4); spend('2027-01-10', company, 61.4);
+  await removeOrganization(ANTHROPIC, company); await checkRelationships();
+  expect(await resolve(ANTHROPIC)).toEqual({ problem: 'NO_KEY_IN_USE' }); expect(spendOf(company, '2027-01').spent).toBe(61.4);
+  const again = await add(ANTHROPIC, 'Company', secret('again')); await checkRelationships();
+  expect(again).not.toBe(company); expect(spendOf(again, '2027-01')).toEqual({ spent: 0, budget: null });
+  await use(ANTHROPIC, own); expect(await resolve(ANTHROPIC)).toMatchObject({ label: 'Private' });
+});

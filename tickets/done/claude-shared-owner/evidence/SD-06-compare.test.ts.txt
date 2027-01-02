@@ -1,0 +1,62 @@
+// How to run: for each rewritten file put its version of b39aa52f3c beside it as <name>.old163.ts (sibling imports of those files renamed the same way),
+// save this file as autobyteus-server-ts/tests/unit/agent-execution/backends/claude/tmp163.test.ts, run it with vitest, then delete all of them.
+import { it, expect } from "vitest";
+import * as oe from "../../../../../src/agent-execution/backends/claude/session/claude-session-output-events.js";
+import * as oeO from "../../../../../src/agent-execution/backends/claude/session/claude-session-output-events.old163.js";
+import * as mn from "../../../../../src/runtime-management/claude/client/claude-sdk-model-normalizer.js";
+import * as mnO from "../../../../../src/runtime-management/claude/client/claude-sdk-model-normalizer.old163.js";
+import * as nm from "../../../../../src/agent-execution/backends/claude/claude-runtime-message-normalizers.js";
+import * as nmO from "../../../../../src/agent-execution/backends/claude/claude-runtime-message-normalizers.old163.js";
+import { ClaudeTextSegmentProjector as P } from "../../../../../src/agent-execution/backends/claude/session/claude-text-segment-projector.js";
+import { ClaudeTextSegmentProjector as PO } from "../../../../../src/agent-execution/backends/claude/session/claude-text-segment-projector.old163.js";
+import { ClaudeSessionToolUseCoordinator as K } from "../../../../../src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.js";
+import { ClaudeSessionToolUseCoordinator as KO } from "../../../../../src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.old163.js";
+import { processOrderedClaudeContentBlocks as B } from "../../../../../src/agent-execution/backends/claude/session/claude-session-content-block-processor.js";
+import { processOrderedClaudeContentBlocks as BO } from "../../../../../src/agent-execution/backends/claude/session/claude-session-content-block-processor.old163.js";
+import { ClaudeSessionEventConverter as E } from "../../../../../src/agent-execution/backends/claude/events/claude-session-event-converter.js";
+import { ClaudeSessionEventConverter as EO } from "../../../../../src/agent-execution/backends/claude/events/claude-session-event-converter.old163.js";
+import { ClaudeSessionEventName as N } from "../../../../../src/agent-execution/backends/claude/events/claude-session-event-name.js";
+let seed = 163; const r = (n: number) => { seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) % n; };
+const pick = <T,>(xs: readonly T[]): T => xs[r(xs.length)]!;
+const S = ["", " ", "a", " Hello ", "Hello", "Hello there", "result", "RESULT", "text", "tool_use", "tool_result", "assistant", "user", "u1", "u2", "unknown_tool", "mcp__autobyteus_agent_tools__send_message_to", " MCP__autobyteus_agent_tools__x ", "autobyteus_agent_tools.read", "Bash", "not logged in", "no_credential", "true", "opus"];
+const KEYS = ["type","message","content","text","delta","textDelta","text_delta","id","uuid","name","tool_name","tool_use_id","input","arguments","is_error","result","error","errors","code","models","data","value","displayName","display_name","label","supportsEffort","supportedEffortLevels","resolvedModel","session_id","thread_id","message_id","sender_id","invocation_id","segment_type","turn_id","is_api_error_message","api_error","metadata"];
+const val = (d: number): any => { const k = r(d > 0 ? 9 : 6); if (k < 3) return pick(S); if (k === 3) return pick([null, true, false, 0, 7, undefined]); if (k < 6) return pick(S); if (k === 6) return Array.from({ length: r(4) }, () => val(d - 1)); return obj(d - 1, 5); };
+const obj = (d: number, n: number): any => { const o: any = {}; for (let i = r(n + 1); i > 0; i--) o[pick(KEYS)] = val(d); return o; };
+const block = () => pick([() => ({ type: "text", text: pick(S) }), () => pick(S), () => ({ type: "tool_use", id: pick(["u1","u2","",null]), name: pick(S), input: val(1), ...(r(2) ? { arguments: val(1) } : {}) }), () => ({ type: "tool_result", tool_use_id: pick(["u1","u2",""]), content: val(1), is_error: pick([true,false,undefined]), ...(r(2) ? { tool_name: pick(S) } : {}) }), () => val(2)])();
+const errorResult = () => ({ type: "result", is_error: true, errors: pick([() => Array.from({ length: r(4) }, () => pick<unknown>([...S, null, 7])), () => val(1)])() });
+const apiError = () => ({ type: "assistant", is_api_error_message: true, message: { content: Array.from({ length: r(4) }, block) } });
+const toolUse = () => ({ type: "assistant", uuid: pick(S), message: { content: [{ type: "tool_use", id: "u1", name: pick(["unknown_tool", "Bash", "Read"]), input: pick<unknown>([{}, { a: 1 }, null, [1]]) }] } });
+const toolResult = () => ({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: "u1", content: pick(S), is_error: pick([true, false]) }] } });
+const frame = () => pick([errorResult, apiError, toolUse, toolUse, toolResult, () => val(3), () => obj(3, 7), () => ({ type: pick(["assistant","user"]), uuid: pick(S), message: { id: pick(S), content: pick([() => Array.from({ length: r(5) }, block), () => val(1)])() } }), () => ({ type: "result", result: pick(S), is_error: pick([true,false]), ...obj(2, 4) })])();
+const scrub = (x: unknown) => JSON.stringify(x, (k, v) => v === undefined ? "__undef" : v)?.replace(/"(timestamp|createdAt|created_at)":[^,}]+/g, "");
+const attempt = (f: () => unknown) => { try { return scrub(f()); } catch (e) { return "throws " + String(e); } };
+it("old and new answer the same", async () => {
+  const counts: Record<string, number> = {}; const nontrivial: Record<string, number> = {};
+  const same = (name: string, a: () => unknown, b: () => unknown, input: unknown) => { const x = attempt(a), y = attempt(b); counts[name] = (counts[name] ?? 0) + 1; if (x && !["null","false","[]","{}"].includes(x) && !x.startsWith("throws")) nontrivial[name] = (nontrivial[name] ?? 0) + 1; if (x !== y) throw new Error(`${name}: ${x} vs ${y} for ${JSON.stringify(input)}`); };
+  for (let i = 0; i < 60000; i++) {
+    const f = frame();
+    same("isTerminal", () => oeO.isClaudeTurnTerminalChunk(f), () => oe.isClaudeTurnTerminalChunk(f), f);
+    same("noCredential", () => oeO.isClaudeNoCredential(f), () => oe.isClaudeNoCredential(f), f);
+    same("terminalError", () => oeO.resolveClaudeTurnTerminalError(f), () => oe.resolveClaudeTurnTerminalError(f), f);
+    same("sessionId", () => nmO.resolveClaudeStreamChunkSessionId(f), () => nm.resolveClaudeStreamChunkSessionId(f), f);
+    const m = pick([() => Array.from({ length: r(4) }, () => obj(2, 7)), () => ({ models: val(2), data: val(2) }), () => f])();
+    same("models", () => mnO.normalizeModelDescriptors(m).map(mnO.toModelInfo), () => mn.normalizeModelDescriptors(m).map(mn.toModelInfo), m);
+    same("descriptors", () => mnO.normalizeModelDescriptors(m), () => mn.normalizeModelDescriptors(m), m);
+    const ev = { method: pick(Object.values(N)) as string, params: obj(2, 8) };
+    const conv = (X: any) => () => new X("run", () => ({ availability: "online", phase: "idle" })).convert(ev);
+    same("converter", conv(EO), conv(E), ev);
+  }
+  for (let i = 0; i < 20000; i++) {
+    const frames = Array.from({ length: 1 + r(6) }, frame);
+    const run = (Pr: any, Co: any, Bl: any, old: boolean) => () => { const out: unknown[] = []; const ctx: any = { runId: "run", runtimeContext: { activeTurnId: "t", autoExecuteTools: true } };
+      const c = new Co(new Map(), new Map(), (_: unknown, e: unknown) => out.push(e)); const p = new Pr({ turnId: "t", getSessionId: () => "s", emitEvent: (e: unknown) => out.push(e) });
+      for (const chunk of frames) if (!Bl({ chunk, textProjector: p, runContext: ctx, toolingCoordinator: c })) { if (old) c.processToolLifecycleChunk(ctx, chunk); p.processChunk(chunk); } p.finishTurn(); return out; };
+    same("turn", run(PO, KO, BO, true), run(P, K, B, false), frames);
+  }
+  for (let i = 0; i < 5000; i++) {
+    const input = val(2), name = val(0), id = pick(["u1", " ", "u2"]); if (id === " ") continue;
+    const run = async (Co: any) => { const out: unknown[] = []; const c = new Co(new Map(), new Map(), (_: unknown, e: unknown) => out.push(e)); return scrub([await c.handleToolPermissionCheck({ runId: "run", runtimeContext: { activeTurnId: "t", autoExecuteTools: false } }, name, input, { toolUseID: id }, { autoApproveReason: "listed" }), out]); };
+    const [a, b] = [await run(KO), await run(K)]; counts.permission = (counts.permission ?? 0) + 1; expect(b).toBe(a);
+  }
+  console.log("CMP cases", JSON.stringify(counts), "with a non-empty answer", JSON.stringify(nontrivial));
+}, 600000);

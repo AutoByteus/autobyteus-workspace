@@ -1,0 +1,132 @@
+{
+ "workspaces": 9,
+ "skillLinks": 115,
+ "intoOldPackage": 106,
+ "exactlyOurs": 95,
+ "notExact": [
+  {
+   "workspace": "autobyteus-mcps",
+   "name": "article-researcher",
+   "live": false
+  },
+  {
+   "workspace": "autobyteus-mcps",
+   "name": "deep-researcher",
+   "live": false
+  },
+  {
+   "workspace": "autobyteus-mcps",
+   "name": "exploratory-requirements-visualizer",
+   "live": false
+  },
+  {
+   "workspace": "autobyteus-mcps",
+   "name": "infographic-powerpoint-designer",
+   "live": false
+  },
+  {
+   "workspace": "autobyteus-mcps",
+   "name": "product-experience-prototyper",
+   "live": false
+  },
+  {
+   "workspace": "autobyteus-mcps",
+   "name": "product-prototype-repository-management",
+   "live": false
+  },
+  {
+   "workspace": "autobyteus-mcps",
+   "name": "prototype-bootstrapper",
+   "live": false
+  },
+  {
+   "workspace": "autobyteus-agents",
+   "name": "deep-research",
+   "live": false
+  },
+  {
+   "workspace": "autobyteus-agents",
+   "name": "deep-researcher",
+   "live": false
+  },
+  {
+   "workspace": "autobyteus-agents",
+   "name": "event-scouting",
+   "live": false
+  },
+  {
+   "workspace": "autobyteus-agents",
+   "name": "infographic-powerpoint-designer",
+   "live": false
+  }
+ ],
+ "elsewhere": [
+  {
+   "workspace": "autobyteus-workspace",
+   "folder": ".claude",
+   "name": "agent-runtime-model-management",
+   "live": true,
+   "text": "agent-runtime-model-management"
+  },
+  {
+   "workspace": "autobyteus-workspace",
+   "folder": ".claude",
+   "name": "architecture-reviewer",
+   "live": true,
+   "text": "architecture-reviewer"
+  },
+  {
+   "workspace": "autobyteus-workspace",
+   "folder": ".claude",
+   "name": "project-task-management",
+   "live": true,
+   "text": "project-task-management"
+  },
+  {
+   "workspace": "autobyteus-workspace",
+   "folder": ".claude",
+   "name": "reflection",
+   "live": true,
+   "text": "reflection"
+  },
+  {
+   "workspace": "autobyteus-workspace",
+   "folder": ".claude",
+   "name": "solution-designer",
+   "live": true,
+   "text": "solution-designer"
+  },
+  {
+   "workspace": "autobyteus-workspace",
+   "folder": ".codex",
+   "name": "project-task-management",
+   "live": true,
+   "text": "project-task-management"
+  },
+  {
+   "workspace": "autobyteus-workspace",
+   "folder": ".codex",
+   "name": "reflection",
+   "live": true,
+   "text": "reflection"
+  },
+  {
+   "workspace": "workspace",
+   "folder": ".codex",
+   "name": "ads",
+   "live": true,
+   "text": "ads"
+  },
+  {
+   "workspace": "autobyteus-mcps",
+   "folder": ".codex",
+   "name": "retrospective-skill-improver",
+   "live": false,
+   "text": "retrospective-skill-improver"
+  }
+ ]
+}
+autobyteus-agents/.codex: blocked by 'agent-package-creation'; old location is the old package root: true; new location is the new package root: true; links in one question: 51 of 51
+autobyteus-agents/.codex: left after the confirmed replace: 0
+autobyteus-mcps/.codex: blocked by 'agent-package-creation'; old location is the old package root: true; new location is the new package root: true; links in one question: 44 of 44
+autobyteus-mcps/.codex: left after the confirmed replace: 0

@@ -1,0 +1,21 @@
+# IMP-13 | b202275d80 | 2027-01-02T05:07:45Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd /autobyteus-server-ts) unshare --user --map-root-user --net -- sh -ec ip link set lo up; echo "private network: loopback only"; claude --version; exec "$@" sh env RUN_CLAUDE_BUSY_MESSAGE_LOOPBACK=1 RUN_CLAUDE_RESTORE_LOOPBACK=1 RUN_CLAUDE_CLI_INTEGRATION=1 DISABLE_AUTOUPDATER=1 BUSY_MESSAGE_E2E_EVIDENCE_DIR=<scratch>/run/busy-evidence node node_modules/vitest/vitest.mjs run --no-watch --maxW
+# excerpt of 155 lines (full log outside the repository)
+private network: loopback only
+2.1.358 (Claude Code)
+ ✓ tests/e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts (9 tests) 111158ms
+     ✓ BCM-01 reads the message in the same turn, keeps the command and its output, and is told its end  13955ms
+     ✓ BCM-02 holds back the step's second command and reads two messages in order  10852ms
+     ✓ BCM-03 lets the agent stop the command with TaskStop and run an adjusted one  7463ms
+     ✓ BCM-04 returns the normal result when the command ends within 3 s of the message  6508ms
+     ✓ BCM-05a does not run a message that Stop caught waiting  9476ms
+     ✓ BCM-05b keeps a moved command running after Stop  10812ms
+     ✓ BCM-06 moves nothing during a long MCP tool call  10292ms
+     ✓ BCM-07 leaves a pending approval as it is and moves the command once it runs  15735ms
+     ✓ BCM-08 leaves no process when the run is ended after a move  7713ms
+ ✓ tests/e2e/runtime/claude-runtime/claude-keyed-session-restore.e2e.test.ts (1 test) 59836ms
+   ✓ restores a keyed Claude session directly without a handover  59835ms
+ ✓ tests/integration/agent-execution/claude-runtime/claude-session-resume-check.integration.test.ts (2 tests) 203ms
+ Test Files  3 passed (3)
+      Tests  12 passed (12)
+# exit 0

@@ -32,19 +32,19 @@ describe('Key Vault: built sharing node and connected node', () => {
         const page = await vaultRequest<Page>(url, '');
         expect(page.vault).toMatchObject({ kind: 'connected', state: 'READY', address: source.address });
         const saved = page.keyrings.find(item => item.id === ring)!;
-        expect(saved.inUse).toBe(saved.keys[0]!.id);
+        expect(saved.inUse).toBe(saved.organizations[0]!.id);
         expect(JSON.stringify(page).includes(first)).toBe(false);
-        const write = await vaultRequest(url, route + '/keys', 'POST', { label: 'Work', value: second }, 409);
+        const write = await vaultRequest(url, route + '/organizations', 'POST', { label: 'Work', value: second }, 409);
         expect(write).toMatchObject({ code: 'VAULT_IS_ANOTHER_NODES' });
         for (const [endpoint, method, body] of [
-          [route + '/in-use', 'PUT', { keyId: saved.inUse }],
+          [route + '/in-use', 'PUT', { organizationId: saved.inUse }],
           ['/connection', 'PUT', { address: source.address }],
           ['/connection', 'DELETE', undefined],
           ['/sharing', 'PUT', { sharing: true }],
         ] as const) {
           expect(await vaultRequest(url, endpoint, method, body, 409)).toMatchObject({ code: 'VAULT_SET_BY_TEST_ADDRESS' });
         }
-        expect((await vaultRequest<Page>(source.url, '')).keyrings.find(item => item.id === ring)?.keys).toHaveLength(1);
+        expect((await vaultRequest<Page>(source.url, '')).keyrings.find(item => item.id === ring)?.organizations).toHaveLength(1);
         expect(node.output().includes(first) || node.output().includes(second)).toBe(false);
       } finally { await node.stop(); }
 
@@ -69,9 +69,9 @@ describe('Key Vault: built sharing node and connected node', () => {
       const matches = async (value: string) => (await remote.resolve(ring)).value.revealToTrustedConsumer() === value;
       expect(await matches(first)).toBe(true);
       const two = await addKey(source.url, ring, second, 'Work');
-      expect(two.inUse).toBe(two.keys.find(key => key.label === 'Test')!.id);
-      const work = two.keys.find(key => key.label === 'Work')!.id;
-      expect(await vaultRequest(source.url, route + '/keys', 'POST', { label: 'Work', value: first }, 409))
+      expect(two.inUse).toBe(two.organizations.find(key => key.label === 'Test')!.id);
+      const work = two.organizations.find(key => key.label === 'Work')!.id;
+      expect(await vaultRequest(source.url, route + '/organizations', 'POST', { label: 'Work', value: first }, 409))
         .toMatchObject({ code: 'VAULT_LABEL_TAKEN' });
       const node = await startBuiltTestServer({ runtimeRoot });
       const accessKey = fs.readFileSync(source.file, 'utf8');
@@ -79,30 +79,30 @@ describe('Key Vault: built sharing node and connected node', () => {
         const connected = await vaultRequest<Page>(node.serverUrl, '/connection', 'PUT', { address: source.address, accessKey });
         expect(connected.vault.state).toBe('READY');
         expect(JSON.stringify(connected).includes(accessKey)).toBe(false);
-        await vaultRequest(node.serverUrl, route + '/in-use', 'PUT', { keyId: work });
+        await vaultRequest(node.serverUrl, route + '/in-use', 'PUT', { organizationId: work });
       } finally { await node.stop(); }
       const third = await addKey(source.url, ring, 'synthetic-' + randomUUID(), 'Third');
-      const keyId = third.keys.find(key => key.label === 'Third')!.id;
-      await vaultRequest(source.url, route + '/in-use', 'PUT', { keyId });
+      const organizationId = third.organizations.find(key => key.label === 'Third')!.id;
+      await vaultRequest(source.url, route + '/in-use', 'PUT', { organizationId });
       const restarted = await startBuiltTestServer({ runtimeRoot });
       try {
         const page = await vaultRequest<Page>(restarted.serverUrl, '');
-        expect(page.keyrings.find(item => item.id === ring)).toMatchObject({ inUse: keyId, choice: work });
+        expect(page.keyrings.find(item => item.id === ring)).toMatchObject({ inUse: organizationId, choice: work });
         const check = () => vaultRequest<Page>(restarted.serverUrl, '/connection/check', 'POST');
         await vaultRequest(source.url, '/sharing', 'PUT', { sharing: false });
         expect((await check()).vault.state).toBe('SHARING_OFF');
         expect((await remote.list(true)).state).toBe('SHARING_OFF');
         await expect(remote.resolve(ring)).rejects.toMatchObject({ keyProblem: { problem: 'SHARING_OFF' } });
         await vaultRequest(source.url, '/sharing', 'PUT', { sharing: true });
-        await vaultRequest(source.url, route + '/in-use', 'PUT', { keyId: work });
+        await vaultRequest(source.url, route + '/in-use', 'PUT', { organizationId: work });
         expect(await matches(second)).toBe(true);
         await vaultRequest(source.url, '/sharing/access-keys/' + source.grantId, 'DELETE');
         expect((await check()).vault.state).toBe('ACCESS_KEY_REFUSED');
         expect((await remote.list(true)).state).toBe('ACCESS_KEY_REFUSED');
         await expect(remote.resolve(ring)).rejects.toMatchObject({ keyProblem: { problem: 'ACCESS_KEY_REFUSED' } });
-        const removed = await vaultRequest<KeyringSummary>(source.url, route + '/keys/' + work, 'DELETE');
+        const removed = await vaultRequest<KeyringSummary>(source.url, route + '/organizations/' + work, 'DELETE');
         expect(removed.inUse).toBeNull();
-        expect(removed.keys).toHaveLength(2);
+        expect(removed.organizations).toHaveLength(2);
       } finally { await restarted.stop(); }
       const disk = fs.readFileSync(node.database.databasePath);
       for (const value of [first, second, accessKey.split('.')[0]!]) {

@@ -1,0 +1,32 @@
+// Base control (autobyteus-162): compile the changed server source files, as at BASE, into a copy of the built dist, without a second checkout or build.
+// usage: node base-control-dist.cjs <worktree> <base-commit> <marker-file-under-dist> <head-only-text>   (output: autobyteus-server-ts/tests/.tmp/base-control/dist; bind-mount it over dist in `unshare -Urm`)
+const fs = require('node:fs'), path = require('node:path'), { execFileSync } = require('node:child_process');
+const [W, BASE, R, MARK] = process.argv.slice(2), S = `${W}/autobyteus-server-ts`;
+const ts = require(require.resolve('typescript', { paths: [S] }));
+const config = ts.parseJsonConfigFileContent(ts.readConfigFile(`${S}/tsconfig.build.json`, ts.sys.readFile).config, ts.sys, S);
+const emit = (source, file) => ts.transpileModule(source, { compilerOptions: { ...config.options, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler }, fileName: file }).outputText;
+const strip = (text) => text.replace(/^\/\/# sourceMappingURL=.*$/m, '').trim();
+const list = (filter) => execFileSync('git', ['-C', W, 'diff', '--name-only', `--diff-filter=${filter}`, BASE, 'HEAD', '--', 'autobyteus-server-ts/src']).toString().split('\n').filter(Boolean);
+const changed = list('M'), added = list('A');
+if (list('DR').length) throw new Error('deleted or renamed files: handle them');
+let same = 0;
+for (const file of changed) {
+  const rel = file.replace('autobyteus-server-ts/src/', '').replace(/\.ts$/, '.js');
+  if (strip(emit(fs.readFileSync(`${W}/${file}`, 'utf8'), `${W}/${file}`)) === strip(fs.readFileSync(`${S}/dist/${rel}`, 'utf8'))) same++;
+  else console.log('head transpile differs from the build output:', rel);
+}
+console.log(`modified server source files: ${changed.length}; head files reproduced exactly: ${same}`);
+const out = `${S}/tests/.tmp/base-control/dist`;
+fs.rmSync(path.dirname(out), { recursive: true, force: true });
+execFileSync('mkdir', ['-p', path.dirname(out)]);
+execFileSync('cp', ['-a', `${S}/dist`, out]);
+for (const file of changed) {
+  const rel = file.replace('autobyteus-server-ts/src/', '').replace(/\.ts$/, '.js');
+  const source = execFileSync('git', ['-C', W, 'show', `${BASE}:${file}`], { maxBuffer: 1 << 24 }).toString();
+  fs.writeFileSync(`${out}/${rel}`, emit(source, `${W}/${file}`));
+}
+for (const file of added) fs.rmSync(`${out}/${file.replace('autobyteus-server-ts/src/', '').replace(/\.ts$/, '.js')}`);
+console.log(`added files removed from the base copy: ${added.length}`);
+const has = (dir, rel, text) => fs.readFileSync(`${dir}/${rel}`, 'utf8').includes(text);
+
+console.log(`marker ${MARK}: head ${has(`${S}/dist`, R, MARK)}, base ${has(out, R, MARK)}`);

@@ -219,7 +219,7 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
 
     for (const [provider, apiKey] of Object.entries(KEYS)) {
       const saved = await addKey(baseUrl.origin, providerSecretId(provider), apiKey);
-      expect(saved.inUse, provider).toBe(saved.keys[0]!.id);
+      expect(saved.inUse, provider).toBe(saved.organizations[0]!.id);
     }
     const { report, ms } = await read();
     evidence("AAR-01 report", report);

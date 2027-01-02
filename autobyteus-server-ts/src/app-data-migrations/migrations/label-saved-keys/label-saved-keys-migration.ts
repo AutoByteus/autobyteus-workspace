@@ -1,7 +1,9 @@
 import type {
   AppDataMigrationDefinition, AppDataMigrationExecutionResult, AppDataMigrationItemDetail, AppDataMigrationItemStatus,
 } from "../../domain/app-data-migration-types.js";
-import type { KeyringIndexWriter, SavedKeyFacts } from "../../domain/keyring-index-writer.js";
+import { randomBytes } from "node:crypto";
+import type { VaultRecords } from "../../domain/vault-records.js";
+import { LABELLED_KEYS, readLabelledKeys, type ReleasedKeyFacts, type ReleasedLabelledKeys } from "../../frozen/released-labelled-keys.js";
 import type { ServerSettingMover } from "../../domain/server-setting-mover.js";
 
 const CLAUDE_AUTH_MODE = "CLAUDE_AGENT_SDK_AUTH_MODE";
@@ -25,7 +27,8 @@ export class LabelSavedKeysMigration implements AppDataMigrationDefinition {
   readonly executionPolicy = "STARTUP_ONLY" as const;
 
   constructor(
-    private readonly keyrings: () => KeyringIndexWriter,
+    private readonly records: () => VaultRecords,
+    private readonly keyrings: readonly string[],
     private readonly settings: ServerSettingMover,
   ) {}
 
@@ -61,15 +64,26 @@ export class LabelSavedKeysMigration implements AppDataMigrationDefinition {
   }
 
   private async labelKeys(): Promise<AppDataMigrationItemStatus> {
-    const keyrings = this.keyrings();
-    if (await keyrings.hasIndex()) return "SKIPPED";
+    const records = this.records();
+    if (await records.has(LABELLED_KEYS)) {
+      // A retry after a cleanup failure must leave the original labels and choices alone.
+      readLabelledKeys(await records.read(LABELLED_KEYS));
+      return "SKIPPED";
+    }
     const baseUrl = this.read(QWEN_BASE_URL);
     const servingConfig = this.read(VERTEX_SERVING_CONFIG);
-    const facts: SavedKeyFacts = {
+    const facts: Record<string, ReleasedKeyFacts> = {
       ...(baseUrl ? { "provider.qwen.api-key": { baseUrl } } : {}),
       ...(servingConfig ? { "search.vertex-ai.api-key": { servingConfig } } : {}),
     };
-    await keyrings.writeFirstIndex(facts);
+    const keyrings: Record<string, ReleasedLabelledKeys["keyrings"][string]> = {};
+    for (const entryId of this.keyrings) {
+      if (!await records.has(entryId)) continue;
+      const id = randomBytes(6).toString("hex");
+      keyrings[entryId] = { inUse: id, keys: [{ id, label: "Default", entryId, addedAt: null, ...facts[entryId] }] };
+    }
+    await records.write([{ id: LABELLED_KEYS, text: JSON.stringify({ keyrings }) }]);
+    readLabelledKeys(await records.read(LABELLED_KEYS));
     return "MIGRATED";
   }
 

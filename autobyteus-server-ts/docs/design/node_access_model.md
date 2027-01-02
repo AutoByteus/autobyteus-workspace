@@ -112,7 +112,9 @@ route). So its requests carry `Origin: null`, and the desktop still attaches the
 
 A **vault client** is a node trusted to read every shared keyring. It is not
 a paired peer or an owner. The two reads are `GET /rest/vault/shared/keyrings`
-and `POST /rest/vault/shared/read`. Only those registered method/route pairs
+and `POST /rest/vault/shared/read`. The list gives organizations and key
+availability, never a value. A read names `keyring` and `organizationId` and
+returns one key, or 404 if the organization or its key is gone. Only those registered method/route pairs
 over the node's **own TLS** skip client-network admission. Host, origin,
 credential, route and sharing checks remain. No WebSocket qualifies.
 Forwarded HTTPS needs normal admission and `x-forwarded-proto: https`.

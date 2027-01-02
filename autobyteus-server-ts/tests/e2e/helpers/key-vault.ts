@@ -22,7 +22,7 @@ export async function vaultRequest<T>(url: string, route: string, method = 'GET'
 }
 
 export const addKey = (url: string, ring: string, value: string, label = 'Test', facts: object = {}) =>
-  vaultRequest<KeyringSummary>(url, '/keyrings/' + ring + '/keys', 'POST', { label, value, ...facts }, 201);
+  vaultRequest<KeyringSummary>(url, '/keyrings/' + ring + '/organizations', 'POST', { label, value, ...facts }, 201);
 
 /** A built sharing node and a private test client HOME. Never write into the caller's home. */
 export async function startSharingFixture(keys: Record<string, string>) {

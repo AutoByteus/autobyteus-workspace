@@ -485,6 +485,19 @@ handle, the strip and the drawer, and a 57px header line. The center pane is
 The New chat footer (model, thinking, workspace, approval) exists only before
 the first message (`chatDraftModelControls.ts`).
 
+## A Start Refused By Old Skill Links
+
+A start that an old workspace skill link refuses arrives as an error with the code
+`OLD_SKILL_LINKS`: the send's answer for a single agent, an error event for a Team
+or Org member. `ErrorSegment.vue` titles it "Old skill links are in the way" and
+shows the node's text line by line (old location, new location, the skills).
+`OldSkillLinksAction.vue` adds **Use new location** where the user can write to the
+run (`activeContextStore.canContinueFailedTurn`: not in a read-only view, a
+peer's run or an application's run), on the desktop and the phone. The button
+calls `replaceOldSkillLinks(agentRunId)`; the card then says to send the message
+again, or why nothing was replaced. See
+[Old skill links](../../autobyteus-server-ts/docs/modules/skills.md#old-skill-links).
+
 ## `@` In A Live Run (Delegation)
 
 In every sendable live-run composer (standalone Agent run, Team member, Org

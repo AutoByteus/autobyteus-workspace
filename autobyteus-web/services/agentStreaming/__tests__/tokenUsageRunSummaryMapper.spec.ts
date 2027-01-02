@@ -37,8 +37,8 @@ describe('usage from the node', () => {
   });
 
   it('names the key that paid, and says when its name is not known', () => {
-    expect(toRuntimeModelUsage(usageRowAnswer()).key).toEqual({ id: 'key-company', label: 'Company', state: 'named' });
-    expect(toRuntimeModelUsage(usageRowAnswer({ key: { id: 'k', label: null, state: 'unreadable' } })).key).toEqual({ id: 'k', label: null, state: 'unreadable' });
-    expect(toRuntimeModelUsage(codexRowAnswer()).key).toBeNull();
+    expect(toRuntimeModelUsage(usageRowAnswer()).organization).toEqual({ id: 'key-company', label: 'Company', state: 'named' });
+    expect(toRuntimeModelUsage(usageRowAnswer({ organization: { id: 'k', label: null, state: 'unreadable' } })).organization).toEqual({ id: 'k', label: null, state: 'unreadable' });
+    expect(toRuntimeModelUsage(codexRowAnswer()).organization).toBeNull();
   });
 });

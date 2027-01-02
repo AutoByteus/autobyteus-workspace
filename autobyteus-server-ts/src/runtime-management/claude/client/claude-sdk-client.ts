@@ -4,14 +4,9 @@ import path from "node:path";
 import os from "node:os";
 import { randomUUID } from "node:crypto";
 import { beginClaudeSdkSessionOpening, type ClaudeSdkSessionOpening } from "./claude-sdk-session-opening.js";
-import type { HookCallbackMatcher, HookEvent } from "@anthropic-ai/claude-agent-sdk";
+import type { HookCallbackMatcher, HookEvent, PermissionMode } from "@anthropic-ai/claude-agent-sdk";
 import type { ModelInfoWithSelectionPresentation } from "../../../llm-management/domain/model-selection-presentation.js";
-import {
-  asString,
-  CLAUDE_AGENT_SDK_MODULE_NAME,
-  logger,
-  type ClaudeSdkPermissionMode,
-} from "../../../agent-execution/backends/claude/claude-runtime-shared.js";
+import { asString } from "./claude-sdk-values.js";
 import { buildClaudeRelaySpawnEnvironment, buildClaudeSignInSpawnEnvironment } from "./claude-sdk-spawn-environment.js";
 import type { ProviderRelayAccessGrant } from "../../../credential-proxy/provider-relays/provider-relay-access.js";
 import { processNodeRelayAccess } from "../../../credential-proxy/provider-relays/provider-relay-process-access.js";
@@ -24,7 +19,7 @@ import { withClaudeControlQuery } from "./claude-sdk-control-query.js";
 import { isDeadlineExceeded, type ReadDeadline } from "../../read-deadline.js";
 import type { ClaudeSdkSessionBinding } from "./claude-sdk-session-binding.js";
 
-type ClaudeSdkFunctionName = "query";
+const CLAUDE_AGENT_SDK_MODULE_NAME = "@anthropic-ai/claude-agent-sdk";
 
 export type ClaudeSdkModuleLike = {
   query?: (...args: unknown[]) => unknown;
@@ -55,10 +50,9 @@ export type ClaudeSdkStreamingSessionOptions = {
   additionalDirectories?: readonly string[];
   mcpServers?: Record<string, unknown> | null;
   allowedTools?: Iterable<string> | null;
-  permissionMode?: ClaudeSdkPermissionMode;
+  permissionMode?: PermissionMode;
   canUseTool?: ClaudeSdkCanUseTool;
   stderr?: ClaudeSdkStderrCallback;
-  debugFile?: string;
   effort?: "low" | "medium" | "high" | "xhigh" | "max";
   /** Variables added to this run session's CLI process (the run's integration variables); never a credential. */
   extraEnvironment?: Readonly<Record<string, string>>;
@@ -164,7 +158,7 @@ export class ClaudeSdkClient {
    * deadline's own time-out, which reaches the caller so the read can say "timed out" (CR-002).
    */
   async listModels(options: Readonly<{ deadline?: ReadDeadline; account: RuntimeAccountEnvironment }>): Promise<ModelInfoWithSelectionPresentation[]> {
-    const queryFn = this.resolveFunction(await this.loadModuleSafe(), "query");
+    const queryFn = this.resolveQueryFunction(await this.loadModuleSafe());
     if (!queryFn) return [];
     let spawnEnvironment: Record<string, string | undefined>;
     try {
@@ -194,7 +188,7 @@ export class ClaudeSdkClient {
    * sends no message, so it spends no tokens. Throws when it cannot be read; the caller keeps only what it needs.
    */
   async readUsage(options: Readonly<{ deadline: ReadDeadline; account: RuntimeAccountEnvironment }>): Promise<unknown> {
-    const queryFn = this.resolveFunction(await this.loadModuleSafe(), "query");
+    const queryFn = this.resolveQueryFunction(await this.loadModuleSafe());
     if (!queryFn) throw new Error("Claude SDK query API is unavailable.");
     const env = this.resolveSpawnEnvironment(processNodeRelayAccess("anthropic", "claude_agent_sdk"), options.account);
     return withClaudeControlQuery({ queryFn, env, deadline: options.deadline }, async (control) => {
@@ -214,20 +208,20 @@ export class ClaudeSdkClient {
         control.assertAccepting();
         const sdk = await this.loadModuleSafe();
         control.assertAccepting();
-        const queryFn = this.resolveFunction(sdk, "query");
+        const queryFn = this.resolveQueryFunction(sdk);
         if (!queryFn) throw new Error("Claude SDK query API is unavailable.");
         // Only the run session's spawn gets the run's variables (not the model-listing or control queries).
         const spawnEnvironment = { ...this.resolveSpawnEnvironment(options.providerRelay ?? null, options.account), ...(options.extraEnvironment ?? {}) };
         control.assertAccepting();
-        if (asString(spawnEnvironment.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS)) logger.warn("Claude CLI background tasks disabled by inherited CLAUDE_CODE_DISABLE_BACKGROUND_TASKS operator environment.");
+        if (asString(spawnEnvironment.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS)) console.warn("Claude CLI background tasks disabled by inherited CLAUDE_CODE_DISABLE_BACKGROUND_TASKS operator environment.");
         const queryOptions = this.buildQueryOptions(options, spawnEnvironment);
-        if (!options.debugFile && /^(1|true)$/i.test(spawnEnvironment.DEBUG_CLAUDE_AGENT_SDK ?? "")) {
+        if (/^(1|true)$/i.test(spawnEnvironment.DEBUG_CLAUDE_AGENT_SDK ?? "")) {
           const root = spawnEnvironment.CLAUDE_CONFIG_DIR || path.join(spawnEnvironment.HOME || os.homedir(), ".claude");
           const directory = path.join(root, "debug");
           await fs.promises.mkdir(directory, { recursive: true });
           control.assertAccepting();
           queryOptions.debugFile = path.join(directory, `autobyteus-cli-${randomUUID()}.log`);
-          logger.info("Claude CLI debug log:", queryOptions.debugFile);
+          console.info("Claude CLI debug log:", queryOptions.debugFile);
         }
         const originalPermission = options.canUseTool;
         if (originalPermission) queryOptions.canUseTool = async (...args: Parameters<ClaudeSdkCanUseTool>) => {
@@ -264,20 +258,17 @@ export class ClaudeSdkClient {
     }
   }
 
-  private resolveFunction(
-    sdk: ClaudeSdkModuleLike | null,
-    functionName: ClaudeSdkFunctionName,
-  ): ((...args: unknown[]) => unknown) | null {
+  private resolveQueryFunction(sdk: ClaudeSdkModuleLike | null): ((...args: unknown[]) => unknown) | null {
     if (!sdk) {
       return null;
     }
 
-    const candidate = sdk[functionName];
+    const candidate = sdk.query;
     if (typeof candidate === "function") {
       return candidate as (...args: unknown[]) => unknown;
     }
 
-    const nested = sdk.default?.[functionName];
+    const nested = sdk.default?.query;
     if (typeof nested === "function") {
       return nested as (...args: unknown[]) => unknown;
     }
@@ -293,7 +284,7 @@ export class ClaudeSdkClient {
     const settingSources = getClaudeRuntimeSettingSources();
     const allowedTools = new Set<string>();
     for (const toolName of options.allowedTools ?? []) {
-      const normalizedToolName = asString(toolName)?.trim();
+      const normalizedToolName = asString(toolName);
       if (!normalizedToolName) {
         continue;
       }
@@ -301,7 +292,6 @@ export class ClaudeSdkClient {
     }
     return {
       model: options.model,
-      ...(options.debugFile ? { debugFile: options.debugFile } : {}),
       ...(options.systemPrompt ? { systemPrompt: options.systemPrompt } : {}),
       pathToClaudeCodeExecutable,
       permissionMode: options.permissionMode ?? "default",
@@ -315,12 +305,10 @@ export class ClaudeSdkClient {
         ? { sessionId: options.sessionBinding.sessionId }
         : { resume: options.sessionBinding.sessionId }),
       ...(options.mcpServers ? { mcpServers: options.mcpServers } : {}),
-      ...(options.stderr ? { stderr: options.stderr } : {}),
       settingSources,
       // Per-call usage arrives only on `message_delta` stream events (token-meter-accuracy D-2).
       includePartialMessages: true,
       ...(options.effort ? { effort: options.effort } : {}),
-      ...(options.canUseTool ? { canUseTool: options.canUseTool } : {}),
       ...(options.hooks ? { hooks: options.hooks } : {}),
     };
   }
