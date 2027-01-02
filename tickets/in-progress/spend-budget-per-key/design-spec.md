@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Solution revision: SR-016, 2027-01-02. Design status: `Ready`
+- Solution revision: SR-017, 2027-01-02. Design status: `Ready`
 - Requirements: `requirements-doc.md`, `Approved`, SR-016, **part A only** (UC-022 to UC-033, REQ-108, 109, 111 to 114, AC-110, 111, 114 to 122). Approved by the founder, reference there
 - Contract: `data-contract.md`, sections 1, 2, 5 (part A) and 7
 - User approval of the design: not required beyond DEC-111 (stored data), which is given
@@ -51,7 +51,8 @@ The record gets the true model: a keyring holds organizations, each with zero or
 | --- | --- |
 | `data-contract.md` | The contract of this design; approved basis |
 | `prototype/organization-model-prototype.test.ts.txt` | Proof of the model on the real vault; not production code |
-| Design branch `design/spend-budgets-937` (84640455) | The pages. Take from it only what "Pages" below names |
+| UI/UX specification of the Product Team: `tickets/in-progress/spend-budgets-937/` (`tickets/done/...` once integrated) in the design repository, branch `design/spend-budgets-937`, commit f510d2c0 | The pages, binding for part A: `ui-ux-spec.md` rules K-1 to K-12, C-5, R-1 (without the stop), T-1, T-2 and every row marked A; `ui-copy.md` rows marked A; pictures VIS-001 to 015, 065, 081, 084, 085, without their tabs Budgets and Spending |
+| Its running pages, code of 84640455 | Source for the pages. Take from it only what "Pages" below names |
 
 ## Task Design Health Assessment
 

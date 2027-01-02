@@ -111,3 +111,10 @@
 - Contract: the conversion adds the new form and leaves the original as the backup. New record `vault.provider-organizations`; the usage column is added and filled, not renamed; only an organization with a key can be put in use. Reason: a failed change in place would have closed the whole vault.
 - Design: `design-spec.md`, first version. `Large`, `High`, so it goes to architecture review.
 - Left: the founder's last look at the pages, which the Product Team waits for before it integrates its design.
+
+## SR-017 (2027-01-02): the Product Team's final specification linked (evidence only)
+
+- Trigger: the Product Team's specification, word list and 60 pictures, f510d2c0. The pages are unchanged since 84640455.
+- Checked against SR-016: rules, texts and pictures of part A agree with the requirements, the contract and the design. Two things it puts in part B, agreed: "Back to Workspace" returning to the conversation, and the small cleanups in Model Routing. Neither is in the approved scope of part A.
+- Changed: `design-spec.md`, supplements; `solution-handoff.md`, link. No requirement, no design decision, no renewed approval.
+- Left: as in SR-016.

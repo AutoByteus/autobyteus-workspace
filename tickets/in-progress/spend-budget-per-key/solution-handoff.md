@@ -36,6 +36,6 @@ Invented data and test keys only, never his real keys, token data, nodes or sett
 
 ## Documents, in this folder
 
-`requirements-doc.md` (part A is the approved scope), `data-contract.md` (sections 1, 2, 5, 7), `design-spec.md`, `investigation-notes.md` (A-01 to A-14 for the architecture), `solution-revision-record.md`, `follow-ups.md` (FU-001, not urgent), `prototype/`. Design pages: branch `design/spend-budgets-937` of the design repository, worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/spend-budgets-937`.
+`requirements-doc.md` (part A is the approved scope), `data-contract.md` (sections 1, 2, 5, 7), `design-spec.md`, `investigation-notes.md` (A-01 to A-14 for the architecture), `solution-revision-record.md`, `follow-ups.md` (FU-001, not urgent), `prototype/`. Design pages, with the final specification, word list and pictures (`ui-ux-spec.md`, `ui-copy.md`, `visual-references/` at f510d2c0, each row marked A or B): branch `design/spend-budgets-937` of the design repository, worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/spend-budgets-937`.
 
 Reviews: none before this one.
