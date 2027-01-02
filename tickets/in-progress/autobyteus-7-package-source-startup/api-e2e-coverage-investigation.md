@@ -137,7 +137,18 @@ Union, after reading the Test Impact Plan:
 
 ### Group Evaluation
 
-Filled after the cases have run.
+Judged from the files of each group and from running them, after the cases. No test moved; `check:test-catalog` is OK (API-08).
+
+| Group | Who Added Or Changed | Answer | Reason | Implementation's Answer | Difference |
+| --- | --- | --- | --- | --- | --- |
+| `skills` | Implementation (2 unit files, fixtures); API/E2E (1 unit case, 2 server E2E) | Still one feature | All are about the workspace skill links of a run or a package. The two E2E files reach teams, delegation and applications only to see a link refusal arrive there, and removal of a package only to see its links go; both are named for that | Still one feature | None |
+| `agent-packages` | Implementation (1 case) | Still one feature | The case fixes where link cleanup sits inside package removal | Still one feature | None |
+| `agent-runs` | Implementation (1 case) | Still one feature | A run command's refusal keeps its code | Still one feature | None |
+| `claude-runtime`, `codex-runtime` | Implementation (stub members) | Still one feature | No assertion changed | Still one feature | None |
+| `running-agent-updates` | Implementation (required inputs) | Still one feature | No assertion changed | Still one feature | None |
+| `conversation-view` | Implementation (1 new spec, 1 case) | Still one feature | The card and its button are a segment of the conversation | Still one feature | None |
+| `app-pages` | API/E2E (one header comment) | Still one feature | Comment only | Not evaluated (not touched by implementation) | None |
+| `phone` | API/E2E (cases file `mobile-old-skill-links-cases.mjs`, wired into the shell probe) | Still one feature | One phone flow, in the probe's one-file-per-feature form | Not evaluated (not touched by implementation) | None |
 
 ## Existing Durable Coverage Inventory
 
