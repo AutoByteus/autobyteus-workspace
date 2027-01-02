@@ -109,7 +109,7 @@ const openRun = async (memoryDir: string, autoExecuteTools: boolean) => {
   };
 };
 
-const journalFile = (memoryDir: string, name = "work_journal_active.md") => path.join(memoryDir, "work_journal", name);
+const journalFile = (memoryDir: string, name: string) => path.join(memoryDir, "work_journal", name);
 const target = (memoryDir: string) => ({ runId: RUN_ID, memoryDir, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK });
 
 describe("a stopped Claude call in the work journal (autobyteus-498 CR-018)", () => {

@@ -14,10 +14,7 @@ import {
   projectMcpToolResultForApplication,
   type McpEffectiveResultSource,
 } from "../../../../agent-tools/mcp/mcp-effective-tool-result-projector.js";
-import {
-  hasExplicitProviderMcpMarker,
-  isMcpWireToolName,
-} from "../../../../agent-tools/mcp/mcp-tool-source.js";
+import { isMcpWireToolName } from "../../../../agent-tools/mcp/mcp-tool-source.js";
 import { ClaudeSessionEventName } from "./claude-session-event-name.js";
 import { buildClaudeCompactionStatusPayload } from "./claude-compaction-status-payload.js";
 import { parseSystemInstructionsSuppliedPayload } from "../../../domain/system-instructions-supplied-event.js";
@@ -99,7 +96,6 @@ const omitResultField = (
 };
 
 const resolveClaudeMcpResultSource = (
-  payload: Record<string, unknown>,
   rawToolName: string | null,
   canonicalToolName: string | null,
 ): McpEffectiveResultSource | null => {
@@ -108,15 +104,6 @@ const resolveClaudeMcpResultSource = (
       kind: "mcp_tool_result",
       provider: "claude",
       evidence: "provider_mcp_wire_tool_name",
-      rawToolName,
-      canonicalToolName,
-    };
-  }
-  if (hasExplicitProviderMcpMarker(payload)) {
-    return {
-      kind: "mcp_tool_result",
-      provider: "claude",
-      evidence: "explicit_provider_mcp_marker",
       rawToolName,
       canonicalToolName,
     };
@@ -130,7 +117,7 @@ const resolveClaudeProjectedToolResult = (
   canonicalToolName: string | null,
 ): ClaudeProjectedToolResult => {
   const rawResult = payload.result ?? null;
-  const source = resolveClaudeMcpResultSource(payload, rawToolName, canonicalToolName);
+  const source = resolveClaudeMcpResultSource(rawToolName, canonicalToolName);
   const projection = source
     ? projectMcpToolResultForApplication(rawResult, source)
     : null;

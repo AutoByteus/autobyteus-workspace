@@ -43,7 +43,7 @@ const createMemberExecutionContext = () =>
     deliverInterAgentMessage: vi.fn().mockResolvedValue({ accepted: true }),
   });
 
-const createSession = (requestedToolNames: string[] = [], input: {
+const createSession = (requestedToolNames: string[], input: {
   memberExecutionContext?: MemberExecutionContext | null;
   applicationExecutionContext?: ApplicationExecutionContext | null;
 } = {}) => {

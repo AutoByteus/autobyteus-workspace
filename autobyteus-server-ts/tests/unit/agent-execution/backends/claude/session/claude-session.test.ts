@@ -1063,7 +1063,7 @@ describe("ClaudeSession token usage", () => {
     });
   });
 
-  const usageFrame = (answers: string[], extra: Record<string, unknown> = {}) => ({
+  const usageFrame = (answers: string[], extra: Record<string, unknown>) => ({
     type: "result", subtype: "success", session_id: RESTORED_SESSION_ID, user_message_uuids: answers,
     usage: { input_tokens: 3, output_tokens: 4, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
     modelUsage: { "claude-haiku-4-5": { inputTokens: 3, outputTokens: 4, cacheReadInputTokens: 0, cacheCreationInputTokens: 0 } },
