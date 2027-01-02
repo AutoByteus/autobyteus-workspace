@@ -1,6 +1,6 @@
 IMP-05 | 2027-01-02 | macOS arm64 | Node 22.23.1 | source 88eba14167
-Step: direct contract check against autobyteus-agents draft PR 254, branch autobyteus-1083-app-builder.
-AGENTS points to that checkout; git rev-parse HEAD:agents/app-builder = 1e31101af8f2cd6093477827a0d79d6bcfa3b12d.
+Step: direct contract check repeated against autobyteus-agents main (merge e2f6860536, PR 254).
+AGENTS points to the main checkout, clean under agents/app-builder; git rev-parse HEAD:agents/app-builder = 1e31101af8f2cd6093477827a0d79d6bcfa3b12d.
 No application launched, no provider or installation. Run from repository root.
 
 node --experimental-strip-types --input-type=module <<'JS'

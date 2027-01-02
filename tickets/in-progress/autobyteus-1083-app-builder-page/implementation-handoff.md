@@ -97,7 +97,7 @@ IR-001 = 6db0e7a26c plus incremental work committed as **88eba14167**. Environme
 | IMP-02 | pnpm -C autobyteus-web test:nuxt <paths in evidence by batch> --run --maxWorkers=1 | IR-001, Mac | All 50 changed web specs plus 9 neighbors; shared frame, starts, selection, delegated stop order, links, cards, phone, tabs and shell; AC-001–004/006–018 parts | Pass | IMP-02-web.txt: 607 tests, 59 files. Test doubles log some missing router routes and failed mocked reads, including deliberate failures. |
 | IMP-03 | Source schema → codegen:local → web-generated-graphql-current, server/web typecheck scripts, web and localization guards and audit, catalog, licensing, repository hygiene, module cycles (commands in evidence) | IR-001, Mac | Contract across S/W, generated output, production and test typing, module edges, AC-003/006/014/017/018 | Pass | IMP-03-gates.txt: 1/1 schema currency including stale negative; production errors 0 on both, no new test errors vs baselines (711 S, 84 W); zero unresolved literals, 3,849 test files/84 groups, 0 new pairs, notices above |
 | IMP-04 | Mount AppBuilderMain + Apps + composer using Nuxt/Vitest, interact, render mounted DOM with app styles in local headless Chrome | IR-001, Mac | App Builder content, AC-004/007/010/020 parts | Pass (content only) | IMP-04-main.png: four app states, no Open for Word Cards. IMP-04-chip.png: continuing, no start choices. IMP-04-refused.png: repair idea. IMP-04-zh.png: compact choose link. |
-| IMP-05 | Node --experimental-strip-types; direct contract check with package skill and Brief Studio source manifest | 88eba14167, Mac; autobyteus-agents agents/app-builder tree 1e31101af8f2 | AC-004/005/008 data formats | Pass (offline only) | IMP-05-package.txt: “PASS category; app manifest to project folder; note/strip; documented short link resolves by ID despite duplicate name, then gone” |
+| IMP-05 | Node --experimental-strip-types; direct contract check with package skill and Brief Studio source manifest | 88eba14167, Mac; autobyteus-agents main e2f6860536, agents/app-builder tree 1e31101af8f2 | AC-004/005/008 data formats | Pass (offline only) | IMP-05-package.txt: “PASS category; app manifest to project folder; note/strip; documented short link resolves by ID despite duplicate name, then gone” |
 
 ## Frontend Rendered-Result Check
 
@@ -107,7 +107,11 @@ Used the TESTING.md Nuxt component lane, with controlled project, provider, defi
 
 ## Important Assumptions / Known Risks
 
-Exact equality is intended; symlink spellings may not match. A New chat run outside the newest six per agent/folder may not be in history, so a new conversation can start. Closing the window between stop and delete may leave a stopped row. Package agent text/avatar: autobyteus-agents draft PR 254 on autobyteus-1083-app-builder, not changed here. IMP-05 confirms the offline contract, not model behavior. Projects can have different names: join on exact folder and use the catalog's app name. A reassignment CANCELLED → TODO can briefly change the state line (accepted). Retain the independent review and executable validation gates. No change to release scope.
+Exact equality is intended; symlink spellings may not match. A New chat run outside the newest six per agent/folder may not be in history, so a new conversation can start. Closing the window between stop and delete may leave a stopped row. Projects can have different names: join on exact folder and use the catalog's app name. A reassignment CANCELLED → TODO can briefly change the state line (accepted). Retain the independent review and executable validation gates. No change to release scope.
+
+## Package for API/E2E and delivery
+
+Use **autobyteus-agents main** for the isolated real-app checks. PR 254 already merged there at e2f6860536 by user decision. **Nothing in the agents repository remains to merge with the page.** This supersedes the earlier coordination note. IMP-05 passed against main (unchanged App Builder tree); this is an offline contract check, not model behavior.
 
 ## Downstream Coverage Hints / API/E2E Executable Validation Still Required
 
