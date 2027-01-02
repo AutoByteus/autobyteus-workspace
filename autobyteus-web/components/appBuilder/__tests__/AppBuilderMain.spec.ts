@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterLink } from 'vue-router'
 import { mount, flushPromises } from '@vue/test-utils'
 import { nextTick } from 'vue'
+import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
 import AppBuilderMain from '../AppBuilderMain.vue'
 import AppBuilderApps from '../AppBuilderApps.vue'
 import { START_SURFACE_SIDE } from '~/composables/layout/useStartSurfaceTools'
@@ -61,6 +62,18 @@ describe('App Builder main page', () => {
     await flushPromises()
     expect(main.get('textarea').attributes('placeholder')).toBe('Which app do you want?')
     expect(main.find('[data-test=builder-current]').exists()).toBe(false)
+    const ways = () => main.get('[data-test=builder-info]').findAll('h2').map(heading => heading.text())
+    const improve = () => main.get('[data-test=builder-info] section:last-child p').element.textContent
+    expect(ways()).toEqual(['Create', 'Improve'])
+    expect(improve()).toBe('Drag and drop one of your apps.\nSay what to add or change.')
+    try {
+      await localizationRuntime.setPreference('zh-CN')
+      await nextTick()
+      expect(ways()).toEqual(['新建', '改进'])
+      expect(improve()).toBe('把你的应用拖进来，\n说说想加什么、改什么。')
+    } finally {
+      await localizationRuntime.setPreference('en')
+    }
     await main.get('[data-test=app-builder-choose-app]').trigger('click')
     expect(io.open).toHaveBeenCalledOnce()
     const tab = mount(AppBuilderApps, { global })
@@ -84,7 +97,7 @@ describe('App Builder main page', () => {
     built.apps = []
     await nextTick()
     expect(main.find('[data-test=builder-chip]').exists()).toBe(false)
-    expect(main.findAll('h2')).toHaveLength(1)
+    expect(ways()).toEqual(['Create'])
     expect(io.release).not.toHaveBeenCalled()
     main.unmount()
     expect(io.release).toHaveBeenCalledOnce()

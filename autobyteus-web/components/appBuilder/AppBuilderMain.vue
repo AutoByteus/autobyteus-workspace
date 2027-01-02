@@ -1,6 +1,6 @@
 <template>
   <BuilderPageFrame page="appBuilder" change-hint="change" require-words :title="t('shell.navigation.appBuilder')" :store="store" :target="target"
-    :ways="store.showApps ? ['create', 'continue'] : ['create']" :ideas="appIdeasFor(store.subject)"
+    :ways="store.showApps ? ['create', 'improve'] : ['create']" :ideas="appIdeasFor(store.subject)"
     :continuing="Boolean(store.subject?.runId)" :older="store.older" @drop="store.put(store.dragged)">
     <template #avatar><ApplicationIconTile v-if="store.subject" :application="store.subject" size="bar" /></template>
     <template #below>

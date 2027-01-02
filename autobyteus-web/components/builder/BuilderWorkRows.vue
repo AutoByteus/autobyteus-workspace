@@ -1,17 +1,17 @@
 <template>
-  <!-- His conversations with the Agent Builder, under its menu row (autobyteus-927): an agent's with its dot; a team's with
-       an arrow as well, and its members below it while it is unfolded. -->
+  <!-- Conversations below each builder. The arrow only changes disclosure; the row also opens the chat. -->
   <ul v-if="rows.length" class="builder-rows" data-test="builder-work-rows" :aria-label="t(page + '.rows.aria')">
     <li v-for="row in rows" :key="row.entry.key" class="mt-px first:mt-0.5" data-test="builder-work" :data-run-id="row.entry.runId">
       <div class="group relative">
         <button
           type="button"
           class="flex w-full min-w-0 items-center gap-2 rounded-md py-1.5 pl-3 pr-2 text-left text-[0.8125rem] leading-5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
-          :class="row.selected ? `font-semibold text-gray-900 ${row.unfolded ? 'hover:bg-gray-100' : 'bg-gray-100'}` : 'text-gray-700 hover:bg-gray-100'"
-          :aria-current="row.selected ? 'page' : undefined"
+          :class="row.selected ? ['font-semibold text-gray-900', row.highlighted ? 'bg-gray-100' : 'hover:bg-gray-100'] : 'text-gray-700 hover:bg-gray-100'"
+          :aria-current="row.current ? 'page' : undefined"
+          :aria-expanded="row.expandable ? row.unfolded : undefined"
           :title="row.label"
           data-test="builder-work-row"
-          @click="open(row.entry)"
+          @click="open(row)"
         >
           <span class="flex h-4 w-4 shrink-0 items-center justify-center">
             <TeamAggregateStatusDot v-if="row.entry.kind === 'team'" :status="teamRunStatus(row.entry.team)" :background-tasks-running="teamRunBackgroundTasks(row.entry.team)" />
@@ -42,12 +42,14 @@
           @click="deletion.ask(row.entry)"
         ><Icon icon="heroicons:trash-20-solid" class="h-3.5 w-3.5" aria-hidden="true" /></button>
       </div>
+      <!-- Keep the Task answers while folded so they appear with their rows. -->
       <AgentRunTaskRows
-        v-if="row.entry.kind === 'agent' && row.unfolded"
+        v-if="row.entry.kind === 'agent'"
+        v-show="row.unfolded"
         :run-id="row.entry.runId" :label="row.label" :run-selected="row.selected"
-        :has-collaboration="true"
+        :has-collaboration="row.entry.run.hasCollaboration === true"
         @select-run="selection.onSelectRun(row.entry.run)"
-        @open-run="open(row.entry)"
+        @open-run="selection.onOpenAgentRun(row.entry.run)"
       />
       <WorkspaceTeamExecutionTree
         v-if="row.entry.kind === 'team' && row.unfolded"
@@ -78,7 +80,7 @@ import { useRunTreeStore } from '~/stores/runTreeStore'
 import { watchHeldRuns } from '~/services/runStatus/heldRuns'
 import { builderConversationStatus } from '~/stores/builderConversationStatus'
 import AgentRunTaskRows from '~/components/workspace/history/AgentRunTaskRows.vue'
-import { BUILDER_ROWS_NEWEST } from '~/stores/builderRunListStore'
+import { BUILDER_ROWS_NEWEST, useBuilderRunListStore } from '~/stores/builderRunListStore'
 import BuilderDeleteDialog from '~/components/builder/BuilderDeleteDialog.vue'
 import StatusDot from '~/components/workspace/common/StatusDot.vue'
 import WaitingMark from '~/components/workspace/common/WaitingMark.vue'
@@ -96,7 +98,9 @@ import { useRunListDisclosure } from '~/composables/useRunListDisclosure'
 import { useShellPrimaryNavigation } from '~/composables/useShellPrimaryNavigation'
 import { useToasts } from '~/composables/useToasts'
 import { useWorkspaceHistorySelectionActions } from '~/composables/useWorkspaceHistorySelectionActions'
-import { useBuilderRunListStore } from '~/stores/builderRunListStore'
+import { useAgentRunCollaborationStore } from '~/stores/agentRunCollaborationStore'
+import { useAppLayoutStore } from '~/stores/appLayoutStore'
+import { useWorkspaceCenterViewStore } from '~/stores/workspaceCenterViewStore'
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore'
 import { useRunHistoryStore } from '~/stores/runHistoryStore'
 import type { RunHistoryTeamExecutionRow } from '~/stores/runHistoryTypes'
@@ -113,6 +117,9 @@ const runHistoryStore = useRunHistoryStore()
 const selectionStore = useAgentSelectionStore()
 const props = defineProps<{ page: BuilderPageId }>()
 const list = useBuilderRunListStore(props.page)
+const collaboration = useAgentRunCollaborationStore()
+const center = useWorkspaceCenterViewStore()
+const layout = useAppLayoutStore()
 const pagePath = builderPages[props.page].route
 const { handAt } = useWaitingMarks()
 const nav = useShellPrimaryNavigation()
@@ -126,7 +133,11 @@ const selection = useWorkspaceHistorySelectionActions({
   setTeamExpanded: disclosure.setTeamExpanded,
   toggleTeam: disclosure.toggleTeam,
   expandTeamMemberAncestors: (_workspaceId, teamRunId, agentRunId) => disclosure.expandTeamMemberAncestors(teamRunId, agentRunId),
-  emitRunSelected: (payload) => emit('run-selected', payload),
+  emitRunSelected: (payload) => {
+    // Switching between a member and its parent keeps the chat URL, so the route watcher won't close the drawer.
+    if (payload.type === 'agent' && builderRunId.value === payload.runId) layout.closeMobileMenu()
+    emit('run-selected', payload)
+  },
   presentTeamStreamRecoveryFeedback: (feedback) => addToast(t(feedback === 'wait'
     ? 'workspace.components.workspace.history.RunSectionPanel.stream_recovery_wait'
     : 'workspace.components.workspace.history.RunSectionPanel.stream_recovery_retry'), 'info'),
@@ -161,22 +172,24 @@ watchHeldRuns(() => list.entries.flatMap((entry, index) =>
   return () => releases.forEach(release => release())
 })
 
-// An agent's delegated work starts folded here, unlike the Workspaces tree.
-const expanded = ref(new Set<string>())
 const toggle = (entry: RunListEntry) => {
   if (entry.kind === 'team') return disclosure.toggleTeam(entry.runId)
-  if (!expanded.value.delete(entry.runId)) expanded.value.add(entry.runId)
+  if (!list.unfolded.delete(entry.runId)) list.unfolded.add(entry.runId)
 }
-const rows = computed(() => standing.value.map((entry) => ({
-  entry,
-  label: entry.kind === 'team' ? formatTeamRunLabel(entry.team) : entry.kind === 'agent' ? formatRunLabel(entry.run.summary) : entry.name,
-  activity: entry.kind === 'agent'
-    ? builderConversationStatus(entry.runId, displayedRunStatus(entry.run.currentStatus, entry.run.lastTurnFailed),
-        agentRunBackgroundTasks(entry.runId)) : undefined,
-  expandable: entry.kind === 'team' || trees.rowsOf({ kind: 'agent', runId: entry.runId }).length > 1,
-  unfolded: entry.kind === 'team' ? disclosure.isTeamExpanded(entry.runId) : expanded.value.has(entry.runId),
-  selected: builderRunId.value === entry.runId,
-})))
+const rows = computed(() => standing.value.map((entry) => {
+  const selected = builderRunId.value === entry.runId
+  const current = selected && (entry.kind !== 'agent' || collaboration.selectedChild(entry.runId) === null)
+  const unfolded = entry.kind === 'team' ? disclosure.isTeamExpanded(entry.runId) : list.unfolded.has(entry.runId)
+  return {
+    entry, selected, current, unfolded,
+    highlighted: current && (entry.kind !== 'team' || !unfolded),
+    label: entry.kind === 'team' ? formatTeamRunLabel(entry.team) : entry.kind === 'agent' ? formatRunLabel(entry.run.summary) : entry.name,
+    activity: entry.kind === 'agent'
+      ? builderConversationStatus(entry.runId, displayedRunStatus(entry.run.currentStatus, entry.run.lastTurnFailed),
+          agentRunBackgroundTasks(entry.runId)) : undefined,
+    expandable: entry.kind === 'team' || trees.rowsOf({ kind: 'agent', runId: entry.runId }).length > 1,
+  }
+}))
 
 // A row's state comes from its node while it can change or is shown (SR-086 G-A4, autobyteus-688 C-8).
 useHeldRunStates(() => {
@@ -188,10 +201,16 @@ useHeldRunStates(() => {
 const arrowLabel = (row: { label: string; unfolded: boolean }): string =>
   t(row.unfolded ? 'workspace.history.hierarchy.collapse' : 'workspace.history.hierarchy.expand', { name: row.label })
 
-/** A team's row opens it, and the open one's folds and unfolds, as in the app's run lists. */
-const open = (entry: RunListEntry) => {
-  if (entry.kind === 'agent') return selection.onOpenAgentRun(entry.run)
+const open = ({ entry, current, expandable }: typeof rows.value[number]) => {
   if (entry.kind === 'team') return selection.onSelectTeam(entry.team)
+  if (entry.kind !== 'agent') return
+  if (current && expandable) {
+    toggle(entry)
+    center.showChat()
+    return
+  }
+  if (!current) list.unfolded.add(entry.runId)
+  return selection.onOpenAgentRun(entry.run)
 }
 const openTeamRun = (entry: RunListEntry) => { if (entry.kind === 'team') void selection.onOpenTeamRun(entry.team) }
 const openMember = (teamRunId: string, member: RunHistoryTeamExecutionRow) => {
@@ -204,3 +223,4 @@ const openMember = (teamRunId: string, member: RunHistoryTeamExecutionRow) => {
 /* A member's age shows under the pointer only, as in the app's narrow run list. */
 .builder-rows { container: workspace-history-panel / inline-size; }
 </style>
+<style scoped src="./builderRows.css"></style>

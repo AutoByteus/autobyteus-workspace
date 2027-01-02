@@ -1,7 +1,7 @@
 import type { BuilderPageId } from '~/utils/builder/builderPages';
 import { builderConversationStatus } from './builderConversationStatus';
 import { defineStore } from 'pinia';
-import { computed } from 'vue';
+import { computed, reactive } from 'vue';
 import { agentRunBackgroundTasks, teamRunBackgroundTasks, teamRunStatus } from '~/stores/runRowStatus';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import { topLevelRunSources } from '~/stores/topLevelRunSources';
@@ -45,6 +45,8 @@ const isWorking = (entry: RunListEntry): boolean => {
 const runList = (page: BuilderPageId) => defineStore('builderRunList:' + page, () => {
   const runHistory = useRunHistoryStore();
   const requests = useUserActionRequestsStore();
+  // A click can precede delegation. Keep it across parts and drawer remounts, not across restarts.
+  const unfolded = reactive(new Set<string>());
 
   const entries = computed<RunListEntry[]>(() => {
     const builder = topLevelRunSources(runHistory.workspaceGroups).forPage(page);
@@ -70,7 +72,7 @@ const runList = (page: BuilderPageId) => defineStore('builderRunList:' + page, (
   /** For the disclosure code: the open conversation always stands, so there is no fold to open. */
   const showRun = (_runId: string): void => undefined;
 
-  return { entries, standing, isWorking, showRun };
+  return { entries, standing, isWorking, showRun, unfolded };
 });
 
 export const useBuilderRunListStore = (page: BuilderPageId) => runList(page)();

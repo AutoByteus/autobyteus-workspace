@@ -91,6 +91,9 @@ On desktop `/app-builder` uses the same page frame and draft rules with its own 
 page links to the agent package; with only the older Agent Builder team it offers an update.
 The phone has neither builder page. Their conversations are ordinary runs there.
 
+The page shows **Create**. With apps in the list it also shows **Improve**: drop an app
+into the field and describe what to add or change.
+
 - **Apps.** While the page is open, `builtAppsStore` keeps the Project feed and open conversations'
   run states, even with the panel closed. It matches installed apps, including refused ones, by
   exact project folder to a Project workspace. A click or drop chooses one app. The chip follows
@@ -105,7 +108,10 @@ The phone has neither builder page. Their conversations are ordinary runs there.
   then navigates. Otherwise start a run with `builderPage: APP_BUILDER`. With an app, only the
   first request prefixes its name. Both carry a final `[App]` note with name and exact folder
   for the builder; the chat hides it.
-- **Work.** A builder agent's row unfolds its delegated work. Row and heading include child
+- **Work.** A click on a builder agent's row opens its own conversation and unfolds its delegated
+  work. On the open conversation it just toggles the rows; the arrow always toggles only.
+  The choice lasts across pages and parts in this window. Folding hides the rows immediately;
+  finishing a part still fades it out. Row and heading include child
   activity but the composer still controls the agent alone. Delete stops the parent first,
   then its live direct children, leaves the conversation and deletes it, not the Project or app.
 - **Open.** Conversation Markdown links to `/applications/<id>` use the full id first, else
