@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CODEX_WORKSPACE_SKILL_MATERIALIZATION_PROFILE } from "../../../../../src/agent-execution/backends/codex/codex-workspace-skill-materializer.js";
-import { removePackageSkillLinks } from "../../../../../src/agent-execution/backends/package-skill-links.js";
+import { removePackageSkillLinks } from "../../../../../src/agent-execution/backends/package-removal/package-skill-links.js";
 import { getOldWorkspaceSkillLinks } from "../../../../../src/agent-execution/backends/shared/old-workspace-skill-links.js";
 import {
   planExposedWorkspaceSkillRequests,

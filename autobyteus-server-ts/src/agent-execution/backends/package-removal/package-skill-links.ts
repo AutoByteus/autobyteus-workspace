@@ -1,14 +1,14 @@
 import path from "node:path";
-import { appConfigProvider } from "../../config/app-config-provider.js";
-import { processFileShares } from "../../file-shares/file-shares.js";
-import { SkillService } from "../../skills/services/skill-service.js";
-import { getWorkspaceManager } from "../../workspaces/workspace-manager.js";
-import { CLAUDE_WORKSPACE_SKILL_MATERIALIZATION_PROFILE } from "./claude/claude-workspace-skill-materializer.js";
-import { CODEX_WORKSPACE_SKILL_MATERIALIZATION_PROFILE } from "./codex/codex-workspace-skill-materializer.js";
-import { DEEPSEEK_HARNESS_WORKSPACE_SKILL_MATERIALIZATION_PROFILE } from "./deepseek-harness/deepseek-harness-agent-run-backend-factory.js";
-import { GROK_WORKSPACE_SKILL_MATERIALIZATION_PROFILE } from "./grok/grok-workspace-skill-materializer.js";
-import { getOldWorkspaceSkillLinks, type WorkspaceSkillLink } from "./shared/old-workspace-skill-links.js";
-import { workspaceSkillFolderName } from "./shared/workspace-skill-links.js";
+import { appConfigProvider } from "../../../config/app-config-provider.js";
+import { processFileShares } from "../../../file-shares/file-shares.js";
+import { SkillService } from "../../../skills/services/skill-service.js";
+import { getWorkspaceManager } from "../../../workspaces/workspace-manager.js";
+import { CLAUDE_WORKSPACE_SKILL_MATERIALIZATION_PROFILE } from "../claude/claude-workspace-skill-materializer.js";
+import { CODEX_WORKSPACE_SKILL_MATERIALIZATION_PROFILE } from "../codex/codex-workspace-skill-materializer.js";
+import { DEEPSEEK_HARNESS_WORKSPACE_SKILL_MATERIALIZATION_PROFILE } from "../deepseek-harness/deepseek-harness-agent-run-backend-factory.js";
+import { GROK_WORKSPACE_SKILL_MATERIALIZATION_PROFILE } from "../grok/grok-workspace-skill-materializer.js";
+import { getOldWorkspaceSkillLinks, type WorkspaceSkillLink } from "../shared/old-workspace-skill-links.js";
+import { workspaceSkillFolderName } from "../shared/workspace-skill-links.js";
 
 /**
  * For a package that is being removed: removes the unused links to its skills from the saved workspaces and the

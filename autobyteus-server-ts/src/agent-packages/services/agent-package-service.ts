@@ -27,7 +27,7 @@ import {
 import { AgentPackageRegistryStore } from "../stores/agent-package-registry-store.js";
 import { AgentPackageRootSettingsStore } from "../stores/agent-package-root-settings-store.js";
 import { SkillService } from "../../skills/services/skill-service.js";
-import { removePackageSkillLinks } from "../../agent-execution/backends/package-skill-links.js";
+import { removePackageSkillLinks } from "../../agent-execution/backends/package-removal/package-skill-links.js";
 import {
   buildGitHubSourceMetadata,
   githubSourceMetadata,
