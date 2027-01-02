@@ -1,0 +1,30 @@
+IMP-01 | 2027-01-02 | macOS arm64 | Node 22.23.1 | pnpm 10.28.2
+6db0e7a26c + incremental IR-001 worktree (source committed as 88eba14167).
+pnpm -C autobyteus-server-ts exec vitest run <paths below> --no-watch
+Excerpts; original logs by label in /tmp/impl1083 on the test host.
+
+s1: agent-builder-run-record alone (first step)
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+
+s2: all paths
+tests/unit/agent-builder/agent-builder-run-record.test.ts
+tests/unit/agent-execution/agent-runs/agent-run-provisioning-service.test.ts
+tests/unit/agent-team-execution/teams/team-run-service.test.ts
+tests/unit/api/graphql/types/app-pages/application-resolver-translations.test.ts
+tests/unit/api/graphql/types/app-pages/application-resolver-unavailable.test.ts
+tests/unit/api/websocket/app-pages/running-applications.test.ts
+tests/unit/application-bundles/application-bundle-service-unavailable.test.ts
+tests/unit/application-orchestration/application-availability-service.test.ts
+tests/unit/application-orchestration/running-applications-feed.test.ts
+tests/unit/run-history/services/agent-run-history-service.test.ts
+tests/unit/run-history/services/project-run-history-service.test.ts
+tests/unit/run-history/services/team-run-history-service.test.ts
+tests/unit/application-bundles/application-project-folder.test.ts
+ Test Files  1 failed | 12 passed (13)
+      Tests  1 failed | 95 passed (96)
+The unavailable-list expectation did not include projectFolder and the returned IDs. Updated its expectation.
+s3: tests/unit/application-bundles/application-bundle-service-unavailable.test.ts
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+13 files, 96 passing tests by last result per file.

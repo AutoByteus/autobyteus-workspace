@@ -1,0 +1,54 @@
+IMP-03 | 2027-01-02 | macOS arm64 | Node 22.23.1 | pnpm 10.28.2
+6db0e7a26c + incremental IR-001 worktree (source committed as 88eba14167).
+Source gates (commands below; checkout prepped with server prepare:source and Nuxt prepare).
+Excerpts; original logs by label in /tmp/impl1083 on the test host.
+
+st2: node autobyteus-server-ts/scripts/typecheck.mjs
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.8s
+[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 37.0s
+[typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+[typecheck] PASS
+
+wt4: cd autobyteus-web && node ./scripts/typecheck.mjs
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 53.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.7s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 31.7s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+
+gen: printSchema(buildGraphqlSchema()) via disposable test, then
+pnpm -C autobyteus-web codegen:local --schema-file /tmp/impl1083/schema.graphql
+pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/web-generated-graphql-current.test.ts --no-watch
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+guard: pnpm -C autobyteus-web guard:web-boundary
+[guard:web-boundary] Passed.
+lguard: pnpm -C autobyteus-web guard:localization-boundary
+[guard:localization-boundary] Passed.
+lit: pnpm -C autobyteus-web audit:localization-literals
+[audit:localization-literals] Passed with zero unresolved findings.
+cat2: pnpm check:test-catalog
+check:test-catalog: 3849 test files in 84 groups, 777 folder lines; OK
+ah2: python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+lic2: python3 scripts/check_licensing.py
+Licensing is consistent.
+
+cycles: node scripts/module-cycles/check.mjs --ticket
+Pre-commit, detached staged tree 524d67af07e34a180aa8cd66c9e6f6b756558d04, identical to the tree of 88eba14167.
+base:      6db0e7a26c431ad622348689797705cc5efecbb1
+candidate: 815dbcb4e6e2535faed6957b3a1e0ae4304a1f84 (HEAD)
+inputs:    4943 source files in 19 scopes (base), 4965 in 19 (candidate); the working tree and the index are not read
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (6)
+  files of autobyteus-server-ts/src: unchanged, 454 members; prior groups [454]; members that were in no cyclic group: none
+  folders at depth 1 of autobyteus-server-ts/src: enlarged or merged, 83 members; prior groups [83]; members that were in no cyclic group: builder-pages
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 253 members; prior groups [253]; members that were in no cyclic group: builder-pages/services, builder-pages/stores
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 285 members; prior groups [285]; members that were in no cyclic group: builder-pages/services, builder-pages/stores
+  folders at depth 2 of autobyteus-web: enlarged or merged, 101 members; prior groups [100]; members that were in no cyclic group: utils/appBuilder
+  folders at depth 3 of autobyteus-web: enlarged or merged, 118 members; prior groups [117]; members that were in no cyclic group: utils/appBuilder
+result: no new reciprocal folder pair (exit 0)
+review: 6 finding(s) above need a recorded disposition; they do not change the exit status
+See the handoff for the six dispositions.

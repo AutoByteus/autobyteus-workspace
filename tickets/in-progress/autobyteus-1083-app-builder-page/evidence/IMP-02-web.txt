@@ -1,0 +1,88 @@
+IMP-02 | 2027-01-02 | macOS arm64 | Node 22.23.1 | pnpm 10.28.2
+6db0e7a26c + incremental IR-001 worktree (source committed as 88eba14167).
+pnpm -C autobyteus-web test:nuxt <spec paths> --run --maxWorkers=1
+Excerpts; original logs by label in /tmp/impl1083 on the test host.
+
+59 files, 607 tests passed. Each path counted only once; last passing output for that path by batch.
+Earlier failures: test double / renamed page contract, unselected start tools, and refused-app fixture. Corrected and rechecked. Excludes disposable preview case in pv4.
+
+w1
+ ✓ composables/__tests__/agent-builder/agentBuilderComposerTarget.spec.ts (7 tests) 5ms
+ ✓ stores/__tests__/agent-builder/agentBuilderMembership.spec.ts (6 tests) 28ms
+ ✓ stores/__tests__/agent-builder/agentBuilderRunList.spec.ts (3 tests) 12ms
+
+app1
+ ✓ services/runningApplications/__tests__/runningApplicationsFeed.spec.ts (3 tests) 4ms
+ ✓ stores/__tests__/app-pages/applicationHostStore.spec.ts (13 tests) 222ms
+ ✓ stores/__tests__/app-pages/applicationsPageStore.spec.ts (15 tests) 15ms
+
+web5
+ ✓ components/builder/__tests__/AgentBuilderPage.spec.ts (6 tests) 33ms
+ ✓ components/builder/__tests__/BuilderConversation.spec.ts (4 tests) 46ms
+ ✓ composables/__tests__/web-shell/useShellPrimaryNavigation.capabilities.spec.ts (3 tests) 3ms
+ ✓ composables/__tests__/web-shell/useShellPrimaryNavigation.highlight.spec.ts (9 tests) 4ms
+ ✓ composables/__tests__/web-shell/useShellPrimaryNavigation.spec.ts (5 tests) 3ms
+
+web6
+ ✓ components/builder/__tests__/BuilderWorkRows.spec.ts (7 tests) 89ms
+ ✓ stores/__tests__/teams/agentTeamRunStore.spec.ts (40 tests) 128ms
+
+web7
+ ✓ stores/__tests__/agent-runs/agentRunStore.spec.ts (33 tests) 36ms
+ ✓ stores/__tests__/app-builder/builtAppState.spec.ts (5 tests) 4ms
+ ✓ stores/__tests__/app-builder/builtAppsStore.spec.ts (2 tests) 17ms
+
+web8
+ ✓ components/applications/__tests__/ApplicationCard.spec.ts (12 tests) 71ms
+ ✓ components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts (11 tests) 83ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts (16 tests) 110ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.waiting.spec.ts (2 tests) 54ms
+ ✓ components/workspace/agent/__tests__/workspaces/AgentWorkspaceView.spec.ts (8 tests) 53ms
+ ✓ components/workspace/team/__tests__/TeamWorkspaceView.spec.ts (10 tests) 167ms
+ ✓ composables/__tests__/web-shell/useRightSideTabs.contextualDefault.spec.ts (14 tests) 664ms
+
+web9
+ ✓ components/layout/__tests__/WorkspaceToolShell.agentBuilder.spec.ts (4 tests) 39ms
+ ✓ composables/__tests__/web-shell/useRightSideTabs.spec.ts (9 tests) 8ms
+
+web10
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts (7 tests) 377ms
+ ✓ components/applications/__tests__/applicationRunOwnership.spec.ts (10 tests) 36ms
+ ✓ components/applications/__tests__/applicationShownNames.spec.ts (16 tests) 193ms
+ ✓ components/conversation/segments/renderer/__tests__/MarkdownRenderer.headingLinks.spec.ts (13 tests) 155ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationsScreen.spec.ts (5 tests) 37ms
+ ✓ middleware/__tests__/mobileFeatureGate.global.spec.ts (6 tests) 4ms
+ ✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (10 tests) 296ms
+ ✓ stores/__tests__/app-pages/runningApplicationsStore.spec.ts (8 tests) 7ms
+
+pv4
+ ✓ stores/__tests__/agent-builder/agentBuilderStore.spec.ts (15 tests) 30ms
+
+web11
+ ✓ components/appBuilder/__tests__/AppBuilderDeletion.spec.ts (2 tests) 7ms
+ ✓ components/appBuilder/__tests__/AppBuilderSend.spec.ts (4 tests) 6ms
+ ✓ components/appBuilder/__tests__/ApplicationLinks.spec.ts (1 test) 25ms
+ ✓ components/appBuilder/__tests__/Opening.spec.ts (3 tests) 3ms
+ ✓ components/builder/__tests__/BuilderPageParts.spec.ts (14 tests) 76ms
+
+web12
+ ✓ components/appBuilder/__tests__/AppBuilderMain.spec.ts (1 test) 58ms
+ ✓ components/applications/__tests__/ApplicationInfoDialog.spec.ts (3 tests) 17ms
+ ✓ components/applications/__tests__/ApplicationInstallDialog.spec.ts (21 tests) 142ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.newConversationsNote.spec.ts (5 tests) 60ms
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts (9 tests) 34ms
+ ✓ components/applications/__tests__/ApplicationUnavailableCard.spec.ts (45 tests) 155ms
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.catalogLoad.spec.ts (7 tests) 44ms
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts (10 tests) 125ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts (13 tests) 58ms
+ ✓ components/applications/fullMode/__tests__/ApplicationStopDialog.spec.ts (5 tests) 28ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts (11 tests) 100ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationHost.spec.ts (10 tests) 105ms
+ ✓ components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts (4 tests) 12ms
+ ✓ composables/applications/__tests__/useApplicationAgentActivity.spec.ts (3 tests) 6ms
+ ✓ composables/applications/__tests__/useApplicationDictation.spec.ts (48 tests) 47ms
+ ✓ composables/mobile/__tests__/useMobileApplicationComputer.spec.ts (17 tests) 31ms
+ ✓ services/chat/__tests__/chatLaunchService.spec.ts (10 tests) 18ms
+ ✓ stores/__tests__/app-pages/applicationStore.spec.ts (11 tests) 196ms
+ ✓ stores/__tests__/collaboration/delegatedRunsNotListed.spec.ts (3 tests) 9ms
+ ✓ stores/__tests__/run-history/runHistoryReadWindow.spec.ts (10 tests) 28ms
