@@ -33,3 +33,5 @@
 | 2027-01-02 07:58 | API-21 | Completed | Pass | single agent left open came back after the forced quit and kept its link; refusal named it; terminate, send again: answered from the GitHub copy; old chat continued |
 | 2027-01-02 07:58 | API-26 | Started |  | desktop: team member links, beta.7 then fresh build on data root R26, Claude haiku |
 | 2027-01-02 08:07 | API-26 | Completed | Pass | unheld member link cleared by Remove, held one kept; reviewer silent both ways; coordinator held by the resumed team: named, stop, send works; link went before GitHub files |
+| 2027-01-02 08:07 | API-22 | Started |  | desktop: beta.7 leaves the link and replaces the package; fresh build shows the card on a new chat; data root R22 |
+| 2027-01-02 08:11 | API-22 | Completed | Pass | card on a new chat's first message and on a continued chat; Use new location removed the link; sent again: answered from GitHub copy; old chat then continued |
