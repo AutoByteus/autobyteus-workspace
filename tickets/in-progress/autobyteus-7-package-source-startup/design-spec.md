@@ -261,6 +261,7 @@ Legacy or compatibility mechanisms kept: `None`. Backward-compatibility log: a s
 | UC-003 refusals | Pass (contract validation) |
 | UC-004: held, or found by Codex itself; several agents; released meanwhile | Pass: names from `uses`; two starts refused by the same old link do not count as its users, because their source is the new one |
 | UC-005 | Pass: the text's last line |
+| The start behind Continue or Switch model on a failed turn's card (`continueFailedTurnOf`) | Pass as text: the card's refusal line shows the reason, which says what to do; the next message's own refusal brings the button. Implementation checks that the reason is not cut |
 | UC-006: shared folder, managed source, `ALL_INSTALLED` | Pass: `prefer_workspace` raises nothing, so nothing is explained or offered. Fixed: `point` names the entry |
 | Graph, inventory, removals | Pass |
 
