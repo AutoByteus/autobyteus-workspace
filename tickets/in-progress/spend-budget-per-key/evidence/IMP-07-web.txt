@@ -1,0 +1,17 @@
+IMP-07 / web | autobyteus-1097 part A | 2027-01-02 | fd728c9b47 + pending changes in 97e3b6980b and 20bd198bdf
+Darwin arm64 / Node v22.23.1 / pnpm 10.28.2. From the ticket worktree under env -i
+(PATH, scratch HOME, TMPDIR, LANG=en_US.UTF-8, NUXT_TELEMETRY_DISABLED=1, additions below).
+No live provider gate. Local full logs: /tmp/imp1097.BWfDKm. Output excerpts below.
+
+pnpm -C autobyteus-web test:nuxt components/settings/__tests__/secrets/KeyVault.spec.ts components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts components/conversation/segments/__tests__/TurnFailureSegment.spec.ts components/settings/token-usage/analytics/__tests__/TokenUsageBreakdown.spec.ts components/workspace/usage/__tests__/TokenUsageMeterPanel.spec.ts services/agentStreaming/__tests__/tokenUsageRunSummaryMapper.spec.ts --run --maxWorkers=1
+
+✓ components/workspace/usage/__tests__/TokenUsageMeterPanel.spec.ts (24 tests) 564ms
+✓ services/agentStreaming/__tests__/tokenUsageRunSummaryMapper.spec.ts (5 tests) 7ms
+✓ components/settings/__tests__/secrets/KeyVault.spec.ts (24 tests) 442ms
+✓ components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts (42 tests) 370ms
+✓ components/conversation/segments/__tests__/TurnFailureSegment.spec.ts (42 tests) 191ms
+✓ components/settings/token-usage/analytics/__tests__/TokenUsageBreakdown.spec.ts (10 tests) 156ms
+Test Files  6 passed (6)
+Tests  147 passed (147)
+Start at  08:35:38
+Duration  24.21s (transform 5.90s, setup 18.31s, collect 1.49s, tests 1.73s, environment 1.13s, prepare 643ms)

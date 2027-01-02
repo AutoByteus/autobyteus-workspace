@@ -1,0 +1,23 @@
+IMP-11 / render | autobyteus-1097 part A | 2027-01-02 | 36521b8348
+Darwin arm64 / Node v22.23.1 / pnpm 10.28.2. From the ticket worktree under env -i
+(PATH, scratch HOME, TMPDIR, LANG=en_US.UTF-8, NUXT_TELEMETRY_DISABLED=1, additions below).
+No live provider gate. Local full logs: /tmp/imp1097.BWfDKm. Output excerpts below.
+
+Temporary Vite fixture: web components VaultManager and TokenUsageBreakdown, actual stores,
+Vue Router browser history, localization, local icons, Tailwind (assets/css/main.css),
+invented answers at transport, Apollo and node binding. Not a complete Nuxt or desktop instance.
+(cd autobyteus-web && node /tmp/imp1097.BWfDKm/ui/render.mjs)
+Playwright Core / Google Chrome 159 headless, disposable profile, local loopback only.
+Check the panel, not the outer shell or phone navigation bar. For each language and width:
+1 and 2 organizations, Esc undoes, confirm Remove key, check focus and selection, Enter saves,
+two drafts keep text through key and organization removal; Default when empty, connected
+without editor; group two rows for Company and a third removed payer, count two groups.
+Checked page, panel, list bounds; 8px bleed of negative button margins within panel padding
+(usage-list, narrow vault-rows) was inspected: no viewport or scroll-panel overflow.
+See IMP-11-*.png. All attached frames have empty inputs or fixed dots, no entered keys.
+
+en-1220 PASS: two; key edit/Esc; question; selected keyless/focus; re-entry/Enter; one; drafts/focus through both removals; empty; connected; usage grouping; no viewport overflow
+zh-CN-390 PASS: two; key edit/Esc; question; selected keyless/focus; re-entry/Enter; one; drafts/focus through both removals; empty; connected; usage grouping; no viewport overflow
+en-390 PASS: two; key edit/Esc; question; selected keyless/focus; re-entry/Enter; one; drafts/focus through both removals; empty; connected; usage grouping; no viewport overflow
+zh-CN-1220 PASS: two; key edit/Esc; question; selected keyless/focus; re-entry/Enter; one; drafts/focus through both removals; empty; connected; usage grouping; no viewport overflow
+Chrome console and page errors: none

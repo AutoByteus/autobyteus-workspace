@@ -1,0 +1,29 @@
+IMP-06 / stream | autobyteus-1097 part A | 2027-01-02 | fd728c9b47 + pending contract changes in 97e3b6980b; dist check at 97e3b6980b
+Darwin arm64 / Node v22.23.1 / pnpm 10.28.2. From the ticket worktree under env -i
+(PATH, scratch HOME, TMPDIR, LANG=en_US.UTF-8, NUXT_TELEMETRY_DISABLED=1, additions below).
+No live provider gate. Local full logs: /tmp/imp1097.BWfDKm. Output excerpts below.
+
+pnpm -C autobyteus-agent-presentation-contracts test
+pnpm -C autobyteus-collaboration-stream-contracts test
+pnpm -C autobyteus-team-stream-contracts test
+pnpm check:contract-dist
+
+autobyteus-agent-presentation-contracts
+# tests 37
+# pass 37
+# fail 0
+# skipped 0
+
+autobyteus-collaboration-stream-contracts
+# tests 41
+# pass 41
+# fail 0
+# skipped 0
+
+autobyteus-team-stream-contracts
+# tests 9
+# pass 9
+# fail 0
+# skipped 0
+
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.

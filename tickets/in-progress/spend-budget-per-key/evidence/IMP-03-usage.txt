@@ -1,0 +1,34 @@
+IMP-03 / usage | autobyteus-1097 part A | 2027-01-02 | fd728c9b47 + pending usage/schema changes now in fd592c91ad and 20bd198bdf
+Darwin arm64 / Node v22.23.1 / pnpm 10.28.2. From the ticket worktree under env -i
+(PATH, scratch HOME, TMPDIR, LANG=en_US.UTF-8, NUXT_TELEMETRY_DISABLED=1, additions below).
+No live provider gate. Local full logs: /tmp/imp1097.BWfDKm. Output excerpts below.
+
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/token-usage/{domain,projections,services} tests/unit/startup/server-lifecycle/token-usage-current-schema-readiness.test.ts tests/architecture/others/{app-data-migration-boundaries,web-generated-graphql-current}.test.ts --no-watch
+Includes web codegen:check against the real schema built from source, plus stale-schema rejection.
+
+✓ tests/unit/token-usage/projections/token-usage-run-fold.test.ts (11 tests) 21ms
+✓ tests/unit/token-usage/projections/claude-sdk-call-usage-fold.test.ts (10 tests) 19ms
+✓ tests/unit/token-usage/projections/token-usage-model-call-fold.test.ts (8 tests) 15ms
+✓ tests/unit/token-usage/services/token-usage-run-accumulator.test.ts (3 tests) 132ms
+✓ tests/unit/token-usage/projections/claude-sdk-model-usage-reconciler.test.ts (6 tests) 11ms
+✓ tests/unit/token-usage/projections/token-usage-snapshot-delta-normalizer.test.ts (4 tests) 7ms
+✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 1214ms
+✓ tests/unit/token-usage/projections/unpriced-tokens.test.ts (17 tests) 17ms
+✓ tests/unit/token-usage/projections/runtime-model-row-fold.test.ts (5 tests) 15ms
+✓ tests/unit/token-usage/projections/token-usage-unit-price-summary.test.ts (4 tests) 3ms
+✓ tests/unit/token-usage/projections/token-usage-compaction-ingestion.test.ts (3 tests) 7ms
+✓ tests/unit/token-usage/projections/claude-sdk-usage-series-restart.test.ts (4 tests) 11ms
+✓ tests/unit/token-usage/projections/usage-figures.test.ts (6 tests) 11ms
+✓ tests/unit/token-usage/projections/token-usage-model-display-projection.test.ts (5 tests) 4ms
+✓ tests/unit/token-usage/services/agent-token-usage-summary-service.test.ts (6 tests) 12ms
+✓ tests/unit/token-usage/projections/token-usage-analytics-contribution.test.ts (4 tests) 13ms
+✓ tests/unit/token-usage/services/token-usage-analytics-aggregation-policy.test.ts (5 tests) 10ms
+✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 5006ms
+✓ tests/unit/token-usage/services/token-usage-analytics-range-policy.test.ts (4 tests) 6ms
+✓ tests/unit/startup/server-lifecycle/token-usage-current-schema-readiness.test.ts (12 tests) 134ms
+✓ tests/unit/token-usage/projections/token-usage-pricing-summary.test.ts (2 tests) 4ms
+✓ tests/unit/token-usage/domain/runtime-model.test.ts (4 tests) 3ms
+Test Files  22 passed (22)
+Tests  127 passed (127)
+Start at  08:36:11
+Duration  34.97s (transform 6.92s, setup 1.73s, import 23.60s, tests 6.68s, environment 1ms)

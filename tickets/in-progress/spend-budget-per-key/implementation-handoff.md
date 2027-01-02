@@ -1,67 +1,68 @@
-# Implementation handoff — autobyteus-1097, part A
+# Implementation handoff — autobyteus-1097, part A of 937
 
-**IR-001 · Design Impact · stopped before product edits.** AC-114 needs a decision at the vault health boundary. Not ready for source review or API/E2E.
+**IR-002 • Ready for independent source review.** Provider organizations in the Key Vault. No budget or spending feature, no live-provider exercise, push, merge, deployment or release.
 
 ## Upstream Artifact Package
 
-- Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-937-spend-budgets`, branch `codex/autobyteus-937-spend-budgets`, source efce8d605c, target origin/personal (6db0e7a26c).
-- In this folder: `requirements-doc.md` (approved SR-016, part A only), `investigation-notes.md` A-03, `data-contract.md` §§2, 7, `design-spec.md` DS-1, `solution-revision-record.md` SR-016..018, `solution-handoff.md`. Supplemental UI in the design worktree at f510d2c0.
-- Independent architecture review: `design-review-report.md`, `architecture-review-revision-record.md` ARCH-REV-002, Pass on SR-018.
+- Project project_a1377344-25db-482a-97cc-ecfdb0fb495a. Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-937-spend-budgets`; branch `codex/autobyteus-937-spend-budgets`, target `origin/personal`, base 6db0e7a26c.
+- This folder: `solution-handoff.md`, `requirements-doc.md` part A, `investigation-notes.md`, `data-contract.md` §§1, 2, 5, 7, `design-spec.md`, `solution-revision-record.md`, `follow-ups.md`. Approved SR-016 onward. ARCH-REV-002 passed SR-018; **IMP-F-001 → SR-019 / DEC-114 → ARCH-REV-003 Pass**. See `design-review-report.md` and `architecture-review-revision-record.md` (reviewer's local files). SR-020/021 are page clarifications, not a new structural decision.
+- Product branch design/spend-budgets-937, eaa23a5e: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/spend-budgets-937/tickets/in-progress/spend-budgets-937/`, UI specification, copy and visual references. Apply A only and preserve the app where unspecified.
 
 ## Current Implementation Summary
 
-Initial, `implementation-revision-record.md` IR-001. No earlier implementation, CRR, API-REV, DR or rework. Only a source-level probe and ticket records. No app, test suite, release, migration or user data changes.
+Development commits: 97e3b6980b (strict presentation contract and generated declarations), fd592c91ad (library, vault, conversions, usage and server tests), 20bd198bdf (web, regenerated GraphQL, tests, terminology and docs), 1d1682aea1 (connected list test type), 36521b8348 (catalog). Review the product/test delta with `git diff fd728c9b47..36521b8348`. IR-001 stopped before product edits; its decision, reproduction and historical outcome are in the revision record, ab8c17e6dc and IMP-01. No CRR, API-REV or DR yet.
 
 ## Routing Classification
 
-Large / High confirmed: vault data, usage storage and contracts between nodes. Return to Solution Designer for **IMP-F-001**; no direct-route self-review applies.
+**task_size: Large. architectural_risk: High.** Confirmed. Stored data, shared credentials, two-node protocol, event, usage and UI change together. Independent code review required. No low-risk bypass.
 
 ## Reviewed Behavior Implementation Trace
 
-| Use case | Inspected production path | Outcome |
+S = autobyteus-server-ts/src, K = S/secret-management/keyrings, M = S/app-data-migrations, L = autobyteus-ts/src/secrets, W = autobyteus-web. Results below are implementation checks, not end-to-end acceptance.
+
+| UC | Approved behavior and actual path | Result |
 | --- | --- | --- |
-| UC-022, UC-033, AC-114 | The planned registry port calls VaultEntries.read on the original records before it can create the new one. The December retry reads the old index too. | Invalid content can be contained. Damage to the encrypted entry closes the whole vault, including other secrets. |
-| UC-023–031 (except conversion) and UC-032 | Depend on the current record and conversion boundary. | Not implemented or verified. |
-
-### IMP-F-001 — which failures must leave other secrets usable?
-
-AC-114 says that when conversion finds a record it cannot read, the app **and other secrets work**. The design names V9 and C5 as damaged records. It specifies the live `VaultEntries` as the only way to read them. That owner has two different failure boundaries:
-
-1. A record decrypts but has invalid JSON or a wrong schema. A frozen parser can reject it without marking the vault corrupt. The new record stays absent and the proposed own-record-first check protects the connection path.
-2. An encrypted record is itself unreadable. On the very first migration read, **before parsing or writing**, `readSecretEntry` rejects it. `VaultEntries.read` changes the shared health to CORRUPT. Catching the error in the migration does not undo that. The next valid MCP or application read is refused. No connection lookup is needed to reproduce this.
-
-**Decision needed:** distinguish malformed data inside an otherwise healthy vault from a vault integrity failure in AC-114, V9/C5 and the verification plan. If existing fail-closed behavior governs the second case, make that explicit and obtain any needed approval. If other secrets must remain available even then, specify the authorized health boundary and tests. Do not silently relax the vault's existing security policy, bypass its owner or reset health after a failed read.
+| 022 | Prisma migration + readiness, then M/registry → 20261220 label step → 20270102_provider_organizations → VaultRecords → VaultEntries. The source survives, IDs, order, choices and key facts carry across. K/NodeKeyrings opens own index before a saved connection except for testTarget. | IMP-02/03/04, including both failure boundaries and interrupted writes. Built upgrade remains. |
+| 023 | W/VaultKeyList and VaultKeyField → keyVaultStore → keyVaultApi → S/api/rest/vault → KeyVault → NodeKeyrings → OwnKeyrings: PATCH exchanges/re-enters, DELETE …/key removes only the key. A keyless edit with a new key follows add-time validation, including Qwen check and Vertex serving config. | IMP-02/07/11. Organization, entry reservation, choice and active run survive. |
+| 024 | Separate confirmation on the keyless row → DELETE …/organizations/:organizationId. OwnKeyrings removes the organization and clears a matching selection. A subsequent add creates a new ID. | IMP-02/07/11. No substitution or deletion of usage. |
+| 025 | POST …/organizations with label and key. checkedLabel ignores whitespace/case for uniqueness; withOrganization selects the sole usable one only when there is no selection. New rows keep independent state. | IMP-02/07/11, SR-020/021. |
+| 026 | PUT …/in-use with organizationId. OwnKeyrings or the connection's organizationChoices. The sharing node's own selection removes an override. Keyless Use refused, no Use button. | IMP-02/05/07. |
+| 027 | VaultName → label-only PATCH → OwnKeyrings.update. No secret write or timestamp change. | IMP-02/07. |
+| 028 | GeminiConfigurationService names the configured mode; status still drives Settings. RunKeys → SecretManagementService → NodeKeyrings.describe/resolve. No selection and selected-without-key are distinct. Refusals carry the provider and label into text, TurnFailureSegment and AgentRuntimeRow. | IMP-02/04/05/07. Held key until stop or refusal; no provider fallback. |
+| 029 | L/SharedVaultClient → shared-vault-https + shared-vault-messages → S/api/rest/vault/shared-vault-routes → VaultSharing → OwnKeyrings. List drops held values on removal/change. A 404 refreshes, then selected() distinguishes KEY_REMOVED with label from a vanished override without a label. | IMP-02/05/11. Retained choice on reconnect; two built nodes still required. |
+| 030 | RunKeys.heldOrganizationIdOf → UsageBillingResolver → enrichment → domain, SQL codecs and projections → TokenUsageDisplayNames → GraphQL and live event → tokenUsageRunSummaryMapper → usageFormatting and TokenUsageBreakdown. Groups by provider and organization ID. | IMP-02–09/11. Same ID still named without a key; removed and unreadable distinct. No change to amounts, digest, subscription or partly priced history. |
+| 031 | Importer → OwnKeyrings.importSavedKeys restores the fixed entry's organization, even renamed/keyless, or adds one with a free Default label. | IMP-02/04. Another choice stays. |
+| 032 | EvaluationInstanceModelAccess keeps its omission logic; EvaluationInstanceClient posts to organizations on the target. | IMP-02. Real instance remains downstream. |
+| 033 | M/frozen/released-labelled-keys + label-saved-keys own the old format; tests and fixture setup no longer use a production label writer. | IMP-02: new, pre-label, interrupted cleanup and conversion. |
 
 ## Key Files Or Areas
 
-- `autobyteus-server-ts/src/secret-management/bootstrap/secret-vault-bootstrap.ts`: on an established vault, verifies the domain, not every entry. A single damaged entry can therefore reach migration with READY health.
-- `autobyteus-ts/src/secrets/vault/read-secret-entry.ts`: invalid encrypted record → CORRUPT_VAULT.
-- `autobyteus-server-ts/src/secret-management/entries/vault-entries.ts:35–44,61–65,85–93`: catches that error, marks CORRUPT and refuses further access.
-- `autobyteus-server-ts/src/secret-management/vault-owners.ts`, `services/secret-management-service.ts`: the same entries object serves ordinary MCP and application secrets. See also `autobyteus-server-ts/docs/modules/secret_management.md`, vault health, and `autobyteus-ts/tests/unit/secrets/vault/read-secret-entry.test.ts`.
+- Follow DS-1 through DS-5 above. Two concrete consumers beyond the file table implement the same required DS-5 field: `autobyteus-agent-presentation-contracts/src/token-usage-presentation-dto.ts` (the strict live event would otherwise reject every new row) and W/services/agentStreaming/tokenUsageRunSummaryMapper.ts. No new message or alternate behavior. Updated all tracked contract build outputs. Web usage documents share two fragment definitions, plus the GraphQL test helper. The runtime sign-in `key` is a different field and stays.
+- GLOSSARY, server secret, usage, LLM, instance and node-access docs and W/docs/settings.md updated. Kept application names in Others, runtime account feedback and older usage display. No new tabs, status kinds or polling. Checked source size and diff: no changed handwritten production file reaches 500 nonempty lines or exceeds 220 changed lines. Generated artifacts are mechanical.
 
 ## Important Assumptions and Known Risks
 
-Only the named V9/C5 failure was investigated. An authentication failure is not an ordinary parse failure. The probe does not establish a defect in encryption or a reason to weaken it. The original security rule predates this ticket; the issue is the migration's promised availability.
+Only same-version connected nodes. No downgrade or automatic fallback. Original backup does not reflect later edits. Existing refresh/backoff and run binding still apply: this is not immediate revocation. Test-target resolution has no persisted connection. Before integrating, if another migration arrives first, revisit dates, predecessor classification and registry order. Never update a founder's node or use a live vault for this evidence.
 
 ## Task Design Health Assessment Implementation Check
 
-Behavior change and data refactor, Structural Looseness of the shared payer/secret structure (design: Shared Structure Looseness). The refactor and freezing the label migration are still needed now. The failure behavior of DS-1 is not settled by the port as drawn. Routed as Design Impact before dependent work.
+Shared Structure Looseness confirmed: one ID identified both the lasting payer and the removable credential. Separating them inside OwnKeyrings and freezing the existing migration were both needed now. The record writer, key selector, config selection and credential owner retain distinct responsibilities. No compensating reader, new owner, scheduler or broad recovery layer. Healthy content refusal and owner-level decryption failure are now separately tested per DEC-114.
 
 ## Legacy / Compatibility Removal Check
 
-Scope respected. No compatibility branch, production structure, source delta or dead code introduced. Planned removals have not started.
+Removed live label writer, old commands/routes, key-based payer names and old message shapes. A search for `keyId|key_id|keyChoices|vault.keyrings|heldKeyIdOf|keyNames|UsageKey|labelSavedKeys|KeyringIndexWriter|/keyrings/.*/keys`, old translations and selectors across source/tests found only historical fixtures/migrations, backup comments and unrelated names (e.g. phone application ID). The present vault and usage paths do not read either backup. No dual write, parser fallback or migration-order release edit.
 
 ## Persisted Data Transition Check
 
-Migration Required, per design “Persisted Data Decision”. No migration implemented or applied; no provider secret read or rewritten. Preserve the originals and the one transaction. IMP-F-001 is about the read before that transaction.
+**Migration Required.** The one SQL transaction adds and fills provider_organization_id in daily facets and run runtime models. The label migration is the one startup-only vault prerequisite. A record-only port refuses non-vault text reads/writes; provider entries are checked for existence, not read. A single vault transaction adds vault.provider-organizations and, if connected, adds organizationChoices within vault.connection retaining keyChoices until its next ordinary save. Frozen read-back compares the result. A committed target skips conversion on retry. V1–10, C1–6, U1–3 are exercised in IMP-02. Healthy malformed content or write failure → FAILED, no partial write, missing-index state, retry next start. Unreadable encrypted entry → FAILED, vault CORRUPT by VaultEntries, not reset. No live conversion performed. FU-001 owns eventual backup retirement.
 
 ## Environment Or Dependency Notes
 
-Node 22.23.1, clean environment, in-memory store only. Worktree initially without installed packages. The probe loads worktree sources directly by mapping their import paths, without changing their behavior. No live node, user data or test server.
+Darwin arm64, Node 22.23.1, pnpm 10.28.2, worktree-local frozen offline dependency linking without install scripts. Generated Prisma client and required SDK outputs locally. Untracked SDK build directories are not source. Checks serialized under env -i with PATH, scratch HOME, TMPDIR, LANG and Nuxt telemetry opt-out, no live suite gate. Tests used temporary stores, made-up labels, token amounts and synthetic fixtures. One heavy command at a time; used narrower checks at elevated machine load. No desktop profile or real node.
 
 ## Test Impact Plan
 
-**IR-001, before app edits.** Compared efce8d605c with 6db0e7a26c (ticket/design only). Consulted TESTING.md, TEST-CATALOG.md and the server and web agent rules. Looked for the released writer, record, field, route, command, summary, problem, usage, Gemini and shared client names across tests and helpers, gated suites included. Listed the following groups with `pnpm -s test-catalog:files`. This round investigates the DS-1 precondition before changing code.
+Before product edits, checked TESTING.md, TEST-CATALOG.md and package instructions; compared the ticket to 6db0e7a26c and enumerated groups by `pnpm -s test-catalog:files`. Searched tests and helpers, gated suites included, for changed service owners, names in the removal section, summary fields, routes, Gemini selection, shared requests, SQL and GraphQL fields, message labels, and vault selectors. Repeated after implementation, including strict stream consumers. Pre-edit selections and group rules:
 
 | Selected groups | Evidence or decision |
 | --- | --- |
@@ -73,28 +74,76 @@ Node 22.23.1, clean environment, in-memory store only. Worktree initially withou
 | evaluation-instances, node-access, integrations | Update route and message fixtures, preserve copy omissions, grants and relays. |
 | settings, web-shell, build-release, others | Keep localization, app shell and iOS demo guards, migration architecture, generated types and whole-code checks. |
 
-No test group or tracked test change in this round. Other groups have no part in this vault-health check. Revisit the picks, including indirect consumers of changed test helpers, before product edits.
+### Decisions
 
-### Reality check for IMP-01
+- **Needs Update**: test files and fixtures in `git diff --name-only fd728c9b47..36521b8348` that construct the changed owners, request shapes, selected IDs, summaries, DB rows, usage events, GraphQL results, displayed labels and selectors. Including existing server E2E and browser consumers (not run by implementation). Preserve their old behavior checks except removal now uses the intended route for each meaning. Preserve autobyteus-912 cases, updated probe interactions; cover label-only PATCH, key-only remove → retained selection → remove organization and focus after removal.
+- **Replace**: lifecycle test-only label setup → empty current record via VaultEntries. Test released labeling through its migration instead. **Add**: provider-organizations-migration and provider-organization-usage-migration tests, plus cases within the existing vault, shared-client, Gemini, strict event, runtime row, failure card and page suites for AC-110/111/114–122. Four failures in the web meter and mapper identified the strict live event field; update that fixture, keep rejection of wrong fields. **Stale / Remove**: no suite removed.
+- **Still Valid**: all other selected and indirect tests (including unchanged authentication, grants, other secrets, partially priced usage and sign-ins). Indirect shared-helper search also reached agent-tools, antigravity-runtime, background-tasks, claude-runtime, compaction, computers, github-connection, grok-runtime, memory, orgs, running-agent-updates, runtime-accounts, runtime-switch, teams, updates, work-journal: no removed field asserted, keep these. Other groups have no changed owner, message, helper or persisted-data path. No new product feature separate from the vault.
 
-On the first start after update, the automatic conversion encounters one already damaged record, as named in V9/C5 and AC-114. A user continues using an MCP server or an application that needs its **own** secret. No timing assumption or second failure is required. Compare a record that decrypts but is not valid JSON with one that cannot be authenticated. Check only error codes, vault health and ability to resolve the two other entries. No provider, real database, real credential, user process or live server is needed.
+### Group Evaluation
+
+Listed the complete groups before and after with `pnpm -s test-catalog:files <ids>` (local files /tmp/imp1097.BWfDKm/{files,files-after}). Counts are test files, not cases. Helpers do not get catalog entries. Except for the split described below, no file moves.
+
+| Group | Before → after | Answer and reason |
+| --- | --- | --- |
+| migrations | 37 → 39 | Still one feature: released data transitions, adding vault and SQL fixture checks. |
+| server-lifecycle | 51 → 51 | Still one: readiness is a start decision. |
+| secrets | 26 → 32 | Received six library vault tests; storage, shared client and owner UI now cover the same secret lifecycle. |
+| ts-other | 50 → retired | Mixed group. Reassigned existing folders only, no test-path change. Six go to secrets, one to node-access, five to skills. The other 38 form the next four groups. All 50 executed (IMP-05). |
+| ts-multimedia | 0 → 16 | Media model clients/factories. |
+| ts-prompt | 0 → 2 | Prompt construction. |
+| ts-public-surface | 0 → 4 | Package and public boundary guarantees. |
+| ts-utils | 0 → 16 | Shared library utilities, unit and integration. |
+| skills | 43 → 48 | Library skill loading joins skill definitions and loading. |
+| node-access | 29 → 30 | Address certificate fingerprint belongs with node admission and trusted reads. |
+| stream-contracts | 24 → 24 | Still one: mutually dependent stream schemas; updated strict usage payload. |
+| streaming | 63 → 63 | Still one: live update mapping, now the same payer as queries. |
+| token-usage | 64 → 64 | Still one: accounting through storage, reporting, meter and statistics. |
+| conversation-view | 56 → 56 | Still one: displayed turn including refusal card. |
+| agent-runtimes-page | 11 → 11 | Still one: runtime account display. |
+| runtime-availability | 19 → 19 | Still one: whether the runtime can run, including credential setup. |
+| llm-providers | 36 → 36 | Still one: provider configuration/selection, including Qwen and Gemini. |
+| autobyteus-runtime | 27 → 27 | Still one: native run continuity on resume. |
+| deepseek-runtime | 8 → 8 | Still one: harness invocation while the selection changes. |
+| evaluation-instances | 9 → 9 | Still one: provisioning an evaluation instance. |
+| integrations | 18 → 18 | Still one: credentials via proxy and relays. |
+| app-pages | 88 → 88 | Still one: app-visible behavior, including private diagnostics withheld. |
+| remote-collaboration | 49 → 49 | Still one: delegation across nodes; key setup is incidental. |
 
 ## Checks Run
 
-| Check | Source and command | Observed result |
-| --- | --- | --- |
-| IMP-01 | efce8d605c; `env -i PATH="$PATH" node --experimental-transform-types tickets/in-progress/spend-budget-per-key/evidence/IMP-01-vault-health.mjs` | `evidence/IMP-01-vault-health.txt`: both content cases show “health: READY MCP/app after: OK/OK”; both storage cases show “health: CORRUPT MCP/app after: VAULT_UNAVAILABLE/VAULT_UNAVAILABLE”. Real entry owner and consumer service; not a built-server test. |
+All pass rows are local, not claims about a deployed system. Commands, file lists or individual steps, environment, commit and output excerpts are in the named `evidence/` files. For pre-commit runs, the snapshot and commits that contain the exercised changes are distinguished. Later changes outside those checks did not change their outcomes. No base merge.
 
-No app implementation to typecheck, build or validate. No API/E2E, migration suite or live provider runs.
+| ID / scope | Revision tested | Result and what to look for |
+| --- | --- | --- |
+| IMP-01 health investigation | efce8d605c | `IMP-01-vault-health.txt`: READY vs CORRUPT, investigated IR-001. Superseded as implementation proof by IMP-02. |
+| IMP-02 focused server Vitest: schema, migration, keyrings, Gemini, relay, instance, billing | 1d1682aea1 | Pass, `IMP-02-vault.txt`: 117 tests / 12 files incl. 12 organization migration cases, 18 lifecycle cases and 5 labeling cases. AC-110/111/114–120, 122. |
+| IMP-03 token projections, startup, migration boundaries and source schema/codegen | fd728c9b47 + pending usage/schema → fd592c91ad, 20bd198bdf | Pass, `IMP-03-usage.txt`: 127 / 22 incl. web-generated-graphql-current (positive byte check and negative control) and app-data-migration-boundaries. AC-110/122. |
+| IMP-04 runner, registry order, auth, MCP, import, event and architecture consumers | 36521b8348 | Pass, `IMP-04-consumers.txt`: 112 / 13. AC-114/115/116/122 and preserved boundaries. |
+| IMP-05 all former ts-other files, one worker | 36521b8348 | Pass, `IMP-05-library.txt`: 342 / 50 incl. shared-vault-client, key-problem, vault reader. AC-116/120. |
+| IMP-06 three stream contract package suites and tracked dist | fd728c9b47 + pending → 97e3b6980b; dist at 97e3b6980b | Pass, `IMP-06-stream.txt`: 37 + 41 + 9; check:contract-dist PASS. AC-122. |
+| IMP-07 six focused web suites, one worker | fd728c9b47 + pending → 97e3b6980b and 20bd198bdf | Pass, `IMP-07-web.txt`: 147 / 6 incl. KeyVault, AgentRuntimesManager, TurnFailureSegment, meter, mapper and breakdown. AC-111/116–122. |
+| IMP-08 iOS demo source operation guard | 97e3b6980b + pending → 20bd198bdf | Pass, `IMP-08-demo.txt`: 10 / 1. Fragment consumers; not demo build. |
+| IMP-09 server and web type gates | 1d1682aea1 | Pass, `IMP-09-types.txt`: zero production errors; existing test baselines exactly 711 / 242 files (server), 84 / 34 (web). No baseline update. |
+| IMP-10 catalog, web boundary, localization guard and audit, licensing, artifact hygiene, module cycles | 36521b8348 (catalog before commit of that same change) | Pass, `IMP-10-gates.txt`: 3,843 files, 86 groups, zero unresolved findings. Ticket mode target and base origin/personal 6db0e7a26c against 36521b8348: zero new reciprocal pairs, no warnings to dispose. |
+| IMP-11 narrow browser render and interactions | 36521b8348 | Pass, `IMP-11-render.txt` and `IMP-11-*.png`: four locale/width combinations, no console or page errors. AC-111/116/117/121/122, SR-020/021. |
+
+Preparation and corrections: the isolated worktree needed the application SDK builds to print the schema, Nuxt prepare for unit tests, and additional workspace links for the server tests project. Regenerated the one GraphQL output from source via codegen:local --schema-file; independent source check in IMP-03. Fixed the live parser mismatch, parameterized choice fixture and connected-only list assertion found by tests/typechecking. Re-ran affected checks. Earlier narrow iterations are superseded, not additional pass counts. No test, baseline or permission gate was weakened.
 
 ## Frontend Rendered-Result Check
 
-Not applicable to this stop: no UI changed. Part A still requires implementation and rendered inspection.
+Inspected Chrome rendering of actual VaultManager and TokenUsageBreakdown with real store, app CSS, local icons and browser history in a temporary loopback Vite fixture. Mocked node/Apollo responses, no saved values. Compared with product references including VIS-001, 013 and the corrected Add rules. The fixture needed the app's translation binding and browser history rather than a memory-only router. These were harness corrections, not app changes.
+
+- English and zh-CN, 1220×710 and 390×844. Checked two-column headings on the wide list, a single row without them, left alignment, no key vs masked dots, amber vs green selection, removal prompts, toast, re-entry focus and Enter save, Escape cancel, focus and persistence across two drafts, empty Default and connected read-only state. Add remains available wherever permitted. Only API keys, Others and Sharing. On narrow screens fields stack, actions remain reachable and there is no horizontal scrolling. The list's internal 8 px hit area extends into padding, not beyond the screen.
+- Selected Organization in detailed usage. Two model rows with the same payer became a single Company group ($1.02), separate from a removed organization ($0.51). Checked both languages. These are fixture amounts, not measured provider spend.
+- No visual defect found requiring divergence from the approved components. The outer navigation, native phone chrome/keyboard, full application and real server were not part of this fixture. Runtime and failure text, the meter and Qwen validation had rendered component tests, not separate interactive browser captures.
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
-After the decision, prove AC-114 on a released-shape fixture including a working independent secret, not just a failed migration result. Include the difference between invalid content and failed storage authentication. Verify no partial write, status, retry and the December cleanup path. Preserve the separate test-target rule.
+- AC-110/114: use the real released ledger (`faithful-upgrade-ledger.ts`) and frozen writer on built, isolated nodes. Confirm original encrypted rows and usage columns, no key read during conversion, startup state and retry, restart and usable entries. Include both independent-secret outcomes. Test the December cleanup and an unconverted connection.
+- AC-116/117/111/120: two built nodes with local override, running versus new runs, in-use key removal, refusal and same-ID re-entry, eventual organization deletion and no implicit switch. Check Gemini AI Studio refusal names the organization even if Express is configured, and no secret in errors, logs or metadata.
+- AC-121/122: full Settings probe with wide and narrow pictures en/zh-CN, compare eaa23a5e A only; assert Add drafts, both removals, failure and runtime links, actual Token tab plus statistics before and after the upgrade, partly priced history, grouping and removed payer.
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-All part A coverage remains pending implementation and independent review. No budgets or spending.
+Independent source review next; API/E2E owns coverage selection, authoring, execution, failure classification and confidence. Did not run the built-server upgrade, two-node tests, API/E2E suites, full app probes, integration build/suite, conversation-order run, full repo suites, demo build, release jobs or live tests. The selected unit, narrow library integration, source, type and component checks above do not substitute for them. Complete server integration prerequisites before the changed relay and SQL store/atomicity integration tests. No real data, real provider credentials, founder test node, release or rollout authorized. Start any server in a clean allowlisted environment and serialize heavy work.
