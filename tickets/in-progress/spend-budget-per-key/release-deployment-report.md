@@ -15,7 +15,7 @@ Finalization into `origin/personal`. No release and no deployment.
 ## Handoff Summary
 
 - Handoff summary artifact: `handoff-summary.md`, `Updated`
-- Delivery revision record: `delivery-revision-record.md`, `DR-001`
+- Delivery revision record: `delivery-revision-record.md`, `DR-002`
 
 ## Initial Delivery Integration Refresh
 
@@ -81,7 +81,12 @@ Finalization into `origin/personal`. No release and no deployment.
 
 - Ticket branch: `codex/autobyteus-937-spend-budgets`
 - Finalization target: `origin`, `personal`
-- Repository finalization status: recorded after the merge
+- Bootstrap context source: the ticket's `investigation-notes.md` and `RELEASE.md`
+- Ticket branch commit and push result: `Completed`, `ac1333055c`
+- Target advanced after verification: `No` before the merge
+- Merge into target and push result: `Completed`: `319427acad` (second parent `ac1333055c`, same tree), pushed 2027-01-02. Secret Gate and privacy check on the pushed range: nothing found
+- The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): updated from `6db0e7a26c` to `319427acad` with `--ff-only`; all its uncommitted files are identical to before. It is updated once more after the push of this record, to the commit named in the terminal message
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
@@ -89,7 +94,11 @@ Finalization into `origin/personal`. No release and no deployment.
 
 ## Post-Finalization Cleanup
 
-Open.
+- Ticket worktree `autobyteus-worktrees/autobyteus-937-spend-budgets`: removed (its untracked content was build output)
+- Local branches `codex/autobyteus-937-spend-budgets` and `finalize/autobyteus-1097`: removed, both contained in `personal`. Remote `codex/autobyteus-937-spend-budgets`: removed
+- The local backup of the history with the old addresses: removed. It was never pushed
+- Delivery's temporary folder: removed after this record
+- Kept for part B: the design branch and worktree `design/spend-budgets-937` in `autobyteus-web-design`, and this ticket folder
 
 ## Release Notes Summary
 
@@ -113,8 +122,8 @@ Revert the merge on `personal`. A node that has started this version is not mean
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: `No`
+- Repository finalization complete: `Yes`
 - Applicable release/deployment/rollout complete or not required: `Yes`
-- Applicable safe cleanup complete or not required: `No`
+- Applicable safe cleanup complete or not required: `Yes`
 - Unresolved blocker: `None`
-- Successful terminal package eligible for return: `No`
+- Successful terminal package eligible for return: `Yes`
