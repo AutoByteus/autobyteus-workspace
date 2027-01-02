@@ -1,0 +1,7 @@
+# API-04d | 7f7300e723 + API tests | Darwin arm64 Node 22.23.1 | Sat Jan  2 09:28:24 CET 2027 | env -i PATH scratch HOME TMPDIR COREPACK_HOME LANG telemetry off
+# pnpm -C autobyteus-ts exec vitest run tests/unit/others --no-watch --maxWorkers=1 
+ ✓ tests/unit/others/test-setup-credential-isolation.test.ts (2 tests) 3ms
+ ✓ tests/unit/others/setup.test.ts (2 tests) 4ms
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Duration  400ms (transform 67ms, setup 78ms, import 64ms, tests 7ms, environment 0ms)

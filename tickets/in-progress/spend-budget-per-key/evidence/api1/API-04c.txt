@@ -1,0 +1,4 @@
+# API-04c | 7f7300e723 + API tests | Darwin arm64 Node 22.23.1 | Sat Jan  2 09:28:02 CET 2027 | env -i PATH scratch HOME TMPDIR COREPACK_HOME LANG telemetry off
+# node --test scripts/module-cycles/check.test.mjs scripts/module-cycles/compare.test.mjs scripts/module-cycles/dependency-graph.test.mjs scripts/module-cycles/git-snapshot.test.mjs scripts/module-cycles/imports.test.mjs scripts/module-cycles/source-index.test.mjs scripts/test-catalog/catalog.test.mjs scripts/test-catalog/commands.test.mjs 
+# pass 116
+# fail 0

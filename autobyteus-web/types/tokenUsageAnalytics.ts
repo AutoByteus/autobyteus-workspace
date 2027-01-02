@@ -3,7 +3,7 @@ import type { RuntimeModelUsage, UsageMoney, UsageTotals } from '~/types/usageFi
 
 export type TokenUsageAnalyticsRangePreset = 'THIS_MONTH' | 'LAST_MONTH' | 'LAST_3_MONTHS' | 'LAST_12_MONTHS' | 'CUSTOM';
 export type TokenUsageAnalyticsMetric = 'TOKENS' | 'SPEND';
-export type TokenUsageAnalyticsGrouping = 'RUNTIME_MODEL' | 'RUNTIME' | 'PROVIDER' | 'KEY' | 'MODEL';
+export type TokenUsageAnalyticsGrouping = 'RUNTIME_MODEL' | 'RUNTIME' | 'PROVIDER' | 'ORGANIZATION' | 'MODEL';
 
 export interface TokenUsageAnalyticsRow extends RuntimeModelUsage { provider: string; modelKey: string }
 export interface TokenUsageAnalyticsBucket extends UsageMoney { bucketStart: string; bucketEndExclusive: string; tokens: number }

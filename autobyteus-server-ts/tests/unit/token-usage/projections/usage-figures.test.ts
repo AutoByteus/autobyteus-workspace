@@ -5,13 +5,13 @@ import { buildUsageFigures } from "../../../../src/token-usage/projections/usage
 import { AS_GIVEN, foldInto, type FoldedUsageRun } from "../../../helpers/folded-token-usage-run.js";
 import { buildCurrentTokenUsagePayload } from "../../../helpers/token-usage-run-record-fixtures.js";
 
-type Call = NonNullable<Parameters<typeof buildCurrentTokenUsagePayload>[0]> & Pick<Partial<TokenUsageUpdatedPayload>, "billing" | "key_id" | "cache_state" | "missing_price_dimensions">;
+type Call = NonNullable<Parameters<typeof buildCurrentTokenUsagePayload>[0]> & Pick<Partial<TokenUsageUpdatedPayload>, "billing" | "provider_organization_id" | "cache_state" | "missing_price_dimensions">;
 let sequence = 0;
 /** The rows of a run after these calls. */
 const rowsOf = (...calls: Call[]): readonly TokenUsageRuntimeModelRow[] => calls.reduce((run: FoldedUsageRun | null, call) => {
-  const { billing = "per_token", key_id = null, cache_state, missing_price_dimensions = [], ...input } = call;
+  const { billing = "per_token", provider_organization_id = null, cache_state, missing_price_dimensions = [], ...input } = call;
   const payload = { ...buildCurrentTokenUsagePayload({ runId: "run", observedAt: new Date(Date.UTC(2026, 11, 1, 0, 0, ++sequence)).toISOString(), ...input }),
-    billing, key_id, missing_price_dimensions, ...(cache_state ? { cache_state } : {}) };
+    billing, provider_organization_id, missing_price_dimensions, ...(cache_state ? { cache_state } : {}) };
   return foldInto(run, payload, null, AS_GIVEN);
 }, null)!.rows;
 const SONNET: Call = { runtimeKind: "claude_agent_sdk", modelProvider: "ANTHROPIC", modelIdentifier: "claude-sonnet-5-5", inputTokens: 100, outputTokens: 10, totalCost: 2 };
@@ -35,10 +35,10 @@ describe("usage figures (C-5): the sum of runtime models", () => {
   });
 
   it("adds the same runtime model of several runs to one row, in the order of first use, and keeps two keys apart", () => {
-    const first = rowsOf({ ...SONNET, key_id: "key-a" });
-    const second = rowsOf({ ...CODEX }, { ...SONNET, key_id: "key-b" }, { ...SONNET, key_id: "key-a" });
+    const first = rowsOf({ ...SONNET, provider_organization_id: "key-a" });
+    const second = rowsOf({ ...CODEX }, { ...SONNET, provider_organization_id: "key-b" }, { ...SONNET, provider_organization_id: "key-a" });
     const rows = buildUsageFigures([...second, ...first]).runtime_models;
-    expect(rows.map((row) => [row.identity.modelIdentifier, row.identity.keyId, row.model_call_count, row.estimated_api_total_cost]))
+    expect(rows.map((row) => [row.identity.modelIdentifier, row.identity.providerOrganizationId, row.model_call_count, row.estimated_api_total_cost]))
       .toEqual([["claude-sonnet-5-5", "key-a", 2, 4], ["gpt-6.1-terra", null, 1, 3], ["claude-sonnet-5-5", "key-b", 1, 2]]);
   });
 

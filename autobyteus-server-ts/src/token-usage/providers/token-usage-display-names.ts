@@ -2,10 +2,10 @@ import {
   getCustomLlmProviderStore,
   type CustomLlmProviderStore,
 } from "../../llm-management/llm-providers/stores/custom-llm-provider-store.js";
-import type { KeyNames } from "../../secret-management/keyrings/node-keyrings.js";
+import type { OrganizationNames } from "../../secret-management/keyrings/node-keyrings.js";
 import { getSecretVaultRuntime } from "../../secret-management/secret-vault-runtime.js";
 import type { RuntimeModelIdentity } from "../domain/runtime-model.js";
-import type { NamedRuntimeModelFigures, RuntimeModelFigures, UsageKey } from "../domain/usage-figures.js";
+import type { NamedRuntimeModelFigures, RuntimeModelFigures, UsageOrganization } from "../domain/usage-figures.js";
 import {
   EMPTY_TOKEN_USAGE_MODEL_DISPLAY_CONTEXT,
   isAutobyteusRuntime,
@@ -19,38 +19,38 @@ import {
 export type UsageNames = Readonly<{
   modelName(identity: RuntimeModelIdentity): string | null;
   providerName(identity: RuntimeModelIdentity): string;
-  key(identity: RuntimeModelIdentity): UsageKey | null;
+  organization(identity: RuntimeModelIdentity): UsageOrganization | null;
 }>;
 
-const UNREADABLE_KEYS: KeyNames = { labels: new Map(), complete: false };
+const UNREADABLE_ORGANIZATIONS: OrganizationNames = { labels: new Map(), complete: false };
 
 /** Custom providers name themselves only in the settings; a call they served is stored under their ID. */
 const needsCustomProviderName = (identity: RuntimeModelIdentity): boolean =>
   isAutobyteusRuntime(identity) && !identity.providerName
   && Boolean(parseTokenUsageCompositeModelValue(identity.modelIdentifier) ?? parseTokenUsageCompositeModelValue(identity.modelValue));
 
-const keyOf = (keyId: string, { labels, complete }: KeyNames): UsageKey => {
-  const label = labels.get(keyId);
-  return label !== undefined ? { id: keyId, label, state: "named" }
-    : { id: keyId, label: null, state: complete ? "removed" : "unreadable" };
+const organizationOf = (providerOrganizationId: string, { labels, complete }: OrganizationNames): UsageOrganization => {
+  const label = labels.get(providerOrganizationId);
+  return label !== undefined ? { id: providerOrganizationId, label, state: "named" }
+    : { id: providerOrganizationId, label: null, state: complete ? "removed" : "unreadable" };
 };
 
 /**
- * Names models, providers and keys. A read that fails costs a name, never a figure; the custom providers and the keys
+ * Names models, providers and organizations. A read that fails costs a name, never a figure; the custom providers and the organizations
  * are asked only when a row needs them.
  */
 export class TokenUsageDisplayNames {
   constructor(private readonly sources: Readonly<{
     customProviders?: Pick<CustomLlmProviderStore, "listProviders">;
-    keyNames?: () => Promise<KeyNames>;
+    organizationNames?: () => Promise<OrganizationNames>;
   }> = {}) {}
 
   async namesOf(identities: readonly RuntimeModelIdentity[]): Promise<UsageNames> {
-    const [context, keys] = await Promise.all([this.customProviders(identities), this.keyNames(identities)]);
+    const [context, organizations] = await Promise.all([this.customProviders(identities), this.organizationNames(identities)]);
     return {
       modelName: (identity) => resolveTokenUsageModelDisplayName(identity, context),
       providerName: (identity) => resolveTokenUsageProviderDisplayName(identity, context),
-      key: ({ keyId }) => keyId ? keyOf(keyId, keys) : null,
+      organization: ({ providerOrganizationId }) => providerOrganizationId ? organizationOf(providerOrganizationId, organizations) : null,
     };
   }
 
@@ -72,12 +72,12 @@ export class TokenUsageDisplayNames {
     }
   }
 
-  private async keyNames(identities: readonly RuntimeModelIdentity[]): Promise<KeyNames> {
-    if (!identities.some(({ keyId }) => keyId)) return UNREADABLE_KEYS;
+  private async organizationNames(identities: readonly RuntimeModelIdentity[]): Promise<OrganizationNames> {
+    if (!identities.some(({ providerOrganizationId }) => providerOrganizationId)) return UNREADABLE_ORGANIZATIONS;
     try {
-      return await (this.sources.keyNames ?? (() => getSecretVaultRuntime().requireOwners().keyrings.keyNames()))();
+      return await (this.sources.organizationNames ?? (() => getSecretVaultRuntime().requireOwners().keyrings.organizationNames()))();
     } catch {
-      return UNREADABLE_KEYS;
+      return UNREADABLE_ORGANIZATIONS;
     }
   }
 }
@@ -92,6 +92,6 @@ export const withNames = <T extends { runtime_models: RuntimeModelFigures[] }>(
     runtime_kind: identity.runtimeKind,
     model_display_name: names.modelName(identity),
     billing: identity.billing,
-    key: names.key(identity),
+    organization: names.organization(identity),
   })),
 });

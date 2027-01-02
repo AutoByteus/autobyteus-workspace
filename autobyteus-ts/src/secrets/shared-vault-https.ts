@@ -27,7 +27,7 @@ export type SharedRequest = Readonly<{
   access: VaultAccessKey;
   name: string;
   fingerprintOnly: boolean;
-  read?: { keyring: string; keyId: string };
+  read?: { keyring: string; organizationId: string };
 }>;
 
 /** One socket, one deadline including DNS and handshake. Do not set agent:false: that opens a different socket. */

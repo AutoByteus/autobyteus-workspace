@@ -99,8 +99,8 @@ Out of scope:
 
 On a node without a provider relay peer, Codex, Claude, Antigravity and Grok
 use their own sign-in for checks, model lists and runs. DeepSeek Harness
-uses the key in use for DeepSeek. Its row's nullable `key` gives the label or
-the key problem. Other rows and all rows on relayed nodes return `key: null`.
+uses the selected DeepSeek organization's key. Its row's nullable `key` gives
+the organization label or the key problem. Other rows and all rows on relayed nodes return `key: null`.
 The key is looked up only when a query selects it: a shared Key Vault can be
 away, and the phone's reading of the accounts must not wait for it.
 A relayed node uses the peer routing policy.
@@ -184,7 +184,7 @@ install the newest version instead (see [Node Installs](#node-installs)).
 | Claude | `claude auth status --json`, asked without inherited API keys, as agents are started (with one, Claude names the key and no email); JSON read whatever the exit code (signed out exits 1); without JSON, exit 0 + "logged in" text → signed in | `downloads.claude.ai/claude-code-releases/<channel>`, channel = `autoUpdatesChannel` in the user's Claude `settings.json` (`CLAUDE_CONFIG_DIR` or `~/.claude`), default `latest` | `claude update` | `claude auth login` |
 | Antigravity | `agy login --status` for identity; `agy models` through `listAntigravityModels`; `AGY_SIGN_IN_REQUIRED` → signed out | the vendor updater manifest for the OS and CPU | `agy update` | `agy login` |
 | Grok | Identity: `grok whoami` only on unified builds, otherwise ACP `_x.ai/auth/info`; `grok models`: "You are not authenticated." → signed out; other exit 0 → signed in | `grok update --check --json` on the installed channel; see below for the separate unified check | `grok update`; only **Switch** runs `grok update --channel unified` | `grok login --oauth` |
-| DeepSeek Harness | on a non-relayed node, the selected key's label or a reason (no key in use, vault unreachable, access key refused or sharing off) with **Open Key Vault**; on a relayed node, relay status | `npm view @deepseek-ai/dsh version` | `npm install -g @deepseek-ai/dsh@latest` | No: route `API_KEY_SETTING`, a pointer to Settings → Key Vault |
+| DeepSeek Harness | on a non-relayed node, the organization's label, a key removal notice naming the organization, or another reason (no selection, vault unreachable, access key refused or sharing off), with **Open Key Vault**; on a relayed node, relay status | `npm view @deepseek-ai/dsh version` | `npm install -g @deepseek-ai/dsh@latest` | No: route `API_KEY_SETTING`, a pointer to Settings → Key Vault |
 
 Grok 1.x treats `whoami` as a prompt. Only a successful `--version` reading
 ending in `[unified]` permits the command. Otherwise a short ACP process

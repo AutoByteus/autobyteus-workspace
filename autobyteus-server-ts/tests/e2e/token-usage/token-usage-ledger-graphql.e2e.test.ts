@@ -213,7 +213,7 @@ describe('token usage ledger GraphQL projections', () => {
     expect(onlyRuntimeModel(run)).toMatchObject({
       runtimeKind: 'codex_app_server',
       billing: 'per_token',
-      key: null,
+      organization: null,
       grossInputTokens: 115_908,
       estimatedApiInputCost: 0.31248,
       estimatedApiStandardInputCost: 0.107552,

@@ -1,0 +1,78 @@
+# API-10r | 7f7300e723 + API tests | Darwin arm64 Node 22.23.1 | Sat Jan  2 09:39:18 CET 2027 | env -i PATH scratch HOME TMPDIR COREPACK_HOME LANG telemetry off
+# PLAYWRIGHT_CHROME_EXECUTABLE_PATH=/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome pnpm -C autobyteus-web test:e2e:agent-runtimes-now --skip-server-build --output-dir=$SCRATCH/runtimer 
+{
+  "cases": [
+    [
+      "MRP-01",
+      {
+        "title": "Open from the Settings menu: every runtime row, limits and reset times, blocked models, the limits note, provider sub-rows; the same data as the node's answer; no polling (AC-010, REQ-009)",
+        "result": "Pass",
+        "ms": 15834
+      }
+    ],
+    [
+      "MRP-02",
+      {
+        "title": "Check again: rows kept and the button busy while reading, then sign-in not checked, limits unknown, models unknown, a provider's limits unknown, and the checked announcement (AC-010, REQ-007 UI states)",
+        "result": "Pass",
+        "ms": 12558
+      }
+    ],
+    [
+      "MRP-03",
+      {
+        "title": "Narrow window (420 px): limits above models, nothing overflows",
+        "result": "Pass",
+        "ms": 452
+      }
+    ],
+    [
+      "MRP-04",
+      {
+        "title": "zh-CN: section texts, limits, models and providers in Chinese",
+        "result": "Pass",
+        "ms": 4712
+      }
+    ],
+    [
+      "MRP-05",
+      {
+        "title": "A remote node window shows that node: all CLIs signed out or missing and no key → AutoByteus without providers; rebinding back re-reads (AC-010 remote)",
+        "result": "Pass",
+        "ms": 8165
+      }
+    ],
+    [
+      "MRP-06",
+      {
+        "title": "A node that can't be read: the load error with Check again",
+        "result": "Pass",
+        "ms": 13594
+      }
+    ],
+    [
+      "MRP-07",
+      {
+        "title": "No key, e-mail or account value in the page, its GraphQL responses, the nodes' output, logs or data files; providers asked only at their usage endpoints (REQ-008)",
+        "result": "Pass",
+        "ms": 272
+      }
+    ]
+  ],
+  "scan": {
+    "secrets": 8,
+    "graphqlResponses": 337,
+    "dataFiles": 66,
+    "hits": []
+  },
+  "browserVersion": "159.0.8154.113",
+  "result": "Pass",
+  "browserErrors": [],
+  "cleanup": {
+    "browser": "closed",
+    "frontend": "terminated:97014",
+    "backend": "terminated:95740",
+    "remoteBackend": "terminated:95762",
+    "tempRoot": "removed"
+  }
+}

@@ -36,18 +36,9 @@ export class GeminiConfigurationService {
       this.status('geminiVertexExpressApiKey'),
       this.status('geminiAiStudioApiKey'),
     ]);
-    const project = appConfigProvider.config.get('VERTEX_AI_PROJECT')?.trim() || null;
-    const location = appConfigProvider.config.get('VERTEX_AI_LOCATION')?.trim() || null;
+    const { project, location, activeMode } = this.configured();
     const vertexProjectStatus = project && location ? 'CONFIGURED' : 'MISSING';
-    const activeMode = readConfiguredMode();
-    const selection = this.toRuntimeSelection({
-      activeMode,
-      aiStudioStatus,
-      vertexExpressStatus,
-      vertexProjectStatus,
-      project,
-      location,
-    });
+    const selection = this.toRuntimeSelection({ activeMode, project, location });
     return {
       activeMode,
       selection,
@@ -60,7 +51,16 @@ export class GeminiConfigurationService {
   }
 
   async resolveActiveRuntime(): Promise<GeminiRuntimeSelection> {
-    return (await this.getSetupStatus()).selection;
+    // Availability belongs to the key owner, not to the mode selector.
+    return this.toRuntimeSelection(this.configured());
+  }
+
+  private configured() {
+    return {
+      activeMode: readConfiguredMode(),
+      project: appConfigProvider.config.get('VERTEX_AI_PROJECT')?.trim() || null,
+      location: appConfigProvider.config.get('VERTEX_AI_LOCATION')?.trim() || null,
+    };
   }
 
   async saveVertexProject(input: GeminiVertexProject, activateAfterSave: boolean): Promise<GeminiSetupStatus> {
@@ -85,21 +85,17 @@ export class GeminiConfigurationService {
 
   private toRuntimeSelection(status: {
     activeMode: GeminiConfigurationOption | null;
-    aiStudioStatus: GeminiConfigurationState;
-    vertexExpressStatus: GeminiConfigurationState;
-    vertexProjectStatus: 'MISSING' | 'CONFIGURED';
     project: string | null;
     location: string | null;
   }): GeminiRuntimeSelection {
-    if (status.activeMode === 'AI_STUDIO' && status.aiStudioStatus === 'CONFIGURED') {
+    if (status.activeMode === 'AI_STUDIO') {
       return { kind: 'aiStudio' };
     }
-    if (status.activeMode === 'VERTEX_EXPRESS' && status.vertexExpressStatus === 'CONFIGURED') {
+    if (status.activeMode === 'VERTEX_EXPRESS') {
       return { kind: 'vertexExpress' };
     }
     if (
       status.activeMode === 'VERTEX_PROJECT'
-      && status.vertexProjectStatus === 'CONFIGURED'
       && status.project
       && status.location
     ) {

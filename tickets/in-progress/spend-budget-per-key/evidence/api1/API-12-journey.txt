@@ -1,0 +1,241 @@
+# API-12 temporary journey (not durable coverage) | c2834314ae | source as run; $SCRATCH = the run's scratch folder
+
+import { randomUUID } from "node:crypto";
+import fs from "node:fs";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import type { AddressInfo } from "node:net";
+import { execFileSync, spawn } from "node:child_process";
+import path from "node:path";
+import { expect, it, vi } from "vitest";
+import {
+  executeGraphql, removeOwnedTestRuntime, reserveLoopbackPort, startBuiltTestServer, testRuntimeRoot,
+} from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { entry, labelledInstall } from "../../app-data-migrations/helpers/labelled-vault-install.js";
+import { addKey, startSharingFixture, vaultRequest } from "../../helpers/key-vault.js";
+import { startStandaloneAgent } from "../../helpers/delegated-copy-live-gate.js";
+import { cannedStream } from "../../helpers/anthropic-stream.js";
+
+// The sharing node is named after its computer; that name is checked, then hidden in pictures and printed lines.
+const computer = execFileSync("/usr/sbin/scutil", ["--get", "ComputerName"]).toString().trim();
+const hidden = (text: string) => text.split(computer).join("[computer name]");
+const ring = "provider.anthropic.api-key", model = "claude-sonnet-5-5", route = "/keyrings/" + ring;
+const webDir = path.resolve(process.cwd(), "../autobyteus-web");
+const out = "$SCRATCH/ui12-API-12";
+const { chromium } = createRequire(path.join(webDir, "package.json"))("playwright-core");
+
+it("shows a connected node its vault's organizations through removal, re-entry and replacement", async () => {
+  const values = Array.from({ length: 4 }, () => "synthetic-" + randomUUID());
+  const source = await startSharingFixture({ [ring]: values[0]! });
+  const runtimeRoot = path.join(testRuntimeRoot, "connected-ui-" + randomUUID());
+  const calls: number[] = [];
+  const provider = createServer((request, response) => {
+    request.resume();
+    calls.push(values.findIndex((value) => request.headers["x-api-key"] === value));
+    response.writeHead(200, { "content-type": "text/event-stream" });
+    response.end(cannedStream(model));
+  });
+  let node: Awaited<ReturnType<typeof startBuiltTestServer>> | undefined;
+  let frontend: ReturnType<typeof spawn> | undefined;
+  let browser: any;
+  let page: any;
+  let agent: Awaited<ReturnType<typeof startStandaloneAgent>> | undefined;
+  let second: typeof agent;
+  try {
+    await new Promise<void>((resolve) => provider.listen(0, "127.0.0.1", resolve));
+    const saved = await addKey(source.url, ring, values[1]!, "Company");
+    const id = saved.organizations.find((item) => item.label === "Company")!.id;
+    expect(id).not.toBe(saved.inUse);
+    const organization = route + "/organizations/" + id;
+    const grant = fs.readFileSync(source.file, "utf8");
+    // The connected node as the previous release left it: it had chosen "Company" itself.
+    await labelledInstall(runtimeRoot, [
+      entry("vault.keyrings", '{"keyrings":{}}'),
+      entry("vault.connection", JSON.stringify({ address: source.address, accessKey: grant, nodeName: "Owner", keyChoices: { [ring]: id } })),
+    ]);
+    const webPort = await reserveLoopbackPort();
+    const webUrl = "http://127.0.0.1:" + webPort;
+    node = await startBuiltTestServer({ runtimeRoot, environment: {
+      ANTHROPIC_BASE_URL: "http://127.0.0.1:" + (provider.address() as AddressInfo).port,
+      AUTOBYTEUS_ALLOWED_ORIGINS: webUrl, OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: "http://127.0.0.1:9",
+    } });
+    const url = node.serverUrl;
+    const webEnv = path.join(runtimeRoot, "web.env");
+    fs.writeFileSync(webEnv, "");
+    const log = fs.openSync(path.join(out, "frontend.log"), "w");
+    frontend = spawn("pnpm", ["exec", "nuxt", "dev", "--dotenv", webEnv, "--host", "127.0.0.1", "--port", String(webPort)],
+      { cwd: webDir, env: { ...process.env, NODE_ENV: "development", BACKEND_NODE_BASE_URL: url }, detached: true, stdio: ["ignore", log, log] });
+    await vi.waitFor(async () => expect((await fetch(webUrl + "/settings?section=vault")).ok).toBe(true), { timeout: 120_000, interval: 500 });
+
+    const graphql = <T>(query: string, variables?: Record<string, unknown>) => executeGraphql<T>(url, query, variables);
+    await graphql('mutation{ensureProviderModelCatalog(providerId:"ANTHROPIC",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}');
+    const start = (name: string) => startStandaloneAgent({ url: new URL(url), graphql, name,
+      workspaceRootPath: fs.mkdtempSync(path.join(runtimeRoot, "work-")), instructions: "Answer OK.", toolNames: [],
+      launch: { runtimeKind: "autobyteus", model } });
+
+    browser = await chromium.launch({ headless: true, executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" });
+    const context = await browser.newContext({ viewport: { width: 1512, height: 859 }, locale: "en-US", timezoneId: "UTC" });
+    await context.setExtraHTTPHeaders({ authorization: "Bearer " + node.ownerCredential });
+    await context.route((target: URL) => !target.href.startsWith(url + "/") && !target.href.startsWith(webUrl + "/"), (r: any) => r.abort());
+    await context.addInitScript(() => { if (!localStorage.getItem("autobyteus.localization.preference-mode")) localStorage.setItem("autobyteus.localization.preference-mode", "en"); });
+    page = await context.newPage();
+    const errors: string[] = [], writes: string[] = [];
+    page.on("pageerror", (error: Error) => errors.push("page " + error.message));
+    page.on("console", (message: any) => { if (message.type() === "error") errors.push("console " + message.text()); });
+    page.on("request", (request: any) => { const at = new URL(request.url()); if (at.pathname.startsWith("/rest/vault") && !["GET", "OPTIONS"].includes(request.method())) writes.push(request.method() + " " + at.pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ":id")); });
+    page.setDefaultTimeout(30_000);
+
+    const by = (testId: string) => page.getByTestId(testId);
+    const row = (label: string) => by("vault-organization-" + label);
+    const count = (scope: any, testId: string) => scope.getByTestId(testId).count();
+    const shot = async (name: string) => {
+      const markup = await page.content();
+      expect([...values, grant].some((marker) => markup.includes(marker)), "a key in the page").toBe(false);
+      await page.evaluate((secretName: string) => {
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) { const node = walker.currentNode; node.nodeValue = node.nodeValue!.split(secretName).join("[computer name]"); }
+      }, computer);
+      await page.screenshot({ path: path.join(out, name + ".png"), fullPage: true });
+    };
+    const vaultPage = async () => { await page.goto(webUrl + "/settings?section=vault&provider=ANTHROPIC", { waitUntil: "domcontentloaded", timeout: 120_000 }); };
+    // A connected node keeps the other computer's list for 60 s (unchanged from the previous release); a person reopens later.
+    const aMinuteLater = () => new Promise((resolve) => setTimeout(resolve, 62_000));
+    const useOnly = async () => {
+      for (const testId of ["vault-add", "vault-remove", "vault-key-input", "vault-rename", "vault-remove-confirm"])
+        expect(await page.getByTestId(testId).count(), testId).toBe(0);
+    };
+    const words = async (scope: any) => (await scope.innerText()).replace(/\s+/g, " ").trim();
+    const say = (...parts: unknown[]) => console.info("Connected proof", hidden(parts.map(String).join(" ")));
+    const chinese = async (name: string, expected: string[]) => {
+      await page.evaluate(() => localStorage.setItem("autobyteus.localization.preference-mode", "zh-CN"));
+      await page.setViewportSize({ width: 390, height: 859 });
+      await vaultPage();
+      for (const text of expected) await page.getByText(text).first().waitFor();
+      await useOnly();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+      await shot(name);
+      say("zh-CN 390", name, expected.join(" / "), "no overflow");
+      await page.evaluate(() => localStorage.setItem("autobyteus.localization.preference-mode", "en"));
+      await page.setViewportSize({ width: 1512, height: 859 });
+    };
+
+    // 1. After the update: organizations to choose only; this node's own choice is kept.
+    await vaultPage();
+    await row("Company").getByTestId("vault-in-use").waitFor();
+    await row("Test").getByTestId("vault-use").waitFor();
+    await useOnly();
+    expect(await count(row("Company"), "vault-use")).toBe(0);
+    expect(await words(row("Test").getByTestId("vault-others-use"))).toBe("In use on " + computer);
+    expect((await words(by("vault-head"))).toLowerCase()).toBe("organization");
+    expect(await count(page, "vault-choice-removed")).toBe(0);
+    say("1 Test:", await words(row("Test")), "| Company:", await words(row("Company")));
+    await shot("1-upgraded");
+
+    // 2. The owner of the vault removes Company's key there.
+    await vaultRequest(source.url, organization + "/key", "DELETE");
+    await vaultPage();
+    await row("Company").getByTestId("vault-in-use").waitFor();
+    say("2 reopened at once: Company still reads", await words(row("Company")));
+    await aMinuteLater();
+    await vaultPage();
+    await row("Company").getByTestId("vault-no-key").waitFor();
+    expect(await words(row("Company").getByTestId("vault-no-key"))).toBe("No key");
+    expect(await row("Company").getByTestId("vault-no-key").getAttribute("class")).toContain("text-amber-700");
+    expect(await words(row("Company").getByTestId("vault-in-use"))).toBe("In use");
+    expect(await row("Company").getByTestId("vault-in-use").getAttribute("class")).toContain("bg-amber-50");
+    expect(await count(row("Company"), "vault-use")).toBe(0);
+    await useOnly();
+    say("2 Company:", await words(row("Company")));
+    await shot("2-no-key");
+    await chinese("2-no-key-zh-390", ["没有密钥", "使用中"]);
+
+    // 3. A message in a conversation on the connected node is refused, naming the organization.
+    agent = await start("Connected");
+    const ended = async (from: number) => {
+      const terminal = () => agent!.frames.slice(from).find((frame) => ["TURN_FAILED", "TURN_COMPLETED"].includes(frame.type));
+      await vi.waitFor(() => expect(terminal()?.type).toBeDefined(), { timeout: 30_000 });
+      return terminal()!;
+    };
+    let from = agent.send("Answer OK.");
+    expect((await ended(from)).type).toBe("TURN_FAILED");
+    expect(calls).toEqual([]);
+    await page.goto(webUrl + "/chat?id=" + agent.runId, { waitUntil: "domcontentloaded" });
+    const card = by("turn-failure-card").last();
+    await card.waitFor();
+    expect(await words(card.getByTestId("turn-failure-title"))).toBe("The key of Anthropic “Company” was removed");
+    expect(await words(card.getByTestId("turn-failure-key"))).toContain("Key Vault: " + computer + " (");
+    expect(await words(card.getByTestId("turn-failure-guidance"))).toBe("Enter a new key or choose another one in the Key Vault, then continue.");
+    say("3 card:", (await words(card)).replace(source.address, "SOURCE"));
+    await shot("3-refusal-card");
+    await card.getByTestId("turn-failure-open-vault").click();
+    await row("Company").getByTestId("vault-no-key").waitFor();
+    say("3 Open Key Vault leads to", new URL(page.url()).search);
+
+    // 4. The owner enters a key again; Continue works at once, without a new choice.
+    await vaultRequest(source.url, organization, "PATCH", { value: values[2] });
+    await page.goto(webUrl + "/chat?id=" + agent.runId, { waitUntil: "domcontentloaded" });
+    from = agent.frames.length;
+    await by("turn-failure-card").last().getByTestId("turn-failure-continue").click();
+    expect((await ended(from)).type).toBe("TURN_COMPLETED");
+    expect(calls).toEqual([2]);
+    say("4 Continue from the card completed with the re-entered key; provider call ordinal", calls.at(-1));
+    await vaultPage();
+    await row("Company").getByTestId("vault-added").waitFor();
+    expect(await count(row("Company"), "vault-no-key")).toBe(0);
+    expect(await row("Company").getByTestId("vault-in-use").getAttribute("class")).toContain("bg-green-50");
+    say("4 Company:", await words(row("Company")));
+    await shot("4-key-again");
+
+    // 5. The owner removes the organization and adds another one.
+    await vaultRequest(source.url, organization + "/key", "DELETE");
+    await vaultRequest(source.url, organization, "DELETE");
+    await addKey(source.url, ring, values[3]!, "Private");
+    await aMinuteLater();
+    await vaultPage();
+    await by("vault-choice-removed").waitFor();
+    expect(await words(by("vault-choice-removed"))).toBe("The organization used here was removed from " + computer + ". Choose another one.");
+    expect(await count(page, "vault-organization-Company")).toBe(0);
+    expect(await count(page, "vault-in-use")).toBe(0);
+    await row("Test").getByTestId("vault-use").waitFor();
+    await row("Private").getByTestId("vault-use").waitFor();
+    await useOnly();
+    say("5", await words(by("vault-choice-removed")), "| Test:", await words(row("Test")), "| Private:", await words(row("Private")));
+    await shot("5-organization-removed");
+    await chinese("5-organization-removed-zh-390", ["此处使用的机构已从 " + computer + " 移除。请选择其他机构。"]);
+
+    // 6. Use: this node chooses; a new run calls with that organization's key.
+    await vaultPage();
+    await row("Private").getByTestId("vault-use").click();
+    await page.getByText("Anthropic now uses “Private”.").waitFor();
+    await row("Private").getByTestId("vault-in-use").waitFor();
+    expect(await count(page, "vault-choice-removed")).toBe(0);
+    await shot("6-chosen");
+    second = await start("Chosen");
+    const before = second.send("Answer OK.");
+    await vi.waitFor(() => expect(second!.frames.slice(before).find((frame) => frame.type === "TURN_COMPLETED")).toBeDefined(), { timeout: 30_000 });
+    expect(calls).toEqual([2, 3]);
+    say("6 new run used the chosen organization's key; provider call ordinals", calls.join(","));
+
+    say("vault writes from the page:", [...new Set(writes)].join("; "));
+    const output = node.output() + JSON.stringify([agent.frames, second.frames]);
+    expect([...values, grant].some((marker) => output.includes(marker))).toBe(false);
+    say("no key or access key in node output or run frames; browser errors", errors.length);
+    for (const text of errors.slice(0, 8)) say("error", text.slice(0, 240));
+    expect(errors).toEqual([]);
+  } catch (failure) {
+    if (page) await page.screenshot({ path: path.join(out, "failure.png"), fullPage: true }).catch(() => undefined);
+    throw failure;
+  } finally {
+    await browser?.close();
+    if (frontend?.pid && frontend.exitCode === null) {
+      process.kill(-frontend.pid, "SIGTERM");
+      await new Promise((resolve) => frontend!.once("close", resolve));
+    }
+    try { await agent?.close(); await second?.close(); } finally {
+      await node?.stop();
+      provider.close();
+      await source.close();
+      await removeOwnedTestRuntime(runtimeRoot);
+    }
+  }
+}, 600_000);

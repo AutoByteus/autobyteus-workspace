@@ -73,12 +73,15 @@ function createKeyVaultStore() {
   const testKeysShown = computed(() => page.value?.showTestKeys ?? false)
   const view = (id: string) => {
     const ring = page.value?.keyrings.find(ring => vaultOption(ring.id) === id)
-    const keys = ring?.keys ?? []
+    const organizations = ring?.organizations ?? []
     const choice = ring?.choice
     const vaultInUse = ring?.inUse ?? null
-    const choiceRemoved = Boolean(choice && !keys.some(key => key.id === choice))
+    const choiceRemoved = Boolean(choice && !organizations.some(entry => entry.id === choice))
     const unknown = Boolean(problem.value && !connection.value?.lastReachedAt)
-    return { keys, vaultInUse, ownChoice: Boolean(choice), choiceRemoved, unknown, inUse: choiceRemoved ? null : choice ?? vaultInUse }
+    const inUse = choiceRemoved ? null : choice ?? vaultInUse
+    /** The one in use can lack its key. */
+    const ready = organizations.some(entry => entry.id === inUse && entry.key)
+    return { organizations, vaultInUse, ownChoice: Boolean(choice), choiceRemoved, unknown, inUse, ready }
   }
   const keyringName = (id: string) => t('settings.vault.keyring.' + id)
   const dateText = (iso: string) => new Intl.DateTimeFormat(resolvedLocale.value, { dateStyle: 'medium' }).format(new Date(iso))
@@ -87,7 +90,7 @@ function createKeyVaultStore() {
   const timeText = (iso: string | number) => new Intl.DateTimeFormat(resolvedLocale.value,
     { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
   const labelTaken = (id: string, label: string, except?: string) =>
-    view(id).keys.some(key => key.id !== except && comparable(key.label) === comparable(label))
+    view(id).organizations.some(entry => entry.id !== except && comparable(entry.label) === comparable(label))
 
   const readSearch = async () => {
     const { data } = await getApolloClient().query({ query: ACTIVE_SEARCH_PROVIDER, fetchPolicy: 'no-cache' })
@@ -196,10 +199,10 @@ function createKeyVaultStore() {
     if (!page.value || !current()) return
     page.value.keyrings = [...page.value.keyrings.filter(ring => ring.id !== updated.id), updated]
   }
-  const saveKey = async (id: string, keyId: string | undefined, form: KeyForm, address: string) => {
+  const saveKey = async (id: string, organizationId: string | undefined, form: KeyForm, address: string) => {
     let error = ''
     const saved = await change(async () => {
-      accept(await (keyId ? api.edit(id, keyId, form) : api.add(id, form)))
+      accept(await (organizationId ? api.edit(id, organizationId, form) : api.add(id, form)))
       if (!current()) return
       // Adding the first option can select it on the node. A failed refresh must not invite a second add.
       const refresh = id.startsWith('GEMINI_') ? providers.fetchGeminiSetupConfig()
@@ -213,15 +216,17 @@ function createKeyVaultStore() {
     })
     return { saved, error }
   }
-  const renameKey = (id: string, keyId: string, label: string) => change(async () => {
-    accept(await api.edit(id, keyId, { label }))
+  const renameOrganization = (id: string, organizationId: string, label: string) => change(async () => {
+    accept(await api.edit(id, organizationId, { label }))
   }, code => {
     if (code !== 'VAULT_LABEL_TAKEN') return false
     notify(t('settings.vault.labelTaken', { label, provider: keyringName(id) }), 'error')
     return true
   }, true)
-  const useKey = (id: string, keyId: string) => change(async () => accept(await api.use(id, keyId)))
-  const removeKey = (id: string, keyId: string) => change(async () => accept(await api.remove(id, keyId)))
+  const useOrganization = (id: string, organizationId: string) => change(async () => accept(await api.use(id, organizationId)))
+  /** Its organization stays, with its label and usage history. */
+  const removeKey = (id: string, organizationId: string) => change(async () => accept(await api.removeKey(id, organizationId)))
+  const removeOrganization = (id: string, organizationId: string) => change(async () => accept(await api.remove(id, organizationId)))
 
   const setGeminiMode = (id: string) => change(async () => {
     await providers.activateGeminiConfigurationOption(id.replace(/^GEMINI_/, '') as GeminiConfigurationOption)
@@ -254,7 +259,7 @@ function createKeyVaultStore() {
     t, node, view, keyringName, dateText, testKeysShown, toast, notify, checking, checkAgain,
     connection, connected, problem, vaultName, names, timeText, loadingSharing, readSharing, setSharing,
     accessKeyTaken, createAccessKey, renameAccessKey, revokeAccessKey, connect, disconnect,
-    loadingOthers, othersFailed, readOthers, busy, labelTaken, saveKey, renameKey, useKey, removeKey,
+    loadingOthers, othersFailed, readOthers, busy, labelTaken, saveKey, renameOrganization, useOrganization, removeKey, removeOrganization,
     setGeminiMode, saveVertexProject, setSearchService, saveSecret,
   }
 }

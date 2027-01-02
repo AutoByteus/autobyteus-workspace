@@ -1,0 +1,61 @@
+IMP-05 / library | autobyteus-1097 part A | 2027-01-02 | 36521b8348
+Darwin arm64 / Node v22.23.1 / pnpm 10.28.2. From the ticket worktree under env -i
+(PATH, scratch HOME, TMPDIR, LANG=en_US.UTF-8, NUXT_TELEMETRY_DISABLED=1, additions below).
+No live provider gate. Local full logs: /tmp/imp1097.BWfDKm. Output excerpts below.
+
+pnpm -C autobyteus-ts exec vitest run tests/unit/{multimedia,node-certificate,package,prompt,secrets,skills,ts-other,utils} tests/integration/{public-surface,skills,utils} --maxWorkers=1
+
+✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts (59 tests) 46ms
+✓ tests/unit/multimedia/video/api/gemini-video-client.test.ts (11 tests) 1017ms
+✓ tests/unit/utils/gemini-helper.test.ts (16 tests) 8ms
+✓ tests/unit/multimedia/audio/audio-client-factory.test.ts (10 tests) 19ms
+✓ tests/unit/utils/parameter-schema.test.ts (7 tests) 4ms
+✓ tests/unit/multimedia/image/api/gemini-image-client.test.ts (6 tests) 9ms
+✓ tests/unit/multimedia/image/image-client-factory.test.ts (13 tests) 8ms
+✓ tests/unit/multimedia/image/api/openai-image-client.test.ts (5 tests) 10ms
+✓ tests/unit/multimedia/gemini-runtime-resolver-gate.test.ts (7 tests) 6ms
+✓ tests/unit/secrets/provider-api-key-resolver.test.ts (6 tests) 214ms
+✓ tests/unit/utils/html-cleaner.test.ts (13 tests) 15ms
+✓ tests/unit/multimedia/audio/audio-model.test.ts (5 tests) 3ms
+✓ tests/unit/ts-other/legacy-tool-calling-public-surfaces-removed.test.ts (34 tests) 5ms
+✓ tests/unit/utils/logger.test.ts (2 tests) 30ms
+✓ tests/unit/multimedia/image/image-model.test.ts (4 tests) 3ms
+✓ tests/unit/ts-other/provider-native-boundary.test.ts (4 tests) 54ms
+✓ tests/unit/multimedia/video/video-client-factory.test.ts (4 tests) 4ms
+✓ tests/unit/utils/file-utils.test.ts (7 tests) 3ms
+✓ tests/unit/skills/loader.test.ts (5 tests) 5ms
+✓ tests/unit/skills/registry.test.ts (3 tests) 6ms
+✓ tests/unit/secrets/vault-module-graph.test.ts (8 tests) 100ms
+✓ tests/unit/secrets/shared-vault-client.test.ts (8 tests) 109ms
+✓ tests/unit/secrets/key-problem.test.ts (16 tests) 4ms
+✓ tests/integration/public-surface/cli-tui-removal.test.ts (8 tests) 13ms
+✓ tests/unit/utils/gemini-model-mapping.test.ts (10 tests) 3ms
+✓ tests/unit/utils/media-file-kind.test.ts (3 tests) 4ms
+✓ tests/unit/node-certificate/certificate-fingerprint.test.ts (12 tests) 4ms
+✓ tests/unit/secrets/vault/read-secret-entry.test.ts (5 tests) 5ms
+✓ tests/unit/utils/llm-output-formatter.test.ts (9 tests) 4ms
+✓ tests/unit/multimedia/video/video-model.test.ts (2 tests) 3ms
+✓ tests/unit/utils/download-utils.test.ts (3 tests) 11ms
+✓ tests/unit/prompt/prompt-builder.test.ts (3 tests) 5ms
+✓ tests/unit/prompt/prompt-template.test.ts (5 tests) 3ms
+✓ tests/unit/multimedia/audio/api/openai-audio-client.test.ts (1 test) 4ms
+✓ tests/unit/multimedia/utils/api-utils.test.ts (3 tests) 8ms
+✓ tests/unit/utils/dynamic-enum.test.ts (6 tests) 3ms
+✓ tests/unit/multimedia/utils/multimedia-config.test.ts (4 tests) 2ms
+✓ tests/unit/multimedia/utils/response-types.test.ts (3 tests) 2ms
+✓ tests/integration/skills/registry.test.ts (1 test) 3ms
+✓ tests/integration/skills/loader.test.ts (1 test) 3ms
+✓ tests/integration/utils/parameter-schema.test.ts (1 test) 2ms
+✓ tests/unit/package/package-manifest.test.ts (1 test) 2ms
+✓ tests/unit/secrets/secret-value.test.ts (1 test) 2ms
+✓ tests/integration/utils/file-utils.test.ts (1 test) 2ms
+✓ tests/integration/utils/singleton.test.ts (1 test) 2ms
+✓ tests/integration/utils/dynamic-enum.test.ts (1 test) 2ms
+✓ tests/unit/skills/model.test.ts (1 test) 2ms
+✓ tests/unit/utils/singleton.test.ts (1 test) 4ms
+✓ tests/integration/utils/html-cleaner.test.ts (1 test) 7ms
+✓ tests/unit/multimedia/providers.test.ts (1 test) 2ms
+Test Files  50 passed (50)
+Tests  342 passed (342)
+Start at  08:47:02
+Duration  11.09s (transform 1.33s, setup 547ms, import 4.14s, tests 1.79s, environment 3ms)

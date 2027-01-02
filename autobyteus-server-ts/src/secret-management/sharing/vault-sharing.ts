@@ -114,12 +114,12 @@ export class VaultSharing {
     return { node: { name }, keyrings: Object.entries(index).map(([ring, stored]) => keyringSummary(ring, stored)) };
   }
 
-  async read(id: string, caller: string, keyring: string, keyId: string): Promise<SharedVaultRead> {
+  async read(id: string, caller: string, keyring: string, organizationId: string): Promise<SharedVaultRead> {
     this.authorize(id);
-    const key = isKeyringId(keyring) ? await this.own().read(keyring, keyId) : null;
+    const key = isKeyringId(keyring) ? await this.own().read(keyring, organizationId) : null;
     if (!key) throw new SharedReadRefused("VAULT_KEY_NOT_FOUND", "This key no longer exists.");
     this.used(id, caller);
     const { label, addedAt, baseUrl, servingConfig } = key;
-    return { keyId, label, addedAt, baseUrl, servingConfig, value: key.value.revealToTrustedConsumer() };
+    return { organizationId, label, addedAt, baseUrl, servingConfig, value: key.value.revealToTrustedConsumer() };
   }
 }

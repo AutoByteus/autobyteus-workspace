@@ -121,8 +121,8 @@ describe.runIf(enabled)("DeepSeek Harness with a scripted DeepSeek endpoint (rea
     const value = `sk-scripted-${label}-${randomUUID()}`;
     keys.set(label, value);
     const saved = await addKey(url.origin, "provider.deepseek.api-key", value, label);
-    selected = saved.keys.find(key => key.label === label)!.id;
-    if (selected !== saved.inUse) await vaultRequest(url.origin, "/keyrings/provider.deepseek.api-key/in-use", "PUT", { keyId: selected });
+    selected = saved.organizations.find(key => key.label === label)!.id;
+    if (selected !== saved.inUse) await vaultRequest(url.origin, "/keyrings/provider.deepseek.api-key/in-use", "PUT", { organizationId: selected });
   };
 
   /** One Anthropic Messages SSE reply, as DeepSeek's endpoint sends it. */
@@ -339,7 +339,7 @@ describe.runIf(enabled)("DeepSeek Harness with a scripted DeepSeek endpoint (rea
     expect(second.terminal.type).toBe("TURN_COMPLETED");
     const secondCall = requests.find((request) => second.text.includes(`SCRIPTED-REPLY-${request.n}`));
     expect(secondCall?.keyLabel).toBe("A");
-    await vaultRequest(url.origin, "/keyrings/provider.deepseek.api-key/keys/" + selected, "DELETE");
+    await vaultRequest(url.origin, "/keyrings/provider.deepseek.api-key/organizations/" + selected, "DELETE");
     const third = await turn(socket, messages, runId, "Say hello a third time.");
     expect(third.terminal.type).toBe("TURN_COMPLETED");
     expect(requests.find(request => third.text.includes(`SCRIPTED-REPLY-${request.n}`))?.keyLabel).toBe("A");

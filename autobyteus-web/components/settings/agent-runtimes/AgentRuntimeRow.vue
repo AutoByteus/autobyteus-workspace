@@ -202,6 +202,7 @@ const keyUse = computed(() => {
   const status = problem?.problem === 'VAULT_NOT_REACHABLE' ? 'UNREACHABLE'
     : problem?.problem === 'ACCESS_KEY_REFUSED' ? 'REFUSED' : problem?.problem === 'SHARING_OFF' ? 'SHARING_OFF' : null
   const reason = status ? t('settings.vault.state.' + status, { node: problem?.vaultName ?? '' })
+    : problem?.problem === 'KEY_REMOVED' && problem.label ? t('settings.agentRuntimes.account.keyRemoved', { provider, label: problem.label })
     : t('settings.agentRuntimes.account.noKey', { provider })
   return { provider, reason, label }
 })

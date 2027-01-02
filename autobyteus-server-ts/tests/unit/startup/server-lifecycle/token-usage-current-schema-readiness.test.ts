@@ -24,11 +24,11 @@ describe('token usage current-schema readiness', () => {
     ['token_usage_run_records', 'claude_sdk_usage_state_json'],
     ['token_usage_run_records', 'context_compaction_threshold_tokens'],
     ['token_usage_run_runtime_models', 'billing'],
-    ['token_usage_run_runtime_models', 'key_id'],
+    ['token_usage_run_runtime_models', 'provider_organization_id'],
     ['token_usage_run_days', 'day'],
     ['token_usage_analytics_coverage', 'billing_recorded_from'],
     ['token_usage_analytics_daily_facets', 'billing'],
-    ['token_usage_analytics_daily_facets', 'key_id'],
+    ['token_usage_analytics_daily_facets', 'provider_organization_id'],
   ])('fails closed when %s has no %s', async (table, column) => {
     await expect(assertTokenUsageCurrentSchema(without(table, column)))
       .rejects.toThrow(`TOKEN_USAGE_CURRENT_SCHEMA_COLUMNS_MISSING:${table}:${column}`);

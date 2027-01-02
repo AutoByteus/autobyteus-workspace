@@ -26,7 +26,7 @@ describe('key problem', () => {
 
   it('names the key when its label is known, and this node for its own vault', () => {
     expect(keyProblemText({ ...base, problem: 'KEY_REJECTED_BY_PROVIDER', vault: null }))
-      .toBe('Anthropic refused the key “Work”. Key Vault: this node. Update the key or choose another one in Settings → Key Vault, then continue.');
+      .toBe('Anthropic refused the key of “Work”. Key Vault: this node. Update the key or choose another one in Settings → Key Vault, then continue.');
     expect(keyProblemText({ ...base, problem: 'KEY_REJECTED_BY_PROVIDER', label: null, vault: null }))
       .toContain('Anthropic refused the key.');
   });

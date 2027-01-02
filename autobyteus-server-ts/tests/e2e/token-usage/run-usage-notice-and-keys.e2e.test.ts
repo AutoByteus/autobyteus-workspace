@@ -19,7 +19,7 @@ import { until } from "../helpers/agy-runtime-error-fixture.js";
 //   that member and once in the Team's total. A notice carries no figures; a read after it has the call.
 // - RUN-USAGE-E2E-002 (AC-005): the same notice and sum for an Org in which nobody delegated.
 // - RUN-USAGE-E2E-003 (AC-001, AC-002, AC-006, AC-027, AC-029): one run on a company key, then on a private key, then on another
-//   runtime: a row for each, their moneys apart. The first key is renamed and removed: name, then `removed`, figures unchanged.
+//   runtime: a row for each, their moneys apart. The first organization is renamed and removed: name, then `removed`, figures unchanged.
 // Run: env -i PATH HOME TMPDIR RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/tests/fixtures/agy-failure-cli.mjs
 //   pnpm exec vitest run tests/e2e/token-usage/run-usage-notice-and-keys.e2e.test.ts --no-watch
 const cli = process.env.ANTIGRAVITY_CLI_COMMAND ?? "";
@@ -47,12 +47,12 @@ const anthropicReply = (model: string): string => [
 ].map(([event, data]) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`).join("");
 
 const rowsOf = (summary: TokenUsageRunSummaryGraphql) => summary.runtimeModels.map((row) => ({
-  runtime: row.runtimeKind, model: row.modelDisplayName, billing: row.billing, key: row.key?.label ?? row.key?.state ?? null }));
-const nativeRow = (key: string | null) => ({ runtime: NATIVE, model: MODEL, billing: "per_token", key });
-const agyRow = expect.objectContaining({ runtime: AGY, billing: "unknown", key: null });
+  runtime: row.runtimeKind, model: row.modelDisplayName, billing: row.billing, organization: row.organization?.label ?? row.organization?.state ?? null }));
+const nativeRow = (organization: string | null) => ({ runtime: NATIVE, model: MODEL, billing: "per_token", organization });
+const agyRow = expect.objectContaining({ runtime: AGY, billing: "unknown", organization: null });
 const sum = (values: Array<number | null | undefined>) => values.reduce<number>((total, value) => total + (value ?? 0), 0);
 
-suite("Usage of a run, told and read while it works, and the key that paid (autobyteus-687; real HTTP/WS/vault, scripted models)", () => {
+suite("Usage of a run, told and read while it works, and the organization that paid (autobyteus-687; real HTTP/WS/vault, scripted models)", () => {
   const originalFetch = globalThis.fetch;
   const usedKeys: string[] = [];
   const priorUsage = process.env["AGY_FAKE_REPLY_USAGE"];
@@ -60,7 +60,7 @@ suite("Usage of a run, told and read while it works, and the key that paid (auto
   const names: Rec = {};
   let h: CollaborationHarness;
   let usage: ReturnType<typeof tokenUsageQueries>;
-  let companyKeyId = "";
+  let companyId = "";
 
   const native = () => ({ ...h.config(), runtimeKind: NATIVE, llmModelIdentifier: MODEL });
   /** A `/ws/run-status` connection that follows one run, as an open page does. */
@@ -88,7 +88,7 @@ suite("Usage of a run, told and read while it works, and the key that paid (auto
     process.env["AGY_FAKE_REPLY_USAGE"] = JSON.stringify(AGY_USAGE);
     h = await startCollaborationHarness("run-usage-e2e", { beforeServer: openFixtureKeyrings });
     usage = tokenUsageQueries((source, variables) => h.graphql(source, variables));
-    companyKeyId = (await addKey(h.url.origin, RING, COMPANY_KEY, "Company")).keys.find((key) => key.label === "Company")!.id;
+    companyId = (await addKey(h.url.origin, RING, COMPANY_KEY, "Company")).organizations.find((key) => key.label === "Company")!.id;
     await h.graphql("mutation($p: String!, $r: String) { ensureProviderModelCatalog(providerId: $p, runtimeKind: $r) { llmModels { modelIdentifier } } }",
       { p: "ANTHROPIC", r: NATIVE });
     const suffix = randomUUID().slice(0, 6);
@@ -178,7 +178,7 @@ suite("Usage of a run, told and read while it works, and the key that paid (auto
     await h.terminate("org", root.rootId);
   }, 120_000);
 
-  it("RUN-USAGE-E2E-003: a run on a company key, a private key and another runtime keeps them apart; the key's name follows the vault", async () => {
+  it("RUN-USAGE-E2E-003: a run on a company key, a private key and another runtime keeps them apart; the organization's name follows the vault", async () => {
     usedKeys.length = 0;
     let root = await h.startRoot("agent", ids, native());
     const runId = root.rootId;
@@ -193,8 +193,8 @@ suite("Usage of a run, told and read while it works, and the key that paid (auto
     await turn("First turn.");
     await stop();
     const ring = await addKey(h.url.origin, RING, PRIVATE_KEY, "Private");
-    const privateKeyId = ring.keys.find((key) => key.label === "Private")!.id;
-    await vaultRequest<KeyringSummary>(h.url.origin, `/keyrings/${RING}/in-use`, "PUT", { keyId: privateKeyId });
+    const privateId = ring.organizations.find((key) => key.label === "Private")!.id;
+    await vaultRequest<KeyringSummary>(h.url.origin, `/keyrings/${RING}/in-use`, "PUT", { organizationId: privateId });
     root = await h.reopenRoot(root);
     await turn("Second turn.");
     expect(usedKeys).toEqual([COMPANY_KEY, PRIVATE_KEY]);
@@ -210,7 +210,7 @@ suite("Usage of a run, told and read while it works, and the key that paid (auto
     const working = await usage.summaryOf(runId);
     expect(rowsOf(working)).toEqual([nativeRow("Company"), nativeRow("Private"), agyRow]);
     const [company, own, agy] = working.runtimeModels as [RuntimeModelUsageGraphql, RuntimeModelUsageGraphql, RuntimeModelUsageGraphql];
-    expect(company.key).toEqual({ id: companyKeyId, label: "Company", state: "named" });
+    expect(company.organization).toEqual({ id: companyId, label: "Company", state: "named" });
     for (const row of [company, own]) {
       expect(row).toMatchObject({ modelCallCount: 1, grossInputTokens: 1_000, outputTokens: 100, priceStatus: "priced" });
       expect(row.estimatedApiTotalCost).toBeCloseTo(
@@ -227,14 +227,14 @@ suite("Usage of a run, told and read while it works, and the key that paid (auto
     const listed = (await usage.runsInPeriod(...range)).rows.find((row) => row.runId === runId)!;
     expect(listed.figures).toMatchObject({ modelCallCount: working.modelCallCount, billedCost: working.billedCost, otherCost: working.otherCost });
 
-    const keyRoute = `/keyrings/${RING}/keys/${companyKeyId}`;
-    await vaultRequest(h.url.origin, keyRoute, "PATCH", { label: "Company 2026" });
+    const organizationRoute = `/keyrings/${RING}/organizations/${companyId}`;
+    await vaultRequest(h.url.origin, organizationRoute, "PATCH", { label: "Company 2026" });
     const renamed = await usage.summaryOf(runId);
     expect(rowsOf(renamed)[0]).toEqual(nativeRow("Company 2026"));
-    await vaultRequest(h.url.origin, keyRoute, "DELETE");
+    await vaultRequest(h.url.origin, organizationRoute, "DELETE");
     const removed = await usage.summaryOf(runId);
-    expect(removed.runtimeModels[0]!.key).toEqual({ id: companyKeyId, label: null, state: "removed" });
-    const withoutNames = (summary: TokenUsageRunSummaryGraphql) => ({ ...summary, runtimeModels: summary.runtimeModels.map((row) => ({ ...row, key: row.key?.id })) });
+    expect(removed.runtimeModels[0]!.organization).toEqual({ id: companyId, label: null, state: "removed" });
+    const withoutNames = (summary: TokenUsageRunSummaryGraphql) => ({ ...summary, runtimeModels: summary.runtimeModels.map((row) => ({ ...row, organization: row.organization?.id })) });
     expect(withoutNames(removed)).toEqual(withoutNames(working));
     expect(JSON.stringify([working, renamed, removed, listed])).not.toMatch(/made-up-(company|private)-key-value/);
     await stop();

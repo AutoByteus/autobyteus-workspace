@@ -24,7 +24,7 @@ const observation = (over: Record<string, unknown> = {}) => {
   return createTokenUsageUpdatedPayload({ runId: RUN, payload: {
     usage_event_id: `e${sequence}`, idempotency_key: `i${sequence}`, observed_at: new Date(Date.UTC(2026, 11, 1, 0, 0, sequence)).toISOString(),
     runtime_kind: "autobyteus", ingestion_kind: "autobyteus_llm_phase", usage_scope: "per_call", reports_model_call: true,
-    model_provider: "ANTHROPIC", model_identifier: "claude-sonnet-5-5", model_value: "claude-sonnet-5-5", billing: "per_token", key_id: "key-a",
+    model_provider: "ANTHROPIC", model_identifier: "claude-sonnet-5-5", model_value: "claude-sonnet-5-5", billing: "per_token", provider_organization_id: "key-a",
     input_token_semantic: "gross_includes_cache", reported_input_tokens: 1_000, reported_output_tokens: 100, reported_total_tokens: 1_100,
     cache_read_input_tokens: 400, cache_state: "positive", ...over,
   } });
@@ -38,7 +38,7 @@ describe("a run's usage per runtime model (C-1)", () => {
     expect(run.rows).toHaveLength(1);
     const [row] = run.rows;
     expect(row).toMatchObject({ runId: RUN, modelCallCount: 2n, cacheState: "positive", firstObservedAt: new Date(first.observed_at),
-      identity: { runtimeKind: "autobyteus", modelProvider: "ANTHROPIC", modelIdentifier: "claude-sonnet-5-5", billing: "per_token", keyId: "key-a" },
+      identity: { runtimeKind: "autobyteus", modelProvider: "ANTHROPIC", modelIdentifier: "claude-sonnet-5-5", billing: "per_token", providerOrganizationId: "key-a" },
       tokenTotals: { accounting_input_tokens: 2_000n, standard_input_tokens: 1_600n, cache_read_input_tokens: 400n, accounting_output_tokens: 200n } });
     expect(row!.costTotals.estimated_api_total_cost).toBeCloseTo(
       live.reduce((sum, { authoritativePayload }) => sum + authoritativePayload.estimated_api_total_cost!, 0), 12);
@@ -48,10 +48,10 @@ describe("a run's usage per runtime model (C-1)", () => {
   it("keeps another key, another way of paying and another runtime apart, and the rows add up to the run", async () => {
     const run = new StoredRun();
     await run.admit(observation());
-    await run.admit(observation({ key_id: "key-b" }));
-    await run.admit(observation({ runtime_kind: "claude_agent_sdk", ingestion_kind: "made_up_call", billing: "subscription", key_id: null }));
-    await run.admit(observation({ runtime_kind: "antigravity_cli", model_provider: "GEMINI", model_identifier: "a-model-without-a-price", model_value: null, billing: "unknown", key_id: null }));
-    expect(run.rows.map(({ identity }) => [identity.runtimeKind, identity.billing, identity.keyId])).toEqual([
+    await run.admit(observation({ provider_organization_id: "key-b" }));
+    await run.admit(observation({ runtime_kind: "claude_agent_sdk", ingestion_kind: "made_up_call", billing: "subscription", provider_organization_id: null }));
+    await run.admit(observation({ runtime_kind: "antigravity_cli", model_provider: "GEMINI", model_identifier: "a-model-without-a-price", model_value: null, billing: "unknown", provider_organization_id: null }));
+    expect(run.rows.map(({ identity }) => [identity.runtimeKind, identity.billing, identity.providerOrganizationId])).toEqual([
       ["autobyteus", "per_token", "key-a"], ["autobyteus", "per_token", "key-b"], ["claude_agent_sdk", "subscription", null], ["antigravity_cli", "unknown", null],
     ]);
     expect(run.rows.map((row) => row.pricingSummary.apiCostStatuses)).toEqual([

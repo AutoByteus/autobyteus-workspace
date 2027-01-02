@@ -5,7 +5,7 @@ import { SecretValue } from "autobyteus-ts/secrets/secret-value.js";
 import { secretId } from "autobyteus-ts/secrets/vault/secret-id.js";
 import type { VaultEntries } from "../entries/vault-entries.js";
 
-export type VaultConnection = SharedVaultTarget & Readonly<{ keyChoices: Readonly<Record<string, string>> }>;
+export type VaultConnection = SharedVaultTarget & Readonly<{ organizationChoices: Readonly<Record<string, string>> }>;
 const id = secretId("vault.connection");
 
 /** One encrypted entry on this computer (C2). An unreadable connection is never permission to use local keys. */
@@ -16,18 +16,18 @@ export class VaultConnectionStore {
     if (!await this.entries.has(id)) return null;
     const value = await this.entries.read(id);
     try {
-      const { address, nodeName, accessKey, keyChoices } = JSON.parse(value.revealToTrustedConsumer());
+      const { address, nodeName, accessKey, organizationChoices } = JSON.parse(value.revealToTrustedConsumer());
       const access = typeof accessKey === "string" && readVaultAccessKey(accessKey);
-      if (typeof address !== "string" || typeof nodeName !== "string" || !access || !keyChoices
-        || typeof keyChoices !== "object" || Array.isArray(keyChoices)
-        || Object.values(keyChoices).some(choice => typeof choice !== "string" || !choice)) throw new Error();
+      if (typeof address !== "string" || typeof nodeName !== "string" || !access || !organizationChoices
+        || typeof organizationChoices !== "object" || Array.isArray(organizationChoices)
+        || Object.values(organizationChoices).some(choice => typeof choice !== "string" || !choice)) throw new Error();
       vaultUrl(address);
-      return { address, nodeName, access, keyChoices };
+      return { address, nodeName, access, organizationChoices };
     } catch { throw this.entries.markCorrupt(); }
   }
 
-  save({ address, nodeName, access, keyChoices }: VaultConnection): Promise<void> {
-    const value = SecretValue.fromString(JSON.stringify({ address, nodeName, accessKey: vaultAccessKeyText(access), keyChoices }));
+  save({ address, nodeName, access, organizationChoices }: VaultConnection): Promise<void> {
+    const value = SecretValue.fromString(JSON.stringify({ address, nodeName, accessKey: vaultAccessKeyText(access), organizationChoices }));
     return this.entries.write({ save: [{ id, value }] });
   }
 

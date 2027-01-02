@@ -1,0 +1,7 @@
+IMP-01 | 2027-01-02 | efce8d605c | macOS, Node 22.23.1 | invented in-memory entries
+env -i PATH="$PATH" node --experimental-transform-types tickets/in-progress/spend-budget-per-key/evidence/IMP-01-vault-health.mjs
+stdout (exit 0 = observed the distinction; not an AC-114 pass):
+vault.keyrings content MCP/app before: OK/OK read: invalid JSON health: READY MCP/app after: OK/OK
+vault.keyrings storage MCP/app before: OK/OK read: CORRUPT_STORED_VALUE health: CORRUPT MCP/app after: VAULT_UNAVAILABLE/VAULT_UNAVAILABLE
+vault.connection content MCP/app before: OK/OK read: invalid JSON health: READY MCP/app after: OK/OK
+vault.connection storage MCP/app before: OK/OK read: CORRUPT_STORED_VALUE health: CORRUPT MCP/app after: VAULT_UNAVAILABLE/VAULT_UNAVAILABLE

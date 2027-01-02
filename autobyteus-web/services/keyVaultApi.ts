@@ -32,7 +32,7 @@ export function keyVaultApi() {
   const sharing = () => '/sharing?address=' + encodeURIComponent(new URL(binding.getBoundEndpoints().rest).origin)
   const access = '/sharing/access-keys'
   const ring = (id: string) => '/keyrings/' + encodeURIComponent(vaultKeyringId(id))
-  const key = (id: string, keyId: string) => ring(id) + '/keys/' + encodeURIComponent(keyId)
+  const organization = (id: string, organizationId: string) => ring(id) + '/organizations/' + encodeURIComponent(organizationId)
   type Others = { owners: SecretOwner[] }
   return {
     current,
@@ -45,10 +45,11 @@ export function keyVaultApi() {
     disconnect: () => request<KeyVaultView>('/connection', 'DELETE'),
     check: () => request<KeyVaultView>('/connection/check', 'POST'),
     read: () => request<KeyVaultView>(''),
-    add: (id: string, form: KeyForm) => request<VaultKeyring>(ring(id) + '/keys', 'POST', form),
-    edit: (id: string, keyId: string, form: KeyForm) => request<VaultKeyring>(key(id, keyId), 'PATCH', form),
-    use: (id: string, keyId: string) => request<VaultKeyring>(ring(id) + '/in-use', 'PUT', { keyId }),
-    remove: (id: string, keyId: string) => request<VaultKeyring>(key(id, keyId), 'DELETE'),
+    add: (id: string, form: KeyForm) => request<VaultKeyring>(ring(id) + '/organizations', 'POST', form),
+    edit: (id: string, organizationId: string, form: KeyForm) => request<VaultKeyring>(organization(id, organizationId), 'PATCH', form),
+    use: (id: string, organizationId: string) => request<VaultKeyring>(ring(id) + '/in-use', 'PUT', { organizationId }),
+    removeKey: (id: string, organizationId: string) => request<VaultKeyring>(organization(id, organizationId) + '/key', 'DELETE'),
+    remove: (id: string, organizationId: string) => request<VaultKeyring>(organization(id, organizationId), 'DELETE'),
     others: () => request<Others>('/others'),
     replace: ({ kind, ownerId }: SecretOwner, field: string, value: string) =>
       request<Others>('/others', 'PUT', { kind, ownerId, field, value }),

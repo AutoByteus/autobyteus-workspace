@@ -7,7 +7,7 @@ export const RUNTIME_MODEL_USAGE_FIELDS = gql`
     runtimeKind
     modelDisplayName
     billing
-    key { id label state }
+    organization { id label state }
     modelCallCount
     grossInputTokens
     standardInputTokens

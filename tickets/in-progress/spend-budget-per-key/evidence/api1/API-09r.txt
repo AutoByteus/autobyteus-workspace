@@ -1,0 +1,53 @@
+# API-09r | 7f7300e723 + API tests | Darwin arm64 Node 22.23.1 | Sat Jan  2 09:38:37 CET 2027 | env -i PATH scratch HOME TMPDIR COREPACK_HOME LANG telemetry off
+# PLAYWRIGHT_CHROME_EXECUTABLE_PATH=/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome pnpm -C autobyteus-web test:e2e:token-statistics-ui --skip-server-build --output-dir=$SCRATCH/statsr 
+Pass: $SCRATCH/statsr/token-statistics-browser-result.json
+{
+  "result": "Pass",
+  "scenarios": [
+    "TS-E2E-001-default-and-chart",
+    "TS-E2E-001-request-coherence",
+    "TS-E2E-002-truth-matrix-and-gaps",
+    "TS-E2E-003-detailed-usage",
+    "TS-E2E-001-loading-failure-retry",
+    "TS-E2E-004-run-details",
+    "TS-E2E-005-negative-file-boundary",
+    "TS-E2E-005-narrow-keyboard",
+    "TS-E2E-005-zh-CN"
+  ],
+  "coverage": {
+    "rowCount": 7,
+    "tokenSum": 10800,
+    "localDetails": "Local E2E\nInput:\n400\nCache hit:\n—\nOutput:\n80\n\nNo bill\n\nLocal model\n\nlocal-e2e\n·\nAutoByteus\n·\nLocal model\nInput:\n400\nCache hit:\n—\nOutput:\n80\nEst. cost:\nNo bill",
+    "payers": [
+      "OpenAI E2E · not a Key Vault key",
+      "Partial E2E · not a Key Vault key",
+      "No Cache Report E2E · not a Key Vault key",
+      "Zero Cache E2E · not a Key Vault key",
+      "Billing unknown",
+      "Local model",
+      "Subscription"
+    ]
+  },
+  "cleanup": {
+    "frontend": {
+      "status": "terminated",
+      "pid": 89963,
+      "exitCode": 0,
+      "signalCode": null
+    },
+    "backend": {
+      "status": "terminated",
+      "pid": 89935,
+      "exitCode": 0,
+      "signalCode": null
+    },
+    "ownedRoot": {
+      "status": "removed",
+      "path": "$SCRATCH/h5e5SwM/autobyteus-token-statistics-e2e-l3xafq"
+    }
+  },
+  "failures": [],
+  "clock": {
+    "day": "real clock"
+  }
+}

@@ -3,19 +3,19 @@ import { isBilling, runtimeModelKey, type RuntimeModelIdentity } from "../../../
 
 const identity: RuntimeModelIdentity = {
   runtimeKind: "autobyteus", modelProvider: "ANTHROPIC", providerName: "Anthropic",
-  modelIdentifier: "made-up-model", modelValue: "made-up-model", billing: "per_token", keyId: "key-1",
+  modelIdentifier: "made-up-model", modelValue: "made-up-model", billing: "per_token", providerOrganizationId: "key-1",
 };
 
 describe("runtimeModelKey", () => {
   it("is the same for the same runtime model, whatever empty form a part has", () => {
     expect(runtimeModelKey({ ...identity })).toBe(runtimeModelKey(identity));
-    expect(runtimeModelKey({ ...identity, keyId: " " })).toBe(runtimeModelKey({ ...identity, keyId: null }));
+    expect(runtimeModelKey({ ...identity, providerOrganizationId: " " })).toBe(runtimeModelKey({ ...identity, providerOrganizationId: null }));
   });
 
   it("differs when any one of the seven parts differs", () => {
     const variants: Partial<RuntimeModelIdentity>[] = [
       {}, { runtimeKind: "other" }, { modelProvider: "other" }, { providerName: "other" }, { modelIdentifier: "other" },
-      { modelValue: "other" }, { billing: "subscription" }, { keyId: "key-2" }, { keyId: null },
+      { modelValue: "other" }, { billing: "subscription" }, { providerOrganizationId: "key-2" }, { providerOrganizationId: null },
     ];
     expect(new Set(variants.map((change) => runtimeModelKey({ ...identity, ...change }))).size).toBe(variants.length);
   });

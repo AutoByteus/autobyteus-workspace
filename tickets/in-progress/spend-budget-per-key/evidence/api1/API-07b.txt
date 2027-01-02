@@ -1,0 +1,7 @@
+# API-07b | 7f7300e723 + API tests | Darwin arm64 Node 22.23.1 | Sat Jan  2 09:32:05 CET 2027 | env -i PATH scratch HOME TMPDIR COREPACK_HOME LANG telemetry off
+# RUN_DEEPSEEK_HARNESS_SCRIPTED_E2E=1 DEEPSEEK_HARNESS_COMMAND=$HOME/.local/bin/dsh pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts --no-watch -t keeps\ a\ running\ session 
+ ✓ tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts (6 tests | 5 skipped) 6557ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Duration  14.78s (transform 5.81s, setup 156ms, import 7.64s, tests 6.56s, environment 0ms)
+     ✓ keeps a running session on A through Use and removal; restore requires a selection and takes C  6040ms

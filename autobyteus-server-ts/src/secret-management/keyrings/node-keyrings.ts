@@ -6,14 +6,14 @@ import { VaultRequestError, vaultUrl } from "autobyteus-ts/secrets/shared-vault-
 import { readVaultAccessKey } from "autobyteus-ts/secrets/vault-access-key.js";
 import type { KeyringSummary } from "autobyteus-ts/secrets/shared-vault-messages.js";
 import { SecretVaultError } from "autobyteus-ts/secrets/vault/secret-vault-types.js";
-import { KeyringChangeError, type StoredKeyring } from "./keyring-index.js";
-import type { KeyChange, NewKey, OwnKeyrings } from "./own-keyrings.js";
+import { noKey, organizationGone, type StoredKeyring } from "./keyring-index.js";
+import type { OrganizationChange, NewOrganization, OwnKeyrings } from "./own-keyrings.js";
 import type { VaultConnection, VaultConnectionStore } from "./vault-connection-store.js";
 
 export type KeyDescription = Readonly<{ label: string } | { problem: KeyProblem }>;
 export type ConnectedRing = KeyringSummary & Readonly<{ choice: string | null }>;
-/** Labels by key ID; not `complete` while a connected vault cannot be read, so a missing ID need not be a removed key. */
-export type KeyNames = Readonly<{ labels: ReadonlyMap<string, string>; complete: boolean }>;
+/** Labels by organization ID; not `complete` while a connected vault cannot be read, so a missing ID need not be a removed organization. */
+export type OrganizationNames = Readonly<{ labels: ReadonlyMap<string, string>; complete: boolean }>;
 type Connection = { saved: VaultConnection; client: SharedVaultClient };
 export type ConnectedView = Readonly<{
   vault: Omit<SharedVaultView, "keyrings"> & { kind: "connected"; ownKeysUnused: readonly string[] };
@@ -23,8 +23,10 @@ export type ConnectedView = Readonly<{
 const noKeyInUse = (keyring: string): KeyProblem =>
   ({ problem: "NO_KEY_IN_USE", keyring, label: null, vault: null });
 
-export const keyringSummary = (id: string, { inUse, keys }: StoredKeyring): KeyringSummary =>
-  ({ id, inUse, keys: keys.map(({ entryId: _entryId, ...key }) => key) });
+const removed = (keyring: string, label: string): KeyProblem => ({ problem: "KEY_REMOVED", keyring, label, vault: null });
+
+export const keyringSummary = (id: string, { inUse, organizations }: StoredKeyring): KeyringSummary =>
+  ({ id, inUse, organizations: organizations.map(({ id, label, key }) => ({ id, label, key })) });
 
 /** Source and effective selection on this node. Page commands are serialized by KeyVault. */
 export class NodeKeyrings {
@@ -42,7 +44,9 @@ export class NodeKeyrings {
   }
 
   private async open(): Promise<Connection | null> {
-    const saved = this.testTarget ? { ...this.testTarget, keyChoices: {} } : await this.store.read();
+    // One migration commits the index and connection together. Do not parse a connection before it completed.
+    if (!this.testTarget) await this.own.list();
+    const saved = this.testTarget ? { ...this.testTarget, organizationChoices: {} } : await this.store.read();
     return saved ? { saved, client: this.clientFor(saved) } : null;
   }
 
@@ -56,9 +60,9 @@ export class NodeKeyrings {
     if (!access) throw new VaultRequestError("KEY_INCOMPLETE");
     const client = this.clientFor({ address, access, nodeName: address });
     const answer = await client.connect(!accessKey);
-    const keyChoices = Object.fromEntries(Object.entries(previous?.saved.keyChoices ?? {}).filter(([id, choice]) =>
-      answer.keyrings.find(ring => ring.id === id)?.keys.some(key => key.id === choice)));
-    const saved = { address, nodeName: answer.name, access, keyChoices };
+    const organizationChoices = Object.fromEntries(Object.entries(previous?.saved.organizationChoices ?? {}).filter(([id, choice]) =>
+      answer.keyrings.find(ring => ring.id === id)?.organizations.some(item => item.id === choice)));
+    const saved = { address, nodeName: answer.name, access, organizationChoices };
     await this.store.save(saved);
     this.connection = Promise.resolve({ saved, client });
     return this.withChoices(answer.keyrings, saved);
@@ -70,9 +74,9 @@ export class NodeKeyrings {
   }
 
   private withChoices(rings: readonly KeyringSummary[], saved: VaultConnection): ConnectedRing[] {
-    const result = rings.map(ring => ({ ...ring, choice: saved.keyChoices[ring.id] ?? null }));
-    for (const [id, choice] of Object.entries(saved.keyChoices)) {
-      if (!rings.some(ring => ring.id === id)) result.push({ id, choice, inUse: null, keys: [] });
+    const result = rings.map(ring => ({ ...ring, choice: saved.organizationChoices[ring.id] ?? null }));
+    for (const [id, choice] of Object.entries(saved.organizationChoices)) {
+      if (!rings.some(ring => ring.id === id)) result.push({ id, choice, inUse: null, organizations: [] });
     }
     return result;
   }
@@ -88,63 +92,75 @@ export class NodeKeyrings {
       conn.saved = updated;
     }
     const ownKeysUnused = details.state === "READY" ? own
-      .filter(([id, ring]) => ring.keys.length && !keyrings.some(item => item.id === id && item.keys.length))
+      .filter(([id, ring]) => ring.organizations.some(item => item.key)
+        && !keyrings.some(other => other.id === id && other.organizations.some(item => item.key)))
       .map(([id]) => id) : [];
     return { vault: { kind: "connected", ...details, ownKeysUnused }, keyrings: this.withChoices(keyrings, conn.saved) };
   }
 
-  /** The label of every key this node knows, its own and the connected vault's. Never waits for an unreachable vault twice. */
-  async keyNames(): Promise<KeyNames> {
+  /** The label of every organization this node knows, its own and the connected vault's. Never waits for an unreachable vault twice. */
+  async organizationNames(): Promise<OrganizationNames> {
     const own = Object.values(await this.own.list());
     const vault = await (await this.current())?.client.heldList();
-    const keys = [...(vault?.keyrings ?? []), ...own].flatMap(ring => ring.keys);
-    return { labels: new Map(keys.map(({ id, label }) => [id, label])), complete: !vault || vault.state === "READY" };
+    const organizations = [...(vault?.keyrings ?? []), ...own].flatMap(ring => ring.organizations);
+    return { labels: new Map(organizations.map(({ id, label }) => [id, label])), complete: !vault || vault.state === "READY" };
   }
 
   async list(): Promise<readonly KeyringSummary[]> { return (await this.view()).keyrings; }
 
+  private async selected(keyring: string): Promise<{ organization: { id: string; label: string } } | { problem: KeyProblem }> {
+    const ring = (await this.own.list())[keyring];
+    const organization = ring?.organizations.find(item => item.id === ring.inUse);
+    if (!organization) return { problem: noKeyInUse(keyring) };
+    if (!organization.key) return { problem: removed(keyring, organization.label) };
+    return { organization };
+  }
+
   async resolve(keyring: string): Promise<ResolvedKey> {
     const conn = await this.current();
-    if (conn) return conn.client.resolve(keyring, conn.saved.keyChoices[keyring]);
-    const inUse = (await this.own.list())[keyring]?.inUse;
-    const key = inUse ? await this.own.read(keyring, inUse) : null;
-    if (!key) {
-      const problem = noKeyInUse(keyring);
-      throw new SecretVaultError("NOT_FOUND", false, problem.problem, { detail: keyProblemText(problem), keyProblem: problem });
-    }
+    if (conn) return conn.client.resolve(keyring, conn.saved.organizationChoices[keyring]);
+    const selection = await this.selected(keyring);
+    if ("problem" in selection) return this.unavailable(selection.problem);
+    const key = await this.own.read(keyring, selection.organization.id);
+    if (!key) return this.unavailable(removed(keyring, selection.organization.label));
     const { addedAt: _addedAt, ...resolved } = key;
     return resolved;
   }
 
+  private unavailable(problem: KeyProblem): never {
+    throw new SecretVaultError("NOT_FOUND", false, problem.problem, { detail: keyProblemText(problem), keyProblem: problem });
+  }
+
   async describe(keyring: string): Promise<KeyDescription> {
     const conn = await this.current();
-    if (conn) {
-      const selection = await conn.client.describe(keyring, conn.saved.keyChoices[keyring]);
-      return "key" in selection ? { label: selection.key.label } : selection;
-    }
-    const stored = (await this.own.list())[keyring];
-    const key = stored?.keys.find(({ id }) => id === stored.inUse);
-    return key ? { label: key.label } : { problem: noKeyInUse(keyring) };
+    const selection = conn ? await conn.client.describe(keyring, conn.saved.organizationChoices[keyring])
+      : await this.selected(keyring);
+    return "problem" in selection ? selection : { label: selection.organization.label };
   }
 
-  readKey(keyring: string, keyId: string): Promise<ResolvedKey | null> {
-    return this.own.read(keyring, keyId);
+  readKey(keyring: string, organizationId: string): Promise<ResolvedKey | null> {
+    return this.own.read(keyring, organizationId);
   }
-  async addKey(keyring: string, key: NewKey): Promise<void> { await this.own.add(keyring, key); }
-  async changeKey(keyring: string, keyId: string, change: KeyChange): Promise<void> {
-    await this.own.update(keyring, keyId, change);
+  async addOrganization(keyring: string, key: NewOrganization): Promise<void> { await this.own.add(keyring, key); }
+  async changeOrganization(keyring: string, organizationId: string, change: OrganizationChange): Promise<void> {
+    await this.own.update(keyring, organizationId, change);
   }
-  async removeKey(keyring: string, keyId: string): Promise<void> { await this.own.remove(keyring, keyId); }
+  async removeKey(keyring: string, organizationId: string): Promise<void> { await this.own.removeKey(keyring, organizationId); }
+  async removeOrganization(keyring: string, organizationId: string): Promise<void> {
+    await this.own.removeOrganization(keyring, organizationId);
+  }
 
-  async use(keyring: string, keyId: string): Promise<void> {
+  async useOrganization(keyring: string, organizationId: string): Promise<void> {
     const conn = await this.current();
-    if (!conn) return this.own.use(keyring, keyId);
+    if (!conn) return this.own.use(keyring, organizationId);
     const ring = (await conn.client.list()).keyrings.find(item => item.id === keyring);
-    if (!ring?.keys.some(key => key.id === keyId)) throw new KeyringChangeError("VAULT_KEY_NOT_FOUND", "This key no longer exists.");
-    const keyChoices = { ...conn.saved.keyChoices };
-    if (ring.inUse === keyId) delete keyChoices[keyring];
-    else keyChoices[keyring] = keyId;
-    const saved = { ...conn.saved, keyChoices };
+    const organization = ring?.organizations.find(item => item.id === organizationId);
+    if (!ring || !organization) throw organizationGone();
+    if (!organization.key) throw noKey();
+    const organizationChoices = { ...conn.saved.organizationChoices };
+    if (ring.inUse === organizationId) delete organizationChoices[keyring];
+    else organizationChoices[keyring] = organizationId;
+    const saved = { ...conn.saved, organizationChoices };
     await this.store.save(saved);
     conn.saved = saved;
   }

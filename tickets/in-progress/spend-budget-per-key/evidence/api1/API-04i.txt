@@ -1,0 +1,52 @@
+# API-04i | HEAD cb725caa70 | Darwin arm64 | Sat Jan  2 10:08:49 CET 2027 | module cycles, test catalog, licensing, artifact hygiene
+$ pnpm check:module-cycles --ticket
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2309 -> 2312; depth 1 90/733/61; depth 2 324/2131/105; depth 3 380/2567/122 -> 381/2571/122
+  autobyteus-team-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 484; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1807; depth 1 21/73/11; depth 2 179/1094/70; depth 3 227/1381/79
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+  package directions: 26
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0
+$ pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog .
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3847 test files in 86 groups, 775 folder lines; OK
+exit 0
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10452
+exit 0
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 137716
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+
+Web typecheck: not rerun. This round changed only .mjs web probes, and no .ts/.vue file under autobyteus-web changed since IMP-09 ran it at 1d1682aea1 (git diff --name-only 1d1682aea1..HEAD).
+
+## After the evidence commit
+$ scripts/check_secrets.sh 7f7300e723..HEAD
+secret gate: scanning 7 commit(s) in 7f7300e723..HEAD
+secret gate: PASS (no secrets found)
+exit 0
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 137773
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/aut
+exit 0
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10452
+exit 0

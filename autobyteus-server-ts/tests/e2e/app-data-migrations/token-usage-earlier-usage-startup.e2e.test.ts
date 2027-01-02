@@ -51,7 +51,7 @@ const releasedInstall = (name: string, seed: (database: DatabaseSync) => void): 
   const install = emptyRoot(name);
   const prisma = path.join(base, "released-prisma");
   if (!fs.existsSync(prisma)) {
-    fs.cpSync(path.join(serverRoot, "prisma"), prisma, { recursive: true, filter: (source) => path.basename(source) !== RUNTIME_MODELS_SQL_MIGRATION });
+    fs.cpSync(path.join(serverRoot, "prisma"), prisma, { recursive: true, filter: (source) => !/^\d/.test(path.basename(source)) || path.basename(source) < RUNTIME_MODELS_SQL_MIGRATION });
   }
   execFileSync(path.join(serverRoot, "node_modules", ".bin", "prisma"), ["migrate", "deploy", "--schema", path.join(prisma, "schema.prisma")],
     { cwd: serverRoot, stdio: "pipe", env: { ...environment(install.root), DATABASE_URL: `file:${install.file}` } });

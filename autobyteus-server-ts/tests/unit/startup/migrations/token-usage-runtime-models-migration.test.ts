@@ -29,6 +29,7 @@ const upgraded = async (input: { withCoverage: boolean }): Promise<{ root: strin
     }
     const before = Date.now();
     await apply(MIGRATION);
+    await apply("20270102120000_provider_organization_usage");
     return { root, databasePath, before, after: Date.now() };
   } finally {
     database.close();
@@ -46,7 +47,7 @@ describe("the SQL step for usage per runtime model (M-1, shape 11)", () => {
     try {
       await reading(databasePath, async (client) => {
         const facets = await client.tokenUsageAnalyticsDailyFacet.findMany({ orderBy: { facetKey: "asc" } });
-        expect(facets.map(({ facetKey, billing, keyId, accountingInputTokens }) => [facetKey, billing, keyId, accountingInputTokens]))
+        expect(facets.map(({ facetKey, billing, providerOrganizationId, accountingInputTokens }) => [facetKey, billing, providerOrganizationId, accountingInputTokens]))
           .toEqual([["local", "local", null, 10n], ["mixed", "unknown", null, 10n], ["priced", "unknown", null, 10n]]);
         const coverage = await client.tokenUsageAnalyticsCoverage.findUniqueOrThrow({ where: { id: 1 } });
         expect(coverage.coverageStart).toEqual(new Date(Date.UTC(2026, 7, 22)));

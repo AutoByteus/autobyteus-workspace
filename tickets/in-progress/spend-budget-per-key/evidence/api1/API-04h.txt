@@ -1,0 +1,18 @@
+# API-04h | c2834314ae | actual ticket checkout | Sat Jan  2 09:41:24 CET 2027 | Darwin arm64
++ env -i PATH=<local-tool-path> HOME=$SCRATCH COREPACK_HOME=$HOME/.cache/node/corepack pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog $WORKTREE
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3846 test files in 86 groups, 775 folder lines; OK
++ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10451
++ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 137715
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
++ scripts/check_secrets.sh 7f7300e723..HEAD
+secret gate: scanning 4 commit(s) in 7f7300e723..HEAD
+secret gate: PASS (no secrets found)

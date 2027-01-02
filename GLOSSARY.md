@@ -931,7 +931,10 @@ The Shared File System extension (autobyteus-834,
 ## Key Vault
 
 - **Key Vault**: Settings on the selected node for managing keys, other secrets and sharing. Each node keeps its own encrypted vault.
-- **Keyring**: the labelled keys for one purpose, such as the Anthropic API key. The **key in use** is the selection for new runs. Labels identify keys, not accounts or permissions.
+- **Provider organization**: the owner's account at one provider, which pays for calls. For providers without organizations it names the account there. This is neither an Agent Org nor an agent runtime sign-in.
+- **Label**: the name the owner gives a provider organization, unique within its keyring.
+- **Key**: the secret AutoByteus uses to call a provider for one organization, together with the settings that belong to that secret. An organization can have one key or none.
+- **Keyring**: the provider organizations for one purpose, such as the Anthropic API. The **organization in use** is the selection for new runs. Removing only its key leaves it in use.
 - **Sharing node**: a node whose owner has enabled read access to all its keyrings. A **connected node** uses those keyrings instead of its own. It can follow the sharing node’s selection or choose for itself. Its other secrets stay local.
 - **Vault access key**: a revocable grant for reading those keyrings. Unlike a node access code, it neither pairs devices nor gives owner access. Unlike a provider relay, sharing lets a trusted node receive key values.
 
@@ -1168,7 +1171,7 @@ The Shared File System extension (autobyteus-834,
 ## Token Usage
 
 - **Runtime model** (autobyteus-687): one agent runtime and one model that served
-  model calls, with how they were paid and the key that paid. The Token tab and
+  model calls, with how they were paid and the provider organization that paid. The Token tab and
   Token Statistics show one row for each; a run's usage is the sum of its rows.
 - **Billing** (autobyteus-687): how the calls of a runtime model were paid:
   `per_token` (each token costs money, with or without a key this node knows; on

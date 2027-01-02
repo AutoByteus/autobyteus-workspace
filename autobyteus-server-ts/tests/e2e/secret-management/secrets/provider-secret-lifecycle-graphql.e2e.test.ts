@@ -140,12 +140,12 @@ describe('provider and Gemini one-vault GraphQL E2E', () => {
     expect((await provider('LMSTUDIO'))?.apiKeyConfigured).toBe(false);
     const firstCanary = 'synthetic-graphql-secret-first';
     const first = await addKey(server.serverUrl, 'provider.lmstudio.api-key', firstCanary);
-    expect(first.inUse).toBe(first.keys[0]!.id);
+    expect(first.inUse).toBe(first.organizations[0]!.id);
     expect(JSON.stringify(first).includes(firstCanary)).toBe(false);
     const secondCanary = 'synthetic-graphql-secret-second';
-    const second = await vaultRequest(server.serverUrl, '/keyrings/provider.lmstudio.api-key/keys/' + first.inUse,
+    const second = await vaultRequest(server.serverUrl, '/keyrings/provider.lmstudio.api-key/organizations/' + first.inUse,
       'PATCH', { value: secondCanary });
-    expect(second).toMatchObject({ inUse: first.inUse, keys: [{ id: first.inUse }] });
+    expect(second).toMatchObject({ inUse: first.inUse, organizations: [{ id: first.inUse }] });
     expect(JSON.stringify(second)).not.toContain(secondCanary);
     expect((await provider('LMSTUDIO'))?.apiKeyConfigured).toBe(true);
     const evidence = server.output() + fs.readFileSync(server.runtimeEnvironmentPath, 'utf8');

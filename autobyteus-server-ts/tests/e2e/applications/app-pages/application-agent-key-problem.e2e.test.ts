@@ -91,10 +91,10 @@ describe("C11 application key failures through Studio", () => {
   const select = async (enabled: boolean) => {
     if (enabled && !active) {
       const saved = await addKey(sharing.url, ring, marker, label);
-      active = saved.keys.find(key => key.label === label)!.id;
-      await vaultRequest(sharing.url, "/keyrings/" + ring + "/in-use", "PUT", { keyId: active });
+      active = saved.organizations.find(key => key.label === label)!.id;
+      await vaultRequest(sharing.url, "/keyrings/" + ring + "/in-use", "PUT", { organizationId: active });
     } else if (!enabled && active) {
-      await vaultRequest(sharing.url, "/keyrings/" + ring + "/keys/" + active, "DELETE");
+      await vaultRequest(sharing.url, "/keyrings/" + ring + "/organizations/" + active, "DELETE");
       active = null;
     }
     await vaultRequest(studio.mainUrl.origin, "/connection/check", "POST");

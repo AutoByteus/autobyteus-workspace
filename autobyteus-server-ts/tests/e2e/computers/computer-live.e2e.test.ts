@@ -127,8 +127,8 @@ const loadVaultNeedles = async () => {
   const vault = testSharedVault(VAULT!);
   const view = await vault.list();
   if (view.state !== "READY") throw new Error("Cannot scan for leaked values: " + view.state);
-  for (const { id, inUse } of view.keyrings) {
-    if (!inUse) continue;
+  for (const { id, inUse, organizations } of view.keyrings) {
+    if (!organizations.find((org) => org.id === inUse)?.key) continue;
     const value = (await vault.resolve(id)).value.revealToTrustedConsumer();
     for (const form of new Set([value, Buffer.from(value).toString("base64"), Buffer.from(value).toString("base64url")])) {
       needles.push({ id, bytes: Buffer.from(form) });

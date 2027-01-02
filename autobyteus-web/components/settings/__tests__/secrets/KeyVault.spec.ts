@@ -20,9 +20,10 @@ vi.mock('~/stores/windowNodeContextStore', () => ({
   }),
 }))
 
-const summary = (id: string, label: string) => ({ id, label, addedAt: null })
-const ring = (keys = [summary('a', 'Work'), summary('b', 'Personal')], inUse: string | null = 'a'): VaultKeyring =>
-  ({ id: 'provider.openai.api-key', keys, inUse })
+const summary = (id: string, label: string) => ({ id, label, key: { addedAt: null } })
+const empty = (id: string, label: string) => ({ id, label, key: null })
+const ring = (organizations: VaultKeyring['organizations'] = [summary('a', 'Work'), summary('b', 'Personal')], inUse: string | null = 'a'): VaultKeyring =>
+  ({ id: 'provider.openai.api-key', organizations, inUse })
 const page = (keyrings: VaultKeyring[] = [ring()]): KeyVaultView =>
   ({ vault: { kind: 'own', state: 'READY' }, keyrings, showTestKeys: false })
 const answer = (body: object, ok = true) => io.fetch.mockResolvedValueOnce({ ok, json: async () => body })
@@ -40,7 +41,7 @@ const get = (id: string) => panel.get(by(id))
 const has = (id: string) => panel.find(by(id)).exists()
 const click = async (id: string) => { await get(id).trigger('click'); await flushPromises() }
 const enter = async (id: string, value: string) => { await get(id).setValue(value) }
-/** The open rows for new keys, and what is typed in them: [name, key]. */
+/** The open rows for new organizations, and what is typed in them: [name, key]. */
 const rows = () => panel.findAll(by('vault-form-add'))
 const nameOf = (index: number) => rows()[index]!.get(by('vault-label-input')).element as HTMLInputElement
 const keyOf = (index: number) => rows()[index]!.get(by('vault-key-input')).element as HTMLInputElement
@@ -50,7 +51,7 @@ const type = async (index: number, key: string, name?: string) => {
   await rows()[index]!.get(by('vault-key-input')).setValue(key)
 }
 const inRow = async (index: number, id: string) => { await rows()[index]!.get(by(id)).trigger('click'); await flushPromises() }
-const askToRemove = async (label: string) => { await get(`vault-key-${label}`).get(by('vault-remove')).trigger('click') }
+const askToRemove = async (label: string) => { await get(`vault-organization-${label}`).get(by('vault-remove')).trigger('click') }
 const open = async (initial: KeyVaultView) => {
   answer(initial)
   panel = mount(VaultManager, { attachTo: document.body, global: { stubs: { teleport: true, NuxtLink: true } } })
@@ -75,20 +76,48 @@ afterEach(() => { panel?.unmount(); vi.unstubAllGlobals() })
 describe('Settings → Key Vault', () => {
   it('uses the node’s selection and does not silently select a replacement after removal', async () => {
     await open(page())
-    expect(get('vault-key-Work').find(by('vault-in-use')).exists()).toBe(true)
+    expect(get('vault-organization-Work').find(by('vault-in-use')).exists()).toBe(true)
     expect(panel.findAll(by('vault-dots'))).toHaveLength(2)
     expect(get('vault-key-input').attributes('type')).toBe('password')
     answer(ring(undefined, 'b'))
     await click('vault-use')
-    expect(lastWrite()).toEqual({ url: 'https://node.invalid/rest/vault/keyrings/provider.openai.api-key/in-use', method: 'PUT', body: { keyId: 'b' } })
-    await get('vault-key-Personal').get(by('vault-remove')).trigger('click')
+    expect(lastWrite()).toEqual({ url: 'https://node.invalid/rest/vault/keyrings/provider.openai.api-key/in-use', method: 'PUT', body: { organizationId: 'b' } })
+    await get('vault-organization-Personal').get(by('vault-remove')).trigger('click')
     expect(io.fetch).toHaveBeenCalledTimes(2)
+    expect(get('vault-remove-confirm').text()).toContain('Remove the key of “Personal”?')
+    answer(ring([summary('a', 'Work'), empty('b', 'Personal')], 'b'))
+    await click('vault-remove-yes')
+    expect(lastWrite()).toMatchObject({ method: 'DELETE', url: expect.stringMatching(/organizations\/b\/key$/) })
+    const retained = get('vault-organization-Personal')
+    expect(retained.get(by('vault-no-key')).text()).toBe('No key')
+    expect(retained.find(by('vault-in-use')).exists()).toBe(true)
+    expect(retained.get(by('vault-key-input')).element).toBe(document.activeElement)
+    await askToRemove('Personal')
+    expect(get('vault-remove-confirm').text()).toContain('Remove the organization “Personal”?')
     answer(ring([summary('a', 'Work')], null))
     await click('vault-remove-yes')
-    expect(lastWrite()).toMatchObject({ method: 'DELETE', url: expect.stringMatching(/keys\/b$/) })
+    expect(lastWrite()).toMatchObject({ method: 'DELETE', url: expect.stringMatching(/organizations\/b$/) })
     expect(has('vault-no-key-in-use')).toBe(true)
     expect(has('vault-in-use')).toBe(false)
     expect(has('vault-use')).toBe(true)
+  })
+
+  it('keeps a keyless organization instead of opening Default and saves a new key under its id', async () => {
+    await open(page([ring([empty('a', 'Work')])]))
+    expect(rows()).toHaveLength(0)
+    expect(has('vault-head')).toBe(false)
+    expect(has('vault-dots')).toBe(false)
+    await click('vault-add')
+    expect(has('vault-head')).toBe(true)
+    await inRow(0, 'vault-add-cancel')
+    await enter('vault-key-input', 'synthetic-only')
+    answer(ring([summary('a', 'Work')]))
+    await get('vault-key-input').trigger('keydown.enter')
+    await flushPromises()
+    expect(lastWrite()).toMatchObject({ method: 'PATCH', url: expect.stringMatching(/organizations\/a$/), body: { value: 'synthetic-only' } })
+    expect(has('vault-in-use')).toBe(true)
+    expect(has('vault-dots')).toBe(true)
+    expect(has('vault-no-key')).toBe(false)
   })
 
   it('labels the first key, never echoes its value, and sends only the edited field when renaming', async () => {
@@ -107,7 +136,7 @@ describe('Settings → Key Vault', () => {
     await get('vault-rename-input').trigger('keydown.enter')
     await flushPromises()
     expect(lastWrite().body).toEqual({ label: 'Work' })
-    expect(has('vault-key-Work')).toBe(true)
+    expect(has('vault-organization-Work')).toBe(true)
     await click('vault-add')
     await enter('vault-label-input', ' w OR k ')
     await get('vault-form-add').get(by('vault-key-input')).setValue('other')
@@ -127,7 +156,7 @@ describe('Settings → Key Vault', () => {
     expect(panel.text()).not.toContain('do not display')
     expect(io.fetch).toHaveBeenCalledTimes(2)
     expect(lastWrite().body).toEqual({ label: 'Default', value: 'synthetic-only', baseUrl: 'https://qwen.invalid/v1' })
-    const saved = { id: 'provider.qwen.api-key', inUse: 'q', keys: [{ ...summary('q', 'Default'), baseUrl: 'https://qwen.invalid/v1' }] }
+    const saved = { id: 'provider.qwen.api-key', inUse: 'q', organizations: [{ id: 'q', label: 'Default', key: { addedAt: null, baseUrl: 'https://qwen.invalid/v1' } }] }
     answer(saved)
     await click('vault-save')
     expect(has('vault-dots')).toBe(true)
@@ -228,7 +257,7 @@ describe('Settings → Key Vault', () => {
     io.provider = 'GEMINI_VERTEX_EXPRESS'
     await open(page([{ ...ring(), id: 'provider.google.ai-studio.api-key' }]))
     expect(has('vault-options-gemini')).toBe(true)
-    expect(has('vault-key-Work')).toBe(false)
+    expect(has('vault-organization-Work')).toBe(false)
     expect(has('vault-key-input')).toBe(true)
   })
 
@@ -237,7 +266,7 @@ describe('Settings → Key Vault', () => {
     await open(page())
     expect(has('vault-unreadable')).toBe(false)
     await click('vault-retry')
-    expect(has('vault-key-Work')).toBe(true)
+    expect(has('vault-organization-Work')).toBe(true)
   })
 
   it('gives a connected node a local choice without a key editor or any local fallback', async () => {
@@ -247,15 +276,15 @@ describe('Settings → Key Vault', () => {
     expect(has('vault-key-input')).toBe(false)
     expect(has('vault-remove')).toBe(false)
     expect(has('vault-add')).toBe(false)
-    expect(get('vault-key-Personal').find(by('vault-in-use')).exists()).toBe(true)
-    expect(get('vault-key-Work').find(by('vault-others-use')).exists()).toBe(true)
+    expect(get('vault-organization-Personal').find(by('vault-in-use')).exists()).toBe(true)
+    expect(get('vault-organization-Work').find(by('vault-others-use')).exists()).toBe(true)
     answer({ ...ring(), choice: null })
     await click('vault-use')
-    expect(lastWrite().body).toEqual({ keyId: 'a' })
+    expect(lastWrite().body).toEqual({ organizationId: 'a' })
     expect(has('vault-others-use')).toBe(false)
   })
 
-  it('names a removed choice even when no key remains, with no Add key action', async () => {
+  it('names a removed choice even when no key remains, with no Add organization action', async () => {
     await open({ ...page([{ ...ring([], null), choice: 'b' }]),
       vault: { kind: 'connected', name: 'Studio', address: 'https://other.invalid', ownKeysUnused: [], state: 'READY', lastReachedAt: null } })
     await click('vault-provider-OPENAI')
@@ -278,7 +307,7 @@ describe('Settings → Key Vault', () => {
     expect(has('vault-add')).toBe(false)
   })
 
-  it('offers Add key for a provider, a Gemini mode and a search service that have no key', async () => {
+  it('offers Add organization for a provider, a Gemini mode and a search service that have no key', async () => {
     await open(page([]))
     for (const provider of ['OPENAI', 'GEMINI', 'WEB_SEARCH']) {
       await click(`vault-provider-${provider}`)
@@ -313,14 +342,14 @@ describe('Settings → Key Vault', () => {
     answer(ring([summary('a', 'Work')]))
     await inRow(1, 'vault-save')
     expect(lastWrite().body).toEqual({ label: 'Work', value: 'work-typed' })
-    expect(get('vault-key-Work').find(by('vault-in-use')).exists()).toBe(true)
+    expect(get('vault-organization-Work').find(by('vault-in-use')).exists()).toBe(true)
     expect(typed()).toEqual([['Default', 'default-typed']])
     expect(rows()[0]!.element).toBe(defaultRow)
     expect(has('vault-add-cancel')).toBe(true)
     answer(ring([summary('a', 'Work'), summary('b', 'Default')]))
     await inRow(0, 'vault-save')
     expect(lastWrite().body).toEqual({ label: 'Default', value: 'default-typed' })
-    expect(has('vault-key-Default')).toBe(true)
+    expect(has('vault-organization-Default')).toBe(true)
     expect(rows()).toHaveLength(0)
     expect(has('vault-add')).toBe(true)
   })
@@ -338,10 +367,10 @@ describe('Settings → Key Vault', () => {
       const defaultRow = rows()[0]!.element
       let readAgain!: (reply: object) => void
       io.query.mockImplementationOnce(() => new Promise((resolve) => { readAgain = resolve }))
-      answer({ id, keys: [summary('a', 'Work')], inUse: 'a' })
+      answer({ id, organizations: [summary('a', 'Work')], inUse: 'a' })
       await inRow(1, 'vault-save')
       // The choice is still being read: the saved key is there, and the other row is untouched
-      expect(has('vault-key-Work'), provider).toBe(true)
+      expect(has('vault-organization-Work'), provider).toBe(true)
       expect(typed()[0], provider).toEqual(['Default', 'default-typed'])
       readAgain({ data: choiceThen })
       await flushPromises()
@@ -406,9 +435,20 @@ describe('Settings → Key Vault', () => {
     await type(0, 'third-typed', 'Third')
     await askToRemove('Personal')
     expect(typed()).toEqual([['Third', 'third-typed']])
+    answer(ring([summary('a', 'Work'), empty('b', 'Personal')]))
+    await click('vault-remove-yes')
+    expect(typed()).toEqual([['Third', 'third-typed']])
+    expect(get('vault-organization-Personal').find(by('vault-use')).exists()).toBe(false)
+    await askToRemove('Personal')
     answer(ring([summary('a', 'Work')]))
     await click('vault-remove-yes')
     expect(typed()).toEqual([['Third', 'third-typed']])
+    await askToRemove('Work')
+    answer(ring([empty('a', 'Work')]))
+    await click('vault-remove-yes')
+    expect(has('vault-no-key')).toBe(true)
+    expect(typed()).toEqual([['Third', 'third-typed']])
+    expect(has('vault-add-cancel')).toBe(true)
     await askToRemove('Work')
     answer(ring([], null))
     await click('vault-remove-yes')
@@ -416,12 +456,17 @@ describe('Settings → Key Vault', () => {
     expect(has('vault-add-cancel')).toBe(false)
   })
 
-  it('opens the Default row when the last key is removed, and Add key closes an open Remove question', async () => {
+  it('opens the Default row when the last organization is removed, and Add organization closes an open Remove question', async () => {
     await open(page([ring([summary('a', 'Work')])]))
     await askToRemove('Work')
     await click('vault-add')
     expect(has('vault-remove-confirm')).toBe(false)
     await inRow(0, 'vault-add-cancel')
+    await askToRemove('Work')
+    answer(ring([empty('a', 'Work')]))
+    await click('vault-remove-yes')
+    expect(has('vault-no-key')).toBe(true)
+    expect(rows()).toHaveLength(0)
     await askToRemove('Work')
     answer(ring([], null))
     await click('vault-remove-yes')
@@ -431,7 +476,7 @@ describe('Settings → Key Vault', () => {
     expect(has('vault-add')).toBe(true)
   })
 
-  it('offers no Add key for the Vertex project or a custom provider', async () => {
+  it('offers no Add organization for the Vertex project or a custom provider', async () => {
     io.query.mockResolvedValue({ data: {
       providerCredentialSettings: [...['OPENAI', 'GEMINI'].map(credential),
         { apiKeyConfigured: true, provider: { ...credential('custom-1').provider, name: 'Mine', isCustom: true, baseUrl: 'https://mine.invalid' } }],

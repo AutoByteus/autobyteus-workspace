@@ -1,0 +1,92 @@
+# API-09 | 7f7300e723 + API tests | Darwin arm64 Node 22.23.1 | Sat Jan  2 09:36:37 CET 2027 | env -i PATH scratch HOME TMPDIR COREPACK_HOME LANG telemetry off
+# PLAYWRIGHT_CHROME_EXECUTABLE_PATH=/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome pnpm -C autobyteus-web test:e2e:token-statistics-ui --skip-server-build --output-dir=$SCRATCH/stats 
+Fail: $SCRATCH/stats/token-statistics-browser-result.json
+{
+  "failures": [
+    {
+      "message": "Cannot read properties of undefined (reading 'startsWith')",
+      "stack": "TypeError: Cannot read properties of undefined (reading 'startsWith')\n    at file://$SCRATCH/b/autobyteus-web/tests/e2e/token-usage/token-statistics-ui-probe.mjs:447:23\n    at async file://$SCRATCH/b/autobyteus-web/tests/e2e/token-usage/token-statistics-ui-probe.mjs:441:60"
+    }
+  ],
+  "clock": {
+    "day": "real clock"
+  },
+  "coverageBeforeMonth": true,
+  "operations": [
+    "GetUpdateNotifications",
+    "GetUpdateAutomationSettings",
+    "GetProviderCredentialSettings",
+    "GetTokenUsageAnalytics",
+    "ListApplications",
+    "GetTokenUsageAnalytics",
+    "GetTokenUsageAnalytics",
+    "GetTokenUsageAnalytics",
+    "GetTokenUsageAnalytics",
+    "GetTokenUsageAnalytics"
+  ],
+  "answers": [
+    [
+      "GetUpdateNotifications",
+      200,
+      0
+    ],
+    [
+      "GetUpdateAutomationSettings",
+      200,
+      0
+    ],
+    [
+      "GetProviderCredentialSettings",
+      200,
+      0
+    ],
+    [
+      "GetTokenUsageAnalytics",
+      200,
+      0
+    ],
+    [
+      "ListApplications",
+      200,
+      0
+    ],
+    [
+      "GetTokenUsageAnalytics",
+      200,
+      0
+    ],
+    [
+      "GetTokenUsageAnalytics",
+      200,
+      0
+    ],
+    [
+      "GetTokenUsageAnalytics",
+      200,
+      0
+    ],
+    [
+      "GetTokenUsageAnalytics",
+      200,
+      0
+    ]
+  ],
+  "cleanup": {
+    "frontend": {
+      "status": "terminated",
+      "pid": 73505,
+      "exitCode": 0,
+      "signalCode": null
+    },
+    "backend": {
+      "status": "terminated",
+      "pid": 73478,
+      "exitCode": 0,
+      "signalCode": null
+    },
+    "ownedRoot": {
+      "status": "removed",
+      "path": "$SCRATCH/hXYTZxI/autobyteus-token-statistics-e2e-6optzk"
+    }
+  }
+}

@@ -198,12 +198,12 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
   });
 
   const sharedKeyring = async () => ((await asOwner({ method: "GET", url: "/rest/vault" })).body.keyrings as
-    Array<{ id: string; inUse: string; keys: Array<{ id: string }> }>).find((ring) => ring.id === SHARED_RING);
+    Array<{ id: string; inUse: string; organizations: Array<{ id: string }> }>).find((ring) => ring.id === SHARED_RING);
 
   /** The owner's steps: a key in the vault, sharing on, and a new access key for one vault client. */
   const vaultGrant = async (name: string) => {
     if (!await sharedKeyring()) {
-      const added = await asOwner({ method: "POST", url: `/rest/vault/keyrings/${SHARED_RING}/keys`, payload: { label: "Shared", value: SHARED_VALUE } });
+      const added = await asOwner({ method: "POST", url: `/rest/vault/keyrings/${SHARED_RING}/organizations`, payload: { label: "Shared", value: SHARED_VALUE } });
       expect(added.statusCode, JSON.stringify(added.body)).toBe(201);
     }
     expect((await asOwner({ method: "PUT", url: "/rest/vault/sharing", payload: { sharing: true } })).statusCode).toBe(200);
@@ -577,7 +577,7 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
       };
       const list = await requestSharedVault(target) as { keyrings: Array<{ id: string; inUse: string }> };
       const ring = list.keyrings.find((item) => item.id === SHARED_RING)!;
-      const read = await requestSharedVault({ ...target, read: { keyring: SHARED_RING, keyId: ring.inUse } }) as { value: string };
+      const read = await requestSharedVault({ ...target, read: { keyring: SHARED_RING, organizationId: ring.inUse } }) as { value: string };
       expect(read.value === SHARED_VALUE).toBe(true);
       // The same client, grant and TLS get nowhere else, and without the node's TLS the two reads are refused too.
       const refused = { statusCode: 403, body: { code: "NODE_NETWORK_REFUSED" } };
@@ -596,10 +596,10 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
     const revoked = await vaultGrant("NAS-84 revoked client");
     expect((await asOwner({ method: "DELETE", url: `/rest/vault/sharing/access-keys/${revoked.recordId}` })).statusCode).toBe(200);
     const phone = await pairPhone("NAS-84 Phone");
-    const keyId = (await sharedKeyring())!.inUse;
+    const organizationId = (await sharedKeyring())!.inUse;
     const reads = (headers: Record<string, string>) => Promise.all([
       overNodeTls("GET", "/rest/vault/shared/keyrings", headers),
-      overNodeTls("POST", "/rest/vault/shared/read", headers, { keyring: SHARED_RING, keyId }),
+      overNodeTls("POST", "/rest/vault/shared/read", headers, { keyring: SHARED_RING, organizationId }),
     ]);
     const bearer = (credential: string) => ({ authorization: `Bearer ${credential}` });
     for (const [client, headers, status] of [
@@ -628,8 +628,8 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
       ["GET", "/rest/vault"],
       ["GET", "/rest/vault/others"],
       ["GET", "/rest/vault/sharing"],
-      ["POST", `/rest/vault/keyrings/${SHARED_RING}/keys`, { label: "Planted", value: "planted" }],
-      ["DELETE", `/rest/vault/keyrings/${SHARED_RING}/keys/${before!.inUse}`],
+      ["POST", `/rest/vault/keyrings/${SHARED_RING}/organizations`, { label: "Planted", value: "planted" }],
+      ["DELETE", `/rest/vault/keyrings/${SHARED_RING}/organizations/${before!.inUse}`],
       ["PUT", "/rest/vault/sharing", { sharing: false }],
       ["POST", "/rest/vault/sharing/access-keys", { name: "Another" }],
       ["DELETE", `/rest/vault/sharing/access-keys/${grant.recordId}`],
@@ -659,7 +659,7 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
     const phone = await pairPhone("Vault Phone");
     const state = async () => ({ keyring: await sharedKeyring(), sharing: (await asOwner({ method: "GET", url: "/rest/vault/sharing" })).body });
     const before = await state();
-    const keys = `/rest/vault/keyrings/${SHARED_RING}/keys`;
+    const keys = `/rest/vault/keyrings/${SHARED_RING}/organizations`;
     const accessKeys = "/rest/vault/sharing/access-keys";
     for (const [method, url, payload] of [
       ["GET", "/rest/vault"],
@@ -668,7 +668,7 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
       ["POST", keys, { label: "Planted", value: "planted" }],
       ["PATCH", `${keys}/${before.keyring!.inUse}`, { label: "Renamed" }],
       ["DELETE", `${keys}/${before.keyring!.inUse}`],
-      ["PUT", `/rest/vault/keyrings/${SHARED_RING}/in-use`, { keyId: before.keyring!.inUse }],
+      ["PUT", `/rest/vault/keyrings/${SHARED_RING}/in-use`, { organizationId: before.keyring!.inUse }],
       ["PUT", "/rest/vault/others", {}],
       ["PUT", "/rest/vault/sharing", { sharing: false }],
       ["POST", accessKeys, { name: "Another" }],

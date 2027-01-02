@@ -71,7 +71,7 @@ const runtimeModel = (overrides = {}) => {
   const price = { status: "single", price_per_million: 1 };
   return {
     runtime_model_key: "v1:a", runtime_kind: "autobyteus", model_display_name: "claude-haiku-4-5", billing: "per_token",
-    key: { id: "3f9c0a1b2c4d", label: "Company", state: "named" }, ...tokenFigures,
+    organization: { id: "3f9c0a1b2c4d", label: "Company", state: "named" }, ...tokenFigures,
     estimated_api_input_cost: 0.001, estimated_api_standard_input_cost: 0.001, estimated_api_cache_read_input_cost: 0,
     estimated_api_cache_creation_input_cost: 0, estimated_api_cache_creation_5m_input_cost: null,
     estimated_api_cache_creation_1h_input_cost: 0, estimated_api_output_cost: 0.001,
@@ -98,7 +98,7 @@ const tokenMessage = (overrides) => agentPresentationMessageSchema.parse({ type:
 test("the live token event carries the run's whole summary and no figures of its own (autobyteus-687 C-5)", () => {
   const { payload } = tokenMessage();
   assert.equal(payload.run_summary_after_event.revision, 5);
-  assert.deepEqual(payload.run_summary_after_event.runtime_models[0].key, { id: "3f9c0a1b2c4d", label: "Company", state: "named" });
+  assert.deepEqual(payload.run_summary_after_event.runtime_models[0].organization, { id: "3f9c0a1b2c4d", label: "Company", state: "named" });
   assert.equal(tokenMessage({ reports_model_call: false }).payload.reports_model_call, false);
   assert.equal(tokenMessage({ run_summary_after_event: null }).payload.run_summary_after_event, null);
   for (const perCallFigure of [{ standard_input_tokens: 8 }, { estimated_api_total_cost: 0.002 }, { unexpected: 1 }]) {
@@ -112,12 +112,13 @@ test("the live token event carries the run's whole summary and no figures of its
 test("a run summary keeps its costs on its runtime models and refuses what it does not know", () => {
   const summary = (overrides) => tokenMessage({ run_summary_after_event: runSummary(overrides) }).payload.run_summary_after_event;
   // Earlier usage of several runtimes and models: no name, no key.
-  const earlier = runtimeModel({ runtime_kind: null, model_display_name: null, billing: "unknown", key: null, price_status: "partly_priced", unpriced_tokens: null });
+  const earlier = runtimeModel({ runtime_kind: null, model_display_name: null, billing: "unknown", organization: null, price_status: "partly_priced", unpriced_tokens: null });
   assert.equal(summary({ unpriced_tokens: null, runtime_models: [earlier] }).unpriced_tokens, null);
   assert.equal(summary({ runtime_models: [earlier] }).runtime_models[0].model_display_name, null);
   assert.deepEqual(summary({ runtime_models: [] }).runtime_models, []);
   for (const invalid of [{ revision: undefined }, { revision: -1 }, { model_call_count: Number.MAX_SAFE_INTEGER + 1 },
     { context_compaction_threshold_tokens: 1.5 }, { currency: "USD" },
+    { runtime_models: [runtimeModel({ organization: undefined, key: null })] },
     { runtime_models: [runtimeModel({ billing: "free" })] }, { runtime_models: [runtimeModel({ price_status: "mixed" })] },
     { unpriced_tokens: undefined }, { runtime_models: [runtimeModel({ unpriced_tokens: undefined })] },
     { runtime_models: [runtimeModel({ missing_price_reasons: ["other"] })] }]) {

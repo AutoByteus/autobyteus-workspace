@@ -11,7 +11,7 @@ import { secretId } from 'autobyteus-ts/secrets/vault/secret-id.js';
 import { SecretVaultRepository } from '../../../../src/secret-management/persistence/secret-vault-repository.js';
 import { SecretRootKeyFile } from 'autobyteus-ts/secrets/vault/secret-root-key-file.js';
 import { createVaultOwners, type VaultOwners } from '../../../../src/secret-management/vault-owners.js';
-import { KEYRING_IDS } from '../../../../src/secret-management/catalog/provider-credential-catalog.js';
+import { KEYRING_INDEX_ENTRY_ID } from '../../../../src/secret-management/keyrings/keyring-index.js';
 import { SharedVaultClient } from 'autobyteus-ts/secrets/shared-vault-client.js';
 import { readVaultAccessKey } from 'autobyteus-ts/secrets/vault-access-key.js';
 import { VaultRequestError } from 'autobyteus-ts/secrets/shared-vault-https.js';
@@ -123,68 +123,48 @@ describe('one-database secret vault lifecycle', () => {
     await expect(service.removeForConsumer(openai)).rejects.toMatchObject({ code: 'ACCESS_DENIED' });
   });
 
-  it('labels every existing key without touching the values, once, including both Gemini modes', async () => {
-    const { ownKeyrings, entries, keyrings } = owners;
-    await expect(ownKeyrings.list()).rejects.toThrow('KEY_INDEX_MISSING');
-    await entries.write({ save: KEYRING_IDS.map((id) => ({ id: secretId(id), value })) });
-    const before = await Promise.all(KEYRING_IDS.map((id) => new SecretVaultRepository().readEntry(secretId(id))));
-    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {
-      'provider.qwen.api-key': { baseUrl: 'https://regional.example/v1' },
-      'search.vertex-ai.api-key': { servingConfig: 'serving/path' },
-    });
-    const first = await keyrings.list();
-    expect(first).toHaveLength(KEYRING_IDS.length);
-    for (const ring of first) {
-      expect(ring.keys).toEqual([expect.objectContaining({ id: ring.inUse, label: 'Default', addedAt: null })]);
-      expect((await keyrings.resolve(ring.id)).value.revealToTrustedConsumer()).toBe(marker);
-    }
-    expect(await keyrings.resolve('provider.qwen.api-key')).toMatchObject({ baseUrl: 'https://regional.example/v1' });
-    expect(await keyrings.resolve('search.vertex-ai.api-key')).toMatchObject({ servingConfig: 'serving/path' });
-    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
-    expect(await keyrings.list()).toEqual(first);
-    expect(await Promise.all(KEYRING_IDS.map((id) => new SecretVaultRepository().readEntry(secretId(id))))).toEqual(before);
-    expect(JSON.stringify(first)).not.toContain('entryId');
-    expect(JSON.stringify(first)).not.toContain(marker);
-    expect((await fs.readFile(databasePath)).includes(marker)).toBe(false);
-  });
+  const initializeOrganizations = async () => {
+    await owners.entries.write({ save: [{ id: KEYRING_INDEX_ENTRY_ID, value: SecretValue.fromString('{"keyrings":{}}') }] });
+  };
 
   it('serializes competing writes, refuses duplicate labels and never silently switches on removal', async () => {
     const { ownKeyrings, keyrings, service } = owners;
-    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    await initializeOrganizations();
     expect(await keyrings.list()).toEqual([]);
     const [work, other] = await Promise.all(['  Work  ', 'Other'].map((label) => ownKeyrings.add(keyring, { label, value })));
     expect(work!.label).toBe('Work');
-    expect((await service.resolveKey(openai)).keyId).toBe(work!.id);
+    expect((await service.resolveKey(openai)).organizationId).toBe(work!.id);
     await expect(ownKeyrings.add(keyring, { label: 'w O r K', value })).rejects.toMatchObject({ code: 'VAULT_LABEL_TAKEN' });
     await expect(ownKeyrings.update(keyring, other!.id, { label: ' ' })).rejects.toMatchObject({ code: 'VAULT_INPUT_INVALID' });
-    await keyrings.use(keyring, other!.id);
-    expect((await service.resolveKey(openai)).keyId).toBe(other!.id);
-    await keyrings.removeKey(keyring, other!.id);
+    await keyrings.useOrganization(keyring, other!.id);
+    expect((await service.resolveKey(openai)).organizationId).toBe(other!.id);
+    await keyrings.removeOrganization(keyring, other!.id);
     await expect(service.resolveKey(openai)).rejects.toMatchObject({ keyProblem: { problem: 'NO_KEY_IN_USE' } });
     expect(await owners.entries.has(secretId(other!.entryId))).toBe(false);
-    await expect(keyrings.use(keyring, other!.id)).rejects.toMatchObject({ code: 'VAULT_KEY_NOT_FOUND' });
-    await keyrings.removeKey(keyring, work!.id);
+    await expect(keyrings.useOrganization(keyring, other!.id)).rejects.toMatchObject({ code: 'VAULT_KEY_NOT_FOUND' });
+    await keyrings.removeOrganization(keyring, work!.id);
     expect(await keyrings.list()).toEqual([]);
   });
 
   it('imports into the original entry after a rename, preserving the choice of another key', async () => {
     const { ownKeyrings, keyrings } = owners;
-    await owners.entries.write({ save: [{ id: secretId(keyring), value }] });
-    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    await initializeOrganizations();
+    await ownKeyrings.importSavedKeys([{ keyring, value }], []);
     const original = await keyrings.resolve(keyring);
-    await keyrings.changeKey(keyring, original.keyId, { label: 'Renamed' });
+    await keyrings.changeOrganization(keyring, original.organizationId, { label: 'Renamed' });
     const other = await ownKeyrings.add(keyring, { label: 'Default', value });
-    await keyrings.use(keyring, other.id);
+    await keyrings.useOrganization(keyring, other.id);
+    await keyrings.removeKey(keyring, original.organizationId);
     await ownKeyrings.importSavedKeys([{ keyring, value: SecretValue.fromString('replacement') }], []);
-    const changed = await ownKeyrings.read(keyring, original.keyId);
-    expect(changed?.value.revealToTrustedConsumer()).toBe('replacement');
+    const changed = await ownKeyrings.read(keyring, original.organizationId);
+    expect(changed?.value.revealToTrustedConsumer() === 'replacement').toBe(true);
     expect(changed?.label).toBe('Renamed');
-    expect((await keyrings.resolve(keyring)).keyId).toBe(other.id);
+    expect((await keyrings.resolve(keyring)).organizationId).toBe(other.id);
   });
 
   it('rolls back both index and earlier values when a later entry write fails', async () => {
     const { ownKeyrings, entries } = owners;
-    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    await initializeOrganizations();
     const database = new DatabaseSync(databasePath);
     database.exec(`
       CREATE TRIGGER reject_serper BEFORE INSERT ON secret_entries
@@ -201,7 +181,7 @@ describe('one-database secret vault lifecycle', () => {
 
   it('shares only labels and the requested key, revokes at once, keeps hashes and updates last use at most hourly per name', async () => {
     const { ownKeyrings } = owners;
-    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    await initializeOrganizations();
     const key = await ownKeyrings.add(keyring, { label: 'Work', value });
     const file = new VaultSharingFile(directory);
     let time = Date.now();
@@ -256,17 +236,17 @@ describe('one-database secret vault lifecycle', () => {
   });
 
   it('keeps the previous Qwen pair after a failed check, including an edit of just its address', async () => {
-    await owners.ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    await initializeOrganizations();
     const page = pageFor(owners.keyrings);
     const id = 'provider.qwen.api-key';
     const baseUrl = 'https://region.invalid/v1';
     const other = 'https://other.invalid/v1';
     const refused = { code: 'QWEN_KEY_REFUSED' };
-    await expect(page.addKey(id, { label: 'Work', value: marker, baseUrl: other })).rejects.toMatchObject(refused);
+    await expect(page.addOrganization(id, { label: 'Work', value: marker, baseUrl: other })).rejects.toMatchObject(refused);
     expect((await page.view()).keyrings).toEqual([]);
-    const ring = await page.addKey(id, { label: 'Work', value: marker, baseUrl });
+    const ring = await page.addOrganization(id, { label: 'Work', value: marker, baseUrl });
     for (const edit of [{ baseUrl: other }, { baseUrl: other, value: 'another' }]) {
-      await expect(page.changeKey(id, ring.inUse!, edit)).rejects.toMatchObject(refused);
+      await expect(page.changeOrganization(id, ring.inUse!, edit)).rejects.toMatchObject(refused);
       const saved = await owners.keyrings.resolve(id);
       expect(saved.baseUrl).toBe(baseUrl);
       expect(saved.value.revealToTrustedConsumer() === marker).toBe(true);
@@ -274,24 +254,85 @@ describe('one-database secret vault lifecycle', () => {
     expect(JSON.stringify(await page.view()).includes(marker)).toBe(false);
   });
 
+  it('removes just the key, retains the payer and held key, and accepts a replacement at the same entry', async () => {
+    await initializeOrganizations();
+    const page = pageFor(owners.keyrings);
+    const runs = new RunKeys(() => owners.service);
+    const first = await page.addOrganization(keyring, { label: 'Company', value: marker });
+    const id = first.inUse!;
+    const held = await runs.keyFor('A', openai);
+    const entry = secretId((await owners.ownKeyrings.list())[keyring]!.organizations[0]!.entryId);
+    expect(await page.removeKey(keyring, id)).toEqual({ id: keyring, inUse: id, organizations: [{ id, label: 'Company', key: null }] });
+    expect(await owners.entries.has(entry)).toBe(false);
+    expect(await runs.keyFor('A', openai)).toBe(held);
+    const problem = { problem: 'KEY_REMOVED', label: 'Company' };
+    await expect(runs.keyFor('B', openai)).rejects.toMatchObject({ keyProblem: problem });
+    expect(await owners.keyrings.describe(keyring)).toMatchObject({ problem });
+    expect(await owners.service.getStatusForConsumer(openai)).toBe('MISSING');
+    expect((await owners.keyrings.organizationNames()).labels.get(id)).toBe('Company');
+    await expect(page.useOrganization(keyring, id)).rejects.toThrow('This organization has no key.');
+    await expect(page.removeKey(keyring, id)).rejects.toThrow('This organization has no key.');
+    await expect(page.changeOrganization(keyring, id, { value: ' ' })).rejects.toMatchObject({ field: 'value' });
+    await page.changeOrganization(keyring, id, { label: 'Work' });
+    await page.changeOrganization(keyring, id, { value: marker });
+    expect(await owners.entries.has(entry)).toBe(true);
+    expect(await runs.keyFor('B', openai)).toMatchObject({ organizationId: id, label: 'Work' });
+    expect(await runs.keyFor('A', openai)).toBe(held);
+  });
+
+  it('chooses only the sole usable organization when none is selected', async () => {
+    await initializeOrganizations();
+    const page = pageFor(owners.keyrings);
+    const add = (label: string) => page.addOrganization(keyring, { label, value: marker });
+    const a = (await add('A')).inUse!;
+    const b = (await add('B')).organizations[1]!.id;
+    const c = (await add('C')).organizations[2]!.id;
+    await page.removeKey(keyring, b);
+    await page.removeOrganization(keyring, a);
+    expect((await page.changeOrganization(keyring, b, { value: marker })).inUse).toBeNull();
+    await page.removeKey(keyring, b);
+    await page.removeKey(keyring, c);
+    expect((await page.changeOrganization(keyring, b, { value: marker })).inUse).toBe(b);
+    await page.removeOrganization(keyring, c);
+    expect((await add('C')).organizations[1]!.id).not.toBe(c);
+  });
+
+  it('checks Qwen again and requires the Vertex serving config again after key removal', async () => {
+    await initializeOrganizations();
+    const page = pageFor(owners.keyrings);
+    const qwen = 'provider.qwen.api-key';
+    const vertex = 'search.vertex-ai.api-key';
+    const input = { label: 'Work', value: marker };
+    const baseUrl = 'https://region.invalid/v1';
+    const id = (await page.addOrganization(qwen, { ...input, baseUrl })).inUse!;
+    await page.removeKey(qwen, id);
+    await expect(page.changeOrganization(qwen, id, input)).rejects.toMatchObject({ code: 'QWEN_KEY_REFUSED' });
+    await page.changeOrganization(qwen, id, { ...input, baseUrl });
+    const search = (await page.addOrganization(vertex, { ...input, servingConfig: 'first' })).inUse!;
+    await page.removeKey(vertex, search);
+    await expect(page.changeOrganization(vertex, search, input)).rejects.toMatchObject({ field: 'servingConfig' });
+    await page.changeOrganization(vertex, search, { ...input, servingConfig: 'second' });
+    expect((await owners.keyrings.resolve(vertex)).servingConfig).toBe('second');
+  });
+
   it('changes the cache version even for updates and imports in the same clock tick, but not a rename', async () => {
     const keys = new OwnKeyrings(owners.entries, () => new Date(5000));
-    await keys.labelSavedKeys(KEYRING_IDS, {});
+    await initializeOrganizations();
     const put = () => keys.importSavedKeys([{ keyring, value }], []);
-    const current = async () => (await keys.list())[keyring]!.keys[0]!;
+    const current = async () => (await keys.list())[keyring]!.organizations[0]!;
     await put();
     const first = await current();
     await put();
     const second = await current();
     const renamed = await keys.update(keyring, first.id, { label: 'Studio' });
     const replaced = await keys.update(keyring, first.id, { value: SecretValue.fromString('replacement') });
-    expect(renamed.addedAt).toBe(second.addedAt);
-    expect(new Set([first.addedAt, second.addedAt, replaced.addedAt]).size).toBe(3);
+    expect(renamed.key!.addedAt).toBe(second.key!.addedAt);
+    expect(new Set([first.key!.addedAt, second.key!.addedAt, replaced.key!.addedAt]).size).toBe(3);
   });
 
   it('never persists or lets the page replace a test address, its selection or sharing mode', async () => {
     const { entries, ownKeyrings } = owners;
-    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    await initializeOrganizations();
     const store = new VaultConnectionStore(entries);
     const address = 'https://test.invalid';
     const access = readVaultAccessKey('vak_' + 's'.repeat(43) + '.' + 'f'.repeat(43))!;
@@ -301,7 +342,7 @@ describe('one-database secret vault lifecycle', () => {
       })), { address, nodeName: 'Test', access }));
     expect((await page.view()).vault).toMatchObject({ kind: 'connected', address, name: 'Renamed' });
     for (const command of [() => page.connect(address), () => page.disconnect(), () => page.setSharing(true),
-      () => page.useKey(keyring, 'a')]) {
+      () => page.useOrganization(keyring, 'a')]) {
       await expect(command()).rejects.toMatchObject({ code: 'VAULT_SET_BY_TEST_ADDRESS' });
     }
     expect(await store.read()).toBeNull();
@@ -310,15 +351,16 @@ describe('one-database secret vault lifecycle', () => {
 
   it('persists only a verified connection and local choices, returns to following and never substitutes an own key', async () => {
     const { ownKeyrings, entries } = owners;
-    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    await initializeOrganizations();
     await ownKeyrings.add(keyring, { label: 'Local', value });
     const store = new VaultConnectionStore(entries);
-    const remote = { id: keyring, inUse: 'a', keys: ['a', 'b'].map(id => ({ id, label: id, addedAt: null })) };
+    const remote = { id: keyring, inUse: 'a', organizations: ['a', 'b'].map(id =>
+      ({ id, label: id, key: { addedAt: null } as { addedAt: null } | null })) };
     let nodeName = 'Studio';
     const newRings = () => new NodeKeyrings(ownKeyrings, store, target => new SharedVaultClient(target,
       async () => 'Here', async request => {
         if (request.address.includes('invalid')) throw new VaultRequestError('WRONG_NODE');
-        if (request.read) return { ...remote.keys[0], keyId: request.read.keyId, value: 'synthetic-other-node' };
+        if (request.read) return { label: request.read.organizationId, addedAt: null, organizationId: request.read.organizationId, value: 'synthetic-other-node' };
         return { node: { name: nodeName }, keyrings: [remote] };
       }));
     const keys = newRings();
@@ -326,20 +368,28 @@ describe('one-database secret vault lifecycle', () => {
     await expect(keys.connect('http://other', secret)).rejects.toMatchObject({ reason: 'UNENCRYPTED' });
     expect(await store.read()).toBeNull();
     await keys.connect('https://other', secret);
-    await keys.use(keyring, 'b');
-    expect((await newRings().resolve(keyring)).keyId).toBe('b');
+    await keys.useOrganization(keyring, 'b');
+    expect((await newRings().resolve(keyring)).organizationId).toBe('b');
     expect(JSON.stringify(await keys.view()).includes(secret)).toBe(false);
     await expect(keys.connect('https://invalid')).rejects.toMatchObject({ reason: 'WRONG_NODE' });
     expect((await store.read())?.address).toBe('https://other');
     await keys.connect('https://other:443');
     expect((await keys.list())[0]).toMatchObject({ choice: 'b', inUse: 'a' });
-    nodeName = 'Studio renamed';
-    remote.keys.pop();
+    remote.organizations[1]!.key = null;
+    await keys.connect('https://other:443');
+    expect((await keys.list())[0]).toMatchObject({ choice: 'b' });
+    await expect(keys.useOrganization(keyring, 'b')).rejects.toThrow('This organization has no key.');
+    await expect(keys.resolve(keyring)).rejects.toMatchObject({ keyProblem: { problem: 'KEY_REMOVED', label: 'b' } });
+    remote.organizations[1]!.key = { addedAt: null };
     await keys.view(true);
-    expect(await store.read()).toMatchObject({ nodeName, keyChoices: { [keyring]: 'b' } });
+    expect((await keys.resolve(keyring)).organizationId).toBe('b');
+    nodeName = 'Studio renamed';
+    remote.organizations.pop();
+    await keys.view(true);
+    expect(await store.read()).toMatchObject({ nodeName, organizationChoices: { [keyring]: 'b' } });
     await expect(keys.resolve(keyring)).rejects.toMatchObject({ keyProblem: { problem: 'KEY_REMOVED' } });
-    await keys.use(keyring, 'a');
-    expect((await store.read())?.keyChoices).toEqual({});
+    await keys.useOrganization(keyring, 'a');
+    expect((await store.read())?.organizationChoices).toEqual({});
     const page = pageFor(keys);
     await expect(page.setSharing(true)).rejects.toMatchObject({ code: 'VAULT_SHARING_AND_CONNECTION' });
     nodeName = 'New name';
@@ -354,31 +404,31 @@ describe('one-database secret vault lifecycle', () => {
 
   it('shares one selection across model, compaction and relay reads; a late refusal cannot discard the new key', async () => {
     const { ownKeyrings, keyrings, service } = owners;
-    await ownKeyrings.labelSavedKeys(KEYRING_IDS, {});
+    await initializeOrganizations();
     const keys = new RunKeys(() => service);
     const relay = { kind: 'providerRelay', relayId: 'openai', relayCredentialKind: 'apiKey' } as const;
     await expect(keys.keyFor('A', openai)).rejects.toMatchObject({ keyProblem: { problem: 'NO_KEY_IN_USE' } });
     expect(keys.problemOf('A')?.problem).toBe('NO_KEY_IN_USE');
-    await keyrings.addKey(keyring, { label: 'Work', value });
+    await keyrings.addOrganization(keyring, { label: 'Work', value });
     const [model, compaction] = await Promise.all([keys.keyFor('A', openai), keys.keyFor('A', openai)]);
     expect(model).toBe(compaction);
     const personal = await ownKeyrings.add(keyring, { label: 'Personal', value: SecretValue.fromString('synthetic-personal') });
-    await keyrings.use(keyring, personal.id);
+    await keyrings.useOrganization(keyring, personal.id);
     expect(await keys.keyFor('A', relay)).toBe(model);
-    expect((await keys.keyFor('B', openai)).keyId).toBe(personal.id);
+    expect((await keys.keyFor('B', openai)).organizationId).toBe(personal.id);
     await keys.noteRefusedByProvider('A', model);
     expect(keys.problemOf('A')).toEqual({ keyring, problem: 'KEY_REJECTED_BY_PROVIDER', label: 'Work', vault: null });
     const retry = await keys.keyFor('A', openai);
-    expect(retry.keyId).toBe(personal.id);
+    expect(retry.organizationId).toBe(personal.id);
     await keys.noteRefusedByProvider('A', model);
     expect(keys.problemOf('A')).toBeNull();
     expect(await keys.keyFor('A', openai)).toBe(retry);
-    await keyrings.changeKey(keyring, personal.id, { value });
+    await keyrings.changeOrganization(keyring, personal.id, { value });
     await keys.noteRefusedByProvider('A', retry);
     expect((await keys.keyFor('A', openai)).value.revealToTrustedConsumer()).toBe(marker);
-    await keyrings.use(keyring, model.keyId);
+    await keyrings.useOrganization(keyring, model.organizationId);
     keys.release('A');
-    expect((await keys.keyFor('A', openai)).keyId).toBe(model.keyId);
+    expect((await keys.keyFor('A', openai)).organizationId).toBe(model.organizationId);
   });
 
   it.skipIf(process.platform === 'win32')(

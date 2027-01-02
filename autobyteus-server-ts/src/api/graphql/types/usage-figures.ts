@@ -86,7 +86,7 @@ abstract class UsageTokenFieldsGraphql {
 }
 
 @ObjectType()
-export class UsageKeyGraphql {
+export class UsageOrganizationGraphql {
   @Field(() => String)
   id!: string;
 
@@ -113,8 +113,8 @@ export class RuntimeModelUsageGraphql extends UsageTokenFieldsGraphql {
   @Field(() => String)
   billing!: string;
 
-  @Field(() => UsageKeyGraphql, { nullable: true })
-  key!: UsageKeyGraphql | null;
+  @Field(() => UsageOrganizationGraphql, { nullable: true })
+  organization!: UsageOrganizationGraphql | null;
 
   @Field(() => Float, { nullable: true })
   estimatedApiInputCost!: number | null;

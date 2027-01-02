@@ -96,8 +96,9 @@ or a row here.
 
 ## Keys
 
-Copied are the keyrings with a key in use, without the two only for our live tests, and the custom providers. They are read all at
-once (10 s for all; they may come from the node that shares its keys) and put into the instance's own Key Vault through its API:
+The instance copies the key of each organization in use (except test-only keyrings) and the custom providers.
+A selected organization without a key is reported in `keysNotCopied`; it does not switch to another one.
+Each copied key gets an organization in the instance through `POST /rest/vault/keyrings/:keyring/organizations`. Keys are read all at once (10 s for all; they may come from the node that shares its keys) and put into the instance's own Key Vault through its API:
 every keyring key except Qwen's first, one after another; then the packages; then Qwen's key and the custom providers at once,
 because each asks its provider. A key that can't be read or is refused does not stop the start: it is named in `keysNotCopied`.
 "Not confirmed in time" means the instance gave no answer within 20 s; the key may work. Keys never appear in the tool's answer, a
