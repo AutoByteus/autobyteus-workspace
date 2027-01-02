@@ -75,3 +75,12 @@ new reciprocal folder pairs: 0
 removed pairs (listed, never credited): 0
 result: no new reciprocal folder pair (exit 0)
 review: no finding
+
+After the IR-003 evidence commit dc371d07a1, same environment and date:
+git diff --check 668bfa58af..dc371d07a1 (exit 0)
+scripts/check_secrets.sh
+secret gate: scanning 17 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 137711

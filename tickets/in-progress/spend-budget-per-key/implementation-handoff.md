@@ -124,7 +124,7 @@ Listed the complete groups before and after with `pnpm -s test-catalog:files <id
 
 ## Checks Run
 
-IR-002 evidence and this handoff were first committed in b471899ebb. IR-003 evidence is in `evidence/IMP-13-local-fix.txt`.
+IR-002 evidence and this handoff were first committed in b471899ebb. IR-003 evidence was first committed in dc371d07a1; see `evidence/IMP-13-local-fix.txt`.
 
 All pass rows are local, not claims about a deployed system. Commands, file lists or individual steps, environment, commit and output excerpts are in the named `evidence/` files. For pre-commit runs, the snapshot and commits that contain the exercised changes are distinguished. Later changes outside those checks did not change their outcomes. No base merge.
 
@@ -145,6 +145,7 @@ All pass rows are local, not claims about a deployed system. Commands, file list
 | IMP-13 / test plan and catalog | 668bfa58af → 8b4dafdd59 | Pass: streaming 63 → 63, computers 60 → 60. All 48 changed catalog files in selected groups: “Changed files outside selected groups: 0”. |
 | IMP-13 / computer selection guard | 668bfa58af → 8b4dafdd59 | Before: three wrong resolutions would be attempted. After: 6/6 synthetic selection cases pass, including “selected key removed, other available: 0 selected, expected 0 PASS”. Only the guard ran, not the live suite. |
 | IMP-13 / server and repository checks | 8b4dafdd59 | Pass: 4 held-key and name tests, zero diagnostics in four changed TS files, diff check, catalog, licensing and hygiene. Ticket cycles against origin/personal, base and target 6db0e7a26c: zero new reciprocal folder pairs, no warnings. |
+| IMP-13 / post-commit checks | dc371d07a1 | Diff check and tracked artifact hygiene passed; secret gate over 17 commits: “PASS (no secrets found)”. |
 
 IR-003 reuses the other IR-002 checks: no behavior change beyond the test setup, no new operations or contracts and no base merge. With the one-minute load above 20, checked the exact TS delta rather than repeating the full IMP-09 gates. No live test or server started.
 
