@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation review, IR-001 | N/A | Pass, 9.9 | CR-001, CR-002, CR-003 (all `Low`) |
+| CRR-002 | `api-e2e-test-review-report.md` | Test-code review, API-REV-001 | N/A (first test-code review) | Fail | CR-004 (`Medium`), CR-005 (`Low`); CR-001, CR-003 resolved |
 
 ## Revision Entries
 
@@ -28,3 +29,28 @@ None.
 - Material score or classification changes: none; `Medium`, `High` confirmed
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: no real provider, phone page, new-chat first message or AC-002 both ways run yet
+
+### CRR-002 — First test-code review
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: successful API/E2E test-code review, round 1; scope `N/A`
+- Triggering role, report path: API/E2E engineer, `api-e2e-execution-coverage-report.md`
+- Relevant revisions: `SR-010`, `ARCH-REV-002`, `IR-001`, `API-REV-001`; delivery `N/A`
+- Prior authoritative result: `N/A` for test code; the source review stays `Pass` (CRR-001)
+- Current authoritative result: `Fail`, test-only `Local Fix`
+- What changed in the review result and why: the new server E2E passes only while a killed run was open for a few seconds at most, shown by adding a pause; the phone case's "one card" cannot see the known second card
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open, `Low` | Resolved | API-REV-001 | The new unit case goes through the shared-folder entry and fails with the base line (`evidence/api-e2e/API-02-negative-control.log`) |
+| CR-002 | Open, `Low` | Open, `Low` | — | Product code unchanged; passed with in CRR-001 |
+| CR-003 | Open, `Low` | Resolved | API-REV-001 | The header no longer quotes the old text |
+
+- New or remaining finding IDs: CR-004, CR-005 (tests); CR-002 (source)
+- Follow-up added: FU-005
+- Material score or classification changes: none; `Medium`, `High` confirmed
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: none beyond API-REV-001's

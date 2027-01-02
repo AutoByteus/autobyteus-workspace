@@ -1,0 +1,168 @@
+CRR-002, CR-004: old-skill-links-after-package-move.e2e.test.ts with a pause added around killNode()
+Scratch checkout of 324333cf02 (product code 2a91edf235, its built dist); nothing else running; env -i, own HOME and TMPDIR.
+Product code unchanged. 'pause N ms at kill K' = the run stays open that much longer before the SIGKILL.
+
+== The patch used for the last runs
+diff --git a/autobyteus-server-ts/tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts b/autobyteus-server-ts/tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts
+index 73a76f0276..e28d211b31 100644
+--- a/autobyteus-server-ts/tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts
+@@ -24,7 +24,7 @@ import os from "node:os";
+ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ import WebSocket from "ws";
+-import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+ import {
+   createSanitizedTestEnvironment,
+   removeOwnedTestRuntime,
+@@ -50,6 +50,7 @@ const SKILL_OWNERS: Record<string, string> = {
+   "a7-alpha": AGENT, "a7-beta": AGENT, "a7-gamma": "a7-writer", "a7-retired": "a7-writer",
+ };
+ 
++const pauseAt = async (n: string) => { if (process.env.PAUSE_AT === n) await new Promise((r) => setTimeout(r, Number(process.env.PAUSE_MS ?? 6000))); };
+ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+ const waitUntil = async <T>(label: string, read: () => T | undefined, seen: () => unknown, timeoutMs = 90_000): Promise<T> => {
+   const deadline = Date.now() + timeoutMs;
+@@ -207,6 +208,7 @@ describe("old workspace skill links after a package moved (autobyteus-7)", () =>
+   const replace = async (runId: string): Promise<number> =>
+     (await graphql("mutation($id: String!) { replaceOldSkillLinks(agentRunId: $id) }", { id: runId })).replaceOldSkillLinks as number;
+ 
++  afterEach(() => { for (const l of server?.output().split('\n') ?? []) if (/[Rr]unning run/.test(l)) console.info('NODE', l); });
+   beforeAll(async () => {
+     fs.mkdirSync(path.join(owned, "home"));
+     writePackage("a");
+@@ -239,8 +241,8 @@ describe("old workspace skill links after a package moved (autobyteus-7)", () =>
+     fs.chmodSync(skillsFolder(readOnly), 0o555);
+     fs.rmSync(await newWorkspace("deleted"), { recursive: true });
+ 
+-    await killNode();
+-    await startNode();
++    await pauseAt('1'); await killNode();
++    await startNode(); await pauseAt('1');
+     expect(entries(workspace)).toEqual(ownLinks("a"));
+ 
+     // A running agent that uses the package's skills in a second workspace.
+@@ -286,8 +288,8 @@ describe("old workspace skill links after a package moved (autobyteus-7)", () =>
+     expect(entries(workspace)).toEqual({ ...projectsOwn, ...ownLinks("b") });
+ 
+     // And back, again over the links an ended node left.
+-    await killNode();
+-    await startNode();
++    await pauseAt('2'); await killNode();
++    await startNode(); await pauseAt('2');
+     await removePackage();
+     expect(entries(workspace)).toEqual(projectsOwn);
+     await importPackage("a");
+@@ -301,8 +303,8 @@ describe("old workspace skill links after a package moved (autobyteus-7)", () =>
+     const workspace = await newWorkspace("refused");
+     const run = await prepare(workspace);
+     expect((await send(run.stream, run.runId)).accepted).toBe(true);
+-    await killNode();
+-    await startNode();
++    await pauseAt('3'); await killNode();
++    await startNode(); await pauseAt('3');
+     await usePackage("b");
+     // Old links as a release without this cleanup left them when their package was removed.
+     for (const name of ["a7-alpha", "a7-beta", "a7-gamma", "a7-retired"]) leave(workspace, name, skill("a", name));
+@@ -321,6 +323,7 @@ describe("old workspace skill links after a package moved (autobyteus-7)", () =>
+     await expectRefusal(await open(`/ws/agent/${run.runId}`));
+ 
+     // Restarted between the card and the press: nothing is left to confirm, and nothing is removed.
++    await pauseAt('4');
+     await server!.stop();
+     await startNode();
+     expect(await replace(run.runId)).toBe(0);
+== Runs. First five: pause before the kill only (6000 ms; 4 = before server.stop()). The others: the same pause after the restart too.
+-- pause-0
+     ✓ leaves a link that changed after the refusal, and never offers the project's own relative link  703ms
+     ✓ names the agent that still uses the old copy, leaves it working, and starts once it is stopped  963ms
+     ✓ refuses a continued chat on old links, replaces them on one confirmation and starts on the message sent again, also after a restart  6955ms
+     ✓ removes a package's unused links with it, keeps everything else, and starts the agent from the other folder and back  7032ms
+     ✓ reports a team member's refused start on the member's own stream with the code its card needs  887ms
+ ✓ tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts (5 tests) 23212ms
+      Tests  5 passed (5)
+-- pause-1
+     × removes a package's unused links with it, keeps everything else, and starts the agent from the other folder and back 9686ms
+     ✓ leaves a link that changed after the refusal, and never offers the project's own relative link  581ms
+     ✓ names the agent that still uses the old copy, leaves it working, and starts once it is stopped  941ms
+     ✓ refuses a continued chat on old links, replaces them on one confirmation and starts on the message sent again, also after a restart  6999ms
+     ✓ reports a team member's refused start on the member's own stream with the code its card needs  751ms
+AssertionError: expected { …(6) } to deeply equal { …(4) }
+NODE Running runs after the restart: 1 brought back, 0 skipped, 0 failed
+      Tests  1 failed | 4 passed (5)
+ ❯ tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts:276:32
+-- pause-2
+     ✓ leaves a link that changed after the refusal, and never offers the project's own relative link  617ms
+     ✓ names the agent that still uses the old copy, leaves it working, and starts once it is stopped  913ms
+     ✓ refuses a continued chat on old links, replaces them on one confirmation and starts on the message sent again, also after a restart  7031ms
+     ✓ removes a package's unused links with it, keeps everything else, and starts the agent from the other folder and back  12916ms
+     ✓ reports a team member's refused start on the member's own stream with the code its card needs  744ms
+ ✓ tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts (5 tests) 29033ms
+NODE Running runs after the restart: 2 brought back, 0 skipped, 0 failed
+      Tests  5 passed (5)
+-- pause-3
+     ✓ leaves a link that changed after the refusal, and never offers the project's own relative link  488ms
+     ✓ names the agent that still uses the old copy, leaves it working, and starts once it is stopped  838ms
+     ✓ refuses a continued chat on old links, replaces them on one confirmation and starts on the message sent again, also after a restart  12818ms
+     ✓ removes a package's unused links with it, keeps everything else, and starts the agent from the other folder and back  6928ms
+     ✓ reports a team member's refused start on the member's own stream with the code its card needs  744ms
+ ✓ tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts (5 tests) 28308ms
+NODE Running runs after the restart: 1 brought back, 0 skipped, 0 failed
+      Tests  5 passed (5)
+-- pause-4
+     ✓ leaves a link that changed after the refusal, and never offers the project's own relative link  571ms
+     ✓ names the agent that still uses the old copy, leaves it working, and starts once it is stopped  814ms
+     ✓ refuses a continued chat on old links, replaces them on one confirmation and starts on the message sent again, also after a restart  12817ms
+     ✓ removes a package's unused links with it, keeps everything else, and starts the agent from the other folder and back  7082ms
+     ✓ reports a team member's refused start on the member's own stream with the code its card needs  767ms
+ ✓ tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts (5 tests) 28684ms
+      Tests  5 passed (5)
+-- both-2-6000
+     × removes a package's unused links with it, keeps everything else, and starts the agent from the other folder and back 18997ms
+     ✓ leaves a link that changed after the refusal, and never offers the project's own relative link  602ms
+     ✓ names the agent that still uses the old copy, leaves it working, and starts once it is stopped  940ms
+     ✓ refuses a continued chat on old links, replaces them on one confirmation and starts on the message sent again, also after a restart  6887ms
+     ✓ reports a team member's refused start on the member's own stream with the code its card needs  880ms
+AssertionError: expected { …(6) } to deeply equal { …(4) }
+NODE Running run 'agent:a7_reviewer_4e662eda6d944ce9b10fa130a949052f' was not brought back: This workspace still gets 2 skills from an old location, so the agent could not start.
+NODE Running runs after the restart: 1 brought back, 0 skipped, 0 failed
+NODE Running runs after the restart: 1 brought back, 0 skipped, 1 failed
+      Tests  1 failed | 4 passed (5)
+ ❯ tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts:294:32
+-- both-3-6000
+     × refuses a continued chat on old links, replaces them on one confirmation and starts on the message sent again, also after a restart 15214ms
+     ✓ leaves a link that changed after the refusal, and never offers the project's own relative link  652ms
+     ✓ names the agent that still uses the old copy, leaves it working, and starts once it is stopped  1117ms
+     ✓ removes a package's unused links with it, keeps everything else, and starts the agent from the other folder and back  7193ms
+     ✓ reports a team member's refused start on the member's own stream with the code its card needs  796ms
+Error: EEXIST: file already exists, symlink '<scratch>/old-skill-links-YGc05U/from-a/agents/a7-reviewer/skills/a7-alpha' -> '<scratch>/old-skill-links-YGc05U/refused/.codex/skills/a7-alpha'
+NODE Running runs after the restart: 2 brought back, 0 skipped, 0 failed
+      Tests  1 failed | 4 passed (5)
+ ❯ tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts:310:75
+-- both-1-2000
+     ✓ leaves a link that changed after the refusal, and never offers the project's own relative link  664ms
+     ✓ names the agent that still uses the old copy, leaves it working, and starts once it is stopped  966ms
+     ✓ refuses a continued chat on old links, replaces them on one confirmation and starts on the message sent again, also after a restart  6869ms
+     ✓ removes a package's unused links with it, keeps everything else, and starts the agent from the other folder and back  11405ms
+     ✓ reports a team member's refused start on the member's own stream with the code its card needs  745ms
+ ✓ tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts (5 tests) 27250ms
+      Tests  5 passed (5)
+-- both-1-3000
+     ✓ leaves a link that changed after the refusal, and never offers the project's own relative link  687ms
+     ✓ names the agent that still uses the old copy, leaves it working, and starts once it is stopped  989ms
+     ✓ refuses a continued chat on old links, replaces them on one confirmation and starts on the message sent again, also after a restart  6952ms
+     ✓ removes a package's unused links with it, keeps everything else, and starts the agent from the other folder and back  13365ms
+     ✓ reports a team member's refused start on the member's own stream with the code its card needs  916ms
+ ✓ tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts (5 tests) 29474ms
+      Tests  5 passed (5)
+-- both-1-4000
+     × removes a package's unused links with it, keeps everything else, and starts the agent from the other folder and back 11837ms
+     ✓ leaves a link that changed after the refusal, and never offers the project's own relative link  629ms
+     ✓ names the agent that still uses the old copy, leaves it working, and starts once it is stopped  954ms
+     ✓ refuses a continued chat on old links, replaces them on one confirmation and starts on the message sent again, also after a restart  6776ms
+     ✓ reports a team member's refused start on the member's own stream with the code its card needs  819ms
+AssertionError: expected { …(6) } to deeply equal { …(4) }
+NODE Running runs after the restart: 1 brought back, 0 skipped, 0 failed
+      Tests  1 failed | 4 passed (5)
+ ❯ tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts:276:32
