@@ -32,6 +32,38 @@ const pathTypeForStats = (
 ): "file" | "directory" | "other" =>
   stats.isFile() ? "file" : stats.isDirectory() ? "directory" : "other";
 
+/** The folder name of a skill's link under a runtime's skills folder. */
+export const workspaceSkillFolderName = (skillName: string): string =>
+  skillName.replace(/\s+/g, " ").trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "skill";
+
+/** Whether two paths are the same folder, by name or through links. */
+export const sameFolderSync = (left: string, right: string,
+  realpathSync: WorkspaceSkillSyncFileSystem["realpathSync"] = syncFs.realpathSync): boolean => {
+  if (path.resolve(left) === path.resolve(right)) return true;
+  try {
+    return realpathSync(left) === realpathSync(right);
+  } catch (error) {
+    if (isAbsenceError(error)) return false;
+    throw error;
+  }
+};
+
+/**
+ * A skill's link path is taken by something else. `found` is where a link that AutoByteus can have made there leads
+ * (its text is an absolute path); null for a file, a folder or a relative link. `requested` is the source the run
+ * asked for. `held` marks the refusals about a path that this server holds for another source.
+ */
+export class WorkspaceSkillCollisionError extends Error {
+  constructor(message: string, readonly skillName: string, readonly entry: string,
+    readonly found: string | null, readonly requested: string | null, readonly held: boolean) {
+    super(message);
+    this.name = "WorkspaceSkillCollisionError";
+  }
+}
+
 /**
  * Link-level operations on one workspace skill path. They never decide ownership: the
  * materializer's registry does, and calls these inside its exclusive phases.
@@ -132,15 +164,13 @@ export class WorkspaceSkillLinks {
   replaceOwnedLinkSync(destination: string, previous: string | null, current: string,
     name: string, claim: boolean): boolean {
     if (!this.sync.statSync(path.join(current, "SKILL.md")).isFile()) throw new Error("Current skill manifest is unavailable.");
-    const same = (left: string, right: string) => {
-      if (path.resolve(left) === path.resolve(right)) return true;
-      try { return this.sync.realpathSync(left) === this.sync.realpathSync(right); }
-      catch (error) { if (isAbsenceError(error)) return false; throw error; }
-    };
+    const same = (left: string, right: string) => sameFolderSync(left, right, this.sync.realpathSync);
     const inspect = () => {
       try {
         const stats = this.sync.lstatSync(destination);
-        if (!stats.isSymbolicLink()) throw this.sourceCollisionError(name, destination, "workspace-owned entry", current);
+        if (!stats.isSymbolicLink()) {
+          throw this.pathStateCollisionError(name, destination, current, { kind: "non-symlink", pathType: pathTypeForStats(stats) });
+        }
         const raw = this.sync.readlinkSync(destination);
         const target = resolveSymlinkTargetPath(destination, raw);
         let broken = false;
@@ -149,7 +179,9 @@ export class WorkspaceSkillLinks {
           broken = true;
         }
         if (!same(target, current) && (!previous || !same(target, previous)) && !(!previous && broken)) {
-          throw this.sourceCollisionError(name, destination, target, current);
+          throw this.pathStateCollisionError(name, destination, current, broken
+            ? { kind: "broken-symlink", rawTargetPath: raw, resolvedTargetPath: target, device: stats.dev, inode: stats.ino }
+            : { kind: "live-different-symlink", rawTargetPath: raw, resolvedTargetPath: target });
         }
         return { raw, stats, target, broken };
       } catch (error) { if (isAbsenceError(error)) return null; throw error; }
@@ -195,9 +227,12 @@ export class WorkspaceSkillLinks {
     }
   }
 
-  sourceCollisionError(skillName: string, materializedRootPath: string, existingSource: string, requestedSource: string): Error {
-    return new Error(
+  /** The path, or a shared link, is held here for another source. */
+  sourceCollisionError(skillName: string, materializedRootPath: string, existingSource: string,
+    requestedSource: string): WorkspaceSkillCollisionError {
+    return new WorkspaceSkillCollisionError(
       `Workspace skill path collision for ${this.runtimeLabel} skill '${skillName}': path '${materializedRootPath}' is being materialized from '${existingSource}' instead of '${requestedSource}'.`,
+      skillName, path.resolve(materializedRootPath), path.isAbsolute(existingSource) ? existingSource : null, requestedSource, true,
     );
   }
 
@@ -206,7 +241,7 @@ export class WorkspaceSkillLinks {
     materializedRootPath: string,
     sourceRootPath: string | null,
     state: WorkspaceSkillPathState,
-  ): Error {
+  ): WorkspaceSkillCollisionError {
     const detail = state.kind === "live-different-symlink"
       ? `already points to live target '${state.resolvedTargetPath}'${sourceRootPath ? ` instead of '${sourceRootPath}'` : ""}`
       : state.kind === "non-symlink"
@@ -216,8 +251,11 @@ export class WorkspaceSkillLinks {
           : state.kind === "missing"
             ? "changed during an exclusive link creation"
             : `already points to the configured source but is not owned by this request`;
-    return new Error(
+    return new WorkspaceSkillCollisionError(
       `Workspace skill path collision for ${this.runtimeLabel} skill '${skillName}': path '${materializedRootPath}' ${detail}.`,
+      skillName, path.resolve(materializedRootPath),
+      state.kind === "live-different-symlink" && path.isAbsolute(state.rawTargetPath) ? state.resolvedTargetPath : null,
+      sourceRootPath, false,
     );
   }
 

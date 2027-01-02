@@ -1,0 +1,8 @@
+Check: IMP-07
+Command: web Nuxt specs of the groups conversation-view, web-shell, phone, agent-runs, agent-packages, skills
+Commit: the tree that became 31061675dd (web code unchanged since)
+Environment: Linux (Ubuntu), Node 22, env -i with its own HOME and TMPDIR
+Date: 2027-01-02
+
+ Test Files  230 passed (230)
+      Tests  2006 passed (2006)

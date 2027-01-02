@@ -184,6 +184,9 @@
 //                  status in the list and the header (a standalone run, a stopped Team and a stopped Org's unit, also after a restart),
 //                  Continue, Switch and continue, a refused switch, two phones on one failed turn, the empty picker:
 //                  `mobile-turn-failure-cases.mjs` (its own node foxtrot, a scripted Codex and a scripted LM Studio model).
+//   MSP-7-1 autobyteus-7 AC-004, AC-006  Old skill links refuse a new run's first message on the phone: one card that fits
+//                  the screen, Use new location, the message sent again is answered and the links lead to the new copy:
+//                  `mobile-old-skill-links-cases.mjs` (its own node sk7, a scripted Codex).
 //   MSP-60…66, MSP-74 autobyteus-458/506/525  The readable phone conversation at 412 and 360 px (body width − 24, 17 px / 1.5, one
 //                  avatar and speaker line per turn, composer 8 px above the bottom; another agent's message keeps its arrow
 //                  and type line, as on the desktop); the run list's menu → Text size (three steps; the whole phone at
@@ -336,6 +339,8 @@ import { runAnyTypeContextFileCases, runAnyTypeContextFileDesktopCases } from '.
 import { runRestoredRunCases } from './mobile-restored-run-cases.mjs';
 // MSP-83-1..6 (autobyteus-83): a failed turn on the phone, its card, Error status, Continue and Switch and continue (its own node foxtrot).
 import { runTurnFailureCases } from './mobile-turn-failure-cases.mjs';
+// MSP-7-1 (autobyteus-7): old skill links on the phone, the card and Use new location (its own node sk7).
+import { runOldSkillLinksCases } from './mobile-old-skill-links-cases.mjs';
 // MSP-93 (autobyteus-591 AC-006): a closed Task's run on this node, for a peer, leaves the phone's and the desktop's lists.
 import { runClosedDelegationCases } from './mobile-closed-delegation-cases.mjs';
 import { runFileZoomCases } from './mobile-file-zoom-cases.mjs';
@@ -2923,6 +2928,7 @@ const runCases = async () => {
   await runAnyTypeContextFileCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runRestoredRunCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runTurnFailureCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
+  await runOldSkillLinksCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runClosedDelegationCases({ runCase, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, browser, alpha, beta, stack, desktopRunsView });
   await runRunReachability738Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runMobileApplications816Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir });

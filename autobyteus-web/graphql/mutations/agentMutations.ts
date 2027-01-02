@@ -30,3 +30,9 @@ export const CancelPreparedAgentRun = gql`
     }
   }
 `;
+
+export const ReplaceOldSkillLinks = gql`
+  mutation ReplaceOldSkillLinks($agentRunId: String!) {
+    replaceOldSkillLinks(agentRunId: $agentRunId)
+  }
+`;

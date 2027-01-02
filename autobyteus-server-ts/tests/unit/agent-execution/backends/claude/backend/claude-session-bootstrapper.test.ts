@@ -60,7 +60,8 @@ const createRunContext = (input: {
 
 const createBootstrapper = (bindings: ConfiguredAgentSkillBinding[] = [], skillScope: "CONFIGURED" | "ALL_INSTALLED" = "CONFIGURED",
   workingDirectory = WORKING_DIRECTORY, storedSemanticMemoryKey?: boolean, semanticMemory = new AgentSemanticMemory({ memoryDir: MEMORY_DIR })) => {
-  const workspaceSkillMaterializer = { materializeConfiguredWorkspaceSkills: vi.fn(async (input: { requests?: unknown[] }) => ({ materializedSkills: [], effectiveRequests: input.requests ?? [] })) };
+  const workspaceSkillMaterializer = { materializeConfiguredWorkspaceSkills: vi.fn(async (input: { requests?: unknown[] }) => ({ materializedSkills: [], effectiveRequests: input.requests ?? [] })),
+    linkPath: (directory: string, skillName: string) => `${directory}/.claude/skills/${skillName}` };
   const bootstrapper = new ClaudeSessionBootstrapper(
     { resolveWorkingDirectory: vi.fn(async () => workingDirectory) } as any,
     workspaceSkillMaterializer as any,

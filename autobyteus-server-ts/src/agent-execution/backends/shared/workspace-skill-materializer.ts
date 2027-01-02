@@ -4,7 +4,9 @@ import path from "node:path";
 import type { Skill } from "../../../skills/domain/models.js";
 import type { WorkspaceCollisionPolicy } from "./workspace-skill-collision-policy.js";
 import {
+  WorkspaceSkillCollisionError,
   WorkspaceSkillLinks,
+  workspaceSkillFolderName,
   type WorkspaceSkillFileSystem,
   type WorkspaceSkillSyncFileSystem,
   type WorkspaceSkillPathState,
@@ -61,14 +63,6 @@ type AcquisitionTarget = {
 type Disposition = "repaired" | "removed-and-skipped" | "skipped" | "skipped-workspace-owned";
 
 const defaultLogger = { warn: (...args: unknown[]) => console.warn(...args) };
-
-const sanitizeDirectorySegment = (value: string): string => {
-  const normalized = value.replace(/\s+/g, " ").trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9_-]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  return normalized || "skill";
-};
 
 /**
  * Process-wide owner of materialized workspace skill links for one runtime profile. The registry
@@ -137,7 +131,7 @@ export class WorkspaceSkillMaterializer {
     } catch (originalError) {
       const failures: unknown[] = [];
       for (const descriptor of [...receipts].reverse()) {
-        try { await this.releaseMaterializedSkill(descriptor, options.runId); }
+        try { await this.releaseMaterializedSkill(descriptor); }
         catch (error) { failures.push(error); }
       }
       if (failures.length) throw new AggregateError([originalError, ...failures], "Workspace skill acquisition and rollback failed.");
@@ -154,14 +148,15 @@ export class WorkspaceSkillMaterializer {
     if (errors.length) throw new AggregateError(errors, "Workspace skill release failed.");
   }
 
-  private buildMaterializedRootPath(workingDirectory: string, skillName: string): string {
+  /** Where this runtime's link of a skill is in a workspace. */
+  linkPath(workingDirectory: string, skillName: string): string {
     return path.join(workingDirectory, ...this.profile.workspaceSkillsRootSegments,
-      sanitizeDirectorySegment(skillName));
+      workspaceSkillFolderName(skillName));
   }
 
   private targetFor(runId: string, workingDirectory: string, request: ResolvedRequest,
     collisionPolicy: WorkspaceCollisionPolicy): AcquisitionTarget {
-    const materializedRootPath = this.buildMaterializedRootPath(workingDirectory, request.skill.name);
+    const materializedRootPath = this.linkPath(workingDirectory, request.skill.name);
     return { runId, collisionPolicy, request, sourceRootPath: path.resolve(request.skill.rootPath),
       materializedRootPath, registryKey: path.resolve(materializedRootPath) };
   }
@@ -248,7 +243,7 @@ export class WorkspaceSkillMaterializer {
             owned = outcome.kind === "ready";
           }
         } catch (error) {
-          if (target.collisionPolicy !== "prefer_workspace" || !(error instanceof Error) || !error.message.startsWith("Workspace skill path collision")) throw error;
+          if (target.collisionPolicy !== "prefer_workspace" || !(error instanceof WorkspaceSkillCollisionError)) throw error;
           await this.restoreManagedEntry(target.registryKey, transition, existing, options.onAcquired);
           deferred.resolve();
           return { descriptor: null, request };
@@ -408,7 +403,7 @@ export class WorkspaceSkillMaterializer {
     workingDirectory: string,
     skillName: string,
   ): Promise<null> {
-    const materializedRootPath = this.buildMaterializedRootPath(workingDirectory, skillName);
+    const materializedRootPath = this.linkPath(workingDirectory, skillName);
     const registryKey = path.resolve(materializedRootPath);
     while (true) {
       const existing = this.registry.get(registryKey);
@@ -456,7 +451,7 @@ export class WorkspaceSkillMaterializer {
    * Releases one holder. The holder is removed from the registry entry, and the link is removed
    * only when no holder remains and it still points at the entry's source.
    */
-  private async releaseMaterializedSkill(descriptor: MaterializedWorkspaceSkill, rollbackRunId?: string): Promise<void> {
+  private async releaseMaterializedSkill(descriptor: MaterializedWorkspaceSkill): Promise<void> {
     if (this.releasedHolders.has(descriptor.holderId)) return;
     let entry = this.registry.get(descriptor.registryKey);
     if (!entry) throw new Error("Workspace skill exact holder release proof is unavailable.");

@@ -1,0 +1,12 @@
+Check: IMP-12
+Command: headless Chrome on the web dev server in front of the built server: send to a team member with old links, press Use new location, send again
+Commit: 2a91edf235
+Environment: Linux (Ubuntu), Google Chrome via playwright-core, own data root and ports
+Date: 2027-01-02
+Copied from the run's output.
+
+refused; links {"a7-alpha":"<base>/old/agents/a7-reviewer/skills/a7-alpha","a7-beta":"<base>/old/agents/a7-reviewer/skills/a7-beta"} cards: 1
+frames with the code: {"type":"AGENT_STATUS",...,"agent_run_id":"<the lead member's run>"} {"type":"ERROR","code":"TEAM_SEND_MESSAGE_REJECTED","agent_run_id":"<the lead member's run>"}
+after button; links {}
+after resend; links {"a7-alpha":"<base>/new/agents/a7-reviewer/skills/a7-alpha","a7-beta":"<base>/new/agents/a7-reviewer/skills/a7-beta"}
+page errors []
