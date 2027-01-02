@@ -291,7 +291,6 @@ export class ClaudeSessionToolUseCoordinator {
         }
         if (timeoutHandle) {
           clearTimeout(timeoutHandle);
-          timeoutHandle = null;
         }
         if (input.signal) {
           input.signal.removeEventListener("abort", onAbortSignal);
