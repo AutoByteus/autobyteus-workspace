@@ -31,3 +31,5 @@
 | 2027-01-02 07:52 | API-11 | Completed | Pass | 3/3 (claude haiku, codex gpt-6.1-terra, claude without auto-execute) |
 | 2027-01-02 07:53 | API-21 | Started |  | desktop: beta.7 then fresh build on one data root (second computer), Claude haiku; driver scripts in scratch desk/scripts |
 | 2027-01-02 07:58 | API-21 | Completed | Pass | single agent left open came back after the forced quit and kept its link; refusal named it; terminate, send again: answered from the GitHub copy; old chat continued |
+| 2027-01-02 07:58 | API-26 | Started |  | desktop: team member links, beta.7 then fresh build on data root R26, Claude haiku |
+| 2027-01-02 08:07 | API-26 | Completed | Pass | unheld member link cleared by Remove, held one kept; reviewer silent both ways; coordinator held by the resumed team: named, stop, send works; link went before GitHub files |
