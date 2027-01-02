@@ -1,0 +1,78 @@
+== 2027-01-02 08:14:18
+const newChat = async (message) => {
+  await page.getByRole('button', { name: 'Agents', exact: true }).first().click();
+  await page.getByPlaceholder('Search agents by name or description...').fill('Content Reviewer');
+  await page.waitForTimeout(1200);
+  await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+  await page.getByPlaceholder('Ask Content Reviewer anything…').waitFor();
+  await page.getByRole('button', { name: /^Model: / }).click();
+  await page.getByRole('menuitem', { name: 'Claude Agent SDK' }).click();
+  await page.getByRole('menuitemradio', { name: /claude-haiku-5-5/ }).click({ timeout: 20_000 });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(800);
+  const model = await page.getByRole('button', { name: /^Model: / }).getAttribute('aria-label');
+  if (!/claude-haiku-5-5 on Claude Agent/.test(model)) throw new Error('model not selected: ' + model);
+  await page.getByPlaceholder('Ask Content Reviewer anything…').fill(message);
+  await page.getByRole('button', { name: 'Send message' }).click();
+};
+kept.newChat = newChat;
+await page.waitForTimeout(4000);
+await page.getByRole('button', { name: 'Settings' }).first().click();
+await page.getByTestId('settings-nav-agent-packages').click();
+await page.getByTestId('agent-package-source-input').fill('<scratch>/pkg/autobyteus-agents');
+await page.getByTestId('agent-package-import-button').click();
+await page.locator('[data-testid="agent-package-row-local_path"]').waitFor({ timeout: 60_000 });
+await page.getByTestId('settings-nav-back').click();
+await newChat('Review in one short sentence: "The cat sit on the mat."');
+await page.waitForFunction(() => /sits|verb|grammar/i.test((document.querySelector('main') || document.body).innerText), null, { timeout: 180_000 });
+await page.waitForTimeout(6000);
+await page.getByRole('button', { name: 'Settings' }).first().click();
+await page.getByTestId('settings-nav-agent-packages').click();
+await page.locator('[data-testid="agent-package-row-local_path"]').getByRole('button', { name: 'Remove' }).click();
+await page.getByTestId('agent-packages-success').waitFor({ timeout: 60_000 });
+await page.getByTestId('agent-package-source-input').fill('https://github.com/AutoByteus/autobyteus-agents');
+await page.getByTestId('agent-package-import-button').click();
+await page.locator('[data-testid="agent-package-row-github_repository"]').waitFor({ timeout: 180_000 });
+await page.getByTestId('settings-nav-back').click();
+await newChat('Review in one short sentence: "Dogs is loyal."');
+await page.waitForTimeout(12000);
+log('second chat:', (await text('main')).replace(/\s+/g, ' ').slice(0, 600));
+await shot('r24-01-second-refused');
+-- output
+second chat: CR Review in one short sentence: "Dogs is lo… Error CR Content Reviewer An Error Occurred The skill 'content-review' is still used from its old location by Content Reviewer. Stop that agent, then send your message again. Old location: <scratch>/pkg/autobyteus-agents New location: <scratch>/desk/R24/server-data/agent-packages/github/autobyteus__autobyteus-agents Context Files (0) (drag, paste, or upload)
+links while the first agent is open and the second was refused:
+  <scratch>/desk/R24/server-data/temp_workspace/.claude/skills/content-review -> <scratch>/pkg/autobyteus-agents/agents/content-reviewer/skills/content-review
+(end of list)
+== 2027-01-02 08:15:03
+const row = page.locator('[data-test="workspace-row"]').getByRole('button', { name: 'Temp Workspace' });
+if (await row.getAttribute('aria-expanded') !== 'true') { await row.click(); await page.waitForTimeout(1200); }
+const first = page.locator('[data-test="workspace-agent-run-row"]').filter({ hasText: 'cat sit' });
+if (!(await first.count())) { await page.locator('[data-test="workspace-agent-row"]').first().click(); await page.waitForTimeout(1200); }
+await first.click();
+await page.waitForTimeout(2000);
+log('first agent before:', (await text('main')).replace(/\s+/g, ' ').slice(0, 60), '| error cards:', await page.getByText('An Error Occurred').count());
+await page.getByPlaceholder(/Ask/).first().fill('Use your content-review skill again on: "He go home."');
+await page.getByRole('button', { name: 'Send message' }).click();
+await page.waitForFunction(() => /goes/i.test((document.querySelector('main') || document.body).innerText.split('He go home.').slice(-1)[0]), null, { timeout: 180_000 });
+await page.waitForTimeout(6000);
+log('first agent still answers:', (await text('main')).replace(/\s+/g, ' ').slice(-400));
+log('error cards:', await page.getByText('An Error Occurred').count());
+await shot('r24-02-first-still-answers');
+await first.locator('[data-test="terminate-agent-run"], [data-testid="terminate-agent-run"], [title="Terminate run"]').first().click();
+await page.waitForTimeout(3000);
+await page.locator('[data-test="workspace-agent-run-row"]').filter({ hasText: 'Dogs is' }).click();
+await page.waitForTimeout(2000);
+await page.getByPlaceholder(/Ask/).first().fill('Review in one short sentence: "Dogs is loyal."');
+await page.getByRole('button', { name: 'Send message' }).click();
+await page.waitForFunction(() => /Dogs are|agreement|plural/i.test((document.querySelector('main') || document.body).innerText.replace(/"Dogs is loyal\."/g, '')), null, { timeout: 180_000 });
+await page.waitForTimeout(8000);
+log('second after the first was stopped:', (await text('main')).replace(/\s+/g, ' ').slice(-300));
+await shot('r24-03-second-answers');
+-- output
+first agent before: CR Review in one short sentence: "The cat si… Idle You Revie | error cards: 0
+first agent still answers: , so the verb needs "-es". Plain correct English "He goes home." Scorecard: Grammar 0/10 as written. Nothing else in the sentence can be judged without a standard or source, so I have not scored those criteria. Send Back: change "go" to "goes". This is the only finding. For a fuller review, send the standards and sources the user wants it checked against. Context Files (0) (drag, paste, or upload)
+error cards: 0
+second after the first was stopped: ce named, so I did not flag it as "fact without a source." If the draft is meant for a specific audience or is supposed to support a claim, send the style rules or sources and I will review it against them. Scorecard: grammar fails; all other criteria pass. Context Files (0) (drag, paste, or upload)
+links after stopping the first and sending again:
+  <scratch>/desk/R24/server-data/temp_workspace/.claude/skills/content-review -> <scratch>/desk/R24/server-data/agent-packages/github/autobyteus__autobyteus-agents/agents/content-reviewer/skills/content-review
+(end of list)

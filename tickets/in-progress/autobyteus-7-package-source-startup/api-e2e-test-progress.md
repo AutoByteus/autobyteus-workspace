@@ -37,3 +37,5 @@
 | 2027-01-02 08:11 | API-22 | Completed | Pass | card on a new chat's first message and on a continued chat; Use new location removed the link; sent again: answered from GitHub copy; old chat then continued |
 | 2027-01-02 08:11 | API-23 | Started |  | desktop: team member card after beta.7 left two members' links and replaced the package; data root R23 |
 | 2027-01-02 08:14 | API-23 | Completed | Pass | member card; one press removed both members' links (AC-005); sent again: both answered from the GitHub copy; FU-004 second card seen |
+| 2027-01-02 08:14 | API-24 | Started |  | desktop, fresh build: running agent on the old copy, package moved, second start refused, first still answers; data root R24 |
+| 2027-01-02 08:15 | API-24 | Completed | Pass | second start refused naming the running agent; the first answered again; after terminating it the second answered from the GitHub copy |
