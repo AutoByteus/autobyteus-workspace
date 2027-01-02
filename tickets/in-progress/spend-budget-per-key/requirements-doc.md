@@ -51,7 +51,7 @@
 | --- | --- |
 | A node of this version with a sharing node of an older one | `DESIGN.md` rule 9: all nodes run the same version |
 | Going back to an older AutoByteus after the update | Not supported. It would still find its own records, without later changes |
-| `secrets:import` of this version into a vault that no start of this version has converted yet | A developer's command run in an unusual order. A key of an existing entry is taken over; a key for a provider whose first entry was removed stays unused, and importing again after the start puts it in |
+| `secrets:import` of this version into a vault that no start of this version has converted yet | A developer's command run in an unusual order. A key of an existing entry is taken over; a key for a provider whose first entry was removed stays unused, and importing again with `--overwrite` after the start puts it in |
 | Several keys for one organization | DEC-110 |
 
 ## Scope Guardrail

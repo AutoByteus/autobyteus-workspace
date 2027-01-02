@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Solution revision: SR-017, 2027-01-02. Design status: `Ready`
+- Solution revision: SR-018, 2027-01-02. Design status: `Ready`
 - Requirements: `requirements-doc.md`, `Approved`, SR-016, **part A only** (UC-022 to UC-033, REQ-108, 109, 111 to 114, AC-110, 111, 114 to 122). Approved by the founder, reference there
 - Contract: `data-contract.md`, sections 1, 2, 5 (part A) and 7
 - User approval of the design: not required beyond DEC-111 (stored data), which is given
@@ -29,7 +29,7 @@ The record gets the true model: a keyring holds organizations, each with zero or
 
 - In scope: UC-022 to UC-031. UC-032 and UC-033 keep their behavior; their code follows the names
 - Derived consumers of the changed record: below, "Consumers Of The Summary"
-- Left alone: `RunKeys`' rules, `SharedVaultClient`'s timing and states, sharing and access keys, `OtherSecrets`, custom providers, Gemini and search choices, `KeyProblem`'s fields and kinds, saved conversations, the identity digest of usage rows, `vault.connection`'s place. Everything of part B in the design branch: `VaultManager`'s tabs, `VaultBudgetsTab`, `VaultSpendingTab`, `spend.*` texts, `forgetNodeRuntimeReading` in the store, limits on the card, `keyBudget` in the runtimes row
+- Left alone: `RunKeys`' rules, `SharedVaultClient`'s timing and states, sharing and access keys, `OtherSecrets`, custom providers, which Gemini way or search service is chosen (only the Gemini service's answer without a key changes, DS-3), `KeyProblem`'s fields and kinds, saved conversations, the identity digest of usage rows, `vault.connection`'s place. Everything of part B in the design branch: `VaultManager`'s tabs, `VaultBudgetsTab`, `VaultSpendingTab`, `spend.*` texts, `forgetNodeRuntimeReading` in the store, limits on the card, `keyBudget` in the runtimes row
 - Follow-ups: FU-001
 
 ## Use Cases And Production Paths
@@ -39,7 +39,7 @@ The record gets the true model: a keyring holds organizations, each with zero or
 | UC-022, 033 | Prisma migrations -> vault opens -> `20261220_label_saved_keys` | The same, then `20270102_provider_organizations` | DS-1 |
 | UC-023, 024, 025, 027 | Page -> `keyVaultStore` -> `/vault/keyrings/...` -> `KeyVault` -> `NodeKeyrings` -> `OwnKeyrings` -> entries | Same path, organization routes | DS-2 |
 | UC-026 | The same to `NodeKeyrings.use` (own record or the connection's choice) | Same path | DS-2 |
-| UC-028 | Call -> `RunKeys.keyFor` -> `SecretManagementService.resolveKey` -> `NodeKeyrings.resolve` -> `OwnKeyrings.read` or `SharedVaultClient.resolve` | Same path; "no key" is a state of the organization in use | DS-3 |
+| UC-028 | Call -> `RunKeys.keyFor` -> `SecretManagementService.resolveKey` -> `NodeKeyrings.resolve` -> `OwnKeyrings.read` or `SharedVaultClient.resolve` | Same path; "no key" is a state of the organization in use. Gemini: `GeminiConfigurationService` names the chosen way first, and no longer looks at the key | DS-3 |
 | UC-029 | `SharedVaultClient` -> HTTPS -> `VaultSharing.list/read` -> `OwnKeyrings` | Same path, new messages | DS-3, DS-4 |
 | UC-030 | Usage event -> `UsageBillingResolver` -> stored rows -> `TokenUsageDisplayNames` -> GraphQL -> pages | Same path, new names | DS-5 |
 | UC-031 | Importer -> `OwnKeyrings.importSavedKeys` | Same path | DS-2 |
@@ -88,7 +88,7 @@ Invariants, checked by the reader of the record and by tests: an ID is one organ
 | UC-024 | Remove the organization | Record | Organization gone; entry removed if it still has a key | Yes |
 | UC-025 | Add; name taken | Record | Organization, key, entry; refused: nothing | Yes |
 | UC-028 | In use without key | Record | Nothing; `KEY_REMOVED` with the label | Yes |
-| UC-029 | Key removed at the sharing node | List: `key: null` | Nothing; the held value is dropped at the next list | Yes |
+| UC-029 | Key removed at the sharing node | List: `key: null`; or a fresh list and a read answered with 404 | Nothing; the held value is dropped at the next list. After a 404 the list is read again and answers | Yes |
 | UC-030 | Name a payer | Usage ID, all labels | Nothing | Yes: an organization without a key still has its label |
 | UC-031 | Import | `entryId` | Key into that organization, or a new one | Yes |
 
@@ -137,8 +137,11 @@ Checks run: notes A-10, A-14. Change caused by the validation: none in the model
 | 3 Organizations | `20270102_provider_organizations`, last in the registry | `vault.keyrings` -> `vault.provider-organizations`; `vault.connection` gets `organizationChoices`, keeps its other fields | Strict frozen reader of the source; reads the new record back with a frozen reader of the target and compares | `FAILED`, value-free message, nothing written, next start tries again |
 
 - Step 3: `requiredOnStartup`, `STARTUP_ONLY`, prerequisite `20261220_label_saved_keys`, no capability: the vault itself says that its record is missing. If the new record exists already it reads it and reports `SKIPPED`.
-- Every earlier migration, classified: `20261220_label_saved_keys` writes the source, so it is the prerequisite. None of the others reads or writes a vault record or one of the two usage columns; `20261223_token_usage_earlier_usage_rows` inserts usage rows without a payer (A-06). Stated in the class comment.
-- The IDs carry the day of the design. If a later migration is merged first, both move to the end with a later date.
+- Every earlier migration is classified in `provider-organizations-predecessors.ts`, as `application-memory-folders` does it:
+  - `vault-record`: `20261220_label_saved_keys`. It writes the source, so it is the prerequisite; the prerequisites are taken from this list. It needs no follow-up migration: this one waits for it, and it is `STARTUP_ONLY`, so it never runs again after it has succeeded.
+  - `none`: the other ten. None reads or writes a vault record or one of the two usage columns; `20261223_token_usage_earlier_usage_rows` inserts usage rows without a payer (A-06).
+  - A test compares the list with every migration registered before this one, so one that nobody has classified fails it.
+- The IDs carry the day of the design. If a later migration is merged first, both move to the end with a later date; the test then asks for its class.
 
 **Port.** `M/domain/keyring-index-writer.ts` is replaced by `M/domain/vault-records.ts`:
 
@@ -171,6 +174,8 @@ Narratives:
 - **DS-2, key removed.** `DELETE .../organizations/:id/key` -> `KeyVault.removeKey` (refused on a connected node, as today) -> `OwnKeyrings.removeKey` sets `key: null` and removes the entry in one transaction; `inUse` is not touched -> the summary goes back, the page shows "No key" and puts the cursor into the empty field.
 - **DS-2, key entered.** `PATCH .../organizations/:id` with `value`. With a saved key this is today's exchange. Without one it is a new key: value required, for Vertex AI Search the serving config too, for Qwen the address as on adding, tested first. `OwnKeyrings` writes `key` and the entry; `inUse` follows the rule below.
 - **DS-3, no key.** `NodeKeyrings` looks at the organization in use: none -> `NO_KEY_IN_USE`; without key -> `KEY_REMOVED` with its label. Today's `KEY_REMOVED` of a connected node with a choice that is gone stays, without a label.
+- **DS-3, Gemini.** Client -> `GeminiConfigurationService` -> `resolveGeminiKey` -> `RunKeys` -> `NodeKeyrings`. The service names the way from the chosen mode alone: `AI_STUDIO` -> `aiStudio`, `VERTEX_EXPRESS` -> `vertexExpress`, `VERTEX_PROJECT` with project and location -> `vertexProject`. `unconfigured` is left for no chosen mode and for a project without its two fields. Whether the key is there, only its owner says, so text, image, audio and video get the refusal with provider and label, and on a connected node also `VAULT_NOT_REACHABLE`, `SHARING_OFF` and the others. The three statuses for the page stay as they are.
+- **DS-3, a refused read.** A connected node holds no value, its list (up to 60 s old) still shows the key, and the read gets a 404. `SharedVaultClient` reads the list again, as today, and now answers with `selected()`: the label if the organization is there without a key, none if it is gone. Should the new list show a key again, it is `KEY_REMOVED` with the label in hand; the next call works.
 
 ## Ownership
 
@@ -189,7 +194,11 @@ KeyVault (S/key-vault/key-vault.ts; existing, modified)
 - Decides: which command is allowed here; the facts Qwen and Vertex AI Search need; the service's first choice.
 
 SharedVaultClient (T/shared-vault-client.ts; existing, modified)
-- Decides: freshness and held values. After: a listed organization without a key gives KEY_REMOVED with its label, and its held value goes at the same place where a removed key's goes today.
+- Decides: freshness and held values. After: a listed organization without a key gives KEY_REMOVED with its label, and its held value goes at the same place where a removed key's goes today. Every refusal for want of a key comes from `selected()`, also after a refused read.
+
+GeminiConfigurationService (S/llm-management/services/gemini-configuration-service.ts; existing, modified)
+- Decides: Now: the chosen way, and whether it has a usable key. After: the chosen way alone.
+- Used by: DS-3, the Gemini clients, model facts.
 
 Provider-organizations migration (M/migrations/provider-organizations/; planned)
 - Decides: the conversion. Holds: nothing. Used by: DS-1.
@@ -226,13 +235,14 @@ Off-spine concerns: label rules, record form and strict reader (`keyring-index.t
 | `keyId` / `key_id` of usage | `providerOrganizationId` / `provider_organization_id` | usage domain, codecs, Prisma |
 | `UsageKey`, `UsageKeyGraphql`, `key` | `UsageOrganization`, `UsageOrganizationGraphql`, `organization` | usage figures, GraphQL, web |
 
-Unchanged because they mean the secret or its place: `keyring`, `RunKeys`, `ResolvedKey`, `KeyProblem`, `resolveKey`, `describeKey`, `KEY_INDEX_MISSING`, `VAULT_KEY_NOT_FOUND` (its text says "This organization no longer exists." where one is meant; access keys use the code too).
+Unchanged because they mean the secret or its place: `keyring`, `RunKeys`, `ResolvedKey`, `KeyProblem`, `resolveKey`, `describeKey`, `KEY_INDEX_MISSING`, `VAULT_KEY_NOT_FOUND` (access keys use the code too). Its texts: "This organization no longer exists."; and "This organization has no key." for Use and Remove key where there is none.
 
 ### Ownership Overlap Check
 
 | Pass | Item | Owners | Verdict | What changes |
 | --- | --- | --- | --- | --- |
 | 1 | Why there is no key | `NodeKeyrings.resolve` and `.describe` each look up in use | One owner | `selected()` in `NodeKeyrings` |
+| 1 | The same before a Gemini call | `GeminiConfigurationService.toRuntimeSelection` and `NodeKeyrings` | One owner: `NodeKeyrings` | The selection follows the mode alone. Searched for the same elsewhere: web search, DeepSeek Harness and the relays ask the key's owner |
 | 1 | The same for a connected vault | `SharedVaultClient.selected` | Separate: it also weighs reachability and held values. A change of freshness touches only it | - |
 | 1 | Which organization gets in use | `add`, `importSavedKeys`, now also entering a key | One owner | One function in `keyring-index.ts` |
 | 1 | The form of `vault.keyrings` | Live `keyring-index.ts`, label migration through the live writer | One owner | Frozen copy; live code loses it |
@@ -268,7 +278,7 @@ No new singleton, event or registry. Collaborators are passed as today. The exis
 
 Each is singular and explicit. The routes stay owner actions: `node-route-permissions.ts` names only the shared reads apart, whose paths do not change.
 
-**An unconverted vault.** `NodeKeyrings.open()` reads the own record before it reads the connection: one conversion writes both, so without the first the second is not in its form either. Otherwise the connection's reader would mark the whole vault CORRUPT (A-03). A connected node then answers `KEY_INDEX_MISSING` like any other.
+**An unconverted vault.** `NodeKeyrings.open()` reads the own record before it reads the connection (not with a `testTarget`, which reads no connection): one conversion writes both, so without the first the second is not in its form either. Otherwise the connection's reader would mark the whole vault CORRUPT (A-03). A connected node then answers `KEY_INDEX_MISSING` like any other.
 
 ### Consumers Of The Summary
 
@@ -279,6 +289,7 @@ Each is singular and explicit. The routes stay owner actions: `node-route-permis
 | `EvaluationInstanceModelAccess.keyringKeys` | Unchanged: an organization in use without a key is named as not copied, with the reason |
 | `SharedVaultClient` held values | Kept only for listed organizations whose key has the same `addedAt` |
 | Provider status (`getStatusForConsumer`) | Through `describe`: no key means `MISSING` |
+| `ModelMetadataProvisioningService.createGeminiStrategy`, the other reader of the Gemini selection | Code unchanged. With AI Studio chosen and no key it now takes the path of every other provider without a key: curated facts, reported as `CURATED_FALLBACK` instead of `CURATED_ONLY`. The facts are the same, and no page shows the word |
 | `ProviderRelayAccess.keyOf`, `statusOf` | Unchanged: label or problem |
 
 ## Pages
@@ -308,6 +319,7 @@ Take from the design, with the app's file as the base (A-13):
 | `S/secret-management/run-keys.ts`, `sharing/vault-sharing.ts`, `services/secret-management-service.ts` (comments), `provisioning/local-environment-secret-import-service.ts` (comment) | Modify | Names |
 | `S/key-vault/key-vault.ts`, `S/api/rest/vault/key-vault-routes.ts`, `shared-vault-routes.ts` | Modify | Commands and routes |
 | `S/evaluation-instances/evaluation-instance-client.ts` | Modify | The add route |
+| `S/llm-management/services/gemini-configuration-service.ts` | Modify | The selection follows the chosen mode alone |
 | `T/resolved-key.ts`, `shared-vault-messages.ts`, `shared-vault-https.ts`, `shared-vault-client.ts`, `key-problem.ts` | Modify | Messages, `KEY_REMOVED`, words |
 | `autobyteus-server-ts/prisma/schema.prisma` | Modify | `providerOrganizationId` in both models. `key_id` leaves the schema, with a one-line comment that the column stays as the backup |
 | `autobyteus-server-ts/prisma/migrations/20270102120000_provider_organization_usage/` | Add | Step 1 |
@@ -319,7 +331,7 @@ Take from the design, with the app's file as the base (A-13):
 | `M/domain/keyring-index-writer.ts` | Remove | Replaced by the port and the label migration's own code |
 | `M/frozen/released-labelled-keys.ts` | Add | Released form |
 | `M/migrations/label-saved-keys/` | Modify | Writes its released form itself |
-| `M/migrations/provider-organizations/` | Add | Step 3 |
+| `M/migrations/provider-organizations/provider-organizations-migration.ts`, `provider-organizations-predecessors.ts` | Add | Step 3; the class of each earlier migration and the prerequisites |
 | `M/app-data-migration-registry.ts` | Modify | Port, new last entry |
 | `W/` files of "Pages" | Modify | |
 | `GLOSSARY.md` | Modify | Key Vault words from the contract, section 1: provider organization, label, key, keyring; "organization in use" |
@@ -388,11 +400,13 @@ Each step type-checks; 1 to 3 go into one commit series, because the record chan
 | Subject | Layer |
 | --- | --- |
 | Shapes V1 to V9, C1 to C5: values kept, originals byte-identical, second run skips, failure writes nothing, no secret read (the port records every read) | `tests/app-data-migrations/provider-organizations/`, `label-saved-keys/` |
+| Every migration registered before this one is in the predecessors list; its `vault-record` ones are the prerequisites and `STARTUP_ONLY` | The same folder, over the real registry |
 | U1 to U3 on the released tables | `tests/unit/startup/migrations/`, as `token-usage-runtime-models-migration.test.ts` |
 | AC-110, AC-114 on the built server, with the ledger of the release (`faithful-upgrade-ledger.ts`); the vault is written by a frozen fixture writer of the released form, with invented keys | `tests/e2e/app-data-migrations/` |
 | Rules of the record: every lifecycle row of the contract, section 2; connection; names; Qwen and Vertex keys entered after a removal | `tests/unit/secret-management/`, `key-vault` tests |
-| AC-116, 117, 111, 120 | `tests/e2e/secret-management/`, two built nodes |
-| Shared client: organization without a key, key put in again | `autobyteus-ts/tests/unit/secrets/shared-vault-client.test.ts` |
+| AC-116, 117, 111, 120 | `tests/e2e/secret-management/`, two built nodes. AC-116 also with Gemini on AI Studio: key removed, the refusal names Gemini and the organization |
+| The Gemini selection for each mode, with and without a key | `tests/unit/llm-management/gemini-configuration-service.test.ts` |
+| Shared client: organization without a key, key put in again; a read refused with 404 while the list is fresh: with the label, without one when the organization is gone | `autobyteus-ts/tests/unit/secrets/shared-vault-client.test.ts` |
 | Pages and texts | Web unit tests; browser probe in both languages, wide and 390 px, with pictures (AC-121, 122) |
 | Gates | Both typechecks, architecture tests, `codegen:check`, the demo's operation check |
 
@@ -410,7 +424,10 @@ Test helpers that prepare a vault (`tests/e2e/helpers/test-keyrings.ts`, `secret
 | UC-024 | Key gone -> Remove -> asked -> gone; was it in use, none is -> usage shows "removed organization" | Holds |
 | UC-025 to 027 | As today, by organization | Holds |
 | UC-028 | In use without key -> refusal before a provider is called | Holds |
+| UC-028, Gemini | AI Studio chosen -> "Remove key" -> new run -> selection `aiStudio` -> `resolveGeminiKey` -> `NodeKeyrings`: `KEY_REMOVED`, "Company" -> the card names Gemini and "Company" -> key entered -> works, the mode was never touched | Holds since SR-018; before, the service refused with a bare code (AR-001) |
+| UC-028, Gemini, other way | Express has a key, AI Studio is chosen without one -> refused for AI Studio; nothing switches by itself, as today | Holds |
 | UC-029 | Key removed at the sharing node -> list within 60 s -> value dropped -> refusal with label; put in again -> new `addedAt` -> new value; the choice stays | Holds |
+| UC-029, at once | List 20 s old, no value held -> key removed there -> run here -> read: 404 -> list again -> `selected()` -> refusal with "Company" | Holds since SR-018 (AR-002) |
 | UC-030 | Old row with a value from `key_id` -> same ID -> same label; one without a key is still named | Holds |
 | UC-031 | Import into an organization whose key was removed -> its entry is the fixed one -> key put in | Holds |
 | UC-032 | In use without key -> named as not copied | Holds |

@@ -118,3 +118,14 @@
 - Checked against SR-016: rules, texts and pictures of part A agree with the requirements, the contract and the design. Two things it puts in part B, agreed: "Back to Workspace" returning to the conversation, and the small cleanups in Model Routing. Neither is in the approved scope of part A.
 - Changed: `design-spec.md`, supplements; `solution-handoff.md`, link. No requirement, no design decision, no renewed approval.
 - Left: as in SR-016.
+
+## SR-018 (2027-01-02): architecture review round 1 (ARCH-REV-001, design only)
+
+- Trigger: `design-review-report.md`, Fail, Design Impact, AR-001 to AR-004. Each checked in the code; all accepted.
+- AR-001: the Gemini selection follows the chosen mode alone, so the key's owner refuses, with the label. The other reader of the selection keeps its code. Searched for other gates in front of the key's owner: none.
+- AR-002: after a refused read the shared client answers with `selected()`.
+- AR-003: predecessors file and its test over the registry.
+- AR-004: when `keyChoices` goes, in the contract, section 7.
+- Suggestions taken: the text for Use and Remove key without a key; `open()` with a `testTarget`; `--overwrite` in the rejected import scenario (wording, no change of behavior).
+- Changed: `design-spec.md`, `data-contract.md`, one wording in `requirements-doc.md`, `docs/design-cases.md` Case 105. Approved behavior unchanged, no renewed approval. Still `Large`, `High`.
+- Next: architecture review, round 2.

@@ -221,7 +221,7 @@ The conversion only adds. What is stored today stays as it is and is the backup;
 | Data | What is added | The original |
 | --- | --- | --- |
 | `vault.keyrings` | The record `vault.provider-organizations`: each key becomes an organization with that key. IDs, labels, entries, dates, addresses, in use: the same | Stays, unchanged |
-| `vault.connection` | The field `organizationChoices`, a copy of `keyChoices` | `keyChoices` stays in the record until the owner next changes the connection |
+| `vault.connection` | The field `organizationChoices`, a copy of `keyChoices` | `keyChoices` stays in the record until the connection is next saved: by the owner, or by the page when the sharing node has a new name. `organizationChoices` holds the same map |
 | The secrets | Nothing. None is read or written | The same entries |
 | `key_id` in two usage tables | The column `provider_organization_id` with the same values | The column and every row stay, unchanged |
 | Budget tables (part B) | New and empty | - |

@@ -1265,3 +1265,14 @@ Principle 3 (data contract first), Principle 9 (one word, one meaning).
 - **How it was found:** the user asked what happens to the budget when he removes a key and adds another.
 - **The fix adopted:** the organization has the lasting ID; its key is a part of it that can be missing. Usage and budgets refer to the organization.
 - **How to notice it:** ask for each record what ends it, and whether everything that refers to it should end then too. Compare with how the outside world models it: at the providers the money was never the key's.
+
+### Case 105: A Gate In Front Of The Owner Took Its Reason Away (autobyteus-1097 SR-016, ARCH-REV-001 AR-001)
+
+Principle 10 (one owner per fact), Principle 19 (walk every use case); see also Case 62.
+
+- **The design said:** a call without a key is refused by the keyrings, and the message names the provider, the organization and what to do. Gemini's setup was listed as "left alone".
+- **What it missed:** the Gemini setup also asks whether the key is there, before the keyrings are asked, and answers only "unconfigured". The new reason never reached a Gemini user.
+- **Why it looked right:** the walk used Anthropic, where nothing stands before the keyrings. The list of readers said that no key means "missing", which was true and not the point.
+- **How it was found:** the reviewer walked the same case with every kind of provider.
+- **The fix adopted:** the setup says which way is chosen; only the key's owner says whether there is a key.
+- **How to notice it:** when a refusal gets a better reason, search for everything that reads the same state earlier on the path, and walk one case for each kind of caller.

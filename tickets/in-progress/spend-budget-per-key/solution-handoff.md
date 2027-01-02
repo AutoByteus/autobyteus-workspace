@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Task | autobyteus-1097, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a` (part A of autobyteus-937). Requested by the Project Task Manager |
-| Result | `Architecture Design Complete`, SR-016, 2027-01-02 |
+| Result | `Architecture Design Complete`, SR-018, 2027-01-02 |
 | Size, risk | `Large`, `High`: the Key Vault's record and two usage tables are converted, and the contract between nodes changes |
 | Next | Independent architecture review, then implementation |
 | Worktree, branch | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-937-spend-budgets`, `codex/autobyteus-937-spend-budgets` |
@@ -38,4 +38,4 @@ Invented data and test keys only, never his real keys, token data, nodes or sett
 
 `requirements-doc.md` (part A is the approved scope), `data-contract.md` (sections 1, 2, 5, 7), `design-spec.md`, `investigation-notes.md` (A-01 to A-14 for the architecture), `solution-revision-record.md`, `follow-ups.md` (FU-001, not urgent), `prototype/`. Design pages, with the final specification, word list and pictures (`ui-ux-spec.md`, `ui-copy.md`, `visual-references/` at f510d2c0, each row marked A or B): branch `design/spend-budgets-937` of the design repository, worktree `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/spend-budgets-937`.
 
-Reviews: none before this one.
+Reviews: architecture review round 1, ARCH-REV-001, Fail with AR-001 to AR-004 (`design-review-report.md`). All four are answered in SR-018; round 2 is next.
