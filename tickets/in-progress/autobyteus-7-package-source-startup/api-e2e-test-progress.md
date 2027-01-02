@@ -21,3 +21,5 @@
 | 2027-01-02 07:38 | API-06 | Completed | Pass | 416/416 files, 3120 tests; 23 needed the built Brief Studio package (rerun log) |
 | 2027-01-02 07:39 | API-07 | Started |  | 14 server E2E files under env -i with RUN_AGY_FAILURE_E2E |
 | 2027-01-02 07:42 | API-07 | Completed | Pass | 13 files, 108 tests, no skips (includes the CR-003 file) |
+| 2027-01-02 07:42 | API-08 | Started |  | server typecheck and repository gates over the committed test edits |
+| 2027-01-02 07:46 | API-08 | Completed | Pass | typecheck at baseline (src 0, tests 711/242); licensing, hygiene, secrets (rerun with gitleaks on PATH), catalog, contract dist, module cycles exit 0 |
