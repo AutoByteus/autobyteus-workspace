@@ -1,9 +1,9 @@
 diff --git a/autobyteus-server-ts/src/agent-execution/backends/shared/old-workspace-skill-links.ts b/autobyteus-server-ts/src/agent-execution/backends/shared/old-workspace-skill-links.ts
 new file mode 100644
-index 0000000000..35e34b90ea
+index 0000000000..c2a7867bbb
 --- /dev/null
 +++ b/autobyteus-server-ts/src/agent-execution/backends/shared/old-workspace-skill-links.ts
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,90 @@
 +// TRIAL (autobyteus-7 design evidence), not the implementation.
 +import fs from "node:fs";
 +import path from "node:path";
@@ -32,18 +32,27 @@ index 0000000000..35e34b90ea
 +};
 +
 +export class OldWorkspaceSkillLinks {
-+  private readonly uses = new Map<string, Readonly<{ agentName: string; links: WorkspaceSkillUse[] }>>();
++  private readonly uses = new Map<string, Readonly<{ agentName: string; entries: Map<string, { source: string; settled: boolean }> }>>();
 +  private readonly offers = new Map<string, readonly Link[]>();
 +
 +  begin(runId: string, agentName: string, links: readonly WorkspaceSkillUse[]): void {
 +    this.offers.delete(runId);
-+    this.uses.set(runId, { agentName, links: [...(this.uses.get(runId)?.links ?? []), ...links] });
++    const entries = this.uses.get(runId)?.entries ?? new Map();
++    for (const { entry, source } of links) entries.set(entry, { source, settled: false });
++    this.uses.set(runId, { agentName, entries });
++  }
++  /** An acquisition is done: the run works with whatever link stands at an entry it asked for, and with none where there is no link. */
++  settle(runId: string): void {
++    const entries = this.uses.get(runId)?.entries;
++    for (const [entry, use] of entries ?? []) { if (textAt(entry) === null) entries!.delete(entry); else use.settled = true; }
 +  }
 +  end(runId: string): void { this.uses.delete(runId); }
 +
 +  private usersOf(entry: string, source: string, exceptRunId?: string): string[] {
-+    return [...new Set([...this.uses].filter(([runId, use]) => runId !== exceptRunId
-+      && use.links.some((link) => link.entry === entry && same(link.source, source))).map(([, use]) => use.agentName))];
++    return [...new Set([...this.uses].filter(([runId, { entries }]) => {
++      const use = entries.get(entry);
++      return runId !== exceptRunId && use !== undefined && (use.settled || same(use.source, source));
++    }).map(([, { agentName }]) => agentName))];
 +  }
 +
 +  explain(runId: string, error: unknown): unknown {
@@ -67,12 +76,11 @@ index 0000000000..35e34b90ea
 +  }
 +
 +  replace(runId: string): number {
++    const offer = this.offers.get(runId) ?? [];
++    const users = [...new Set(offer.flatMap(({ entry, text }) => this.usersOf(entry, text, runId)))];
++    if (users.length) throw new WorkspaceSkillInUseError(`Used by ${users.join(", ")}.`);
 +    let removed = 0;
-+    for (const { entry, text } of this.offers.get(runId) ?? []) {
-+      const users = this.usersOf(entry, text);
-+      if (users.length) throw new WorkspaceSkillInUseError(`Used by ${users.join(", ")}.`);
-+      if (textAt(entry) === text) { fs.unlinkSync(entry); removed += 1; }
-+    }
++    for (const { entry, text } of offer) if (textAt(entry) === text) { fs.unlinkSync(entry); removed += 1; }
 +    this.offers.delete(runId);
 +    return removed;
 +  }
@@ -87,7 +95,7 @@ index 0000000000..35e34b90ea
 +  }
 +}
 diff --git a/autobyteus-server-ts/src/agent-execution/backends/shared/run-workspace-skills.ts b/autobyteus-server-ts/src/agent-execution/backends/shared/run-workspace-skills.ts
-index 7d5b9b09cf..7e9105468d 100644
+index 7d5b9b09cf..7c8069f805 100644
 --- a/autobyteus-server-ts/src/agent-execution/backends/shared/run-workspace-skills.ts
 +++ b/autobyteus-server-ts/src/agent-execution/backends/shared/run-workspace-skills.ts
 @@ -1,6 +1,8 @@
@@ -99,7 +107,15 @@ index 7d5b9b09cf..7e9105468d 100644
  import type { SkillService } from "../../../skills/services/skill-service.js";
  import { workspaceCollisionPolicyForScope, type WorkspaceCollisionPolicy } from "./workspace-skill-collision-policy.js";
  import type {
-@@ -63,9 +65,10 @@ export class RunWorkspaceSkills {
+@@ -53,6 +55,7 @@ export class RunWorkspaceSkills {
+   private readonly applied = new Set<string>();
+   private linkedCount = 0;
+   private workingDirectory: string | null = null;
++  private agentName = "";
+   private closed = false;
+   /** The adds in order: each starts after the one before it has settled. */
+   private adding: Promise<void> = Promise.resolve();
+@@ -63,9 +66,10 @@ export class RunWorkspaceSkills {
      runId: string;
      /** Which extensions' skills the run gets: an application's run gets only some extensions'. */
      runKind: AgentRunExecutionProfileKind;
@@ -111,7 +127,7 @@ index 7d5b9b09cf..7e9105468d 100644
      logger?: Readonly<{ warn: (...args: unknown[]) => void }>;
    }>) {
      this.logger = deps.logger ?? defaultLogger;
-@@ -80,9 +83,12 @@ export class RunWorkspaceSkills {
+@@ -80,9 +84,13 @@ export class RunWorkspaceSkills {
      requests: WorkspaceSkillReconciliationRequest[];
      workspaceCollisionPolicy: WorkspaceCollisionPolicy;
      assertPreparing: () => void;
@@ -119,21 +135,23 @@ index 7d5b9b09cf..7e9105468d 100644
    }>): Promise<void> {
      this.assertOpen();
      this.workingDirectory = input.workingDirectory;
++    this.agentName = input.agentName ?? "";
 +    this.deps.oldLinks?.begin(this.deps.runId, input.agentName ?? "", input.requests.flatMap((request) => request.kind === "reconcile-unresolved" ? [] : [{
 +      entry: path.resolve(this.deps.materializer.buildMaterializedRootPath(input.workingDirectory, request.skill.name)), source: path.resolve(request.skill.rootPath) }]));
      const result = await this.deps.materializer.materializeConfiguredWorkspaceSkills({
        runId: this.deps.runId,
        workingDirectory: input.workingDirectory,
-@@ -90,7 +96,7 @@ export class RunWorkspaceSkills {
+@@ -90,7 +98,8 @@ export class RunWorkspaceSkills {
        workspaceCollisionPolicy: input.workspaceCollisionPolicy,
        onAcquired: (descriptor) => { this.held.push(descriptor); },
        assertAccepting: () => { input.assertPreparing(); this.assertOpen(); },
 -    });
 +    }).catch((error: unknown) => { this.deps.oldLinks?.end(this.deps.runId); throw this.deps.oldLinks?.explain(this.deps.runId, error) ?? error; });
++    this.deps.oldLinks?.settle(this.deps.runId);
      this.linkedCount += result.materializedSkills.length;
      for (const request of result.effectiveRequests) {
        if (request.kind !== "reconcile-unresolved") this.applied.add(request.skill.name);
-@@ -119,6 +125,7 @@ export class RunWorkspaceSkills {
+@@ -119,6 +128,7 @@ export class RunWorkspaceSkills {
      const attempt = (async () => {
        await this.adding;
        await this.deps.materializer.cleanupMaterializedWorkspaceSkills([...this.held]);
@@ -141,15 +159,67 @@ index 7d5b9b09cf..7e9105468d 100644
      })();
      this.releasing = attempt;
      // Kept once done (idempotent); dropped after a failure, so the next call tries again.
+@@ -151,6 +161,8 @@ export class RunWorkspaceSkills {
+     request: Exclude<WorkspaceSkillReconciliationRequest, { kind: "reconcile-unresolved" }>,
+     workspaceCollisionPolicy: WorkspaceCollisionPolicy,
+   ): Promise<void> {
++    this.deps.oldLinks?.begin(this.deps.runId, this.agentName, [{
++      entry: path.resolve(this.deps.materializer.buildMaterializedRootPath(workingDirectory, request.skill.name)), source: path.resolve(request.skill.rootPath) }]);
+     try {
+       const result = await this.deps.materializer.materializeConfiguredWorkspaceSkills({
+         runId: this.deps.runId,
+@@ -166,6 +178,8 @@ export class RunWorkspaceSkills {
+       // Released meanwhile: the materializer rolled this link back.
+       if (this.closed) return;
+       this.logger.warn(`RUN_WORKSPACE_SKILL_ADD_FAILED: run=${this.deps.runId}, skill=${request.skill.name}: ${String(error)}`);
++    } finally {
++      this.deps.oldLinks?.settle(this.deps.runId);
+     }
+   }
+ 
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/shared/shared-workspace-skill-entry.ts b/autobyteus-server-ts/src/agent-execution/backends/shared/shared-workspace-skill-entry.ts
+index cf5eca673b..91c3b22ecc 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/shared/shared-workspace-skill-entry.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/shared/shared-workspace-skill-entry.ts
+@@ -71,16 +71,16 @@ export class SharedWorkspaceSkillEntry {
+   publish(entry: string, link: string, source: string, { claim, previous, name }: Publish): AcquisitionOutcome {
+     const { fileSystem } = this.deps;
+     const found = this.at(entry);
+-    const collision = (target: string): AcquisitionOutcome => ({ kind: "workspace-owned",
+-      error: this.deps.links.pathStateCollisionError(name, entry, source, found?.kind === "non-symlink"
+-        ? found : { kind: "live-different-symlink", rawTargetPath: target, resolvedTargetPath: target }) });
++    const collision = (): AcquisitionOutcome => ({ kind: "workspace-owned",
++      error: this.deps.links.pathStateCollisionError(name, entry, source, found?.kind === "link"
++        ? { kind: "live-different-symlink", rawTargetPath: found.text, resolvedTargetPath: found.target } : found!) });
+     if (found === null) {
+       if (!claim) return ABSENT;
+       this.point(link, source, previous, name, entry);
+       fileSystem.mkdirSync(path.dirname(entry), { recursive: true });
+       fileSystem.symlinkSync(link, entry, "dir");
+     } else if (found.kind !== "link") {
+-      return collision(entry);
++      return collision();
+     } else if (found.text === link) {
+       // A discoverable skill that already has it here needs no hold, as today.
+       if (!claim && this.same(link, source)) return ABSENT;
+@@ -96,7 +96,7 @@ export class SharedWorkspaceSkillEntry {
+       this.point(link, source, previous, name, entry);
+       this.replace(entry, link);
+     } else {
+-      return collision(found.target);
++      return collision();
+     }
+     this.held.set(entry, Object.freeze({ link, source }));
+     return READY;
 diff --git a/autobyteus-server-ts/src/agent-execution/backends/shared/workspace-skill-links.ts b/autobyteus-server-ts/src/agent-execution/backends/shared/workspace-skill-links.ts
-index a7c97ae625..73cbda0473 100644
+index a7c97ae625..2de437d662 100644
 --- a/autobyteus-server-ts/src/agent-execution/backends/shared/workspace-skill-links.ts
 +++ b/autobyteus-server-ts/src/agent-execution/backends/shared/workspace-skill-links.ts
 @@ -24,6 +24,12 @@ export const isAbsenceError = (error: unknown): boolean => {
    return code === "ENOENT" || code === "ENOTDIR";
  };
  
-+/** What is at a workspace skill path in place of the requested skill: `found` is where the link leads, null when it is no link. */
++/** What is at a workspace skill path in place of the requested skill: `found` is where a link AutoByteus can have made (an absolute one) leads, null for anything else. */
 +export class WorkspaceSkillCollisionError extends Error {
 +  constructor(message: string, readonly skillName: string, readonly entry: string,
 +    readonly found: string | null, readonly requested: string | null, readonly held: boolean) { super(message); }
@@ -196,7 +266,7 @@ index a7c97ae625..73cbda0473 100644
 +    return new WorkspaceSkillCollisionError(
        `Workspace skill path collision for ${this.runtimeLabel} skill '${skillName}': path '${materializedRootPath}' ${detail}.`,
 -    );
-+      skillName, path.resolve(materializedRootPath), state.kind === "live-different-symlink" ? state.resolvedTargetPath : null, sourceRootPath, false);
++      skillName, path.resolve(materializedRootPath), state.kind === "live-different-symlink" && path.isAbsolute(state.rawTargetPath) ? state.resolvedTargetPath : null, sourceRootPath, false);
    }
  
    private async pathsReferToSameTarget(leftPath: string, rightPath: string): Promise<boolean> {
@@ -215,16 +285,16 @@ index 772b84b64c..ab37a4f4c7 100644
    }
 diff --git a/autobyteus-server-ts/tests/unit/agent-execution/backends/shared/skills/old-workspace-skill-links.trial.test.ts b/autobyteus-server-ts/tests/unit/agent-execution/backends/shared/skills/old-workspace-skill-links.trial.test.ts
 new file mode 100644
-index 0000000000..268841e7fa
+index 0000000000..a2536d0458
 --- /dev/null
 +++ b/autobyteus-server-ts/tests/unit/agent-execution/backends/shared/skills/old-workspace-skill-links.trial.test.ts
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,129 @@
 +import fs from "node:fs/promises";
 +import os from "node:os";
 +import path from "node:path";
 +import { afterEach, describe, expect, it, vi } from "vitest";
 +import { WorkspaceSkillMaterializer, type WorkspaceSkillReconciliationRequest } from "../../../../../../src/agent-execution/backends/shared/workspace-skill-materializer.js";
-+import { RunWorkspaceSkills } from "../../../../../../src/agent-execution/backends/shared/run-workspace-skills.js";
++import { planExposedWorkspaceSkillRequests, RunWorkspaceSkills } from "../../../../../../src/agent-execution/backends/shared/run-workspace-skills.js";
 +import { OldWorkspaceSkillLinks } from "../../../../../../src/agent-execution/backends/shared/old-workspace-skill-links.js";
 +import { Skill } from "../../../../../../src/skills/domain/models.js";
 +import { processFileShares } from "../../../../../../src/file-shares/file-shares.js";
@@ -244,9 +314,10 @@ index 0000000000..268841e7fa
 +  const [local, github] = [await make(true), await make(false)];
 +  const materializer = new WorkspaceSkillMaterializer({ runtimeLabel: "Test", workspaceSkillsRootSegments: [".test", "skills"] }, { fileShares: processFileShares, logger: { warn: vi.fn() } });
 +  const oldLinks = new OldWorkspaceSkillLinks();
-+  const start = async (runId: string, skills: Skill[], kind: "expose-resolved" | "reconcile-discoverable" = "expose-resolved") => {
-+    const run = new RunWorkspaceSkills({ runId, runKind: "general" as never, materializer, skillService: {} as never, planRequests: vi.fn(), oldLinks });
-+    await run.acquire({ workingDirectory: workspace, requests: skills.map((skill): WorkspaceSkillReconciliationRequest => ({ kind, skill })), workspaceCollisionPolicy: "fail", assertPreparing: () => undefined, agentName: `Agent ${runId}` });
++  const start = async (runId: string, skills: Skill[], kind: "expose-resolved" | "reconcile-discoverable" = "expose-resolved", workspaceCollisionPolicy: "fail" | "prefer_workspace" = "fail", added: Skill[] = []) => {
++    const skillService = { resolveConfiguredSkillBindingsForAgent: () => added.map((skill) => ({ kind: "resolved", skill })), resolveSkillScope: () => "CONFIGURED" };
++    const run = new RunWorkspaceSkills({ runId, runKind: "general" as never, materializer, skillService: skillService as never, planRequests: planExposedWorkspaceSkillRequests, oldLinks, logger: { warn: vi.fn() } });
++    await run.acquire({ workingDirectory: workspace, requests: skills.map((skill): WorkspaceSkillReconciliationRequest => ({ kind, skill })), workspaceCollisionPolicy, assertPreparing: () => undefined, agentName: `Agent ${runId}` });
 +    return run;
 +  };
 +  const entry = (name: string) => path.join(workspace, ".test", "skills", name);
@@ -305,5 +376,45 @@ index 0000000000..268841e7fa
 +    await expect(t.start("new", [t.github[0]!])).rejects.toMatchObject({ code: "OLD_SKILL_LINKS" });
 +    await fs.unlink(t.entry("alpha")); await fs.symlink(t.local[1]!.rootPath, t.entry("alpha"));
 +    expect(t.oldLinks.replace("new")).toBe(0);
++  });
++  it("AR-001: a project's own relative link gets today's refusal and is never offered", async () => {
++    const t = await setup(); await fs.mkdir(path.dirname(t.entry("alpha")), { recursive: true });
++    await fs.symlink(path.relative(path.dirname(t.entry("alpha")), t.local[0]!.rootPath), t.entry("alpha"));
++    await expect(t.start("new", [t.github[0]!])).rejects.toThrow(/already points to live target/);
++    expect(t.oldLinks.replace("new")).toBe(0);
++    expect(path.isAbsolute(await fs.readlink(t.entry("alpha")))).toBe(false);
++  });
++  it("AR-002: an ALL_INSTALLED agent left with an old link is named, and keeps its links", async () => {
++    const t = await setup(); await t.leave(t.local.slice(0, 2));
++    const assistant = await t.start("assistant", [t.github[0]!], "expose-resolved", "prefer_workspace");
++    await expect(t.start("new", [t.github[0]!])).rejects.toThrow(/Agent assistant/);
++    await expect(t.start("other", [t.github[1]!])).rejects.toMatchObject({ code: "OLD_SKILL_LINKS", message: expect.stringContaining(": 1\n") });
++    expect(t.oldLinks.replace("other")).toBe(1);
++    expect(t.oldLinks.removeUnused(t.uses(t.local))).toBe(0);
++    expect(await fs.readlink(t.entry("alpha"))).toBe(t.local[0]!.rootPath);
++    await assistant.release();
++    await expect(t.start("new", [t.github[0]!])).rejects.toMatchObject({ code: "OLD_SKILL_LINKS" });
++  });
++  it("AR-002: an agent that began to use an offered link meanwhile stops the replace", async () => {
++    const t = await setup(); await t.leave(t.local);
++    await expect(t.start("new", t.github)).rejects.toMatchObject({ code: "OLD_SKILL_LINKS" });
++    await t.start("assistant", [t.github[1]!], "expose-resolved", "prefer_workspace");
++    expect(() => t.oldLinks.replace("new")).toThrow(/Agent assistant/);
++    expect(await fs.readlink(t.entry("alpha"))).toBe(t.local[0]!.rootPath);
++  });
++  it("AR-002: starts of one team refused at the same time do not name each other", async () => {
++    const t = await setup(); await t.leave(t.local);
++    const starts = await Promise.allSettled(["one", "two", "three"].map((id) => t.start(id, t.github)));
++    expect(starts.map((start) => (start as PromiseRejectedResult).reason.code)).toEqual(["OLD_SKILL_LINKS", "OLD_SKILL_LINKS", "OLD_SKILL_LINKS"]);
++    expect(["one", "two", "three"].map((id) => t.oldLinks.replace(id))).toEqual([3, 0, 0]);
++  });
++  it("AR-002: a skill added mid-run: linked or left with an old link it counts, left with nothing it does not", async () => {
++    const t = await setup(); await t.leave([t.local[1]!]);
++    const run = await t.start("running", [t.github[0]!], "expose-resolved", "fail", [t.github[1]!, t.github[2]!]);
++    await run.addFrom({} as never);
++    expect(await fs.readlink(t.entry("gamma"))).toBe(t.github[2]!.rootPath);
++    await expect(t.start("new", [t.github[1]!])).rejects.toThrow(/Agent running/);
++    await run.release();
++    await expect(t.start("new", [t.github[1]!])).rejects.toMatchObject({ code: "OLD_SKILL_LINKS" });
 +  });
 +});

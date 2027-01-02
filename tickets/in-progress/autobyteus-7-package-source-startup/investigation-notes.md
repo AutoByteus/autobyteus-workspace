@@ -2,7 +2,7 @@
 
 - Worktree: `autobyteus-7-package-source-startup`, branch `fix/autobyteus-7-package-source-startup`, base `origin/personal`
   6db0e7a26c431ad622348689797705cc5efecbb1 (2027-01-01); nothing newer on 2027-01-02. Finalization target: `origin/personal`.
-- Revision: `SR-008`. Code paths below are under `autobyteus-server-ts/src/` unless they start with `autobyteus-web/`.
+- Revision: `SR-010`. Code paths below are under `autobyteus-server-ts/src/` unless they start with `autobyteus-web/`.
 - Read for this revision: the solution-designer skill, its references and templates; root `DESIGN.md`, `TESTING.md`, `AGENTS.md`;
   server and web `AGENTS.md`; the Task with its comments.
 - Earlier rounds (SR-001 to SR-007, 2026-11-21 to 2026-12-03) reproduced the collision at older heads, also with the real Codex
@@ -22,7 +22,8 @@
 | E7 | Read | `shared-workspace-skill-entry.ts` | In a shared folder the workspace's link leads to a link of its own per computer, never straight to the package. One that no agent uses is moved by itself at start. The cleanup's exact form does not match it. An ordinary link left from before the folder was shared is a collision like any other |
 | E8 | Read | `workspaces/workspace-registry-store.ts`, `workspace-manager.ts` (`runFolderCheck`), `file-shares/file-shares.ts` | The saved workspace list. `runFolderCheck` waits for a share that is still connecting, so the cleanup does not use it: `FileShares.shareOf` says from saved data whether a folder is in a share |
 | E9 | Read | `autobyteus-web/stores/activeContextStore.ts:259` `canContinueFailedTurn` | True only for the shown run, when it is not read-only, a peer's or an application's: the rule the button needs |
-| E10 | **Trial** in the worktree, then removed | `evidence/trial.patch` (apply at the base; 7 trial tests) | The design's central class, wired into `RunWorkspaceSkills`: removal, keeping used links (also E6's), one question for all, replace then start, naming the agent, a real folder, a changed link: 7 of 7 pass, and all 59 existing tests in the two skill-link folders still pass |
+| E10 | **Trial** in the worktree, then removed (SR-009) | first version of `evidence/trial.patch`, 7 trial tests | The design's central class, wired into `RunWorkspaceSkills`: removal, keeping used links (also E6's), one question for all, replace then start, naming the agent, a real folder, a changed link: 7 of 7 pass, and all 59 existing tests in the two skill-link folders still pass |
+| E11 | **Trial** changed for ARCH-REV-001, then removed (SR-010) | `evidence/trial.patch` (apply at the base; 12 trial tests); `evidence/architecture-review-probe.test.ts` | The reviewer showed that the first trial offered a project's own relative link, and did not know an `ALL_INSTALLED` agent working through an old link. With `settle` and the absolute-target rule both are right, as are members of one team refused together, an agent that began to use an offered link, and mid-run adds: 119 of 119 tests in `backends/shared` and `backends/skills` pass; production type check 0 errors |
 
 - Collision error consumers: `workspace-skill-materializer.ts:251` compares the message's first words; four test files read the text.
 - Link folders per runtime: `.claude/skills`, `.codex/skills`, `.grok/skills`, `.dsh/skills`. Antigravity uses a folder per run.

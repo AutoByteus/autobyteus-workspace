@@ -22,3 +22,12 @@ Their documents and probes are replaced by R3 and today's evidence.
 2027-01-02. Phase: design. Prior: SR-008.
 - `design-spec.md` written and walked against UC-001 to UC-006. Central class tried out (E10). Size Medium, risk High.
 - Requirements unchanged.
+
+## SR-010 — Design corrected after ARCH-REV-001
+
+2027-01-02. Phase: design. Prior: SR-009 (Fail, Design Impact, 9.4/10).
+- AR-001: only a link with an absolute target can be an old link; the collision error's `found` is null for a relative one, in shared folders too.
+- AR-002: `uses` tells what an agent really reads. New step `settle` after an acquisition and after each mid-run add; a start still being made counts only with the source it asked for.
+- AR-003: `point` stays as it is (MP-003 accepted as a named limit). AR-004: the existing workspace list and temporary-folder path are reused; no new method. AR-005: the cycle statement corrected.
+- Trial extended to 12 tests, both review cases turned around (E11).
+- Requirements: R3 unchanged in behavior; UC-001, UC-003, AC-006 and AC-007 spell the cases out. No new approval needed. Size and risk unchanged.
