@@ -167,7 +167,8 @@ Filled after the cases have run.
 | API-10 | UC-006, AC-002, AC-009 | No user sequence | Real Claude, Codex, Grok starts with linked skills | Existing Test | `workspace-skill-links-live.e2e.test.ts`, gated | |
 | API-11 | UC-006, AC-009 | No user sequence | A skill added to a running agent, real Claude and Codex (the changed mid-run link path) | Existing Test | `live-skill-definition-changes.e2e.test.ts`, gated | Added during the run: the suite was not in the first list |
 | API-14 | — | No user sequence | Fresh-start release build (Linux x64) | Temporary Probe | Container script | Build proof, not a regression test |
-| API-21 | UC-001, UC-002, AC-001, AC-002 | Passed | Desktop app, released build then this build, real Claude | Journey | Leftovers by beta.7; remove in Settings; import from GitHub; start; and back | Paid real runtime and a released binary |
+| API-21 | UC-001, UC-002, AC-001, AC-002 | Passed | Desktop app, released build then this build, real Claude | Journey | Leftovers by beta.7; remove in Settings; import from GitHub; start; and back. The single agent left open in beta.7 is brought back by restart-resume and holds its link, so this root continues as he would: refusal naming it, stop, send again. The way back and the file order are in API-26 | Paid real runtime and a released binary |
+| API-26 | UC-001, UC-002, AC-001, AC-002 | Passed | Desktop app, released build then this build: a team's idle member links, real Claude | Journey | Team run by beta.7, forced quit, new build: remove, import from GitHub, start; and back with the file watcher | Added during API-21: a single agent left open comes back at restart and holds its link |
 | API-22 | UC-003, AC-004 | UC-003, as written | Desktop app, first message of a new chat | Journey | Card, **Use new location**, send again | Same |
 | API-23 | UC-003, AC-004 | UC-003, as written | Desktop app, team member | Journey | Card on the member, button, send again | Same |
 | API-24 | UC-004, AC-007 | UC-004, as written | Desktop app, agent still running with the old copy | Journey | Second start refused naming it; first unaffected; stop; works | Same |
@@ -181,6 +182,7 @@ Filled after the cases have run.
 | --- | --- | --- | --- | --- | --- | --- |
 | API-02 | A project commits a relative skill link; its folder is shared with another node; an agent whose same-named skill lies elsewhere starts | A user of the Shared File System with such a project | 0 beyond a name both use | Nothing | Passed | |
 | API-21 | He runs agents from a local package; quitting leaves links; he upgrades; removes the package in Settings; imports it from GitHub; starts agents; later goes back | The user, on his second computer: his stated plan | 1 (a quit that was forced; his log shows four) | The kill stands for the forced quit | Passed | |
+| API-26 | He runs a team from a local package; a forced quit leaves its members' links; he upgrades; removes the package; imports it from GitHub; starts the team again; later goes back | The user on his second computer: teams are most of his 106 leftovers | 1 (the forced quit) | The kill stands for the forced quit | Passed | |
 | API-25 | A Codex agent's link stays after a forced quit; he continues the agent (Codex finds the skill itself); while it runs he removes the package | The same user, cleaning up a package while an agent is open | 1 (the forced quit) | The kill stands for the forced quit | Passed | |
 
 ## Durable Coverage To Add

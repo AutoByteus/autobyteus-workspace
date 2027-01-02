@@ -29,3 +29,5 @@
 | 2027-01-02 07:50 | API-10 | Completed | Pass | 9/9 (claude haiku, codex gpt-6.1-terra, grok grok-4.7); dsh not installed |
 | 2027-01-02 07:50 | API-11 | Started |  | live mid-run skill add/remove: Claude haiku, Codex gpt-6.1-terra |
 | 2027-01-02 07:52 | API-11 | Completed | Pass | 3/3 (claude haiku, codex gpt-6.1-terra, claude without auto-execute) |
+| 2027-01-02 07:53 | API-21 | Started |  | desktop: beta.7 then fresh build on one data root (second computer), Claude haiku; driver scripts in scratch desk/scripts |
+| 2027-01-02 07:58 | API-21 | Completed | Pass | single agent left open came back after the forced quit and kept its link; refusal named it; terminate, send again: answered from the GitHub copy; old chat continued |
