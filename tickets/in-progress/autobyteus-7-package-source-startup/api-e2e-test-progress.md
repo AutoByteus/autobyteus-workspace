@@ -35,3 +35,5 @@
 | 2027-01-02 08:07 | API-26 | Completed | Pass | unheld member link cleared by Remove, held one kept; reviewer silent both ways; coordinator held by the resumed team: named, stop, send works; link went before GitHub files |
 | 2027-01-02 08:07 | API-22 | Started |  | desktop: beta.7 leaves the link and replaces the package; fresh build shows the card on a new chat; data root R22 |
 | 2027-01-02 08:11 | API-22 | Completed | Pass | card on a new chat's first message and on a continued chat; Use new location removed the link; sent again: answered from GitHub copy; old chat then continued |
+| 2027-01-02 08:11 | API-23 | Started |  | desktop: team member card after beta.7 left two members' links and replaced the package; data root R23 |
+| 2027-01-02 08:14 | API-23 | Completed | Pass | member card; one press removed both members' links (AC-005); sent again: both answered from the GitHub copy; FU-004 second card seen |
