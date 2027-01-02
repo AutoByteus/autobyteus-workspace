@@ -377,7 +377,7 @@ describe('one-database secret vault lifecycle', () => {
     expect((await keys.list())[0]).toMatchObject({ choice: 'b', inUse: 'a' });
     remote.organizations[1]!.key = null;
     await keys.connect('https://other:443');
-    expect((await keys.list())[0]?.choice).toBe('b');
+    expect((await keys.list())[0]).toMatchObject({ choice: 'b' });
     await expect(keys.useOrganization(keyring, 'b')).rejects.toThrow('This organization has no key.');
     await expect(keys.resolve(keyring)).rejects.toMatchObject({ keyProblem: { problem: 'KEY_REMOVED', label: 'b' } });
     remote.organizations[1]!.key = { addedAt: null };
