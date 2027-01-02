@@ -9,7 +9,7 @@ import { vaultRequest } from "../helpers/key-vault.js";
 import { migrationsOfStartUnderTest } from "./helpers/faithful-upgrade-ledger.js";
 import { conversion, entry, labelledInstall, migrations, withDatabase, withVault } from "./helpers/labelled-vault-install.js";
 
-// AC-110/114: pnpm -C autobyteus-server-ts build, then Vitest under env -i. No account or provider.
+// AC-110/114 (DEC-114): pnpm -C autobyteus-server-ts build, then Vitest under env -i. No account or provider.
 type Page = { vault: { state: string }; keyrings: KeyringSummary[] };
 const ring = "provider.anthropic.api-key";
 const qwen = "provider.qwen.api-key";
@@ -97,5 +97,33 @@ it("opens with a failed conversion and working other secrets, then retries on th
         .toMatchObject({ status: "SUCCEEDED", attempts: 2 });
       expect((await vaultRequest<Page>(recovered.serverUrl, "")).vault.state).toBe("READY");
     } finally { await recovered.stop(); }
+  } finally { await removeOwnedTestRuntime(runtimeRoot); }
+}, 240_000);
+
+it("opens when a stored vault entry cannot be decrypted: the vault refuses and nothing is changed", async () => {
+  const runtimeRoot = path.join(testRuntimeRoot, "damaged-" + randomUUID());
+  try {
+    await labelledInstall(runtimeRoot, [entry("vault.keyrings", labelled), entry(ring, randomUUID()),
+      entry(ring + "." + second, randomUUID()), entry(qwen, randomUUID())]);
+    withDatabase(runtimeRoot, db => {
+      const row = db.prepare("SELECT ciphertext FROM secret_entries WHERE secret_id = 'vault.keyrings'").get()!;
+      const damaged = Uint8Array.from(row.ciphertext as Uint8Array);
+      damaged[0]! ^= 1;
+      db.prepare("UPDATE secret_entries SET ciphertext = ? WHERE secret_id = 'vault.keyrings'").run(damaged);
+    });
+    const before = encrypted(runtimeRoot);
+    const node = await startBuiltTestServer({ runtimeRoot });
+    try {
+      expect((await migrations(node.serverUrl)).find(row => row.migrationId === conversion))
+        .toMatchObject({ status: "FAILED", attempts: 1 });
+      // The page says so: its view names the state and lists no key. Other secrets are closed with the vault.
+      expect(await vaultRequest<Page>(node.serverUrl, "")).toMatchObject({ vault: { state: "CORRUPT" }, keyrings: [] });
+      const others = await fetch(node.serverUrl + "/rest/vault/others");
+      expect(others.status).toBe(503);
+      expect(await others.json()).toMatchObject({ code: "UNAVAILABLE" });
+      expect(JSON.stringify(encrypted(runtimeRoot)) === JSON.stringify(before)).toBe(true);
+      expect(withDatabase(runtimeRoot, db => db.prepare(
+        "SELECT count(*) AS count FROM secret_entries WHERE secret_id = 'vault.provider-organizations'").get()!.count)).toBe(0);
+    } finally { await node.stop(); }
   } finally { await removeOwnedTestRuntime(runtimeRoot); }
 }, 240_000);
