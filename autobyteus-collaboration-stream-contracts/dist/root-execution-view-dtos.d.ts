@@ -602,7 +602,7 @@ export declare const RootExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z.Zod
                             subscription: "subscription";
                             local: "local";
                         }>;
-                        key: z.ZodNullable<z.ZodObject<{
+                        organization: z.ZodNullable<z.ZodObject<{
                             id: z.ZodString;
                             label: z.ZodNullable<z.ZodString>;
                             state: z.ZodEnum<{
@@ -1503,7 +1503,7 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
                                 subscription: "subscription";
                                 local: "local";
                             }>;
-                            key: z.ZodNullable<z.ZodObject<{
+                            organization: z.ZodNullable<z.ZodObject<{
                                 id: z.ZodString;
                                 label: z.ZodNullable<z.ZodString>;
                                 state: z.ZodEnum<{

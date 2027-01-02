@@ -131,7 +131,7 @@ export declare const agentTokenUsageRunSummarySchema: z.ZodObject<{
             subscription: "subscription";
             local: "local";
         }>;
-        key: z.ZodNullable<z.ZodObject<{
+        organization: z.ZodNullable<z.ZodObject<{
             id: z.ZodString;
             label: z.ZodNullable<z.ZodString>;
             state: z.ZodEnum<{
@@ -318,7 +318,7 @@ export declare const agentTokenUsageUpdateSchema: z.ZodObject<{
                 subscription: "subscription";
                 local: "local";
             }>;
-            key: z.ZodNullable<z.ZodObject<{
+            organization: z.ZodNullable<z.ZodObject<{
                 id: z.ZodString;
                 label: z.ZodNullable<z.ZodString>;
                 state: z.ZodEnum<{

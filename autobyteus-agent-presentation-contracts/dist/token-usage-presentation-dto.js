@@ -27,8 +27,8 @@ const runtimeModelUsageSchema = z.object({
     /** Null only for earlier usage of several runtimes or models. */
     model_display_name: nullableNonEmptyStringSchema,
     billing: z.enum(["per_token", "subscription", "local", "unknown"]),
-    /** The key that paid, when it is known; its label is set only while it is `named`. */
-    key: z.object({
+    /** The organization that paid, when it is known; its label is set only while it is `named`. */
+    organization: z.object({
         id: nonEmptyStringSchema,
         label: nullableNonEmptyStringSchema,
         state: z.enum(["named", "removed", "unreadable"]),
