@@ -138,7 +138,7 @@ const resolveClaudeProjectedToolResult = (
 
 export const deriveClaudeAgentRunStatusHint = (
   claudeEventName: string,
-): "ACTIVE" | "IDLE" | "ERROR" | null => {
+): "ACTIVE" | "IDLE" | null => {
   if (claudeEventName === ClaudeSessionEventName.TURN_STARTED) {
     return "ACTIVE";
   }
@@ -148,9 +148,6 @@ export const deriveClaudeAgentRunStatusHint = (
     claudeEventName === ClaudeSessionEventName.SESSION_TERMINATED
   ) {
     return "IDLE";
-  }
-  if (claudeEventName === ClaudeSessionEventName.ERROR) {
-    return "ERROR";
   }
   return null;
 };

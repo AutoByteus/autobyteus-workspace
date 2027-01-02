@@ -85,7 +85,7 @@ export const buildClaudeTurnTerminalErrorEvent = (
   method: ClaudeSessionEventName.ERROR,
   params: {
     ...(failure.code === RUNTIME_NOT_SIGNED_IN
-      ? { code: failure.code, message: failure.message, ...(failure.details ? { details: failure.details } : {}) }
+      ? { code: failure.code, message: failure.message, details: failure.details }
       : { code: "CLAUDE_RUNTIME_TURN_FAILED", message: `${failure.code}: ${failure.message}` }),
     error_scope: "turn",
     error_effect: "terminal",
