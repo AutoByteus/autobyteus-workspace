@@ -14,7 +14,7 @@ import MobileUnavailableApplicationRow from '../MobileUnavailableApplicationRow.
 import ApplicationIconTile from '~/components/applications/ApplicationIconTile.vue';
 
 const refused = (fields: Partial<UnavailableApplication> = {}): UnavailableApplication => ({
-  id: 'lead', packageId: 'lead', name: 'Lead Radar', installedVersion: '1.1.0', sourceKind: 'LISTING', removable: true,
+  id: 'lead', localApplicationId: 'lead', projectFolder: null, packageId: 'lead', name: 'Lead Radar', installedVersion: '1.1.0', sourceKind: 'LISTING', removable: true,
   listingId: 'autobyteus/lead-radar', fileName: null, refusal: 'MADE_FOR_OLDER_AUTOBYTEUS', detail: null, ...fields,
 });
 

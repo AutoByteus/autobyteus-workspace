@@ -45,7 +45,7 @@ beforeEach(() => {
 
 describe('MobileApplicationsScreen', () => {
   it('lists the installed applications: icon, name, the running mark or "Not set up", and the description', async () => {
-    useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [{ applicationId: 'atlas', state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId: 'n-1' } });
+    useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [{ applicationId: 'atlas', state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], installedApplicationsRevision: 0, nodeInstanceId: 'n-1' } });
     const wrapper = mountScreen();
     expect(wrapper.find('[data-testid="mobile-applications-loading"]').attributes('aria-label')).toBe('Loading applications');
     await flushPromises();

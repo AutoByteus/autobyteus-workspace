@@ -1,3 +1,4 @@
+import { builderPages, builderPageIds, type BuilderPageId } from '~/utils/builder/builderPages';
 import { isMobileRemoteAccessRuntime, stripMobileRuntimePrefix } from '~/utils/remoteAccess/mobileRuntime';
 
 export type MobileFeatureId =
@@ -14,7 +15,7 @@ export type MobileFeatureId =
   | 'desktopUpdates'
   | 'localFolderPicker'
   | 'projects'
-  | 'agentBuilder'
+  | BuilderPageId
   | 'browser';
 
 const supportedMobileFeatures = new Set<MobileFeatureId>([
@@ -52,9 +53,7 @@ export function mobileFeatureForRouteLocation(input: {
   if (path.startsWith('/projects')) {
     return 'projects';
   }
-  if (path.startsWith('/agent-builder')) {
-    return 'agentBuilder';
-  }
+  for (const page of builderPageIds) if (path.startsWith(builderPages[page].route)) return page;
   if (path.startsWith('/settings')) {
     const section = String(input.query?.section ?? '').toLowerCase();
     return section === 'updates' || section === 'about' ? 'desktopUpdates' : 'desktopSettings';

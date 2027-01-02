@@ -1,6 +1,7 @@
 import { parseCollaboratorMentionNote } from '@autobyteus/agent-presentation-contracts'
 import { skillRequestInstruction } from '~/utils/skills/skillRequestInstruction'
 
+import { withoutAppNote } from '~/utils/appBuilder/appMessageNote'
 import { readAnswers } from '~/utils/userActionRequests/answerMessage'
 import type { AnswerPart } from '~/types/userActionRequests'
 
@@ -25,7 +26,7 @@ export const presentSentUserMessage = (
   const note = parseCollaboratorMentionNote(afterSkill)
   return Object.freeze({
     skillNames: skill?.skillNames ?? [],
-    ...readAnswers(note ? note.text : afterSkill),
+    ...readAnswers(withoutAppNote(note ? note.text : afterSkill)),
     mentionNames: [...new Set([...(note?.collaborators.map((entry) => entry.name) ?? []), ...localMentionNames])],
   })
 }

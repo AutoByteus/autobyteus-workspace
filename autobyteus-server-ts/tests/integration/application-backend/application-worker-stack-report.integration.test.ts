@@ -25,7 +25,7 @@ const REPORT = "Application backend request invokeApplicationQuery failed:\nErro
 
 const bundleOf = (applicationRootPath: string): ApplicationBundle => ({
   id: APP,
-  localApplicationId: "stack-report",
+  projectFolder: null, localApplicationId: "stack-report",
   packageId: "pkg",
   name: "Stack Report",
   description: "Stack report fixture",

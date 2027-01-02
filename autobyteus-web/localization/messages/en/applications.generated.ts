@@ -1,7 +1,6 @@
 import type { TranslationCatalog } from '../../runtime/types';
 
 const messages = {
-  'applications.components.applications.ApplicationLaunchConfigModal.configure_team_models': 'Configure Team Models',
   'applications.components.applications.ApplicationLaunchConfigModal.default_model_for_all_agents': 'Default Model (for all agents)',
   'applications.components.applications.ApplicationLaunchConfigModal.error_loading_configuration': 'Error Loading Configuration',
   'applications.components.applications.ApplicationLaunchConfigModal.loading_configuration': 'Loading Configuration...',

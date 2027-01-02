@@ -169,7 +169,7 @@ describe('MobileApplicationConfigure', () => {
   });
 
   it('Save sends every changed part; all saved closes it, a refused part shows its reason there and Save stays on', async () => {
-    useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [{ applicationId: 'week', state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId: 'n-1' } });
+    useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [{ applicationId: 'week', state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], installedApplicationsRevision: 0, nodeInstanceId: 'n-1' } });
     mocks.setup.configuration.dirty = true;
     const wrapper = mountConfigure();
     await flushPromises();
@@ -262,7 +262,7 @@ describe('MobileApplicationConfigure', () => {
   });
 
   it('says once, above the first agent or team and below the notice, which conversations the settings reach, in every state (autobyteus-86)', async () => {
-    useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [{ applicationId: 'week', state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId: 'n-1' } });
+    useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [{ applicationId: 'week', state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], installedApplicationsRevision: 0, nodeInstanceId: 'n-1' } });
     mocks.setup.configurationViews = [writerView, { ...writerView, slot: { ...writerView.slot, slotKey: 'helper' }, resourceName: 'Week Helper' }];
     mocks.setup.drafts.helper = { ...mocks.setup.drafts.writer };
     mocks.setup.notice = { title: 'Week Planner can’t run yet', problems: [], effect: '', fixes: [], entryReason: '' };

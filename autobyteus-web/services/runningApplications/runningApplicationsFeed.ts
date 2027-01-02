@@ -12,10 +12,11 @@ export const parseRunningApplicationsMessage = (raw: string): RunningApplication
   try {
     const value = JSON.parse(raw) as {
       type?: unknown
-      payload?: { applications?: unknown; stoppedApplicationIds?: unknown; nodeInstanceId?: unknown }
+      payload?: { applications?: unknown; stoppedApplicationIds?: unknown; nodeInstanceId?: unknown; installedApplicationsRevision?: unknown }
     }
     const payload = value?.payload
     if (value?.type !== 'RUNNING_APPLICATIONS' || !payload || !Array.isArray(payload.applications) || !isStringList(payload.stoppedApplicationIds)
+      || typeof payload.installedApplicationsRevision !== 'number' || !Number.isSafeInteger(payload.installedApplicationsRevision)
       || typeof payload.nodeInstanceId !== 'string' || !payload.nodeInstanceId) {
       return null
     }
@@ -25,7 +26,7 @@ export const parseRunningApplicationsMessage = (raw: string): RunningApplication
     ))
     return {
       type: 'RUNNING_APPLICATIONS',
-      payload: { applications, stoppedApplicationIds: payload.stoppedApplicationIds, nodeInstanceId: payload.nodeInstanceId },
+      payload: { applications, stoppedApplicationIds: payload.stoppedApplicationIds, nodeInstanceId: payload.nodeInstanceId, installedApplicationsRevision: payload.installedApplicationsRevision },
     }
   } catch {
     return null

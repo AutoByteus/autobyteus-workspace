@@ -8,7 +8,7 @@ import type {
 } from '~/stores/runHistoryTypes';
 import { normalizeRootPath } from '~/stores/runHistoryReadModel';
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
-import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
+import { useBuilderRunsStore } from '~/stores/builderRunsStore';
 import { buildNextAgentAvatarIndex } from '~/stores/runHistoryStoreSupport';
 
 interface WorkspaceHistoryStoreLike {
@@ -51,7 +51,7 @@ export const fetchWorkspaceHistoryForStore = async (
       throw new Error('Workspace history was not returned.');
     }
     replaceWorkspaceGroup(store, workspaceGroup);
-    useAgentBuilderRunsStore().noteListed([workspaceGroup]);
+    useBuilderRunsStore().noteListed([workspaceGroup]);
     store.agentAvatarByDefinitionId = await buildNextAgentAvatarIndex(
       store.agentAvatarByDefinitionId,
       { loadDefinitionsIfNeeded: true },

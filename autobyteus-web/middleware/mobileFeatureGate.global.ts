@@ -15,6 +15,8 @@ export default defineNuxtRouteMiddleware((to) => {
 
   // autobyteus-781: the desktop's Applications address opens the phone's Applications screen.
   const path = stripMobileRuntimePrefix(to.path);
+  const app = /^\/applications\/([^/]+)$/.exec(path);
+  if (app) return navigateTo({ path: mobileRemoteAccessHomePath(), query: { screen: 'app', app: decodeURIComponent(app[1]!) } });
   if (path === '/applications' || path.startsWith('/applications/')) {
     return navigateTo({ path: mobileRemoteAccessHomePath(), query: { screen: 'applications' } });
   }

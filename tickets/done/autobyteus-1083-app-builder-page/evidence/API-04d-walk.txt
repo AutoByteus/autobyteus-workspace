@@ -1,0 +1,126 @@
+API-04d walk | 2027-01-02 | commit 59e7838c8f, packaged AutoByteus.app 1.5.24-beta.7 arm64 (unsigned) started with
+pnpm isolated-app start --from-worktree --data-root <scratch>/studio (e2e profile, mock keychain, own server/ports).
+Driven over CDP, one connection per step. AutoByteus agent package: git archive of autobyteus-agents e2f6860536.
+
+--- step 1: menu order and missing package, then import in Settings
+Chat
+Agents
+Agent Teams
+Agent Orgs
+Agent Builder
+Applications
+App Builder
+Projects
+Skills
+Memory
+Nodes
+Integrations
+App Builder needs the AutoByteus agent package. Add it in Settings.
+App Builder page before: the sentence "App Builder needs the AutoByteus agent package. Add it in Settings."
+Its Settings link: Settings > Agent Packages opened with https://github.com/AutoByteus/autobyteus-agents filled in.
+Imported <scratch>/agents by path there: "Agent package imported.", then Back to Workspace > App Builder:
+after import: 1 composer, package sentence 0
+ Builder
+Context Files (0)
+(drag, paste, or upload)
+Temp workspace
+Auto-approve
+claude-fable-5
+AutoByteus
+High
+I want an app that keeps my recipes and plans the week.
+I need an app for my club: members, dates and fees.
+Build an app that quizzes me on what I have to learn.
+I do this on paper today: …
+
+--- step 2: a Project 'East branch' on the Vue starter folder (npm create @autobyteus/app, id reading-east)
+isted here once it has a run. Start one with Chat and choose its folder.
+
+Settings
+Projects
+
+Project created.
+
+East branch
+
+No description
+
+Edit
+Delete
+Tasks
+Workspaces
+Workspaces
+
+Folder paths linked to this project, with a note on what each one is for.
+
+Add workspace
+peer
+Unavailable
+
+<scratch>/peer
+
+No description
+
+This workspace is not registered on this node. Register this folder under Workspaces to make it available.
+
+Edit
+Unlink
+
+--- step 3: App Builder open, MutationObserver on its app list, no focus or click; then in a terminal:
+npm run install:app -- --autobyteus-data <scratch>/studio/server-data
+exit 1798879584487
+> autobyteus-app install --autobyteus-data <scratch>/studio/server-data
+
+Installed "Reading Room" in AutoByteus. Open it on the Applications page.
+list as the window saw it [time ms, rows], then the row's Open:
+[ [ 1798879581576, [] ] ]
+[
+  '72656164696e672d65617374?view=app',
+  1,
+  'spaces\n' +
+    '\n' +
+    'No runs in any folder yet\n' +
+    '\n' +
+    'A folder is listed here once it has a run. Start one with Chat and choose its folder.\n' +
+    '\n' +
+    'Settings\n' +
+    '\n' +
+    'Opening…'
+]
+
+--- step 3b: 2.5 s later, the text inside the app's own frame
+1 ["Reading Room What should the brief cover? Write a brief"] Opening shown: false
+
+--- step 4: list open, observer set, window untouched; install a new version named 'Reading Room Two'
+exit 1798879606897
+> autobyteus-app install --autobyteus-data <scratch>/studio/server-data
+
+Reloaded "Reading Room Two" in AutoByteus. Open it again to see the new build.
+[
+  [ 1798879604548, [ 'Reading Room\nNew\nOpen' ] ],
+  [ 1798879606783, [ 'Reading Room Two\nNew\nOpen' ] ],
+  [ 1798879606784, [ 'Reading Room Two\nNew\nOpen' ] ]
+]
+
+--- step 5: switch the two builder pages both ways with drafts; Applications card menu; App Builder at 870x738 and 1100x640
+Agent Builder /agent-builder apps list 0 draft ""
+App Builder /app-builder draft "Keep my book draft"
+Agent Builder /agent-builder apps list 0 draft "Leave my agent draft"
+card ["Reading Room Two","","From a folder",""] menu ["Settings","Reload","Remove…"]
+size 870x738 {"inner":[870,738],"scrollWidth":870} composer 1 rows 1
+size 1100x640 {"inner":[1100,640],"scrollWidth":1100} composer 1 rows 1
+--- step 5b: the same two sizes with the Apps panel closed (click beside it)
+panel closed 870x738 {"inner":[870,738],"scrollWidth":870,"boxes":[["chat-composer",347,846,467],["chat-message-input",348,845,391]]} apps panel 0
+panel closed 1100x640 {"inner":[1100,640],"scrollWidth":1100,"boxes":[["chat-composer",347,1076,350],["chat-message-input",348,1075,304]]} apps panel 0
+
+--- cleanup
+isolated-app stop exit 0; processes of that app bundle left: 0; SecurityAgent (keychain dialog) processes: 0
+instance log lines matching uncaught|unhandled|TypeError|ReferenceError: 0
+The app process was killed after the launcher's 10 s grace (forced: true). Its embedded server had already
+exited with code 0 (instance log: 'Server process exited with code 0'). autobyteus-web/electron unchanged vs 6db0e7a26c.
+
+Observed: the Project's folder showed 'Unavailable ... not registered on this node' (not a Workspace here); the app
+built from it was still listed (step 4), as the list matches the folder path.
+Screenshots: API-04d-missing.png (missing package), -list.png (open list after step 4), -app.png (app in its frame),
+-menu.png (card menu), -page-870.png and -page-1100.png (page with panel closed).
+Missing-package shot: taken right after the click; the Chat row's tint is the previous page's highlight.

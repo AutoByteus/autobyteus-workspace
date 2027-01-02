@@ -1,0 +1,21 @@
+CRR-002 | 2027-01-02 | macOS arm64 | Node 22.23.1 | source 13b9418378 (HEAD 5565c7174c)
+CR-007: after a page change the menu does not bring the open conversation into sight when its open member is folded away.
+
+Temporary spec (removed): the real BuilderWorkRows, AgentRunTaskRows and useOpenNavRowInSight, one App Builder conversation ("reading").
+The test DOM has no layout, so each visible row was given 30 px below a 300 px offset, a row under display:none an empty box (as a browser
+does), and the menu a height of 100 px. The DOM's missing ":scope > ul" selector was supplied. Not run in a real browser.
+Steps: unfold with the arrow, click the member's team row (the member opens), [fold with the arrow], another page, menu at its top,
+back to the conversation. Positions are relative to the menu; in sight = within 0-100.
+
+IR-003 unfolded false scrollTop 0 conversation row 330 - 360 of 0-100 aria-current undefined
+IR-003 unfolded true scrollTop 324 conversation row 6 - 36 of 0-100 aria-current undefined
+IR-002 unfolded false scrollTop 264 conversation row 66 - 96 of 0-100 aria-current page
+   × IR-003, unfolded: false 56ms
+     → expected 360 to be less than or equal to 100
+   ✓ IR-003, unfolded: true 25ms
+   ✓ IR-002, unfolded: false 23ms
+      Tests  1 failed | 2 passed (3)
+
+"IR-002" is BuilderWorkRows.vue of 343db5aa21 with everything else as now: the folded tree was not in the DOM and the conversation's row kept aria-current.
+Since 13b9418378 the folded tree stays in the DOM (v-show) with its aria-selected row, and the conversation's row has no aria-current while a member is
+open. useOpenNavRowInSight takes the last [aria-current] or [aria-selected="true"] below the builder: the hidden row, whose box is empty.

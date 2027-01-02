@@ -15,7 +15,13 @@ const harness = (initial: ApplicationEngineStatus[]) => {
   let storageReady = true;
   let onStatus: () => void = () => undefined;
   let onWorking: (applicationId: string) => void = () => undefined;
+  let revision = 0;
+  let changed = () => {};
   const feed = new RunningApplicationsFeed({
+    catalog: {
+      catalogRevision: () => revision,
+      onCatalogChanged: (listener) => { changed = listener; return () => {}; },
+    },
     controller: {
       listStatuses: () => [...statuses.values()],
       onStatusChanged: (listener) => { onStatus = () => listener("x"); return () => undefined; },
@@ -29,6 +35,7 @@ const harness = (initial: ApplicationEngineStatus[]) => {
   });
   return {
     feed,
+    install: () => { revision++; changed(); },
     setStatus: (item: ApplicationEngineStatus) => { statuses.set(item.applicationId, item); onStatus(); },
     setWorking: (applicationId: string, count: number) => { working.set(applicationId, count); onWorking(applicationId); },
     markStopped: (applicationId: string) => { stopped.push(applicationId); onStatus(); },
@@ -37,6 +44,14 @@ const harness = (initial: ApplicationEngineStatus[]) => {
 };
 
 describe("RunningApplicationsFeed (record F, autobyteus-732)", () => {
+  it("publishes a catalog change even with no engines running", () => {
+    const { feed, install } = harness([]);
+    const revisions: number[] = [];
+    feed.subscribe(message => revisions.push(message.payload.installedApplicationsRevision));
+    install();
+    expect(revisions).toEqual([0, 1]);
+  });
+
   it("lists starting, running and stopping apps by id with their working agents; stopped and failed apps are not listed", () => {
     const { feed, setWorking } = harness([
       status("b-app", "ready"),
@@ -58,6 +73,7 @@ describe("RunningApplicationsFeed (record F, autobyteus-732)", () => {
           { applicationId: "d-app", state: "STOPPING", workingAgentCount: 0, agentActivityRevision: 0 },
         ],
         stoppedApplicationIds: [],
+        installedApplicationsRevision: 0,
         nodeInstanceId: expect.stringMatching(/^[0-9a-f-]{36}$/),
       },
     });
@@ -79,11 +95,11 @@ describe("RunningApplicationsFeed (record F, autobyteus-732)", () => {
 
     const nodeInstanceId = received[0]!.payload.nodeInstanceId;
     expect(received.map((message) => message.payload)).toEqual([
-      { applications: [{ applicationId: "app", state: "STARTING", workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId },
-      { applications: [{ applicationId: "app", state: "RUNNING", workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId },
-      { applications: [{ applicationId: "app", state: "RUNNING", workingAgentCount: 1, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId },
-      { applications: [], stoppedApplicationIds: [], nodeInstanceId },
-      { applications: [], stoppedApplicationIds: ["app"], nodeInstanceId },
+      { applications: [{ applicationId: "app", state: "STARTING", workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], installedApplicationsRevision: 0, nodeInstanceId },
+      { applications: [{ applicationId: "app", state: "RUNNING", workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], installedApplicationsRevision: 0, nodeInstanceId },
+      { applications: [{ applicationId: "app", state: "RUNNING", workingAgentCount: 1, agentActivityRevision: 0 }], stoppedApplicationIds: [], installedApplicationsRevision: 0, nodeInstanceId },
+      { applications: [], stoppedApplicationIds: [], installedApplicationsRevision: 0, nodeInstanceId },
+      { applications: [], stoppedApplicationIds: ["app"], installedApplicationsRevision: 0, nodeInstanceId },
     ]);
   });
 

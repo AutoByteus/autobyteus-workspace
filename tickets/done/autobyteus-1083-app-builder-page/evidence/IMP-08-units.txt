@@ -1,0 +1,47 @@
+IMP-08 | 2027-01-02 | macOS arm64 | Node 22.23.1 | pnpm 10.28.2
+Source: b1e1878230 + incremental IR-002 changes committed as 343db5aa21.
+pnpm -C autobyteus-web test:nuxt <spec paths> --run --maxWorkers=2
+pnpm -C autobyteus-web test:electron <spec paths> --run --maxWorkers=2
+Clean subprocess environment with disposable HOME and CODEX_HOME, no live gates.
+Excerpts; original logs by label in /tmp/impl1083 on the test host.
+
+Selected web-nuxt paths from the picked test-catalog groups: 911 + 2 new navigation specs.
+Reuse 276 unchanged IR-001 / CRR-001 checks (webkeep), principally components/{layout,builder,appBuilder,applications,chat}, composables, stores, middleware, pages and services/{runningApplications,chat}. Re-run consumers of the changed hooks, shell and messages (IMP-06) and all remaining picked units below. Full batch path lists in webviews, webpages, webservices, webutils, web-electron-all on the test host.
+
+webviews.log
+Test Files  1 failed | 114 passed (115)
+Tests  1 failed | 1002 passed (1003)
+One pre-existing failure. See IMP-08-base.txt (FU-004).
+webpages.log
+Test Files  185 passed (185)
+Tests  1511 passed (1511)
+webservices.log
+Test Files  104 passed (104)
+Tests  951 passed (951)
+webutils.log
+Test Files  1 failed | 168 passed | 2 skipped (171)
+Tests  2 failed | 1167 passed | 10 skipped (1179)
+[icons] not in the local bundle: heroicons:squares-plus
+✓ utils/application/__tests__/applicationLaunchReadinessNotice.spec.ts (10 tests) 5ms
+✓ tests/integration/build-release/product-license-packaging.integration.test.ts (4 tests | 1 skipped) 3ms
+✓ tests/integration/desktop-shell/isolated-launch-marker.integration.test.ts (4 tests | 1 skipped) 3ms
+↓ tests/integration/remote-collaboration/controlled-node-pair-record.integration.test.ts (5 tests | 5 skipped)
+↓ tests/integration/nodes/private-network-one-click-pair.integration.test.ts (3 tests | 3 skipped)
+❯ scripts/__tests__/build-release/buildIconBundle.spec.ts (3 tests | 2 failed) 263ms
+The notice test includes the added EN/zh-CN wording check, superseding 9/9 in IMP-06.
+The two icon failures are specific to this ticket (3 passed on base). Rebuilt the offline bundle.
+icons-old: pnpm -C autobyteus-web icons:check (before)
+[icons] assets/icons/phone-icon-bundle.json is not what the source needs: run `pnpm icons:build`.
+pnpm -C autobyteus-web icons:build
+icons-new: pnpm -C autobyteus-web icons:check (after)
+[icons] the bundle is current.
+iconunit: rerun affected spec, --maxWorkers=1
+✓ scripts/__tests__/build-release/buildIconBundle.spec.ts (3 tests) 295ms
+Test Files  1 passed (1)
+Tests  3 passed (3)
+
+IR-002 Nuxt, last result per path including IMP-06, excluding reused paths: 637 files, 5,116 passed, 1 failed on base too (FU-004), 10 skipped (see above).
+
+electron2: all picked web-electron paths
+Test Files  63 passed (63)
+Tests  558 passed (558)

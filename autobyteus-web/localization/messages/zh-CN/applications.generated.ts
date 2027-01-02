@@ -1,7 +1,6 @@
 import type { TranslationCatalog } from '../../runtime/types';
 
 const messages = {
-  'applications.components.applications.ApplicationLaunchConfigModal.configure_team_models': '配置团队模型',
   'applications.components.applications.ApplicationLaunchConfigModal.default_model_for_all_agents': '默认模型（适用于所有智能体）',
   'applications.components.applications.ApplicationLaunchConfigModal.error_loading_configuration': '加载配置时出错',
   'applications.components.applications.ApplicationLaunchConfigModal.loading_configuration': '正在加载配置...',

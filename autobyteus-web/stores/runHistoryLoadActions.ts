@@ -11,7 +11,7 @@ import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
 import { useDelegatedRunsStore } from '~/stores/delegatedRunsStore';
 import { useAgentTeamRunStore } from '~/stores/agentTeamRunStore';
 import { useRunHistoryRetiredRunsStore } from '~/stores/runHistoryRetiredRuns';
-import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
+import { useBuilderRunsStore } from '~/stores/builderRunsStore';
 import {
   ListWorkspaceRunHistory,
 } from '~/graphql/queries/runHistoryQueries';
@@ -72,6 +72,7 @@ export interface RunHistoryFetchStoreLike {
   agentOrgHistoryItemErrors: Record<string, string>;
 
   workspaceRequestGeneration: number;
+  workspaceReadPending?: boolean;
   historyWindow: number | null;
   refreshRunNavigationTopology(reason: string): void;
   findAgentNameByRunId(runId: string): string | null;
@@ -104,6 +105,7 @@ export const fetchRunHistoryTree = async (
   const agentOrgGeneration = ++store.agentOrgRequestGeneration;
   // An older workspace snapshot must not be applied (or reconciled) after a newer one.
   const workspaceGeneration = ++store.workspaceRequestGeneration;
+  store.workspaceReadPending = true;
   if (!quiet) {
     store.loading = true;
     store.error = null;
@@ -130,7 +132,7 @@ export const fetchRunHistoryTree = async (
         if (workspaceGeneration !== store.workspaceRequestGeneration || requests !== store.agentOrgRequestSequenceById) return;
         store.workspaceGroups = result.data?.listWorkspaceRunHistory || [];
         useRunHistoryRetiredRunsStore().reconcileHistoryRead(store.workspaceGroups, limitPerAgent);
-        useAgentBuilderRunsStore().noteListed(store.workspaceGroups);
+        useBuilderRunsStore().noteListed(store.workspaceGroups);
         store.historyFamilyErrors = { ...store.historyFamilyErrors, workspace: null };
         store.error = null;
         store.refreshRunNavigationTopology('workspace-history-ready');
@@ -186,6 +188,7 @@ export const fetchRunHistoryTree = async (
       store.error = detail;
     }
   } finally {
+    if (workspaceGeneration === store.workspaceRequestGeneration) store.workspaceReadPending = false;
     if (!quiet && workspaceGeneration === store.workspaceRequestGeneration && requests === store.agentOrgRequestSequenceById) {
       store.loading = false;
     }

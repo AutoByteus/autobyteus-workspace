@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
-import { defineComponent, h, ref, watch } from 'vue';
+import { defineComponent, h, reactive, ref, watch } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import type { ApplicationSurfaceLaunchState } from '~/components/applications/ApplicationSurface.vue';
 
@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
   retain: vi.fn(),
   release: vi.fn(),
   read: vi.fn(),
+  fetchApplications: vi.fn(),
+  refused: [] as { id: string; name: string; refusal: string; detail: string }[],
   retry: vi.fn(),
 }));
 
@@ -26,8 +28,9 @@ vi.mock('~/stores/applicationStore', () => ({
   useApplicationStore: () => ({
     hasFetched: true,
     applications: [],
-    fetchApplications: vi.fn(async () => []),
-    getCatalogEntryById: (id: string) => ({ id, name: id === 'app-1' ? 'Signal Desk' : 'Notes', iconAssetPath: null }),
+    fetchApplications: mocks.fetchApplications,
+    unavailableApplications: mocks.refused,
+    getCatalogEntryById: (id: string) => mocks.refused.some(app => app.id === id) ? null : ({ id, name: id === 'app-1' ? 'Signal Desk' : 'Notes', iconAssetPath: null }),
   }),
 }));
 vi.mock('~/utils/application/applicationLaunchReadiness', async (importOriginal) => ({
@@ -62,6 +65,7 @@ const feed = (running: string[], stopped: string[] = [], nodeInstanceId = 'node-
   payload: {
     applications: running.map((applicationId) => ({ applicationId, state: 'RUNNING' as const, workingAgentCount: 0, agentActivityRevision: 0 })),
     stoppedApplicationIds: stopped,
+    installedApplicationsRevision: 0,
     nodeInstanceId,
   },
 });
@@ -86,6 +90,8 @@ beforeEach(() => {
   setActivePinia(createPinia());
   mocks.retain.mockReset().mockReturnValue(mocks.release);
   mocks.release.mockReset();
+  mocks.refused = reactive([]);
+  mocks.fetchApplications.mockReset().mockResolvedValue([]);
   mocks.read.mockReset().mockResolvedValue(ready);
   mocks.retry.mockReset();
   surface.value = { state: 'waiting_for_ready', reason: null };
@@ -146,6 +152,33 @@ describe('MobileApplicationHost', () => {
     expect(mocks.read).toHaveBeenCalledWith(expect.objectContaining({ applicationId: 'app-1', appName: 'Signal Desk', nodeName: 'Office Mac' }));
     expect(enter).toHaveBeenCalledTimes(1);
     expect(wrapper.get('[data-testid="mobile-application-busy"]').text()).toBe('Starting Signal Desk…');
+  });
+
+  it('names a refused app reached by link without checking readiness or showing detail; Try again reads the repair', async () => {
+    mocks.read.mockImplementation(async () => {
+      if (mocks.refused.length) throw new Error("Application 'app-1' was not found.");
+      return ready;
+    });
+    mocks.refused.push({ id: 'app-1', name: 'Reading Room', refusal: 'INVALID', detail: 'Owner diagnostic' });
+    const enter = enterWithoutNode();
+    const { wrapper } = await mountHost({ screen: 'app', app: 'app-1' });
+    expect(wrapper.attributes('data-state')).toBe('open_failed');
+    expect(wrapper.get('[data-testid="mobile-application-state-title"]').text()).toBe('Couldn’t open Reading Room');
+    expect(wrapper.get('[data-testid="mobile-application-state-text"]').text()).toBe('Its files are damaged.');
+    expect(wrapper.get('[data-testid="mobile-application-title"]').text()).toBe('Reading Room');
+    expect(wrapper.get('[data-testid="mobile-application-state"]').text()).toContain('RR');
+    expect(wrapper.text()).not.toContain('Owner diagnostic');
+    expect(mocks.read).not.toHaveBeenCalled();
+    expect(enter).not.toHaveBeenCalled();
+
+    mocks.fetchApplications.mockImplementationOnce(async (force) => {
+      if (force) mocks.refused.length = 0;
+    });
+    await wrapper.get('[data-testid="mobile-application-state-try-again"]').trigger('click');
+    await flushPromises();
+    expect(mocks.fetchApplications).toHaveBeenLastCalledWith(true);
+    expect(mocks.read).toHaveBeenCalledTimes(1);
+    expect(enter).toHaveBeenCalledWith('app-1', expect.any(String));
   });
 
   it('not set up: Configure when the phone can finish it, the computer sentence and Try again when a key is missing; nothing starts', async () => {

@@ -806,6 +806,8 @@ export type Application = {
   localApplicationId: Scalars['String']['output'];
   name: Scalars['String']['output'];
   packageId: Scalars['String']['output'];
+  /** The source folder the app was built in, not a Project ID. Null when no source folder is known. */
+  projectFolder?: Maybe<Scalars['String']['output']>;
   translations?: Maybe<Scalars['JSON']['output']>;
 };
 
@@ -949,6 +951,11 @@ export enum BackgroundTaskViewStatus {
   Unknown = 'unknown'
 }
 
+export enum BuilderPage {
+  AgentBuilder = 'AGENT_BUILDER',
+  AppBuilder = 'APP_BUILDER'
+}
+
 export type CancelPreparedAgentRunResult = {
   __typename?: 'CancelPreparedAgentRunResult';
   message: Scalars['String']['output'];
@@ -1059,14 +1066,14 @@ export type CreateAgentOrgRunInput = {
 export type CreateAgentRunInput = {
   agentDefinitionId: Scalars['String']['input'];
   autoExecuteTools: Scalars['Boolean']['input'];
+  /** The builder page where the run was started, or null for a run started elsewhere. */
+  builderPage?: InputMaybe<BuilderPage>;
   initialSummary?: InputMaybe<Scalars['String']['input']>;
   llmConfig?: InputMaybe<Scalars['JSON']['input']>;
   llmModelIdentifier: Scalars['String']['input'];
   /** The Project the run is started under; omitted for a plain run. */
   projectId?: InputMaybe<Scalars['String']['input']>;
   runtimeKind: Scalars['String']['input'];
-  /** The run is started on the Agent Builder page; omitted for any other run. */
-  startedInAgentBuilder?: InputMaybe<Scalars['Boolean']['input']>;
   workspaceId?: InputMaybe<Scalars['String']['input']>;
   workspaceRootPath: Scalars['String']['input'];
 };
@@ -1092,13 +1099,13 @@ export type CreateAgentTeamDefinitionInput = {
 };
 
 export type CreateAgentTeamRunInput = {
+  /** The builder page where the run was started, or null for a run started elsewhere. */
+  builderPage?: InputMaybe<BuilderPage>;
   /** The run's title; omitted, its first message is the title. */
   initialSummary?: InputMaybe<Scalars['String']['input']>;
   memberConfigs: Array<TeamMemberConfigInput>;
   /** The Project the Team run is started under; omitted for a plain run. */
   projectId?: InputMaybe<Scalars['String']['input']>;
-  /** The run is started on the Agent Builder page; omitted for any other run. */
-  startedInAgentBuilder?: InputMaybe<Scalars['Boolean']['input']>;
   teamConfigs: Array<TeamScopeLaunchConfigInput>;
   teamDefinitionId: Scalars['String']['input'];
 };
@@ -3953,6 +3960,8 @@ export type RunHistoryItemObject = {
   __typename?: 'RunHistoryItemObject';
   application?: Maybe<RunOwnerApplication>;
   archivedAt?: Maybe<Scalars['String']['output']>;
+  /** The builder page where the run was started, or null for a run started elsewhere. */
+  builderPage?: Maybe<BuilderPage>;
   createdAt: Scalars['String']['output'];
   displayName?: Maybe<Scalars['String']['output']>;
   hasCollaboration: Scalars['Boolean']['output'];
@@ -3961,7 +3970,6 @@ export type RunHistoryItemObject = {
   lastTurnFailed: Scalars['Boolean']['output'];
   runId: Scalars['String']['output'];
   shouldConnectStream: Scalars['Boolean']['output'];
-  startedInAgentBuilder: Scalars['Boolean']['output'];
   status: Scalars['String']['output'];
   statusSource: Scalars['String']['output'];
   summary: Scalars['String']['output'];
@@ -4631,8 +4639,11 @@ export type UnavailableApplication = {
   fileName?: Maybe<Scalars['String']['output']>;
   installedVersion?: Maybe<Scalars['String']['output']>;
   listingId?: Maybe<Scalars['String']['output']>;
+  localApplicationId: Scalars['String']['output'];
   name: Scalars['String']['output'];
   packageId: Scalars['String']['output'];
+  /** The source folder the app was built in, not a Project ID. Null when no source folder is known. */
+  projectFolder?: Maybe<Scalars['String']['output']>;
   refusal: ApplicationRefusal;
   removable: Scalars['Boolean']['output'];
   sourceKind: ApplicationPackageSourceKind;
@@ -4940,6 +4951,8 @@ export type WorkspaceHistoryTeamRunItemObject = {
   __typename?: 'WorkspaceHistoryTeamRunItemObject';
   application?: Maybe<RunOwnerApplication>;
   archivedAt?: Maybe<Scalars['String']['output']>;
+  /** The builder page where the run was started, or null for a run started elsewhere. */
+  builderPage?: Maybe<BuilderPage>;
   coordinatorAddress: Scalars['String']['output'];
   createdAt: Scalars['String']['output'];
   displayName?: Maybe<Scalars['String']['output']>;
@@ -4947,7 +4960,6 @@ export type WorkspaceHistoryTeamRunItemObject = {
   lastActivityAt: Scalars['String']['output'];
   members: Array<WorkspaceHistoryTeamRunMemberObject>;
   rootTeam: Scalars['JSON']['output'];
-  startedInAgentBuilder: Scalars['Boolean']['output'];
   summary: Scalars['String']['output'];
   teamDefinitionId: Scalars['String']['output'];
   teamDefinitionName: Scalars['String']['output'];
@@ -6055,23 +6067,21 @@ export type GetApplicationAgentActivityQueryVariables = Exact<{
 
 export type GetApplicationAgentActivityQuery = { __typename?: 'Query', applicationAgentActivity: Array<{ __typename?: 'ApplicationAgentActivityRow', runId: string, runKind: ApplicationAgentActivityRunKind, name: string, request: string, status: ApplicationAgentActivityStatus, lastActivityAt: string }> };
 
-export type ApplicationCatalogFieldsFragment = { __typename: 'Application', id: string, packageId: string, name: string, description?: string | null, translations?: any | null, iconAssetPath?: string | null };
+export type ApplicationCatalogFieldsFragment = { __typename: 'Application', id: string, localApplicationId: string, projectFolder?: string | null, packageId: string, name: string, description?: string | null, translations?: any | null, iconAssetPath?: string | null };
 
-export type ApplicationDetailFieldsFragment = { __typename: 'Application', localApplicationId: string, id: string, packageId: string, name: string, description?: string | null, translations?: any | null, iconAssetPath?: string | null };
-
-export type UnavailableApplicationFieldsFragment = { __typename: 'UnavailableApplication', applicationId: string, packageId: string, name: string, translations?: any | null, installedVersion?: string | null, sourceKind: ApplicationPackageSourceKind, removable: boolean, listingId?: string | null, fileName?: string | null, refusal: ApplicationRefusal, detail?: string | null };
+export type UnavailableApplicationFieldsFragment = { __typename: 'UnavailableApplication', applicationId: string, localApplicationId: string, projectFolder?: string | null, packageId: string, name: string, translations?: any | null, installedVersion?: string | null, sourceKind: ApplicationPackageSourceKind, removable: boolean, listingId?: string | null, fileName?: string | null, refusal: ApplicationRefusal, detail?: string | null };
 
 export type ListApplicationsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ListApplicationsQuery = { __typename?: 'Query', listApplications: Array<{ __typename: 'Application', id: string, packageId: string, name: string, description?: string | null, translations?: any | null, iconAssetPath?: string | null }>, listUnavailableApplications: Array<{ __typename: 'UnavailableApplication', applicationId: string, packageId: string, name: string, translations?: any | null, installedVersion?: string | null, sourceKind: ApplicationPackageSourceKind, removable: boolean, listingId?: string | null, fileName?: string | null, refusal: ApplicationRefusal, detail?: string | null }> };
+export type ListApplicationsQuery = { __typename?: 'Query', listApplications: Array<{ __typename: 'Application', id: string, localApplicationId: string, projectFolder?: string | null, packageId: string, name: string, description?: string | null, translations?: any | null, iconAssetPath?: string | null }>, listUnavailableApplications: Array<{ __typename: 'UnavailableApplication', applicationId: string, localApplicationId: string, projectFolder?: string | null, packageId: string, name: string, translations?: any | null, installedVersion?: string | null, sourceKind: ApplicationPackageSourceKind, removable: boolean, listingId?: string | null, fileName?: string | null, refusal: ApplicationRefusal, detail?: string | null }> };
 
 export type GetApplicationByIdQueryVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type GetApplicationByIdQuery = { __typename?: 'Query', application?: { __typename: 'Application', localApplicationId: string, id: string, packageId: string, name: string, description?: string | null, translations?: any | null, iconAssetPath?: string | null } | null };
+export type GetApplicationByIdQuery = { __typename?: 'Query', application?: { __typename: 'Application', id: string, localApplicationId: string, projectFolder?: string | null, packageId: string, name: string, description?: string | null, translations?: any | null, iconAssetPath?: string | null } | null };
 
 export type AvailableAgentRuntimesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -6528,7 +6538,7 @@ export type ListWorkspaceRunHistoryQueryVariables = Exact<{
 }>;
 
 
-export type ListWorkspaceRunHistoryQuery = { __typename?: 'Query', listWorkspaceRunHistory: Array<{ __typename?: 'WorkspaceRunHistoryGroupObject', workspaceRootPath: string, workspaceName: string, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, agentDefinitions: Array<{ __typename?: 'RunHistoryAgentGroupObject', agentDefinitionId: string, agentName: string, runs: Array<{ __typename?: 'RunHistoryItemObject', runId: string, displayName?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, status: string, lastTurnFailed: boolean, isActive: boolean, shouldConnectStream: boolean, statusSource: string, hasCollaboration: boolean, startedInAgentBuilder: boolean, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null }> }>, teamDefinitions: Array<{ __typename?: 'WorkspaceHistoryTeamDefinitionObject', teamDefinitionId: string, teamDefinitionName: string, runs: Array<{ __typename?: 'WorkspaceHistoryTeamRunItemObject', teamRunId: string, displayName?: string | null, teamDefinitionId: string, teamDefinitionName: string, coordinatorAddress: string, workspaceRootPath?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, isActive: boolean, startedInAgentBuilder: boolean, rootTeam: any, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, members: Array<{ __typename?: 'WorkspaceHistoryTeamRunMemberObject', memberAddress: string, displayName: string, agentRunId: string, status: string, lastTurnFailed: boolean, runtimeKind: string, workspaceRootPath?: string | null }> }> }> }> };
+export type ListWorkspaceRunHistoryQuery = { __typename?: 'Query', listWorkspaceRunHistory: Array<{ __typename?: 'WorkspaceRunHistoryGroupObject', workspaceRootPath: string, workspaceName: string, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, agentDefinitions: Array<{ __typename?: 'RunHistoryAgentGroupObject', agentDefinitionId: string, agentName: string, runs: Array<{ __typename?: 'RunHistoryItemObject', runId: string, displayName?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, status: string, lastTurnFailed: boolean, isActive: boolean, shouldConnectStream: boolean, statusSource: string, hasCollaboration: boolean, builderPage?: BuilderPage | null, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null }> }>, teamDefinitions: Array<{ __typename?: 'WorkspaceHistoryTeamDefinitionObject', teamDefinitionId: string, teamDefinitionName: string, runs: Array<{ __typename?: 'WorkspaceHistoryTeamRunItemObject', teamRunId: string, displayName?: string | null, teamDefinitionId: string, teamDefinitionName: string, coordinatorAddress: string, workspaceRootPath?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, isActive: boolean, builderPage?: BuilderPage | null, rootTeam: any, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, members: Array<{ __typename?: 'WorkspaceHistoryTeamRunMemberObject', memberAddress: string, displayName: string, agentRunId: string, status: string, lastTurnFailed: boolean, runtimeKind: string, workspaceRootPath?: string | null }> }> }> }> };
 
 export type GetWorkspaceRunHistoryQueryVariables = Exact<{
   workspaceId: Scalars['String']['input'];
@@ -6536,7 +6546,7 @@ export type GetWorkspaceRunHistoryQueryVariables = Exact<{
 }>;
 
 
-export type GetWorkspaceRunHistoryQuery = { __typename?: 'Query', workspaceRunHistory: { __typename?: 'WorkspaceRunHistoryGroupObject', workspaceRootPath: string, workspaceName: string, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, agentDefinitions: Array<{ __typename?: 'RunHistoryAgentGroupObject', agentDefinitionId: string, agentName: string, runs: Array<{ __typename?: 'RunHistoryItemObject', runId: string, displayName?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, status: string, lastTurnFailed: boolean, isActive: boolean, shouldConnectStream: boolean, statusSource: string, hasCollaboration: boolean, startedInAgentBuilder: boolean, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null }> }>, teamDefinitions: Array<{ __typename?: 'WorkspaceHistoryTeamDefinitionObject', teamDefinitionId: string, teamDefinitionName: string, runs: Array<{ __typename?: 'WorkspaceHistoryTeamRunItemObject', teamRunId: string, displayName?: string | null, teamDefinitionId: string, teamDefinitionName: string, coordinatorAddress: string, workspaceRootPath?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, isActive: boolean, startedInAgentBuilder: boolean, rootTeam: any, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, members: Array<{ __typename?: 'WorkspaceHistoryTeamRunMemberObject', memberAddress: string, displayName: string, agentRunId: string, status: string, lastTurnFailed: boolean, runtimeKind: string, workspaceRootPath?: string | null }> }> }> } };
+export type GetWorkspaceRunHistoryQuery = { __typename?: 'Query', workspaceRunHistory: { __typename?: 'WorkspaceRunHistoryGroupObject', workspaceRootPath: string, workspaceName: string, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, agentDefinitions: Array<{ __typename?: 'RunHistoryAgentGroupObject', agentDefinitionId: string, agentName: string, runs: Array<{ __typename?: 'RunHistoryItemObject', runId: string, displayName?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, status: string, lastTurnFailed: boolean, isActive: boolean, shouldConnectStream: boolean, statusSource: string, hasCollaboration: boolean, builderPage?: BuilderPage | null, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null }> }>, teamDefinitions: Array<{ __typename?: 'WorkspaceHistoryTeamDefinitionObject', teamDefinitionId: string, teamDefinitionName: string, runs: Array<{ __typename?: 'WorkspaceHistoryTeamRunItemObject', teamRunId: string, displayName?: string | null, teamDefinitionId: string, teamDefinitionName: string, coordinatorAddress: string, workspaceRootPath?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, isActive: boolean, builderPage?: BuilderPage | null, rootTeam: any, application?: { __typename?: 'RunOwnerApplication', applicationId: string, name: string } | null, members: Array<{ __typename?: 'WorkspaceHistoryTeamRunMemberObject', memberAddress: string, displayName: string, agentRunId: string, status: string, lastTurnFailed: boolean, runtimeKind: string, workspaceRootPath?: string | null }> }> }> } };
 
 export type GetRunFileChangesQueryVariables = Exact<{
   runId: Scalars['String']['input'];
@@ -7253,6 +7263,8 @@ export const ApplicationCatalogFieldsFragmentDoc = gql`
     fragment ApplicationCatalogFields on Application {
   __typename
   id
+  localApplicationId
+  projectFolder
   packageId
   name
   description
@@ -7260,16 +7272,12 @@ export const ApplicationCatalogFieldsFragmentDoc = gql`
   iconAssetPath
 }
     `;
-export const ApplicationDetailFieldsFragmentDoc = gql`
-    fragment ApplicationDetailFields on Application {
-  ...ApplicationCatalogFields
-  localApplicationId
-}
-    ${ApplicationCatalogFieldsFragmentDoc}`;
 export const UnavailableApplicationFieldsFragmentDoc = gql`
     fragment UnavailableApplicationFields on UnavailableApplication {
   __typename
   applicationId
+  localApplicationId
+  projectFolder
   packageId
   name
   translations
@@ -12719,10 +12727,10 @@ export type ListApplicationsQueryCompositionFunctionResult = VueApolloComposable
 export const GetApplicationByIdDocument = gql`
     query GetApplicationById($id: String!) {
   application(id: $id) {
-    ...ApplicationDetailFields
+    ...ApplicationCatalogFields
   }
 }
-    ${ApplicationDetailFieldsFragmentDoc}`;
+    ${ApplicationCatalogFieldsFragmentDoc}`;
 
 /**
  * __useGetApplicationByIdQuery__
@@ -15292,7 +15300,7 @@ export const ListWorkspaceRunHistoryDocument = gql`
         shouldConnectStream
         statusSource
         hasCollaboration
-        startedInAgentBuilder
+        builderPage
         application {
           applicationId
           name
@@ -15315,7 +15323,7 @@ export const ListWorkspaceRunHistoryDocument = gql`
         archivedAt
         terminatedAt
         isActive
-        startedInAgentBuilder
+        builderPage
         rootTeam
         application {
           applicationId
@@ -15384,7 +15392,7 @@ export const GetWorkspaceRunHistoryDocument = gql`
         shouldConnectStream
         statusSource
         hasCollaboration
-        startedInAgentBuilder
+        builderPage
         application {
           applicationId
           name
@@ -15407,7 +15415,7 @@ export const GetWorkspaceRunHistoryDocument = gql`
         archivedAt
         terminatedAt
         isActive
-        startedInAgentBuilder
+        builderPage
         rootTeam
         application {
           applicationId

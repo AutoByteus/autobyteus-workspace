@@ -107,6 +107,7 @@ const buildApplication = (): ApplicationDetailRecord => ({
   description: '示例说明',
   manifestName: 'Sample App',
   iconAssetPath: null,
+  projectFolder: null,
   localApplicationId: 'sample-app',
 })
 

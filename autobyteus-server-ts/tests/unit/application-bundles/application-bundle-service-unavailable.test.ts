@@ -21,6 +21,7 @@ const entry = (overrides: Partial<ApplicationPackageRegistryEntry> & Pick<Applic
 
 const diagnostic = (packageId: string, localApplicationId: string, overrides: Partial<ApplicationCatalogDiagnostic> = {}): ApplicationCatalogDiagnostic => ({
   applicationId: `${packageId}__${localApplicationId}`,
+  projectFolder: null,
   localApplicationId,
   packageId,
   packageRootPath: `/node/packages/${packageId}`,
@@ -89,22 +90,22 @@ describe("ApplicationBundleService.listUnavailableApplications", () => {
 
     await expect(service.listUnavailableApplications()).resolves.toEqual([
       {
-        applicationId: "built-in:applications__brief-studio", packageId: "built-in:applications", name: "Brief Studio",
+        applicationId: "built-in:applications__brief-studio", localApplicationId: "brief-studio", projectFolder: null, packageId: "built-in:applications", name: "Brief Studio",
         installedVersion: null, sourceKind: "BUILT_IN", removable: false, listingId: null, fileName: null, translations: null,
         refusal: "INVALID", detail: "damaged",
       },
       {
-        applicationId: "application-local:%2Fhome%2Fapps__drafts", packageId: "application-local:%2Fhome%2Fapps", name: "drafts",
+        applicationId: "application-local:%2Fhome%2Fapps__drafts", localApplicationId: "drafts", projectFolder: null, packageId: "application-local:%2Fhome%2Fapps", name: "drafts",
         installedVersion: null, sourceKind: "LOCAL_PATH", removable: true, listingId: null, fileName: null, translations: null,
         refusal: "NEEDS_NEWER_AUTOBYTEUS", detail: "Unsupported ui.frontendSdkContractVersion '6'. (drafts)",
       },
       {
-        applicationId: `${listingRecord.packageId}__lead-radar`, packageId: listingRecord.packageId, name: "Lead Radar",
+        applicationId: `${listingRecord.packageId}__lead-radar`, localApplicationId: "lead-radar", projectFolder: null, packageId: listingRecord.packageId, name: "Lead Radar",
         installedVersion: "1.1.0", sourceKind: "LISTING", removable: true, listingId: "autobyteus/lead-radar", fileName: null, translations: null,
         refusal: "MADE_FOR_OLDER_AUTOBYTEUS", detail: "Unsupported ui.frontendSdkContractVersion '6'. (lead-radar)",
       },
       {
-        applicationId: "application-file:proofline__proofline", packageId: "application-file:proofline", name: "Proofline",
+        applicationId: "application-file:proofline__proofline", localApplicationId: "proofline", projectFolder: null, packageId: "application-file:proofline", name: "Proofline",
         installedVersion: null, sourceKind: "FILE", removable: true, listingId: null, fileName: "proofline-0.2.2.tar.gz",
         translations: { "zh-CN": { name: "校样" } }, refusal: "MADE_FOR_OLDER_AUTOBYTEUS", detail: "Unsupported ui.frontendSdkContractVersion '6'. (proofline)",
       },

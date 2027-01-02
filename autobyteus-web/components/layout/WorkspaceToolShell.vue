@@ -211,7 +211,7 @@ const rightDrawerBackdropStyle = computed(() => ({
 
 const closeRightDrawer = (): void => {
   // The Agent Builder's tools closed over the page say nothing about beside it: they are open again when there is room.
-  if (props.startSurface && props.startToolsOf !== 'builder' && isRightDrawerOpen.value) startTools.closeTools();
+  if (props.startSurface && (props.startToolsOf ?? 'chat') === 'chat' && isRightDrawerOpen.value) startTools.closeTools();
   isRightDrawerOpen.value = false;
 };
 
@@ -235,6 +235,7 @@ const openRightDrawer = (): void => {
 };
 
 provide(START_SURFACE_SIDE, {
+  open: openStartTools,
   width: computed(() => (showDockedRightPanel.value ? responsiveWorkspaceShellState.value.rightPanel.preferredWidth : 0)),
   closeDrawer: closeRightDrawer,
 });

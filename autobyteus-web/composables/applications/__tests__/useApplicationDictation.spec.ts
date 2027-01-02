@@ -62,7 +62,7 @@ const home: DictationHome = {
 
 const running = (state: 'RUNNING' | 'STOPPING' = 'RUNNING') => useRunningApplicationsStore().applyMessage({
   type: 'RUNNING_APPLICATIONS',
-  payload: { applications: [{ applicationId: APP, state, workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId: 'node-1' },
+  payload: { applications: [{ applicationId: APP, state, workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], installedApplicationsRevision: 0, nodeInstanceId: 'node-1' },
 })
 
 let scope: EffectScope

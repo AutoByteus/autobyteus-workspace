@@ -19,7 +19,7 @@ import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import AgentWorkspaceSurface from '~/components/workspace/agent/AgentWorkspaceSurface.vue'
 import { useActiveContextStore } from '~/stores/activeContextStore'
-import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore'
+import { useBuilderRunsStore } from '~/stores/builderRunsStore'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useWorkspaceCenterViewStore } from '~/stores/workspaceCenterViewStore'
 import { useChatComposerOptions } from '~/composables/chat/useChatComposerOptions'
@@ -28,7 +28,7 @@ import type { SkillTaggingCapability } from '~/composables/agentInput/useSkillTa
 import { DEFAULT_CHAT_AGENT_DEFINITION_ID, isTemporaryRunId } from '~/utils/chat/chatDefaults'
 import { useRunStart } from '~/composables/runSettings/useRunStart'
 import { useLocalization } from '~/composables/useLocalization'
-import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates'
+import { builderPages } from '~/utils/builder/builderPages'
 
 /**
  * The standalone agent run view (the chat run view, D-17): the product run header with ⚙ and ＋,
@@ -40,7 +40,7 @@ const active = useActiveContextStore()
 const definitions = useAgentDefinitionStore()
 const runStart = useRunStart()
 const router = useRouter()
-const builderRuns = useAgentBuilderRunsStore()
+const builderRuns = useBuilderRunsStore()
 const center = useWorkspaceCenterViewStore()
 // The run's own agent, or a task child brought into the run with `@`.
 const target = computed(() => {
@@ -79,8 +79,9 @@ const childPlaceholder = computed(() => {
 const startNewChatForRun = async () => {
   const context = target.value?.context
   if (!context) return
-  if (isFeatureAvailableInRuntime('agentBuilder') && builderRuns.has(context.state.runId)) {
-    await router.push('/agent-builder')
+  const page = builderRuns.pageOf(context.state.runId)
+  if (page) {
+    await router.push(builderPages[page].route)
     return
   }
   await runStart.copyAgentFromConfig(context.config)

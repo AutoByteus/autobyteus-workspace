@@ -1,12 +1,16 @@
-# Agent Builder
+# Builder pages
 
-The web's page Agent Builder is where the user talks to the builder: the agent or team with the category
-`agent-builder`. The server holds one fact for that page: **which runs were started on it**. Such a run is otherwise an
-ordinary Agent run or Team run of that definition.
+Agent Builder and App Builder start ordinary Agent and Team runs. The node records **which page
+started a run**, independently of the definition used. The nullable GraphQL field `builderPage`
+takes `AGENT_BUILDER` or `APP_BUILDER`. A regular chat, including one with a builder, has no page.
 
 ## The record
 
-`<app data>/agent-builder/agent_builder_runs.json`:
+One file per page, with the same shape. The Agent Builder file stays where it was. Downgrading
+does not put App Builder conversations under Agent Builder.
+
+- `<app data>/agent-builder/agent_builder_runs.json`
+- `<app data>/app-builder/app_builder_runs.json`
 
 ```json
 { "runs": [ { "kind": "agent_team", "runId": "agent_package_creator_team_5b1e" } ] }
@@ -17,7 +21,7 @@ ordinary Agent run or Team run of that definition.
 | `runs[].kind` | `agent` or `agent_team` |
 | `runs[].runId` | The top-level run that was started on the page |
 
-- `AgentBuilderRunService` is the only writer. It reads the file once, when the server is composed, before any run is
+- `BuilderPageRunService` is the only writer. It reads the file once, when the server is composed, before any run is
   restored or listed; both the app's server and the standalone application host compose it.
 - Runs are only appended, under the file's lock, with an atomic replace. An entry whose run was deleted, or was never
   created, matches nothing.
@@ -29,16 +33,16 @@ ordinary Agent run or Team run of that definition.
 ## Starting a run on the page
 
 `CreateAgentRunInput` (`createAgentRun`, `prepareAgentRun`) and `CreateAgentTeamRunInput` take an optional
-`startedInAgentBuilder`. Run creation records the run through the port `run-history/domain/agent-builder-runs.ts`
+`builderPage`. Run creation records the run through the port `run-history/domain/builder-page-runs.ts`
 before it writes any of the run's own records; when the run can't be recorded, the start is refused. A run is never
 started on the page without its mark.
 
 A Team run takes an optional title, `initialSummary`, as an Agent run does. The page gives it when an agent or team to
-improve is chosen; without one the first message is the title, as for every run.
+improve or an app is chosen; without one the first message is the title, as for every run.
 
 ## Reading
 
-`RunHistoryItem` and `TeamRunHistoryItem` carry `startedInAgentBuilder`. The web lists such runs below the page's menu
+`RunHistoryItem` and `TeamRunHistoryItem` carry `builderPage`. The web lists such runs below the page's menu
 item. Two rules of [run history](./run_history.md) leave them alone: they take none of the places of the listing limit,
 and "Archive all" of an agent in a folder leaves them.
 
@@ -47,9 +51,9 @@ the other runs.
 
 ## Source
 
-- `src/agent-builder/`: the store and its owner
-- `src/run-history/domain/agent-builder-runs.ts`: the port
-- `src/compositions/agent-builder-runs-composition.ts`: the only binding
+- `src/builder-pages/`: the store and its owner
+- `src/run-history/domain/builder-page-runs.ts`: the port
+- `src/compositions/builder-page-runs-composition.ts`: the only binding
 
 ## Tests
 

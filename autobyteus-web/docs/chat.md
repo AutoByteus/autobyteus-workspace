@@ -405,10 +405,10 @@ Chat names models the same way on every surface that uses the chat model menu (D
 `RunDraft`; what belongs to the page that asks comes with the call as
 `DraftLaunchDeps`: where to go (`navigate`), the first message (`message`), where
 the model is remembered (`rememberModel`), what happens to the sent draft
-(`finishSent`) and whether the run is started on the Agent Builder's page
-(`agentBuilder`, with its title; `null` for New chat). New chat's are set in
+(`finishSent`) and whether the run is started on a builder page
+(`builderStart`, with its title; `null` for New chat). New chat's are set in
 `createChatDraftComposerTarget` (`composables/chat/chatDraftComposerTarget.ts`);
-the page's in `composables/builder/agentBuilderComposerTarget.ts`.
+the builder pages' in `composables/builder/{agentBuilder,appBuilder}ComposerTarget.ts`. See [App Builder](./agent_builder.md#app-builder) for sends to existing runs.
 
 Agent launch order: mark the draft `starting` → resolve the workspace →
 `agentContextsStore.registerDraftRun(context)` (registers and selects without
@@ -458,8 +458,8 @@ handle, the strip and the drawer, and a 57px header line. The center pane is
   - ＋ calls `useRunStart().copyAgentFromConfig(displayed config)`: New chat
     for the agent on screen (the run's own agent or a delegated child),
     prefilled with its workspace (temp when it has none), runtime, model, model
-    config and approval. In a conversation of the Agent Builder ＋ opens
-    `/agent-builder` instead.
+    config and approval. In a conversation started on either builder page ＋ opens
+    `/agent-builder` or `/app-builder` instead.
 - **Box.** The product `AgentUserInputForm`, with mic and send/stop inside the
   textarea. `AgentWorkspaceView` passes a `skillTagging` capability
   (`composables/agentInput/useSkillTagMenu.ts`): `/` opens `ChatSkillMenu`, and

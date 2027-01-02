@@ -11,13 +11,14 @@
        - A window without the owner credential: installed applications only, and the note that names the node. -->
   <div class="h-full flex-1 overflow-auto bg-slate-50">
     <div class="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
-      <header class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <!-- autobyteus-732 (REQ-010): the developer sentence under the title is gone. -->
           <h1 class="text-3xl font-semibold text-slate-900">{{ $t('applications.pages.applications.index.title') }}</h1>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <div class="flex flex-wrap items-center gap-2">
+          <NuxtLink to="/app-builder" data-testid="applications-build" class="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">{{ $t('appBuilder.buildAnApp') }}</NuxtLink>
           <button
             v-if="owner"
             type="button"
@@ -84,6 +85,7 @@
                 :mark="page.marks[entry.application.packageId] ?? null"
                 :list-verified="listing.listing?.status === 'VERIFIED'"
                 @open="openApplication"
+                @settings="openSettings"
                 @update="update"
                 @reload="page.reload"
                 @remove="askRemove"
@@ -159,6 +161,7 @@
 </template>
 
 <script setup lang="ts">
+import { useApplicationOpening } from '~/composables/useApplicationOpening'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { Icon } from '@iconify/vue'
@@ -250,9 +253,7 @@ const refresh = async (): Promise<void> => {
   try { await page.refresh() } finally { refreshing.value = false }
 }
 
-const openApplication = async (applicationId: string): Promise<void> => {
-  await navigateTo(`/applications/${encodeURIComponent(applicationId)}`)
-}
+const { openApplication, openSettings } = useApplicationOpening()
 
 // An install the list reports (another window's, or one that finished while the page polled) that the installed
 // applications do not hold yet: read them again, so the card moves from Available to Installed. A package the node

@@ -47,7 +47,7 @@
     <!-- autobyteus-732 (DEC-013): a run an application started is read-only here; the application gives it its work. -->
     <!-- autobyteus-927: a conversation of the Agent Builder and no builder on this node: what is missing stands where he
          would write. -->
-    <BuilderPackage v-if="builderMissing" class="shrink-0 self-center" />
+    <BuilderPackage v-if="builderMissing" :page="ofBuilder ?? undefined" :older="builderStore && 'older' in builderStore && builderStore.older || false" class="shrink-0 self-center" />
     <ApplicationOwnedRunNotice v-else-if="!readOnly && owningApplication" class="m-3 shrink-0" :application="owningApplication" />
     <div
       v-else-if="hasComposer" v-show="!folded" :id="composerRegionId" ref="composerRegion"
@@ -79,9 +79,9 @@ import { useComposerTarget } from '~/composables/agentInput/useComposerTarget';
 import { useVoiceInputStore } from '~/stores/voiceInputStore';
 import AgentUserInputForm from '~/components/agentInput/AgentUserInputForm.vue';
 import BuilderPackage from '~/components/workspace/agent/BuilderPackage.vue';
-import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
+import { useBuilderRunsStore } from '~/stores/builderRunsStore';
+import { useAppBuilderStore } from '~/stores/appBuilderStore';
 import { useAgentBuilderStore } from '~/stores/agentBuilderStore';
-import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates';
 import ApplicationOwnedRunNotice from '~/components/applications/ApplicationOwnedRunNotice.vue';
 import type { RunOwnerApplication } from '~/stores/runHistoryTypes';
 import CollaboratorAddFailureNotice from '~/components/agentInput/CollaboratorAddFailureNotice.vue';
@@ -126,14 +126,13 @@ const windowNodeContextStore = useWindowNodeContextStore();
 const effectiveRunId = computed(() => props.runId || props.conversation.id);
 const form = useUserActionFormStore();
 // A Team's member belongs to its Team's run, which is what was started in the Agent Builder.
-const builderRuns = useAgentBuilderRunsStore();
-const ofBuilder = computed(() => isFeatureAvailableInRuntime('agentBuilder')
-  && builderRuns.has(props.browseSubject.kind === 'teamMember' ? props.browseSubject.teamRunId : effectiveRunId.value));
+const builderRuns = useBuilderRunsStore();
+const ofBuilder = computed(() => builderRuns.pageOf(props.browseSubject.kind === 'teamMember' ? props.browseSubject.teamRunId : effectiveRunId.value));
 // Its store is made only for such a conversation: it holds the page's draft.
-const builderStore = shallowRef<ReturnType<typeof useAgentBuilderStore> | null>(null);
+const builderStore = shallowRef<ReturnType<typeof useAgentBuilderStore | typeof useAppBuilderStore> | null>(null);
 watch(ofBuilder, (of) => {
   if (!of) return;
-  builderStore.value ??= useAgentBuilderStore();
+  builderStore.value = of === 'appBuilder' ? useAppBuilderStore() : useAgentBuilderStore();
   void builderStore.value.readDefinitions();
 }, { immediate: true });
 const builderMissing = computed(() => ofBuilder.value && builderStore.value?.presence === 'missing');

@@ -18,6 +18,8 @@
 </template>
 
 <script setup lang="ts">
+import { useApplicationLinks } from '~/composables/useApplicationLinks';
+import { applicationLinkId } from '~/utils/application/applicationLink';
 import { hasLongUnbrokenRun } from '~/utils/text/longUnbrokenRun';
 import { openExternalLink } from '~/utils/externalLink';
 import { computed, ref, watch, onMounted } from 'vue';
@@ -69,6 +71,7 @@ const segments = computed(() => parsedSegments.value);
 
 const markdownRendererContainer = ref<HTMLElement | null>(null);
 
+const followApplication = props.enableEventMonitorFileActions ? useApplicationLinks(markdownRendererContainer, segments) : null;
 const keepPlace = useKeepPlace();
 /** The address a picture loads from; null until its bytes are there. */
 const addressOf = (image: HTMLImageElement): string | null => {
@@ -168,6 +171,12 @@ const handleLinkClick = (event: MouseEvent) => {
   if (handleFileAction(event, target)) return;
   const anchor = target.closest('a');
   if (!anchor) return;
+  const appId = applicationLinkId(anchor.getAttribute('data-application-link'));
+  if (appId && followApplication) {
+    event.preventDefault();
+    if (anchor.hasAttribute('href')) void followApplication(appId);
+    return;
+  }
 
   // Same-document and scheme-less links are decided here, before the external rule would resolve them
   // against the page's own http(s) address; the browser default would hand them to the router (a 404).
@@ -278,6 +287,37 @@ watch(
 .markdown-renderer-segments .event-monitor-file-action-link:focus-visible {
   outline: 2px solid rgb(99 102 241);
   outline-offset: 2px;
+}
+
+.markdown-renderer-segments .markdown-body a.app-open-button {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  border-radius: 0.5rem;
+  background: rgb(37 99 235);
+  padding: 0.5rem 1rem;
+  color: white;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  text-decoration: none;
+  transition: background-color 150ms;
+}
+
+.markdown-renderer-segments .markdown-body a.app-open-button:hover {
+  background: rgb(29 78 216);
+}
+
+.markdown-renderer-segments .markdown-body a.app-open-button:focus-visible {
+  outline: 2px solid rgb(59 130 246);
+  outline-offset: 2px;
+}
+
+.markdown-renderer-segments .markdown-body a.app-open-gone {
+  color: inherit;
+  cursor: text;
+  font-weight: inherit;
+  text-decoration: none;
 }
 
 .markdown-renderer-segments .event-monitor-file-action-links {

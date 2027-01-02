@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { nextTick, reactive } from 'vue'
 import { expect, it, vi } from 'vitest'
 import LeftSidebarStrip from '../LeftSidebarStrip.vue'
-import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore'
+import { useBuilderRunsStore } from '~/stores/builderRunsStore'
 import { useAgentContextsStore } from '~/stores/agentContextsStore'
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore'
 import { useRunHistoryStore } from '~/stores/runHistoryStore'
@@ -62,12 +62,12 @@ it('carries the Agent Builder\'s hand and light on its icon, not on Workspaces (
   Object.assign(route, { path: '/projects', query: {} })
   const createdAt = '2026-10-30T00:00:00.000Z'
   const run = (runId: string) => ({ runId, summary: 'Build', createdAt, lastActivityAt: createdAt, lastTurnFailed: false,
-    status: AgentStatus.Running, isActive: true, startedInAgentBuilder: true })
+    status: AgentStatus.Running, isActive: true, builderPage: 'AGENT_BUILDER' as const })
   useRunHistoryStore().workspaceGroups = [{
     workspaceRootPath: '/ws', workspaceName: 'Workspace', teamDefinitions: [],
     agentDefinitions: [{ agentDefinitionId: 'creator', agentName: 'Creator', runs: [run('run-built'), run('run-other')] }],
   }]
-  useAgentBuilderRunsStore().noteListed(useRunHistoryStore().workspaceGroups)
+  useBuilderRunsStore().noteListed(useRunHistoryStore().workspaceGroups)
   const state = new AgentRunState('run-built', { id: 'run-built', createdAt, updatedAt: createdAt, messages: [] })
   useAgentContextsStore().runs.set('run-built', new AgentContext({
     agentDefinitionId: 'creator', agentDefinitionName: 'Creator', llmModelIdentifier: 'model',

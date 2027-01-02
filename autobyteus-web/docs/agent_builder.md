@@ -12,7 +12,7 @@ lists these conversations with the other runs.
 
 `pages/agent-builder.vue` mounts `WorkspaceToolShell start-surface` with `components/builder/BuilderMain.vue`, which
 holds **Create** and **Improve** in two sentences, the title, the field (`RunDraftComposer`) and sample sentences. The
-page is the only writer of `agentBuilderPageStore` (`closed`, `missing`, `ready`), which the right side reads.
+page is the only writer of `builderPageStore` (`closed`, `missing`, `ready`), which the right side reads.
 
 - **Builders.** Own and package definitions of the top level with that category. Under the title stands "by <name>".
   With several, the title has a menu; AutoByteus's own (`agent-package-creator-team`) stands first. The choice is
@@ -49,8 +49,8 @@ does, and names no collaborator.
 - **First message** (`utils/builder/builderOrder.ts`). Without a subject, the user's words. With one, a fixed order in
   the user's language ("<name>: evaluate this agent, and improve it where you find a reason. Keep a new version only if
   I say yes.") and, when he wrote something, " This comes first:" with his words below.
-- **Record and title.** `DraftLaunchDeps.agentBuilder` reaches the run stores in the run config, which send
-  `startedInAgentBuilder` and tell `agentBuilderRunsStore` before the run is listed. With a subject the run's title is
+- **Record and title.** `DraftLaunchDeps.builderStart` reaches the run stores in the run config, which send
+  `builderPage: AGENT_BUILDER` and tell `builderRunsStore` before the run is listed. With a subject the run's title is
   its name; without one the title is chosen as for every run.
 
 ## The right side
@@ -71,8 +71,8 @@ drag moves it out of the way.
 A conversation of the Agent Builder is listed below the **Agent Builder** menu item (`BuilderWorkRows.vue`) and not in
 Workspaces or Runs. A Project it was started under still lists it. A normal chat with a builder is an ordinary run.
 
-- `agentBuilderRunsStore` says which runs these are (from every history read, and from the run stores at a start),
-  `topLevelRunSources` splits the runs into the ordinary ones and these, and `agentBuilderRunListStore` builds the rows
+- `builderRunsStore` says which runs these are (from every history read, and from the run stores at a start),
+  `topLevelRunSources` splits the runs into the ordinary ones and these, and `useBuilderRunListStore('agentBuilder')` builds the rows
   from the history `runHistoryStore` holds.
 - **Which rows show.** Always those that work or wait for the user. On the page or in one of the conversations, also
   the newest five and the open one, and all after **Earlier**. Elsewhere, also those of the last day.
@@ -83,6 +83,41 @@ Workspaces or Runs. A Project it was started under still lists it. A normal chat
   Agent Builder icon, and Workspaces is not lit.
 - **Run view.** **+** goes to the page. Where the node has no builder any more, the package notice stands in place of
   the composer (`AgentEventMonitor.vue`).
+
+## App Builder
+
+On desktop `/app-builder` uses the same page frame and draft rules with its own builder
+(category `app-builder`), tools choice, model and conversations. With no such definition the
+page links to the agent package; with only the older Agent Builder team it offers an update.
+The phone has neither builder page. Their conversations are ordinary runs there.
+
+The page shows **Create**. With apps in the list it also shows **Improve**: drop an app
+into the field and describe what to add or change.
+
+- **Apps.** While the page is open, `builtAppsStore` keeps the Project feed and open conversations'
+  run states, even with the panel closed. It matches installed apps, including refused ones, by
+  exact project folder to a Project workspace. A click or drop chooses one app. The chip follows
+  its name and goes away on removal. Refused apps are grey and have no Open.
+- **State.** No line until Tasks are known. A live assignment or working builder means Building;
+  next come refusal, Stopped (an open part), Ready (past work) and New (no Tasks). The live
+  part's title comes first, then an in-progress part, then the lowest Task key.
+- **Send.** Read Tasks again. The open part with a root and highest numeric key identifies
+  the sender. If it is still in history and is an App Builder agent, send there, even if it
+  began in New chat. A read failure is not an empty list: keep the draft. `sendDraftToRun`
+  opens without selection, sends from the page's upload owner without using the run's draft,
+  then navigates. Otherwise start a run with `builderPage: APP_BUILDER`. With an app, only the
+  first request prefixes its name. Both carry a final `[App]` note with name and exact folder
+  for the builder; the chat hides it.
+- **Work.** A click on a builder agent's row opens its own conversation and unfolds its delegated
+  work. On the open conversation it just toggles the rows; the arrow always toggles only.
+  The choice lasts across pages and parts in this window. Folding hides the rows immediately;
+  finishing a part still fades it out. Row and heading include child
+  activity but the composer still controls the agent alone. Delete stops the parent first,
+  then its live direct children, leaves the conversation and deletes it, not the Project or app.
+- **Open.** Conversation Markdown links to `/applications/<id>` use the full id first, else
+  the manifest id (folder candidates first). An ambiguous link opens Applications; a missing
+  target becomes text. A link alone is a button. It and Open on the tab or a card enter a
+  running or ready app directly; otherwise its settings open. The readiness check starts nothing.
 
 ## Tests
 

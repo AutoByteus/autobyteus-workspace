@@ -16,7 +16,7 @@ export const createChatDraftComposerTarget = (
   const launch: DraftLaunchDeps = {
     navigate: deps.navigate,
     message: draftMessage,
-    agentBuilder: null,
+    builderStart: null,
     rememberModel: writeChatLastModel,
     finishSent: (sent) => useChatDraftStore().finishSentDraft(sent),
   }

@@ -1,5 +1,5 @@
 <template>
-  <!-- autobyteus-774 (REQ-003, REQ-004): the ⋯ of an installed application's card (owner window only): Info for an
+  <!-- autobyteus-774 (REQ-003, REQ-004): the ⋯ of an installed application's card: Settings, then for owners Info for an
        application from AutoByteus's list (DEC-009), Reload for a folder install, Remove… (set apart) for every install
        except a built-in one.
        A folder that holds several applications says so first. -->
@@ -36,6 +36,11 @@
         @keydown.up.prevent="move(-1)"
         @keydown.tab="close(false)"
       >
+        <button v-if="canSettings" type="button" role="menuitem" :class="[itemBase, 'text-slate-700 hover:bg-slate-50 focus:bg-slate-50']" data-testid="application-card-settings" @click="choose('settings')">
+          <Icon icon="heroicons:cog-6-tooth" class="h-4 w-4 text-slate-400" aria-hidden="true" />
+          {{ t('appBuilder.settings') }}
+        </button>
+        <div v-if="canSettings && together.length > 1" class="my-1 h-px bg-slate-100" role="separator"></div>
         <p v-if="together.length > 1" class="px-3 pb-2 pt-1.5 text-xs leading-5 text-slate-500" data-testid="application-card-menu-together">
           {{ t('applicationsPage.menu.together', { names: joinNames(together, String(resolvedLocale ?? 'en')) }) }}
         </p>
@@ -48,7 +53,7 @@
           <Icon icon="heroicons:arrow-path" class="h-4 w-4 text-slate-400" aria-hidden="true" />
           {{ t('applicationsPage.menu.reload') }}
         </button>
-        <div v-if="canRemove && (canInfo || canReload)" class="my-1 h-px bg-slate-100" role="separator"></div>
+        <div v-if="canRemove && (canSettings || canInfo || canReload)" class="my-1 h-px bg-slate-100" role="separator"></div>
         <button v-if="canRemove" type="button" role="menuitem" :class="[itemBase, 'text-red-700 hover:bg-red-50 focus:bg-red-50']" data-testid="application-card-remove" @click="choose('remove')">
           <Icon icon="heroicons:trash" class="h-4 w-4 text-red-400" aria-hidden="true" />
           {{ t('applicationsPage.menu.remove') }}
@@ -64,8 +69,8 @@ import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { joinNames } from '~/utils/joinNames'
 
-defineProps<{ name: string; canInfo: boolean; canReload: boolean; canRemove: boolean; together: string[]; disabled?: boolean; muted?: boolean }>()
-const emit = defineEmits<{ info: []; reload: []; remove: [] }>()
+defineProps<{ name: string; canSettings?: boolean; canInfo: boolean; canReload: boolean; canRemove: boolean; together: string[]; disabled?: boolean; muted?: boolean }>()
+const emit = defineEmits<{ settings: []; info: []; reload: []; remove: [] }>()
 const { t, resolvedLocale } = useLocalization()
 
 const open = ref(false)
@@ -78,7 +83,9 @@ const itemBase = 'flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-lef
 const place = (): void => {
   const box = trigger.value?.getBoundingClientRect()
   if (!box) return
-  menuStyle.value = { top: `${Math.round(box.bottom + 4)}px`, left: `${Math.round(Math.max(8, box.right - 240))}px` }
+  const height = menu.value?.offsetHeight ?? 0
+  const top = box.bottom + 4 + height > window.innerHeight - 8 ? Math.max(8, box.top - 4 - height) : box.bottom + 4
+  menuStyle.value = { top: `${Math.round(top)}px`, left: `${Math.round(Math.max(8, box.right - 240))}px` }
 }
 const onOutside = (event: MouseEvent): void => {
   const target = event.target as Node
@@ -89,7 +96,9 @@ const toggle = async (): Promise<void> => {
   place()
   open.value = true
   await nextTick()
-  menu.value?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus()
+  place()
+  await nextTick()
+  menu.value?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus({ preventScroll: true })
   document.addEventListener('mousedown', onOutside)
   window.addEventListener('scroll', onScroll, true)
 }
@@ -98,16 +107,17 @@ const close = (returnFocus: boolean): void => {
   open.value = false
   document.removeEventListener('mousedown', onOutside)
   window.removeEventListener('scroll', onScroll, true)
-  if (returnFocus) trigger.value?.focus()
+  if (returnFocus) trigger.value?.focus({ preventScroll: true })
 }
 const move = (step: number): void => {
   const items = Array.from(menu.value?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])
   const index = items.indexOf(document.activeElement as HTMLButtonElement)
-  items[(index + step + items.length) % items.length]?.focus()
+  items[(index + step + items.length) % items.length]?.focus({ preventScroll: true })
 }
-const choose = (action: 'info' | 'reload' | 'remove'): void => {
+const choose = (action: 'settings' | 'info' | 'reload' | 'remove'): void => {
   close(true)
-  if (action === 'info') emit('info')
+  if (action === 'settings') emit('settings')
+  else if (action === 'info') emit('info')
   else if (action === 'reload') emit('reload')
   else emit('remove')
 }

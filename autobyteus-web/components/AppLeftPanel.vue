@@ -13,7 +13,7 @@
       >
         <nav :aria-label="$t('shell.components.AppLeftPanel.primary_navigation')">
           <ul class="space-y-1">
-            <li v-for="(item, itemIndex) in primaryNavItems" :key="item.key">
+            <li v-for="(item, itemIndex) in primaryNavItems" :key="item.key" :data-nav-active="(builderPage ? item.key === builderPage : isPrimaryNavActive(item.key)) ? '' : undefined">
               <div class="relative">
                 <button
                   type="button"
@@ -86,7 +86,7 @@
               <!-- Kept New chats with typed text, directly under the Chat row (REQ-002). -->
               <ChatDraftRows v-if="item.key === 'chat'" @open="openChatDraft" />
               <!-- autobyteus-927: the conversations of the Agent Builder directly under its row. -->
-              <BuilderWorkRows v-if="item.key === 'agentBuilder'" @run-selected="onRunningRunSelected" />
+              <BuilderWorkRows v-if="isBuilderPage(item.key)" :page="item.key" @run-selected="onRunningRunSelected" />
               <!-- autobyteus-732: running applications directly under the Applications row (REQ-005). -->
               <RunningApplicationRows v-if="item.key === 'applications'" />
             </li>
@@ -132,6 +132,8 @@
 </template>
 
 <script setup lang="ts">
+import { useOpenNavRowInSight } from '~/composables/layout/useOpenNavRowInSight';
+import { isBuilderPage } from '~/utils/builder/builderPages';
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
 import { computed, nextTick } from 'vue';
 import { Icon } from '@iconify/vue';
@@ -158,6 +160,8 @@ const { t } = useLocalization();
 const {
   primaryNavItems,
   resolvePrimaryRoute,
+  builderPage,
+  builderRunId,
   isPrimaryNavActive,
   isWorkspacesActive,
 } = useShellPrimaryNavigation();
@@ -182,6 +186,8 @@ const {
 
 const runStart = useRunStart();
 const { rowSelected } = useChatDraftRows();
+
+useOpenNavRowInSight(primaryNavSectionRef, builderRunId);
 
 // While a Draft row is selected, it (not the Chat row) is the selected row (REQ-003).
 const isNavRowActive = (key: ShellPrimaryNavKey): boolean =>

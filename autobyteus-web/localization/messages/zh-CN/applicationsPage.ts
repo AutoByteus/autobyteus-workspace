@@ -80,7 +80,7 @@ const zhCnApplicationsPageMessages = {
   'applicationsPage.file.install': '安装',
   'applicationsPage.file.replaceTitle': '替换 {{name}}？',
   'applicationsPage.file.replaceText': '{{name}} 已安装。它的数据和设置会保留。',
-  'applicationsPage.file.replaceStops': '它正在运行。替换会停止它和它的智能体。下次进入时它会重新启动。',
+  'applicationsPage.file.replaceStops': '它正在运行。替换会停止它和它的智能体。下次打开时它会重新启动。',
   'applicationsPage.file.replace': '替换',
   'applicationsPage.working': '正在安装…',
 } satisfies TranslationCatalog;

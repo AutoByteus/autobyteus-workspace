@@ -25,7 +25,7 @@ import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import TeamWorkspaceSurface from '~/components/workspace/team/TeamWorkspaceSurface.vue'
 import { useActiveContextStore } from '~/stores/activeContextStore'
-import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore'
+import { useBuilderRunsStore } from '~/stores/builderRunsStore'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore'
 import { useWorkspaceCenterViewStore } from '~/stores/workspaceCenterViewStore'
@@ -33,7 +33,7 @@ import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore'
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore'
 import { useLocalization } from '~/composables/useLocalization'
 import { useRunStart } from '~/composables/runSettings/useRunStart'
-import { isFeatureAvailableInRuntime } from '~/utils/mobileFeatureGates'
+import { builderPages } from '~/utils/builder/builderPages'
 
 const active = useActiveContextStore()
 const definitions = useAgentDefinitionStore()
@@ -52,7 +52,7 @@ const streamRecoveryNotice = computed(() => target.value
   : null)
 const runStart = useRunStart()
 const router = useRouter()
-const builderRuns = useAgentBuilderRunsStore()
+const builderRuns = useBuilderRunsStore()
 const copyPending = ref(false)
 let mounted = true
 onBeforeUnmount(() => { mounted = false })
@@ -63,8 +63,9 @@ onBeforeUnmount(() => { mounted = false })
 const createNewTeamRun = async () => {
   const source = teamContexts.activeTeamContext
   if (!source || copyPending.value) return
-  if (isFeatureAvailableInRuntime('agentBuilder') && builderRuns.has(source.view.getRootTeamRunId())) {
-    await router.push('/agent-builder')
+  const page = builderRuns.pageOf(source.view.getRootTeamRunId())
+  if (page) {
+    await router.push(builderPages[page].route)
     return
   }
   const configuration = source.view.getConfigurationView()

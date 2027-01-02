@@ -6,7 +6,8 @@
 //   P01 start: the `.env` line is gone, writing it is refused, no application process, no list fetch (AC-008, AC-010);
 //   P02 Applications in the navigation; the page as owner: Available from the list, one list fetch (AC-001, AC-010);
 //       an entry that needs a newer AutoByteus has no Install;
-//   P03 Install from the list: Installed, Open goes to its page; Info (AC-002);
+//   P03 Install from the list: Installed, Open goes into the ready app; Info (AC-002);
+//       a second owner window follows the change without a reload (autobyteus-1083, AC-014, AC-016);
 //   P04 Update to x: the new version, saved configuration kept; a failed update keeps the version and says so (AC-003);
 //   P05 the list without the installed version: needs a newer AutoByteus, then no longer in the list (AC-003);
 //   P06 the list cannot be reached / is not verified: banners, Try again, installed cards still open (AC-001);
@@ -21,8 +22,10 @@
 //   P12 a desktop window bound to a node that needs connecting: the owner note names the node and the window sends
 //       no owner request (AC-007; design DS-001);
 //   P13 zh-CN: the page and the install dialog read in Chinese with no raw message keys;
-//   P14 a restart with `ENABLE_APPLICATIONS=true` in `.env`: the line is removed, the page still opens (AC-008).
-// A built-in application has no ⋯ (AC-004): the node ships none, so ApplicationCard.spec covers it.
+//   P14 a restart with `ENABLE_APPLICATIONS=true` in `.env`: the line is removed, the page still opens (AC-008);
+//   P15 a folder app that can no longer be used after Reload: its open page names it and says why (the detail for the
+//       owner only), and shows the app again after the repair and Reinstall (autobyteus-1083, AC-015).
+// A built-in application still offers Settings (1083 AC-016): the node ships none, so ApplicationCard.spec covers it.
 //
 // Environment (TESTING.md Rule 2, QR-003): every child gets only PATH, TMPDIR, LANG, USER, LOGNAME, SHELL, a probe-owned
 // HOME and the variables the probe names; nothing the user's AutoByteus set. Its own data folder, ports and temporary
@@ -283,9 +286,24 @@ try {
     await target.locator(`${t('applications-installed')}, ${t('applications-available')}`).first().waitFor({ timeout: timeoutMs });
   };
   const waitForListRead = async (target = page) => target.locator(`${t('application-available-card')}, ${t('applications-listing-offline')}, ${t('applications-listing-unverified')}, ${t('applications-all-installed')}, ${t('applications-listing-empty')}`).first().waitFor({ timeout: timeoutMs });
-  const openMenu = async card => {
+  // The fixture packages have defaults for every field. Open goes directly into a ready app.
+  const expectOpen = async (target, id) => {
+    await target.waitForURL(url => url.pathname === '/applications/' + encodeURIComponent(id)
+      && url.searchParams.get('view') === 'app', { timeout: timeoutMs });
+    await target.locator(t('application-full-mode') + ' iframe').first().waitFor({ timeout: timeoutMs });
+  };
+  const openMenu = async (card, target = page) => {
     await card.locator(t('application-card-menu-button')).click();
-    await page.locator(t('application-card-menu')).waitFor({ timeout: timeoutMs });
+    const menu = target.locator(t('application-card-menu'));
+    await menu.waitFor({ timeout: timeoutMs });
+    assert(await menu.getByRole('menuitem').first().innerText() === 'Settings', 'Settings comes first');
+  };
+  const checkReaderMenu = async target => {
+    await openMenu(installedCard(FILED.name, target), target);
+    const menu = target.locator(t('application-card-menu'));
+    assert(await menu.getByRole('menuitem').count() === 1, 'only Settings is offered without owner rights');
+    await target.keyboard.press('Escape');
+    await menu.waitFor({ state: 'hidden', timeout: timeoutMs });
   };
   const markOf = card => card.locator(t('application-card-mark')).innerText().catch(() => '');
 
@@ -329,10 +347,26 @@ try {
   });
 
   let listedId;
-  await kase('P03', 'Install from the list: Installed, Open goes to its page; Info (AC-002)', async () => {
+  await kase('P03', 'Install from the list: Installed, Open goes into the ready app; Info (AC-002)', async () => {
+    const observer = await context.newPage();
+    watch(observer, '(second owner)');
+    await openPage(observer);
+    const offer = availableCard(LISTED.listingId, observer);
+    await offer.waitFor({ timeout: timeoutMs });
     await availableCard(LISTED.listingId).locator(t('application-available-install')).click();
     const card = installedCard(LISTED.name);
     await card.waitFor({ timeout: timeoutMs });
+    // The catalog alone can show a card. Its version, menu and the offer also depend on
+    // the owner lists. Check the passive window before interacting with it.
+    const otherCard = installedCard(LISTED.name, observer);
+    await offer.waitFor({ state: 'detached', timeout: 5000 });
+    const source = otherCard.locator(t('application-card-source'));
+    await source.waitFor({ timeout: 5000 });
+    const observedVersion = await source.innerText();
+    assert(observedVersion.includes('1.0.0'), 'second window shows the installed version', observedVersion);
+    await openMenu(otherCard, observer);
+    assert(await observer.locator(t('application-card-remove')).isVisible(), 'second owner can remove the app');
+    await observer.close();
     await waitFor('Installed mark', async () => (await markOf(card)).includes('Installed'));
     assert(await availableCard(LISTED.listingId).count() === 0, 'the card left Available');
     assert((await text(t('application-card-source'), card)).includes('1.0.0'), 'the installed card shows the version');
@@ -348,10 +382,10 @@ try {
     await page.locator(t('application-info-overlay')).click({ position: { x: 5, y: 5 } });
     await page.locator(t('application-info-dialog')).waitFor({ state: 'detached', timeout: timeoutMs });
     await card.locator(t('application-card-open-button')).click();
-    await page.waitForURL(`**/applications/${encodeURIComponent(listedId)}`, { timeout: timeoutMs });
+    await expectOpen(page, listedId);
     await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => undefined);
     await shot('P03-open');
-    return { applicationId: listedId, info };
+    return { applicationId: listedId, info, observedVersion };
   });
 
   const save = async (applicationId, changes) => (await fetch(`${backendUrl}/rest/applications/${encodeURIComponent(applicationId)}/configuration`, {
@@ -426,10 +460,7 @@ try {
     assert(await installedCard(LISTED.name).locator(t('application-card-update')).count() === 0, 'no Update from an unverified list');
     await shot('P06-unverified');
     await installedCard(LISTED.name).getByRole('button', { name: new RegExp(LISTED.name) }).first().click();
-    await page.waitForURL(`**/applications/${encodeURIComponent(listedId)}`, { timeout: timeoutMs });
-    // The installed app's page opened: its Enter shows (and the page's own read of the app finished before the next
-    // case navigates away, which would abort it).
-    await page.locator('[data-testid="application-page-enter"]').waitFor({ timeout: timeoutMs });
+    await expectOpen(page, listedId);
     await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => undefined);
     publishList([entry(v11.bytes, '1.1.0'), future()]);
     return { offline, unverified };
@@ -524,7 +555,7 @@ try {
     assert(entered.state === 'ready', 'File Probe runs', entered);
     await page.locator(t('application-file-replace-stops')).waitFor({ timeout: timeoutMs });
     const stops = await text(t('application-file-replace-stops'));
-    assert(stops === 'It is running. Replacing it stops it and its agents. It starts again the next time you enter it.', 'the stop sentence', stops);
+    assert(stops === 'It is running. Replacing it stops it and its agents. It starts again the next time you open it.', 'the stop sentence', stops);
     await shot('P08-file-replace-running');
     await page.setViewportSize({ width: 760, height: 900 });
     await shot('P08-file-replace-running-narrow');
@@ -542,7 +573,7 @@ try {
     await zhAsk.locator(t('application-file-install')).click();
     await zhAsk.locator(t('application-file-replace-stops')).waitFor({ timeout: timeoutMs });
     const zhStops = await text(t('application-file-replace-stops'), zhAsk);
-    assert(zhStops === '它正在运行。替换会停止它和它的智能体。下次进入时它会重新启动。', 'the stop sentence in Chinese', zhStops);
+    assert(zhStops === '它正在运行。替换会停止它和它的智能体。下次打开时它会重新启动。', 'the stop sentence in Chinese', zhStops);
     await shot('P08-file-replace-running-zh-cn', zhAsk);
     await zhWindow.close();
 
@@ -671,7 +702,7 @@ try {
     });
     return seen;
   };
-  const ownerControls = '[data-testid="applications-install-your-own"], [data-testid="applications-available"], [data-testid="application-card-menu-button"], [data-testid="application-card-update"], [data-testid="application-card-source"]';
+  const ownerControls = '[data-testid="applications-install-your-own"], [data-testid="applications-available"], [data-testid="application-card-update"], [data-testid="application-card-source"]';
   let credential;
 
   await kase('P11', 'A phone\'s credential in a browser: installed apps open, the owner note, no owner controls (AC-007)', async () => {
@@ -689,10 +720,11 @@ try {
     assert(/does not control/.test(note) && /Connect it in Nodes/.test(note), 'the owner note', note);
     const controls = await phonePage.locator(ownerControls).count();
     assert(controls === 0, 'no owner controls', controls);
+    await checkReaderMenu(phonePage);
     await shot('P11-phone-window', phonePage);
     const fileId = (await appOf(FILED.id)).id;
     await installedCard(FILED.name, phonePage).getByRole('button', { name: new RegExp(FILED.name) }).first().click();
-    await phonePage.waitForURL(`**/applications/${encodeURIComponent(fileId)}`, { timeout: timeoutMs });
+    await expectOpen(phonePage, fileId);
     await phoneContext.close();
     return { note, ownerControls: controls, ownerReadsRefused: requests.filter(item => OWNER_READS.test(item)) };
   });
@@ -736,6 +768,7 @@ try {
     assert(controls === 0, 'no owner controls', controls);
     const ownerRequests = requests.filter(item => OWNER_READS.test(item));
     assert(ownerRequests.length === 0, 'no owner request from a window that needs connecting', ownerRequests);
+    await checkReaderMenu(remotePage);
     await shot('P12-needs-connecting', remotePage);
     await remoteContext.close();
     return { note, ownerControls: controls, requests };
@@ -776,6 +809,70 @@ try {
     await installedCard(FILED.name).waitFor({ timeout: timeoutMs });
     await shot('P14-after-restart');
     return { envAfterStart: envText.split('\n').filter(Boolean).map(line => line.split('=')[0]) };
+  });
+
+  await kase('P15', 'A folder app that can no longer be used: its open page names it and says why, and follows the repair (autobyteus-1083, AC-015)', async () => {
+    await openPage();
+    await openInstallDialog();
+    await installByPath(folder.packageRoot);
+    await installDialog().waitFor({ state: 'detached', timeout: timeoutMs });
+    const card = installedCard(FOLDER.name);
+    await card.waitFor({ timeout: timeoutMs });
+    const appAddress = `${frontendUrl}/applications/${encodeURIComponent((await appOf(FOLDER.id)).id)}`;
+    const refusal = target => target.locator(`${t('application-setup-phase')} [role="alert"]`);
+    const refusalText = async target => (await refusal(target).innerText()).replace(/\s+/g, ' ').trim();
+
+    const openAppPage = await context.newPage();
+    watch(openAppPage, '(app page)');
+    await openAppPage.goto(appAddress, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    await openAppPage.locator(t('application-page-header')).waitFor({ timeout: timeoutMs });
+    assert(await refusal(openAppPage).count() === 0, 'no refusal while the app can be used');
+
+    // The maker's change cannot be used: the team the app starts does not exist. Reload on the card reads the folder.
+    const manifestFile = path.join(folder.packageRoot, 'applications', FOLDER.id, 'application.json');
+    const healthy = await fs.readFile(manifestFile, 'utf8');
+    const manifest = JSON.parse(healthy);
+    manifest.executionResourceSlots[0].defaultExecutionResourceRef.localId = 'missing-team';
+    await fs.writeFile(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
+    await openMenu(card);
+    await page.locator(t('application-card-reload')).click();
+    const refusedCard = page.locator(t('application-unavailable-card')).filter({ hasText: FOLDER.name });
+    await refusedCard.waitFor({ timeout: timeoutMs });
+
+    // The open page follows on its own: name, reason and, for the owner, the node's detail.
+    await refusal(openAppPage).waitFor({ timeout: 5000 });
+    const ownerText = await refusalText(openAppPage);
+    assert(ownerText.startsWith(`${FOLDER.name} Its files are damaged.`), 'the page names the app and says why', ownerText);
+    assert(ownerText.includes('missing-team'), 'the owner sees the node\'s detail', ownerText);
+    await shot('P15-refused-owner', openAppPage);
+
+    // A reader who follows the same address gets the name and the reason, not the detail.
+    const readerContext = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'en-US', timezoneId: 'UTC' });
+    await readerContext.setExtraHTTPHeaders({ authorization: `Bearer ${credential}` });
+    await readerContext.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'en'); });
+    const reader = await readerContext.newPage();
+    watch(reader, '(reader app page)');
+    await reader.goto(appAddress, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    await refusal(reader).waitFor({ timeout: timeoutMs });
+    const readerText = await refusalText(reader);
+    assert(readerText === `${FOLDER.name} Its files are damaged.`, 'a reader gets the name and the reason only', readerText);
+    await shot('P15-refused-reader', reader);
+    await readerContext.close();
+
+    // Repaired, then Reinstall on the card: the same open page shows the app again.
+    await fs.writeFile(manifestFile, healthy);
+    await page.locator(t('application-unavailable-reinstall')).click();
+    await card.waitFor({ timeout: timeoutMs });
+    await refusal(openAppPage).waitFor({ state: 'detached', timeout: 5000 });
+    await openAppPage.locator(t('application-page-header')).waitFor({ timeout: 5000 });
+    await shot('P15-repaired', openAppPage);
+    await openAppPage.close();
+
+    await openMenu(card);
+    await page.locator(t('application-card-remove')).click();
+    await page.locator(t('application-remove-confirm')).click();
+    await card.waitFor({ state: 'detached', timeout: timeoutMs });
+    return { ownerText, readerText };
   });
 
   phase = 'finish';

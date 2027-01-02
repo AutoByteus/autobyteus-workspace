@@ -1,3 +1,4 @@
+import type { BuilderPage } from "./builder-page-runs.js";
 import type { RunOwnerApplication } from "../../runtime-management/domain/application-owned-run.js";
 import type { AgentApiStatus } from "../../agent-execution/domain/agent-status-payload.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
@@ -41,8 +42,8 @@ export interface TeamRunHistoryItem {
   isActive: boolean;
   members: TeamRunMemberHistoryItem[];
   rootTeam: TeamRunExecutionTreeDto["root_team"];
-  /** Started on the Agent Builder page (autobyteus-927): the run is listed there, not with the other runs. */
-  startedInAgentBuilder: boolean;
+  /** Started on a builder page (autobyteus-927): the run is listed there, not with the other runs. */
+  builderPage: BuilderPage | null;
   /** The installed application that started the run (record G, autobyteus-732); null for the user's own run. */
   application: RunOwnerApplication | null;
 }

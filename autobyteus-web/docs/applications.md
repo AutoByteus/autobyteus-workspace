@@ -94,13 +94,15 @@ is never redirected, and `applicationStore` reads the catalog whenever it is ask
 
 Each catalog entry carries only:
 
-- stable application id
+- stable application id and `localApplicationId` (its id inside the package)
+- `projectFolder` when the source folder is known. App Builder matches this exact folder to a Project workspace
+  and displays the application's name, not the Project name. Refused installations carry these identifiers too.
 - the `packageId` of the package it came from (the Applications page joins an application with its install and its list entry by it; it is not rendered)
 - name and description, in AutoByteus's language ([below](#names-in-autobyteuss-language-autobyteus-1001))
 - transport-neutral `iconAssetPath`
 
 The detail fetch extends that catalog record with `manifestName`, the name in the application's `application.json` (only
-the page's start data uses it), and `localApplicationId`, the application's id inside its package.
+the page's start data uses it).
 
 That split is intentional: internal bootstrap/package identifiers remain available for iframe bootstrap and diagnostics, but the normal catalog/setup path should not casually render them.
 
@@ -133,19 +135,31 @@ application page.
 `tests/e2e/app-pages/application-name-language-probe.mjs` (`pnpm test:e2e:application-name-language`) walks these names on
 a built node in a real browser, and the phone case `MSP-1001-1` on a paired phone.
 
-## Entering, Leaving And Stopping An Application (autobyteus-732)
+## Opening, Leaving And Stopping An Application (autobyteus-732, autobyteus-1083)
 
-An application is **entered** from its card, its page or its running row (`useApplicationEntry().enterApplication`). Entering
-opens it beside the navigation at `/applications/:id?view=app`; browser Back and every other navigation leave it like any
-screen. Leaving does not stop it: only **Stop** does (the card, the page, or the controls menu of its row or strip tile, always
-through `ApplicationStopDialog.vue`, which says how many working agents stop with it).
+**Open** on an installed card, in App Builder's list or in a conversation uses `useApplicationOpening`. A running app
+opens directly. Otherwise a read of the saved settings checks readiness without starting the app. If ready, the app
+opens; if setup is incomplete or the read fails, its page at `/applications/:id` shows the reason. A reply for a node
+the window has left opens nothing. **Settings** in the card's menu goes straight to that page.
+
+In conversation Markdown, `[Open Name](/applications/<app-id>)` alone in a paragraph becomes a button. In a sentence
+it remains a link. An exact catalog id wins; for a short id, prefer installations from a source folder. Multiple matches
+open Applications, a removed app leaves plain text. If the installed version is refused, its page shows the name
+and the card's reason, plus the node's diagnostic only for the owner. An open page follows a refusal or a repair;
+on repair it reads the app's details again. The phone shows the same name and reason without the diagnostic.
+**Try again** checks the latest list before reading setup.
+
+The last step (`useApplicationEntry().enterApplication`) opens the app beside the navigation at
+`/applications/:id?view=app`. The app's own page and its running row can also take that step. Browser Back and other
+navigation leave the app without stopping it. **Stop** on the card, page or controls menu of a row or strip tile uses
+`ApplicationStopDialog.vue`, which says how many working agents stop with it.
 
 Ownership:
 
-- `applicationHostStore` owns this window's **kept pages**: one launch per entered application (`launches`,
+- `applicationHostStore` owns this window's **kept pages**: one launch per open application (`launches`,
   `keptApplicationIds`), the shown application, the screen to return to (`returnRoute`), Full screen for the current visit,
   what the shown application's controls opened (its side panel, a controls menu) and the Stop request. `enter(id, returnTo)` starts the app through `POST /rest/applications/:id/backend/ensure-ready` (the
-  node's Enter, which also clears the user's stop mark) unless the page is already kept; `attach(id)` keeps a new page for an
+  node operation that also clears the user's stop mark) unless the page is already kept; `attach(id)` keeps a new page for an
   app the node already runs; `reloadPage(id)` gives the page a new launch; `confirmStop()` calls
   `POST /rest/applications/:id/backend/stop` and closes the page, or keeps the dialog open with the failure ("Try again").
 - `runningApplicationsStore` holds the node's running list from `/ws/applications/running`
@@ -154,12 +168,16 @@ Ownership:
   the Applications strip dot and tooltip, the running rows under Applications, the card and page chips, the controls menu's
   count and the Stop dialog. The web never infers "running" from its own pages. A message closes the kept pages of the apps in
   `stoppedApplicationIds` only (a Stop in another window); a failed or crashed backend keeps its page, which shows
-  "couldn't start" with Try again.
+  "couldn't start" with Try again. The same feed carries `installedApplicationsRevision`. When the revision or node
+  instance changes, a window that already read the catalog refreshes it, so terminal installs, replacements and
+  removals reach the cards, App Builder list and message links without a page reload. While Applications is open
+  in an owner's window, its page store also reads the packages and the node's in-memory listing, so card sources,
+  actions and Available to install follow the same change.
 - `ApplicationFullModeHost.vue` (mounted once in `layouts/default.vue`) draws every kept page and keeps the feed open while
   Applications are on (every window, the phone's runtime included since autobyteus-781). A kept page is never unmounted while kept:
   a hidden page is `invisible`, `inert` and `aria-hidden`, so its iframe and its state survive leaving. The route only
-  chooses which page is shown. **A route alone never enters:** for `?view=app` without a kept page the host waits for the
-  feed's first list, then attaches to a `RUNNING` app or replaces the route with the app's page, which offers Enter. When
+  chooses which page is shown. **A route alone never starts the app:** for `?view=app` without a kept page the host waits for the
+  feed's first list, then attaches to a `RUNNING` app or replaces the route with the app's page, which offers Open. When
   the shown page closes (Stop here or elsewhere) the host returns to `returnRoute`.
 - **Where kept pages live.** The kept pages live in the default layout's `<main>`, so they last only while that layout
   stays mounted: from the first desktop page until the window closes or the node changes. Every desktop page therefore
@@ -168,15 +186,15 @@ Ownership:
   A page that shows without the AutoByteus navigation declares `definePageMeta({ hostNavigation: false })`
   (`types/pageMeta.d.ts`): the layout hides its left panel, drawer and strip, as Full screen does, and the host stays
   mounted, hidden and inert. Settings is such a page, so going to Settings and back keeps an app's page and its state.
-- **No AutoByteus row above an entered application** (autobyteus-749): the application's page starts at the top of the
+- **No AutoByteus row above an open application** (autobyteus-749): the application's page starts at the top of the
   main area, so its own header is the only one. Its controls are in the navigation: the shown application's running row
   (`RunningApplicationRows.vue`) carries one ⋯, and when the panel is collapsed or the window is narrow the strip shows
   the application's tile right under Applications. Both open `ApplicationControlsMenu.vue` (`row`, or `strip` with the
   application's name as its header). `useApplicationControls.ts` decides which items each state offers and runs them, so
-  the two menus always agree: running offers Full screen │ Agent activity (with "N working") · Configure · Reload page │
-  Stop application; starting offers Agent activity, Configure │ Stop; couldn't start offers Agent activity and Configure;
-  stopping offers nothing (no ⋯, no tile). A running row's dot pulses while its agents work. Agent activity and Configure
-  open in a side panel over the app (Esc closes it). The couldn't-start card offers Configure and Try again.
+  the two menus always agree: running offers Full screen │ Agent activity (with "N working") · Settings · Reload page │
+  Stop application; starting offers Agent activity, Settings │ Stop; couldn't start offers Agent activity and Settings;
+  stopping offers nothing (no ⋯, no tile). A running row's dot pulses while its agents work. Agent activity and Settings
+  open in a side panel over the app (Esc closes it). The couldn't-start card offers Settings and Try again.
 - **Full screen** is the screen's own full screen of AutoByteus's page (`utils/application/applicationFullScreen.ts`;
   `applicationHostStore.enterFullScreen()`); it hides the navigation
   (`appLayoutStore.hostShellPresentation = 'application_full_screen'`). Esc, the browser's own controls, leaving or Stop
@@ -196,12 +214,12 @@ Ownership:
     row (an Open resets the count; leaving the application ends the visit).
   - Otherwise the node's link trust decides (`GET /rest/applications/:id/link-settings`), and the checks run again. An
     application that asks gets AutoByteus's box (`ApplicationLinkConfirm.vue`): its name, the full address with the site in
-    bold, "Don't ask again", Cancel and Open. Open and Enter do nothing for the box's first 500 ms; a held key is ignored;
+    bold, "Don't ask again", Cancel and Open. Open and the Enter key do nothing for the box's first 500 ms; a held key is ignored;
     Esc cancels. A trusted application opens at once, one link per click.
   - Opening: the desktop app consumes the click (`window.open('about:blank')`, which main denies) and sends
     `application-page:open-url` to main, which checks the scheme again and opens the user's default browser. A browser
     (remote access) uses `window.open(url, '_blank', 'noopener,noreferrer')`.
-  - The application's Configure (page and panel) ends with **Links** (`ApplicationLinksSection.vue`): "Ask before
+  - The application's Settings (page and panel) ends with **Links** (`ApplicationLinksSection.vue`): "Ask before
     opening", on by default; "Don't ask again" turns it off. It applies at once and is kept on the node
     (`PUT /rest/applications/:id/link-settings`; owner only). The node forgets it when the application leaves the
     catalog: its package is removed, or an update or reload drops it (the catalog transition, next to its secrets).
@@ -216,7 +234,7 @@ Ownership:
     question), the user has just clicked or pressed a key (`utils/userActivation.ts`), and no dictation runs in the
     window. Otherwise the page is told `ended` with no words. Outside links use three of these rules: shown and running,
     nothing over the page, and a recent click or key press.
-  - While the microphone is on, the dictation is discarded when a controls menu, Configure, Agent activity, the Stop
+  - While the microphone is on, the dictation is discarded when a controls menu, Settings, Agent activity, the Stop
     question, the link question or the narrow window's navigation opens over the page. While only the transcription runs,
     opening one of these changes nothing and the words still arrive.
   - At any time before the words arrive it is discarded when the user cancels, the chat shows another conversation or is
@@ -238,14 +256,14 @@ That gate:
 - loads the application's launch view: per slot, the agent or team the app's package names, its package baseline and
   the saved run settings,
 - lets the user save run settings and the folder before entry,
-- keeps `Enter` disabled while setup is loading, saving, dirty, missing required saved state, or while the package or a
+- keeps `Open` disabled while setup is loading, saving, dirty, missing required saved state, or while the package or a
   saved choice is not valid, with the plain reason under it (no agent runtime is asked, autobyteus-68), and
-- only allows host launch after the setup panel reports `launch-ready`. A running application is entered as it is.
+- only allows host launch after the setup panel reports `launch-ready`. A running application is opened as it is.
 
 The application page (`ApplicationShell.vue`, DEC-012) shows only what users need: the app's tile, name and description,
-its running chip, Enter (and Stop while it runs), the plain reason Enter is off, the agents the app started (Agent
+its running chip, Open (and Stop while it runs), the plain reason Open is off, the agents the app started (Agent
 activity, when there are any) and its sections: "Agents" for its agents and teams and "Settings" for its fields. It renders nothing
-while its application is entered (`?view=app`): the layout's host draws the app.
+while its application is open (`?view=app`): the layout's host draws the app.
 
 Studio consumes `ApplicationLaunchConfigurationService` through the host API
 and shares one server-owned `ApplicationPlatformRuntime` across installed
@@ -258,13 +276,13 @@ with one `GET`, keeps one draft per slot (`buildDraftFromView`), saves a slot wi
 with `DELETE`. The section is named by its `aria-label` ("Agents"); it shows no heading of its own and no slot names.
 Save and Cancel appear only with unsaved changes; Reset to defaults only when saved settings exist. While a part (an agent
 card, or Settings) has unsaved changes, its Save/Cancel row stays at the bottom of the view (CSS sticky inside that part,
-on the page and in the Configure panel). Why the application cannot run shows in one plain notice (below).
+on the page and in the Settings panel). Why the application cannot run shows in one plain notice (below).
 
 Above the first agent or team, below that notice, one sentence always says which conversations their settings reach
 (autobyteus-86, autobyteus-98): new conversations start with the runtime, model and folder set here; saving another
 runtime or model also switches the conversations already there, and an agent that is working is stopped and goes on with
 the new one; a model picked in a chat is saved here too; existing conversations keep their folder. It shows once, whether or not the
-application runs or anything is unsaved, and not when Configure lists no agent or team. The note "Changes apply to
+application runs or anything is unsaved, and not when Settings lists no agent or team. The note "Changes apply to
 <app>'s new work…" is for the application's own Settings only: it shows by their Save while the application runs.
 
 A Save or Reset answers what happened to the conversations (`conversationSwitches`), and the entry says it after
@@ -297,23 +315,23 @@ members with a field of their own are saved. Editor writes are a sparse `launchO
 saved setup the node cannot read stays visible and cannot launch; the server does not repair or delete it. Reset deletes
 only the saved setup, revealing the package baseline again.
 
-### When an application cannot be entered (autobyteus-55, autobyteus-68)
+### When an application cannot be opened (autobyteus-55, autobyteus-68)
 
 Three things keep an application from opening: its package is not valid (it is quarantined), a saved choice of an agent
 or team no longer works, or one of its required settings is missing. No agent runtime is asked (autobyteus-68): the
-page, Configure, the phone's list, Save and Reset read what is on the node's disk. A runtime that cannot run the
+page, Settings, the phone's list, Save and Reset read what is on the node's disk. A runtime that cannot run the
 application's agent (signed out, not installed, without its key, or no longer offering the model) is reported when the
 agent starts or gets its message, in the application and in the agents area, as for every other agent (see
 `../../autobyteus-server-ts/docs/modules/applications.md`). The page has no notice, sign-in button or "Check again" for
 a runtime.
 
-- **One notice** at the top of "Agents", on the page and in the Configure panel of an entered application, when the node
+- **One notice** at the top of "Agents", on the page and in the Settings panel of an open application, when the node
   reads the agents' setup as not runnable: what is wrong, what it affects and, for a saved choice that no longer works,
   what to do (Reset to defaults, or choose again). `applicationLaunchReadinessNotice.ts` builds it from each readiness
   issue's `scope` and `code`, never from its server sentence: one line for each agent or team whose saved choice no
   longer works, and one general line when the issues are all of another kind. Visible text holds no application id,
   slot key, member address, issue code or server sentence. The notice has no button and no link.
-- **Under Enter:** `applicationSetupGate.ts` shows the notice's short reason ("Can't run yet: …") after its other
+- **Under Open:** `applicationSetupGate.ts` shows the notice's short reason ("Can't run yet: …") after its other
   reasons (loading, saving, unsaved changes, settings).
 - **An agent or team the app's package names but the node cannot read** shows its name and no editor; the notice
   says why, and a saved setup the node cannot read offers Reset to defaults.
@@ -331,7 +349,7 @@ An application may declare `requiredExtensions` in its `application.json`. `useA
 `ApplicationRequiredExtensionsNotice.vue` shows the words `applicationRequiredExtensionsNotice.ts` builds, and renders
 nothing while every one is `ready`.
 
-- **Where:** first in the setup panel (the page before entry and the Configure panel of an entered application) and first
+- **Where:** first in the setup panel (the page before entry and the Settings panel of an open application) and first
   in the phone's Configure screen, outside the setup's own loading and error states.
 - **What:** "<app> needs <extensions>", one sentence per extension that is not ready, "You can still use the rest of
   <app>." and **Check again** (absent when every one named is not available). A failed first read shows nothing (an older
@@ -339,13 +357,13 @@ nothing while every one is `ready`.
 - **Whose computer:** "this computer", or the node's name in another node's window and on the phone.
 - **The way there:** a link to Settings → Extensions on that extension, or to updating AutoByteus
   (`utils/autobyteusUpdateLink.ts`) when it needs a newer one. The phone has no Settings, so it has the words only.
-- It only informs: the launch configuration view, `applicationSetupGate.ts` and Enter do not know about extensions.
+- It only informs: the launch configuration view, `applicationSetupGate.ts` and Open do not know about extensions.
 
 ### Application settings (autobyteus-37)
 
 An application may declare its own configuration fields (`configurationFields[]` in `application.json`). The panel shows them in a
 "Settings" section (`ApplicationConfigurationSection.vue` and `ApplicationConfigurationFieldInput.vue`), after the slots, in both
-the pre-entry page and the in-app Configure panel (`presentation: 'page' | 'panel'`). An application with settings but no slots shows only
+the pre-entry page and the in-app Settings panel (`presentation: 'page' | 'panel'`). An application with settings but no slots shows only
 that section; an application with neither keeps the "no host-managed launch setup" empty state and an unchanged gate.
 
 - `useApplicationConfiguration.ts` loads the value-free view from `GET /rest/applications/:id/configuration`, keeps one draft per field
@@ -388,7 +406,7 @@ normal run view (`useApplicationAgentRunOpening`, the product's one run route).
 
 Such a run carries its owner (`application { applicationId name }` on run history items, workspace groups and resume
 payloads; `useApplicationRunOwner`, recorded by the hydration services so a run opened by link knows it too). Its view is
-read-only: `ApplicationOwnedRunNotice.vue` replaces the message box (enter the app, or open its page when it is not
+read-only: `ApplicationOwnedRunNotice.vue` replaces the message box (open the app, or go to its page when it is not
 running), no "+" for a new run, its settings read-only; its row has no delete (Archive stays). An application's own folder
 in the run list shows the app's tile and name, and offers no new run. All of them show the app's name of today
 ([Names in AutoByteus's language](#names-in-autobyteuss-language-autobyteus-1001)), not the one the run recorded.
@@ -406,7 +424,7 @@ then loses the row without reopening, because the running feed's `agentActivityR
 
 The authoritative user journey is:
 
-`Applications card or page -> Enter -> the app beside the navigation (Full screen optional) -> leave and return as left -> Stop -> back to the screen used before entering`.
+`Applications card or page -> Open -> the app beside the navigation (Full screen optional) -> leave and return as left -> Stop -> back to the screen used before opening the app`.
 
 ## Application Surface Ownership
 
@@ -500,9 +518,10 @@ Server side: [`application_listing.md`](../../autobyteus-server-ts/docs/modules/
 shows: Reload and Remove of a file or folder install in progress or failed, and the "Installed", "Replaced", "Reloaded"
 mark of a card this window just changed.
 
-- **Installed** (`ApplicationCard.vue`): the node's applications, shown at once, with Open (or Running with Stop and
-  Enter). An owner window also sees where a folder or file install came from (a list application shows its version),
-  **Update** to the list's version in the footer, a ⋯ (`ApplicationCardMenu.vue`) with Info for a list application
+- **Installed** (`ApplicationCard.vue`): Open, plus a running chip and Stop while running. The ⋯ menu
+  (`ApplicationCardMenu.vue`) starts with **Settings** even in windows that cannot install. It opens upwards
+  when there is too little space below. An owner window also shows the source of a folder or file install
+  (a list application shows its version), **Update** to the list's version in the footer, Info for a list application
   (`ApplicationInfoDialog.vue`: Version and Publisher), Reload for a folder install and Remove…, the busy state
   (*Installing…*, *Updating…*, *Removing…*, *Reloading…*, or *Working…* when another window holds the application),
   the node's reason after a failure (and, after a failed update, that the installed version still works), and the lines
@@ -538,7 +557,7 @@ mark of a card this window just changed.
   an application installed from a file, when a file of it is given, or a folder that is installed already, when it is
   chosen again. The question takes the field's place. It names the application, or the folder when the folder holds
   several. While one of them runs, the Replace
-  question also says that replacing stops it and its agents and that it starts again when entered. `applicationPackagesStore` returns a question
+  question also says that replacing stops it and its agents and that it starts again when opened. `applicationPackagesStore` returns a question
   as the result of the import, not as an error. On success the dialog closes and the new card is marked; the node's
   reason for a refusal shows under the field, which keeps the path.
 - **Remove** always asks (`ApplicationRemoveDialog.vue`): the secrets saved for the application are removed, its data is

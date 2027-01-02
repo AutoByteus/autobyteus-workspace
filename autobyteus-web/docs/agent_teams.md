@@ -99,7 +99,7 @@ mutates the Team's local handoffs.
 On desktop, a Team starts from **New chat**: **Run** on an Agent Team (list or
 detail) opens New chat addressed to the Team, and **+** on a Team run opens it
 prefilled with that run's settings and member overrides (team defaults if the
-run cannot be read; for a conversation of the [Agent Builder](./agent_builder.md)
+run cannot be read; for a conversation of either [builder page](./agent_builder.md)
 **+** opens that page instead). The composer's workspace, approval, model and thinking (and
 other model settings such as Codex Fast mode) are the Team's settings. The
 members line under the composer opens the **Member settings** drawer, where a

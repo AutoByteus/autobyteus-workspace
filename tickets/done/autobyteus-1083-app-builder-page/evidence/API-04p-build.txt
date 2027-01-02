@@ -1,0 +1,9 @@
+API-04p (build) | 2027-01-02 | commit 59e7838c8f (product 91add45702) | macOS arm64, Node 22.23.1, pnpm 10.28.2
+Fresh local clone; env -i, private HOME and CODEX_HOME; nice -n 15, one worker each.
+Command: pnpm -C autobyteus-web build:mobile-web (the node serves its output dist/public at /mobile).
+
+311:ℹ ✓ built in 27.70s
+318:ℹ ✓ built in 7ms
+354:The /mobile build holds no demo code.
+355:Mobile web assets written to /private/tmp/qa1083b/repo/autobyteus-web/dist-mobile/public
+356:guard: exit status 0; stopped by guard: None; load at end 8.5

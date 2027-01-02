@@ -1,0 +1,43 @@
+API-04p (walk) | 2027-01-02 | commit 59e7838c8f (product 91add45702) | macOS arm64, Node 22.23.1, Chrome 159 headless
+Built server on a fresh data folder, production /mobile bundle (API-04p-build.txt), owner window on the dev server,
+phone = 390x844 touch browser paired by the real pairing link, reaching the node at a private address.
+Apps installed with the real install:app. The reply that holds the link comes from the scripted Antigravity CLI.
+Steps typed into an interactive harness made from application-listing-probe.mjs (temporary, not committed).
+Look for: the values under each step.
+
+AC-001 (phone)
+  phone menu entries: mobile-menu-applications, mobile-menu-accounts (then Text size). No App Builder.
+  /mobile/app-builder   -> /mobile/?unsupported=appBuilder ; app-builder-page elements: 0 ; home screen shown
+  /mobile/agent-builder -> /mobile/?unsupported=agentBuilder (control: the unchanged builder behaves the same)
+  API-04p-menu.png
+
+AC-009
+  owner chat shows: "Open Reading Room" (button) and "Reading Room" inline, both href /applications/reading-east
+  phone opened that run without ever opening Applications; application reads before the click: ListApplications
+  tap -> /mobile/?screen=app&app=<full id> in 248 ms; bar "Applications | Reading Room"; page in the frame:
+  "Reading Room | What should the brief cover? | Write a brief"
+  API-04p-link.png, API-04p-app.png (device scale 1)
+
+  Screenshot note: at device scale 2 headless Chrome drew the sandboxed frame at half size (frame element 390x796,
+  page inside 195x398). At device scale 1, same pairing and address: frame 390x796, page inside 390x796.
+  It is the emulation, so API-04p-app.png is the scale 1 one.
+
+SR-010 (phone), AC-015 reason on the phone
+  app open on the phone, then install:app of a broken version ("Reading Room Two", missing writer):
+    "Reading Room Two was stopped | Stopped from your computer. | Try again"; frame gone (existing stop path)
+  Try again: "Couldn’t open Reading Room Two | Its files are damaged. | Try again"; reads: ListApplications only
+  phone reloaded, same link in the chat, tap: the same text, monogram RR, no frame
+  technical detail (missing-writer, brief-writer, bundle) on the phone: not shown
+  install:app of a good version ("Reading Room Three") with that screen open: the title takes the new name, the
+    reason stays until Try again (the design gives the phone no live follow here)
+  Try again: opened in 217 ms; reads: ListApplications, GetApplicationById
+  API-04p-refused.png
+
+AC-014 message link on the phone
+  owner removes the app (card menu, Remove…, confirm) at 1798881558900
+  phone link, page not reloaded: plain text (app-open-gone, no href) at 1798881558966 (+66 ms)
+  install:app again, command exit at 1798881563994; link back as a button at 1798881563949 (45 ms before exit)
+  API-04p-link-gone.png
+
+Phone console errors during the walk: none. Refused requests (401/403) from the phone: none.
+Harness result: Pass; process ended.

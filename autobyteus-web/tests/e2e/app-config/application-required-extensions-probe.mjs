@@ -6,15 +6,15 @@
 // computer of this kind, once requiring nothing. A probe-owned Nuxt dev server serves the web app; headless Chromium
 // drives the window, with a stand-in for the desktop shell's `window.electronAPI`:
 //   a. the configuration page says which extensions are missing and why, in English and Chinese, links only where
-//      something can be done, and Enter stays open; the other application shows nothing;
+//      something can be done, and Open stays enabled; the other application shows nothing;
 //   b. the link opens Settings → Extensions with the card in view (without the link it is below the first screen);
 //   c. Install, back to the application while it installs ("isn't ready yet"), then Check again: the line goes, the
 //      unsaved setting stays; a poll of the Extensions page does not move the user's scroll position;
-//   d. turned off: the entered application's Configure panel says so first; Check again keeps the keyboard focus, a
+//   d. turned off: the entered application's Settings panel says so first; Check again keeps the keyboard focus, a
 //      failed Check again keeps the notice and says so, and Esc closes the panel;
 //   e. the panel's link brings the installed card into view; turned on there, nothing is left to do for it, and a
 //      link to the running engine still brings its Shared folders into view;
-//   f. when the status cannot be read, the page is as without the feature: no notice, no error, Enter open;
+//   f. when the status cannot be read, the page is as without the feature: no notice, no error, Open enabled;
 //   g. an extension this AutoByteus is too old for says so and links to updating it; a window of another node names
 //      that node, links as on this computer, and sends updating to its Nodes page.
 //
@@ -314,15 +314,17 @@ try {
   /** The whole card: near the end of the list the page cannot scroll it to the top. */
   const cardInView = at => at.cardTop >= 0 && at.cardBottom <= VIEWPORT.height;
   const headingInView = top => top !== null && top >= 0 && top < VIEWPORT.height / 2;
-  /** Back from Settings the way a user goes: Back, Applications, the application's card. */
+  /** Back from Settings the way a user goes: Back, Applications, Settings in the card menu. */
   const backToApplication = async (page) => {
     await page.getByRole('button', { name: /^Back/ }).first().click();
     await page.getByRole('button', { name: 'Applications', exact: true }).or(page.getByRole('link', { name: 'Applications', exact: true })).first().click();
-    await page.locator(test('application-card')).filter({ hasText: 'Requires Engine' }).first().click();
+    const card = page.locator(test('application-card')).filter({ hasText: 'Requires Engine' }).first();
+    await card.locator(test('application-card-menu-button')).click();
+    await page.locator(test('application-card-settings')).click();
   };
-  const openConfigure = async (page) => {
+  const openSettings = async (page) => {
     await page.locator(test('application-controls-menu-button-row')).click();
-    await page.getByRole('menuitem', { name: 'Configure' }).click();
+    await page.getByRole('menuitem', { name: 'Settings' }).click();
     await page.locator(test('application-configure-panel')).waitFor();
   };
 
@@ -349,7 +351,7 @@ try {
   same(first.links, ['/settings?section=extensions&extension=computer-engine'], 'only what can be fixed has a link');
   same(first.effect, 'You can still use the rest of Requires Engine.', 'effect');
   assert(first.checkAgain === 1, 'Check again is offered');
-  await waitFor('Enter enabled', () => page.locator(test('application-page-enter')).isEnabled());
+  await waitFor('Open enabled', () => page.locator(test('application-page-enter')).isEnabled());
   await shot(page, 'API-10-a-page-not-installed');
   const chinese = await openWindow({ mode: 'zh-CN' });
   await goto(chinese.page, applicationRoute(requiringId));
@@ -408,14 +410,14 @@ try {
   await shot(page, 'API-10-c-after-check-again');
   evidence.cases['API-10c'] = { result: 'Pass', afterPolls, installing, installed, unsavedSettingKept: true };
 
-  // d. turned off: the Configure panel of the entered application
+  // d. turned off: the Settings panel of the entered application
   await graphql('mutation { setExtensionEnabled(id: "computer-engine", enabled: false) { id } }');
   const panelWindow = await openWindow({ expectErrors: false });
   const panelPage = panelWindow.page;
   await goto(panelPage, applicationRoute(requiringId));
   await waitNotice(panelPage, 'the off line on the page', notice => /turned off/.test(notice.lines[0]));
   await panelPage.locator(test('application-page-enter')).click();
-  await openConfigure(panelPage);
+  await openSettings(panelPage);
   const off = await waitNotice(panelPage, 'the panel notice', notice => /turned off/.test(notice.lines[0]));
   same(off.lines[0], 'Computer Engine is turned off. Turn it on in Settings → Extensions', 'turned off');
   same(await panelPage.locator(`${test('application-launch-setup-panel')} > *`).first().getAttribute('data-testid'), 'application-required-extensions-notice', 'the notice comes first in the panel');
@@ -443,7 +445,7 @@ try {
   evidence.cases['API-10d'] = { result: 'Pass', off, focusStaysOnCheckAgain: true, failedCheckKeepsNotice: true, escClosesPanel: true };
 
   // e. the panel's link to the installed card; turned on there, nothing is left to do for it
-  await openConfigure(panelPage);
+  await openSettings(panelPage);
   await waitNotice(panelPage, 'the panel notice again');
   await noticeBox(panelPage).locator('a').first().click();
   await panelPage.waitForURL(url => url.searchParams.get('extension') === 'computer-engine');
@@ -468,7 +470,7 @@ try {
   await goto(blind.page, applicationRoute(requiringId));
   await failed;
   await blind.page.locator(test('application-configuration-section')).waitFor();
-  await waitFor('Enter enabled without the status', () => blind.page.locator(test('application-page-enter')).isEnabled());
+  await waitFor('Open enabled without the status', () => blind.page.locator(test('application-page-enter')).isEnabled());
   assert(await blind.page.locator(test('application-required-extensions-notice')).count() === 0, 'no notice when the status cannot be read');
   assert(await blind.page.getByRole('alert').filter({ visible: true }).count() === 0, 'no error box when the status cannot be read');
   await shot(blind.page, 'API-10-f-status-unreadable');
@@ -481,7 +483,7 @@ try {
   same(tooOld.title, 'Requires Newer needs Newer Thing', 'title');
   same(tooOld.lines, ['Newer Thing needs a newer AutoByteus. Update AutoByteus'], 'needs a newer AutoByteus');
   same(tooOld.links, ['/settings?section=updates'], 'this computer updates itself');
-  await waitFor('Enter enabled although this AutoByteus is too old for the extension', () => current.page.locator(test('application-page-enter')).isEnabled());
+  await waitFor('Open enabled although this AutoByteus is too old for the extension', () => current.page.locator(test('application-page-enter')).isEnabled());
   await shot(current.page, 'API-10-g-needs-newer');
   await noticeBox(current.page).locator('a').first().click();
   await current.page.waitForURL(url => url.searchParams.get('section') === 'updates');
@@ -494,7 +496,7 @@ try {
     "Elsewhere Thing isn't available on Second Node.",
   ], 'the node is named');
   same(named.links, ['/settings?section=extensions&extension=computer-engine'], 'links as on this computer');
-  await waitFor('Enter enabled on the other node', () => other.page.locator(test('application-page-enter')).isEnabled());
+  await waitFor('Open enabled on the other node', () => other.page.locator(test('application-page-enter')).isEnabled());
   await shot(other.page, 'API-10-g-second-node');
   await goto(other.page, applicationRoute(newerId));
   const tooOldThere = await waitNotice(other.page, 'the newer-version notice of the other node', notice => /Second Node/.test(notice.lines[0]));

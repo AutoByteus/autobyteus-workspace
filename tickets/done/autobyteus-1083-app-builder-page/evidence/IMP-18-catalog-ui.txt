@@ -1,0 +1,61 @@
+IMP-18 | 2027-01-02 | macOS arm64 | Node 22.23.1 | pnpm 10.28.2
+Source: 6ae3a48d65 + incremental IR-005 changes committed as 91add45702.
+pnpm -C autobyteus-web exec nuxi dev --host 127.0.0.1 --port <free> --dotenv <empty>; one fresh Chrome, controlled endpoints.
+Clean subprocess environment with disposable HOME and CODEX_HOME, no provider, no user instance.
+Excerpts; original logs by label in /tmp/impl1083 on the test host.
+
+Temporary component preview, not a paired device or built node. Reproduction:
+1. Layout-free Nuxt route, vue-router memory history. Render Applications at /applications,
+   ApplicationShell at /applications/:id, MobileApplicationHost at /mobile. Stub app-shell
+   I/O with answerAppShell. Use ListApplications, GetApplicationById, GetApplicationListing
+   and GetApplicationPackages responses for an owner. Load twice to warm dependencies.
+2. Start with one available listing, no installed apps. Give the real runningApplicationsStore
+   installedApplicationsRevision 1 with a LOCAL_PATH, removable package joining the Reading Room
+   example by package ID. Source appears, offer disappears. Open the menu by
+   Enter, check order, Escape. Time is fixture time only, not AC-014 acceptance evidence.
+3. Next notice: INVALID version, detail as below. Open the Settings route, inspect English
+   and switch to zh-CN while narrow. Next notice: empty list and null detail. Check
+   Application not found and no further page-owner requests. Refuse again and use Back.
+4. Open /mobile?screen=app&app=reading-east at 390x744. Verify failure heading and tile,
+   absence of the supplied owner detail, tap Try again and check list request. Inspect
+   document width, verify no unanswered node call and no browser error.
+Iteration: browser6a still requested packages and listing on step 3 (Pinia action proxies).
+browser6b stopped those requests but displayed generic AP initials. browser6c after both fixes:
+Chrome 159.0.8154.113
+warm
+owner From a folder after notice (fixture only) 19 ms [
+  [ 'GetApplicationPackages', undefined ],
+  [ 'GetApplicationListing', false ],
+  [ 'ListApplications', undefined ]
+]
+keyboard menu [ 'Settings', 'Reload', 'Remove…' ]
+owner page: Reading Room
+
+Its files are damaged.
+
+The slot 'writer' refers to a missing agent.
+narrow: Reading Room
+
+文件已损坏。
+
+The slot 'writer' refers to a missing agent.
+removed app: [
+  [ 'ListApplications', undefined ],
+  [ 'GetApplicationById', undefined ],
+  [ 'ListApplications', undefined ]
+]
+screen reader heading Reading Room
+phone retry [ [ 'ListApplications', undefined ] ]
+PASS
+unanswered [] errors 0 last queries [["ListApplications",null]]
+body Applications
+Reading Room
+RR
+
+Couldn’t open Reading Room
+
+Its files are damaged.
+
+Try again
+
+Server and temporary page removal: cleanup -15 True

@@ -1,6 +1,6 @@
 import { noDelegations, noWorkGuard, noEpisodicCatalog } from "../../../helpers/no-delegations.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { configureAgentBuilderRuns } from "../../../../src/run-history/domain/agent-builder-runs.js";
+import { BuilderPage, configureBuilderPageRuns } from "../../../../src/run-history/domain/builder-page-runs.js";
 import {
   AgentRunStatusProjectionService,
   type AgentRunStatusProjection,
@@ -179,7 +179,7 @@ describe("AgentRunHistoryService", () => {
                 archivedAt: null,
                 terminatedAt: null,
                 hasCollaboration: false,
-                startedInAgentBuilder: false,
+                builderPage: null,
                 application: null,
               },
             ],
@@ -209,7 +209,7 @@ describe("AgentRunHistoryService", () => {
                 archivedAt: null,
                 terminatedAt: "2026-03-24T09:00:00.000Z",
                 hasCollaboration: false,
-                startedInAgentBuilder: false,
+                builderPage: null,
                 application: null,
               },
             ],
@@ -414,7 +414,7 @@ describe("AgentRunHistoryService", () => {
     const ofBuilder = ["run-8", "run-7", "run-6", "run-0"];
     let binding: { close(): void };
     beforeEach(() => {
-      binding = configureAgentBuilderRuns({ recordStart: async () => undefined, has: (runId) => ofBuilder.includes(runId) });
+      binding = configureBuilderPageRuns({ recordStart: async () => undefined, pageOf: (runId) => ofBuilder.includes(runId) ? BuilderPage.AGENT_BUILDER : null });
     });
     afterEach(() => binding.close());
 
@@ -422,7 +422,7 @@ describe("AgentRunHistoryService", () => {
       const [workspace] = await buildService({ rows: rows() }).service.listRunHistory(3);
       const runs = workspace!.agents[0]!.runs;
       expect(runs.map((run) => run.runId)).toEqual(["run-8", "run-7", "run-6", "run-5", "run-4", "run-3", "run-0"]);
-      expect(runs.filter((run) => run.startedInAgentBuilder).map((run) => run.runId)).toEqual(ofBuilder);
+      expect(runs.filter((run) => run.builderPage).map((run) => run.runId)).toEqual(ofBuilder);
     });
 
     it("leaves them when the agent's runs of a folder are archived, one of them running", async () => {

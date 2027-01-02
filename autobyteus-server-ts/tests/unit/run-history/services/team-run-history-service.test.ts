@@ -1,7 +1,7 @@
 import { noDelegations, noWorkGuard, noEpisodicCatalog } from "../../../helpers/no-delegations.js";
 import { describe, expect, it, vi } from "vitest";
 import { TeamRunHistoryService } from "../../../../src/run-history/services/team-run-history-service.js";
-import { configureAgentBuilderRuns } from "../../../../src/run-history/domain/agent-builder-runs.js";
+import { BuilderPage, configureBuilderPageRuns } from "../../../../src/run-history/domain/builder-page-runs.js";
 import { testAgentNode, testExecutionTree } from "../../../fixtures/current-team-run-fixtures.js";
 import { NO_APPLICATION_RUN_VISIBILITY } from "../../../helpers/run-routing-fakes.js";
 
@@ -101,10 +101,10 @@ describe("TeamRunHistoryService current execution tree", () => {
   });
 
   it("marks a Team run that was started in the Agent Builder (autobyteus-927)", async () => {
-    await expect(harness().service.listTeamRunHistory()).resolves.toEqual([expect.objectContaining({ startedInAgentBuilder: false })]);
-    const binding = configureAgentBuilderRuns({ recordStart: async () => undefined, has: (runId) => runId === "team-1" });
+    await expect(harness().service.listTeamRunHistory()).resolves.toEqual([expect.objectContaining({ builderPage: null })]);
+    const binding = configureBuilderPageRuns({ recordStart: async () => undefined, pageOf: (runId) => runId === "team-1" ? BuilderPage.AGENT_BUILDER : null });
     try {
-      await expect(harness().service.listTeamRunHistory()).resolves.toEqual([expect.objectContaining({ startedInAgentBuilder: true })]);
+      await expect(harness().service.listTeamRunHistory()).resolves.toEqual([expect.objectContaining({ builderPage: BuilderPage.AGENT_BUILDER })]);
     } finally { binding.close(); }
   });
 

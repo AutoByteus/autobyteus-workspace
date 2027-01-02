@@ -21,7 +21,7 @@ import AgentBuilderPage from '~/pages/agent-builder.vue'
 import { useStartSurfaceTools } from '~/composables/layout/useStartSurfaceTools'
 import { useRightPanel } from '~/composables/useRightPanel'
 import { useRightSideTabs } from '~/composables/useRightSideTabs'
-import { useAgentBuilderPageStore } from '~/stores/agentBuilderPageStore'
+import { useBuilderPageStore } from '~/stores/builderPageStore'
 
 /** Stands for the tool shell: says whose tools it was given, and how often it was made. */
 let shellsMade = 0
@@ -66,7 +66,7 @@ describe('the Agent Builder page (autobyteus-927)', () => {
     mocks.store.presence = 'ready'
     const wrapper = await openPage()
 
-    expect(useAgentBuilderPageStore().state).toBe('ready')
+    expect(useBuilderPageStore().state).toBe('ready')
     expect(toolsOf(wrapper)).toBe('builder')
     expect(useRightPanel().isRightPanelVisible.value).toBe(true)
     expect(useRightSideTabs().activeTab.value).toBe('builder')
@@ -84,11 +84,11 @@ describe('the Agent Builder page (autobyteus-927)', () => {
 
   it('gives New chat\'s tools where there is no builder, and keeps them while the lists are read again', async () => {
     const wrapper = await openPage()
-    expect(useAgentBuilderPageStore().state).toBe('missing')
+    expect(useBuilderPageStore().state).toBe('missing')
 
     mocks.store.presence = 'missing'
     await nextTick()
-    expect(useAgentBuilderPageStore().state).toBe('missing')
+    expect(useBuilderPageStore().state).toBe('missing')
     expect(toolsOf(wrapper)).toBe('chat')
 
     const made = shellsMade
@@ -100,7 +100,7 @@ describe('the Agent Builder page (autobyteus-927)', () => {
     mocks.store.presence = 'ready'
     await nextTick()
     expect(toolsOf(wrapper)).toBe('builder')
-    expect(useAgentBuilderPageStore().state).toBe('ready')
+    expect(useBuilderPageStore().state).toBe('ready')
   })
 
   it('lets the drawer make way while something is dragged out of it', async () => {
@@ -120,7 +120,7 @@ describe('the Agent Builder page (autobyteus-927)', () => {
     wrappers.length = 0
     await nextTick()
 
-    expect(useAgentBuilderPageStore().state).toBe('closed')
+    expect(useBuilderPageStore().state).toBe('closed')
     expect(useRightPanel().isRightPanelVisible.value).toBe(false)
     expect(useRightSideTabs().activeTab.value).toBe('terminal')
   })

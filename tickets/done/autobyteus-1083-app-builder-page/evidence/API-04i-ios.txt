@@ -1,0 +1,37 @@
+# API-04i — iOS wrapper UI tests on the changed phone screen and demo build (autobyteus-1083, API-REV-002)
+# When: 2027-01-02 10:45-10:50 CET. Commit 59e7838c8f (product 91add45702), fresh clone: build:mobile-web bundle on the node,
+#       prepare-demo-web.sh --build demo in the app. XcodeGen project, Xcode, simulator iPhone, iOS 26.1 (own, deleted after).
+# Build:  xcodebuild ... -jobs 3 build-for-testing  -> ** TEST BUILD SUCCEEDED **
+# Tests:  xcodebuild ... -only-testing:AutoByteusMobileUITests/<class> -parallel-testing-enabled NO test-without-building
+#         under env -i with a private HOME, nice 15; simulator processes reniced to 15.
+# Node for the second class: native-apps-node.mjs (finished ticket 781), one import path corrected in a copy (FU-008);
+#         own data and HOME, scripted Antigravity CLI, made-up secrets, Lead Radar 1.4.0 and Proofline 0.3.1 from the public list.
+# Load: recorded, not a stop condition (founder's standing rule). First attempt 10:38 was stopped by my guard at load 76
+#       during the new simulator's first boot, before any test result; that was my own limit, copied from DEC-017 by mistake.
+# Look for: "Executed 7 tests, with 0 failures" and "Executed 4 tests, with 0 failures".
+
+## DemoUITests (demo build)
+guard: load at start 88.2; load limit inf
+Test Case 'DemoUITests testAKeptShareIsUsedOnce' passed (11.157 seconds).
+Test Case 'DemoUITests testFirstScreen' passed (6.192 seconds).
+Test Case 'DemoUITests testScanningTheDemoCodeOpensTheDemo' passed (8.072 seconds).
+Test Case 'DemoUITests testTheDemoLinkOpensTheDemo' passed (14.483 seconds).
+Test Case 'DemoUITests testTheDemoOpensATeamAMemberAndAnOrg' passed (23.384 seconds).
+Test Case 'DemoUITests testTheDemoWebViewBlocksTheNetwork' passed (6.211 seconds).
+Test Case 'DemoUITests testTryDemoThenLeaveDemoThenColdLaunch' passed (17.099 seconds).
+guard: exit status 0; stopped by guard: None; load at end 134.3; peak 201.5
+	 Executed 7 tests, with 0 failures (0 unexpected) in 86.599 (86.601) seconds
+** TEST EXECUTE SUCCEEDED **
+
+## ApplicationsRealNodeUITests (real node, phone application screen in WKWebView)
+[781-native] node healthy on 29911
+[781-native] installed Proofline 0.3.1
+[781-native] installed Lead Radar 1.4.0
+guard: load at start 47.9; load limit inf
+Test Case 'ApplicationsRealNodeUITests test0PairsAndListsTheApplications' passed (19.559 seconds).
+Test Case 'ApplicationsRealNodeUITests testAOpensLeadRadar' passed (12.012 seconds).
+Test Case 'ApplicationsRealNodeUITests testBStartsProoflineAndReloadsIt' passed (17.021 seconds).
+Test Case 'ApplicationsRealNodeUITests testCAnOutsideLinkOpensInSafari' passed (26.773 seconds).
+guard: exit status 0; stopped by guard: None; load at end 27.4; peak 47.9
+	 Executed 4 tests, with 0 failures (0 unexpected) in 75.364 (75.368) seconds
+** TEST EXECUTE SUCCEEDED **

@@ -1,4 +1,5 @@
-import { useAgentBuilderRunListStore } from '~/stores/agentBuilderRunListStore'
+import type { BuilderPageId } from '~/utils/builder/builderPages'
+import { useBuilderRunListStore } from '~/stores/builderRunListStore'
 import { useRunListStore } from '~/stores/runListStore'
 import { useUserActionRequestsStore } from '~/stores/userActionRequestsStore'
 import { sectionRunIds } from '~/utils/sectionRunIds'
@@ -18,6 +19,6 @@ export function useWaitingMarks() {
       entries().some(entry => request.runIds.includes(entry.runId)))
   const anyWaits = (exceptAgentId?: string) => waitsIn(() => useRunListStore().entries, exceptAgentId)
   /** The same over the conversations of the Agent Builder, which the run list does not have. */
-  const anyAgentBuilderWaits = (exceptAgentId?: string) => waitsIn(() => useAgentBuilderRunListStore().entries, exceptAgentId)
-  return { waitsAt, handAt, anyOf, sectionWaits, anyWaits, anyAgentBuilderWaits }
+  const anyBuilderWaits = (page: BuilderPageId, exceptAgentId?: string) => waitsIn(() => useBuilderRunListStore(page).entries, exceptAgentId)
+  return { waitsAt, handAt, anyOf, sectionWaits, anyWaits, anyBuilderWaits }
 }

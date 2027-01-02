@@ -16,7 +16,7 @@
     <template v-if="$slots.chips" #chips>
       <slot name="chips" />
     </template>
-    <template #footer-left>
+    <template v-if="!continuing" #footer-left>
       <!-- One chip for where the run works: the folder, or the Project it starts under (REQ-004). -->
       <ChatWorkspaceMenu
         :workspace="draft.workspace"
@@ -31,7 +31,7 @@
         @update:model-value="actions.setAutoExecuteTools"
       />
     </template>
-    <template #footer-right>
+    <template v-if="!continuing" #footer-right>
       <ChatModelMenu
         :runtime-kind="controls.runtimeKind.value"
         :llm-model-identifier="controls.llmModelIdentifier.value"
@@ -58,12 +58,12 @@
   </ChatComposer>
 
   <!-- No "Files are saved in …" line: the workspace control names the workspace (path on hover). -->
-  <p v-if="draft.starting" class="mt-2.5 text-center text-xs text-gray-400" data-test="chat-new-hint">
+  <p v-if="draft.starting && !continuing" class="mt-2.5 text-center text-xs text-gray-400" data-test="chat-new-hint">
     {{ $t('chat.new.starting', { name, runtime: runtimeLabel }) }}
   </p>
   <!-- Team: members follow the composer unless customized here (REQ-002). -->
   <RunMembersLine
-    v-else-if="team"
+    v-else-if="team && !continuing"
     :key="`${draft.context.state.runId}:${team.id}`"
     class="mt-2.5"
     subject-kind="team"
@@ -117,6 +117,10 @@ const props = withDefaults(defineProps<{
   name: string
   placeholder: string
   mentionSource: MentionCandidateSource | null
+  /** Sending to an existing conversation, without new-run choices. */
+  continuing?: boolean
+  /** The page requires words as well as a selected subject or attachments. */
+  needsWords?: boolean
   /** The page has something to send with an empty field. */
   sendable?: boolean
   /** Classes of the field's box, such as its outline while something is dragged over the page. */
@@ -173,6 +177,8 @@ const teamMembers = computed(() => {
 })
 
 const sendBlockedReason = computed(() => {
+  if (props.needsWords && !props.draft.context.requirement.trim()) return props.placeholder
+  if (props.continuing) return null
   if (!props.sendable && !hasSendableDraft(props.draft.context)) return null
   const readiness = resolveChatLaunchReadiness(props.draft)
   return readiness.ready ? null : readiness.reason

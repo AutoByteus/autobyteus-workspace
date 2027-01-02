@@ -1,3 +1,4 @@
+import { applicationLinkId } from '~/utils/application/applicationLink';
 import { computed } from 'vue';
 import type { Ref } from 'vue';
 import MarkdownIt from 'markdown-it';
@@ -223,6 +224,12 @@ export const useMarkdownSegments = (
       for (const child of children) {
         if (child.type === 'link_open') {
           const href = child.attrGet?.('href') || '';
+          if (applicationLinkId(href)) {
+            linkStates.push('ordinary');
+            child.attrSet('data-application-link', href);
+            decorated.push(child);
+            continue;
+          }
           const destination = resolveEventMonitorMarkdownFileDestination(href);
           const linkState = destination.kind === 'invalid-file'
             ? 'invalid-file'

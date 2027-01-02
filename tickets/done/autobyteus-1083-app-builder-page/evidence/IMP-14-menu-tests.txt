@@ -1,0 +1,26 @@
+IMP-14 | 2027-01-02 | macOS arm64 | Node 22.23.1 | pnpm 10.28.2
+Source: 5f7d379fff + incremental IR-004 changes committed as 7584353503.
+pnpm -C autobyteus-web test:nuxt <paths below> --run --maxWorkers=1
+Clean subprocess environment with disposable HOME and CODEX_HOME, no provider, no user instance.
+Excerpts; original logs by label in /tmp/impl1083 on the test host.
+
+CRR-002 S-5: same setup with another conversation before and after the open one, 100 px menu, 30 px per shown row starting at 300.
+Actual BuilderWorkRows, AgentRunTaskRows, shell navigation, Pinia and memory router. Controlled history, selection acknowledgement and I/O.
+After selecting a member and folding, go to Agents and Back. The bottom of the visible target must be 96 px.
+Before: 5f7d379fff with the new cases. Only for this run, mapped the test DOM's unsupported ":scope > ul" to "ul" within the item.
+red5a: composables/__tests__/web-shell/useOpenNavRowInSight.spec.ts
+× on Back follows the open row with conversation folded 70ms
+× on Back follows the open row with team folded 32ms
+✓ on Back follows the open row with neither folded 31ms
+AssertionError: expected 390 to be 96 // Object.is equality
+AssertionError: expected 126 to be 96 // Object.is equality
+Tests  2 failed | 2 passed (4)
+
+After: no selector substitution. The test DOM and Chrome both find the list and the conversation's run ID.
+green5:
+✓ composables/__tests__/web-shell/useOpenNavRowInSight.spec.ts (4 tests) 132ms
+✓ stores/__tests__/workspaces/workspaceSelectionComposition.spec.ts (6 tests) 267ms
+✓ components/__tests__/AppLeftPanel.navigation.spec.ts (12 tests) 165ms
+Test Files  3 passed (3)
+Tests  22 passed (22)
+The cases test both folds and neither, and the original manual-scroll/query behavior. Other cases exercise the menu and its selection callers.

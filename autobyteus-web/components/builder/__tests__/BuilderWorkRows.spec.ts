@@ -2,7 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { flushPromises, mount } from '@vue/test-utils';
 import BuilderWorkRows from '../BuilderWorkRows.vue';
-import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
+import { useAgentRunCollaborationStore } from '~/stores/agentRunCollaborationStore';
+import { useAppLayoutStore } from '~/stores/appLayoutStore';
+import { useDelegatedRunsStore } from '~/stores/delegatedRunsStore';
+import { useRunTreeStore } from '~/stores/runTreeStore';
+import { useTaskWorkerTaskStore } from '~/stores/taskWorkerTaskStore';
+import { useWorkspaceCenterViewStore } from '~/stores/workspaceCenterViewStore';
+import { buildMultiTeamContext, multiTeamView } from '~/services/agentCollaboration/__tests__/agentRootMultiTeamFixture';
+import { multiTeamTree, teamRows } from '~/test-support/runTreeFixtures';
+import AgentRunTaskRows from '~/components/workspace/history/AgentRunTaskRows.vue';
+import { useBuilderRunsStore } from '~/stores/builderRunsStore';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
 import { useAgentRunStore } from '~/stores/agentRunStore';
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
@@ -23,17 +32,28 @@ vi.mock('~/composables/useToasts', () => ({ useToasts: () => ({ addToast: io.toa
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
 /** A conversation of the Agent Builder, `age` days after the newest one, all of them older than a day. */
 const builderRun = (age: number, overrides: Partial<RunHistoryItem> = {}) => historyAgentRun(`built-${age}`, {
-  summary: `Built ${age}`, startedInAgentBuilder: true, lastActivityAt: hoursAgo(48 + age), ...overrides,
+  summary: `Built ${age}`, builderPage: 'AGENT_BUILDER' as const, lastActivityAt: hoursAgo(48 + age), ...overrides,
 });
 const show = (agentRuns: RunHistoryItem[], teamRuns: TeamRunHistoryItem[] = []) => {
   const groups = [historyGroup(agentRuns, teamRuns)];
   useRunHistoryStore().workspaceGroups = groups;
-  useAgentBuilderRunsStore().noteListed(groups);
+  useBuilderRunsStore().noteListed(groups);
 };
 
 let wrapper: ReturnType<typeof mount> | undefined;
-const mountRows = async () => {
+const showChat = (runId: string) => {
+  const createdAt = hoursAgo(48);
+  const state = new AgentRunState(runId, { id: runId, createdAt, updatedAt: createdAt, messages: [] });
+  useAgentContextsStore().runs.set(runId, new AgentContext({
+    agentDefinitionId: 'writer', agentDefinitionName: 'Writer', llmModelIdentifier: 'model', runtimeKind: 'autobyteus',
+    workspaceId: null, workspaceMetadata: null, autoExecuteTools: false, isLocked: true,
+  }, state));
+  useAgentSelectionStore().selectRunWithoutShellNavigation(runId);
+  Object.assign(io.route, { path: '/chat', query: { id: runId } });
+};
+const mountRows = async (page: 'agentBuilder' | 'appBuilder' = 'agentBuilder') => {
   wrapper = mount(BuilderWorkRows, {
+    props: { page },
     attachTo: document.body,
     global: { stubs: { Icon: { props: ['icon'], template: '<span :data-icon="icon" />' } } },
   });
@@ -50,10 +70,11 @@ const deleteRow = async (runId: string) => {
   await flushPromises();
 };
 
-describe('BuilderWorkRows: the conversations of the Agent Builder (autobyteus-927)', () => {
+describe('BuilderWorkRows: conversations below each builder', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();
+    io.query.mockResolvedValue({ data: { agentDefinitions: [], agentTeamDefinitions: [] } });
     Object.assign(io.route, { path: '/agent-builder', query: {} });
   });
   afterEach(() => { wrapper?.unmount(); wrapper = undefined; document.body.innerHTML = ''; });
@@ -85,14 +106,128 @@ describe('BuilderWorkRows: the conversations of the Agent Builder (autobyteus-92
   });
 
   it('unfolds a team conversation to its members with its arrow', async () => {
-    show([], [historyTeamRun('team-built', { summary: 'Build a team', startedInAgentBuilder: true })]);
+    useRunTreeStore().streamSnapshot({ kind: 'agent_team', runId: 'team-built' },
+      teamRows('team-built', '', 0, ['team-built-lead']).map(r => r.kind === 'team' ? { ...r, parentKey: null } : r));
+    show([], [historyTeamRun('team-built', { summary: 'Build a team', builderPage: 'AGENT_BUILDER' as const })]);
     await mountRows();
     const arrow = row('team-built').get('[data-test="builder-work-arrow"]');
+    const button = row('team-built').get('[data-test="builder-work-row"]');
+    expect(button.attributes('aria-expanded')).toBe('false');
     expect(arrow.attributes('aria-expanded')).toBe('false');
     expect(row('team-built').text()).not.toContain('lead');
     await arrow.trigger('click');
+    expect(button.attributes('aria-expanded')).toBe('true');
     expect(arrow.attributes('aria-expanded')).toBe('true');
     expect(row('team-built').text()).toContain('lead');
+  });
+
+  describe('App Builder conversations', () => {
+    const host = { kind: 'agent' as const, runId: 'reading' };
+    const button = () => row(host.runId).get('[data-test="builder-work-row"]');
+    const arrow = () => row(host.runId).get('[data-test="builder-work-arrow"]');
+    const delegate = (count = 1) => useRunTreeStore().streamSnapshot(host, multiTeamTree(count, host.runId).rows);
+    const prepare = (hasCollaboration = true) => {
+      show([historyAgentRun(host.runId, { builderPage: 'APP_BUILDER', lastActivityAt: hoursAgo(2), hasCollaboration })]);
+      useAgentRunCollaborationStore().contexts = { reading: buildMultiTeamContext(multiTeamView(1, host.runId)) };
+      vi.spyOn(useTaskWorkerTaskStore(), 'retain').mockReturnValue(() => {});
+      vi.spyOn(useDelegatedRunsStore(), 'ensureOpen').mockImplementation(() => {});
+      if (hasCollaboration) delegate();
+      return vi.spyOn(useRunHistoryStore(), 'selectTreeRun').mockResolvedValue({ disposition: 'committed' });
+    };
+
+    it('opens and unfolds on the row, retains the choice across menu mounts and new parts, but not a restart', async () => {
+      io.route.path = '/projects';
+      const select = prepare();
+      await mountRows('appBuilder');
+      expect(button().attributes('aria-expanded')).toBe('false');
+      expect(row(host.runId).get('[role=tree]').isVisible()).toBe(false);
+      await button().trigger('click');
+      await flushPromises();
+      expect(button().attributes('aria-expanded')).toBe('true');
+      expect(select).toHaveBeenCalledOnce();
+      expect(wrapper!.emitted('run-selected')).toEqual([[{ type: 'agent', runId: host.runId }]]);
+
+      wrapper!.unmount();
+      io.route.path = '/app-builder';
+      await mountRows('appBuilder');
+      expect(row(host.runId).get('[role=tree]').isVisible()).toBe(true);
+      delegate(0);
+      await flushPromises();
+      expect(button().attributes('aria-expanded')).toBeUndefined();
+      delegate(2);
+      await flushPromises();
+      expect(arrow().attributes('aria-expanded')).toBe('true');
+      expect(row(host.runId).findAll('[role=treeitem]')).toHaveLength(2);
+
+      wrapper!.unmount();
+      setActivePinia(createPinia());
+      prepare();
+      await mountRows('appBuilder');
+      expect(button().attributes('aria-expanded')).toBe('false');
+    });
+
+    it('remembers opening before delegation and does not ask for a view without collaboration', async () => {
+      const select = prepare(false);
+      const inspect = vi.spyOn(useAgentRunCollaborationStore(), 'ensureStoredView');
+      await mountRows('appBuilder');
+      expect(button().attributes('aria-expanded')).toBeUndefined();
+      await button().trigger('click');
+      expect(select).toHaveBeenCalledOnce();
+      expect(inspect).not.toHaveBeenCalled();
+      delegate();
+      await flushPromises();
+      expect(button().attributes('aria-expanded')).toBe('true');
+      expect(row(host.runId).get('[role=tree]').isVisible()).toBe(true);
+    });
+
+    it('only toggles on the open row; the arrow never opens; locating a Task never folds', async () => {
+      const select = prepare();
+      showChat(host.runId);
+      useAppLayoutStore().openMobileMenu();
+      await mountRows('appBuilder');
+      expect(button().attributes('aria-current')).toBe('page');
+      expect(button().attributes('aria-expanded')).toBe('false');
+      useWorkspaceCenterViewStore().showConfig();
+      await button().trigger('click');
+      expect(useWorkspaceCenterViewStore().mode).toBe('chat');
+      expect(button().classes()).toContain('bg-gray-100');
+      expect(arrow().attributes('aria-expanded')).toBe('true');
+      await button().trigger('click');
+      expect(button().attributes('aria-expanded')).toBe('false');
+      await arrow().trigger('click');
+      expect(button().attributes('aria-expanded')).toBe('true');
+      expect(select).not.toHaveBeenCalled();
+      expect(wrapper!.emitted('run-selected')).toBeUndefined();
+      expect(useAppLayoutStore().isMobileMenuOpen).toBe(true);
+
+      wrapper!.getComponent(AgentRunTaskRows).vm.$emit('open-run');
+      await flushPromises();
+      expect(select).toHaveBeenCalledOnce();
+      expect(button().attributes('aria-expanded')).toBe('true');
+    });
+
+    it('marks the selected member instead; a click on the parent returns to it and closes the same-route drawer', async () => {
+      const select = prepare();
+      showChat(host.runId);
+      await mountRows('appBuilder');
+      await arrow().trigger('click');
+      const team = row(host.runId).get('[data-node-kind=agent_team]');
+      await team.trigger('click');
+      await flushPromises();
+      expect(row(host.runId).get('[data-agent-run-id="software-team-0-member-0"]').attributes('aria-selected')).toBe('true');
+      expect(button().attributes('aria-current')).toBeUndefined();
+      expect(button().classes()).not.toContain('bg-gray-100');
+      await arrow().trigger('click');
+      useAppLayoutStore().openMobileMenu();
+      await button().trigger('click');
+      await flushPromises();
+      expect(select).toHaveBeenCalledTimes(2);
+      expect(useAgentRunCollaborationStore().selectedChild(host.runId)).toBeNull();
+      expect(button().attributes('aria-current')).toBe('page');
+      expect(button().classes()).toContain('bg-gray-100');
+      expect(button().attributes('aria-expanded')).toBe('true');
+      expect(useAppLayoutStore().isMobileMenuOpen).toBe(false);
+    });
   });
 
   it('deletes after the question only, and leaves the row when he keeps it', async () => {
@@ -138,7 +273,7 @@ describe('BuilderWorkRows: the conversations of the Agent Builder (autobyteus-92
   });
 
   it('stops and deletes a team conversation through the team operations', async () => {
-    show([], [historyTeamRun('team-built', { startedInAgentBuilder: true, isActive: true })]);
+    show([], [historyTeamRun('team-built', { builderPage: 'AGENT_BUILDER' as const, isActive: true })]);
     const deleteTeamRun = vi.spyOn(useRunHistoryStore(), 'deleteTeamRun').mockResolvedValue(true);
     const terminate = vi.spyOn(useAgentTeamRunStore(), 'terminateTeamRun').mockResolvedValue(true);
     await mountRows();
@@ -149,14 +284,7 @@ describe('BuilderWorkRows: the conversations of the Agent Builder (autobyteus-92
 
   it('leaves the open conversation for the main page before it deletes it', async () => {
     show([builderRun(0), builderRun(1)]);
-    const createdAt = hoursAgo(48);
-    const state = new AgentRunState('built-0', { id: 'built-0', createdAt, updatedAt: createdAt, messages: [] });
-    useAgentContextsStore().runs.set('built-0', new AgentContext({
-      agentDefinitionId: 'writer', agentDefinitionName: 'Writer', llmModelIdentifier: 'model', runtimeKind: 'autobyteus',
-      workspaceId: null, workspaceMetadata: null, autoExecuteTools: false, isLocked: true,
-    }, state));
-    useAgentSelectionStore().selectRunWithoutShellNavigation('built-0');
-    Object.assign(io.route, { path: '/chat', query: { id: 'built-0' } });
+    showChat('built-0');
     const deleteRun = vi.spyOn(useRunHistoryStore(), 'deleteRun').mockResolvedValue(true);
     await mountRows();
     expect(row('built-0').get('[data-test="builder-work-row"]').attributes('aria-current')).toBe('page');

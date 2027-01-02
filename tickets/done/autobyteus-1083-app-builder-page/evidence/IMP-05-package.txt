@@ -1,0 +1,36 @@
+IMP-05 | 2027-01-02 | macOS arm64 | Node 22.23.1 | source 88eba14167
+Step: direct contract check repeated against autobyteus-agents main (merge e2f6860536, PR 254).
+AGENTS points to the main checkout, clean under agents/app-builder; git rev-parse HEAD:agents/app-builder = 1e31101af8f2cd6093477827a0d79d6bcfa3b12d.
+No application launched, no provider or installation. Run from repository root.
+
+node --experimental-strip-types --input-type=module <<'JS'
+import assert from 'node:assert/strict'
+import {readFileSync as read} from 'node:fs'
+import {resolve} from 'node:path'
+import {projectFolderOf} from './autobyteus-server-ts/src/application-bundles/utils/application-project-folder.ts'
+import {builderPages} from './autobyteus-web/utils/builder/builderPages.ts'
+import {withAppNote,withoutAppNote} from './autobyteus-web/utils/appBuilder/appMessageNote.ts'
+import {applicationLinkId,resolveApplicationLink} from './autobyteus-web/utils/application/applicationLink.ts'
+const src = process.env.AGENTS + '/agents/app-builder'
+const text = read(src + '/skills/app-building/SKILL.md','utf8')
+const category = read(src + '/agent.md','utf8').match(/^category: (.+)$/m)[1]
+assert.equal(category, builderPages.appBuilder.category)
+assert(text.includes('an `[App]` note') && text.includes("exactly the note's folder"))
+const dir = resolve('applications/brief-studio')
+const {id,name} = JSON.parse(read(dir + '/application.json','utf8'))
+const projectFolder = projectFolderOf(dir + '/dist/importable-package',id)
+assert.equal(projectFolder,dir)
+const note = withAppNote('Change this one.', {name,folder:projectFolder})
+assert(note.endsWith('[App]\n- Name: '+name+'\n- Folder: '+dir))
+assert.equal(withoutAppNote(note),'Change this one.')
+const example = text.match(/^\[Open <Name>\]\(\/applications\/<app-id>\)$/m)[0]
+const url = example.replace('<Name>',name).replace('<app-id>',id).match(/\(([^)]+)\)/)[1]
+const current = {name, id:'test__'+id, localApplicationId:id, projectFolder}
+const other = {name, id:'test__other', localApplicationId:'other', projectFolder:'/sample/other'}
+assert.deepEqual(resolveApplicationLink(applicationLinkId(url),[other,current]),{kind:'app',id:current.id})
+assert.equal(resolveApplicationLink(applicationLinkId(url),[other]).kind,'gone')
+console.log('PASS category; app manifest to project folder; note/strip; documented short link resolves by ID despite duplicate name, then gone')
+JS
+
+Output:
+PASS category; app manifest to project folder; note/strip; documented short link resolves by ID despite duplicate name, then gone

@@ -78,7 +78,7 @@ const mountPanel = async (options: { presentation?: 'page' | 'panel'; views?: Re
 
 const setRunning = () => useRunningApplicationsStore().applyMessage({
   type: 'RUNNING_APPLICATIONS',
-  payload: { applications: [{ applicationId: APP_ID, state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId: 'node-1' },
+  payload: { applications: [{ applicationId: APP_ID, state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], installedApplicationsRevision: 0, nodeInstanceId: 'node-1' },
 })
 
 /** The sentence is there exactly once, in the agents section, right above the first agent or team. */

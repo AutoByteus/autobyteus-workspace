@@ -26,7 +26,7 @@ const FIXTURES = path.resolve(import.meta.dirname, "../../fixtures/application-m
 
 const bundleOf = (applicationRootPath: string): ApplicationBundle => ({
   id: APP,
-  localApplicationId: "message-channel",
+  projectFolder: null, localApplicationId: "message-channel",
   packageId: "pkg",
   name: "Message Channel",
   description: "Message channel fixture",

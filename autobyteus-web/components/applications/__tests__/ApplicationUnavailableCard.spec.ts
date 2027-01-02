@@ -15,7 +15,7 @@ vi.mock('~/stores/windowNodeContextStore', () => ({
 }))
 
 const refused = (fields: Partial<UnavailableApplication> = {}): UnavailableApplication => ({
-  id: 'application-listing:lead-radar__lead-radar', packageId: 'application-listing:lead-radar', name: 'Lead Radar',
+  localApplicationId: 'lead-radar', projectFolder: null, id: 'application-listing:lead-radar__lead-radar', packageId: 'application-listing:lead-radar', name: 'Lead Radar',
   installedVersion: '1.1.0', sourceKind: 'LISTING', removable: true, listingId: 'autobyteus/lead-radar', fileName: null,
   refusal: 'MADE_FOR_OLDER_AUTOBYTEUS', detail: "Unsupported ui.frontendSdkContractVersion '6'.", ...fields,
 })

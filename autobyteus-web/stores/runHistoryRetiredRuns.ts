@@ -21,10 +21,10 @@ const readListing = (groups: readonly RunHistoryWorkspaceGroup[], limitPerAgent:
     for (const agent of workspace.agentDefinitions) {
       const groupKey = agentGroupKey(workspace.workspaceRootPath, agent.agentDefinitionId);
       for (const run of agent.runs) {
-        runs.set(run.runId, run.startedInAgentBuilder ? { kind: 'always' } : { kind: 'windowed', groupKey, createdAt: run.createdAt });
+        runs.set(run.runId, run.builderPage ? { kind: 'always' } : { kind: 'windowed', groupKey, createdAt: run.createdAt });
       }
       // The window is the newest `limitPerAgent` runs only: extra older rows do not widen it, nor do the Agent Builder's.
-      const newestFirst = agent.runs.filter((run) => !run.startedInAgentBuilder).map((run) => run.createdAt)
+      const newestFirst = agent.runs.filter((run) => !run.builderPage).map((run) => run.createdAt)
         .sort((a, b) => b.localeCompare(a));
       const window = limitPerAgent === null ? newestFirst : newestFirst.slice(0, Math.max(limitPerAgent, 1));
       windows.set(groupKey, { count: window.length, oldestCreatedAt: window.at(-1) ?? '' });

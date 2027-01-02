@@ -24,5 +24,6 @@ export type RunningApplicationsMessage = Readonly<{
     stoppedApplicationIds: readonly string[]
     /** Made once when the node starts (autobyteus-781): a different one than the last means the node restarted. */
     nodeInstanceId: string
+    installedApplicationsRevision: number
   }>
 }>

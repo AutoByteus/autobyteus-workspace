@@ -1,0 +1,21 @@
+API-03 reruns | 2027-01-02 | commit 59e7838c8f (product 91add45702) plus this round's probe changes | macOS arm64, Node 22.23.1, Chrome 159
+Command: pnpm -C autobyteus-web test:e2e:<probe> -- --output-dir=<fresh>, in a fresh clone; env -i, private HOME and CODEX_HOME.
+Look for: 'Pass' per probe; listing P03 observedVersion and P15 texts; in the controls, the failing case.
+
+application-listing (P01-P15, P15 new, P03 extended): Pass ; 15 cases ; not passed: none
+  P03 observedVersion (second owner window, no reload): 1.0.0
+  P15 owner : Folder Probe Its files are damaged. Application bundle '/private/tmp/qa1083b/tmp/autobyteus-app-page-probe-vVH8er/pkg-folder/applications/folder-probe' execution resource slot 'probeTeam' defaultExecutionResourceRef.localId 'missing-team' does not resolve to a discovered bundle-owned agent_team.
+  P15 reader: Folder Probe Its files are damaged.
+application-configuration: Pass ; 7 cases ; not passed: none
+application-required-extensions: Pass ; 7 cases ; not passed: none
+application-name-language: Pass ; 15 cases ; not passed: none
+application-full-mode: Pass ; 11 cases recorded (FM-01..11; this probe records facts per case and fails as a whole), full screen by stand-in
+
+First run of name-language and full-mode failed before any case: autobyteus-application-frontend-sdk/dist was not
+built in my clone ('Could not resolve ... application-frontend-sdk/dist'). Built it; both pass above.
+
+--- negative controls: ApplicationShell.vue and the three application stores as before IR-005 (53ddf406b0), scratch clone only
+A: current probe: Fail ; P01 Pass, P02 Pass, P03 Fail
+   - waiting for locator('[data-testid="application-available-card"][data-listing-id="acme/listed-probe"]') to be detached
+B: same, P03 second-window block removed: Fail ; P01 Pass, P02 Pass, P03 Pass, P04 Pass, P05 Pass, P06 Pass, P07 Pass, P08 Pass, P09 Pass, P10 Pass, P11 Pass, P12 Pass, P13 Pass, P14 Pass, P15 Fail
+   - waiting for locator('[data-testid="application-setup-phase"] [role="alert"]') to be visible

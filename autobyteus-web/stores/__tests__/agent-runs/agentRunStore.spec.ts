@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { setActivePinia, createPinia } from 'pinia';
 import { useAgentRunStore } from '../../agentRunStore';
 import { useAgentContextsStore } from '../../agentContextsStore';
-import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
+import { useBuilderRunsStore } from '~/stores/builderRunsStore';
 import { AgentStreamingService } from '~/services/agentStreaming/AgentStreamingService';
 import { PrepareAgentRun } from '~/graphql/mutations/agentMutations';
 import { AgentStatus } from '~/types/agent/AgentStatus';
@@ -85,6 +85,7 @@ vi.mock('~/services/agentStreaming/AgentStreamingService', async () => {
     disconnect: mockDisconnect,
     attachContext: mockAttachContext,
     sendMessage: mockSendMessage,
+    sendMessageAwaitingAdmission: mockSendMessage,
     approveTool: vi.fn(),
     denyTool: vi.fn(),
     interruptGeneration: mockInterruptGeneration,
@@ -210,6 +211,19 @@ describe('agentRunStore', () => {
         useAgentContextsStore.mockReturnValue(mockContextsStore);
     });
 
+    it('sends an outside file from its own draft owner, without replacing unsent words', async () => {
+        mockAgentContext.state.runId = 'run-with-draft';
+        const attachment = hydrateContextAttachment({ locator: '/tmp/map.md', type: 'Markdown' });
+        const { buildAgentDraftContextFileOwner } = await import('~/utils/contextFiles/contextFileOwner');
+        const owner = buildAgentDraftContextFileOwner('temp-builder');
+        await useAgentRunStore().sendUserInputAndSubscribe({
+            draft: null, text: 'Add a map', attachments: [attachment],
+        }, 'run-with-draft', { attachmentDraftOwner: owner });
+        expect(contextFileUploadStoreMock.finalizeDraftAttachments).toHaveBeenCalledWith(expect.objectContaining({ draftOwner: owner }));
+        expect(mockSendMessage).toHaveBeenCalledWith('Add a map', ['/tmp/map.md'], [], expect.anything(), { refusalFor: 'sender' });
+        expect(mockAgentContext.requirement).toBe('do something');
+    });
+
     it('sendUserInputAndSubscribe should handle new agent flow', async () => {
         const store = useAgentRunStore();
         
@@ -243,7 +257,7 @@ describe('agentRunStore', () => {
         expect(mockContextsStore.promoteTemporaryId).toHaveBeenCalledWith('temp-1', 'perm-agent-id');
 
         // A run that was not started in the Agent Builder is not one of its conversations.
-        expect(useAgentBuilderRunsStore().runIds).toEqual({});
+        expect(useBuilderRunsStore().runIds).toEqual({});
 
         // 4. Should lock config after first message
         expect(mockContextsStore.lockConfig).toHaveBeenCalledWith('perm-agent-id');
@@ -265,31 +279,31 @@ describe('agentRunStore', () => {
     });
 
     it('records a run of the Agent Builder with its creation, titled by who it is about (autobyteus-927)', async () => {
-        mockAgentContext.config.agentBuilder = { title: 'Documentation Writer' };
-        const runs = useAgentBuilderRunsStore();
+        mockAgentContext.config.builderStart = { page: 'agentBuilder', title: 'Documentation Writer' };
+        const runs = useBuilderRunsStore();
         let notedBeforeCreation = false;
         mutateMock.mockImplementationOnce(async () => {
-          notedBeforeCreation = runs.has('temp-1');
+          notedBeforeCreation = runs.pageOf('temp-1') === 'agentBuilder';
           return { data: { prepareAgentRun: { success: true, runId: 'perm-agent-id', message: 'Success' } }, errors: [] };
         });
         let notedBeforePromotion = false;
-        mockContextsStore.promoteTemporaryId.mockImplementation(() => { notedBeforePromotion = runs.has('perm-agent-id'); });
+        mockContextsStore.promoteTemporaryId.mockImplementation(() => { notedBeforePromotion = runs.pageOf('perm-agent-id') === 'agentBuilder'; });
 
         await useAgentRunStore().sendUserInputAndSubscribe(draftMessage(mockAgentContext));
 
         expect(mutateMock).toHaveBeenCalledWith(expect.objectContaining({
-          variables: { input: expect.objectContaining({ startedInAgentBuilder: true, initialSummary: 'Documentation Writer' }) },
+          variables: { input: expect.objectContaining({ builderPage: 'AGENT_BUILDER' as const, initialSummary: 'Documentation Writer' }) },
         }));
         expect({ notedBeforeCreation, notedBeforePromotion }).toEqual({ notedBeforeCreation: true, notedBeforePromotion: true });
     });
 
     it('titles a run of the Agent Builder by the message when it is about nobody', async () => {
-        mockAgentContext.config.agentBuilder = { title: null };
+        mockAgentContext.config.builderStart = { page: 'agentBuilder', title: null };
 
         await useAgentRunStore().sendUserInputAndSubscribe(draftMessage(mockAgentContext));
 
         expect(mutateMock).toHaveBeenCalledWith(expect.objectContaining({
-          variables: { input: expect.objectContaining({ startedInAgentBuilder: true, initialSummary: 'do something' }) },
+          variables: { input: expect.objectContaining({ builderPage: 'AGENT_BUILDER' as const, initialSummary: 'do something' }) },
         }));
     });
 

@@ -1,0 +1,10 @@
+IMP-12 | 2027-01-02 | macOS arm64 | Node 22.23.1 | pnpm 10.28.2
+Source: ad24a755b4 + incremental IR-003 changes committed as 13b9418378.
+Render BuilderInfo in the IMP-11 isolated Nuxt fixture, final EN and zh-CN messages (motion4).
+Clean subprocess environment with disposable HOME and CODEX_HOME, no provider, no user instance.
+Excerpts; original logs by label in /tmp/impl1083 on the test host.
+
+Each heading uses the real localized text and its own styles. Widths 736 and 408 px; measured the content and its descendants for horizontal overflow. IMP-10 checks the choice of heading in AppBuilderMain.
+en 736 overflow=false "Create\n\nDescribe the app you want.\nNo programming needed.\n\nImprove\n\nDrag and drop one of your apps.\nSay what to add or change."
+zh-CN 408 overflow=false "新建\n\n描述你想要的应用，\n不需要会编程。\n\n改进\n\n把你的应用拖进来，\n说说想加什么、改什么。"
+IMP-12-en.png: Create and Improve side by side. IMP-12-zh.png: 新建 and 改进 stacked.

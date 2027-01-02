@@ -1,0 +1,23 @@
+/* A hidden row has no layout box. Do not animate it from the top of the window on unfold. */
+.builder-rows :deep(.tree-row-move) {
+  transition: none;
+}
+
+/* Only finished work fades. Hide members immediately unless a delegated run is leaving too.
+   Folding can also hide work handed on by a member: then the folded row remains directly
+   before a deeper leaving row. Vue removes rows one at a time: after a child is gone,
+   a grandchild can be next. A finished sibling is at the same depth. */
+.builder-rows :deep([role='tree']:not(:has(> .tree-row-leave-active:is([data-delegated-run-kind='task_team'], [data-delegated-run-kind='task_agent']))) > .tree-row-leave-active),
+.builder-rows :deep([role='tree']:has(
+  > [data-tree-depth='0'][aria-expanded='false'] + .tree-row-leave-active:not([data-tree-depth='0']),
+  > [data-tree-depth='1'][aria-expanded='false'] + .tree-row-leave-active:not([data-tree-depth='0'], [data-tree-depth='1']),
+  > [data-tree-depth='2'][aria-expanded='false'] + .tree-row-leave-active:not([data-tree-depth='0'], [data-tree-depth='1'], [data-tree-depth='2']),
+  > [data-tree-depth='3'][aria-expanded='false'] + .tree-row-leave-active:not([data-tree-depth='0'], [data-tree-depth='1'], [data-tree-depth='2'], [data-tree-depth='3']),
+  > [data-tree-depth='4'][aria-expanded='false'] + .tree-row-leave-active:not([data-tree-depth='0'], [data-tree-depth='1'], [data-tree-depth='2'], [data-tree-depth='3'], [data-tree-depth='4']),
+  > [data-tree-depth='5'][aria-expanded='false'] + .tree-row-leave-active:not([data-tree-depth='0'], [data-tree-depth='1'], [data-tree-depth='2'], [data-tree-depth='3'], [data-tree-depth='4'], [data-tree-depth='5']),
+  > [data-tree-depth='6'][aria-expanded='false'] + .tree-row-leave-active:not([data-tree-depth='0'], [data-tree-depth='1'], [data-tree-depth='2'], [data-tree-depth='3'], [data-tree-depth='4'], [data-tree-depth='5'], [data-tree-depth='6']),
+  > [data-tree-depth='7'][aria-expanded='false'] + .tree-row-leave-active:not([data-tree-depth='0'], [data-tree-depth='1'], [data-tree-depth='2'], [data-tree-depth='3'], [data-tree-depth='4'], [data-tree-depth='5'], [data-tree-depth='6'], [data-tree-depth='7'])
+) > .tree-row-leave-active) {
+  display: none;
+  transition: none;
+}

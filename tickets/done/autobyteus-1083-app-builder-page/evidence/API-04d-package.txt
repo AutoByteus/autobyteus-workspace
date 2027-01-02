@@ -1,0 +1,45 @@
+API-04d | 2027-01-02 | commit 59e7838c8f (product 91add45702) | macOS arm64, Node 22.23.1, pnpm 10.28.2
+Fresh local clone without tickets/done; env -i, private HOME and CODEX_HOME; nice -n 15, one worker each.
+Commands: hygiene, licensing, pnpm install --frozen-lockfile, then release-desktop.yml's macOS ARM64 build
+(NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=... CSC_IDENTITY_AUTO_DISCOVERY=false
+ GITHUB_REPOSITORY=... pnpm build:electron:mac -- --arm64) and the job's two verify steps. Unsigned.
+
+--- build log excerpt
+11:Repository artifact hygiene check passed.
+16:Licensing is consistent.
+147:[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+148:[typecheck] PASS
+1077:  • packaging       platform=darwin arch=arm64 electron=42.11.16 appOutDir=electron-dist/mac-arm64
+1081:  • skipped macOS code signing  reason=identity explicitly is set to null
+1082:  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.24-beta.7.dmg
+1083:  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.24-beta.7.zip
+1085:  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.24-beta.7.dmg.blockmap
+1086: ELIFECYCLE  Command failed.
+
+--- the build was stopped by my own call watch, not by a build error
+safety 09:43:57 load=16.07 meeting_cpu=6.7 udp=0 awake=0
+safety 09:44:10 load=14.61 meeting_cpu=1.5 udp=0 awake=0
+safety 09:44:22 load=13.82 meeting_cpu=7.8 udp=0 awake=0
+safety 09:44:35 load=12.62 meeting_cpu=1.4 udp=1 awake=0
+Stop rule: load > 50, TencentMeeting CPU > 10 %, any UDP socket of it, or a power assertion of it.
+At 09:44:45: one UDP socket to <server>:443 (web traffic), CPU 1.4 %, no assertion of the meeting app: no call.
+Complete: mac-arm64/AutoByteus.app, the .dmg and its blockmap. Cut off: compressing the .zip.
+407698283 AutoByteus_personal_macos-arm64-1.5.24-beta.7.dmg
+424435 AutoByteus_personal_macos-arm64-1.5.24-beta.7.dmg.blockmap
+813 builder-debug.yml
+96 mac-arm64
+
+--- verify steps (job's 'Verify bundled Prisma ARM64 engine target' and 'Verify packaged terminal runtime ARM64')
+Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+[terminal-runtime] node-pty root: <scratch>/desk/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: <scratch>/desk/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: <scratch>/desk/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] node-pty root: <scratch>/desk/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: <scratch>/desk/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: <scratch>/desk/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] node-pty root: <scratch>/desk/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: <scratch>/desk/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: <scratch>/desk/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok: node-pty spawn probe
+verify steps exit status: 0

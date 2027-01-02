@@ -39,7 +39,7 @@ describe('ApplicationLaunchReadinessNotice', () => {
     expect(wrapper.get('[data-testid="application-launch-readiness-title"]').text()).toBe("Brief Studio can't run yet")
     expect(wrapper.findAll('[data-testid="application-launch-readiness-problem"]').map((row) => row.text()))
       .toEqual(['Your saved choice for Brief Studio team no longer works with this version of Brief Studio.'])
-    expect(wrapper.get('[data-testid="application-launch-readiness-effect"]').text()).toBe("Until this is fixed, Brief Studio can't start its agents, so you can't enter it yet.")
+    expect(wrapper.get('[data-testid="application-launch-readiness-effect"]').text()).toBe("Until this is fixed, Brief Studio can't start its agents, so you can't open it yet.")
     expect(wrapper.text()).toContain('Fix it in one of these ways:')
     expect(wrapper.findAll('[data-testid="application-launch-readiness-fixes"] > li').map((row) => [row.attributes('data-fix'), row.text()]))
       .toEqual([['SAVED', 'Press Reset to defaults, or choose again and press Save.']])

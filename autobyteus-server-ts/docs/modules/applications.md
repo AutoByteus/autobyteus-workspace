@@ -405,7 +405,7 @@ design's):
 
 What the node exposes:
 
-- **K' Enter and K Stop**: `POST /rest/applications/:applicationId/backend/ensure-ready` and `…/backend/stop`,
+- **K' Open and K Stop**: `POST /rest/applications/:applicationId/backend/ensure-ready` and `…/backend/stop`,
   described in [Application Backend API Gateway](./application_backend_api_gateway.md#rest). A paired phone may enter
   (autobyteus-781); Stop stays the owner's. `GET …/backend/status`
   reads the state without starting anything.
@@ -591,3 +591,15 @@ allow-list.
 - `../../../autobyteus-application-frontend-sdk/README.md`
 - `../../../autobyteus-application-backend-sdk/README.md`
 - `../../../docs/custom-application-development.md`
+
+## App Builder and installed applications
+
+The catalog reports the manifest's `localApplicationId` and nullable `projectFolder` for runnable
+and refused applications. Only a folder install can supply a project folder. The provider looks
+for the matching application project above the installed package; the web matches that exact
+folder to the workspaces of Projects on the node. No database or package setting links them.
+
+A committed catalog change increments the node's in-memory revision. The running-applications
+socket carries `installedApplicationsRevision` with `nodeInstanceId`, not another copy of the
+list. Windows already showing a catalog refresh it when this pair changes. This includes
+terminal installs, failed versions that appear as refused, and removals.

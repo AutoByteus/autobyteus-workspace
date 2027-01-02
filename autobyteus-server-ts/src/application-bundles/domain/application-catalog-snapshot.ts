@@ -10,6 +10,7 @@ export type ApplicationRefusal = "MADE_FOR_OLDER_AUTOBYTEUS" | "NEEDS_NEWER_AUTO
 export type ApplicationCatalogDiagnostic = {
   applicationId: string;
   localApplicationId: string;
+  projectFolder: string | null;
   packageId: string;
   packageRootPath: string;
   applicationRootPath: string;

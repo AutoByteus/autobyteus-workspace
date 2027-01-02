@@ -15,7 +15,14 @@
         {{ $t('applications.components.applications.ApplicationShell.backToApplications') }}
       </button>
 
-      <div v-if="loading && !application" class="rounded-xl border border-slate-200 bg-white py-20 text-center shadow-sm">
+      <div v-if="refused" role="alert" class="break-words rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <p class="font-semibold">{{ refused.name }}</p>
+        <p class="mt-1">{{ refusalReason(refused.refusal) }}</p>
+        <!-- The node supplies the diagnostic only to an owner window. -->
+        <p v-if="refused.detail" lang="en" class="mt-2 font-mono text-xs leading-5">{{ refused.detail }}</p>
+      </div>
+
+      <div v-else-if="loading && !application" class="rounded-xl border border-slate-200 bg-white py-20 text-center shadow-sm">
         <div class="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-b-2 border-blue-600"></div>
         <p class="text-slate-600">{{ $t('applications.components.applications.ApplicationShell.loadingApplication') }}</p>
       </div>
@@ -32,7 +39,7 @@
       <template v-else>
         <section
           data-testid="application-page-header"
-          class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:flex-row lg:items-start"
+          class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:flex-wrap sm:items-start"
         >
           <div class="flex min-w-0 flex-1 items-start gap-4">
             <ApplicationIconTile :application="application" size="page" />
@@ -47,7 +54,7 @@
             </div>
           </div>
 
-          <div class="flex shrink-0 flex-col gap-2 lg:items-end">
+          <div class="flex shrink-0 flex-col gap-2 sm:items-end">
             <div class="flex items-center gap-2">
               <button
                 v-if="isRunning"
@@ -71,14 +78,8 @@
                 {{ $t('applications.components.applications.ApplicationShell.enterApplication') }}
               </button>
             </div>
-            <p
-              v-if="entryReason"
-              data-testid="application-page-entry-reason"
-              class="max-w-xs text-sm text-amber-700 lg:text-right"
-            >
-              {{ entryReason }}
-            </p>
           </div>
+          <p v-if="entryReason" data-testid="application-page-entry-reason" class="text-sm text-amber-700 sm:basis-full sm:text-right">{{ entryReason }}</p>
         </section>
 
         <!-- DEC-013: the agents this application started (they are not in the run list). Only when there are any. -->
@@ -111,6 +112,7 @@ import ApplicationIconTile from '~/components/applications/ApplicationIconTile.v
 import ApplicationLaunchSetupPanel from '~/components/applications/ApplicationLaunchSetupPanel.vue'
 import ApplicationRunningChip from '~/components/applications/ApplicationRunningChip.vue'
 import { fullModeApplicationIdOf, useApplicationEntry } from '~/composables/useApplicationEntry'
+import { useApplicationRefusalReason } from '~/composables/useApplicationRefusalReason'
 import { useLocalization } from '~/composables/useLocalization'
 import { useApplicationAgentActivity } from '~/composables/applications/useApplicationAgentActivity'
 import { useApplicationHostStore } from '~/stores/applicationHostStore'
@@ -132,11 +134,13 @@ const launchSetupGateState = ref<ApplicationLaunchSetupGateState>({ phase: 'load
 
 const applicationId = computed(() => String(route.params.id || '').trim())
 const application = computed(() => applicationStore.getApplicationById(applicationId.value))
+const refused = computed(() => applicationStore.unavailableApplications.find(app => app.id === applicationId.value))
+const refusalReason = useApplicationRefusalReason()
 const inFullMode = computed(() => fullModeApplicationIdOf(route) !== null)
 const isRunning = computed(() => running.isRunning(applicationId.value))
 const isStopping = computed(() => running.stateOf(applicationId.value) === 'STOPPING'
   || (host.stopPending && host.stopRequestApplicationId === applicationId.value))
-const activity = useApplicationAgentActivity(computed(() => (inFullMode.value ? null : applicationId.value || null)))
+const activity = useApplicationAgentActivity(computed(() => (inFullMode.value ? null : application.value?.id ?? null)))
 
 /** A running application is entered as it is (REQ-006); otherwise its setup must be ready. */
 const canEnter = computed(() => isRunning.value || launchSetupGateState.value.isLaunchReady)
@@ -145,19 +149,24 @@ const entryReason = computed(() => (
   !canEnter.value && launchSetupGateState.value.phase !== 'loading' ? launchSetupGateState.value.blockingReason : null
 ))
 
-const load = async (): Promise<void> => {
-  if (!applicationId.value) return
-  loading.value = true
+// A refused version has no detail record. Its repair must load one even though the URL did not change.
+watch([applicationId, () => Boolean(refused.value)], async ([id, isRefused], _, onCleanup) => {
+  loading.value = false
   loadError.value = null
+  if (!id || isRefused) return
+  let current = true
+  onCleanup(() => { current = false })
+  loading.value = true
   try {
-    await applicationStore.fetchApplicationById(applicationId.value, true)
+    const record = await applicationStore.fetchApplicationById(id, true)
+    // A cold link may have no list yet. A null detail alone cannot distinguish refusal from removal.
+    if (current && !record) await applicationStore.fetchApplications(true)
   } catch (error) {
-    loadError.value = error instanceof Error ? error.message : String(error)
+    if (current) loadError.value = error instanceof Error ? error.message : String(error)
   } finally {
-    loading.value = false
+    if (current) loading.value = false
   }
-}
-watch(applicationId, () => { void load() }, { immediate: true })
+}, { immediate: true })
 
 const enter = (): void => {
   if (application.value && canEnter.value) void enterApplication(application.value.id)

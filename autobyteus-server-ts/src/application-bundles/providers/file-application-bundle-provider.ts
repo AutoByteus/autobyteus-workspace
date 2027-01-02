@@ -1,3 +1,4 @@
+import { projectFolderOf } from "../utils/application-project-folder.js";
 import fs from "node:fs";
 import fsPromises from "node:fs/promises";
 import path from "node:path";
@@ -151,6 +152,7 @@ const createDiagnostic = (
 ): ApplicationCatalogDiagnostic => ({
   applicationId: buildCanonicalApplicationId(root.packageId, localApplicationId),
   localApplicationId,
+  projectFolder: projectFolderOf(root.packageRootPath, localApplicationId),
   packageId: root.packageId,
   packageRootPath: root.packageRootPath,
   applicationRootPath,
@@ -372,6 +374,7 @@ export class FileApplicationBundleProvider {
     );
     return {
       id: applicationId,
+      projectFolder: projectFolderOf(record.packageRootPath, record.bundle.localApplicationId),
       localApplicationId: record.bundle.localApplicationId,
       packageId: record.packageId,
       name: record.bundle.name,

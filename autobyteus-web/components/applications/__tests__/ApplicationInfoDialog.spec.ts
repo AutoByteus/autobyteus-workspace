@@ -13,7 +13,7 @@ const listed = (fields: Partial<ApplicationListingItem> = {}): ApplicationListin
   minimumAutoByteus: null, madeForOlderAutoByteus: false, needsNewerAutoByteus: false, installedPackageId: 'pkg', installedVersion: '1.2.0', updateAvailable: false, busy: false, ...fields,
 })
 const render = (listingItem: ApplicationListingItem | null) => mount(ApplicationInfoDialog, {
-  props: { application: { id: 'a', packageId: 'pkg', name: 'Todo' }, initials: 'TO', listingItem },
+  props: { application: { id: 'a', localApplicationId: 'a', projectFolder: null, packageId: 'pkg', name: 'Todo' }, initials: 'TO', listingItem },
   global: { stubs: { Teleport: true } },
 })
 

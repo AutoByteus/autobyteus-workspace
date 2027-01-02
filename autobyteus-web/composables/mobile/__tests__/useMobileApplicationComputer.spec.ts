@@ -25,6 +25,7 @@ const run = (running: string[]) => useRunningApplicationsStore().applyMessage({
   payload: {
     applications: running.map((applicationId) => ({ applicationId, state: 'RUNNING' as const, workingAgentCount: 0, agentActivityRevision: 0 })),
     stoppedApplicationIds: [],
+    installedApplicationsRevision: 0,
     nodeInstanceId: 'node-1',
   },
 });

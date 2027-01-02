@@ -1,0 +1,12 @@
+API-03a 2027-01-02 macOS arm64 Node 22.23.1 Chrome 159, built server, Nuxt, private loopback and homes; product 7584353503 + probe changes as committed
+pnpm -C autobyteus-web test:e2e:agent-builder -- --output-dir=<fresh>
+Result: Pass
+ABP-001 Pass no builder: the sentence, its two links, nothing installed -
+ABP-002 Pass the package imported in Settings: the page is ready without a reload -
+ABP-003 Pass sample sentences write into the field and never send -
+ABP-004 Pass an agent in the field, sent without typing, is listed below the menu item only -
+ABP-005 Pass two runtimes for the builder's members, and the conversation reopened after a reload -
+ABP-006 Pass a second builder: a choice, ours chosen at first, the message goes to the chosen one -
+ABP-007 Pass a normal chat with the builder stays under Workspaces, the builder conversations of its folder do not -
+ABP-008 Pass a working conversation is deleted from its row -
+Cleanup fields: frontend, backend, model, tempRoot

@@ -162,6 +162,8 @@ export class ApplicationBundleService {
       const listingRecord = record?.sourceKind === "LISTING" ? record : null;
       applications.push({
         applicationId: diagnostic.applicationId,
+        localApplicationId: diagnostic.localApplicationId,
+        projectFolder: diagnostic.projectFolder,
         packageId: diagnostic.packageId,
         name: listingRecord?.name || diagnostic.name || diagnostic.localApplicationId,
         translations: diagnostic.translations,
@@ -314,6 +316,16 @@ export class ApplicationBundleService {
     });
   }
 
+  private revision = 0;
+  private readonly catalogListeners = new Set<() => void>();
+
+  catalogRevision(): number { return this.revision; }
+
+  onCatalogChanged(listener: () => void): () => void {
+    this.catalogListeners.add(listener);
+    return () => { this.catalogListeners.delete(listener); };
+  }
+
   commitPreparedCatalogSlice(plan: PreparedApplicationBundleCatalogSlice): void {
     if (plan.owner !== this) {
       throw new Error("Application bundle catalog plan belongs to another service.");
@@ -325,6 +337,10 @@ export class ApplicationBundleService {
     this.applicationOwnedTeamSourceById = plan.nextTeamSources;
     this.cachePopulated = true;
     this.populatePromise = null;
+    this.revision += 1;
+    for (const listener of this.catalogListeners) {
+      try { listener(); } catch { /* A disconnected listener cannot undo the catalog commit. */ }
+    }
   }
 
   private assertOwnedCandidate(candidate: ApplicationBundleCatalogCandidate): void {

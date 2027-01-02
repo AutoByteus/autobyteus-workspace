@@ -1,3 +1,4 @@
+import { builderPages } from '~/utils/builder/builderPages';
 import type { OutgoingUserMessage, SendOutcome } from '~/types/workspace/outgoingUserMessage'
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import { useAgentRunCollaborationStore } from '~/stores/agentRunCollaborationStore';
@@ -7,7 +8,7 @@ import { toCollaboratorMentionDtos } from '~/utils/collaborators/collaboratorMen
 import { getApolloClient } from '~/utils/apolloClient'
 import { CancelPreparedAgentRun, PrepareAgentRun, TerminateAgentRun } from '~/graphql/mutations/agentMutations';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
-import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
+import { useBuilderRunsStore } from '~/stores/builderRunsStore';
 import {
   AgentStreamingService,
   type InterruptOutcome,
@@ -23,6 +24,7 @@ import { useContextFileUploadStore } from '~/stores/contextFileUploadStore';
 import { resolveRunnableModelIdentifier } from '~/utils/runLaunchPolicy';
 import { planContextAttachmentSubmission } from '~/utils/contextFiles/contextAttachmentSend';
 import {
+  type DraftContextFileOwnerDescriptor,
   buildAgentDraftContextFileOwner,
   buildAgentFinalContextFileOwner,
 } from '~/utils/contextFiles/contextFileOwner';
@@ -86,7 +88,8 @@ export const useAgentRunStore = defineStore('agentRun', {
      * WebSocket and keeps the stream connected for live updates. `runId` names a loaded run that is not the
      * selected one: a delegated run, reached by its own run ID from its delegator's view (autobyteus-461 rule 2).
      */
-    async sendUserInputAndSubscribe(message: OutgoingUserMessage, runIdToSend?: string): Promise<SendOutcome> {
+    async sendUserInputAndSubscribe(message: OutgoingUserMessage, runIdToSend?: string,
+      options: { attachmentDraftOwner?: DraftContextFileOwnerDescriptor } = {}): Promise<SendOutcome> {
       const agentContextsStore = useAgentContextsStore();
       const runHistoryStore = useRunHistoryStore();
       const workspaceStore = useWorkspaceStore();
@@ -142,12 +145,12 @@ export const useAgentRunStore = defineStore('agentRun', {
       const messageContent = skillRequestInstruction.compose(message.draft?.requestedSkillNames ?? [], message.text);
       // The run summary reads from the user's own words; only a tags-only message uses the instruction. A run of the
       // Agent Builder is titled by who it is about, and by the message when it is about nobody (autobyteus-927).
-      const initialSummary = config.agentBuilder?.title || (userText.trim() ? userText : messageContent);
+      const initialSummary = config.builderStart?.title || (userText.trim() ? userText : messageContent);
       // Noted before it is listed anywhere, so it never stands in Workspaces (autobyteus-927): the temporary ID now, the
       // run's own when the node answers.
-      if (isNewAgent && config.agentBuilder) useAgentBuilderRunsStore().noteStarted(runId);
+      if (isNewAgent && config.builderStart) useBuilderRunsStore().noteStarted(runId, config.builderStart.page);
       const draftAttachments = [...message.attachments];
-      const draftOwner = buildAgentDraftContextFileOwner(runId);
+      const draftOwner = options.attachmentDraftOwner ?? buildAgentDraftContextFileOwner(runId);
       const messageId = createClientMessageId();
       let dedupeKey = `agent_run_input:${runId}:${messageId}`;
       // `@` mentions still in the text, on the first message too (REQ-012); the server admits them.
@@ -182,7 +185,7 @@ export const useAgentRunStore = defineStore('agentRun', {
                 runtimeKind: config.runtimeKind,
                 initialSummary,
                 projectId: config.projectId ?? undefined,
-                startedInAgentBuilder: config.agentBuilder ? true : undefined,
+                builderPage: config.builderStart ? builderPages[config.builderStart.page].mark : undefined,
               }
             }
           });
@@ -209,7 +212,7 @@ export const useAgentRunStore = defineStore('agentRun', {
           dedupeKey = `agent_run_input:${permanentRunId}:${messageId}`;
           localSubmission.message.dedupeKey = dedupeKey;
           preparedRunId = permanentRunId;
-          if (config.agentBuilder) useAgentBuilderRunsStore().noteStarted(permanentRunId);
+          if (config.builderStart) useBuilderRunsStore().noteStarted(permanentRunId, config.builderStart.page);
           agentContextsStore.promoteTemporaryId(runId, permanentRunId);
           activationPendingRunId = permanentRunId;
           this.markActivationPending(permanentRunId);
@@ -241,7 +244,7 @@ export const useAgentRunStore = defineStore('agentRun', {
           mentions: toCollaboratorMentionDtos(userText, mentions),
         };
         if (!message.draft) {
-          await service.sendMessageAwaitingAdmission(messageContent, [], [], command, { refusalFor: 'sender' });
+          await service.sendMessageAwaitingAdmission(messageContent, submissionPlan.executable.contextFilePaths, submissionPlan.executable.imageUrls, command, { refusalFor: 'sender' });
         } else if (localSubmission.held) {
           // A send with mentions is shown only once the run accepts it (AR-007).
           await service.sendMessageAwaitingAdmission(

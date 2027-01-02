@@ -6,6 +6,11 @@ import { isOwner } from "../owner-access.js";
 import { getStudioApplicationBundleService } from "../studio-application-api-services.js";
 import { ApplicationPackageSourceKindEnum } from "./application-packages.js";
 
+const projectFolderField = {
+  nullable: true,
+  description: "The source folder the app was built in, not a Project ID. Null when no source folder is known.",
+} as const;
+
 @ObjectType()
 export class Application {
   @Field(() => String)
@@ -13,6 +18,9 @@ export class Application {
 
   @Field(() => String)
   localApplicationId!: string;
+
+  @Field(() => String, projectFolderField)
+  projectFolder!: string | null;
 
   @Field(() => String)
   packageId!: string;
@@ -44,6 +52,12 @@ registerEnumType(ApplicationRefusalGraph, {
 /** An installed application the node refused (autobyteus-816): read by the desktop page and the phone. */
 @ObjectType()
 export class UnavailableApplication {
+  @Field(() => String)
+  localApplicationId!: string;
+
+  @Field(() => String, projectFolderField)
+  projectFolder!: string | null;
+
   @Field(() => String)
   applicationId!: string;
 
@@ -91,6 +105,7 @@ export class ApplicationResolver {
     return (await this.service.listApplications()).map((application) => ({
       id: application.id,
       localApplicationId: application.localApplicationId,
+      projectFolder: application.projectFolder,
       packageId: application.packageId,
       name: application.name,
       description: application.description,
@@ -120,6 +135,7 @@ export class ApplicationResolver {
     return {
       id: application.id,
       localApplicationId: application.localApplicationId,
+      projectFolder: application.projectFolder,
       packageId: application.packageId,
       name: application.name,
       description: application.description,

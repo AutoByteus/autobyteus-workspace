@@ -35,7 +35,7 @@ export const createAgentBuilderComposerTarget = (
     const launch: DraftLaunchDeps = {
       navigate: deps.navigate,
       message: (context) => agentBuilderMessage(context, subject),
-      agentBuilder: { title: subject?.name ?? null },
+      builderStart: { page: 'agentBuilder', title: subject?.name ?? null },
       rememberModel: agentBuilderLastModel.write,
       finishSent: (sent) => useAgentBuilderStore().finishSent(sent),
     }

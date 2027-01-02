@@ -55,7 +55,7 @@ describe('ApplicationFullModeHost reads the application list', () => {
   const nodeRuns = async (...ids: string[]) => {
     useRunningApplicationsStore().applyMessage({
       type: 'RUNNING_APPLICATIONS',
-      payload: { applications: ids.map((applicationId) => ({ applicationId, state: 'RUNNING' as const, workingAgentCount: 0, agentActivityRevision: 0 })), stoppedApplicationIds: [], nodeInstanceId: 'node-1' },
+      payload: { applications: ids.map((applicationId) => ({ applicationId, state: 'RUNNING' as const, workingAgentCount: 0, agentActivityRevision: 0 })), stoppedApplicationIds: [], installedApplicationsRevision: 0, nodeInstanceId: 'node-1' },
     })
     await flushPromises()
   }

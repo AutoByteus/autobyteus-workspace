@@ -520,7 +520,7 @@ groups listed, because tests there build, assert or read the changed thing:
 ### `agent-builder`: Agent Builder
 - Proves: Which runs were started on the Agent Builder page (the stored record), how the web keeps them apart from the other runs, their rows below the menu item (which stand, members, deleting), and the page itself: which builder does the work, the field and the first message it sends, the tab Builder with the agents and teams, and what a conversation shows without a builder.
 - Needed when: Changes to the Agent Builder page, its record, its conversations or its rows.
-- Code: `autobyteus-server-ts/src/agent-builder`; autobyteus-web/{components,services,composables,utils,stores}/ named agentBuilder, builder
+- Code: `autobyteus-server-ts/src/builder-pages`; autobyteus-web/{components,services,composables,utils,stores}/ named agentBuilder, builder
 - Folders:
   - `autobyteus-server-ts/tests/e2e/agent-builder/`
   - `autobyteus-server-ts/tests/unit/agent-builder/`
@@ -528,6 +528,14 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/composables/__tests__/agent-builder/`
   - `autobyteus-web/stores/__tests__/agent-builder/`
   - `autobyteus-web/tests/e2e/agent-builder/`
+
+### `app-builder`: App Builder
+- Proves: The apps built on this node, their current work and which conversation gets a request. Opening apps from conversations and the Apps tab. Delegated work and stopping it on delete.
+- Needed when: Changes to a builder page, project and app matching, message links, delivery into an existing conversation, or delegated rows.
+- Code: `autobyteus-server-ts/src/builder-pages`; autobyteus-web/{components,services,composables,utils,stores}/ named appBuilder, builder, builtApps, applicationLink, sendDraftToRun
+- Folders:
+  - `autobyteus-web/components/appBuilder/__tests__/`
+  - `autobyteus-web/stores/__tests__/app-builder/`
 
 ### `agent-packages`: Agent packages
 - Proves: Agent packages and package definitions: import, reload, listing.
@@ -665,7 +673,7 @@ groups listed, because tests there build, assert or read the changed thing:
 
 ### `run-list`: Run list and run tree
 - Proves: The web's run list and run tree: rows, groups, order, status, folding, archive, tasks under a run.
-- Needed when: Changes to how runs are listed in the sidebar.
+- Needed when: Changes to how runs are listed in the sidebar, including disclosure motion in both builder lists (test:e2e:run-expand-motion).
 - Code: autobyteus-web/{components,services,composables,utils,stores}/ named runlist, runtree; `autobyteus-web/components/workspace/history`
 - Folders:
   - `autobyteus-web/components/runList/`

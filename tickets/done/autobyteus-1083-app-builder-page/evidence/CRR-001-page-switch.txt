@@ -1,0 +1,63 @@
+CRR-001 evidence: switching between Agent Builder and App Builder, 2027-01-02, source 88eba14167, macOS, Node 22.23.1
+Temporary spec (not committed as a test): Nuxt's real NuxtPage, the two real pages, tool shell and main parts stubbed.
+Run as autobyteus-web/components/appBuilder/__tests__/CrrTempSwitch.spec.ts: NUXT_TEST=true npx vitest run <path>
+
+Result (state = builderPageStore.state; tabs = visibleTabs; start: tools remembered open for both pages, panel closed in chat)
+chat                 state closed  tab progress  tabs projects,files,...          panel closed  apps remembered open    builder remembered open
+-> Agent Builder     state ready   tab builder   tabs builder,projects,files,...  panel open    apps remembered open    builder remembered open
+-> App Builder       state CLOSED  tab apps      tabs projects,files,...          panel CLOSED  apps remembered CLOSED  builder remembered open
+-> Agent Builder     state CLOSED  tab builder   tabs projects,files,...          panel CLOSED  apps remembered closed  builder remembered open
+-> chat              state closed  tab APPS      tabs projects,files,...          panel closed
+-> App Builder       state ready   tab apps      tabs apps,projects,files,...     panel CLOSED  apps remembered closed
+With the panel open in chat before (Suspense run), the panel stays open but state is closed and the tab is missing in the same two steps.
+
+--- spec ---
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { flushPromises, mount } from '@vue/test-utils'
+import { defineComponent, h, shallowRef, Suspense, type Component } from 'vue'
+
+const mocks = vi.hoisted(() => ({ agent: null as any, app: null as any }))
+vi.mock('~/stores/agentBuilderStore', async () => {
+  const { reactive } = await import('vue')
+  mocks.agent = reactive({ presence: 'ready', carrying: false, draft: null, readDefinitions: vi.fn(async () => undefined) })
+  return { useAgentBuilderStore: () => mocks.agent }
+})
+vi.mock('~/stores/appBuilderStore', async () => {
+  const { reactive } = await import('vue')
+  mocks.app = reactive({ presence: 'ready', showApps: true, carrying: false, draft: null, readDefinitions: vi.fn(async () => undefined) })
+  return { useAppBuilderStore: () => mocks.app }
+})
+import AgentBuilderPage from '~/pages/agent-builder.vue'
+import AppBuilderPage from '~/pages/app-builder.vue'
+import { useStartSurfaceTools } from '~/composables/layout/useStartSurfaceTools'
+import { useRightPanel } from '~/composables/useRightPanel'
+import { useRightSideTabs } from '~/composables/useRightSideTabs'
+import { useBuilderPageStore } from '~/stores/builderPageStore'
+
+const Shell = defineComponent({ props: { startToolsOf: String }, setup: (p, { slots }) => () => h('div', { 'data-of': p.startToolsOf }, slots.default?.()) })
+const Other = defineComponent({ render: () => h('p', 'chat') })
+const snap = (where: string) => console.log(where, JSON.stringify({
+  state: useBuilderPageStore().state, page: useBuilderPageStore().page, tab: useRightSideTabs().activeTab.value,
+  tabs: useRightSideTabs().visibleTabs.value.map((t: any) => t.name), panel: useRightPanel().isRightPanelVisible.value,
+  apps: useStartSurfaceTools('apps').startToolsOpen.value, builder: useStartSurfaceTools('builder').startToolsOpen.value }))
+
+import NuxtPage from '../../../node_modules/nuxt/dist/pages/runtime/page.js'
+
+import { createRouter, createMemoryHistory } from 'vue-router'
+describe('switch', () => {
+  it('real NuxtPage', async () => {
+    window.localStorage.clear()
+    useStartSurfaceTools('builder').writeStored(true); useStartSurfaceTools('apps').writeStored(true)
+    useRightPanel().setRightPanelVisible(false); useRightSideTabs().setActiveTab('progress')
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: Other }] })
+    router.addRoute({ path: '/x-chat', name: 'x-chat', component: Other })
+    router.addRoute({ path: '/x-agent', name: 'x-agent', component: AgentBuilderPage })
+    router.addRoute({ path: '/x-app', name: 'x-app', component: AppBuilderPage })
+    await router.push('/x-chat')
+    const w = mount(defineComponent({ render: () => h(NuxtPage) }), { global: { plugins: [router], stubs: { WorkspaceToolShell: Shell, BuilderMain: true, AppBuilderMain: true } } })
+    await flushPromises(); snap('chat ' + w.html())
+    for (const to of ['/x-agent', '/x-app', '/x-agent', '/x-chat', '/x-app']) { await router.push(to); await flushPromises(); await new Promise(r => setTimeout(r, 50)); snap(to + ' ' + w.html().replace(/\s+/g, ' ').slice(0, 160)) }
+    expect(1).toBe(1)
+  })
+})

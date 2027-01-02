@@ -1,6 +1,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import type { ApplicationSurfaceLaunchState } from '~/components/applications/ApplicationSurface.vue';
+import { useApplicationRefusalReason } from '~/composables/useApplicationRefusalReason';
 import { useLocalization } from '~/composables/useLocalization';
 import { useApplicationHostStore } from '~/stores/applicationHostStore';
 import { useApplicationStore } from '~/stores/applicationStore';
@@ -43,6 +44,7 @@ export function useMobileApplicationOpening(input: {
   retryPage: () => void;
 }) {
   const { t } = useLocalization();
+  const refusalReason = useApplicationRefusalReason();
   const route = useRoute();
   const host = useApplicationHostStore();
   const running = useRunningApplicationsStore();
@@ -57,12 +59,20 @@ export function useMobileApplicationOpening(input: {
   let openToken = 0;
 
   const launch = computed(() => (currentId.value ? host.launches[currentId.value] ?? null : null));
-  const appName = (): string => (currentId.value ? applicationStore.getCatalogEntryById(currentId.value)?.name ?? '' : '');
+  const application = computed(() => {
+    const id = currentId.value;
+    if (!id) return null;
+    return applicationStore.getCatalogEntryById(id) ?? applicationStore.unavailableApplications.find(app => app.id === id);
+  });
+  const appEntry = computed(() => {
+    const app = application.value;
+    return { name: app?.name ?? '', iconAssetPath: app && 'iconAssetPath' in app ? app.iconAssetPath : null };
+  });
 
   const enter = (id: string): void => host.enter(id, route.fullPath);
 
   /** Opens an application: DS-008 (another kept page is dropped), then its kept page, Enter, or DS-009 first. */
-  const open = async (id: string): Promise<void> => {
+  const open = async (id: string, retry = false): Promise<void> => {
     const token = ++openToken;
     for (const other of host.keptApplicationIds) if (other !== id) host.closePage(other);
     currentId.value = id;
@@ -81,11 +91,17 @@ export function useMobileApplicationOpening(input: {
     starting.value = true;
     phoneState.value = { kind: 'checking' };
     try {
-      await applicationStore.fetchApplications();
+      await applicationStore.fetchApplications(retry);
+      if (token !== openToken) return;
+      const app = application.value;
+      if (app && 'refusal' in app) {
+        phoneState.value = { kind: 'read_failed', reason: refusalReason(app.refusal) };
+        return;
+      }
       const reading = await readApplicationLaunchReadiness({
         restBaseUrl: windowNode.getBoundEndpoints().rest.replace(/\/+$/, ''),
         applicationId: id,
-        appName: appName(),
+        appName: appEntry.value.name,
         nodeName: input.nodeName(),
         t,
       });
@@ -127,7 +143,7 @@ export function useMobileApplicationOpening(input: {
       input.retryPage();
       return;
     }
-    void open(currentId.value);
+    void open(currentId.value, true);
   };
 
   // DS-005 (a): the node restarted; its pages are gone. The kept page closes and the area says so.
@@ -147,14 +163,14 @@ export function useMobileApplicationOpening(input: {
     }
   });
 
-  const busy = (): MobileApplicationStateView => ({ kind: 'busy', label: `${starting.value ? 'Starting' : 'Opening'} ${appName()}…` });
+  const busy = (): MobileApplicationStateView => ({ kind: 'busy', label: `${starting.value ? 'Starting' : 'Opening'} ${appEntry.value.name}…` });
   const message = (id: Extract<MobileApplicationStateView, { kind: 'message' }>['id'], title: string, text: string, buttons: Array<'configure' | 'try-again'>): MobileApplicationStateView =>
     ({ kind: 'message', id, title, text, actions: buttons });
 
   /** The state over the page area, or null while the page is there. */
   const stateView = computed<MobileApplicationStateView | null>(() => {
     if (!currentId.value) return null;
-    const name = appName();
+    const name = appEntry.value.name;
     const state = phoneState.value;
     if (state?.kind === 'checking') return { kind: 'busy', label: `Opening ${name}…` };
     if (state?.kind === 'not_set_up') {
@@ -180,5 +196,5 @@ export function useMobileApplicationOpening(input: {
     return view.kind === 'busy' ? 'busy' : view.id;
   });
 
-  return { currentId, launch, stateView, stateId, open, isLive, reload, tryAgain };
+  return { currentId, launch, appEntry, stateView, stateId, open, isLive, reload, tryAgain };
 }

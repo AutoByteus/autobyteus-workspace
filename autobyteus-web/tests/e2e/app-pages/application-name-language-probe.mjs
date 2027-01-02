@@ -675,7 +675,6 @@ try {
     await installThroughDialog(second, later.packageRoot);
     await waitFor('the installed card', () => card(second, '后来的探针').isVisible());
     await card(second, '后来的探针').locator('[data-testid="application-card-open-button"]').click();
-    await second.locator('[data-testid="application-page-enter"]').click();
     await appPage(second);
     await waitFor('the row in the first window', async () => (await rows(first).allInnerTexts()).some(text => text.includes('后来的探针')), 60000);
     observed.rows = (await rows(first).allInnerTexts()).map(text => text.trim());

@@ -1,3 +1,4 @@
+import { BuilderPage, builderPageField } from "./builder-page.js";
 import {
   Arg,
   Field,
@@ -45,9 +46,9 @@ class RunHistoryItemObject {
   @Field(() => Boolean)
   hasCollaboration!: boolean;
 
-  /** Started on the Agent Builder page (autobyteus-927): the run is listed there, not with the other runs. */
-  @Field(() => Boolean)
-  startedInAgentBuilder!: boolean;
+  /** Started on a builder page (autobyteus-927): the run is listed there, not with the other runs. */
+  @Field(() => BuilderPage, builderPageField)
+  builderPage!: BuilderPage | null;
 
   @Field(() => String)
   status!: string;
@@ -147,9 +148,9 @@ class WorkspaceHistoryTeamRunItemObject {
   @Field(() => Boolean)
   isActive!: boolean;
 
-  /** Started on the Agent Builder page (autobyteus-927): the run is listed there, not with the other runs. */
-  @Field(() => Boolean)
-  startedInAgentBuilder!: boolean;
+  /** Started on a builder page (autobyteus-927): the run is listed there, not with the other runs. */
+  @Field(() => BuilderPage, builderPageField)
+  builderPage!: BuilderPage | null;
 
   @Field(() => [WorkspaceHistoryTeamRunMemberObject])
   members!: WorkspaceHistoryTeamRunMemberObject[];

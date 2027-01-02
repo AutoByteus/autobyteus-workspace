@@ -588,7 +588,7 @@ the UI.
 
 An application declares its own settings in `application.json`, under the optional top-level key
 `configurationFields` (manifest version `5` is unchanged). Studio shows them in a "Settings" section of the setup
-page and of the in-app Configure panel, and blocks entry until every required field has a valid value. Non-secret
+page and of the in-app Settings panel, and blocks entry until every required field has a valid value. Non-secret
 values are stored as the application's host-managed settings; **secret values are stored only in the platform vault**.
 
 ```json
@@ -762,7 +762,7 @@ frontend SDK contract 7). Your page shows it and the user can write to it again.
   larger than 256 KiB arrive as `null`.
 - **Turn ends:** every turn that starts (`TURN_STARTED`) ends with exactly one of `TURN_COMPLETED`, `TURN_INTERRUPTED`
   (stopped) or `ERROR { message }` (the turn failed, with the node's reason), on every runtime. `ERROR` is the failed
-  turn's end, not a note within it: no `TURN_COMPLETED` follows it. A Save in your app's Configure that changes a
+  turn's end, not a note within it: no `TURN_COMPLETED` follows it. A Save in your app's Settings that changes a
   working agent's runtime or model stops the agent (autobyteus-98): its turn can end as `TURN_INTERRUPTED`, and the work
   goes on in a new turn that neither you nor your user started (when the new runtime does not start, see *A saved
   runtime or model reaches your conversations*). A failure of the run itself, outside a turn, reaches
@@ -812,7 +812,7 @@ Use the panel below for the default controls. If building your own, the methods 
   ID: the failed model is excluded. Without alternatives, offer Continue on the current model.
 - `switchModel(address, { from, to, turnId })` checks the model the user saw against the node's current choice.
   Pass `turnId: null` for a change from the header. A switch on a quiet conversation sends nothing. The new
-  choice is saved in the application's Configure for that agent or team member, and the application's other
+  choice is saved in the application's Settings for that agent or team member, and the application's other
   conversations with it switch too; other Team members keep theirs.
 - `continueTurn(address, turnId)` asks the agent to continue, **not** to run a copy of the user's message.
   After a requested switch, proceed only on `SWITCHED`. Reopen and reconnect to follow the new turn.
@@ -821,7 +821,7 @@ Use the panel below for the default controls. If building your own, the methods 
 
 ### A saved runtime or model reaches your conversations
 
-The user can save another runtime, model or model settings for your agent or team in Configure. New conversations start
+The user can save another runtime, model or model settings for your agent or team in your application's Settings. New conversations start
 with them, and the conversations you already have switch to them at once and keep their history
 ([what a switch does](../autobyteus-server-ts/docs/design/runtime_switch.md)). An agent that is working is stopped and
 goes on with the new one: a hidden notice tells it why, and its interrupted turn ends as `TURN_INTERRUPTED` before a new
@@ -887,7 +887,7 @@ for a denied microphone, no speech or a failed transcription.
 - **While the microphone is on** AutoByteus says "Microphone on for <your app>" with Cancel, outside your page.
 - **It is discarded, with no words,** when the user cancels, shows another conversation, closes or reduces the chat,
   leaves, reloads or stops your application, or the window changes node. While the microphone is on, also when
-  AutoByteus's controls menu, Configure, Agent activity, Stop question, link question or narrow-window navigation opens
+  AutoByteus's controls menu, Settings, Agent activity, Stop question, link question or narrow-window navigation opens
   over your page. Once only the transcription runs, opening one of these changes nothing.
 - **Drafts.** The panel keeps each conversation's unsent text while the page is open, so words dictated for one
   conversation never appear in another's box. Text written while no conversation is shown goes to the next one, unless
@@ -964,7 +964,7 @@ itself (the sandbox above is unchanged). AutoByteus opens them for it:
 - **From code**, call `context.openExternalLink(url)` from the startup context, in the handler of the user's click or
   key press. `url` is absolute or relative to the page.
 - **The user decides.** Before a link opens, AutoByteus asks: "Open link?" with your application's name and the full
-  address. The user can tick "Don't ask again for <your app>"; the application's Configure has a **Links** section with
+  address. The user can tick "Don't ask again for <your app>"; the application's Settings has a **Links** section with
   "Ask before opening" to turn asking back on.
 - **What never opens** (silently; your page gets no answer): a request without a recent click or key press by the user in
   AutoByteus's window (a timer, a page load, a loop); a second link on the same click; a scheme other than `http`/`https`;
@@ -1084,7 +1084,7 @@ Each entry is an extension's `id` in AutoByteus's catalog (Settings → Extensio
 or `null` means none. Anything else is refused by `validate` and `pack`, and by AutoByteus at import, naming the field.
 
 **What the user sees.** While a required extension is not ready, AutoByteus shows a notice naming it first on your
-application's page before entry, in its Configure panel and on the phone's Configure screen, with a way to Settings →
+application's page before entry, in its Settings panel and on the phone's settings screen, with a way to Settings →
 Extensions (on the phone, the words only). It informs and nothing else: entering, launching and updating your
 application never depend on it, and AutoByteus installs nothing by itself.
 

@@ -1,0 +1,19 @@
+API-03b1 2027-01-02 macOS arm64 Node 22.23.1 Chrome 159, built server, Nuxt, private loopback and homes; product 7584353503 + probe changes as committed
+pnpm -C autobyteus-web test:e2e:application-name-language -- --output-dir=<fresh>
+Result: Pass
+NL-01 Pass The node refuses wrong declarations by language and field and lists the right ones -
+NL-04 Pass Chinese, new window: the run list names the application folders -
+NL-05 Pass Chinese, new window: the notice on an application run -
+NL-06 Pass Chinese, new window: Agents page owners, group order, search by both names, agent detail -
+NL-07 Pass Chinese, new window: Agent Teams owner and search by both names -
+NL-08 Pass New window: Key Vault → Others names and orders its owners by the shown names -
+NL-09 Pass Chinese, new window: the replace question names the installed application as shown -
+NL-02 Pass The Applications page, info, menu and remove question in Chinese, then English as written -
+NL-10 Pass Chinese: the application page header; the started page reads the manifest name -
+NL-03 Pass A language switch in Settings with the page open changes every name at once -
+NL-12 Pass A window that never chose a language follows the system -
+NL-11 Pass An application installed and entered in a second window shows its row in the first -
+NL-13 Pass A newer version with a Chinese name installed over an English-only one -
+NL-14 Pass A removed application: its runs are ordinary again, with no stale name and no error -
+NL-15 Pass A window that cannot read the application list shows the recorded names and no error -
+Cleanup fields: frontend, backend, tempRoot

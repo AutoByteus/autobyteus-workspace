@@ -49,7 +49,7 @@ and AgentOrg roots.
 
 Workspace + agent operations:
 
-- `listWorkspaceRunHistory(limitPerAgent)` for global/default history grouping, such as recent-history style surfaces. It is not the authority for desktop top-level workspace rows. `limitPerAgent` keeps the newest runs of each agent in each folder (default 6), and every run that waits for the user; an explicit `null` keeps every run (the desktop's Runs view). Runs started in the [Agent Builder](./agent_builder.md) are all kept and take none of those places; each row says with `startedInAgentBuilder` whether it is one.
+- `listWorkspaceRunHistory(limitPerAgent)` for global/default history grouping, such as recent-history style surfaces. It is not the authority for desktop top-level workspace rows. `limitPerAgent` keeps the newest runs of each agent in each folder (default 6), and every run that waits for the user; an explicit `null` keeps every run (the desktop's Runs view). Runs started in either [builder page](./agent_builder.md) are all kept and take none of those places; each row says which page, if any, in `builderPage`.
 - `workspaceRunHistory(workspaceId, limitPerAgent)` for history under one visible workspace (`null` as above). The resolver resolves registered filesystem workspace ids through the workspace registry, resolves the fixed default temp workspace id through the temp workspace lifecycle, and rejects missing, unregistered, removed filesystem, or unrelated transient workspace ids.
 - `agentRunHistoryPage(agentRunId, root, before, beforeTurnId)`, the one read of a run's stored history
   (autobyteus-688 C-4; see [History Read](#history-read))
@@ -348,7 +348,7 @@ conversations.
   Project).
 - **Grouping and the cap.** Agent runs are grouped by definition like a workspace's
   (`AgentRunHistoryService.listAgentGroupsOf`): each group keeps its `limitPerAgent` newest runs by the same rule as
-  in Workspaces, waiting runs and Agent Builder runs included. Team runs are uncapped, as in Workspaces. Archived runs and runs of hidden definitions are left
+  in Workspaces, waiting runs and builder page runs included. Team runs are uncapped, as in Workspaces. Archived runs and runs of hidden definitions are left
   out, as in Workspaces.
 - **Delegated work.** The read returns no delegated rows. The web shows a listed run's delegated runs exactly as in
   Workspaces, whatever Project their Tasks belong to.
@@ -400,7 +400,7 @@ agentDefinitionId })` backs the `archiveStoredAgentRunGroup` mutation. It
 selects every unarchived standalone catalog row of that `agentDefinitionId`
 whose canonicalized workspace root matches the canonicalized input. This
 includes runs beyond the `limitPerAgent` listing cap, which the client never
-sees. The server, not the client, owns that selection. Runs started in the [Agent Builder](./agent_builder.md) are
+sees. The server, not the client, owns that selection. Runs started in either [builder page](./agent_builder.md) are
 left: they don't stand in that group.
 
 - Blank `workspaceRootPath` or `agentDefinitionId` is an error; nothing is
@@ -542,7 +542,7 @@ the run accepts it (autobyteus-732, SR-010); Agent activity shows it as the run'
 rule to all of them: compacted to one line of at most 100
 characters, and the first non-empty value wins, so a later owner message does not replace it. Runs stored before
 this rule keep their empty title (no migration). A run that is created with a title (`initialSummary`, Agent and Team
-runs) keeps that one; the [Agent Builder](./agent_builder.md) names a conversation this way.
+runs) keeps that one; either [builder page](./agent_builder.md) names a conversation this way.
 
 AgentOrg summaries follow the established Team first-message rule. Only a
 successfully accepted external `SEND_MESSAGE` with non-empty compacted content
