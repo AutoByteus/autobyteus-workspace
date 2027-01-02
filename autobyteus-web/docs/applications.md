@@ -144,7 +144,10 @@ the window has left opens nothing. **Settings** in the card's menu goes straight
 
 In conversation Markdown, `[Open Name](/applications/<app-id>)` alone in a paragraph becomes a button. In a sentence
 it remains a link. An exact catalog id wins; for a short id, prefer installations from a source folder. Multiple matches
-open Applications, a removed app leaves plain text. The phone uses its own opening flow.
+open Applications, a removed app leaves plain text. If the installed version is refused, its page shows the name
+and the card's reason, plus the node's diagnostic only for the owner. An open page follows a refusal or a repair;
+on repair it reads the app's details again. The phone shows the same name and reason without the diagnostic.
+**Try again** checks the latest list before reading setup.
 
 The last step (`useApplicationEntry().enterApplication`) opens the app beside the navigation at
 `/applications/:id?view=app`. The app's own page and its running row can also take that step. Browser Back and other
@@ -167,7 +170,9 @@ Ownership:
   `stoppedApplicationIds` only (a Stop in another window); a failed or crashed backend keeps its page, which shows
   "couldn't start" with Try again. The same feed carries `installedApplicationsRevision`. When the revision or node
   instance changes, a window that already read the catalog refreshes it, so terminal installs, replacements and
-  removals reach the cards, App Builder list and message links without a page reload.
+  removals reach the cards, App Builder list and message links without a page reload. While Applications is open
+  in an owner's window, its page store also reads the packages and the node's in-memory listing, so card sources,
+  actions and Available to install follow the same change.
 - `ApplicationFullModeHost.vue` (mounted once in `layouts/default.vue`) draws every kept page and keeps the feed open while
   Applications are on (every window, the phone's runtime included since autobyteus-781). A kept page is never unmounted while kept:
   a hidden page is `invisible`, `inert` and `aria-hidden`, so its iframe and its state survive leaving. The route only

@@ -129,6 +129,22 @@ describe('applicationStore', () => {
     expect(apolloClientMock.query).toHaveBeenCalledTimes(1)
   })
 
+  it('does not put the old runnable app back if its detail read finishes after a refusal', async () => {
+    const store = useApplicationStore()
+    const old = nodeApplication({ id: 'shelf', name: 'Books' })
+    await readApplicationCatalog(apolloClientMock.query, [old])
+    const detail = createDeferred<unknown>()
+    apolloClientMock.query.mockReturnValueOnce(detail.promise)
+    const pending = store.fetchApplicationById(old.id, true)
+    await vi.waitFor(() => expect(apolloClientMock.query).toHaveBeenCalledTimes(2))
+    await readApplicationCatalog(apolloClientMock.query, [], [nodeRefusedApplication(old)])
+    detail.resolve({ data: { application: old } })
+    expect(await pending).toBeNull()
+    expect(store.getApplicationById(old.id)).toBeNull()
+    expect(store.applications).toEqual([])
+    expect(store.unavailableApplications).toHaveLength(1)
+  })
+
   it('fetches one application by id, keeps its detail record, and upserts the catalog summary', async () => {
     apolloClientMock.query.mockImplementation(async ({ query }: { query: unknown }) => {
       if (query === GetApplicationById) {

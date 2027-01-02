@@ -1,8 +1,10 @@
 import { defineStore } from 'pinia'
+import { watch, type WatchStopHandle } from 'vue'
 import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
 import { useApplicationListingStore } from '~/stores/applicationListingStore'
 import { useApplicationPackagesStore, type ApplicationPackageListItem } from '~/stores/applicationPackagesStore'
 import { useApplicationStore } from '~/stores/applicationStore'
+import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
 import { useNodeAccessStore } from '~/stores/nodeAccessStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import type { ApplicationListingItem } from '~/types/applicationListing'
@@ -40,12 +42,22 @@ interface State {
   removing: RemoveTarget | null
 }
 
-// Focus, opening the page and Refresh can overlap. Join each store’s read only on the same node.
+interface OpenPage { stop?: WatchStopHandle }
+// Key by the stable Pinia state: the devtools can wrap each action’s receiver in a different proxy.
+const openPages = new WeakMap<object, OpenPage>()
+
+// Focus, opening the page, revision changes and Refresh can overlap. Join reads only on the same node.
 const installedReads = new WeakMap<object, { revision: number; read: Promise<void> }>()
-const readOnce = async (store: object, fetch: () => Promise<unknown>): Promise<void> => {
+const readOnce = async (store: object, fetch: () => Promise<unknown>, rereadIf?: () => boolean): Promise<void> => {
   const revision = useWindowNodeContextStore().bindingRevision
   const current = installedReads.get(store)
-  if (current && current.revision === revision) return current.read
+  if (current && current.revision === revision) {
+    if (!rereadIf) return current.read
+    // A notice can overtake a read made before the install. Join one fresh read after it.
+    await current.read
+    if (rereadIf()) await readOnce(store, fetch)
+    return
+  }
 
   const read = fetch().then(() => undefined, () => undefined) // the store keeps the error for the page
   installedReads.set(store, { revision, read })
@@ -58,9 +70,9 @@ const readCatalog = () => {
   const catalog = useApplicationStore()
   return readOnce(catalog, () => catalog.fetchApplications(true))
 }
-const readPackages = () => {
+const readPackages = (rereadIf?: () => boolean) => {
   const packages = useApplicationPackagesStore()
-  return readOnce(packages, () => packages.fetchApplicationPackages())
+  return readOnce(packages, () => packages.fetchApplicationPackages(), rereadIf)
 }
 
 const markTimers = new Map<string, ReturnType<typeof setTimeout>>()
@@ -83,16 +95,31 @@ export const useApplicationsPageStore = defineStore('applicationsPage', {
     async open(): Promise<void> {
       const access = useNodeAccessStore()
       const windowNode = useWindowNodeContextStore()
+      openPages.get(this.$state)?.stop?.()
+      const page: OpenPage = {}
+      openPages.set(this.$state, page)
+      const binding = windowNode.bindingRevision
+      const here = () => openPages.get(this.$state) === page && windowNode.bindingRevision === binding
+
       void readCatalog()
       await access.initialize()
-      if (!windowNode.isEmbeddedWindow && access.stateOf(windowNode.entryId) === 'needs_connecting') return
-      await Promise.all([
-        useApplicationListingStore().open(),
-        readPackages(),
-      ])
+      if (!here() || (!windowNode.isEmbeddedWindow && access.stateOf(windowNode.entryId) === 'needs_connecting')) return
+
+      const listing = useApplicationListingStore()
+      const running = useRunningApplicationsStore()
+      const stillOwner = () => here() && this.isOwner
+      // The feed refreshes the shared catalog. Only this page needs the two owner lists.
+      page.stop = watch(() => running.catalogVersion, version => {
+        if (!version || !stillOwner()) return
+        void readPackages(stillOwner)
+        void readOnce(listing, () => listing.read(false), stillOwner)
+      })
+      await Promise.all([readOnce(listing, () => listing.open(), here), readPackages(here)])
     },
 
     close(): void {
+      openPages.get(this.$state)?.stop?.()
+      openPages.delete(this.$state)
       useApplicationListingStore().close()
       this.marks = {}
       this.failures = {}
@@ -103,7 +130,10 @@ export const useApplicationsPageStore = defineStore('applicationsPage', {
     },
 
     async refresh(): Promise<void> {
-      await Promise.all([this.readInstalled(), this.isOwner && useApplicationListingStore().read(true)])
+      const listing = useApplicationListingStore()
+      const page = openPages.get(this.$state)
+      const stillOwner = () => openPages.get(this.$state) === page && this.isOwner
+      await Promise.all([this.readInstalled(), this.isOwner && readOnce(listing, () => listing.read(true), stillOwner)])
     },
 
     mark(packageId: string, mark: CardMark): void {

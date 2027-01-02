@@ -9,25 +9,20 @@ const mocks = vi.hoisted(() => ({
   route: { params: { id: '' }, path: '', query: {} as Record<string, string> },
   navigateTo: vi.fn(),
   enterApplication: vi.fn(),
-  fetchApplicationById: vi.fn(),
+  query: vi.fn(),
   application: null as Record<string, unknown> | null,
   activityRows: [] as unknown[],
 }))
 
 vi.mock('vue-router', () => ({ useRoute: () => mocks.route, useRouter: () => ({ push: mocks.navigateTo }) }))
 
-vi.mock('~/composables/useLocalization', () => ({
-  useLocalization: () => ({ t: (key: string) => key }),
-}))
 vi.mock('~/composables/useApplicationEntry', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~/composables/useApplicationEntry')>()),
   useApplicationEntry: () => ({ enterApplication: mocks.enterApplication }),
 }))
-vi.mock('~/stores/applicationStore', () => ({
-  useApplicationStore: () => ({
-    fetchApplicationById: mocks.fetchApplicationById,
-    getApplicationById: () => mocks.application,
-  }),
+vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: mocks.query }) }))
+vi.mock('~/stores/windowNodeContextStore', () => ({
+  useWindowNodeContextStore: () => ({ bindingRevision: 1, waitForBoundBackendReady: async () => true }),
 }))
 vi.mock('~/composables/applications/useApplicationAgentActivity', async () => {
   const { computed } = await import('vue')
@@ -40,6 +35,9 @@ vi.mock('~/composables/applications/useApplicationAgentActivity', async () => {
   }
 })
 
+import { catalogAnswer, nodeRefusedApplication } from '~/test-support/applicationCatalogFixture'
+import { GetApplicationById, ListApplications } from '~/graphql/queries/applicationQueries'
+import { useApplicationStore } from '~/stores/applicationStore'
 import { useApplicationHostStore } from '~/stores/applicationHostStore'
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
 
@@ -87,7 +85,11 @@ describe('ApplicationShell: the application page (autobyteus-732, DEC-012)', () 
     Object.assign(mocks.route, { params: { id: APP }, path: `/applications/${APP}`, query: {} })
     mocks.navigateTo.mockReset()
     mocks.enterApplication.mockReset()
-    mocks.fetchApplicationById.mockReset().mockResolvedValue({ id: APP })
+    mocks.query.mockReset().mockImplementation(async ({ query }) => {
+      if (query === GetApplicationById) return { data: { application: mocks.application } }
+      if (query === ListApplications) return catalogAnswer(mocks.application ? [mocks.application] : [])
+      throw new Error('Unexpected query')
+    })
     mocks.activityRows = []
     mocks.application = {
       id: APP,
@@ -102,7 +104,7 @@ describe('ApplicationShell: the application page (autobyteus-732, DEC-012)', () 
     const wrapper = mountShell()
     await flushPromises()
 
-    expect(mocks.fetchApplicationById).toHaveBeenCalledWith(APP, true)
+    expect(mocks.query).toHaveBeenCalledWith(expect.objectContaining({ query: GetApplicationById, variables: { id: APP } }))
     const header = wrapper.get('[data-testid="application-page-header"]')
     expect(header.text()).toContain('Brief Studio')
     expect(header.text()).toContain('Business-first brief workflow')
@@ -171,13 +173,47 @@ describe('ApplicationShell: the application page (autobyteus-732, DEC-012)', () 
     expect(wrapper.find('[data-testid="application-setup-phase"]').exists()).toBe(false)
   })
 
+  it.each(['Unknown writer', null])('names the refused app with the card reason and only the detail the node sent (%s)', async (detail) => {
+    mocks.application = null
+    const refused = nodeRefusedApplication({ id: APP, name: 'Reading Room', refusal: 'INVALID', detail })
+    mocks.query.mockImplementation(async ({ query }) => query === ListApplications ? catalogAnswer([], [refused]) : { data: { application: null } })
+    const wrapper = mountShell()
+    await flushPromises()
+    expect(wrapper.text()).toContain('Reading Room')
+    expect(wrapper.text()).toContain('Its files are damaged.')
+    expect(wrapper.text().includes('Unknown writer')).toBe(Boolean(detail))
+    expect(wrapper.text()).not.toContain('Application not found')
+    expect(wrapper.find('[data-testid="launch-setup-panel"]').exists()).toBe(false)
+  })
+
+  it('follows refusal and repair on the open page, reading fresh details for the repaired app', async () => {
+    const store = useApplicationStore()
+    const wrapper = mountShell()
+    await flushPromises()
+    expect(wrapper.text()).toContain('Brief Studio')
+    mocks.query.mockResolvedValueOnce(catalogAnswer([], [nodeRefusedApplication({ id: APP, name: 'Brief Two' })]))
+    await store.fetchApplications(true)
+    await flushPromises()
+    expect(wrapper.text()).toContain('Brief Two')
+    expect(wrapper.text()).toContain('Made for an older AutoByteus.')
+    expect(wrapper.find('[data-testid="application-page-enter"]').exists()).toBe(false)
+
+    mocks.application = { ...mocks.application, name: 'Brief Three' }
+    await store.fetchApplications(true)
+    await flushPromises()
+    expect(mocks.query).toHaveBeenLastCalledWith(expect.objectContaining({ query: GetApplicationById }))
+    expect(wrapper.get('[data-testid="application-page-header"]').text()).toContain('Brief Three')
+    expect(wrapper.text()).not.toContain('Brief Two')
+  })
+
   it('Back returns to Applications; a load failure and a missing app are said plainly', async () => {
     const wrapper = mountShell()
     await flushPromises()
     await wrapper.get('button').trigger('click')
     expect(mocks.navigateTo).toHaveBeenCalledWith('/applications')
 
-    mocks.fetchApplicationById.mockRejectedValueOnce(new Error('node unreachable'))
+    useApplicationStore().invalidateApplications()
+    mocks.query.mockRejectedValueOnce(new Error('node unreachable'))
     mocks.application = null
     const failed = mountShell()
     await flushPromises()

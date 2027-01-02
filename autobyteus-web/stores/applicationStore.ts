@@ -176,6 +176,7 @@ export const useApplicationStore = defineStore('application', () => {
   )
 
   let latestListRead = 0
+  let appliedListRead = 0
   let pendingRead: Promise<ApplicationCatalogEntry[]> | null = null
   const fetchApplications = (force = false): Promise<ApplicationCatalogEntry[]> => {
     if (!force && pendingRead) return pendingRead
@@ -224,6 +225,7 @@ export const useApplicationStore = defineStore('application', () => {
         throw new Error(errors.map((entry: { message: string }) => entry.message).join(', '))
       }
 
+      appliedListRead = request
       applicationRecords.value = (data.listApplications ?? []).map(toCatalogRecord)
       unavailableApplicationRecords.value = (data.listUnavailableApplications ?? []).map(toUnavailableRecord)
       applicationDetailRecords.value = Object.fromEntries(applicationRecords.value
@@ -257,6 +259,7 @@ export const useApplicationStore = defineStore('application', () => {
 
     const bindingRevisionAtStart = windowNodeContextStore.bindingRevision
 
+    const listAtStart = latestListRead
     if (!force) {
       const existing = getApplicationById.value(normalizedApplicationId)
       if (existing) {
@@ -278,6 +281,7 @@ export const useApplicationStore = defineStore('application', () => {
       const { data, errors } = await client.query<GetApplicationByIdQueryResult>({
         query: GetApplicationById,
         variables: { id: normalizedApplicationId },
+        context: { queryDeduplication: false },
         fetchPolicy: 'network-only',
       })
 
@@ -289,10 +293,14 @@ export const useApplicationStore = defineStore('application', () => {
         throw new Error(errors.map((entry: { message: string }) => entry.message).join(', '))
       }
 
-      if (!data.application) return null
-      const record = toCatalogRecord(data.application)
+      // A newer catalog can refuse, remove or replace this version while Settings opens.
+      // Both queries return ApplicationCatalogFields; never put the superseded summary back.
+      const superseded = appliedListRead > listAtStart
+      const source = superseded ? applicationRecords.value.find(app => app.id === normalizedApplicationId) : data.application
+      if (!source) return null
+      const record = toCatalogRecord(source)
       applicationDetailRecords.value = { ...applicationDetailRecords.value, [record.id]: record }
-      applicationRecords.value = upsertApplicationSummary(applicationRecords.value, record)
+      if (!superseded) applicationRecords.value = upsertApplicationSummary(applicationRecords.value, record)
       return getApplicationById.value(record.id)
     } catch (cause) {
       if (hasBindingRevisionChanged(bindingRevisionAtStart)) {

@@ -21,7 +21,11 @@ export const useRunningApplicationsStore = defineStore('runningApplications', ()
    * from the last list's. The first list is not a restart. The phone closes its kept page on it; the desktop ignores it.
    */
   const nodeRestarts = ref(0)
-  let catalogRevision: number | null = null
+  const catalogRevision = ref<number | null>(null)
+  // Revisions start at zero on each node start. A restart can therefore repeat the same number.
+  const catalogVersion = computed(() => catalogRevision.value === null ? null : {
+    nodeInstanceId: lastNodeInstanceId.value, revision: catalogRevision.value,
+  })
 
   const stateOf = (applicationId: string): RunningApplicationState | null => applications.value[applicationId]?.state ?? null
   /** Running for the marks and Stop: ready or stopping (a starting app has no running row yet). */
@@ -56,10 +60,10 @@ export const useRunningApplicationsStore = defineStore('runningApplications', ()
     const nodeInstanceId = message.payload.nodeInstanceId
     if (lastNodeInstanceId.value !== null && lastNodeInstanceId.value !== nodeInstanceId) nodeRestarts.value += 1
     const revision = message.payload.installedApplicationsRevision
-    if (catalogRevision !== revision || lastNodeInstanceId.value !== nodeInstanceId) {
+    if (catalogRevision.value !== revision || lastNodeInstanceId.value !== nodeInstanceId) {
       const catalog = useApplicationStore()
       if (catalog.hasFetched || catalog.loading) void catalog.fetchApplications(true).catch(() => { /* catalog holds the error */ })
-      catalogRevision = revision
+      catalogRevision.value = revision
     }
     lastNodeInstanceId.value = nodeInstanceId
     // Pages close only for apps the user stopped (SR-004): a failed or crashed backend keeps its page.
@@ -73,7 +77,7 @@ export const useRunningApplicationsStore = defineStore('runningApplications', ()
     stoppedApplicationIds.value = []
     received.value = false
     lastNodeInstanceId.value = null
-    catalogRevision = null
+    catalogRevision.value = null
   }
 
   return {
@@ -81,6 +85,7 @@ export const useRunningApplicationsStore = defineStore('runningApplications', ()
     stoppedApplicationIds,
     received,
     nodeRestarts,
+    catalogVersion,
     stateOf,
     isRunning,
     isShownAndRunning,

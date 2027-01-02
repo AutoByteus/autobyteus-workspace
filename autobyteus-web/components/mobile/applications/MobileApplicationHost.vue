@@ -115,7 +115,6 @@ import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
 import { getRunningApplicationsFeed } from '~/services/runningApplications/runningApplicationsFeed';
 import { useApplicationHostStore } from '~/stores/applicationHostStore';
 import { useApplicationLinksStore } from '~/stores/applicationLinksStore';
-import { useApplicationStore } from '~/stores/applicationStore';
 import type { DesktopStreamEnd } from '~/utils/desktopStreamClient';
 
 const props = defineProps<{ nodeName: string; connected: boolean }>();
@@ -130,7 +129,6 @@ const MENU_ITEM = 'flex h-12 w-full items-center gap-3 px-4 text-left text-[0.93
 const navigation = useMobileNavigation();
 const host = useApplicationHostStore();
 const links = useApplicationLinksStore();
-const applicationStore = useApplicationStore();
 
 const keptPage = ref<InstanceType<typeof ApplicationKeptPage> | null>(null);
 const surfaceState = ref<ApplicationSurfaceLaunchState | null>(null);
@@ -139,13 +137,9 @@ const opening = useMobileApplicationOpening({
   surfaceState: () => surfaceState.value,
   retryPage: () => keptPage.value?.retry(),
 });
-const { currentId, launch, stateView, stateId } = opening;
+const { currentId, launch, appEntry, stateView, stateId } = opening;
 const computer = useMobileApplicationComputer({ currentId, launch, stateId });
 
-const appEntry = computed(() => ({
-  name: currentId.value ? applicationStore.getCatalogEntryById(currentId.value)?.name ?? '' : '',
-  iconAssetPath: currentId.value ? applicationStore.getCatalogEntryById(currentId.value)?.iconAssetPath : undefined,
-}));
 const appName = computed(() => appEntry.value.name);
 const shown = computed(() => navigation.screen.value === 'app');
 
