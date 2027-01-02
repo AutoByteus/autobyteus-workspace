@@ -43,3 +43,12 @@
 | 2027-01-02 08:18 | API-25 | Completed | Pass | link Codex found itself stayed on removal while the run was open; second start named it; after terminating: card, Use new location, answered from the GitHub copy |
 | 2027-01-02 08:20 | API-04 | Checkpoint |  | both new server E2E files in one invocation on the committed tree, then leftover check |
 | 2027-01-02 08:24 | API-02 | Checkpoint |  | rerun only to save the passing output beside the negative control |
+| 2027-01-02 08:40 | API-03 | Started |  | round 2 (CR-004): the file as it is now, after a fresh server build |
+| 2027-01-02 08:43 | API-03 | Completed | Pass | round 2: 5/5 on 1fc1c9e6ce |
+| 2027-01-02 08:43 | API-27 | Started |  | scratch copies with a 6 s pause before each kill and after each start: the fixed file, then the file as it was at 9e23e14a8d |
+| 2027-01-02 08:48 | API-27 | Completed | Pass | fixed file 5/5 with all pauses, no run brought back; control (file at 9e23e14a8d) 2 failed, 3 passed; scratch copies removed |
+| 2027-01-02 08:48 | API-05 | Started |  | round 2 (CR-005): MSP-7-1 with the card count fixed |
+| 2027-01-02 08:49 | API-05 | Checkpoint |  | attempt 1 stopped at setup, the case did not run: dist/public held a later non-phone web build; rebuilding with build:mobile-web |
+| 2027-01-02 08:51 | API-05 | Completed | Pass | round 2: MSP-7-1 passes with one .error-segment, on 1fc1c9e6ce and a fresh phone bundle |
+| 2027-01-02 08:51 | API-28 | Started |  | control: a second card without the button put into the page before the count (temporary edit) |
+| 2027-01-02 08:52 | API-28 | Completed | Pass | control failed as expected on 'one card' (old count 1, new count 2); case file restored |

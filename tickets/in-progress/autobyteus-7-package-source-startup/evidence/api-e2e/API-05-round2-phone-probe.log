@@ -1,0 +1,11 @@
+# API-05 round 2 (CR-005): pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-7-1 --browser-executable=/usr/bin/google-chrome; commit 1fc1c9e6ce (code 2a91edf235); build:mobile-web run just before; env -i, own HOME and TMPDIR
+
+> autobyteus@1.5.24-beta.7 test:e2e:mobile-shell <worktree>/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-7-1 --output-dir=<scratch>/probe2 --browser-executable=/usr/bin/google-chrome
+
+(node:2611297) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[mobile-shell] MSP-7-1 …
+[mobile-shell] MSP-7-1 Pass
+mobile-shell probe: Pass
+exit=0

@@ -3,10 +3,10 @@
 ## Round
 
 - Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-001`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-002`
 - Test progress log: `api-e2e-test-progress.md`
-- Round and trigger: 1; source review passed (`CRR-001`, 9.9/10)
-- Prior round reviewed: none
+- Round and trigger: 2; test-code review failed (`CRR-002`: CR-004, CR-005), a test-only `Local Fix`. Round 1's trigger was the source review pass (`CRR-001`, 9.9/10)
+- Prior round reviewed: round 1 (`API-REV-001`). Round 2 reran only `API-03` and `API-05` and added `API-27` and `API-28`; every other row is round 1's result, on unchanged product code
 - Base merged since the prior round: `No` (`origin/personal` is still `6db0e7a26c`)
 - Deviations from the investigation's plan, and why:
   - `API-26` added: the restart brings back an agent left open, so the planned single-agent leftovers were held, not unused.
@@ -30,6 +30,7 @@
 | ENV-2 | `3adc80df7a` without `tickets/` | `ubuntu:22.04` container | Release job's Linux x64 steps | Clean checkout, no build output |
 | ENV-3 | `65124f9e7f` | Linux | Headless Chrome, production phone bundle | Paired phone 390×844 |
 | ENV-4 | code `2a91edf235` | Linux | Real `claude` (haiku), `codex` (gpt-6.1-terra), `grok` (grok-4.7) | Real `HOME` for sign-ins; temp app data and workspaces |
+| ENV-6 | `1fc1c9e6ce` (round 2; code `2a91edf235`) | Linux, Node 22.23.2 | Server and phone bundle rebuilt just before; headless Chrome | `env -i`, own `HOME` and `TMPDIR`, umask 022 |
 | ENV-5 | AppImage from `ENV-2` (sha256 `6bd7e85f…`) and released `1.5.24-beta.7` (sha256 `8c78bab1…`) | Linux, own `Xvnc` display | Isolated desktop instances; Claude haiku 5.5; Codex gpt-6.1-terra (`API-25`) | One data root per journey, used by beta.7 then by the new build; local clone of `autobyteus-agents` and the public GitHub repository |
 
 ## Cases
@@ -38,9 +39,9 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | API-01 | AC-001, AC-003..009 | Typechecks, unit, integration, web specs, guards | `Reused`: IMP-02, 03, 05, 06, 07, 08, 09 | | `Pass` | | | No file outside tests and ticket documents changed since `2a91edf235` |
 | API-02 | UC-003, REQ-006, AC-006 | Unit: shared-folder entry | `vitest run …/shared/skills/old-workspace-skill-links.test.ts` | ENV-1 | `Pass` | `API-02-unit-pass.log`, `API-02-negative-control.log` | `20 passed (20)`; with the base line `1 failed \| 19 passed (20)` | Review finding CR-001 |
-| API-03 | UC-001..004, AC-001..007 | Built node, GraphQL + WebSocket | `vitest run tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts` | ENV-1 | `Pass` | `API-03-old-skill-links-e2e.log`, `API-03-control-without-fix.log`, `API-03-04-together.log`, `API-03-diagnostics-two-cases.log` | `5 passed (5)`; with cleanup and replace disabled `4 failed \| 1 passed (5)` | First run 3/5: two faults in my harness (a team command has no answer when accepted; a never-started run is removed at node start) |
+| API-03 | UC-001..004, AC-001..007 | Built node, GraphQL + WebSocket | `vitest run tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts` | ENV-1; round 2: ENV-6 | `Pass` | `API-03-old-skill-links-e2e.log`, `API-03-control-without-fix.log`, `API-03-04-together.log`, `API-03-diagnostics-two-cases.log`, `API-03-round2-old-skill-links-e2e.log` | `5 passed (5)`; with cleanup and replace disabled `4 failed \| 1 passed (5)`; round 2 `5 passed (5)` | First run 3/5: two faults in my harness (a team command has no answer when accepted; a never-started run is removed at node start). Round 2 (CR-004): `killNode` removes the node's running-runs record, so no run is brought back. Round 1's pass held only because each killed run had been open too briefly to be recorded. The control log is from the round-1 file; its assertions are unchanged |
 | API-04 | UC-005, AC-008 | Delegated agent, application agent | `old-skill-links-without-a-card.e2e.test.ts` with `RUN_AGY_FAILURE_E2E=1` | ENV-1 | `Pass` | `API-04-without-a-card-e2e.log` | `2 passed (2)`; lines `DELEGATOR_GOT`, `APPLICATION_GOT` | Both new files together: `7 passed (7)` |
-| API-05 | UC-003, AC-004 | Paired phone | `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-7-1` | ENV-3 | `Pass` | `API-05-phone-probe.log`, `.json`, `API-05-MSP-7-1-{card,done,answered}.png` | `MSP-7-1 Pass` | The refused first message is not kept (FU-002) |
+| API-05 | UC-003, AC-004 | Paired phone | `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-7-1` | ENV-3; round 2: ENV-6 | `Pass` | `API-05-phone-probe.log`, `.json`, `API-05-MSP-7-1-{card,done,answered}.png`, `API-05-round2-phone-probe.log`, `.json`, `API-05-round2-MSP-7-1-card.png`, `API-05-round2-attempt1-wrong-bundle.log` | `MSP-7-1 Pass`; round 2 `MSP-7-1 Pass` | The refused first message is not kept (FU-002). Round 2 (CR-005): counts the conversation's `.error-segment`. A first attempt stopped at setup (a later web build of mine had replaced the phone bundle in `dist/public`); the case did not run |
 | API-06 | AC-009 | Unit and integration files of the groups only API/E2E picked | `vitest run` of 416 files | ENV-1 | `Pass` | `API-06-server-unit-integration.log`, `API-06-rerun-brief-studio-built.log` | `3097 passed (3120)`, then `23 passed (23)` | The 23 needed the built Brief Studio package |
 | API-07 | AC-001, AC-009 | Server E2E on changed paths | `vitest run` of 13 files | ENV-1 | `Pass` | `API-07-server-e2e.log` | `108 passed (108)` | Includes the CR-003 file |
 | API-08 | — | Typecheck and repository gates | See log | ENV-1 | `Pass` | `API-08-typecheck-and-gates.log` | `[typecheck] PASS`; `secret gate: PASS (no secrets found)` | The first secret scan could not find `gitleaks` on the clean `PATH`; rerun |
@@ -54,6 +55,8 @@
 | API-23 | UC-003, AC-004, AC-005 | Desktop: team member card | beta.7: team, Remove, add GitHub, force quit. New build: message `article_reviewer`, **Use new location**, send again, message the coordinator | ENV-5 | `Pass` | `API-23-steps.log`, `API-23-1…3.png` | `Skills: article-reviewer, article-writing`; list under `links after one press of Use new location:` is empty; both answer | Second, button-less card seen (FU-004) |
 | API-24 | UC-004, AC-007 | Desktop: agent still running on the old copy | New build: chat, Remove, add GitHub, second chat refused, first answers, terminate it, send again | ENV-5 | `Pass` | `API-24-steps.log`, `API-24-1…2.png` | `still used from its old location by Content Reviewer`; `first agent still answers:`; the link then leads into `agent-packages/github` | |
 | API-25 | UC-001, UC-004, AC-003, AC-007 | Desktop: real Codex finds the leftover link | Codex chat, force quit, restart, continue, Remove while open, add GitHub, second chat, terminate first, **Use new location**, send | ENV-5 | `Pass` | `API-25-steps.log`, `API-25-1…2.png` | Link still listed under `links after removing the package while the run is open:`; second chat names Content Reviewer; after stop the card with the button | |
+| API-27 | — | The old-links E2E file under delay | A scratch copy of API-03's file with a 6 s pause before each kill and after each start; control: the same pauses on the file as it was at `9e23e14a8d` | ENV-6 | `Pass` | `API-27-paused-fixed.log`, `API-27-paused-before.log`, `probes/api-27-pause.patch` | Fixed: `5 passed (5)` and no `NODE Running runs` line. Control: `2 failed \| 3 passed`, `brought back`, `EEXIST` | The control shows the pause does bring runs back |
+| API-28 | — | The phone card count | `MSP-7-1` with a temporary second error card, without the button, put into the page before the count | ENV-6 | `Pass` | `API-28-control-second-card.log` | `old count: 1 \| new count: 2`, then `Fail: one card` (expected) | Temporary edit, restored with `git checkout` |
 
 ## Acceptance-Criteria Proof
 
@@ -81,7 +84,7 @@ Post-repository: API-01 to 09 and 14. Final: after API-10, 11 and 21 to 26.
 | Environment, configuration, identity, and fixture fidelity | 85% | 95% | Leftovers made by the released app, the public package | Linux only; a few links, not 106; `SIGKILL` stands for the forced quit | The user's own computer |
 | Failure, edge-case, lifecycle, and recovery evidence | 92% | 96% | API-03, 21 to 26 | A link that cannot be removed only at node level | — |
 | User-surface, browser, and desktop-shell confidence | 85% | 96% | API-05, 21 to 26 | macOS and Windows not run; Chinese text only in implementation's Chrome check | Release pipeline |
-| Durable regression coverage quality and relevance | 96% | 95% | API-02 to 05, with controls | The restart-resume interplay is shown only by journeys | A node case with a resumed run |
+| Durable regression coverage quality and relevance | 96% | 95% | API-02 to 05 and 27, 28, with controls. Round 1 gave this score without seeing CR-004 (a result that depended on timing) and CR-005 (a count that could not fail); review found both, and both are fixed | The restart-resume interplay is shown only by journeys | A node case with a resumed run |
 
 - Overall post-repository confidence: 89%
 - Overall final confidence: 96%
@@ -119,7 +122,7 @@ Post-repository: API-01 to 09 and 14. Final: after API-10, 11 and 21 to 26.
 
 ## Durable Coverage Changed In The Codebase
 
-- `Yes`. Commits `65124f9e7f` and `dd49e6e975`.
+- `Yes`. Commits `65124f9e7f` and `dd49e6e975`; round 2's fixes (CR-004, CR-005) in `1fc1c9e6ce`.
 
 | Path / Test | Change | Case IDs |
 | --- | --- | --- |
@@ -151,6 +154,9 @@ Post-repository: API-01 to 09 and 14. Final: after API-10, 11 and 21 to 26.
 | Build container and the `ubuntu:22.04` image it pulled | Yes | Removed | Done |
 | `dist/` of Brief Studio, devkit and frontend SDK (my build), demo build outputs | Yes | Removed | Only the two `dist/` folders that were there before remain |
 | Scratch folder under `/tmp` (extracted apps, data roots, clone) | Yes | Removed; the desktop driver scripts are kept in `evidence/api-e2e/probes/desktop/` | Done |
+| Round 2: two paused copies of the E2E file; the temporary edit of the phone case | Yes | Copies removed; case restored with `git checkout` | Done |
+| Round 2: `autobyteus-web/dist/public` and `dist-mobile` (ignored build output) | Yes | Rebuilt as the phone bundle, left in place | — |
+| Round 2: scratch folder `/tmp/ab7r2-*` | Yes | Removed | Done |
 | The user's containers, app and data | No | Not touched | — |
 
 ## Observations (No Failure; For Review And For What The User Is Told)
@@ -160,13 +166,13 @@ Post-repository: API-01 to 09 and 14. Final: after API-10, 11 and 21 to 26.
 3. A refused start loses the typed message in a new or continued single chat, on desktop and phone; a team member keeps it (FU-002, evidence added).
 4. A team member's refusal shows two cards; the one with the button is above his message (FU-004, evidence added).
 5. Returning to that conversation later showed no card (API-22); it does not appear to be part of the saved history.
-6. The "still used" refusal is the ordinary error card: its two location lines run together although the text has line breaks (API-24).
-7. Read in code, not run: any collision with a link another run holds now says "still used from its old location", also when two agents' skills only share a name (`old-workspace-skill-links.ts`, `explain`; design DS-003 chooses "held" as the rule, UC-006 says other starts stay as today). The advice to stop that agent is right; the word "old" is not.
+6. The "still used" refusal is the ordinary error card: its two location lines run together although the text has line breaks (API-24). Review: follow-up FU-005.
+7. Read in code, not run: any collision with a link another run holds now says "still used from its old location", also when two agents' skills only share a name (`old-workspace-skill-links.ts`, `explain`; design DS-003 chooses "held" as the rule, UC-006 says other starts stay as today). The advice to stop that agent is right; the word "old" is not. Review (`CRR-002`): no change in this ticket, for agents a person starts there is one copy per skill name; mentioned in FU-005.
 
 ## Latest Authoritative Result
 
 - Result: `Pass`
 - Criteria not proven, user-only, or accepted as unverified risk: `None`
 - Evidence decisions requested: `None`
-- Next recipient from `get_handoff_rules`: `/code_reviewer` (proportional test-code review)
+- Next recipient from `get_handoff_rules`: `/code_reviewer` (it asked to check CR-004 and CR-005 only)
 - Notes: for delivery: the user wants a beta after the merge, and `/project_task_manager` must be told before it is cut.

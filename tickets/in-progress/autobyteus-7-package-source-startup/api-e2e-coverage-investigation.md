@@ -11,13 +11,13 @@ All upstream documents are in this ticket folder.
 - Supplemental Task Artifacts: `evidence/app-reproduction.md`, `evidence/code-review/`
 - Design Review Report / Architecture Review Revision Record: `design-review-report.md`, `architecture-review-revision-record.md` (`ARCH-REV-002`)
 - Implementation Handoff / Revision Record: `implementation-handoff.md`, `implementation-revision-record.md` (`IR-001`)
-- Code Review Report / Revision Record: `code-review-report.md`, `code-review-revision-record.md` (`CRR-001`, Pass)
+- Code Review Report / Revision Record: `code-review-report.md`, `code-review-revision-record.md` (`CRR-001`, Pass); test-code review `api-e2e-test-review-report.md` (`CRR-002`, Fail: CR-004, CR-005)
 - Delivery Revision Record: `N/A`
-- API/E2E Revision Record: created after the first completed result
-- Current API/E2E Revision ID: `N/A`
-- Current Investigation Round: 1
-- Trigger: source review passed (CRR-001)
-- Prior Investigation Reviewed: `N/A`
+- API/E2E Revision Record: `api-e2e-revision-record.md`
+- Current API/E2E Revision ID: `API-REV-002`
+- Current Investigation Round: 2
+- Trigger: `CRR-002`, a test-only `Local Fix` in two durable tests (CR-004 in API-03's file, CR-005 in API-05's case); round 1's trigger was the source review pass (`CRR-001`)
+- Prior Investigation Reviewed: round 1 of this file
 - Latest Authoritative Investigation: this file
 
 ## Current Requirement And Design Basis
@@ -184,6 +184,8 @@ Judged from the files of each group and from running them, after the cases. No t
 | API-23 | UC-003, AC-004 | UC-003, as written | Desktop app, team member | Journey | Card on the member, button, send again | Same |
 | API-24 | UC-004, AC-007 | UC-004, as written | Desktop app, agent still running with the old copy | Journey | Second start refused naming it; first unaffected; stop; works | Same |
 | API-25 | UC-001, UC-004, AC-003, AC-007 | Passed | Real Codex finds the link itself | Temporary Probe | Killed node, restart, continue, remove package while running | Depends on real Codex's skill discovery; unit covers it with a stub |
+| API-27 | — | No user sequence | API-03's file with a 6 s pause before each kill and after each start, on a scratch copy; the same pause on the file as it was (control) | Temporary Probe | `vitest run` of both copies | CR-004: the result must not depend on how long a run was open or how fast the restore is |
+| API-28 | — | No user sequence | API-05's case with a second error card, without the button, put into the page before the count (control) | Temporary Probe | Temporary edit of the case, `--cases=MSP-7-1` | CR-005: the card count must be able to fail on a second card |
 
 - Test progress log needed: `Yes`
 
@@ -210,6 +212,8 @@ Judged from the files of each group and from running them, after the cases. No t
 | Case ID | Existing Path / Test | Required Update | Notes |
 | --- | --- | --- | --- |
 | API-07 | `application-update-skill-folders.e2e.test.ts` header | Drop the quoted refusal text | CR-003 |
+| API-03 | `old-skill-links-after-package-move.e2e.test.ts`, `killNode` | Remove the node's running-runs record after the kill, so that no agent is brought back and the leftover links are held by nobody | CR-004. Round 1 passed only because each run was open too briefly to be recorded |
+| API-05 | `mobile-old-skill-links-cases.mjs`, "one card" | Count the conversation's `.error-segment`, not the button's block | CR-005 |
 
 ## Durable Coverage To Remove
 
