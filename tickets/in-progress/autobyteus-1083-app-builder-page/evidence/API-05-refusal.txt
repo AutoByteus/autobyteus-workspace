@@ -1,0 +1,76 @@
+API-05, API-05F, API-05M | 2027-01-02 | macOS arm64 Node 22.23.1 pnpm 10.28.2
+Product 7584353503; clean checkout cef1d331be plus API-01/02/03 tests. DEC-017.
+One Chrome 159, owner tabs at 1440x900. No Electron or provider. Real built
+server with its own ports, HOME, CODEX_HOME, temp workspace, node credentials,
+data dir. Nuxt dev on loopback. Harness: adapt setup in autobyteus-web/tests/e2e/
+agent-builder/agent-builder-page-probe.mjs through creation of page; private
+APP_ENV=development, ANTIGRAVITY_CLI_COMMAND=tests/fixtures/agy-failure-cli.mjs
+(absolute), RUN_AGY_FAILURE_E2E=1, AGY_FAKE_CASE=linked_skills. Only model response
+scripted; no simulated product event, held response or clock. Commands:
+cd autobyteus-server-ts; node dist/app.js --host 127.0.0.1 --port <port> --data-dir <data>
+cd autobyteus-web; corepack pnpm dev --host 127.0.0.1 --port <web port>
+Warm /app-builder, /applications, /agent-builder and /chat. Menu Agent Builder,
+Applications, App Builder, Projects in order. Missing package says "App Builder needs
+the AutoByteus agent package. Add it in Settings." Links GitHub and Settings with
+source filled. Import agent-builder probe teamPackage only: "App Builder needs
+the latest AutoByteus agent package. Update it in Settings." Import a LOCAL_PATH
+archive of autobyteus-agents e2f6860536 agents, agent-teams, agent-orgs.
+App Builder > Antigravity CLI > Gemini test. Send "A shelf for our library".
+One history run, APP_BUILDER, matching title, under App Builder only.
+Keep that chat, the App Builder page and Applications open on this owner node.
+
+From a new test folder:
+npm create --yes @autobyteus/app@latest peer -- --template vue --id reading-east --name 'Reading Room'
+cd peer && npm install --no-fund --no-audit
+Observed initializer release 0.12.0. Create Project East branch with the exact peer
+folder as workspace via createProject. Use this each time from peer:
+npm run install:app -- --autobyteus-data <data>
+In the chat send REPLY_FILE:<scratch>/reply.md with the file containing:
+[Open Reading Room](/applications/reading-east)
+
+See [Reading Room](/applications/reading-east) today.
+
+05M: open Applications before terminal install, then install. Expected AC-014,016:
+same source and actions as a freshly opened owner page in <=2 seconds.
+First run (including updates below) showed Settings only; Refresh restored
+From a folder + Settings, Reload, Remove… . Removed in that owner tab.
+Repeated with clean terminal reinstall: same failure with no intervening update.
+Observer wall ms: app list New 1798875768542, card 1798875768540, links
+href set 1798875768539; terminal exited 1798875768627. At 1798875775668 (>7 seconds later)
+applicationPackages = [{sourceKind:LOCAL_PATH,isRemovable:true}]. Old tab menu
+Settings only, no source. New same-owner tab Settings, Reload, Remove… .
+Old tab still Settings only. API-05-menu-open-window.png vs API-05-menu-fresh.png.
+Trace: runningApplicationsStore.ts:61 refreshes applicationStore; applications/index.vue:217
+looks up a different store (applicationPackagesStore) for pkg. ApplicationCard.vue:215-224
+uses it for source and allowed menu items. This is not the expected non-owner case.
+
+05F: first run send the Markdown before install; repeat by sending it when healthy.
+On the healthy build the button navigates to ?view=app and Reading Room is Running.
+Change application.json name to Reading Room Two; repeat install. Then change name
+to Reading Room Three and executionResourceSlots[0].defaultExecutionResourceRef.localId
+from brief-writer to missing-writer. Repeat install. Normal CLI refusal: AutoByteus
+has the new build but cannot use it, correct and run again. Not a local validation
+error: App Builder now lists Reading Room Three / Can't be opened, no Open, and
+Applications shows it with Reinstall. Button and inline anchor keep their href.
+Click either one. Expect AC-015, UC-008: app page with the reason it cannot open.
+Actual: /applications/<correct bundle ID>, "Application not found", still there
+after settling. No reason. Both routes reproduced; on repeat after healthy open
+and broken install the button again gave that result. See API-05-bad-open.png.
+Same-owner GraphQL control, with id from the target:
+application(id:$id) = null; listUnavailableApplications includes name Reading Room
+Three, localApplicationId reading-east, detail ending "execution resource slot
+'brief-writer' defaultExecutionResourceRef.localId 'missing-writer' does not resolve
+to a discovered bundle-owned agent." Reverting the manifest and reinstalling restores
+the item (same ID). useApplicationLinks.ts resolves both sets; useApplicationOpening.ts
+reads readiness then navigates on failure. ApplicationShell.vue:128,147,28 only
+reads ordinary details; graphql/types/application.ts:129 returns null.
+
+Additional observations (DOM MutationObserver, wall ms, not including build time;
+all tabs already open, no manual refresh except explicit diagnostic above):
+Initial terminal exit 1798875529458; list 529356, New 529387, card 529348, links
+529347 (trailing six digits). Second terminal exit 1798875562503; name visible
+on list/card at 562414/562413. Broken CLI returned by 1798875579792; list refused
+and ordinary card gone by 579757. Same after repair and second refusal: returned
+by 1798875681949, refused/gone at 681920. Confirm removal at 1798875755837;
+list, card and both Markdown links gone (no href, app-open-gone) at +147, +143,
++153 ms. This proves content propagation, not owner menu freshness.

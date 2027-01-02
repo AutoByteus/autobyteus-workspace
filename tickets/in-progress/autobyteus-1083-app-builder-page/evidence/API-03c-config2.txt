@@ -1,0 +1,11 @@
+API-03c 2027-01-02 macOS arm64 Node 22.23.1 Chrome 159, built server, Nuxt, private loopback and homes; product 7584353503 + probe changes as committed
+pnpm -C autobyteus-web test:e2e:application-configuration -- --output-dir=<fresh>
+Result: Pass
+API-30a Pass  -
+API-30b Pass  -
+API-30c-kinds Pass  -
+API-30c Pass  -
+API-30d Pass  -
+API-30e Pass  -
+API-30f Pass  -
+Cleanup fields: frontend, backend, tempRoot

@@ -1,0 +1,16 @@
+API-03b2 2027-01-02 macOS arm64 Node 22.23.1 Chrome 159, built server, Nuxt, private loopback and homes; product 7584353503 + probe changes as committed
+pnpm -C autobyteus-web test:e2e:application-full-mode -- --output-dir=<fresh>
+Result: Pass
+FM-01   -
+FM-02   -
+FM-03   -
+FM-04   -
+FM-05   -
+FM-06   -
+FM-07   -
+FM-08   -
+FM-09   -
+FM-10   -
+FM-11   -
+Cleanup fields: frontend, backend, tempRoot
+Full-screen API stood in per probe, not native OS fullscreen.

@@ -1,0 +1,13 @@
+API-04d preparation only | 975cb3ad53 | 2027-01-02 | macOS arm64 Node 22.23.1
+Fresh local clone without tickets/done; private HOME & CODEX_HOME. Exit 0.
++ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 137735
++ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10477
++ pnpm install --frozen-lockfile
+Scope: all 15 workspace projects
+Lockfile is up to date, resolution step is skipped
+Done in 9.8s using pnpm v10.28.2
+No packaging. DEC-017, sections 2 and 3, move to corrected source.

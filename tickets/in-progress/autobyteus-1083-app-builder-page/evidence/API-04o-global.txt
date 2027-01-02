@@ -1,0 +1,8 @@
+API-04o macOS arm64 Node 22.23.1 2027-01-02; API-01 clone + new test files
+pnpm -C autobyteus-ts exec vitest run tests/unit/others --maxWorkers=1; pnpm -C autobyteus-server-ts exec vitest run tests/integration/others tests/architecture/others/tracked-imports.test.ts --no-watch --maxWorkers=1; node --test --test-concurrency=1 scripts/test-catalog/*.test.mjs scripts/module-cycles/*.test.mjs
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+ Test Files  2 passed (2)
+      Tests  3 passed (3)
+# pass 116
+# fail 0

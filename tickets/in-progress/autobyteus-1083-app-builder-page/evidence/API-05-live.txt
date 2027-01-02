@@ -1,0 +1,69 @@
+API-05 | 2027-01-02 | product 7584353503 | Chrome 159 macOS arm64 Node 22.23.1
+Environment, starting steps and first cases: API-05-refusal.txt. Real local
+agents package e2f6860536 via git archive agents agent-teams agent-orgs and
+importAgentPackage(LOCAL_PATH). Keep East branch, reading-east (peer) installed,
+Stopped: Index the shelves from API-06. Two real turns on the App Builder page:
+RUN_APP_BUILDER_LIVE=1, Codex App Server, GPT-6.1 Terra, Medium then Low.
+Disposable CODEX_HOME with test login per TESTING.md, removed; no raw credential,
+no provider-key read or vault needed. DEC-017 accepts the two completed turns.
+
+1. Create a new Reading Room for a book club, id reading-west. Request only
+the standard Vue starter at <scratch>/apps/reading-west/app, local Project,
+install:app -- --autobyteus-data <test data> only, no team or remote operations.
+Observed npm create, starter install and Project Reading Room. Agent message:
+“Reading Room’s standard starter is installed and its Project is set up.”
+Actual .app-open-button Open Reading Room, href /applications/reading-west
+(API-05-real-link.png). Click -> path ends 72656164696e672d77657374 (reading-west),
+?view=app, one visible iframe. Open on its running app-list entry also entered
+the app. List (API-05-twins.png), in order:
+Reading Room    Stopped: Index the shelves    Open
+Reading Room    New                           Open
+
+2. Choose the second. New conversation, no path or ID in the request:
+I have two apps with the same name. Only for the selected starter, add the project instruction “Use the shelf label Maple 47 in examples.” to its top-level AGENTS.md. This is a preference, not a feature. No code change, install, team, new tasks or git operations. Leave the other app alone. Reply briefly.
+Title Reading Room. User text begins "Reading Room: I have two apps", no
+folder. Exactly one matching memory/agents/<id>/raw_traces_active.jsonl
+message; includes Reading Room and the exact west folder, not east.
+Before: neither top-level AGENTS.md existed. After: only west exists, 42
+characters including “Use the shelf label Maple 47 in examples.”; east absent.
+Both application.json files unchanged. Real change of project instructions,
+not a new feature. No fresh model call needed for the controls below.
+
+3. Close the apps side panel (1512x862). Switch to Agent Builder; its own list
+visible. Type Leave my agent draft. Click directly App Builder: no list. Type
+Keep my book draft. Click directly Agent Builder: its draft and list retained.
+Directly App Builder: its draft retained, list closed. Reopen from Choose one of
+your apps. Fixture precaution: use only one source of the Agent Builder definition.
+
+EN and zh-CN, actual page, document scrollWidth and scrollHeight equal inner
+width and height for all six; no overlapping text or controls observed.
+viewport    main x      textarea y   chooser y
+1512x862   323..1060   410..478     list x1062..1512
+1100x640   323..1100   236..304     502..534
+ 870x738   323..870    323..391     631..663
+At 870 the drawer spans x420..870 y58..738; Escape closes it.
+API-05-en870.png, API-05-zh1100.png show the compact-page examples.
+
+4. Add folder fixtures via tests/fixtures/application-configuration/build-package.mjs
+in the server (buildConfigurationProbePackage, fields [], application.json
+above dist/importable-package); use createProject for exact matches. One child
+of a Project folder and one with no Project never listed. Eight matches: no
+search; nine matches: search. Observed Elm Fig Iris Lime Moss Reading Room
+Reading Room Sage Zinc. Search read -> two. Add unmatched Western Copy with
+same short id reading-west (listApplications shows two IDs). Click original
+agent-authored button -> /applications with 11 cards, not an arbitrary app.
+Owner bottom menu button y830..862, menu above y699..826: Settings, Reload,
+Remove… . See API-05-refusal.txt for menu before a reload.
+
+5. Terminate our three agent runs and restart the built server with the
+same directory. Three inactive APP_BUILDER rows retained (shelf, Create a
+new Reading Room…, Reading Room); both deleted conversations absent, two
+inactive team runs ordinary. On reopening the shelf, remove current package:
+zero textarea, same missing-package sentence as page. Import teamPackage
+without App Builder: latest-package sentence. Restore current: textarea back.
+
+6. New chat > Daily Assistant > Antigravity CLI > Gemini test. REPLY_FILE:
+with exactly the reading-east Markdown in API-05-refusal.txt, same test node.
+One visible .app-open-button. Click -> path ends 72656164696e672d65617374
+(reading-east), ?view=app, one visible iframe. /mobile reached Connect only:
+not the production build paired through Phone Access. See DEC-017.

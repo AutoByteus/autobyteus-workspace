@@ -1,0 +1,90 @@
+API-06 | 2027-01-02 | Node 22.23.1 macOS arm64 Chrome 159
+Same setup as API-05-refusal.txt. Real e2f6860536 App Builder and built node;
+only CLI responses scripted by agy-failure-cli.mjs. No mock of Task service,
+run tree, chat, upload, team, stop or deletion on the successful paths.
+Two negative checks explicitly fault one GraphQL operation each.
+
+Fixture: import probe's two-member AGY team (Reading Crew, category library,
+creator and reviewer) in its own LOCAL_PATH package. Project East branch
+has one workspace, peer, and installed app Reading Room. In that Project use
+createProjectTask(title: Index the shelves, description: HOLD_TURN: index the library shelves, please.).
+Select app on App Builder and Gemini test on Antigravity CLI. Send
+CALL_TOOL:{"name":"delegate_task","arguments":{"recipient_address":"/reading_crew","task_id":"<Task ID>"}}
+to trigger a real saved-Task delegation. HOLD_TURN keeps the creator working
+until stopped. Observed: title Reading Room, new row only below App Builder,
+visible user text "Reading Room: CALL_TOOL:…" without path, Running in heading;
+list Stopped: Index the shelves -> Building: Index the shelves. Conversation
+is current with aria-expanded=false; no click on its row yet.
+
+DS-001b: leave "Keep my draft about the dictionary." in the open conversation.
+Go to App Builder, click Reading Room. Page has no model or folder controls.
+Fill "Please index both attached suggestions." and upload alphabet.txt and
+atlas.txt with respective bytes "QA shelf: alphabet" and "QA shelf: atlas".
+Fail only GetProjectTasks via Playwright route.abort('failed') on Send.
+Still on page, both attachments and text and app intact. No line; still
+two agent runs. Remove route. Click Send. Same chat URL and agent run;
+still two runs. Chat shows only the words then Context files with both names;
+textarea reads the original unsent dictionary sentence. In that run's
+memory/agents/<id>/raw_traces_active.jsonl the ONE line containing the
+suggestions sentence contains both filenames, Reading Room and the exact
+peer path. Both corresponding context_files contents match the original
+bytes. Row still folded. No model inference relied upon.
+
+DS-008: Enter on current row reveals team + Task. Expand team and open
+creator. The creator, not the conversation, has aria-current=true. Resize
+upper navigation vertically via its grip to 236 px. Fold with conversation
+arrow, repeat folded via team arrow and both open. In each state go to
+Agents, wheel to top, Back, inspect after 900 ms. Repeat after Projects >
+East branch > Open reading crew (Task worker). DOM bounds relative to
+the upper scrolling area: viewport, route, conversation folded / team folded /
+both open, all retained creator chat ("New task"):
+870x738   member    Reading Room 200..232 / Reading Room 200..232 / creator 204..232
+1100x640  member    Reading Room 200..232 / Reading Room 200..232 / creator 204..232
+870x738   Projects  Reading Room 200..232 / Reading Room 200..232 / creator 204..232
+1100x640  Projects  Reading Room 200..232 / Reading Room 200..232 / creator 204..232
+scrollTop respectively 90 / 90 / 166 each time. Own wheel to top remained
+at 0. See API-06-{project870conversation,direct1100team,project1100unfolded}.png.
+695x750 strip > Workspaces: arrow folds, leaves member open and drawer up.
+Enter on parent opens same parent URL and closes drawer. Reopen: expanded
+and marked page. Click folds, Enter unfolds, both retain drawer and page
+mark. Open member, then same member again after opening drawer: closes twice.
+
+DS-006: delete while creator still Running, first team (reviewer had a fixture
+error "not eager" from asking for a tool it did not have). Prompt named Index
+the shelves. Observed TerminateAgentRun, TerminateAgentTeamRun, DeleteStoredRun
+in that order over 307 ms. Parent gone, team inactive, same original Project
+and TODO task, Stopped: Index the shelves. Open from list -> ?view=app + visible
+iframe. Choose same app again, send Bring the index up to date. New agent
+ID, same name, not the deleted sender.
+
+Second team Index Crew: same shape with unique member refs and toolNames
+request_user_action and send_message_to on team and members. New TODO Task
+Check shelf labels with HOLD_TURN. Same delegation from this new agent;
+creator working. Open reviewer, send
+ASK_USER_STEPS:[{"action":"other","action_name":"Check shelf labels"}]
+Waiting for your input. Hand on reviewer; fold and see parent Needs you
+and one waiting-mark (API-06-wait-fold.png). Enter on parent returns to
+conversation. Use CALL_TOOL: send_message_to targeting the creator's agent
+run with "Review the fiction aisle first." DELIVERED; Messages tab shows
+1 Messages, to creator, that exact text. Heading still Running.
+Prompt names Check shelf labels (API-06-delete2.png). Negative control:
+fulfill only TerminateAgentRun with success:false. Only this call went out,
+row stayed, "Failed to terminate run. Please try again." Remove route.
+Real retry: TerminateAgentRun at 1798876198622, TerminateAgentTeamRun +87ms,
+DeleteStoredRun +243ms. Parent gone; both team IDs inactive immediately and
+still so >25s later. Both Tasks TODO, same Project; Open still shows app iframe.
+
+Full menu finish: after server restart, open the inactive shelf chat by
+Enter from App Builder, before it has children. Send two description-only
+delegations in sequence to reading_crew and index_crew (description:
+HOLD_TURN: inspect the shelves.). Conversation expanded, first team expanded
+manually, second folded. Stop first via its row: stop button goes away, row
+remains (Task open). Read assigned taskId via taskWorkerTasks. Send
+CALL_TOOL:{"name":"update_task","arguments":{"task_id":"<first id>","status":"DONE"}}
+to the delegator. DONE. requestAnimationFrame on .builder-rows
+[data-delegated-run-kind=task_team].tree-row-leave-active saw 14 frames,
+opacity e.g. 0.865389, all transition durations 0.2s. Last team's aria-expanded
+was false all 14 frames. Only index crew remains, folded, parent expanded/current.
+Clicking an already-current childless chat did not pre-expand it for its
+first delegation in the earlier deletion case. Distinct from opening it
+from the page as here (design "Open itself and without rows").

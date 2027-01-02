@@ -1,0 +1,51 @@
+API-02 macOS arm64, Node 22.23.1, Chrome 159.0.8154.113, 2027-01-02, cef1d331be plus test delta
+pnpm -C autobyteus-web exec nuxt prepare; pnpm -C autobyteus-web test:e2e:run-expand-motion -- --output-dir=<fresh>
+REM-01 Pass Expanded at first: twelve delegated rows at rest, before their Task answers arrive
+REM-02 Pass Task answers arrive after the rows are shown: the rows below move to their new place at once, with no transform (AC-005)
+REM-03 Pass Collapse: the delegated rows are hidden at once (AC-002)
+REM-04 Pass Expand: from the first frame, every row is complete (its Task line) at its final place with no transform (AC-001; 4 frames)
+REM-05 Pass Expanding a delegated Team: its members appear and the rows below move at once, with no transform (AC-005)
+REM-06 Pass A finished Task's row fades and closes; the row below glides up by layout, with no transform (AC-005, E-11)
+REM-07 Pass AC-006: the move is off inside the Runs view only; the same tree row outside it keeps the shared move rule
+REM-09 Pass Builder rows stand still on disclosure and selection; only finished work fades
+REM-08 Pass No request went unanswered, and no browser errors during the cases
+{"result":"Pass","evidencePath":"<scratch>/motion3/evidence.json","cleanup":{"browserClosed":true,"nuxt":"SIGTERM","builderPageRemoved":true,"installedPageRemoved":true}}
+reading first 22 frames 364ms 0px - Pass
+reading fold 22 frames 366ms 0px - Pass
+reading again 22 frames 367ms 0px - Pass
+reading team-unfold 22 frames 367ms 0px - Pass
+reading outer-fold 22 frames 367ms 0px - Pass
+reading outer-unfold 22 frames 366ms 0px - Pass
+reading team-fold 22 frames 366ms 0px - Pass
+reading team-again 22 frames 367ms 0px - Pass
+reading member-fold 22 frames 366ms 0px - Pass
+reading member-unfold 22 frames 366ms 0px - Pass
+reading before-click 22 frames 367ms 0px - Pass
+reading row-click 22 frames 367ms 0px - Pass
+reading finish-helper 22 frames 367ms 0px 200ms fade Pass
+reading plain-team-fold 22 frames 366ms 0px - Pass
+reading plain-team-unfold 22 frames 367ms 0px - Pass
+reading finish-team 22 frames 367ms 0px 200ms fade Pass
+writer first 23 frames 361ms 0px - Pass
+writer fold 22 frames 367ms 0px - Pass
+writer again 22 frames 367ms 0px - Pass
+writer team-unfold 22 frames 367ms 0px - Pass
+writer outer-fold 22 frames 366ms 0px - Pass
+writer outer-unfold 22 frames 367ms 0px - Pass
+writer team-fold 22 frames 367ms 0px - Pass
+writer team-again 22 frames 367ms 0px - Pass
+writer member-fold 22 frames 366ms 0px - Pass
+writer member-unfold 22 frames 367ms 0px - Pass
+writer before-click 22 frames 367ms 0px - Pass
+writer row-click 22 frames 367ms 0px - Pass
+writer finish-helper 22 frames 367ms 0px 200ms fade Pass
+writer plain-team-fold 22 frames 366ms 0px - Pass
+writer plain-team-unfold 22 frames 366ms 0px - Pass
+writer finish-team 22 frames 367ms 0px 200ms fade Pass
+design first 24 frames 376ms 0px - Pass
+design fold 22 frames 367ms 0px - Pass
+design again 22 frames 367ms 0px - Pass
+design before-click 22 frames 366ms 0px - Pass
+design row-click 22 frames 366ms 0px - Pass
+Negative control: in scratch only, empty components/builder/builderRows.css, repeat same command with new output dir (exit 1). Original CSS restored.
+REM-09 Fail Builder rows stand still on disclosure and selection; only finished work fades — reading: first: transformed, position changed; again: transformed, position changed; team-unfold: transformed, position changed; outer-unfold: transformed, position changed; team-fold: visible rows changed, position changed; team-again: transformed, position changed; member-fold: visible rows changed, position changed; member-unfold: transformed, position changed; row-click: transformed, position changed; plain-team-fold: visible rows changed, position changed; plain-team-unfold: transformed, position changed
