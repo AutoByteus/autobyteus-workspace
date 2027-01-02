@@ -211,6 +211,7 @@ One more file is touched: `claude-session.ts`, one line. Principle 17 then cover
 
 - two getters nobody reads: `permissionMode` (`:178`, today FU-004) and `workingDirectory` (`:174`);
 - a default that never applies: `reason = null` of its `approveTool` (`:258`).
+- an option nobody passes, tests included: `listeners` (`:99`, declared in `claude-session-state-input.ts:28`).
 
 They were not in a touched file when I reviewed, so they are no finding. They go with the same revision. The trial does not contain them.
 
