@@ -5,25 +5,25 @@ T = this ticket folder, W = `autobyteus-web`, S = `autobyteus-server-ts/src`.
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (approved SR-003)
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-009; approved SR-003, SR-006 and SR-008)
 - Investigation Notes Reviewed As Context: `investigation-notes.md`
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`
-- Design Spec Reviewed As Context: `design-spec.md` (SR-005)
-- Supplemental Task Artifacts Reviewed As Context: `follow-ups.md`; approved `ui-ux-spec.md` in `autobyteus-web-design/tickets/done/app-builder-page-1083/`, design code at `5abfcb0d`
-- Relevant Solution Revision IDs: SR-003, SR-005
+- Design Spec Reviewed As Context: `design-spec.md` (SR-009)
+- Supplemental Task Artifacts Reviewed As Context: `follow-ups.md`; approved `ui-ux-spec.md` in `autobyteus-web-design/tickets/done/app-builder-page-1083/`, design code at `83086760`
+- Relevant Solution Revision IDs: SR-003, SR-005 to SR-009
 - Design Review Report Reviewed As Context: `design-review-report.md`
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
-- Relevant Architecture Review Revision IDs: ARCH-REV-002
-- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (as corrected in `a2eead406a`)
+- Relevant Architecture Review Revision IDs: ARCH-REV-002, ARCH-REV-004
+- Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-002, IR-003
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: CRR-001
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Trigger: handoff of IR-001 by the implementation engineer
-- Prior Review Round Reviewed: none
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: CRR-002
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`. IR-002 stays within CR-001 to CR-006. IR-003 adds one approved behavior in one component, a CSS file and one store field; no shared interface, data shape or spine changes. The structural checks were run again on this delta; the rest of the code is the same as in round 1 and its evidence is carried
+- Trigger: handoff of IR-003, with IR-002, by the implementation engineer
+- Prior Review Round Reviewed: 1 (CRR-001, Fail)
+- Latest Authoritative Round: 2
 - Failure-origin and delivery fields: N/A
 
 ## Routing Classification Review
@@ -36,81 +36,91 @@ T = this ticket folder, W = `autobyteus-web`, S = `autobyteus-server-ts/src`.
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: `6db0e7a26c..88eba14167` (201 files). `eea89cce97` and `a2eead406a` change documents and evidence only.
-- Files / areas reviewed: every changed source file of server and web, all new specs, the changed fixtures and docs, evidence IMP-01 to IMP-05.
-- Explicit exclusions: the agent package (already on `autobyteus-agents` main, `e2f6860536`); live provider and desktop runs, which are API/E2E's.
+- Changed implementation and behavior reviewed: `b1e1878230..13b9418378`; HEAD `5565c7174c` adds evidence and the handoff only.
+- Files / areas reviewed: every changed source file, test, probe, text and doc of that delta, and what reads the rows that now stay in the page; evidence IMP-06 to IMP-13.
+- Explicit exclusions: the agent package (on `autobyteus-agents` main, `e2f6860536`); live provider and desktop runs, which are API/E2E's.
 
-Checks I ran (Node 22.23.1, source `88eba14167`, `AUTOBYTEUS_TEST_VAULT` unset):
+Checks I ran (Node 22.23.1, HEAD `5565c7174c`, `AUTOBYTEUS_TEST_VAULT` unset):
 
 | Check | Result |
 | --- | --- |
-| Server `tests/architecture`, `tests/unit/{api,application-orchestration,agent-builder}` | **1 failed**, 851 passed (127 files): CR-003 |
-| Server unit `run-history`, `agent-execution`, `agent-team-execution`, `application-bundles`, `projects`, `compositions`, and integration `api`, `application-orchestration`, `run-history`, `application-backend` | 3,810 passed, 43 failed. All 43 are in `application-backend` and come from parts not built in this worktree (Brief Studio's `dist/importable-package`; a module the worker can't resolve). Not counted against the change; API/E2E runs them built |
-| Web: layout, builder, app builder, applications, chat, composables, stores, middleware, pages, running-applications, send and link folders | 348 files, 3,206 passed |
-| Page switch with Nuxt's own `NuxtPage` (temporary spec, removed) | **Fails as CR-001**: `evidence/CRR-001-page-switch.txt` |
-| `scripts/check_secrets.sh 6db0e7a26c..HEAD`; commit identities; merge | Pass; role identities only; `origin/personal` has nothing newer than the base |
+| Web: app builder, builder, composables, layout, left panel, applications, chat, run history, run list, builder stores, localization | 170 files: 1,356 passed, 1 failed. The failure is FU-004, which also fails on the base (IMP-08) |
+| Server `tests/unit/api`, `tests/architecture/others` | 88 files, 461 passed, with `agent-team-run.test.ts` (CR-003) |
+| Menu and rows together (temporary spec, removed) | **Fails as CR-007**: `evidence/CRR-002-menu-sight.txt` |
+| `check_secrets.sh 6db0e7a26c..HEAD`, artifact hygiene, `git diff --check`, commit identities, merge | Pass; role identities only; `origin/personal` has nothing newer than the base |
+
+Reused: IMP-06 to IMP-09 for the picked groups, IMP-11 for the motion in Chrome with its two counter-checks, IMP-13 for types, guards and module cycles.
+
+### Prior findings
+
+| Finding | Result | Evidence in the current code |
+| --- | --- | --- |
+| CR-001 | Resolved | `useBuilderSide` takes page, tab and panel in `onMounted`, when the page before has given them back. `BuilderPageSwitch.spec.ts` goes both ways in the real `NuxtPage`, with the panel open and closed |
+| CR-002 | Resolved | `useOpenNavRowInSight` watches `route.path` and `builderRunId`; its spec covers a query change after an own scroll |
+| CR-003 | Resolved | `types/builder-page.ts` registers the enum; all three modules import it; the Team input test passes |
+| CR-004 | Resolved | No "Enter", "进入" or "Configure" left in the texts of Applications |
+| CR-005 | Resolved | Comments stand where they belong; the fields have descriptions, also in the generated types |
+| CR-006 | Resolved | `docs/applications.md` and the three comments; what is left there is about the phone |
 
 ## Use Cases And Behavior Basis
 
 - Approved requirements basis understood: Yes
 - Design spec's use cases and production paths verified against the implementation: Yes
-- Design review report and round confirmed: Yes, round 2, Pass
+- Design review report and round confirmed: Yes, ARCH-REV-004, Pass; SR-008 (texts) and SR-009 (two details) needed no round
 - Behavior-basis status: `Confirmed`
 - Changed or newly discovered behavior, if any: none
 - Remaining material ambiguity, if any: none
 
 | UC ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Evidence |
 | --- | --- | --- | --- |
-| UC-001, 002, 006 | Confirmed | `pages/app-builder.vue` → `AppBuilderMain` → `BuilderPageFrame` → `appBuilderComposerTarget` → `chatLaunchService` → run stores with `builderPage` | Coming from Agent Builder: CR-001 |
-| UC-003 | Confirmed | `AppBuilderMain` holds `builtAppsStore.retain()`; the list joins exact folders; `builtAppState` decides the line | The tab with the list is missing after CR-001 |
+| UC-001, 002, 006 | Confirmed | `pages/app-builder.vue` → `AppBuilderMain` → `BuilderPageFrame` → `appBuilderComposerTarget` → `chatLaunchService` → run stores with `builderPage` | none |
+| UC-003 | Confirmed | `AppBuilderMain` holds `builtAppsStore.retain()`; the list joins exact folders; `builtAppState` decides the line | none |
 | UC-004, 008 | Confirmed | `useApplicationOpening`: running → in; readiness read → in or settings; a failed read → settings | none |
-| UC-005, 013 | Confirmed | `builderRunsStore.pageOf` → `topLevelRunSources.forPage` → `builderRunListStore(page)` → `BuilderWorkRows`; trees held there and in `AgentWorkspaceSurface` | none |
+| UC-005, 013 | Confirmed | `builderRunsStore.pageOf` → `topLevelRunSources.forPage` → `builderRunListStore(page)` → `BuilderWorkRows`; trees held there and in `AgentWorkspaceSurface`. Row: open and unfold, or fold when it is the open one itself (`list.unfolded`, `selectedChild`); the arrow only folds | none |
 | UC-007 | Confirmed | `pages/applications/index.vue`, link "Build an app" | none |
-| UC-009 | Confirmed as basis | Page, record file and storage keys unchanged | Coming from App Builder: CR-001 |
+| UC-009 | Confirmed as basis | Page, record file and storage keys unchanged | none |
 | UC-010 | Confirmed | `applicationLink` → `useApplicationLinks` → `useApplicationOpening`; the phone through `mobileFeatureGate.global.ts` | none |
 | UC-011 | Confirmed | See "Points the handoff asked about" | none |
 | UC-012 | Confirmed | `useBuilderConversationDeletion`: conversation → each live child → leave → delete | none |
 | UC-014 | Confirmed | `commitPreparedCatalogSlice` → revision → feed → `runningApplicationsStore` → `fetchApplications(true)` | none |
-| UC-015 | Confirmed as basis | `useOpenNavRowInSight` | CR-002 |
+| UC-015 | Confirmed as basis | `useOpenNavRowInSight` | CR-007 |
 
-### Points the handoff asked about
+### The rows (SR-006 to SR-009)
 
-- **Overtaken Task read:** `readOpenConversation` ignores the empty answer and decides from the store's current list; a list still pending, failed or unread refuses the send. Right.
-- **History not available:** never read, pending or failed refuses, so no second conversation starts. The draft stays (`clearDraftStarting` in `finally`). Right.
-- **DS-001b:** the files are taken from the page's own draft owner; `draft: null` leaves the conversation's own unsent text alone. With `draft: null` a failed send is thrown (`localUserSubmission.ts`, `failLocalSubmission`), so `sendDraftToRun` keeps the page's draft and doesn't navigate. Right.
-- **DS-006:** the order is the design's, and a refused stop or an unread tree says so and keeps the row. Right.
-- **Feed refresh:** of two reads the later one counts, and a click that waits follows the newer one. A restarted node, or a reconnect that missed a change, reads again. Right.
-- **Direct opening:** the check starts nothing; a node change while it runs opens nothing. Right.
+- **Row and arrow (AC-022):** as the design's table, in code and tests. "Show Task" opens without folding, because it doesn't go through the row's click.
+- **What is unfolded (AC-023):** kept per page in `builderRunListStore`, so it outlives the menu in a narrow window, but not a restart. Only a click sets it.
+- **The narrow menu:** closed by `BuilderWorkRows` only when an agent's selection keeps the address; otherwise the page change closes it. Folding sends no selection, so it stays open.
+- **Motion (AC-021):** the rule "deeper than the folded row" is right: Vue removes hidden rows one by one, and IMP-11 shows the 26 px it prevents. The shared tree and its CSS are unchanged.
+- **Reads:** a conversation that delegated nothing asks for nothing.
+- **Marked row (AC-024):** right in the rows themselves; what the menu makes of it is CR-007.
+
+The points of the first handoff (send into a conversation, deletion, feed, direct opening) are carried from CRR-001; that code is unchanged.
 
 ## Supported Product Scenario And Reachability Gate (Mandatory)
 
 | Scenario ID | Related IDs | Kind | Actor / Initiator | Goal | Entry Surface | Shape | Forward Path | Expected Outcome | Independent Evidence | Validity | Use |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-1 | UC-001, 003, 009; AC-004, AC-018 | User | Person with at least one app | Goes from one builder to the other | The two menu items | Normal | Click in the left menu → `NuxtPage` → the other page | The page with its own tab, open or closed as he left it there | Both items stand in the menu; the UI spec gives each page its own tab and its own remembered side | Supported Normal Scenario | Use |
-| S-2 | UC-015, AC-019 | User | Person with a low window | Scrolled the menu, then opens an agent from the list | Left menu, page Agents | Normal | Own scroll → click on a card → `/agents?view=detail&id=…` | The menu stays | UI spec: "A page is its address without what follows the question mark"; AC-019 | Supported Normal Scenario | Use |
-| S-3 | UC-008, AC-017 | User | Person at Applications | Reads the texts | Setup page, replacing an app from a file | Normal | Text shown | No "Enter" in the texts | AC-017, D13 of the UI spec | Supported Normal Scenario | Use |
-| S-4 | Engineering contract | Contract | Whoever loads the Team run resolver | A schema that builds | `agent-team-run.ts` | Normal | Import → schema build | The input type stands without another module | Existing test | Supported Normal Scenario | Use |
+| S-5 | UC-005, 015; AC-019, AC-022 to AC-024 | User | Person whose App Builder conversation has a working team | Looks at a member, folds the rows away, goes on elsewhere and comes back | Left menu, then the browser's Back; or "open" on the Task's worker in Projects, while the conversation is still folded | Normal | Member open → arrow folds → another page → Back to `/chat?id=…` with the member still open | The open conversation's row is in sight | UI spec, "The open page's row comes into sight": "when one of the rows below it is open, that one"; "Without a click a conversation is folded" (AC-023) | Supported Normal Scenario | Use |
+
+S-1 to S-4 of round 1 belong to resolved findings (see CRR-001).
 
 ### Candidate Finding And Mechanism Gate
 
 | Candidate ID | Observation | Scenario | Reality Check | Consequence | Evidence | Disposition | Scope | Reason |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-1 | The page that leaves closes the state the new one has just set | S-1 | One click between two neighbouring kinds of page; no timing needed, it happens every time both lists are read | Own tab missing on both pages; the side panel is remembered as closed though he closed nothing | Reproduced with the real `NuxtPage` | Promote | This ticket | CR-001 |
-| C-2 | The menu follows `route.fullPath` | S-2 | One person, two ordinary steps | The menu jumps back | `useOpenNavRowInSight.ts:46`, `pages/agents.vue` | Promote | This ticket | CR-002 |
-| C-3 | The enum is registered in another module | S-4 | The existing unit test does it | The schema can't be built; a red test | Test run | Promote | This ticket | CR-003 |
-| C-4 | "Enter" left in four texts | S-3 | Replacing a running app, a setup with something missing | AC-017 not met | Text files | Promote | This ticket | CR-004 |
-| C-5 | Comments moved away from what they describe; missing field descriptions | Design's naming check | N/A | Misleading to read | Lines in CR-005 | Promote | This ticket | CR-005 |
-| C-6 | Docs and comments that describe what was replaced | Engineering contract | N/A | Misleading to read | Lines in CR-006 | Promote | This ticket | CR-006 |
-| C-7 | A send while the history is being read is refused and not delayed | UC-011 | A read takes a moment; he must press Send in just that moment | "Please try again", the draft stays | `builtAppsStore.ts` | Reject | | The design review allows it; nothing is lost |
-| C-8 | For a stopped, old conversation whose tree isn't held, the state of its children may be unknown at deletion | UC-012 | Needs a conversation he stopped by itself, older than a day, beyond the newest five, with a team still alive | The server refuses to delete it while the team works | Design spec "Who Reads And Holds"; `DelegatedWorkGuard` | Reject | | Contrived, and guarded |
-| C-9 | Several messages ask for the never-read list at once | UC-010 | Normal | One shared read (`pendingRead`) | `applicationStore.ts` | Reject | | No problem |
+| C-10 | The menu measures the hidden row of the open member | S-5 | Three ordinary clicks and Back, in a window so low that the menu scrolls. Folding is what this delta builds | The menu doesn't bring App Builder and its conversation into sight | `evidence/CRR-002-menu-sight.txt`; IR-002's rows pass the same steps | Promote | This ticket (caused by IR-003) | CR-007 |
+| C-11 | A second click right after the opening one folds the rows again | UC-005 | A double click on a row | The rows fold; one click brings them back | `open()` in `BuilderWorkRows.vue` | Reject | | A Team's row does the same; DEC-015 |
+| C-12 | `unfolded` keeps the IDs of deleted conversations | N/A | Needs no act | A few characters until the window closes | `builderRunListStore.ts` | Reject | | No effect |
+| C-13 | Below depth 8 a fold would fade | UC-013 | Eight levels of handed-on work | A fade of 200 ms | `builderRows.css` | Reject | | Contrived, and accepted in the design |
+
+C-1 to C-9 of round 1 are settled (see CRR-001).
 
 ## Structural / Design Checks
 
 | Check | Cat. | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | Fail | CR-001, CR-002; the other paths traced right | Fix both |
-| Matches approved supplemental artifacts | 1 | Fail | UI spec, "A page is its address …" | CR-002 |
+| Runtime correctness | 1 | Fail | CR-007; the other paths traced right | CR-007 |
+| Matches approved supplemental artifacts | 1 | Fail | UI spec, "The open page's row comes into sight" | CR-007 |
 | Data contract followed | 2 | Pass | `builderPage` replaces the Boolean everywhere; `projectFolder`, `localApplicationId` on both catalog types; the revision is a strict integer | none |
 | Persisted-data decision followed | 2 | Pass | The Agent Builder file, path and format are unchanged; a second file beside it; no migration, no dual read | none |
 | Reusable owned structures | 2 | Pass | `builderPages.ts` is the one table of page facts | none |
@@ -124,13 +134,13 @@ Checks I ran (Node 22.23.1, source `88eba14167`, `AUTOBYTEUS_TEST_VAULT` unset):
 | No unjustified duplication | 4 | Pass | The two page files differ only where the pages do | none |
 | Empty indirection | 4 | Pass | none found | none |
 | Authoritative Boundary Rule | 4 | Pass | Card, list and links call `useApplicationOpening`, never `enterApplication` | none |
-| Dependency graph | 5 | Pass | IMP-03: 0 new reciprocal pairs; six notices explained and right; planned edges only, no forbidden one | none |
-| Visible dependencies | 5 | Fail | CR-003: `agent-team-run.ts` and `agent-run.ts` need `run-history.ts` to have been loaded | CR-003 |
+| Dependency graph | 5 | Pass | IMP-13: 0 new reciprocal pairs; six notices explained and right; planned edges only, no forbidden one | none |
+| Visible dependencies | 5 | Pass | The enum has its own module; `BuilderWorkRows` uses the three stores the design allows | none |
 | Interface clarity | 6 | Pass | `readOpenConversation`, `sendDraftToRun`, `resolveApplicationLink` have one subject each | none |
 | Separation of concerns | 7 | Pass | | none |
 | File placement | 7 | Pass | As in the design's file mapping | none |
 | Flat vs over-split | 7 | Pass | | none |
-| Naming | 8 | Fail | CR-004 (Medium), CR-005 (Low) | Fix |
+| Naming | 8 | Pass | "Open", "Settings" and "Improve" everywhere on the desktop | none |
 | Patch-on-patch | 9 | Pass | | none |
 | Scenarios and assertions clear | 11 | Pass | The send, the deletion order, the unread lists and the link redraw are proved at their decision points | none |
 | Fixtures and helpers | 11 | Pass | `applicationCatalogFixture`, `agentBuilderHistoryFixtures` reused | none |
@@ -139,7 +149,7 @@ Checks I ran (Node 22.23.1, source `88eba14167`, `AUTOBYTEUS_TEST_VAULT` unset):
 | Group folder and name | 11 | Pass | Seven specs in `app-builder`, `application-project-folder.test.ts` in `app-catalog` | none |
 | Catalog entries | 11 | Pass | New group and folder lines; check OK (IMP-03) | none |
 | Group Evaluation borne out | 11 | Pass | Answers fit the groups' files | none |
-| API/E2E readiness | 11 | Pass | Required runs listed; waits for the fixes | none |
+| API/E2E readiness | 11 | Pass | Required runs listed; waits for CR-007 | none |
 
 ## Source File Size And Structure Audit
 
@@ -154,6 +164,7 @@ No changed source file is over 500 effective lines, and none grew by more than 2
 | `S/application-bundles/services/application-bundle-service.ts` | 368 | 381 | Pass | Pass | Pass | Pass | none | none |
 | `W/stores/applicationStore.ts` | 285 | 305 | Pass | Pass | Pass | Pass | none | none |
 | `W/components/conversation/segments/renderer/MarkdownRenderer.vue` | 270 | 306 | Pass | Pass | Pass | Pass | none | none |
+| `W/components/builder/BuilderWorkRows.vue` | 171 | 226 | Pass | Pass | Pass | Pass | none | none |
 | `W/stores/builderPageDraft.ts` | 0 | 158 | Pass | Pass | Pass | Pass | none | none |
 | `W/components/builder/BuilderPageFrame.vue` | 0 | 134 | Pass | Pass | Pass | Pass | none | none |
 | `W/stores/builtAppsStore.ts` | 0 | 93 | Pass | Pass | Pass | Pass | none | none |
@@ -168,13 +179,13 @@ No changed source file is over 500 effective lines, and none grew by more than 2
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
-None as code. Stale text: CR-006.
+None.
 
 ## Docs-Impact Verdict
 
 - Docs impact: `Yes`
 - Why: App Builder, builder page record, direct opening, catalog revision
-- Files or areas likely affected: updated are both module docs, `agent_builder.md`, `chat.md`, `workspace_layout.md`, the glossary and the catalog. Missing: `W/docs/applications.md` (CR-006).
+- Files or areas likely affected: updated are both module docs, `agent_builder.md`, `chat.md`, `workspace_layout.md`, the glossary, the catalog and `W/docs/applications.md`. Nothing missing.
 
 ## Additional Material Premise Validation
 
@@ -190,87 +201,38 @@ New premises: None.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 7 | CR-001, CR-002 |
-| 2 | `Data Contract And Data-Model Tightness` | 10 | |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 8 | CR-007 |
+| 2 | `Data Contract And Data-Model Tightness` | 10 (carried from CRR-001) | |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | |
-| 5 | `Dependency Graph And Direction` | 8 | CR-003 |
+| 5 | `Dependency Graph And Direction` | 10 | |
 | 6 | `API / Interface / Query / Command Clarity` | 10 | |
 | 7 | `Separation Of Concerns And File Placement` | 10 | |
-| 8 | `Naming Quality And Local Readability` | 8 | CR-004, CR-005 |
+| 8 | `Naming Quality And Local Readability` | 10 | |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | |
-| 10 | `Cleanup Completeness` | 9.5 | CR-006 |
+| 10 | `Cleanup Completeness` | 10 | |
 | 11 | `Tests And API/E2E Readiness` | 10 | |
 
-Overall: 9.3 / 10. Below the bar in categories 1, 5 and 8.
+Overall: 9.8 / 10. Below the bar in category 1.
 
 ## Findings
 
-### CR-001: Going from one builder page straight to the other loses the page's own tab (`High`, category 1)
+### CR-007: With a member open and its rows folded away, the menu doesn't bring the conversation into sight (`Medium`, category 1)
 
-- Protects: UC-001, UC-003, UC-009, AC-018; candidate C-1, scenario S-1.
-- Problem: Nuxt sets up the new page **before** it takes down the old one (`NuxtPage` renders in a `Suspense`). Both pages write the same store.
-  1. The new page sets `page.state = 'ready'` and its tab in its setup (`pages/app-builder.vue:33-38`, `pages/agent-builder.vue:33-44`).
-  2. Then the old page's `onBeforeUnmount(() => { page.state = 'closed' })` runs (`app-builder.vue:41`, `agent-builder.vue:47`). Nothing sets it back.
-  3. `useBuilderSide` has the same order problem. The new page remembers the other builder's tab and panel as "before". The old page's `setRightPanelVisible(before.visible)` then closes the panel, and the new page's own watcher stores that as his choice.
-- What he sees: with his apps already read, App Builder opened from Agent Builder has no tab Apps, so his list of apps is not offered there. If his panel is closed in chats, the side also closes and stays remembered as closed. The way back does the same to Agent Builder, which worked before this ticket. On a first visit, with the list still unread, it can come right by itself, so it is easy to miss.
-- Evidence: `evidence/CRR-001-page-switch.txt`, the two real pages in the real `NuxtPage`.
-- Required action: a page that leaves may only close or restore what is still its own. What the new page remembers as "before" must be the state outside the builder pages. Cover the switch in both directions, with the panel open and closed in chat, in a test where the new page is set up before the old one goes; mounting a page alone doesn't show it.
-- Classification: `Local Fix`, implementation engineer.
-
-### CR-002: The menu jumps back after his own scroll when only the address's query changes (`High`, category 1)
-
-- Protects: UC-015, AC-019; candidate C-2, scenario S-2.
-- Problem: `W/composables/layout/useOpenNavRowInSight.ts:46` watches `route.fullPath`. The approved rule: "A page is its address without what follows the question mark: another conversation in App Builder or Agent Builder is another page, another conversation in Chat is not." The design code watches `route.path`. In the product, opening an agent or a team and its tabs only change the query (`/agents?view=detail&id=…`, `/agent-teams?view=…`, `/agent-orgs?view=…`). Each such click starts the following again and pulls the menu back to the open row, though he had scrolled it.
-- Why `fullPath` was chosen is clear: a builder conversation is `/chat?id=…` here. That case needs its own part of the key.
-- Required action: follow the path, plus the open builder conversation (`builderRunId` of `useShellPrimaryNavigation`). Add a small test of when it follows again and when not. It is `High` only because it breaks an approved rule on a normal path; the effect is small, and so is the fix.
-- Classification: `Local Fix`, implementation engineer.
-
-### CR-003: The Team run input type works only if another module was loaded first (`Medium`, category 5)
-
-- Protects: the engineering contract that a module brings what it needs; candidate C-3, scenario S-4.
-- Problem: `registerEnumType(BuilderPage, …)` stands in `S/api/graphql/types/run-history.ts:21`. `agent-team-run.ts` and `agent-run.ts` use the enum in their inputs and don't import that file. An existing test that builds a schema from the Team resolver alone now fails:
-  `tests/unit/api/graphql/types/teams/agent-team-run.test.ts` > "requires runtimeKind on every full-hierarchy Team and Agent input": "Cannot determine GraphQL input type for 'builderPage' of 'CreateAgentTeamRunInput' class."
-  The Test Impact Plan picked its group (`teams`), but IMP-01 did not run this file.
-- Required action: register the enum in one small GraphQL file that all three import. Then run the unit tests of the groups the plan picked, not only the changed files.
-- Classification: `Local Fix`, implementation engineer.
-
-### CR-004: "Enter" still stands in Applications texts (`Medium`, category 8)
-
-- Protects: REQ-008, AC-017; candidate C-4, scenario S-3.
-- Problem: one act now has two words. Left over, in English and Chinese:
-  - `applications.ts:147` (`noticeEffect`): "so you can't enter it yet" / "还不能进入"
-  - `applications.ts:41` (`unavailableModelBeforeEntry`): "before entering the application" / "在进入应用前"
-  - `applicationsPage.ts:86` / zh `:83` (`file.replaceStops`): "the next time you enter it" / "下次进入时". The same sentence was changed in `stopBody`.
-- Required action: say "open" / "打开" there, and search both languages once more for the old words.
-- Classification: `Local Fix`, implementation engineer.
-
-### CR-005: Comments stand at the wrong line, and the folder field doesn't say what it is (`Low`, category 8)
-
-- Protects: the design's naming check (`design-spec.md:330`, "Say so in the field's description"); candidate C-5.
-- Problem:
-  - `W/components/chat/RunDraftComposer.vue`: "The page has something to send with an empty field." now describes `continuing`; it belongs to `sendable`.
-  - `W/composables/layout/useStartSurfaceTools.ts`: "Closes the tools when they are open over the page." now describes `open`.
-  - `W/components/AppLeftPanel.vue`: the comment on the selected Draft row now stands over `useOpenNavRowInSight(…)`.
-  - `W/components/builder/BuilderDeleteDialog.vue`: the comment on `stillWorks` stands over an import.
-  - `projectFolder` and both `builderPage` inputs have no GraphQL description; the inputs had one before.
-- Required action: put the comments back, say in one line what `continuing`, `needsWords` and `open` mean, and add the descriptions (then generate the web's GraphQL types again).
-- Classification: `Local Fix`, implementation engineer.
-
-### CR-006: Docs and comments still describe what was replaced (`Low`, category 10)
-
-- Protects: the docs rule of the project; candidate C-6.
-- Problem:
-  - `W/docs/applications.md` still describes Enter and Configure (among others lines 138, 148, 162, 176-179, 204, 219, 241-246, 261-275, 304-316, 334-342) and not the direct opening.
-  - `S/builder-pages/stores/builder-page-run-store.ts`: the class comment names only Agent Builder's file.
-  - `W/composables/builder/useBuilderConversationDeletion.ts`: the comments know only Agent Builder and not the stop of delegated runs.
-  - `W/stores/builderPageStore.ts`: `missing` is explained as "no builder is on this node", but App Builder also sets it when there are no apps yet.
-- Required action: bring these texts up to date. The phone keeps its own words; don't change what is said of its screens.
+- Protects: REQ-017, AC-019, UC-015; candidate C-10, scenario S-5. Caused by IR-003.
+- Problem: `W/composables/layout/useOpenNavRowInSight.ts:24` takes the last `[aria-current]` or `[aria-selected="true"]` below the builder. IR-003 changed both in `BuilderWorkRows.vue`:
+  1. The folded rows now stay in the page, hidden (`v-show`, line 48), and the open member among them keeps `aria-selected="true"`. A hidden row has an empty box at 0, so the menu computes a place at its very top.
+  2. The conversation's own row has no `aria-current` while a member is open (line 10), so nothing visible is found in its place.
+- What he sees: he opens a member, folds the rows, goes to another page and comes back with Back. In a low window App Builder and his conversation stay out of sight; the menu doesn't move. The same can happen when he opens a Task's worker from Projects and the conversation is still folded.
+- By reading, a close relative: when only the team's own arrow is folded, its rows are gone from the page, and the first conversation below the builder is taken instead of the open one.
+- Evidence: `evidence/CRR-002-menu-sight.txt`. Same steps, real components, geometry simulated: conversation at 330 to 360 in a part 100 high; unfolded it is in sight, and with IR-002's rows also folded. Not measured in a real browser.
+- Required action: only a row that is shown may count. When the open member is not shown, the row that stands for it counts: the deepest shown one above it, at least the open conversation's own row. Keep `aria-current` as AC-024 wants it. Add a test with the real rows for both folds (the conversation, the team inside it). The test DOM doesn't know `:scope > ul`, so a test with real rows must deal with that, or it measures only the builder's own row.
+- Why `Medium`: an approved criterion fails, but only with a member open, folded, in a low window, and nothing is lost.
 - Classification: `Local Fix`, implementation engineer.
 
 ## Follow-ups
 
-- Follow-ups this review added: None
+- Follow-ups this review added: None. FU-001 to FU-006 stand as recorded; FU-004 (the one red test) was sent on
 
 ## Classification
 
@@ -283,14 +245,16 @@ Overall: 9.3 / 10. Below the bar in categories 1, 5 and 8.
 ## Residual Risks
 
 For API/E2E after the next pass, as the handoff lists: real DS-001b with files and an unsent text in the conversation, real DS-006, two apps of one name with a real link, both record files over a restart, install, new version, broken version and removal within 2 seconds, desktop, phone and demo build. In addition:
-- Switch between the two builder pages in the real window, both ways (CR-001).
-- Two desktop probes still click a menu entry "Configure": `app-config/application-required-extensions-probe.mjs:325`, `app-config/application-configuration-probe.mjs:290`. It is "Settings" now.
-- The `application-backend` integration tests need a built worktree; here 43 cases could not run.
+- Switch between the two builder pages in the real window, both ways.
+- CR-007 in the real window at 870x738 and 1100x640, with a member open and folded.
+- Folding in the whole menu: narrow menu, keyboard, a part finishing beside a folded one. The frame check of AC-021 ran with temporary scripts; nothing in the repository would notice if `builderRows.css` stopped working. The design's guidance builds such a check on `tests/e2e/run-list/run-expand-motion-probe.mjs`.
+- The three changed application probes were only checked for syntax.
+- The `application-backend` integration tests need the SDKs and Brief Studio built; 43 cases could not run in round 1.
 - Use `autobyteus-agents` main for real-app checks. No merge is left there.
 
 ## Latest Authoritative Result
 
 - Review Decision: **Fail**
-- Findings: CR-001 (High), CR-002 (High), CR-003 (Medium), CR-004 (Medium), CR-005 (Low), CR-006 (Low)
-- Score: 9.3 overall; category 1: 7, category 5: 8, category 8: 8, category 10: 9.5, the others 10
-- Notes: server record, feed, send into an existing conversation, deletion order, links and opening are right as read and tested.
+- Findings: CR-007 (Medium). CR-001 to CR-006 are resolved.
+- Score: 9.8 overall; category 1: 8, the others 10
+- Notes: the new row behavior and the motion are right as designed; what is left is one place that reads these rows.

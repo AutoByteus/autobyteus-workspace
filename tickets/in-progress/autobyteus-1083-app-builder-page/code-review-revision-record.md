@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation review, round 1, IR-001 | N/A | Fail | CR-001 to CR-006 |
+| CRR-002 | `code-review-report.md` | Implementation review, round 2, IR-002 and IR-003 | Fail | Fail | CR-001 to CR-006 resolved; CR-007 new |
 
 ## Revision Entries
 
@@ -32,3 +33,35 @@ None.
 - Material score or classification changes: none; Large / High confirmed
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: live runs, the built integration tests and the real window are API/E2E's
+
+### CRR-002: the fixes, and the rows that open and unfold
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation review, round 2
+- Review scope: `Targeted Delta Review`, `b1e1878230..13b9418378`
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md`, CR-001 to CR-006
+- Relevant solution revision IDs: SR-006 to SR-009
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-002 (`343db5aa21`), IR-003 (`13b9418378`)
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, 9.3 overall (CRR-001)
+- Current authoritative result: Fail, 9.8 overall
+- What changed in the review result and why: all six findings are resolved. IR-003 keeps folded rows in the page, hidden; the menu's "bring the open row into sight" takes the hidden row of an open member and so doesn't move. An earlier request for IR-002 alone was put on hold by the user's pause and had no result.
+- Supported product scenario / material-premise basis changes: S-5 added; MP-1 to MP-3 unchanged
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior status | Current status | Evidence |
+| --- | --- | --- | --- |
+| CR-001 | Open, High | Resolved | `useBuilderSide.ts`; `BuilderPageSwitch.spec.ts` in the real `NuxtPage` |
+| CR-002 | Open, High | Resolved | `useOpenNavRowInSight.ts` and its spec |
+| CR-003 | Open, Medium | Resolved | `types/builder-page.ts`; `agent-team-run.test.ts` passes |
+| CR-004 | Open, Medium | Resolved | Texts in both languages searched again |
+| CR-005 | Open, Low | Resolved | Comments and field descriptions read |
+| CR-006 | Open, Low | Resolved | `docs/applications.md` and the three comments read |
+
+- New or remaining finding IDs: CR-007 (Medium)
+- Material score or classification changes: category 1 from 7 to 8, category 5 and 8 from 8 to 10, category 10 from 9.5 to 10; Large / High confirmed
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: CR-007 was reproduced with simulated geometry, not in a real browser; live runs, the built integration tests and the real window are API/E2E's
