@@ -8,6 +8,7 @@ The current code and `implementation-handoff.md` are the authority.
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer, `design-review-report.md`, round 2 (Pass) | AR-003 (Low, wording) | `Initial Baseline` | SR-001–SR-003, ARCH-REV-001, ARCH-REV-002 | Implemented; DI-01 to the Solution Designer before code review |
 | IR-002 | Solution Designer, `solution-handoff.md`, SR-004 | DI-01 | `Design Impact` resolved | SR-004 | Implemented and checked; to Code Reviewer |
+| IR-003 | Code Reviewer, `code-review-report.md`, round 1 (Fail); Solution Designer, `solution-handoff.md`, SR-005 | CR-001, CR-002 | `Design Impact` resolved | CRR-001, SR-005 | Implemented and checked; to Code Reviewer |
 
 ## Revision Entries
 
@@ -46,3 +47,21 @@ The current code and `implementation-handoff.md` are the authority.
 - Local validation and result: handoff, "Checks Run": the reruns on `fe6fc0f230` pass, including server build and typecheck at baseline, 53 test files (3 skipped by gates, none failed), the cycle check, the emitted-JavaScript comparison, the unused scan and the three real-CLI suites (12/12)
 - Next recipient or routing: Code Reviewer
 - Remaining limitations or risks: handoff, "Known Risks" and "Not run"
+
+### IR-003 — The rest of the dead code and the inline reader copies are removed
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md`, round 1 (CRR-001, Fail); the Solution Designer's SR-005 in `solution-handoff.md`
+- Triggering finding IDs: CR-001, CR-002
+- Classification: `Design Impact` resolved; task_size Small and architectural_risk Low, confirmed
+- Prior authoritative result: IR-002, ten E9 pieces included; failed code review on dead code (category 10) and reader copies (category 4)
+- Current authoritative result: E9 items 1-16 and E10 done, plus six unused pieces in touched test files
+- Related solution revision IDs: SR-005
+- Related architecture-review revision IDs: N/A (no new review)
+- Related code-review revision IDs: CRR-001. API/E2E / delivery: N/A
+- Why this is recorded: implementation rework after a code review and a design revision
+- Approved behavior or requirement IDs affected: REQ-001; AC-001, AC-002
+- Implementation delta: `evidence/SD-04-sr005.diff` unchanged (`151dfdc0e4`, 12 source and 2 test files, +60/-129); then, beyond the design, test files only (`2f7d10465c`, 5 files, +9/-15)
+- Changed files or areas: `agent-execution/backends/claude/` (the coordinator, the session, output events, event converter, text segment projector, token usage, content-block processor, message normalizers, state input), `runtime-management/claude/client/` (client, model normalizer, streaming session), Claude tests and the fake SDK helper
+- Local validation and result: handoff, "Checks Run". Server build; typecheck at baseline; 89 test files (21 skipped by gates, none failed); conversation order 85/85; cycle check with no new pair; emitted JavaScript with the same changed lines as SD-03; the three real-CLI suites with a scripted model (12/12); model list identical to base. The model catalog suite still fails signed out, as on base
+- Next recipient or routing: Code Reviewer
+- Remaining limitations or risks: handoff, "Known Risks" (among them one lead left for the reviewer to judge, `event.method.trim()`) and "Not run"

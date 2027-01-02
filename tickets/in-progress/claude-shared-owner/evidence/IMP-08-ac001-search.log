@@ -1,4 +1,4 @@
-# IMP-08 | fe6fc0f230 | 2027-01-01T20:55:21Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# IMP-08 | 151dfdc0e4 | 2027-01-02T03:57:46Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
 # (cd ) bash <scratch>/ac001.sh
 none: an import of agent-execution in src/runtime-management
 none: the words agent-execution anywhere in src/runtime-management
@@ -25,6 +25,14 @@ none: E9.9 a payload parameter of createStatusEvent
 E9.10 a value returned by upsertObservedToolInvocation or consumeObservedToolInvocation:
 signature and return lines read: 3
 none
+none: E9.11 processToolLifecycleChunk
+none: E9.12 null as the tool name of an observed call
+none: E9.13 a default of reason in approveTool
+none: E9.13 an optional autoApproveReason of resolveToolApprovalDecision
+none: E9.13 a default of seriesRestart
+none: E9.14 the getters permissionMode and workingDirectory, the option listeners
+none: E9.15 a ?? null after a reader, and .trim() after asString
+none: E9.16 normalizeToolNameForEvent
 kept on purpose, other things with those names (AR-003):
 autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-session-opening.ts:39:  const requestClose = () => {
 autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-session-opening.ts:85:      try { requestClose(); } catch (error) { closeFault = error; }

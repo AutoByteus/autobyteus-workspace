@@ -1,86 +1,96 @@
-# IMP-04 | 4e67588732 | 2027-01-01T20:31:43Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
-# (cd /autobyteus-server-ts) node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=2 --testTimeout=120000 tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts tests/e2e/applications/app-pages/application-agent-conversation-claude-background-task.e2e.test.ts tests/e2e/runtime/autobyteus-runtime/autobyteus-claude-5-5-live.e2e.test.ts tests/e2e/runtime/claude-runtime/c
-# excerpt of 1104 lines (full log outside the repository: /home/autobyteus/.cache/imp163/run/IMP-04-server-suites.log)
- ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 15972ms
- ✓ tests/unit/runtime-management/claude/client/claude-sdk-real-child-retry.test.ts (1 test) 14066ms
- ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 8925ms
- ✓ tests/architecture/build-release/server-package-contents.test.ts (5 tests) 9145ms
- ✓ tests/architecture/build-release/server-runtime-dependencies.test.ts (1 test) 7272ms
- ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 5429ms
- ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 3327ms
- ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 5667ms
- ✓ tests/architecture/others/node-access-boundaries.test.ts (5 tests) 2722ms
- ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1739ms
- ✓ tests/unit/agent-execution/agent-runs/agent-run-input-row-order-runtimes.test.ts (5 tests) 1326ms
- ✓ tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts (9 tests | 1 skipped) 1118ms
- ✓ tests/e2e/runtime/runtime-accounts/claude-sign-in-with-inherited-api-key.e2e.test.ts (1 test) 990ms
- ✓ tests/e2e/token-usage/claude-sdk-selected-model-graphql.e2e.test.ts (3 tests) 1342ms
- ✓ tests/unit/agent-execution/backends/claude/session/claude-session.test.ts (62 tests) 649ms
- ✓ tests/unit/agent-execution/backends/claude/session/claude-input-terminal-release.test.ts (6 tests) 443ms
- ✓ tests/architecture/others/person-profile-boundaries.test.ts (2 tests) 552ms
- ✓ tests/unit/runtime-management/claude/client/claude-sdk-control-query.test.ts (7 tests) 452ms
- ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 441ms
- ✓ tests/architecture/others/application-database-opens.test.ts (2 tests) 449ms
- ✓ tests/architecture/others/phone-permissions-match-phone-page.test.ts (1 test) 341ms
- ✓ tests/integration/agent-execution/claude-runtime/claude-session-manager.integration.test.ts (9 tests | 8 skipped) 267ms
- ✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 238ms
- ✓ tests/architecture/others/projects-boundaries.test.ts (4 tests) 166ms
- ✓ tests/architecture/others/user-file-replies.test.ts (3 tests) 181ms
- ✓ tests/unit/token-usage/services/token-usage-run-accumulator.test.ts (3 tests) 135ms
+# IMP-04 | 151dfdc0e4 | 2027-01-02T03:50:19Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd /autobyteus-server-ts) node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=2 --testTimeout=120000 tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts tests/architecture/others/agent-provider-composition-boundaries.test.ts tests/architecture/others/application-framework-boundaries.test.ts tests/e2e/agent-definitions/agent-packages/agent-package-private-skill
+# excerpt of 4463 lines (full log outside the repository: /home/autobyteus/.cache/imp163/run/IMP-04-server-suites.log)
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 13610ms
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-real-child-retry.test.ts (1 test) 14068ms
+ ✓ tests/architecture/build-release/server-package-contents.test.ts (5 tests) 10977ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 9524ms
+ ✓ tests/architecture/build-release/server-runtime-dependencies.test.ts (1 test) 8056ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 5288ms
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 2596ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 2233ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts (5 tests) 2024ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1832ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-input-row-order-runtimes.test.ts (5 tests) 1397ms
+ ✓ tests/e2e/runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts (9 tests | 1 skipped) 1077ms
+ ✓ tests/e2e/token-usage/claude-sdk-selected-model-graphql.e2e.test.ts (3 tests) 990ms
+ ✓ tests/e2e/runtime/runtime-accounts/claude-sign-in-with-inherited-api-key.e2e.test.ts (1 test) 1015ms
+ ✓ tests/unit/agent-tools/project-tasks/project-task-tools.test.ts (107 tests) 617ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-session.test.ts (62 tests) 636ms
+ ✓ tests/unit/agent-execution/backends/running-agent-updates/mid-run-workspace-skills.test.ts (6 tests) 377ms
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-control-query.test.ts (7 tests) 468ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-input-terminal-release.test.ts (6 tests) 459ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts (2 tests) 504ms
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts (6 tests) 321ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 388ms
+ ✓ tests/unit/agent-execution/backends/skills/workspace-skill-link-regression.test.ts (15 tests) 364ms
+ ✓ tests/architecture/others/application-database-opens.test.ts (2 tests) 367ms
+ ✓ tests/architecture/others/phone-permissions-match-phone-page.test.ts (1 test) 383ms
+ ✓ tests/integration/agent-execution/claude-runtime/claude-session-manager.integration.test.ts (9 tests | 8 skipped) 276ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 225ms
  ✓ tests/unit/agent-execution/backends/claude/claude-provider-turn-race.test.ts (3 tests) 141ms
- ✓ tests/unit/runtime-management/claude/client/claude-sdk-process-owner.test.ts (7 tests) 100ms
- ✓ tests/architecture/others/application-required-extensions-dependency-rules.test.ts (2 tests) 82ms
- ✓ tests/unit/runtime-management/claude/client/claude-sdk-session-opening.test.ts (5 tests) 112ms
- ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts (5 tests) 367ms
- ✓ tests/unit/agent-team-execution/teams/teammate-input-claude-active-turn-admission.test.ts (1 test) 93ms
+ ✓ tests/architecture/others/user-file-replies.test.ts (3 tests) 156ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts (4 tests) 181ms
+ ✓ tests/unit/token-usage/services/token-usage-run-accumulator.test.ts (3 tests) 134ms
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-process-owner.test.ts (7 tests) 101ms
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-session-opening.test.ts (5 tests) 83ms
+ ✓ tests/architecture/others/application-required-extensions-dependency-rules.test.ts (2 tests) 86ms
+ ✓ tests/unit/agent-team-execution/teams/teammate-input-claude-active-turn-admission.test.ts (1 test) 78ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts (5 tests) 81ms
  ✓ tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts (9 tests) 60ms
- ✓ tests/integration/agent-execution/claude-runtime/claude-moved-application-run-resume.integration.test.ts (1 test) 41ms
- ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 31ms
- ✓ tests/unit/runtime-management/claude/live-claude-provider.test.ts (1 test) 37ms
- ✓ tests/unit/agent-execution/backends/claude/backend/claude-session-bootstrapper.test.ts (13 tests) 29ms
- ✓ tests/unit/agent-execution/backends/claude/session/claude-command-backgrounding.test.ts (8 tests) 31ms
- ✓ tests/unit/runtime-management/claude/client/claude-sdk-client.test.ts (18 tests) 26ms
- ✓ tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts (14 tests) 24ms
- ✓ tests/unit/token-usage/projections/claude-sdk-call-usage-fold.test.ts (10 tests) 21ms
- ✓ tests/integration/agent-team-execution/team-agent-segment-admission.integration.test.ts (11 tests) 19ms
- ✓ tests/unit/token-usage/projections/runtime-model-row-fold.test.ts (5 tests) 17ms
- ✓ tests/unit/token-usage/projections/claude-sdk-usage-series-restart.test.ts (4 tests) 12ms
- ✓ tests/unit/agent-execution/events/user-files/file-change-event-processor.test.ts (15 tests) 15ms
+ ✓ tests/integration/agent-execution/claude-runtime/claude-moved-application-run-resume.integration.test.ts (1 test) 42ms
+ ✓ tests/unit/agent-execution/shared/projects/project-tool-runtime-parity.test.ts (9 tests) 28ms
+ ✓ tests/unit/runtime-management/claude/live-claude-provider.test.ts (1 test) 40ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 30ms
+ ✓ tests/unit/agent-execution/backends/claude/backend/claude-session-bootstrapper.test.ts (13 tests) 32ms
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-client.test.ts (18 tests) 25ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-command-backgrounding.test.ts (8 tests) 30ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts (14 tests) 26ms
+ ✓ tests/unit/agent-execution/shared/agent-runs/task-tool-runtime-parity.test.ts (9 tests) 21ms
+ ✓ tests/unit/token-usage/projections/claude-sdk-call-usage-fold.test.ts (10 tests) 22ms
+ ✓ tests/integration/agent-team-execution/team-agent-segment-admission.integration.test.ts (11 tests) 26ms
+ ✓ tests/unit/model-routing/model-router-tools.test.ts (5 tests) 20ms
+ ✓ tests/unit/agent-execution/input/context-files/context-file-any-type-runtime-inputs.test.ts (6 tests) 17ms
+ ✓ tests/unit/token-usage/projections/runtime-model-row-fold.test.ts (5 tests) 16ms
  ✓ tests/unit/agent-execution/backends/claude/events/claude-session-event-converter.test.ts (38 tests) 14ms
+ ✓ tests/unit/agent-execution/events/user-files/file-change-event-processor.test.ts (15 tests) 13ms
+ ✓ tests/unit/agent-tools/agent-discovery/list-available-agents-tool.test.ts (9 tests) 12ms
  ✓ tests/unit/token-usage/projections/claude-sdk-model-usage-reconciler.test.ts (6 tests) 13ms
- ✓ tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts (28 tests) 18ms
- ✓ tests/unit/agent-execution/backends/claude/session/claude-session-manager.test.ts (6 tests) 14ms
- ✓ tests/unit/agent-execution/backends/claude/session/claude-background-task-registry.test.ts (47 tests) 11ms
- ✓ tests/unit/agent-execution/backends/claude/claude-agent-run-backend.test.ts (8 tests) 9ms
- ✓ tests/unit/agent-execution/backends/claude/claude-workspace-skill-materializer.test.ts (2 tests) 7ms
- ✓ tests/unit/agent-execution/events/token-usage/token-usage-event-enrichment-transformer.test.ts (3 tests) 7ms
+ ✓ tests/unit/agent-tools/agent-discovery/peer-discovery-tools.test.ts (6 tests) 13ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts (28 tests) 13ms
+ ✓ tests/unit/token-usage/projections/claude-sdk-usage-series-restart.test.ts (4 tests) 11ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-session-manager.test.ts (6 tests) 12ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-background-task-registry.test.ts (47 tests) 12ms
+ ✓ tests/unit/agent-execution/backends/running-agent-updates/immediate-tool-list-apply.test.ts (7 tests) 8ms
+ ✓ tests/unit/agent-execution/backends/claude/claude-agent-run-backend.test.ts (8 tests) 8ms
+ ✓ tests/unit/agent-execution/backends/claude/claude-workspace-skill-materializer.test.ts (2 tests) 8ms
+ ✓ tests/unit/agent-execution/events/token-usage/token-usage-event-enrichment-transformer.test.ts (3 tests) 8ms
  ✓ tests/unit/agent-execution/backends/claude/session/claude-session-token-usage.test.ts (11 tests) 7ms
- ✓ tests/unit/runtime-management/claude/client/claude-sdk-streaming-session.test.ts (5 tests) 6ms
- ✓ tests/unit/agent-execution/backends/claude/session/claude-compaction-operation-tracker.test.ts (9 tests) 6ms
- ✓ tests/unit/agent-execution/backends/claude/session/claude-session-output-events.test.ts (24 tests) 7ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-session-output-events.test.ts (24 tests) 6ms
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-streaming-session.test.ts (5 tests) 7ms
  ✓ tests/unit/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.test.ts (5 tests) 6ms
- ✓ tests/unit/agent-execution/backends/claude/session/claude-user-message-builder.test.ts (3 tests) 6ms
- ✓ tests/unit/agent-execution/backends/claude/backend/claude-agent-run-backend-factory-restore-check.test.ts (3 tests) 6ms
- ✓ tests/unit/agent-execution/backends/claude/session/claude-call-usage-tracker-throughput.test.ts (3 tests) 6ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-compaction-operation-tracker.test.ts (9 tests) 6ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-user-message-builder.test.ts (3 tests) 7ms
+ ✓ tests/unit/agent-execution/backends/claude/backend/claude-agent-run-backend-factory-restore-check.test.ts (3 tests) 5ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-call-usage-tracker-throughput.test.ts (3 tests) 5ms
  ✓ tests/unit/agent-execution/backends/claude/session/claude-session-integration-environment.test.ts (3 tests) 5ms
  ✓ tests/unit/runtime-management/claude/client/claude-sdk-model-normalizer.test.ts (6 tests) 5ms
- ✓ tests/unit/agent-execution/backends/claude/session/claude-background-task-end.test.ts (16 tests) 4ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-background-task-end.test.ts (16 tests) 5ms
  ✓ tests/unit/agent-execution/input/claude-runtime/claude-self-started-turn-input.test.ts (3 tests) 4ms
  ✓ tests/unit/runtime-management/claude/client/claude-sdk-spawn-environment.test.ts (8 tests) 4ms
  ✓ tests/unit/llm-management/claude-model-catalog.test.ts (3 tests) 4ms
- ✓ tests/unit/agent-execution/backends/claude/session/claude-session-cleanup.test.ts (1 test) 3ms
- ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts (2 tests) 3ms
  ✓ tests/unit/runtime-management/claude/client/claude-sdk-model-selection-presentation.test.ts (5 tests) 3ms
  ✓ tests/unit/agent-execution/backends/claude/session/claude-session-config.test.ts (5 tests) 3ms
- ✓ tests/unit/agent-execution/backends/claude/session/build-claude-session-mcp-servers.test.ts (2 tests) 3ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-session-cleanup.test.ts (1 test) 3ms
  ✓ tests/unit/runtime-management/claude/claude-prompt-cache-setting.test.ts (5 tests) 3ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts (2 tests) 3ms
  ✓ tests/unit/runtime-management/claude/client/claude-sdk-values.test.ts (4 tests) 3ms
  ✓ tests/unit/agent-execution/backends/claude/agent-tools-mcp/claude-agent-tools-mcp-materializer.test.ts (2 tests) 3ms
+ ✓ tests/unit/agent-execution/backends/claude/session/build-claude-session-mcp-servers.test.ts (2 tests) 3ms
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-setting-sources.test.ts (3 tests) 3ms
  ✓ tests/unit/agent-execution/backends/claude/session/claude-process-diagnostics.test.ts (2 tests) 3ms
- ✓ tests/unit/runtime-management/claude/client/claude-sdk-setting-sources.test.ts (3 tests) 2ms
- ✓ tests/unit/runtime-management/claude/claude-shell-time-limit-setting.test.ts (2 tests) 3ms
+ ✓ tests/unit/runtime-management/claude/claude-shell-time-limit-setting.test.ts (2 tests) 2ms
  ↓ tests/e2e/applications/app-pages/application-agent-conversation-claude-background-task.e2e.test.ts (1 test | 1 skipped)
- ↓ tests/e2e/secret-management/secrets/real-e2e-provider-capabilities.e2e.test.ts (0 test)
  ↓ tests/e2e/runtime/autobyteus-runtime/autobyteus-claude-5-5-live.e2e.test.ts (6 tests | 6 skipped)
  ↓ tests/e2e/runtime/claude-runtime/claude-agent-auth-marker-reply.e2e.test.ts (4 tests | 4 skipped)
  ↓ tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts (12 tests | 12 skipped)
@@ -96,16 +106,17 @@
  ↓ tests/e2e/runtime/claude-runtime/claude-self-turn-input.e2e.test.ts (9 tests | 9 skipped)
  ↓ tests/e2e/runtime/claude-runtime/claude-team-inter-agent-roundtrip.e2e.test.ts (5 tests | 5 skipped)
  ↓ tests/e2e/runtime/claude-runtime/claude-team-member-background-task.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/secret-management/secrets/real-e2e-provider-capabilities.e2e.test.ts (0 test)
  ↓ tests/integration/agent-execution/claude-runtime/claude-agent-run-backend-factory.integration.test.ts (8 tests | 8 skipped)
  ↓ tests/integration/agent-execution/claude-runtime/claude-session-resume-check.integration.test.ts (2 tests | 2 skipped)
  ↓ tests/integration/services/claude-runtime/claude-model-catalog.integration.test.ts (1 test | 1 skipped)
  ↓ tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts (5 tests | 5 skipped)
- Test Files  78 passed | 21 skipped (99)
-      Tests  584 passed | 115 skipped (699)
+ Test Files  89 passed | 21 skipped (110)
+      Tests  769 passed | 115 skipped (884)
 # last lines:
- Test Files  78 passed | 21 skipped (99)
-      Tests  584 passed | 115 skipped (699)
-   Start at  20:31:44
-   Duration  220.97s (transform 16.12s, setup 8.39s, import 110.96s, tests 84.81s, environment 6ms)
+ Test Files  89 passed | 21 skipped (110)
+      Tests  769 passed | 115 skipped (884)
+   Start at  03:50:21
+   Duration  231.44s (transform 15.78s, setup 8.97s, import 122.82s, tests 81.80s, environment 7ms)
 
 # exit 0

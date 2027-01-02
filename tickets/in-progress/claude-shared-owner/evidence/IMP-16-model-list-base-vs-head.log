@@ -1,4 +1,4 @@
-# IMP-16 | 4e67588732 vs base 751733192f | 2027-01-01T20:45:13Z | claude 2.1.358, private network (loopback only), no login, fresh empty HOME per run
+# IMP-16 | 151dfdc0e4 vs base 751733192f | 2027-01-02T03:57:46Z | claude 2.1.358, private network (loopback only), no login, fresh empty HOME per run
 # new ClaudeModelCatalog().listModels() written to JSON by a temporary vitest file; once with autobyteus-server-ts/src at HEAD, once with it checked out at the base, then restored
 head: 4171 bytes, sha256 7630ce024c384b2618f6a7ac50281a12c9ef70308e92d756c4c699675cb3ee6e
 base: 4171 bytes, sha256 7630ce024c384b2618f6a7ac50281a12c9ef70308e92d756c4c699675cb3ee6e
