@@ -1171,7 +1171,7 @@ The Shared File System extension (autobyteus-834,
 ## Token Usage
 
 - **Runtime model** (autobyteus-687): one agent runtime and one model that served
-  model calls, with how they were paid and the key that paid. The Token tab and
+  model calls, with how they were paid and the provider organization that paid. The Token tab and
   Token Statistics show one row for each; a run's usage is the sum of its rows.
 - **Billing** (autobyteus-687): how the calls of a runtime model were paid:
   `per_token` (each token costs money, with or without a key this node knows; on

@@ -4,7 +4,7 @@
 
 Token Usage is the server-owned accounting of model usage. What a run used is
 the sum of its rows, one for each **runtime model** (autobyteus-687): a runtime
-and a model, how its calls were paid, and the key that paid.
+and a model, how its calls were paid, and the provider organization that paid.
 
 | Table | Holds |
 | --- | --- |
@@ -678,7 +678,7 @@ day tables and the billing columns. The app-data migration
 usage and no row one **earlier usage** row, with its figures copied unchanged, and
 the UTC days between its first and its last use. The row names a runtime, provider
 and model only when the record had exactly one of each; usage of several cannot be
-split afterwards. Its billing is `local` or `unknown`, and it has no key. Its
+split afterwards. Its billing is `local` or `unknown`, and it names no organization. Its
 `unpriced_tokens` is empty when the record had a price only in part, also after
 new calls. The migration only adds, a repeated run changes nothing, and it holds back
 `token_usage_history`.

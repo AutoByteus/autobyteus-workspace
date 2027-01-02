@@ -1,0 +1,96 @@
+Delivery reruns on the merged state 99be40c599 (ticket 913dc33c4d + origin/personal 924cd714fc), 2027-01-02, macOS arm64
+
+Gates:
+  secrets exit 0
+  catalog exit 0
+  licensing exit 0
+  hygiene exit 0
+  cycles exit 0
+  server-typecheck exit 0
+  web-typecheck exit 0
+  codegen exit 0
+  contract-dist exit 0
+  server-build exit 0
+  [typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+  web: [typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+  new reciprocal folder pairs: 0
+  result: no new reciprocal folder pair (exit 0)
+  review: no finding
+
+Tests, under env -i with a scratch HOME and TMPDIR, two workers:
+  integration-prepare exit 0 (run before an application restart cut off the first server test run)
+ server:
+  Test Files  48 passed | 1 skipped (49)
+  Tests  424 passed | 9 skipped (433)
+ deepseek:
+  Test Files  1 passed (1)
+  Tests  1 passed | 5 skipped (6)
+ remote:
+  Test Files  1 passed (1)
+  Tests  1 passed | 69 skipped (70)
+ evaluation:
+  Test Files  1 passed (1)
+  Tests  2 passed | 5 skipped (7)
+ web:
+  Test Files  7 passed (7)
+  Tests  153 passed (153)
+
+Server test files run:
+  tests/app-data-migrations/label-saved-keys/label-saved-keys-migration.test.ts
+  tests/app-data-migrations/provider-organizations/provider-organizations-migration.test.ts
+  tests/app-data-migrations/token-usage-earlier-usage-rows/token-usage-earlier-usage-rows-migration.test.ts
+  tests/e2e/app-data-migrations/provider-organizations-startup.e2e.test.ts
+  tests/e2e/app-data-migrations/token-usage-earlier-usage-startup.e2e.test.ts
+  tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts
+  tests/e2e/computers/computer-live.e2e.test.ts
+  tests/e2e/llm-management/qwen-configuration-lifecycle-graphql.e2e.test.ts
+  tests/e2e/node-access/node-access-model.e2e.test.ts
+  tests/e2e/node-access/phone-owner-boundary.e2e.test.ts
+  tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts
+  tests/e2e/runtime/runtime-availability/available-agent-runtimes-graphql.e2e.test.ts
+  tests/e2e/secret-management/secrets/gemini-organization.e2e.test.ts
+  tests/e2e/secret-management/secrets/organization-key-removal.e2e.test.ts
+  tests/e2e/secret-management/secrets/provider-secret-lifecycle-graphql.e2e.test.ts
+  tests/e2e/secret-management/secrets/removed-remote-provider-leftover-startup.e2e.test.ts
+  tests/e2e/secret-management/secrets/server-restart-secret-lifecycle.e2e.test.ts
+  tests/e2e/secret-management/secrets/shared-organization-lifetime.e2e.test.ts
+  tests/e2e/secret-management/secrets/test-vault-selection.e2e.test.ts
+  tests/e2e/token-usage/run-usage-notice-and-keys.e2e.test.ts
+  tests/e2e/token-usage/token-usage-ledger-graphql.e2e.test.ts
+  tests/integration/credential-proxy/provider-relay.integration.test.ts
+  tests/integration/token-usage/providers/token-usage-store.integration.test.ts
+  tests/integration/token-usage/repositories/token-usage-analytics-atomicity.integration.test.ts
+  tests/unit/agent-execution/events/token-usage/usage-billing-resolver.test.ts
+  tests/unit/credential-proxy/provider-relays.test.ts
+  tests/unit/evaluation-instances/evaluation-instance-model-access.test.ts
+  tests/unit/llm-management/gemini-configuration-service.test.ts
+  tests/unit/secret-management/secrets/key-names-and-held-keys.test.ts
+  tests/unit/secret-management/secrets/secret-vault-lifecycle.test.ts
+  tests/unit/secret-management/secrets/test-shared-vault.test.ts
+  tests/unit/startup/migrations/provider-organization-usage-migration.test.ts
+  tests/unit/startup/migrations/token-usage-runtime-models-migration.test.ts
+  tests/unit/startup/server-lifecycle/token-usage-current-schema-readiness.test.ts
+  tests/unit/token-usage/domain/runtime-model.test.ts
+  tests/unit/token-usage/projections/runtime-model-row-fold.test.ts
+  tests/unit/token-usage/projections/usage-figures.test.ts
+  tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts
+  tests/unit/agent-execution/backends/claude/backend/claude-session-bootstrapper.test.ts
+  tests/unit/agent-execution/backends/claude/session/claude-session-config.test.ts
+  tests/unit/agent-execution/backends/claude/session/claude-session-output-events.test.ts
+  tests/unit/agent-execution/backends/claude/session/claude-session-token-usage.test.ts
+  tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts
+  tests/unit/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.test.ts
+  tests/unit/agent-execution/backends/claude/session/claude-session.test.ts
+  tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts
+  tests/unit/runtime-management/claude/client/claude-sdk-session-opening.test.ts
+  tests/unit/runtime-management/claude/client/claude-sdk-streaming-session.test.ts
+  tests/unit/runtime-management/claude/client/claude-sdk-values.test.ts
+
+Web test files run:
+  components/conversation/segments/__tests__/TurnFailureSegment.spec.ts
+  components/settings/__tests__/secrets/KeyVault.spec.ts
+  components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts
+  components/settings/token-usage/analytics/__tests__/TokenUsageBreakdown.spec.ts
+  components/workspace/usage/__tests__/TokenUsageMeterPanel.spec.ts
+  services/agentStreaming/__tests__/tokenUsageRunSummaryMapper.spec.ts
+  components/conversation/__tests__/conversation-view/AIMessage.spec.ts
