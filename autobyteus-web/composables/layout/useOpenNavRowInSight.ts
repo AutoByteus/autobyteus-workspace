@@ -3,6 +3,18 @@ import { useRoute } from 'vue-router';
 
 const ROOM = 4;
 
+/** Folded members may still be mounted. Their conversation represents them even though only the member is marked. */
+function openRowBelow(rows: Element, builderRunId: string | null): DOMRect | undefined {
+  const marked = rows.querySelectorAll('[aria-current], [aria-selected="true"]');
+  for (const row of [...marked].reverse()) {
+    const rect = row.getBoundingClientRect();
+    if (rect.height > 0 && row.getAttribute('aria-hidden') !== 'true') return rect;
+  }
+  const conversation = builderRunId === null ? null
+    : [...rows.children].find(row => row.getAttribute('data-run-id') === builderRunId);
+  return (conversation ?? rows).querySelector('a, button')?.getBoundingClientRect();
+}
+
 /**
  * autobyteus-1083: the upper part of the left menu scrolls by itself. After every change of the page, the row of
  * the open page and the first row under it (or the one that is open) are in sight; what is in sight already doesn't move.
@@ -19,14 +31,13 @@ export function useOpenNavRowInSight(section: Ref<HTMLElement | null>, builderRu
     const box = section.value;
     const item = box?.querySelector<HTMLElement>('[data-nav-active]');
     if (!following || !box || !item) return;
-    const own = item.firstElementChild!;
-    const rows = item.querySelector(':scope > ul');
-    const under = [...(rows?.querySelectorAll('[aria-current], [aria-selected="true"]') ?? [])].at(-1) ?? rows?.querySelector('a, button');
+    const own = item.firstElementChild!.getBoundingClientRect();
+    const rows = item.querySelector('ul');
+    const last = (rows && openRowBelow(rows, builderRunId.value)) ?? own;
     const shift = box.scrollTop - box.getBoundingClientRect().top;
-    const last = (under ?? own).getBoundingClientRect();
     const bottom = last.bottom + shift + ROOM;
-    const both = bottom - (own.getBoundingClientRect().top + shift) + ROOM <= box.clientHeight;
-    const top = (both ? own.getBoundingClientRect().top : last.top) + shift - ROOM;
+    const both = bottom - (own.top + shift) + ROOM <= box.clientHeight;
+    const top = (both ? own.top : last.top) + shift - ROOM;
     box.scrollTop = bottom > before + box.clientHeight ? bottom - box.clientHeight : Math.min(before, Math.max(0, top));
   };
   const release = (): void => { following = false; };
