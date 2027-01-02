@@ -43,10 +43,25 @@ C = `autobyteus-server-ts/src/runtime-management/claude/client`; A = `autobyteus
 |  | 14. In `A/session/claude-session.ts`, which item 11 touches: the getters `permissionMode` and `workingDirectory`, which nobody reads, and the option `listeners` (also in `claude-session-state-input.ts`), which nobody passes. | |
 |  | 15. Six fallbacks `?? null` after a value that is never undefined (`claude-runtime-message-normalizers.ts`, `claude-session-event-converter.ts`, four in `claude-text-segment-projector.ts`), and a `.trim()` after `asString`, which trims (`claude-sdk-client.ts`). | |
 |  | 16. `normalizeToolNameForEvent` in `A/events/claude-session-event-converter.ts`: it repeats the empty check and the trim of the function it calls, and its last condition returns the same value either way. | |
+|  | Items 17–24 are the Code Reviewer's (CRR-002, CR-003), each checked again against its callers; 25–29 are from my reading of all 23 files for SR-006. | |
+|  | 17. `processChunk` of `claude-text-segment-projector.ts`: a text instead of a frame, or no frame. The session passes an object only. | |
+|  | 18. There also: the option `aggregate` of `emitTextDelta` with its two cases, and the check for an empty delta. A full block is written once, into a new segment, and is never empty. | |
+|  | 19. `nonEmpty` in `claude-background-task-registry.ts`: `asString` never returns an empty text. | |
+|  | 20. `stream_event` among the content frames of `claude-turn-tracker.ts`: the session gives those frames to the usage tracker and returns. | |
+|  | 21. The second `"Tool execution denied by user."` in the coordinator, and the `reason` of an approval: the method it calls always gives a denial its reason, and nobody reads an approval's. | |
+|  | 22. `interrupted`, `reason`, `failed` and `error` of a segment's end in `claude-session-event-converter.ts`: the two events that end a segment never have them at that level; a denied tool has its reason in `metadata`. | |
+|  | 23. `event.method.trim()`, twice, there: every event is built with a constant of `ClaudeSessionEventName`. | |
+|  | 24. `stderr` and `canUseTool` in `buildQueryOptions` of `claude-sdk-client.ts`: the one caller replaces both. Its `resolveFunction` has one possible name, `"query"`. | |
+|  | 25. `processOrderedClaudeContentBlocks`: the answer for no frame. Its caller passes an object. | |
+|  | 26. `buildClaudeTokenUsageEvent`: the answer for no frame, same reason. Its reading of a nested `result` stays (DEC-007). | |
+|  | 27. `resolveClaudeTurnTerminalError` in `claude-session-output-events.ts`: the answers for a frame that is no `result` and for no frame. The turn tracker calls it for `result` frames only. `isClaudeTurnTerminalChunk` then has one use and goes into it. | |
+|  | 28. `isClaudeNoCredential` there: the answer for no frame. | |
+|  | 29. In the projector: `completeSegment`'s checks for a completed or empty segment, and `openGenericStreamSegmentId`, which checks that the open segment is not completed. Only `finishTurn` completes that segment, and it forgets it at once. | |
 |  | The other hits stay: SDK types, calls through an interface, members read by destructuring, and the pieces of FU-002 and FU-005. | |
 | E10 | Inline copies of the readers in the touched files, 14 places. Found by the Code Reviewer (CRR-001, CR-002), seven: `asObject` in `claude-session-output-events.ts` (`isClaudeTurnTerminalChunk`) and three times in the coordinator; `asArray` in the coordinator (goes with E9, 11), `claude-session-content-block-processor.ts` and `claude-sdk-streaming-session.ts`. Found by my search for SR-005, seven more: `asObject` in `claude-session.ts` (`isFrameOfType`; it let an array through, whose `type` is never set, so the answer is the same); `asArray` twice in `claude-session-output-events.ts` and twice in `claude-sdk-model-normalizer.ts`; `asString` in `toModelInfo` there, on a value that `asString` already read; `asNonEmptyRawString` in `claude-text-segment-projector.ts`. | `grep` for `typeof`, `Array.isArray` and `.trim()` in the 23 files |
 |  | Left, because their rule differs: `toolUseCommand` (keeps the spaces of a command), `asBoolean`, the checks that choose between kinds of value, and the paths and names that do not come from the SDK. | Read |
 | E11 | SR-005 on the trial: old and new give the same answer in all comparisons (isolated functions on 60,000 random frames, whole turns on 20,000 random sequences, 3,367 permission checks); the comparison catches all 11 faults put in. Gates as in E7; 584 tests passed, 115 skipped. | SD-05, SD-06 |
+| E12 | SR-006 on the trial. Old (`5400abcf7e`) and new give the same answer on random input of the kind a session gives: 60,000 frames for each of three functions, 20,000 whole sessions through tracker, registry, projector, coordinator and converter, 20,000 permission questions with every kind of answer. All 13 faults put in are caught. Not in that comparison: items 20 and 24, which the unit suites and the types hold. Gates as in E7; 111 test files: 90 passed, 21 skipped by their live gates, 0 failed (780 tests passed, 119 skipped). | SD-08, SD-09 |
 
 ## Documents
 
@@ -61,4 +76,7 @@ C = `autobyteus-server-ts/src/runtime-management/claude/client`; A = `autobyteus
 | `evidence/SD-03-emitted-js.diff` | Emitted JavaScript, base against trial, per source file |
 | `evidence/SD-04-sr005.diff` | The code of SR-005, on top of `b39aa52f3c` |
 | `evidence/SD-05-checks.log` | Results of every check of SR-005 |
-| `evidence/SD-06-compare.test.ts.txt` | The old-against-new comparison, with how to run it |
+| `evidence/SD-06-compare.test.ts.txt` | The old-against-new comparison of SR-005, with how to run it |
+| `evidence/SD-07-sr006.diff` | The code of SR-006, on top of `5400abcf7e` |
+| `evidence/SD-08-compare.test.ts.txt` | The old-against-new comparison of SR-006, with how to run it |
+| `evidence/SD-09-checks.log` | Results of every check of SR-006 |

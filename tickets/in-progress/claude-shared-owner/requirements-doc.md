@@ -2,9 +2,9 @@
 
 ## Document Status
 
-- Status: **Approved** (SR-001, scope of the cleanup widened in SR-003, SR-004 and SR-005, 2027-01-02) by the Solution Designer, within the user's standing direction for Task 98 and Task autobyteus-163's saved text. No decision needs the user.
+- Status: **Approved** (SR-001, scope of the cleanup widened in SR-003 to SR-006, 2027-01-02) by the Solution Designer, within the user's standing direction for Task 98 and Task autobyteus-163's saved text. No decision needs the user.
 - Task **autobyteus-163** (part of autobyteus-98). Requested by /project_task_manager. Base origin/personal `751733192f`.
-- Evidence: investigation-notes.md E1–E10. S = `autobyteus-server-ts`.
+- Evidence: investigation-notes.md E1–E12. S = `autobyteus-server-ts`.
 - Authorities read: requirements-engineering.md, ticket-scope.md, finding-the-cause.md, reality-check.md, handoff.md, `DESIGN.md`, `TESTING.md`.
 
 ## Problem And Desired Outcome
@@ -36,6 +36,7 @@
 
 - Any behaviour, message text or value.
 - Options of the touched files that only tests set, members only tests read, and exports only their own file uses (FU-002, FU-005).
+- Reading of untyped values that DEC-007 keeps, and the text path of FU-006.
 - Other folder pairs; the two Claude files with their own value readers (E6); the barrel files of follow-ups.md.
 - Rule files.
 
@@ -68,7 +69,7 @@
 | ID | Requirement · use case | Condition → expected outcome | Verification intent |
 | --- | --- | --- | --- |
 | AC-001 | REQ-001 · UC-001 | `git grep agent-execution -- autobyteus-server-ts/src/runtime-management` finds no import. `CLAUDE_AGENT_SDK_MODULE_NAME` exists once; `ClaudeSdkPermissionMode` and `toLowerTrimmed` nowhere in code; the pieces of E9 and the copies of E10 no longer where those rows name them (AR-003: `requestClose` stays a local function of `claude-sdk-session-opening.ts` and a member of the test double in `tests/helpers/fake-claude-streaming-sdk.ts`; `debugFile` is also the SDK's own option). `--noUnusedLocals --noUnusedParameters` reports nothing in the touched source files. | Search; `tsc` |
-| AC-002 | REQ-002 · UC-002, UC-003 | Emitted JavaScript differs only by import lines, the moved readers, the local SDK name, three `logger` calls that become `console` calls, the removed copies of `asString` and `logger`, the removed `toLowerTrimmed`, the removals of E9 and the readers called in place of the copies of E10. The rewritten `resolveClaudeResultRemainder` answers as the old function did for `source: "result"`. Every function SR-005 rewrites answers as before. | Emitted-JS comparison (SD-03); old against new (SD-02, SD-05) |
+| AC-002 | REQ-002 · UC-002, UC-003 | Emitted JavaScript differs only by import lines, the moved readers, the local SDK name, three `logger` calls that become `console` calls, the removed copies of `asString` and `logger`, the removed `toLowerTrimmed`, the removals of E9 and the readers called in place of the copies of E10. The rewritten `resolveClaudeResultRemainder` answers as the old function did for `source: "result"`. Every function SR-005 and SR-006 rewrite answers as before for what a session can give it. | Emitted-JS comparison (SD-03); old against new (SD-02, SD-05, SD-09) |
 | AC-003 | REQ-002 · UC-002, UC-003 | Every suite with `claude` in its path or naming a touched file, and the architecture tests, pass; live suites skip by their gates. The built client loads the real SDK. | Suites, under `env -i`; one probe |
 | AC-004 | REQ-003 · All | `check.mjs`: 74/216/247 (base 75/217/248), 0 new pairs, no finding. Server typecheck: production 0, tests 711 in 242. Web typecheck at its baseline. | Gates |
 
@@ -89,6 +90,7 @@
 | DEC-003 | The client calls `console` directly. Both old `logger`s, the backend's and the private one of `claude-sdk-executable-path.ts`, only forwarded to `console`, so the output is the same. The private one goes too, so the whole folder logs in one way. | Solution Designer · Decided |
 | DEC-004 | No fresh-start proof (DESIGN.md rule 12): no build input changes. | Solution Designer · Decided |
 | DEC-005 | The session's own `requestClose` goes. Production closes a session through the opening's `release()`; only tests used the second way. Two live suites that called it now use `release()` as well. | Solution Designer · Decided |
+| DEC-007 | What counts as dead here, for E9 and its review: a check, fallback or value whose condition no caller in `src` can meet, where the caller's own types or code show it. **Not dead, and staying:** (a) reading a value the SDK sends as `unknown` or as a loose record, also when today's CLI always sends one shape; (b) a check the compiler needs to narrow a type; (c) a check that refuses a wrong call of a public method; (d) the event converter's reading of `ClaudeSessionEvent.params`, which is typed as a loose record, except for fields no event ever has. To drop (d) the events need types of their own: FU-007. | Solution Designer · Decided |
 | DEC-006 | Architecture review, then code review; finalization without asking; no release or tag. The secret scan runs before any push. | User, Project Task Manager · Applies |
 
 ## Traceability

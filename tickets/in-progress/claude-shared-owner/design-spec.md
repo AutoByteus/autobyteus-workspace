@@ -2,10 +2,10 @@
 
 ## Solution And Approval Basis
 
-- Requirements: requirements-doc.md, **Approved** SR-001, widened in SR-003 to SR-005 (UC-001–003, REQ-001–003, AC-001–004, DEC-001–006). Task autobyteus-163.
+- Requirements: requirements-doc.md, **Approved** SR-001, widened in SR-003 to SR-006 (UC-001–003, REQ-001–003, AC-001–004, DEC-001–007). Task autobyteus-163.
 - User approval of the design: Not required.
-- Evidence: investigation-notes.md E1–E11 (E7 and E11 measured on trials).
-- Design: SR-005, **Ready**, 2027-01-02 UTC, Solution Designer.
+- Evidence: investigation-notes.md E1–E12 (E7, E11 and E12 measured on trials).
+- Design: SR-006, **Ready**, 2027-01-02 UTC, Solution Designer.
 - Authorities read: `references/design-principles.md`, `DESIGN.md` (2026-12-31). No conflict.
 
 ## Current-State Read
@@ -16,8 +16,8 @@ C = `autobyteus-server-ts/src/runtime-management/claude/client`; A = `autobyteus
 
 ## Task Size And Architectural Risk (Mandatory)
 
-- **task_size: Small.** 23 source files (+109/−272), of which 6 change only import lines; 12 test files. Together +213/−312 lines. SR-005 alone: 12 source and 2 test files, +60/−129.
-- **architectural_risk: Low.** The readers move unchanged, what goes is dead, and every rewritten function is compared with the old one (SD-02, SD-05); no API, data, build input or gate changes; the graph is measured.
+- **task_size: Small.** 23 source files (+138/−368), of which 6 change only import lines; 14 test files. Together +255/−428 lines. SR-006 alone: 9 source and 4 test files, +37/−105.
+- **architectural_risk: Low.** The readers move unchanged, what goes is dead, and every rewritten function is compared with the old one (SD-02, SD-05, SD-09); no API, data, build input or gate changes; the graph is measured.
 - Escalation trigger: a new folder pair, a cycle finding, or an emitted-JavaScript difference outside AC-002.
 
 ## Architecture Investigation Evidence
@@ -34,7 +34,7 @@ C = `autobyteus-server-ts/src/runtime-management/claude/client`; A = `autobyteus
 
 ## Intended Change
 
-`evidence/SD-01-trial.diff`, then `evidence/IMP-14-dead-returns-proposal.diff`, then `evidence/SD-04-sr005.diff` on top, is the whole change. The first two are committed.
+`evidence/SD-01-trial.diff`, then `evidence/IMP-14-dead-returns-proposal.diff`, then `evidence/SD-04-sr005.diff`, then the test cleanup of `2f7d10465c`, then `evidence/SD-07-sr006.diff` on top, is the whole change. All but the last are committed.
 
 1. **New `C/claude-sdk-values.ts`**: `asObject`, `asString`, `asNonEmptyRawString`, `asArray`, bodies unchanged.
 2. **`A/claude-runtime-shared.ts`** keeps `logger` (without `error`) and `ClaudeSessionEvent` only. `toLowerTrimmed` is deleted.
@@ -44,14 +44,15 @@ C = `autobyteus-server-ts/src/runtime-management/claude/client`; A = `autobyteus
 6. **13 files of A** take the readers from C; `logger` and `ClaudeSessionEvent` still come from `claude-runtime-shared.ts`. Of these files, four also lose dead code: `requestToolApprovalDecision` and two returned values nobody reads (tool-use coordinator), `origin` (turn tracker), the `payload` parameter (event converter), and the unused branches of `resolveClaudeIncrementalDelta` (output events). The last becomes `resolveClaudeResultRemainder`; its caller, the text segment projector, follows.
 7. **Tests.** New `tests/unit/runtime-management/claude/client/claude-sdk-values.test.ts` for the four readers; new cases for the result's remaining text and for what `release()` closes. The test of `resolveClaudePermissionMode` goes; the bootstrapper's tests hold the value (fault F9). Test doubles lose the removed members, except that the double in `tests/helpers/fake-claude-streaming-sdk.ts` keeps its own `requestClose`, which the session tests read to see that a session was closed (AR-003). Two live suites close through `release()`.
 8. **SR-005**, E9 items 11–16 and E10. The coordinator loses `processToolLifecycleChunk` and `null` as a tool name; `claude-session.ts` no longer calls it and loses two getters and the option `listeners`; `approveTool`, `resolveToolApprovalDecision` and `emitClaudeTokenUsageEvent` get every input from their callers. Fallbacks that never apply go. The 14 inline copies call the readers. The coordinator's tests feed frames through `processOrderedClaudeContentBlocks`, as a session does.
+9. **SR-006**, E9 items 17–29. The functions that read a frame take `Record<string, unknown>`, which is what the session passes, in place of `unknown`, and lose their answer for "no frame": `processChunk`, `processOrderedClaudeContentBlocks`, `buildClaudeTokenUsageEvent`, `emitClaudeTokenUsageEvent`, `resolveClaudeTurnTerminalError` and `isClaudeNoCredential`. The check for an object stays once, where a frame comes in (`ClaudeTurnTracker.observe`). The other items go as E9 lists them. In the tests one expectation goes (an `assistant` frame given to `resolveClaudeTurnTerminalError`), one frame kind leaves a list, and two helpers get the narrower type.
 
 ## Change Scope (Mandatory)
 
 - In scope: UC-001 changed; UC-002 and UC-003 pass through. Files as above.
 - Derived consumers: N/A, no stored or exchanged structure changes.
 - Deliberately left alone: the pieces of FU-002 and FU-005, which tests rely on; `A/backend/claude-agent-run-backend.ts`, an untouched file with its own small log helper (FU-003); the private readers of E6; the name `claude-runtime-shared.ts`, which now fits its content; `A/index.ts` (FU-001).
-- `claude-session-tool-use-coordinator.ts` goes from 535 to 493 lines. It is over the size limit, as before; splitting it is no part of this pair.
-- Follow-ups: FU-001, FU-002, FU-003, FU-005. FU-004 is done here (E9, item 14).
+- `claude-session-tool-use-coordinator.ts` goes from 535 to 489 lines. It is over the size limit, as before; splitting it is no part of this pair.
+- Follow-ups: FU-001, FU-002, FU-003, FU-005, FU-006, FU-007. What stays although it may look unneeded: DEC-007. FU-004 is done here (E9, item 14).
 
 ## Terminology
 
@@ -67,7 +68,7 @@ No new terms.
 
 ## Relevant Supplemental Task Artifacts
 
-SD-01 to SD-06 (inventory in investigation-notes.md).
+SD-01 to SD-09 (inventory in investigation-notes.md).
 
 ## Task Design Health Assessment (Mandatory)
 
@@ -169,7 +170,7 @@ The readers serve DS-002 and DS-003 and are owned by C.
 ## Removal / Decommission Plan (Mandatory)
 
 - Removed: `toLowerTrimmed`, `ClaudeSdkPermissionMode`, the second `asString` and the private `logger` in C, the export of the package name.
-- Removed, dead before this change (E9): `logger.error`, `resolveClaudePermissionMode`, `requestToolApprovalDecision`, the option `debugFile`, `stillQueued`, the unused branches of `resolveClaudeIncrementalDelta`, `origin` of the active turn, `requestClose`, the `payload` parameter of `createStatusEvent`, the returned values of `upsertObservedToolInvocation` and `consumeObservedToolInvocation`, and E9 items 11–16.
+- Removed, dead before this change (E9): `logger.error`, `resolveClaudePermissionMode`, `requestToolApprovalDecision`, the option `debugFile`, `stillQueued`, the unused branches of `resolveClaudeIncrementalDelta`, `origin` of the active turn, `requestClose`, the `payload` parameter of `createStatusEvent`, the returned values of `upsertObservedToolInvocation` and `consumeObservedToolInvocation`, and E9 items 11–29.
 - Replaced by the readers: the 14 inline copies of E10.
 
 ## Backward-Compatibility Rejection Log (Mandatory)
@@ -203,11 +204,12 @@ The readers serve DS-002 and DS-003 and are owned by C.
 - A session ends: `release()` ends the input and closes the query (F15, F16 caught).
 - Model list: the client loads the SDK by its name and reads the answer with `asObject` from C.
 - A tool call, its permission question and its result, in any order and with a missing or unknown name: same events as before (E11).
+- A whole session with repeated messages, background tasks, an interrupt and a refused tool: same events as before (E12).
 - Graph: the pair is gone at depths 1, 2 and 3, and no new one appears.
 
 ## Guidance For Implementation
 
-- SR-005: apply `evidence/SD-04-sr005.diff` on the branch head, check it yourself, commit source and test.
+- SR-006: apply `evidence/SD-07-sr006.diff` on the branch head, check it yourself, commit source and test.
 - Proofs: AC-001 search; AC-002 comparison with SD-03; AC-003 suites as in SD-02 without live gates, and the probe of the real SDK; AC-004 gates on the commit.
 - `pnpm` is not on `PATH` in this container: put a shim that runs `corepack pnpm "$@"` first on `PATH`.
 - No live suite, no user node or real data, no release, version or tag.

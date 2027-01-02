@@ -72,6 +72,24 @@
      return toolName ? { ...payload, tool_name: toolName } : payload;
  };
  const resolveToolArguments = (payload) => {
+@@ -140,7 +129,7 @@
+                 logProviderSegmentAdmissionRejection({
+                     runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK,
+                     runId: this.runId,
+-                    nativeEventName: event.method.trim(),
++                    nativeEventName: event.method,
+                     reasonCode: error.reasonCode,
+                 });
+                 return [];
+@@ -149,7 +138,7 @@
+         }
+     }
+     convertExact(event) {
+-        const claudeEventName = event.method.trim();
++        const claudeEventName = event.method;
+         const payload = asObject(event.params) ?? {};
+         const turnId = resolveTurnId(payload);
+         switch (claudeEventName) {
 @@ -187,7 +176,7 @@
                  return [this.createEvent(claudeEventName, AgentRunEventType.SYSTEM_TASK_NOTIFICATION, {
                          sender_id: senderId,
@@ -94,6 +112,19 @@
          });
      }
      createEvent(claudeEventName, eventType, payload) {
+@@ -347,11 +335,7 @@
+                 ? { id: segmentId, turn_id: segmentTurnId, delta: payload.delta }
+                 : eventType === AgentRunEventType.SEGMENT_END
+                     ? { id: segmentId, turn_id: segmentTurnId,
+-                        ...(payload.metadata !== undefined ? { metadata: payload.metadata } : {}),
+-                        ...(payload.interrupted !== undefined ? { interrupted: payload.interrupted } : {}),
+-                        ...(payload.reason !== undefined ? { reason: payload.reason } : {}),
+-                        ...(payload.failed !== undefined ? { failed: payload.failed } : {}),
+-                        ...(payload.error !== undefined ? { error: payload.error } : {}) }
++                        ...(payload.metadata !== undefined ? { metadata: payload.metadata } : {}) }
+                     : payload;
+         const event = {
+             eventType,
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts
 @@ -1,4 +1,4 @@
@@ -102,6 +133,28 @@
  import { NO_CLAUDE_TASK_END, readClaudeTaskEnd } from "./claude-background-task-end.js";
  const toBackgroundTaskKind = (taskType) => {
      switch (taskType) {
+@@ -18,7 +18,6 @@
+     killed: "stopped",
+ };
+ const notificationStatus = (status) => status === "failed" ? "failed" : status === "stopped" ? "stopped" : "completed";
+-const nonEmpty = (value) => (value && value.length > 0 ? value : null);
+ const contentBlocks = (frame) => asArray(asObject(frame.message)?.content).flatMap((block) => {
+     const entry = asObject(block);
+     return entry ? [entry] : [];
+@@ -105,11 +104,11 @@
+             }
+             const terminal = TERMINAL_UPDATE_STATUSES[asString(patch?.status) ?? ""];
+             if (terminal)
+-                this.finishTask(taskId, terminal, nonEmpty(asString(patch?.error)), NO_CLAUDE_TASK_END);
++                this.finishTask(taskId, terminal, asString(patch?.error), NO_CLAUDE_TASK_END);
+             return;
+         }
+         if (subtype === "task_notification") {
+-            const summary = nonEmpty(asString(frame.summary));
++            const summary = asString(frame.summary);
+             const end = readClaudeTaskEnd({ status: asString(frame.status), summary, reason: asString(frame.reason) });
+             this.finishTask(taskId, notificationStatus(asString(frame.status)), summary, end);
+             this.recordCompletion(taskId, frame);
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-call-usage-tracker.ts
 @@ -1,4 +1,5 @@
@@ -141,15 +194,16 @@
      ...(config.effort ? { effort: config.effort } : {}),
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts
-@@ -1,4 +1,4 @@
+@@ -1,14 +1,9 @@
 -import { asObject, asString } from "../claude-runtime-shared.js";
 +import { asArray, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
  import { isClaudeNoCredential } from "./claude-session-output-events.js";
  export const processOrderedClaudeContentBlocks = (input) => {
-     const payload = asObject(input.chunk);
-@@ -6,9 +6,7 @@
-         return false;
-     }
+-    const payload = asObject(input.chunk);
+-    if (!payload) {
+-        return false;
+-    }
++    const payload = input.chunk;
      const messagePayload = asObject(payload.message);
 -    const contentBlocks = Array.isArray(messagePayload?.content)
 -        ? messagePayload.content
@@ -160,7 +214,7 @@
      }
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
-@@ -1,34 +1,16 @@
+@@ -1,33 +1,14 @@
  import { redactProviderSecrets } from "autobyteus-ts";
 -import { asObject, asString, } from "../claude-runtime-shared.js";
 +import { asArray, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
@@ -198,11 +252,9 @@
          : null;
 -    return asString(payload?.type)?.toLowerCase() === "result";
  };
-+export const isClaudeTurnTerminalChunk = (chunk) => asString(asObject(chunk)?.type)?.toLowerCase() === "result";
  const AUTHENTICATION_FAILURE_MARKERS = ["authentication_failed", "please run /login"];
  const NOT_SIGNED_IN_MARKER = "not logged in";
- const resolveResultErrorText = (payload) => {
-@@ -38,15 +20,11 @@
+@@ -38,21 +19,14 @@
          asString(payload.error);
      if (scalarText)
          return scalarText;
@@ -219,8 +271,32 @@
 +    const content = asArray(asObject(payload.message)?.content);
 +    return content.map((block) => asString(asObject(block)?.text)).filter((text) => text !== null).join("\n") || null;
  };
- export const isClaudeNoCredential = (chunkOrResult) => {
-     const payload = asObject(chunkOrResult);
+-export const isClaudeNoCredential = (chunkOrResult) => {
+-    const payload = asObject(chunkOrResult);
+-    if (!payload)
+-        return false;
+-    const isResult = isClaudeTurnTerminalChunk(payload);
++export const isClaudeNoCredential = (payload) => {
++    const isResult = asString(payload.type)?.toLowerCase() === "result";
+     if (isResult ? payload.is_error !== true && !asString(payload.error) : payload.is_api_error_message !== true)
+         return false;
+     if (payload.api_error === "no_credential")
+@@ -60,14 +34,7 @@
+     const text = isResult ? resolveResultErrorText(payload) : assistantMessageText(payload);
+     return text?.toLowerCase().includes(NOT_SIGNED_IN_MARKER) ?? false;
+ };
+-export const resolveClaudeTurnTerminalError = (chunk) => {
+-    if (!isClaudeTurnTerminalChunk(chunk)) {
+-        return null;
+-    }
+-    const payload = asObject(chunk);
+-    if (!payload) {
+-        return null;
+-    }
++export const resolveClaudeTurnTerminalError = (payload) => {
+     const errorCode = asString(payload.error) ?? asString(payload.code);
+     if (payload.is_error !== true && !errorCode) {
+         return null;
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-state-input.ts
 (identical)
@@ -231,7 +307,19 @@
  import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
  import { claudeModelId } from "../../../domain/claude-sdk-usage.js";
  import { parseClaudeSdkResultUsage } from "./claude-sdk-result-usage-parser.js";
-@@ -69,7 +69,7 @@
+@@ -11,10 +11,7 @@
+ const isZeroedErrorResult = (result, models) => asString(result.subtype) !== "success" && models.length > 0 && models.every((row) => row.inputTokens === 0 && row.outputTokens === 0 &&
+     row.cacheReadInputTokens === 0 && row.cacheCreationInputTokens === 0);
+ export const buildClaudeTokenUsageEvent = (input) => {
+-    const chunk = asObject(input.chunk);
+-    if (!chunk)
+-        return null;
+-    const result = asObject(chunk.result) ?? chunk;
++    const result = asObject(input.chunk.result) ?? input.chunk;
+     if (asString(result.type)?.toLowerCase() !== "result")
+         return null;
+     const parsed = parseClaudeSdkResultUsage(result);
+@@ -69,7 +66,7 @@
          },
      };
  };
@@ -268,7 +356,15 @@
          this.upsertObservedToolInvocation(runContext.runId, invocationId, {
              toolName,
              toolInput,
-@@ -71,26 +69,6 @@
+@@ -64,33 +62,12 @@
+                 toolUseID: invocationId,
+             };
+         }
+-        const denialReason = decision.reason ?? "Tool execution denied by user.";
+         return {
+             behavior: "deny",
+-            message: denialReason,
++            message: decision.reason,
              toolUseID: invocationId,
          };
      }
@@ -295,7 +391,7 @@
      processToolLifecycleContentBlock(runContext, input) {
          const block = asObject(input.block);
          if (!block) {
-@@ -103,13 +81,7 @@
+@@ -103,13 +80,7 @@
              if (!invocationId || !toolName) {
                  return;
              }
@@ -310,7 +406,7 @@
              this.upsertObservedToolInvocation(runContext.runId, invocationId, {
                  toolName,
                  toolInput,
-@@ -156,7 +128,7 @@
+@@ -156,7 +127,7 @@
      async resolveToolApprovalDecision(input) {
          const autoApproveReason = input.runContext.runtimeContext.autoExecuteTools
              ? "auto_execute_tools_enabled"
@@ -319,7 +415,28 @@
          if (autoApproveReason) {
              this.emitEvent(input.runContext, {
                  method: ClaudeSessionEventName.ITEM_COMMAND_EXECUTION_APPROVED,
-@@ -281,9 +253,9 @@
+@@ -168,10 +139,7 @@
+                     reason: autoApproveReason,
+                 },
+             });
+-            return {
+-                approved: true,
+-                reason: autoApproveReason,
+-            };
++            return { approved: true };
+         }
+         const decision = await this.awaitToolApprovalDecision(input);
+         if (decision.approved) {
+@@ -185,7 +153,7 @@
+                     ...(decision.reason ? { reason: decision.reason } : {}),
+                 },
+             });
+-            return decision;
++            return { approved: true };
+         }
+         const denialReason = decision.reason ?? "Tool execution denied by user.";
+         this.emitToolSegmentEndIfNeeded(input.runContext, input.invocationId, {
+@@ -281,9 +249,9 @@
          const toolInput = Object.keys(observed.toolInput).length > 0
              ? { ...observed.toolInput }
              : { ...(existing?.toolInput ?? observed.toolInput) };
@@ -331,7 +448,7 @@
          const next = {
              toolName,
              toolInput,
-@@ -293,11 +265,10 @@
+@@ -293,11 +261,10 @@
              terminalLifecycleEmitted: existing?.terminalLifecycleEmitted ?? false,
          };
          invocations.set(invocationId, next);
@@ -344,7 +461,7 @@
              return;
          }
          observed.segmentStartedEmitted = true;
-@@ -318,7 +289,7 @@
+@@ -318,7 +285,7 @@
      }
      emitToolExecutionStartedIfNeeded(runContext, invocationId) {
          const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
@@ -353,7 +470,7 @@
              return;
          }
          observed.lifecycleStartedEmitted = true;
-@@ -334,7 +305,7 @@
+@@ -334,7 +301,7 @@
      }
      emitToolSegmentEndIfNeeded(runContext, invocationId, completionMetadata) {
          const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
@@ -362,7 +479,7 @@
              return;
          }
          observed.segmentEndedEmitted = true;
-@@ -357,7 +328,7 @@
+@@ -357,7 +324,7 @@
      }
      emitToolExecutionCompletedIfNeeded(runContext, invocationId, completionMetadata) {
          const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
@@ -371,7 +488,7 @@
              return;
          }
          observed.terminalLifecycleEmitted = true;
-@@ -386,13 +357,11 @@
+@@ -386,13 +353,11 @@
      consumeObservedToolInvocation(runId, invocationId) {
          const existing = this.observedToolInvocationsByRunId.get(runId);
          if (!existing) {
@@ -494,7 +611,29 @@
  };
  export class ClaudeTextSegmentProjector {
      input;
-@@ -96,14 +95,12 @@
+@@ -62,19 +61,11 @@
+             chunkIdentity !== messageIdentity) {
+             segmentId = this.buildProviderSegmentId(`${messageIdentity}:${chunkIdentity}`, input.contentBlockIndex);
+         }
+-        if (this.emitTextDelta(segmentId, text, "full_message", { aggregate: true })) {
++        if (this.emitTextDelta(segmentId, text, "full_message")) {
+             this.completeSegment(segmentId);
+         }
+     }
+-    processChunk(chunk) {
+-        if (typeof chunk === "string") {
+-            this.emitGenericStreamDelta(chunk);
+-            return;
+-        }
+-        const payload = asObject(chunk);
+-        if (!payload) {
+-            return;
+-        }
++    processChunk(payload) {
+         if (asString(payload.type)?.toLowerCase() === "result") {
+             this.processResultPayload(payload);
+             return;
+@@ -96,23 +87,20 @@
      }
      processResultPayload(payload) {
          const resultText = asNonEmptyRawString(payload.result) ??
@@ -512,16 +651,89 @@
              assistantOutput: this.assistantOutput,
              hasObservedStreamingDelta: this.hasObservedStreamingDelta,
          });
+         if (!incrementalDelta) {
+             return;
+         }
+-        const activeSegmentId = this.openGenericStreamSegmentId();
+-        if (activeSegmentId) {
+-            this.emitTextDelta(activeSegmentId, incrementalDelta, "result");
++        if (this.activeGenericStreamSegmentId) {
++            this.emitTextDelta(this.activeGenericStreamSegmentId, incrementalDelta, "result");
+             return;
+         }
+         const segmentId = this.buildResultSegmentId(payload);
+@@ -144,27 +132,11 @@
+         this.resultSegmentSequence += 1;
+         return `${this.input.turnId}:claude-text:result:${this.resultSegmentSequence}`;
+     }
+-    openGenericStreamSegmentId() {
+-        const segmentId = this.activeGenericStreamSegmentId;
+-        return segmentId && this.segmentsById.get(segmentId)?.completed === false ? segmentId : null;
+-    }
+-    emitTextDelta(segmentId, delta, source, options = {}) {
++    emitTextDelta(segmentId, delta, source) {
+         const segment = this.getOrCreateSegment(segmentId);
+         if (segment.completed) {
+             return false;
+         }
+-        let incrementalDelta = delta;
+-        if (options.aggregate && segment.text.length > 0) {
+-            if (delta.startsWith(segment.text)) {
+-                incrementalDelta = delta.slice(segment.text.length);
+-            }
+-            else if (segment.text.startsWith(delta)) {
+-                return false;
+-            }
+-        }
+-        if (incrementalDelta.length === 0) {
+-            return false;
+-        }
+         if (!segment.started) {
+             segment.started = true;
+             this.input.emitEvent({
+@@ -177,8 +149,8 @@
+                 },
+             });
+         }
+-        segment.text += incrementalDelta;
+-        this.assistantOutput += incrementalDelta;
++        segment.text += delta;
++        this.assistantOutput += delta;
+         if (source === "generic_stream") {
+             this.hasObservedStreamingDelta = true;
+         }
+@@ -188,14 +160,14 @@
+                 id: segmentId,
+                 turnId: this.input.turnId,
+                 sessionId: this.input.getSessionId(),
+-                delta: incrementalDelta,
++                delta,
+             },
+         });
+         return true;
+     }
+     completeSegment(segmentId) {
+         const segment = this.segmentsById.get(segmentId);
+-        if (!segment || segment.completed || segment.text.length === 0) {
++        if (!segment) {
+             return;
+         }
+         segment.completed = true;
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts
-@@ -1,5 +1,5 @@
+@@ -1,10 +1,9 @@
  import { randomUUID } from "node:crypto";
 -import { asArray, asObject, asString } from "../claude-runtime-shared.js";
 +import { asArray, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
  import { resolveClaudeTurnTerminalError } from "./claude-session-output-events.js";
  const CONTENT_FRAME_KINDS = new Set([
      "assistant",
-@@ -73,7 +73,7 @@
+     "user",
+-    "stream_event",
+     "tool_progress",
+     "tool_use_summary",
+     "system/compact_boundary",
+@@ -73,7 +72,7 @@
          if (dispatch.kind === "start_turn") {
              if (!turn) {
                  const uuid = this.createUuid();
@@ -530,7 +742,7 @@
                  opened.written.set(uuid, "unsent");
                  this.input.listener.turnStarted(opened.turnId, "input");
                  return { accepted: true, turnId: opened.turnId, uuid };
-@@ -201,7 +201,7 @@
+@@ -201,7 +200,7 @@
              this.active.cliTurnOpen = true;
              return;
          }
@@ -539,7 +751,7 @@
          this.input.listener.turnStarted(turn.turnId, "provider");
          this.input.listener.notice(turn.turnId, this.input.registry.drainForProviderTurn());
      }
-@@ -273,10 +273,9 @@
+@@ -273,10 +272,9 @@
          for (const resolve of waiters)
              resolve();
      }
@@ -570,7 +782,32 @@
  let sdkSessionSpawnQueue = Promise.resolve();
  let cachedClaudeSdkClient = null;
  const CLAUDE_BUILT_IN_TOOLS_ENABLED_BY_AUTOBYTEUS = [
-@@ -129,15 +130,15 @@
+@@ -74,7 +75,7 @@
+         this.cachedSdkModule = module ?? null;
+     }
+     async listModels(options) {
+-        const queryFn = this.resolveFunction(await this.loadModuleSafe(), "query");
++        const queryFn = this.resolveQueryFunction(await this.loadModuleSafe());
+         if (!queryFn)
+             return [];
+         let spawnEnvironment;
+@@ -102,7 +103,7 @@
+         }));
+     }
+     async readUsage(options) {
+-        const queryFn = this.resolveFunction(await this.loadModuleSafe(), "query");
++        const queryFn = this.resolveQueryFunction(await this.loadModuleSafe());
+         if (!queryFn)
+             throw new Error("Claude SDK query API is unavailable.");
+         const env = this.resolveSpawnEnvironment(processNodeRelayAccess("anthropic", "claude_agent_sdk"), options.account);
+@@ -123,21 +124,21 @@
+                 control.assertAccepting();
+                 const sdk = await this.loadModuleSafe();
+                 control.assertAccepting();
+-                const queryFn = this.resolveFunction(sdk, "query");
++                const queryFn = this.resolveQueryFunction(sdk);
+                 if (!queryFn)
+                     throw new Error("Claude SDK query API is unavailable.");
                  const spawnEnvironment = { ...this.resolveSpawnEnvironment(options.providerRelay ?? null, options.account), ...(options.extraEnvironment ?? {}) };
                  control.assertAccepting();
                  if (asString(spawnEnvironment.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS))
@@ -589,6 +826,25 @@
                  }
                  const originalPermission = options.canUseTool;
                  if (originalPermission)
+@@ -173,15 +174,15 @@
+             return null;
+         }
+     }
+-    resolveFunction(sdk, functionName) {
++    resolveQueryFunction(sdk) {
+         if (!sdk) {
+             return null;
+         }
+-        const candidate = sdk[functionName];
++        const candidate = sdk.query;
+         if (typeof candidate === "function") {
+             return candidate;
+         }
+-        const nested = sdk.default?.[functionName];
++        const nested = sdk.default?.query;
+         if (typeof nested === "function") {
+             return nested;
+         }
 @@ -192,7 +193,7 @@
          const settingSources = getClaudeRuntimeSettingSources();
          const allowedTools = new Set();
@@ -606,6 +862,18 @@
              ...(options.systemPrompt ? { systemPrompt: options.systemPrompt } : {}),
              pathToClaudeCodeExecutable,
              permissionMode: options.permissionMode ?? "default",
+@@ -214,11 +214,9 @@
+                 ? { sessionId: options.sessionBinding.sessionId }
+                 : { resume: options.sessionBinding.sessionId }),
+             ...(options.mcpServers ? { mcpServers: options.mcpServers } : {}),
+-            ...(options.stderr ? { stderr: options.stderr } : {}),
+             settingSources,
+             includePartialMessages: true,
+             ...(options.effort ? { effort: options.effort } : {}),
+-            ...(options.canUseTool ? { canUseTool: options.canUseTool } : {}),
+             ...(options.hooks ? { hooks: options.hooks } : {}),
+         };
+     }
 
 === autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-control-query.ts
 @@ -1,5 +1,5 @@
