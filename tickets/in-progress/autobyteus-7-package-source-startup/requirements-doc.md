@@ -122,7 +122,7 @@ No saved data changes, so no migration. Only links are removed; AutoByteus makes
 ## Delivery Required By The Task
 
 - Merge into `origin/personal` after refreshing onto it and re-checking; then a **beta** release (user's standing rule of
-  2026-12-24; no stable release). **Tell `/project_task_manager` before cutting the beta**: it tells the Mac.
+  2026-12-24; confirmed for this ticket by the user on 2027-01-02: a new beta; no stable release). **Tell `/project_task_manager` before cutting the beta**: it tells the Mac.
 - The release notes name the three behaviors. Afterwards bring the user's own checkout up to date and clean up the worktree.
 - This repository is public: no home paths or account names in committed files.
 
