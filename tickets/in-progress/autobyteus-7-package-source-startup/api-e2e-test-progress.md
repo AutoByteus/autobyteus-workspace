@@ -39,3 +39,5 @@
 | 2027-01-02 08:14 | API-23 | Completed | Pass | member card; one press removed both members' links (AC-005); sent again: both answered from the GitHub copy; FU-004 second card seen |
 | 2027-01-02 08:14 | API-24 | Started |  | desktop, fresh build: running agent on the old copy, package moved, second start refused, first still answers; data root R24 |
 | 2027-01-02 08:15 | API-24 | Completed | Pass | second start refused naming the running agent; the first answered again; after terminating it the second answered from the GitHub copy |
+| 2027-01-02 08:15 | API-25 | Started |  | desktop, fresh build, real Codex gpt-6.1-terra with a throwaway CODEX_HOME; data root R25 |
+| 2027-01-02 08:18 | API-25 | Completed | Pass | link Codex found itself stayed on removal while the run was open; second start named it; after terminating: card, Use new location, answered from the GitHub copy |
