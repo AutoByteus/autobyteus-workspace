@@ -208,7 +208,7 @@ describe('ApplicationInstallDialog', () => {
       await typeAndInstall(rendered.wrapper, '/srv/probe-2.tar.gz')
       return rendered
     }
-    const stopsIt = 'It is running. Replacing it stops it and its agents. It starts again the next time you enter it.'
+    const stopsIt = 'It is running. Replacing it stops it and its agents. It starts again the next time you open it.'
 
     it.each(['STARTING', 'RUNNING', 'STOPPING'] as const)('says in the Replace question that replacing stops an app that is %s', async (state) => {
       nodeRuns({ 'app-file-probe': state })
@@ -242,7 +242,7 @@ describe('ApplicationInstallDialog', () => {
       try {
         nodeRuns({ 'app-file-probe': 'RUNNING' })
         const { wrapper } = await askReplace()
-        expect(wrapper.get('[data-testid="application-file-replace-stops"]').text()).toBe('它正在运行。替换会停止它和它的智能体。下次进入时它会重新启动。')
+        expect(wrapper.get('[data-testid="application-file-replace-stops"]').text()).toBe('它正在运行。替换会停止它和它的智能体。下次打开时它会重新启动。')
         wrapper.unmount()
       } finally {
         await useLocalization().setPreference('system')

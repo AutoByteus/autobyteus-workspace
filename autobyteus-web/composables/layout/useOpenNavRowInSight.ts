@@ -8,7 +8,7 @@ const ROOM = 4;
  * the open page and the first row under it (or the one that is open) are in sight; what is in sight already doesn't move.
  * From his first own scroll, click or key in the menu on it stays as he left it, until the next page.
  */
-export function useOpenNavRowInSight(section: Ref<HTMLElement | null>): void {
+export function useOpenNavRowInSight(section: Ref<HTMLElement | null>, builderRunId: Readonly<Ref<string | null>>): void {
   const route = useRoute();
   let following = true;
   /** Where the menu stood when the page changed. */
@@ -43,7 +43,12 @@ export function useOpenNavRowInSight(section: Ref<HTMLElement | null>): void {
     observer.observe(box);
     if (box.firstElementChild) observer.observe(box.firstElementChild);
   });
-  watch(() => route.fullPath, () => { following = true; before = section.value?.scrollTop ?? 0; void nextTick(bringIntoSight); });
+  // Details within a page change only the query. A builder conversation has its own menu row.
+  watch([() => route.path, builderRunId], () => {
+    following = true;
+    before = section.value?.scrollTop ?? 0;
+    void nextTick(bringIntoSight);
+  });
   onBeforeUnmount(() => {
     observer?.disconnect();
     HIS.forEach((name) => section.value?.removeEventListener(name, release));

@@ -117,9 +117,11 @@ const props = withDefaults(defineProps<{
   name: string
   placeholder: string
   mentionSource: MentionCandidateSource | null
-  /** The page has something to send with an empty field. */
+  /** Sending to an existing conversation, without new-run choices. */
   continuing?: boolean
+  /** The page requires words as well as a selected subject or attachments. */
   needsWords?: boolean
+  /** The page has something to send with an empty field. */
   sendable?: boolean
   /** Classes of the field's box, such as its outline while something is dragged over the page. */
   fieldClass?: string

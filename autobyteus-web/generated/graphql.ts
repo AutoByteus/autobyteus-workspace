@@ -806,6 +806,7 @@ export type Application = {
   localApplicationId: Scalars['String']['output'];
   name: Scalars['String']['output'];
   packageId: Scalars['String']['output'];
+  /** The source folder the app was built in, not a Project ID. Null when no source folder is known. */
   projectFolder?: Maybe<Scalars['String']['output']>;
   translations?: Maybe<Scalars['JSON']['output']>;
 };
@@ -1065,6 +1066,7 @@ export type CreateAgentOrgRunInput = {
 export type CreateAgentRunInput = {
   agentDefinitionId: Scalars['String']['input'];
   autoExecuteTools: Scalars['Boolean']['input'];
+  /** The builder page where the run was started, or null for a run started elsewhere. */
   builderPage?: InputMaybe<BuilderPage>;
   initialSummary?: InputMaybe<Scalars['String']['input']>;
   llmConfig?: InputMaybe<Scalars['JSON']['input']>;
@@ -1097,6 +1099,7 @@ export type CreateAgentTeamDefinitionInput = {
 };
 
 export type CreateAgentTeamRunInput = {
+  /** The builder page where the run was started, or null for a run started elsewhere. */
   builderPage?: InputMaybe<BuilderPage>;
   /** The run's title; omitted, its first message is the title. */
   initialSummary?: InputMaybe<Scalars['String']['input']>;
@@ -3951,6 +3954,7 @@ export type RunHistoryItemObject = {
   __typename?: 'RunHistoryItemObject';
   application?: Maybe<RunOwnerApplication>;
   archivedAt?: Maybe<Scalars['String']['output']>;
+  /** The builder page where the run was started, or null for a run started elsewhere. */
   builderPage?: Maybe<BuilderPage>;
   createdAt: Scalars['String']['output'];
   displayName?: Maybe<Scalars['String']['output']>;
@@ -4632,6 +4636,7 @@ export type UnavailableApplication = {
   localApplicationId: Scalars['String']['output'];
   name: Scalars['String']['output'];
   packageId: Scalars['String']['output'];
+  /** The source folder the app was built in, not a Project ID. Null when no source folder is known. */
   projectFolder?: Maybe<Scalars['String']['output']>;
   refusal: ApplicationRefusal;
   removable: Scalars['Boolean']['output'];
@@ -4940,6 +4945,7 @@ export type WorkspaceHistoryTeamRunItemObject = {
   __typename?: 'WorkspaceHistoryTeamRunItemObject';
   application?: Maybe<RunOwnerApplication>;
   archivedAt?: Maybe<Scalars['String']['output']>;
+  /** The builder page where the run was started, or null for a run started elsewhere. */
   builderPage?: Maybe<BuilderPage>;
   coordinatorAddress: Scalars['String']['output'];
   createdAt: Scalars['String']['output'];

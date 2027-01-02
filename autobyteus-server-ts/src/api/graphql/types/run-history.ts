@@ -1,5 +1,4 @@
-import { registerEnumType } from "type-graphql";
-import { BuilderPage } from "../../../run-history/domain/builder-page-runs.js";
+import { BuilderPage, builderPageField } from "./builder-page.js";
 import {
   Arg,
   Field,
@@ -17,8 +16,6 @@ import { getWorkspaceManager } from "../../../workspaces/workspace-manager.js";
 import { RunOwnerApplication } from "./run-owner-application.js";
 import { RunOwnedByApplicationError } from "../../../runtime-management/domain/application-owned-run.js";
 import { RunModelConfigEditabilityObject } from "./run-model-config.js";
-
-registerEnumType(BuilderPage, { name: "BuilderPage" });
 
 @ObjectType()
 class RunHistoryItemObject {
@@ -50,7 +47,7 @@ class RunHistoryItemObject {
   hasCollaboration!: boolean;
 
   /** Started on a builder page (autobyteus-927): the run is listed there, not with the other runs. */
-  @Field(() => BuilderPage, { nullable: true })
+  @Field(() => BuilderPage, builderPageField)
   builderPage!: BuilderPage | null;
 
   @Field(() => String)
@@ -152,7 +149,7 @@ class WorkspaceHistoryTeamRunItemObject {
   isActive!: boolean;
 
   /** Started on a builder page (autobyteus-927): the run is listed there, not with the other runs. */
-  @Field(() => BuilderPage, { nullable: true })
+  @Field(() => BuilderPage, builderPageField)
   builderPage!: BuilderPage | null;
 
   @Field(() => [WorkspaceHistoryTeamRunMemberObject])

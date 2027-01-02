@@ -93,6 +93,8 @@ describe("application platform runtime isolation", () => {
       await fs.writeFile(legacyPath, legacyBytes);
       const snapshot = createCatalogSnapshot(applicationId);
       const bundleService = {
+        catalogRevision: () => 0,
+        onCatalogChanged: () => () => {},
         getCatalogSnapshot: vi.fn(async () => snapshot),
         getApplicationById: vi.fn(async (candidateId: string) =>
           candidateId === applicationId ? snapshot.applications[0] : null),

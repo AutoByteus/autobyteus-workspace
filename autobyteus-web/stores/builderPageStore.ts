@@ -2,7 +2,8 @@ import { defineStore } from 'pinia'
 import type { BuilderPageId } from '~/utils/builder/builderPages'
 import { ref } from 'vue'
 
-/** Nothing (the page is not open), that no builder is on this node, or the field. */
+// Closed outside the builder pages; missing while the page has no tab to show
+// (no builder, or no apps yet for App Builder); ready when it has its own tab.
 export type BuilderPageState = 'closed' | 'missing' | 'ready'
 
 /**

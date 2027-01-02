@@ -14,13 +14,13 @@ import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import type { RunListEntry } from '~/utils/runListProjection';
 
 /**
- * Deleting a conversation of the Agent Builder (autobyteus-927): he is asked, a run that is alive is stopped first, the
- * open one is left, and then it is deleted as every run is. A refused stop or delete says so and the row stays.
+ * On either builder page, stop the conversation before its live direct delegates. Leave the open
+ * conversation before deleting it. A refused stop or delete reports why and keeps the row.
  */
 export const useBuilderConversationDeletion = (params: {
   /** The conversation is the open one. */
   isOpen: (runId: string) => boolean;
-  /** Leaves the open conversation for the Agent Builder's main page. */
+  /** Leaves the open conversation for its builder page. */
   leave: () => Promise<unknown>;
 }) => {
   const { addToast } = useToasts();

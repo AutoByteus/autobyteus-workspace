@@ -11,9 +11,9 @@
 <script setup lang="ts">
 import ProjectDialogFrame from '~/components/projects/ProjectDialogFrame.vue'
 import { useLocalization } from '~/composables/useLocalization'
+import type { BuilderPageId } from '~/utils/builder/builderPages'
 
 /** `stillWorks`: the conversation is working, so deleting it also stops it. */
-import type { BuilderPageId } from '~/utils/builder/builderPages'
 defineProps<{ stillWorks: boolean; page: BuilderPageId; part?: string | null }>()
 const emit = defineEmits<{ (event: 'close' | 'confirm'): void }>()
 const { t } = useLocalization()

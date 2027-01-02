@@ -1,4 +1,4 @@
-import { BuilderPage } from "../../../run-history/domain/builder-page-runs.js";
+import { BuilderPage, builderPageField } from "./builder-page.js";
 import { RunModelSelectionObject, RunModelOptionsObject } from "./run-model-config.js";
 import {
   Arg,
@@ -67,7 +67,7 @@ export class CreateAgentRunInput {
   @Field(() => String, { nullable: true, description: "The Project the run is started under; omitted for a plain run." })
   projectId?: string | null;
 
-  @Field(() => BuilderPage, { nullable: true })
+  @Field(() => BuilderPage, builderPageField)
   builderPage?: BuilderPage | null;
 }
 

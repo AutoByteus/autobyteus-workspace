@@ -10,7 +10,7 @@ import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata'
  * REQ-020: the start surfaces (New chat, the Org launch page) keep the right tools (Files,
  * Terminal, …) behind one small icon. Closed until opened; the choice is remembered, holds across
  * switches, and opening also opens the shared panel, so a run started from the page keeps it.
- * The Agent Builder's page keeps its own choice, and its tools are open at first (autobyteus-927).
+ * Each builder page keeps its own choice, with its tools open at first.
  */
 export type StartToolsOf = 'chat' | 'builder' | 'apps'
 
@@ -43,7 +43,8 @@ export function useStartSurfaceTools(of: StartToolsOf = 'chat') {
   const toolsOpen = computed(() => startToolsOpen.value && isRightPanelVisible.value)
   // The panel's own close button hides the shared panel; the start surface it was closed on remembers that.
   watch(isRightPanelVisible, (visible) => {
-    if (!visible && startToolsOpen.value && (page.state !== 'closed') === (of !== 'chat')) writeStored(false)
+    const current = page.state === 'closed' ? 'chat' : builderPages[page.page].tools
+    if (!visible && startToolsOpen.value && of === current) writeStored(false)
   })
   const openTools = () => {
     writeStored(true)
@@ -57,8 +58,9 @@ export function useStartSurfaceTools(of: StartToolsOf = 'chat') {
 export interface StartSurfaceSide {
   /** What the docked tools take from the window; 0 when they are not beside the page. */
   width: Ref<number>
-  /** Closes the tools when they are open over the page. */
+  /** Shows the tools beside the page or in a drawer if the window is narrow. */
   open: () => void
+  /** Closes the tools when they are open over the page. */
   closeDrawer: () => void
 }
 export const START_SURFACE_SIDE: InjectionKey<StartSurfaceSide> = Symbol('startSurfaceSide')

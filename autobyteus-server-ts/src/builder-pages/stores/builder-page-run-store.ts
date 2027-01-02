@@ -26,8 +26,9 @@ const parse = (text: string): BuilderPageRunRoot[] => {
 };
 
 /**
- * `<app data>/agent-builder/agent_builder_runs.json`: `{ "runs": [ { "kind", "runId" } ] }`. Only appended, under the
- * file's lock with an atomic replace. A missing file holds no run; an invalid entry is gone with the next write.
+ * One file per page under app data: agent-builder/agent_builder_runs.json or app-builder/app_builder_runs.json.
+ * Append to `{ "runs": [ { "kind", "runId" } ] }` under the file's lock with an atomic replace.
+ * A missing file holds no run; an invalid entry is gone with the next write.
  */
 export class BuilderPageRunStore {
   constructor(private readonly file: string, private readonly now: () => Date = () => new Date()) {}

@@ -524,7 +524,7 @@ try {
     assert(entered.state === 'ready', 'File Probe runs', entered);
     await page.locator(t('application-file-replace-stops')).waitFor({ timeout: timeoutMs });
     const stops = await text(t('application-file-replace-stops'));
-    assert(stops === 'It is running. Replacing it stops it and its agents. It starts again the next time you enter it.', 'the stop sentence', stops);
+    assert(stops === 'It is running. Replacing it stops it and its agents. It starts again the next time you open it.', 'the stop sentence', stops);
     await shot('P08-file-replace-running');
     await page.setViewportSize({ width: 760, height: 900 });
     await shot('P08-file-replace-running-narrow');
@@ -542,7 +542,7 @@ try {
     await zhAsk.locator(t('application-file-install')).click();
     await zhAsk.locator(t('application-file-replace-stops')).waitFor({ timeout: timeoutMs });
     const zhStops = await text(t('application-file-replace-stops'), zhAsk);
-    assert(zhStops === '它正在运行。替换会停止它和它的智能体。下次进入时它会重新启动。', 'the stop sentence in Chinese', zhStops);
+    assert(zhStops === '它正在运行。替换会停止它和它的智能体。下次打开时它会重新启动。', 'the stop sentence in Chinese', zhStops);
     await shot('P08-file-replace-running-zh-cn', zhAsk);
     await zhWindow.close();
 

@@ -52,7 +52,7 @@ describe('buildLaunchReadinessNotice (autobyteus-55 REQ-004, autobyteus-68 AC-01
     expect(result).toEqual({
       title: "Brief Studio can't run yet",
       problems: [{ kind: 'SAVED', text: 'Your saved choice for Brief Studio team no longer works with this version of Brief Studio.' }],
-      effect: "Until this is fixed, Brief Studio can't start its agents, so you can't enter it yet.",
+      effect: "Until this is fixed, Brief Studio can't start its agents, so you can't open it yet.",
       fixes: [{ kind: 'SAVED', text: 'Press Reset to defaults, or choose again and press Save.' }],
       entryReason: "Can't run yet: the saved choice no longer works.",
     })
@@ -92,8 +92,15 @@ describe('buildLaunchReadinessNotice (autobyteus-55 REQ-004, autobyteus-68 AC-01
 
   it('reads in Chinese', () => {
     const result = notice([unreadableSave('team')], { t: tZh })!
+    expect(result.effect).toContain('暂时还不能打开')
     expect(result.problems[0]!.text).toBe('你为 Brief Studio team 保存的选择已不适用于当前版本的 Brief Studio。')
     expect(result.fixes.map((fix) => fix.text)).toEqual(['点击“恢复默认”，或重新选择后点击“保存”。'])
+  })
+
+  it('names the Open action in the saved-model warning in both languages', () => {
+    const key = 'applications.components.applications.ApplicationLaunchSetupPanel.unavailableModelBeforeEntry'
+    expect(tEn(key, { model: 'Example' })).toContain('before opening the application')
+    expect(tZh(key, { model: 'Example' })).toContain('在打开应用前')
   })
 
   it('shows no identifier, code or status constant', () => {

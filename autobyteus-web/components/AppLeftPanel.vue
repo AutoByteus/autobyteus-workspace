@@ -161,6 +161,7 @@ const {
   primaryNavItems,
   resolvePrimaryRoute,
   builderPage,
+  builderRunId,
   isPrimaryNavActive,
   isWorkspacesActive,
 } = useShellPrimaryNavigation();
@@ -186,8 +187,9 @@ const {
 const runStart = useRunStart();
 const { rowSelected } = useChatDraftRows();
 
+useOpenNavRowInSight(primaryNavSectionRef, builderRunId);
+
 // While a Draft row is selected, it (not the Chat row) is the selected row (REQ-003).
-useOpenNavRowInSight(primaryNavSectionRef);
 const isNavRowActive = (key: ShellPrimaryNavKey): boolean =>
   isPrimaryNavActive(key) && !(key === 'chat' && rowSelected.value);
 
