@@ -64,7 +64,7 @@ export class UsageBillingResolver {
     return { billing: call.reported, providerOrganizationId: null };
   }
 
-  /** The run's key of this provider. Several held at once (Gemini through two services) do not say which one paid. */
+  /** Attribute usage only when one held key identifies the payer. Two Gemini services can make the organization ambiguous. */
   private async heldOrganizationId(runId: string, provider: string): Promise<string | null> {
     const held = await Promise.all(keySlotsOf(provider).map(async (credentialSlot) => {
       const keyring = this.keyringOf(provider, credentialSlot);
@@ -74,7 +74,7 @@ export class UsageBillingResolver {
     return ids.length === 1 ? ids[0]! : null;
   }
 
-  /** `null` for a provider without labelled keys: a custom provider has one key of its own. */
+  /** `null` for a provider without a keyring, such as a custom provider with a single key. */
   private keyringOf(providerId: string, credentialSlot: ProviderApiKeySlot): string | null {
     try {
       return this.sources.keyringOf({ kind: "llm", providerId, credentialSlot });

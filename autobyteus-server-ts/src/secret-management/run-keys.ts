@@ -25,7 +25,7 @@ export class RunKeys {
   async keyFor(runId: string, consumer: SecretConsumerIdentity): Promise<ResolvedKey> {
     const management = this.management();
     const keyring = management.keyringOf(consumer);
-    if (!keyring) throw new Error("RUN_KEY_WITHOUT_KEYRING: this consumer has a single secret, not labelled keys.");
+    if (!keyring) throw new Error("RUN_KEY_WITHOUT_KEYRING: this consumer has a single secret, not a keyring.");
     const run = this.runs.get(runId) ?? { taken: new Map(), problem: null };
     this.runs.set(runId, run);
     const held = run.taken.get(keyring);
@@ -57,7 +57,7 @@ export class RunKeys {
     run.problem = { problem: "KEY_REJECTED_BY_PROVIDER", keyring: key.keyring, label: key.label, vault: key.vault };
   }
 
-  /** The ID of the key the run holds of this keyring; `null` when it holds none or the lookup fails. Changes nothing. */
+  /** The organization ID of the key held for this keyring, or `null` if no key is held or the lookup fails. */
   async heldOrganizationIdOf(runId: string, keyring: string): Promise<string | null> {
     const held = this.runs.get(runId)?.taken.get(keyring);
     return held ? held.then((key) => key.organizationId, () => null) : null;

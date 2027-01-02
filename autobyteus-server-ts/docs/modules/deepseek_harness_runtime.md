@@ -135,14 +135,17 @@ Effects apply only within a turn.
 
 The row shows installed or not, the version, the latest version (`npm view @deepseek-ai/dsh version`) and the update
 command `npm install -g @deepseek-ai/dsh@latest` (user installs; with node installs the node installs the newest
-version from the npm registry into its store and runs it with its private Node). Its sign-in route is `API_KEY_SETTING`: the account line reads
-"API key set" or "API key not set", with a pointer to Settings → Key Vault. dsh reports no usage limits.
+version from the npm registry into its store and runs it with its private Node). Its sign-in route is `API_KEY_SETTING`.
+Without a relay, the account line shows the selected organization's label or the reason the key is unavailable,
+with a link to Settings → Key Vault. If the key was removed, the message names the organization.
+On a relayed node the row shows relay status. dsh reports no usage limits.
 
 ## Key handling
 
-- The proxy attaches the selected key upstream. Missing selection blocks
-  start or restore. A running agent keeps its binding even if the owner
-  removes the selection; new runs require a key in use.
+- The proxy attaches the key upstream. Without a relay, starting or restoring a run requires
+  a selected organization with a key. Removing just the key keeps the organization selected
+  but blocks new runs and restores. If the owner removes the key or the organization,
+  a running agent keeps its held key until the run ends or the provider refuses it.
 - The pass ends with the run (release, or a failed activation); a later call is refused `RUN_PASS_INVALID`.
 
 ## Tests

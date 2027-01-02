@@ -62,7 +62,7 @@ Darwin arm64, Node 22.23.1, pnpm 10.28.2, worktree-local frozen offline dependen
 
 ## Test Impact Plan
 
-Before product edits, checked TESTING.md, TEST-CATALOG.md and package instructions; compared the ticket to 6db0e7a26c and enumerated groups by `pnpm -s test-catalog:files`. Searched tests and helpers, gated suites included, for changed service owners, names in the removal section, summary fields, routes, Gemini selection, shared requests, SQL and GraphQL fields, message labels, and vault selectors. Repeated after implementation, including strict stream consumers. Pre-edit selections and group rules:
+Before product edits, checked TESTING.md, TEST-CATALOG.md and package instructions; compared the ticket to 6db0e7a26c and enumerated groups by `pnpm -s test-catalog:files`. Searched tests and helpers, gated suites included, for changed service owners, names in the removal section, summary fields, routes, Gemini selection, shared requests, SQL and GraphQL fields, message labels, and vault selectors. Repeated after implementation, including strict stream consumers. Selections and group rules (IR-003 adds the missed streaming group and promotes computers from indirect to selected after CRR-001):
 
 | Selected groups | Evidence or decision |
 | --- | --- |
@@ -70,6 +70,8 @@ Before product edits, checked TESTING.md, TEST-CATALOG.md and package instructio
 | mcp-and-tool-lists, app-config, app-runtime | Preserve independent MCP and application resolution; compare before/after conversion failure. Keep existing consumers' tests. |
 | server-lifecycle, projects, nodes, remote-collaboration, run-history, user-files, collaboration, context-files, phone | Startup and storage propagation per catalog rules 6 and 9: retain unrelated readers and startup cases, update schema readiness and impacted operations only. |
 | token-usage, stream-contracts, agent-runs, conversation-view, app-pages | AC-122 and failure text: update usage identities, fixtures, GraphQL and displayed labels, retain amounts and saved conversations. |
+| streaming | CR-001, UC-030 / AC-122: the strict usage event feeds tokenUsageRunSummaryMapper, so check the live stream consumers as well as the contract and reports. |
+| computers | CR-002, UC-023: computer-live builds its leak scan from the shared vault list. A selection no longer implies a key. |
 | llm-providers, ts-llm, media-tools, autobyteus-runtime, deepseek-runtime, runtime-availability, agent-runtimes-page | Preserve choice and status. Update Gemini selection and provider fixtures, key refusal and runtime label cases for AC-116/120. |
 | evaluation-instances, node-access, integrations | Update route and message fixtures, preserve copy omissions, grants and relays. |
 | settings, web-shell, build-release, others | Keep localization, app shell and iOS demo guards, migration architecture, generated types and whole-code checks. |
@@ -78,11 +80,14 @@ Before product edits, checked TESTING.md, TEST-CATALOG.md and package instructio
 
 - **Needs Update**: test files and fixtures in `git diff --name-only fd728c9b47..36521b8348` that construct the changed owners, request shapes, selected IDs, summaries, DB rows, usage events, GraphQL results, displayed labels and selectors. Including existing server E2E and browser consumers (not run by implementation). Preserve their old behavior checks except removal now uses the intended route for each meaning. Preserve autobyteus-912 cases, updated probe interactions; cover label-only PATCH, key-only remove → retained selection → remove organization and focus after removal.
 - **Replace**: lifecycle test-only label setup → empty current record via VaultEntries. Test released labeling through its migration instead. **Add**: provider-organizations-migration and provider-organization-usage-migration tests, plus cases within the existing vault, shared-client, Gemini, strict event, runtime row, failure card and page suites for AC-110/111/114–122. Four failures in the web meter and mapper identified the strict live event field; update that fixture, keep rejection of wrong fields. **Stale / Remove**: no suite removed.
-- **Still Valid**: all other selected and indirect tests (including unchanged authentication, grants, other secrets, partially priced usage and sign-ins). Indirect shared-helper search also reached agent-tools, antigravity-runtime, background-tasks, claude-runtime, compaction, computers, github-connection, grok-runtime, memory, orgs, running-agent-updates, runtime-accounts, runtime-switch, teams, updates, work-journal: no removed field asserted, keep these. Other groups have no changed owner, message, helper or persisted-data path. No new product feature separate from the vault.
+- **streaming** (63 files): **Needs Update** for `W/services/agentStreaming/__tests__/tokenUsageRunSummaryMapper.spec.ts` (updated in IR-002): assert event/query parity with the organization payer. **Still Valid** for the other 41 web unit and 19 server unit files: dispatch, hydration, handlers, reconnection and stream delivery do not depend on the usage row fields. CRR-001 ran all 61 unit files; see Checks Run.
+- **streaming**, remaining two files: **Still Valid** for `own-stream-turns-read-once.e2e.test.ts` (turns appear once across snapshot, reconnect, stop and restore) and `background-agent-renderer-contention-probe.mjs` (dispatch, navigation topology and latency under background traffic). Neither constructs or asserts a usage row. Keep both for API/E2E selection; neither ran here.
+- **computers** (60 files): **Needs Update** for `autobyteus-server-ts/tests/e2e/computers/computer-live.e2e.test.ts` only. Resolve only the organization in use and only if its key is present; never substitute a different organization. **Still Valid** for the other 10 server E2E, 2 integrations, 24 server units, 21 web units and 2 probes: none infers a usable key from this selection. The `inUse` in computer-agent-kept is a computer command refusal. Outside this group the evaluation-instance reader checks keys in a freshly populated instance, not arbitrary shared selections.
+- **Still Valid**: all other selected and indirect tests (including unchanged authentication, grants, other secrets, partially priced usage and sign-ins). Indirect shared-helper search also reached agent-tools, antigravity-runtime, background-tasks, claude-runtime, compaction, github-connection, grok-runtime, memory, orgs, running-agent-updates, runtime-accounts, runtime-switch, teams, updates, work-journal: no removed field asserted, keep these. Other groups have no changed owner, message, helper or persisted-data path. No new product feature separate from the vault.
 
 ### Group Evaluation
 
-Listed the complete groups before and after with `pnpm -s test-catalog:files <ids>` (local files /tmp/imp1097.BWfDKm/{files,files-after}). Counts are test files, not cases. Helpers do not get catalog entries. Except for the split described below, no file moves.
+Listed the complete groups before and after with `pnpm -s test-catalog:files <ids>` (local files /tmp/imp1097.BWfDKm/{files,files-after,ir3files}). Counts are test files, not cases. Helpers do not get catalog entries. Except for the split described below, no file moves.
 
 | Group | Before → after | Answer and reason |
 | --- | --- | --- |
@@ -98,6 +103,7 @@ Listed the complete groups before and after with `pnpm -s test-catalog:files <id
 | node-access | 29 → 30 | Address certificate fingerprint belongs with node admission and trusted reads. |
 | stream-contracts | 24 → 24 | Still one: mutually dependent stream schemas; updated strict usage payload. |
 | streaming | 63 → 63 | Still one: live update mapping, now the same payer as queries. |
+| computers | 60 → 60 | Still one: running and controlling computers, including the live check that a computer receives no provider secrets. No move needed. |
 | token-usage | 64 → 64 | Still one: accounting through storage, reporting, meter and statistics. |
 | conversation-view | 56 → 56 | Still one: displayed turn including refusal card. |
 | agent-runtimes-page | 11 → 11 | Still one: runtime account display. |
