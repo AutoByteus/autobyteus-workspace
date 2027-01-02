@@ -1,0 +1,49 @@
+API-07 | 2027-01-02 11:06-11:11 CET | tree 40c10dbfc6 (product 91add45702) plus the probe correction | macOS arm64, Node v22.23.1, Chrome headless
+Isolated built node (own data folder, HOME, CODEX_HOME, port, scripted Antigravity CLI) with one app, "Configuration Probe"
+(configuration fixture, one optional text field), and this source's web dev server on it. Machine load 27-31 (other agents' tests).
+Command: node autobyteus-web/tests/e2e/workspaces/workspace-responsive-probe.mjs --base-url <web> --output-dir <fresh>
+Look for: run 1 "no results file" with the header timeout; run 2 "result Pass"; run 3 "could not be entered: Operator name is required".
+
+## 1. Uncorrected probe (HEAD): exit 1, 18 window sizes ran, no results file
+page.waitForSelector: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="application-page-header"]') to be visible
+
+    at validateApplicationEnteredBoundary (autobyteus-web/tests/e2e/workspaces/workspace-responsive-probe.mjs:1154:16)
+    at async run (autobyteus-web/tests/e2e/workspaces/workspace-responsive-probe.mjs:1372:40) {
+  name: 'TimeoutError'
+}
+
+## 2. Corrected probe: exit 0
+result Pass | entries 21 | failures 0
+  phone-390x844: 0 failures
+  terminal-299x700: 0 failures
+  phone-short-390x640: 0 failures
+  narrow-500x700: 0 failures
+  narrow-short-500x420: 0 failures
+  threshold-639x700: 0 failures
+  threshold-640x700: 0 failures
+  gap-700x700: 0 failures
+  gap-767x700: 0 failures
+  md-768x700: 0 failures
+  tablet-800x700: 0 failures
+  tablet-short-800x420: 0 failures
+  tablet-900x700: 0 failures
+  small-desktop-1024x768: 0 failures
+  small-desktop-short-1024x480: 0 failures
+  desktop-1180x800: 0 failures
+  desktop-1280x800: 0 failures
+  wide-1440x900: 0 failures
+  mobile-route-390x844: 0 failures
+  global-default-routes-700x700: 0 failures
+  application-entered-route-700x700: 0 failures
+application check steps:
+   application-page {'applicationName': 'Configuration Probe', 'url': '/applications/<app id>', 'leftStrip': True, 'adaptive': False, 'rightPanel': False, 'rightStripElement': None, 'rightDrawerElement': None}
+   entered {'url': '/applications/<app id>?view=app', 'leftStrip': True, 'adaptive': False, 'rightPanel': False, 'rightStripElement': None, 'rightDrawerElement': None}
+   controls menu {'controlsVariant': 'strip', 'menuBox': {'x': 50.5, 'y': 280, 'width': 240, 'height': 257}}
+   leave through Applications {'stripActivation': 'open-drawer'}
+   left {'url': '/applications', 'leftStrip': True, 'adaptive': False, 'rightPanel': False, 'rightStripElement': None, 'rightDrawerElement': None}
+
+## 3. Corrected probe, same node, app changed to need setup (required field, package reloaded): exit 1, results written
+result Fail
+application-entered: the application could not be entered: Operator name is required. (use a node whose application needs no setup, such as the configuration fixture)

@@ -4,6 +4,7 @@
 |---|---|---|---|---|
 | API-REV-001 | code_reviewer, code-review-report.md round 3 | SR-003, SR-005..009, ARCH-REV-004, IR-001..004, CRR-003 | N/A | Fail, 85.0% |
 | API-REV-002 | code_reviewer, CRR-005 (rerun after API-REV-001 Fail) | SR-010, ARCH-REV-004, IR-005, CRR-005, DEC-017 | Fail, 85.0% | Pass, 95.1% |
+| API-REV-003 | code_reviewer, CRR-006 (test-code review Fail, CR-010) | SR-010, IR-005, CRR-006 | Pass, 95.1% | Pass, 95.1% |
 
 ## API-REV-001 — First execution on the App Builder page
 
@@ -34,3 +35,12 @@ Source 91add45702 (IR-005) at 59e7838c8f, no merge. Taken over from a Codex run 
 - What changed in my own method: the first draft guarded the refused-app page only by mounted tests and had not run
   the phone probe's application cases or the iOS group, although TESTING.md and the catalog call for them.
 - Current: Pass, 95.1%. Follow-ups FU-007, FU-008. Test-code review requested (Large, High).
+
+## API-REV-003 — CR-010, stale workspace probe
+
+- Finding resolved: CR-010 (`Local Fix`). The probe still entered an app the way before AC-015 and would have ended
+  without results. Reproduced live, corrected (4a5fbebae4), whole probe Pass on an isolated node.
+- Rerun delta: API-07 only; API-REV-002 results stand.
+- My miss: in API-REV-001 I corrected the probes that failed when run and did not search every test for the action
+  whose destination changed.
+- Current: Pass, 95.1%. Follow-up FU-009. Test-code review requested again.

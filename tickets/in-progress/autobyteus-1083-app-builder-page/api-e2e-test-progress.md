@@ -81,3 +81,5 @@
 | 2027-01-02 10:45:11 | API-04i | Checkpoint |  | Second start: my load stop removed (DEC-017's limit covers its two builds only); simulator booted, processes reniced. |
 | 2027-01-02 10:50:00 | API-04i | Completed | Pass | DemoUITests 7/7 (load peak 201), ApplicationsRealNodeUITests 4/4 (peak 48) on a real node; simulator deleted. |
 | 2027-01-02 10:53:08 | API-04t | Checkpoint |  | Negative control: with the pre-IR-005 phone files MSP-1083-1 fails at the refused step. |
+| 2027-01-02 11:06:27 | API-07 | Started |  | CR-010: workspace-responsive probe, uncorrected then corrected, on an isolated node with one ready app. Load 26.73; other agents run tests. |
+| 2027-01-02 11:11:30 | API-07 | Completed | Pass | Uncorrected: no results (CR-010). Corrected: 21 entries, 0 failures. App needing setup: reported with its reason. |

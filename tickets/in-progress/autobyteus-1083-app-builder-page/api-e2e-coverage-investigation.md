@@ -223,3 +223,26 @@ card's Reload; phone owns every phone screen and flow. No split or move, and the
 correction. `ios-app` was added to the pick for the changed phone screen and demo build and was run (API-04i).
 `android-app` is not needed: its device tests load their own fixture pages, not the product's phone screens.
 `check:test-catalog` OK after the changes.
+
+## API-REV-003 — CR-010 (test-code review CRR-006, Local Fix)
+Source unchanged (91add45702); HEAD 40c10dbfc6 adds review documents only. No product defect; API-REV-002 results stand.
+
+| Existing test | Decision | Why |
+|---|---|---|
+| `autobyteus-web/tests/e2e/workspaces/workspace-responsive-probe.mjs`, `validateApplicationEnteredBoundary` | Needs Update | Opens a ready app's card and then waits for the settings page's header. Since AC-015 the card goes straight into the app, where no header is drawn, so the probe would end without results |
+
+Correction: settings page by the card menu's Settings, back to Applications by the navigation, app by the card. Same
+things proven: shell and navigation at 700x700, no workspace-only surfaces, the controls menu, leaving by Applications.
+If the card lands on the settings page instead of the app, the probe says why rather than timing out.
+
+Group `workspaces` was already picked; only its probe reaches this change (the reviewer searched all packages; my own
+grep agrees: the other probes open the settings address directly). My API-REV-001 search for what the change made
+untrue missed it: I corrected the probes that failed when run and never searched every test for a card click.
+
+| ID | Plan | Reality |
+|---|---|---|
+| API-07 | Whole `test:e2e:workspace-responsive` against an isolated node with one ready app (configuration fixture, one optional field) and a web dev server: first the uncorrected file, to see CR-010 happen, then the corrected one. Any other failure is also run on base 6db0e7a26c | UC-004, UC-008 as written for the application part; the rest is an existing suite |
+
+Result: API-07 Pass. Both picks unchanged (`workspaces` already in them); the correction changes no file's group, and
+`check:test-catalog` is OK. `workspaces` still holds one feature: this probe checks the workspace page's layout at
+18 sizes and the shells around it. Found on the way, old and outside the ticket: FU-009.

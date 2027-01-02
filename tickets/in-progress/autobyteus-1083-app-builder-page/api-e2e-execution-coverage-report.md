@@ -286,3 +286,42 @@ No test removed. IR-005's own specs were reviewed in CRR-005.
 ## Latest authoritative result (API-REV-002)
 
 `Pass`, final confidence 95.1%. Both API-REV-001 failures (API-05F, AC-015; API-05M, AC-014 and AC-016) are resolved and every acceptance criterion is proven. Task size `Large`, architectural risk `High`: the durable test changes above go to proportional test-code review. Follow-ups: `follow-ups.md` (FU-007, FU-008 added by this stage). Nothing was merged, pushed or released; `origin/personal` was not merged into the ticket branch.
+
+# API-REV-003 — CR-010, one older probe corrected
+
+Test-code review CRR-006 failed on one stale probe; no product defect. Product 91add45702 unchanged; 40c10dbfc6 adds
+review documents only. The correction is commit 4a5fbebae4. macOS arm64, Node 22.23.1, Chrome headless.
+
+## Cases
+| ID | Steps | Result | Evidence / look for |
+|---|---|---|---|
+| R | All API-REV-002 results: no source changed, and the reviewer asked for no other rerun | Reused | API-REV-002 Cases and Acceptance-Criteria Proof above |
+| API-07 | `node autobyteus-web/tests/e2e/workspaces/workspace-responsive-probe.mjs --base-url <web> --output-dir <fresh>` on an isolated built node with one ready app and this source's web dev server: uncorrected file, corrected file, then the corrected file with the app changed to need setup | Pass | API-07-workspace-responsive.txt: uncorrected, no results file and `Timeout 20000ms exceeded` on the settings header (CR-010 seen live); corrected, `result Pass | entries 21 | failures 0`; app needing setup, `could not be entered: Operator name is required` |
+
+Nothing else in the probe failed with the App Builder row in the left menu, so nothing was run on the base.
+
+Limit of what the probe proves, old and unchanged (FU-009): its "no right tool strip or drawer" conditions read keys it
+never sets. In this run neither element exists on the settings page, the entered app or after leaving (evidence, run 2).
+
+## Confidence (API-REV-003)
+Unchanged: 95.1% overall, no category below 90%. The change restores an existing check; no product code, criterion or
+boundary changed. Broader validation: `Not Required` beyond API-07, which runs the corrected probe itself.
+
+## Durable coverage changed since the test review
+| Commit | Cases | Path and change |
+|---|---|---|
+| 4a5fbebae4 | 07 | Updated `autobyteus-web/tests/e2e/workspaces/workspace-responsive-probe.mjs`: settings page by the card menu's Settings, back by the navigation, app by the card; an app that needs setup is reported with its reason. |
+
+No test added or removed.
+
+## Temporary methods and cleanup (API-REV-003)
+| Item | Owned by this run | Cleanup | Result |
+|---|---|---|---|
+| Scratch folder (clone, server build, node data, disposable HOME and CODEX_HOME, stack script) | Yes | Removed after the evidence was saved | Done |
+| Isolated node, web dev server, headless Chrome | Yes | Stopped | Done; no process or port of this run left |
+| User's running AutoByteus, data, Docker node | No | Not touched | — |
+
+## Latest authoritative result (API-REV-003)
+
+`Pass`, final confidence 95.1%. CR-010 is resolved. Task size `Large`, architectural risk `High`: the changed probe goes
+back to test-code review. Follow-ups: `follow-ups.md` (FU-009 added). Nothing was merged, pushed or released.
