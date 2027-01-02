@@ -7,12 +7,12 @@ import type { TokenUsageAnalyticsGrouping } from '~/types/tokenUsageAnalytics';
 import { analyticsResult, analyticsRow } from './tokenUsageAnalyticsTestFixtures';
 
 const company = analyticsRow();
-const home = analyticsRow(usageRowAnswer({ runtimeModelKey: 'autobyteus|sonnet|home', key: { id: 'key-home', label: 'Home', state: 'named' }, estimatedApiTotalCost: 0.9, grossInputTokens: 100_000 }));
+const home = analyticsRow(usageRowAnswer({ runtimeModelKey: 'autobyteus|sonnet|home', organization: { id: 'key-home', label: 'Home', state: 'named' }, estimatedApiTotalCost: 0.9, grossInputTokens: 100_000 }));
 const terra = analyticsRow(codexRowAnswer(), 'OpenAI');
-/** The same model and provider as the subscription, but billed per token to a key that was removed. */
-const terraKey = analyticsRow(codexRowAnswer({ runtimeModelKey: 'autobyteus|terra|old', runtimeKind: 'autobyteus', billing: 'per_token', key: { id: 'key-old', label: null, state: 'removed' } }), 'OpenAI');
+/** The same model and provider as the subscription, but billed per token to an organization that was removed. */
+const terraOrganization = analyticsRow(codexRowAnswer({ runtimeModelKey: 'autobyteus|terra|old', runtimeKind: 'autobyteus', billing: 'per_token', organization: { id: 'key-old', label: null, state: 'removed' } }), 'OpenAI');
 const flash = analyticsRow(unpricedRowAnswer(), 'Google');
-const result = analyticsResult({ figures: { runtimeModels: [flash, terra, home, terraKey, company] } });
+const result = analyticsResult({ figures: { runtimeModels: [flash, terra, home, terraOrganization, company] } });
 
 const list = (grouping: TokenUsageAnalyticsGrouping) => mount(TokenUsageBreakdown, { props: { result, grouping } });
 const rows = (wrapper: ReturnType<typeof list>) => wrapper.findAll('.usage-list > ul > li').map((row) => row.get('.font-medium').text());
@@ -25,7 +25,7 @@ describe('the rows of a period', () => {
     expect(wrapper.findAll('li').map((row) => row.attributes('data-key'))).toEqual([
       'autobyteus|sonnet|company', 'codex|terra|subscription', 'autobyteus|terra|old', 'autobyteus|sonnet|home', 'agy|flash|unknown']);
     expect(wrapper.text()).toContain('Billed to “Company”');
-    expect(wrapper.text()).toContain('Billed to a removed key');
+    expect(wrapper.text()).toContain('Billed to a removed organization');
   });
 
   it.each([
@@ -57,13 +57,13 @@ describe('the rows of a period', () => {
       expect(single.get('[data-key="agy|flash|part"]').text().includes('part has no price')).toBe(ofRow !== '');
     });
 
-  it("orders keys by their provider's cost, and puts what no key paid last (AC-029)", () => {
-    expect(rows(list('KEY'))).toEqual(['Anthropic · Home', 'Anthropic · Company', 'OpenAI · removed key', 'Subscription', 'Billing unknown']);
+  it("orders organizations by their provider's cost, and puts what no organization paid last (AC-029)", () => {
+    expect(rows(list('ORGANIZATION'))).toEqual(['Anthropic · Home', 'Anthropic · Company', 'OpenAI · removed organization', 'Subscription', 'Billing unknown']);
   });
 
   it('tells which grouping was chosen', async () => {
     const wrapper = list('RUNTIME_MODEL');
-    await wrapper.get('select').setValue('KEY');
-    expect(wrapper.emitted('update:grouping')).toEqual([['KEY']]);
+    await wrapper.get('select').setValue('ORGANIZATION');
+    expect(wrapper.emitted('update:grouping')).toEqual([['ORGANIZATION']]);
   });
 });

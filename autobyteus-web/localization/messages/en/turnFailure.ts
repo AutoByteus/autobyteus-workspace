@@ -22,11 +22,11 @@ const turnFailureMessages = {
   'turnFailure.key.title.VAULT_NOT_REACHABLE': 'Can’t reach {{node}}',
   'turnFailure.key.title.ACCESS_KEY_REFUSED': '{{node}} refused the access key',
   'turnFailure.key.title.SHARING_OFF': 'Sharing is off on {{node}}',
-  'turnFailure.key.title.KEY_REMOVED': 'The {{provider}} key “{{label}}” was removed',
+  'turnFailure.key.title.KEY_REMOVED': 'The key of {{provider}} “{{label}}” was removed',
   'turnFailure.key.title.KEY_REMOVED_UNNAMED': 'The {{provider}} key this node used was removed',
-  'turnFailure.key.title.KEY_REJECTED_BY_PROVIDER': '{{provider}} refused the key “{{label}}”',
+  'turnFailure.key.title.KEY_REJECTED_BY_PROVIDER': '{{provider}} refused the key of “{{label}}”',
   'turnFailure.key.title.KEY_REJECTED_BY_PROVIDER_UNNAMED': '{{provider}} refused the key',
-  'turnFailure.key.key': '{{provider}} key “{{label}}”',
+  'turnFailure.key.payer': '{{provider}} · {{label}}',
   'turnFailure.key.provider': '{{provider}} key',
   'turnFailure.key.vault': 'Key Vault: {{name}} ({{address}})',
   'turnFailure.key.ownVault': 'Key Vault: this node',
@@ -35,7 +35,7 @@ const turnFailureMessages = {
   'turnFailure.key.guidance.VAULT_NOT_REACHABLE': 'Check that AutoByteus is running on {{node}} and that its address has not changed, then continue.',
   'turnFailure.key.guidance.ACCESS_KEY_REFUSED': 'Check the access key, then continue.',
   'turnFailure.key.guidance.SHARING_OFF': 'Turn it on there, then continue.',
-  'turnFailure.key.guidance.KEY_REMOVED': 'Choose another key in the Key Vault, then continue.',
+  'turnFailure.key.guidance.KEY_REMOVED': 'Enter a new key or choose another one in the Key Vault, then continue.',
   'turnFailure.key.guidance.KEY_REJECTED_BY_PROVIDER': 'Update the key or choose another one in the Key Vault, then continue.',
 
   // Buttons (REQ-005, REQ-009)

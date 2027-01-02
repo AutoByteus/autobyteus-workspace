@@ -12,12 +12,12 @@
           <option value="RUNTIME_MODEL">{{ t('settings.components.settings.TokenUsageAnalytics.runtimeModel') }}</option>
           <option value="RUNTIME">{{ t('settings.components.settings.TokenUsageAnalytics.runtime') }}</option>
           <option value="PROVIDER">{{ t('settings.components.settings.TokenUsageAnalytics.provider') }}</option>
-          <option value="KEY">{{ t('usage.column.key') }}</option>
+          <option value="ORGANIZATION">{{ t('usage.column.organization') }}</option>
           <option value="MODEL">{{ t('settings.components.settings.TokenUsageAnalytics.model') }}</option>
         </select>
       </label>
     </div>
-    <RuntimeModelUsageList :key="grouping" :rows="groups ? undefined : rows" :groups="groups" :name-label="!groups ? '' : grouping === 'KEY' ? t('usage.column.key') : t(`settings.components.settings.TokenUsageAnalytics.${grouping.toLowerCase()}`)" />
+    <RuntimeModelUsageList :key="grouping" :rows="groups ? undefined : rows" :groups="groups" :name-label="!groups ? '' : grouping === 'ORGANIZATION' ? t('usage.column.organization') : t(`settings.components.settings.TokenUsageAnalytics.${grouping.toLowerCase()}`)" />
   </section>
 </template>
 
@@ -35,15 +35,15 @@ const { t } = useLocalization();
 const format = useUsageFormat();
 const onGroupingChange = (event: Event) => emit('update:grouping', (event.target as HTMLSelectElement).value as TokenUsageAnalyticsGrouping);
 
-/** Every row has tokens, so they give the order; keys are ordered by what they cost, the keys of a provider together. */
+/** Every row has tokens, so they give the order; organizations are ordered by what they cost, the organizations of a provider together. */
 const tokensOf = (figures: { inputTokens: number; outputTokens: number }) => figures.inputTokens + figures.outputTokens;
 const rows = computed(() => [...props.result.figures.runtimeModels].sort((left, right) => tokensOf(right) - tokensOf(left)));
 const groups = computed<UsageGroup[] | undefined>(() => {
   if (props.grouping === 'RUNTIME_MODEL') return undefined;
-  /** What was not billed per token was paid by no key. */
+  /** What was not billed per token was paid by no organization. */
   const payer = (row: TokenUsageAnalyticsRow): [string, string] => (row.billing !== 'per_token' ? [row.billing, t(`usage.billing.${row.billing}`)]
-    : [`${row.provider}:${row.key?.id ?? ''}`, `${row.provider} · ${!row.key ? t('usage.noVaultKey') : row.key.state === 'named' ? row.key.label : t(row.key.state === 'removed' ? 'usage.removedKey' : 'usage.unreadableKey')}`]);
-  const identity = (row: TokenUsageAnalyticsRow): [string, string] => (props.grouping === 'KEY' ? payer(row) : props.grouping === 'RUNTIME' ? [row.runtimeKind, agentRuntimeName(row.runtimeKind)] : props.grouping === 'PROVIDER' ? [row.provider, row.provider] : [row.modelKey, format.modelName(row)]);
+    : [`${row.provider}:${row.organization?.id ?? ''}`, `${row.provider} · ${!row.organization ? t('usage.noVaultKey') : row.organization.state === 'named' ? row.organization.label : t(row.organization.state === 'removed' ? 'usage.removedOrganization' : 'usage.unreadableOrganization')}`]);
+  const identity = (row: TokenUsageAnalyticsRow): [string, string] => (props.grouping === 'ORGANIZATION' ? payer(row) : props.grouping === 'RUNTIME' ? [row.runtimeKind, agentRuntimeName(row.runtimeKind)] : props.grouping === 'PROVIDER' ? [row.provider, row.provider] : [row.modelKey, format.modelName(row)]);
   const found = new Map<string, { name: string; rows: TokenUsageAnalyticsRow[] }>();
   for (const row of rows.value) {
     const [key, name] = identity(row);
@@ -51,10 +51,10 @@ const groups = computed<UsageGroup[] | undefined>(() => {
     if (group) group.rows.push(row);
     else found.set(key, { name, rows: [row] });
   }
-  const made = [...found].map(([key, group]) => ({ key, ...group, figures: groupFigures(group.rows), payer: props.grouping === 'KEY' }));
+  const made = [...found].map(([key, group]) => ({ key, ...group, figures: groupFigures(group.rows), payer: props.grouping === 'ORGANIZATION' }));
   const byTokens = (left: UsageGroup, right: UsageGroup) => tokensOf(right.figures) - tokensOf(left.figures);
-  if (props.grouping !== 'KEY') return made.sort(byTokens);
-  /** What a key's provider cost with all its keys; what no key paid comes last. */
+  if (props.grouping !== 'ORGANIZATION') return made.sort(byTokens);
+  /** Total per provider across its organizations; what no organization paid comes last. */
   const cost = new Map<string, number>();
   const providerOf = (group: (typeof made)[number]) => (group.rows[0]!.billing === 'per_token' ? group.rows[0]!.provider : '');
   for (const group of made) cost.set(providerOf(group), providerOf(group) ? (cost.get(providerOf(group)) ?? 0) + (group.figures.billedCost ?? 0) : -1);

@@ -5,14 +5,14 @@
       <VaultSideMenu v-if="!opened" :stacked="stacked" :groups="groups" :selected="selected" :label="t('settings.vault.providers')" testid="vault-provider" data-testid="vault-providers" @select="select" />
 
       <div v-if="!stacked || opened" id="vault-entry" :key="selected" class="min-w-0 flex-1 focus:outline-none lg:sticky lg:top-5 lg:self-start" tabindex="-1">
-        <!-- With the bar the name is there, and the actions are where their things are: Add key below the keys, Reload Models beside Models -->
+        <!-- With the bar the name is there, and the actions are where their things are: Add below the rows, Reload Models beside Models -->
         <h3 v-if="bar" class="sr-only">{{ selectedName }}</h3>
         <div v-else class="flex min-h-11 flex-wrap items-center justify-between gap-3">
           <h3 class="min-w-0 break-words text-lg font-semibold text-gray-900">{{ selectedName }}</h3>
           <div class="flex flex-wrap items-center gap-2">
             <VaultReloadModels v-if="canReload" :runtime="runtime" />
             <button v-if="isCustom" type="button" :class="[linkButton, 'text-red-700 hover:text-red-800']" :disabled="runtime.isDeletingCustomProvider.value" data-testid="delete-custom-provider-button" @click="removeCustom">{{ t('settings.components.settings.ProviderAPIKeyManager.remove_custom_provider') }}</button>
-            <!-- Add key, from the list of keys below -->
+            <!-- Add, from the list below -->
             <div id="vault-header-actions" class="contents"></div>
           </div>
         </div>
@@ -73,7 +73,7 @@ const { t, node, connected, problem, view, testKeysShown, keyringName } = useVau
 
 const SERVICES = ['SERPER', 'SERPAPI', 'VERTEX_AI_SEARCH']
 const GEMINI_KEYS = ['GEMINI_AI_STUDIO', 'GEMINI_VERTEX_EXPRESS']
-const ringDot = (id: string): Dot => { const ring = view(id); return ring.unknown ? 'unknown' : ring.inUse ? 'ready' : ring.keys.length || ring.choiceRemoved ? 'attention' : 'none' }
+const ringDot = (id: string): Dot => { const ring = view(id); return ring.unknown ? 'unknown' : ring.ready ? 'ready' : ring.organizations.length || ring.choiceRemoved ? 'attention' : 'none' }
 /** Gemini and Web search work with the active option's key; keys without that are "needs you", never "no key". */
 const optionsDot = (active: string | null, ids: string[]): Dot => {
   const dots = ids.map(ringDot)

@@ -22,8 +22,8 @@ export interface RuntimeModelUsage {
   runtimeKind: string;
   modelDisplayName: string;
   billing: UsageBilling;
-  /** null: no key this node knows. `unreadable`: it is in another node's Key Vault, which can't be reached now. */
-  key: { id: string; label: string | null; state: 'named' | 'removed' | 'unreadable' } | null;
+  /** null: no organization this node knows. `unreadable`: it is in another node's Key Vault, which can't be reached now. */
+  organization: { id: string; label: string | null; state: 'named' | 'removed' | 'unreadable' } | null;
   calls: number;
   inputTokens: number;
   outputTokens: number;

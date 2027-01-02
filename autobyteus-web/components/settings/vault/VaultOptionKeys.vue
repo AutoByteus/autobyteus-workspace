@@ -30,12 +30,12 @@ const { t, node, busy, view, keyringName, setGeminiMode, setSearchService, saveV
 const ids = props.kind === 'gemini' ? ['GEMINI_AI_STUDIO', 'GEMINI_VERTEX_EXPRESS', 'VERTEX_PROJECT'] : ['SERPER', 'SERPAPI', 'VERTEX_AI_SEARCH']
 const options = computed(() => ids.map((id) => ({ id, name: t(`settings.vault.option.${id}`) })))
 const active = computed(() => props.kind === 'gemini' ? node.value.geminiMode : node.value.searchService)
-const hasKeys = (id: string) => id !== 'VERTEX_PROJECT' && view(id).keys.length > 0
+const hasKeys = (id: string) => id !== 'VERTEX_PROJECT' && view(id).organizations.some((entry) => entry.key)
 const anyKeys = computed(() => ids.some(hasKeys))
 const linked = useRoute().query.provider
 const shown = ref(typeof linked === 'string' && ids.includes(linked) ? linked : active.value ?? ids.find(hasKeys) ?? ids[0]!)
 const optionName = computed(() => options.value.find((option) => option.id === shown.value)!.name)
-const ready = computed(() => shown.value === 'VERTEX_PROJECT' ? node.value.vertexProject !== null : Boolean(view(shown.value).inUse))
+const ready = computed(() => shown.value === 'VERTEX_PROJECT' ? node.value.vertexProject !== null : view(shown.value).ready)
 const activate = async () => { if (await (props.kind === 'gemini' ? setGeminiMode : setSearchService)(shown.value)) notify(t('settings.vault.optionActive', { name: props.name, option: optionName.value })) }
 
 const project = ref(node.value.vertexProject?.project ?? '')

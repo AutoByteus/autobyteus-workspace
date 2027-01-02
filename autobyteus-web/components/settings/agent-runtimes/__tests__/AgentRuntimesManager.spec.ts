@@ -295,7 +295,7 @@ describe('AgentRuntimesManager', () => {
   it('names the DeepSeek key from the runtime, without a second request or a sign-in action', async () => {
     current.push(runtime('deepseek_harness', { signInRoute: 'API_KEY_SETTING', key: { label: 'Work', problem: null } }))
     await mountPage()
-    expect(textOf(get('runtime-deepseek_harness-signin'))).toBe('DeepSeek key: Work')
+    expect(textOf(get('runtime-deepseek_harness-signin'))).toBe('DeepSeek · Work')
     expect(has('runtime-deepseek_harness-signin-button')).toBe(false)
     expect(authIo.read).not.toHaveBeenCalled()
   })
@@ -313,6 +313,15 @@ describe('AgentRuntimesManager', () => {
     expect(textOf(get('runtime-deepseek_harness-signin'))).toContain(reason)
     expect(get('runtime-deepseek_harness-open-vault').text()).toBe('Open Key Vault')
     expect(wrapper!.getComponent(RouterLinkStub).props('to')).toBe('/settings?section=vault&provider=DEEPSEEK')
+  })
+
+  it('names the organization whose key was removed', async () => {
+    current.push(runtime('deepseek_harness', {
+      signInRoute: 'API_KEY_SETTING',
+      key: { label: null, problem: { problem: 'KEY_REMOVED', keyring: 'provider.deepseek.api-key', label: 'Work' } },
+    }))
+    await mountPage()
+    expect(textOf(get('runtime-deepseek_harness-signin'))).toContain('DeepSeek · Work · No key')
   })
 
   it('shows only account state for relayed DeepSeek', async () => {

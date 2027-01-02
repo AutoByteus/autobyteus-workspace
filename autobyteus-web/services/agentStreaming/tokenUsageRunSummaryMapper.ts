@@ -41,7 +41,7 @@ export const toRuntimeModelUsage = (row: Omit<RuntimeModelUsageFieldsFragment, '
   runtimeKind: row.runtimeKind ?? '',
   modelDisplayName: row.modelDisplayName ?? '',
   billing: row.billing as RuntimeModelUsage['billing'],
-  key: row.key ? { id: row.key.id, label: row.key.label ?? null, state: row.key.state as NonNullable<RuntimeModelUsage['key']>['state'] } : null,
+  organization: row.organization ? { id: row.organization.id, label: row.organization.label ?? null, state: row.organization.state as NonNullable<RuntimeModelUsage['organization']>['state'] } : null,
   calls: row.modelCallCount,
   inputTokens: row.grossInputTokens,
   outputTokens: row.outputTokens,

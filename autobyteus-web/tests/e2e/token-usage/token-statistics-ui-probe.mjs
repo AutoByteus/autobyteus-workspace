@@ -508,7 +508,7 @@ try {
     await localRow.locator('> button').click();
     const localDetails = await localRow.innerText();
     assert(localDetails.includes('AutoByteus') && localDetails.includes('Local model'), 'The group does not open to its runtime and model', localDetails);
-    await section.getByRole('combobox').selectOption('KEY');
+    await section.getByRole('combobox').selectOption('ORGANIZATION');
     const payers = await rows.locator('> button .usage-name .font-medium').allInnerTexts();
     assert(payers.at(-1) && ['Subscription', 'Local model', 'Billing unknown'].every((name) => payers.includes(name)) && payers[0].endsWith('not a Key Vault key'), 'Grouping by key does not name who paid', payers);
     assert(operationCount('GetTokenUsageAnalytics') === before, 'Grouping by key caused a request');

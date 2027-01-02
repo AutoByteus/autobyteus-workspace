@@ -240,18 +240,21 @@ Stored estimates are not repriced later.
 `UsageBillingResolver` is the one rule for how a call was paid, for every
 runtime. It never fails a call: what cannot be read is `unknown`.
 
-| Runtime | `billing` | `key_id` |
+| Runtime | `billing` | `provider_organization_id` |
 | --- | --- | --- |
-| Native AutoByteus, DeepSeek Harness | `per_token` | The key the run holds (`RunKeys`); empty for a custom provider, for Gemini through a Google Cloud project, and when a run holds keys of both Gemini services |
+| Native AutoByteus, DeepSeek Harness | `per_token` | The organization of the key the run holds (`RunKeys`); empty for a custom provider, for Gemini through a Google Cloud project, and when a run holds keys of both Gemini services |
 | Native, Ollama and LM Studio | `local` | Empty |
 | Claude on its sign-in | `subscription` when its start message says `apiKeySource: none`; `per_token` for another source; `unknown` when it does not say | Empty |
 | Codex on its sign-in | `subscription` for account type `chatgpt`, `per_token` for `apiKey`, else `unknown` | Empty |
 | Antigravity, Grok Build | `unknown` | Empty |
 | Any runtime that calls through a relay node | `per_token`, or `subscription` with a login token | Empty: it is the relay node's key |
 
-`key_id` is the id of a saved key, never its value. Its label is looked up when
-the usage is read: `named` with today's label, `removed` when this node's keys
-can be read and it is not among them, `unreadable` while they cannot be read.
+The ID names who paid, never a credential. Upgrade copies each old `key_id`
+into `provider_organization_id` without changing the old column, grouping or
+amounts. Only the new column is used. On read the usage row's `organization`
+is `named` with today's label even if the key was removed, `removed` if the
+organization itself is gone, or `unreadable` while the list is incomplete.
+Without an ID it is null.
 
 ## Runtime Adapter Semantics
 

@@ -65,12 +65,21 @@ beforeEach(() => {
   reading.mockResolvedValue(REPORT);
 });
 
+it('names the organization when its key was removed and offers re-entry', () => {
+  const wrapper = mountCard(segment({
+    errorKind: null, code: 'LLM_PROVIDER_ERROR',
+    keyProblem: { problem: 'KEY_REMOVED', keyring: 'provider.openai.api-key', label: 'Work', vault: null },
+  }));
+  expect(wrapper.text()).toContain('The key of OpenAI “Work” was removed');
+  expect(wrapper.text()).toContain('Enter a new key or choose another one in the Key Vault');
+});
+
 it('names the refused key, its provider and its vault and offers the way to repair it', () => {
   const wrapper = mountCard(segment({
     errorKind: null, code: 'LLM_PROVIDER_ERROR', message: 'Key rejected',
     keyProblem: { problem: 'KEY_REJECTED_BY_PROVIDER', keyring: 'provider.openai.api-key', label: 'Work', vault: null },
   }));
-  expect(wrapper.text()).toContain('OpenAI refused the key “Work”');
+  expect(wrapper.text()).toContain('OpenAI refused the key of “Work”');
   expect(wrapper.get('[data-testid="turn-failure-open-vault"]').text()).toBe('Open Key Vault');
   expect(wrapper.get('details').text()).toContain('Key rejected');
 });

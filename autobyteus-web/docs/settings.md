@@ -36,15 +36,19 @@ shows a reason, not an empty list. A narrow Settings window uses one scrolling
 panel at a time; the back bar and browser Back return to the previous list and
 scroll position. Narrow layout does not grant Settings access to a paired phone.
 
-- **API keys.** Add a labelled key, click its name to rename it, or use **Use**
-  to select it. **Add key** is shown wherever this node may add keys, also
-  before the first one, when a row named **Default** is already open. Each click
-  opens one more row; a row is saved or cancelled on its own, removing a saved
-  key leaves open rows alone, and leaving the provider drops unsaved ones.
-  Labels must be unique within the keyring. Confirm removal;
-  removing the selection leaves no key in use. A running agent keeps the key
-  it took until stop or refusal. New runs and stopped runs continued later take
-  the current choice. After a refusal, correct the choice and continue.
+- **API keys.** Choose **Add organization** and enter a unique label and a key.
+  With no organization yet, a **Default** row opens automatically. Each click
+  opens one more row. Saving, cancelling or removing one leaves other rows
+  alone. Leaving the provider drops unsaved rows. Click a label to rename it.
+  The first key is selected automatically. Choose **Use** to change the selection.
+  Type over the dots and save to exchange a key. Confirm **Remove key** to
+  clear the key but keep the organization, its selection and its usage history.
+  **No key** beside **In use** means new requests will fail until you enter
+  a key or choose another organization. A running agent keeps the key it took
+  until stop or refusal. After a refusal, correct the choice and continue.
+  On a row without a key, confirm **Remove** to remove the organization itself.
+  This clears its selection without choosing a replacement. Its past usage
+  stays in Token Statistics under **removed organization**.
   Qwen's endpoint and Vertex Search's serving configuration travel with their
   respective keys. A custom provider keeps one local key; its replacement
   must pass the provider check. Model discovery is separate from saving keys.
@@ -58,7 +62,7 @@ scroll position. Narrow layout does not grant Settings access to a paired phone.
   create a separate access key for each trusted node. Copy it when shown;
   it cannot be displayed again. On the other node enter the sharing node's
   HTTPS address and the full access key. This gives it read access to **all**
-  keyrings, not just one provider. It can choose its own key in use but
+  keyrings, not just one provider. It can choose its own organization but
   cannot change the shared keys. Its own keyrings stay stored and unused,
   not a fallback. Disconnect to use them again. Use **Check again** after a
   connection failure. Remove a grant on the sharing node to revoke it.
@@ -873,7 +877,7 @@ below).
   Antigravity and Grok show the emails their own programs report. Where an
   email is unknown the account can still be used. A matching organization
   or workspace helps distinguish two lines with the same email. DeepSeek
-  Harness shows the selected key or a link to **Key Vault**. Relayed nodes
+  Harness shows the selected organization or a link to **Key Vault**. Relayed nodes
   show only the sign-in state. Neither offers local account actions.
 - **Finding runtimes.** The page uses the same lookup AutoByteus uses to run
   agents (PATH and the existing per-runtime command settings), so it shows

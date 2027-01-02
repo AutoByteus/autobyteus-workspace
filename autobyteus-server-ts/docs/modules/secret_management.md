@@ -94,22 +94,31 @@ database and root key, or a host administrator, is outside this guarantee.
 JavaScript memory is not guaranteed to be erased. Runtime proxy passes are
 sensitive even though they are not provider credentials.
 
-## Labelled keys and runs
+## Provider organizations and runs
 
 `VaultEntries` owns encrypted records. `OwnKeyrings` serializes changes and
-writes the encrypted `vault.keyrings` index and affected entry together.
-The first key for a purpose is in use automatically. Later additions need
-**Use**. Removing the selected key clears the selection. Labels must be
-unique within a keyring. The Settings owner manages these through
-`/rest/vault/keyrings`; returned summaries omit the values and storage IDs.
+writes `vault.provider-organizations` and the affected secret entry together.
+The owner adds an organization with a key at
+`/rest/vault/keyrings/:keyring/organizations`. Labels are unique in the keyring.
+`PATCH .../:organizationId` can change the label or key. Summaries omit values
+and storage IDs. `DELETE .../:organizationId/key` removes only the key and its
+settings. The organization keeps its ID, label, reserved entry ID and selection.
+`DELETE .../:organizationId` removes the organization and clears its selection.
 
-At upgrade, `20261220_label_saved_keys` indexes existing keys as **Default**
-and in use without replacing their encrypted values. Qwen's base URL and
-Vertex Search's serving configuration move with their keys. A missing index
-after a failed conversion is an error, not an empty vault. Check the migration
-status, correct the failure and restart to retry. An import before the index
-exists is labelled on startup. A later import targets the original fixed
-entry, not an arbitrary selection.
+Adding or entering the only available key selects its organization if nothing
+is selected. Otherwise use `PUT .../in-use` with `organizationId` to choose an
+organization with a key. A selection without a key refuses new requests with
+`KEY_REMOVED` and its label. There is no automatic replacement.
+
+On upgrade, `20261220_label_saved_keys` labels pre-existing keys **Default**.
+Then `20270102_provider_organizations` adds the organization record and copies
+the connected node's choices into `organizationChoices` in the same transaction.
+It does not read or replace provider values. The previous index remains as a
+backup, never a fallback. Invalid content stops the conversion, not other
+secrets; failure to decrypt an entry still closes the vault. A missing index
+is an error, not an empty vault. Check the migration status, correct the failure
+and restart to retry. An import after conversion targets the organization
+with the original fixed entry or creates one, not an arbitrary selection.
 
 `NodeKeyrings` resolves the current source. `RunKeys` holds the first lookup
 per run and keyring in memory. A new selection does not switch an active
@@ -124,8 +133,10 @@ connect or disconnect at `/rest/vault/connection`. A grant authorizes the
 two [shared reads](../design/node_access_model.md#shared-key-reads) for all
 keyrings. The client stores its connection and per-keyring choices in the
 encrypted `vault.connection` entry, not the fetched values. Choosing the
-sharing node's current key clears the local override. A missing choice does
-not silently switch to another key or to the client's own vault.
+sharing node's current organization clears the local override. A missing choice does
+not silently switch to another organization or to the client's own vault.
+A list refresh drops cached values for organizations whose key was removed
+or exchanged. Re-entering a key restores use without another selection.
 
 `SharedVaultClient` refreshes on demand after 60 seconds. Refusal drops cached
 credentials. If there is no answer, an already held key can remain usable

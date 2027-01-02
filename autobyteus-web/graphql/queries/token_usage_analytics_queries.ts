@@ -9,7 +9,7 @@ export const GET_TOKEN_USAGE_ANALYTICS = gql`
     runtimeKind
     modelDisplayName
     billing
-    key { id label state }
+    organization { id label state }
     modelCallCount
     grossInputTokens
     standardInputTokens

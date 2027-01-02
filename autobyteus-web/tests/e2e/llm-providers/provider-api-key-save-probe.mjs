@@ -166,8 +166,8 @@ try {
   const rowSave = index => rows.nth(index).getByTestId('vault-save');
   const typed = async () => JSON.stringify(await Promise.all((await rows.all()).map(async row =>
     [await row.getByTestId('vault-label-input').inputValue(), await row.getByTestId('vault-key-input').inputValue()])));
-  const work = id('key-Work');
-  const personal = id('key-Personal');
+  const work = id('organization-Work');
+  const personal = id('organization-Personal');
   const endpoint = frontendUrl + '/settings?section=vault&provider=ANTHROPIC';
   await page.goto(endpoint, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
   await id('keys-ANTHROPIC').waitFor({ timeout: timeoutMs });
@@ -177,11 +177,11 @@ try {
   await page.screenshot({ path: path.join(outputDir, 'before-save.png') });
   await rowKey(0).fill(markers[4]);
   await id('add').click();
-  assert(await rows.count() === 2, 'Add key did not add a row');
+  assert(await rows.count() === 2, 'Add organization did not add a row');
   assert(await rowName(1).evaluate(element => element === document.activeElement), 'The added row did not take the focus');
   await rowName(1).fill('Work');
   // Simulate a server-side duplicate (a concurrent save) at the REST boundary.
-  await page.route('**/rest/vault/keyrings/provider.anthropic.api-key/keys', route =>
+  await page.route('**/rest/vault/keyrings/provider.anthropic.api-key/organizations', route =>
     route.fulfill({ status: 409, json: { code: 'VAULT_LABEL_TAKEN' }, headers: {
       'access-control-allow-origin': frontendUrl, 'access-control-allow-credentials': 'true',
     } }), { times: 1 });
@@ -198,7 +198,7 @@ try {
   assert(await typed() === JSON.stringify([['Default', markers[4]]]), 'Saving the second row first lost the Default row');
   await page.screenshot({ path: path.join(outputDir, 'second-row-saved.png') });
   await write(rowSave(0), 201);
-  await id('key-Default').waitFor();
+  await id('organization-Default').waitFor();
   await waitFor('no open row', async () => await rows.count() === 0);
   const saved = work.getByTestId('vault-key-input');
   assert(await saved.inputValue() === '', 'Saved value was not cleared');
@@ -227,6 +227,11 @@ try {
   await rowKey(0).fill(markers[5]);
   await personal.getByTestId('vault-remove').click();
   await id('remove-confirm').waitFor();
+  await write(id('remove-yes'), 200);
+  await personal.getByTestId('vault-no-key').waitFor();
+  await personal.getByTestId('vault-in-use').waitFor();
+  assert(await typed() === JSON.stringify([['Unsaved', markers[5]]]), 'Remove key did not keep the open row');
+  await personal.getByTestId('vault-remove').click();
   await write(id('remove-yes'), 200);
   await id('no-key-in-use').waitFor();
   await work.getByTestId('vault-use').waitFor();

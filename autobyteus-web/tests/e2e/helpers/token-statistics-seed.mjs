@@ -24,7 +24,7 @@ const digest = (text) => `v1:${createHash('sha256').update(text).digest('hex')}`
 const opaqueKey = (subject, values) => digest(`token-usage-analytics:${subject}:v1;${tuple(values)}`);
 /** The identity of a run's row, as the server writes it (`runtimeModelKey`). */
 const runtimeModelKey = (identity) => digest(`token-usage-runtime-model:v1;${tuple([
-  identity.runtimeKind, identity.modelProvider, identity.providerName, identity.modelIdentifier, null, identity.billing, identity.keyId ?? null])}`);
+  identity.runtimeKind, identity.modelProvider, identity.providerName, identity.modelIdentifier, null, identity.billing, identity.providerOrganizationId ?? null])}`);
 
 const pricingSummary = ({ status, currency, missing = [] }) => ({
   currencies: currency ? single(currency) : unknown(),
@@ -98,7 +98,7 @@ const facetData = ({
   missing = [],
 }) => ({
   bucketStart,
-  facetKey: opaqueKey('fixture-facet', [identity.key, identity.billing, identity.keyId ?? null, cacheState, status, currency, missing.join(',')]),
+  facetKey: opaqueKey('fixture-facet', [identity.key, identity.billing, identity.providerOrganizationId ?? null, cacheState, status, currency, missing.join(',')]),
   identityKey: opaqueKey('identity', [identity.runtimeKind, identity.modelProvider, identity.providerName, identity.modelIdentifier, null]),
   providerKey: opaqueKey('provider', [identity.modelProvider, identity.providerName]),
   modelKey: opaqueKey('model', [identity.modelIdentifier, null]),
@@ -108,7 +108,7 @@ const facetData = ({
   modelIdentifier: identity.modelIdentifier,
   modelValue: null,
   billing: identity.billing,
-  keyId: identity.keyId ?? null,
+  providerOrganizationId: identity.providerOrganizationId ?? null,
   cacheState,
   pricingSummaryJson: JSON.stringify(pricingSummary({ status, currency, missing })),
   ...tokenFields({ input, output, standard, cacheRead, cacheWrite, reasoning }),
@@ -189,7 +189,7 @@ const runRecordData = ({
 const runRowData = (record, identity, unpricedTokens) => ({
   unpricedTokens,
   runId: record.runId, runtimeModelKey: runtimeModelKey(identity), runtimeKind: identity.runtimeKind, modelProvider: identity.modelProvider,
-  providerName: identity.providerName, modelIdentifier: identity.modelIdentifier, billing: identity.billing, keyId: identity.keyId ?? null,
+  providerName: identity.providerName, modelIdentifier: identity.modelIdentifier, billing: identity.billing, providerOrganizationId: identity.providerOrganizationId ?? null,
   firstObservedAt: record.firstObservedAt, modelCallCount: record.usageReportCount, cacheState: record.cacheState, pricingSummaryJson: record.pricingSummaryJson,
   ...Object.fromEntries(['accountingInputTokens', 'accountingOutputTokens', 'standardInputTokens', 'cacheReadInputTokens', 'cacheCreationInputTokens',
     'cacheCreation5mInputTokens', 'cacheCreation1hInputTokens', 'reasoningOutputTokens', 'estimatedApiInputCost', 'estimatedApiStandardInputCost',
