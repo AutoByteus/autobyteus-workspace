@@ -212,6 +212,9 @@ const applyCustomRange = async (page, start, end) => {
   const before = operationCount('GetTokenUsageAnalytics');
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await waitOperationCount('GetTokenUsageAnalytics', before + 1);
+  // On days 1–4 this crosses into the prior month. A sent request is not the updated summary.
+  await waitOperationResponseCount('GetTokenUsageAnalytics', before + 1);
+  await page.locator('[data-summary-id="billed"]').waitFor({ state: 'visible' });
 };
 const initTracking = async (context, locale) => {
   if (fixedInstant) await context.clock.setSystemTime(fixedInstant);
