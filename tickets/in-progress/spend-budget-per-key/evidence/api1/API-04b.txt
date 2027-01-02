@@ -1,0 +1,5 @@
+# API-04b | 7f7300e723 + API tests | Darwin arm64 Node 22.23.1 | Sat Jan  2 09:35:16 CET 2027 | env -i PATH scratch HOME TMPDIR COREPACK_HOME LANG telemetry off
+# bash autobyteus-ios/scripts/prepare-demo-web.sh --build 
+The demo answers all 285 compiled operations (handled or listed as unreachable).
+Demo web assets written to $SCRATCH/b/autobyteus-web/dist-mobile-demo/public
+Demo web content copied to $SCRATCH/b/autobyteus-ios/DemoWeb ( 13M).

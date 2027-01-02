@@ -1,0 +1,12 @@
+# API-11a | 7f7300e723 + API tests | Darwin arm64 Node 22.23.1 | Sat Jan  2 09:40:49 CET 2027 | env -i PATH scratch HOME TMPDIR COREPACK_HOME LANG telemetry off
+# bash $SCRATCH/oldbuild 
+set -e
+git clone -q --shared . ../old
+cd ../old
+git checkout -q v1.5.24-beta.7
+git rev-parse HEAD
+pnpm install --frozen-lockfile --offline --store-dir $HOME/Library/pnpm/store
+pnpm -C autobyteus-server-ts build
+test -f autobyteus-server-ts/dist/app.js
+echo released-build-ok
+751733192fbb2166fb2e7f6565f6ac16094fe4eb

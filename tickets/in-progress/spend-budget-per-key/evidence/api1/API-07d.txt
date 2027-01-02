@@ -1,0 +1,8 @@
+# API-07d | 7f7300e723 + API tests | Darwin arm64 Node 22.23.1 | Sat Jan  2 09:32:31 CET 2027 | env -i PATH scratch HOME TMPDIR COREPACK_HOME LANG telemetry off
+# pnpm -C autobyteus-server-ts exec vitest run tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts --no-watch -t EVI-1\ \|EVI-4\  
+ ✓ tests/e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts (7 tests | 5 skipped) 21930ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 5 skipped (7)
+   Duration  22.73s (transform 252ms, setup 259ms, import 91ms, tests 21.93s, environment 0ms)
+     ✓ EVI-1 gives the instance every key in use, runs a tested agent with it, and removes it at the stop  5592ms
+     ✓ EVI-4 hands the instance the keys of the node that shares them, and names them when that node is off  12574ms
