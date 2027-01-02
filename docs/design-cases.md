@@ -1254,3 +1254,14 @@ Principle 1 (approved behavior and production reality); see also Case 5.
 - **How it was found:** the user saw the skill update 47 minutes after his team had started. The stored runs had 29 such cases in two months.
 - **The fix adopted:** every waiting notice goes with the next input, and a notice that is itself the input carries the others.
 - **How to notice it:** "rare", "the other waits", "with the next one". Count it in the real records, ask what moment produces both, and ask what happens when there is no next one.
+
+### Case 104: The Payer Was Stored As The Secret (autobyteus-779, autobyteus-687, autobyteus-937 SR-010 and SR-011)
+
+Principle 3 (data contract first), Principle 9 (one word, one meaning).
+
+- **The design said:** a saved key has an ID, a label and a value. Usage names the key that paid, and a spend limit belongs to the key.
+- **What it missed:** two things with two lifetimes were one record. The account at the provider pays and stays; the secret expires and is exchanged. Removing an expired key would have ended the budget and the spending of the account.
+- **Why it looked right:** exchanging a key kept the ID, and every walk used that path. Nobody walked "remove the key, and enter a new one next week".
+- **How it was found:** the user asked what happens to the budget when he removes a key and adds another.
+- **The fix adopted:** the organization has the lasting ID; its key is a part of it that can be missing. Usage and budgets refer to the organization.
+- **How to notice it:** ask for each record what ends it, and whether everything that refers to it should end then too. Compare with how the outside world models it: at the providers the money was never the key's.
