@@ -37,10 +37,11 @@
 ## Open, Not Blocking
 
 - CR-002 (Low): a return value nobody reads in `old-workspace-skill-links.ts`.
-- `follow-ups.md`: FU-001 to FU-005, none urgent, not yet sent.
+- `follow-ups.md`: FU-001 to FU-006, none urgent, not yet sent.
 
 ## Release
 
 - Decided: beta after the merge (user, 2027-01-02, `requirements-doc.md` "Delivery Required By The Task"). No stable release.
 - `/project_task_manager` was told before the merge and the tag.
-- State and results: `release-deployment-report.md`.
+- Released: `v1.5.24-beta.8` (commit `48733a5f14`). All four pipelines passed; 30 files published; details in `release-deployment-report.md`.
+- The desktop app offers it where **Settings > Updates > Receive beta updates** is on.
