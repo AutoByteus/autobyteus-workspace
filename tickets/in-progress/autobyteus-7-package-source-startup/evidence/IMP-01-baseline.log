@@ -1,0 +1,9 @@
+Check: IMP-01
+Command: pnpm -C autobyteus-server-ts exec vitest run <shared/skills, backends/skills, skills, agent-packages, evidence/reproduction.test.ts copied in for this run> --no-watch
+Commit: cc5bce5b60 (before any change)
+Environment: Linux (Ubuntu), Node 22, env -i with its own HOME and TMPDIR
+Date: 2027-01-02
+
+ ✓ tests/unit/agent-execution/backends/shared/skills/reproduction.test.ts (2 tests) 10ms
+ Test Files  29 passed (29)
+      Tests  308 passed (308)
