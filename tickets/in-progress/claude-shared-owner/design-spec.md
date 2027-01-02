@@ -2,10 +2,10 @@
 
 ## Solution And Approval Basis
 
-- Requirements: requirements-doc.md, **Approved** SR-001, widened in SR-003 to SR-007 (UC-001–003, REQ-001–003, AC-001–004, DEC-001–008). Task autobyteus-163.
+- Requirements: requirements-doc.md, **Approved** SR-001, widened in SR-003 to SR-008 (UC-001–003, REQ-001–003, AC-001–004, DEC-001–009). Task autobyteus-163.
 - User approval of the design: Not required.
 - Evidence: investigation-notes.md E1–E12 (E7, E11 and E12 measured on trials).
-- Design: SR-007, **Ready**, 2027-01-02 UTC, Solution Designer.
+- Design: SR-008, **Ready**, 2027-01-02 UTC, Solution Designer.
 - Authorities read: `references/design-principles.md`, `DESIGN.md` (2026-12-31). No conflict.
 
 ## Current-State Read
@@ -16,7 +16,7 @@ C = `autobyteus-server-ts/src/runtime-management/claude/client`; A = `autobyteus
 
 ## Task Size And Architectural Risk (Mandatory)
 
-- **task_size: Small.** 25 source files (+141/−439), of which 6 change only import lines; 15 test files. Together about +259/−510 lines. SR-006 alone: 9 source and 4 test files, +37/−105.
+- **task_size: Small.** 25 source files (+143/−444), of which 6 change only import lines; 15 test files. Together +264/−518 lines. SR-006 alone: 9 source and 4 test files, +37/−105.
 - **architectural_risk: Low.** The readers move unchanged, what goes is dead, and every rewritten function is compared with the old one (SD-02, SD-05, SD-09); no API, data, build input or gate changes; the graph is measured.
 - Escalation trigger: a new folder pair, a cycle finding, or an emitted-JavaScript difference outside AC-002.
 
@@ -34,7 +34,7 @@ C = `autobyteus-server-ts/src/runtime-management/claude/client`; A = `autobyteus
 
 ## Intended Change
 
-`evidence/SD-01-trial.diff`, then `evidence/IMP-14-dead-returns-proposal.diff`, then `evidence/SD-04-sr005.diff`, then the test cleanup of `2f7d10465c`, then `evidence/SD-07-sr006.diff`, then `evidence/SD-10-mcp-marker.diff` and three test defaults on top, is the whole change. All but the last are committed.
+`evidence/SD-01-trial.diff`, then `evidence/IMP-14-dead-returns-proposal.diff`, then `evidence/SD-04-sr005.diff`, then the test cleanup of `2f7d10465c`, then `evidence/SD-07-sr006.diff`, then `evidence/SD-10-mcp-marker.diff` with three test defaults, then `evidence/CRR-003-trial.diff` on top, is the whole change. All but the last are committed.
 
 1. **New `C/claude-sdk-values.ts`**: `asObject`, `asString`, `asNonEmptyRawString`, `asArray`, bodies unchanged.
 2. **`A/claude-runtime-shared.ts`** keeps `logger` (without `error`) and `ClaudeSessionEvent` only. `toLowerTrimmed` is deleted.
@@ -46,6 +46,7 @@ C = `autobyteus-server-ts/src/runtime-management/claude/client`; A = `autobyteus
 8. **SR-005**, E9 items 11–16 and E10. The coordinator loses `processToolLifecycleChunk` and `null` as a tool name; `claude-session.ts` no longer calls it and loses two getters and the option `listeners`; `approveTool`, `resolveToolApprovalDecision` and `emitClaudeTokenUsageEvent` get every input from their callers. Fallbacks that never apply go. The 14 inline copies call the readers. The coordinator's tests feed frames through `processOrderedClaudeContentBlocks`, as a session does.
 9. **SR-006**, E9 items 17–29. The functions that read a frame take `Record<string, unknown>`, which is what the session passes, in place of `unknown`, and lose their answer for "no frame": `processChunk`, `processOrderedClaudeContentBlocks`, `buildClaudeTokenUsageEvent`, `emitClaudeTokenUsageEvent`, `resolveClaudeTurnTerminalError` and `isClaudeNoCredential`. The check for an object stays once, where a frame comes in (`ClaudeTurnTracker.observe`). The other items go as E9 lists them. In the tests one expectation goes (an `assistant` frame given to `resolveClaudeTurnTerminalError`), one frame kind leaves a list, and two helpers get the narrower type.
 10. **SR-007**, E9 item 30: `resolveClaudeMcpResultSource` decides by the tool's name alone and no longer takes the payload. `hasExplicitProviderMcpMarker`, its two helpers, its test and one evidence value go. In three test files already edited, a default that every call overrides goes (`journalFile`, `usageFrame`, `createSession`).
+11. **SR-008**, E9 items 31 and 32: `deriveClaudeAgentRunStatusHint` no longer answers for error events, and a not-signed-in failure passes on its details without a condition.
 
 ## Change Scope (Mandatory)
 
@@ -171,7 +172,7 @@ The readers serve DS-002 and DS-003 and are owned by C.
 ## Removal / Decommission Plan (Mandatory)
 
 - Removed: `toLowerTrimmed`, `ClaudeSdkPermissionMode`, the second `asString` and the private `logger` in C, the export of the package name.
-- Removed, dead before this change (E9): `logger.error`, `resolveClaudePermissionMode`, `requestToolApprovalDecision`, the option `debugFile`, `stillQueued`, the unused branches of `resolveClaudeIncrementalDelta`, `origin` of the active turn, `requestClose`, the `payload` parameter of `createStatusEvent`, the returned values of `upsertObservedToolInvocation` and `consumeObservedToolInvocation`, and E9 items 11–30.
+- Removed, dead before this change (E9): `logger.error`, `resolveClaudePermissionMode`, `requestToolApprovalDecision`, the option `debugFile`, `stillQueued`, the unused branches of `resolveClaudeIncrementalDelta`, `origin` of the active turn, `requestClose`, the `payload` parameter of `createStatusEvent`, the returned values of `upsertObservedToolInvocation` and `consumeObservedToolInvocation`, and E9 items 11–32.
 - Replaced by the readers: the 14 inline copies of E10.
 
 ## Backward-Compatibility Rejection Log (Mandatory)
@@ -210,7 +211,7 @@ The readers serve DS-002 and DS-003 and are owned by C.
 
 ## Guidance For Implementation
 
-- SR-007: apply `evidence/SD-10-mcp-marker.diff` on the branch head and remove the three test defaults, check it yourself, commit source and test.
+- SR-008: apply `evidence/CRR-003-trial.diff` on the branch head, check it yourself, commit source and test.
 - Proofs: AC-001 search; AC-002 comparison with SD-03; AC-003 suites as in SD-02 without live gates, and the probe of the real SDK; AC-004 gates on the commit.
 - `pnpm` is not on `PATH` in this container: put a shim that runs `corepack pnpm "$@"` first on `PATH`.
 - No live suite, no user node or real data, no release, version or tag.
