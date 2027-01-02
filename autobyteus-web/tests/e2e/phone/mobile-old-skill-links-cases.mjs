@@ -125,7 +125,9 @@ export const runOldSkillLinksCases = async (probe) => {
       const refusedText = await conversation();
       const boxAfterRefusal = await box.inputValue();
       await shot('MSP-7-1-card');
-      assert(await byId('old-skill-links-action').count() === 1, 'one card', await byId('old-skill-links-action').count());
+      // Every error card counts, also one without the button: `old-skill-links-action` is only on the card that has it.
+      const cards = byId('mobile-run-conversation').locator('.error-segment');
+      assert(await cards.count() === 1, 'one card', await cards.allInnerTexts());
       for (const line of ['Old skill links are in the way', 'This workspace still gets 2 skills from an old location, so the agent could not start.',
         `Old location: ${from('a')}`, `New location: ${from('b')}`, 'Skills: a7-alpha, a7-beta']) {
         // A long path wraps on the phone; the text is the same with its line breaks taken out.

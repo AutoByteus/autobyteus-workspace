@@ -32,6 +32,7 @@ import {
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { removeRunningRunRecord, runningRunRecordPath } from "../../../src/restart-resume/running-run-record.js";
 import { agentStreamFramesOf, memberStreamPath, waitConnected } from "../helpers/agent-stream-frames.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { buildE2eClientCommandIds, sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
@@ -124,11 +125,19 @@ describe("old workspace skill links after a package moved (autobyteus-7)", () =>
       }),
     });
   };
-  /** The node ends without releasing anything, as a forced quit does: the links it made stay. */
+  /**
+   * The node ends without releasing anything, as a forced quit does: the links it made stay.
+   *
+   * Its record of the running runs goes with it. A node that has run for a few seconds records them, and its next start
+   * brings them back holding their links, which a removal then rightly keeps. These cases are about links whose agent
+   * does not come back (as a team's other members do not), so the result must not depend on how long the run was open
+   * or how fast the next start is.
+   */
   const killNode = async (): Promise<void> => {
     const closed = new Promise((resolve) => server!.child.once("close", resolve));
     server!.child.kill("SIGKILL");
     await closed;
+    await removeRunningRunRecord(runningRunRecordPath(runtimeRoot));
   };
 
   const writePackage = (copy: Copy): void => {
