@@ -8,6 +8,7 @@
 | IR-002 | Code review round 1, CRR-001 | CR-001–006 | Local Fix | IR-001, SR-003, SR-005, ARCH-REV-002 | Re-review put on hold for SR-006 |
 | IR-003 | Architecture review round 4, SR-006–009 | DR-006 (resolved), CR-001–006 included | Revised approved behavior and local fixes | IR-002, ARCH-REV-004, CRR-001 | Ready for combined source re-review |
 | IR-004 | Code review round 2, CRR-002 | CR-007 | Local Fix | IR-003, SR-006–009, ARCH-REV-004 | Ready for independent source re-review |
+| IR-005 | Failure-origin review CRR-004, API-REV-001 | CR-008, CR-009 | Local Fix | IR-004, CRR-003, SR-010, ARCH-REV-004 | Ready for independent source re-review |
 
 ## Revision Entries
 
@@ -42,3 +43,10 @@
 - UC-005/009/015, REQ-017, AC-019/024. IR-003 could leave a marked member in the DOM with no layout box, or remove it when only the team folded. The first conversation was not necessarily the open one.
 - **7584353503**, W/composables/layout/useOpenNavRowInSight.ts and W/composables/__tests__/web-shell/useOpenNavRowInSight.spec.ts: use the deepest visible marked row, otherwise the open conversation by run ID, then the first row. Selection, disclosure and shared components unchanged.
 - IMP-14–16: both failures reproduced, 22 tests passed; the actual menu in isolated Chrome passed 15 checks. Full desktop, live work and durable motion probe still for API/E2E. Result: ready for independent source re-review, Large / High confirmed.
+
+### IR-005 — Show refused apps at their links and refresh the full owner card
+
+- Trigger: code_reviewer, code-review-report.md and code-review-revision-record.md, failure origin CRR-004. Prior IR-004 passed source review CRR-003; API-REV-001 failed at 85.0% (api-e2e-execution-coverage-report.md, API-05F/05M). CR-008 High, CR-009 Medium, both implementation Local Fixes. Approved SR-003/006/008, design SR-005–010, ARCH-REV-002/004. Solution Designer clarified SR-010 without another architecture review; delivery DR: N/A.
+- Why: UC-004/008/010/014, REQ-005/008/016, AC-009/014–016. The first message link to a refused app exposed a missing reason, also after a bad reload; the new catalog event left stale actions and listing data in owner windows.
+- Delta **91add45702** on 6ae3a48d65: W/components/applications/ApplicationShell, W/stores/applicationStore, W/composables/mobile/useMobileApplicationOpening and W/components/mobile/applications/MobileApplicationHost distinguish refused and absent, keep the latest catalog and retry after repair. W/stores/runningApplicationsStore exposes the node and revision; W/stores/applicationsPageStore refreshes owner data only during the visit. Four specs and W/docs/applications.md. No server, schema, persistence, lifecycle action or package change.
+- IMP-17–19: 241 tests across 25 files, controlled Chrome checks (including an actual devtools action proxy issue caught and fixed), type and repository gates; details and evidence in implementation-handoff.md. Result: ready for independent source review, Large / High. No API pass claimed. First recheck API-05F/M; paired phone, DONE → Ready, desktop and production demo still required per DEC-017.
