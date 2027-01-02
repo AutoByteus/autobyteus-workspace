@@ -1,0 +1,45 @@
+# DEL-02 · autobyteus-163 finalization into personal · 2027-01-02T08:55Z
+# ticket tip 8340a7178b; merge 4fb3385d85; parents 48733a5f14 8340a7178b; tree equal to the ticket tip
+
+## gates on the merge 4fb3385d85 (before the push)
+step 0: # exit=0 (0s)
+step 5: # exit=0 (2s)
+step 2: # exit=0 (10s)
+step 4: # exit=0 (10s)
+step 3: # exit=0 (10s)
+step 1: # exit=0 (16s)
+## git rev-parse HEAD origin/personal
+# exit=0 (0s)
+## pnpm check:module-cycles
+scope:     integrated (strict)
+target:    origin/personal = 48733a5f14c4201ca61f7e8ceea720fff85ce999
+base:      48733a5f14c4201ca61f7e8ceea720fff85ce999
+candidate: 4fb3385d853d2b8f6ca4263cc25af9a5719b749e (HEAD)
+  total pairs: depth 1 75 -> 74; depth 2 217 -> 216; depth 3 248 -> 247
+new reciprocal folder pairs: 0
+  gone autobyteus-server-ts/src depth 1: agent-execution <-> runtime-management
+  gone autobyteus-server-ts/src depth 2: agent-execution/backends <-> runtime-management/claude
+  gone autobyteus-server-ts/src depth 3: agent-execution/backends/claude <-> runtime-management/claude/client
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit=0 (16s)
+## pnpm check:test-catalog
+check:test-catalog: 3848 test files in 83 groups, 775 folder lines; OK
+# exit=0 (10s)
+## python3 scripts/check_licensing.py
+Licensing is consistent.
+# exit=0 (10s)
+## python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+# exit=0 (10s)
+## bash scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 40 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit=0 (2s)
+steps ok: 6/6
+
+## push
+48733a5f14..4fb3385d85  HEAD -> personal (secret gate over 40 commits: PASS); git ls-remote: 4fb3385d853d2b8f6ca4263cc25af9a5719b749e
+
+## user's checkout /home/autobyteus/workspace/autobyteus-workspace
+git merge --ff-only: a40bf28407 -> 4fb3385d85; no lock, no local commit; untracked folders still there
