@@ -1,6 +1,6 @@
 # Implementation handoff — autobyteus-1097, part A of 937
 
-**IR-002 • Ready for independent source review.** Provider organizations in the Key Vault. No budget or spending feature, no live-provider exercise, push, merge, deployment or release.
+**IR-003 • Local fixes ready for targeted source review.** Provider organizations in the Key Vault. No budget or spending feature, no live-provider exercise, push, merge, deployment or release.
 
 ## Upstream Artifact Package
 
@@ -10,7 +10,13 @@
 
 ## Current Implementation Summary
 
-Development commits: 97e3b6980b (strict presentation contract and generated declarations), fd592c91ad (library, vault, conversions, usage and server tests), 20bd198bdf (web, regenerated GraphQL, tests, terminology and docs), 1d1682aea1 (connected list test type), 36521b8348 (catalog). Review the product/test delta with `git diff fd728c9b47..36521b8348`. IR-001 stopped before product edits; its decision, reproduction and historical outcome are in the revision record, ab8c17e6dc and IMP-01. No CRR, API-REV or DR yet.
+IR-002 development commits: 97e3b6980b (strict presentation contract and generated declarations), fd592c91ad (library, vault, conversions, usage and server tests), 20bd198bdf (web, regenerated GraphQL, tests, terminology and docs), 1d1682aea1 (connected list test type), 36521b8348 (catalog). Review the product/test delta with `git diff fd728c9b47..36521b8348`. IR-001 stopped before product edits; its decision, reproduction and historical outcome are in the revision record, ab8c17e6dc and IMP-01. IR-002 handed off at 10513a2753.
+
+**IR-003 — CRR-001, Full Review round 1, Fail / Local Fix.** See `code-review-report.md` and `code-review-revision-record.md` at 668bfa58af. Targeted review delta: `git diff 668bfa58af..8b4dafdd59`, plus this handoff, the revision record and IMP-13. No change to product behavior, schema, protocol, pages or approval basis. No API-REV or DR yet.
+
+- **CR-001**: selected streaming and recorded decisions for all 63 files, including the server E2E and browser probe. Checked all changed catalog files against the updated plan.
+- **CR-002**: selected computers and updated computer-live's leak-scan setup. It checks the selected organization's key metadata before resolving the ring. An unselected key cannot stand in for a missing one; failures resolving an expected key still propagate.
+- **CR-003**: corrected the single-secret diagnostic (same error code) and held organization comment in RunKeys, usage attribution and relay comments, and the Agent Runtimes and DeepSeek Harness docs on key removal and held credentials.
 
 ## Routing Classification
 
@@ -80,7 +86,7 @@ Before product edits, checked TESTING.md, TEST-CATALOG.md and package instructio
 
 - **Needs Update**: test files and fixtures in `git diff --name-only fd728c9b47..36521b8348` that construct the changed owners, request shapes, selected IDs, summaries, DB rows, usage events, GraphQL results, displayed labels and selectors. Including existing server E2E and browser consumers (not run by implementation). Preserve their old behavior checks except removal now uses the intended route for each meaning. Preserve autobyteus-912 cases, updated probe interactions; cover label-only PATCH, key-only remove → retained selection → remove organization and focus after removal.
 - **Replace**: lifecycle test-only label setup → empty current record via VaultEntries. Test released labeling through its migration instead. **Add**: provider-organizations-migration and provider-organization-usage-migration tests, plus cases within the existing vault, shared-client, Gemini, strict event, runtime row, failure card and page suites for AC-110/111/114–122. Four failures in the web meter and mapper identified the strict live event field; update that fixture, keep rejection of wrong fields. **Stale / Remove**: no suite removed.
-- **streaming** (63 files): **Needs Update** for `W/services/agentStreaming/__tests__/tokenUsageRunSummaryMapper.spec.ts` (updated in IR-002): assert event/query parity with the organization payer. **Still Valid** for the other 41 web unit and 19 server unit files: dispatch, hydration, handlers, reconnection and stream delivery do not depend on the usage row fields. CRR-001 ran all 61 unit files; see Checks Run.
+- **streaming** (63 files): **Needs Update** for `autobyteus-web/services/agentStreaming/__tests__/tokenUsageRunSummaryMapper.spec.ts` (updated in IR-002): assert event/query parity with the organization payer. **Still Valid** for the other 41 web unit and 19 server unit files: dispatch, hydration, handlers, reconnection and stream delivery do not depend on the usage row fields. CRR-001 ran all 61 unit files; see Checks Run.
 - **streaming**, remaining two files: **Still Valid** for `own-stream-turns-read-once.e2e.test.ts` (turns appear once across snapshot, reconnect, stop and restore) and `background-agent-renderer-contention-probe.mjs` (dispatch, navigation topology and latency under background traffic). Neither constructs or asserts a usage row. Keep both for API/E2E selection; neither ran here.
 - **computers** (60 files): **Needs Update** for `autobyteus-server-ts/tests/e2e/computers/computer-live.e2e.test.ts` only. Resolve only the organization in use and only if its key is present; never substitute a different organization. **Still Valid** for the other 10 server E2E, 2 integrations, 24 server units, 21 web units and 2 probes: none infers a usable key from this selection. The `inUse` in computer-agent-kept is a computer command refusal. Outside this group the evaluation-instance reader checks keys in a freshly populated instance, not arbitrary shared selections.
 - **Still Valid**: all other selected and indirect tests (including unchanged authentication, grants, other secrets, partially priced usage and sign-ins). Indirect shared-helper search also reached agent-tools, antigravity-runtime, background-tasks, claude-runtime, compaction, github-connection, grok-runtime, memory, orgs, running-agent-updates, runtime-accounts, runtime-switch, teams, updates, work-journal: no removed field asserted, keep these. Other groups have no changed owner, message, helper or persisted-data path. No new product feature separate from the vault.
@@ -118,7 +124,7 @@ Listed the complete groups before and after with `pnpm -s test-catalog:files <id
 
 ## Checks Run
 
-Implementation evidence and this handoff were first committed in b471899ebb.
+IR-002 evidence and this handoff were first committed in b471899ebb. IR-003 evidence is in `evidence/IMP-13-local-fix.txt`.
 
 All pass rows are local, not claims about a deployed system. Commands, file lists or individual steps, environment, commit and output excerpts are in the named `evidence/` files. For pre-commit runs, the snapshot and commits that contain the exercised changes are distinguished. Later changes outside those checks did not change their outcomes. No base merge.
 
@@ -135,6 +141,12 @@ All pass rows are local, not claims about a deployed system. Commands, file list
 | IMP-09 server and web type gates | 1d1682aea1 | Pass, `IMP-09-types.txt`: zero production errors; existing test baselines exactly 711 / 242 files (server), 84 / 34 (web). No baseline update. |
 | IMP-10 catalog, web boundary, localization guard and audit, licensing, artifact hygiene, module cycles | 36521b8348 (catalog before commit of that same change) | Pass, `IMP-10-gates.txt`: 3,843 files, 86 groups, zero unresolved findings. Ticket mode target and base origin/personal 6db0e7a26c against 36521b8348: zero new reciprocal pairs, no warnings to dispose. |
 | IMP-11 narrow browser render and interactions | 36521b8348 | Pass, `IMP-11-render.txt` and `IMP-11-*.png`: four locale/width combinations, no console or page errors. AC-111/116/117/121/122, SR-020/021. |
+| CRR-001 / streaming unit results reused | 10513a2753 | Pass per `code-review-report.md`, CR-001: 419 tests in 42 web files and 158 in 19 server files in a clean environment. No streaming change in IR-003. Includes the IMP-07 mapper suite; do not sum overlapping counts. |
+| IMP-13 / test plan and catalog | 668bfa58af → 8b4dafdd59 | Pass: streaming 63 → 63, computers 60 → 60. All 48 changed catalog files in selected groups: “Changed files outside selected groups: 0”. |
+| IMP-13 / computer selection guard | 668bfa58af → 8b4dafdd59 | Before: three wrong resolutions would be attempted. After: 6/6 synthetic selection cases pass, including “selected key removed, other available: 0 selected, expected 0 PASS”. Only the guard ran, not the live suite. |
+| IMP-13 / server and repository checks | 8b4dafdd59 | Pass: 4 held-key and name tests, zero diagnostics in four changed TS files, diff check, catalog, licensing and hygiene. Ticket cycles against origin/personal, base and target 6db0e7a26c: zero new reciprocal folder pairs, no warnings. |
+
+IR-003 reuses the other IR-002 checks: no behavior change beyond the test setup, no new operations or contracts and no base merge. With the one-minute load above 20, checked the exact TS delta rather than repeating the full IMP-09 gates. No live test or server started.
 
 IMP-12, b471899ebb: the post-commit secret scan and tracked-file gates passed; `IMP-12-post-commit.txt` shows “PASS (no secrets found)”, artifact hygiene, licensing and catalog results after adding evidence.
 
@@ -142,7 +154,7 @@ Preparation and corrections: the isolated worktree needed the application SDK bu
 
 ## Frontend Rendered-Result Check
 
-Inspected Chrome rendering of actual VaultManager and TokenUsageBreakdown with real store, app CSS, local icons and browser history in a temporary loopback Vite fixture. Mocked node/Apollo responses, no saved values. Compared with product references including VIS-001, 013 and the corrected Add rules. The fixture needed the app's translation binding and browser history rather than a memory-only router. These were harness corrections, not app changes.
+IR-003: Not applicable; no UI or interaction changed. IR-002: Inspected Chrome rendering of actual VaultManager and TokenUsageBreakdown with real store, app CSS, local icons and browser history in a temporary loopback Vite fixture. Mocked node/Apollo responses, no saved values. Compared with product references including VIS-001, 013 and the corrected Add rules. The fixture needed the app's translation binding and browser history rather than a memory-only router. These were harness corrections, not app changes.
 
 - English and zh-CN, 1220×710 and 390×844. Checked two-column headings on the wide list, a single row without them, left alignment, no key vs masked dots, amber vs green selection, removal prompts, toast, re-entry focus and Enter save, Escape cancel, focus and persistence across two drafts, empty Default and connected read-only state. Add remains available wherever permitted. Only API keys, Others and Sharing. On narrow screens fields stack, actions remain reachable and there is no horizontal scrolling. The list's internal 8 px hit area extends into padding, not beyond the screen.
 - Selected Organization in detailed usage. Two model rows with the same payer became a single Company group ($1.02), separate from a removed organization ($0.51). Checked both languages. These are fixture amounts, not measured provider spend.
@@ -156,4 +168,4 @@ Inspected Chrome rendering of actual VaultManager and TokenUsageBreakdown with r
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-Independent source review next; API/E2E owns coverage selection, authoring, execution, failure classification and confidence. Did not run the built-server upgrade, two-node tests, API/E2E suites, full app probes, integration build/suite, conversation-order run, full repo suites, demo build, release jobs or live tests. The selected unit, narrow library integration, source, type and component checks above do not substitute for them. Complete server integration prerequisites before the changed relay and SQL store/atomicity integration tests. No real data, real provider credentials, founder test node, release or rollout authorized. Start any server in a clean allowlisted environment and serialize heavy work.
+Targeted source review next; API/E2E owns coverage selection, authoring, execution, failure classification and confidence. Did not run the built-server upgrade, two-node tests, API/E2E suites, full app probes, integration build/suite, conversation-order run, full repo suites, demo build, release jobs or live tests. The selected unit, narrow library integration, source, type and component checks above do not substitute for them. Complete server integration prerequisites before the changed relay and SQL store/atomicity integration tests. No real data, real provider credentials, founder test node, release or rollout authorized. Start any server in a clean allowlisted environment and serialize heavy work.
