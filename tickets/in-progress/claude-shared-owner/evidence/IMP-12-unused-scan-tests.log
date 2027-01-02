@@ -1,9 +1,6 @@
-# IMP-12 | b202275d80 | 2027-01-02T05:13:30Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# IMP-12 | 5a1997c52e | 2027-01-02T05:35:58Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
 # (cd ) node /home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Aimplementation-engineer/scripts/unused-scan.cjs autobyteus-server-ts tsconfig.tests.json . <scratch>/changed-tests.txt
-changed TS files: 14; files read for uses: 21; leads: 136
-default  autobyteus-server-ts/tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts:112 journalFile(name) calls: 2
-default  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts:46 createSession(requestedToolNames) calls: 14
-default  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:1066 usageFrame(extra) calls: 6
+changed TS files: 15; files read for uses: 22; leads: 133
 export-local autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts:10 DEFAULT_FAKE_CAPABILITIES
 export-local autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts:151 FakeClaudeSdkClient
 key      autobyteus-server-ts/tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts:45 kind

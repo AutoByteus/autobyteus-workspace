@@ -1,4 +1,4 @@
-# IMP-06 | b202275d80 | 2027-01-02T05:12:18Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# IMP-06 | 5a1997c52e | 2027-01-02T05:35:25Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
 # (cd ) pnpm check:module-cycles --ticket
 
 > autobyteus-workspace@ check:module-cycles .
@@ -8,7 +8,7 @@ module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees onl
 scope:     ticket (evidence before integration only)
 target:    origin/personal = 6db0e7a26c431ad622348689797705cc5efecbb1
 base:      751733192fbb2166fb2e7f6565f6ac16094fe4eb
-candidate: b202275d80c1339d2b6af5544c67adf033100998 (HEAD)
+candidate: 5a1997c52eb70f0413418170f9c189c0ef951e92 (HEAD)
 tool:      scripts/module-cycles 9c86a489b7b62056; typescript 5.9.3, vue compiler-sfc 3.5.44
 inputs:    4943 source files in 19 scopes (base), 4944 in 19 (candidate); the working tree and the index are not read
 

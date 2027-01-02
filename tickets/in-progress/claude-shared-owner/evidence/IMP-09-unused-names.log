@@ -1,4 +1,4 @@
-# IMP-09 | b202275d80 | 2027-01-02T05:07:14Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# IMP-09 | 5a1997c52e | 2027-01-02T05:33:46Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
 # (cd /autobyteus-server-ts) node node_modules/typescript/bin/tsc -p tsconfig.build.json --noEmit --noUnusedLocals --noUnusedParameters --pretty false
 src/agent-collaboration/execution/communication/root-communication-engine.ts(9,8): error TS6133: 'RootExecutionIdentity' is declared but its value is never read.
 src/agent-collaboration/execution/remote/remote-child-commands.ts(3,1): error TS6133: 'CollaborationMemberNotFoundError' is declared but its value is never read.

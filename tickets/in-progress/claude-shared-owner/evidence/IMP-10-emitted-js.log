@@ -1,6 +1,6 @@
-# IMP-10 | b202275d80 | 2027-01-02T04:56:01Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# IMP-10 | 5a1997c52e | 2027-01-02T05:24:58Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
 # (cd ) node <scratch>/emit.cjs
-source files changed against 751733192f: 23; emitted JavaScript differs in 22; the built dist equals the transpiled HEAD source in 23 of 23
+source files changed against 751733192f: 25; emitted JavaScript differs in 23; the built dist equals the transpiled HEAD source in 25 of 25
 === autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-message-normalizers.ts
 @@ -1 +1 @@
 -import { asObject, asString, } from "./claude-runtime-shared.js";
@@ -33,6 +33,9 @@ source files changed against 751733192f: 23; emitted JavaScript differs in 22; t
 @@ -4 +4 @@
 -import { asNonEmptyRawString, asObject, asString, } from "../claude-runtime-shared.js";
 +import { asNonEmptyRawString, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+@@ -9 +9 @@
+-import { hasExplicitProviderMcpMarker, isMcpWireToolName, } from "../../../../agent-tools/mcp/mcp-tool-source.js";
++import { isMcpWireToolName } from "../../../../agent-tools/mcp/mcp-tool-source.js";
 @@ -27,12 +27 @@
 -const normalizeToolNameForEvent = (value) => {
 -    if (!value) {
@@ -50,21 +53,37 @@ source files changed against 751733192f: 23; emitted JavaScript differs in 22; t
 @@ -40 +29 @@
 -    const toolName = normalizeToolNameForEvent(asString(payload.tool_name));
 +    const toolName = resolveToolName(payload);
-@@ -143 +132 @@
+@@ -74 +63 @@
+-const resolveClaudeMcpResultSource = (payload, rawToolName, canonicalToolName) => {
++const resolveClaudeMcpResultSource = (rawToolName, canonicalToolName) => {
+@@ -84,9 +72,0 @@
+-    if (hasExplicitProviderMcpMarker(payload)) {
+-        return {
+-            kind: "mcp_tool_result",
+-            provider: "claude",
+-            evidence: "explicit_provider_mcp_marker",
+-            rawToolName,
+-            canonicalToolName,
+-        };
+-    }
+@@ -97 +77 @@
+-    const source = resolveClaudeMcpResultSource(payload, rawToolName, canonicalToolName);
++    const source = resolveClaudeMcpResultSource(rawToolName, canonicalToolName);
+@@ -143 +123 @@
 -                    nativeEventName: event.method.trim(),
 +                    nativeEventName: event.method,
-@@ -152 +141 @@
+@@ -152 +132 @@
 -        const claudeEventName = event.method.trim();
 +        const claudeEventName = event.method;
-@@ -190 +179 @@
+@@ -190 +170 @@
 -                        message_id: asString(payload.message_id) ?? null,
 +                        message_id: asString(payload.message_id),
-@@ -321 +310 @@
+@@ -321 +301 @@
 -    createStatusEvent(claudeEventName, payload = {}) {
 +    createStatusEvent(claudeEventName) {
-@@ -325 +313,0 @@
+@@ -325 +304,0 @@
 -            ...payload,
-@@ -350,5 +338 @@
+@@ -350,5 +329 @@
 -                        ...(payload.metadata !== undefined ? { metadata: payload.metadata } : {}),
 -                        ...(payload.interrupted !== undefined ? { interrupted: payload.interrupted } : {}),
 -                        ...(payload.reason !== undefined ? { reason: payload.reason } : {}),
@@ -417,6 +436,55 @@ source files changed against 751733192f: 23; emitted JavaScript differs in 22; t
 +    openTurn(cliTurnOpen) {
 @@ -279 +277,0 @@
 -            origin,
+
+=== autobyteus-server-ts/src/agent-tools/mcp/mcp-tool-source.ts
+@@ -9,5 +8,0 @@
+-const isRecord = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+-const isMcpMarkerString = (value) => {
+-    const normalized = normalizeString(value)?.toLowerCase();
+-    return normalized === "mcp" || normalized === "mcp_tool_result";
+-};
+@@ -17,40 +11,0 @@
+-};
+-export const hasExplicitProviderMcpMarker = (value) => {
+-    const directBooleanMarkers = [
+-        value.is_mcp_tool,
+-        value.isMcpTool,
+-        value.mcp_tool,
+-        value.mcpTool,
+-        value.mcp_tool_result,
+-        value.mcpToolResult,
+-    ];
+-    if (directBooleanMarkers.some((entry) => entry === true)) {
+-        return true;
+-    }
+-    const directStringMarkers = [
+-        value.tool_source,
+-        value.toolSource,
+-        value.result_source,
+-        value.resultSource,
+-        value.provider_source,
+-        value.providerSource,
+-        value.source_kind,
+-        value.sourceKind,
+-    ];
+-    if (directStringMarkers.some(isMcpMarkerString)) {
+-        return true;
+-    }
+-    const metadata = isRecord(value.metadata) ? value.metadata : null;
+-    if (!metadata) {
+-        return false;
+-    }
+-    return [
+-        metadata.tool_source,
+-        metadata.toolSource,
+-        metadata.result_source,
+-        metadata.resultSource,
+-        metadata.provider_source,
+-        metadata.providerSource,
+-        metadata.source_kind,
+-        metadata.sourceKind,
+-    ].some(isMcpMarkerString);
 
 === autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
 @@ -6 +6 @@

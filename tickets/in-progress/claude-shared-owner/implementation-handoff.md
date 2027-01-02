@@ -5,25 +5,27 @@
 All in `tickets/in-progress/claude-shared-owner/`.
 
 - Upstream review applicability and handoff-rule result: architecture review passed (ARCH-REV-002, 9.95, AR-003 Low) under the user's standing rule that every design is reviewed. The same rule asks for an independent code review after implementation.
-- Requirements doc: `requirements-doc.md` (Approved, SR-001, widened by SR-003, SR-004 and SR-005)
-- Investigation notes: `investigation-notes.md` (E9 dead code, E10 reader copies, E11 the trial)
-- Solution revision record: `solution-revision-record.md` (SR-001 to SR-005)
+- Requirements doc: `requirements-doc.md` (Approved, SR-001, widened by SR-003 to SR-007). **DEC-007 says what stays, DEC-008 where the cleanup stops.**
+- Investigation notes: `investigation-notes.md` (E9 dead code, items 1-30; E10 reader copies; E11, E12 the trials)
+- Solution revision record: `solution-revision-record.md` (SR-001 to SR-007)
 - Design spec: `design-spec.md`
-- Supplemental task artifacts: `solution-handoff.md`, `follow-ups.md`, `evidence/SD-01` to `SD-06`
+- Supplemental task artifacts: `solution-handoff.md`, `follow-ups.md`, `evidence/SD-01` to `SD-10`
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence: `code-review-report.md` and `code-review-revision-record.md` (CRR-001, Fail: CR-001, CR-002); `solution-handoff.md` (SR-005)
+- Triggering rework report, revision record, or evidence: `code-review-report.md` and `code-review-revision-record.md` (CRR-002, Fail: CR-003); `solution-handoff.md` (SR-006, SR-007)
 
 ## Current Implementation Summary
 
-`runtime-management` no longer imports `agent-execution`, and the touched files carry no copy of the moved readers.
+`runtime-management` no longer imports `agent-execution`, the touched files carry no copy of the moved readers, and the dead code found in them is gone (E9 items 1-30), within DEC-007 and DEC-008.
 
-The code is three diffs applied unchanged, then one test-only commit of my own:
+The code is five of the designer's diffs applied unchanged, plus test-only edits:
 
 - `evidence/SD-01-trial.diff` (`4e67588732`): the move. The four readers of SDK values have their own file, `runtime-management/claude/client/claude-sdk-values.ts`; the SDK's package name is a local constant of `claude-sdk-client.ts`; the SDK's `PermissionMode` replaces our `ClaudeSdkPermissionMode`; the client's folder calls `console` directly.
 - `evidence/IMP-14-dead-returns-proposal.diff` (SR-004, `fe6fc0f230`): two returned values nobody reads.
-- `evidence/SD-04-sr005.diff` (SR-005, `151dfdc0e4`): CR-001, CR-002 and what the designer's repeated scans found (E9 items 11-16, E10). The tree outside `tickets/` is identical to `trial-163-crr-local`.
-- `2f7d10465c` (mine, test files only): six pieces nothing uses, in test files the ticket touches. See "Beyond The Design".
+- `evidence/SD-04-sr005.diff` (SR-005, `151dfdc0e4`): CR-001, CR-002 and E9 items 11-16, E10.
+- `2f7d10465c` (mine, test files only): six pieces nothing uses, in test files the ticket touches. CRR-002 accepted it.
+- `evidence/SD-07-sr006.diff` (SR-006, `b202275d80`): CR-003's eight pieces and five more of the same kind (E9 items 17-29). The tree outside `tickets/` is that of `trial-163-sr006-local`.
+- `evidence/SD-10-mcp-marker.diff` and three test defaults (SR-007, `5a1997c52e`): E9 item 30, my question A; the defaults are my question C.
 
 Commits on `codex/claude-shared-owner` (not pushed):
 
@@ -35,38 +37,40 @@ Commits on `codex/claude-shared-owner` (not pushed):
 | `81de831f95` to `1621fce107` | IR-001 documents; SR-004 documents |
 | `fe6fc0f230` | SR-004: 1 source file, +3/-6 |
 | `7639d50f29` to `803906a867` | IR-002 documents; code review CRR-001; SR-005 documents |
-| `151dfdc0e4` | SR-005: 12 source and 2 test files, +60/-129 |
-| `2f7d10465c` | Test cleanup: 5 test files, +9/-15 |
-| the commits above it | Documents and evidence of IR-003 |
+| `151dfdc0e4`, `2f7d10465c` | SR-005: 14 files, +60/-129; test cleanup: 5 files, +9/-15 |
+| `42ff5b2b78` to `c122799f28` | IR-003 documents; code review CRR-002; SR-006 documents |
+| `b202275d80` | SR-006: 9 source and 4 test files, +37/-105 |
+| `cb72194798`, `77d3d97ad0` | Check evidence on `b202275d80`; SR-007 documents |
+| `5a1997c52e` | SR-007: 3 source and 4 test files, +7/-85 |
+| the commits above it | Documents and evidence of IR-004 |
 
-Against base `751733192f`, outside `tickets/`: 35 files, +222/-327 (23 source files +109/-272; 12 test files +113/-55).
+Against base `751733192f`, outside `tickets/`: 40 files, +262/-513 (25 source files +141/-439; 15 test files +121/-74).
 
 - Implementation cycle: `Rework`
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-003`
-- Related solution revision IDs: SR-001 to SR-005
+- Current implementation revision ID: `IR-004`
+- Related solution revision IDs: SR-001 to SR-007
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
-- Related code-review revision IDs: CRR-001
+- Related code-review revision IDs: CRR-001, CRR-002
 - Related API/E2E / delivery revision IDs: N/A
-- Triggering finding IDs: CR-001, CR-002 (earlier: DI-01, resolved by SR-004)
+- Triggering finding IDs: CR-003 (earlier: CR-001, CR-002, DI-01, resolved)
 
-## CRR-001 Findings · resolved
+## Where The Designer Asks You To Look
 
-- **CR-001 (dead code).** `processToolLifecycleChunk` and its call are gone; a tool name is `string`, with no check for `null`; `approveTool` (coordinator and `ClaudeSession`), `resolveToolApprovalDecision` and `emitClaudeTokenUsageEvent` take every input from their callers. The coordinator's tests feed frames through `processOrderedClaudeContentBlocks`, as a session does.
-- **CR-002 (reader copies).** The seven the review named and seven more call the readers (E10).
-- **The four pieces of `claude-session.ts` the review asked the designer to decide:** the getters `permissionMode` and `workingDirectory`, the default of `reason`, and the option `listeners` are gone (E9 items 13, 14; FU-004 is done here).
+- **DEC-007** (`requirements-doc.md`): checks that may look unneeded and stay. Values the SDK sends; checks the compiler needs; refusals of a wrong public call; the two settle-once guards (`finalize` in the coordinator, `settle` in the turn tracker); the converter's reading of loose event `params`, except fields no event has.
+- **DEC-008**: `agent-tools/mcp/mcp-tool-source.ts` and `mcp-effective-tool-result-projector.ts` lose only what E9 item 30 left without a user. The rest of `McpEffectiveResultSource` is unused too and stays, because removing it changes Codex, Grok and DeepSeek: a recorded deviation from Principle 17, FU-008.
 
-## Beyond The Design
+## CRR-002 Finding · resolved
 
-`2f7d10465c` removes six pieces that no caller or test uses, in test files the ticket touches. All are on the base too. In Scope says dead code in the touched files goes; these are test files, so emitted source JavaScript (AC-002) is unaffected.
+**CR-003**, the eight pieces: gone (E9 items 17-24), with five the designer found (25-29) and one I found (30). I checked each against its callers before committing:
 
-| File (under `autobyteus-server-ts/tests/`) | Removed |
-| --- | --- |
-| `unit/.../session/claude-session-tool-use-coordinator.test.ts` | the options `runId` and `activeTurnId` of `buildRunContext` (a touched file since SR-005) |
-| `helpers/fake-claude-streaming-sdk.ts` | the option `onOpen`; the parameter `id` of `assistantText` |
-| `integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts` | the parameter `timeoutMs` of `nextResult` |
-| `agent-work-journal/services/work-journal-claude-stopped-call.test.ts` | the returned key `turnId` |
-| `unit/.../session/claude-session-tool-gating.test.ts` | the returned key `sdkClient` |
+- Text projector: every caller of `emitTextDelta` passes a non-empty text, a full-message or result segment is completed in the step that fills it, and only `finishTurn` completes the generic segment. So `aggregate`, the empty-delta check and the completed or empty checks could never hold.
+- Only `ClaudeSession.handleFrame` calls `ClaudeTurnTracker.observe`, after returning for `stream_event`, and the tracker hands on only `asObject` records.
+- `canUseTool` and `stderr` are set after `buildQueryOptions` under the same conditions as before; `claude-sdk-client.test.ts` pins both ("passes the session's canUseTool callback through…", "forwards stderr diagnostics callback…").
+- The two producers of a segment's end write none of the four removed fields.
+- The tool-completed event is built in one place, with none of the fields the MCP marker check read, and the converter was that check's only caller in `src`.
+
+CR-001 and CR-002 were resolved in IR-003 (CRR-002 confirms it).
 
 ## Routing Classification (Mandatory)
 
@@ -74,8 +78,8 @@ Against base `751733192f`, outside `tickets/`: 35 files, +222/-327 (23 source fi
 - Architecture risk: `Low`
 - Design classification section / evidence reference: design-spec.md, "Task Size And Architectural Risk"; design-review-report.md, "Routing Classification Review"
 - Classification confirmed or changed: `Confirmed`
-- Evidence and rationale: 23 source files, one of them type-only in its change; no API, stored shape, dependency or build input changes; one folder pair less, none new; emitted JavaScript differs only as AC-002 lists.
-- Selected route: `Code Reviewer`. Small/Low alone would go to API/E2E; the user's standing rule asks for an independent code review after implementation, and CRR-001 returns here.
+- Evidence and rationale: 25 source files, 2 of them with type-only changes; no API, stored shape, dependency or build input changes; one folder pair less, none new; emitted JavaScript differs only as AC-002 lists.
+- Selected route: `Code Reviewer`. Small/Low alone would go to API/E2E; the user's standing rule asks for an independent code review after implementation, and CRR-002 returns here.
 - Lightweight implementation self-review completed for the direct route: `Not Applicable` (code review is selected)
 - New design impact or escalation trigger: `None`
 
@@ -86,21 +90,16 @@ C = `autobyteus-server-ts/src/runtime-management/claude/client`; A = `autobyteus
 | UC ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
 | UC-001 | The SDK client depends on nothing in `agent-execution` | `C/claude-sdk-client.ts`, `claude-sdk-control-query.ts`, `claude-sdk-model-normalizer.ts`, `claude-sdk-streaming-session.ts` → `C/claude-sdk-values.ts`; the files of A import the readers from C | AC-001, AC-004: the pair is gone at depths 1, 2 and 3 |
-| UC-002 | A run on Claude is unchanged | SDK message → `claude-sdk-streaming-session.ts` → `A/session/claude-session.ts` → content-block processor, tool-use coordinator, text segment projector → `A/events/claude-session-event-converter.ts` | Same events. IMP-13 drove it with the real CLI and a scripted model |
+| UC-002 | A run on Claude is unchanged | SDK message → `claude-sdk-streaming-session.ts` → `A/session/claude-session.ts` → content-block processor, tool-use coordinator, text segment projector → `A/events/claude-session-event-converter.ts` → (MCP tool results) `agent-tools/mcp` projector | Same events. IMP-13 drove it with the real CLI and a scripted model (`b202275d80`) |
 | UC-003 | Model list and sign-in check are unchanged | `ClaudeSdkClient` → `claude-sdk-control-query.ts` → `claude-sdk-model-normalizer.ts` | Model list byte-identical to base (IMP-16) |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`
 
-What I read for SR-005's rewrites, beyond running them:
-
-- `processOrderedClaudeContentBlocks` returns `false` only for a non-object or an empty block list, where the removed coordinator method's loop had nothing to run.
-- All three callers of `upsertObservedToolInvocation` pass a non-empty name.
-- `displayName` of a model descriptor only ever holds what `asString` returned; `normalizeClaudeAgentToolsToolNameForEvent` itself trims and answers `null` for `null`.
-
 ## Key Files Or Areas
 
 - `runtime-management/claude/client/`: the new values file, the client, control query, model normalizer, executable path, streaming session.
-- `agent-execution/backends/claude/`: the session, its tool-use coordinator, content-block processor, output events, text segment projector, token usage, turn tracker, the event converter, `claude-runtime-shared.ts`, the session config, and import lines elsewhere.
+- `agent-execution/backends/claude/`: the session, its tool-use coordinator, content-block processor, output events, text segment projector, token usage, turn tracker, background-task registry, the event converter, `claude-runtime-shared.ts`, the session config, and import lines elsewhere.
+- `agent-tools/mcp/`: the wire-name helpers and the result projector's source type (SR-007).
 
 ## Important Assumptions
 
@@ -109,9 +108,9 @@ What I read for SR-005's rewrites, beyond running them:
 ## Known Risks
 
 - The two live suites whose close step changed (`real-e2e-provider-capabilities`, `claude-sdk-client.integration`) are type-checked, not run: they spend the user's credits. The same holds for my `nextResult` edit in the second.
-- `TESTING.md`, "Runtime offers and agent launches", asks for an agent start on the real CLI before merging a change to how agents run on a runtime. IMP-13 did that on `151dfdc0e4` with CLI 2.1.358 and a scripted model on loopback. No paid model was called.
+- `TESTING.md`, "Runtime offers and agent launches", asks for an agent start on the real CLI before merging a change to how agents run on a runtime. IMP-13 did that on `b202275d80` with CLI 2.1.358 and a scripted model on loopback. I did not repeat it for `5a1997c52e`, as SR-007 says: what left the Claude path since is a branch that never ran. No paid model was called.
 - Four faults in the touched code have no test, on the base either (E8): a wrong SDK package name (covered here by IMP-11), a lost debug-log line, a lost warning about an unusable Claude path, a status event without its status.
-- **One lead I left, for the reviewer to judge:** `event.method.trim()`, twice in `claude-session-event-converter.ts`. Every producer in the backend passes a `ClaudeSessionEventName` constant, none with surrounding space, so it changes nothing in a run. I kept it: it normalizes the `string` input of the converter's public `convert()`, it repeats no reader, and removing it is an emitted change AC-002 does not list.
+- `handleFrame` compares the raw `type` with `stream_event`, the turn tracker trims it. With `stream_event` gone from the tracker's list, the two differ only for a padded type, which the SDK's literal type rules out. The designer's old-against-new comparison does not cover this item (E9 20).
 
 ## Task Design Health Assessment Implementation Check
 
@@ -125,26 +124,32 @@ What I read for SR-005's rewrites, beyond running them:
 
 - Backward-compatibility mechanisms introduced: `None` (no re-export, no alias)
 - Legacy old-behavior retained in scope: `No`
-- Dead code in the touched files and modules removed (Core Principle 17): `Yes`: E9 items 1-16 and the six test pieces above. Rulings on the scan's remaining leads are below; the one open judgement is `event.method.trim()` under "Known Risks".
-- Dead code found elsewhere, added to `follow-ups.md`: none new. I added a note to FU-002 (one more export-only name since SR-005, and two in a test helper).
+- Dead code in the touched files and modules removed (Core Principle 17): `Yes`: E9 items 1-30 and nine test pieces (six in `2f7d10465c`, three defaults in `5a1997c52e`), except what DEC-007 keeps and DEC-008 defers.
+- Dead code found elsewhere, added to `follow-ups.md`: none from me; FU-006 (code review), FU-007 and FU-008 (designer) are new since IR-003.
 - Shared structures remain tight: `Yes`
 - Canonical shared design guidance was reapplied: `Yes`
-- Deviations from a design principle decided during implementation: `None`
-- Changed source implementation files stayed within size guardrails: `Yes`. All under 500 non-empty lines; the three largest shrank: `claude-session.ts` 485 → 478, the tool-use coordinator 491 → 453, the event converter 468 → 449.
+- Deviations from a design principle decided during implementation: `None` (DEC-008's is the designer's)
+- Changed source implementation files stayed within size guardrails: `Yes`. All under 500 non-empty lines; the three largest shrank: `claude-session.ts` 485 → 478, the tool-use coordinator 491 → 449, the event converter 468 → 432.
 
-### Remaining leads of `unused-scan` (IMP-12)
+### Held against DEC-007 and left
 
-`src`, 111 leads:
+- The compaction events' `params.result` and `params.reason` have no production reader; tests assert them (the FU-002 kind, out of scope).
+- The converter drops some `params` the builders write, for example `sessionId` on segment events and `turnId` on the status event. That is event data, not a check or fallback; typing the events is FU-007.
 
-- `export-local` 22: names exported although only their own file uses them (FU-002). One is new with `claude-session.ts`: `ClaudeSessionInputResult`.
-- `key-all` 32: objects handed whole to the SDK, an event, a permission answer, or (`getStatusSnapshotSource`) spread into the backend's status input.
-- `member` 37: SDK and wire shapes and members read through an interface. Three only tests use: `hasCompletedTurn`, `processState`, `setCachedModuleForTesting` (FU-005).
-- `return` 5: E9's two kept values, and three generic SDK-call wrappers whose result is used.
-- `supplied` 15: SDK shapes and options tests set (FU-002, FU-005). `integrationRunAccess` and `providerRelayAccess` are false leads: the session manager supplies them in a literal without a declared type, which the script does not count. `systemInstructionCaptureService` is set by tests only (FU-005).
+### Leads of `unused-scan` (IMP-12)
 
-Tests, 62 leads: two export-only names of the fake SDK helper; one discriminant handed whole to the SDK; `key-all` and `member` leads of frames and test doubles read whole or through an interface; `return` values that pass through a generic wrapper or a callback; three optional properties of types that describe what arrives, all read.
+`src`, 117 leads:
 
-The scan does not see conditions that can never hold, values that change nothing (a trim, a fallback), or unused locals and imports. Locals and imports: IMP-09 and IMP-20. The rest: the design's scans on the 23 source files (SD-05) and my reading.
+- `default` 1: `approval` of `handleToolPermissionCheck` (FU-005).
+- `export-local` 21: names exported although only their own file uses them (FU-002).
+- `key-all` 36: objects handed whole to the SDK, an event, a permission answer, the backend's status input, or (the four in the MCP projector) the application's tool result.
+- `member` 39: SDK and wire shapes and members read through an interface. Three only tests use: `hasCompletedTurn`, `processState`, `setCachedModuleForTesting` (FU-005). Four are the fields of `McpEffectiveResultSource` (DEC-008, FU-008).
+- `return` 5: two values E9 keeps, and three generic SDK-call wrappers whose result is used.
+- `supplied` 15: SDK shapes and options tests set (FU-002, FU-005). `integrationRunAccess` and `providerRelayAccess` are false leads: the session manager supplies them in a literal without a declared type, which the script does not count.
+
+Tests, 133 leads and no unused default or parameter: two export-only names of the fake SDK helper; one `key` discriminant handed whole to the SDK; `key-all` and `member` leads of frames, fixture rows and test doubles read whole or through loose records; `return` values of list-recording callbacks and generic wrappers; three optional properties of types that describe what arrives.
+
+The scan does not see conditions that can never hold or values that change nothing. For those: the designer's scans and comparison of the converter's fields with the builders' (E9), and my own read of the 23 files on `b202275d80` with the callers of what they check. Unused locals and imports: IMP-09, IMP-20.
 
 ## Persisted Data Transition Check
 
@@ -158,13 +163,15 @@ The scan does not see conditions that can never hold, values that change nothing
 
 ## Test Impact Plan
 
-Written before any code change, from `TEST-CATALOG.md`; rows for SR-005 added in IR-003. S = `autobyteus-server-ts`.
+Written before any code change, from `TEST-CATALOG.md`; grown in IR-003 and IR-004. S = `autobyteus-server-ts`.
 
 | Group | Reason | Cross-cutting kind (or `—`) |
 | --- | --- | --- |
-| `claude-runtime` | All source files are the Claude SDK client and the Claude backend | 3 (the interrupt outcome loses `stillQueued`; a streaming session loses `requestClose`; the coordinator loses `processToolLifecycleChunk`) |
+| `claude-runtime` | Most source files are the Claude SDK client and the Claude backend | 3 (the interrupt outcome loses `stillQueued`; a streaming session loses `requestClose`; the coordinator loses `processToolLifecycleChunk`) |
 | `work-journal` | Its stopped-call suite fakes the interrupt outcome and drives the Claude session | 3 |
 | `secrets` | A live suite there closes its session with the removed method | 3 |
+| `agent-tools` | SR-007 changes `agent-tools/mcp` and its projector test | — |
+| `codex-runtime`, `grok-runtime`, `deepseek-runtime` | Their tool projections use the two `agent-tools/mcp` files | — |
 | `token-usage` | Seven tests import a touched file (token usage reading) | — |
 | `teams`, `agent-runs`, `user-files` | Their tests import a touched file | — |
 | `llm-providers` | The Claude model catalog reads through the SDK client (`claude` in the path, AC-003) | — |
@@ -184,9 +191,13 @@ Search: `git grep -lw <name> -- S/tests autobyteus-web/tests autobyteus-web/stor
 | `requestToolApprovalDecision` | `claude-session-tool-gating.test.ts` (a stand-in) |
 | `stillQueued` | `claude-sdk-streaming-session.test.ts`, `claude-session.test.ts`, `work-journal-claude-stopped-call.test.ts`, `tests/helpers/fake-claude-streaming-sdk.ts` |
 | `requestClose` | `real-e2e-provider-capabilities.e2e.test.ts`, `claude-sdk-client.integration.test.ts`, `claude-sdk-streaming-session.test.ts`; the test double's own member, read by `claude-session.test.ts` and `claude-session-manager.test.ts` |
-| `CLAUDE_AGENT_SDK_MODULE_NAME`, `ClaudeSdkPermissionMode`, `toLowerTrimmed`, `resolveClaudeIncrementalDelta`, `createStatusEvent`, `normalizeToolNameForEvent` | None |
+| `CLAUDE_AGENT_SDK_MODULE_NAME`, `ClaudeSdkPermissionMode`, `toLowerTrimmed`, `resolveClaudeIncrementalDelta`, `createStatusEvent`, `normalizeToolNameForEvent`, `isClaudeTurnTerminalChunk`, `resolveFunction`, `processChunk`, `openGenericStreamSegmentId`, `nonEmpty`, `buildQueryOptions` | None |
 | `debugFile` | `claude-sdk-session-opening.test.ts` (the SDK's own option) |
 | `processToolLifecycleChunk` | `claude-session-tool-use-coordinator.test.ts` (6 calls), `claude-session-tool-gating.test.ts` (a stand-in) |
+| `resolveClaudeTurnTerminalError`, `isClaudeNoCredential` | `claude-session-output-events.test.ts` |
+| `buildClaudeTokenUsageEvent` (parameter type narrows) | `claude-session-token-usage.test.ts` and 7 token-usage tests |
+| `stream_event` in the tracker's frame kinds | `claude-turn-tracker.test.ts` |
+| `hasExplicitProviderMcpMarker`, `isMcpMarkerString`, `explicit_provider_mcp_marker` | `mcp-effective-tool-result-projector.test.ts` |
 
 Coverage decisions:
 
@@ -199,45 +210,50 @@ Coverage decisions:
 | Stand-ins and expectations with `stillQueued`, `requestClose`, `requestToolApprovalDecision` | `claude-runtime`, `work-journal`, `secrets` | Needs Update | E9, DEC-005 | Removed members |
 | The six calls of `processToolLifecycleChunk` and the stand-in | `claude-runtime` | Needs Update | E9 item 11, CR-001 | Frames go in as a session sends them |
 | The test double's `requestClose` | `claude-runtime` | Still Valid | AR-003 | Its own record that a session was closed |
+| The expectation that an `assistant` frame is no terminal error | `claude-runtime` | Stale / Remove | E9 item 27 | The function now takes `result` frames only |
+| `stream_event` in the tracker test's content kinds; two helpers typed `unknown` | `claude-runtime` | Needs Update | E9 items 20, 25, 26 | The list and the parameter type changed |
+| The explicit-marker case of the projector test | `agent-tools` | Stale / Remove | E9 item 30 | The function goes |
+| Three unused defaults of test helpers | `claude-runtime`, `work-journal` | Needs Update | SR-007 | Every call passes the argument |
 | All other tests of the picked groups and the search's hits | the groups above | Still Valid | UC-002, UC-003 | Behaviour is unchanged |
 
-- Selected to run: every server test with `claude` in its path, importing a touched file, reaching a session through the manager or backend, or driving the fake Claude SDK; `tests/architecture`; `pnpm test:conversation-order` (IMP-04, IMP-05). Live suites that need a key or a login are not run: they spend the user's credits. What needs neither was run with the network cut off (IMP-13, IMP-15).
+- Selected to run: every server test with `claude` in its path, importing a touched file, reaching a session through the manager or backend, or driving the fake Claude SDK; `tests/unit` and `tests/integration` of `agent-tools/mcp` and the unit folders of the Codex, Grok and DeepSeek backends (SR-007); `tests/architecture`; `pnpm test:conversation-order` (IMP-04, IMP-05). Live suites that need a key or a login are not run: they spend the user's credits. What needs neither was run with the network cut off (IMP-13, IMP-15).
 
 ### Group Evaluation
 
 | Group | Test Files Before → After | Answer | Reason |
 | --- | --- | --- | --- |
 | `claude-runtime` | 62 → 63 | Still one feature | The new file reads the values the Claude SDK returns; the other changes are to Claude session and client cases |
-| `work-journal` | 27 → 27 | Still one feature | One stand-in's interrupt outcome and one unread key |
+| `work-journal` | 27 → 27 | Still one feature | One stand-in's interrupt outcome, one unread key, one default |
 | `secrets` | 26 → 26 | Still one feature | One live case's close step |
+| `agent-tools` | 21 → 21 | Still one feature | One case less in the projector test |
 
-- SR-004 and SR-005 add, move or rename no test file.
+- No test file was moved or renamed; the one added is from IR-001.
 
 ## Checks Run
 
-Server build, suites and scans ran on `151dfdc0e4`, the last source commit; what the test cleanup reaches ran again on `2f7d10465c`. Under `env -i`, empty HOME, Linux aarch64, Node v22.23.5, uid 0, one heavy job at a time. S = `autobyteus-server-ts`. Evidence in `evidence/`.
+Build, typecheck, suites, comparisons and scans ran on `5a1997c52e`, the last source commit. The real-CLI checks and the conversation order ran on `b202275d80`; what changed since does not reach them. Under `env -i`, empty HOME, Linux aarch64, Node v22.23.5, uid 0, one heavy job at a time. S = `autobyteus-server-ts`. Evidence in `evidence/`.
 
 | Check ID | Command Or Steps | Commit Tested | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| IMP-01 | `pnpm -C autobyteus-server-ts build` | `151dfdc0e4` | server source | AC-002 | Pass | `IMP-01-server-build.log` | `# exit 0` |
-| IMP-02 | server typecheck (`node ./scripts/typecheck.mjs` in S) | `2f7d10465c` | server source and tests | AC-004 | Pass | `IMP-02-server-typecheck.log` | `production errors: 0; test-file errors: 711 in 242 files` (baseline) |
-| IMP-04 | S vitest, `--maxWorkers=2`: 92 selected files and `tests/architecture` | `151dfdc0e4` | the Claude client and backend, their callers, architecture rules | AC-003 | Pass | `IMP-04-server-suites.log` | `Test Files  89 passed \| 21 skipped (110)`, `Tests  769 passed \| 115 skipped (884)`; the skips are gates (three of them run in IMP-13, two in IMP-15) |
-| IMP-05 | `pnpm test:conversation-order --maxWorkers=2` | `151dfdc0e4` | Claude event converter and compaction tracker into the web's order | UC-002 | Pass | `IMP-05-conversation-order.log` | `Tests  85 passed (85)`, `[guard:web-boundary] Passed.` |
-| IMP-06 | `pnpm check:module-cycles --ticket` | `151dfdc0e4` | the committed tree | AC-004 | Pass | `IMP-06-module-cycles.log` | `depth 1 75 -> 74; depth 2 217 -> 216; depth 3 248 -> 247`, `new reciprocal folder pairs: 0`, `review: no finding` |
-| IMP-08 | searches of AC-001, with E9 items 10-16. On the parent `803906a867` each check of items 11-16 finds its case | `151dfdc0e4` | the repository | AC-001 | Pass | `IMP-08-ac001-search.log` | `fail=0`; `count: 1` for the package name |
-| IMP-09 | `tsc -p tsconfig.build.json --noEmit --noUnusedLocals --noUnusedParameters` | `151dfdc0e4` | server source | AC-001 | Pass | `IMP-09-unused-names.log` | none of the 23 touched source files among the 39 pre-existing lines (the command exits 2 on those) |
-| IMP-10 | emitted JavaScript per touched source file, base against head; head against the built `dist`; changed lines against SD-03 | `151dfdc0e4` | 23 source files | AC-002 | Pass | `IMP-10-emitted-js.log` | `equals the transpiled HEAD source in 23 of 23`; differs in 22 (`claude-session-state-input.ts` is types only), with the same 259 removed and added lines as SD-03 |
-| IMP-11 | the built client loads the real SDK; a copy with another package name as control | `4e67588732` | `loadModuleSafe`, unchanged since | AC-003, UC-003 | Pass | `IMP-11-real-sdk-load.log` | `typeof query = function`; control `no SDK` |
-| IMP-12 | `unused-scan` over the 23 changed source files and the 12 changed test files | `151dfdc0e4` (`src`), `2f7d10465c` (tests) | changed files | REQ-001 | Pass | `IMP-12-unused-scan-*.log` | `leads: 111` in `src`, `leads: 62` in tests; rulings above |
-| IMP-13 | `RUN_CLAUDE_BUSY_MESSAGE_LOOPBACK`, `RUN_CLAUDE_RESTORE_LOOPBACK`, `RUN_CLAUDE_CLI_INTEGRATION`: real `claude` 2.1.358 through the real SDK, scripted model on loopback, in a network namespace with loopback only | `151dfdc0e4` | built server, CLI, SDK: tools, Stop, move to background, restore, ending a run | UC-002, UC-003 | Pass | `IMP-13-real-cli-scripted-model.log` | `private network: loopback only`, `2.1.358 (Claude Code)`, `Test Files  3 passed (3)`, `Tests  12 passed (12)` |
-| IMP-15 | `RUN_CLAUDE_E2E=1`, `-t 'without credentials\|preserves live descriptions'`: the not-signed-in cases of `claude-agent-auth-marker-reply` on both CLIs, and `claude-model-catalog.integration`; loopback only, no key, no login | `151dfdc0e4` | session error path; model list through the SDK client | UC-002, AC-003 | Auth: Pass (2 cases). Catalog: not run under the conditions it needs (signed in); signed out it fails, as base code does (IMP-16) | `IMP-15-real-cli-no-credentials.log` | `Tests  1 failed \| 2 passed \| 2 skipped (5)`, `missing live Claude alias 'default'` |
-| IMP-16 | `ClaudeModelCatalog.listModels()` with the same CLI, on head source and on base source (`751733192f`, then restored) | `151dfdc0e4` | model catalog, SDK client, normalizer, readers | AC-002, AC-003 | Pass | `IMP-16-model-list-base-vs-head.log` | `cmp: identical` (`opus fable sonnet haiku`) |
-| IMP-17 | licensing, artifact hygiene, Secret Gate, test catalog, on the documents commit | `42ff5b2b78` | the branch | — | Pass | `IMP-17-gate-*.log` | each `# exit 0`; `secret gate: PASS` |
-| IMP-19 | S vitest: the 12 test files that import the fake Claude SDK helper or that the cleanup edits | `2f7d10465c` | the edited tests and helper | — | Pass | `IMP-19-edited-test-files.log` | `Test Files  11 passed \| 1 skipped (12)`, `Tests  120 passed \| 13 skipped (133)`; skipped: the live `claude-sdk-client.integration` |
-| IMP-20 | `tsc -p tsconfig.tests.json --noEmit --noUnusedLocals --noUnusedParameters`, filtered to the ticket's test files | `2f7d10465c` | 12 test files | REQ-001 | Pass | `IMP-20-unused-names-tests.log` | `in the 12 test files the ticket changes: 0` (166 such lines elsewhere under `tests/`) |
+| IMP-01 | `pnpm -C autobyteus-server-ts build` | `5a1997c52e` | server source | AC-002 | Pass | `IMP-01-server-build.log` | `# exit 0` |
+| IMP-02 | server typecheck (`node ./scripts/typecheck.mjs` in S) | `5a1997c52e` | server source and tests | AC-004 | Pass | `IMP-02-server-typecheck.log` | `production errors: 0; test-file errors: 711 in 242 files` (baseline) |
+| IMP-04 | S vitest, `--maxWorkers=2`: 140 selected files and `tests/architecture` | `5a1997c52e` | the Claude client and backend, their callers, `agent-tools/mcp`, the Codex, Grok and DeepSeek backends, architecture rules | AC-003 | Pass | `IMP-04-server-suites.log` | `Test Files  137 passed \| 21 skipped (158)`, `Tests  1390 passed \| 115 skipped (1505)`; the skips are gates, the same 21 files as on `b202275d80` (three of them run in IMP-13, two in IMP-15) |
+| IMP-05 | `pnpm test:conversation-order --maxWorkers=2` | `b202275d80` | Claude event converter and compaction tracker into the web's order | UC-002 | Pass | `IMP-05-conversation-order.log` | `Tests  85 passed (85)`, `[guard:web-boundary] Passed.` |
+| IMP-06 | `pnpm check:module-cycles --ticket` | `5a1997c52e` | the committed tree | AC-004 | Pass | `IMP-06-module-cycles.log` | `depth 1 75 -> 74; depth 2 217 -> 216; depth 3 248 -> 247`, `new reciprocal folder pairs: 0`, `review: no finding` |
+| IMP-08 | searches of AC-001, with E9 items 10-30. Each check of items 17-29 finds its case on `c122799f28`, item 30 on `cb72194798` | `5a1997c52e` | the repository | AC-001 | Pass | `IMP-08-ac001-search.log` | `fail=0`; `count: 1` for the package name |
+| IMP-09 | `tsc -p tsconfig.build.json --noEmit --noUnusedLocals --noUnusedParameters` | `5a1997c52e` | server source | AC-001 | Pass | `IMP-09-unused-names.log` | none of the 25 touched source files among the 39 pre-existing lines (the command exits 2 on those) |
+| IMP-10 | emitted JavaScript per touched source file, base against head; head against the built `dist`; changed lines against SD-03, which I renewed for 25 files (see below) | `5a1997c52e` | 25 source files | AC-002 | Pass | `IMP-10-emitted-js.log`, `SD-03-emitted-js.diff` | `equals the transpiled HEAD source in 25 of 25`; `differs in 23` (two files are types only); the same 427 changed lines as SD-03 |
+| IMP-11 | the built client loads the real SDK; a copy with another package name as control | `b202275d80` | `loadModuleSafe` | AC-003, UC-003 | Pass | `IMP-11-real-sdk-load.log` | `typeof query = function`; control `no SDK` |
+| IMP-12 | `unused-scan` over the 25 changed source files and the 15 changed test files | `5a1997c52e` | changed files | REQ-001 | Pass | `IMP-12-unused-scan-*.log` | `leads: 117` in `src`, `leads: 133` in tests; rulings above |
+| IMP-13 | `RUN_CLAUDE_BUSY_MESSAGE_LOOPBACK`, `RUN_CLAUDE_RESTORE_LOOPBACK`, `RUN_CLAUDE_CLI_INTEGRATION`: real `claude` 2.1.358 through the real SDK, scripted model on loopback, in a network namespace with loopback only | `b202275d80` | built server, CLI, SDK: tools, Stop, move to background, restore, ending a run | UC-002, UC-003 | Pass | `IMP-13-real-cli-scripted-model.log` | `private network: loopback only`, `2.1.358 (Claude Code)`, `Test Files  3 passed (3)`, `Tests  12 passed (12)` |
+| IMP-15 | `RUN_CLAUDE_E2E=1`, `-t 'without credentials\|preserves live descriptions'`: the not-signed-in cases of `claude-agent-auth-marker-reply` on both CLIs, and `claude-model-catalog.integration`; loopback only, no key, no login | `b202275d80` | session error path; model list through the SDK client | UC-002, AC-003 | Auth: Pass (2 cases). Catalog: not run under the conditions it needs (signed in); signed out it fails, as base code does (IMP-16) | `IMP-15-real-cli-no-credentials.log` | `Tests  1 failed \| 2 passed \| 2 skipped (5)`, `missing live Claude alias 'default'` |
+| IMP-16 | `ClaudeModelCatalog.listModels()` with the same CLI, on head source and on base source (`751733192f`, then restored) | `b202275d80` | model catalog, SDK client, normalizer, readers | AC-002, AC-003 | Pass | `IMP-16-model-list-base-vs-head.log` | `cmp: identical` (`opus fable sonnet haiku`) |
+| IMP-17 | licensing, artifact hygiene, Secret Gate, test catalog, on the documents commit | `PENDING` | the branch | — | `PENDING` | `IMP-17-gate-*.log` | each `# exit 0`; `secret gate: PASS` |
+| IMP-20 | `tsc -p tsconfig.tests.json --noEmit --noUnusedLocals --noUnusedParameters`, filtered to the ticket's test files | `5a1997c52e` | 15 test files | REQ-001 | Pass | `IMP-20-unused-names-tests.log` | `unused-name lines in them: 0` (166 such lines elsewhere under `tests/`) |
 
-- Superseded, kept as history: IMP-07 (by IMP-17), IMP-14 (the trial SR-004 then applied), IMP-18 (its files are in IMP-04).
-- Reused, not rerun: the web typecheck of SD-05 (production 0, tests 84 in 34 files, baseline), run on `trial-163-crr-local`, whose tree outside `tickets/` is that of `151dfdc0e4`; no web or `test-support` file refers to a file `2f7d10465c` edits. The design's old-against-new comparison on random input and its 11 injected faults (SD-05, SD-06), on the same tree; the faults of SD-02.
+- **SD-03 is now mine.** The generator first reproduced the designer's committed copy at `b202275d80` byte for byte. Against that copy, the renewed file changes one entry (the event converter) and adds the two `agent-tools/mcp` files. IMP-10's match with it therefore compares two scripts of mine.
+- Superseded, kept as history: IMP-07 (by IMP-17), IMP-14 (the trial SR-004 then applied), IMP-18 and IMP-19 (their files are in IMP-04).
+- Reused, not rerun: IMP-05, IMP-11, IMP-13, IMP-15, IMP-16 from `b202275d80` (since then only a branch that never ran, a removed function and a type member left the code they exercise, and nothing under `runtime-management` changed; SR-007 says the same). The web typecheck of SD-05 (production 0, tests 84 in 34 files, baseline): no web or `test-support` file changed since. The designer's old-against-new comparison with its 13 injected faults (SD-09), run on the tree of `b202275d80`.
 - Base merged this round: `No`. `origin/personal` is at `6db0e7a26c`, two document commits of autobyteus-836 past the base, 4 files, none changed by this branch.
 - Not run, and why: 16 skipped suites, and the two signed-in cases of `claude-agent-auth-marker-reply`. The skipped set is the same as in IR-002.
   - Need the test vault's provider key: `application-agent-conversation-claude-background-task`, `autobyteus-claude-5-5-live`, `claude-agent-effort-only-live`, `claude-delegated-background-task`, `claude-agent-streaming-session-lifecycle`, `claude-prompt-cache-ttl-live`, `claude-agent-run-backend-factory.integration`, `claude-sdk-client.integration`, `real-e2e-provider-capabilities`. Their "test-owned loopback provider" is a relay to the real provider (TESTING.md, "Claude Code").
@@ -252,7 +268,7 @@ Not Applicable: server only; no rendered surface changes.
 ## Downstream Coverage Hints / Suggested Scenarios
 
 - IMP-13's three suites need no credits and are the cheapest real-CLI proof of this change. `claude-model-catalog.integration` needs a signed-in CLI: it expects a `default` row, which a signed-out one does not list (IMP-15, IMP-16).
-- With the user's yes only: a run on a real Claude model that streams text, uses a tool, is interrupted and then stopped.
+- With the user's yes only: a run on a real Claude model that streams text, uses a tool (an MCP tool among them), is interrupted and then stopped.
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 

@@ -40,7 +40,7 @@
      "claude.status_compacting": "compacting",
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
-@@ -1,7 +1,7 @@
+@@ -1,12 +1,12 @@
  import { AgentRunEventType, } from "../../../domain/agent-run-event.js";
  import { resolveAgentRunErrorEvidence } from "../../../domain/agent-run-error-evidence.js";
  import { serializePayload } from "../../../../services/agent-streaming/payload-serialization.js";
@@ -49,6 +49,12 @@
  import { normalizeClaudeAgentToolsToolNameForEvent } from "../agent-tools-mcp/claude-agent-tools-mcp-tool-name.js";
  import { normalizeClaudeBrowserToolResult } from "./claude-browser-tool-result-normalizer.js";
  import { normalizeClaudeMediaToolResult } from "../media/claude-media-tool-result-normalizer.js";
+ import { projectMcpToolResultForApplication, } from "../../../../agent-tools/mcp/mcp-effective-tool-result-projector.js";
+-import { hasExplicitProviderMcpMarker, isMcpWireToolName, } from "../../../../agent-tools/mcp/mcp-tool-source.js";
++import { isMcpWireToolName } from "../../../../agent-tools/mcp/mcp-tool-source.js";
+ import { ClaudeSessionEventName } from "./claude-session-event-name.js";
+ import { buildClaudeCompactionStatusPayload } from "./claude-compaction-status-payload.js";
+ import { parseSystemInstructionsSuppliedPayload } from "../../../domain/system-instructions-supplied-event.js";
 @@ -24,20 +24,9 @@
  const resolveSegmentId = (payload) => asString(payload.id);
  const resolveInvocationId = (payload) => asString(payload.invocation_id);
@@ -72,7 +78,38 @@
      return toolName ? { ...payload, tool_name: toolName } : payload;
  };
  const resolveToolArguments = (payload) => {
-@@ -140,7 +129,7 @@
+@@ -71,7 +60,7 @@
+     const { result: _result, ...rest } = payload;
+     return rest;
+ };
+-const resolveClaudeMcpResultSource = (payload, rawToolName, canonicalToolName) => {
++const resolveClaudeMcpResultSource = (rawToolName, canonicalToolName) => {
+     if (isMcpWireToolName(rawToolName)) {
+         return {
+             kind: "mcp_tool_result",
+@@ -81,20 +70,11 @@
+             canonicalToolName,
+         };
+     }
+-    if (hasExplicitProviderMcpMarker(payload)) {
+-        return {
+-            kind: "mcp_tool_result",
+-            provider: "claude",
+-            evidence: "explicit_provider_mcp_marker",
+-            rawToolName,
+-            canonicalToolName,
+-        };
+-    }
+     return null;
+ };
+ const resolveClaudeProjectedToolResult = (payload, rawToolName, canonicalToolName) => {
+     const rawResult = payload.result ?? null;
+-    const source = resolveClaudeMcpResultSource(payload, rawToolName, canonicalToolName);
++    const source = resolveClaudeMcpResultSource(rawToolName, canonicalToolName);
+     const projection = source
+         ? projectMcpToolResultForApplication(rawResult, source)
+         : null;
+@@ -140,7 +120,7 @@
                  logProviderSegmentAdmissionRejection({
                      runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK,
                      runId: this.runId,
@@ -81,7 +118,7 @@
                      reasonCode: error.reasonCode,
                  });
                  return [];
-@@ -149,7 +138,7 @@
+@@ -149,7 +129,7 @@
          }
      }
      convertExact(event) {
@@ -90,7 +127,7 @@
          const payload = asObject(event.params) ?? {};
          const turnId = resolveTurnId(payload);
          switch (claudeEventName) {
-@@ -187,7 +176,7 @@
+@@ -187,7 +167,7 @@
                  return [this.createEvent(claudeEventName, AgentRunEventType.SYSTEM_TASK_NOTIFICATION, {
                          sender_id: senderId,
                          content,
@@ -99,7 +136,7 @@
                          ...(turnId ? { turn_id: turnId } : {}),
                      })];
              }
-@@ -318,11 +307,10 @@
+@@ -318,11 +298,10 @@
              this.createEvent(claudeEventName, lifecycleEventType, lifecyclePayload),
          ];
      }
@@ -112,7 +149,7 @@
          });
      }
      createEvent(claudeEventName, eventType, payload) {
-@@ -347,11 +335,7 @@
+@@ -347,11 +326,7 @@
                  ? { id: segmentId, turn_id: segmentTurnId, delta: payload.delta }
                  : eventType === AgentRunEventType.SEGMENT_END
                      ? { id: segmentId, turn_id: segmentTurnId,
@@ -763,6 +800,63 @@
              written: new Map(),
              answered: new Set(),
              cancelled: new Set(),
+
+=== autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts
+(identical)
+=== autobyteus-server-ts/src/agent-tools/mcp/mcp-tool-source.ts
+@@ -6,52 +6,7 @@
+     const trimmed = value.trim();
+     return trimmed.length > 0 ? trimmed : null;
+ };
+-const isRecord = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+-const isMcpMarkerString = (value) => {
+-    const normalized = normalizeString(value)?.toLowerCase();
+-    return normalized === "mcp" || normalized === "mcp_tool_result";
+-};
+ export const isMcpWireToolName = (value) => {
+     const normalized = normalizeString(value);
+     return Boolean(normalized && MCP_WIRE_TOOL_NAME_PATTERN.test(normalized));
+ };
+-export const hasExplicitProviderMcpMarker = (value) => {
+-    const directBooleanMarkers = [
+-        value.is_mcp_tool,
+-        value.isMcpTool,
+-        value.mcp_tool,
+-        value.mcpTool,
+-        value.mcp_tool_result,
+-        value.mcpToolResult,
+-    ];
+-    if (directBooleanMarkers.some((entry) => entry === true)) {
+-        return true;
+-    }
+-    const directStringMarkers = [
+-        value.tool_source,
+-        value.toolSource,
+-        value.result_source,
+-        value.resultSource,
+-        value.provider_source,
+-        value.providerSource,
+-        value.source_kind,
+-        value.sourceKind,
+-    ];
+-    if (directStringMarkers.some(isMcpMarkerString)) {
+-        return true;
+-    }
+-    const metadata = isRecord(value.metadata) ? value.metadata : null;
+-    if (!metadata) {
+-        return false;
+-    }
+-    return [
+-        metadata.tool_source,
+-        metadata.toolSource,
+-        metadata.result_source,
+-        metadata.resultSource,
+-        metadata.provider_source,
+-        metadata.providerSource,
+-        metadata.source_kind,
+-        metadata.sourceKind,
+-    ].some(isMcpMarkerString);
+-};
 
 === autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
 @@ -3,7 +3,7 @@

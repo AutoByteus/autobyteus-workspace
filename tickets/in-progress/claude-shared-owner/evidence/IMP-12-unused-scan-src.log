@@ -1,9 +1,9 @@
-# IMP-12 | b202275d80 | 2027-01-02T05:12:50Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# IMP-12 | 5a1997c52e | 2027-01-02T05:35:41Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
 # (cd ) node /home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Aimplementation-engineer/scripts/unused-scan.cjs autobyteus-server-ts tsconfig.build.json . <scratch>/changed-src.txt
-changed TS files: 23; files read for uses: 845; leads: 109
+changed TS files: 25; files read for uses: 848; leads: 117
 default  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:94 handleToolPermissionCheck(approval) calls: 1
 export-local autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:4 ClaudeCompactionSourceSurface
-export-local autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts:152 deriveClaudeAgentRunStatusHint
+export-local autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts:139 deriveClaudeAgentRunStatusHint
 export-local autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts:25 ClaudeBackgroundTaskCarryOver
 export-local autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts:30 ClaudeBackgroundTaskChangeListener
 export-local autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-call-usage-tracker.ts:26 ClaudeCallUsageTrackerInput
@@ -35,9 +35,9 @@ key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-
 key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:49 status
 key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:50 rotation_eligible
 key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts:51 semantic_compaction
-key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts:54 tool_name
-key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts:81 code
-key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts:82 message
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts:51 tool_name
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts:78 code
+key-all  autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts:79 message
 key-all  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:120 behavior
 key-all  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:121 updatedInput
 key-all  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts:122 toolUseID
@@ -47,6 +47,10 @@ key-all  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude
 key-all  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts:164 currentStatus
 key-all  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts:165 activeTurnId
 key-all  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts:166 isInterrupting
+key-all  autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts:127 type
+key-all  autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts:128 text
+key-all  autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts:132 type
+key-all  autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts:152 items
 key-all  autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:294 model
 key-all  autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:296 pathToClaudeCodeExecutable
 key-all  autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:297 permissionMode
@@ -62,6 +66,10 @@ member   autobyteus-server-ts/src/agent-execution/backends/claude/session/claude
 member   autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts:154 processState
 member   autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts:21 code
 member   autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts:21 message
+member   autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts:3 provider
+member   autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts:4 evidence
+member   autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts:7 rawToolName
+member   autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts:8 canonicalToolName
 member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:151 setCachedModuleForTesting
 member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:197 skipBehaviors
 member   autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:32 toolUseID

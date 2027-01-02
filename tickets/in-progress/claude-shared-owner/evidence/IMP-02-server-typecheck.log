@@ -1,7 +1,7 @@
-# IMP-02 | b202275d80 | 2027-01-02T04:56:03Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# IMP-02 | 5a1997c52e | 2027-01-02T05:25:02Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
 # (cd /autobyteus-server-ts) node ./scripts/typecheck.mjs
-[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 19.4s
-[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 66.6s
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 24.7s
+[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 75.8s
 [typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
 [typecheck] PASS
 # exit 0
