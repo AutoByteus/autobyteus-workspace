@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation review, round 1, IR-001 | N/A | Fail | CR-001 to CR-006 |
 | CRR-002 | `code-review-report.md` | Implementation review, round 2, IR-002 and IR-003 | Fail | Fail | CR-001 to CR-006 resolved; CR-007 new |
+| CRR-003 | `code-review-report.md` | Implementation review, round 3, IR-004 | Fail | Pass | CR-007 resolved |
 
 ## Revision Entries
 
@@ -65,3 +66,30 @@ None.
 - Material score or classification changes: category 1 from 7 to 8, category 5 and 8 from 8 to 10, category 10 from 9.5 to 10; Large / High confirmed
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: CR-007 was reproduced with simulated geometry, not in a real browser; live runs, the built integration tests and the real window are API/E2E's
+
+### CRR-003: the folded member in the menu
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation review, round 3
+- Review scope: `Targeted Delta Review`, `5f7d379fff..7584353503`
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md`, CR-007
+- Relevant solution revision IDs: SR-006 to SR-009, with the clarified line on DS-008
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-004 (`7584353503`)
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, 9.8 overall (CRR-002)
+- Current authoritative result: Pass, 10 overall
+- What changed in the review result and why: the menu now takes only a shown row, and falls back to the open conversation by its run ID.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior status | Current status | Evidence |
+| --- | --- | --- | --- |
+| CR-007 | Open, Medium | Resolved | `useOpenNavRowInSight.ts` and its spec with the real rows; IMP-14, IMP-15 |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 1 from 8 to 10; Large / High confirmed
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: the real window, live runs, the built integration tests and a lasting frame check for AC-021 are API/E2E's

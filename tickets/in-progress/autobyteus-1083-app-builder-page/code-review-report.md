@@ -16,14 +16,14 @@ T = this ticket folder, W = `autobyteus-web`, S = `autobyteus-server-ts/src`.
 - Relevant Architecture Review Revision IDs: ARCH-REV-002, ARCH-REV-004
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-002, IR-003
+- Relevant Implementation Revision IDs: IR-004
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: CRR-002
-- Current Review Round: 2
-- Review Scope: `Targeted Delta Review`. IR-002 stays within CR-001 to CR-006. IR-003 adds one approved behavior in one component, a CSS file and one store field; no shared interface, data shape or spine changes. The structural checks were run again on this delta; the rest of the code is the same as in round 1 and its evidence is carried
-- Trigger: handoff of IR-003, with IR-002, by the implementation engineer
-- Prior Review Round Reviewed: 1 (CRR-001, Fail)
-- Latest Authoritative Round: 2
+- Current Code Review Revision ID: CRR-003
+- Current Review Round: 3
+- Review Scope: `Targeted Delta Review`. IR-004 changes one composable and its spec, both within CR-007. All else is the code of round 2; its checks and evidence are carried
+- Trigger: handoff of IR-004 by the implementation engineer
+- Prior Review Round Reviewed: 2 (CRR-002, Fail)
+- Latest Authoritative Round: 3
 - Failure-origin and delivery fields: N/A
 
 ## Routing Classification Review
@@ -36,31 +36,25 @@ T = this ticket folder, W = `autobyteus-web`, S = `autobyteus-server-ts/src`.
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: `b1e1878230..13b9418378`; HEAD `5565c7174c` adds evidence and the handoff only.
-- Files / areas reviewed: every changed source file, test, probe, text and doc of that delta, and what reads the rows that now stay in the page; evidence IMP-06 to IMP-13.
+- Changed implementation and behavior reviewed: `5f7d379fff..7584353503`; HEAD `362babeadf` adds evidence and the handoff only. Rounds 1 to 3 together cover `6db0e7a26c..7584353503`.
+- Files / areas reviewed: `W/composables/layout/useOpenNavRowInSight.ts`, its spec, the lists of `AppLeftPanel.vue` it reads, the clarified line on DS-008 in the design spec, evidence IMP-14 to IMP-16.
 - Explicit exclusions: the agent package (on `autobyteus-agents` main, `e2f6860536`); live provider and desktop runs, which are API/E2E's.
 
-Checks I ran (Node 22.23.1, HEAD `5565c7174c`, `AUTOBYTEUS_TEST_VAULT` unset):
+Checks I ran (Node 22.23.1, HEAD `362babeadf`, `AUTOBYTEUS_TEST_VAULT` unset):
 
 | Check | Result |
 | --- | --- |
-| Web: app builder, builder, composables, layout, left panel, applications, chat, run history, run list, builder stores, localization | 170 files: 1,356 passed, 1 failed. The failure is FU-004, which also fails on the base (IMP-08) |
-| Server `tests/unit/api`, `tests/architecture/others` | 88 files, 461 passed, with `agent-team-run.test.ts` (CR-003) |
-| Menu and rows together (temporary spec, removed) | **Fails as CR-007**: `evidence/CRR-002-menu-sight.txt` |
-| `check_secrets.sh 6db0e7a26c..HEAD`, artifact hygiene, `git diff --check`, commit identities, merge | Pass; role identities only; `origin/personal` has nothing newer than the base |
+| Web: shell composables, builder, app builder, left panel, workspace selection | 23 files, 130 passed |
+| `check_secrets.sh 5f7d379fff..HEAD`, `git diff --check`, commit identities, merge | Pass; role identities only; `origin/personal` has nothing newer than the base |
 
-Reused: IMP-06 to IMP-09 for the picked groups, IMP-11 for the motion in Chrome with its two counter-checks, IMP-13 for types, guards and module cycles.
+Reused: my wider runs of round 2 (web 1,356 passed with FU-004 red as on the base, server 461 passed), IMP-06 to IMP-13, IMP-15 for the real menu in Chrome, IMP-16 for types, catalog, hygiene and module cycles.
 
 ### Prior findings
 
 | Finding | Result | Evidence in the current code |
 | --- | --- | --- |
-| CR-001 | Resolved | `useBuilderSide` takes page, tab and panel in `onMounted`, when the page before has given them back. `BuilderPageSwitch.spec.ts` goes both ways in the real `NuxtPage`, with the panel open and closed |
-| CR-002 | Resolved | `useOpenNavRowInSight` watches `route.path` and `builderRunId`; its spec covers a query change after an own scroll |
-| CR-003 | Resolved | `types/builder-page.ts` registers the enum; all three modules import it; the Team input test passes |
-| CR-004 | Resolved | No "Enter", "进入" or "Configure" left in the texts of Applications |
-| CR-005 | Resolved | Comments stand where they belong; the fields have descriptions, also in the generated types |
-| CR-006 | Resolved | `docs/applications.md` and the three comments; what is left there is about the phone |
+| CR-007 | Resolved | `openRowBelow` takes the last marked row that has a height and isn't leaving, else the open conversation by its run ID, else the first row. The spec uses the real rows, with the open conversation second of three, for both folds and unfolded; the old code fails both folds (IMP-14). In Chrome, at 870x738 and 1100x640, the conversation ends 4 px inside the menu with either fold (IMP-15) |
+| CR-001 to CR-006 | Resolved in CRR-002 | Unchanged since |
 
 ## Use Cases And Behavior Basis
 
@@ -83,7 +77,7 @@ Reused: IMP-06 to IMP-09 for the picked groups, IMP-11 for the motion in Chrome 
 | UC-011 | Confirmed | See "Points the handoff asked about" | none |
 | UC-012 | Confirmed | `useBuilderConversationDeletion`: conversation → each live child → leave → delete | none |
 | UC-014 | Confirmed | `commitPreparedCatalogSlice` → revision → feed → `runningApplicationsStore` → `fetchApplications(true)` | none |
-| UC-015 | Confirmed as basis | `useOpenNavRowInSight` | CR-007 |
+| UC-015 | Confirmed | `useOpenNavRowInSight`: shown marked row → open conversation by run ID → first row | none |
 
 ### The rows (SR-006 to SR-009)
 
@@ -92,9 +86,11 @@ Reused: IMP-06 to IMP-09 for the picked groups, IMP-11 for the motion in Chrome 
 - **The narrow menu:** closed by `BuilderWorkRows` only when an agent's selection keeps the address; otherwise the page change closes it. Folding sends no selection, so it stays open.
 - **Motion (AC-021):** the rule "deeper than the folded row" is right: Vue removes hidden rows one by one, and IMP-11 shows the 26 px it prevents. The shared tree and its CSS are unchanged.
 - **Reads:** a conversation that delegated nothing asks for nothing.
-- **Marked row (AC-024):** right in the rows themselves; what the menu makes of it is CR-007.
+- **Marked row (AC-024):** right in the rows, and the menu finds the conversation when the marked member is folded away.
 
-The points of the first handoff (send into a conversation, deletion, feed, direct opening) are carried from CRR-001; that code is unchanged.
+- **Only the team folded over the open member:** the conversation's row comes into sight, not the team's. The Solution Designer decided this (design spec, "In sight after a page change"); AC-019 holds.
+
+The points of the first handoff (send into a conversation, deletion, feed, direct opening) are carried from CRR-001, the rest of this section from CRR-002; that code is unchanged.
 
 ## Supported Product Scenario And Reachability Gate (Mandatory)
 
@@ -108,19 +104,16 @@ S-1 to S-4 of round 1 belong to resolved findings (see CRR-001).
 
 | Candidate ID | Observation | Scenario | Reality Check | Consequence | Evidence | Disposition | Scope | Reason |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-10 | The menu measures the hidden row of the open member | S-5 | Three ordinary clicks and Back, in a window so low that the menu scrolls. Folding is what this delta builds | The menu doesn't bring App Builder and its conversation into sight | `evidence/CRR-002-menu-sight.txt`; IR-002's rows pass the same steps | Promote | This ticket (caused by IR-003) | CR-007 |
-| C-11 | A second click right after the opening one folds the rows again | UC-005 | A double click on a row | The rows fold; one click brings them back | `open()` in `BuilderWorkRows.vue` | Reject | | A Team's row does the same; DEC-015 |
-| C-12 | `unfolded` keeps the IDs of deleted conversations | N/A | Needs no act | A few characters until the window closes | `builderRunListStore.ts` | Reject | | No effect |
-| C-13 | Below depth 8 a fold would fade | UC-013 | Eight levels of handed-on work | A fade of 200 ms | `builderRows.css` | Reject | | Contrived, and accepted in the design |
+| C-14 | `item.querySelector('ul')` instead of the direct child only | UC-015 | N/A | Would matter only if a nested list came first | `AppLeftPanel.vue`: every list below a menu row is a direct child, and none stands before it | Reject | | Same list in every case |
 
-C-1 to C-9 of round 1 are settled (see CRR-001).
+C-1 to C-13 of rounds 1 and 2 are settled (see CRR-001, CRR-002).
 
 ## Structural / Design Checks
 
 | Check | Cat. | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness | 1 | Fail | CR-007; the other paths traced right | CR-007 |
-| Matches approved supplemental artifacts | 1 | Fail | UI spec, "The open page's row comes into sight" | CR-007 |
+| Runtime correctness | 1 | Pass | CR-007 resolved; the other paths traced right | none |
+| Matches approved supplemental artifacts | 1 | Pass | UI spec, "The open page's row comes into sight", as clarified for folds | none |
 | Data contract followed | 2 | Pass | `builderPage` replaces the Boolean everywhere; `projectFolder`, `localApplicationId` on both catalog types; the revision is a strict integer | none |
 | Persisted-data decision followed | 2 | Pass | The Agent Builder file, path and format are unchanged; a second file beside it; no migration, no dual read | none |
 | Reusable owned structures | 2 | Pass | `builderPages.ts` is the one table of page facts | none |
@@ -134,7 +127,7 @@ C-1 to C-9 of round 1 are settled (see CRR-001).
 | No unjustified duplication | 4 | Pass | The two page files differ only where the pages do | none |
 | Empty indirection | 4 | Pass | none found | none |
 | Authoritative Boundary Rule | 4 | Pass | Card, list and links call `useApplicationOpening`, never `enterApplication` | none |
-| Dependency graph | 5 | Pass | IMP-13: 0 new reciprocal pairs; six notices explained and right; planned edges only, no forbidden one | none |
+| Dependency graph | 5 | Pass | IMP-16: 0 new reciprocal pairs; six notices explained and right; planned edges only, no forbidden one | none |
 | Visible dependencies | 5 | Pass | The enum has its own module; `BuilderWorkRows` uses the three stores the design allows | none |
 | Interface clarity | 6 | Pass | `readOpenConversation`, `sendDraftToRun`, `resolveApplicationLink` have one subject each | none |
 | Separation of concerns | 7 | Pass | | none |
@@ -149,7 +142,7 @@ C-1 to C-9 of round 1 are settled (see CRR-001).
 | Group folder and name | 11 | Pass | Seven specs in `app-builder`, `application-project-folder.test.ts` in `app-catalog` | none |
 | Catalog entries | 11 | Pass | New group and folder lines; check OK (IMP-03) | none |
 | Group Evaluation borne out | 11 | Pass | Answers fit the groups' files | none |
-| API/E2E readiness | 11 | Pass | Required runs listed; waits for CR-007 | none |
+| API/E2E readiness | 11 | Pass | Required runs listed in the handoff | none |
 
 ## Source File Size And Structure Audit
 
@@ -201,34 +194,23 @@ New premises: None.
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 8 | CR-007 |
-| 2 | `Data Contract And Data-Model Tightness` | 10 (carried from CRR-001) | |
-| 3 | `Data-Flow Spine Clarity And Preservation` | 10 | |
-| 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | |
-| 5 | `Dependency Graph And Direction` | 10 | |
-| 6 | `API / Interface / Query / Command Clarity` | 10 | |
-| 7 | `Separation Of Concerns And File Placement` | 10 | |
-| 8 | `Naming Quality And Local Readability` | 10 | |
-| 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | |
-| 10 | `Cleanup Completeness` | 10 | |
-| 11 | `Tests And API/E2E Readiness` | 10 | |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | |
+| 2 | `Data Contract And Data-Model Tightness` | 10 (carried from CRR-002) | |
+| 3 | `Data-Flow Spine Clarity And Preservation` | 10 (carried from CRR-002) | |
+| 4 | `Ownership Clarity And Boundary Encapsulation` | 10 (carried from CRR-002) | |
+| 5 | `Dependency Graph And Direction` | 10 (carried from CRR-002) | |
+| 6 | `API / Interface / Query / Command Clarity` | 10 (carried from CRR-002) | |
+| 7 | `Separation Of Concerns And File Placement` | 10 (carried from CRR-002) | |
+| 8 | `Naming Quality And Local Readability` | 10 (carried from CRR-002) | |
+| 9 | `No Backward-Compatibility / No Legacy Retention` | 10 (carried from CRR-002) | |
+| 10 | `Cleanup Completeness` | 10 (carried from CRR-002) | |
+| 11 | `Tests And API/E2E Readiness` | 10 (carried from CRR-002) | |
 
-Overall: 9.8 / 10. Below the bar in category 1.
+Overall: 10 / 10. Every category is at or above the bar. Category 11 was looked at again for the changed spec.
 
 ## Findings
 
-### CR-007: With a member open and its rows folded away, the menu doesn't bring the conversation into sight (`Medium`, category 1)
-
-- Protects: REQ-017, AC-019, UC-015; candidate C-10, scenario S-5. Caused by IR-003.
-- Problem: `W/composables/layout/useOpenNavRowInSight.ts:24` takes the last `[aria-current]` or `[aria-selected="true"]` below the builder. IR-003 changed both in `BuilderWorkRows.vue`:
-  1. The folded rows now stay in the page, hidden (`v-show`, line 48), and the open member among them keeps `aria-selected="true"`. A hidden row has an empty box at 0, so the menu computes a place at its very top.
-  2. The conversation's own row has no `aria-current` while a member is open (line 10), so nothing visible is found in its place.
-- What he sees: he opens a member, folds the rows, goes to another page and comes back with Back. In a low window App Builder and his conversation stay out of sight; the menu doesn't move. The same can happen when he opens a Task's worker from Projects and the conversation is still folded.
-- By reading, a close relative: when only the team's own arrow is folded, its rows are gone from the page, and the first conversation below the builder is taken instead of the open one.
-- Evidence: `evidence/CRR-002-menu-sight.txt`. Same steps, real components, geometry simulated: conversation at 330 to 360 in a part 100 high; unfolded it is in sight, and with IR-002's rows also folded. Not measured in a real browser.
-- Required action: only a row that is shown may count. When the open member is not shown, the row that stands for it counts: the deepest shown one above it, at least the open conversation's own row. Keep `aria-current` as AC-024 wants it. Add a test with the real rows for both folds (the conversation, the team inside it). The test DOM doesn't know `:scope > ul`, so a test with real rows must deal with that, or it measures only the builder's own row.
-- Why `Medium`: an approved criterion fails, but only with a member open, folded, in a low window, and nothing is lost.
-- Classification: `Local Fix`, implementation engineer.
+None open. CR-007 is resolved; its text is in the version of this report at `5f7d379fff`.
 
 ## Follow-ups
 
@@ -236,17 +218,17 @@ Overall: 9.8 / 10. Below the bar in category 1.
 
 ## Classification
 
-`Local Fix`. The design is sound; no finding needs a change of requirements or design.
+`Pass`.
 
 ## Recommended Recipient
 
-`/implementation_engineer`, by the rule for an implementation-owned Local Fix before executable coverage.
+`/api_e2e_engineer`; afterwards a note for information to `/implementation_engineer`.
 
 ## Residual Risks
 
-For API/E2E after the next pass, as the handoff lists: real DS-001b with files and an unsent text in the conversation, real DS-006, two apps of one name with a real link, both record files over a restart, install, new version, broken version and removal within 2 seconds, desktop, phone and demo build. In addition:
+For API/E2E, as the handoff lists: real DS-001b with files and an unsent text in the conversation, real DS-006, two apps of one name with a real link, both record files over a restart, install, new version, broken version and removal within 2 seconds, desktop, phone and demo build. In addition:
 - Switch between the two builder pages in the real window, both ways.
-- CR-007 in the real window at 870x738 and 1100x640, with a member open and folded.
+- The case of CR-007 in the real window at 870x738 and 1100x640, with both folds, and opened from a Task in Projects. IMP-15 had the real panel, but alone and with controlled data.
 - Folding in the whole menu: narrow menu, keyboard, a part finishing beside a folded one. The frame check of AC-021 ran with temporary scripts; nothing in the repository would notice if `builderRows.css` stopped working. The design's guidance builds such a check on `tests/e2e/run-list/run-expand-motion-probe.mjs`.
 - The three changed application probes were only checked for syntax.
 - The `application-backend` integration tests need the SDKs and Brief Studio built; 43 cases could not run in round 1.
@@ -254,7 +236,7 @@ For API/E2E after the next pass, as the handoff lists: real DS-001b with files a
 
 ## Latest Authoritative Result
 
-- Review Decision: **Fail**
-- Findings: CR-007 (Medium). CR-001 to CR-006 are resolved.
-- Score: 9.8 overall; category 1: 8, the others 10
-- Notes: the new row behavior and the motion are right as designed; what is left is one place that reads these rows.
+- Review Decision: **Pass**
+- Findings: none open. CR-001 to CR-007 are resolved.
+- Score: 10 overall, every category 10
+- Notes: next are the executable checks named above.
