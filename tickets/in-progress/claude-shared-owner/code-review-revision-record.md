@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review / IR-002 | N/A | Fail | CR-001, CR-002 |
 | CRR-002 | `code-review-report.md` | Implementation Review / IR-003 | Fail | Fail | CR-001, CR-002 (resolved), CR-003 (new) |
 | CRR-003 | `code-review-report.md` | Implementation Review / IR-004 | Fail | Fail | CR-003 (resolved), CR-004 (new) |
+| CRR-004 | `code-review-report.md` | Implementation Review / IR-005 | Fail | Pass | CR-004 (resolved) |
 
 ## Revision Entries
 
@@ -88,4 +89,31 @@ None
 - New or remaining finding IDs: CR-004 (Medium, `Design Impact`). Follow-up extended: FU-005.
 - Material score or classification changes: None
 - Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: live Claude suites, macOS and Windows were not run (report, Residual Risks).
+
+### CRR-004 — `Re-review of IR-005`
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md`, IR-005 (CR-004)
+- Relevant solution revision IDs: SR-008
+- Relevant architecture-review revision IDs: `N/A` (no new review)
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: `N/A`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail`, 9.8/10 (CRR-003)
+- Current authoritative result: `Pass`, 10/10
+- What changed in the review result and why: CR-004 is fixed. One more line went under DEC-009 (E9 item 33); the removal is right.
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Evidence |
+| --- | --- | --- | --- |
+| CR-004 | Open | Resolved | `8133ee5a26` equals CRR-003-trial.diff |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: category 10 from 8 to 10
+- Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: live Claude suites, macOS and Windows were not run (report, Residual Risks).

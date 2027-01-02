@@ -7,22 +7,22 @@
 - Investigation Notes Reviewed As Context: /home/autobyteus/workspace/.codex/worktrees/claude-shared-owner/tickets/in-progress/claude-shared-owner/investigation-notes.md
 - Solution Revision Record Reviewed As Context: /home/autobyteus/workspace/.codex/worktrees/claude-shared-owner/tickets/in-progress/claude-shared-owner/solution-revision-record.md
 - Design Spec Reviewed As Context: /home/autobyteus/workspace/.codex/worktrees/claude-shared-owner/tickets/in-progress/claude-shared-owner/design-spec.md
-- Supplemental Task Artifacts Reviewed As Context: `solution-handoff.md`, `follow-ups.md`; `evidence/` SD-07 and SD-10 (compared), SD-09, the IMP logs in excerpt
-- Relevant Solution Revision IDs: SR-001 to SR-007
+- Supplemental Task Artifacts Reviewed As Context: `solution-handoff.md`, `follow-ups.md`; `evidence/` CRR-003-trial.diff (compared), the IMP logs in excerpt
+- Relevant Solution Revision IDs: SR-001 to SR-008
 - Design Review Report Reviewed As Context: /home/autobyteus/workspace/.codex/worktrees/claude-shared-owner/tickets/in-progress/claude-shared-owner/design-review-report.md
 - Architecture Review Revision Record Reviewed As Context: /home/autobyteus/workspace/.codex/worktrees/claude-shared-owner/tickets/in-progress/claude-shared-owner/architecture-review-revision-record.md
 - Relevant Architecture Review Revision IDs: ARCH-REV-001, ARCH-REV-002
 - Implementation Handoff Reviewed As Context: /home/autobyteus/workspace/.codex/worktrees/claude-shared-owner/tickets/in-progress/claude-shared-owner/implementation-handoff.md
 - Implementation Revision Record Reviewed As Context: /home/autobyteus/workspace/.codex/worktrees/claude-shared-owner/tickets/in-progress/claude-shared-owner/implementation-revision-record.md
-- Relevant Implementation Revision IDs: IR-001 to IR-004
+- Relevant Implementation Revision IDs: IR-001 to IR-005
 - Code Review Revision Record: /home/autobyteus/workspace/.codex/worktrees/claude-shared-owner/tickets/in-progress/claude-shared-owner/code-review-revision-record.md
-- Current Code Review Revision ID: `CRR-003`
-- Current Review Round: 3
-- Review Scope: `Full Re-Audit`
-- Review Scope Evidence: SR-006 and SR-007 go beyond the files of CR-003, two of them newly touched
-- Trigger: Implementation Engineer, IR-004
-- Prior Review Round Reviewed: 2 (CRR-002)
-- Latest Authoritative Round: 3
+- Current Code Review Revision ID: `CRR-004`
+- Current Review Round: 4
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence: three lines of change in files CRR-003 reviewed in full; no interface, data shape or new file. The other checks carry over from CRR-003
+- Trigger: Implementation Engineer, IR-005
+- Prior Review Round Reviewed: 3 (CRR-003)
+- Latest Authoritative Round: 4
 - Failure-origin and delivery fields: `N/A`
 
 ## Routing Classification Review
@@ -35,10 +35,10 @@
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: base `751733192f` to head `c43ab8854a` (last code commit `5a1997c52e`): 25 source files, 15 test files and helpers. New since CRR-002:
-  - `b202275d80`: equals `evidence/SD-07-sr006.diff`.
-  - `5a1997c52e`: equals `evidence/SD-10-mcp-marker.diff` and the three test defaults of SR-007.
-- Files / areas reviewed: both diffs in full; all 25 touched source files for code that never runs, by reading and by the four checks under CR-004.
+- Changed implementation and behavior reviewed: base `751733192f` to head `71af5d35ec` (last code commit `b5ed60369e`): 25 source files, 15 test files and helpers. New since CRR-003:
+  - `8133ee5a26`: equals `evidence/CRR-003-trial.diff` (CR-004).
+  - `b5ed60369e`: one line of the tool-use coordinator, E9 item 33, under DEC-009.
+- Files / areas reviewed: both commits in full, `awaitToolApprovalDecision` around the removed line, DEC-009, and the handoff's list of what stays. All 25 files were reviewed in full in CRR-003.
 - Explicit exclusions: the files under `evidence/` as code.
 
 ## Use Cases And Behavior Basis
@@ -53,7 +53,7 @@
 | UC ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Or Newly Discovered Supported Behavior Evidence |
 | --- | --- | --- | --- |
 | UC-001 | Confirmed | No file of `runtime-management` names `agent-execution`. The client reads SDK values through `claude-sdk-values.ts`. | — |
-| UC-002 | Confirmed | The four readers moved unchanged. `resolveClaudeResultRemainder` and each function SR-005 to SR-007 rewrite answer as before, read line by line. Interrupt still hands over the cancelled inputs; the session closes through `release()`, which ends the input and closes the query. `turnStarted` still says `input` or `provider`. The status event never had an extra payload. | — |
+| UC-002 | Confirmed | The four readers moved unchanged. `resolveClaudeResultRemainder` and each function SR-005 to SR-008 rewrite answer as before, read line by line. Interrupt still hands over the cancelled inputs; the session closes through `release()`, which ends the input and closes the query. `turnStarted` still says `input` or `provider`. The status event never had an extra payload. | — |
 | UC-003 | Confirmed | Model list, usage and sign-in check load the SDK by the same name. The `DEBUG_CLAUDE_AGENT_SDK` log stays; nobody set the removed `debugFile` option. | — |
 
 ## Supported Product Scenario And Reachability Gate (Mandatory)
@@ -66,14 +66,13 @@
 
 ### Candidate Finding And Mechanism Gate
 
-C-01 to C-14 are rounds 1 and 2: what they led to is fixed (CR-001 to CR-003) or in follow-ups.md, and their rulings hold. New in round 3:
+C-01 to C-18 are rounds 1 to 3: what they led to is fixed (CR-001 to CR-004) or in follow-ups.md, and their rulings hold. New in round 4:
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Reality Check | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope, if promoted | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-15 | A branch and a condition that never apply | S-03 | N/A (structure) | Each traced to its one caller | CR-004 | `Promote` | `This ticket` | CR-004 |
-| C-16 | DEC-007: what does not count as dead | S-03 | N/A (structure) | — | requirements-doc.md, DEC-007 | `Reject` | — | Accepted, all four kinds. It agrees with my rulings C-12 to C-14 and is the measure for CR-004 |
-| C-17 | DEC-008: unread members of `McpEffectiveResultSource` stay in two touched files | S-03 | N/A (structure) | Three other backends write these members | `mcp-tool-source.ts`, `mcp-effective-tool-result-projector.ts`; FU-008 | `Reject` | `Follow-up` | Accepted. Principle 17 names no such exception, but the members are parts of a contract with the Codex, Grok and DeepSeek backends, which the requirements put out of scope. Removing them is that contract's change |
-| C-18 | `null` as `workingDirectory` of `ClaudeSdkStreamingSessionOptions`, a blank name in `allowedTools`, and two optional dependencies | S-03 | N/A (structure) | Production never passes them; only a test does | CR-004, checks 2 and 3 | `Promote` | `Follow-up` | The kind of FU-002 and FU-005; added to FU-005 |
+| C-19 | `finalize` no longer sets `timeoutHandle` to null (E9 item 33) | S-01 | N/A (structure) | Only `finalize` reads the handle, and `settled` lets it run once. The timer is still cleared | `claude-session-tool-use-coordinator.ts`, `awaitToolApprovalDecision` | `Reject` | — | The removal is right and changes nothing |
+| C-20 | DEC-009: one more dead piece in these files needs no design round | S-03 | N/A (structure) | — | requirements-doc.md, DEC-009 | `Reject` | — | Accepted: it allows only removals that change no behavior and touch no further file, each with its E9 row |
+| C-21 | The pieces the handoff lists as looking dead and staying | S-03 | N/A (structure) | — | implementation-handoff.md, "Held against DEC-007 and left" | `Reject` | — | Each fits DEC-007 or FU-005 |
 
 ## Structural / Design Checks
 
@@ -118,8 +117,8 @@ Non-empty lines. No file is over 500, and none changes by more than 220 lines. T
 | Source File | Before | After | `>500` Hard-Limit Check | `>220` Delta Check | SoC / Ownership Check | Placement Check | Preliminary Classification | Required Action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `claude-session.ts` | 485 | 478 | `Pass` | Pass | Pass | Pass | — | None |
-| `claude-session-tool-use-coordinator.ts` | 491 | 449 | `Pass` | Pass | Pass | Pass | — | None |
-| `claude-session-event-converter.ts` | 468 | 432 | `Pass` | Pass | Pass | Pass | — | None |
+| `claude-session-tool-use-coordinator.ts` | 491 | 448 | `Pass` | Pass | Pass | Pass | — | None |
+| `claude-session-event-converter.ts` | 468 | 429 | `Pass` | Pass | Pass | Pass | — | None |
 | `claude-turn-tracker.ts` | 366 | 363 | `Pass` | Pass | Pass | Pass | — | None |
 | `claude-background-task-registry.ts` | 348 | 347 | `Pass` | Pass | Pass | Pass | — | None |
 
@@ -129,11 +128,11 @@ Non-empty lines. No file is over 500, and none changes by more than 220 lines. T
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | `Pass` | No re-export, no alias |
 | No legacy old-behavior retention in changed scope | `Pass` | None |
-| Dead code removed in the touched files and modules (Core Principle 17) | `Fail` | CR-004. E9's 30 items are gone |
+| Dead code removed in the touched files and modules (Core Principle 17) | `Pass` | E9's 33 items are gone. Accepted deviation: DEC-008, recorded as FU-008 |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal (Mandatory If Any Exist)
 
-The two places of CR-004, both `DeadCode`. Evidence, reason and action are in the finding.
+None.
 
 ## Docs-Impact Verdict
 
@@ -158,62 +157,42 @@ None.
 | 7 | `Separation Of Concerns And File Placement` | 10 | None |
 | 8 | `Naming Quality And Local Readability` | 10 | None |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | None |
-| 10 | `Cleanup Completeness` | 8 | CR-004 |
+| 10 | `Cleanup Completeness` | 10 | None |
 | 11 | `Tests And API/E2E Readiness` | 10 | None |
 
-- Overall: 9.8/10
+- Overall: 10/10
 
 ## Findings
 
-CR-001 to CR-003 are resolved, checked in the code. One small finding is new. It is no bug: a Claude run behaves as before.
-
-### CR-004 — Two pieces in the touched files never apply (`Medium`, category 10)
-
-- **Protects:** REQ-001 ("No dead code … stays in the touched source files"); Principle 17, by DEC-007's own measure. Candidate C-15.
-- **Problem:** both were there in rounds 1 and 2, and I missed them. B = `autobyteus-server-ts/src/agent-execution/backends/claude`.
-
-| # | Where | What | Why it never applies |
-| --- | --- | --- | --- |
-| 1 | `B/events/claude-session-event-converter.ts:152-154`, and `"ERROR"` in the return type, `:141` | `deriveClaudeAgentRunStatusHint` answers `"ERROR"` for the event `ERROR` | Its one caller, `createEvent` (`:443-444`), asks only when the event type is not `ERROR`. The event `ERROR` is always built with that type (`:376-380`), and its status comes from `:448-451`. It misleads: it says every error ends the run, while the code that decides says only some do |
-| 2 | `B/session/claude-session-output-events.ts:88` | The condition on `failure.details` for a not-signed-in failure | The one place that builds such a failure (`:67`) always gives `details`, and it is never empty |
-
-- **Required action:** remove both, as in the trial: `evidence/CRR-003-trial.diff`, 2 source files, +2/-5, no test changes.
-
-**Trial:** applied on the head, checked, taken back. Server source typecheck clean. The Claude, SDK client and Agent Tools MCP unit tests and every integration test that names Claude: 63 files and 586 tests pass, 6 files skip by their gates.
-
-**Why I expect the list to be complete now.** Reading alone missed these, so I measured all 25 files in four ways and judged every lead by DEC-007:
-
-1. Each branch outcome recorded while the server test files of IMP-04 and all Claude unit and integration suites ran. What no test reached, I read against its callers. This found both pieces.
-2. Each of the 47 optional inputs and defaults made required: does `src` still compile? With 25 of them it does. They are in FU-002 or FU-005, describe the SDK's own objects, or are `ClaudeSessionEvent.params` (FU-007).
-3. The same for each of the 123 declared `null` and `undefined`. Eight are never used; they belong to FU-005 or fall under DEC-008.
-4. My scan for conditions that never hold, and `tsc --noUnusedLocals --noUnusedParameters`: nothing.
+None. CR-001 to CR-004 are resolved, checked in the code.
 
 ## Follow-ups
 
-- Follow-ups this review added: more names in FU-005 (C-18)
+- Follow-ups this review added: none in round 4. Earlier rounds: FU-005, FU-006
 
 ## Classification
 
-`Design Impact`. AC-002 allows only the removals E9 lists, so E9 needs these two first. No new file is touched. Task size and risk stay Small / Low.
+`Pass`. Task size and risk stay Small / Low.
 
 ## Recommended Recipient
 
-- `/solution_designer`
+- `/api_e2e_engineer`
 
 ## Residual Risks
 
-- I ran the comparisons with SD-07 and SD-10 and the checks named under CR-004. The other results are the implementer's (IMP-01 to IMP-20), some of them from `b202275d80`, before the MCP marker went.
+- I compared the commits and read the code; I reran nothing, because the build, typecheck, server suites and emitted JavaScript were run on the last code commit `b5ed60369e` (IMP-01, 02, 04, 08 to 10, 12).
+- The real-CLI suites with a scripted model and the conversation order ran on `b202275d80`, the cycle check on `5a1997c52e`. What changed since are branches that never ran, one condition that always held and one write nobody read.
 - Nobody ran the live Claude suites that need a key or a signed-in CLI. Two of them have a changed close step that only the typecheck and reading cover.
 - Nobody ran macOS or Windows.
 - `origin/personal` is at `6db0e7a26c`, document files only, not merged (implementer's check).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.8/10; category 10 is 8 (CR-004)
+- Score: overall 10/10
 - Failure Origin: `N/A`
-- Recommended Recipient: `/solution_designer`
-- Notes: the committed change is accepted as it is, with DEC-007 and DEC-008; CR-004 adds to it.
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: none
