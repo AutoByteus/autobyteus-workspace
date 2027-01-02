@@ -289,7 +289,7 @@ export class ClaudeSdkClient {
     const settingSources = getClaudeRuntimeSettingSources();
     const allowedTools = new Set<string>();
     for (const toolName of options.allowedTools ?? []) {
-      const normalizedToolName = asString(toolName)?.trim();
+      const normalizedToolName = asString(toolName);
       if (!normalizedToolName) {
         continue;
       }

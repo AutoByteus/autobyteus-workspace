@@ -121,7 +121,6 @@ const createSession = (requestedToolNames: string[] = [], input: {
       sdkClient: sdkClient as any,
       toolingCoordinator: {
         handleToolPermissionCheck: vi.fn(async () => ({ behavior: "allow" })),
-        processToolLifecycleChunk: vi.fn(),
         processToolLifecycleContentBlock: vi.fn(),
         clearPendingToolApprovals: vi.fn(),
       } as any,

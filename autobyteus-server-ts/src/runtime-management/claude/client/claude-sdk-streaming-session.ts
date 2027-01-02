@@ -1,4 +1,4 @@
-import { asObject, asString } from "./claude-sdk-values.js";
+import { asArray, asObject, asString } from "./claude-sdk-values.js";
 import { resolveClaudeSdkSelectedModelForQuery } from "./claude-sdk-selected-model-binding.js";
 import type { ClaudeSdkQueryLike } from "./claude-sdk-client.js";
 
@@ -107,9 +107,7 @@ export class ClaudeSdkInputChannel implements AsyncIterable<ClaudeSdkUserMessage
 }
 
 const asUuidList = (value: unknown): string[] =>
-  Array.isArray(value)
-    ? value.map((entry) => asString(entry)).filter((entry): entry is string => entry !== null)
-    : [];
+  asArray(value).map((entry) => asString(entry)).filter((entry): entry is string => entry !== null);
 
 const readInitCapabilities = (frame: unknown): ReadonlySet<string> | null => {
   const payload = asObject(frame);

@@ -44,25 +44,13 @@ const resolveInvocationId = (payload: Record<string, unknown>): string | null =>
 const resolveTurnId = (payload: Record<string, unknown>): string | null =>
   asString(payload.turnId) ?? asString(payload.turn_id);
 
-const normalizeToolNameForEvent = (value: string | null): string | null => {
-  if (!value) {
-    return null;
-  }
-  const trimmed = value.trim();
-  const agentToolsToolName = normalizeClaudeAgentToolsToolNameForEvent(trimmed);
-  if (agentToolsToolName !== trimmed) {
-    return agentToolsToolName;
-  }
-  return trimmed;
-};
-
 const resolveToolName = (payload: Record<string, unknown>): string | null =>
-  normalizeToolNameForEvent(asString(payload.tool_name));
+  normalizeClaudeAgentToolsToolNameForEvent(asString(payload.tool_name));
 
 const normalizeSerializedToolName = (
   payload: Record<string, unknown>,
 ): Record<string, unknown> => {
-  const toolName = normalizeToolNameForEvent(asString(payload.tool_name));
+  const toolName = resolveToolName(payload);
   return toolName ? { ...payload, tool_name: toolName } : payload;
 };
 
@@ -248,7 +236,7 @@ export class ClaudeSessionEventConverter {
         return [this.createEvent(claudeEventName, AgentRunEventType.SYSTEM_TASK_NOTIFICATION, {
           sender_id: senderId,
           content,
-          message_id: asString(payload.message_id) ?? null,
+          message_id: asString(payload.message_id),
           ...(turnId ? { turn_id: turnId } : {}),
         })];
       }

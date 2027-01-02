@@ -27,8 +27,9 @@ const resolveChunkIdentity = (payload: Record<string, unknown>): string | null =
   asString(payload.messageId);
 
 const extractFullContentBlockText = (blockRaw: unknown): string | null => {
-  if (typeof blockRaw === "string" && blockRaw.length > 0) {
-    return blockRaw;
+  const rawText = asNonEmptyRawString(blockRaw);
+  if (rawText) {
+    return rawText;
   }
 
   const block = asObject(blockRaw);
@@ -45,13 +46,12 @@ const extractFullContentBlockText = (blockRaw: unknown): string | null => {
     asNonEmptyRawString(block.text) ??
     asNonEmptyRawString(block.delta) ??
     asNonEmptyRawString(block.textDelta) ??
-    asNonEmptyRawString(block.text_delta) ??
-    null
+    asNonEmptyRawString(block.text_delta)
   );
 };
 
 const extractGenericStreamDelta = (payload: Record<string, unknown>): string | null => {
-  const nested = asObject(payload.message) ?? asObject(payload.content) ?? null;
+  const nested = asObject(payload.message) ?? asObject(payload.content);
   return (
     asNonEmptyRawString(payload.delta) ??
     asNonEmptyRawString(payload.textDelta) ??
@@ -59,8 +59,7 @@ const extractGenericStreamDelta = (payload: Record<string, unknown>): string | n
     asNonEmptyRawString(payload.output_text_delta) ??
     asNonEmptyRawString(nested?.delta) ??
     asNonEmptyRawString(nested?.textDelta) ??
-    asNonEmptyRawString(nested?.text_delta) ??
-    null
+    asNonEmptyRawString(nested?.text_delta)
   );
 };
 
@@ -144,8 +143,7 @@ export class ClaudeTextSegmentProjector {
   private processResultPayload(payload: Record<string, unknown>): void {
     const resultText =
       asNonEmptyRawString(payload.result) ??
-      asNonEmptyRawString(payload.text) ??
-      null;
+      asNonEmptyRawString(payload.text);
     if (!resultText) {
       return;
     }

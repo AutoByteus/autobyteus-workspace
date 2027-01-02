@@ -8,6 +8,7 @@ import {
   logger,
   type ClaudeSessionEvent,
 } from "../claude-runtime-shared.js";
+import { asObject } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
 import { resolveClaudeStreamChunkSessionId } from "../claude-runtime-message-normalizers.js";
 import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
 import { logRawClaudeSessionChunkDetails } from "../events/claude-session-event-debug.js";
@@ -58,7 +59,7 @@ export type ClaudeSessionInputResult =
   | Readonly<{ accepted: false; code: string; message: string }>;
 
 const isFrameOfType = (frame: unknown, type: string, subtype?: string): boolean => {
-  const payload = frame && typeof frame === "object" ? (frame as Record<string, unknown>) : null;
+  const payload = asObject(frame);
   return payload?.type === type && (subtype === undefined || payload.subtype === subtype);
 };
 
@@ -69,7 +70,7 @@ const isFrameOfType = (frame: unknown, type: string, subtype?: string): boolean 
 export class ClaudeSession {
   readonly runContext: ClaudeRunContext;
   private readonly dependencies: ClaudeSessionDependencies;
-  readonly listeners: Set<(event: ClaudeSessionEvent) => void>;
+  private readonly listeners = new Set<(event: ClaudeSessionEvent) => void>();
   private currentStatus: ClaudeSessionStatus = "IDLE";
   private isInterruptingActiveTurn = false;
   private rawClaudeChunkSequence = 0;
@@ -96,7 +97,6 @@ export class ClaudeSession {
     this.runContext = input.runContext;
     this.providerSessionLifecycle = input.providerSessionLifecycle;
     this.dependencies = input.dependencies;
-    this.listeners = input.listeners ?? new Set();
     this.runContext.runtimeContext.activeTurnId = null;
     this.selectedBinding = bindClaudeSelectedModel.initial(this.model);
     this.agentToolsMcpSessionState = new ClaudeAgentToolsMcpSessionState(
@@ -169,14 +169,6 @@ export class ClaudeSession {
 
   get model(): string {
     return this.sessionConfig.model;
-  }
-
-  get workingDirectory(): string {
-    return this.sessionConfig.workingDirectory;
-  }
-
-  get permissionMode(): ClaudeSessionConfig["permissionMode"] {
-    return this.sessionConfig.permissionMode;
   }
 
   isActive(): boolean {
@@ -255,7 +247,7 @@ export class ClaudeSession {
   async approveTool(
     invocationId: string,
     approved: boolean,
-    reason: string | null = null,
+    reason: string | null,
   ): Promise<void> {
     await this.dependencies.toolingCoordinator.approveTool(
       this.runId,
@@ -477,7 +469,6 @@ export class ClaudeSession {
       toolingCoordinator: this.dependencies.toolingCoordinator,
     });
     if (!processedOrderedContent) {
-      this.dependencies.toolingCoordinator.processToolLifecycleChunk(this.runContext, frame);
       textProjector.processChunk(frame);
     }
   }

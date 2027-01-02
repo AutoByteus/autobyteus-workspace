@@ -1,6 +1,6 @@
 import { redactProviderSecrets } from "autobyteus-ts";
 import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
-import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+import { asArray, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
 import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
 import { RUNTIME_NOT_SIGNED_IN, runtimeNotSignedInText } from "../../../domain/runtime-not-signed-in-error.js";
 import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js";
@@ -18,13 +18,8 @@ export const resolveClaudeResultRemainder = (input: {
     : null;
 };
 
-export const isClaudeTurnTerminalChunk = (chunk: unknown): boolean => {
-  const payload =
-    chunk && typeof chunk === "object" && !Array.isArray(chunk)
-      ? (chunk as Record<string, unknown>)
-      : null;
-  return asString(payload?.type)?.toLowerCase() === "result";
-};
+export const isClaudeTurnTerminalChunk = (chunk: unknown): boolean =>
+  asString(asObject(chunk)?.type)?.toLowerCase() === "result";
 
 /** "please run /login" alone is not an authentication marker of its own: Claude says it after "Invalid API key" too. */
 const AUTHENTICATION_FAILURE_MARKERS = ["authentication_failed", "please run /login"] as const;
@@ -36,16 +31,12 @@ const resolveResultErrorText = (payload: Record<string, unknown>): string | null
     asString(payload.error_message) ??
     asString(payload.error);
   if (scalarText) return scalarText;
-  return Array.isArray(payload.errors)
-    ? payload.errors.map(asString).filter((value): value is string => value !== null).join("\n") || null
-    : null;
+  return asArray(payload.errors).map(asString).filter((value): value is string => value !== null).join("\n") || null;
 };
 
 const assistantMessageText = (payload: Record<string, unknown>): string | null => {
-  const content = asObject(payload.message)?.content;
-  return Array.isArray(content)
-    ? content.map((block) => asString(asObject(block)?.text)).filter((text): text is string => text !== null).join("\n") || null
-    : null;
+  const content = asArray(asObject(payload.message)?.content);
+  return content.map((block) => asString(asObject(block)?.text)).filter((text): text is string => text !== null).join("\n") || null;
 };
 
 /**

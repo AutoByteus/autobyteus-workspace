@@ -19,7 +19,7 @@ type PendingClaudeToolApproval = {
 };
 
 type ObservedClaudeToolInvocation = {
-  toolName: string | null;
+  toolName: string;
   toolInput: Record<string, unknown>;
   segmentStartedEmitted: boolean;
   lifecycleStartedEmitted: boolean;
@@ -52,7 +52,7 @@ export class ClaudeSessionToolUseCoordinator {
     runId: string,
     invocationId: string,
     approved: boolean,
-    reason: string | null = null,
+    reason: string | null,
   ): Promise<void> {
     const pendingApprovals = this.pendingToolApprovalsByRunId.get(runId);
     const pendingApproval = pendingApprovals?.get(invocationId);
@@ -97,10 +97,7 @@ export class ClaudeSessionToolUseCoordinator {
       asString(options.toolUseID) ??
       `${runContext.runId}:tool:${Date.now()}:${Math.random().toString(16).slice(2, 10)}`;
     const toolName = asString(toolNameRaw) ?? "unknown_tool";
-    const toolInput =
-      toolInputRaw && typeof toolInputRaw === "object" && !Array.isArray(toolInputRaw)
-        ? { ...toolInputRaw }
-        : {};
+    const toolInput = { ...asObject(toolInputRaw) };
 
     this.upsertObservedToolInvocation(runContext.runId, invocationId, {
       toolName,
@@ -134,26 +131,6 @@ export class ClaudeSessionToolUseCoordinator {
     };
   }
 
-  processToolLifecycleChunk(runContext: ClaudeRunContext, chunk: unknown): void {
-    const payload = asObject(chunk);
-    if (!payload) {
-      return;
-    }
-
-    const messagePayload = asObject(payload.message);
-    const contentBlocks = Array.isArray(messagePayload?.content)
-      ? (messagePayload?.content as unknown[])
-      : [];
-
-    const messageType = asString(payload.type);
-    for (const blockRaw of contentBlocks) {
-      this.processToolLifecycleContentBlock(runContext, {
-        messageType,
-        block: blockRaw,
-      });
-    }
-  }
-
   processToolLifecycleContentBlock(
     runContext: ClaudeRunContext,
     input: {
@@ -172,14 +149,7 @@ export class ClaudeSessionToolUseCoordinator {
       if (!invocationId || !toolName) {
         return;
       }
-      const toolInput =
-        (block.input && typeof block.input === "object" && !Array.isArray(block.input)
-          ? (block.input as Record<string, unknown>)
-          : null) ??
-        (block.arguments && typeof block.arguments === "object" && !Array.isArray(block.arguments)
-          ? (block.arguments as Record<string, unknown>)
-          : null) ??
-        {};
+      const toolInput = asObject(block.input) ?? asObject(block.arguments) ?? {};
       this.upsertObservedToolInvocation(runContext.runId, invocationId, {
         toolName,
         toolInput,
@@ -235,11 +205,11 @@ export class ClaudeSessionToolUseCoordinator {
     toolName: string;
     toolInput: Record<string, unknown>;
     signal?: AbortSignal;
-    autoApproveReason?: string | null;
+    autoApproveReason: string | null;
   }): Promise<ClaudeToolApprovalDecision> {
     const autoApproveReason = input.runContext.runtimeContext.autoExecuteTools
       ? "auto_execute_tools_enabled"
-      : input.autoApproveReason ?? null;
+      : input.autoApproveReason;
     if (autoApproveReason) {
       this.emitEvent(input.runContext, {
         method: ClaudeSessionEventName.ITEM_COMMAND_EXECUTION_APPROVED,
@@ -387,9 +357,9 @@ export class ClaudeSessionToolUseCoordinator {
     const toolInput = Object.keys(observed.toolInput).length > 0
       ? { ...observed.toolInput }
       : { ...(existing?.toolInput ?? observed.toolInput) };
-    const toolName = observed.toolName && observed.toolName !== "unknown_tool"
+    const toolName = observed.toolName !== "unknown_tool"
       ? observed.toolName
-      : existing?.toolName ?? observed.toolName ?? null;
+      : existing?.toolName ?? observed.toolName;
     const next: ObservedClaudeToolInvocation = {
       toolName,
       toolInput,
@@ -403,7 +373,7 @@ export class ClaudeSessionToolUseCoordinator {
 
   private emitToolSegmentStartIfNeeded(runContext: ClaudeRunContext, invocationId: string): void {
     const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
-    if (!observed || observed.segmentStartedEmitted || !observed.toolName) {
+    if (!observed || observed.segmentStartedEmitted) {
       return;
     }
     observed.segmentStartedEmitted = true;
@@ -428,7 +398,7 @@ export class ClaudeSessionToolUseCoordinator {
     invocationId: string,
   ): void {
     const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
-    if (!observed || observed.lifecycleStartedEmitted || !observed.toolName) {
+    if (!observed || observed.lifecycleStartedEmitted) {
       return;
     }
     observed.lifecycleStartedEmitted = true;
@@ -449,7 +419,7 @@ export class ClaudeSessionToolUseCoordinator {
     completionMetadata: ClaudeToolCompletionMetadata,
   ): void {
     const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
-    if (!observed || observed.segmentEndedEmitted || !observed.toolName) {
+    if (!observed || observed.segmentEndedEmitted) {
       return;
     }
     observed.segmentEndedEmitted = true;
@@ -477,7 +447,7 @@ export class ClaudeSessionToolUseCoordinator {
     completionMetadata: Pick<ClaudeToolCompletionMetadata, "result" | "error">,
   ): void {
     const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
-    if (!observed || observed.terminalLifecycleEmitted || !observed.toolName) {
+    if (!observed || observed.terminalLifecycleEmitted) {
       return;
     }
     observed.terminalLifecycleEmitted = true;

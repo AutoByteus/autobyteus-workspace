@@ -108,7 +108,7 @@ export const emitClaudeTokenUsageEvent = (
   selectedBinding: ClaudeSdkSelectedBinding,
   billing: Billing,
   emitEvent: (event: ClaudeSessionEvent) => void,
-  seriesRestart = false,
+  seriesRestart: boolean,
 ): boolean => {
   const event = buildClaudeTokenUsageEvent({ chunk, runId, turnId, sessionId, model, queryKind, selectedBinding, billing });
   if (!event) return false;

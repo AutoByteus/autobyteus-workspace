@@ -9,7 +9,6 @@ export const resolveClaudeStreamChunkSessionId = (chunk: unknown): string | null
     asString(payload.sessionId) ??
     asString(payload.session_id) ??
     asString(payload.threadId) ??
-    asString(payload.thread_id) ??
-    null
+    asString(payload.thread_id)
   );
 };

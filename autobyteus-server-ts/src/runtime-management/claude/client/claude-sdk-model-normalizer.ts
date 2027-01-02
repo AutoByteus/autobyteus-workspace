@@ -3,7 +3,7 @@ import { getLlmProviderDisplayName } from "autobyteus-ts/llm/provider-display-na
 import { LLMProvider } from "autobyteus-ts/llm/providers.js";
 import { LLMRuntime } from "autobyteus-ts/llm/runtimes.js";
 import { ParameterDefinition, ParameterSchema, ParameterType } from "autobyteus-ts";
-import { asObject, asString } from "./claude-sdk-values.js";
+import { asArray, asObject, asString } from "./claude-sdk-values.js";
 
 const asBoolean = (value: unknown): boolean | null => {
   if (typeof value === "boolean") {
@@ -22,12 +22,8 @@ const asBoolean = (value: unknown): boolean | null => {
 };
 
 const toStringArray = (value: unknown): string[] => {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
   const values: string[] = [];
-  for (const entry of value) {
+  for (const entry of asArray(value)) {
     const normalized = asString(entry);
     if (normalized && !values.includes(normalized)) {
       values.push(normalized);
@@ -59,10 +55,7 @@ export const resolveCanonicalModelId = (descriptor: NormalizedModelDescriptor): 
 
 export const toModelInfo = (descriptor: NormalizedModelDescriptor): ModelInfo => ({
   model_identifier: descriptor.identifier,
-  display_name:
-    (typeof descriptor.displayName === "string" && descriptor.displayName.trim().length > 0
-      ? descriptor.displayName.trim()
-      : null) ?? descriptor.identifier,
+  display_name: descriptor.displayName ?? descriptor.identifier,
   description: descriptor.description,
   value: descriptor.identifier,
   canonical_name: resolveCanonicalModelId(descriptor) ?? descriptor.identifier,
@@ -98,11 +91,9 @@ export const normalizeModelDescriptors = (value: unknown): NormalizedModelDescri
   const objectValue = asObject(value);
   const asArrayLike = Array.isArray(value)
     ? value
-    : objectValue?.models && Array.isArray(objectValue.models)
+    : Array.isArray(objectValue?.models)
       ? (objectValue.models as unknown[])
-      : objectValue?.data && Array.isArray(objectValue.data)
-        ? (objectValue.data as unknown[])
-        : [];
+      : asArray(objectValue?.data);
 
   const descriptors = new Map<string, NormalizedModelDescriptor>();
   for (const row of asArrayLike) {
