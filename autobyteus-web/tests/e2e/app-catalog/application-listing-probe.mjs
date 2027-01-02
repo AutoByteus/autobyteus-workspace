@@ -7,6 +7,7 @@
 //   P02 Applications in the navigation; the page as owner: Available from the list, one list fetch (AC-001, AC-010);
 //       an entry that needs a newer AutoByteus has no Install;
 //   P03 Install from the list: Installed, Open goes into the ready app; Info (AC-002);
+//       a second owner window follows the change without a reload (autobyteus-1083, AC-014, AC-016);
 //   P04 Update to x: the new version, saved configuration kept; a failed update keeps the version and says so (AC-003);
 //   P05 the list without the installed version: needs a newer AutoByteus, then no longer in the list (AC-003);
 //   P06 the list cannot be reached / is not verified: banners, Try again, installed cards still open (AC-001);
@@ -21,7 +22,9 @@
 //   P12 a desktop window bound to a node that needs connecting: the owner note names the node and the window sends
 //       no owner request (AC-007; design DS-001);
 //   P13 zh-CN: the page and the install dialog read in Chinese with no raw message keys;
-//   P14 a restart with `ENABLE_APPLICATIONS=true` in `.env`: the line is removed, the page still opens (AC-008).
+//   P14 a restart with `ENABLE_APPLICATIONS=true` in `.env`: the line is removed, the page still opens (AC-008);
+//   P15 a folder app that can no longer be used after Reload: its open page names it and says why (the detail for the
+//       owner only), and shows the app again after the repair and Reinstall (autobyteus-1083, AC-015).
 // A built-in application still offers Settings (1083 AC-016): the node ships none, so ApplicationCard.spec covers it.
 //
 // Environment (TESTING.md Rule 2, QR-003): every child gets only PATH, TMPDIR, LANG, USER, LOGNAME, SHELL, a probe-owned
@@ -345,9 +348,25 @@ try {
 
   let listedId;
   await kase('P03', 'Install from the list: Installed, Open goes into the ready app; Info (AC-002)', async () => {
+    const observer = await context.newPage();
+    watch(observer, '(second owner)');
+    await openPage(observer);
+    const offer = availableCard(LISTED.listingId, observer);
+    await offer.waitFor({ timeout: timeoutMs });
     await availableCard(LISTED.listingId).locator(t('application-available-install')).click();
     const card = installedCard(LISTED.name);
     await card.waitFor({ timeout: timeoutMs });
+    // The catalog alone can show a card. Its version, menu and the offer also depend on
+    // the owner lists. Check the passive window before interacting with it.
+    const otherCard = installedCard(LISTED.name, observer);
+    await offer.waitFor({ state: 'detached', timeout: 5000 });
+    const source = otherCard.locator(t('application-card-source'));
+    await source.waitFor({ timeout: 5000 });
+    const observedVersion = await source.innerText();
+    assert(observedVersion.includes('1.0.0'), 'second window shows the installed version', observedVersion);
+    await openMenu(otherCard, observer);
+    assert(await observer.locator(t('application-card-remove')).isVisible(), 'second owner can remove the app');
+    await observer.close();
     await waitFor('Installed mark', async () => (await markOf(card)).includes('Installed'));
     assert(await availableCard(LISTED.listingId).count() === 0, 'the card left Available');
     assert((await text(t('application-card-source'), card)).includes('1.0.0'), 'the installed card shows the version');
@@ -366,7 +385,7 @@ try {
     await expectOpen(page, listedId);
     await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => undefined);
     await shot('P03-open');
-    return { applicationId: listedId, info };
+    return { applicationId: listedId, info, observedVersion };
   });
 
   const save = async (applicationId, changes) => (await fetch(`${backendUrl}/rest/applications/${encodeURIComponent(applicationId)}/configuration`, {
@@ -790,6 +809,70 @@ try {
     await installedCard(FILED.name).waitFor({ timeout: timeoutMs });
     await shot('P14-after-restart');
     return { envAfterStart: envText.split('\n').filter(Boolean).map(line => line.split('=')[0]) };
+  });
+
+  await kase('P15', 'A folder app that can no longer be used: its open page names it and says why, and follows the repair (autobyteus-1083, AC-015)', async () => {
+    await openPage();
+    await openInstallDialog();
+    await installByPath(folder.packageRoot);
+    await installDialog().waitFor({ state: 'detached', timeout: timeoutMs });
+    const card = installedCard(FOLDER.name);
+    await card.waitFor({ timeout: timeoutMs });
+    const appAddress = `${frontendUrl}/applications/${encodeURIComponent((await appOf(FOLDER.id)).id)}`;
+    const refusal = target => target.locator(`${t('application-setup-phase')} [role="alert"]`);
+    const refusalText = async target => (await refusal(target).innerText()).replace(/\s+/g, ' ').trim();
+
+    const openAppPage = await context.newPage();
+    watch(openAppPage, '(app page)');
+    await openAppPage.goto(appAddress, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    await openAppPage.locator(t('application-page-header')).waitFor({ timeout: timeoutMs });
+    assert(await refusal(openAppPage).count() === 0, 'no refusal while the app can be used');
+
+    // The maker's change cannot be used: the team the app starts does not exist. Reload on the card reads the folder.
+    const manifestFile = path.join(folder.packageRoot, 'applications', FOLDER.id, 'application.json');
+    const healthy = await fs.readFile(manifestFile, 'utf8');
+    const manifest = JSON.parse(healthy);
+    manifest.executionResourceSlots[0].defaultExecutionResourceRef.localId = 'missing-team';
+    await fs.writeFile(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
+    await openMenu(card);
+    await page.locator(t('application-card-reload')).click();
+    const refusedCard = page.locator(t('application-unavailable-card')).filter({ hasText: FOLDER.name });
+    await refusedCard.waitFor({ timeout: timeoutMs });
+
+    // The open page follows on its own: name, reason and, for the owner, the node's detail.
+    await refusal(openAppPage).waitFor({ timeout: 5000 });
+    const ownerText = await refusalText(openAppPage);
+    assert(ownerText.startsWith(`${FOLDER.name} Its files are damaged.`), 'the page names the app and says why', ownerText);
+    assert(ownerText.includes('missing-team'), 'the owner sees the node\'s detail', ownerText);
+    await shot('P15-refused-owner', openAppPage);
+
+    // A reader who follows the same address gets the name and the reason, not the detail.
+    const readerContext = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'en-US', timezoneId: 'UTC' });
+    await readerContext.setExtraHTTPHeaders({ authorization: `Bearer ${credential}` });
+    await readerContext.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'en'); });
+    const reader = await readerContext.newPage();
+    watch(reader, '(reader app page)');
+    await reader.goto(appAddress, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    await refusal(reader).waitFor({ timeout: timeoutMs });
+    const readerText = await refusalText(reader);
+    assert(readerText === `${FOLDER.name} Its files are damaged.`, 'a reader gets the name and the reason only', readerText);
+    await shot('P15-refused-reader', reader);
+    await readerContext.close();
+
+    // Repaired, then Reinstall on the card: the same open page shows the app again.
+    await fs.writeFile(manifestFile, healthy);
+    await page.locator(t('application-unavailable-reinstall')).click();
+    await card.waitFor({ timeout: timeoutMs });
+    await refusal(openAppPage).waitFor({ state: 'detached', timeout: 5000 });
+    await openAppPage.locator(t('application-page-header')).waitFor({ timeout: 5000 });
+    await shot('P15-repaired', openAppPage);
+    await openAppPage.close();
+
+    await openMenu(card);
+    await page.locator(t('application-card-remove')).click();
+    await page.locator(t('application-remove-confirm')).click();
+    await card.waitFor({ state: 'detached', timeout: timeoutMs });
+    return { ownerText, readerText };
   });
 
   phase = 'finish';
