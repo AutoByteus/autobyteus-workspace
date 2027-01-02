@@ -1,7 +1,9 @@
+import path from "node:path";
 import type { AgentDefinition } from "../../../agent-definition/domain/models.js";
 import type { AgentRunExecutionProfileKind } from "../../domain/agent-run-config.js";
 import type { ConfiguredAgentSkillBinding } from "../../../skills/domain/configured-agent-skill-binding.js";
 import type { SkillService } from "../../../skills/services/skill-service.js";
+import type { OldWorkspaceSkillLinks, WorkspaceSkillLink } from "./old-workspace-skill-links.js";
 import { workspaceCollisionPolicyForScope, type WorkspaceCollisionPolicy } from "./workspace-skill-collision-policy.js";
 import type {
   MaterializedWorkspaceSkill,
@@ -45,6 +47,9 @@ const defaultLogger = { warn: (...args: unknown[]) => console.warn(...args) };
  *   stops at its next check, and the materializer rolls that link back), then releases every held link. A failed
  *   release can be retried; `closed` stays set.
  *
+ * It tells `OldWorkspaceSkillLinks` what the run's agent reads: each acquisition from its start until it is done, and
+ * all of it until the links are released. A refused preparation's error is explained there.
+ *
  * Every acquisition's guard reads `closed`, set synchronously by `release()`, never the backend's "active" state: on
  * Claude and Codex a run stays "active" until its cleanup has finished, after its links were released.
  */
@@ -53,6 +58,7 @@ export class RunWorkspaceSkills {
   private readonly applied = new Set<string>();
   private linkedCount = 0;
   private workingDirectory: string | null = null;
+  private agentName = "";
   private closed = false;
   /** The adds in order: each starts after the one before it has settled. */
   private adding: Promise<void> = Promise.resolve();
@@ -63,9 +69,11 @@ export class RunWorkspaceSkills {
     runId: string;
     /** Which extensions' skills the run gets: an application's run gets only some extensions'. */
     runKind: AgentRunExecutionProfileKind;
-    materializer: Pick<WorkspaceSkillMaterializer, "materializeConfiguredWorkspaceSkills" | "cleanupMaterializedWorkspaceSkills">;
+    materializer: Pick<WorkspaceSkillMaterializer,
+      "materializeConfiguredWorkspaceSkills" | "cleanupMaterializedWorkspaceSkills" | "linkPath">;
     skillService: Pick<SkillService, "resolveConfiguredSkillBindingsForAgent" | "resolveSkillScope">;
     planRequests: WorkspaceSkillRequestPlanner;
+    oldLinks: OldWorkspaceSkillLinks;
     logger?: Readonly<{ warn: (...args: unknown[]) => void }>;
   }>) {
     this.logger = deps.logger ?? defaultLogger;
@@ -80,17 +88,28 @@ export class RunWorkspaceSkills {
     requests: WorkspaceSkillReconciliationRequest[];
     workspaceCollisionPolicy: WorkspaceCollisionPolicy;
     assertPreparing: () => void;
+    /** Named to another agent's start when this one still reads a link that start needs. */
+    agentName: string;
   }>): Promise<void> {
     this.assertOpen();
     this.workingDirectory = input.workingDirectory;
-    const result = await this.deps.materializer.materializeConfiguredWorkspaceSkills({
-      runId: this.deps.runId,
-      workingDirectory: input.workingDirectory,
-      requests: input.requests,
-      workspaceCollisionPolicy: input.workspaceCollisionPolicy,
-      onAcquired: (descriptor) => { this.held.push(descriptor); },
-      assertAccepting: () => { input.assertPreparing(); this.assertOpen(); },
-    });
+    this.agentName = input.agentName;
+    this.reportAsked(input.workingDirectory, input.requests);
+    let result: Awaited<ReturnType<WorkspaceSkillMaterializer["materializeConfiguredWorkspaceSkills"]>>;
+    try {
+      result = await this.deps.materializer.materializeConfiguredWorkspaceSkills({
+        runId: this.deps.runId,
+        workingDirectory: input.workingDirectory,
+        requests: input.requests,
+        workspaceCollisionPolicy: input.workspaceCollisionPolicy,
+        onAcquired: (descriptor) => { this.held.push(descriptor); },
+        assertAccepting: () => { input.assertPreparing(); this.assertOpen(); },
+      });
+    } catch (error) {
+      this.deps.oldLinks.end(this.deps.runId);
+      throw this.deps.oldLinks.explain(this.deps.runId, error);
+    }
+    this.deps.oldLinks.settle(this.deps.runId);
     this.linkedCount += result.materializedSkills.length;
     for (const request of result.effectiveRequests) {
       if (request.kind !== "reconcile-unresolved") this.applied.add(request.skill.name);
@@ -119,6 +138,7 @@ export class RunWorkspaceSkills {
     const attempt = (async () => {
       await this.adding;
       await this.deps.materializer.cleanupMaterializedWorkspaceSkills([...this.held]);
+      this.deps.oldLinks.end(this.deps.runId);
     })();
     this.releasing = attempt;
     // Kept once done (idempotent); dropped after a failure, so the next call tries again.
@@ -151,6 +171,7 @@ export class RunWorkspaceSkills {
     request: Exclude<WorkspaceSkillReconciliationRequest, { kind: "reconcile-unresolved" }>,
     workspaceCollisionPolicy: WorkspaceCollisionPolicy,
   ): Promise<void> {
+    this.reportAsked(workingDirectory, [request]);
     try {
       const result = await this.deps.materializer.materializeConfiguredWorkspaceSkills({
         runId: this.deps.runId,
@@ -166,7 +187,18 @@ export class RunWorkspaceSkills {
       // Released meanwhile: the materializer rolled this link back.
       if (this.closed) return;
       this.logger.warn(`RUN_WORKSPACE_SKILL_ADD_FAILED: run=${this.deps.runId}, skill=${request.skill.name}: ${String(error)}`);
+    } finally {
+      // Linked, skipped or refused: the running agent reads what stands there.
+      this.deps.oldLinks.settle(this.deps.runId);
     }
+  }
+
+  private reportAsked(workingDirectory: string, requests: readonly WorkspaceSkillReconciliationRequest[]): void {
+    const links = requests.flatMap((request): WorkspaceSkillLink[] => request.kind === "reconcile-unresolved" ? [] : [{
+      entry: path.resolve(this.deps.materializer.linkPath(workingDirectory, request.skill.name)),
+      source: path.resolve(request.skill.rootPath),
+    }]);
+    this.deps.oldLinks.begin({ runId: this.deps.runId, agentName: this.agentName }, links);
   }
 
   private assertOpen(): void {

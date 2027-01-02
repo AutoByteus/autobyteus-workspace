@@ -1,0 +1,41 @@
+Check: IMP-10
+Command: node IMP-10-live-probe.mjs <worktree> (built server on its own data root, HOME and port; test-owned fake Codex app server)
+Commit: 2a91edf235 (dist built from it)
+Environment: Linux (Ubuntu), Node 22, env -i with its own HOME and TMPDIR
+Date: 2027-01-02
+
+--- 1. the package moves while an agent still runs with the old copy
+PASS A starts 
+PASS A links the old copy {"a7-alpha":"<base>/old/agents/a7-reviewer/skills/a7-alpha","a7-beta":"<base>/old/agents/a7-reviewer/skills/a7-beta"}
+PASS removal keeps the links A uses {"a7-alpha":"<base>/old/agents/a7-reviewer/skills/a7-alpha","a7-beta":"<base>/old/agents/a7-reviewer/skills/a7-beta"}
+PASS B is refused while A uses the old copy {"code":"ACTIVATION_FAILED"}
+   message: The skill 'a7-alpha' is still used from its old location by A7 Reviewer. Stop that agent, then send your message again.
+Old location: <base>/old
+New location: <base>/new
+PASS B names A 
+PASS B starts after A stopped 
+PASS B links the new copy {"a7-alpha":"<base>/new/agents/a7-reviewer/skills/a7-alpha","a7-beta":"<base>/new/agents/a7-reviewer/skills/a7-beta"}
+--- 2. old links left behind (no process holds them): refused, confirmed, started
+PASS C is refused with OLD_SKILL_LINKS {"code":"OLD_SKILL_LINKS"}
+   message: This workspace still gets 2 skills from an old location, so the agent could not start.
+Old location: <base>/old
+New location: <base>/new
+Skills: a7-alpha, a7-beta
+Choose Use new location on this message in AutoByteus, or delete the old links, and send the message again.
+PASS nothing changed before the confirmation {"a7-alpha":"<base>/old/agents/a7-reviewer/skills/a7-alpha","a7-beta":"<base>/old/agents/a7-reviewer/skills/a7-beta","mine":"<base>/mine"}
+PASS replaceOldSkillLinks removes the two old links 2
+PASS the user's own link stays {"mine":"<base>/mine"}
+PASS a second confirmation removes nothing 
+PASS C starts on the next send 
+PASS C links the new copy {"a7-alpha":"<base>/new/agents/a7-reviewer/skills/a7-alpha","a7-beta":"<base>/new/agents/a7-reviewer/skills/a7-beta","mine":"<base>/mine"}
+--- 3. Continue on a failed turn while old links block the restart (the design's open check)
+   continue result: {"agent_run_id":"a7_reviewer_6010f22f06f846828c55719f020302cb","turn_id":"fake-thread-2530502-1-turn-2530502-1","outcome":"not_accepted","reason":null}
+   frames after Continue: CONTINUE_TURN_RESULT
+PASS the next typed message carries OLD_SKILL_LINKS {"code":"OLD_SKILL_LINKS"}
+PASS confirmed 
+PASS D starts 
+--- 4. removing a package removes the links a killed process left
+PASS D holds the new copy {"a7-alpha":"<base>/new/agents/a7-reviewer/skills/a7-alpha","a7-beta":"<base>/new/agents/a7-reviewer/skills/a7-beta","mine":"<base>/mine"}
+PASS the kill leaves the links {"a7-alpha":"<base>/new/agents/a7-reviewer/skills/a7-alpha","a7-beta":"<base>/new/agents/a7-reviewer/skills/a7-beta","mine":"<base>/mine"}
+PASS removal removes them and keeps the other link {"mine":"<base>/mine"}
+done, 0 failed

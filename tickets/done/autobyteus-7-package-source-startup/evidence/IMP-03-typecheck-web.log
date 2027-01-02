@@ -1,0 +1,12 @@
+Check: IMP-03
+Command: pnpm -C autobyteus-web typecheck
+Commit: 31061675dd (web code unchanged since)
+Environment: Linux (Ubuntu), Node 22, env -i with its own HOME and TMPDIR
+Date: 2027-01-02
+
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 82.4s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.1s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 47.1s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS

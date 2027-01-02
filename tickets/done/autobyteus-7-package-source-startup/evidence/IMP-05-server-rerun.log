@@ -1,0 +1,17 @@
+Check: IMP-05
+Command: pnpm -C autobyteus-server-ts exec vitest run <agent-packages, shared/skills, backends/skills, running-agent-updates, both bootstrapper tests, the command coordinator, tests/unit/skills, tests/architecture/others> --no-watch
+Commit: 2a91edf235
+Environment: Linux (Ubuntu), Node 22, env -i with its own HOME and TMPDIR
+Date: 2027-01-02
+
+ ✓ tests/unit/skills/github/runtime-generation.test.ts (18 tests) 342ms
+ ✓ tests/unit/agent-execution/backends/running-agent-updates/mid-run-workspace-skills.test.ts (6 tests) 364ms
+ ✓ tests/unit/agent-execution/backends/shared/skills/run-workspace-skills.test.ts (9 tests) 263ms
+ ✓ tests/unit/agent-execution/backends/shared/skills/old-workspace-skill-links.test.ts (19 tests) 93ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-command-coordinator.test.ts (11 tests) 72ms
+ ✓ tests/unit/agent-packages/agent-package-service.test.ts (13 tests) 65ms
+ ✓ tests/unit/agent-execution/backends/codex/backend/codex-thread-bootstrapper.test.ts (44 tests) 63ms
+ ✓ tests/unit/agent-execution/backends/skills/package-removal-skill-links.test.ts (5 tests) 33ms
+ ✓ tests/unit/agent-execution/backends/claude/backend/claude-session-bootstrapper.test.ts (13 tests) 30ms
+ Test Files  53 passed (53)
+      Tests  497 passed (497)

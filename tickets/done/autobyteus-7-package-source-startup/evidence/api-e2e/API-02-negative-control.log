@@ -1,0 +1,47 @@
+# API-02 negative control: shared-folder case with the base value of the one line (rawTargetPath = target)
+# commit 2a91edf235 + the API/E2E unit case; 2027-01-02 07:01; env -i
+     ✓ keeps today's refusal and offers nothing for a folder of the user 4ms
+     ✓ keeps today's refusal and offers nothing for a file of the user 4ms
+     ✓ keeps today's refusal and offers nothing for the project's own relative link 3ms
+     × keeps today's refusal for the project's own relative link in a shared folder too 12ms
+     ✓ does not offer a link that is not a link any more at confirmation time 4ms
+     ✓ offers a managed skill source's old link too, and reports a folder in its place as a folder 6ms
+     ✓ names the agent that holds the link, and starts after that agent stopped 5ms
+     ✓ names several agents 3ms
+     ✓ names an agent whose copy it found itself, which holds no link 3ms
+     ✓ names an all-installed agent left with an old link, and keeps its links out of another run's offer 4ms
+     ✓ removes nothing when an agent began to use an offered link meanwhile, and keeps the offer 4ms
+     ✓ does not let starts refused at the same time name each other 4ms
+     ✓ counts a skill added mid-run by what the running agent reads there, and not where there is nothing 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/agent-execution/backends/shared/skills/old-workspace-skill-links.test.ts > a start refused by old skill links > keeps today's refusal for the project's own relative link in a shared folder too
+AssertionError: expected 'This workspace still gets 1 skill fro…' to match /already points to live target/
+
+- Expected:
+/already points to live target/
+
++ Received:
+"This workspace still gets 1 skill from an old location, so the agent could not start.
+Old location: /tmp/ab7e2e-Qi7qJ3/tmp/old-skill links-ANmW4k/local-package
+New location: /tmp/ab7e2e-Qi7qJ3/tmp/old-skill links-ANmW4k/github/owner__package
+Skills: alpha
+Choose Use new location on this message in AutoByteus, or delete the old links, and send the message again."
+
+ ❯ tests/unit/agent-execution/backends/shared/skills/old-workspace-skill-links.test.ts:222:29
+    220|     const refusal = await refusalOf(start("new", [newCopy[0]!]));
+    221|
+    222|     expect(refusal.message).toMatch(/already points to live target/);
+       |                             ^
+    223|     expect(refusal.code).toBeUndefined();
+    224|     expect(oldLinks.replace("new")).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  07:00:44
+   Duration  42.08s (transform 226ms, setup 246ms, import 71ms, tests 104ms, environment 0ms)
+

@@ -355,6 +355,58 @@ describe("AgentPackageService", () => {
     await expect(fs.access(managedPackage?.path ?? "")).resolves.toBeUndefined();
   });
 
+  it("removes the links to a package's skills after the reload and while its files are still there", async () => {
+    const defaultRoot = await fs.mkdtemp(path.join(os.tmpdir(), "agent-package-default-"));
+    const registryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "agent-package-registry-"));
+    const managedRoot = await fs.mkdtemp(path.join(os.tmpdir(), "agent-package-managed-"));
+    cleanupPaths.add(defaultRoot);
+    cleanupPaths.add(registryRoot);
+    cleanupPaths.add(managedRoot);
+
+    class MockInstaller extends GitHubAgentPackageInstaller {
+      override getManagedInstallDir(installKey: string): string {
+        return path.join(managedRoot, installKey);
+      }
+
+      override async installPackage(source: GitHubRepositorySource): Promise<ManagedGitHubInstallResult> {
+        const installDir = this.getManagedInstallDir(source.installKey);
+        await fs.mkdir(path.join(installDir, "agents", "demo-agent"), { recursive: true });
+        await fs.writeFile(path.join(installDir, "agents", "demo-agent", "agent.md"), "agent", "utf-8");
+        return {
+          rootPath: installDir,
+          managedInstallPath: installDir,
+          canonicalSourceUrl: source.canonicalUrl,
+          defaultBranch: "main",
+          installedRevision: "installed-sha",
+        };
+      }
+    }
+
+    const steps: string[] = [];
+    const service = new AgentPackageService({
+      packageEditCapture: noCapture,
+      skillNames: noSkillNameConflicts,
+      rootSettingsStore: createRootSettingsStore(defaultRoot),
+      registryStore: new AgentPackageRegistryStore({ getAppDataDir: () => registryRoot }),
+      installer: new MockInstaller({ githubClient: UNUSED_GITHUB_CLIENT }),
+      reloadAgentPackageDefinitions: async () => { steps.push("reload"); },
+      removeSkillLinks: async (packageRoot) => {
+        steps.push(`links of ${packageRoot}, files there: ${await fs.access(packageRoot).then(() => true, () => false)}`);
+      },
+    });
+    const imported = await service.importAgentPackage({
+      sourceKind: "GITHUB_REPOSITORY",
+      source: "https://github.com/AutoByteus/autobyteus-agents",
+    });
+    const managed = imported.find((entry) => entry.sourceKind === "GITHUB_REPOSITORY")!;
+    steps.length = 0;
+
+    await service.removeAgentPackage(managed.packageId);
+
+    expect(steps).toEqual(["reload", `links of ${managed.path}, files there: true`]);
+    await expect(fs.access(managed.path)).rejects.toBeDefined();
+  });
+
   it("reloads a local package by validating the root and refreshing caches", async () => {
     const defaultRoot = await fs.mkdtemp(path.join(os.tmpdir(), "agent-package-default-"));
     const registryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "agent-package-registry-"));

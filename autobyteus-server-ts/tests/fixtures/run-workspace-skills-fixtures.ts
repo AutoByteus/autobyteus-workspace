@@ -1,3 +1,5 @@
+import path from "node:path";
+import { OldWorkspaceSkillLinks } from "../../src/agent-execution/backends/shared/old-workspace-skill-links.js";
 import {
   planExposedWorkspaceSkillRequests,
   RunWorkspaceSkills,
@@ -7,12 +9,14 @@ import type { AgentRunConfig, AgentRunExecutionProfileKind } from "../../src/age
 import type { WorkspaceSkillMaterializer } from "../../src/agent-execution/backends/shared/workspace-skill-materializer.js";
 import type { SkillService } from "../../src/skills/services/skill-service.js";
 
-type TestMaterializer = Pick<WorkspaceSkillMaterializer, "materializeConfiguredWorkspaceSkills" | "cleanupMaterializedWorkspaceSkills">;
+type TestMaterializer = Pick<WorkspaceSkillMaterializer,
+  "materializeConfiguredWorkspaceSkills" | "cleanupMaterializedWorkspaceSkills" | "linkPath">;
 
 /** A materializer that links nothing and releases nothing: for runs whose skills a test does not exercise. */
 export const createNoopWorkspaceSkillMaterializer = (): TestMaterializer => ({
   materializeConfiguredWorkspaceSkills: async () => ({ materializedSkills: [], effectiveRequests: [] }),
   cleanupMaterializedWorkspaceSkills: async () => undefined,
+  linkPath: (workingDirectory, skillName) => path.join(workingDirectory, ".test-skills", skillName),
 });
 
 /** A run's workspace skill holder for tests; by default it holds nothing and resolves no skills. */
@@ -28,6 +32,7 @@ export const createTestRunWorkspaceSkills = (input: Readonly<{
   materializer: input.materializer ?? createNoopWorkspaceSkillMaterializer(),
   skillService: input.skillService ?? { resolveConfiguredSkillBindingsForAgent: () => [], resolveSkillScope: () => "CONFIGURED" },
   planRequests: input.planRequests ?? planExposedWorkspaceSkillRequests,
+  oldLinks: new OldWorkspaceSkillLinks(),
 });
 
 /** A preparation guard that always accepts, holding the run's links in the bootstrapper's own holder. */

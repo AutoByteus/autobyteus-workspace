@@ -1,0 +1,17 @@
+Check: IMP-04
+Command: pnpm -C autobyteus-server-ts exec vitest run <the 236 unit files of the picked groups> --no-watch
+Commit: the tree that became 31061675dd, before the two later edits (see IMP-05)
+Environment: Linux (Ubuntu), Node 22, env -i with its own HOME and TMPDIR
+Date: 2027-01-02
+The 8 failures were stub materializers in two bootstrapper tests without linkPath; fixed, then IMP-05.
+
+ FAIL  tests/unit/agent-execution/backends/claude/backend/claude-session-bootstrapper.test.ts > ClaudeSessionBootstrapper > maps resolved and unresolved bindings to shared reconciliation requests in order
+ FAIL  tests/unit/agent-execution/backends/claude/backend/claude-session-bootstrapper.test.ts > ClaudeSessionBootstrapper > prefers user-owned workspace entries for an ALL_INSTALLED definition (D-15 Rule 1)
+ FAIL  tests/unit/agent-execution/backends/codex/backend/codex-thread-bootstrapper.test.ts > CodexThreadBootstrapper > reconciles a configured skill when Codex discovers exactly the catalog's copy
+ FAIL  tests/unit/agent-execution/backends/codex/backend/codex-thread-bootstrapper.test.ts > CodexThreadBootstrapper > exposes the catalog's copy and logs codex-runtime-duplicate when Codex lists another copy (D-19)
+ FAIL  tests/unit/agent-execution/backends/codex/backend/codex-thread-bootstrapper.test.ts > CodexThreadBootstrapper > maps every binding exactly once while discovery changes only resolved request intent
+ FAIL  tests/unit/agent-execution/backends/codex/backend/codex-thread-bootstrapper.test.ts > CodexThreadBootstrapper > prefers user-owned workspace entries for an ALL_INSTALLED definition (D-15 Rule 1)
+ FAIL  tests/unit/agent-execution/backends/codex/backend/codex-thread-bootstrapper.test.ts > CodexThreadBootstrapper > falls back to workspace materialization when the discoverable-skill probe fails
+ FAIL  tests/unit/agent-execution/backends/codex/backend/codex-thread-bootstrapper.test.ts > CodexThreadBootstrapper > leaves the activated run resource for the run owner when later workspace preparation fails
+ Test Files  2 failed | 234 passed (236)
+      Tests  8 failed | 2586 passed (2594)

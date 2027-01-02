@@ -1,0 +1,15 @@
+# API-05 round 2 (CR-005): pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-7-1 --browser-executable=/usr/bin/google-chrome; commit 1fc1c9e6ce (code 2a91edf235); env -i, own HOME and TMPDIR
+
+> autobyteus@1.5.24-beta.7 test:e2e:mobile-shell <worktree>/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-7-1 --output-dir=<scratch>/probe --browser-executable=/usr/bin/google-chrome
+
+(node:2610838) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+mobile-shell probe: Fail
+Error: alpha serves the phone bundle at /mobile
+    at assert (file://<worktree>/autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs:442:87)
+    at file://<worktree>/autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs:2973:3
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+200
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1

@@ -1,0 +1,178 @@
+== 2027-01-02 08:07:43
+await page.waitForTimeout(4000);
+await page.getByRole('button', { name: 'Settings' }).first().click();
+await page.getByTestId('settings-nav-agent-packages').click();
+await page.getByTestId('agent-package-source-input').fill('<scratch>/pkg/autobyteus-agents');
+await page.getByTestId('agent-package-import-button').click();
+await page.locator('[data-testid="agent-package-row-local_path"]').waitFor({ timeout: 60_000 });
+await page.getByTestId('settings-nav-back').click();
+await page.getByRole('button', { name: 'Agents', exact: true }).first().click();
+await page.getByPlaceholder('Search agents by name or description...').fill('Content Reviewer');
+await page.waitForTimeout(1200);
+await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+await page.getByRole('button', { name: /^Model: / }).click();
+await page.getByRole('menuitem', { name: 'Claude Agent SDK' }).click();
+await page.getByRole('menuitemradio', { name: /claude-haiku-5-5/ }).click({ timeout: 20_000 });
+await page.keyboard.press('Escape');
+await page.getByPlaceholder('Ask Content Reviewer anything…').fill('Review in one short sentence: "The cat sit on the mat."');
+await page.getByRole('button', { name: 'Send message' }).click();
+await page.waitForFunction(() => /sits|verb|grammar/i.test((document.querySelector('main') || document.body).innerText), null, { timeout: 180_000 });
+await page.waitForTimeout(6000);
+await page.getByRole('button', { name: 'Settings' }).first().click();
+await page.getByTestId('settings-nav-agent-packages').click();
+await page.locator('[data-testid="agent-package-row-local_path"]').getByRole('button', { name: 'Remove' }).click();
+await page.getByTestId('agent-packages-success').waitFor({ timeout: 60_000 });
+await page.getByTestId('agent-package-source-input').fill('https://github.com/AutoByteus/autobyteus-agents');
+await page.getByTestId('agent-package-import-button').click();
+await page.locator('[data-testid="agent-package-row-github_repository"]').waitFor({ timeout: 180_000 });
+log('beta.7: answered, local package removed, GitHub package added (run left open)');
+-- output
+beta.7: answered, local package removed, GitHub package added (run left open)
+beta.7 links:
+  <scratch>/desk/R22/server-data/temp_workspace/.claude/skills/content-review -> <scratch>/pkg/autobyteus-agents/agents/content-reviewer/skills/content-review
+== 2027-01-02 08:08:08 forced quit of beta.7
+killing 10 processes:       9 autobyteus;      1 claude;
+still alive: 0
+== fresh build on the same data
+Running run 'agent:content_reviewer_7d0d3b4562854afcbd67a0a7c4c15b33' was not brought back: This workspace still gets 1 skill from an old location, so the agent could not start.
+Running runs after the restart: 0 brought back, 0 skipped, 1 failed
+links:
+  <scratch>/desk/R22/server-data/temp_workspace/.claude/skills/content-review -> <scratch>/pkg/autobyteus-agents/agents/content-reviewer/skills/content-review
+== 2027-01-02 08:08:29
+await page.waitForTimeout(5000);
+const row = page.locator('[data-test="workspace-row"]').getByRole('button', { name: 'Temp Workspace' });
+if (await row.getAttribute('aria-expanded') !== 'true') { await row.click(); await page.waitForTimeout(1200); }
+const agent = page.locator('[data-test="workspace-agent-row"]').first();
+const runRow = page.locator('[data-test="workspace-agent-run-row"]').filter({ hasText: 'cat sit' });
+if (!(await runRow.count())) { await agent.click(); await page.waitForTimeout(1200); }
+await runRow.click();
+await page.waitForTimeout(3000);
+log((await text('main')).replace(/\s+/g, ' ').slice(0, 150));
+log('tail:', (await text('main')).replace(/\s+/g, ' ').slice(-450));
+log('old-skill cards:', await page.locator('[data-testid="old-skill-links-action"]').count(), 'error cards:', await page.getByText('An Error Occurred').count(), 'titled:', await page.getByText('Old skill links are in the way').count());
+await shot('r22-01-old-conversation');
+-- output
+CR Review in one short sentence: "The cat si… Offline You Review in one short sentence: "The cat sit on the mat." CR Content Reviewer Skill Bash · cat
+tail: t-review/templates/review-template.md; echo ---; ls -la <scratch>/desk/R22/server-data/memory/semantic/content-reviewer <scratch>/desk/R22/server-data/memory/semantic-global 2>&1; echo ---; find <scratch>/desk/R22/server-data/memory -type f 2>/dev/null | head -50 Send Back: "sit" should be "sits" for subject-verb agreement, so the sentence should read "The cat sits on the mat." Context Files (0) (drag, paste, or upload)
+old-skill cards: 0 error cards: 0 titled: 0
+== 2027-01-02 08:08:54
+await page.getByPlaceholder(/Ask/).first().fill('Now review: "He go home."');
+await page.getByRole('button', { name: 'Send message' }).click();
+await page.waitForTimeout(12000);
+log('tail:', (await text('main')).replace(/\s+/g, ' ').slice(-600));
+log('old-skill actions:', await page.locator('[data-testid="old-skill-links-action"]').count(), 'titled:', await page.getByText('Old skill links are in the way').count(), 'error cards:', await page.getByText('An Error Occurred').count());
+log('composer:', JSON.stringify(await page.locator('textarea').first().inputValue()));
+await shot('r22-02-old-conversation-send');
+-- output
+tail: Back: "sit" should be "sits" for subject-verb agreement, so the sentence should read "The cat sits on the mat." CR Content Reviewer Old skill links are in the way This workspace still gets 1 skill from an old location, so the agent could not start. Old location: <scratch>/pkg/autobyteus-agents New location: <scratch>/desk/R22/server-data/agent-packages/github/autobyteus__autobyteus-agents Skills: content-review Choose Use new location on this message in AutoByteus, or delete the old links, and send the message again. Use new location Context Files (0) (drag, paste, or upload)
+old-skill actions: 1 titled: 1 error cards: 0
+composer: ""
+== 2027-01-02 08:09:15
+await page.getByRole('button', { name: 'Agents', exact: true }).first().click();
+await page.getByPlaceholder('Search agents by name or description...').fill('Content Reviewer');
+await page.waitForTimeout(1200);
+await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+await page.getByPlaceholder('Ask Content Reviewer anything…').waitFor();
+await page.waitForTimeout(1000);
+log((await ids()).split(' | ').filter((s) => /Model:|Choose what/.test(s)));
+await page.getByPlaceholder('Ask Content Reviewer anything…').fill('Review in one short sentence: "Dogs is loyal."');
+await page.getByRole('button', { name: 'Send message' }).click();
+await page.locator('[data-testid="old-skill-links-replace"]').waitFor({ timeout: 60_000 });
+await page.waitForTimeout(1500);
+log((await text('main')).replace(/\s+/g, ' ').slice(0, 800));
+log('composer:', JSON.stringify(await page.locator('textarea').first().inputValue()));
+await shot('r22-03-new-chat-card');
+-- output
+[" <Choose what to run (now Content Reviewer>"," <Model: claude-fable-5 on AutoByteus. Cha>"]
+FAILED locator.waitFor: Timeout 60000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="old-skill-links-replace"]') to be visible
+
+links while the card is shown:
+  <scratch>/desk/R22/server-data/temp_workspace/.claude/skills/content-review -> <scratch>/pkg/autobyteus-agents/agents/content-reviewer/skills/content-review
+== 2027-01-02 08:10:18
+await page.locator('[data-testid="old-skill-links-replace"]').click();
+await page.locator('[data-testid="old-skill-links-done"], [data-testid="old-skill-links-error"]').first().waitFor({ timeout: 30_000 });
+log('after press:', await page.evaluate(() => [...document.querySelectorAll('[data-testid^="old-skill-links-"]')].map((el) => el.getAttribute('data-testid') + ': ' + el.innerText.replace(/\s+/g, ' '))));
+await shot('r22-04-new-chat-replaced');
+-- output
+FAILED locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="old-skill-links-replace"]')
+
+links after Use new location:
+  <scratch>/desk/R22/server-data/temp_workspace/.claude/skills/content-review -> <scratch>/pkg/autobyteus-agents/agents/content-reviewer/skills/content-review
+== the step above started on the built-in AutoByteus runtime (no skill links, no key); repeated with Claude haiku selected
+== 2027-01-02 08:10:32
+await page.getByRole('button', { name: 'Agents', exact: true }).first().click();
+await page.getByPlaceholder('Search agents by name or description...').fill('Content Reviewer');
+await page.waitForTimeout(1200);
+await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+await page.getByPlaceholder('Ask Content Reviewer anything…').waitFor();
+await page.getByRole('button', { name: /^Model: / }).click();
+await page.getByRole('menuitem', { name: 'Claude Agent SDK' }).click();
+await page.getByRole('menuitemradio', { name: /claude-haiku-5-5/ }).click({ timeout: 20_000 });
+await page.keyboard.press('Escape');
+await page.waitForTimeout(800);
+const model = await page.getByRole('button', { name: /^Model: / }).getAttribute('aria-label');
+log(model);
+if (!/claude-haiku-5-5 on Claude Agent/.test(model)) throw new Error('model not selected');
+await page.getByPlaceholder('Ask Content Reviewer anything…').fill('Review in one short sentence: "Dogs is loyal."');
+await page.getByRole('button', { name: 'Send message' }).click();
+await page.locator('[data-testid="old-skill-links-replace"]').waitFor({ timeout: 60_000 });
+await page.waitForTimeout(1500);
+log((await text('main')).replace(/\s+/g, ' ').slice(0, 800));
+log('composer:', JSON.stringify(await page.locator('textarea').first().inputValue()));
+await shot('r22-03-new-chat-card');
+-- output
+Model: claude-haiku-5-5 on Claude Agent SDK. Change model
+CR Content Reviewer - 490B Error CR Content Reviewer Old skill links are in the way This workspace still gets 1 skill from an old location, so the agent could not start. Old location: <scratch>/pkg/autobyteus-agents New location: <scratch>/desk/R22/server-data/agent-packages/github/autobyteus__autobyteus-agents Skills: content-review Choose Use new location on this message in AutoByteus, or delete the old links, and send the message again. Use new location Context Files (0) (drag, paste, or upload)
+composer: ""
+links while the card is shown:
+  <scratch>/desk/R22/server-data/temp_workspace/.claude/skills/content-review -> <scratch>/pkg/autobyteus-agents/agents/content-reviewer/skills/content-review
+== 2027-01-02 08:10:40
+await page.locator('[data-testid="old-skill-links-replace"]').click();
+await page.locator('[data-testid="old-skill-links-done"], [data-testid="old-skill-links-error"]').first().waitFor({ timeout: 30_000 });
+log('after press:', await page.evaluate(() => [...document.querySelectorAll('[data-testid^="old-skill-links-"]')].map((el) => el.getAttribute('data-testid') + ': ' + el.innerText.replace(/\s+/g, ' '))));
+await shot('r22-04-new-chat-replaced');
+-- output
+after press: ["old-skill-links-action: Done. Send your message again.","old-skill-links-done: Done. Send your message again."]
+links after Use new location:
+(end of list)
+== 2027-01-02 08:10:45
+await page.getByPlaceholder(/Ask/).first().fill('Review in one short sentence: "Dogs is loyal."');
+await page.getByRole('button', { name: 'Send message' }).click();
+await page.waitForFunction(() => /Dogs are|agreement|plural/i.test((document.querySelector('main') || document.body).innerText.replace(/"Dogs is loyal\."/g, '')), null, { timeout: 180_000 });
+await page.waitForTimeout(8000);
+log((await text('main')).replace(/\s+/g, ' ').slice(-500));
+await shot('r22-05-new-chat-answers');
+// The old conversation still shows its own card and button: press it too, then continue there.
+await page.locator('[data-test="workspace-agent-run-row"]').filter({ hasText: 'cat sit' }).click();
+await page.waitForTimeout(2500);
+log('old conversation buttons:', await page.locator('[data-testid="old-skill-links-replace"]').count());
+if (await page.locator('[data-testid="old-skill-links-replace"]').count()) {
+  await page.locator('[data-testid="old-skill-links-replace"]').last().click();
+  await page.locator('[data-testid="old-skill-links-done"], [data-testid="old-skill-links-error"]').last().waitFor({ timeout: 30_000 });
+  log('old card after press:', await page.evaluate(() => [...document.querySelectorAll('[data-testid="old-skill-links-done"], [data-testid="old-skill-links-error"]')].map((el) => el.getAttribute('data-testid') + ': ' + el.innerText.replace(/\s+/g, ' '))));
+  await shot('r22-06-old-card-pressed-after');
+}
+-- output
+o if the text needs support, a source must be added. Otherwise it stands as a common generalization. The sentence passes the removal test: it is one point, and nothing is redundant. Scorecard: grammar fails, so the draft cannot pass. Fix the verb and it is otherwise clean, though a source-backed review would need the standards and request file to confirm that. I did not save a review file because no output path was named, so there is no handoff to send. Context Files (0) (drag, paste, or upload)
+old conversation buttons: 0
+links after the answer:
+  <scratch>/desk/R22/server-data/temp_workspace/.claude/skills/content-review -> <scratch>/desk/R22/server-data/agent-packages/github/autobyteus__autobyteus-agents/agents/content-reviewer/skills/content-review
+== 2027-01-02 08:11:10
+log('tail:', (await text('main')).replace(/\s+/g, ' ').slice(-420));
+log('titled cards:', await page.getByText('Old skill links are in the way').count(), 'action boxes:', await page.locator('[data-testid="old-skill-links-action"]').count());
+await page.getByPlaceholder(/Ask/).first().fill('Now review: "He go home."');
+await page.getByRole('button', { name: 'Send message' }).click();
+await page.waitForFunction(() => /goes/i.test((document.querySelector('main') || document.body).innerText.split('He go home.').slice(-1)[0]), null, { timeout: 180_000 });
+await page.waitForTimeout(6000);
+log('after send:', (await text('main')).replace(/\s+/g, ' ').slice(-300));
+log('titled cards:', await page.getByText('Old skill links are in the way').count(), 'buttons:', await page.locator('[data-testid="old-skill-links-replace"]').count());
+await shot('r22-07-old-conversation-continued');
+-- output
+tail: late.md; echo ---; ls -la <scratch>/desk/R22/server-data/memory/semantic/content-reviewer <scratch>/desk/R22/server-data/memory/semantic-global 2>&1; echo ---; find <scratch>/desk/R22/server-data/memory -type f 2>/dev/null | head -50 Send Back: "sit" should be "sits" for subject-verb agreement, so the sentence should read "The cat sits on the mat." Context Files (0) (drag, paste, or upload)
+titled cards: 0 action boxes: 0
+after send: t" should be "sits" for subject-verb agreement, so the sentence should read "The cat sits on the mat." You Now review: "He go home." CR Content Reviewer Send Back: "go" should be "goes" for subject-verb agreement, so the sentence should read "He goes home." Context Files (0) (drag, paste, or upload)
+titled cards: 0 buttons: 0

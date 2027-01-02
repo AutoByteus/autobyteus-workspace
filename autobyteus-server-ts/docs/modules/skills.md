@@ -380,7 +380,9 @@ The shared path-state policy is deliberately narrow and non-destructive:
 - a live different-target symlink is a collision unless it is the materializer's
   own link for the same currently authorized managed source ID and exact skill
   name; only that managed-generation transition may retarget it. A user-owned
-  file, directory or link is never overwritten (see the scope policy below); and
+  file, directory or link is never overwritten (see the scope policy below, and
+  [Old skill links](#old-skill-links) for what the user can do about a link that
+  AutoByteus itself left behind); and
 - batch failure rolls back links acquired by that invocation without replacing
   the original failure.
 
@@ -418,6 +420,36 @@ The materializers never read `skillScope` themselves.
   collision error. AGY applies the same rule to
   `<workspace>/.agents/skills/<name>`; for `fail` it raises an
   `AgentCreationError` naming the skill (see `antigravity_cli_runtime.md`).
+
+### Old skill links
+
+A link AutoByteus made (an absolute path) can outlive its run or its package, for
+example after a package moved from a local folder to GitHub. A later start that
+needs the new copy is then refused. `OldWorkspaceSkillLinks`
+(`agent-execution/backends/shared/old-workspace-skill-links.ts`, one per
+process) decides what can be done:
+
+- **Who uses a link.** `RunWorkspaceSkills` reports each run's entries: from the
+  start of an acquisition; once it is done, the run counts as a user of whatever
+  link stands there, also one Codex found itself or one an `ALL_INSTALLED` run
+  was left with; and until the run's links are released.
+- **In use.** A refusal about a copy that an agent reads names that agent and the
+  old and new location, and says to stop it and send the message again.
+- **Old links.** A refusal about an unused absolute link to another folder has
+  the code `OLD_SKILL_LINKS` and names the old location, the new location and the
+  skills. Its offer covers every unused link beside it from the same old location
+  whose skill the new one has. `replaceOldSkillLinks(agentRunId)` checks them
+  again and removes them (a changed link is left; when an agent uses one, none is
+  removed); the next start links the new copy the ordinary way. The client names
+  only the run. The offer lives in memory until the run's next start or the end
+  of the server process.
+- **Never offered.** A file, a folder and a relative link (the project's own)
+  keep the ordinary collision error.
+- **Package removal.** `removePackageSkillLinks` removes, in every saved
+  workspace outside a shared folder and in the temporary workspace, in each
+  runtime's skills folder, the unused links whose name and full target are
+  exactly those AutoByteus makes for a skill of the removed package. It never
+  fails the removal.
 
 ### Historical context
 

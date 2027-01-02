@@ -1,7 +1,7 @@
 /**
  * A replaced application whose new version moved skills to other folders, through the BUILT Studio server (autobyteus-87,
  * UC-014, AC-002). Agents that are alive hold the workspace's skill folders; a new run that wants a skill of the same name
- * from another folder is refused ("Workspace skill path collision"). Version 2 of the invented application swaps the skills
+ * from another folder is refused. Version 2 of the invented application swaps the skills
  * of two of its agents and renames a third:
  * - replaced while it runs: after Enter both conversations go on with the new folders; the renamed agent's conversation
  *   cannot be continued and a new one starts;

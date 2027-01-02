@@ -8,6 +8,7 @@ import type { StandaloneRunCommandPort } from "../../../../src/agent-execution/s
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../../helpers/explicit-host-collaborators.js";
 import { RuntimeNotSignedInStartError } from "../../../../src/agent-execution/domain/runtime-not-signed-in-error.js";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
+import { OldSkillLinksError } from "../../../../src/agent-execution/backends/shared/old-workspace-skill-links.js";
 
 const createDeferred = <T>() => {
   let resolve!: (value: T) => void;
@@ -193,6 +194,14 @@ describe("AgentRunCommandCoordinator", () => {
     expect(result.ack).toMatchObject({ state: "failed", accepted: false, code: "ACTIVATION_FAILED" });
     expect(registry.getRecord("run-1", "msg-restore")?.state).toBe("FAILED");
     expect(overlayStore.getOverlay("run-1")?.status).toBe("error");
+  });
+
+  it("answers a start refused by old skill links with its own code and text, also when a path says 'not found'", async () => {
+    const startError = new OldSkillLinksError("This workspace still gets 1 skill from an old location.\nOld location: /lost and not found");
+    const { coordinator } = buildCoordinator({ restoreError: startError });
+    const result = await coordinator.postUserMessage(command("msg-old-links"));
+
+    expect(result.ack).toMatchObject({ state: "failed", accepted: false, code: "OLD_SKILL_LINKS", message: startError.message });
   });
 
   it("autobyteus-22 B: a not-signed-in start failure reaches the ACK and the error status as its message, unchanged", async () => {

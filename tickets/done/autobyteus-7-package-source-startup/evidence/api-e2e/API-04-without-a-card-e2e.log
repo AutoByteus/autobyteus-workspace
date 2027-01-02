@@ -1,0 +1,518 @@
+# commit 4958bfbef2 (code 2a91edf235), uncommitted API/E2E test edits: 4 file(s)
+# env -i, own HOME and TMPDIR, umask 022, RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+# pnpm -C autobyteus-server-ts exec vitest run tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts --no-watch
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.12 <worktree>/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:<worktree>/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:2563738) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Platform detection: Windows=false
+App root directory: <worktree>/autobyteus-server-ts
+App data directory: <worktree>/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: <scratch>/tmp/old-links-delegation-b0Ku2m
+Updated config file path to <scratch>/tmp/old-links-delegation-b0Ku2m/.env
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Loading environment from: <scratch>/tmp/old-links-delegation-b0Ku2m/.env
+◇ injected env (2) from ../../../../../../..<scratch>/tmp/old-links-delegation-b0Ku2m/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: <worktree>/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: <worktree>/autobyteus-server-ts
+APP DATA DIRECTORY: <scratch>/tmp/old-links-delegation-b0Ku2m
+DB DIRECTORY: <scratch>/tmp/old-links-delegation-b0Ku2m/db
+LOGS DIRECTORY: <scratch>/tmp/old-links-delegation-b0Ku2m/logs
+DOWNLOAD DIRECTORY: <scratch>/tmp/old-links-delegation-b0Ku2m/download
+MEMORY DIRECTORY: <scratch>/tmp/old-links-delegation-b0Ku2m/memory
+============================================================
+Initialized server settings service with 43 predefined settings
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Creating temp workspace at: <scratch>/tmp/old-links-delegation-b0Ku2m/temp_workspace
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/old-links-delegation-b0Ku2m/temp_workspace.
+Initialized TempWorkspace at <scratch>/tmp/old-links-delegation-b0Ku2m/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Successfully registered tool definition: 'delegate_task'
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Registered required tool unit: Task Delegation Tools
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Successfully registered tool definition: 'request_user_action'
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Registered required tool unit: User Action Tools
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Successfully registered tool definition: 'start_evaluation_instance'
+Successfully registered tool definition: 'stop_evaluation_instance'
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Registered required tool unit: Evaluation Instance Tools
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'switch_agent_runtime_account'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Registered required tool unit: Browser Tools
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Successfully registered tool definition: 'search_web'
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Agent Definition created successfully with ID: planner
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Added new custom server setting: AUTOBYTEUS_AGENT_PACKAGE_ROOTS
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Creating new workspace for rootPath: <scratch>/tmp/old-links-delegation-b0Ku2m/workspace
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/old-links-delegation-b0Ku2m/workspace.
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Created and registered workspace ID: agent_ws_f6bfe37e39be90c986f32d18c99d416fe11ea14a1fa163bb7d916419a8bfe811
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Creating new workspace for rootPath: <scratch>/tmp/old-links-delegation-b0Ku2m/workspace
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/old-links-delegation-b0Ku2m/workspace.
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Reusing registered workspace ID: agent_ws_f6bfe37e39be90c986f32d18c99d416fe11ea14a1fa163bb7d916419a8bfe811
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/a7_reviewer_b6f44281d83942e2b0db5fe431706680/raw_traces_manifest.json
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Agent websocket attached for run a7_reviewer_b6f44281d83942e2b0db5fe431706680
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Created agent session 42f4b7e9-ec98-4805-8276-b8193542d91f for run a7_reviewer_b6f44281d83942e2b0db5fe431706680
+Agent WebSocket connected: session=42f4b7e9-ec98-4805-8276-b8193542d91f, run=a7_reviewer_b6f44281d83942e2b0db5fe431706680
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/a7_reviewer_b6f44281d83942e2b0db5fe431706680/raw_traces_manifest.json
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Server setting 'AUTOBYTEUS_AGENT_PACKAGE_ROOTS' updated
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Creating new workspace for rootPath: <scratch>/tmp/old-links-delegation-b0Ku2m/workspace
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/old-links-delegation-b0Ku2m/workspace.
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Reusing registered workspace ID: agent_ws_f6bfe37e39be90c986f32d18c99d416fe11ea14a1fa163bb7d916419a8bfe811
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Creating new workspace for rootPath: <scratch>/tmp/old-links-delegation-b0Ku2m/workspace
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/old-links-delegation-b0Ku2m/workspace.
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Reusing registered workspace ID: agent_ws_f6bfe37e39be90c986f32d18c99d416fe11ea14a1fa163bb7d916419a8bfe811
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+AGY compaction detection off for run planner_a0904d0a77244a4e91460665502ef5a8: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Agent websocket attached for run planner_a0904d0a77244a4e91460665502ef5a8
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Created agent session 96bd943c-603d-40c6-a8a1-8d7a056ec551 for run planner_a0904d0a77244a4e91460665502ef5a8
+Agent WebSocket connected: session=96bd943c-603d-40c6-a8a1-8d7a056ec551, run=planner_a0904d0a77244a4e91460665502ef5a8
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Creating new workspace for rootPath: <scratch>/tmp/old-links-delegation-b0Ku2m/workspace
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/old-links-delegation-b0Ku2m/workspace.
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Reusing registered workspace ID: agent_ws_f6bfe37e39be90c986f32d18c99d416fe11ea14a1fa163bb7d916419a8bfe811
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Creating new workspace for rootPath: <scratch>/tmp/old-links-delegation-b0Ku2m/workspace
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/old-links-delegation-b0Ku2m/workspace.
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Reusing registered workspace ID: agent_ws_f6bfe37e39be90c986f32d18c99d416fe11ea14a1fa163bb7d916419a8bfe811
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+DELEGATOR_GOT {"delegated":false,"message":"The skill 'a7-alpha' is still used from its old location by A7 Reviewer. Stop that agent, then send your message again.\nOld location: <scratch>/tmp/old-links-delegate-jdWocr/from-a\nNew location: <scratch>/tmp/old-links-delegate-jdWocr/from-b","isError":false}
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Creating new workspace for rootPath: <scratch>/tmp/old-links-delegation-b0Ku2m/workspace
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/old-links-delegation-b0Ku2m/workspace.
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Reusing registered workspace ID: agent_ws_f6bfe37e39be90c986f32d18c99d416fe11ea14a1fa163bb7d916419a8bfe811
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+The agents of agent run 'a7_reviewer_009d17a4ef6e496786ee542a5f9b5988' are left out: its own file was not found.
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Creating new workspace for rootPath: <scratch>/tmp/old-links-delegation-b0Ku2m/workspace
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/old-links-delegation-b0Ku2m/workspace.
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Reusing registered workspace ID: agent_ws_f6bfe37e39be90c986f32d18c99d416fe11ea14a1fa163bb7d916419a8bfe811
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+DELEGATOR_GOT {"delegated":false,"message":"This workspace still gets 2 skills from an old location, so the agent could not start.\nOld location: <scratch>/tmp/old-links-delegate-jdWocr/from-a\nNew location: <scratch>/tmp/old-links-delegate-jdWocr/from-b\nSkills: a7-alpha, a7-beta\nChoose Use new location on this message in AutoByteus, or delete the old links, and send the message again.","isError":false}
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+The agents of agent run 'a7_reviewer_009d17a4ef6e496786ee542a5f9b5988' are left out: its own file was not found.
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+The agents of agent run 'a7_reviewer_3cc8fbadf9ef43fc953bd62e7c0d14fa' are left out: its own file was not found.
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Creating new workspace for rootPath: <scratch>/tmp/old-links-delegation-b0Ku2m/workspace
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/old-links-delegation-b0Ku2m/workspace.
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Reusing registered workspace ID: agent_ws_f6bfe37e39be90c986f32d18c99d416fe11ea14a1fa163bb7d916419a8bfe811
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+The agents of agent run 'a7_reviewer_009d17a4ef6e496786ee542a5f9b5988' are left out: its own file was not found.
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+The agents of agent run 'a7_reviewer_3cc8fbadf9ef43fc953bd62e7c0d14fa' are left out: its own file was not found.
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Creating new workspace for rootPath: <scratch>/tmp/old-links-delegation-b0Ku2m/workspace
+Created metadata-only FileSystemWorkspace at <scratch>/tmp/old-links-delegation-b0Ku2m/workspace.
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Reusing registered workspace ID: agent_ws_f6bfe37e39be90c986f32d18c99d416fe11ea14a1fa163bb7d916419a8bfe811
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/a7_reviewer_524099d092544bb7a7d10c92ec7073d2/raw_traces_manifest.json
+
+stderr | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7) > tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted
+Memory file missing: <scratch>/tmp/old-links-delegation-b0Ku2m/memory/agents/planner_a0904d0a77244a4e91460665502ef5a8/raw_traces_manifest.json
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Closed agent session 96bd943c-603d-40c6-a8a1-8d7a056ec551
+Agent WebSocket disconnected: 96bd943c-603d-40c6-a8a1-8d7a056ec551
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > a delegated agent that old skill links keep from starting (autobyteus-7)
+Closed agent session 42f4b7e9-ec98-4805-8276-b8193542d91f
+Agent WebSocket disconnected: 42f4b7e9-ec98-4805-8276-b8193542d91f
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > an application's agent that old skill links keep from starting (autobyteus-7) > gives the application both locations and what to do, and starts once the old links are deleted
+APPLICATION_GOT "The skill 'a7-alpha' is still used from its old location by A7 Reviewer. Stop that agent, then send your message again.\nOld location: <scratch>/tmp/old-links-app-bIrULC/from-a\nNew location: <scratch>/tmp/old-links-app-bIrULC/from-b"
+
+stdout | tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts > an application's agent that old skill links keep from starting (autobyteus-7) > gives the application both locations and what to do, and starts once the old links are deleted
+APPLICATION_GOT "This workspace still gets 2 skills from an old location, so the agent could not start.\nOld location: <scratch>/tmp/old-links-app-bIrULC/from-a\nNew location: <scratch>/tmp/old-links-app-bIrULC/from-b\nSkills: a7-alpha, a7-beta\nChoose Use new location on this message in AutoByteus, or delete the old links, and send the message again."
+
+ ✓ tests/e2e/skills/old-skill-links-without-a-card.e2e.test.ts (2 tests) 61063ms
+     ✓ tells the delegating agent which agent uses the old copy, then the old links, and starts once they are deleted  2385ms
+     ✓ gives the application both locations and what to do, and starts once the old links are deleted  7526ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  07:25:08
+   Duration  114.94s (transform 9.31s, setup 250ms, import 12.64s, tests 61.06s, environment 0ms)
+
+# exit=0

@@ -13,18 +13,20 @@ import {
   AcpAgentRunBackendFactory,
   type AcpWorkingDirectoryResolver,
 } from "../acp/backend/acp-agent-run-backend-factory.js";
-import { WorkspaceSkillMaterializer } from "../shared/workspace-skill-materializer.js";
+import { WorkspaceSkillMaterializer, type WorkspaceSkillMaterializationProfile } from "../shared/workspace-skill-materializer.js";
 import { processFileShares } from "../../../file-shares/file-shares.js";
 import { deepSeekHarnessSessionProfile } from "./deepseek-harness-session-profile.js";
 
+/** dsh's skills are linked under `<workspace>/.dsh/skills`, the one skills folder its launch gives it (DEC-008). */
+export const DEEPSEEK_HARNESS_WORKSPACE_SKILL_MATERIALIZATION_PROFILE: WorkspaceSkillMaterializationProfile = {
+  runtimeLabel: agentRuntimeName(RuntimeKind.DEEPSEEK_HARNESS),
+  workspaceSkillsRootSegments: [...DSH_WORKSPACE_SKILLS_SEGMENTS],
+};
+
 let cachedSkillMaterializer: WorkspaceSkillMaterializer | null = null;
 
-/** dsh's skills are linked under `<workspace>/.dsh/skills`, the one skills folder its launch gives it (DEC-008). */
 const getDeepSeekHarnessWorkspaceSkillMaterializer = (): WorkspaceSkillMaterializer => {
-  cachedSkillMaterializer ??= new WorkspaceSkillMaterializer({
-    runtimeLabel: agentRuntimeName(RuntimeKind.DEEPSEEK_HARNESS),
-    workspaceSkillsRootSegments: [...DSH_WORKSPACE_SKILLS_SEGMENTS],
-  }, {
+  cachedSkillMaterializer ??= new WorkspaceSkillMaterializer(DEEPSEEK_HARNESS_WORKSPACE_SKILL_MATERIALIZATION_PROFILE, {
     resolveManagedSkill: (sourceId, name) => SkillService.getInstance().resolveManagedSkillForMaterialization(sourceId, name),
     fileShares: () => processFileShares(),
   });
