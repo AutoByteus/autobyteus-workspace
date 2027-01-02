@@ -229,7 +229,7 @@ The conversion only adds. What is stored today stays as it is and is the backup;
 
 - Needed, not cosmetic: the names would say "key" for what is the payer (`DESIGN.md` rule 10), and a key could not go while its organization stays.
 - The founder approved it on 2027-01-02, with a backup first (DEC-111).
-- The two vault records are written in one step: both or none. If that fails, the vault page says that it can't be read, and not that it is empty; the app opens and the next start tries again.
+- The two vault records are written in one step: both or none. If that fails, the vault page says that it can't be read, and not that it is empty; the app opens and the next start tries again. Other secrets go on working, unless a stored entry can't be decrypted: then the vault closes as a whole, as today.
 - `20261220_label_saved_keys` (labels for keys from before labels) runs first and still writes `vault.keyrings`, with its own frozen copy of that form.
 - The sharing node, every connected node and the test vault update together.
 

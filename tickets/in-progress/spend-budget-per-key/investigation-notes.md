@@ -46,6 +46,7 @@ Authorities read in full: `design-principles.md`, `reality-check.md`, `ticket-sc
 | A-12 | The evaluation instance reads view and resolve, and adds keys by the page's route | `evaluation-instance-model-access.ts`, `evaluation-instance-client.ts` 46 | Read |
 | A-13 | The design's key pages differ from the app's in `VaultKeyField`, `VaultKeyList`, `VaultKeyNewRow`, `VaultKeysTab`, `VaultOptionKeys`, the store, the API and the types. `VaultManager` differs only for part B. `VaultOtherSecretsTab` and `VaultName` differ because the design repository is older, not by design | `diff` of the two worktrees | Compared |
 | A-14 | The organization model on the real encrypted vault and database | `prototype/organization-model-prototype.test.ts.txt` | Run, 5 of 5 |
+| A-15 | Two ways for a record to be unreadable: content the parser refuses leaves the vault `READY` and other secrets readable; an entry that can't be decrypted makes `VaultEntries.read` close the vault, for every reader and already today | `vault-entries.ts` 35-44, 61-65; `evidence/IMP-01-vault-health.txt` (implementation engineer) | Read; run |
 
 Not looked at, on purpose: the founder's own vault and token data. The source shapes come from the released code (A-02) and from what it wrote in the prototype (A-14).
 

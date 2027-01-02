@@ -129,3 +129,12 @@
 - Suggestions taken: the text for Use and Remove key without a key; `open()` with a `testTarget`; `--overwrite` in the rejected import scenario (wording, no change of behavior).
 - Changed: `design-spec.md`, `data-contract.md`, one wording in `requirements-doc.md`, `docs/design-cases.md` Case 105. Approved behavior unchanged, no renewed approval. Still `Large`, `High`.
 - Next: architecture review, round 2.
+
+## SR-019 (2027-01-02): what "a record it can't read" means (IMP-F-001)
+
+- Trigger: the implementation engineer's IMP-F-001 (IR-001, `implementation-handoff.md`, probe IMP-01). Checked in the code, accepted.
+- AC-114 promised working other secrets for every unreadable record. `VaultEntries` closes the whole vault when a stored entry can't be decrypted, before any parser runs.
+- Decision DEC-114: AC-114 is about a healthy vault. The protection for damaged storage stays as it is. Not taken: reading past the owner or resetting the health, which would weaken a security rule that predates this ticket, for a case without an everyday cause.
+- Approval: by me, within the direction. No behavior of today changes, and the promise kept for the conversion is the one that matters to the owner: nothing is lost, the app opens. The founder is told.
+- Changed: `requirements-doc.md` AC-114, DEC-114; `design-spec.md` shapes V9, V10, C5, C6, port, tests, walk; `data-contract.md` section 7; `investigation-notes.md` A-15. No new or changed production part. Still `Large`, `High`.
+- Next: architecture review of this clarification, then implementation.

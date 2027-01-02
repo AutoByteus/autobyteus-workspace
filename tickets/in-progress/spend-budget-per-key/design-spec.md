@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Solution revision: SR-018, 2027-01-02. Design status: `Ready`
+- Solution revision: SR-019, 2027-01-02. Design status: `Ready`
 - Requirements: `requirements-doc.md`, `Approved`, SR-016, **part A only** (UC-022 to UC-033, REQ-108, 109, 111 to 114, AC-110, 111, 114 to 122). Approved by the founder, reference there
 - Contract: `data-contract.md`, sections 1, 2, 5 (part A) and 7
 - User approval of the design: not required beyond DEC-111 (stored data), which is given
@@ -101,7 +101,7 @@ Checks run: notes A-10, A-14. Change caused by the validation: none in the model
 ### Checklist of the migration guideline (section 2)
 
 1. **Need.** Above.
-2. **Availability.** The app, new work with other sign-ins, MCP and application secrets do not depend on it. Only vault provider keys do: without the new record the existing state `KEY_INDEX_MISSING` answers, which names Migrations.
+2. **Availability.** The app, new work with other sign-ins, MCP and application secrets do not depend on it. Only vault provider keys do: without the new record the existing state `KEY_INDEX_MISSING` answers, which names Migrations. This holds for a healthy vault. An entry that can't be decrypted closes the vault in `VaultEntries.read`, whoever reads it first, as today (DEC-114).
 3. **Source and target.** One released form of each record since v1.5.20-beta.5 (A-02). Inventory below. The founder's data was not read, by his rule.
 4. **Disposition.** Converted, already current (skipped), or failed with everything untouched. No partial result.
 5. **Commit and retry.** One vault transaction writes both records (`VaultEntries.write`). Retry at the next start. Backup: the originals, which are never changed, removed or overwritten by the conversion.
@@ -123,9 +123,10 @@ Checks run: notes A-10, A-14. Change caused by the validation: none in the model
 | V6 Test-only keyrings | Page | The same | in `several` |
 | V7 No record, unlabelled entries | Before labels | Labelled, then converted | `before-labels` |
 | V8 Record present, label migration failed while removing the old settings | A-04 | Label migration skips the record, removes the settings; then converted | `cleanup-failed` |
-| V9 Unreadable record | Damage | Failed, untouched | `broken` |
+| V9 Decrypted content that is not JSON or not in the released form | A defect | Failed, untouched; the vault stays `READY`, other secrets work | `broken` |
+| V10 `vault.keyrings` can't be decrypted | Damage of the stored entry | Failed, untouched; the vault is `CORRUPT`, as today | `damaged` |
 | C1 No connection; C2 `keyChoices: {}`; C3 a choice; C4 a choice of a key that is gone there | Page | The same map | `connection-*` |
-| C5 Unreadable connection | Damage | Failed, untouched | `connection-broken` |
+| C5 The connection, as V9; C6 the connection, as V10 | As there | As there; no new record is written | `connection-broken`, `connection-damaged` |
 | U1 Usage without payer; U2 with one; U3 with a removed one | Both tables | Same value in the new column | `usage` |
 
 ### Migration Plan
@@ -154,6 +155,8 @@ export type VaultRecords = Readonly<{
   write(records: ReadonlyArray<Readonly<{ id: string; text: string }>>): Promise<void>;
 }>;
 ```
+
+A content that the frozen readers refuse fails the migration and nothing else: the migration never calls `markCorrupt`. An entry that can't be decrypted is `VaultEntries`' decision: it marks the vault CORRUPT and throws; the migration ends `FAILED`, does not catch that away, and nothing resets the health or reads past the owner.
 
 The registry fills it with the live `VaultEntries` and refuses `read` and `write` of an ID that does not begin with `vault.` (QR-102). It adds a boundary, not a forwarding: text instead of `SecretValue`, and the limit to records.
 
@@ -399,7 +402,7 @@ Each step type-checks; 1 to 3 go into one commit series, because the record chan
 
 | Subject | Layer |
 | --- | --- |
-| Shapes V1 to V9, C1 to C5: values kept, originals byte-identical, second run skips, failure writes nothing, no secret read (the port records every read) | `tests/app-data-migrations/provider-organizations/`, `label-saved-keys/` |
+| Shapes V1 to V10, C1 to C6 (V9, C5: health `READY`, an MCP and an application secret still readable; V10, C6: health `CORRUPT`, entries unchanged): values kept, originals byte-identical, second run skips, failure writes nothing, no secret read (the port records every read) | `tests/app-data-migrations/provider-organizations/`, `label-saved-keys/` |
 | Every migration registered before this one is in the predecessors list; its `vault-record` ones are the prerequisites and `STARTUP_ONLY` | The same folder, over the real registry |
 | U1 to U3 on the released tables | `tests/unit/startup/migrations/`, as `token-usage-runtime-models-migration.test.ts` |
 | AC-110, AC-114 on the built server, with the ledger of the release (`faithful-upgrade-ledger.ts`); the vault is written by a frozen fixture writer of the released form, with invented keys | `tests/e2e/app-data-migrations/` |
@@ -418,6 +421,8 @@ Test helpers that prepare a vault (`tests/e2e/helpers/test-keyrings.ts`, `secret
 | --- | --- | --- |
 | UC-022 | Columns added -> vault opens -> label migration skipped (done in December) -> conversion -> routes open -> page shows the organizations -> a run gets its key from the same entry | Holds |
 | UC-022 failure | Write fails -> `FAILED` -> no new record -> own list answers `KEY_INDEX_MISSING`; the connection is not read -> MCP secrets work -> next start converts | Holds; the first draft marked the vault CORRUPT here, so `open()` reads the own record first |
+| UC-022, content not in its form | Frozen reader refuses -> `FAILED`, health `READY` -> as the row above | Holds |
+| UC-022, entry can't be decrypted | `VaultEntries.read` -> `CORRUPT` -> `FAILED`, nothing written -> routes open -> the page says the vault can't be read; other secrets are refused, as today | Holds as preserved behavior (DEC-114) |
 | UC-033, V8 | Label migration runs again -> finds its released record -> removes the settings -> conversion | Holds only because it is frozen (A-04) |
 | UC-023 | Remove key of the one in use -> "No key" -> new run refused with the label -> running run keeps its key -> new key -> same ID and entry, still in use -> Gemini and search choices untouched | Holds |
 | UC-023, none in use | "Company" not in use, no other with a key, none in use -> key entered -> in use | Holds through the one rule |
