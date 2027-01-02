@@ -161,10 +161,11 @@ Filled after the cases have run.
 | API-04 | UC-005, AC-008, REQ-007 | UC-005, as written | Delegated agent and application agent | Durable | New server E2E | |
 | API-05 | UC-003, AC-004 | UC-003, as written | Paired phone, production phone bundle | Durable | Phone probe case `MSP-7-1` | |
 | API-06 | AC-009 | No user sequence | Unit and integration files of the groups only API/E2E picked | Existing Test | `vitest run` of those files | |
-| API-07 | AC-001, AC-009 | No user sequence | Server E2E that reaches the changed paths | Existing Test | `vitest run` under `env -i` | |
+| API-07 | AC-001, AC-009 | No user sequence | Server E2E that reaches the changed paths: package import and removal (also `search-memory-owners`), package updates with skills (`package-personal-settings`, UC-006), skills, configured skill loading, replaced application, phone list and owner boundary | Existing Test | `vitest run` under `env -i` | |
 | API-08 | — | No user sequence | Server typecheck and repository gates after API/E2E's test edits | Existing Test | gates | |
 | API-09 | — | No user sequence | Demo build with the new operation | Existing Test | `prepare-demo-web.sh --build` | |
 | API-10 | UC-006, AC-002, AC-009 | No user sequence | Real Claude, Codex, Grok starts with linked skills | Existing Test | `workspace-skill-links-live.e2e.test.ts`, gated | |
+| API-11 | UC-006, AC-009 | No user sequence | A skill added to a running agent, real Claude and Codex (the changed mid-run link path) | Existing Test | `live-skill-definition-changes.e2e.test.ts`, gated | Added during the run: the suite was not in the first list |
 | API-14 | — | No user sequence | Fresh-start release build (Linux x64) | Temporary Probe | Container script | Build proof, not a regression test |
 | API-21 | UC-001, UC-002, AC-001, AC-002 | Passed | Desktop app, released build then this build, real Claude | Journey | Leftovers by beta.7; remove in Settings; import from GitHub; start; and back | Paid real runtime and a released binary |
 | API-22 | UC-003, AC-004 | UC-003, as written | Desktop app, first message of a new chat | Journey | Card, **Use new location**, send again | Same |
@@ -231,4 +232,4 @@ None.
 - Proceed To API/E2E Execution: `Yes`
 - Repository-Resident Durable Coverage Will Be Added / Updated / Moved / Removed: `Yes`
 - Reroute Required Before Validation Execution: `No`
-- Notes: —
+- Notes: while collecting API-07, three suites were found that the first list missed: `search-memory-owners`, `package-personal-settings` (both in API-07 now) and the live mid-run skill suite (API-11).

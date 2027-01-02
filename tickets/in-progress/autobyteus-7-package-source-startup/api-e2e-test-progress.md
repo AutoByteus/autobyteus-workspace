@@ -17,3 +17,7 @@
 | 2027-01-02 07:27 | API-04 | Completed | Pass | 2/2; delegator and application each got both texts (DELEGATOR_GOT / APPLICATION_GOT lines) |
 | 2027-01-02 07:29 | API-05 | Started |  | phone probe case MSP-7-1, output in scratch probe-msp7 |
 | 2027-01-02 07:30 | API-05 | Completed | Pass | MSP-7-1 Pass (API-05-phone-probe.json, 3 screenshots); note: refused first message is not kept on screen or in the box |
+| 2027-01-02 07:31 | API-06 | Started |  | 416 server unit+integration files of teams, orgs, collaboration, restart-resume, run-history, run-list, app-runtime, app-pages, streaming |
+| 2027-01-02 07:38 | API-06 | Completed | Pass | 416/416 files, 3120 tests; 23 needed the built Brief Studio package (rerun log) |
+| 2027-01-02 07:39 | API-07 | Started |  | 14 server E2E files under env -i with RUN_AGY_FAILURE_E2E |
+| 2027-01-02 07:42 | API-07 | Completed | Pass | 13 files, 108 tests, no skips (includes the CR-003 file) |

@@ -1,0 +1,163 @@
+# commit dd49e6e975 (code 2a91edf235), uncommitted API/E2E test edits: 0 file(s)
+# env -i, own HOME and TMPDIR, umask 022, RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+# pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts tests/e2e/applications/app-pages/application-update-skill-folders.e2e.test.ts tests/e2e/node-access/phone-list-surface.e2e.test.ts tests/e2e/node-access/phone-owner-boundary.e2e.test.ts tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts tests/e2e/skills/github-skill-sources-graphql.e2e.test.ts tests/e2e/skills/skills-graphql.e2e.test.ts tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts tests/e2e/personal-settings/package-personal-settings.e2e.test.ts --silent=passed-only --no-watch
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.12 <worktree>/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:<worktree>/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+(node:2574627) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts (10 tests) 14046ms
+     ✓ DCF-E2E-001 (QR-006, REQ-005): `connected` first, no replay, broadcast; remote-access auth like the sibling sockets  657ms
+     ✓ DCF-E2E-002 (AC-001…005, AC-007, REQ-009, REQ-014): an imported package's files on disk reach GraphQL and the feed without Reload  2508ms
+     ✓ DCF-E2E-003 (AC-011, AC-012, REQ-015): a package folder moved away keeps its definitions and reports it; restore resumes; removal releases it  4434ms
+     ✓ DCF-E2E-005 (AC-009, REQ-013, DSN-001): a GitHub package updates only on Update, and the result reaches another client  1652ms
+     ✓ DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools  3109ms
+     ✓ DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found  844ms
+(node:2574971) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts (8 tests) 360ms
+(node:2574996) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts (6 tests) 263ms
+(node:2575008) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/personal-settings/package-personal-settings.e2e.test.ts (8 tests) 1610ms
+(node:2575063) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/node-access/phone-owner-boundary.e2e.test.ts (8 tests) 1344ms
+(node:2575090) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts (4 tests) 1233ms
+     ✓ keeps ordinary native tools and configured skill reads explicit in the same active run  852ms
+(node:2575134) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts (9 tests) 325ms
+(node:2575154) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts (11 tests) 1815ms
+     ✓ accepts each allowed-origin class and refuses near misses (AC-002)  421ms
+     ✓ NAS-05 accepts a phone credential on every phone WebSocket route (AC-005); NAS-72 an application page's WebSockets admit the phone and still need a real page path  441ms
+     ✓ accepts every allowed-host class, configured name and paired-phone host, and refuses other public names (416 AC-002, AC-003)  437ms
+(node:2575170) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts (3 tests) 2186ms
+     ✓ OW-01: an Org's own agents and an application's agents are named with their team or org  427ms
+     ✓ OW-02: a rename shows at once, and a definition that cannot be read never fails the search  495ms
+     ✓ OW-03: a definition that is gone leaves its ID, or its folder name when the folder says none  383ms
+(node:2575225) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/node-access/phone-list-surface.e2e.test.ts (5 tests) 1544ms
+     ✓ NAS-94 NAS-08 NAS-61 NAS-67 every query and mutation the list does not name is refused to a phone, the owner's settings among them  713ms
+(node:2575270) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/skills/github-skill-sources-graphql.e2e.test.ts (29 tests) 1845ms
+(node:2575451) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/app-pages/application-update-skill-folders.e2e.test.ts (2 tests) 93968ms
+     ✓ replaced while it runs: both conversations go on with the moved skills, and the renamed agent starts a new one  18394ms
+     ✓ replaced while its program is off: both open conversations stay open and go on with the moved skills  22373ms
+(node:2575852) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/skills/skills-graphql.e2e.test.ts (5 tests) 147ms
+
+ Test Files  13 passed (13)
+      Tests  108 passed (108)
+   Start at  07:39:17
+   Duration  200.87s (transform 11.07s, setup 1.11s, import 37.89s, tests 120.69s, environment 2ms)
+
+# exit=0
