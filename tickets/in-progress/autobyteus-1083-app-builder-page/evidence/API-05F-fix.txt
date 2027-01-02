@@ -1,0 +1,40 @@
+API-05F and 05M | 2027-01-02 | 59e7838c8f, product 91add45702
+Node 22.23.1 macOS arm64 Chrome 159 pnpm 10.28.2 loopback only.
+Fresh checkout, env -i private homes as API-01; frozen install then
+pnpm -C autobyteus-server-ts prepare:source
+pnpm -C autobyteus-server-ts build:full
+pnpm -C autobyteus-web exec nuxt prepare
+Temporary harness: application-listing-probe.mjs through warmUp (P01), plus
+its P11 phone credential control. Same node, test signed list, private owner,
+reader and actual pages. Enable AGY fixture and same e2f6860536 agents as
+API-05-refusal.txt. No response held, only model text scripted; no paid turns.
+Same peer npm create and install commands as there (explicit isolated data).
+Open Applications, App Builder and New chat. First install, see API-05M.
+Daily Assistant > Antigravity CLI, Gemini test; send REPLY_FILE: as in
+API-05-refusal.txt. Actual Open and inline link. Also keep a separate owner
+window on Settings at /applications/<encoded id> throughout. Healthy click
+goes directly to ?view=app + iframe; Back. Reader on Applications with owner
+note. MutationObserver wall times below, milliseconds, no page refresh.
+
+Rename to Reading Room Two. Terminal exit 1798878893220; Settings name,
+App Builder list and Applications card changed at -72, -71 and -71 ms.
+Bad version (Three, missing-writer as before). Terminal exit 1798878895114;
+App Builder Can't be opened -37 ms, owner card Reinstall -35 ms,
+Settings -34 ms. Earlier button still active. Click it; go back and click
+inline link too. Both and the already-open owner page showed (excerpt):
+Reading Room Three
+Its files are damaged.
+Application bundle '<test>/peer/dist/importable-package/applications/reading-east' execution resource slot 'brief-writer' defaultExecutionResourceRef.localId 'missing-writer' does not resolve to a discovered bundle-owned agent.
+Reader direct same URL:
+Reading Room Three
+Its files are damaged.
+No third paragraph, no path or diagnostic. API-05F-{owner,reader}.png.
+
+Return reader to Applications. Restore original manifest and repeat CLI install.
+Exit 1798878923583; same Settings route showed Reading Room -87 ms. Also
+the tab from the inline link now has h1 Reading Room. Settings requests:
+graphql ListApplications, GetApplicationById, GetApplicationAgentActivity,
+RuntimeCurrentModelDescriptors. Owner list entry with source at -99 ms.
+Back to chat. True removal in second owner tab (API-05M): Settings
+Application not found at +109 ms. Only genuine removal gave this result
+in the refusal/repair/removal sequence. See final observation in API-05M.

@@ -1,0 +1,62 @@
+API-04s, API-04t | 2027-01-02 | commit 59e7838c8f (product 91add45702) | macOS arm64, Node 22.23.1, Chrome 159 headless
+Production /mobile bundle (API-04p-build.txt), built server, fresh clone; env -i, private HOME and CODEX_HOME.
+Command: pnpm -C autobyteus-web test:e2e:mobile-shell -- --output-dir=<fresh> --cases=<the IDs below>
+Look for: every case line says Pass; MSP-1083-1 is the new case.
+
+--- run 1 (18 cases pass; the run then stopped before MSP-986-1: my clone had not linked the devkit, so the
+    Computer Desk sample could not build: 'autobyteus-app: command not found'. Setup, not the product.)
+[mobile-shell] MSP-816-1 Pass
+[mobile-shell] MSP-816-2 Pass
+[mobile-shell] MSP-72-1 Pass
+[mobile-shell] MSP-98-1 Pass
+[mobile-shell] MSP-781-1 Pass
+[mobile-shell] MSP-781-2 Pass
+[mobile-shell] MSP-781-3 Pass
+[mobile-shell] MSP-781-4 Pass
+[mobile-shell] MSP-781-5 Pass
+[mobile-shell] MSP-781-6 Pass
+[mobile-shell] MSP-789-1 Pass
+[mobile-shell] MSP-789-2 Pass
+[mobile-shell] MSP-86-1 Pass
+[mobile-shell] MSP-39-1 Pass
+[mobile-shell] MSP-781-8 Pass
+[mobile-shell] MSP-781-7 Pass
+[mobile-shell] MSP-68-1 Pass
+[mobile-shell] MSP-68-2 Pass
+mobile-shell probe: Fail
+Error: apps986: Computer Desk builds
+
+--- run 2, after linking the devkit (the other 15, and MSP-1083-1)
+[mobile-shell] MSP-986-1 Pass
+[mobile-shell] MSP-986-2 Pass
+[mobile-shell] MSP-986-3 Pass
+[mobile-shell] MSP-986-4 Pass
+[mobile-shell] MSP-986-5 Pass
+[mobile-shell] MSP-986-8 Pass
+[mobile-shell] MSP-986-11 Pass
+[mobile-shell] MSP-986-9 Pass
+[mobile-shell] MSP-986-10 Pass
+[mobile-shell] MSP-996-6 Pass
+[mobile-shell] MSP-986-6 Pass
+[mobile-shell] MSP-986-7 Pass
+[mobile-shell] MSP-1001-1 Pass
+[mobile-shell] MSP-1003-1 Pass
+[mobile-shell] MSP-1029-1 Pass
+[mobile-shell] MSP-1083-1 Pass
+mobile-shell probe: Pass
+guard: exit status 0; stopped by guard: None; load at end 9.0
+
+MSP-1083-1 recorded: menu 'Applications Accounts Text size A A A'; refused 'Applications Phone Linked PL Couldn’t
+open Phone Linked Its files are damaged. Try again'; link text after removal 30 ms. Screenshots API-04t-*.png.
+Unexplained browser errors in both runs: 0.
+Also: my call watch stopped one earlier start after seconds on a transient meeting UDP socket (CPU 1.5 %, no assertion).
+
+## Negative control for MSP-1083-1 (2027-01-02 10:51-10:53 CET)
+Scratch clone only: MobileApplicationHost.vue, useMobileApplicationOpening.ts and applicationStore.ts put back to 53ddf406b0
+(before IR-005), `build:mobile-web` again (load peak 18), `--cases=MSP-1083-1`. Files restored afterwards.
+Look for: the case fails at the refused step, after the link had opened the app.
+[mobile-shell] MSP-1083-1 Fail: locator.waitFor: Timeout 30000ms exceeded.
+mobile-shell probe: Fail
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="mobile-application-screen"]').getByText('Couldn’t open Phone Linked') to be visible

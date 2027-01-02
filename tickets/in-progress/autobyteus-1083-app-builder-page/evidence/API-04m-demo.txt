@@ -1,0 +1,31 @@
+API-04m | 2027-01-02 | commit 59e7838c8f (product 91add45702) | macOS arm64, Node 22.23.1, pnpm 10.28.2
+Fresh local clone with the API-04d frozen install; env -i, private HOME and CODEX_HOME; nice -n 15, one worker each.
+Command: bash autobyteus-ios/scripts/prepare-demo-web.sh --build (release-ios.yml's demo step).
+Look for: the demo's operation check, the copied DemoWeb and the exit status.
+
+--- log excerpt
+332:ℹ ✓ built in 34.58s
+339:ℹ ✓ built in 9ms
+375:The demo answers all 285 compiled operations (handled or listed as unreachable).
+376:Demo web assets written to /private/tmp/qa1083b/desk/autobyteus-web/dist-mobile-demo/public
+377:Demo web content copied to /private/tmp/qa1083b/desk/autobyteus-ios/DemoWeb ( 13M).
+378:guard: exit status 0; stopped by guard: None; load at end 14.6
+autobyteus-ios/DemoWeb is ignored by git; checkout after the build: only the three SDK dist/ folders are untracked.
+
+--- the four demo browser probes on this build
+Command: pnpm -C autobyteus-web test:e2e:mobile-demo (headless Chrome; iPhone and two iPad sizes).
+Look for: 12 lines with 0 findings, 0 errors, and the exit status.
+mobile-demo-crawl iphone-440x956: 0 findings, 0 errors
+mobile-demo-crawl ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-crawl ipad-landscape-1180x820: 0 findings, 0 errors
+mobile-demo-sheets iphone-440x956: 0 findings, 0 errors
+mobile-demo-sheets ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-sheets ipad-landscape-1180x820: 0 findings, 0 errors
+mobile-demo-upload iphone-440x956: 0 findings, 0 errors
+mobile-demo-upload ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-upload ipad-landscape-1180x820: 0 findings, 0 errors
+mobile-demo-final iphone-440x956: 0 findings, 0 errors
+mobile-demo-final ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-final ipad-landscape-1180x820: 0 findings, 0 errors
+guard: exit status 0; stopped by guard: None; load at end 8.1
+Limit: the demo node holds no applications; the crawl's screens are the run list and run screens. This proves the demo build and its phone screens, not App Builder or app links.

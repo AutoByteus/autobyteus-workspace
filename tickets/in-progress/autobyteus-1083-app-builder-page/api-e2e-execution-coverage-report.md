@@ -156,3 +156,133 @@ code_reviewer. Start the next validation round with 05F and 05M. Not Proven:
 001, 007, 009, 014, 015, 016. DEC-017 changes order only. No accepted risk.
 FU-004 (TaskWorkerTaskSummaryRow.spec.ts:83) independently reproduced on
 the base upstream, out of scope. Do not merge on this evidence.
+
+# API-REV-002 — corrective rerun
+CRR-005, IR-005 source 91add45702, docs at 59e7838c8f, SR-010. No merge.
+Prior rows above are the original evidence; these rows supersede reached
+checks. macOS arm64, Node 22.23.1 pnpm 10.28.2, Chrome 159 local only.
+## Cases
+| ID | Steps | Result | Evidence / look for |
+|---|---|---|---|
+| R | Follow IR-005 Checks Run and selection in investigation | Reused | IMP-17..19: 241 tests, menu and refused panel, gates. CRR-005: 1376. No source changes afterwards. |
+
+Repository confidence for this delta: requirements 80%, directness 82%,
+integration 79%, environment 83%, failure/recovery 80%, UI 83%, durable 94%.
+Mean 83.0%. Controlled regression tests and unchanged prior real proofs;
+still need real feed timing, owner filtering, shell and phone. Broader
+validation Required, first both previous failures, then affected probes
+and serial DEC-017 builds. Same data discipline as above.
+| API-05F | Terminal break and repair with prior chat, Settings open and reader | Pass | API-05F-fix.txt and API-05F-{owner,reader}.png: Its files are damaged. vs missing-writer detail owner only. True removal control. |
+| API-05M | CLI install, second-window listed install and removal, reader and closed visit controls | Pass | API-05M-fix.txt and API-05M-fixed-menu.png: full menu +809 ms, signed app +90/+58 ms. Separate stale removed Settings URL noted. |
+| API-05 | Project Task, changed states, earlier message and New chat | Pass | API-05M-fix.txt and API-05-ready.png; actual DONE to Ready +492 ms. Other 05 results reused. |
+| API-04d | Fresh clone, release job macOS ARM64 build and verify steps; isolated packaged app walk | Pass | API-04d-package.txt: typecheck PASS, DMG built, `verify steps exit status: 0`, `.zip` cut off by my call watch. API-04d-walk.txt and API-04d-*.png: `Installed "Reading Room"`, open list shows `Reading Room Two` without a reload, app frame reads `What should the brief cover?`. |
+| API-04m | Demo production build (release-ios.yml step) and the four demo browser probes | Pass | API-04m-demo.txt: 285 operations answered, 12 probe runs with 0 findings and 0 errors. The demo holds no applications. |
+| API-04p | Production /mobile on a real node, paired phone: menu, builder address, link from a chat, refused app and repair, removal with the chat open | Pass | API-04p-build.txt, API-04p-walk.txt and API-04p-{menu,link,app,refused,link-gone}.png: AC-001 and AC-009 values, "Its files are damaged." without detail, link greys +66 ms. |
+| API-03 | Rerun `test:e2e:application-listing` with P03 extended (second owner window) and new P15 (refused app's open page) | Pass | API-03-rerun.txt: P01–P15 pass; P15 owner gets name, reason and `missing-team` detail, reader name and reason only. |
+| API-03c, 03e, 03b1, 03b2 | Rerun configuration, required-extensions, name-language and full-mode probes | Pass | API-03-rerun.txt. First start of the last two failed on my clone's unbuilt frontend SDK. |
+| API-03 controls | The listing probe against the application page and stores as before IR-005 | Pass (controls fail as expected) | API-03-rerun.txt: A fails P03 (the second window keeps the offer); B, without that block, passes P01–P14 and fails P15 (no refusal shown). |
+| API-04s | The 33 existing phone application cases of `test:e2e:mobile-shell` (39, 68, 72, 86, 98, 781, 789, 816, 986, 996-6, 1001, 1003, 1029) | Pass | API-04s-phone-cases.txt: 18 + 15 `Pass`. Nobody had run them on this ticket before. |
+| API-04t | New `MSP-1083-1`: chat link opens the app on the phone; refused version named with reason; Try again after repair; removed, link to text | Pass | API-04s-phone-cases.txt and API-04t-{opened,refused}.png: `Its files are damaged.`, no detail, text 30 ms after removal. With the three phone-side files as before IR-005 it fails at the refused step. |
+| API-04i | Catalog group `ios-app`: `DemoUITests` on the demo build and `ApplicationsRealNodeUITests` (pair, list, open, start and reload, outside link) on a real node of this source, own iOS 26.1 simulator | Pass | API-04i-ios.txt: 7 and 4 tests, 0 failures; load peaks 201 and 48. API-04i-{list,app-page}.png. The node script needed one import path corrected in a copy (FU-008). |
+
+## Acceptance-Criteria Proof (API-REV-002, authoritative)
+
+"1" marks a case from API-REV-001 reused: IR-005 did not touch the code it exercises. Every criterion is proven.
+
+| AC | Critical | Cases | Result | What proves it / limit |
+|---|---|---|---|---|
+| AC-001 | Yes | 05¹, 04d, 04p, 04t | Proven | Menu order in the packaged window; paired phone has no item, `/mobile/app-builder` lands on home. |
+| AC-002 | Yes | 05¹, 04d | Proven | Missing and old package; in the packaged app sentence, Settings link, import, composer. |
+| AC-003 | Yes | 01¹, 05¹, 06¹ | Proven | Both records, titles and marks before and after a restart. |
+| AC-004 | Yes | 05¹, 06¹, R | Proven | Sent text against shown text, new and existing conversation. |
+| AC-005 | Yes | 05¹ | Proven | Live App Builder, two apps of one name, only the chosen one changed (Codex, accepted in DEC-017). |
+| AC-006 | Yes | 05¹, 04d, R | Proven | Sorted list, search from nine, unmatched left out; `East branch` app listed in the packaged window. |
+| AC-007 | Yes | 05¹, 06¹, 05 | Proven | New, Building, Stopped, refused, unread; now also Ready after DONE on a real Project (+492 ms). |
+| AC-008 | Yes | 05¹, 05F | Proven | Agent's own link, both shapes, removal. |
+| AC-009 | Yes | 05¹, 04p, 04t | Proven | New chat, and the paired phone: same link opens the app (248 ms). |
+| AC-010 | Yes | 06¹ | Proven | Failed Task read keeps both files; retry sends both. |
+| AC-011 | Yes | 06¹ | Proven | Deleted conversation replaced. |
+| AC-012 | Yes | 06¹ | Proven | Delete with working team; refused stop then retry. |
+| AC-013 | Yes | 06¹ | Proven | Team rows, stop, raised hand, Messages. |
+| AC-014 | Yes | 05M, 05, 04d, 04p, 04t, 03 | Proven | Full card menu +809 ms; signed install/removal +90/+58 ms; packaged list -114 ms; phone link +66 ms. Prior failure resolved. |
+| AC-015 | Yes | 05F, 04p, 04t, 03, 03c, 03e | Proven | Refused app shows name and reason, detail only for the owner, desktop and phone; follows repair. Prior failure resolved. |
+| AC-016 | Yes | 05M, 03, 03b2, 04d | Proven | Owner keeps Settings, Reload, Remove… without refocus. Prior failure resolved. |
+| AC-017 | Yes | 03, 03c, 03e, 03b1, 03b2, R | Proven | English and Chinese; saved setup kept over updates. |
+| AC-018 | Yes | 01¹, 03a¹, 05¹, 04d | Proven | Earlier records; drafts independent both ways, again in the packaged window. |
+| AC-019 | Yes | 06¹ | Proven | Back paths, own scroll. |
+| AC-020 | Yes | 05¹, 04d, R | Proven | Both languages at three sizes in the browser; packaged window 870x738 and 1100x640 without cut-off (English). |
+| AC-021 | Yes | 02¹, 06¹ | Proven | Per-frame row motion, REM-09. |
+| AC-022 | Yes | 02¹, 06¹ | Proven | Open and unfold on real Enter and click. |
+| AC-023 | Yes | 06¹ | Proven | Fold state across page changes. |
+| AC-024 | Yes | 06¹ | Proven | `aria-current`, `aria-expanded`; no screen-reader audio run. |
+
+## Validation confidence (API-REV-002)
+
+| Category | Repository % | Final % | Cases | Residual uncertainty / what would improve it |
+|---|---:|---:|---|---|
+| Requirement and acceptance-criteria proof | 80 | 96 | all | Live-model behaviour was one run on Codex, not Claude (DEC-017). |
+| Changed-boundary execution directness | 82 | 96 | 05F, 05M, 05, 04d, 04p, 04i | Several conversations' text is scripted; the entry points are real. |
+| Cross-boundary integration realism and mock gap | 79 | 95 | 05, 05M, 04d, 04i, 06¹ | Signed list served locally; team work scripted. |
+| Environment, configuration, identity, and fixture fidelity | 83 | 94 | 04d, 04m, 04p, 04i | macOS arm64 only, unsigned; iOS is a simulator, no physical phone; Windows and Linux packages not built (the change has no platform-specific code). |
+| Failure, edge-case, lifecycle, and recovery evidence | 80 | 95 | 05F, 05M, 04p, 04t, 03, 06¹ | FU-007 (Settings tab of a removed app after reinstall) is outside the criteria. |
+| User-surface, browser, and desktop-shell confidence | 83 | 95 | 04d, 04p, 04i, 03 family, 05¹ | The refused screen on the phone was seen in Chrome, not in the iOS web view; no screen reader. |
+| Durable regression coverage quality and relevance | 94 | 95 | 01, 02, 03 family, 04t | Both IR-005 failures now have real-node checks that fail without the fix; the live-model criteria have none by nature. |
+
+- Overall post-repository confidence: 83.0%
+- Overall final confidence: 95.1%
+- Calculation method: equal-weight mean of the seven categories.
+- Every critical acceptance criterion directly proven: `Yes`
+- Any final applicable category below `90%`: `No`
+- Default final confidence target of `95%` met: `Yes`
+
+## Broader validation decision (API-REV-002)
+
+`Required`, and run: Live API, CLI, Browser, project desktop validation (packaged, isolated), paired phone and the iOS wrapper. Repository tests mock the server's answer for a refused app and could not show feed timing, owner filtering, packaging, phone routing or the wrapper's web view. No material broader-validation risk remains.
+
+## Desktop application validation
+
+- Executed as planned under DEC-017; one deviation: my own call watch stopped the build after the DMG and .app were complete, cutting off the .zip (one UDP socket to :443, no call). The release job's two verify steps then ran on the .app with exit status 0.
+- Web-equivalent: 05F, 05M, 05 (browser). Shell-specific and lifecycle: 04d. Phone wrapper: 04i (Android's device tests load their own fixture pages, so that group is not needed).
+- Effect on the running desktop application: none (own data folder, ports, process group, mock keychain).
+- Not proven: signed and notarized package, Windows and Linux packages. Delivery's release pipeline builds them.
+- Machine load: recorded, not a stop condition outside DEC-017's builds. The simulator's start drove the 1-minute load to 201 at most; my first 04i attempt stopped at 76 by a limit I should not have applied.
+
+## Persisted-data transition and compatibility
+
+Unchanged from API-REV-001: `Directly Usable — No Migration`, proven by 01 and 06. IR-005 adds no persisted data, branch, dual path or compatibility wrapper.
+
+## Durable coverage changed (all rounds, for test-code review)
+
+| Commit | Cases | Path and change |
+|---|---|---|
+| b860e85422 | 01 | Updated `autobyteus-server-ts/tests/e2e/agent-builder/agent-builder-runs-built-server.e2e.test.ts`: independent records. |
+| b860e85422 | 02 | Updated `TEST-CATALOG.md`, `autobyteus-web/tests/e2e/run-list/run-expand-motion-probe.mjs`; added `autobyteus-web/tests/e2e/fixtures/builder-rows-motion.mjs`, `builder-rows.page.vue` (REM-09). |
+| 975cb3ad53 | 03 | Updated `autobyteus-web/tests/e2e/app-catalog/application-listing-probe.mjs`: direct host and Settings with reader rights. |
+| 975cb3ad53 | 03e | Updated `autobyteus-web/tests/e2e/app-config/application-required-extensions-probe.mjs`: Settings. |
+| 975cb3ad53 | 03b1, 03b2 | Updated `autobyteus-web/tests/e2e/app-pages/application-name-language-probe.mjs`, `application-full-mode-probe.mjs`: one Open, Chinese Settings. |
+| 5b54ecb373 | 03 | Updated `autobyteus-web/tests/e2e/app-catalog/application-listing-probe.mjs`: P03 a second owner window follows an install without a reload; new P15, a refused folder app's open page (name, reason, owner-only detail) follows the repair. |
+| 5b54ecb373 | 04t | Added `autobyteus-web/tests/e2e/phone/mobile-applications-1083-cases.mjs` (`MSP-1083-1`); updated `autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs` (registers it). `check:test-catalog` OK, case-ID spec 5/5. |
+
+No test removed. IR-005's own specs were reviewed in CRR-005.
+
+## Mocked or emulated
+
+| Dependency | Method | Why | Limit |
+|---|---|---|---|
+| Model replies and team work | Scripted Antigravity CLI fixture | Repeatable links and visible work, no paid calls | Says nothing about a real model's wording; 05¹ used a real one. |
+| Signed application list | Local HTTPS publisher, self-signed | No publishing from a test | Not the real list host. |
+| Phone | Chrome at 390x844, private address routed to loopback, paired by the real link; iOS 26.1 simulator for 04i | Never the user's phone | No physical device, no Android WebView. At device scale 2 Chrome draws the sandboxed app frame at half size; shown at scale 1. |
+| iOS node | Finished ticket 781's stack script (one path corrected in a copy), own data, on this computer's LAN address while the four tests ran | A pairing link may not name loopback | Firewall off on this Mac, no prompt; node stopped afterwards. |
+
+## Temporary methods and cleanup
+
+| Item | Owned by this run | Cleanup | Result |
+|---|---|---|---|
+| Scratch folder (clones, builds, packaged app, data roots, disposable HOME and CODEX_HOME, harness scripts) | Yes | Removed after the evidence was saved | Done (7.7 GB removed) |
+| Own iOS simulator `qa1083-iphone` | Yes | Shut down and deleted | Done |
+| Harness nodes, dev server, headless Chrome, isolated desktop instance | Yes | Stopped | Done; no process or port of this run left |
+| User's running AutoByteus, data, Docker node, call application | No | Not touched | — |
+
+## Latest authoritative result (API-REV-002)
+
+`Pass`, final confidence 95.1%. Both API-REV-001 failures (API-05F, AC-015; API-05M, AC-014 and AC-016) are resolved and every acceptance criterion is proven. Task size `Large`, architectural risk `High`: the durable test changes above go to proportional test-code review. Follow-ups: `follow-ups.md` (FU-007, FU-008 added by this stage). Nothing was merged, pushed or released; `origin/personal` was not merged into the ticket branch.

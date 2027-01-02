@@ -46,3 +46,38 @@
 | 2027-01-02 09:01:31 | API-04d | Completed | Next Round | DEC-017 after fixes: no confirmed quiet time. Frozen install only. |
 | 2027-01-02 09:01:31 | API-04m | Started |  | Review phone pairing and demo build prerequisites. |
 | 2027-01-02 09:01:31 | API-04m | Completed | Next Round | DEC-017 production build and paired phone on corrected source before merge. |
+
+## API-REV-002
+| Time | ID | Event | Result | Note |
+|---|---|---|---|---|
+| 2027-01-02 09:32:15 | R | Started |  | Reviewed IR-005 delta from prior verification. |
+| 2027-01-02 09:32:15 | R | Completed | Pass | IR-005 241, CRR-005 1376, controlled UI and gate evidence; no live proof in those. |
+| 2027-01-02 09:32:15 | API-05F | Started |  | Fresh server setup and Vue starter in disposable isolated checkout. |
+| 2027-01-02 09:34:24 | API-05M | Started |  | Same install; observer already on open owner page, no focus trigger. |
+| 2027-01-02 09:36:59 | API-05F | Completed | Pass | Both earlier links; in-place refusal and repair; owner vs reader. Production phone in 04p. |
+| 2027-01-02 09:36:59 | API-05M | Completed | Pass | Whole menu +809 ms. Separate list install and removal followed, no focus. No extra owner reads in reader or after leaving. |
+| 2027-01-02 09:36:59 | API-05 | Started |  | Project Task to DONE and live list on same node. |
+| 2027-01-02 09:37:59 | API-05 | Completed | Pass | DONE → Ready +492 ms; Open into iframe. Original model proof unchanged. |
+| 2027-01-02 09:37:59 | API-04d | Started |  | 09:37 load 9.57 no meeting; serial limited arm64 package and walk per DEC-017. Additional affected probes after builds. |
+| 2027-01-02 09:40:35 | API-04d | Checkpoint |  | Fresh install and web type gate passed (84 baseline); packaging server. Limited arm64 only. |
+| 2027-01-02 09:45:32 | API-04d | Checkpoint |  | Package built (.app, .dmg); verify steps exit 0. My call watch cut the .zip on one :443 UDP socket (no call). Starting the isolated walk. |
+| 2027-01-02 09:48:11 | API-04d | Completed | Pass | Packaged app: menu, missing package, import, Project, real install:app, list follows (-114 ms), Open into app, page switch, card menu, 870 and 1100. Instance stopped. |
+| 2027-01-02 09:49:42 | API-04m | Started |  | Demo production build per DEC-017 (3), fresh clone desk; load 13.1, no meeting. |
+| 2027-01-02 09:51:17 | API-04m | Checkpoint |  | Demo build exit 0, 285 operations answered. Running the four demo browser probes on it. |
+| 2027-01-02 10:15:38 | API-04m | Completed | Pass | Demo build exit 0 (285 operations answered); four demo probes, 12 runs, 0 findings, 0 errors. |
+| 2027-01-02 10:15:45 | API-04p | Started |  | Phone production build, then paired /mobile: AC-001, AC-009, SR-010 phone refusal and retry. |
+| 2027-01-02 10:16:28 | API-04p | Checkpoint |  | Phone build exit 0, no demo code. Starting the node and the paired phone walk. |
+| 2027-01-02 10:19:53 | API-04p | Completed | Pass | Phone: no App Builder item or page; link opens the app (248 ms); refused app shows name and reason, Try again opens after repair; link follows removal and reinstall (+66 ms). |
+| 2027-01-02 10:20:08 | API-03 | Started |  | Rerun on 91add45702: listing (with the new second-window check), configuration, required-extensions, name-language, full-mode. |
+| 2027-01-02 10:28:57 | API-03 | Checkpoint |  | P15 passed. App restart (10:28) cut control run B; nothing left running. Control A had failed at P03 as intended; rerunning B. |
+| 2027-01-02 10:32:35 | API-04s | Started |  | 33 phone application cases of test:e2e:mobile-shell on 59e7838c8f; load 11.2, no call, other agents run unit tests. |
+| 2027-01-02 10:33:28 | API-04s | Checkpoint |  | My watch stopped the first start on one transient meeting UDP socket (CPU 1.5%, no assertion: not a call). Restarting. |
+| 2027-01-02 10:37:15 | API-04s | Checkpoint |  | 18 of 33 passed, then the 986 sample app could not build: devkit not linked in my clone. Linked; running the other 15 and MSP-1083-1. |
+| 2027-01-02 10:37:15 | API-04t | Started |  | MSP-1083-1, same run. |
+| 2027-01-02 10:40:11 | API-04i | Started |  | iOS simulator: build, DemoUITests, ApplicationsRealNodeUITests. Load 8.6, no call. |
+| 2027-01-02 10:42:21 | API-04i | Checkpoint |  | Build succeeded. First boot of my new simulator drove the load to 133 (236 processes); my watch stopped the UI tests and I shut the simulator down. |
+| 2027-01-02 10:42:36 | API-04s | Completed | Pass | 33 existing phone application cases pass (18 + 15). |
+| 2027-01-02 10:42:36 | API-04t | Completed | Pass | MSP-1083-1 pass; link to text 30 ms after removal. |
+| 2027-01-02 10:45:11 | API-04i | Checkpoint |  | Second start: my load stop removed (DEC-017's limit covers its two builds only); simulator booted, processes reniced. |
+| 2027-01-02 10:50:00 | API-04i | Completed | Pass | DemoUITests 7/7 (load peak 201), ApplicationsRealNodeUITests 4/4 (peak 48) on a real node; simulator deleted. |
+| 2027-01-02 10:53:08 | API-04t | Checkpoint |  | Negative control: with the pre-IR-005 phone files MSP-1083-1 fails at the refused step. |

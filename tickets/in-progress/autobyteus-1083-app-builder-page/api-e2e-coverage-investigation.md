@@ -139,3 +139,87 @@ to loopback), not the user's phone. Use New chat with the API-05 fixture reply.
 The API-05F/05M controls held no request and scripted only reply text (05F).
 Add regression checks at both failed boundaries when fixing and replay those
 journeys with a CLI install, not only an in-window package action.
+
+## API-REV-002 independent group pick
+From 53ddf406b0..59e7838c8f, no merge. TESTING.md unchanged, same project
+instructions and test catalog. SR-010 and CRR-005: app-pages (open shell and
+card recovery), app-catalog (all sources), app-runtime (revision and readiness),
+app-config and extensions (setup host), conversation-view and app-builder
+(link and selection), phone (same destination), web-shell (store lifecycle),
+build-release and desktop-shell (DEC-017), others always. Prior wider union
+stands for unchanged seams.
+IR-005 plan agrees; keep union, no renamed expectations. New mounted tests
+IMP-17 cover both failures; extend listing probe for cross-window refresh if
+not covered. Use temporary adaptation of the same probe for fresh npm create,
+desktop launch, role pairing and signed fixture integration: these require
+external package, server data socket, browser routing and disposable profiles.
+No provider. Production phone by mobile-shell-probe.mjs method. No new
+legacy or persisted-data branch, previous decision unchanged.
+
+### Rerun cases and reality checks, SR-010
+| ID | Plan | Reality |
+|---|---|---|
+| R | Reuse IMP-17..19, CRR-005 1376 plus unaffected earlier R, API-01/02/03a/04g/04o/06 and 05 model, draft, history and language proof; no changes there | No user sequence |
+| API-05F | UC-004/008/010, AC-015, desktop link after bad version, reason vs missing, open page refusal and repair, reader no diagnostic | Passed |
+| API-05M | UC-014, AC-014/016: source and controls without focus, owner, reader and closed page; second owner changes listing | Passed |
+| API-05 | AC-007,014,008: Task to DONE and live list, name, link, removal, New chat | Passed |
+| API-03/03c/03e/03b1/03b2 | Shell, setup, catalog and running app probes reached by new reads | No user sequence |
+| API-04d | Clean package as in release-desktop.yml and TESTING.md, embedded server and short app walk; DEC-017 | Passed |
+| API-04m | Production demo via iOS script | No user sequence |
+| API-04p | Paired /mobile, AC-001/009, SR-010 refusal and retry, production web | Passed |
+
+05F/M: original cases and timings still apply. Owner checks Settings while
+iterating on a build. A reader follows the same link. A second owner window
+installs an app; observer needs its up-to-date availability (no simultaneous
+writes). 05: user checks work after Task finished. 04d: maker installs and
+tries own app. 04p: reader opens answer on phone, retries after repair.
+All zero coincidences. No timing held; scripted text and local signed publisher
+only. Reuse shell layout cases, actual navigation already proved. No merge.
+
+API-03 P03 durable delta: CR-009 crossed two catalogs, and only the in-window
+action was protected by an existing node test. Add a passive second owner page
+to the existing signed-list install. Same API-05M reality check; assert version,
+offer disappearance and Remove without refocus. Use the CLI observations for
+the strict clock, not the time the signed download takes on a test runner.
+Per the DEC-017 quiet slot, do the builds as soon as the real-node reproductions
+are done; rerun the remaining catalog probes afterwards.
+
+Observation while resetting the API-05M fixture (not a failed planned
+acceptance case): after a complete uninstall and new install, an old
+individual Settings URL still shows "Application not found". See FU-007.
+AC-014 specifies App Builder list, Applications and chat; SR-010 extends
+the detail page to refusal and repair, not resurrection of a deleted app.
+All those checks passed. The old detail-by-ID mechanism also needed a
+navigation to read the same ID again; no claim of a run on base.
+
+### API-03 P15: durable real-node check for the refused-app page (added 2027-01-02)
+Planned after the delta scored 94.6%: the AC-015 failure of API-REV-001 is now
+guarded only by mounted tests that mock the node's answers. Add P15 to
+application-listing-probe.mjs (group app-catalog, which already owns install,
+reload and refusal of packages): a folder app's page open, the folder's version
+becomes unusable (a slot names a team that does not exist), Reload on its card;
+the open page and a reader's page must name it and say why; repaired, Reinstall
+on the card, the open page follows. Reality check: API-05F's (UC-004/008, AC-015,
+the maker changes the app and reloads it, then looks at its page): Passed.
+
+### Phone probe on the production bundle (added 2027-01-02, after the restart)
+Found on re-reading TESTING.md: behaviour the phone also offers is proven by a
+case in `test:e2e:mobile-shell`, and the selected group `phone` had its probe
+unrun on this ticket although IR-005 changes the phone's application host. API-04p
+used a temporary harness. Added:
+| ID | Plan | Reality |
+|---|---|---|
+| API-04s | The probe's existing application cases (MSP-39, 68, 72, 86, 98, 781, 789, 816, 986, 996-6, 1001, 1003, 1029) on this bundle | No user sequence |
+| API-04t | New durable case MSP-1083-1: a chat link opens the app on the phone; a version that cannot be used is named with its reason; repaired, Try again opens it; removed, the link turns to text (UC-004/008/010, AC-009, AC-014, AC-015; scenario S-6) | Passed |
+Group `ios-app` ("a phone screen or the demo build its UI tests drive"): decided
+after these, with what they show.
+| API-04i | Group `ios-app`, which the catalog names: both conditions hold (a phone screen and the demo build its UI tests drive changed; no native code did). Build the app with this demo build; run `DemoUITests` and `ApplicationsRealNodeUITests` (real node of this source) on a simulator of my own. Not run: core, hosted, smoke and media tests, which drive unchanged native code or a stand-in page | No user sequence |
+
+### Group evaluation (API-REV-002)
+Judged from the groups' files and from running them. IR-005's changed specs sit in app-pages and phone; this round's test
+changes are in app-catalog (listing probe P03, P15) and phone (`MSP-1083-1` and its registration). Each group still
+holds one feature: app-catalog already owns installing, reloading and refusing packages, and P15 enters through its
+card's Reload; phone owns every phone screen and flow. No split or move, and the plan (keep the union) needs no
+correction. `ios-app` was added to the pick for the changed phone screen and demo build and was run (API-04i).
+`android-app` is not needed: its device tests load their own fixture pages, not the product's phone screens.
+`check:test-catalog` OK after the changes.

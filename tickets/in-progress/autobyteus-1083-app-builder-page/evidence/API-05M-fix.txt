@@ -1,0 +1,41 @@
+API-05M | 2027-01-02 | 59e7838c8f, environment and steps in API-05F-fix.txt
+Owner observer on Applications with focus listener and DOM MutationObserver,
+no focus event during sequence. npm run install:app -- --autobyteus-data <test>
+and timestamp when command returned. First install:
+1798878869658 Reading Room From a folder (card); 1798878869691 list New
+1798878869750 CLI exit
+1798878870559 menu Settings, Reload, Remove… (+809 ms including driving click)
+API-05M-fixed-menu.png. Observer requested GetApplicationPackages and
+GetApplicationListing. Same pair on name change and refusal. Number of
+publisher listing downloads before and after repair: 2 → 2.
+Reader (P11 access): initial page access check has two denied queries.
+After the note, zero additional owner requests on repair, removal and
+listed install/remove. Settings window likewise zero.
+After repair, second owner Applications tab: Remove Reading Room and
+confirm. Time before click 1798878933613. App gone in first owner window
++111 ms, App Builder +118 ms, both chat anchors app-open-gone +110 ms.
+
+Second owner clicks Install for Listed Probe at 1798878941138. First
+observer loses its offer +61 ms, installed card +90 ms. Remove it in
+the second tab, confirm at 1798878942048: offer back +56 ms, stale card
+gone +58 ms. First observer made GetApplicationPackages + GetApplicationListing
+once per change. Publisher listing reads 3 → 4 on install, still 4 on removal.
+Close second owner and reader, leave Applications for Agents on first.
+Terminal install peer again. No further owner reads there. CLI exit
+1798878953629, New -74 ms, app-open-button -81 ms. Click -> ?view=app, iframe.
+
+Separate observation: a stale individual Settings URL left on Application
+not found after actual removal still showed that sentence after a clean
+same-ID reinstall. ListApplications arrived but no new GetApplicationById
+in that tab. Not a refused-version repair: no app at all between the two
+installs. Reopening from the chat worked. The three AC-014 surfaces followed.
+
+API-05 continuation: createProjectTask(projectId: East branch, title:
+Index the shelves, description: Index the shelves for the library.).
+TODO. At 1798879024456 list Reading Room / Stopped: Index the shelves.
+In a second window App Builder with Reading Room selected, Antigravity
+CLI Gemini test, send CALL_TOOL:{"name":"update_task","arguments":
+{"task_id":"<Task ID>","status":"DONE"}}. Trigger at 1798879032084.
+Real tool result east-branch-1 Index the shelves DONE. Live observer:
+1798879032576 Reading Room / Ready (+492 ms, no reload). API-05-ready.png.
+Open -> ?view=app + visible iframe. Test server, browser, publisher closed.
