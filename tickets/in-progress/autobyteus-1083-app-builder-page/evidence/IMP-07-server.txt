@@ -1,0 +1,32 @@
+IMP-07 | 2027-01-02 | macOS arm64 | Node 22.23.1 | pnpm 10.28.2
+Source: b1e1878230 + incremental IR-002 changes committed as 343db5aa21.
+pnpm -C autobyteus-server-ts exec vitest run <catalog paths> --no-watch
+Clean subprocess environment with disposable HOME and CODEX_HOME, no live gates.
+Excerpts; original logs by label in /tmp/impl1083 on the test host.
+
+Before: tests/unit/api/graphql/types/teams/agent-team-run.test.ts alone (redteam).
+Error: Cannot determine GraphQL input type for 'builderPage' of 'CreateAgentTeamRunInput' class. Is the value, that is used as its TS type or explicit type, decorated with a proper decorator or is it a proper input value?
+After: same file + a disposable source schema writer (gen2), then codegen and the independent currency check.
+Test Files  2 passed (2)
+Tests  4 passed (4)
+Test Files  1 passed (1)
+Tests  1 passed (1)
+
+Selection from pnpm test-catalog:files: all server-unit paths of the picked groups less the folders already run under CRR-001 (architecture; unit/api, application-orchestration, agent-builder, run-history, agent-execution, agent-team-execution, application-bundles, projects and compositions). Include again unit/api/graphql/types cases using agent-team-run, agent-run, run-history, application.js or buildSchema. Bounded serial batches.
+
+sft1.log
+Test Files  1 failed | 218 passed (219)
+Tests  1 failed | 1880 passed (1881)
+✓ tests/unit/api/graphql/types/teams/agent-team-run.test.ts (3 tests) 22ms
+TypeError: dependencies.catalog.onCatalogChanged is not a function
+Stale catalog double in application-platform-runtime-isolation. Added both required feed methods there and rechecked with the next batch.
+sft-aa.log
+Test Files  231 passed (231)
+Tests  2434 passed | 1 skipped (2435)
+✓ tests/unit/application-platform/application-platform-runtime-isolation.test.ts (2 tests) 90ms
+✓ tests/unit/config/application-database-location.test.ts (11 tests | 1 skipped) 4ms
+sft-ab.log
+Test Files  225 passed (225)
+Tests  2049 passed (2049)
+
+674 files / 6,362 passed by last result; 1 Windows-only application-database-location case skipped on macOS.

@@ -1,12 +1,23 @@
-# Implementation handoff — autobyteus-1083 • IR-001
+# Implementation handoff — autobyteus-1083 • IR-002
 
 ## Upstream Artifact Package
 
-T = this ticket folder, W = autobyteus-web, S = autobyteus-server-ts. requirements-doc.md approved SR-003, investigation-notes.md, solution-revision-record.md, design-spec.md SR-005, solution-handoff.md, contract-check.mjs. Independent architecture review selected and passed, design-review-report.md and architecture-review-revision-record.md, ARCH-REV-002. Approved visual package: autobyteus-web-design at 5abfcb0d, tickets/done/app-builder-page-1083/ui-ux-spec.md and visual-references. No rework report.
+T = this ticket folder, W = autobyteus-web, S = autobyteus-server-ts. requirements-doc.md approved SR-003, investigation-notes.md, solution-revision-record.md, design-spec.md SR-005, solution-handoff.md, contract-check.mjs. Independent architecture review selected and passed, design-review-report.md and architecture-review-revision-record.md, ARCH-REV-002. Approved visual package: autobyteus-web-design at 5abfcb0d, tickets/done/app-builder-page-1083/ui-ux-spec.md and visual-references. Rework report: code-review-report.md, round 1, code-review-revision-record.md CRR-001 and evidence/CRR-001-page-switch.txt.
 
 ## Current Implementation Summary
 
-Initial baseline IR-001, see implementation-revision-record.md. No CRR, API or delivery revisions. Both low review points handled. DR-003: no time of assignment is stored, so the highest numeric Task key with a root among open parts decides, including if its sender no longer exists. DR-005: builtAppsStore retains projectChangeFeed, useApplicationLinks reads applicationStore and uses useApplicationOpening and the running-applications feed; BuilderWorkRows and AgentWorkspaceSurface hold run trees.
+Rework **IR-002**, source **343db5aa21**, see implementation-revision-record.md. Addresses code-review-report.md / code-review-revision-record.md CRR-001 (round 1 on IR-001), CR-001–006. No API/E2E or delivery revision. SR-003, SR-005 and ARCH-REV-002 unchanged. Classification confirmed Large / High, return to Code Review. Nothing changed in run admission, deletion, catalog publication, opening decisions or persisted records.
+
+| Local fixes | Implementation and results | Check |
+| --- | --- | --- |
+| CR-001 (UC-001/003/009) | Both pages let useBuilderSide acquire the tab, visibility and page state **on mount**, after the previous Nuxt page releases them. Only the matching start surface remembers a close. Ready pages switch in both directions without resetting each other's tab, stored preference or the chat panel. | IMP-06 |
+| CR-002 (UC-015) | AppLeftPanel passes the actual builderRunId to useOpenNavRowInSight; follow route.path and that id only. Details and ordinary chat query changes leave a scrolled menu alone. | IMP-06 |
+| CR-003 | S/src/api/graphql/types/builder-page.ts owns GraphQL registration and field metadata; agent, team and history use the same registered enum. The Team-only schema no longer depends on history. | IMP-07/09 |
+| CR-004/005/006 (UC-004/008/009/015) | Open and Settings terms in English and Chinese and their tests; removed an unused generated Configure title. The desktop probes use current wording. Correct field/prop comments, GraphQL descriptions and regenerated types. W/docs/applications.md covers direct opening, settings and live updates; phone terminology preserved. Updated the two page-store and deletion comments and S's per-page file comment. | IMP-06/08/09 |
+
+Wider units found two additional stale fixtures: the platform isolation catalog double lacked the methods the new feed requires, and AppLeftPanel.navigation assumed one builder list. The double now represents a fixed catalog and the nav assertion checks both lists under their own labels. No product behavior change for either. The new squares-plus icon was missing from the offline shell bundle. Regenerated the bundle and verified it against source. The one independent failure also present on the base is FU-004 (reported to Solution Designer).
+
+IR-001 baseline: Both low review points handled. DR-003: no time of assignment is stored, so the highest numeric Task key with a root among open parts decides, including if its sender no longer exists. DR-005: builtAppsStore retains projectChangeFeed, useApplicationLinks reads applicationStore and uses useApplicationOpening and the running-applications feed; BuilderWorkRows and AgentWorkspaceSurface hold run trees.
 
 ## Routing Classification
 
@@ -23,7 +34,7 @@ task_size **Large**, architectural_risk **High**, confirmed per design-spec.md �
 | 011 | Fresh read; on an overtaken answer use the authoritative list, refuse to guess on unread history; existing chat keeps its own draft and receives files | stores/{builtAppsStore,agentRunStore}, services/chat/sendDraftToRun, RunDraftComposer | IMP-02; live pending |
 | 012, 013 | Delegated rows, folds, hand, combined activity, stop before leaving/deleting | BuilderWorkRows, AgentWorkspaceSurface, stores/builderConversationStatus, useBuilderConversationDeletion; existing Task rows, Messages, member selection and closure | IMP-02; live pending |
 | 014 | Notify on catalog commits and refresh observed lists on revision or node change | S/src/application-bundles/services/application-bundle-service, S/src/application-orchestration/services/running-applications-feed, stores/{runningApplicationsStore,applicationStore} | IMP-01/02/03; latency pending |
-| 015 | Follow route until own input | AppLeftPanel, composables/layout/useOpenNavRowInSight | typecheck, shell checks; integrated scrolling pending |
+| 015 | Follow route until own input | AppLeftPanel, composables/layout/useOpenNavRowInSight | IMP-06/09; integrated scrolling pending |
 
 ## Task Design Health Assessment / Legacy / Persisted Data
 
@@ -41,6 +52,17 @@ No new reciprocal pair. Six review notices accepted:
 macOS arm64, Node 22.23.1, pnpm 10.28.2, 2027-01-02. Frozen install without lifecycle scripts, server prepare:source and Nuxt prepare, no dependency change. Throwaway CODEX_HOME, no real provider or user node/data. High host load (one-minute regularly above 20): narrower, serial checks, single-worker web tests, generated from current source schema without running a server. SDK dist output not part of the change.
 
 ## Test Impact Plan
+
+### IR-002 pre-edit plan (CRR-001)
+
+Diff 88eba14167..b1e1878230 is ticket documents only. Reuse unchanged IMP-01–05 and the reviewer's runs except where the fixes reach them. All four scenarios S-1–4 in code-review-report.md apply: a person switches directly between builder pages, opens an agent detail after scrolling, or reads a setup or replacement notice. A Team-only schema is built by its owner test. No unusual timing required.
+
+- Rules 3/4: agent-builder, app-builder, web-shell, composer. rg of useBuilderPageStore/useBuilderSide/useStartSurfaceTools/useShellPrimaryNavigation/AppLeftPanel/useOpenNavRowInSight found 17 web specs. Still Valid; add a NuxtPage transition test and a path vs query plus builder-run scrolling test in their groups.
+- Rules 3/5: teams, agent-runs, run-history, app-pages, app-catalog, app-config. Search for BuilderPage, inputs and types, plus noticeEffect, unavailableModelBeforeEntry, replaceStops and old EN/zh-CN phrases. Needs Update: setup notice and install-dialog expectations, old probe wording/selectors. Phone keeps its own terms. Existing isolated Team schema case Still Valid; rerun plus neighboring schema tests, typechecks and generated-output check. No change to shapes or stored data.
+- Rule 3, web-shell: update the old one-list assumption in AppLeftPanel.navigation to check both pages and preserve its run routing assertion.
+- Rule 1, app-runtime: update the isolated platform test’s catalog double for the revision and listener required by the feed (additional constructor caller found by the group sweep).
+- Build-release: buildIconBundle.spec found the new squares-plus navigation icon missing in the offline bundle. Regenerate and check the bundle, keep the exact-source test.
+- Prior cross-cutting groups still picked; use the catalog unit lists, subtract reviewer's unchanged results by folder, run outstanding units in bounded batches. Gated, integration and probe execution stay with API/E2E.
 
 Before edits on 6db0e7a26c: listed all 83 groups via pnpm test-catalog:files. Searched all server/web specs and probes for AgentBuilder, agent-builder, startedInAgentBuilder, isAgentBuilderRun, waiting marks, run history/load/rows, runTreeStore, shell navigation, run starts, sendUserInputAndSubscribe, catalog/service/queries, running applications, readiness, cards, Markdown, sentUserMessage, Project Tasks and mobile gates. Keep (Still Valid) unless noted. Cases follow the approved journeys: someone returns to an app, adds files to the next request, follows or stops work, opens the result; a lost connection can prevent a read or a send.
 
@@ -61,7 +83,7 @@ Used rg -l on S and W tests (*.test.ts, *.spec.ts, probes and fixtures), names/o
 | AppBuilderMain, builtAppsStore, builtAppState, AppBuilderSend, AppBuilderDeletion, ApplicationLinks, Opening | app-builder | Add: AC-004/006–012/015/020, isolated decision paths, unread lists, overtaken reply, selected app disappears, link redraw and refused stop. |
 | Catalog and refused apps, host fixtures, running feed and controls | app-catalog, app-pages, app-runtime | Needs Update: folder, ID and revision fields, Settings first and direct opening, AC-006/014–017. Add project folder proof. |
 | Navigation, tabs, waiting, gates, phone app fixtures | phone, web-shell | Needs Update: order/selection, routes, live app fields; AC-001/009/013/018/019. |
-| app-shell-stub and other web probes | rule 7 below | Needs Update to shared payload. Other probes Still Valid outside two named above. |
+| app-shell-stub and other web probes | rule 7 below | Needs Update to shared payload. IR-002 updates the listing, configuration and required-extensions probes for Open and Settings. Other probes Still Valid outside the field and selector updates. |
 
 Rule 7 also picks the probe consumers in background-tasks, embeddings, file-explorer, github-connection, integrations, llm-providers, model-routing, running-agent-updates, runtime-availability, runtime-switch, skills, token-usage. The runtime groups picked for common types are autobyteus-runtime, acp-runtime, antigravity-runtime, claude-runtime, codex-runtime, deepseek-runtime and grok-runtime. No changed tool exposure, runtime system prompt or runtime readiness (rules 2, 8, 10).
 
@@ -74,7 +96,7 @@ Listed via pnpm test-catalog:files for all groups before and after. Counts are t
 | Group | Before → after | Answer | Reason |
 | --- | ---: | --- | --- |
 | agent-builder | 11 → 11 | Still one feature | Original builder's runs and page |
-| app-builder | 0 → 7 | New group | New page and its app selection, sending, opening and deletion |
+| app-builder | 0 → 7 → 8 | New group, still one feature | Page and its app selection, sending, opening, deletion and switching pages in Nuxt |
 | agent-runs | 128 → 128 | Still one feature | Prepare, send, stop and work with one agent |
 | conversation-view | 56 → 56 | Still one feature | Display conversations, including their links |
 | teams | 84 → 84 | Still one feature | Team starts and team view |
@@ -85,9 +107,34 @@ Listed via pnpm test-catalog:files for all groups before and after. Counts are t
 | app-runtime | 119 → 119 | Still one feature | Availability, feed and worker hosts |
 | app-pages | 88 → 88 | Still one feature | Application pages and controls |
 | phone | 117 → 117 | Still one feature | Phone access and entry |
-| web-shell | 64 → 64 | Still one feature | Navigation, side tools, indicators |
+| web-shell | 64 → 64 → 65 | Still one feature | Navigation, both sets of menu rows, auto-scroll and side tools |
+| app-config | 16 → 16 | Still one feature | Settings selectors in the two setup probes |
 
 ## Checks Run
+
+### Rework and reuse
+
+Changes compared with 88eba14167: two builder page lifecycles, panel and scroll hooks, localized messages, GraphQL registration and field descriptions (generated change is comments only), offline icon bundle, documentation, mocks and focused tests. No change to app data, storage, app routing or model prompts. **No base merge**.
+
+- IMP-01: application resolvers and history inputs rerun with the schema work; record, feed and start results still valid. CRR-001 unaffected architecture and neighboring server results stand except the Team-only failure (reproduced, then retested). Built integrations still pending.
+- IMP-02: panel, navigation, localized setup and callers rerun, including the two new specs. Other list, launch, deletion, link and feed results stand. No change to the phone's own wording. Probe execution belongs to API/E2E.
+- IMP-03: recheck both type gates, generated code, guards, catalog, licensing, artifact hygiene and module cycles. IMP-04 component layout images and IMP-05 agent package contract stand (App Builder content markup and the note/link formats unchanged).
+- IR-002 uses the same Node/pnpm and OS, a throwaway HOME and CODEX_HOME, no test-vault gate. Narrow serial selections on a busy machine, server file parallelism off, at most two Nuxt workers.
+
+### IR-002 results
+
+Source **343db5aa21**, tested incrementally on b1e1878230 + the IR-002 edits. Environment as above, 2027-01-02. Evidence paths relative to evidence/. No provider, user node, user data or user CLI settings used.
+
+| Check | Command / steps | Code and criteria | Result and evidence |
+| --- | --- | --- | --- |
+| IMP-06 | pnpm -C autobyteus-web test:nuxt `<spec paths in evidence>` --run --maxWorkers=2 | CR-001/002/004; both builder pages, tab state, shell, scroll, wording. AC-017–019 | Pass. IMP-06-navigation.txt: before “expected 'closed' to be 'ready'”, query “expected 24 to be +0”; 63 files, 492 passed (the 9-case notice test subsequently passed 10/10 in IMP-08). |
+| IMP-07 | pnpm -C autobyteus-server-ts exec vitest run `<picked units minus reuse>` --no-watch | CR-003/005, schema and server neighbors, AC-003/006/014/018 | Pass on macOS. IMP-07-server.txt: 674 files, 6,362 passed, 1 Windows-only case skipped. Team input 3/3, catalog double corrected then 2/2. |
+| IMP-08 | pnpm -C autobyteus-web test:nuxt / test:electron, catalog units excluding reuse, --run --maxWorkers=2 | Other callers, catalog, conversations, phone, shared shell and desktop unit groups | IMP-08-units.txt: 63 Electron files, 558 passed. Across IMP-06/08, 637 Nuxt files, 5,116 passed, 10 skipped, 1 failure reproduced on base (FU-004; IMP-08-base.txt). Offline icon rerun 3/3 after regeneration. |
+| IMP-09 | Source schema → codegen → architecture currency test, both type gates, guards, syntax check of updated probes, catalog, licensing, artifact hygiene, module cycles (commands in evidence) | CR-003–006, generated output, AC-017, release-independent project checks | Pass. IMP-09-gates.txt: schema currency 1/1, 0 production errors; test baselines unchanged (711 S, 84 W). Zero unresolved literals, bundle current, catalog 3,851 files in 84 groups, no new reciprocal folder pairs. |
+
+The picked groups have 1,159 server-unit paths (674 here and 485 reused), 913 Nuxt paths (637 here and 276 reused), and 63 Electron paths (all here). Counts by latest result per path; the unchanged results from IR-001 and CRR-001 are not added into the IR-002 totals. The separate schema check and temporary schema writer are not part of the unit count. No live gate enabled.
+
+### IR-001 results
 
 IR-001 = 6db0e7a26c plus incremental work committed as **88eba14167**. Environment as above, 2027-01-02. Results per last run of each path, not a simultaneous full-suite run. Evidence under evidence/. **No base merge**. Direct-route self-review not applicable.
 
@@ -100,6 +147,10 @@ IR-001 = 6db0e7a26c plus incremental work committed as **88eba14167**. Environme
 | IMP-05 | Node --experimental-strip-types; direct contract check with package skill and Brief Studio source manifest | 88eba14167, Mac; autobyteus-agents main e2f6860536, agents/app-builder tree 1e31101af8f2 | AC-004/005/008 data formats | Pass (offline only) | IMP-05-package.txt: “PASS category; app manifest to project folder; note/strip; documented short link resolves by ID despite duplicate name, then gone” |
 
 ## Frontend Rendered-Result Check
+
+IR-002: reproduced CR-001 with the real NuxtPage and both actual routes' page components. Checked switching both ways (chat initially closed, chat initially open, Apps deliberately kept closed) and returning to chat. Verified the pinned-tab list, active tab, visibility, persisted preferences and what the stubbed shell with the real preference watcher displays. CR-002 uses a mounted menu with the real router, wheel events and fixed row geometry to check what restarts following. The install dialog and notice tests exercise updated wording. These checks cover behavior, not full-window styling: desktop drawer, scroll positioning with real rows and EN/zh-CN integration are for API/E2E.
+
+IR-001:
 
 Compared the approved ui-ux-spec.md, VIS-001 and companion views with Agent Builder, the shared New chat composer, app icon tile and side tools. Kept the shared heading/ideas layout and composer. Checked the page before selection, Open independent of selecting, choosing in Apps then closing the drawer, typing via an idea, retaining the selected chip, removal, renaming and return of the settings row when no longer continuing. Fixed an absent start-tools option selecting the wrong shell default and verified the Agent Builder shell case. No clipping or overlap seen in the rendered content. The tall layout places headings at about y=94, App Builder at 293 and field at 364; app states remain legible on separate lines.
 
@@ -115,10 +166,10 @@ Use **autobyteus-agents main** for the isolated real-app checks. PR 254 already 
 
 ## Downstream Coverage Hints / API/E2E Executable Validation Still Required
 
-Not run here: built server and integration suites (including the three application-backend worker fixtures), E2E/probes, full desktop/mobile, physical installs and live provider or team flows. These need independent environments and validation; this is implementation evidence only. Use only a disposable isolated node, HOME and CODEX_HOME, never the user's AutoByteus, data or settings. Invented public data only. Name the isolated data directory explicitly (--autobyteus-data) for all terminal installs and Studio sessions. Codex weekly allowance low until 8 January; temporary-computer runs cost money. Combine the live flows where possible. Follow TESTING.md for vault and live gating; coordinate with Solution Designer if safe evidence is unavailable. Also pending: browser probes, the demo web build, and server architecture paths affected by source moves.
+Not run here: built server and integration suites (including the three application-backend worker fixtures), E2E/probes, full desktop/mobile, physical installs and live provider or team flows. These need independent environments and validation; this is implementation evidence only. Use only a disposable isolated node, HOME and CODEX_HOME, never the user's AutoByteus, data or settings. Invented public data only. Name the isolated data directory explicitly (--autobyteus-data) for all terminal installs and Studio sessions. Codex weekly allowance low until 8 January; temporary-computer runs cost money. Combine the live flows where possible. Follow TESTING.md for vault and live gating; coordinate with Solution Designer if safe evidence is unavailable. CRR-001 ran server architecture and neighboring integrations. Recheck the 43 application-backend failures with the SDKs and Brief Studio built. The browser probes, full integrations and demo web build remain pending.
 
 1. With the actual agent package, distinguish two same-named apps by folder and open a real authored link (AC-005/008). Also check older/missing package and ordinary chat on the phone without visiting Applications first.
 2. **Real DS-001b:** continue with files, leave pre-existing unsent words in the destination, confirm the received attachments, refusal retains the source, deleted/non-builder sender falls back to new and a failed read does not (AC-010/011). Mocks do not establish upload/admission.
 3. **Real DS-006:** team working, title in question, stop parent then children, delete and verify no wake, app and Project intact. Also follow the working team, raised hand, messages, member selection and closure (AC-012/013). Mocks establish only order/refusal.
 4. **AC-014:** terminal install, new version, broken version and removal while watching the list, Applications and message link. Measure the 2s limit. Exercise ready/running/missing setup, Settings when not allowed to install and upward menu placement.
-5. Built-server restart with both page files, earlier Agent Builder runs and ordinary chat. Check desktop menu order, low-window automatic scroll then manual override and folded heading; drawer open/close at 870×738; full EN/zh-CN desktop sizes and mobile gating. These cover integration, not visible in the isolated content preview.
+5. Built-server restart with both page files, earlier Agent Builder runs and ordinary chat. Switch straight between Agent Builder and App Builder with differing panel choices; check desktop menu order, low-window automatic scroll then manual override, a detail query after scrolling and folded heading; drawer open/close at 870×738; full EN/zh-CN desktop sizes and mobile gating. These cover integration, not visible in the isolated content preview.

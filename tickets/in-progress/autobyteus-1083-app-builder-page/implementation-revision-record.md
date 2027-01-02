@@ -5,6 +5,7 @@
 | Revision | Trigger | Findings | Classification | Related | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture review round 2 | N/A (initial) | Initial Baseline | SR-003, SR-005, ARCH-REV-002 | Ready for independent source review |
+| IR-002 | Code review round 1, CRR-001 | CR-001–006 | Local Fix | IR-001, SR-003, SR-005, ARCH-REV-002 | Ready for independent source re-review |
 
 ## Revision Entries
 
@@ -15,3 +16,12 @@
 - Areas: server builder-pages, run provisioning/history, GraphQL and application feed; web stores, builder, layout, conversation, Applications, phone and localization; types, tests, catalog and project docs. Applied architecture notes DR-003 (highest numbered open part with root) and DR-005 (reuse existing feeds, trees and opening boundary).
 - Checks: IMP-01–05, 96 server and 607 web tests, generated schema comparison and both type gates, zero new reciprocal pairs, component preview and offline agent package contract passed. Evidence and limits in implementation-handoff.md.
 - Result: Large / High confirmed. Code Reviewer next, not direct API/E2E. Pending isolated real apps including DS-001b and DS-006, integrated UI, server restart, install notification latency and other independent executable checks. No merge or release.
+
+### IR-002 — Direct builder switches, menu following and independently loadable GraphQL inputs
+
+- Trigger: code_reviewer, code-review-report.md round 1 and code-review-revision-record.md CRR-001, findings CR-001 through CR-006. Local Fix. Prior IR-001 88eba14167 failed source review. Rework source **343db5aa21** on b1e1878230, no base merge.
+- Unchanged basis: SR-003 and SR-005, ARCH-REV-002. API-REV and delivery revisions N/A. No data transition or contract shape change.
+- UC-001/003/009, AC-018: the incoming builder now takes over the panel and selects its tab on mount after the old one releases it. UC-015, AC-019: follow the path and builder run, not the full URL. Added NuxtPage and menu tests. Updated AppLeftPanel.navigation's one-list assumption.
+- UC-005/009: registration and field metadata move to the GraphQL builder-page module, imported by both start types and history. Added projectFolder descriptions, regenerated web types, updated platform test double. UC-004/008, AC-017: English/Chinese Open terminology and guard assertions, Settings selectors, docs and comments.
+- IMP-06–09 in implementation-handoff.md: focused failures reproduced then passed. The wider unit pass also found the missing squares-plus icon; regenerated the offline bundle. Last result by path: 6,362 server passes, 5,116 Nuxt, 558 Electron, 11 skips, one failure reproduced on base (FU-004). Generated schema, baseline type checks and module checks passed. Existing external limitations in the handoff remain, notably real DS-001b/006, mixed-file startup, actual desktop window, phone and demo. autobyteus-agents main is ready; nothing to merge there.
+- Result: Large / High confirmed. Return to Code Reviewer for independent source review, not direct API/E2E.
