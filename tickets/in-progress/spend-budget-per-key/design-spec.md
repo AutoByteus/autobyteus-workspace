@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Solution revision: SR-020, 2027-01-02. Design status: `Ready`
+- Solution revision: SR-021, 2027-01-02. Design status: `Ready`
 - Requirements: `requirements-doc.md`, `Approved`, SR-016, **part A only** (UC-022 to UC-033, REQ-108, 109, 111 to 114, AC-110, 111, 114 to 122). Approved by the founder, reference there
 - Contract: `data-contract.md`, sections 1, 2, 5 (part A) and 7
 - User approval of the design: not required beyond DEC-111 (stored data), which is given
@@ -51,8 +51,8 @@ The record gets the true model: a keyring holds organizations, each with zero or
 | --- | --- |
 | `data-contract.md` | The contract of this design; approved basis |
 | `prototype/organization-model-prototype.test.ts.txt` | Proof of the model on the real vault; not production code |
-| UI/UX specification of the Product Team: `tickets/in-progress/spend-budgets-937/` (`tickets/done/...` once integrated) in the design repository, branch `design/spend-budgets-937`, commit f510d2c0 | The pages, binding for part A: `ui-ux-spec.md` rules K-1 to K-12, C-5, R-1 (without the stop), T-1, T-2 and every row marked A; `ui-copy.md` rows marked A; pictures VIS-001 to 015, 065, 081, 084, 085, without their tabs Budgets and Spending |
-| Its running pages, code of 84640455 | Source for the pages. Take from it only what "Pages" below names |
+| UI/UX specification of the Product Team: `tickets/in-progress/spend-budgets-937/` (`tickets/done/...` once integrated) in the design repository, branch `design/spend-budgets-937`, commit eaa23a5e | The pages, binding for part A: `ui-ux-spec.md` rules K-1 to K-12, C-5, R-1 (without the stop), T-1, T-2 and every row marked A; `ui-copy.md` rows marked A; pictures VIS-001 to 017, 065, 081, 084, 085, without their tabs Budgets and Spending |
+| Its running pages, code of eaa23a5e | Source for the pages. Take from it only what "Pages" below names |
 
 ## Task Design Health Assessment
 
@@ -297,11 +297,11 @@ Each is singular and explicit. The routes stay owner actions: `node-route-permis
 
 ## Pages
 
-Take from the design, with the app's file as the base (A-13):
+Take from the design, with the app's file as the base (A-13). Where its specification says nothing, the app's present state counts. The design is older in three visible things, which stay as the app has them: "partly priced" for older usage whose unpriced tokens are not known (Token tab, Token Statistics), the message after another runtime account is chosen, and the shown names of applications in Others.
 
 | File | Take |
 | --- | --- |
-| `W/components/settings/vault/VaultKeyList.vue`, `VaultKeyField.vue`, `VaultKeyNewRow.vue`, `VaultOptionKeys.vue` | All differences for organizations, and nothing else. The design was made on a version from before autobyteus-912, so in `VaultKeyList.vue` the app's rows for adding stay (`openRows`, `openRow`, `closeRow`, the `watchEffect`, the button without a condition on open rows): |
+| `W/components/settings/vault/VaultKeyList.vue`, `VaultKeyField.vue`, `VaultKeyNewRow.vue`, `VaultOptionKeys.vue` | All differences for organizations, and nothing else. In `VaultKeyList.vue` the app's rows for adding stay (`openRows`, `openRow`, `closeRow`, the `watchEffect`, the button without a condition on open rows): |
 | | - "Add organization" is there wherever one can be added; each click opens one more row |
 | | - The "Default" row opens by itself only when the provider has no organization at all. One without a key is an organization. Cancel: when there is an organization or another open row |
 | | - "Remove key" and "Remove" leave open rows and their text alone |

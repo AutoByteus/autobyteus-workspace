@@ -96,7 +96,7 @@
 | AC-118 | REQ-111 | Add with a name already used, in other case or spacing; without a name; without a key | Refused in place, nothing saved | Server and page tests |
 | AC-119 | REQ-111 | None is in use and no other one has a key; a key is entered | It is in use. With another one that has a key, none is put in use by itself | Server tests |
 | AC-120 | REQ-112 | On a connected node: the key of the chosen organization is removed there, later put in again | "No key" and a refusal with the organization's name; then it works, without a new choice | Two built nodes |
-| AC-121 | REQ-113 | The API keys tab in English and Chinese, wide and 390 px, with one organization and with two | As the design's pictures, but with "Add organization" always there (autobyteus-912), which the pictures up to f510d2c0 leave out while a row is open; no tab Budgets or Spending and no word of budgets | Browser probe, compared with the design |
+| AC-121 | REQ-113 | The API keys tab in English and Chinese, wide and 390 px, with one organization and with two | As the design's pictures (eaa23a5e), with "Add organization" always there (autobyteus-912); no tab Budgets or Spending and no word of budgets | Browser probe, compared with the design |
 | AC-122 | REQ-114 | Token tab and Token Statistics with usage from before and after the update | Each row names the organization; grouped by organization the two are one group | Server and page tests, browser probe |
 
 ### Part B (not built here)

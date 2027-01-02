@@ -145,3 +145,9 @@
 - Checked: the four components compared line by line; only `VaultKeyList.vue` is concerned. I had missed it when I compared the design with the app (A-13).
 - Changed: `design-spec.md`, Pages; `requirements-doc.md`, preserved behavior and AC-121. Rules K-8 and K-9 and the pictures VIS-004, 005 and 014 are read with this exception; the Product Team is asked to correct them.
 - Approval: none needed, his earlier words apply. No change of structure, so no new architecture review.
+
+## SR-021 (2027-01-02): the corrected page specification linked (evidence only)
+
+- Trigger: the Product Team's eaa23a5e, which answers UI-F-009. Checked: `VaultKeyList.vue` against the app's file, the changed rules, pictures VIS-005 and 016. It agrees with SR-020, so the exception in AC-121 is gone.
+- The Product Team compared every file of the design with `origin/personal` 6db0e7a26c and named three places where the design is older. They stay as the app has them.
+- Changed: `design-spec.md`, supplements and Pages; `requirements-doc.md`, AC-121; `solution-handoff.md`, link. No new approval, no architecture review.
