@@ -5,7 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { computed, nextTick } from 'vue'
 import { useAgentTeamRunStore } from '../../agentTeamRunStore'
 import { useTeamRunConfigStore } from '~/stores/teamRunConfigStore'
-import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore'
+import { useBuilderRunsStore } from '~/stores/builderRunsStore'
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore'
 import { useWorkspaceStore } from '~/stores/workspace'
 import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore'
@@ -846,18 +846,18 @@ describe('agentTeamRunStore current rooted execution contract', () => {
   it('records a Team run of the Agent Builder with its creation, titled by who it is about (autobyteus-927)', async () => {
     const { configStore } = configureSelectedFlatLaunchDraft()
     const seeded = configStore.selectedDraft!
-    configStore.createDraft({ ...seeded.config, agentBuilder: { title: 'Documentation Writer' } }, seeded.focusedMemberAddress)
+    configStore.createDraft({ ...seeded.config, builderStart: { page: 'agentBuilder', title: 'Documentation Writer' } }, seeded.focusedMemberAddress)
     configStore.setPendingInput('/review_lead', { text: 'Compose the order.', attachments: [] })
     let notedBeforeItIsListed = false
     mockMutate.mockResolvedValue({ data: { createAgentTeamRun: { success: true, teamRunId: 'team-flat-live' } }, errors: [] })
     mockHydrateLiveTeamRunContext.mockImplementation(async () => {
-      notedBeforeItIsListed = useAgentBuilderRunsStore().has('team-flat-live')
+      notedBeforeItIsListed = useBuilderRunsStore().pageOf('team-flat-live') === 'agentBuilder'
       return teamHydrationCandidate(flatHydratedTeam())
     })
 
     await useAgentTeamRunStore().launchDraft(configStore.selectedDraft!)
 
-    expect(mockMutate.mock.calls[0]![0].variables.input).toMatchObject({ startedInAgentBuilder: true, initialSummary: 'Documentation Writer' })
+    expect(mockMutate.mock.calls[0]![0].variables.input).toMatchObject({ builderPage: 'AGENT_BUILDER' as const, initialSummary: 'Documentation Writer' })
     expect(notedBeforeItIsListed).toBe(true)
   })
 

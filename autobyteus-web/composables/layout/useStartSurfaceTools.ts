@@ -1,7 +1,8 @@
 import { computed, ref, watch, type ComputedRef, type InjectionKey, type Ref } from 'vue'
 import { useRightPanel } from '~/composables/useRightPanel'
 import { knownRunWorkspaceOf } from '~/services/workspace/runWorkspaceChoice'
-import { useAgentBuilderPageStore } from '~/stores/agentBuilderPageStore'
+import { builderPages } from '~/utils/builder/builderPages'
+import { useBuilderPageStore } from '~/stores/builderPageStore'
 import type { RunWorkspaceChoice } from '~/types/runSettings/RunWorkspaceChoice'
 import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata'
 
@@ -11,11 +12,12 @@ import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata'
  * switches, and opening also opens the shared panel, so a run started from the page keeps it.
  * The Agent Builder's page keeps its own choice, and its tools are open at first (autobyteus-927).
  */
-export type StartToolsOf = 'chat' | 'builder'
+export type StartToolsOf = 'chat' | 'builder' | 'apps'
 
 const PLACES: Record<StartToolsOf, { key: string; openAtFirst: boolean }> = {
   chat: { key: 'autobyteus.chat.startToolsOpen', openAtFirst: false },
-  builder: { key: 'autobyteus.agentBuilder.toolsOpen', openAtFirst: true },
+  apps: { key: builderPages.appBuilder.storage + '.toolsOpen', openAtFirst: true },
+  builder: { key: builderPages.agentBuilder.storage + '.toolsOpen', openAtFirst: true },
 }
 
 const readStored = ({ key, openAtFirst }: { key: string; openAtFirst: boolean }): boolean => {
@@ -26,12 +28,13 @@ const readStored = ({ key, openAtFirst }: { key: string; openAtFirst: boolean })
 }
 const stored: Record<StartToolsOf, Ref<boolean>> = {
   chat: ref(readStored(PLACES.chat)),
+  apps: ref(readStored(PLACES.apps)),
   builder: ref(readStored(PLACES.builder)),
 }
 
 export function useStartSurfaceTools(of: StartToolsOf = 'chat') {
   const { isRightPanelVisible, setRightPanelVisible } = useRightPanel()
-  const page = useAgentBuilderPageStore()
+  const page = useBuilderPageStore()
   const startToolsOpen = stored[of]
   const writeStored = (open: boolean) => {
     startToolsOpen.value = open
@@ -40,7 +43,7 @@ export function useStartSurfaceTools(of: StartToolsOf = 'chat') {
   const toolsOpen = computed(() => startToolsOpen.value && isRightPanelVisible.value)
   // The panel's own close button hides the shared panel; the start surface it was closed on remembers that.
   watch(isRightPanelVisible, (visible) => {
-    if (!visible && startToolsOpen.value && (page.state !== 'closed') === (of === 'builder')) writeStored(false)
+    if (!visible && startToolsOpen.value && (page.state !== 'closed') === (of !== 'chat')) writeStored(false)
   })
   const openTools = () => {
     writeStored(true)
@@ -55,6 +58,7 @@ export interface StartSurfaceSide {
   /** What the docked tools take from the window; 0 when they are not beside the page. */
   width: Ref<number>
   /** Closes the tools when they are open over the page. */
+  open: () => void
   closeDrawer: () => void
 }
 export const START_SURFACE_SIDE: InjectionKey<StartSurfaceSide> = Symbol('startSurfaceSide')

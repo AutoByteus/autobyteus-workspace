@@ -15,7 +15,7 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 // Which runs were started in the Agent Builder (autobyteus-927: REQ-010, REQ-014, AC-008; DS-102, DS-103), on the BUILT
 // server: `dist/app.js` as a child process on a synthesized data root with a private HOME. Only the model is scripted: a
 // test-owned HTTP endpoint answers LM Studio's model list and chat completions for the native runtime.
-//   AB-E2E-001 runs started with `startedInAgentBuilder` (an agent through `prepareAgentRun`, as the page starts it, and
+//   AB-E2E-001 runs started with `builderPage` (an agent through `prepareAgentRun`, as the page starts it, and
 //              a Team through `createAgentTeamRun` with its title) are recorded in
 //              `agent-builder/agent_builder_runs.json` and carry the mark in both history reads; runs started in a normal
 //              chat are not recorded and carry no mark.
@@ -37,7 +37,7 @@ type Json = Record<string, any>;
 type Frame = { type: string; payload: Json };
 type Kind = "agent" | "agent_team";
 type Recorded = { kind: Kind; runId: string };
-type Listed = { kind: Kind; runId: string; startedInAgentBuilder: boolean; summary: string };
+type Listed = { kind: Kind; runId: string; builderPage: string | null; summary: string };
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const until = async (check: () => boolean | Promise<boolean>, label: string, ms = 60_000) => {
@@ -142,13 +142,13 @@ class Node {
 }
 
 const HISTORY_GROUPS = `workspaceRootPath
-  agentDefinitions { agentDefinitionId runs { runId summary startedInAgentBuilder } }
-  teamDefinitions { teamDefinitionId runs { teamRunId summary startedInAgentBuilder } }`;
+  agentDefinitions { agentDefinitionId runs { runId summary builderPage } }
+  teamDefinitions { teamDefinitionId runs { teamRunId summary builderPage } }`;
 const rowsOf = (groups: Json[]): Listed[] => groups.flatMap((group) => [
   ...(group.agentDefinitions as Json[]).flatMap((definition) => (definition.runs as Json[])
-    .map((run) => ({ kind: "agent" as const, runId: run.runId as string, startedInAgentBuilder: run.startedInAgentBuilder as boolean, summary: run.summary as string }))),
+    .map((run) => ({ kind: "agent" as const, runId: run.runId as string, builderPage: run.builderPage as string | null, summary: run.summary as string }))),
   ...(group.teamDefinitions as Json[]).flatMap((definition) => (definition.runs as Json[])
-    .map((run) => ({ kind: "agent_team" as const, runId: run.teamRunId as string, startedInAgentBuilder: run.startedInAgentBuilder as boolean, summary: run.summary as string }))),
+    .map((run) => ({ kind: "agent_team" as const, runId: run.teamRunId as string, builderPage: run.builderPage as string | null, summary: run.summary as string }))),
 ]);
 
 describe.runIf(ENABLED)("runs started in the Agent Builder, on a built node (autobyteus-927)", () => {
@@ -174,7 +174,7 @@ describe.runIf(ENABLED)("runs started in the Agent Builder, on a built node (aut
   const agentConversation = async (agentDefinitionId: string, message: string, inAgentBuilder: boolean) => {
     const prepared = (await node.gql<{ prepareAgentRun: { success: boolean; message: string; runId: string } }>(
       "mutation($input: CreateAgentRunInput!) { prepareAgentRun(input: $input) { success message runId } }",
-      { input: { agentDefinitionId, workspaceRootPath: folder, ...native(), ...(inAgentBuilder ? { startedInAgentBuilder: true } : {}) } })).prepareAgentRun;
+      { input: { agentDefinitionId, workspaceRootPath: folder, ...native(), ...(inAgentBuilder ? { builderPage: "AGENT_BUILDER" } : {}) } })).prepareAgentRun;
     expect(prepared.success, prepared.message).toBe(true);
     await node.turn(prepared.runId, message);
     return prepared.runId;
@@ -185,7 +185,7 @@ describe.runIf(ENABLED)("runs started in the Agent Builder, on a built node (aut
       "mutation($input: CreateAgentTeamRunInput!) { createAgentTeamRun(input: $input) { success message teamRunId } }",
       { input: { teamDefinitionId: team.teamDefinitionId, teamConfigs: [{ teamAddress: "/", ...scope }],
         memberConfigs: [{ memberAddress: "/lead", agentDefinitionId: team.lead, ...scope }, { memberAddress: "/helper", agentDefinitionId: team.helper, ...scope }],
-        ...(inAgentBuilder ? { startedInAgentBuilder: true } : {}), ...(title ? { initialSummary: title } : {}) } })).createAgentTeamRun;
+        ...(inAgentBuilder ? { builderPage: "AGENT_BUILDER" } : {}), ...(title ? { initialSummary: title } : {}) } })).createAgentTeamRun;
     expect(created.success, created.message).toBe(true);
     const tree = JSON.parse(await fs.readFile(path.join(node.root, "memory", "agent_teams", created.teamRunId, "team_run_execution_tree.json"), "utf8")) as { rootTeam: { members: Json[] } };
     const lead = tree.rootTeam.members.find((member) => member.address === "/lead")?.agentRunId as string | undefined;
@@ -199,7 +199,7 @@ describe.runIf(ENABLED)("runs started in the Agent Builder, on a built node (aut
   const oneFolder = async (limitPerAgent: number | null = 6) => rowsOf([(await node.gql<{ workspaceRunHistory: Json }>(
     `query($workspaceId: String!, $limitPerAgent: Int) { workspaceRunHistory(workspaceId: $workspaceId, limitPerAgent: $limitPerAgent) { ${HISTORY_GROUPS} } }`,
     { workspaceId, limitPerAgent })).workspaceRunHistory]);
-  const marksOf = (rows: Listed[], ids: string[]) => Object.fromEntries(ids.map((id) => [id, rows.find((row) => row.runId === id)?.startedInAgentBuilder]));
+  const marksOf = (rows: Listed[], ids: string[]) => Object.fromEntries(ids.map((id) => [id, rows.find((row) => row.runId === id)?.builderPage]));
   const record = async () => (JSON.parse(await fs.readFile(node.recordFile, "utf8")) as { runs: Recorded[] }).runs;
 
   // The runs the earlier cases leave for the later ones.
@@ -246,7 +246,7 @@ describe.runIf(ENABLED)("runs started in the Agent Builder, on a built node (aut
 
     expect(await record()).toEqual([{ kind: "agent", runId: builderAgentRun }, { kind: "agent_team", runId: builderTeamRun }]);
     const ids = [chatAgentRun, builderAgentRun, builderTeamRun, chatTeamRun];
-    const expected = { [chatAgentRun]: false, [builderAgentRun]: true, [builderTeamRun]: true, [chatTeamRun]: false };
+    const expected = { [chatAgentRun]: null, [builderAgentRun]: "AGENT_BUILDER", [builderTeamRun]: "AGENT_BUILDER", [chatTeamRun]: null };
     const all = await allFolders();
     expect(marksOf(all, ids)).toEqual(expected);
     expect(marksOf(await oneFolder(), ids)).toEqual(expected);
@@ -287,11 +287,11 @@ describe.runIf(ENABLED)("runs started in the Agent Builder, on a built node (aut
     await node.stop();
     await node.start();
     const ids = [builderAgentRun, builderTeamRun, chatTeamRun];
-    const expected = { [builderAgentRun]: true, [builderTeamRun]: true, [chatTeamRun]: false };
+    const expected = { [builderAgentRun]: "AGENT_BUILDER", [builderTeamRun]: "AGENT_BUILDER", [chatTeamRun]: null };
     expect(marksOf(await allFolders(), ids)).toEqual(expected);
     expect(marksOf(await oneFolder(), ids)).toEqual(expected);
     await node.turn(builderAgentRun, "go on after the restart");
-    expect(marksOf(await allFolders(), [builderAgentRun])).toEqual({ [builderAgentRun]: true });
+    expect(marksOf(await allFolders(), [builderAgentRun])).toEqual({ [builderAgentRun]: "AGENT_BUILDER" });
 
     const stopped = (await node.gql<{ terminateAgentRun: { success: boolean; message: string } }>(
       "mutation($agentRunId: String!) { terminateAgentRun(agentRunId: $agentRunId) { success message } }", { agentRunId: builderAgentRun })).terminateAgentRun;
@@ -308,13 +308,13 @@ describe.runIf(ENABLED)("runs started in the Agent Builder, on a built node (aut
     await node.stop();
     await fs.writeFile(node.recordFile, "{ not this file");
     await node.start();
-    expect(marksOf(await allFolders(), [builderTeamRun])).toEqual({ [builderTeamRun]: false });
+    expect(marksOf(await allFolders(), [builderTeamRun])).toEqual({ [builderTeamRun]: null });
     const aside = (await fs.readdir(node.recordFolder)).filter((name) => /^agent_builder_runs\.unreadable-.+\.json$/.test(name));
     expect(aside).toHaveLength(1);
     expect(await fs.readFile(path.join(node.recordFolder, aside[0]!), "utf8")).toBe("{ not this file");
     expect(node.logs).toContain("can't be read");
     const after = await agentConversation(builderAgent, "start again", true);
     expect(await record()).toEqual([{ kind: "agent", runId: after }]);
-    expect(marksOf(await allFolders(), [after])).toEqual({ [after]: true });
+    expect(marksOf(await allFolders(), [after])).toEqual({ [after]: "AGENT_BUILDER" });
   }, 300_000);
 });

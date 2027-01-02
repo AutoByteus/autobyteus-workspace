@@ -2,6 +2,7 @@ import windowsSetupMessages from './windowsSetup';
 import manualServerMessages from './server';
 import agentInputMessages from './agentInput.generated';
 import chatMessages from './chat';
+import appBuilderMessages from './appBuilder';
 import agentBuilderMessages from './agentBuilder';
 import agentOrgMessages from './agentOrgs';
 import agentTeamGeneratedMessages from './agentTeams.generated';
@@ -67,6 +68,7 @@ const enMessages: TranslationCatalog = {
   ...agentInputMessages,
   ...chatMessages,
   ...agentBuilderMessages,
+  ...appBuilderMessages,
   ...agentOrgMessages,
   ...agentTeamGeneratedMessages,
   ...agentTeamMessages,

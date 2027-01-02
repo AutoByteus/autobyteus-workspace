@@ -9,17 +9,17 @@ import { useRightSideTabs } from '~/composables/useRightSideTabs'
  * app: a conversation, also one of the Agent Builder, has its right side as every conversation. When he opens or closes
  * it himself, that counts there too, as in New chat.
  */
-export function useBuilderSide() {
+export function useBuilderSide(place: 'builder' | 'apps' = 'builder') {
   const { isRightPanelVisible, setRightPanelVisible } = useRightPanel()
   const { activeTab, setActiveTab } = useRightSideTabs()
-  const { startToolsOpen, writeStored } = useStartSurfaceTools('builder')
+  const { startToolsOpen, writeStored } = useStartSurfaceTools(place)
   const before = { visible: isRightPanelVisible.value, tab: activeTab.value }
   let ours = isRightPanelVisible.value
   /** The tab Builder, also where the window is too narrow for the panel and only its button shows. */
   const showBuilder = (): void => {
     ours = startToolsOpen.value
     setRightPanelVisible(ours)
-    setActiveTab('builder')
+    setActiveTab(place)
   }
   watch(isRightPanelVisible, (visible) => {
     writeStored(visible)
@@ -28,7 +28,7 @@ export function useBuilderSide() {
   })
   onBeforeUnmount(() => {
     setRightPanelVisible(before.visible)
-    if (activeTab.value === 'builder') setActiveTab(before.tab)
+    if (activeTab.value === place) setActiveTab(before.tab)
   })
   return { showBuilder }
 }

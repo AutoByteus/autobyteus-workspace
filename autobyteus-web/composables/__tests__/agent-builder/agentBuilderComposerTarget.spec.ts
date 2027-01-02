@@ -47,7 +47,7 @@ describe('sending from the Agent Builder page (autobyteus-927)', () => {
 
     const { kind, deps } = mocks.launches[0]!
     expect(kind).toBe('agent')
-    expect(deps.agentBuilder).toEqual({ title: 'Documentation Writer' })
+    expect(deps.builderStart).toEqual({ page: 'agentBuilder', title: 'Documentation Writer' })
     const message = deps.message(draft.context)
     expect(message.text).toBe('Documentation Writer: evaluate this agent, and improve it where you find a reason. '
       + 'Keep a new version only if I say yes. This comes first:\n\nStart with the headings.')
@@ -71,7 +71,7 @@ describe('sending from the Agent Builder page (autobyteus-927)', () => {
 
     await send(draft)
 
-    expect(mocks.launches[0]!.deps.agentBuilder).toEqual({ title: null })
+    expect(mocks.launches[0]!.deps.builderStart).toEqual({ page: 'agentBuilder', title: null })
     expect(mocks.launches[0]!.deps.message(draft.context).text).toBe('Make an agent for {name}.')
   })
 

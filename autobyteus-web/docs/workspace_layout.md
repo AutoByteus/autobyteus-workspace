@@ -9,6 +9,7 @@ The default-layout routes (all but an application in Full screen) share one desk
 - `layouts/default.vue` renders the shared left panel/strip/transient-drawer shell for every default-layout route (all but an application in Full screen), including `/agents`, `/agent-teams`, and `/tools`. Its strip keeps route-aware active state and existing navigation meaning; only `/workspace` and a `/chat?id=<runId>` run view render the right panel/strip/transient-drawer tools surface. Both mount `WorkspaceAdaptiveLayout` and its `components/layout/WorkspaceToolShell.vue`. `useRightPanel()` keeps one shared visibility preference (open by default) and width.
 - The default layout has no black responsive header, hamburger, breadcrumb trigger, or ordinary `showHeader` compatibility path. Route-owned page headers remain page concerns, not shell navigation fallbacks.
 - `pages/agent-builder.vue` (`/agent-builder`, desktop only) is a start surface like New chat: `WorkspaceToolShell start-surface`, with no right strip (see [Agent Builder](./agent_builder.md)).
+- `pages/app-builder.vue` is the other desktop builder surface. App Builder follows Applications and precedes Projects. The menu reveals the open row and its next or selected child on navigation; manual scrolling takes precedence until the next navigation.
 - The true phone/PWA route remains `/mobile`, which renders `MobileRemoteAccessShell` through `pages/mobile.vue` with its own phone-first journey and feature gates.
 
 ## App Shell Left Navigation
@@ -17,7 +18,7 @@ The first left-panel item is **Chat** (`/chat`), with a pencil action that start
 
 Below the page entries is the **run section** (`RunSectionPanel`). Its header (`RunSectionHeader`) shows the view's name and a `⋯` "View" menu (`role=menu`, `menuitemradio` items; arrow keys, Enter, Escape returns focus to the button) choosing one of three views of the same runs, remembered per node:
 
-- **Runs** (`components/runList/RunListPanel`): every top-level Agent, Team and Org run but the Agent Builder's, newest first by the server's last activity (`lastActivityAt`, kept current live by the node's `lastActivityAt` on `/ws/run-status`, autobyteus-688 C-8), each with its delegated work nested; the newest 5, then "Show older (N)" and "Archive all older" (`stores/runListStore.ts`, `utils/runListProjection.ts`, `useRunListDisclosure`, `useRunListArchiveOlder`).
+- **Runs** (`components/runList/RunListPanel`): every top-level Agent, Team and Org run except those started on a builder page, newest first by the server's last activity (`lastActivityAt`, kept current live by the node's `lastActivityAt` on `/ws/run-status`, autobyteus-688 C-8), each with its delegated work nested; the newest 5, then "Show older (N)" and "Archive all older" (`stores/runListStore.ts`, `utils/runListProjection.ts`, `useRunListDisclosure`, `useRunListArchiveOlder`).
 - **Workspaces** (the default): runs by folder. Only registered folders are shown, so a folder removed in the chat chooser leaves this view whatever runs it still has; its runs stay in the Runs view and on disk (`projectWorkspaceHistoryByWorkspace` attaches Org runs only to registered folders, as Agent and Team runs are). A folder, Temp workspace included, is listed only while it has a listed run: an Agent run that is not an unsent New chat draft, a Team run or an Org run (`hasListedRun` in `runHistoryNavigationProjection.ts`); a draft-only folder appears with its first sent message. With none: "No runs in any folder yet".
 - **Projects**: runs by Project (see [Projects mode in the left panel](./projects.md#projects-mode-in-the-left-panel)).
 
@@ -126,7 +127,7 @@ Do not reintroduce a positive `Work -> Runs -> Files -> Tools` row. The old gene
 
 Right-tool order is also centralized there and should remain:
 
-0. Builder, only on the Agent Builder's page; it stays in sight while the others scroll (`pinned`, `TabList`)
+0. Builder on Agent Builder or Apps on App Builder when there are built apps and a builder; it stays in sight while the others scroll (`pinned`, `TabList`)
 1. Projects, on desktop (not in the mobile runtime)
 2. Files
 3. Team members, when applicable (a standalone run has Messages in this slot, autobyteus-565; Activity stays its default)

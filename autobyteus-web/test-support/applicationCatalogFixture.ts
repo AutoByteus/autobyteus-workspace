@@ -7,24 +7,25 @@ interface NodeTexts {
   id: string
   name: string
   packageId?: string
+  localApplicationId?: string
+  projectFolder?: string | null
   description?: string | null
   translations?: ApplicationTranslations | null
 }
 
 /** An installed application as the node's `listApplications` answers it. */
-export const nodeApplication = ({ id, name, packageId = `pkg-${id}`, description = null, translations = null }: NodeTexts) => ({
-  __typename: 'Application', id, packageId, name, description, translations, iconAssetPath: null,
+export const nodeApplication = ({ id, name, localApplicationId = id, projectFolder = null, packageId = `pkg-${id}`, description = null, translations = null }: NodeTexts) => ({
+  __typename: 'Application', id, localApplicationId, projectFolder, packageId, name, description, translations, iconAssetPath: null,
 })
 
 /** The same application as the node's `application(id)` answers it. */
 export const nodeApplicationDetail = (texts: NodeTexts) => ({
   ...nodeApplication(texts),
-  localApplicationId: texts.id,
 })
 
 /** An installed application the node refused, as its `listUnavailableApplications` answers it. */
-export const nodeRefusedApplication = ({ id, name, packageId = `pkg-${id}`, translations = null, ...fields }: NodeTexts & Partial<UnavailableApplication>) => ({
-  __typename: 'UnavailableApplication', applicationId: id, packageId, name, translations, installedVersion: null, sourceKind: 'FILE',
+export const nodeRefusedApplication = ({ id, name, localApplicationId = id, projectFolder = null, packageId = `pkg-${id}`, translations = null, ...fields }: NodeTexts & Partial<UnavailableApplication>) => ({
+  __typename: 'UnavailableApplication', applicationId: id, localApplicationId, projectFolder, packageId, name, translations, installedVersion: null, sourceKind: 'FILE',
   removable: true, listingId: null, fileName: null, refusal: 'MADE_FOR_OLDER_AUTOBYTEUS', detail: null, ...fields,
 })
 

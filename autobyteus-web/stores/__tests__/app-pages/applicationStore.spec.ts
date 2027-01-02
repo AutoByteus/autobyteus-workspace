@@ -46,6 +46,26 @@ describe('applicationStore', () => {
     )
   })
 
+  it('waits for the newest list when a catalog change overtakes the initial read', async () => {
+    const store = useApplicationStore()
+    vi.spyOn(useWindowNodeContextStore(), 'waitForBoundBackendReady').mockResolvedValue(true)
+    const earlier = createDeferred<unknown>()
+    const newer = createDeferred<unknown>()
+    apolloClientMock.query.mockReturnValueOnce(earlier.promise).mockReturnValueOnce(newer.promise)
+    const first = store.fetchApplications()
+    await vi.waitFor(() => expect(apolloClientMock.query).toHaveBeenCalledOnce())
+    const clicked = store.fetchApplications()
+    const changed = store.fetchApplications(true)
+    earlier.resolve({ data: { listApplications: [] } })
+    await nextTick()
+    const installed = nodeApplication({ id: 'm', name: 'Maps', projectFolder: '/maps' })
+    newer.resolve({ data: { listApplications: [installed] } })
+    await Promise.all([first, changed])
+    expect(await clicked).toMatchObject([{ id: 'm', localApplicationId: 'm', projectFolder: '/maps' }])
+    expect(store.applications).toHaveLength(1)
+    expect(apolloClientMock.query).toHaveBeenCalledTimes(2)
+  })
+
   it('fetches and sorts application catalog records from the API, with no setting to read first (REQ-002)', async () => {
     apolloClientMock.query.mockImplementation(async ({ query }: { query: unknown }) => {
       if (query === ListApplications) {
@@ -90,8 +110,8 @@ describe('applicationStore', () => {
 
     expect(store.applications.map((entry) => entry.id)).toEqual(['a'])
     expect(store.unavailableApplications).toEqual([
-      { id: 'l', packageId: 'pkg-l', name: 'Lead Radar', installedVersion: '1.1.0', sourceKind: 'LISTING', removable: true, listingId: 'autobyteus/lead-radar', fileName: null, refusal: 'MADE_FOR_OLDER_AUTOBYTEUS', detail: null },
-      { id: 'p', packageId: 'pkg-p', name: 'Proofline', installedVersion: null, sourceKind: 'FILE', removable: true, listingId: null, fileName: 'p.tar.gz', refusal: 'MADE_FOR_OLDER_AUTOBYTEUS', detail: null },
+      { id: 'l', localApplicationId: 'l', projectFolder: null, packageId: 'pkg-l', name: 'Lead Radar', installedVersion: '1.1.0', sourceKind: 'LISTING', removable: true, listingId: 'autobyteus/lead-radar', fileName: null, refusal: 'MADE_FOR_OLDER_AUTOBYTEUS', detail: null },
+      { id: 'p', localApplicationId: 'p', projectFolder: null, packageId: 'pkg-p', name: 'Proofline', installedVersion: null, sourceKind: 'FILE', removable: true, listingId: null, fileName: 'p.tar.gz', refusal: 'MADE_FOR_OLDER_AUTOBYTEUS', detail: null },
     ])
 
     store.invalidateApplications()

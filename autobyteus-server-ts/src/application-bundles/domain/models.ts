@@ -33,6 +33,7 @@ export type ApplicationBackendBundle = {
 export type ApplicationCatalogEntry = {
   id: string;
   localApplicationId: string;
+  projectFolder: string | null;
   packageId: string;
   name: string;
   description: string | null;

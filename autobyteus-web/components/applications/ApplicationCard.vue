@@ -1,7 +1,5 @@
 <template>
-  <!-- autobyteus-732 (REQ-005): a running application shows "Running" with Stop and Enter (Enter goes
-       straight into full mode, REQ-006); otherwise the card opens the application's page ("Open"). The whole card still
-       opens the page.
+  <!-- Open follows saved readiness; Settings is in the menu even for non-owners.
        autobyteus-774 (REQ-001..REQ-004): the installed card also holds what Settings → Applications did, for an owner window:
        where it came from (a folder or a file), "Update to x" in the footer, Reload and Remove… in its ⋯, the busy state
        (Updating…, Removing…, Reloading…, Working…), the node's reason after a failure, and the lines for an update that
@@ -37,7 +35,7 @@
 
         <div class="min-w-0 flex-1">
           <!-- The running mark goes under the name when both do not fit, so the name is never cut short for it. -->
-          <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" :class="hasMenu ? 'pr-7' : ''">
+          <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pr-7">
             <h3 class="max-w-full truncate text-lg font-semibold text-slate-900">{{ application.name }}</h3>
             <ApplicationRunningChip :application-id="application.id" />
           </div>
@@ -46,14 +44,15 @@
         </div>
 
         <ApplicationCardMenu
-          v-if="hasMenu"
+          can-settings
           class="!absolute right-3 top-3"
           :name="application.name"
           :can-info="canInfo"
-          :can-reload="canReload"
-          :can-remove="canRemove"
-          :together="together"
+          :can-reload="owner && canReload"
+          :can-remove="owner && canRemove"
+          :together="owner ? together : []"
           :disabled="Boolean(busyLabel)"
+          @settings="$emit('settings', application.id)"
           @info="infoOpen = true"
           @reload="$emit('reload', application.packageId)"
           @remove="$emit('remove', application)"
@@ -128,7 +127,7 @@
             data-testid="application-card-enter"
             class="relative z-10 inline-flex items-center rounded-md bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-60"
             :disabled="isStopping || Boolean(busyLabel)"
-            @click="enterApplication(application.id)"
+            @click="$emit('open', application.id)"
           >
             {{ $t('applications.fullMode.enter') }}
           </button>
@@ -161,7 +160,6 @@ import { Icon } from '@iconify/vue'
 import ApplicationCardMenu from '~/components/applications/ApplicationCardMenu.vue'
 import ApplicationInfoDialog from '~/components/applications/ApplicationInfoDialog.vue'
 import ApplicationRunningChip from '~/components/applications/ApplicationRunningChip.vue'
-import { useApplicationEntry } from '~/composables/useApplicationEntry'
 import { useApplicationHostStore } from '~/stores/applicationHostStore'
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
 import { useLocalization } from '~/composables/useLocalization'
@@ -195,6 +193,7 @@ const props = withDefaults(defineProps<{
 })
 
 defineEmits<{
+  (e: 'settings', applicationId: string): void
   (e: 'open', applicationId: string): void
   (e: 'update', listingId: string): void
   (e: 'reload', packageId: string): void
@@ -204,7 +203,6 @@ defineEmits<{
 const iconLoadFailed = ref(false)
 const running = useRunningApplicationsStore()
 const host = useApplicationHostStore()
-const { enterApplication } = useApplicationEntry()
 const isRunning = computed(() => running.isRunning(props.application.id))
 const isStopping = computed(() => running.stateOf(props.application.id) === 'STOPPING'
   || (host.stopPending && host.stopRequestApplicationId === props.application.id))
@@ -226,7 +224,6 @@ const canReload = computed(() => source.value === 'LOCAL_PATH')
 const canRemove = computed(() => Boolean(props.pkg?.isRemovable) && source.value !== 'BUILT_IN')
 // DEC-009/DEC-010: Info only for an application from AutoByteus's list (it has a version and a publisher).
 const canInfo = computed(() => props.owner && Boolean(props.listingItem?.installedVersion))
-const hasMenu = computed(() => props.owner && (canInfo.value || canReload.value || canRemove.value))
 const infoOpen = ref(false)
 const canUpdate = computed(() => props.owner && Boolean(props.listingItem?.updateAvailable))
 const updateNeedsNewer = computed(() => props.owner && Boolean(props.listingItem?.needsNewerAutoByteus) && props.listingItem?.installedPackageId !== null && props.listingItem?.version !== props.listingItem?.installedVersion)

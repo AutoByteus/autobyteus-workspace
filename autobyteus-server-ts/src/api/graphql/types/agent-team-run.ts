@@ -1,3 +1,4 @@
+import { BuilderPage } from "../../../run-history/domain/builder-page-runs.js";
 import { SETTINGS_LAUNCH_SOURCE } from "../../../agent-collaboration/domain/launch-configuration-source.js";
 import { requiredRuntimeKind, TeamScopeModelOptionsObject } from "./run-model-config.js";
 import {
@@ -125,8 +126,8 @@ export class CreateAgentTeamRunInput {
   @Field(() => String, { nullable: true, description: "The Project the Team run is started under; omitted for a plain run." })
   projectId?: string | null;
 
-  @Field(() => Boolean, { nullable: true, description: "The run is started on the Agent Builder page; omitted for any other run." })
-  startedInAgentBuilder?: boolean | null;
+  @Field(() => BuilderPage, { nullable: true })
+  builderPage?: BuilderPage | null;
 
   @Field(() => String, { nullable: true, description: "The run's title; omitted, its first message is the title." })
   initialSummary?: string | null;
@@ -202,7 +203,7 @@ export class AgentTeamRunResolver {
         teamConfigs: input.teamConfigs,
         memberConfigs: input.memberConfigs,
         projectId: input.projectId ?? null,
-        startedInAgentBuilder: input.startedInAgentBuilder ?? false,
+        builderPage: input.builderPage ?? null,
         initialSummary: input.initialSummary ?? null,
       });
       return {

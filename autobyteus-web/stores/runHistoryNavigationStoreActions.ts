@@ -1,3 +1,4 @@
+import { builderPageIds, type BuilderPageId } from '~/utils/builder/builderPages';
 import { useWorkspaceStore } from '~/stores/workspace';
 import { topLevelRunSources } from '~/stores/topLevelRunSources';
 import type { AgentOrgRunHistoryItem, RunHistoryWorkspaceGroup } from './runHistoryTypes';
@@ -18,8 +19,8 @@ export interface RunHistoryNavigationStoreState {
   workspaceGroups: RunHistoryWorkspaceGroup[];
   agentAvatarByDefinitionId: Record<string, string>;
   navigationProjection: RunHistoryNavigationProjectionState | null;
-  /** The same rows, built from the runs of the Agent Builder only (autobyteus-927). */
-  agentBuilderNavigationProjection: RunHistoryNavigationProjectionState | null;
+  /** The same rows, built from the runs of each builder page. */
+  builderProjections: Partial<Record<BuilderPageId, RunHistoryNavigationProjectionState>>;
   navigationTopologyRevision: number;
   navigationPatchRevision: number;
   agentOrgHistory: AgentOrgRunHistoryItem[];
@@ -31,7 +32,7 @@ export const refreshRunNavigationTopologyForStore = (
 ): void => {
   const workspaceStore = useWorkspaceStore();
   // The same top-level runs as the phone's run tree (CR-461-053): no retired run, no delegated run opened from its view.
-  const { ordinary, agentBuilder } = topLevelRunSources(store.workspaceGroups);
+  const { ordinary, forPage } = topLevelRunSources(store.workspaceGroups);
   const build = (
     sources: typeof ordinary,
     agentOrgHistory: AgentOrgRunHistoryItem[],
@@ -44,20 +45,21 @@ export const refreshRunNavigationTopologyForStore = (
     agentOrgHistory,
   }, previous);
   store.navigationProjection = build(ordinary, store.agentOrgHistory, store.navigationProjection);
-  // An Agent Builder is an agent or a team, so its set has no Org run.
-  store.agentBuilderNavigationProjection = build(agentBuilder, [], store.agentBuilderNavigationProjection);
+  // A builder is an agent or a team, so its set has no Org run.
+  for (const page of builderPageIds) {
+    store.builderProjections[page] = build(forPage(page), [], store.builderProjections[page] ?? null);
+  }
   store.navigationTopologyRevision += 1;
 };
 
-/** The projection that holds a run: the Agent Builder's, else the ordinary one, which also answers for an unlisted run. */
-const projectionKeyOf = (
-  store: RunHistoryNavigationStoreState,
-  kind: 'agent' | 'agent_team',
-  runId: string,
-): 'navigationProjection' | 'agentBuilderNavigationProjection' => {
-  const builder = store.agentBuilderNavigationProjection;
-  const held = kind === 'agent' ? builder?.runIndexById[runId] : builder?.teamIndexById[runId];
-  return held ? 'agentBuilderNavigationProjection' : 'navigationProjection';
+const projectionOf = (store: RunHistoryNavigationStoreState, kind: 'agent' | 'agent_team', runId: string) => {
+  for (const page of builderPageIds) {
+    const value = store.builderProjections[page];
+    if (value && (kind === 'agent' ? value.runIndexById[runId] : value.teamIndexById[runId])) {
+      return { value, set: (next: RunHistoryNavigationProjectionState) => { store.builderProjections[page] = next; } };
+    }
+  }
+  return { value: store.navigationProjection, set: (next: RunHistoryNavigationProjectionState) => { store.navigationProjection = next; } };
 };
 
 export const applyRunNavigationEffectForStore = (
@@ -67,15 +69,15 @@ export const applyRunNavigationEffectForStore = (
 ): boolean => {
   if (!store.navigationProjection) refreshRunNavigationTopologyForStore(store, 'lazy-seed');
   const key = target.kind === 'standalone'
-    ? projectionKeyOf(store, 'agent', target.runId)
-    : projectionKeyOf(store, 'agent_team', target.teamRunId);
-  const result = applyRunNavigationEffectToProjection(store[key]!, target, effect);
+    ? projectionOf(store, 'agent', target.runId)
+    : projectionOf(store, 'agent_team', target.teamRunId);
+  const result = applyRunNavigationEffectToProjection(key.value!, target, effect);
   if (result.rebuild) {
     refreshRunNavigationTopologyForStore(store, 'run-outside-listed-folders');
     return true;
   }
   if (!result.changed) return false;
-  store[key] = result.state;
+  key.set(result.state);
   store.navigationPatchRevision += 1;
   return true;
 };
@@ -94,12 +96,12 @@ export const applyRunActivityForStore = (store: RunHistoryNavigationStoreState, 
     store.agentOrgHistory = next;
     return true;
   }
-  const key = projectionKeyOf(store, run.kind, run.runId);
-  const projection = store[key];
+  const key = projectionOf(store, run.kind, run.runId);
+  const projection = key.value;
   if (!projection) return false;
   const result = applyRunActivityToProjection(projection, { kind: run.kind, runId: run.runId }, lastActivityAt);
   if (!result.changed) return false;
-  store[key] = result.state;
+  key.set(result.state);
   store.navigationPatchRevision += 1;
   return true;
 };

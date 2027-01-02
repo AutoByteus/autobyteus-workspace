@@ -12,6 +12,7 @@ const { closePage, host } = vi.hoisted(() => ({
 }))
 vi.mock('~/stores/applicationHostStore', () => ({ useApplicationHostStore: () => ({ ...host, closePage }) }))
 
+import { useApplicationStore } from '../../applicationStore'
 import { useRunningApplicationsStore } from '../../runningApplicationsStore'
 
 const list = (
@@ -20,11 +21,28 @@ const list = (
   nodeInstanceId = 'node-1',
 ) => ({
   type: 'RUNNING_APPLICATIONS' as const,
-  payload: { applications, stoppedApplicationIds: stopped, nodeInstanceId },
+  payload: { applications, stoppedApplicationIds: stopped, installedApplicationsRevision: 0, nodeInstanceId },
 })
 
 describe('runningApplicationsStore (autobyteus-732, record F)', () => {
   beforeEach(() => { setActivePinia(createPinia()); closePage.mockReset() })
+
+  it('refreshes only an observed catalog, on a different node or revision, not on worker changes', () => {
+    const store = useRunningApplicationsStore()
+    const apps = useApplicationStore()
+    const read = vi.spyOn(apps, 'fetchApplications').mockResolvedValue([])
+    store.applyMessage(list([]))
+    expect(read).not.toHaveBeenCalled()
+    apps.hasFetched = true
+    store.applyMessage(list([]))
+    expect(read).not.toHaveBeenCalled()
+    const changed = list([])
+    changed.payload.installedApplicationsRevision = 1
+    store.applyMessage(changed)
+    store.applyMessage(changed)
+    store.applyMessage(list([], [], 'node-2'))
+    expect(read.mock.calls).toEqual([[true], [true]])
+  })
 
   it('holds the node list: running means ready or stopping, with the working count', () => {
     const store = useRunningApplicationsStore()

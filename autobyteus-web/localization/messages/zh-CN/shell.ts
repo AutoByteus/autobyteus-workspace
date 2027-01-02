@@ -19,6 +19,7 @@ const shellMessages = {
   'shell.navigation.agentTeams': '智能体团队',
   'shell.navigation.agentOrgs': '智能体组织',
   'shell.navigation.agentBuilder': 'Agent Builder',
+  'shell.navigation.appBuilder': 'App Builder',
   'shell.navigation.applications': '应用程序',
   'shell.navigation.skills': '技能',
   'shell.navigation.memory': '记忆',

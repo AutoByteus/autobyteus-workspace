@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { flushPromises, mount } from '@vue/test-utils';
 import BuilderWorkRows from '../BuilderWorkRows.vue';
-import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
+import { useBuilderRunsStore } from '~/stores/builderRunsStore';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
 import { useAgentRunStore } from '~/stores/agentRunStore';
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore';
@@ -23,17 +23,18 @@ vi.mock('~/composables/useToasts', () => ({ useToasts: () => ({ addToast: io.toa
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
 /** A conversation of the Agent Builder, `age` days after the newest one, all of them older than a day. */
 const builderRun = (age: number, overrides: Partial<RunHistoryItem> = {}) => historyAgentRun(`built-${age}`, {
-  summary: `Built ${age}`, startedInAgentBuilder: true, lastActivityAt: hoursAgo(48 + age), ...overrides,
+  summary: `Built ${age}`, builderPage: 'AGENT_BUILDER' as const, lastActivityAt: hoursAgo(48 + age), ...overrides,
 });
 const show = (agentRuns: RunHistoryItem[], teamRuns: TeamRunHistoryItem[] = []) => {
   const groups = [historyGroup(agentRuns, teamRuns)];
   useRunHistoryStore().workspaceGroups = groups;
-  useAgentBuilderRunsStore().noteListed(groups);
+  useBuilderRunsStore().noteListed(groups);
 };
 
 let wrapper: ReturnType<typeof mount> | undefined;
 const mountRows = async () => {
   wrapper = mount(BuilderWorkRows, {
+    props: { page: 'agentBuilder' },
     attachTo: document.body,
     global: { stubs: { Icon: { props: ['icon'], template: '<span :data-icon="icon" />' } } },
   });
@@ -85,7 +86,7 @@ describe('BuilderWorkRows: the conversations of the Agent Builder (autobyteus-92
   });
 
   it('unfolds a team conversation to its members with its arrow', async () => {
-    show([], [historyTeamRun('team-built', { summary: 'Build a team', startedInAgentBuilder: true })]);
+    show([], [historyTeamRun('team-built', { summary: 'Build a team', builderPage: 'AGENT_BUILDER' as const })]);
     await mountRows();
     const arrow = row('team-built').get('[data-test="builder-work-arrow"]');
     expect(arrow.attributes('aria-expanded')).toBe('false');
@@ -138,7 +139,7 @@ describe('BuilderWorkRows: the conversations of the Agent Builder (autobyteus-92
   });
 
   it('stops and deletes a team conversation through the team operations', async () => {
-    show([], [historyTeamRun('team-built', { startedInAgentBuilder: true, isActive: true })]);
+    show([], [historyTeamRun('team-built', { builderPage: 'AGENT_BUILDER' as const, isActive: true })]);
     const deleteTeamRun = vi.spyOn(useRunHistoryStore(), 'deleteTeamRun').mockResolvedValue(true);
     const terminate = vi.spyOn(useAgentTeamRunStore(), 'terminateTeamRun').mockResolvedValue(true);
     await mountRows();

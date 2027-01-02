@@ -16,7 +16,7 @@ import {
   type ApplicationRunOf,
 } from "../../runtime-management/domain/application-owned-run.js";
 import { RuntimeKind, runtimeKindFromString } from "../../runtime-management/runtime-kind-enum.js";
-import { recordAgentBuilderRunStart } from "../../run-history/domain/agent-builder-runs.js";
+import { type BuilderPage, recordBuilderPageStart } from "../../run-history/domain/builder-page-runs.js";
 import { getTeamRunHistoryCatalogService, type TeamRunHistoryCatalogService } from "../../run-history/services/team-run-history-catalog-service.js";
 import { canonicalizeWorkspaceRootPath } from "../../workspaces/workspace-path-utils.js";
 import { getWorkspaceManager, type WorkspaceManager } from "../../workspaces/workspace-manager.js";
@@ -85,8 +85,8 @@ export interface CreateTeamRunInput {
   handoffs?: readonly CollaborationHandoff[];
   /** The Project the Team run is started under (REQ-004); refused with `PROJECT_NOT_FOUND` when it does not exist. */
   projectId?: string | null;
-  /** The run is started on the Agent Builder page (autobyteus-927): recorded before the run's own records. */
-  startedInAgentBuilder?: boolean | null;
+  /** The run is started on a builder page (autobyteus-927): recorded before the run's own records. */
+  builderPage?: BuilderPage | null;
   /** The run's title from its start; without one, its first message is the title. */
   initialSummary?: string | null;
 }
@@ -202,8 +202,8 @@ export class TeamRunService {
       // A delegated team keeps a handoff `to` outside the team; a team the user starts keeps today's check (CR-461-009).
       ...(input.delegatedFrom ? { handoffs: { kind: "delegated_team" as const, ...(input.handoffs ? { handoffs: input.handoffs } : {}) } } : {}),
     });
-    // The Agent Builder records the start with the allocated id before any run record: a run is never started there without its mark.
-    if (input.startedInAgentBuilder) await recordAgentBuilderRunStart({ kind: "agent_team", runId: plan.config.rootTeam.teamRunId });
+    // The builder page records the start with the allocated id before any run record: a run is never started there without its mark.
+    if (input.builderPage) await recordBuilderPageStart(input.builderPage, { kind: "agent_team", runId: plan.config.rootTeam.teamRunId });
     const root = await this.manager.createTeamRun({ config: plan.config, teamDefinitionName: plan.teamDefinitionName,
       ...(input.delegatedFrom ? { delegatedFrom: input.delegatedFrom, ...(input.copiedFrom ? { copiedFrom: input.copiedFrom } : {}) } : {}),
       ...(input.containedIn ? { containedIn: input.containedIn } : {}),

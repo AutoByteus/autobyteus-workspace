@@ -10,6 +10,8 @@ import { applicationTextOf } from '~/utils/application/applicationText'
 /** An application as the window shows it: `name` and `description` are in AutoByteus's language (autobyteus-1001). */
 export interface ApplicationCatalogEntry {
   id: string
+  localApplicationId: string
+  projectFolder: string | null
   /** The package the application came from: the Applications page finds an installed package's application by it. */
   packageId: string
   name: string
@@ -27,6 +29,8 @@ export type ApplicationRefusal = 'MADE_FOR_OLDER_AUTOBYTEUS' | 'NEEDS_NEWER_AUTO
  */
 export interface UnavailableApplication {
   id: string
+  localApplicationId: string
+  projectFolder: string | null
   packageId: string
   name: string
   installedVersion: string | null
@@ -41,15 +45,12 @@ export interface UnavailableApplication {
 export interface ApplicationDetailRecord extends ApplicationCatalogEntry {
   /** The manifest's own name: only the application's page gets it, whatever AutoByteus's language is. */
   manifestName: string
-  localApplicationId: string
 }
 
 /** What the node sent: the manifest's own texts and their translations. It stays inside the store, which returns only shown applications. */
 type NodeRecord<Shown> = Shown & { translations: ApplicationTranslations | null }
 
 type ApplicationCatalogQueryRecord = NodeRecord<ApplicationCatalogEntry>
-
-type ApplicationDetailQueryRecord = ApplicationCatalogQueryRecord & Pick<ApplicationDetailRecord, 'localApplicationId'>
 
 type UnavailableApplicationQueryRecord = Omit<NodeRecord<UnavailableApplication>, 'id' | 'installedVersion' | 'listingId' | 'fileName' | 'detail'> & {
   applicationId: string
@@ -65,7 +66,7 @@ interface ListApplicationsQueryResult {
 }
 
 interface GetApplicationByIdQueryResult {
-  application?: ApplicationDetailQueryRecord | null
+  application?: ApplicationCatalogQueryRecord | null
 }
 
 const toCatalogRecord = (
@@ -73,6 +74,8 @@ const toCatalogRecord = (
 ): NodeRecord<ApplicationCatalogEntry> => ({
   id: application.id,
   packageId: application.packageId,
+  localApplicationId: application.localApplicationId,
+  projectFolder: application.projectFolder,
   name: application.name,
   description: application.description ?? null,
   translations: application.translations,
@@ -82,6 +85,8 @@ const toCatalogRecord = (
 const toUnavailableRecord = (application: UnavailableApplicationQueryRecord): NodeRecord<UnavailableApplication> => ({
   id: application.applicationId,
   packageId: application.packageId,
+  localApplicationId: application.localApplicationId,
+  projectFolder: application.projectFolder,
   name: application.name,
   translations: application.translations,
   installedVersion: application.installedVersion ?? null,
@@ -106,15 +111,6 @@ const toShownUnavailable = ({ translations, ...record }: NodeRecord<UnavailableA
   name: applicationTextOf({ name: record.name, description: null, translations }, locale).name,
 })
 
-type DetailRecord = NodeRecord<ApplicationCatalogEntry> & Pick<ApplicationDetailRecord, 'localApplicationId'>
-
-const toDetailRecord = (
-  application: ApplicationDetailQueryRecord,
-): DetailRecord => ({
-  ...toCatalogRecord(application),
-  localApplicationId: application.localApplicationId,
-})
-
 const upsertApplicationSummary = (
   applications: NodeRecord<ApplicationCatalogEntry>[],
   application: NodeRecord<ApplicationCatalogEntry>,
@@ -131,7 +127,7 @@ const upsertApplicationSummary = (
 export const useApplicationStore = defineStore('application', () => {
   const applicationRecords = ref<NodeRecord<ApplicationCatalogEntry>[]>([])
   const unavailableApplicationRecords = ref<NodeRecord<UnavailableApplication>[]>([])
-  const applicationDetailRecords = ref<Record<string, DetailRecord>>({})
+  const applicationDetailRecords = ref<Record<string, ApplicationCatalogQueryRecord>>({})
   const loading = ref(false)
   const error = ref<Error | null>(null)
   const hasFetched = ref(false)
@@ -145,8 +141,8 @@ export const useApplicationStore = defineStore('application', () => {
   const unavailableApplications = computed(() => unavailableApplicationRecords.value
     .map((record) => toShownUnavailable(record, locale.value)).sort(byName(locale.value)))
   const applicationDetails = computed((): Record<string, ApplicationDetailRecord> => Object.fromEntries(
-    Object.values(applicationDetailRecords.value).map(({ localApplicationId, ...record }) => [
-      record.id, { ...toShownEntry(record, locale.value), manifestName: record.name, localApplicationId },
+    Object.values(applicationDetailRecords.value).map((record) => [
+      record.id, { ...toShownEntry(record, locale.value), manifestName: record.name },
     ]),
   ))
 
@@ -179,20 +175,37 @@ export const useApplicationStore = defineStore('application', () => {
     windowNodeContextStore.bindingRevision !== bindingRevisionAtStart
   )
 
-  const fetchApplications = async (force = false): Promise<ApplicationCatalogEntry[]> => {
+  let latestListRead = 0
+  let pendingRead: Promise<ApplicationCatalogEntry[]> | null = null
+  const fetchApplications = (force = false): Promise<ApplicationCatalogEntry[]> => {
+    if (!force && pendingRead) return pendingRead
+    // A click waiting for the first list must follow the newer list if a feed notice
+    // overtakes it. An obsolete read's empty result says nothing about the app.
+    const read: Promise<ApplicationCatalogEntry[]> = readApplications(force).then(result =>
+      pendingRead && pendingRead !== read ? pendingRead : result,
+    ).finally(() => {
+      if (pendingRead === read) pendingRead = null
+    })
+    pendingRead = read
+    return read
+  }
+
+  const readApplications = async (force = false): Promise<ApplicationCatalogEntry[]> => {
     const bindingRevisionAtStart = windowNodeContextStore.bindingRevision
 
     if (hasFetched.value && !force) {
       return applications.value
     }
 
+    const request = ++latestListRead
+    const obsolete = () => request !== latestListRead || hasBindingRevisionChanged(bindingRevisionAtStart)
     loading.value = true
     error.value = null
 
     try {
       await ensureBackendReady()
 
-      if (hasBindingRevisionChanged(bindingRevisionAtStart)) {
+      if (obsolete()) {
         return []
       }
 
@@ -200,9 +213,10 @@ export const useApplicationStore = defineStore('application', () => {
       const { data, errors } = await client.query<ListApplicationsQueryResult>({
         query: ListApplications,
         fetchPolicy: force ? 'network-only' : 'cache-first',
+        context: { queryDeduplication: false },
       })
 
-      if (hasBindingRevisionChanged(bindingRevisionAtStart)) {
+      if (obsolete()) {
         return []
       }
 
@@ -212,10 +226,12 @@ export const useApplicationStore = defineStore('application', () => {
 
       applicationRecords.value = (data.listApplications ?? []).map(toCatalogRecord)
       unavailableApplicationRecords.value = (data.listUnavailableApplications ?? []).map(toUnavailableRecord)
+      applicationDetailRecords.value = Object.fromEntries(applicationRecords.value
+        .filter(record => applicationDetailRecords.value[record.id]).map(record => [record.id, record]))
       hasFetched.value = true
       return applications.value
     } catch (cause) {
-      if (hasBindingRevisionChanged(bindingRevisionAtStart)) {
+      if (obsolete()) {
         return []
       }
 
@@ -224,7 +240,7 @@ export const useApplicationStore = defineStore('application', () => {
       console.error('Failed to fetch applications:', nextError)
       throw nextError
     } finally {
-      if (!hasBindingRevisionChanged(bindingRevisionAtStart)) {
+      if (!obsolete()) {
         loading.value = false
       }
     }
@@ -274,9 +290,9 @@ export const useApplicationStore = defineStore('application', () => {
       }
 
       if (!data.application) return null
-      const record = toDetailRecord(data.application)
+      const record = toCatalogRecord(data.application)
       applicationDetailRecords.value = { ...applicationDetailRecords.value, [record.id]: record }
-      applicationRecords.value = upsertApplicationSummary(applicationRecords.value, toCatalogRecord(data.application))
+      applicationRecords.value = upsertApplicationSummary(applicationRecords.value, record)
       return getApplicationById.value(record.id)
     } catch (cause) {
       if (hasBindingRevisionChanged(bindingRevisionAtStart)) {
@@ -295,6 +311,8 @@ export const useApplicationStore = defineStore('application', () => {
   }
 
   const invalidateApplications = (): void => {
+    pendingRead = null
+    latestListRead++
     applicationRecords.value = []
     unavailableApplicationRecords.value = []
     applicationDetailRecords.value = {}

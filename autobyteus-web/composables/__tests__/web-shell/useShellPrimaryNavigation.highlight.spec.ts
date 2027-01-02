@@ -16,7 +16,7 @@ vi.mock('~/stores/agentContextsStore', () => ({
 vi.mock('~/stores/agentSelectionStore', () => ({ useAgentSelectionStore: () => selection }));
 
 import { useShellPrimaryNavigation } from '../../useShellPrimaryNavigation';
-import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
+import { useBuilderRunsStore } from '~/stores/builderRunsStore';
 
 /** collapsed-left-panel-expand-keeps-run (REQ-008, AC-011): the lit icon is where you are. */
 describe('useShellPrimaryNavigation highlight', () => {
@@ -70,21 +70,21 @@ describe('useShellPrimaryNavigation highlight', () => {
 
   it('lights Agent Builder on its page, and leaves Workspaces dark on its conversations (autobyteus-927)', () => {
     contexts.registered.add('run-built');
-    useAgentBuilderRunsStore().noteStarted('run-built');
-    useAgentBuilderRunsStore().noteStarted('team-built');
+    useBuilderRunsStore().noteStarted('run-built', 'agentBuilder');
+    useBuilderRunsStore().noteStarted('team-built', 'agentBuilder');
 
     const open = at('/chat', { id: 'run-built' });
     expect(open).toMatchObject({ workspaces: false, chat: false });
-    expect(open.nav.agentBuilderRunId.value).toBe('run-built');
+    expect(open.nav.builderRunId.value).toBe('run-built');
 
     Object.assign(selection, { selectedType: 'team', selectedRunId: 'team-built' });
     const team = at('/workspace');
     expect(team.workspaces).toBe(false);
-    expect(team.nav.agentBuilderRunId.value).toBe('team-built');
+    expect(team.nav.builderRunId.value).toBe('team-built');
 
     const page = at('/agent-builder');
     expect(page.nav.isPrimaryNavActive('agentBuilder')).toBe(true);
-    expect(page.nav.agentBuilderRunId.value).toBeNull();
+    expect(page.nav.builderRunId.value).toBeNull();
     expect(page.workspaces).toBe(false);
   });
 

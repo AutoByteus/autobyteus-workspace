@@ -28,13 +28,14 @@ import { resolveApplicationAssetUrl } from '~/utils/application/applicationAsset
 
 const props = withDefaults(defineProps<{
   application: Pick<ApplicationCatalogEntry, 'name' | 'iconAssetPath'>
-  size?: 'row' | 'bar' | 'page' | 'card'
+  size?: 'row' | 'bar' | 'list' | 'page' | 'card'
 }>(), { size: 'card' })
 
 const windowNodeContextStore = useWindowNodeContextStore()
 
 const sizeClasses = computed(() => ({
   row: 'h-11 w-11 rounded-xl text-[0.9375rem]',
+  list: 'h-8 w-8 rounded-lg text-xs',
   bar: 'h-6 w-6 rounded-md text-[0.625rem]',
   page: 'h-14 w-14 rounded-xl text-lg',
   card: 'h-14 w-14 rounded-xl text-lg',

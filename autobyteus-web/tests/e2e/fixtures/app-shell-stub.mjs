@@ -21,7 +21,7 @@ const NAVIGATION_ANSWERS = {
 };
 const RUNNING_APPLICATIONS = {
   type: 'RUNNING_APPLICATIONS',
-  payload: { applications: [], stoppedApplicationIds: [], nodeInstanceId: 'probe-node' },
+  payload: { applications: [], stoppedApplicationIds: [], installedApplicationsRevision: 0, nodeInstanceId: 'probe-node' },
 };
 
 const isNodePath = (pathname) => pathname === '/graphql' || pathname.startsWith('/rest/') || pathname.startsWith('/ws/');

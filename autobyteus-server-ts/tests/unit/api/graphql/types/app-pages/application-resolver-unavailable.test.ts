@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { UnavailableApplication } from "../../../../../../src/application-bundles/domain/unavailable-application.js";
 
 const unavailable: UnavailableApplication = {
+  projectFolder: null,
+  localApplicationId: "lead-radar",
   applicationId: "application-listing:lead-radar__lead-radar",
   packageId: "application-listing:lead-radar",
   name: "Lead Radar",

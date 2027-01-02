@@ -1,3 +1,4 @@
+import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
 import { randomUUID } from "node:crypto";
 import type { ApplicationEngineStatus } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationEngineController } from "../../application-engine/services/application-engine-controller.js";
@@ -28,6 +29,7 @@ export type RunningApplicationsMessage = Readonly<{
     stoppedApplicationIds: readonly string[];
     /** Made once when this feed is built, at the node's start: a different ID means the node restarted (autobyteus-781). */
     nodeInstanceId: string;
+    installedApplicationsRevision: number;
   }>;
 }>;
 
@@ -54,12 +56,14 @@ export class RunningApplicationsFeed {
   private readonly nodeInstanceId = randomUUID();
 
   constructor(private readonly dependencies: Readonly<{
+    catalog: Pick<ApplicationBundleService, "catalogRevision" | "onCatalogChanged">;
     controller: Pick<ApplicationEngineController, "listStatuses" | "onStatusChanged">;
     observer: Pick<ApplicationRunObserverService, "countWorkingBindings" | "onWorkingChanged">;
     stopMarks: Pick<ApplicationStopMarks, "list">;
     isStorageReady: () => boolean;
   }>) {
     // For the process's life: the controller drops its listeners when the platform stops.
+    dependencies.catalog.onCatalogChanged(() => this.publishIfChanged());
     dependencies.controller.onStatusChanged(() => this.publishIfChanged());
     dependencies.observer.onWorkingChanged(() => this.publishIfChanged());
   }
@@ -80,6 +84,7 @@ export class RunningApplicationsFeed {
       type: "RUNNING_APPLICATIONS",
       payload: Object.freeze({
         applications,
+        installedApplicationsRevision: this.dependencies.catalog.catalogRevision(),
         stoppedApplicationIds: this.dependencies.stopMarks.list(),
         nodeInstanceId: this.nodeInstanceId,
       }),

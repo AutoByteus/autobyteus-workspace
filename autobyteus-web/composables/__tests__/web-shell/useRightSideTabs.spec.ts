@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useRightSideTabs } from '../../useRightSideTabs'
 import { useBrowserShellStore } from '~/stores/browserShellStore'
-import { useAgentBuilderPageStore } from '~/stores/agentBuilderPageStore'
+import { useBuilderPageStore } from '~/stores/builderPageStore'
 import { defineComponent, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 
@@ -30,10 +30,21 @@ describe('useRightSideTabs', () => {
     expect(visibleTabs.value.slice(0, 2).map((tab) => [tab.name, tab.label])).toEqual([['projects', 'Projects'], ['files', 'Files']])
   })
 
+  it('pins Apps only on App Builder when it has a builder and built apps', () => {
+    const { visibleTabs } = useRightSideTabs()
+    const page = useBuilderPageStore()
+    page.page = 'appBuilder'
+    page.state = 'ready'
+    expect(visibleTabs.value[0]).toMatchObject({ name: 'apps', label: 'Apps', pinned: true })
+    expect(visibleTabs.value.some(tab => tab.name === 'builder')).toBe(false)
+    page.state = 'missing'
+    expect(visibleTabs.value.some(tab => tab.name === 'apps')).toBe(false)
+  })
+
   describe('on the Agent Builder page (autobyteus-927)', () => {
     it('has the tab Builder first and pinned while the page is open with a builder, and no tab of a conversation', () => {
       state.activeWorkspaceTarget = { kind: 'standalone_agent', collaborationMessages: { rootKind: 'agent', rootRunId: 'open-before' } }
-      const page = useAgentBuilderPageStore()
+      const page = useBuilderPageStore()
       const { visibleTabs, contextualScopeKey } = useRightSideTabs()
       expect(visibleTabs.value.some((tab) => tab.name === 'builder')).toBe(false)
 
@@ -51,7 +62,7 @@ describe('useRightSideTabs', () => {
     })
 
     it('opens on it each time, and a tab chosen before still holds for the run that comes next', async () => {
-      const page = useAgentBuilderPageStore()
+      const page = useBuilderPageStore()
       const tabs = useRightSideTabs()
       const host = mount(defineComponent({ setup() { tabs.useContextualDefaultTab(); return () => null } }))
       // Chosen while no run was shown.

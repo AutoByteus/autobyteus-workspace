@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ApplicationCatalogEntry } from "../../../../../../src/application-bundles/domain/models.js";
 
 const application = (localId: string, overrides: Partial<ApplicationCatalogEntry>): ApplicationCatalogEntry => ({
-  id: `application-file:${localId}__${localId}`, localApplicationId: localId, packageId: `application-file:${localId}`,
+  id: `application-file:${localId}__${localId}`, projectFolder: null, localApplicationId: localId, packageId: `application-file:${localId}`,
   name: "Garden Planner", description: "Plan your beds.", translations: null, iconAssetPath: null,
   bundleResources: [], executionResourceSlots: [], agentTools: [], writable: true, ...overrides,
 });

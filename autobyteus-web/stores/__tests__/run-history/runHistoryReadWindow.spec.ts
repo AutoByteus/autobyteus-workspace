@@ -128,7 +128,7 @@ describe('retiring runs a read no longer lists', () => {
   })
 
   // autobyteus-927: the server lists every run of the Agent Builder, outside the window.
-  const builderRun = (runId: string, createdAt: string) => ({ ...agentRun(runId, createdAt), startedInAgentBuilder: true })
+  const builderRun = (runId: string, createdAt: string) => ({ ...agentRun(runId, createdAt), builderPage: 'AGENT_BUILDER' as const })
 
   it('takes no place of the window for a run of the Agent Builder', () => {
     const retired = useRunHistoryRetiredRunsStore()

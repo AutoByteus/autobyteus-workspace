@@ -11,7 +11,7 @@ const buildSnapshot = (): ApplicationCatalogSnapshot => ({
   applications: [
     {
       id: applicationId,
-      localApplicationId: "app-1",
+      projectFolder: null, localApplicationId: "app-1",
       packageId: "built-in:applications",
       name: "App 1",
       description: null,
@@ -57,7 +57,7 @@ const buildSnapshot = (): ApplicationCatalogSnapshot => ({
   diagnostics: [
     {
       applicationId: "bundle-app__broken-app",
-      localApplicationId: "broken-app",
+      projectFolder: null, localApplicationId: "broken-app",
       packageId: "built-in:applications",
       packageRootPath: "/tmp",
       applicationRootPath: "/tmp/broken-app",

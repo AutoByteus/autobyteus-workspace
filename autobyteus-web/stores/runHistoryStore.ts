@@ -1,3 +1,4 @@
+import type { BuilderPageId } from '~/utils/builder/builderPages';
 import { defineStore } from 'pinia';
 import { useWorkspaceStore } from '~/stores/workspace';
 import { AgentStatus } from '~/types/agent/AgentStatus';
@@ -69,6 +70,7 @@ export const useRunHistoryStore = defineStore('runHistory', {
     agentOrgRequestSequenceById: {} as Record<string, number>,
     agentOrgHistoryItemErrors: {} as Record<string, string>,
     workspaceRequestGeneration: 0,
+    workspaceReadPending: false,
     historyWindow: 6 as number | null, // agent runs read per agent and folder; null: every run. The one owner of the cap (DS-002).
     workspaceHistoryLoadingById: {} as Record<string, boolean>,
     workspaceHistoryErrorById: {} as Record<string, string | null>,
@@ -80,7 +82,7 @@ export const useRunHistoryStore = defineStore('runHistory', {
     selectedTeamMemberAddress: null as string | null,
     teamMemberInspectionByIdentity: {} as Record<string, TeamMemberInspectionAttempt | undefined>,
     navigationProjection: null as RunHistoryNavigationProjectionState | null,
-    agentBuilderNavigationProjection: null as RunHistoryNavigationProjectionState | null,
+    builderProjections: {} as Partial<Record<BuilderPageId, RunHistoryNavigationProjectionState>>,
     navigationTopologyRevision: 0,
     navigationPatchRevision: 0,
     loading: false,
@@ -334,9 +336,9 @@ export const useRunHistoryStore = defineStore('runHistory', {
     },
 
     /** The Team rows of the Agent Builder (autobyteus-927). */
-    getAgentBuilderTeamNodes(): import('~/stores/runHistoryTypes').TeamTreeNode[] {
-      if (!this.agentBuilderNavigationProjection) this.refreshRunNavigationTopology('lazy-builder-team-read');
-      return this.agentBuilderNavigationProjection?.teamNodes ?? [];
+    getBuilderTeamNodes(page: BuilderPageId): import('~/stores/runHistoryTypes').TeamTreeNode[] {
+      if (!this.builderProjections[page]) this.refreshRunNavigationTopology('lazy-builder-team-read');
+      return this.builderProjections[page]?.teamNodes ?? [];
     },
 
     getAgentNavigationAncestry(runId: string): RunHistoryAgentNavigationAncestry | null {
@@ -365,7 +367,7 @@ export const useRunHistoryStore = defineStore('runHistory', {
       const identity = runHistoryMemberIndexKey(teamRunId, agentRunId);
       // The Team stands in one of the two projections: Workspaces and Runs, or the Agent Builder.
       const keys = this.navigationProjection?.memberAncestorExecutionKeysByIdentity[identity]
-        ?? this.agentBuilderNavigationProjection?.memberAncestorExecutionKeysByIdentity[identity]
+        ?? Object.values(this.builderProjections).find(p => p.memberAncestorExecutionKeysByIdentity[identity])?.memberAncestorExecutionKeysByIdentity[identity]
         ?? [];
       return [...keys];
     },

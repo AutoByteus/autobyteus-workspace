@@ -62,6 +62,7 @@ const feed = (running: string[], stopped: string[] = [], nodeInstanceId = 'node-
   payload: {
     applications: running.map((applicationId) => ({ applicationId, state: 'RUNNING' as const, workingAgentCount: 0, agentActivityRevision: 0 })),
     stoppedApplicationIds: stopped,
+    installedApplicationsRevision: 0,
     nodeInstanceId,
   },
 });

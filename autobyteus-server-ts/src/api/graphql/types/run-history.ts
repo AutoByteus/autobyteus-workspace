@@ -1,3 +1,5 @@
+import { registerEnumType } from "type-graphql";
+import { BuilderPage } from "../../../run-history/domain/builder-page-runs.js";
 import {
   Arg,
   Field,
@@ -15,6 +17,8 @@ import { getWorkspaceManager } from "../../../workspaces/workspace-manager.js";
 import { RunOwnerApplication } from "./run-owner-application.js";
 import { RunOwnedByApplicationError } from "../../../runtime-management/domain/application-owned-run.js";
 import { RunModelConfigEditabilityObject } from "./run-model-config.js";
+
+registerEnumType(BuilderPage, { name: "BuilderPage" });
 
 @ObjectType()
 class RunHistoryItemObject {
@@ -45,9 +49,9 @@ class RunHistoryItemObject {
   @Field(() => Boolean)
   hasCollaboration!: boolean;
 
-  /** Started on the Agent Builder page (autobyteus-927): the run is listed there, not with the other runs. */
-  @Field(() => Boolean)
-  startedInAgentBuilder!: boolean;
+  /** Started on a builder page (autobyteus-927): the run is listed there, not with the other runs. */
+  @Field(() => BuilderPage, { nullable: true })
+  builderPage!: BuilderPage | null;
 
   @Field(() => String)
   status!: string;
@@ -147,9 +151,9 @@ class WorkspaceHistoryTeamRunItemObject {
   @Field(() => Boolean)
   isActive!: boolean;
 
-  /** Started on the Agent Builder page (autobyteus-927): the run is listed there, not with the other runs. */
-  @Field(() => Boolean)
-  startedInAgentBuilder!: boolean;
+  /** Started on a builder page (autobyteus-927): the run is listed there, not with the other runs. */
+  @Field(() => BuilderPage, { nullable: true })
+  builderPage!: BuilderPage | null;
 
   @Field(() => [WorkspaceHistoryTeamRunMemberObject])
   members!: WorkspaceHistoryTeamRunMemberObject[];

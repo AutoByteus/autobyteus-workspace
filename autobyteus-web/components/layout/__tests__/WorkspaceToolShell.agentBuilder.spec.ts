@@ -6,7 +6,7 @@ import WorkspaceToolShell from '../WorkspaceToolShell.vue'
 import { START_SURFACE_SIDE, useStartSurfaceTools, type StartSurfaceSide, type StartToolsOf } from '~/composables/layout/useStartSurfaceTools'
 import { RESPONSIVE_WORKSPACE_SHELL_KEY } from '~/composables/layout/useResponsiveWorkspaceShell'
 import { useRightPanel } from '~/composables/useRightPanel'
-import { useAgentBuilderPageStore } from '~/stores/agentBuilderPageStore'
+import { useBuilderPageStore } from '~/stores/builderPageStore'
 import { resolveResponsiveWorkspaceShellState } from '~/utils/layout/responsiveLayoutPolicy'
 
 const Drawer = defineComponent({
@@ -50,7 +50,7 @@ describe('the tool shell of the Agent Builder page (autobyteus-927)', () => {
     useRightPanel().setRightPanelVisible(true)
     useStartSurfaceTools('builder').writeStored(true)
     useStartSurfaceTools('chat').writeStored(false)
-    useAgentBuilderPageStore().state = 'ready'
+    useBuilderPageStore().state = 'ready'
   })
   afterEach(() => { wrappers.splice(0).forEach((wrapper) => wrapper.unmount()) })
 
@@ -67,7 +67,7 @@ describe('the tool shell of the Agent Builder page (autobyteus-927)', () => {
   })
 
   it('still takes it as closing them on New chat', async () => {
-    useAgentBuilderPageStore().state = 'closed'
+    useBuilderPageStore().state = 'closed'
     const { wrapper } = mountNarrowShell({})
     await wrapper.get('[data-test="open-tools"]').trigger('click')
     expect(window.localStorage.getItem('autobyteus.chat.startToolsOpen')).toBe('1')

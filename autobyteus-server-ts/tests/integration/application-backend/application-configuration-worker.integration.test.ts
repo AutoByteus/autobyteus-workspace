@@ -59,7 +59,7 @@ const DEFAULT_VALUES = { greeting: "hello", draftTone: "friendly", platforms: ["
 
 const bundleOf = (id: string, applicationRootPath: string): ApplicationBundle => ({
   id,
-  localApplicationId: id.split("::")[1]!,
+  projectFolder: null, localApplicationId: id.split("::")[1]!,
   packageId: "pkg",
   name: "Configuration Probe",
   description: "Application configuration fixture",

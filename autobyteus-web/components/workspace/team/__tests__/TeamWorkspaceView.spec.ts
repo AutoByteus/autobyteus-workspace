@@ -9,7 +9,7 @@ import {
 import { createPinia, setActivePinia } from 'pinia';
 import { localizationRuntime } from '~/localization/runtime/localizationRuntime';
 import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore';
-import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore';
+import { useBuilderRunsStore } from '~/stores/builderRunsStore';
 
 const { state, teamContextsStoreMock, agentDefinitionStoreMock, teamRunConfigStoreMock,
   agentRunConfigStoreMock, selectionStoreMock, workspaceCenterViewStoreMock } = vi.hoisted(() => {
@@ -128,7 +128,7 @@ describe('TeamWorkspaceView current aggregate', () => {
   });
 
   it('＋ in a conversation of the Agent Builder leads to its page, not to New chat (autobyteus-927)', async () => {
-    useAgentBuilderRunsStore().noteStarted('team-1');
+    useBuilderRunsStore().noteStarted('team-1', 'agentBuilder');
     const wrapper = mountComponent();
 
     await wrapper.get('[data-test="new-agent"]').trigger('click');

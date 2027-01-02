@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { Kind, type DocumentNode, type FieldNode } from 'graphql';
 import { GetWorkspaceRunHistory, ListWorkspaceRunHistory } from '~/graphql/queries/runHistoryQueries';
-import { useAgentBuilderRunListStore } from '~/stores/agentBuilderRunListStore';
+import { useBuilderRunListStore } from '~/stores/builderRunListStore';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import { useRunListStore } from '~/stores/runListStore';
 import { useWorkspaceStore } from '~/stores/workspace';
@@ -24,8 +24,8 @@ vi.mock('~/utils/remoteAccess/mobileRuntime', async (original) => ({
 }));
 
 const group = () => historyGroup(
-  [historyAgentRun('plain'), historyAgentRun('built', { startedInAgentBuilder: true })],
-  [historyTeamRun('plain-team'), historyTeamRun('built-team', { startedInAgentBuilder: true })],
+  [historyAgentRun('plain'), historyAgentRun('built', { builderPage: 'AGENT_BUILDER' as const })],
+  [historyTeamRun('plain-team'), historyTeamRun('built-team', { builderPage: 'AGENT_BUILDER' as const })],
 );
 
 const answer = (workspaces: ReturnType<typeof group>[]) => io.query.mockImplementation(async (request: { query: unknown }) => {
@@ -52,7 +52,7 @@ const listed = () => {
     runs: useRunListStore().entries.map((entry) => entry.runId).sort(),
     workspaceAgentRuns: history.getTreeNodes().flatMap((node) => node.agents.flatMap((agent) => agent.runs.map((run) => run.runId))),
     workspaceTeamRuns: history.getTeamNodes().map((team) => team.teamRunId),
-    agentBuilder: useAgentBuilderRunListStore().entries.map((entry) => entry.runId).sort(),
+    agentBuilder: useBuilderRunListStore('agentBuilder').entries.map((entry) => entry.runId).sort(),
   };
 };
 
@@ -102,7 +102,7 @@ describe('a run started in the Agent Builder is listed there and not in Workspac
     for (const document of [ListWorkspaceRunHistory, GetWorkspaceRunHistory]) {
       for (const definitions of ['agentDefinitions', 'teamDefinitions']) {
         const runs = fieldOf(fieldOf(rootOf(document), definitions), 'runs');
-        expect(fieldOf(runs, 'startedInAgentBuilder')).toBeDefined();
+        expect(fieldOf(runs, 'builderPage')).toBeDefined();
       }
     }
   });
@@ -121,12 +121,12 @@ describe('a live change of a listed Agent Builder run (autobyteus-927)', () => {
     history.applyRunNavigationEffect({ kind: 'standalone', runId: 'built', currentStatus: 'running' as never }, { kind: 'PRESENTATION' });
     expect(history.navigationTopologyRevision).toBe(rebuilds);
     history.applyRunNavigationEffect({ kind: 'team_run', teamRunId: 'built-team', isActive: true }, { kind: 'PRESENTATION' });
-    expect(history.getAgentBuilderTeamNodes().map((team) => [team.teamRunId, team.isActive])).toEqual([['built-team', true]]);
+    expect(history.getBuilderTeamNodes('agentBuilder').map((team) => [team.teamRunId, team.isActive])).toEqual([['built-team', true]]);
   });
 
   it('applies the last activity its node told to its row', () => {
     const history = useRunHistoryStore();
     expect(history.applyRunActivity({ kind: 'agent_team', runId: 'built-team' }, '2026-12-05T00:00:00.000Z')).toBe(true);
-    expect(history.getAgentBuilderTeamNodes()[0]!.lastActivityAt).toBe('2026-12-05T00:00:00.000Z');
+    expect(history.getBuilderTeamNodes('agentBuilder')[0]!.lastActivityAt).toBe('2026-12-05T00:00:00.000Z');
   });
 });

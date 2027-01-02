@@ -81,7 +81,7 @@ const emit = defineEmits<{ (e: 'open-change', open: boolean): void }>()
 const ICONS: Record<ApplicationControlAction, string> = {
   fullScreen: 'heroicons:arrows-pointing-out',
   activity: 'heroicons:queue-list',
-  configure: 'heroicons:adjustments-horizontal',
+  configure: 'heroicons:cog-6-tooth',
   reload: 'heroicons:arrow-path',
   stop: 'heroicons:stop-circle',
 }

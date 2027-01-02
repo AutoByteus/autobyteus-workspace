@@ -517,7 +517,7 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   `applicationHostStore.enterFullScreen()` and `HostShellPresentation 'application_full_screen'`. The old word
   "immersive" is gone.
 - **Controls menu** (autobyteus-749): the ⋯ menu of the shown application's navigation row, or of its strip tile: Full
-  screen, Agent activity, Configure, Reload page, Stop application, as its state allows. There is no AutoByteus bar above
+  screen, Agent activity, Settings, Reload page, Stop application, as its state allows. There is no AutoByteus bar above
   an application.
 - **App chat dictation** (autobyteus-39): dictating a message in an application's agent chat. The page asks AutoByteus,
   which records and transcribes with Voice Input and returns only the state and the words, into that conversation's box;
@@ -535,7 +535,7 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Node instance ID** (autobyteus-781): a random ID the node makes when it starts and states in each running list
   (`nodeInstanceId`); a different value than the last one means the node restarted. The phone closes a kept application
   page on it. Not the node ID, which never changes.
-- **Stopped by the user:** an application the user stopped (Stop); until Enter nothing starts it, and its events wait.
+- **Stopped by the user:** an application the user stopped (Stop); until Open nothing starts it, and its events wait.
   Stored as a stop mark (`__autobyteus_user_stopped_applications`). Not the same as a stopped or failed backend.
 - **Working:** a run an application started that is doing work now; a team is working when any of its members is. The
   count of an app's working runs is its `workingAgentCount`.
@@ -552,7 +552,7 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   binding, one member's. `agentCommunication.readConversation` returns `ApplicationAgentConversationPage` or
   `ApplicationAgentConversationPageV2`. On the latter, the SDK's `agent-chat` can change this conversation's model
   for its next input or continue its latest failed turn once, without resending the question (autobyteus-844). A model
-  picked there is saved in the application's Configure for that agent or team member, and its other conversations
+  picked there is saved in the application's Settings for that agent or team member, and its other conversations
   follow (autobyteus-98).
 - **Reopen** (autobyteus-789): bring an ended (TERMINATED) binding back to ATTACHED: its run is restored with its memory
   and observed again (`agentExecution.reopen`, the page's `agentCommunication.reopen`). A restore that fails is refused
@@ -873,6 +873,13 @@ The Shared File System extension (autobyteus-834,
   (a container with its own desktop) and not the **isolated app** (the software
   tests' own app). Module: `autobyteus-server-ts/docs/modules/evaluation_instances.md`.
 
+## App Builder
+
+- **App Builder:** the desktop page `/app-builder` and the builder of category `app-builder`
+  the user asks to build or change an app. Runs started here carry `builderPage: APP_BUILDER`.
+- **Built app:** an installed application whose project folder is a workspace of a Project
+  on this node. A refused version remains in the list. See `autobyteus-web/docs/agent_builder.md`.
+
 ## Agent Builder
 
 - **Agent Builder** (autobyteus-927): the page (`/agent-builder`) and its menu
@@ -884,7 +891,7 @@ The Shared File System extension (autobyteus-834,
   `agent-builder`: whom the user talks to on that page. Not a definition's
   authoring form.
 - **Conversation of the Agent Builder:** a top-level Agent or Team run started on
-  the page, as the node records it (`startedInAgentBuilder`,
+  the page, as the node records it (`builderPage: AGENT_BUILDER`,
   `agent-builder/agent_builder_runs.json`). A normal chat with a builder is not
   one. Not an application's **Conversation**.
 - **Subject:** the agent or team the user put into the page's field, to have it

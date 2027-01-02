@@ -52,6 +52,7 @@ const nodeRuns = (states: Record<string, RunningApplicationState> = {}) => useRu
   payload: {
     applications: Object.entries(states).map(([applicationId, state]) => ({ applicationId, state, workingAgentCount: 0, agentActivityRevision: 0 })),
     stoppedApplicationIds: [],
+    installedApplicationsRevision: 0,
     nodeInstanceId: 'node-1',
   },
 })

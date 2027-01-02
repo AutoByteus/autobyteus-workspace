@@ -1,7 +1,7 @@
 <template>
   <!-- His conversations with the Agent Builder, under its menu row (autobyteus-927): an agent's with its dot; a team's with
        an arrow as well, and its members below it while it is unfolded. -->
-  <ul v-if="rows.length" class="builder-rows" data-test="builder-work-rows" :aria-label="t('agentBuilder.rows.aria')">
+  <ul v-if="rows.length" class="builder-rows" data-test="builder-work-rows" :aria-label="t(page + '.rows.aria')">
     <li v-for="row in rows" :key="row.entry.key" class="mt-px first:mt-0.5" data-test="builder-work" :data-run-id="row.entry.runId">
       <div class="group relative">
         <button
@@ -15,23 +15,23 @@
         >
           <span class="flex h-4 w-4 shrink-0 items-center justify-center">
             <TeamAggregateStatusDot v-if="row.entry.kind === 'team'" :status="teamRunStatus(row.entry.team)" :background-tasks-running="teamRunBackgroundTasks(row.entry.team)" />
-            <StatusDot v-else-if="row.entry.kind === 'agent'" :status="displayedRunStatus(row.entry.run.currentStatus, row.entry.run.lastTurnFailed)" :background-tasks-running="agentRunBackgroundTasks(row.entry.runId)" />
+            <StatusDot v-else-if="row.entry.kind === 'agent'" v-bind="row.activity" />
           </span>
           <span class="min-w-0 flex-1 truncate" data-test="builder-work-name">{{ row.label }}</span>
-          <WaitingMark :waiting="handAt(row.entry.runId, row.entry.kind === 'team' && !row.unfolded)" />
+          <WaitingMark :waiting="handAt(row.entry.runId, !row.unfolded)" />
           <!-- The bin takes the place of the age under the pointer, as in the app's run rows. -->
           <span class="min-w-6 shrink-0 text-right text-xs font-normal tabular-nums text-gray-400 group-hover:invisible group-has-[button:focus-visible]:invisible [@media(hover:none)]:invisible" data-test="builder-work-age">{{ relative(row.entry.lastActivityAt) }}</span>
         </button>
         <!-- The arrow folds or unfolds the members, and does nothing else. -->
         <button
-          v-if="row.entry.kind === 'team'"
+          v-if="row.expandable"
           type="button"
           class="absolute inset-y-0 left-0 inline-flex w-4 items-center justify-center rounded text-gray-400 transition-colors hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
           :aria-expanded="row.unfolded"
           :aria-label="arrowLabel(row)"
           :title="arrowLabel(row)"
           data-test="builder-work-arrow"
-          @click="disclosure.toggleTeam(row.entry.runId)"
+          @click="toggle(row.entry)"
         ><Icon icon="heroicons:chevron-down-20-solid" class="h-3.5 w-3.5 transition-transform motion-reduce:transition-none" :class="row.unfolded ? 'rotate-0' : '-rotate-90'" aria-hidden="true" /></button>
         <button
           type="button"
@@ -42,6 +42,13 @@
           @click="deletion.ask(row.entry)"
         ><Icon icon="heroicons:trash-20-solid" class="h-3.5 w-3.5" aria-hidden="true" /></button>
       </div>
+      <AgentRunTaskRows
+        v-if="row.entry.kind === 'agent' && row.unfolded"
+        :run-id="row.entry.runId" :label="row.label" :run-selected="row.selected"
+        :has-collaboration="true"
+        @select-run="selection.onSelectRun(row.entry.run)"
+        @open-run="open(row.entry)"
+      />
       <WorkspaceTeamExecutionTree
         v-if="row.entry.kind === 'team' && row.unfolded"
         :team="row.entry.team"
@@ -59,13 +66,19 @@
       <button type="button" class="flex w-full items-center rounded-md py-1.5 pl-9 pr-3 text-left text-[0.8125rem] leading-5 text-gray-500 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500" data-test="builder-work-earlier" @click="earlierShown = true">{{ t('agentBuilder.rows.earlier') }}</button>
     </li>
   </ul>
-  <BuilderDeleteDialog v-if="deletion.asked.value" :still-works="isWorking(deletion.asked.value)" @close="deletion.cancel()" @confirm="deletion.confirm()" />
+  <BuilderDeleteDialog v-if="deletion.asked.value" :page="page" :part="deletion.part.value" :still-works="isWorking(deletion.asked.value)" @close="deletion.cancel()" @confirm="deletion.confirm()" />
 </template>
 
 <script setup lang="ts">
+import { builderPages, type BuilderPageId } from '~/utils/builder/builderPages'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Icon } from '@iconify/vue'
+import { useRunTreeStore } from '~/stores/runTreeStore'
+import { watchHeldRuns } from '~/services/runStatus/heldRuns'
+import { builderConversationStatus } from '~/stores/builderConversationStatus'
+import AgentRunTaskRows from '~/components/workspace/history/AgentRunTaskRows.vue'
+import { BUILDER_ROWS_NEWEST } from '~/stores/builderRunListStore'
 import BuilderDeleteDialog from '~/components/builder/BuilderDeleteDialog.vue'
 import StatusDot from '~/components/workspace/common/StatusDot.vue'
 import WaitingMark from '~/components/workspace/common/WaitingMark.vue'
@@ -83,7 +96,7 @@ import { useRunListDisclosure } from '~/composables/useRunListDisclosure'
 import { useShellPrimaryNavigation } from '~/composables/useShellPrimaryNavigation'
 import { useToasts } from '~/composables/useToasts'
 import { useWorkspaceHistorySelectionActions } from '~/composables/useWorkspaceHistorySelectionActions'
-import { useAgentBuilderRunListStore } from '~/stores/agentBuilderRunListStore'
+import { useBuilderRunListStore } from '~/stores/builderRunListStore'
 import { useAgentSelectionStore } from '~/stores/agentSelectionStore'
 import { useRunHistoryStore } from '~/stores/runHistoryStore'
 import type { RunHistoryTeamExecutionRow } from '~/stores/runHistoryTypes'
@@ -98,9 +111,12 @@ const route = useRoute()
 const router = useRouter()
 const runHistoryStore = useRunHistoryStore()
 const selectionStore = useAgentSelectionStore()
-const list = useAgentBuilderRunListStore()
+const props = defineProps<{ page: BuilderPageId }>()
+const list = useBuilderRunListStore(props.page)
+const pagePath = builderPages[props.page].route
 const { handAt } = useWaitingMarks()
-const { agentBuilderRunId } = useShellPrimaryNavigation()
+const nav = useShellPrimaryNavigation()
+const builderRunId = computed(() => nav.builderPage.value === props.page ? nav.builderRunId.value : null)
 const avatars = useRunHistoryAvatarState()
 
 const disclosure = useRunListDisclosure({ runHistoryStore, runListStore: list, selectionStore })
@@ -116,8 +132,8 @@ const selection = useWorkspaceHistorySelectionActions({
     : 'workspace.components.workspace.history.RunSectionPanel.stream_recovery_retry'), 'info'),
 })
 const deletion = useBuilderConversationDeletion({
-  isOpen: (runId) => agentBuilderRunId.value === runId,
-  leave: () => router.push('/agent-builder'),
+  isOpen: (runId) => builderRunId.value === runId,
+  leave: () => router.push(pagePath),
 })
 const { isWorking } = list
 
@@ -129,18 +145,37 @@ onBeforeUnmount(() => { if (timer !== null) clearInterval(timer) })
 const now = computed(() => { void minute.value; return Date.now() })
 const relative = (isoTime: string): string => { void minute.value; return runHistoryStore.formatRelativeTime(isoTime) }
 
-const inPlace = computed(() => route.path.startsWith('/agent-builder') || agentBuilderRunId.value !== null)
+const inPlace = computed(() => route.path.startsWith(pagePath) || builderRunId.value !== null)
 const earlierShown = ref(false)
 const standing = computed(() => list.standing({
-  inPlace: inPlace.value, openRunId: agentBuilderRunId.value, earlierShown: earlierShown.value, now: now.value,
+  inPlace: inPlace.value, openRunId: builderRunId.value, earlierShown: earlierShown.value, now: now.value,
 }))
 const hasEarlier = computed(() => inPlace.value && standing.value.length < list.entries.length)
 
+const trees = useRunTreeStore()
+watchHeldRuns(() => list.entries.flatMap((entry, index) =>
+  entry.kind === 'agent' && entry.run.hasCollaboration && (entry.isActive || entry.runId === builderRunId.value ||
+    index < BUILDER_ROWS_NEWEST || now.value - Date.parse(entry.lastActivityAt) < 86400000)
+    ? [{ kind: 'agent' as const, runId: entry.runId }] : []), refs => {
+  const releases = refs.map(ref => trees.hold(ref))
+  return () => releases.forEach(release => release())
+})
+
+// An agent's delegated work starts folded here, unlike the Workspaces tree.
+const expanded = ref(new Set<string>())
+const toggle = (entry: RunListEntry) => {
+  if (entry.kind === 'team') return disclosure.toggleTeam(entry.runId)
+  if (!expanded.value.delete(entry.runId)) expanded.value.add(entry.runId)
+}
 const rows = computed(() => standing.value.map((entry) => ({
   entry,
   label: entry.kind === 'team' ? formatTeamRunLabel(entry.team) : entry.kind === 'agent' ? formatRunLabel(entry.run.summary) : entry.name,
-  unfolded: entry.kind === 'team' && disclosure.isTeamExpanded(entry.runId),
-  selected: agentBuilderRunId.value === entry.runId,
+  activity: entry.kind === 'agent'
+    ? builderConversationStatus(entry.runId, displayedRunStatus(entry.run.currentStatus, entry.run.lastTurnFailed),
+        agentRunBackgroundTasks(entry.runId)) : undefined,
+  expandable: entry.kind === 'team' || trees.rowsOf({ kind: 'agent', runId: entry.runId }).length > 1,
+  unfolded: entry.kind === 'team' ? disclosure.isTeamExpanded(entry.runId) : expanded.value.has(entry.runId),
+  selected: builderRunId.value === entry.runId,
 })))
 
 // A row's state comes from its node while it can change or is shown (SR-086 G-A4, autobyteus-688 C-8).

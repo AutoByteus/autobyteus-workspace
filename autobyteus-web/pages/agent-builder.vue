@@ -21,11 +21,12 @@ import BuilderMain from '~/components/builder/BuilderMain.vue'
 import WorkspaceToolShell from '~/components/layout/WorkspaceToolShell.vue'
 import { useBuilderSide } from '~/composables/builder/useBuilderSide'
 import { START_SURFACE_WORKSPACE, startSurfaceWorkspaceOf, type StartToolsOf } from '~/composables/layout/useStartSurfaceTools'
-import { useAgentBuilderPageStore } from '~/stores/agentBuilderPageStore'
+import { useBuilderPageStore } from '~/stores/builderPageStore'
 import { useAgentBuilderStore } from '~/stores/agentBuilderStore'
 
 const store = useAgentBuilderStore()
-const page = useAgentBuilderPageStore()
+const page = useBuilderPageStore()
+page.page = 'agentBuilder'
 const { showBuilder } = useBuilderSide()
 void store.readDefinitions()
 // Files and Terminal use the workspace chosen in the message field.

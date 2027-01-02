@@ -211,8 +211,8 @@ try {
 
   /** Every run the node lists, ordinary and the Agent Builder's alike. */
   const runs = async () => (await graphql(`{ listWorkspaceRunHistory(limitPerAgent: null) {
-      agentDefinitions { agentDefinitionId runs { runId summary startedInAgentBuilder isActive } }
-      teamDefinitions { teamDefinitionId runs { teamRunId summary startedInAgentBuilder isActive } } } }`))
+      agentDefinitions { agentDefinitionId runs { runId summary builderPage isActive } }
+      teamDefinitions { teamDefinitionId runs { teamRunId summary builderPage isActive } } } }`))
     .listWorkspaceRunHistory.flatMap(group => [
       ...group.agentDefinitions.flatMap(definition => definition.runs.map(run => ({ ...run, id: run.runId, kind: 'agent', definition: definition.agentDefinitionId }))),
       ...group.teamDefinitions.flatMap(definition => definition.runs.map(run => ({ ...run, id: run.teamRunId, kind: 'team', definition: definition.teamDefinitionId }))),
@@ -363,7 +363,7 @@ try {
     const before = await known();
     await send();
     const improveRun = await newRun(before);
-    check('the node records it as the Agent Builder\'s', improveRun.startedInAgentBuilder === true && improveRun.kind === 'team', improveRun);
+    check('the node records it as the Agent Builder\'s', improveRun.builderPage === 'AGENT_BUILDER' && improveRun.kind === 'team', improveRun);
     check('its title is the agent\'s name', improveRun.summary === 'Note Sorter', improveRun.summary);
     const order = 'Note Sorter: evaluate this agent, and improve it where you find a reason. Keep a new version only if I say yes.';
     await waitFor('the order in the conversation', async () => (await page.locator('[data-testid="team-workspace-surface"]').innerText()).includes(order));
@@ -433,7 +433,7 @@ try {
     await send();
     const made = await newRun(before);
     check('the message goes to the chosen one, as a conversation of the Agent Builder',
-      made.kind === 'agent' && /second-builder/.test(made.definition) && made.startedInAgentBuilder === true, made);
+      made.kind === 'agent' && /second-builder/.test(made.definition) && made.builderPage === 'AGENT_BUILDER', made);
     await waitFor('its row', async () => (await rowsBelow()).includes('Say only hello.'), 20000);
     builderRunIds.push(made.id);
     check('it is not under Workspaces', !(await inWorkspaces(made.id)));
@@ -459,7 +459,7 @@ try {
     for (const id of builderRunIds) if (await inWorkspaces(id)) listedBuilderRuns.push(id);
     check('none of the builder conversations of that folder is there', builderRunIds.length === 3 && listedBuilderRuns.length === 0, { builderRunIds, listedBuilderRuns });
     const listed = (await runs()).find(run => run.id === created.teamRunId);
-    check('the node does not record it', listed.startedInAgentBuilder === false, listed);
+    check('the node does not record it', listed.builderPage === null, listed);
     check('it has no row below Agent Builder', (await by('builder-work').evaluateAll((rows, id) => rows.every(row => row.dataset.runId !== id), created.teamRunId)));
   });
 

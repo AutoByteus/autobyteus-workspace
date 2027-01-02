@@ -12,7 +12,7 @@
         <h4 class="truncate text-base font-medium text-gray-800" :title="headerFullTitle" data-test="agent-workspace-title">{{ headerTitle }}</h4>
         <!-- autobyteus-278: the node that runs this run, next to its name. -->
         <RemoteNodeChip v-if="remote" :node-name="remote.nodeName" size="header" />
-        <AgentStatusDisplay :status="displayedRunStatus(target.context.state.currentStatus, target.context.state.lastTurnFailed)" :background-tasks-running="target.context.state.backgroundTasksRunning" />
+        <AgentStatusDisplay v-bind="headingActivity" />
       </div>
       <WorkspaceHeaderActions
         v-if="showHeaderActions && remoteView.headerActionsAllowed.value"
@@ -49,7 +49,10 @@
 
 <script setup lang="ts">
 import { displayedRunStatus } from '~/utils/runStatusDisplay'
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
+import { useBuilderRunsStore } from '~/stores/builderRunsStore'
+import { useRunTreeStore } from '~/stores/runTreeStore'
+import { builderConversationStatus } from '~/stores/builderConversationStatus'
 import type { ActiveAgentWorkspaceTarget } from '~/types/workspace/activeAgentWorkspaceTarget'
 import AgentEventMonitor from '~/components/workspace/agent/AgentEventMonitor.vue'
 import AgentStatusDisplay from '~/components/workspace/agent/AgentStatusDisplay.vue'
@@ -76,6 +79,21 @@ const props = withDefaults(defineProps<{
   composerPlaceholder?: string | null
 }>(), { showHeaderActions: false, showEditConfig: true, recoveryNotice: null, skillTagging: null, composerPlaceholder: null })
 defineEmits<{ (event: 'new-agent'): void; (event: 'edit-config'): void }>()
+
+const builders = useBuilderRunsStore()
+const building = computed(() => {
+  const runId = props.target.context.state.runId
+  return builders.pageOf(runId) ? runId : null
+})
+watch(building, (id, _, cleanup) => {
+  if (id) cleanup(useRunTreeStore().hold({ kind: 'agent', runId: id }))
+}, { immediate: true })
+const headingActivity = computed(() => {
+  const state = props.target.context.state
+  const status = displayedRunStatus(state.currentStatus, state.lastTurnFailed)
+  return building.value ? builderConversationStatus(building.value, status, state.backgroundTasksRunning)
+    : { status, backgroundTasksRunning: state.backgroundTasksRunning }
+})
 
 const definitions = useAgentDefinitionStore()
 // autobyteus-732 (G): a run an installed application started, however it was opened: no box, no "+", ⚙ read-only.

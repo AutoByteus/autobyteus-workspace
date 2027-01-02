@@ -1,3 +1,4 @@
+import type { BuilderPage } from "../../run-history/domain/builder-page-runs.js";
 import type { RunIdleShutdownPreparation } from "../domain/run-idle-shutdown-preparation.js";
 import type { ContainedIn } from "../../agent-collaboration/domain/contained-in.js";
 import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
@@ -59,8 +60,8 @@ export interface CreateAgentRunInput {
   systemRunOwner?: SystemRunOwner;
   /** The Project the run is started under (REQ-004); refused with `PROJECT_NOT_FOUND` when it does not exist. */
   projectId?: string | null;
-  /** The run is started on the Agent Builder page (autobyteus-927): recorded before the run's own records. */
-  startedInAgentBuilder?: boolean | null;
+  /** The run is started on a builder page (autobyteus-927): recorded before the run's own records. */
+  builderPage?: BuilderPage | null;
 }
 
 export interface CreateAgentRunResult {

@@ -1,3 +1,4 @@
+import type { BuilderPageMark } from '~/utils/builder/builderPages';
 import type { AgentRuntimeKind } from '~/types/agent/AgentRunConfig';
 import type { AgentStatus } from '~/types/agent/AgentStatus';
 import type { TeamRunExecutionTreeDto } from '@autobyteus/team-stream-contracts';
@@ -31,7 +32,7 @@ export interface RunHistoryItem {
   /** The run has a collaboration package (task children brought in with `@`). */
   hasCollaboration?: boolean;
   /** Started in the Agent Builder: listed below its menu item, not in Workspaces or Runs (autobyteus-927). */
-  startedInAgentBuilder?: boolean;
+  builderPage?: BuilderPageMark | null;
   /** The installed application that started it: read-only, no delete (autobyteus-732, G). */
   application?: RunOwnerApplication | null;
 }
@@ -150,7 +151,7 @@ export interface TeamRunHistoryItem {
   rootTeam: TeamRunExecutionTreeDto['root_team'];
   members: TeamRunMemberHistoryItem[];
   /** Started in the Agent Builder: listed below its menu item, not in Workspaces or Runs (autobyteus-927). */
-  startedInAgentBuilder?: boolean;
+  builderPage?: BuilderPageMark | null;
   /** The installed application that started it (autobyteus-732, G). */
   application?: RunOwnerApplication | null;
 }

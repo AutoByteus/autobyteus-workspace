@@ -47,7 +47,7 @@
           aria-hidden="true"
         ></span>
         <!-- autobyteus-927: a conversation of the Agent Builder waits; the closed strip has no rows to carry the hand. -->
-        <WaitingBadge v-if="item.key === 'agentBuilder' && agentBuilderWaits" />
+        <WaitingBadge v-if="builderWaits(item.key)" />
 
         <div class="absolute left-full ml-2 whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white opacity-0 invisible transition-all group-hover:opacity-100 group-hover:visible z-50">
           {{ primaryTitle(item) }}
@@ -132,6 +132,7 @@
 </template>
 
 <script setup lang="ts">
+import { isBuilderPage } from '~/utils/builder/builderPages';
 import WaitingBadge from '~/components/workspace/common/WaitingBadge.vue';
 import { useWaitingMarks } from '~/composables/userActionRequests/useWaitingMarks';
 import { useActiveContextStore } from '~/stores/activeContextStore';
@@ -163,21 +164,20 @@ const {
   resolvePrimaryRoute,
   isPrimaryNavActive,
   isWorkspacesActive,
-  agentBuilderRunId,
+  builderPage,
 } = useShellPrimaryNavigation();
 
-const { anyWaits, anyAgentBuilderWaits } = useWaitingMarks();
+const { anyWaits, anyBuilderWaits } = useWaitingMarks();
 const activeContext = useActiveContextStore();
 // Leaving a chat keeps the selection. Only the chat on screen gets to hide its own badge.
 const anotherWaits = computed(() => anyWaits(
   isWorkspacesActive.value ? activeContext.activeWorkspaceTarget?.context.state.runId : undefined,
 ));
 const runSectionTitle = computed(() => (anotherWaits.value ? `${runSectionLabel.value} · ${t('userRequest.waiting')}` : runSectionLabel.value));
-const agentBuilderWaits = computed(() => anyAgentBuilderWaits(
-  agentBuilderRunId.value ? activeContext.activeWorkspaceTarget?.context.state.runId : undefined,
-));
-// A conversation of the Agent Builder lights its icon here: there is no row to light (autobyteus-927).
-const isLit = (key: ShellPrimaryNavKey): boolean => isPrimaryNavActive(key) || (key === 'agentBuilder' && agentBuilderRunId.value !== null);
+const builderWaits = (key: ShellPrimaryNavKey) => isBuilderPage(key) && anyBuilderWaits(
+  key, builderPage.value === key ? activeContext.activeWorkspaceTarget?.context.state.runId : undefined,
+);
+const isLit = (key: ShellPrimaryNavKey): boolean => isPrimaryNavActive(key) || key === builderPage.value;
 
 const route = useRoute();
 const router = useRouter();
@@ -192,7 +192,7 @@ const runningNames = computed(() => runningApplications.runningIds
 const primaryTitle = (item: ShellPrimaryNavItem): string => {
   if (item.key === 'applications' && runningNames.value) return t('applications.fullMode.stripTooltip', { names: runningNames.value });
   const label = t(item.labelKey);
-  return item.key === 'agentBuilder' && agentBuilderWaits.value ? `${label} · ${t('userRequest.waiting')}` : label;
+  return builderWaits(item.key) ? `${label} · ${t('userRequest.waiting')}` : label;
 };
 // autobyteus-749: the application on screen, for its tile and controls under Applications.
 const applicationHost = useApplicationHostStore();

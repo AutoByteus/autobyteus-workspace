@@ -2,7 +2,7 @@
   <!-- The place's name where New chat has its agent's, and below it who does the work here. With several builders on the node,
        an arrow chooses who gets the message. -->
   <div ref="rootRef" class="flex max-w-full flex-col items-center">
-    <h1 v-if="!several" class="px-3 py-1 text-center text-[1.5rem] font-semibold leading-tight tracking-tight text-gray-900 sm:text-[1.75rem]">{{ t('shell.navigation.agentBuilder') }}</h1>
+    <h1 v-if="!several" class="px-3 py-1 text-center text-[1.5rem] font-semibold leading-tight tracking-tight text-gray-900 sm:text-[1.75rem]">{{ title ?? t('shell.navigation.agentBuilder') }}</h1>
     <div v-else class="relative max-w-full">
       <h1 class="flex justify-center">
         <button
@@ -17,7 +17,7 @@
           @click="toggle"
           @keydown.down.prevent="open || toggle()"
         >
-          {{ t('shell.navigation.agentBuilder') }}
+          {{ title ?? t('shell.navigation.agentBuilder') }}
           <Icon icon="heroicons:chevron-down" class="h-5 w-5 shrink-0 text-gray-400 transition-transform duration-150 group-hover:text-gray-600 motion-reduce:transition-none" :class="open ? 'rotate-180' : ''" aria-hidden="true" />
         </button>
       </h1>
@@ -32,7 +32,7 @@
         </button>
       </div>
     </div>
-    <p v-if="current" class="mt-0.5 max-w-full truncate px-3 text-center text-sm text-gray-500" data-test="builder-current">{{ t('agentBuilder.by', { name: current.name }) }}</p>
+    <p v-if="current && current.name !== title" class="mt-0.5 max-w-full truncate px-3 text-center text-sm text-gray-500" data-test="builder-current">{{ t('agentBuilder.by', { name: current.name }) }}</p>
   </div>
 </template>
 
@@ -43,7 +43,7 @@ import BuilderAvatar from './BuilderAvatar.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import type { BuilderSubject } from '~/utils/builder/builderOrder'
 
-const props = defineProps<{ builders: readonly BuilderSubject[]; current: BuilderSubject | null }>()
+const props = defineProps<{ title?: string; builders: readonly BuilderSubject[]; current: BuilderSubject | null }>()
 const emit = defineEmits<{ (event: 'choose', builder: BuilderSubject): void }>()
 const { t } = useLocalization()
 const several = computed(() => props.builders.length > 1 && props.current)

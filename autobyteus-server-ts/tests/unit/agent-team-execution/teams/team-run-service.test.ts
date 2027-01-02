@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { assertAgentTeamAddress } from "../../../../src/agent-collaboration/domain/agent-team-address.js";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 import { TeamRunService } from "../../../../src/agent-team-execution/services/team-run-service.js";
-import { configureAgentBuilderRuns } from "../../../../src/run-history/domain/agent-builder-runs.js";
+import { BuilderPage, configureBuilderPageRuns } from "../../../../src/run-history/domain/builder-page-runs.js";
 import { TeamBackendKind } from "../../../../src/agent-team-execution/domain/team-backend-kind.js";
 import { TeamRunEventSourceType, type TeamRunEvent } from "../../../../src/agent-team-execution/domain/team-run-event.js";
 import { createTeamAgentExecutionBinding } from "../../../../src/agent-team-execution/domain/team-agent-execution-binding.js";
@@ -315,10 +315,10 @@ describe("TeamRunService current root lifecycle", () => {
     const created = mocks.agentTeamRunManager.createTeamRun;
     const titled = mocks.teamRunHistoryCatalogService.recordTeamRunCreated;
     const recordStart = vi.fn(async () => { expect(created).not.toHaveBeenCalled(); });
-    const binding = configureAgentBuilderRuns({ recordStart, has: () => false });
+    const binding = configureBuilderPageRuns({ recordStart, pageOf: () => null });
     try {
-      await service.createTeamRun({ ...input, startedInAgentBuilder: true, initialSummary: "Documentation Writer" });
-      expect(recordStart).toHaveBeenCalledWith({ kind: "agent_team", runId: "team-mixed-1" });
+      await service.createTeamRun({ ...input, builderPage: BuilderPage.AGENT_BUILDER, initialSummary: "Documentation Writer" });
+      expect(recordStart).toHaveBeenCalledWith(BuilderPage.AGENT_BUILDER, { kind: "agent_team", runId: "team-mixed-1" });
       expect(titled).toHaveBeenLastCalledWith(expect.objectContaining({ summary: "Documentation Writer" }));
       await service.createTeamRun(input);
       expect(recordStart).toHaveBeenCalledOnce();
@@ -327,7 +327,7 @@ describe("TeamRunService current root lifecycle", () => {
       // A start that can't be recorded is refused: no run is created without its mark.
       recordStart.mockRejectedValueOnce(new Error("disk full"));
       created.mockClear();
-      await expect(service.createTeamRun({ ...input, startedInAgentBuilder: true })).rejects.toThrow("disk full");
+      await expect(service.createTeamRun({ ...input, builderPage: BuilderPage.AGENT_BUILDER })).rejects.toThrow("disk full");
       expect(created).not.toHaveBeenCalled();
     } finally { binding.close(); }
   });

@@ -15,7 +15,7 @@ class FakeSocket {
 
 const message = (applications: unknown[], stoppedApplicationIds: string[] = []) => ({
   type: 'RUNNING_APPLICATIONS',
-  payload: { applications, stoppedApplicationIds, nodeInstanceId: 'node-1' },
+  payload: { applications, stoppedApplicationIds, installedApplicationsRevision: 0, nodeInstanceId: 'node-1' },
 })
 
 describe('RunningApplicationsFeed (autobyteus-732, record F)', () => {
@@ -39,7 +39,7 @@ describe('RunningApplicationsFeed (autobyteus-732, record F)', () => {
     // autobyteus-781 (AR-017): the node instance ID is part of every list and reaches the store.
     expect(parseRunningApplicationsMessage(JSON.stringify(message([])))?.payload.nodeInstanceId).toBe('node-1')
     for (const nodeInstanceId of [undefined, '', 7]) {
-      expect(parseRunningApplicationsMessage(JSON.stringify({ type: 'RUNNING_APPLICATIONS', payload: { applications: [], stoppedApplicationIds: [], nodeInstanceId } }))).toBeNull()
+      expect(parseRunningApplicationsMessage(JSON.stringify({ type: 'RUNNING_APPLICATIONS', payload: { applications: [], stoppedApplicationIds: [], installedApplicationsRevision: 0, nodeInstanceId } }))).toBeNull()
     }
     expect(parseRunningApplicationsMessage('not json')).toBeNull()
   })

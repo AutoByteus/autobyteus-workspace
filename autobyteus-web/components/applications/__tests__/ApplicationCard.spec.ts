@@ -18,7 +18,7 @@ vi.mock('~/stores/runningApplicationsStore', () => ({
 vi.mock('~/stores/applicationHostStore', () => ({ useApplicationHostStore: () => ({ stopPending: false, requestStop: vi.fn() }) }))
 vi.mock('~/composables/useApplicationEntry', () => ({ useApplicationEntry: () => ({ enterApplication: vi.fn() }) }))
 
-const application = { id: 'bundle-app__pkg__brief-studio', packageId: 'pkg', name: 'Brief Studio', description: 'Create and review briefs.', iconAssetPath: null }
+const application = { localApplicationId: 'brief-studio', projectFolder: null, id: 'bundle-app__pkg__brief-studio', packageId: 'pkg', name: 'Brief Studio', description: 'Create and review briefs.', iconAssetPath: null }
 const pkg = (sourceKind: ApplicationPackageListItem['sourceKind'], fields: Partial<ApplicationPackageListItem> = {}): ApplicationPackageListItem => ({
   packageId: 'pkg', displayName: 'briefs', sourceKind, isRemovable: true, ...fields,
 })
@@ -43,9 +43,9 @@ describe('ApplicationCard', () => {
     expect(wrapper.emitted('open')).toEqual([[application.id]])
   })
 
-  it('shows a window that is not the owner no source, menu, update or list note', () => {
+  it('shows a window that is not the owner no source, update or list note', () => {
     const wrapper = render({ owner: false, pkg: pkg('LOCAL_PATH'), listingItem: listed({ updateAvailable: true, version: '1.3.0' }) })
-    for (const id of ['application-card-source', 'application-card-menu-button', 'application-card-update', 'application-card-not-listed']) {
+    for (const id of ['application-card-source', 'application-card-update', 'application-card-not-listed']) {
       expect(has(wrapper, id)).toBe(false)
     }
   })
@@ -87,8 +87,14 @@ describe('ApplicationCard', () => {
     expect(wrapper.emitted('remove')).toEqual([[application]])
   })
 
-  it('has no ⋯ for a built-in application', () => {
-    expect(has(render({ owner: true, pkg: pkg('BUILT_IN', { isRemovable: false }) }), 'application-card-menu-button')).toBe(false)
+  it('offers Settings first even to a non-owner and for built-in applications', async () => {
+    const card = render({ owner: false })
+    await card.get('[data-testid="application-card-menu-button"]').trigger('click')
+    const items = card.findAll('[role="menuitem"]')
+    expect(items.map(item => item.text())).toEqual(['Settings'])
+    await items[0]!.trigger('click')
+    expect(card.emitted('settings')).toEqual([[application.id]])
+    expect(has(render({ owner: true, pkg: pkg('BUILT_IN', { isRemovable: false }) }), 'application-card-menu-button')).toBe(true)
   })
 
   it('shows the busy state and disables the card while the node works on it', () => {

@@ -4,6 +4,8 @@ export const ApplicationCatalogFields = gql`
   fragment ApplicationCatalogFields on Application {
     __typename
     id
+    localApplicationId
+    projectFolder
     packageId
     name
     description
@@ -12,19 +14,13 @@ export const ApplicationCatalogFields = gql`
   }
 `
 
-export const ApplicationDetailFields = gql`
-  fragment ApplicationDetailFields on Application {
-    ...ApplicationCatalogFields
-    localApplicationId
-  }
-  ${ApplicationCatalogFields}
-`
-
 // autobyteus-816: the installed applications the node refused, read with the runnable ones (the phone reads it too).
 export const UnavailableApplicationFields = gql`
   fragment UnavailableApplicationFields on UnavailableApplication {
     __typename
     applicationId
+    localApplicationId
+    projectFolder
     packageId
     name
     translations
@@ -54,8 +50,8 @@ export const ListApplications = gql`
 export const GetApplicationById = gql`
   query GetApplicationById($id: String!) {
     application(id: $id) {
-      ...ApplicationDetailFields
+      ...ApplicationCatalogFields
     }
   }
-  ${ApplicationDetailFields}
+  ${ApplicationCatalogFields}
 `

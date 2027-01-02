@@ -78,7 +78,7 @@ const goTo = async (path: string, query: Record<string, string> = {}) => {
 }
 
 const feed = (applications: { applicationId: string; state: 'STARTING' | 'RUNNING' | 'STOPPING'; workingAgentCount: number; agentActivityRevision: number }[], stopped: string[] = []) =>
-  useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications, stoppedApplicationIds: stopped, nodeInstanceId: 'node-1' } })
+  useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications, stoppedApplicationIds: stopped, installedApplicationsRevision: 0, nodeInstanceId: 'node-1' } })
 
 describe('ApplicationFullModeHost (autobyteus-732, DS-002)', () => {
   let fullScreenDouble: FullScreenDouble

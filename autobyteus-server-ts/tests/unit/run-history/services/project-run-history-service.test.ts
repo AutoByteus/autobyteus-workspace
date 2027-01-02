@@ -35,7 +35,7 @@ const teamHistory = (rows: TeamRunIndexRow[]) => ({
   listTeamRunHistory: async (include: (row: TeamRunIndexRow) => boolean = () => true) => rows.filter(include).map((r) => ({
     teamRunId: r.teamRunId, displayName: null, teamDefinitionId: r.teamDefinitionId, teamDefinitionName: r.teamDefinitionName, coordinatorAddress: "/lead",
     workspaceRootPath: "/ws", summary: "", createdAt: r.createdAt, lastActivityAt: r.createdAt, archivedAt: null, terminatedAt: null, isActive: false, members: [],
-    rootTeam: {} as never, startedInAgentBuilder: false,
+    rootTeam: {} as never, builderPage: null,
     application: null,
   })),
 });

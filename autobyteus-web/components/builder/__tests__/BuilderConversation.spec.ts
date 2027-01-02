@@ -20,7 +20,7 @@ vi.mock('~/stores/agentBuilderStore', async () => {
 })
 
 import AgentEventMonitor from '~/components/workspace/agent/AgentEventMonitor.vue'
-import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore'
+import { useBuilderRunsStore } from '~/stores/builderRunsStore'
 import type { AgentRunReadSubject } from '~/types/agent/agentRunReadSubject'
 
 const conversation = (id: string) => ({ id, messages: [], createdAt: '', updatedAt: '', agentDefinitionId: 'builder' })
@@ -45,8 +45,8 @@ describe('a conversation of the Agent Builder (autobyteus-927)', () => {
     mocks.phone = false
     mocks.builders.presence = 'unknown'
     mocks.builders.readDefinitions.mockClear()
-    useAgentBuilderRunsStore().noteStarted('built')
-    useAgentBuilderRunsStore().noteStarted('built-team')
+    useBuilderRunsStore().noteStarted('built', 'agentBuilder')
+    useBuilderRunsStore().noteStarted('built-team', 'agentBuilder')
   })
 
   it('says where he would write what is missing, once it is known that no builder is there', async () => {

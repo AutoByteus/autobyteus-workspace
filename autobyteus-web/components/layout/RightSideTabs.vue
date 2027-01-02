@@ -29,6 +29,9 @@
       <div v-if="effectiveActiveTab === 'builder'" class="h-full min-h-0">
         <BuilderList />
       </div>
+      <div v-if="effectiveActiveTab === 'apps'" class="h-full min-h-0">
+        <AppBuilderApps />
+      </div>
       <div v-if="effectiveActiveTab === 'projects'" class="h-full min-h-0" data-test="right-side-projects-panel">
         <ProjectsPanel />
       </div>
@@ -94,6 +97,7 @@ import { START_SURFACE_WORKSPACE } from '~/composables/layout/useStartSurfaceToo
 import { useRightPanel } from '~/composables/useRightPanel';
 import { useRightPanelOpenFileAutoSwitch } from '~/composables/useRightPanelOpenFileAutoSwitch';
 import { useRightSideTabs } from '~/composables/useRightSideTabs';
+import AppBuilderApps from '~/components/appBuilder/AppBuilderApps.vue';
 import BuilderList from '~/components/builder/BuilderList.vue';
 import TabList from '~/components/tabs/TabList.vue';
 import CollaborationOverviewPanel from '~/components/workspace/collaboration/CollaborationOverviewPanel.vue';

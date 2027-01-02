@@ -7,7 +7,7 @@ This directory mirrors the module documentation layout used in `autobyteus-serve
 | Module | TS Documentation |
 | --- | --- |
 | Agent Artifacts | [agent_artifacts.md](./agent_artifacts.md) |
-| Agent Builder (which runs were started on the web's Agent Builder page) | [agent_builder.md](./agent_builder.md) |
+| Builder pages (which runs began on Agent Builder and App Builder) | [agent_builder.md](./agent_builder.md) |
 | Agent Communication | [agent_communication.md](./agent_communication.md) |
 | Agent Customization | [agent_customization.md](./agent_customization.md) |
 | Agent Definition | [agent_definition.md](./agent_definition.md) |

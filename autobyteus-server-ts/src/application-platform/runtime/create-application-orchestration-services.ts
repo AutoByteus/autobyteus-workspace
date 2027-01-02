@@ -209,6 +209,7 @@ export const createApplicationOrchestrationServices = (
     lifecycleHub,
   });
   const runningApplicationsFeed = new RunningApplicationsFeed({
+    catalog: input.bundleService,
     controller: input.engineController,
     observer: runObserverService,
     stopMarks: input.stopMarks,

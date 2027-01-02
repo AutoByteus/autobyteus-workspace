@@ -109,7 +109,7 @@ import { readChatLastModel, writeChatLastModel } from '~/utils/chat/chatLastMode
 const launchDeps = (navigate: ChatLaunchNavigate): DraftLaunchDeps => ({
   navigate,
   message: draftMessage,
-  agentBuilder: null,
+  builderStart: null,
   rememberModel: writeChatLastModel,
   finishSent: (sent) => { mocks.events.push(`finish-draft:${sent.id}`) },
 })

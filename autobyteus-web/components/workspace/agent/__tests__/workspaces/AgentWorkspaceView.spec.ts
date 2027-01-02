@@ -6,7 +6,7 @@ import AgentWorkspaceView from '../../AgentWorkspaceView.vue'
 import { AgentContext } from '~/types/agent/AgentContext'
 import { AgentRunState } from '~/types/agent/AgentRunState'
 import { AgentStatus } from '~/types/agent/AgentStatus'
-import { useAgentBuilderRunsStore } from '~/stores/agentBuilderRunsStore'
+import { useBuilderRunsStore } from '~/stores/builderRunsStore'
 
 const mocks = vi.hoisted(() => ({
   target: null as any,
@@ -76,7 +76,7 @@ describe('AgentWorkspaceView (the chat run view, D-17)', () => {
 
   it('＋ in a conversation of the Agent Builder leads to its page, not to New chat (autobyteus-927)', async () => {
     mocks.target = buildTarget('run-built', 'hello')
-    useAgentBuilderRunsStore().noteStarted('run-built')
+    useBuilderRunsStore().noteStarted('run-built', 'agentBuilder')
     const wrapper = mountView()
 
     await wrapper.get('[data-test="new-agent"]').trigger('click')
