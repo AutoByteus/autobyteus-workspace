@@ -1,0 +1,17 @@
+# API/E2E Test Progress — autobyteus-7
+
+- Execution coverage report: `api-e2e-execution-coverage-report.md`
+- Planned cases: the coverage investigation's Planned Cases (same case IDs)
+
+| Time | Case ID | Event (`Started`/`Checkpoint`/`Completed`) | Result (`Pass`/`Fail`/`Blocked`/`Not Tested`) | Note (what is running and where, what to do next) |
+| --- | --- | --- | --- | --- |
+| 2027-01-02 06:59 | API-14 | Started |  | fresh build in my container (attempt 2, apt retries); scratch folder name in /tmp/ab7e2e-current |
+| 2027-01-02 06:59 | API-02 | Started |  | shared-folder unit case (CR-001) |
+| 2027-01-02 07:01 | API-02 | Completed | Pass | 20/20; with the base line only the new case fails (API-02-negative-control.log) |
+| 2027-01-02 07:07 | API-03 | Started |  | built node E2E for UC-001..004; log evidence/api-e2e/API-03-old-skill-links-e2e.log |
+| 2027-01-02 07:12 | API-14 | Completed | Pass | AppImage built from a fresh container (docker exit=0), contains the new mutation and code; my container removed |
+| 2027-01-02 07:17 | API-03 | Checkpoint |  | first run 3/5; the 2 failures were harness faults (team command has no answer when accepted; a never-started run is removed at node start). Suite fixed; rerunning whole file |
+| 2027-01-02 07:19 | API-03 | Checkpoint |  | control: dist with removal cleanup and replace() disabled, suite must fail; dist backed up in scratch, restore by checksum |
+| 2027-01-02 07:21 | API-03 | Completed | Pass | 5/5 (API-03-old-skill-links-e2e.log); control without cleanup and replace fails 4/5, dist restored |
+| 2027-01-02 07:23 | API-04 | Started |  | delegated agent and application agent refusals; log API-04-without-a-card-e2e.log |
+| 2027-01-02 07:27 | API-04 | Completed | Pass | 2/2; delegator and application each got both texts (DELEGATOR_GOT / APPLICATION_GOT lines) |

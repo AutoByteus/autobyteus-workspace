@@ -16,7 +16,7 @@ import {
   WorkspaceSkillMaterializer,
   type WorkspaceSkillReconciliationRequest,
 } from "../../../../../../src/agent-execution/backends/shared/workspace-skill-materializer.js";
-import { processFileShares } from "../../../../../../src/file-shares/file-shares.js";
+import { FileShares, processFileShares } from "../../../../../../src/file-shares/file-shares.js";
 import type { ConfiguredAgentSkillBinding } from "../../../../../../src/skills/domain/configured-agent-skill-binding.js";
 import { Skill } from "../../../../../../src/skills/domain/models.js";
 
@@ -199,6 +199,30 @@ describe("a start refused by old skill links", () => {
     expect(refusal.code).toBeUndefined();
     expect(oldLinks.replace("new")).toBe(0);
     expect((await fs.lstat(entry("alpha"))).ino).toBe(before.ino);
+  });
+
+  it("keeps today's refusal for the project's own relative link in a shared folder too", async () => {
+    // The workspace is a folder this computer shares: the shared-folder linking, which only sees the link's own text,
+    // must pass that text on, or a project's relative link would be offered for replacement (REQ-006, AC-006).
+    const sharedPath = path.join(base, "volumes", "projects");
+    await fs.mkdir(path.dirname(sharedPath));
+    await fs.symlink(workspace, sharedPath);
+    const answer = { skillLinksDir: path.join(base, "volumes", ".skills"),
+      shares: [{ from: null, name: "projects", path: sharedPath, folder: workspace, state: "ok" as const }] };
+    const fileShares = new FileShares({ shares: async () => ({ answer }) as never, ownNodeId: async () => "node",
+      dataDir: path.join(base, "data") });
+    await fileShares.changed(answer as never);
+    materializer = new WorkspaceSkillMaterializer(PROFILE, { fileShares: () => fileShares, logger: { warn: vi.fn() } });
+    const relative = path.relative(path.dirname(entry("alpha")), oldCopy[0]!.rootPath);
+    await fs.mkdir(path.dirname(entry("alpha")), { recursive: true });
+    await fs.symlink(relative, entry("alpha"), "dir");
+
+    const refusal = await refusalOf(start("new", [newCopy[0]!]));
+
+    expect(refusal.message).toMatch(/already points to live target/);
+    expect(refusal.code).toBeUndefined();
+    expect(oldLinks.replace("new")).toBe(0);
+    expect(await textOf("alpha")).toBe(relative);
   });
 
   it("does not offer a link that is not a link any more at confirmation time", async () => {

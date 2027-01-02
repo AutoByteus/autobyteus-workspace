@@ -1,0 +1,194 @@
+# commit 4958bfbef2 (code 2a91edf235), uncommitted API/E2E test edits: 3 file(s)
+# env -i, own HOME and TMPDIR, umask 022
+# pnpm -C autobyteus-server-ts exec vitest run tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts --no-watch
+The plugin "vite-tsconfig-paths" is detected. Vite now supports tsconfig paths resolution natively via the resolve.tsconfigPaths option. You can remove the plugin and set resolve.tsconfigPaths: true in your Vite config instead.
+
+ RUN  v4.1.12 <worktree>/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:<worktree>/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+ ❯ tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts (5 tests | 4 failed) 58678ms
+     × removes a package's unused links with it, keeps everything else, and starts the agent from the other folder and back 5434ms
+     × refuses a continued chat on old links, replaces them on one confirmation and starts on the message sent again, also after a restart 3785ms
+     × leaves a link that changed after the refusal, and never offers the project's own relative link 623ms
+     ✓ names the agent that still uses the old copy, leaves it working, and starts once it is stopped  1658ms
+     × reports a team member's refused start on the member's own stream with the code its card needs 796ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts > old workspace skill links after a package moved (autobyteus-7) > removes a package's unused links with it, keeps everything else, and starts the agent from the other folder and back
+AssertionError: expected { …(7) } to deeply equal { …(4) }
+
+- Expected
++ Received
+
+  {
++   "a7-alpha": "<scratch>/tmp/old-skill-links-lWhZbR/from-a/agents/a7-reviewer/skills/a7-alpha",
++   "a7-beta": "<scratch>/tmp/old-skill-links-lWhZbR/from-a/agents/a7-reviewer/skills/a7-beta",
++   "a7-gamma": "<scratch>/tmp/old-skill-links-lWhZbR/from-a/agents/a7-writer/skills/a7-gamma",
+    "a7-retired": "../../../from-a/agents/a7-writer/skills/a7-retired",
+    "alpha-copy": "<scratch>/tmp/old-skill-links-lWhZbR/from-a/agents/a7-reviewer/skills/a7-alpha",
+    "own-folder": "(not a link)",
+    "own-relative": "../../notes",
+  }
+
+ ❯ tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts:274:32
+    272|       "own-folder": "(not a link)", "own-relative": ownRelative,
+    273|     };
+    274|     expect(entries(workspace)).toEqual(projectsOwn);
+       |                                ^
+    275|     expect(entries(workspace, ".claude")).toEqual({ "a7-alpha": otherT…
+    276|     expect(entries(workspace, ".grok")).toEqual({});
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts > old workspace skill links after a package moved (autobyteus-7) > refuses a continued chat on old links, replaces them on one confirmation and starts on the message sent again, also after a restart
+Error: EEXIST: file already exists, symlink '<scratch>/tmp/old-skill-links-lWhZbR/from-a/agents/a7-reviewer/skills/a7-alpha' -> '<scratch>/tmp/old-skill-links-lWhZbR/refused/.codex/skills/a7-alpha'
+ ❯ leave tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts:95:8
+     93|   const leave = (workspace: string, name: string, target: string, runt…
+     94|     fs.mkdirSync(skillsFolder(workspace, runtimeFolder), { recursive: …
+     95|     fs.symlinkSync(target, path.join(skillsFolder(workspace, runtimeFo…
+       |        ^
+     96|   };
+     97|   /** What a runtime's skills folder of the workspace holds: each link…
+ ❯ tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts:308:75
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts > old workspace skill links after a package moved (autobyteus-7) > leaves a link that changed after the refusal, and never offers the project's own relative link
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts:347:38
+    345|     fs.unlinkSync(path.join(skillsFolder(changed), "a7-beta"));
+    346|     leave(changed, "a7-beta", repointed);
+    347|     expect(await replace(run.runId)).toBe(1);
+       |                                      ^
+    348|     expect(entries(changed)).toEqual({ "a7-beta": repointed });
+    349|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts > old workspace skill links after a package moved (autobyteus-7) > reports a team member's refused start on the member's own stream with the code its card needs
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ tests/e2e/skills/old-skill-links-after-package-move.e2e.test.ts:427:40
+    425|     expect(entries(workspace)).toEqual(ownLinks("a"));
+    426|
+    427|     expect(await replace(memberRunId)).toBe(2);
+       |                                        ^
+    428|     const started = await tell();
+    429|     expect(started.end.type, JSON.stringify(started.end.payload)).toBe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 1 passed (5)
+   Start at  07:19:21
+   Duration  100.76s (transform 337ms, setup 241ms, import 307ms, tests 58.68s, environment 0ms)
+
+# exit=1
