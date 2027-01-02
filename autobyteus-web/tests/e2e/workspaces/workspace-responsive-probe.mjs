@@ -1121,6 +1121,28 @@ async function validateGlobalDefaultLayoutRoutes(browser) {
   return { viewport, routeResults, consoleMessages, failures };
 }
 
+// The Applications page, reached by the navigation. On a narrow window the strip only opens the navigation drawer
+// (`data-strip-activation="open-drawer"`); its Applications row navigates. Otherwise the strip icon (or the docked
+// panel's row) navigates directly.
+async function openApplicationsByNavigation(page) {
+  const strip = page.locator('[data-test="workspace-left-navigation-strip"]:visible').first();
+  const stripActivation = await strip.getAttribute('data-strip-activation', { timeout: 2000 }).catch(() => null);
+  const panelApplicationsRow = page.locator('[data-test="app-left-panel-primary-nav"]:visible button').filter({ hasText: /^\s*Applications\b/ }).first();
+  if (stripActivation) {
+    await strip.locator('[data-nav-key="applications"]').click();
+    if (stripActivation === 'open-drawer') {
+      await panelApplicationsRow.waitFor({ state: 'visible', timeout: 10000 });
+      await panelApplicationsRow.click();
+    }
+  } else {
+    await panelApplicationsRow.click();
+  }
+  await page.waitForURL((url) => url.pathname === '/applications' && !url.search.includes('view=app'), { timeout: 20000 });
+  await page.waitForTimeout(500);
+  return stripActivation;
+}
+
+// Needs a node whose first listed application needs no setup (the configuration fixture with no required field).
 async function validateApplicationEnteredBoundary(browser) {
   const viewport = { name: 'application-entered-route-700x700', width: 700, height: 700 };
   const failures = [];
@@ -1142,15 +1164,18 @@ async function validateApplicationEnteredBoundary(browser) {
       return { viewport, route: '/applications', steps, consoleMessages, failures };
     }
 
-    // The application card (autobyteus-732): its whole surface is an "Open <name>" button over the card.
+    // The application card (autobyteus-732): its whole surface is an "Open <name>" button over the card. Since
+    // autobyteus-1083 (AC-015) that button goes straight into an app that needs no setup; the card menu's Settings opens
+    // the app's page.
     const applicationCard = page.locator('[data-testid="application-card"]').first();
     if (!(await applicationCard.isVisible().catch(() => false))) {
       failures.push('/applications did not render a discoverable application card');
       return { viewport, route: '/applications', steps, consoleMessages, failures };
     }
     const applicationName = await applicationCard.locator('h3').innerText();
-    await applicationCard.getByRole('button', { name: `Open ${applicationName}` }).click();
-    // The application page (autobyteus-732 REQ-009): header with Enter, inside the default shell.
+    await applicationCard.getByTestId('application-card-menu-button').click();
+    await page.getByTestId('application-card-settings').click();
+    // The application page (autobyteus-732 REQ-009): header with Open, inside the default shell.
     await page.waitForSelector('[data-testid="application-page-header"]', { state: 'visible', timeout: 20000 });
     await page.waitForTimeout(500);
     const setupState = await collect(page, 'application-page-initial');
@@ -1160,13 +1185,12 @@ async function validateApplicationEnteredBoundary(browser) {
       failures.push('application page inherited the workspace-only adaptive/right-tools surface');
     }
 
-    const enterApplication = page.getByTestId('application-page-enter');
-    try {
-      await page.waitForFunction(() => {
-        const button = document.querySelector('[data-testid="application-page-enter"]');
-        return button && !button.disabled;
-      }, undefined, { timeout: 20000 });
-    } catch {
+    // Into the app by its card. An app that needs setup lands on its page instead, which says why.
+    await openApplicationsByNavigation(page);
+    await applicationCard.getByRole('button', { name: `Open ${applicationName}` }).click();
+    await page.locator('[data-testid="application-surface-canvas"], [data-testid="application-page-header"]').first()
+      .waitFor({ state: 'visible', timeout: 20000 });
+    if (await page.getByTestId('application-page-header').isVisible().catch(() => false)) {
       const reason = await page.getByTestId('application-page-entry-reason').innerText().catch(() => '');
       failures.push(`the application could not be entered: ${reason.replace(/\s+/g, ' ').trim()} (use a node whose application needs no setup, such as the configuration fixture)`);
       return { viewport, route: '/applications/:id', steps, consoleMessages, failures };
@@ -1174,7 +1198,6 @@ async function validateApplicationEnteredBoundary(browser) {
 
     // Entered: the app beside the navigation, with nothing of AutoByteus above it (autobyteus-749 REQ-001: no bar); its
     // controls are the running row's ⋯, or the strip tile where the panel is not docked (REQ-002).
-    await enterApplication.click();
     const rowControls = page.locator('[data-testid="application-controls-menu-button-row"]:visible').first();
     const stripTile = page.locator('[data-test="strip-shown-application"]:visible').first();
     await page.waitForFunction(() => [...document.querySelectorAll('[data-testid="application-controls-menu-button-row"], [data-test="strip-shown-application"]')]
@@ -1211,23 +1234,8 @@ async function validateApplicationEnteredBoundary(browser) {
     if (focusedControl !== expectedFocus) failures.push(`Escape did not return focus to the ${controlsVariant} controls (focus on ${focusedControl})`);
 
     // Leaving by the navigation restores the default shell; the app keeps running (its running row).
-    // On a narrow window the strip only opens the navigation drawer (`data-strip-activation="open-drawer"`); its
-    // Applications row navigates. Otherwise the strip icon (or the docked panel's row) navigates directly.
-    const strip = page.locator('[data-test="workspace-left-navigation-strip"]:visible').first();
-    const stripActivation = await strip.getAttribute('data-strip-activation', { timeout: 2000 }).catch(() => null);
-    const panelApplicationsRow = page.locator('[data-test="app-left-panel-primary-nav"]:visible button').filter({ hasText: /^\s*Applications\b/ }).first();
-    if (stripActivation) {
-      await strip.locator('[data-nav-key="applications"]').click();
-      if (stripActivation === 'open-drawer') {
-        await panelApplicationsRow.waitFor({ state: 'visible', timeout: 10000 });
-        await panelApplicationsRow.click();
-      }
-    } else {
-      await panelApplicationsRow.click();
-    }
+    const stripActivation = await openApplicationsByNavigation(page);
     steps.push({ step: 'leave through Applications', stripActivation });
-    await page.waitForURL((url) => url.pathname === '/applications' && !url.search.includes('view=app'), { timeout: 20000 });
-    await page.waitForTimeout(500);
     const exitState = await collect(page, 'application-left');
     steps.push({ step: 'left', url: page.url(), state: exitState });
     if (!exitState.visibleState.leftStrip && !exitState.visibleState.leftAside) failures.push('leaving the application did not restore the shared default shell navigation');
