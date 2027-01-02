@@ -10,6 +10,7 @@
 | CRR-004 | `code-review-report.md` | Failure-origin review, API-REV-001 | Pass | Fail | CR-008, CR-009 new |
 | CRR-005 | `code-review-report.md` | Implementation review, round 5, IR-005 | Fail | Pass | CR-008, CR-009 resolved |
 | CRR-006 | `api-e2e-test-review-report.md` | Test-code review, API-REV-002 | Pass | Fail | CR-010 new |
+| CRR-007 | `api-e2e-test-review-report.md` | Test-code review, API-REV-003 | Fail | Pass | CR-010 resolved |
 
 ## Revision Entries
 
@@ -174,3 +175,30 @@ None open before this round.
 - Material score or classification changes: none; the source review's Pass stands. Large / High confirmed
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: CR-010 is from reading, not run; the probe's other parts have not run on this ticket either
+
+### CRR-007: the corrected workspace probe
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Test-code review after a passed API/E2E, round 7
+- Review scope: `N/A`; test commit `4a5fbebae4`
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`, API-REV-003, API-07
+- Relevant solution revision IDs: SR-010
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-006)
+- Current authoritative result: Pass
+- What changed in the review result and why: the probe follows the new way into an app, keeps what it proved, and passes as a whole.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior status | Current status | Evidence |
+| --- | --- | --- | --- |
+| CR-010 | Open, Medium | Resolved | `workspace-responsive-probe.mjs`; API-07, before and after |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none; Large / High confirmed
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: those of API-REV-002
