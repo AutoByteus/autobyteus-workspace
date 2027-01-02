@@ -115,7 +115,7 @@
 
 ## Source File Size And Structure Audit (If Applicable)
 
-Non-empty lines. No file is over 500, and none changes by more than 220 lines. Three files gain one line each (an import split in two); `claude-sdk-values.ts` is new with 10. The largest:
+Non-empty lines. No file is over 500, and none changes by more than 220 lines. Four files gain one line each (an import split in two); `claude-sdk-values.ts` is new with 10. The largest:
 
 | Source File | Before | After | `>500` Hard-Limit Check | `>220` Delta Check | SoC / Ownership Check | Placement Check | Preliminary Classification | Required Action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -180,7 +180,7 @@ Neither finding is a bug: a Claude run behaves as before. The move itself is rig
 - **Protects:** REQ-001; Principle 17. Candidates C-01 to C-03.
 - **Problem:** a reader of these files must account for cases that cannot happen, and six tests check a way in that no run uses.
   1. `processToolLifecycleChunk` (`claude-session-tool-use-coordinator.ts:137`) never does anything in a run. `claude-session.ts:473-481` calls it only when `processOrderedClaudeContentBlocks` returned false, that is, when the frame is no object or has no content blocks. The method then reads the same frame and loops over the same, empty, list. Only the coordinator's own tests give it blocks.
-  2. `ObservedClaudeToolInvocation.toolName` is `string | null` (`:22`), but nothing stores `null`. All three calls of `upsertObservedToolInvocation` pass a non-empty name (`:98` falls back to `"unknown_tool"`; the other two return first when there is none). So the four `!observed.toolName` checks (`:406,431,452,480`), the `observed.toolName &&` (`:390`) and the last `?? null` (`:392`) never apply.
+  2. `ObservedClaudeToolInvocation.toolName` is `string | null` (`:22`), but nothing stores `null`. All three calls of `upsertObservedToolInvocation` pass a non-empty name (`:99` falls back to `"unknown_tool"`; the other two return first when there is none). So the four `!observed.toolName` checks (`:406,431,452,480`), the `observed.toolName &&` (`:390`) and the last `?? null` (`:392`) never apply.
   3. Three defaults no caller needs, tests included: `autoApproveReason?` with its `?? null` in `resolveToolApprovalDecision` (`:238,242`), whose only caller without it was `requestToolApprovalDecision`, which this change removes; `reason = null` of `approveTool` (`:55`); `seriesRestart = false` of `emitClaudeTokenUsageEvent` (`claude-session-token-usage.ts:111`).
 - **Required action:** remove them. The coordinator's tests then feed frames through `processOrderedClaudeContentBlocks`, as a session does.
 
@@ -207,7 +207,12 @@ Neither finding is a bug: a Claude run behaves as before. The move itself is rig
 
 `Design Impact`, for both findings. The code follows the reviewed design exactly; the design's lists are incomplete. AC-002 names the only differences allowed in the emitted JavaScript, and a difference outside it is the design's escalation trigger. E9, AC-001, AC-002 and the file list need the additions first, as with DI-01.
 
-One more file is touched: `claude-session.ts`, one line. Principle 17 then covers that file too, so its unread getter `permissionMode` (FU-004) comes into this ticket, and so does any other dead code in it. I have not scanned that file.
+One more file is touched: `claude-session.ts`, one line. Principle 17 then covers that file too. My scans of it show:
+
+- two getters nobody reads: `permissionMode` (`:178`, today FU-004) and `workingDirectory` (`:174`);
+- a default that never applies: `reason = null` of its `approveTool` (`:258`).
+
+They were not in a touched file when I reviewed, so they are no finding. They go with the same revision. The trial does not contain them.
 
 ## Recommended Recipient
 
