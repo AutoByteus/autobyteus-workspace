@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation review, round 1, IR-001 | N/A | Fail | CR-001 to CR-006 |
 | CRR-002 | `code-review-report.md` | Implementation review, round 2, IR-002 and IR-003 | Fail | Fail | CR-001 to CR-006 resolved; CR-007 new |
 | CRR-003 | `code-review-report.md` | Implementation review, round 3, IR-004 | Fail | Pass | CR-007 resolved |
+| CRR-004 | `code-review-report.md` | Failure-origin review, API-REV-001 | Pass | Fail | CR-008, CR-009 new |
 
 ## Revision Entries
 
@@ -93,3 +94,28 @@ None.
 - Material score or classification changes: category 1 from 8 to 10; Large / High confirmed
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: the real window, live runs, the built integration tests and a lasting frame check for AC-021 are API/E2E's
+
+### CRR-004: the origin of API-05F and API-05M
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E failure-origin review, round 4
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`, API-05F, API-05M
+- Relevant solution revision IDs: SR-003, SR-005 to SR-009
+- Relevant architecture-review revision IDs: ARCH-REV-002, ARCH-REV-004
+- Relevant implementation revision IDs: IR-001 (origin), IR-004 (current, `7584353503`)
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass, 10 overall (CRR-003)
+- Current authoritative result: Fail
+- What changed in the review result and why: two implementation defects, both on approved paths. The link to a refused app leads to a page that knows only runnable apps. The notice of a changed catalog renews one of the three lists the Applications page is made of.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open before this round.
+
+- New or remaining finding IDs: CR-008 (High), CR-009 (Medium)
+- Material score or classification changes: category 1 of CRR-003 corrected from 10 to 7, because both defects could be seen in the source; Large / High confirmed
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: the relatives named in both findings are from reading, not run
