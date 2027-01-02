@@ -15,11 +15,11 @@ Path prefixes: `S/` = `autobyteus-server-ts/src/`, `K/` = `S/secret-management/k
 - Design Review Report Reviewed As Context: `design-review-report.md` (round 3)
 - Relevant Architecture Review Revision IDs: ARCH-REV-001 to ARCH-REV-003
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
-- Relevant Implementation Revision IDs: IR-001, IR-002
-- Code Review Revision Record: `code-review-revision-record.md`; current entry `CRR-001`
-- Current Review Round: 1. Trigger: IR-002. Prior round: N/A. Latest authoritative round: 1
-- Review Scope: `Full Review`
-- Revision reviewed: `git diff fd728c9b47..36521b8348`, HEAD `10513a2753`, base and target `origin/personal` `6db0e7a26c`
+- Relevant Implementation Revision IDs: IR-001 to IR-003
+- Code Review Revision Record: `code-review-revision-record.md`; current entry `CRR-002`
+- Current Review Round: 2. Trigger: IR-003, the fixes for CRR-001. Prior round: 1. Latest authoritative round: 2
+- Review Scope: `Targeted Delta Review`. The fixes touch only what CR-001 to CR-003 named: comments, one error text, one live test, two docs, the test plan. Round 1 was the `Full Review`; its evidence for everything else is carried forward.
+- Revision reviewed: round 2 `git diff 668bfa58af..ca1e7fc447`; round 1 `git diff fd728c9b47..36521b8348`; base and target `origin/personal` `6db0e7a26c`
 
 ## Routing Classification Review
 
@@ -64,7 +64,7 @@ Path prefixes: `S/` = `autobyteus-server-ts/src/`, `K/` = `S/secret-management/k
 
 | Candidate ID | Observation | Scenario / Contract | Reality Check | Consequence | Evidence | Disposition | Scope | Reason / Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-1 | Group `streaming` is changed but not picked | S-2 | Every ticket; no coincidence | 62 files of a touched group have no decision | Handoff, "Selected groups"; `tokenUsageRunSummaryMapper.spec.ts` changed | `Promote` | This ticket | CR-001 |
+| C-1 | Group `streaming` is changed but was not picked | S-2 | Every ticket; no coincidence | 62 files of a touched group have no decision | Handoff, "Selected groups"; `tokenUsageRunSummaryMapper.spec.ts` changed | `Promote` | This ticket | CR-001 |
 | C-2 | A live test still takes `inUse` as "has a key" | UC-023 | The owner removes an expired key from the vault that shares with the tests and keeps the organization: the reason for this ticket | `computer-live` stops in its setup because of an unrelated provider | `computer-live.e2e.test.ts:130-132` | `Promote` | This ticket | CR-002 |
 | C-3 | Comments and two docs still say "key" for the payer or miss the new state | REQ-113, Principle 17 | Reader of the code | Wrong statement about what is returned | Lines in CR-003 | `Promote` | This ticket | CR-003 |
 | C-4 | `KeyVault.edit` does not choose the Gemini mode or search service when a key is entered; `add` does (`S/key-vault/key-vault.ts:177`) | UC-023 | Needs a key that came in by `secrets:import`, no mode ever chosen, then removed and entered again. Before the removal the service was not usable either | The page says "Choose a mode" with a button, as before | Design spec, "Left alone"; REQ-111 speaks only of the organization in use | `Reject` | | No approved rule, unusual sequence |
@@ -99,12 +99,12 @@ Path prefixes: `S/` = `autobyteus-server-ts/src/`, `K/` = `S/secret-management/k
 | Naming | 8 | Pass | Old payer names are only in migrations, fixtures and the backup comments | None |
 | Patch-on-patch | 9 | Pass | | None |
 | Test scenarios and assertions | 11 | Pass | New migration, lifecycle, client and page cases prove their AC; gated tests and probes use the new routes and shapes | None |
-| Fixtures and helpers | 11 | Fail (Low) | CR-002 | See CR-002 |
+| Fixtures and helpers | 11 | Pass | CR-002 fixed | None |
 | No stale tests | 11 | Pass | Search of all tests, gated ones included | None |
-| Plan: tests changed outside the picked groups | 11 | Fail | `W/services/agentStreaming/__tests__/tokenUsageRunSummaryMapper.spec.ts` (`streaming`) | CR-001 |
+| Plan: tests changed outside the picked groups | 11 | Pass | `streaming` and `computers` added with decisions for all 63 and 60 files; counts checked with `test-catalog:files` | None |
 | Plan: added or moved tests, folder and name | 11 | Pass | Two new files in `migrations` folders, names right | None |
 | Plan: catalog entries and check | 11 | Pass | `check:test-catalog`, run here: 3,843 files, 86 groups, OK. `ts-other` was a real mix; its seven folders now sit with their features | None |
-| Plan: Group Evaluation | 11 | Pass | An answer for each of the 17 groups with changed tests and the four new ones; the files bear them out | None |
+| Plan: Group Evaluation | 11 | Pass | An answer for each of the 18 groups with changed tests and the new ones from the split; the files bear them out | None |
 | API/E2E readiness | 11 | Pass | | None |
 
 ## Source File Size And Structure Audit
@@ -133,7 +133,7 @@ None.
 
 ## Docs-Impact Verdict
 
-- Docs impact: `Yes`. The docs named in the design are updated and right. Two more lines: CR-003.
+- Docs impact: `Yes`. The docs named in the design are updated and right, and so are the two named in CR-003.
 
 ## Additional Material Premise Validation
 
@@ -152,39 +152,20 @@ None.
 | 7 | Separation Of Concerns And File Placement | 10 | |
 | 8 | Naming Quality And Local Readability | 10 | |
 | 9 | No Backward-Compatibility / No Legacy Retention | 10 | |
-| 10 | Cleanup Completeness | 9.5 | CR-003 |
-| 11 | Tests And API/E2E Readiness | 8 | CR-001, CR-002 |
+| 10 | Cleanup Completeness | 10 | |
+| 11 | Tests And API/E2E Readiness | 10 | |
 
-Overall: 9.8 / 10. Bar not met in category 11.
+Overall: 10 / 10. Round 1 was 9.8, with category 10 at 9.5 and category 11 at 8.
 
 ## Findings
 
-### CR-001 — The test plan leaves out the group `streaming` (Medium, category 11)
+No open finding. Resolved in this round:
 
-- Protects: TESTING.md, "Using the test catalog". Gate: C-1.
-- Problem: the strict live event and the web mapper changed, and `W/services/agentStreaming/__tests__/tokenUsageRunSummaryMapper.spec.ts` with them. Its group is `streaming`, "Changes to what a run streams to the window or how the window applies it". The plan's "Selected groups" table does not pick it, nor does the list of indirectly reached groups. It appears only in the Group Evaluation, which judges the group, not its tests. So 62 of its 63 files have no keep / update decision, and API/E2E works from the union of both picks.
-- What I ran to see whether something is broken behind the gap, at `10513a2753`, in a clean environment: all 42 web unit files of the group, 419 tests, and its 19 server unit files, 158 tests. All pass. No other file of the group reads usage rows.
-- Required action: add `streaming` to the plan with its reason and the decisions for its tests. The two files I did not run, one server E2E and one probe, need a decision too. You may cite my run. No rerun is needed.
-- Classification: `Local Fix`, implementation engineer.
-
-### CR-002 — A live test still reads "in use" as "has a key" (Low, category 11)
-
-- Protects: UC-023. Gate: C-2.
-- Problem: `autobyteus-server-ts/tests/e2e/computers/computer-live.e2e.test.ts:130-132` resolves every keyring with an `inUse`. Since this ticket an organization in use can lack its key. Then `resolve` throws `KEY_REMOVED`, and the suite stops in its setup because of a provider it does not use. The plan kept the `computers` group because it asserts no removed field; here the meaning changed, not a name.
-- Required action: take only keyrings whose organization in use has a key. Other readers of `inUse` were checked: `S/evaluation-instances/evaluation-instance-model-access.ts:134` reports the missing key on purpose, the E2E helper of the evaluation instances reads only what it stored itself.
-- Classification: `Local Fix`, implementation engineer.
-
-### CR-003 — Comments and two docs describe the old payer or miss the new state (Low, category 10)
-
-- Protects: REQ-113, Principle 17. Gate: C-3.
-- Lines:
-  - `S/secret-management/run-keys.ts:60`: "The ID of the key the run holds"; the method returns the organization's ID. Line 28 says "labelled keys".
-  - `S/agent-execution/events/processors/token-usage/usage-billing-resolver.ts:67, 77`: "The run's key of this provider", "labelled keys".
-  - `S/credential-proxy/provider-relays/provider-relays.ts:29`: "a labelled key of the vault".
-  - `autobyteus-server-ts/docs/modules/agent_runtimes.md:187`: the list of reasons for DeepSeek Harness lacks the removed key, which the row now shows with its organization.
-  - `autobyteus-server-ts/docs/modules/deepseek_harness_runtime.md:143-145`: says only that removing the selection matters; removing just the key now blocks new runs too.
-- Required action: correct these lines.
-- Classification: `Local Fix`, implementation engineer.
+| Finding | Severity, category | Resolution checked |
+| --- | --- | --- |
+| CR-001: the test plan left out the group `streaming` | Medium, 11 | The plan picks it for UC-030. One file needs the update it got in IR-002; the other 62 stay. Searched: none of them reads the payer or key fields, the server E2E and the probe contain no usage row at all. My unit run of round 1 (61 files, 577 tests) still holds, since no file of the group changed. |
+| CR-002: a live test read "in use" as "has a key" | Low, 11 | `autobyteus-server-ts/tests/e2e/computers/computer-live.e2e.test.ts:130-131` takes a keyring only when its organization in use has a key. An expected key that cannot be resolved still fails the suite. The only file of `computers` that reads the vault's list. |
+| CR-003: comments and docs on the old payer | Low, 10 | All named lines corrected. The new doc sentence "keeps its held key until the run ends or the provider refuses it" matches `RunKeys.noteRefusedByProvider` and `release`. The error code `RUN_KEY_WITHOUT_KEYRING` is unchanged, and nothing reads the text after it. |
 
 ## Follow-ups
 
@@ -192,24 +173,25 @@ Overall: 9.8 / 10. Bar not met in category 11.
 
 ## Classification
 
-`Local Fix`, implementation-owned. No source behavior is in question.
+`Pass`. No failure classification.
 
 ## Recommended Recipient
 
-`/implementation_engineer`
+`/api_e2e_engineer`; `/implementation_engineer` is informed.
 
 ## Residual Risks
 
 - Not proven yet, for API/E2E: the upgrade of a built server with the released ledger (AC-110, AC-114), two built nodes (AC-120), the full pages in a browser (AC-116, AC-117, AC-121, AC-122).
-- Checks I ran at `10513a2753`: secret gate over 14 commits, pass; test catalog, pass; module cycles, no finding; tracked `dist` of the three contract packages matches its source. The engineer's recorded checks were read, not rerun.
+- The changed line in `computer-live.e2e.test.ts` was proven with six made-up lists (IMP-13) and by reading. The suite itself was not run.
+- Checks I ran at `ca1e7fc447`: test catalog, 3,843 files, OK; secret gate, pass. At `10513a2753`: secret gate over 14 commits, pass; test catalog, pass; module cycles, no finding; tracked `dist` of the three contract packages matches its source. The engineer's recorded checks were read, not rerun.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: 9.8 / 10; category 10: 9.5 (CR-003); category 11: 8 (CR-001, CR-002)
+- Score: 10 / 10, no category below 10
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer`
-- Notes: the production code passes. What is open is the test plan, one live test and a few lines of text. The next round can be a `Targeted Delta Review`.
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: the built server upgrade, two built nodes and the full pages are the main things left to prove.
