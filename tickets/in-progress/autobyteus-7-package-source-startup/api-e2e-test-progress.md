@@ -25,3 +25,7 @@
 | 2027-01-02 07:46 | API-08 | Completed | Pass | typecheck at baseline (src 0, tests 711/242); licensing, hygiene, secrets (rerun with gitleaks on PATH), catalog, contract dist, module cycles exit 0 |
 | 2027-01-02 07:46 | API-09 | Started |  | demo build of the phone screens (prepare-demo-web.sh --build), alone |
 | 2027-01-02 07:47 | API-09 | Completed | Pass | 286 compiled operations handled or listed unreachable; DemoWeb and dist-mobile-demo removed again |
+| 2027-01-02 07:47 | API-10 | Started |  | live workspace skill links: Claude haiku, Codex gpt-6.1-terra, Grok grok-4.7 |
+| 2027-01-02 07:50 | API-10 | Completed | Pass | 9/9 (claude haiku, codex gpt-6.1-terra, grok grok-4.7); dsh not installed |
+| 2027-01-02 07:50 | API-11 | Started |  | live mid-run skill add/remove: Claude haiku, Codex gpt-6.1-terra |
+| 2027-01-02 07:52 | API-11 | Completed | Pass | 3/3 (claude haiku, codex gpt-6.1-terra, claude without auto-execute) |
