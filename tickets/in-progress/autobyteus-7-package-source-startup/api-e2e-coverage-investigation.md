@@ -220,7 +220,7 @@ None.
 - Shell: Electron, embedded server.
 - Web-equivalent behavior: the card, the button, Settings → Agent Packages.
 - Shell-specific or lifecycle behavior: none changed; a forced end of the app is used to leave links behind.
-- Approach: isolated instances on an own `Xvnc` display, driven over the control port with `playwright-core`; the released 1.5.24-beta.7 AppImage and the AppImage of API-14 over one test-owned data root.
+- Approach: isolated instances on an own `Xvnc` display, driven over the control port with `playwright-core`; the released 1.5.24-beta.7 AppImage and the AppImage of API-14, one test-owned data root per journey.
 - The user's running app: not touched; separate ports, data root and process group.
 
 ## Live Environment And Fixture Plan
