@@ -112,6 +112,8 @@ Listed the complete groups before and after with `pnpm -s test-catalog:files <id
 
 ## Checks Run
 
+Implementation evidence and this handoff were first committed in b471899ebb.
+
 All pass rows are local, not claims about a deployed system. Commands, file lists or individual steps, environment, commit and output excerpts are in the named `evidence/` files. For pre-commit runs, the snapshot and commits that contain the exercised changes are distinguished. Later changes outside those checks did not change their outcomes. No base merge.
 
 | ID / scope | Revision tested | Result and what to look for |
@@ -127,6 +129,8 @@ All pass rows are local, not claims about a deployed system. Commands, file list
 | IMP-09 server and web type gates | 1d1682aea1 | Pass, `IMP-09-types.txt`: zero production errors; existing test baselines exactly 711 / 242 files (server), 84 / 34 (web). No baseline update. |
 | IMP-10 catalog, web boundary, localization guard and audit, licensing, artifact hygiene, module cycles | 36521b8348 (catalog before commit of that same change) | Pass, `IMP-10-gates.txt`: 3,843 files, 86 groups, zero unresolved findings. Ticket mode target and base origin/personal 6db0e7a26c against 36521b8348: zero new reciprocal pairs, no warnings to dispose. |
 | IMP-11 narrow browser render and interactions | 36521b8348 | Pass, `IMP-11-render.txt` and `IMP-11-*.png`: four locale/width combinations, no console or page errors. AC-111/116/117/121/122, SR-020/021. |
+
+IMP-12, b471899ebb: the post-commit secret scan and tracked-file gates passed; `IMP-12-post-commit.txt` shows “PASS (no secrets found)”, artifact hygiene, licensing and catalog results after adding evidence.
 
 Preparation and corrections: the isolated worktree needed the application SDK builds to print the schema, Nuxt prepare for unit tests, and additional workspace links for the server tests project. Regenerated the one GraphQL output from source via codegen:local --schema-file; independent source check in IMP-03. Fixed the live parser mismatch, parameterized choice fixture and connected-only list assertion found by tests/typechecking. Re-ran affected checks. Earlier narrow iterations are superseded, not additional pass counts. No test, baseline or permission gate was weakened.
 

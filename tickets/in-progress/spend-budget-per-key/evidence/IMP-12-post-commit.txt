@@ -1,0 +1,12 @@
+IMP-12 / post-commit gates | autobyteus-1097 part A | 2027-01-02 | b471899ebb
+Darwin arm64 / Node v22.23.1 / pnpm 10.28.2; env -i, scratch HOME as IMP-10.
+After evidence and docs commit: scripts/check_secrets.sh; python3 scripts/check_repository_artifact_hygiene.py;
+python3 scripts/check_licensing.py; pnpm check:test-catalog. Local logs in /tmp/imp1097.BWfDKm.
+secret gate: scanning 13 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+Repository artifact hygiene check passed.
+Tracked files scanned: 137707
+Path-length threshold: 200
+Licensing is consistent.
+Tracked files scanned: 10447
+check:test-catalog: 3843 test files in 86 groups, 775 folder lines; OK
