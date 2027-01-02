@@ -671,7 +671,7 @@ groups listed, because tests there build, assert or read the changed thing:
 
 ### `run-list`: Run list and run tree
 - Proves: The web's run list and run tree: rows, groups, order, status, folding, archive, tasks under a run.
-- Needed when: Changes to how runs are listed in the sidebar.
+- Needed when: Changes to how runs are listed in the sidebar, including disclosure motion in both builder lists (test:e2e:run-expand-motion).
 - Code: autobyteus-web/{components,services,composables,utils,stores}/ named runlist, runtree; `autobyteus-web/components/workspace/history`
 - Folders:
   - `autobyteus-web/components/runList/`

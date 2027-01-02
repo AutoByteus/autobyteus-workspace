@@ -6,9 +6,10 @@
 //   - expanding a delegated Team pushes the rows below at once, with no transform;
 //   - a finished Task's row still fades and closes, and the row below glides up by layout;
 //   - outside the Runs view (the Workspaces and Projects trees) the shared move rule is unchanged.
+// autobyteus-1083 AC-021/022/024: both builders, nested disclosures, selection, and a real CSS fade on completion.
 //   pnpm -C autobyteus-web test:e2e:run-expand-motion [--output-dir <fresh dir>] [--browser-executable <path>]
 // Prerequisites: pnpm install; pnpm exec nuxt prepare. Owns a Nuxt dev server on a free port with a dead backend URL,
-// a fixture route (tests/e2e/fixtures/run-expand-motion.page.vue) and Chrome; all are removed in finally.
+// two temporary fixture routes and Chrome; all are removed in finally.
 // Before the fix: on the base, expand slid every row down from the top of the window; with SR-001's v-if, the rows came
 // back without their Task lines and slid when the answers arrived.
 import { createWriteStream, existsSync } from 'node:fs';
@@ -19,6 +20,7 @@ import process from 'node:process';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { measureBuilderRows } from '../fixtures/builder-rows-motion.mjs';
 import { answerAppShell } from '../fixtures/app-shell-stub.mjs';
 import { prepareOutputDir, probeOutputDir } from '../fixtures/probe-output-dir.mjs';
 
@@ -71,11 +73,16 @@ const runCase = async (id, description, fn) => {
   console.log(`${id} ${evidence.cases[id].result} ${description}${evidence.cases[id].message ? ` — ${evidence.cases[id].message}` : ''}`);
 };
 
-let nuxt, nuxtLog, browser, installed = false;
+const builderRoute = '/api-e2e-builder-rows';
+const builderPath = path.join(webDir, 'pages', builderRoute + '.vue');
+let nuxt, nuxtLog, browser, installed = false, builderInstalled = false;
 try {
   assert(executablePath, 'No Chrome/Chromium executable found; pass --browser-executable');
   assert(!existsSync(installedPagePath), `Refusing to overwrite an existing page: ${installedPagePath}`);
   await fs.copyFile(fixturePath, installedPagePath); installed = true;
+  assert(!existsSync(builderPath), `Refusing to overwrite an existing page: ${builderPath}`);
+  await fs.copyFile(path.join(scriptDir, '../fixtures/builder-rows.page.vue'), builderPath, fs.constants.COPYFILE_EXCL);
+  builderInstalled = true;
   const port = await freePort();
   const baseUrl = `http://127.0.0.1:${port}`;
   nuxtLog = createWriteStream(path.join(outputDir, 'nuxt.log'));
@@ -238,6 +245,34 @@ try {
     return transitions;
   });
 
+  await runCase('REM-09', 'Builder rows stand still on disclosure and selection; only finished work fades', async () => {
+    const loadBuilders = async () => {
+      await page.goto(baseUrl + builderRoute, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.builderProbe
+        && document.querySelectorAll('[data-test=workspace-task-worker-task-summary]').length >= 4);
+      await page.evaluate(() => document.fonts.ready);
+    };
+    await loadBuilders(); await sleep(1000); await loadBuilders();
+    const ids = ['reading', 'writer', 'design'];
+    const results = {};
+    for (const id of ids) {
+      const actions = await page.evaluate(measureBuilderRows, id);
+      results[id] = actions;
+      const bad = actions.filter(item => item.issues.length);
+      assert(!bad.length, `${id}: ${bad.map(item => item.action + ': ' + item.issues.join(', ')).join('; ')}`, results);
+    }
+    const selected = () => page.evaluate(() => window.builderProbe.selected);
+    assert(String(await selected()) === ids.join(), 'Unexpected click selections', await selected());
+    await loadBuilders();
+    for (const id of ids) {
+      const row = page.locator(`li[data-run-id="${id}"] [data-test=builder-work-row]`);
+      await row.press('Enter');
+      await until(`Enter unfolds ${id}`, async () => await row.getAttribute('aria-expanded') === 'true', 5000);
+    }
+    assert(String(await selected()) === ids.join(), 'Unexpected Enter selections', await selected());
+    return results;
+  });
+
   await runCase('REM-08', 'No request went unanswered, and no browser errors during the cases', async () => {
     evidence.unanswered = shell.unanswered;
     assert(shell.unanswered.length === 0, `Requests nobody answered: ${shell.unanswered.join(', ')}`, shell.unanswered);
@@ -252,8 +287,10 @@ try {
   evidence.cleanup.nuxt = await stop(nuxt).catch((error) => `stop failed: ${error.message}`);
   nuxtLog?.end();
   if (installed) await fs.rm(installedPagePath, { force: true });
+  if (builderInstalled) await fs.rm(builderPath, { force: true });
+  evidence.cleanup.builderPageRemoved = !existsSync(builderPath);
   evidence.cleanup.installedPageRemoved = !existsSync(installedPagePath);
-  evidence.result = evidence.failures.length === 0 && Object.keys(evidence.cases).length === 8 ? 'Pass' : 'Fail';
+  evidence.result = evidence.failures.length === 0 && Object.keys(evidence.cases).length === 9 ? 'Pass' : 'Fail';
   evidence.finishedAt = new Date().toISOString();
   await save();
   console.log(JSON.stringify({ result: evidence.result, evidencePath, cleanup: evidence.cleanup }));

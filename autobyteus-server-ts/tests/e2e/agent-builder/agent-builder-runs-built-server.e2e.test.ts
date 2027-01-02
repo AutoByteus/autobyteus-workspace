@@ -22,7 +22,7 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 //   AB-E2E-002 the history's limit of newest runs per agent and folder counts ordinary runs only: every run of the Agent
 //              Builder stays listed.
 //   AB-E2E-003 "Archive all" of an agent's folder group archives its ordinary runs and leaves the Agent Builder's.
-//   AB-E2E-004 after a restart the marks are there and a conversation goes on; a deleted one leaves both reads.
+//   AB-E2E-004 after a restart both pages retain their marks (1083) and a conversation goes on; a deleted one leaves both reads.
 //   AB-E2E-005 a record the server can't read is moved aside at the start: the conversations are listed as ordinary runs,
 //              nothing is lost, and new ones are recorded again.
 // Prerequisite: pnpm -C autobyteus-server-ts build (current dist). Run:
@@ -158,6 +158,7 @@ describe.runIf(ENABLED)("runs started in the Agent Builder, on a built node (aut
   let lm: FakeModel;
   let node: Node;
   let model = "";
+  let appRun = "";
 
   const native = () => ({ llmModelIdentifier: model, llmConfig: null, autoExecuteTools: true, runtimeKind: NATIVE });
   const newAgent = async (name: string) => (await node.gql<{ createAgentDefinition: { id: string } }>(
@@ -171,10 +172,10 @@ describe.runIf(ENABLED)("runs started in the Agent Builder, on a built node (aut
         nodes: [{ memberName: "lead", ref: lead, refScope: "SHARED" }, { memberName: "helper", ref: helper, refScope: "SHARED" }] } })).createAgentTeamDefinition.id;
   };
   /** An agent's conversation as the composer starts it: prepare the run, then send its first message. */
-  const agentConversation = async (agentDefinitionId: string, message: string, inAgentBuilder: boolean) => {
+  const agentConversation = async (agentDefinitionId: string, message: string, builderPage?: "AGENT_BUILDER" | "APP_BUILDER") => {
     const prepared = (await node.gql<{ prepareAgentRun: { success: boolean; message: string; runId: string } }>(
       "mutation($input: CreateAgentRunInput!) { prepareAgentRun(input: $input) { success message runId } }",
-      { input: { agentDefinitionId, workspaceRootPath: folder, ...native(), ...(inAgentBuilder ? { builderPage: "AGENT_BUILDER" } : {}) } })).prepareAgentRun;
+      { input: { agentDefinitionId, workspaceRootPath: folder, ...native(), builderPage } })).prepareAgentRun;
     expect(prepared.success, prepared.message).toBe(true);
     await node.turn(prepared.runId, message);
     return prepared.runId;
@@ -238,9 +239,9 @@ describe.runIf(ENABLED)("runs started in the Agent Builder, on a built node (aut
     const team = { teamDefinitionId: await newTeam(lead, helper), lead, helper };
     expect(existsSync(node.recordFile), "a node without such a run has no record").toBe(false);
 
-    chatAgentRun = await agentConversation(builderAgent, "a normal chat with the builder", false);
+    chatAgentRun = await agentConversation(builderAgent, "a normal chat with the builder");
     expect(existsSync(node.recordFile), "a normal chat is not recorded").toBe(false);
-    builderAgentRun = await agentConversation(builderAgent, "I want an agent that sorts my notes", true);
+    builderAgentRun = await agentConversation(builderAgent, "I want an agent that sorts my notes", "AGENT_BUILDER");
     builderTeamRun = await teamConversation(team, "the whole order for the builder team", true, "Improve Note Sorter");
     chatTeamRun = await teamConversation(team, "a normal chat with the team", false);
 
@@ -258,7 +259,7 @@ describe.runIf(ENABLED)("runs started in the Agent Builder, on a built node (aut
 
   it("AB-E2E-002: the limit of newest runs counts ordinary runs only, so no run of the Agent Builder drops out", async () => {
     const newer: string[] = [];
-    for (let index = 1; index <= 7; index += 1) newer.push(await agentConversation(builderAgent, `normal chat ${index}`, false));
+    for (let index = 1; index <= 7; index += 1) newer.push(await agentConversation(builderAgent, `normal chat ${index}`));
     // Newest first: chats 7..1, then the Agent Builder's run, then the first chat. Six places for ordinary runs.
     const expected = [...newer.slice(1), builderAgentRun].sort();
     for (const rows of [await allFolders(), await oneFolder()]) {
@@ -283,11 +284,16 @@ describe.runIf(ENABLED)("runs started in the Agent Builder, on a built node (aut
     expect((await allFolders(null)).filter((row) => row.kind === "agent").map((row) => row.runId)).toEqual([builderAgentRun]);
   }, 300_000);
 
-  it("AB-E2E-004: after a restart the marks are there and a conversation goes on; a deleted one leaves both reads", async () => {
+  it("AB-E2E-004: after a restart both pages retain their marks (1083) and a conversation goes on; a deleted one leaves both reads", async () => {
+    appRun = await agentConversation(await newAgent("App Studio"), "a library app", "APP_BUILDER");
     await node.stop();
+    const appFile = path.join(node.root, "app-builder", "app_builder_runs.json");
+    expect(JSON.parse(await fs.readFile(appFile, "utf8")).runs).toEqual([{ kind: "agent", runId: appRun }]);
     await node.start();
-    const ids = [builderAgentRun, builderTeamRun, chatTeamRun];
-    const expected = { [builderAgentRun]: "AGENT_BUILDER", [builderTeamRun]: "AGENT_BUILDER", [chatTeamRun]: null };
+    const ids = [builderAgentRun, builderTeamRun, chatTeamRun, appRun];
+    const expected = {
+      [builderAgentRun]: "AGENT_BUILDER", [builderTeamRun]: "AGENT_BUILDER", [chatTeamRun]: null, [appRun]: "APP_BUILDER",
+    };
     expect(marksOf(await allFolders(), ids)).toEqual(expected);
     expect(marksOf(await oneFolder(), ids)).toEqual(expected);
     await node.turn(builderAgentRun, "go on after the restart");
@@ -308,12 +314,12 @@ describe.runIf(ENABLED)("runs started in the Agent Builder, on a built node (aut
     await node.stop();
     await fs.writeFile(node.recordFile, "{ not this file");
     await node.start();
-    expect(marksOf(await allFolders(), [builderTeamRun])).toEqual({ [builderTeamRun]: null });
+    expect(marksOf(await allFolders(), [builderTeamRun, appRun])).toEqual({ [builderTeamRun]: null, [appRun]: "APP_BUILDER" });
     const aside = (await fs.readdir(node.recordFolder)).filter((name) => /^agent_builder_runs\.unreadable-.+\.json$/.test(name));
     expect(aside).toHaveLength(1);
     expect(await fs.readFile(path.join(node.recordFolder, aside[0]!), "utf8")).toBe("{ not this file");
     expect(node.logs).toContain("can't be read");
-    const after = await agentConversation(builderAgent, "start again", true);
+    const after = await agentConversation(builderAgent, "start again", "AGENT_BUILDER");
     expect(await record()).toEqual([{ kind: "agent", runId: after }]);
     expect(marksOf(await allFolders(), [after])).toEqual({ [after]: "AGENT_BUILDER" });
   }, 300_000);
