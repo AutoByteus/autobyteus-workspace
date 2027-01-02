@@ -157,3 +157,9 @@ review has passed. Shown to him before: a text sketch of the page (sibling of Ag
   say why, and DS-007 named only the list of apps, not the two other lists the Applications page joins.
 - Three files join the file map, one edge the dependency table. Existing words, panels and states; no contract, size or risk change. The findings are the
   reviewer's `Local Fix`, so the source review follows, not another architecture review.
+
+## Release question, 2027-01-02, 11:16
+
+- The user confirmed the beta (DEC-011) at about 10:34. Then autobyteus-1097 came into `personal` (`319427acad`): the next release converts the Key Vault at its first start,
+  with no way back to an older version. So the beta's tag waits for his word with these points in front of him. Merge and checks go on. Asked by the Solution Designer.
+- His answer, with the three points in front of him: "Yeah, of course, you don't even have to ask me." The beta goes out with 1097 in it. Stable still needs his word.
