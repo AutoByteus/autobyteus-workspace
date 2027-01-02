@@ -1,0 +1,45 @@
+IMP-15 | 2027-01-02 | macOS arm64 | Node 22.23.1 | pnpm 10.28.2
+Source: 5f7d379fff + incremental IR-004 changes committed as 7584353503.
+Nuxt dev on a disposable port + headless Chrome 159.0.8154.113; real AppLeftPanel, its actual section sizing, navigation, both BuilderWorkRows and delegated rows.
+Clean subprocess environment with disposable HOME and CODEX_HOME, no provider, no user instance.
+Excerpts; original logs by label in /tmp/impl1083 on the test host.
+
+In autobyteus-web, isolated python3 /tmp/impl1083/serve5.py, then isolated node /tmp/impl1083/sight5.mjs, stop with /tmp/impl1083/stop5.
+Temporary page with Vue Router memory history. Test both pages' real menus, not the contents of the pages. No AutoByteus backend.
+Seeded five conversations per builder, open the fourth. Stubbed history loading, delegated run I/O and selection acknowledgement.
+Shell and feeds answered with fixture data. Warmed up, reloaded and used actual layout and native clicks in Chrome. No simulated row measurements.
+reading = App Builder, writer = Agent Builder. The third run dragged the panel divider up, leaving only 146 px for the menu.
+First: go to the builder page. Then open the conversation and a member. For each of the three fold states, visit Agents and go Back
+from scrollTop=0. Inspect the active menu item after paint. Then wheel to the top, change only the details query, require no movement.
+Coordinates: [top,bottom] in the scroll section. own = page heading. first = first conversation, NOT the open one.
+member null, marked true: still selected, hidden by the conversation arrow. member null, marked false: not rendered under folded team.
+Require four px room on the visible target. Require the page heading too when both fit. No aria-current on conversation when viewing member.
+Screenshots cropped to the real primary nav after Back in the first fold: IMP-15-menu-870.png, IMP-15-menu-1100.png.
+Chrome output chrome5b:
+Chrome 159.0.8154.113
+ready
+panel mounted
+viewport 870 738
+reading first {"url":"/app-builder","height":466,"scroll":26,"own":[392,428],"first":[430,462],"conversation":[529,561],"expanded":"false","current":null,"member":null,"marked":false}
+reading conversation {"url":"/chat?id=reading","height":466,"scroll":125,"own":[293,329],"first":[331,363],"conversation":[430,462],"expanded":"false","current":null,"member":null,"marked":true}
+reading team {"url":"/chat?id=reading","height":466,"scroll":125,"own":[293,329],"first":[331,363],"conversation":[430,462],"expanded":"true","current":null,"member":null,"marked":false}
+reading unfolded {"url":"/chat?id=reading","height":466,"scroll":201,"own":[217,253],"first":[255,287],"conversation":[354,386],"expanded":"true","current":null,"member":[434,462],"marked":true}
+reading wheel then detail query scrollTop 0
+viewport 1100 640
+reading first {"url":"/app-builder","height":368,"scroll":124,"own":[294,330],"first":[332,364],"conversation":[431,463],"expanded":"true","current":null,"member":null,"marked":false}
+reading conversation {"url":"/chat?id=reading","height":368,"scroll":223,"own":[195,231],"first":[233,265],"conversation":[332,364],"expanded":"false","current":null,"member":null,"marked":true}
+reading team {"url":"/chat?id=reading","height":368,"scroll":223,"own":[195,231],"first":[233,265],"conversation":[332,364],"expanded":"true","current":null,"member":null,"marked":false}
+reading unfolded {"url":"/chat?id=reading","height":368,"scroll":299,"own":[119,155],"first":[157,189],"conversation":[256,288],"expanded":"true","current":null,"member":[336,364],"marked":true}
+reading wheel then detail query scrollTop 0
+viewport 1100 640
+writer first {"url":"/agent-builder","height":146,"scroll":100,"own":[72,108],"first":[110,142],"conversation":[209,241],"expanded":"false","current":null,"member":null,"marked":false}
+writer conversation {"url":"/chat?id=writer","height":146,"scroll":199,"own":[-27,9],"first":[11,43],"conversation":[110,142],"expanded":"false","current":null,"member":null,"marked":true}
+writer team {"url":"/chat?id=writer","height":146,"scroll":199,"own":[-27,9],"first":[11,43],"conversation":[110,142],"expanded":"true","current":null,"member":null,"marked":false}
+writer unfolded {"url":"/chat?id=writer","height":146,"scroll":275,"own":[-103,-67],"first":[-65,-33],"conversation":[34,66],"expanded":"true","current":null,"member":[114,142],"marked":true}
+writer wheel then detail query scrollTop 0
+PASS 3 x 5 checks
+unanswered [] errors 0
+browser closed
+
+cleanup -15 True
+cleanup = dev process stopped by SIGTERM and temporary page removed. As in IMP-11, Nuxt logged a pre-transform error for virtual #app-manifest five times at startup. Both warm-up and measured page loaded.

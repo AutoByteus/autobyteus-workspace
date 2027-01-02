@@ -7,6 +7,7 @@
 | IR-001 | Architecture review round 2 | N/A (initial) | Initial Baseline | SR-003, SR-005, ARCH-REV-002 | Ready for independent source review |
 | IR-002 | Code review round 1, CRR-001 | CR-001–006 | Local Fix | IR-001, SR-003, SR-005, ARCH-REV-002 | Re-review put on hold for SR-006 |
 | IR-003 | Architecture review round 4, SR-006–009 | DR-006 (resolved), CR-001–006 included | Revised approved behavior and local fixes | IR-002, ARCH-REV-004, CRR-001 | Ready for combined source re-review |
+| IR-004 | Code review round 2, CRR-002 | CR-007 | Local Fix | IR-003, SR-006–009, ARCH-REV-004 | Ready for independent source re-review |
 
 ## Revision Entries
 
@@ -34,3 +35,10 @@
 - Delta **13b9418378** on ad24a755b4: BuilderWorkRows, scoped builderRows.css, per-page in-memory disclosure in builderRunListStore, AppBuilderMain and English/Chinese message keys, both component specs and W/docs/agent_builder.md. No change to shared trees or to the server.
 - IMP-10–13: 37 passing tests in eight Nuxt files; Chrome with real components and controlled data, including negative controls; 818 frames / 37 actions, no movement on folds or unfolds, genuine completions fade. See implementation-handoff.md for commands, gates and limits.
 - Result: Large / High, return IR-002 + IR-003 to Code Reviewer. Still need isolated real-app validation, including DS-001b/006, integrated keyboard and drawer checks.
+
+### IR-004 — Keep a folded conversation in sight on Back
+
+- Trigger: code_reviewer, code-review-report.md round 2 / code-review-revision-record.md CRR-002. Prior result Fail (IR-002 + IR-003); CR-001–006 resolved, CR-007 Medium Local Fix. SR-006–009, ARCH-REV-004, DS-008 clarified in design-spec.md. API-REV and delivery DR: N/A.
+- UC-005/009/015, REQ-017, AC-019/024. IR-003 could leave a marked member in the DOM with no layout box, or remove it when only the team folded. The first conversation was not necessarily the open one.
+- **7584353503**, W/composables/layout/useOpenNavRowInSight.ts and W/composables/__tests__/web-shell/useOpenNavRowInSight.spec.ts: use the deepest visible marked row, otherwise the open conversation by run ID, then the first row. Selection, disclosure and shared components unchanged.
+- IMP-14–16: both failures reproduced, 22 tests passed; the actual menu in isolated Chrome passed 15 checks. Full desktop, live work and durable motion probe still for API/E2E. Result: ready for independent source re-review, Large / High confirmed.

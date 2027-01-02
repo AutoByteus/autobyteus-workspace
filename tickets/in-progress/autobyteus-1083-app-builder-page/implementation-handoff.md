@@ -1,21 +1,21 @@
-# Implementation handoff — autobyteus-1083 • IR-003
+# Implementation handoff — autobyteus-1083 • IR-004
 
 ## Upstream Artifact Package
 
-T = this ticket folder, W = autobyteus-web, S = autobyteus-server-ts. requirements-doc.md approved SR-003 with SR-006 and SR-008, investigation-notes.md, solution-revision-record.md, design-spec.md SR-009, solution-handoff.md, contract-check.mjs. Independent architecture review selected and passed, design-review-report.md and architecture-review-revision-record.md, ARCH-REV-002 and ARCH-REV-004. Approved visual package: autobyteus-web-design at 83086760, tickets/done/app-builder-page-1083/ui-ux-spec.md and visual-references. Rework report: code-review-report.md, round 1, code-review-revision-record.md CRR-001 and evidence/CRR-001-page-switch.txt.
+T = this ticket folder, W = autobyteus-web, S = autobyteus-server-ts. requirements-doc.md approved SR-003 with SR-006 and SR-008, investigation-notes.md, solution-revision-record.md, design-spec.md SR-009, solution-handoff.md, contract-check.mjs. Independent architecture review selected and passed, design-review-report.md and architecture-review-revision-record.md, ARCH-REV-002 and ARCH-REV-004. Approved visual package: autobyteus-web-design at 83086760, tickets/done/app-builder-page-1083/ui-ux-spec.md and visual-references. Rework report: code-review-report.md, round 2, code-review-revision-record.md CRR-002 and evidence/CRR-002-menu-sight.txt.
 
 ## Current Implementation Summary
 
-**IR-003**, source **13b9418378** on ad24a755b4, resumes after the pause. It includes the IR-002 fixes below, not yet re-reviewed. Current basis: SR-006/007 (ARCH-REV-004), SR-008 (approved Improve wording), SR-009 (designer confirmed the CSS and drawer details after measurement, no additional architecture round). Requirements approved, no open design decision. Classification unchanged Large / High.
+Rework **IR-004**, source **7584353503** on 5f7d379fff. CRR-002 round 2 on IR-002 and IR-003 resolved CR-001–006 and raised CR-007 (Medium, Local Fix). See implementation-revision-record.md. Basis SR-006/007 (ARCH-REV-004), SR-008 and SR-009 with the designer's DS-008 clarification in design-spec.md. No further architecture review, API/E2E revision or delivery revision. Large / High, return for source review.
+
+**CR-007:** When the page changes, useOpenNavRowInSight measures the last marked row with height, skipping rows leaving the accessibility tree. If a conversation or team is folded over its open member, the menu uses the button of the conversation with the current builder run ID, not the first conversation or the folded team. Otherwise the first row still counts. This corrects the choice of rectangle, not selection, disclosure, aria-current or when to follow the page. Local implementation defect in the existing owner; no refactor, dependency, data or shared component change.
+
+Cumulative work:
 
 - REQ-018 / AC-021: both lists use scoped builderRows.css. AgentRunTaskRows stays mounted behind v-show, with the actual collaboration flag so a conversation without delegation needs no view read. No changes to the common tree, leave CSS, Runs, Projects or Workspaces.
 - REQ-019 / AC-022–024: BuilderWorkRows opens an agent's own conversation and unfolds it. When that conversation itself is open with children, it toggles and shows chat without selecting. The arrow toggles only. A Task's open-run goes straight to the opener. Keep selected for the tree, but mark the parent current only without a selected child. A same-address agent selection closes the narrow menu explicitly. Both top buttons expose disclosure state when expandable. Agent disclosure is an in-memory Set in builderRunListStore(page); no new storage or migration. Team policy stays with useRunListDisclosure and onSelectTeam.
 - SR-008, REQ-002 / DEC-007: AppBuilderMain chooses improve; both languages use way.improve and way.improveText. Create remains the only heading when no apps are available. Updated W/docs/agent_builder.md. No change to continuing a run.
-- Prior CRR-001 fixes CR-001–006 remain included. The reviewer was asked to hold IR-002 before re-review; review the combined delta. No API/E2E or delivery revision.
-
-### Previous rework (held for the revised design)
-
-Rework **IR-002**, source **343db5aa21**, see implementation-revision-record.md. Addresses code-review-report.md / code-review-revision-record.md CRR-001 (round 1 on IR-001), CR-001–006. No API/E2E or delivery revision. SR-003, SR-005 and ARCH-REV-002 unchanged. Classification confirmed Large / High, return to Code Review. Nothing changed in run admission, deletion, catalog publication, opening decisions or persisted records.
+- IR-002 (343db5aa21) and IR-003 (13b9418378) were reviewed together. CRR-002 confirmed the six earlier fixes below.
 
 | Local fixes | Implementation and results | Check |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ task_size **Large**, architectural_risk **High**, confirmed per design-spec.md �
 | 011 | Fresh read; on an overtaken answer use the authoritative list, refuse to guess on unread history; existing chat keeps its own draft and receives files | stores/{builtAppsStore,agentRunStore}, services/chat/sendDraftToRun, RunDraftComposer | IMP-02; live pending |
 | 012, 013 | Delegated rows, row and arrow click behavior, folds, hand, combined activity, stop before leaving/deleting | BuilderWorkRows, builderRows.css, stores/builderRunListStore, AgentWorkspaceSurface, stores/builderConversationStatus, useBuilderConversationDeletion; existing Task rows, Messages, member selection and closure | IMP-02/10/11; live pending |
 | 014 | Notify on catalog commits and refresh observed lists on revision or node change | S/src/application-bundles/services/application-bundle-service, S/src/application-orchestration/services/running-applications-feed, stores/{runningApplicationsStore,applicationStore} | IMP-01/02/03; latency pending |
-| 015 | Follow route until own input | AppLeftPanel, composables/layout/useOpenNavRowInSight | IMP-06/09; integrated scrolling pending |
+| 015 | Show the deepest visible marked row or the open conversation by ID; stop following after user input | AppLeftPanel, composables/layout/useOpenNavRowInSight | IMP-06/09/14/15; live window pending |
 
 ## Task Design Health Assessment / Legacy / Persisted Data
 
@@ -61,6 +61,12 @@ No new reciprocal pair. Six review notices accepted:
 macOS arm64, Node 22.23.1, pnpm 10.28.2, 2027-01-02. Frozen install without lifecycle scripts, server prepare:source and Nuxt prepare, no dependency change. Throwaway CODEX_HOME, no real provider or user node/data. High host load (one-minute regularly above 20): narrower, serial checks, single-worker web tests, generated from current source schema without running a server. SDK dist output not part of the change.
 
 ## Test Impact Plan
+
+### IR-004 pre-edit plan (CRR-002, CR-007)
+
+- 5565c7174c..5f7d379fff is the reviewer's report, index and reproduction, no source changes or merge. S-5 is ordinary use (UC-015/005, REQ-017, AC-019/024): after checking a member's work, fold the conversation or just its team to make room, look elsewhere, then Back in a short menu. No timing constraint. Preserve the selected member and fold state. The designer clarified DS-008: deepest shown open row, else the conversation found by ID, not an unmarked folded team.
+- Catalog rule 3. Listed web-shell (menu scrolling), agent-builder and app-builder (both lists), composer and app-pages (draft and running app rows), workspaces, run-list, collaboration and teams (adjacent selection and delegated rows), others (whole-tree checks). Searched tests and probes across packages for useOpenNavRowInSight, data-nav-active, app-left-panel-primary-nav, AppLeftPanel, BuilderWorkRows and builder-work. No name or API retired. **Add** the real rows to useOpenNavRowInSight.spec.ts with both folds and the shown-member control; keep its manual-scroll/query test. **Still Valid:** AppLeftPanel navigation and workspaceSelectionComposition mount the caller. Run these with the sight spec; the real rows exercise disclosure. Add an isolated rendered check with real layout, including the first-row case.
+- Remaining hits **Still Valid**: the separate row, primary navigation, section resize, layout, mobile, desktop probe and Agent Builder page assertions cover unchanged behavior, not which box is measured. Reuse earlier component, interaction, motion, server and architecture results. Recheck type and repository gates. No changed server, storage, generated files, CSS, shared tree, display logic, environment, providers or shared test infrastructure; other group decisions below stand. Integrated shell and permanent AC-021 browser coverage remain for API/E2E.
 
 ### IR-003 pre-edit plan (SR-006/007, ARCH-REV-004)
 
@@ -128,10 +134,20 @@ Listed via pnpm test-catalog:files for all groups before and after. Counts are t
 | app-runtime | 119 → 119 | Still one feature | Availability, feed and worker hosts |
 | app-pages | 88 → 88 | Still one feature | Application pages and controls |
 | phone | 117 → 117 | Still one feature | Phone access and entry |
-| web-shell | 64 → 64 → 65 | Still one feature | Navigation, both sets of menu rows, auto-scroll and side tools |
+| web-shell | 64 → 64 → 65 → 65 | Still one feature | Navigation, both sets of menu rows, auto-scroll (including a hidden member in IR-004) and side tools |
 | app-config | 16 → 16 | Still one feature | Settings selectors in the two setup probes |
 
 ## Checks Run
+
+### IR-004 results and reuse
+
+Source **7584353503** (5f7d379fff + the two W files), 2027-01-02, macOS arm64, Node 22.23.1 / pnpm 10.28.2, disposable homes. No base merge. IMP-06's menu callers rechecked; otherwise IMP-01–13 and CRR-002 checks stand except for the project gates below. No new server or generated contracts, no change to motion, tree rendering, chat, release inputs or probes. No broad suite or live run.
+
+| ID | Command / steps | Code and criteria | Result and evidence under evidence/ |
+| --- | --- | --- | --- |
+| IMP-14 | pnpm -C autobyteus-web test:nuxt (paths in evidence) --run --maxWorkers=1 | DS-008, CR-007, AC-019/024: simulated geometry, real rows; AppLeftPanel navigation and workspace selection | Pass. IMP-14-menu-tests.txt: before, 390 px and 126 px instead of 96; after, 4/4 sight cases, 22 passed across three files. |
+| IMP-15 | Isolated Nuxt dev and fresh Chrome 159, AppLeftPanel with both real builder lists and controlled data | AC-019 and AC-024: actual layout after Back, both folds, unfolded, main page, wheel and query | Pass. IMP-15-menu-browser.txt: 3 × 5 checks, no browser errors. IMP-15-menu-870.png and IMP-15-menu-1100.png: Reading Group, the fourth conversation, fully in view with 4 px below. |
+| IMP-16 | Both type gates, catalog, licensing, artifact hygiene, module cycles (commands in evidence) | Typed owner and callers, tests and dependency graph | Pass. IMP-16-gates.txt: no production errors, test baselines unchanged (W 84, S 711). Catalog 3,851 files in 84 groups. Zero new reciprocal pairs, same six notices as IMP-13. |
 
 ### IR-003 results and reuse
 
@@ -180,6 +196,8 @@ IR-001 = 6db0e7a26c plus incremental work committed as **88eba14167**. Environme
 
 ## Frontend Rendered-Result Check
 
+IR-004: used the real AppLeftPanel in a temporary Nuxt page with a memory router, five conversations per builder, mocked history and network boundaries. Warmed up, opened the fourth conversation's team at its coordinator, folded by each arrow, navigated to Agents and Back. The visible member won with neither folded. At 870×738 and 1100×640 both the App Builder heading and Reading Group fit with either fold. No clipped label or row, no false current marker. Dragging the divider to 146 px left room for the lower row but not both; Agent Builder's conversation came fully into view. Wheeling up and changing only a detail query kept the scroll position. Same virtual #app-manifest startup error as IMP-11; successful warm-up and measured load. Browser, temporary page and dev process removed. This measures the actual panel in Chrome, not an installed app, an Electron window or a live run.
+
 IR-003: used the approved row table, product menu styles, the two real tree components and a temporary Nuxt fixture modeled on run-expand-motion. Tried the top buttons, both arrows, nested delegation and completion. The first member's removal exposed a deeper leaving row and made the next team jump (25.94 px in both lists). After the SR-009 adjustment, the first frame and every later frame matched the final positions on every fold and reveal. The title and Task lines remain legible, with a guide at each level, and the next row stays in place. Rendered both new headings and checked stacking. No browser errors or unanswered fixture calls. Nuxt logged a pre-transform error for the virtual #app-manifest five times on startup; both warm-up and measured page loaded. Browser, dev process and temporary route removed.
 
 Limits: these were component surfaces, not an installed app. History, run tree data and network answers were controlled; the browser fixture recorded selections instead of navigating. The component spec checked current vs member, Task emission, drawer state and remount. Full keyboard/focus, real drawer, locator, navigation and communication with a working team remain for API/E2E.
@@ -208,5 +226,5 @@ Not run here: built server and integration suites (including the three applicati
 2. **Real DS-001b:** continue with files, leave pre-existing unsent words in the destination, confirm the received attachments, refusal retains the source, deleted/non-builder sender falls back to new and a failed read does not (AC-010/011). Mocks do not establish upload/admission.
 3. **Real DS-006:** team working, title in question, stop parent then children, delete and verify no wake, app and Project intact. Also follow the working team, raised hand, messages, member selection and closure (AC-012/013). Mocks establish only order/refusal.
 4. **AC-014:** terminal install, new version, broken version and removal while watching the list, Applications and message link. Measure the 2s limit. Exercise ready/running/missing setup, Settings when not allowed to install and upward menu placement.
-5. Built-server restart with both page files, earlier Agent Builder runs and ordinary chat. Switch straight between Agent Builder and App Builder with differing panel choices; check desktop menu order, low-window automatic scroll then manual override, a detail query after scrolling and folded heading; drawer open/close at 870×738; full EN/zh-CN desktop sizes and mobile gating. These cover integration, not visible in the isolated content preview.
-6. **AC-021–024:** on both pages measure the real menu through the last leaving node, including a member who handed work on, and check a genuine completion next to a folded sibling. Try row click and Enter, arrow, Task line, current versus member marking, the menu staying open on fold and closing on same-address selection, remount, page visits, late delegation, locating a run and restart. Check Create alone, then Create and Improve, in both languages.
+5. Built-server restart with both page files, earlier Agent Builder runs and ordinary chat. Switch straight between Agent Builder and App Builder with differing panel choices; check desktop menu order, low-window automatic scroll then manual override, a detail query after scrolling and folded heading; drawer open/close at 870×738; full EN/zh-CN desktop sizes and mobile gating. In the actual window repeat CR-007 at 870×738 and 1100×640 with both folds, also from Projects. IMP-15 covers only the real panel in isolation.
+6. **AC-021–024:** add lasting coverage based on tests/e2e/run-list/run-expand-motion-probe.mjs (IMP-11 used temporary scripts only). On both pages measure the real menu through the last leaving node, including a member who handed work on, and check a genuine completion next to a folded sibling. Try row click and Enter, arrow, Task line, current versus member marking, the menu staying open on fold and closing on same-address selection, remount, page visits, late delegation, locating a run and restart. Check Create alone, then Create and Improve, in both languages.
