@@ -1,4 +1,4 @@
-# IMP-10 | 151dfdc0e4 | 2027-01-02T03:49:00Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# IMP-10 | b202275d80 | 2027-01-02T04:56:01Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
 # (cd ) node <scratch>/emit.cjs
 source files changed against 751733192f: 23; emitted JavaScript differs in 22; the built dist equals the transpiled HEAD source in 23 of 23
 === autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-message-normalizers.ts
@@ -50,6 +50,12 @@ source files changed against 751733192f: 23; emitted JavaScript differs in 22; t
 @@ -40 +29 @@
 -    const toolName = normalizeToolNameForEvent(asString(payload.tool_name));
 +    const toolName = resolveToolName(payload);
+@@ -143 +132 @@
+-                    nativeEventName: event.method.trim(),
++                    nativeEventName: event.method,
+@@ -152 +141 @@
+-        const claudeEventName = event.method.trim();
++        const claudeEventName = event.method;
 @@ -190 +179 @@
 -                        message_id: asString(payload.message_id) ?? null,
 +                        message_id: asString(payload.message_id),
@@ -58,11 +64,26 @@ source files changed against 751733192f: 23; emitted JavaScript differs in 22; t
 +    createStatusEvent(claudeEventName) {
 @@ -325 +313,0 @@
 -            ...payload,
+@@ -350,5 +338 @@
+-                        ...(payload.metadata !== undefined ? { metadata: payload.metadata } : {}),
+-                        ...(payload.interrupted !== undefined ? { interrupted: payload.interrupted } : {}),
+-                        ...(payload.reason !== undefined ? { reason: payload.reason } : {}),
+-                        ...(payload.failed !== undefined ? { failed: payload.failed } : {}),
+-                        ...(payload.error !== undefined ? { error: payload.error } : {}) }
++                        ...(payload.metadata !== undefined ? { metadata: payload.metadata } : {}) }
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts
 @@ -1 +1 @@
 -import { asArray, asObject, asString } from "../claude-runtime-shared.js";
 +import { asArray, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+@@ -21 +20,0 @@
+-const nonEmpty = (value) => (value && value.length > 0 ? value : null);
+@@ -108 +107 @@
+-                this.finishTask(taskId, terminal, nonEmpty(asString(patch?.error)), NO_CLAUDE_TASK_END);
++                this.finishTask(taskId, terminal, asString(patch?.error), NO_CLAUDE_TASK_END);
+@@ -112 +111 @@
+-            const summary = nonEmpty(asString(frame.summary));
++            const summary = asString(frame.summary);
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-call-usage-tracker.ts
 @@ -1 +1,2 @@
@@ -90,7 +111,13 @@ source files changed against 751733192f: 23; emitted JavaScript differs in 22; t
 @@ -1 +1 @@
 -import { asObject, asString } from "../claude-runtime-shared.js";
 +import { asArray, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
-@@ -9,3 +9 @@
+@@ -4,4 +4 @@
+-    const payload = asObject(input.chunk);
+-    if (!payload) {
+-        return false;
+-    }
++    const payload = input.chunk;
+@@ -9,3 +6 @@
 -    const contentBlocks = Array.isArray(messagePayload?.content)
 -        ? messagePayload.content
 -        : [];
@@ -131,26 +158,48 @@ source files changed against 751733192f: 23; emitted JavaScript differs in 22; t
 +        ? input.resultText.slice(input.assistantOutput.length) || null
 @@ -30 +11,0 @@
 -    return asString(payload?.type)?.toLowerCase() === "result";
-@@ -31,0 +13 @@
-+export const isClaudeTurnTerminalChunk = (chunk) => asString(asObject(chunk)?.type)?.toLowerCase() === "result";
-@@ -41,3 +23 @@
+@@ -41,3 +22 @@
 -    return Array.isArray(payload.errors)
 -        ? payload.errors.map(asString).filter((value) => value !== null).join("\n") || null
 -        : null;
 +    return asArray(payload.errors).map(asString).filter((value) => value !== null).join("\n") || null;
-@@ -46,4 +26,2 @@
+@@ -46,4 +25,2 @@
 -    const content = asObject(payload.message)?.content;
 -    return Array.isArray(content)
 -        ? content.map((block) => asString(asObject(block)?.text)).filter((text) => text !== null).join("\n") || null
 -        : null;
 +    const content = asArray(asObject(payload.message)?.content);
 +    return content.map((block) => asString(asObject(block)?.text)).filter((text) => text !== null).join("\n") || null;
+@@ -51,5 +28,2 @@
+-export const isClaudeNoCredential = (chunkOrResult) => {
+-    const payload = asObject(chunkOrResult);
+-    if (!payload)
+-        return false;
+-    const isResult = isClaudeTurnTerminalChunk(payload);
++export const isClaudeNoCredential = (payload) => {
++    const isResult = asString(payload.type)?.toLowerCase() === "result";
+@@ -63,8 +37 @@
+-export const resolveClaudeTurnTerminalError = (chunk) => {
+-    if (!isClaudeTurnTerminalChunk(chunk)) {
+-        return null;
+-    }
+-    const payload = asObject(chunk);
+-    if (!payload) {
+-        return null;
+-    }
++export const resolveClaudeTurnTerminalError = (payload) => {
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts
 @@ -1 +1 @@
 -import { asObject, asString } from "../claude-runtime-shared.js";
 +import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
-@@ -72 +72 @@
+@@ -14,4 +14 @@
+-    const chunk = asObject(input.chunk);
+-    if (!chunk)
+-        return null;
+-    const result = asObject(chunk.result) ?? chunk;
++    const result = asObject(input.chunk.result) ?? input.chunk;
+@@ -72 +69 @@
 -export const emitClaudeTokenUsageEvent = (chunk, runId, turnId, sessionId, model, queryKind, selectedBinding, billing, emitEvent, seriesRestart = false) => {
 +export const emitClaudeTokenUsageEvent = (chunk, runId, turnId, sessionId, model, queryKind, selectedBinding, billing, emitEvent, seriesRestart) => {
 
@@ -166,7 +215,12 @@ source files changed against 751733192f: 23; emitted JavaScript differs in 22; t
 -            ? { ...toolInputRaw }
 -            : {};
 +        const toolInput = { ...asObject(toolInputRaw) };
-@@ -74,20 +71,0 @@
+@@ -67 +64,0 @@
+-        const denialReason = decision.reason ?? "Tool execution denied by user.";
+@@ -70 +67 @@
+-            message: denialReason,
++            message: decision.reason,
+@@ -74,20 +70,0 @@
 -    async requestToolApprovalDecision(input) {
 -        return this.resolveToolApprovalDecision(input);
 -    }
@@ -187,7 +241,7 @@ source files changed against 751733192f: 23; emitted JavaScript differs in 22; t
 -            });
 -        }
 -    }
-@@ -106,7 +84 @@
+@@ -106,7 +83 @@
 -            const toolInput = (block.input && typeof block.input === "object" && !Array.isArray(block.input)
 -                ? block.input
 -                : null) ??
@@ -196,35 +250,44 @@ source files changed against 751733192f: 23; emitted JavaScript differs in 22; t
 -                    : null) ??
 -                {};
 +            const toolInput = asObject(block.input) ?? asObject(block.arguments) ?? {};
-@@ -159 +131 @@
+@@ -159 +130 @@
 -            : input.autoApproveReason ?? null;
 +            : input.autoApproveReason;
-@@ -284 +256 @@
+@@ -171,4 +142 @@
+-            return {
+-                approved: true,
+-                reason: autoApproveReason,
+-            };
++            return { approved: true };
+@@ -188 +156 @@
+-            return decision;
++            return { approved: true };
+@@ -284 +252 @@
 -        const toolName = observed.toolName && observed.toolName !== "unknown_tool"
 +        const toolName = observed.toolName !== "unknown_tool"
-@@ -286 +258 @@
+@@ -286 +254 @@
 -            : existing?.toolName ?? observed.toolName ?? null;
 +            : existing?.toolName ?? observed.toolName;
-@@ -296 +267,0 @@
+@@ -296 +263,0 @@
 -        return next;
-@@ -300 +271 @@
+@@ -300 +267 @@
 -        if (!observed || observed.segmentStartedEmitted || !observed.toolName) {
 +        if (!observed || observed.segmentStartedEmitted) {
-@@ -321 +292 @@
+@@ -321 +288 @@
 -        if (!observed || observed.lifecycleStartedEmitted || !observed.toolName) {
 +        if (!observed || observed.lifecycleStartedEmitted) {
-@@ -337 +308 @@
+@@ -337 +304 @@
 -        if (!observed || observed.segmentEndedEmitted || !observed.toolName) {
 +        if (!observed || observed.segmentEndedEmitted) {
-@@ -360 +331 @@
+@@ -360 +327 @@
 -        if (!observed || observed.terminalLifecycleEmitted || !observed.toolName) {
 +        if (!observed || observed.terminalLifecycleEmitted) {
-@@ -389 +360 @@
+@@ -389 +356 @@
 -            return null;
 +            return;
-@@ -391 +361,0 @@
+@@ -391 +357,0 @@
 -        const observed = existing.get(invocationId) ?? null;
-@@ -396 +365,0 @@
+@@ -396 +361,0 @@
 -        return observed;
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
@@ -275,31 +338,84 @@ source files changed against 751733192f: 23; emitted JavaScript differs in 22; t
 -        asNonEmptyRawString(nested?.text_delta) ??
 -        null);
 +        asNonEmptyRawString(nested?.text_delta));
-@@ -99,2 +98 @@
+@@ -65 +64 @@
+-        if (this.emitTextDelta(segmentId, text, "full_message", { aggregate: true })) {
++        if (this.emitTextDelta(segmentId, text, "full_message")) {
+@@ -69,9 +68 @@
+-    processChunk(chunk) {
+-        if (typeof chunk === "string") {
+-            this.emitGenericStreamDelta(chunk);
+-            return;
+-        }
+-        const payload = asObject(chunk);
+-        if (!payload) {
+-            return;
+-        }
++    processChunk(payload) {
+@@ -99,2 +90 @@
 -            asNonEmptyRawString(payload.text) ??
 -            null;
 +            asNonEmptyRawString(payload.text);
-@@ -104,3 +102,2 @@
+@@ -104,3 +94,2 @@
 -        const incrementalDelta = resolveClaudeIncrementalDelta({
 -            normalizedDelta: resultText,
 -            source: "result",
 +        const incrementalDelta = resolveClaudeResultRemainder({
 +            resultText,
+@@ -113,3 +102,2 @@
+-        const activeSegmentId = this.openGenericStreamSegmentId();
+-        if (activeSegmentId) {
+-            this.emitTextDelta(activeSegmentId, incrementalDelta, "result");
++        if (this.activeGenericStreamSegmentId) {
++            this.emitTextDelta(this.activeGenericStreamSegmentId, incrementalDelta, "result");
+@@ -147,5 +135 @@
+-    openGenericStreamSegmentId() {
+-        const segmentId = this.activeGenericStreamSegmentId;
+-        return segmentId && this.segmentsById.get(segmentId)?.completed === false ? segmentId : null;
+-    }
+-    emitTextDelta(segmentId, delta, source, options = {}) {
++    emitTextDelta(segmentId, delta, source) {
+@@ -156,12 +139,0 @@
+-        let incrementalDelta = delta;
+-        if (options.aggregate && segment.text.length > 0) {
+-            if (delta.startsWith(segment.text)) {
+-                incrementalDelta = delta.slice(segment.text.length);
+-            }
+-            else if (segment.text.startsWith(delta)) {
+-                return false;
+-            }
+-        }
+-        if (incrementalDelta.length === 0) {
+-            return false;
+-        }
+@@ -180,2 +152,2 @@
+-        segment.text += incrementalDelta;
+-        this.assistantOutput += incrementalDelta;
++        segment.text += delta;
++        this.assistantOutput += delta;
+@@ -191 +163 @@
+-                delta: incrementalDelta,
++                delta,
+@@ -198 +170 @@
+-        if (!segment || segment.completed || segment.text.length === 0) {
++        if (!segment) {
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts
 @@ -2 +2 @@
 -import { asArray, asObject, asString } from "../claude-runtime-shared.js";
 +import { asArray, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
-@@ -76 +76 @@
+@@ -7 +6,0 @@
+-    "stream_event",
+@@ -76 +75 @@
 -                const opened = this.openTurn("input", false);
 +                const opened = this.openTurn(false);
-@@ -204 +204 @@
+@@ -204 +203 @@
 -        const turn = this.openTurn("provider", true);
 +        const turn = this.openTurn(true);
-@@ -276 +276 @@
+@@ -276 +275 @@
 -    openTurn(origin, cliTurnOpen) {
 +    openTurn(cliTurnOpen) {
-@@ -279 +278,0 @@
+@@ -279 +277,0 @@
 -            origin,
 
 === autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
@@ -308,6 +424,15 @@ source files changed against 751733192f: 23; emitted JavaScript differs in 22; t
 +import { asString } from "./claude-sdk-values.js";
 @@ -15,0 +16 @@
 +const CLAUDE_AGENT_SDK_MODULE_NAME = "@anthropic-ai/claude-agent-sdk";
+@@ -77 +78 @@
+-        const queryFn = this.resolveFunction(await this.loadModuleSafe(), "query");
++        const queryFn = this.resolveQueryFunction(await this.loadModuleSafe());
+@@ -105 +106 @@
+-        const queryFn = this.resolveFunction(await this.loadModuleSafe(), "query");
++        const queryFn = this.resolveQueryFunction(await this.loadModuleSafe());
+@@ -126 +127 @@
+-                const queryFn = this.resolveFunction(sdk, "query");
++                const queryFn = this.resolveQueryFunction(sdk);
 @@ -132 +133 @@
 -                    logger.warn("Claude CLI background tasks disabled by inherited CLAUDE_CODE_DISABLE_BACKGROUND_TASKS operator environment.");
 +                    console.warn("Claude CLI background tasks disabled by inherited CLAUDE_CODE_DISABLE_BACKGROUND_TASKS operator environment.");
@@ -317,11 +442,24 @@ source files changed against 751733192f: 23; emitted JavaScript differs in 22; t
 @@ -140 +141 @@
 -                    logger.info("Claude CLI debug log:", queryOptions.debugFile);
 +                    console.info("Claude CLI debug log:", queryOptions.debugFile);
+@@ -176 +177 @@
+-    resolveFunction(sdk, functionName) {
++    resolveQueryFunction(sdk) {
+@@ -180 +181 @@
+-        const candidate = sdk[functionName];
++        const candidate = sdk.query;
+@@ -184 +185 @@
+-        const nested = sdk.default?.[functionName];
++        const nested = sdk.default?.query;
 @@ -195 +196 @@
 -            const normalizedToolName = asString(toolName)?.trim();
 +            const normalizedToolName = asString(toolName);
 @@ -203 +203,0 @@
 -            ...(options.debugFile ? { debugFile: options.debugFile } : {}),
+@@ -217 +216,0 @@
+-            ...(options.stderr ? { stderr: options.stderr } : {}),
+@@ -221 +219,0 @@
+-            ...(options.canUseTool ? { canUseTool: options.canUseTool } : {}),
 
 === autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-control-query.ts
 @@ -2 +2 @@

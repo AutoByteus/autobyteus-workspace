@@ -1,6 +1,9 @@
-# IMP-12 | 2f7d10465c | 2027-01-02T04:05:59Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# IMP-12 | b202275d80 | 2027-01-02T05:13:30Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
 # (cd ) node /home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Aimplementation-engineer/scripts/unused-scan.cjs autobyteus-server-ts tsconfig.tests.json . <scratch>/changed-tests.txt
-changed TS files: 12; files read for uses: 19; leads: 62
+changed TS files: 14; files read for uses: 21; leads: 136
+default  autobyteus-server-ts/tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts:112 journalFile(name) calls: 2
+default  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts:46 createSession(requestedToolNames) calls: 14
+default  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:1066 usageFrame(extra) calls: 6
 export-local autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts:10 DEFAULT_FAKE_CAPABILITIES
 export-local autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts:151 FakeClaudeSdkClient
 key      autobyteus-server-ts/tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts:45 kind
@@ -19,6 +22,13 @@ key-all  autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts:189 kin
 key-all  autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts:189 message
 key-all  autobyteus-server-ts/tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts:75 behavior
 key-all  autobyteus-server-ts/tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts:75 updatedInput
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-token-usage.test.ts:6 cacheCreationInputTokens
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-token-usage.test.ts:6 cacheReadInputTokens
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-token-usage.test.ts:6 inputTokens
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-token-usage.test.ts:6 outputTokens
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-token-usage.test.ts:7 costBasis
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-token-usage.test.ts:7 costUSD
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-token-usage.test.ts:7 provider
 key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts:28 buildClaudeSessionMcpServers
 key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:1067 session_id
 key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:1067 subtype
@@ -36,6 +46,62 @@ key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session
 key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:1417 parent_tool_use_id
 key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:180 subtype
 key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:180 user_message_uuids
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:15 capabilities
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:15 session_id
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:15 subtype
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:15 type
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:16 session_id
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:16 state
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:16 type
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:17 message
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:17 session_id
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:17 type
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:18 message
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:18 session_id
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:18 type
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:19 message
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:19 session_id
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:19 type
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:20 message
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:20 session_id
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:20 type
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:21 session_id
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:21 subtype
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:21 terminal_reason
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:21 type
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:21 user_message_uuids
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:22 is_error
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:22 session_id
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:22 subtype
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:22 terminal_reason
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:22 type
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:22 user_message_uuids
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:23 session_id
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:23 subtype
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:23 tasks
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:23 type
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:24 is_backgrounded
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:24 session_id
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:24 subtype
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:24 task_id
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:24 task_type
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:24 type
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:25 patch
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:25 session_id
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:25 subtype
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:25 task_id
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:25 type
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:26 output_file
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:26 session_id
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:26 status
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:26 subtype
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:26 summary
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:26 task_id
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:26 type
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:422 session_id
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:422 type
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:423 message
+key-all  autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:425 tool_use_id
 member   autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts:154 listModels
 member   autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts:202 current
 member   autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts:23 messages
@@ -58,6 +124,14 @@ return   autobyteus-server-ts/tests/e2e/secret-management/secrets/real-e2e-provi
 return   autobyteus-server-ts/tests/e2e/secret-management/secrets/real-e2e-provider-capabilities.e2e.test.ts:238 generic: argument of safeExternalOperation -> live.open()
 return   autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:102 dropped: argument of quireStreamingSession.mockImplementation -> custom(options, defaultOpen as never)
 return   autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts:153 dropped: argument of session.subscribeRuntimeEvents -> events.push(event)
+return   autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:41 dropped: turnStarted -> log.push(["started", turnId, origin])
+return   autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:42 dropped: notice -> log.push(["notice", turnId, content])
+return   autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:429 dropped: argument of createTracker -> emitted.push(task)
+return   autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:43 dropped: turnContent -> log.push(["content", turnId, String(frame.type)])
+return   autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:439 dropped: argument of createTracker -> emitted.push(task)
+return   autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:44 dropped: turnResult -> log.push(["result", turnId, isError])
+return   autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:45 dropped: turnSettled -> log.push(["settled", turnId, settlement.kind])
+return   autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts:46 dropped: anomaly -> log.push(["anomaly", frameKind])
 return   autobyteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-session-opening.test.ts:17 dropped: stderr -> diagnostics.push(text)
 return   autobyteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-streaming-session.test.ts:21 dropped: argument of vi.fn -> interruptResponse
 supplied autobyteus-server-ts/tests/e2e/secret-management/secrets/real-e2e-provider-capabilities.e2e.test.ts:250 type
