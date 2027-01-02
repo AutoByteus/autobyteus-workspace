@@ -1,0 +1,30 @@
+# API-03 | 37e8695f66 | 2027-01-02T08:36:09Z | as API-02
+# the claude-api-key block of real-e2e-provider-capabilities.e2e.test.ts, unchanged, with the harness and vault replaced by a scripted loopback model
+## head source, as written
+private network: loopback only
+   × claude-api-key scenario body: one reply, then release 100ms
+Error: Claude sign-in requires a runtime account.
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+exit=1
+## head build (dist), as written
+private network: loopback only
+   × claude-api-key scenario body: one reply, then release 102ms
+Error: Claude sign-in requires a runtime account.
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+exit=1
+## base build (dist), as written
+private network: loopback only
+   × claude-api-key scenario body: one reply, then release 102ms
+Error: Claude sign-in requires a runtime account.
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+exit=1
+## head source, only 'account: null' -> 'account: defaultAccount'
+private network: loopback only
+ ✓ tests/.tmp/a163-probe/derived/claude-api-key-with-account.derived.test.ts (1 test) 271ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0
+{"test":"claude-api-key scenario body: one reply, then release","cliProcessesSeen":1,"leftAfterClose":0}

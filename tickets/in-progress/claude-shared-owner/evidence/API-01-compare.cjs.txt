@@ -1,0 +1,77 @@
+// usage: node compare.cjs <dirA> <dirB> [journey...] — normalizes run-specific values, then prints every differing path per journey.
+const fs = require('node:fs'), path = require('node:path');
+const [A, B, ...only] = process.argv.slice(2);
+const TIME_KEY = /(^|_)(ts|at|ms|time|timestamp|seconds|duration|pid)$|(At|Ms|Time|Timestamp)$/;
+function load(dir, id) {
+  const root = JSON.parse(fs.readFileSync(path.join(dir, 'server.json'), 'utf8')).root;
+  const data = JSON.parse(fs.readFileSync(path.join(dir, id + '.json'), 'utf8'));
+  // Consecutive text deltas of one segment are one text: how they were cut on the way is timing, not behaviour.
+  const merge = (frames) => (frames || []).reduce((all, f) => {
+    const p = all.at(-1);
+    if (f.type === 'SEGMENT_CONTENT' && p && p.type === f.type && p.payload.id === f.payload.id && p.payload.agent_run_id === f.payload.agent_run_id) {
+      all[all.length - 1] = { ...p, payload: { ...p.payload, delta: p.payload.delta + f.payload.delta } };
+    } else all.push(f);
+    return all;
+  }, []);
+  for (const key of ['frames', 'framesBeforeRestart']) if (data[key]) data[key] = merge(data[key]);
+  // Two kinds of frame race the rest, also between two runs of one build: the usage update (after an awaited context
+  // read) and the input queue's snapshots. Usage updates are compared as their own list, the input queue by its last
+  // state; the CLI's own estimate of its context size is compared by tolerance below.
+  for (const key of ['frames', 'framesBeforeRestart']) if (data[key]) {
+    const all = data[key];
+    data[key] = all.filter((f) => !['TOKEN_USAGE_UPDATED', 'AGENT_INPUT_STATE'].includes(f.type));
+    data[key + 'Usage'] = all.filter((f) => f.type === 'TOKEN_USAGE_UPDATED');
+    const last = all.filter((f) => f.type === 'AGENT_INPUT_STATE').at(-1)?.payload;
+    data[key + 'LastInput'] = last ? { entries: last.entries ?? last.input_state?.entries } : null;
+  }
+  const ids = new Map();
+  const ph = (kind, value) => { const k = kind + value; if (!ids.has(k)) ids.set(k, `<${kind}${[...ids.keys()].filter((x) => x.startsWith(kind)).length + 1}>`); return ids.get(k); };
+  const str = (s) => s.split(root).join('<ROOT>').split(root.replace(/[/_.]/g, '-')).join('<ROOTSLUG>')
+    .replace(/lost-session-live-a163-\d+-\d+/g, '<RUNDIR>')
+    .replace(/\/var\/tmp\/a163\/h-[A-Za-z0-9-]+\//g, '<TMPHOME>/').replace(/agtrun_[A-Za-z0-9_-]{30,}/g, (m) => ph('AGT', m))
+    .replace(/(collabmsg|memberinput)_[A-Za-z0-9_-]{30,}/g, (m) => ph('MSG', m))
+    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, (m) => ph('U', m))
+    .replace(/(?<![A-Za-z0-9])[0-9a-f]{16,64}(?![A-Za-z0-9])/g, (m) => ph('H', m))
+    .replace(/(solo|team|agent_ws)_(\d+_)?<H/g, '$1_<H')
+    .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)?/g, '<TS>')
+    .replace(/\b(127\.0\.0\.1|localhost):\d+/g, '$1:<PORT>')
+    .replace(/(?<![\d.])1[6-9]\d{8}(\d{3,9})?(?![\d])/g, '<EPOCH>')
+    .replace(/(first after|in the final) \d+ ms/g, '$1 <N> ms')
+    .replace(/\bcch=[0-9a-f]+/g, 'cch=<C>').replace(/cc_version=[\w.]+/g, 'cc_version=<V>')
+    .replace(/\bb(?=[a-z0-9]*\d)[a-z0-9]{8}\b/g, (m) => ph('TASK', m));
+  const walk = (v, key) => {
+    if (typeof v === 'string') {
+      // A string that is itself JSON (an argument of the CLI, a stored tool payload) is compared as JSON.
+      if (/^\s*[{[]/.test(v)) { try { return { json: walk(JSON.parse(v), key) }; } catch { /* text */ } }
+      return str(v);
+    }
+    if (typeof v === 'number') return key && TIME_KEY.test(key) ? '<T>' : v > 1.5e9 ? '<EPOCH>' : v;
+    if (Array.isArray(v)) return v.map((x) => walk(x, key));
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [str(k), walk(x, k)]));
+    return v;
+  };
+  return walk(data);
+}
+const tolerated = [];
+function diff(a, b, at, out) {
+  if (a === b) return;
+  // The CLI estimates the context size from its own prompt, whose run-specific paths move it: within 2 % is the same.
+  if (typeof a === 'number' && typeof b === 'number' && /(latest_prompt_tokens|latestPromptTokens|context_window_usage_percent|contextWindowUsagePercent)$/.test(at) && a > 0 && Math.abs(a - b) / a <= 0.02) { tolerated.push(`${at}: ${a} | ${b}`); return; }
+  if (a && b && typeof a === 'object' && typeof b === 'object') {
+    if (Array.isArray(a) && a.length !== b.length) out.push(`${at}.length: ${a.length} | ${b.length}`);
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) diff(a[k], b[k], `${at}.${k}`, out);
+    return;
+  }
+  out.push(`${at}: ${JSON.stringify(a)?.slice(0, 160)} | ${JSON.stringify(b)?.slice(0, 160)}`);
+}
+const ids = only.length ? only : fs.readdirSync(A).filter((f) => /^J\d\d\.json$/.test(f)).map((f) => f.slice(0, -5)).sort();
+for (const id of ids) {
+  if (!fs.existsSync(path.join(B, id + '.json'))) { console.log(`${id}: missing in B`); continue; }
+  const a = load(A, id), b = load(B, id), out = [];
+  diff(a, b, id, out);
+  const size = (d) => `frames=${d.frames?.length ?? '-'} requests=${d.requests?.length ?? '-'} side=${d.side?.length ?? '-'} launches=${d.launches?.length ?? '-'}`;
+  const failed = (d) => d.checks.filter((c) => !c.ok).map((c) => c.step);
+  console.log(`${id}: ${out.length ? out.length + ' differing paths' : 'EQUAL'}${tolerated.length ? ' (' + tolerated.length + ' context estimates within 2 %)' : ''} | A ${size(a)} | B ${size(b)} | checks ${a.checks.length} A-failed=${JSON.stringify(failed(a))} B-failed=${JSON.stringify(failed(b))}`);
+  for (const line of out.slice(0, Number(process.env.MAX || 12))) console.log('    ' + line);
+  tolerated.length = 0;
+}
