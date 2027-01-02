@@ -62,6 +62,7 @@
             <ErrorSegment
               v-else-if="segment.type === 'error'"
               :segment="segment"
+              :run-id="runId"
             />
             <TurnFailureSegment
               v-else-if="segment.type === 'turn_failure'"

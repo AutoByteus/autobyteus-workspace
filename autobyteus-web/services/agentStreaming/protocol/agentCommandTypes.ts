@@ -22,6 +22,8 @@ export interface SendMessageCommandAckPayload {
     | 'INVALID_COMMAND_ID'
     | 'RUN_NOT_FOUND'
     | 'ACTIVATION_FAILED'
+    /** autobyteus-7: old skill links refused the start; the error card offers the new location. */
+    | 'OLD_SKILL_LINKS'
     | 'RUNTIME_REJECTED'
     | 'COLLABORATOR_ADD_FAILED'
     | 'COLLABORATOR_MENTION_INVALID'

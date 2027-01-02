@@ -71,16 +71,16 @@ export class SharedWorkspaceSkillEntry {
   publish(entry: string, link: string, source: string, { claim, previous, name }: Publish): AcquisitionOutcome {
     const { fileSystem } = this.deps;
     const found = this.at(entry);
-    const collision = (target: string): AcquisitionOutcome => ({ kind: "workspace-owned",
-      error: this.deps.links.pathStateCollisionError(name, entry, source, found?.kind === "non-symlink"
-        ? found : { kind: "live-different-symlink", rawTargetPath: target, resolvedTargetPath: target }) });
+    const collision = (taken: NonNullable<Found>): AcquisitionOutcome => ({ kind: "workspace-owned",
+      error: this.deps.links.pathStateCollisionError(name, entry, source, taken.kind === "link"
+        ? { kind: "live-different-symlink", rawTargetPath: taken.text, resolvedTargetPath: taken.target } : taken) });
     if (found === null) {
       if (!claim) return ABSENT;
       this.point(link, source, previous, name, entry);
       fileSystem.mkdirSync(path.dirname(entry), { recursive: true });
       fileSystem.symlinkSync(link, entry, "dir");
     } else if (found.kind !== "link") {
-      return collision(entry);
+      return collision(found);
     } else if (found.text === link) {
       // A discoverable skill that already has it here needs no hold, as today.
       if (!claim && this.same(link, source)) return ABSENT;
@@ -96,7 +96,7 @@ export class SharedWorkspaceSkillEntry {
       this.point(link, source, previous, name, entry);
       this.replace(entry, link);
     } else {
-      return collision(found.target);
+      return collision(found);
     }
     this.held.set(entry, Object.freeze({ link, source }));
     return READY;

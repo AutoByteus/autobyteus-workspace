@@ -5,6 +5,7 @@ import { createUnsentInputFailureObserver } from "../input/unsent-input-failure-
 import type { AgentRunEvent } from "../domain/agent-run-event.js";
 import { getAgentRunEventMessageMapper } from "../../services/agent-streaming/agent-run-event-message-mapper.js";
 import { AgentRunService, getAgentRunService } from "./agent-run-service.js";
+import { OldSkillLinksError } from "../backends/shared/old-workspace-skill-links.js";
 import {
   AgentRunCommandRegistry,
   getAgentRunCommandRegistry,
@@ -114,7 +115,8 @@ export class AgentRunCommandCoordinator {
       });
       return this.recordResult(this.latestRecord(record), "accepted", true, false);
     } catch (error) {
-      const code = this.isMissingRunError(error) ? "RUN_NOT_FOUND" : "ACTIVATION_FAILED";
+      const code = error instanceof OldSkillLinksError ? error.code
+        : this.isMissingRunError(error) ? "RUN_NOT_FOUND" : "ACTIVATION_FAILED";
       return this.failCommand(this.latestRecord(record), code, toMessage(error), {
         publishErrorStatus: requiresActivation && !this.agentRunService.getAgentRun(record.runId),
       });

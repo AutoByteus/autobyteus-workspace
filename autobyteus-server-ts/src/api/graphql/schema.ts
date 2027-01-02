@@ -58,6 +58,7 @@ import { SwitchProposalResolver } from './types/switch-proposal.js';
 import { PendingRemoteStartsResolver } from './types/pending-remote-starts.js';
 import { ExtensionsResolver } from './types/extensions.js';
 import { FileSharesResolver } from './types/file-shares.js';
+import { OldSkillLinksResolver } from './types/old-skill-links.js';
 
 export async function buildGraphqlSchema() {
   return buildSchema({
@@ -120,6 +121,7 @@ export async function buildGraphqlSchema() {
       ModelRoutingResolver,
       SwitchProposalResolver,
       PendingRemoteStartsResolver,
+      OldSkillLinksResolver,
     ],
     scalarsMap: [{ type: Date, scalar: DateTimeScalar }],
   });

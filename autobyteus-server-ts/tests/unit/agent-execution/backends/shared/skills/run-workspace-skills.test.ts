@@ -15,6 +15,7 @@ import {
   type WorkspaceSkillRequestPlanner,
 } from "../../../../../../src/agent-execution/backends/shared/run-workspace-skills.js";
 import { WorkspaceSkillMaterializer } from "../../../../../../src/agent-execution/backends/shared/workspace-skill-materializer.js";
+import { OldWorkspaceSkillLinks } from "../../../../../../src/agent-execution/backends/shared/old-workspace-skill-links.js";
 import type { ConfiguredAgentSkillBinding } from "../../../../../../src/skills/domain/configured-agent-skill-binding.js";
 import { Skill } from "../../../../../../src/skills/domain/models.js";
 import { processFileShares } from "../../../../../../src/file-shares/file-shares.js";
@@ -87,6 +88,7 @@ const createHolder = (input: {
   materializer: input.materializer,
   skillService,
   planRequests: input.planRequests ?? planExposedWorkspaceSkillRequests,
+  oldLinks: new OldWorkspaceSkillLinks(),
   logger: input.logger ?? { warn: () => undefined },
 });
 
@@ -96,6 +98,7 @@ const prepare = async (holder: RunWorkspaceSkills, ...skillNames: string[]) =>
     requests: exposedWorkspaceSkillRequests(skillService.resolveConfiguredSkillBindingsForAgent(definition(...skillNames))),
     workspaceCollisionPolicy: "fail",
     assertPreparing: () => undefined,
+    agentName: "Reviewer",
   });
 
 describe("RunWorkspaceSkills", () => {

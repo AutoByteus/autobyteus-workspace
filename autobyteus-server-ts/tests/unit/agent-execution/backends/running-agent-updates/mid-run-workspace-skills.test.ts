@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentDefinition } from "../../../../../src/agent-definition/domain/models.js";
 import { ClaudeAgentRunBackend } from "../../../../../src/agent-execution/backends/claude/backend/claude-agent-run-backend.js";
 import { CLAUDE_WORKSPACE_SKILL_MATERIALIZATION_PROFILE } from "../../../../../src/agent-execution/backends/claude/claude-workspace-skill-materializer.js";
+import { OldWorkspaceSkillLinks } from "../../../../../src/agent-execution/backends/shared/old-workspace-skill-links.js";
 import { ClaudeSessionCleanup } from "../../../../../src/agent-execution/backends/claude/session/claude-session-cleanup.js";
 import { CodexAgentRunBackend } from "../../../../../src/agent-execution/backends/codex/backend/codex-agent-run-backend.js";
 import { CodexAgentRunContext } from "../../../../../src/agent-execution/backends/codex/backend/codex-agent-run-context.js";
@@ -107,13 +108,15 @@ const gatedMaterializer = (profile: WorkspaceSkillMaterializationProfile) => {
 };
 
 const holderFor = (materializer: WorkspaceSkillMaterializer, planRequests: WorkspaceSkillRequestPlanner = planExposedWorkspaceSkillRequests, runId = "run-a") =>
-  new RunWorkspaceSkills({ runId, runKind: "general", materializer, skillService, planRequests, logger: { warn: () => undefined } });
+  new RunWorkspaceSkills({ runId, runKind: "general", materializer, skillService, planRequests,
+    oldLinks: new OldWorkspaceSkillLinks(), logger: { warn: () => undefined } });
 
 const prepare = (holder: RunWorkspaceSkills, ...skillNames: string[]) => holder.acquire({
   workingDirectory: workspace,
   requests: exposedWorkspaceSkillRequests(skillService.resolveConfiguredSkillBindingsForAgent(definition(...skillNames))),
   workspaceCollisionPolicy: "fail",
   assertPreparing: () => undefined,
+  agentName: "Reviewer",
 });
 
 /** Another run of the same workspace takes and releases the skill: a leaked holder would keep its link. */
