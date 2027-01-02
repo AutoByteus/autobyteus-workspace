@@ -42,3 +42,4 @@
 | 2027-01-02 08:15 | API-25 | Started |  | desktop, fresh build, real Codex gpt-6.1-terra with a throwaway CODEX_HOME; data root R25 |
 | 2027-01-02 08:18 | API-25 | Completed | Pass | link Codex found itself stayed on removal while the run was open; second start named it; after terminating: card, Use new location, answered from the GitHub copy |
 | 2027-01-02 08:20 | API-04 | Checkpoint |  | both new server E2E files in one invocation on the committed tree, then leftover check |
+| 2027-01-02 08:24 | API-02 | Checkpoint |  | rerun only to save the passing output beside the negative control |
