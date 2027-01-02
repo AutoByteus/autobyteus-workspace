@@ -1,0 +1,466 @@
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
+index 01752c3d29..752821655f 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
+@@ -186,7 +186,7 @@ export class ClaudeSessionEventConverter {
+         logProviderSegmentAdmissionRejection({
+           runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK,
+           runId: this.runId,
+-          nativeEventName: event.method.trim(),
++          nativeEventName: event.method,
+           reasonCode: error.reasonCode,
+         });
+         return [];
+@@ -196,7 +196,7 @@ export class ClaudeSessionEventConverter {
+   }
+ 
+   private convertExact(event: ClaudeSessionEvent): AgentRunEvent[] {
+-    const claudeEventName = event.method.trim();
++    const claudeEventName = event.method;
+     const payload = asObject(event.params) ?? {};
+     const turnId = resolveTurnId(payload);
+ 
+@@ -445,11 +445,7 @@ export class ClaudeSessionEventConverter {
+         ? { id: segmentId, turn_id: segmentTurnId, delta: payload.delta }
+         : eventType === AgentRunEventType.SEGMENT_END
+           ? { id: segmentId, turn_id: segmentTurnId,
+-              ...(payload.metadata !== undefined ? { metadata: payload.metadata } : {}),
+-              ...(payload.interrupted !== undefined ? { interrupted: payload.interrupted } : {}),
+-              ...(payload.reason !== undefined ? { reason: payload.reason } : {}),
+-              ...(payload.failed !== undefined ? { failed: payload.failed } : {}),
+-              ...(payload.error !== undefined ? { error: payload.error } : {}) }
++              ...(payload.metadata !== undefined ? { metadata: payload.metadata } : {}) }
+           : payload;
+     const event: AgentRunEvent = {
+       eventType,
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts
+index 3bbbeaf9e3..4ab4f694c8 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts
+@@ -56,8 +56,6 @@ const TERMINAL_UPDATE_STATUSES: Readonly<Record<string, AgentBackgroundTaskStatu
+ const notificationStatus = (status: string | null): AgentBackgroundTaskStatus =>
+   status === "failed" ? "failed" : status === "stopped" ? "stopped" : "completed";
+ 
+-const nonEmpty = (value: string | null): string | null => (value && value.length > 0 ? value : null);
+-
+ const contentBlocks = (frame: Record<string, unknown>): Record<string, unknown>[] =>
+   asArray(asObject(frame.message)?.content).flatMap((block) => {
+     const entry = asObject(block);
+@@ -165,11 +163,11 @@ export class ClaudeBackgroundTaskRegistry {
+         this.enterBackground(taskId);
+       }
+       const terminal = TERMINAL_UPDATE_STATUSES[asString(patch?.status) ?? ""];
+-      if (terminal) this.finishTask(taskId, terminal, nonEmpty(asString(patch?.error)), NO_CLAUDE_TASK_END);
++      if (terminal) this.finishTask(taskId, terminal, asString(patch?.error), NO_CLAUDE_TASK_END);
+       return;
+     }
+     if (subtype === "task_notification") {
+-      const summary = nonEmpty(asString(frame.summary));
++      const summary = asString(frame.summary);
+       const end = readClaudeTaskEnd({ status: asString(frame.status), summary, reason: asString(frame.reason) });
+       this.finishTask(taskId, notificationStatus(asString(frame.status)), summary, end);
+       this.recordCompletion(taskId, frame);
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts
+index de094dc7ec..00e5114b3d 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts
+@@ -5,16 +5,12 @@ import type { ClaudeSessionToolUseCoordinator } from "./claude-session-tool-use-
+ import type { ClaudeTextSegmentProjector } from "./claude-text-segment-projector.js";
+ 
+ export const processOrderedClaudeContentBlocks = (input: {
+-  chunk: unknown;
++  chunk: Record<string, unknown>;
+   textProjector: ClaudeTextSegmentProjector;
+   runContext: ClaudeRunContext;
+   toolingCoordinator: ClaudeSessionToolUseCoordinator;
+ }): boolean => {
+-  const payload = asObject(input.chunk);
+-  if (!payload) {
+-    return false;
+-  }
+-
++  const payload = input.chunk;
+   const messagePayload = asObject(payload.message);
+   const contentBlocks = asArray(messagePayload?.content);
+   if (contentBlocks.length === 0) {
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
+index e9226d775f..3f6944d07e 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
+@@ -18,9 +18,6 @@ export const resolveClaudeResultRemainder = (input: {
+     : null;
+ };
+ 
+-export const isClaudeTurnTerminalChunk = (chunk: unknown): boolean =>
+-  asString(asObject(chunk)?.type)?.toLowerCase() === "result";
+-
+ /** "please run /login" alone is not an authentication marker of its own: Claude says it after "Invalid API key" too. */
+ const AUTHENTICATION_FAILURE_MARKERS = ["authentication_failed", "please run /login"] as const;
+ const NOT_SIGNED_IN_MARKER = "not logged in";
+@@ -45,26 +42,16 @@ const assistantMessageText = (payload: Record<string, unknown>): string | null =
+  * field (2.1.280), the "Not logged in" wording. The one predicate for the result's classification and for not
+  * projecting the synthetic message as a reply. A reply that only mentions the words is not an error and never matches.
+  */
+-export const isClaudeNoCredential = (chunkOrResult: unknown): boolean => {
+-  const payload = asObject(chunkOrResult);
+-  if (!payload) return false;
+-  const isResult = isClaudeTurnTerminalChunk(payload);
++export const isClaudeNoCredential = (payload: Record<string, unknown>): boolean => {
++  const isResult = asString(payload.type)?.toLowerCase() === "result";
+   if (isResult ? payload.is_error !== true && !asString(payload.error) : payload.is_api_error_message !== true) return false;
+   if (payload.api_error === "no_credential") return true;
+   const text = isResult ? resolveResultErrorText(payload) : assistantMessageText(payload);
+   return text?.toLowerCase().includes(NOT_SIGNED_IN_MARKER) ?? false;
+ };
+ 
+-export const resolveClaudeTurnTerminalError = (
+-  chunk: unknown,
+-): ClaudeTurnFailure | null => {
+-  if (!isClaudeTurnTerminalChunk(chunk)) {
+-    return null;
+-  }
+-  const payload = asObject(chunk);
+-  if (!payload) {
+-    return null;
+-  }
++/** The failure a turn's `result` frame reports; null when the turn succeeded. */
++export const resolveClaudeTurnTerminalError = (payload: Record<string, unknown>): ClaudeTurnFailure | null => {
+   // Only SDK fields decide failure: on a successful result, `result` is the agent's own reply.
+   const errorCode = asString(payload.error) ?? asString(payload.code);
+   if (payload.is_error !== true && !errorCode) {
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts
+index 2cd76b56e7..8865d4fad1 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts
+@@ -33,7 +33,7 @@ const isZeroedErrorResult = (
+  * `modelUsage` for the fold's remainder; it is not a model call and carries no context reading.
+  */
+ export const buildClaudeTokenUsageEvent = (input: {
+-  chunk: unknown;
++  chunk: Record<string, unknown>;
+   runId: string;
+   turnId: string;
+   sessionId: string;
+@@ -42,9 +42,7 @@ export const buildClaudeTokenUsageEvent = (input: {
+   selectedBinding?: ClaudeSdkSelectedBinding;
+   billing?: Billing;
+ }): ClaudeSessionEvent | null => {
+-  const chunk = asObject(input.chunk);
+-  if (!chunk) return null;
+-  const result = asObject(chunk.result) ?? chunk;
++  const result = asObject(input.chunk.result) ?? input.chunk;
+   if (asString(result.type)?.toLowerCase() !== "result") return null;
+ 
+   const parsed = parseClaudeSdkResultUsage(result);
+@@ -99,7 +97,7 @@ export const buildClaudeTokenUsageEvent = (input: {
+ 
+ /** Emits the usage observation for `chunk`; returns whether an event was emitted (IC-5). */
+ export const emitClaudeTokenUsageEvent = (
+-  chunk: unknown,
++  chunk: Record<string, unknown>,
+   runId: string,
+   turnId: string,
+   sessionId: string,
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts
+index c97f990a5a..d19d6fcf42 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts
+@@ -123,10 +123,9 @@ export class ClaudeSessionToolUseCoordinator {
+       };
+     }
+ 
+-    const denialReason = decision.reason ?? "Tool execution denied by user.";
+     return {
+       behavior: "deny",
+-      message: denialReason,
++      message: decision.reason,
+       toolUseID: invocationId,
+     };
+   }
+@@ -206,7 +205,7 @@ export class ClaudeSessionToolUseCoordinator {
+     toolInput: Record<string, unknown>;
+     signal?: AbortSignal;
+     autoApproveReason: string | null;
+-  }): Promise<ClaudeToolApprovalDecision> {
++  }): Promise<{ approved: true } | { approved: false; reason: string }> {
+     const autoApproveReason = input.runContext.runtimeContext.autoExecuteTools
+       ? "auto_execute_tools_enabled"
+       : input.autoApproveReason;
+@@ -221,10 +220,7 @@ export class ClaudeSessionToolUseCoordinator {
+           reason: autoApproveReason,
+         },
+       });
+-      return {
+-        approved: true,
+-        reason: autoApproveReason,
+-      };
++      return { approved: true };
+     }
+ 
+     const decision = await this.awaitToolApprovalDecision(input);
+@@ -240,7 +236,7 @@ export class ClaudeSessionToolUseCoordinator {
+           ...(decision.reason ? { reason: decision.reason } : {}),
+         },
+       });
+-      return decision;
++      return { approved: true };
+     }
+ 
+     const denialReason = decision.reason ?? "Tool execution denied by user.";
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-text-segment-projector.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-text-segment-projector.ts
+index e7dcad9d5d..9f6ef1a41b 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-text-segment-projector.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-text-segment-projector.ts
+@@ -101,22 +101,12 @@ export class ClaudeTextSegmentProjector {
+         input.contentBlockIndex,
+       );
+     }
+-    if (this.emitTextDelta(segmentId, text, "full_message", { aggregate: true })) {
++    if (this.emitTextDelta(segmentId, text, "full_message")) {
+       this.completeSegment(segmentId);
+     }
+   }
+ 
+-  processChunk(chunk: unknown): void {
+-    if (typeof chunk === "string") {
+-      this.emitGenericStreamDelta(chunk);
+-      return;
+-    }
+-
+-    const payload = asObject(chunk);
+-    if (!payload) {
+-      return;
+-    }
+-
++  processChunk(payload: Record<string, unknown>): void {
+     if (asString(payload.type)?.toLowerCase() === "result") {
+       this.processResultPayload(payload);
+       return;
+@@ -157,9 +147,8 @@ export class ClaudeTextSegmentProjector {
+       return;
+     }
+ 
+-    const activeSegmentId = this.openGenericStreamSegmentId();
+-    if (activeSegmentId) {
+-      this.emitTextDelta(activeSegmentId, incrementalDelta, "result");
++    if (this.activeGenericStreamSegmentId) {
++      this.emitTextDelta(this.activeGenericStreamSegmentId, incrementalDelta, "result");
+       return;
+     }
+ 
+@@ -200,35 +189,16 @@ export class ClaudeTextSegmentProjector {
+     return `${this.input.turnId}:claude-text:result:${this.resultSegmentSequence}`;
+   }
+ 
+-  private openGenericStreamSegmentId(): string | null {
+-    const segmentId = this.activeGenericStreamSegmentId;
+-    return segmentId && this.segmentsById.get(segmentId)?.completed === false ? segmentId : null;
+-  }
+-
+   private emitTextDelta(
+     segmentId: string,
+     delta: string,
+     source: ClaudeTextSegmentSource,
+-    options: { aggregate?: boolean } = {},
+   ): boolean {
+     const segment = this.getOrCreateSegment(segmentId);
+     if (segment.completed) {
+       return false;
+     }
+ 
+-    let incrementalDelta = delta;
+-    if (options.aggregate && segment.text.length > 0) {
+-      if (delta.startsWith(segment.text)) {
+-        incrementalDelta = delta.slice(segment.text.length);
+-      } else if (segment.text.startsWith(delta)) {
+-        return false;
+-      }
+-    }
+-
+-    if (incrementalDelta.length === 0) {
+-      return false;
+-    }
+-
+     if (!segment.started) {
+       segment.started = true;
+       this.input.emitEvent({
+@@ -242,8 +212,8 @@ export class ClaudeTextSegmentProjector {
+       });
+     }
+ 
+-    segment.text += incrementalDelta;
+-    this.assistantOutput += incrementalDelta;
++    segment.text += delta;
++    this.assistantOutput += delta;
+     if (source === "generic_stream") {
+       this.hasObservedStreamingDelta = true;
+     }
+@@ -253,7 +223,7 @@ export class ClaudeTextSegmentProjector {
+         id: segmentId,
+         turnId: this.input.turnId,
+         sessionId: this.input.getSessionId(),
+-        delta: incrementalDelta,
++        delta,
+       },
+     });
+     return true;
+@@ -261,7 +231,7 @@ export class ClaudeTextSegmentProjector {
+ 
+   private completeSegment(segmentId: string): void {
+     const segment = this.segmentsById.get(segmentId);
+-    if (!segment || segment.completed || segment.text.length === 0) {
++    if (!segment) {
+       return;
+     }
+ 
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts
+index 8117965349..4cd16eb196 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts
+@@ -51,7 +51,6 @@ type FrameClass = "opener" | "terminal" | "content" | "task" | "ignored";
+ const CONTENT_FRAME_KINDS = new Set([
+   "assistant",
+   "user",
+-  "stream_event",
+   "tool_progress",
+   "tool_use_summary",
+   "system/compact_boundary",
+diff --git a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
+index 20bb84e503..607d40dbe1 100644
+--- a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
++++ b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
+@@ -21,8 +21,6 @@ import type { ClaudeSdkSessionBinding } from "./claude-sdk-session-binding.js";
+ 
+ const CLAUDE_AGENT_SDK_MODULE_NAME = "@anthropic-ai/claude-agent-sdk";
+ 
+-type ClaudeSdkFunctionName = "query";
+-
+ export type ClaudeSdkModuleLike = {
+   query?: (...args: unknown[]) => unknown;
+   default?: {
+@@ -160,7 +158,7 @@ export class ClaudeSdkClient {
+    * deadline's own time-out, which reaches the caller so the read can say "timed out" (CR-002).
+    */
+   async listModels(options: Readonly<{ deadline?: ReadDeadline; account: RuntimeAccountEnvironment }>): Promise<ModelInfoWithSelectionPresentation[]> {
+-    const queryFn = this.resolveFunction(await this.loadModuleSafe(), "query");
++    const queryFn = this.resolveQueryFunction(await this.loadModuleSafe());
+     if (!queryFn) return [];
+     let spawnEnvironment: Record<string, string | undefined>;
+     try {
+@@ -190,7 +188,7 @@ export class ClaudeSdkClient {
+    * sends no message, so it spends no tokens. Throws when it cannot be read; the caller keeps only what it needs.
+    */
+   async readUsage(options: Readonly<{ deadline: ReadDeadline; account: RuntimeAccountEnvironment }>): Promise<unknown> {
+-    const queryFn = this.resolveFunction(await this.loadModuleSafe(), "query");
++    const queryFn = this.resolveQueryFunction(await this.loadModuleSafe());
+     if (!queryFn) throw new Error("Claude SDK query API is unavailable.");
+     const env = this.resolveSpawnEnvironment(processNodeRelayAccess("anthropic", "claude_agent_sdk"), options.account);
+     return withClaudeControlQuery({ queryFn, env, deadline: options.deadline }, async (control) => {
+@@ -210,7 +208,7 @@ export class ClaudeSdkClient {
+         control.assertAccepting();
+         const sdk = await this.loadModuleSafe();
+         control.assertAccepting();
+-        const queryFn = this.resolveFunction(sdk, "query");
++        const queryFn = this.resolveQueryFunction(sdk);
+         if (!queryFn) throw new Error("Claude SDK query API is unavailable.");
+         // Only the run session's spawn gets the run's variables (not the model-listing or control queries).
+         const spawnEnvironment = { ...this.resolveSpawnEnvironment(options.providerRelay ?? null, options.account), ...(options.extraEnvironment ?? {}) };
+@@ -260,20 +258,17 @@ export class ClaudeSdkClient {
+     }
+   }
+ 
+-  private resolveFunction(
+-    sdk: ClaudeSdkModuleLike | null,
+-    functionName: ClaudeSdkFunctionName,
+-  ): ((...args: unknown[]) => unknown) | null {
++  private resolveQueryFunction(sdk: ClaudeSdkModuleLike | null): ((...args: unknown[]) => unknown) | null {
+     if (!sdk) {
+       return null;
+     }
+ 
+-    const candidate = sdk[functionName];
++    const candidate = sdk.query;
+     if (typeof candidate === "function") {
+       return candidate as (...args: unknown[]) => unknown;
+     }
+ 
+-    const nested = sdk.default?.[functionName];
++    const nested = sdk.default?.query;
+     if (typeof nested === "function") {
+       return nested as (...args: unknown[]) => unknown;
+     }
+@@ -310,12 +305,10 @@ export class ClaudeSdkClient {
+         ? { sessionId: options.sessionBinding.sessionId }
+         : { resume: options.sessionBinding.sessionId }),
+       ...(options.mcpServers ? { mcpServers: options.mcpServers } : {}),
+-      ...(options.stderr ? { stderr: options.stderr } : {}),
+       settingSources,
+       // Per-call usage arrives only on `message_delta` stream events (token-meter-accuracy D-2).
+       includePartialMessages: true,
+       ...(options.effort ? { effort: options.effort } : {}),
+-      ...(options.canUseTool ? { canUseTool: options.canUseTool } : {}),
+       ...(options.hooks ? { hooks: options.hooks } : {}),
+     };
+   }
+diff --git a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-output-events.test.ts b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-output-events.test.ts
+index a5f9ed500e..e60a5bb99f 100644
+--- a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-output-events.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-output-events.test.ts
+@@ -64,7 +64,7 @@ describe("Claude terminal error text", () => {
+   ])("classifies the real not-logged-in result of %s as not signed in, with Claude's text as details (autobyteus-22 AC-B2)", (_label, frames) => {
+     expect(resolveClaudeTurnTerminalError(claudeResultFrame(frames))).toEqual(NOT_SIGNED_IN);
+     const synthetic = frames.find((frame) => frame.type === "assistant");
+-    expect(isClaudeNoCredential(synthetic)).toBe(true);
++    expect(isClaudeNoCredential(synthetic!)).toBe(true);
+     expect(isClaudeNoCredential(claudeResultFrame(frames))).toBe(true);
+   });
+ 
+@@ -106,8 +106,7 @@ describe("Claude terminal error text", () => {
+     expect(resolve({ result: "Overloaded." })?.code).toBe("CLAUDE_RUNTIME_RESULT_ERROR");
+   });
+ 
+-  it("does not classify unrelated events or a successful result as errors just for an errors field", () => {
+-    expect(resolveClaudeTurnTerminalError({ type: "assistant", is_error: true, errors: ["unavailable"] })).toBeNull();
++  it("does not classify a successful result as an error just for an errors field", () => {
+     expect(resolveClaudeTurnTerminalError({ type: "result", is_error: false, errors: ["unavailable"] })).toBeNull();
+   });
+ 
+diff --git a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-token-usage.test.ts b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-token-usage.test.ts
+index e492239c63..75d9604e73 100644
+--- a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-token-usage.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-token-usage.test.ts
+@@ -6,7 +6,7 @@ const row = (extra: Record<string, unknown> = {}) => ({
+   inputTokens: 10, outputTokens: 2, cacheReadInputTokens: 3, cacheCreationInputTokens: 4,
+   provider: 'firstParty', costUSD: 0.04, costBasis: 'list', ...extra,
+ });
+-const build = (chunk: unknown, queryKind: 'create' | 'resume' = 'create') => buildClaudeTokenUsageEvent({
++const build = (chunk: Record<string, unknown>, queryKind: 'create' | 'resume' = 'create') => buildClaudeTokenUsageEvent({
+   chunk, runId: 'run-1', turnId: 'turn-1', sessionId: 'session-1', model: 'opus[1m]', queryKind,
+   selectedBinding: { selectedModelValue: 'opus[1m]', selectedResolvedRawModelId: 'claude-opus-5-5[1m]', resolution: 'resolved' },
+ });
+diff --git a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.test.ts b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.test.ts
+index 2bdce00871..4bf3bf95df 100644
+--- a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.test.ts
+@@ -16,7 +16,7 @@ const buildRunContext = (input: { autoExecuteTools?: boolean } = {}): ClaudeRunC
+   }) as ClaudeRunContext;
+ 
+ /** A frame as the session hands it on: its content blocks, in order. */
+-const observe = (coordinator: ClaudeSessionToolUseCoordinator, runContext: ClaudeRunContext, chunk: unknown): void => {
++const observe = (coordinator: ClaudeSessionToolUseCoordinator, runContext: ClaudeRunContext, chunk: Record<string, unknown>): void => {
+   processOrderedClaudeContentBlocks({
+     chunk, runContext, toolingCoordinator: coordinator,
+     textProjector: new ClaudeTextSegmentProjector({ turnId: "turn", getSessionId: () => "session", emitEvent: () => undefined }),
+diff --git a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts
+index 128e0cb201..2c04d7fc28 100644
+--- a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-turn-tracker.test.ts
+@@ -84,7 +84,7 @@ describe("classifyClaudeFrame", () => {
+   it("classifies every captured frame kind; only system/init opens and unknown kinds are ignored", () => {
+     expect(classifyClaudeFrame("system/init")).toBe("opener");
+     expect(classifyClaudeFrame("result")).toBe("terminal");
+-    for (const kind of ["assistant", "user", "stream_event", "system/compact_boundary", "system/status", "system/thinking_tokens", "tool_progress", "tool_use_summary"]) {
++    for (const kind of ["assistant", "user", "system/compact_boundary", "system/status", "system/thinking_tokens", "tool_progress", "tool_use_summary"]) {
+       expect(classifyClaudeFrame(kind)).toBe("content");
+     }
+     for (const kind of ["system/background_tasks_changed", "system/task_started", "system/task_updated", "system/task_progress", "system/task_notification"]) {

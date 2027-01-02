@@ -1,0 +1,124 @@
+# API-01 | 37e8695f66 | 2027-01-02T08:37:51Z | Linux aarch64, Node v22.23.5, claude 2.1.358, env -i, throwaway HOME and CLAUDE_CONFIG_DIR, private network (loopback only), uid 0
+# node digest.cjs head-b J01..J11 — what the client received, one line per notable event (status, usage, input-queue and segment framing events left out); base is equal (API-01-old-vs-new.log)
+=== J01  requests=4 launches=2
+  text:  Hello wörld — 世界 🎉 ```js const a = 1; ``` Second block.
+  TURN_COMPLETED 
+  text: Third answer.
+  TURN_COMPLETED 
+  text: OK
+  TURN_COMPLETED 
+=== J02  requests=8 launches=1
+  TOOL_EXECUTION_SUCCEEDED Bash one two
+  TOOL_APPROVED Bash auto_execute_tools_enabled
+  TOOL_EXECUTION_FAILED Bash Exit code 3 bad
+  FILE_CHANGE pending
+  TOOL_APPROVED Write auto_execute_tools_enabled
+  TOOL_EXECUTION_SUCCEEDED Write File created successfully at: <WORKTREE>/autoby
+  FILE_CHANGE available
+  TOOL_EXECUTION_SUCCEEDED Read 1 abc 2 
+  FILE_CHANGE pending
+  TOOL_APPROVED Edit auto_execute_tools_enabled
+  TOOL_EXECUTION_SUCCEEDED Edit The file <WORKTREE>/autobyteus-server-ts/tests/
+  FILE_CHANGE available
+  TOOL_EXECUTION_SUCCEEDED Bash a
+  TOOL_EXECUTION_FAILED Bash Exit code 1
+  TOOL_EXECUTION_FAILED Read File does not exist. Note: your current working directory is /home/autobyteus/workspace/.codex/workt
+  text: All done.
+  TURN_COMPLETED 
+=== J03  requests=8 launches=1
+  TOOL_APPROVAL_REQUESTED Bash 
+  TOOL_APPROVED Bash 
+  TOOL_EXECUTION_SUCCEEDED Bash (Bash completed with no output)
+  text: Approved done.
+  TURN_COMPLETED 
+  TOOL_APPROVAL_REQUESTED Bash 
+  TOOL_DENIED Bash not now, please
+  text: Denied noted.
+  TURN_COMPLETED 
+  TOOL_APPROVAL_REQUESTED Bash 
+  TOOL_DENIED Bash Tool execution denied by user.
+  text: Denied again.
+  TURN_COMPLETED 
+  TOOL_APPROVAL_REQUESTED Bash 
+  TOOL_DENIED Bash Tool approval interrupted.
+  TURN_INTERRUPTED 
+  text: After stop.
+  TURN_COMPLETED 
+=== J04  requests=3 launches=1
+  TURN_INTERRUPTED 
+  TOOL_APPROVED Bash auto_execute_tools_enabled
+  TOOL_EXECUTION_FAILED Bash The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file
+  TURN_INTERRUPTED 
+  text: After the stops.
+  TURN_COMPLETED 
+=== J05  requests=3 launches=1
+  BACKGROUND_TASK_UPDATED running
+  BACKGROUND_TASK_UPDATED running
+  TOOL_EXECUTION_SUCCEEDED Bash Command running in background with ID: b7a7e5zcp. Output is being written to: /var/tmp/a163/h-api01-
+  text: Started it.
+  TURN_COMPLETED 
+  BACKGROUND_TASK_UPDATED completed
+  BACKGROUND_TASK_UPDATED completed
+  SYSTEM_TASK_NOTIFICATION 
+  text: It ended.
+  TURN_COMPLETED 
+=== J06  requests=6 launches=1
+  TOOL_APPROVED Bash auto_execute_tools_enabled
+  TOOL_EXECUTION_SUCCEEDED Bash (Bash completed with no output)
+  TOOL_APPROVED publish_artifacts auto_execute_tools_enabled
+  ARTIFACT_PERSISTED available
+  TOOL_EXECUTION_SUCCEEDED publish_artifacts [{"type":"text","text":"{\"success\":true,\"artifacts\":[{\"id\":\"a163_j06_392c812518cb47198235029f
+  TOOL_APPROVED publish_artifacts auto_execute_tools_enabled
+  TOOL_EXECUTION_FAILED publish_artifacts {"error":{"code":"publish_artifacts_failed","message":"Published artifact path '/home/autobyteus/wor
+  TOOL_APPROVED busy_echo auto_execute_tools_enabled
+  TOOL_EXECUTION_SUCCEEDED busy_echo [{"type":"text","text":"héllo 世界"}]
+  TOOL_APPROVED busy_fail auto_execute_tools_enabled
+  TOOL_EXECUTION_FAILED busy_fail boom
+  text: Tools done.
+  TURN_COMPLETED 
+=== J08  requests=11 launches=10
+  text: API Error: 400 scripted bad request
+  TURN_FAILED CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 scripted bad request [CLAUDE_RUNTIME_TURN_FAILED]
+  ERROR CLAUDE_RUNTIME_RESULT_ERROR: API Error: 400 scripted bad request [CLAUDE_RUNTIME_TURN_FAILED]
+  text: Recovered.
+  TURN_COMPLETED 
+  text: There's an issue with the selected model (claude-haiku-5-5). It may not exist or you may not have access to it
+  TURN_FAILED CLAUDE_RUNTIME_RESULT_ERROR: There's an issue with the selected model (claude-haiku-5-5). It may not [CLAUDE_RUNTIME_TURN_FAILED]
+  ERROR CLAUDE_RUNTIME_RESULT_ERROR: There's an issue with the selected model (claude-haiku-5-5). It may not [CLAUDE_RUNTIME_TURN_FAILED]
+  text: Recovered.
+  TURN_COMPLETED 
+  text: API Error: API returned an empty or malformed response (HTTP 200) — check for a proxy or gateway intercepting 
+  TURN_FAILED CLAUDE_RUNTIME_RESULT_ERROR: API Error: API returned an empty or malformed response (HTTP 200) — che [CLAUDE_RUNTIME_TURN_FAILED]
+  ERROR CLAUDE_RUNTIME_RESULT_ERROR: API Error: API returned an empty or malformed response (HTTP 200) — che [CLAUDE_RUNTIME_TURN_FAILED]
+  text: Recovered.
+  TURN_COMPLETED 
+=== J09  requests=4 launches=1
+  text: Answer.
+  TURN_COMPLETED 
+  text: Answer.
+  TURN_COMPLETED 
+  COMPACTION_STATUS compacting
+  COMPACTION_STATUS compacted
+  TURN_COMPLETED 
+  text: Answer.
+  TURN_COMPLETED 
+=== J10  requests=2 launches=3
+  text: It was kiwi.
+  TURN_COMPLETED 
+=== J11  requests=1 launches=7
+  text: Now signed in.
+  TURN_COMPLETED 
+=== J07 team
+  stored /ping: system_instruction | user | tool_call:send_message_to | tool_result:send_message_to | tool_call:send_message_to | tool_result:send_message_to | assistant=Sent.
+  stored /pong: system_instruction | user | assistant=Pong got it.
+  TEAM_COMMUNICATION_MESSAGE: CASE:J07PONG hello from ping
+=== J12
+  models: fable haiku opus sonnet
+  availableAgentRuntimes, Claude: {"runtime":"claude_agent_sdk","name":"Claude Agent SDK","limits":"not reported","models":[{"id":"opus","name":"Opus"},{"id":"fable","name":"Fable"},{"id":"sonnet","name":"Sonnet"},{"id":"haiku","name":"Haiku"}]}
+  agentRuntimes row: {"runtimeKind":"claude_agent_sdk","installed":false,"installedVersion":null,"signInRoute":"COMMAND_LINE","accounts":[{"state":"NOT_APPLICABLE"}]}
+=== token meter after J01: modelCallCount 4, gross input 450, output 30, context 19043 of 400000
+=== TESTING.md agent-launch check: J06 instructions in the model request: true
+=== J10 CLI launches, session flag: --session-id | - | --resume
+  events before the restart: TURN_STARTED TURN_COMPLETED
+=== J11 CLI launches, session flag: --session-id | - | - | - | - | - | --resume
+  events before the restart: TURN_STARTED TURN_FAILED:RUNTIME_NOT_SIGNED_IN ERROR:RUNTIME_NOT_SIGNED_IN TURN_STARTED TURN_FAILED:RUNTIME_NOT_SIGNED_IN ERROR:RUNTIME_NOT_SIGNED_IN

@@ -1,0 +1,318 @@
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts
+index c555f59ecf..de094dc7ec 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts
+@@ -1,5 +1,5 @@
+ import type { ClaudeRunContext } from "../backend/claude-agent-run-context.js";
+-import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
++import { asArray, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+ import { isClaudeNoCredential } from "./claude-session-output-events.js";
+ import type { ClaudeSessionToolUseCoordinator } from "./claude-session-tool-use-coordinator.js";
+ import type { ClaudeTextSegmentProjector } from "./claude-text-segment-projector.js";
+@@ -16,9 +16,7 @@ export const processOrderedClaudeContentBlocks = (input: {
+   }
+ 
+   const messagePayload = asObject(payload.message);
+-  const contentBlocks = Array.isArray(messagePayload?.content)
+-    ? (messagePayload.content as unknown[])
+-    : [];
++  const contentBlocks = asArray(messagePayload?.content);
+   if (contentBlocks.length === 0) {
+     return false;
+   }
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
+index 3fea94fbfc..b6e7b6373c 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
+@@ -18,13 +18,8 @@ export const resolveClaudeResultRemainder = (input: {
+     : null;
+ };
+ 
+-export const isClaudeTurnTerminalChunk = (chunk: unknown): boolean => {
+-  const payload =
+-    chunk && typeof chunk === "object" && !Array.isArray(chunk)
+-      ? (chunk as Record<string, unknown>)
+-      : null;
+-  return asString(payload?.type)?.toLowerCase() === "result";
+-};
++export const isClaudeTurnTerminalChunk = (chunk: unknown): boolean =>
++  asString(asObject(chunk)?.type)?.toLowerCase() === "result";
+ 
+ /** "please run /login" alone is not an authentication marker of its own: Claude says it after "Invalid API key" too. */
+ const AUTHENTICATION_FAILURE_MARKERS = ["authentication_failed", "please run /login"] as const;
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts
+index 9ee6ac1638..2cd76b56e7 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts
+@@ -108,7 +108,7 @@ export const emitClaudeTokenUsageEvent = (
+   selectedBinding: ClaudeSdkSelectedBinding,
+   billing: Billing,
+   emitEvent: (event: ClaudeSessionEvent) => void,
+-  seriesRestart = false,
++  seriesRestart: boolean,
+ ): boolean => {
+   const event = buildClaudeTokenUsageEvent({ chunk, runId, turnId, sessionId, model, queryKind, selectedBinding, billing });
+   if (!event) return false;
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts
+index 0276feeb48..c97f990a5a 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts
+@@ -19,7 +19,7 @@ type PendingClaudeToolApproval = {
+ };
+ 
+ type ObservedClaudeToolInvocation = {
+-  toolName: string | null;
++  toolName: string;
+   toolInput: Record<string, unknown>;
+   segmentStartedEmitted: boolean;
+   lifecycleStartedEmitted: boolean;
+@@ -52,7 +52,7 @@ export class ClaudeSessionToolUseCoordinator {
+     runId: string,
+     invocationId: string,
+     approved: boolean,
+-    reason: string | null = null,
++    reason: string | null,
+   ): Promise<void> {
+     const pendingApprovals = this.pendingToolApprovalsByRunId.get(runId);
+     const pendingApproval = pendingApprovals?.get(invocationId);
+@@ -97,10 +97,7 @@ export class ClaudeSessionToolUseCoordinator {
+       asString(options.toolUseID) ??
+       `${runContext.runId}:tool:${Date.now()}:${Math.random().toString(16).slice(2, 10)}`;
+     const toolName = asString(toolNameRaw) ?? "unknown_tool";
+-    const toolInput =
+-      toolInputRaw && typeof toolInputRaw === "object" && !Array.isArray(toolInputRaw)
+-        ? { ...toolInputRaw }
+-        : {};
++    const toolInput = { ...asObject(toolInputRaw) };
+ 
+     this.upsertObservedToolInvocation(runContext.runId, invocationId, {
+       toolName,
+@@ -134,26 +131,6 @@ export class ClaudeSessionToolUseCoordinator {
+     };
+   }
+ 
+-  processToolLifecycleChunk(runContext: ClaudeRunContext, chunk: unknown): void {
+-    const payload = asObject(chunk);
+-    if (!payload) {
+-      return;
+-    }
+-
+-    const messagePayload = asObject(payload.message);
+-    const contentBlocks = Array.isArray(messagePayload?.content)
+-      ? (messagePayload?.content as unknown[])
+-      : [];
+-
+-    const messageType = asString(payload.type);
+-    for (const blockRaw of contentBlocks) {
+-      this.processToolLifecycleContentBlock(runContext, {
+-        messageType,
+-        block: blockRaw,
+-      });
+-    }
+-  }
+-
+   processToolLifecycleContentBlock(
+     runContext: ClaudeRunContext,
+     input: {
+@@ -172,14 +149,7 @@ export class ClaudeSessionToolUseCoordinator {
+       if (!invocationId || !toolName) {
+         return;
+       }
+-      const toolInput =
+-        (block.input && typeof block.input === "object" && !Array.isArray(block.input)
+-          ? (block.input as Record<string, unknown>)
+-          : null) ??
+-        (block.arguments && typeof block.arguments === "object" && !Array.isArray(block.arguments)
+-          ? (block.arguments as Record<string, unknown>)
+-          : null) ??
+-        {};
++      const toolInput = asObject(block.input) ?? asObject(block.arguments) ?? {};
+       this.upsertObservedToolInvocation(runContext.runId, invocationId, {
+         toolName,
+         toolInput,
+@@ -235,11 +205,11 @@ export class ClaudeSessionToolUseCoordinator {
+     toolName: string;
+     toolInput: Record<string, unknown>;
+     signal?: AbortSignal;
+-    autoApproveReason?: string | null;
++    autoApproveReason: string | null;
+   }): Promise<ClaudeToolApprovalDecision> {
+     const autoApproveReason = input.runContext.runtimeContext.autoExecuteTools
+       ? "auto_execute_tools_enabled"
+-      : input.autoApproveReason ?? null;
++      : input.autoApproveReason;
+     if (autoApproveReason) {
+       this.emitEvent(input.runContext, {
+         method: ClaudeSessionEventName.ITEM_COMMAND_EXECUTION_APPROVED,
+@@ -387,9 +357,9 @@ export class ClaudeSessionToolUseCoordinator {
+     const toolInput = Object.keys(observed.toolInput).length > 0
+       ? { ...observed.toolInput }
+       : { ...(existing?.toolInput ?? observed.toolInput) };
+-    const toolName = observed.toolName && observed.toolName !== "unknown_tool"
++    const toolName = observed.toolName !== "unknown_tool"
+       ? observed.toolName
+-      : existing?.toolName ?? observed.toolName ?? null;
++      : existing?.toolName ?? observed.toolName;
+     const next: ObservedClaudeToolInvocation = {
+       toolName,
+       toolInput,
+@@ -403,7 +373,7 @@ export class ClaudeSessionToolUseCoordinator {
+ 
+   private emitToolSegmentStartIfNeeded(runContext: ClaudeRunContext, invocationId: string): void {
+     const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
+-    if (!observed || observed.segmentStartedEmitted || !observed.toolName) {
++    if (!observed || observed.segmentStartedEmitted) {
+       return;
+     }
+     observed.segmentStartedEmitted = true;
+@@ -428,7 +398,7 @@ export class ClaudeSessionToolUseCoordinator {
+     invocationId: string,
+   ): void {
+     const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
+-    if (!observed || observed.lifecycleStartedEmitted || !observed.toolName) {
++    if (!observed || observed.lifecycleStartedEmitted) {
+       return;
+     }
+     observed.lifecycleStartedEmitted = true;
+@@ -449,7 +419,7 @@ export class ClaudeSessionToolUseCoordinator {
+     completionMetadata: ClaudeToolCompletionMetadata,
+   ): void {
+     const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
+-    if (!observed || observed.segmentEndedEmitted || !observed.toolName) {
++    if (!observed || observed.segmentEndedEmitted) {
+       return;
+     }
+     observed.segmentEndedEmitted = true;
+@@ -477,7 +447,7 @@ export class ClaudeSessionToolUseCoordinator {
+     completionMetadata: Pick<ClaudeToolCompletionMetadata, "result" | "error">,
+   ): void {
+     const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
+-    if (!observed || observed.terminalLifecycleEmitted || !observed.toolName) {
++    if (!observed || observed.terminalLifecycleEmitted) {
+       return;
+     }
+     observed.terminalLifecycleEmitted = true;
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
+index 8b45153de3..fcccc4f714 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts
+@@ -477,7 +477,6 @@ export class ClaudeSession {
+       toolingCoordinator: this.dependencies.toolingCoordinator,
+     });
+     if (!processedOrderedContent) {
+-      this.dependencies.toolingCoordinator.processToolLifecycleChunk(this.runContext, frame);
+       textProjector.processChunk(frame);
+     }
+   }
+diff --git a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts
+index 943017311c..3bab55f64d 100644
+--- a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts
++++ b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts
+@@ -1,4 +1,4 @@
+-import { asObject, asString } from "./claude-sdk-values.js";
++import { asArray, asObject, asString } from "./claude-sdk-values.js";
+ import { resolveClaudeSdkSelectedModelForQuery } from "./claude-sdk-selected-model-binding.js";
+ import type { ClaudeSdkQueryLike } from "./claude-sdk-client.js";
+ 
+@@ -107,9 +107,7 @@ export class ClaudeSdkInputChannel implements AsyncIterable<ClaudeSdkUserMessage
+ }
+ 
+ const asUuidList = (value: unknown): string[] =>
+-  Array.isArray(value)
+-    ? value.map((entry) => asString(entry)).filter((entry): entry is string => entry !== null)
+-    : [];
++  asArray(value).map((entry) => asString(entry)).filter((entry): entry is string => entry !== null);
+ 
+ const readInitCapabilities = (frame: unknown): ReadonlySet<string> | null => {
+   const payload = asObject(frame);
+diff --git a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts
+index 3b55f91594..1595ca6b32 100644
+--- a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts
+@@ -121,7 +121,6 @@ const createSession = (requestedToolNames: string[] = [], input: {
+       sdkClient: sdkClient as any,
+       toolingCoordinator: {
+         handleToolPermissionCheck: vi.fn(async () => ({ behavior: "allow" })),
+-        processToolLifecycleChunk: vi.fn(),
+         processToolLifecycleContentBlock: vi.fn(),
+         clearPendingToolApprovals: vi.fn(),
+       } as any,
+diff --git a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.test.ts b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.test.ts
+index 71f6a8a881..5bd0d719d4 100644
+--- a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.test.ts
+@@ -1,3 +1,5 @@
++import { processOrderedClaudeContentBlocks } from "../../../../../../src/agent-execution/backends/claude/session/claude-session-content-block-processor.js";
++import { ClaudeTextSegmentProjector } from "../../../../../../src/agent-execution/backends/claude/session/claude-text-segment-projector.js";
+ import { describe, expect, it } from "vitest";
+ import type { ClaudeRunContext } from "../../../../../../src/agent-execution/backends/claude/backend/claude-agent-run-context.js";
+ import type { ClaudeSessionEvent } from "../../../../../../src/agent-execution/backends/claude/claude-runtime-shared.js";
+@@ -15,6 +17,14 @@ const buildRunContext = (
+     },
+   }) as ClaudeRunContext;
+ 
++/** A frame as the session hands it on: its content blocks, in order. */
++const observe = (coordinator: ClaudeSessionToolUseCoordinator, runContext: ClaudeRunContext, chunk: unknown): void => {
++  processOrderedClaudeContentBlocks({
++    chunk, runContext, toolingCoordinator: coordinator,
++    textProjector: new ClaudeTextSegmentProjector({ turnId: "turn", getSessionId: () => "session", emitEvent: () => undefined }),
++  });
++};
++
+ const createCoordinator = () => {
+   const events: ClaudeSessionEvent[] = [];
+   const coordinator = new ClaudeSessionToolUseCoordinator(
+@@ -32,7 +42,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
+     const { coordinator, events } = createCoordinator();
+     const runContext = buildRunContext();
+ 
+-    coordinator.processToolLifecycleChunk(runContext, {
++    observe(coordinator, runContext, {
+       type: "assistant",
+       message: {
+         content: [
+@@ -47,7 +57,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
+         ],
+       },
+     });
+-    coordinator.processToolLifecycleChunk(runContext, {
++    observe(coordinator, runContext, {
+       type: "user",
+       message: {
+         content: [
+@@ -127,7 +137,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
+     const { coordinator, events } = createCoordinator();
+     const runContext = buildRunContext({ autoExecuteTools: true });
+ 
+-    coordinator.processToolLifecycleChunk(runContext, {
++    observe(coordinator, runContext, {
+       type: "assistant",
+       message: {
+         content: [
+@@ -208,7 +218,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
+       },
+       { toolUseID: "toolu-write-2" },
+     );
+-    coordinator.processToolLifecycleChunk(runContext, {
++    observe(coordinator, runContext, {
+       type: "assistant",
+       message: {
+         content: [
+@@ -299,7 +309,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
+     const { coordinator, events } = createCoordinator();
+     const runContext = buildRunContext();
+ 
+-    coordinator.processToolLifecycleChunk(runContext, {
++    observe(coordinator, runContext, {
+       type: "assistant",
+       message: {
+         content: [
+@@ -315,7 +325,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
+         ],
+       },
+     });
+-    coordinator.processToolLifecycleChunk(runContext, {
++    observe(coordinator, runContext, {
+       type: "user",
+       message: {
+         content: [

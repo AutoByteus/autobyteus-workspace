@@ -632,7 +632,7 @@ describe("ClaudeSession interrupt", () => {
           { type: "result", subtype: "error_during_execution", session_id: RESERVED_SESSION_ID, user_message_uuids: [a], terminal_reason: "aborted_tools", is_error: true },
         );
       });
-      return { stillQueued: [], cancelled: [b!] };
+      return { cancelled: [b!] };
     });
 
     await session.interrupt(turnId);
@@ -657,7 +657,7 @@ describe("ClaudeSession interrupt", () => {
     const fake = sdkClient.current;
     fake.interruptOutcomes.push((current) => {
       queueMicrotask(() => current.completeTurn("A.", [current.sent[0]!.uuid]));
-      return { stillQueued: [], cancelled: [] };
+      return { cancelled: [] };
     });
 
     await session.interrupt(turnId);
@@ -680,7 +680,7 @@ describe("ClaudeSession interrupt", () => {
         type: "result", subtype: "error_during_execution", session_id: RESERVED_SESSION_ID,
         user_message_uuids: [], terminal_reason: "aborted_streaming", is_error: true,
       }));
-      return { stillQueued: [], cancelled: [] };
+      return { cancelled: [] };
     });
 
     await session.interrupt(providerTurnId);
@@ -720,7 +720,7 @@ describe("ClaudeSession interrupt", () => {
           type: "result", subtype: "error_during_execution", session_id: RESERVED_SESSION_ID,
           user_message_uuids: [], terminal_reason: "aborted_streaming", is_error: true,
         }));
-        return { stillQueued: [], cancelled: [] };
+        return { cancelled: [] };
       });
 
       await session.interrupt(providerTurnId);
@@ -839,7 +839,7 @@ describe("ClaudeSession background tasks and provider-initiated turns", () => {
         { type: "user", session_id: RESERVED_SESSION_ID, message: { role: "user", content: [{ type: "text", text: "[Request interrupted by user for tool use]" }] } },
         { type: "result", subtype: "error_during_execution", session_id: RESERVED_SESSION_ID, user_message_uuids: [current.sent[0]!.uuid], terminal_reason: "aborted_tools", is_error: true },
       ));
-      return { stillQueued: [], cancelled: [] };
+      return { cancelled: [] };
     });
 
     await session.interrupt(turnId);
@@ -919,7 +919,7 @@ describe("ClaudeSession background tasks and provider-initiated turns", () => {
     await flushClaudeSession();
     fake.interruptOutcomes.push((current) => {
       queueMicrotask(() => current.emit({ type: "result", subtype: "error_during_execution", session_id: RESERVED_SESSION_ID, user_message_uuids: [current.sent[0]!.uuid], terminal_reason: "aborted_tools", is_error: true }));
-      return { stillQueued: [], cancelled: [] };
+      return { cancelled: [] };
     });
 
     await session.interrupt(turnId);
@@ -1063,7 +1063,7 @@ describe("ClaudeSession token usage", () => {
     });
   });
 
-  const usageFrame = (answers: string[], extra: Record<string, unknown> = {}) => ({
+  const usageFrame = (answers: string[], extra: Record<string, unknown>) => ({
     type: "result", subtype: "success", session_id: RESTORED_SESSION_ID, user_message_uuids: answers,
     usage: { input_tokens: 3, output_tokens: 4, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
     modelUsage: { "claude-haiku-4-5": { inputTokens: 3, outputTokens: 4, cacheReadInputTokens: 0, cacheCreationInputTokens: 0 } },

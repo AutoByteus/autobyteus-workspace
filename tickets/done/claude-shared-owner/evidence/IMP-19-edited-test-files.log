@@ -1,0 +1,24 @@
+# IMP-19 | 2f7d10465c | 2027-01-02T04:05:28Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd /autobyteus-server-ts) node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=2 --testTimeout=120000 tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts tests/integration/agent-execution/claude-runtime/claude-session-manager.integration.test.ts tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts tests/unit/agent-execution/a
+# excerpt of 450 lines (full log outside the repository: /home/autobyteus/.cache/imp163/run/IMP-19-edited-test-files.log)
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-input-row-order-runtimes.test.ts (5 tests) 1394ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-session.test.ts (62 tests) 679ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-input-terminal-release.test.ts (6 tests) 511ms
+ ✓ tests/integration/agent-execution/claude-runtime/claude-session-manager.integration.test.ts (9 tests | 8 skipped) 278ms
+ ✓ tests/unit/agent-execution/backends/claude/claude-provider-turn-race.test.ts (3 tests) 135ms
+ ✓ tests/unit/agent-team-execution/teams/teammate-input-claude-active-turn-admission.test.ts (1 test) 78ms
+ ✓ tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts (9 tests) 63ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-command-backgrounding.test.ts (8 tests) 24ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts (14 tests) 24ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-session-manager.test.ts (6 tests) 13ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.test.ts (5 tests) 6ms
+ ↓ tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts (5 tests | 5 skipped)
+ Test Files  11 passed | 1 skipped (12)
+      Tests  120 passed | 13 skipped (133)
+# last lines:
+ Test Files  11 passed | 1 skipped (12)
+      Tests  120 passed | 13 skipped (133)
+   Start at  04:05:29
+   Duration  29.73s (transform 6.76s, setup 1.12s, import 23.07s, tests 3.21s, environment 1ms)
+
+# exit 0

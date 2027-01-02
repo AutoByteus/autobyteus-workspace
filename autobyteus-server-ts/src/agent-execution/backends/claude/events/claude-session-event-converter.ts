@@ -5,12 +5,8 @@ import {
 import { resolveAgentRunErrorEvidence } from "../../../domain/agent-run-error-evidence.js";
 import type { AgentRuntimeLifecycleSnapshot } from "../../../domain/agent-runtime-lifecycle-snapshot.js";
 import { serializePayload } from "../../../../services/agent-streaming/payload-serialization.js";
-import {
-  asNonEmptyRawString,
-  asObject,
-  asString,
-  type ClaudeSessionEvent,
-} from "../claude-runtime-shared.js";
+import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
+import { asNonEmptyRawString, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
 import { normalizeClaudeAgentToolsToolNameForEvent } from "../agent-tools-mcp/claude-agent-tools-mcp-tool-name.js";
 import { normalizeClaudeBrowserToolResult } from "./claude-browser-tool-result-normalizer.js";
 import { normalizeClaudeMediaToolResult } from "../media/claude-media-tool-result-normalizer.js";
@@ -18,10 +14,7 @@ import {
   projectMcpToolResultForApplication,
   type McpEffectiveResultSource,
 } from "../../../../agent-tools/mcp/mcp-effective-tool-result-projector.js";
-import {
-  hasExplicitProviderMcpMarker,
-  isMcpWireToolName,
-} from "../../../../agent-tools/mcp/mcp-tool-source.js";
+import { isMcpWireToolName } from "../../../../agent-tools/mcp/mcp-tool-source.js";
 import { ClaudeSessionEventName } from "./claude-session-event-name.js";
 import { buildClaudeCompactionStatusPayload } from "./claude-compaction-status-payload.js";
 import { parseSystemInstructionsSuppliedPayload } from "../../../domain/system-instructions-supplied-event.js";
@@ -48,25 +41,13 @@ const resolveInvocationId = (payload: Record<string, unknown>): string | null =>
 const resolveTurnId = (payload: Record<string, unknown>): string | null =>
   asString(payload.turnId) ?? asString(payload.turn_id);
 
-const normalizeToolNameForEvent = (value: string | null): string | null => {
-  if (!value) {
-    return null;
-  }
-  const trimmed = value.trim();
-  const agentToolsToolName = normalizeClaudeAgentToolsToolNameForEvent(trimmed);
-  if (agentToolsToolName !== trimmed) {
-    return agentToolsToolName;
-  }
-  return trimmed;
-};
-
 const resolveToolName = (payload: Record<string, unknown>): string | null =>
-  normalizeToolNameForEvent(asString(payload.tool_name));
+  normalizeClaudeAgentToolsToolNameForEvent(asString(payload.tool_name));
 
 const normalizeSerializedToolName = (
   payload: Record<string, unknown>,
 ): Record<string, unknown> => {
-  const toolName = normalizeToolNameForEvent(asString(payload.tool_name));
+  const toolName = resolveToolName(payload);
   return toolName ? { ...payload, tool_name: toolName } : payload;
 };
 
@@ -115,7 +96,6 @@ const omitResultField = (
 };
 
 const resolveClaudeMcpResultSource = (
-  payload: Record<string, unknown>,
   rawToolName: string | null,
   canonicalToolName: string | null,
 ): McpEffectiveResultSource | null => {
@@ -124,15 +104,6 @@ const resolveClaudeMcpResultSource = (
       kind: "mcp_tool_result",
       provider: "claude",
       evidence: "provider_mcp_wire_tool_name",
-      rawToolName,
-      canonicalToolName,
-    };
-  }
-  if (hasExplicitProviderMcpMarker(payload)) {
-    return {
-      kind: "mcp_tool_result",
-      provider: "claude",
-      evidence: "explicit_provider_mcp_marker",
       rawToolName,
       canonicalToolName,
     };
@@ -146,7 +117,7 @@ const resolveClaudeProjectedToolResult = (
   canonicalToolName: string | null,
 ): ClaudeProjectedToolResult => {
   const rawResult = payload.result ?? null;
-  const source = resolveClaudeMcpResultSource(payload, rawToolName, canonicalToolName);
+  const source = resolveClaudeMcpResultSource(rawToolName, canonicalToolName);
   const projection = source
     ? projectMcpToolResultForApplication(rawResult, source)
     : null;
@@ -167,7 +138,7 @@ const resolveClaudeProjectedToolResult = (
 
 export const deriveClaudeAgentRunStatusHint = (
   claudeEventName: string,
-): "ACTIVE" | "IDLE" | "ERROR" | null => {
+): "ACTIVE" | "IDLE" | null => {
   if (claudeEventName === ClaudeSessionEventName.TURN_STARTED) {
     return "ACTIVE";
   }
@@ -177,9 +148,6 @@ export const deriveClaudeAgentRunStatusHint = (
     claudeEventName === ClaudeSessionEventName.SESSION_TERMINATED
   ) {
     return "IDLE";
-  }
-  if (claudeEventName === ClaudeSessionEventName.ERROR) {
-    return "ERROR";
   }
   return null;
 };
@@ -202,7 +170,7 @@ export class ClaudeSessionEventConverter {
         logProviderSegmentAdmissionRejection({
           runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK,
           runId: this.runId,
-          nativeEventName: event.method.trim(),
+          nativeEventName: event.method,
           reasonCode: error.reasonCode,
         });
         return [];
@@ -212,7 +180,7 @@ export class ClaudeSessionEventConverter {
   }
 
   private convertExact(event: ClaudeSessionEvent): AgentRunEvent[] {
-    const claudeEventName = event.method.trim();
+    const claudeEventName = event.method;
     const payload = asObject(event.params) ?? {};
     const turnId = resolveTurnId(payload);
 
@@ -252,7 +220,7 @@ export class ClaudeSessionEventConverter {
         return [this.createEvent(claudeEventName, AgentRunEventType.SYSTEM_TASK_NOTIFICATION, {
           sender_id: senderId,
           content,
-          message_id: asString(payload.message_id) ?? null,
+          message_id: asString(payload.message_id),
           ...(turnId ? { turn_id: turnId } : {}),
         })];
       }
@@ -428,14 +396,10 @@ export class ClaudeSessionEventConverter {
     ];
   }
 
-  private createStatusEvent(
-    claudeEventName: string,
-    payload: Record<string, unknown> = {},
-  ): AgentRunEvent {
+  private createStatusEvent(claudeEventName: string): AgentRunEvent {
     const snapshot = this.getLifecycleSnapshot();
     return this.createEvent(claudeEventName, AgentRunEventType.AGENT_STATUS, {
       status: snapshot.availability === "offline" ? "offline" : snapshot.phase,
-      ...payload,
     });
   }
 
@@ -465,11 +429,7 @@ export class ClaudeSessionEventConverter {
         ? { id: segmentId, turn_id: segmentTurnId, delta: payload.delta }
         : eventType === AgentRunEventType.SEGMENT_END
           ? { id: segmentId, turn_id: segmentTurnId,
-              ...(payload.metadata !== undefined ? { metadata: payload.metadata } : {}),
-              ...(payload.interrupted !== undefined ? { interrupted: payload.interrupted } : {}),
-              ...(payload.reason !== undefined ? { reason: payload.reason } : {}),
-              ...(payload.failed !== undefined ? { failed: payload.failed } : {}),
-              ...(payload.error !== undefined ? { error: payload.error } : {}) }
+              ...(payload.metadata !== undefined ? { metadata: payload.metadata } : {}) }
           : payload;
     const event: AgentRunEvent = {
       eventType,

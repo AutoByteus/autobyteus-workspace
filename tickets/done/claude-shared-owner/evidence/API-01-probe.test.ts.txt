@@ -1,0 +1,524 @@
+/**
+ * Temporary probe (autobyteus-163, API-01). The built server runs the real `claude` CLI through the real SDK; only
+ * inference is scripted (loopback). The same journeys run on the branch's dist and on the base dist; each writes what
+ * the client received, what the model received, what was stored and how the CLI was started. Compared by compare.cjs.
+ */
+import { execFileSync } from "node:child_process";
+import { once } from "node:events";
+import { existsSync, readFileSync, readdirSync, writeFileSync, unlinkSync } from "node:fs";
+import fs from "node:fs/promises";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import WebSocket from "ws";
+import { afterAll, beforeAll, describe, it } from "vitest";
+import { liveServer } from "../../e2e/helpers/session-restore-server.js";
+import { sendE2eSendMessageCommand } from "../../e2e/helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../../e2e/helpers/agent-stream-frames.js";
+import { RUN_SUMMARY_FIELDS } from "../../e2e/helpers/token-usage-graphql.js";
+import { E2E_TEAM_RUN_RESUME_CONFIG_DOCUMENT } from "../../e2e/helpers/team-run-graphql-documents.js";
+import { flattenE2eConfiguredAgentExecutions } from "../../e2e/helpers/team-run-metadata-helpers.js";
+
+type Json = Record<string, any>;
+type Wire = { type: string; payload: Json };
+const OUT = process.env.A163_OUT!;
+const ONLY = process.env.A163_ONLY?.split(",") ?? null;
+const NODE = process.execPath;
+const MCP_FIXTURE = fileURLToPath(new URL("../../../../autobyteus-ts/tests/fixtures/mcp-stdio-fixture-server.mjs", import.meta.url));
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+type Block = { t: "thinking"; chunks: string[] } | { t: "text"; chunks: string[] } | { t: "tool"; name: string; input: Json };
+type Reply = { blocks?: Block[]; delayMs?: number; status?: number; errorType?: string; errorMessage?: string; breaks?: boolean };
+type Req = { caseId: string; side: boolean; tools: string[]; toolDefs: Json[]; ask: string; last: string; body: Json; headers: Json };
+type Step = (req: Req) => Reply;
+const say = (...chunks: string[]): Step => () => ({ blocks: [{ t: "text", chunks }] });
+const slow = (delayMs: number, text: string): Step => () => ({ delayMs, blocks: [{ t: "text", chunks: [text] }] });
+const tool = (name: string, input: Json): Block => ({ t: "tool", name, input });
+const use = (...blocks: Block[]): Step => () => ({ blocks });
+const bash = (command: string, extra: Json = {}) => tool("Bash", { command, description: "probe", ...extra });
+
+class ScriptedAnthropic {
+  readonly requests: Req[] = [];
+  private scripts = new Map<string, Step[] | Step>();
+  private counts = new Map<string, number>();
+  private server: Server | null = null;
+  url = "";
+  script(caseId: string, steps: Step[] | Step) { this.scripts.set(caseId, Array.isArray(steps) ? [...steps] : steps); }
+  prepend(caseId: string, step: Step) { (this.scripts.get(caseId) as Step[]).unshift(step); }
+  left(caseId: string) { const s = this.scripts.get(caseId); return Array.isArray(s) ? s.length : 0; }
+  of(caseId: string) { return this.requests.filter((r) => r.caseId === caseId && !r.side); }
+  async listen() {
+    this.server = createServer((req, res) => void this.handle(req, res).catch((error) => { console.error("MODEL", error); res.destroy(); }));
+    this.server.listen(0, "127.0.0.1");
+    await once(this.server, "listening");
+    this.url = `http://127.0.0.1:${(this.server.address() as { port: number }).port}`;
+  }
+  async close() { this.server?.closeAllConnections(); await new Promise<void>((r) => this.server ? this.server.close(() => r()) : r()); }
+  private async handle(req: IncomingMessage, res: ServerResponse) {
+    let raw = "";
+    for await (const chunk of req.setEncoding("utf8")) raw += chunk;
+    const json = (status: number, value: unknown) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(value));
+    if (req.method !== "POST" || !req.url?.startsWith("/v1/messages")) return void json(200, {});
+    if (req.url.startsWith("/v1/messages/count_tokens")) return void json(200, { input_tokens: 10 });
+    if (req.headers["x-api-key"] !== "fixture-pass") return void json(401, { type: "error", error: { type: "authentication_error", message: "no key" } });
+    const body = JSON.parse(raw) as Json;
+    const messages = (body.messages ?? []) as Json[];
+    const toolDefs = (body.tools ?? []) as Json[];
+    const tools = toolDefs.map((t) => String(t.name));
+    const side = !tools.includes("Bash");
+    const caseId = JSON.stringify(messages).match(/CASE:([A-Z0-9]+)/)?.[1] ?? "unknown";
+    const blocks = (m: Json): Json[] => typeof m.content === "string" ? [{ type: "text", text: m.content }] : (m.content ?? []);
+    const users = messages.filter((m) => m.role === "user");
+    const lastBlocks = users.length ? blocks(users.at(-1)!) : [];
+    const ask = lastBlocks.filter((b) => b.type === "text" && /CASE:/.test(b.text)).map((b) => b.text as string).at(-1) ?? "";
+    const last = JSON.stringify(messages.at(-1) ?? {});
+    const request: Req = { caseId, side, tools, toolDefs, ask, last, body,
+      headers: { beta: req.headers["anthropic-beta"] ?? null, agent: req.headers["user-agent"] ?? null, url: req.url } };
+    this.requests.push(request);
+    const key = `${side ? "side" : "main"}_${caseId}`;
+    const n = (this.counts.get(key) ?? 0) + 1;
+    this.counts.set(key, n);
+    const script = side ? undefined : this.scripts.get(caseId);
+    const step = typeof script === "function" ? script : script?.shift();
+    const reply: Reply = step ? step(request) : { blocks: [{ t: "text", chunks: ["OK"] }] };
+    if (reply.delayMs) await wait(reply.delayMs);
+    if (res.destroyed) return;
+    if (reply.status) return void json(reply.status, { type: "error", error: { type: reply.errorType, message: reply.errorMessage } });
+    const events: Array<[string, Json]> = [["message_start", { type: "message_start", message: { id: `msg_${key}_${n}`, type: "message", role: "assistant",
+      model: body.model, content: [], stop_reason: null, stop_sequence: null,
+      usage: { input_tokens: 100 + n, cache_creation_input_tokens: 7, cache_read_input_tokens: 3, cache_creation: { ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 7 }, output_tokens: 1 } } }]];
+    let toolUsed = false;
+    (reply.blocks ?? []).forEach((block, index) => {
+      const delta = (d: Json) => events.push(["content_block_delta", { type: "content_block_delta", index, delta: d }]);
+      const start = (content_block: Json) => events.push(["content_block_start", { type: "content_block_start", index, content_block }]);
+      if (block.t === "text") { start({ type: "text", text: "" }); block.chunks.forEach((text) => delta({ type: "text_delta", text })); }
+      else if (block.t === "thinking") {
+        start({ type: "thinking", thinking: "", signature: "" });
+        block.chunks.forEach((thinking) => delta({ type: "thinking_delta", thinking }));
+        delta({ type: "signature_delta", signature: "c2lnbmF0dXJl" });
+      } else {
+        toolUsed = true;
+        start({ type: "tool_use", id: `toolu_${key}_${n}_${index}`, name: block.name, input: {} });
+        delta({ type: "input_json_delta", partial_json: JSON.stringify(block.input) });
+      }
+      events.push(["content_block_stop", { type: "content_block_stop", index }]);
+    });
+    events.push(["message_delta", { type: "message_delta", delta: { stop_reason: toolUsed ? "tool_use" : "end_turn", stop_sequence: null }, usage: { input_tokens: 100 + n, cache_creation_input_tokens: 7, cache_read_input_tokens: 3, output_tokens: 5 + n } }]);
+    events.push(["message_stop", { type: "message_stop" }]);
+    // A stream that stops mid-text with the provider's error event.
+    if (reply.breaks) events.splice(3, events.length, ["error", { type: "error", error: { type: "overloaded_error", message: "scripted overload" } }]);
+    res.writeHead(200, { "content-type": "text/event-stream" }).end(events.map(([e, d]) => `event: ${e}\ndata: ${JSON.stringify(d)}\n\n`).join(""));
+  }
+}
+
+const procs = () => execFileSync("ps", ["-ww", "-A", "-o", "pid=,stat=,command="], { encoding: "utf8" }).split("\n")
+  .flatMap((l) => { const m = l.trim().match(/^(\d+)\s+(\S+)\s+(.*)$/); return m && !m[2]!.includes("Z") ? [{ pid: Number(m[1]), command: m[3]! }] : []; });
+const until = async (probe: () => unknown, ms = 60_000) => {
+  const deadline = Date.now() + ms;
+  while (Date.now() < deadline) { if (probe()) return true; await wait(100); }
+  return false;
+};
+
+describe("API-01 Claude parity probe", () => {
+  const model = new ScriptedAnthropic();
+  let live: ReturnType<typeof liveServer>;
+  let modelId = "";
+  let cli = "";
+  const seenLaunches = new Set<string>();
+
+  beforeAll(async () => {
+    cli = execFileSync("which", ["claude"], { encoding: "utf8" }).trim();
+    await fs.mkdir(OUT, { recursive: true });
+    await model.listen();
+    live = liveServer("a163", async (root) => {
+      const home = path.join(root, "home");
+      const config = path.join(home, "claude");
+      await fs.mkdir(config, { recursive: true });
+      await fs.mkdir(path.join(root, "launches"), { recursive: true });
+      const launcher = path.join(root, "bin", "claude");
+      await fs.writeFile(launcher, `#!/bin/sh
+D='${root}'
+if [ "$1" != "--version" ]; then
+  F="$D/launches/$(date +%s%N)-$$"
+  { for a in "$@"; do printf '%s\\037' "$a"; done; } > "$F.argv"
+  env | grep -E '^(CLAUDE|ANTHROPIC|DISABLE|MCP|ENABLE|CI=|NODE_OPTIONS)' | sort > "$F.env"
+  env | grep -oE '^[A-Za-z_][A-Za-z0-9_]*=' | sort > "$F.names"
+fi
+[ -f "$D/signed-out" ] || export ANTHROPIC_API_KEY=fixture-pass
+exec "${cli}" "$@"
+`, { mode: 0o700 });
+      return { HOME: home, CLAUDE_CONFIG_DIR: config, PATH: `${path.join(root, "bin")}:${process.env.PATH}`,
+        ANTHROPIC_BASE_URL: model.url, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1", DISABLE_AUTOUPDATER: "1" };
+    });
+    await live.setUp();
+    modelId = await live.pickModel("claude_agent_sdk", ["haiku"]);
+    writeFileSync(path.join(OUT, "server.json"), JSON.stringify({ modelId, root: live.runtimeRoot, cli: execFileSync(cli, ["--version"], { encoding: "utf8" }).trim() }));
+  }, 240_000);
+
+  afterAll(async () => {
+    writeFileSync(path.join(OUT, "server.log"), live?.serverLog() ?? "");
+    await live?.tearDown();
+    await model.close();
+    const left = procs().filter((p) => p.command.includes("lost-session-live-a163"));
+    writeFileSync(path.join(OUT, "leftover.json"), JSON.stringify(left));
+  }, 180_000);
+
+  const launches = () => {
+    const dir = path.join(live.runtimeRoot, "launches");
+    const fresh = readdirSync(dir).filter((f) => f.endsWith(".argv") && !seenLaunches.has(f)).sort();
+    return fresh.map((f) => {
+      seenLaunches.add(f);
+      const base = path.join(dir, f.slice(0, -5));
+      return { argv: readFileSync(`${base}.argv`, "utf8").split("\x1f").slice(0, -1),
+        env: readFileSync(`${base}.env`, "utf8").split("\n").filter(Boolean), names: readFileSync(`${base}.names`, "utf8").split("\n").filter(Boolean) };
+    });
+  };
+  const workspaceOf = async (name: string) => { const w = path.join(live.runtimeRoot, `workspace-${name}`); await fs.mkdir(w, { recursive: true }); return w; };
+  const definition = async (name: string, toolNames: string[]) => (await live.gql("mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }",
+    { input: { name: `a163-${name}`, role: "assistant", description: "parity probe", instructions: "Do what the user asks. Keep replies short.", category: "runtime-e2e", toolNames } })).createAgentDefinition.id as string;
+
+  /** One journey: a recorder for checks and output, and (unless a team) one run with one socket. */
+  const journey = (id: string) => {
+    const checks: Array<{ step: string; ok: boolean; seen?: unknown }> = [];
+    const out: Json = { journey: id, checks };
+    const check = (step: string, ok: boolean, seen?: unknown) => { checks.push({ step, ok, ...(ok ? {} : { seen }) }); };
+    const finish = async () => {
+      const own = model.requests.filter((r) => r.caseId === id || r.caseId.startsWith(id));
+      const pick = (r: Req) => ({ caseId: r.caseId, headers: r.headers, body: r.body });
+      out.requests = own.filter((r) => !r.side).map(pick);
+      out.side = own.filter((r) => r.side).map(pick);
+      out.launches = launches();
+      writeFileSync(path.join(OUT, `${id}.json`), JSON.stringify(out, null, 1));
+    };
+    return { out, check, finish };
+  };
+  const single = async (id: string, options: { toolNames?: string[]; auto?: boolean; check: ReturnType<typeof journey>["check"] }) => {
+    const workspace = await workspaceOf(id);
+    const definitionId = await definition(id, options.toolNames ?? []);
+    const created = (await live.gql("mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }",
+      { input: { agentDefinitionId: definitionId, runtimeKind: "claude_agent_sdk", llmModelIdentifier: modelId, llmConfig: null,
+        autoExecuteTools: options.auto ?? true, workspaceRootPath: workspace } })).createAgentRun as Json;
+    options.check("run created", created.success === true, created.message);
+    const runId = created.runId as string;
+    let socket!: WebSocket;
+    let frames: Wire[] = [];
+    const count = (...types: string[]) => frames.filter((f) => types.includes(f.type)).length;
+    const ended = () => count("TURN_COMPLETED", "TURN_INTERRUPTED", "TURN_FAILED");
+    const send = async (content: string) => {
+      if (!socket) { const opened = await live.open(runId, content, id, () => true); socket = opened.socket as unknown as WebSocket; frames = opened.messages as Wire[]; }
+      else sendE2eSendMessageCommand(socket as never, { agent_run_id: runId, content });
+    };
+    const command = (type: string, payload: Json) => socket.send(JSON.stringify({ type, payload }));
+    const turn = async (content: string, label: string, ms = 60_000) => {
+      const before = ended();
+      await send(content);
+      check(`${label}: turn ended`, await until(() => ended() > before, ms), frames.slice(-6));
+      await wait(1_200);
+    };
+    const { check } = options;
+    const finishRun = async (extra: Json) => {
+      await wait(1_000);
+      const dir = () => readdirSync(live.memory(), { recursive: true, withFileTypes: true }).find((e) => e.isDirectory() && e.name === runId);
+      const found = dir();
+      const folder = found ? path.join(found.parentPath, found.name) : null;
+      extra.frames = [...frames];
+      extra.traces = folder ? live.active(folder) : null;
+      extra.segments = folder ? live.completeSegments(folder).length : null;
+      extra.metadata = folder ? await live.metadata(folder).catch(() => null) : null;
+      extra.usage = (await live.gql(`query($runId: String!) { s: getAgentRunTokenUsageSummary(runId: $runId) { ${RUN_SUMMARY_FIELDS} } }`, { runId }).catch((e) => ({ s: String(e) }))).s;
+      await live.gql("mutation($id: String!) { terminateAgentRun(agentRunId: $id) { success } }", { id: runId }).catch(() => undefined);
+      await wait(800);
+      socket?.close();
+    };
+    return { runId, workspace, send, turn, command, count, ended, finishRun, frames: () => frames, reopen: () => { socket = undefined as never; } };
+  };
+  const last = (frames: Wire[], type: string) => frames.filter((f) => f.type === type).at(-1);
+  const text = (frames: Wire[]) => frames.filter((f) => f.type === "SEGMENT_CONTENT").map((f) => String(f.payload.delta ?? "")).join("");
+  /** A call of a tool that may be deferred: load it with ToolSearch first when the request does not list it. */
+  const call = (id: string, suffix: string, input: Json): Step => (req) => {
+    const listed = req.tools.find((n) => n === suffix || n.endsWith(`__${suffix}`));
+    if (listed) return { blocks: [tool(listed, input)] };
+    const name = `mcp__autobyteus_agent_tools__${suffix}`;
+    model.prepend(id, () => ({ blocks: [tool(name, input)] }));
+    return { blocks: [tool("ToolSearch", { query: `select:${name}`, max_results: 1 })] };
+  };
+  const run = (id: string, title: string, body: () => Promise<void>) => it.runIf(!ONLY || ONLY.includes(id))(`${id} ${title}`, body, 300_000);
+
+  run("J01", "text, thinking and several blocks", async () => {
+    const j = journey("J01");
+    model.script("J01", [() => ({ blocks: [{ t: "thinking", chunks: ["Let me ", "think.\n"] },
+      { t: "text", chunks: ["  Hello", " wörld ", "— 世界 🎉\n\n", "```js\nconst a = 1;\n```  "] }, { t: "text", chunks: ["Second block."] }] }),
+      say("   "), say("Third answer.")]);
+    const r = await single("J01", { check: j.check });
+    await r.turn("CASE:J01 say it", "first");
+    j.check("first: text arrived", text(r.frames()).includes("世界 🎉"), text(r.frames()));
+    await r.turn("CASE:J01 blank reply", "blank");
+    await r.turn("CASE:J01 third", "third");
+    j.check("third: text arrived", text(r.frames()).includes("Third answer."));
+    await r.finishRun(j.out);
+    const calls = (j.out.usage?.runtimeModels ?? []).reduce((sum: number, m: Json) => sum + m.modelCallCount, 0);
+    j.check("each model call was counted, with a context reading", calls >= 3 && j.out.usage.latestPromptTokens > 0 && j.out.usage.effectiveContextWindowTokens > 0, j.out.usage);
+    await j.finish();
+  });
+
+  run("J02", "tools run without approval, one fails", async () => {
+    const j = journey("J02");
+    const r = await single("J02", { check: j.check });
+    const f = path.join(r.workspace, "w.txt");
+    model.script("J02", [use(bash("echo one; echo two >&2")), use(bash("echo bad; exit 3")),
+      use(tool("Write", { file_path: f, content: "abc\n" })), use(tool("Read", { file_path: f })),
+      use(tool("Edit", { file_path: f, old_string: "abc", new_string: "xyz" })), use(bash("printf a"), bash("printf b >/dev/null; false")),
+      use(tool("Read", { file_path: path.join(r.workspace, "missing.txt") })), say("All done.")]);
+    await r.turn("CASE:J02 use the tools", "tools", 120_000);
+    j.check("all steps used", model.left("J02") === 0, model.left("J02"));
+    j.check("a tool succeeded and one failed", r.count("TOOL_EXECUTION_SUCCEEDED") >= 4 && r.count("TOOL_EXECUTION_FAILED") >= 2,
+      [r.count("TOOL_EXECUTION_SUCCEEDED"), r.count("TOOL_EXECUTION_FAILED")]);
+    j.check("the file was edited", existsSync(f) && readFileSync(f, "utf8") === "xyz\n");
+    await r.finishRun(j.out);
+    await j.finish();
+  });
+
+  run("J03", "approve, deny with and without reason, Stop while pending", async () => {
+    const j = journey("J03");
+    const r = await single("J03", { auto: false, check: j.check });
+    const write = (n: string) => bash(`printf x > ${n}.txt`);
+    model.script("J03", [use(write("approved")), say("Approved done."), use(write("denied")), say("Denied noted."),
+      use(write("denied2")), say("Denied again."), use(write("stopped")), say("After stop.")]);
+    const asked = async (label: string, content: string) => {
+      const before = r.count("TOOL_APPROVAL_REQUESTED");
+      const turns = r.ended();
+      await r.send(content);
+      j.check(`${label}: approval asked`, await until(() => r.count("TOOL_APPROVAL_REQUESTED") > before), r.frames().slice(-5));
+      await wait(700);
+      return { invocation_id: last(r.frames(), "TOOL_APPROVAL_REQUESTED")?.payload.invocation_id, turns };
+    };
+    const end = async (label: string, turns: number) => { j.check(`${label}: turn ended`, await until(() => r.ended() > turns), r.frames().slice(-5)); await wait(1_200); };
+    const a = await asked("approve", "CASE:J03 write one");
+    r.command("APPROVE_TOOL", { invocation_id: a.invocation_id });
+    await end("approve", a.turns);
+    j.check("approve: file written", existsSync(path.join(r.workspace, "approved.txt")));
+    const d = await asked("deny", "CASE:J03 write two");
+    r.command("DENY_TOOL", { invocation_id: d.invocation_id, reason: "not now, please" });
+    await end("deny", d.turns);
+    j.check("deny: nothing written", !existsSync(path.join(r.workspace, "denied.txt")));
+    const d2 = await asked("deny2", "CASE:J03 write three");
+    r.command("DENY_TOOL", { invocation_id: d2.invocation_id });
+    await end("deny2", d2.turns);
+    const s = await asked("stop", "CASE:J03 write four");
+    r.command("INTERRUPT_GENERATION", { command_id: "a163-stop-pending" });
+    await end("stop", s.turns);
+    j.check("stop: nothing written", !existsSync(path.join(r.workspace, "stopped.txt")));
+    // A late approval of the stopped request must change nothing.
+    r.command("APPROVE_TOOL", { invocation_id: s.invocation_id });
+    await wait(1_000);
+    await r.turn("CASE:J03 go on", "after stop");
+    j.check("late approval: nothing written", !existsSync(path.join(r.workspace, "stopped.txt")));
+    await r.finishRun(j.out);
+    await j.finish();
+  });
+
+  run("J04", "Stop while the model is silent and while a command runs", async () => {
+    const j = journey("J04");
+    model.script("J04", [slow(15_000, "too late"), use(bash("printf s > s.txt; sleep 30")), say("After the stops.")]);
+    const r = await single("J04", { check: j.check });
+    await r.send("CASE:J04 think long");
+    j.check("silent: request arrived", await until(() => model.of("J04").length === 1));
+    await wait(1_000);
+    let turns = r.ended();
+    r.command("INTERRUPT_GENERATION", { command_id: "a163-stop-silent" });
+    j.check("silent: interrupted", await until(() => r.count("TURN_INTERRUPTED") === 1), r.frames().slice(-5));
+    await wait(1_500);
+    turns = r.ended();
+    await r.send("CASE:J04 run long");
+    j.check("command: started", await until(() => existsSync(path.join(r.workspace, "s.txt"))), r.frames().slice(-5));
+    await wait(1_000);
+    r.command("INTERRUPT_GENERATION", { command_id: "a163-stop-command" });
+    j.check("command: interrupted", await until(() => r.ended() > turns), r.frames().slice(-5));
+    await wait(2_000);
+    j.check("command: process gone", !procs().some((p) => p.command.includes("sleep 30") && !p.command.includes("ps ")), procs().filter((p) => p.command.includes("sleep 30")));
+    await r.turn("CASE:J04 go on", "after");
+    j.check("after: reply", text(r.frames()).includes("After the stops."), text(r.frames()));
+    await r.finishRun(j.out);
+    await j.finish();
+  });
+
+  run("J05", "background command and its end", async () => {
+    const j = journey("J05");
+    model.script("J05", [use(bash("sleep 4; echo BG-DONE", { run_in_background: true })), say("Started it."), say("It ended.")]);
+    const r = await single("J05", { check: j.check });
+    await r.turn("CASE:J05 run it in the background", "start");
+    j.check("the end is told to the model", await until(() => model.of("J05").length >= 3, 60_000), model.of("J05").length);
+    j.check("second turn ended", await until(() => r.ended() >= 2), r.frames().slice(-5));
+    await wait(2_000);
+    const task = last(r.frames(), "BACKGROUND_TASK_UPDATED");
+    j.check("task shown completed", task?.payload.status === "completed", task?.payload);
+    await r.finishRun(j.out);
+    await j.finish();
+  });
+
+  run("J06", "an AutoByteus tool and the user's MCP tool, succeeding and failing", async () => {
+    const j = journey("J06");
+    await live.gql("mutation($input: McpServerInput!) { configureMcpServer(input: $input) { savedConfig { __typename } } }",
+      { input: { serverId: "busy", transportType: "STDIO", enabled: true, toolNamePrefix: "busy", stdioConfig: { command: NODE, args: [MCP_FIXTURE], cwd: live.runtimeRoot, env: [] } } });
+    const found = (await live.gql("mutation($id: String!) { discoverAndRegisterMcpServerTools(serverId: $id) { success message } }", { id: "busy" })).discoverAndRegisterMcpServerTools;
+    j.check("MCP tools registered", found.success, found.message);
+    model.script("J06", [use(bash("printf report > report.md")),
+      call("J06", "publish_artifacts", { artifacts: [{ path: "report.md", description: "r" }] }),
+      call("J06", "publish_artifacts", { artifacts: [{ path: "missing.md" }] }),
+      call("J06", "busy_echo", { text: "héllo 世界" }), call("J06", "busy_fail", { message: "boom" }), say("Tools done.")]);
+    const r = await single("J06", { toolNames: ["publish_artifacts", "busy_echo", "busy_fail"], check: j.check });
+    await r.turn("CASE:J06 publish and echo", "tools", 120_000);
+    j.check("all steps used", model.left("J06") === 0, model.left("J06"));
+    const names = r.frames().filter((f) => /TOOL_EXECUTION_(SUCCEEDED|FAILED)/.test(f.type)).map((f) => `${f.type}:${f.payload.tool_name}`);
+    j.out.toolOutcomes = names;
+    j.check("publish and echo succeeded", names.some((n) => n.startsWith("TOOL_EXECUTION_SUCCEEDED:") && n.includes("publish_artifacts")) && names.some((n) => n.startsWith("TOOL_EXECUTION_SUCCEEDED:") && n.includes("busy_echo")), names);
+    j.check("missing publish and busy_fail failed", names.some((n) => n.startsWith("TOOL_EXECUTION_FAILED:") && n.includes("publish_artifacts")) && names.some((n) => n.startsWith("TOOL_EXECUTION_FAILED:") && n.includes("busy_fail")), names);
+    await r.finishRun(j.out);
+    await j.finish();
+  });
+
+  run("J07", "a team member messages another", async () => {
+    const j = journey("J07");
+    const workspace = await workspaceOf("J07");
+    const ping = await definition("ping", ["send_message_to"]);
+    const pong = await definition("pong", ["send_message_to"]);
+    const team = (await live.gql("mutation($input: CreateAgentTeamDefinitionInput!) { createAgentTeamDefinition(input: $input) { id } }",
+      { input: { name: "a163-team", description: "parity probe", instructions: "Work together.", coordinatorMemberName: "ping",
+        nodes: [{ memberName: "ping", ref: ping, refScope: "SHARED" }, { memberName: "pong", ref: pong, refScope: "SHARED" }] } })).createAgentTeamDefinition.id;
+    const config = { llmModelIdentifier: modelId, autoExecuteTools: true, runtimeKind: "claude_agent_sdk", workspaceRootPath: workspace };
+    const created = (await live.gql("mutation($input:CreateAgentTeamRunInput!){createAgentTeamRun(input:$input){success message teamRunId}}",
+      { input: { teamDefinitionId: team, teamConfigs: [{ teamAddress: "/", ...config }],
+        memberConfigs: [{ memberAddress: "/ping", agentDefinitionId: ping, ...config }, { memberAddress: "/pong", agentDefinitionId: pong, ...config }] } })).createAgentTeamRun;
+    j.check("team created", created.success, created.message);
+    const tree = (await live.gql(E2E_TEAM_RUN_RESUME_CONFIG_DOCUMENT, { teamRunId: created.teamRunId })).getTeamRunResumeConfig.executionTree;
+    const members = flattenE2eConfiguredAgentExecutions(tree) as Json[];
+    const pingRun = members.find((m) => m.memberAddress === "/ping")?.agentRunId as string;
+    j.check("ping member found", Boolean(pingRun), members);
+    model.script("J07", [call("J07", "send_message_to", { recipient_address: "/pong", content: "CASE:J07PONG hello from ping" }),
+      call("J07", "send_message_to", { recipient_address: "/nobody", content: "x" }), say("Sent.")]);
+    model.script("J07PONG", [say("Pong got it.")]);
+    const port = (live.serverLog().match(/Server listening on [\d.]+:\d+/g) ?? []).at(-1)!.split(":").at(-1);
+    const socket = new WebSocket(`ws://127.0.0.1:${port}/ws/agent-team/${created.teamRunId}`);
+    const frames: Wire[] = [];
+    socket.on("message", (raw) => { for (const frame of agentStreamFramesOf(JSON.parse(String(raw)) as never) as unknown as Wire[]) frames.push(frame); });
+    await once(socket, "open");
+    await until(() => frames.some((f) => f.type === "CONNECTED"));
+    sendE2eSendMessageCommand(socket, { content: "CASE:J07 tell pong", agent_run_id: pingRun, context_file_paths: [], image_urls: [] } as never);
+    // The team socket sends member status, not member turns: both turns are read from what each member stored.
+    const folder = (id: string) => { const e = readdirSync(live.memory(), { recursive: true, withFileTypes: true }).find((d) => d.isDirectory() && d.name === id); return e ? path.join(e.parentPath, e.name) : null; };
+    const stored = (id: string) => folder(id) ? live.active(folder(id)!) : [];
+    j.check("both members answered", await until(() => members.every((m) => stored(m.agentRunId).some((r) => r.trace_type === "assistant")), 90_000), members.map((m) => stored(m.agentRunId).map((r) => r.trace_type)));
+    await wait(2_500);
+    j.check("pong got the message", model.of("J07PONG").length >= 1);
+    j.check("all steps used", model.left("J07") === 0 && model.left("J07PONG") === 0, [model.left("J07"), model.left("J07PONG")]);
+    j.out.frames = frames;
+    j.out.members = members;
+    j.out.traces = Object.fromEntries(members.map((m) => [m.memberAddress, stored(m.agentRunId)]));
+    j.out.usage = {};
+    for (const m of members) j.out.usage[m.memberAddress] = (await live.gql(`query($runId: String!) { s: getAgentRunTokenUsageSummary(runId: $runId) { ${RUN_SUMMARY_FIELDS} } }`, { runId: m.agentRunId }).catch((e) => ({ s: String(e) }))).s;
+    const refused = (j.out.traces["/ping"] as Json[]).filter((r) => r.trace_type === "tool_result");
+    j.check("one message accepted, one refused", refused.length === 2 && /nobody/.test(JSON.stringify(refused[1])) && !/nobody/.test(JSON.stringify(refused[0])), refused);
+    await live.gql("mutation($id: String!) { terminateAgentTeamRun(teamRunId: $id) { success } }", { id: created.teamRunId }).catch(() => undefined);
+    await wait(800);
+    socket.close();
+    await j.finish();
+  });
+
+  run("J08", "the provider rejects, then answers again", async () => {
+    const j = journey("J08");
+    let broke = false;
+    model.script("J08", (req) => /ERR400/.test(req.ask) ? { status: 400, errorType: "invalid_request_error", errorMessage: "scripted bad request" }
+      : /ERR404/.test(req.ask) ? { status: 404, errorType: "not_found_error", errorMessage: "scripted no such model" }
+      : /BROKEN/.test(req.ask) && !broke ? (broke = true, { breaks: true, blocks: [{ t: "text", chunks: ["Half a sen"] }] })
+      : { blocks: [{ t: "text", chunks: ["Recovered."] }] });
+    const r = await single("J08", { check: j.check });
+    const failing = async (content: string, label: string) => {
+      const before = r.ended() + r.count("ERROR");
+      await r.send(content);
+      j.check(`${label}: an outcome`, await until(() => r.ended() + r.count("ERROR") > before, 90_000), r.frames().slice(-6));
+      await wait(3_000);
+    };
+    await failing("CASE:J08 ERR400", "400");
+    await r.turn("CASE:J08 fine now", "after 400");
+    await failing("CASE:J08 ERR404", "404");
+    await r.turn("CASE:J08 fine again", "after 404");
+    await r.turn("CASE:J08 BROKEN", "broken stream", 120_000);
+    await r.turn("CASE:J08 still fine", "after broken stream");
+    j.check("the broken stream was served", broke);
+    j.check("errors were shown", r.count("ERROR") >= 2, r.frames().filter((f) => f.type === "ERROR"));
+    j.check("recovered", text(r.frames()).includes("Recovered."), text(r.frames()));
+    await r.finishRun(j.out);
+    await j.finish();
+  });
+
+  run("J09", "compaction", async () => {
+    const j = journey("J09");
+    model.script("J09", (req) => ({ blocks: [{ t: "text", chunks: [/summary of the conversation/i.test(req.last) ? "<summary>CASE:J09 SUMMARY of the talk.</summary>" : "Answer."] }] }));
+    const r = await single("J09", { check: j.check });
+    await r.turn("CASE:J09 first", "first");
+    await r.turn("CASE:J09 second", "second");
+    const turns = r.ended();
+    await r.send("/compact");
+    j.check("compact: outcome", await until(() => r.ended() > turns, 90_000), r.frames().slice(-6));
+    await wait(3_000);
+    j.check("compaction was reported", r.frames().some((f) => /COMPACT/i.test(`${f.type} ${JSON.stringify(f.payload)}`)), r.frames().map((f) => f.type));
+    await r.turn("CASE:J09 after", "after compact");
+    await r.finishRun(j.out);
+    await j.finish();
+  });
+
+  run("J10", "terminate, restart the server, continue", async () => {
+    const j = journey("J10");
+    model.script("J10", [say("I will remember kiwi."), say("It was kiwi.")]);
+    const r = await single("J10", { check: j.check });
+    await r.turn("CASE:J10 remember kiwi", "before");
+    const before = [...r.frames()];
+    await live.gql("mutation($id: String!) { terminateAgentRun(agentRunId: $id) { success } }", { id: r.runId });
+    await wait(1_000);
+    await live.stop();
+    await live.launch();
+    r.reopen();
+    await r.send("CASE:J10 what was it");
+    j.check("after restart: turn ended", await until(() => r.frames().some((f) => f.type === "TURN_COMPLETED")), r.frames().slice(-6));
+    await wait(1_500);
+    j.check("after restart: history sent to the model", JSON.stringify(model.of("J10").at(-1)?.body.messages).includes("I will remember kiwi."));
+    await r.finishRun(j.out);
+    j.out.framesBeforeRestart = before;
+    await j.finish();
+  });
+
+  run("J11", "not signed in, then signed in", async () => {
+    const j = journey("J11");
+    model.script("J11", [say("Now signed in.")]);
+    const flag = path.join(live.runtimeRoot, "signed-out");
+    writeFileSync(flag, "");
+    const r = await single("J11", { check: j.check });
+    await r.send("CASE:J11 hello");
+    j.check("signed out: an error", await until(() => r.count("ERROR") >= 1), r.frames().slice(-6));
+    await wait(3_000);
+    unlinkSync(flag);
+    const turns = r.ended();
+    await r.send("CASE:J11 hello again");
+    j.check("signed in again: an outcome", await until(() => r.ended() > turns), r.frames().slice(-6));
+    await wait(2_000);
+    j.out.framesBeforeRestart = [...r.frames()];
+    await live.gql("mutation($id: String!) { terminateAgentRun(agentRunId: $id) { success } }", { id: r.runId });
+    await wait(1_500);
+    r.reopen();
+    await r.send("CASE:J11 and again");
+    j.check("a new process: reply", await until(() => r.frames().some((f) => f.type === "TURN_COMPLETED")), r.frames().slice(-6));
+    await wait(2_000);
+    j.check("a new process: text", text(r.frames()).includes("Now signed in."), text(r.frames()));
+    await r.finishRun(j.out);
+    await j.finish();
+  });
+
+  run("J12", "model list, runtime availability and sign-in rows", async () => {
+    const j = journey("J12");
+    j.out.models = (await live.gql("query($runtimeKind: String) { providerModelCatalogSnapshots(runtimeKind: $runtimeKind) { llmModels { modelIdentifier } } }", { runtimeKind: "claude_agent_sdk" })).providerModelCatalogSnapshots;
+    j.out.available = (await live.gql("{ availableAgentRuntimes }")).availableAgentRuntimes;
+    j.out.rows = (await live.gql("{ agentRuntimes { runtimeKind installed installedVersion signInRoute accounts { state } } }")).agentRuntimes;
+    j.check("models listed", JSON.stringify(j.out.models).includes("haiku"), j.out.models);
+    await j.finish();
+  });
+});

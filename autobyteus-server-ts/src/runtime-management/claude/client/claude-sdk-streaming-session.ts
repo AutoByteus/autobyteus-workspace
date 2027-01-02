@@ -1,4 +1,4 @@
-import { asObject, asString } from "../../../agent-execution/backends/claude/claude-runtime-shared.js";
+import { asArray, asObject, asString } from "./claude-sdk-values.js";
 import { resolveClaudeSdkSelectedModelForQuery } from "./claude-sdk-selected-model-binding.js";
 import type { ClaudeSdkQueryLike } from "./claude-sdk-client.js";
 
@@ -20,7 +20,6 @@ export type ClaudeSdkUserMessage = Readonly<{
 }>;
 
 export type ClaudeSdkInterruptOutcome = Readonly<{
-  stillQueued: readonly string[];
   cancelled: readonly string[];
 }>;
 
@@ -60,8 +59,6 @@ export interface ClaudeSdkStreamingSession {
   resolveSelectedModel(selectedValue: string): Promise<ClaudeSdkSelectedModelResolution>;
   /** One local summary read (no provider call), bounded by a 2 s timeout; null on failure. */
   readContextUsage(): Promise<ClaudeSdkContextUsage | null>;
-  /** Ends the input channel and closes the query (kills the CLI process). */
-  requestClose(): void;
 }
 
 export const CLAUDE_CANCEL_QUEUED_CAPABILITY = "interrupt_cancel_queued_v1";
@@ -110,9 +107,7 @@ export class ClaudeSdkInputChannel implements AsyncIterable<ClaudeSdkUserMessage
 }
 
 const asUuidList = (value: unknown): string[] =>
-  Array.isArray(value)
-    ? value.map((entry) => asString(entry)).filter((entry): entry is string => entry !== null)
-    : [];
+  asArray(value).map((entry) => asString(entry)).filter((entry): entry is string => entry !== null);
 
 const readInitCapabilities = (frame: unknown): ReadonlySet<string> | null => {
   const payload = asObject(frame);
@@ -168,7 +163,6 @@ class ClaudeSdkStreamingSessionHandle implements ClaudeSdkStreamingSession {
     const interrupt = this.query.interrupt as unknown as InterruptWithOptions;
     const response = asObject(await interrupt.call(this.query, { cancelQueued: true }));
     return {
-      stillQueued: asUuidList(response?.still_queued),
       cancelled: asUuidList(response?.cancelled),
     };
   }
@@ -199,11 +193,6 @@ class ClaudeSdkStreamingSessionHandle implements ClaudeSdkStreamingSession {
     } finally {
       clearTimeout(timeout);
     }
-  }
-
-  requestClose(): void {
-    this.input.end();
-    this.query.close();
   }
 
   private async *readMessages(): AsyncGenerator<unknown> {

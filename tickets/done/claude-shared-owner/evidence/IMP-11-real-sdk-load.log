@@ -1,0 +1,9 @@
+# IMP-11 | b202275d80 | 2027-01-02T05:17:52Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd /autobyteus-server-ts) bash <scratch>/probe.sh
+AgentFactory (Singleton) initialized.
+./claude-sdk-client.js -> SDK loaded, typeof query = function
+control: a copy with another package name must not load
+AgentFactory (Singleton) initialized.
+./zz-imp163-control.js -> no SDK
+real=0 control=1
+# exit 0

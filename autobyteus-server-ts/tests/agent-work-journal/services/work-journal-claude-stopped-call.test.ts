@@ -82,7 +82,6 @@ const openRun = async (memoryDir: string, autoExecuteTools: boolean) => {
     frame("user", [{ type: "tool_result", tool_use_id: call.id, content, is_error: true }]);
   return {
     session,
-    turnId: accepted.turnId,
     answer,
     use: async (...calls: Call[]) => {
       frame("assistant", calls.map((call) => ({ type: "tool_use", ...call })));
@@ -98,7 +97,7 @@ const openRun = async (memoryDir: string, autoExecuteTools: boolean) => {
           claude.emit({ type: "result", subtype: "error_during_execution", session_id: SESSION_ID,
             user_message_uuids: [claude.sent[0]!.uuid], terminal_reason: "aborted_tools", is_error: true });
         });
-        return { stillQueued: [], cancelled: [] };
+        return { cancelled: [] };
       });
       await session.interrupt(accepted.turnId);
       await flushClaudeSession();
@@ -110,7 +109,7 @@ const openRun = async (memoryDir: string, autoExecuteTools: boolean) => {
   };
 };
 
-const journalFile = (memoryDir: string, name = "work_journal_active.md") => path.join(memoryDir, "work_journal", name);
+const journalFile = (memoryDir: string, name: string) => path.join(memoryDir, "work_journal", name);
 const target = (memoryDir: string) => ({ runId: RUN_ID, memoryDir, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK });
 
 describe("a stopped Claude call in the work journal (autobyteus-498 CR-018)", () => {

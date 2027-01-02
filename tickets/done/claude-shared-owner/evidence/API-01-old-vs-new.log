@@ -1,0 +1,88 @@
+# API-01 | 37e8695f66 | 2027-01-02T08:37:51Z | Linux aarch64, Node v22.23.5, claude 2.1.358, env -i, throwaway HOME and CLAUDE_CONFIG_DIR, private network (loopback only), uid 0
+# full captures (every event, model request, stored record) of head-a, head-b and base, and the full run logs: /home/autobyteus/.cache/api163/api163-captures.tgz (outside the repository)
+# head: RUN twice (head-a, head-b) on the built server of b5ed60369e's code; base: the same built server with the 24 changed files compiled from 751733192f and the new file removed, mounted over dist/ (API-01-base-control-dist.cjs.txt)
+# (cd autobyteus-server-ts) unshare --net ... vitest run tests/.tmp/a163-probe/claude-parity.probe.test.ts (source: API-01-probe.test.ts.txt); compared with API-01-compare.cjs.txt
+# base mount line: private network: loopback only; base dist mounted, references to claude-sdk-values in the client: 0
+run head-a: Tests 12 passed (12) ; exit=0; dropped usage events in the server log: 0; processes left: []
+run head-b: Tests 12 passed (12) ; exit=0; dropped usage events in the server log: 0; processes left: []
+run base: Tests 12 passed (12) ; exit=0; dropped usage events in the server log: 0; processes left: []
+
+## head-b against base (the comparison)
+J01: EQUAL | A frames=37 requests=4 side=0 launches=2 | B frames=37 requests=4 side=0 launches=2 | checks 7 A-failed=[] B-failed=[]
+J02: EQUAL | A frames=53 requests=8 side=0 launches=1 | B frames=53 requests=8 side=0 launches=1 | checks 5 A-failed=[] B-failed=[]
+J03: EQUAL | A frames=73 requests=8 side=0 launches=1 | B frames=73 requests=8 side=0 launches=1 | checks 14 A-failed=[] B-failed=[]
+J04: EQUAL | A frames=35 requests=3 side=0 launches=1 | B frames=35 requests=3 side=0 launches=1 | checks 8 A-failed=[] B-failed=[]
+J05: EQUAL | A frames=32 requests=3 side=0 launches=1 | B frames=32 requests=3 side=0 launches=1 | checks 5 A-failed=[] B-failed=[]
+J06: EQUAL | A frames=40 requests=6 side=0 launches=1 | B frames=40 requests=6 side=0 launches=1 | checks 6 A-failed=[] B-failed=[]
+J07: EQUAL | A frames=48 requests=4 side=0 launches=4 | B frames=48 requests=4 side=0 launches=4 | checks 6 A-failed=[] B-failed=[]
+J08: EQUAL | A frames=67 requests=11 side=0 launches=10 | B frames=67 requests=11 side=0 launches=10 | checks 10 A-failed=[] B-failed=[]
+J09: EQUAL | A frames=43 requests=4 side=0 launches=1 | B frames=43 requests=4 side=0 launches=1 | checks 6 A-failed=[] B-failed=[]
+J10: EQUAL | A frames=15 requests=2 side=0 launches=3 | B frames=15 requests=2 side=0 launches=3 | checks 4 A-failed=[] B-failed=[]
+J11: EQUAL | A frames=15 requests=1 side=0 launches=7 | B frames=15 requests=1 side=0 launches=7 | checks 5 A-failed=[] B-failed=[]
+J12: EQUAL | A frames=- requests=0 side=0 launches=4 | B frames=- requests=0 side=0 launches=4 | checks 1 A-failed=[] B-failed=[]
+
+## head-a against head-b (what varies between two runs of one build)
+J01: EQUAL | A frames=37 requests=4 side=0 launches=2 | B frames=37 requests=4 side=0 launches=2 | checks 7 A-failed=[] B-failed=[]
+J02: EQUAL (2 context estimates within 2 %) | A frames=53 requests=8 side=0 launches=1 | B frames=53 requests=8 side=0 launches=1 | checks 5 A-failed=[] B-failed=[]
+J03: EQUAL | A frames=73 requests=8 side=0 launches=1 | B frames=73 requests=8 side=0 launches=1 | checks 14 A-failed=[] B-failed=[]
+J04: EQUAL | A frames=35 requests=3 side=0 launches=1 | B frames=35 requests=3 side=0 launches=1 | checks 8 A-failed=[] B-failed=[]
+J05: EQUAL | A frames=32 requests=3 side=0 launches=1 | B frames=32 requests=3 side=0 launches=1 | checks 5 A-failed=[] B-failed=[]
+J06: EQUAL | A frames=40 requests=6 side=0 launches=1 | B frames=40 requests=6 side=0 launches=1 | checks 6 A-failed=[] B-failed=[]
+J07: EQUAL | A frames=48 requests=4 side=0 launches=4 | B frames=48 requests=4 side=0 launches=4 | checks 6 A-failed=[] B-failed=[]
+J08: EQUAL | A frames=67 requests=11 side=0 launches=10 | B frames=67 requests=11 side=0 launches=10 | checks 10 A-failed=[] B-failed=[]
+J09: EQUAL | A frames=43 requests=4 side=0 launches=1 | B frames=43 requests=4 side=0 launches=1 | checks 6 A-failed=[] B-failed=[]
+J10: 17 differing paths | A frames=15 requests=2 side=0 launches=3 | B frames=15 requests=2 side=0 launches=3 | checks 4 A-failed=[] B-failed=[]
+    J10.frames.5.payload.input_state.revision: 2 | 4
+    J10.frames.5.payload.input_state.entries.0.turn_id: null | "a163_j10_<H1>:turn:<U9>"
+    J10.frames.5.payload.input_state.entries.0.state: "queued" | "forwarded"
+    J10.frames.5.payload.live_sequence_id: "<U9>" | "<U10>"
+    J10.frames.8.payload.turnId: "a163_j10_<H1>:turn:<U10>" | "a163_j10_<H1>:turn:<U9>"
+    J10.frames.8.payload.turn_id: "a163_j10_<H1>:turn:<U10>" | "a163_j10_<H1>:turn:<U9>"
+    J10.frames.9.payload.turn_id: "a163_j10_<H1>:turn:<U10>" | "a163_j10_<H1>:turn:<U9>"
+    J10.frames.10.payload.id: "a163_j10_<H1>:turn:<U10>:claude-text:msg_main_J10_2:0" | "a163_j10_<H1>:turn:<U9>:claude-text:msg_main_J10_2:0"
+    J10.frames.10.payload.turn_id: "a163_j10_<H1>:turn:<U10>" | "a163_j10_<H1>:turn:<U9>"
+    J10.frames.11.payload.id: "a163_j10_<H1>:turn:<U10>:claude-text:msg_main_J10_2:0" | "a163_j10_<H1>:turn:<U9>:claude-text:msg_main_J10_2:0"
+    J10.frames.11.payload.turn_id: "a163_j10_<H1>:turn:<U10>" | "a163_j10_<H1>:turn:<U9>"
+    J10.frames.12.payload.id: "a163_j10_<H1>:turn:<U10>:claude-text:msg_main_J10_2:0" | "a163_j10_<H1>:turn:<U9>:claude-text:msg_main_J10_2:0"
+J11: EQUAL | A frames=15 requests=1 side=0 launches=7 | B frames=15 requests=1 side=0 launches=7 | checks 5 A-failed=[] B-failed=[]
+J12: EQUAL | A frames=- requests=0 side=0 launches=4 | B frames=- requests=0 side=0 launches=4 | checks 1 A-failed=[] B-failed=[]
+
+## head-a against base
+J01: EQUAL | A frames=37 requests=4 side=0 launches=2 | B frames=37 requests=4 side=0 launches=2 | checks 7 A-failed=[] B-failed=[]
+J02: EQUAL (2 context estimates within 2 %) | A frames=53 requests=8 side=0 launches=1 | B frames=53 requests=8 side=0 launches=1 | checks 5 A-failed=[] B-failed=[]
+J03: EQUAL | A frames=73 requests=8 side=0 launches=1 | B frames=73 requests=8 side=0 launches=1 | checks 14 A-failed=[] B-failed=[]
+J04: EQUAL | A frames=35 requests=3 side=0 launches=1 | B frames=35 requests=3 side=0 launches=1 | checks 8 A-failed=[] B-failed=[]
+J05: EQUAL | A frames=32 requests=3 side=0 launches=1 | B frames=32 requests=3 side=0 launches=1 | checks 5 A-failed=[] B-failed=[]
+J06: EQUAL | A frames=40 requests=6 side=0 launches=1 | B frames=40 requests=6 side=0 launches=1 | checks 6 A-failed=[] B-failed=[]
+J07: EQUAL | A frames=48 requests=4 side=0 launches=4 | B frames=48 requests=4 side=0 launches=4 | checks 6 A-failed=[] B-failed=[]
+J08: EQUAL | A frames=67 requests=11 side=0 launches=10 | B frames=67 requests=11 side=0 launches=10 | checks 10 A-failed=[] B-failed=[]
+J09: EQUAL | A frames=43 requests=4 side=0 launches=1 | B frames=43 requests=4 side=0 launches=1 | checks 6 A-failed=[] B-failed=[]
+J10: 17 differing paths | A frames=15 requests=2 side=0 launches=3 | B frames=15 requests=2 side=0 launches=3 | checks 4 A-failed=[] B-failed=[]
+    J10.frames.5.payload.input_state.revision: 2 | 4
+    J10.frames.5.payload.input_state.entries.0.turn_id: null | "a163_j10_<H1>:turn:<U9>"
+    J10.frames.5.payload.input_state.entries.0.state: "queued" | "forwarded"
+    J10.frames.5.payload.live_sequence_id: "<U9>" | "<U10>"
+    J10.frames.8.payload.turnId: "a163_j10_<H1>:turn:<U10>" | "a163_j10_<H1>:turn:<U9>"
+    J10.frames.8.payload.turn_id: "a163_j10_<H1>:turn:<U10>" | "a163_j10_<H1>:turn:<U9>"
+    J10.frames.9.payload.turn_id: "a163_j10_<H1>:turn:<U10>" | "a163_j10_<H1>:turn:<U9>"
+    J10.frames.10.payload.id: "a163_j10_<H1>:turn:<U10>:claude-text:msg_main_J10_2:0" | "a163_j10_<H1>:turn:<U9>:claude-text:msg_main_J10_2:0"
+    J10.frames.10.payload.turn_id: "a163_j10_<H1>:turn:<U10>" | "a163_j10_<H1>:turn:<U9>"
+    J10.frames.11.payload.id: "a163_j10_<H1>:turn:<U10>:claude-text:msg_main_J10_2:0" | "a163_j10_<H1>:turn:<U9>:claude-text:msg_main_J10_2:0"
+    J10.frames.11.payload.turn_id: "a163_j10_<H1>:turn:<U10>" | "a163_j10_<H1>:turn:<U9>"
+    J10.frames.12.payload.id: "a163_j10_<H1>:turn:<U10>:claude-text:msg_main_J10_2:0" | "a163_j10_<H1>:turn:<U9>:claude-text:msg_main_J10_2:0"
+J11: EQUAL | A frames=15 requests=1 side=0 launches=7 | B frames=15 requests=1 side=0 launches=7 | checks 5 A-failed=[] B-failed=[]
+J12: EQUAL | A frames=- requests=0 side=0 launches=4 | B frames=- requests=0 side=0 launches=4 | checks 1 A-failed=[] B-failed=[]
+
+## checks per journey on head-b (every check also ran, with the same result, on base)
+J01: ok run created; ok first: turn ended; ok first: text arrived; ok blank: turn ended; ok third: turn ended; ok third: text arrived; ok each model call was counted, with a context reading
+J02: ok run created; ok tools: turn ended; ok all steps used; ok a tool succeeded and one failed; ok the file was edited
+J03: ok run created; ok approve: approval asked; ok approve: turn ended; ok approve: file written; ok deny: approval asked; ok deny: turn ended; ok deny: nothing written; ok deny2: approval asked; ok deny2: turn ended; ok stop: approval asked; ok stop: turn ended; ok stop: nothing written; ok after stop: turn ended; ok late approval: nothing written
+J04: ok run created; ok silent: request arrived; ok silent: interrupted; ok command: started; ok command: interrupted; ok command: process gone; ok after: turn ended; ok after: reply
+J05: ok run created; ok start: turn ended; ok the end is told to the model; ok second turn ended; ok task shown completed
+J06: ok MCP tools registered; ok run created; ok tools: turn ended; ok all steps used; ok publish and echo succeeded; ok missing publish and busy_fail failed
+J07: ok team created; ok ping member found; ok both members answered; ok pong got the message; ok all steps used; ok one message accepted, one refused
+J08: ok run created; ok 400: an outcome; ok after 400: turn ended; ok 404: an outcome; ok after 404: turn ended; ok broken stream: turn ended; ok after broken stream: turn ended; ok the broken stream was served; ok errors were shown; ok recovered
+J09: ok run created; ok first: turn ended; ok second: turn ended; ok compact: outcome; ok compaction was reported; ok after compact: turn ended
+J10: ok run created; ok before: turn ended; ok after restart: turn ended; ok after restart: history sent to the model
+J11: ok run created; ok signed out: an error; ok signed in again: an outcome; ok a new process: reply; ok a new process: text
+J12: ok models listed

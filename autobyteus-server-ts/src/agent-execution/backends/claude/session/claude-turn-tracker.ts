@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asArray, asObject, asString } from "../claude-runtime-shared.js";
+import { asArray, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
 import { resolveClaudeTurnTerminalError } from "./claude-session-output-events.js";
 import type { ClaudeBackgroundTaskRegistry } from "./claude-background-task-registry.js";
 import type { AgentRunTurnStartOrigin } from "../../../domain/agent-run-event-turn-id.js";
@@ -36,7 +36,6 @@ type InputSendState = "unsent" | "sent";
 
 type ActiveCanonicalTurn = {
   turnId: string;
-  origin: AgentRunTurnStartOrigin;
   written: Map<string, InputSendState>;
   answered: Set<string>;
   cancelled: Set<string>;
@@ -52,7 +51,6 @@ type FrameClass = "opener" | "terminal" | "content" | "task" | "ignored";
 const CONTENT_FRAME_KINDS = new Set([
   "assistant",
   "user",
-  "stream_event",
   "tool_progress",
   "tool_use_summary",
   "system/compact_boundary",
@@ -140,7 +138,7 @@ export class ClaudeTurnTracker {
     if (dispatch.kind === "start_turn") {
       if (!turn) {
         const uuid = this.createUuid();
-        const opened = this.openTurn("input", false);
+        const opened = this.openTurn(false);
         opened.written.set(uuid, "unsent");
         this.input.listener.turnStarted(opened.turnId, "input");
         return { accepted: true, turnId: opened.turnId, uuid };
@@ -290,7 +288,7 @@ export class ClaudeTurnTracker {
       this.active.cliTurnOpen = true;
       return;
     }
-    const turn = this.openTurn("provider", true);
+    const turn = this.openTurn(true);
     this.input.listener.turnStarted(turn.turnId, "provider");
     this.input.listener.notice(turn.turnId, this.input.registry.drainForProviderTurn());
   }
@@ -361,10 +359,9 @@ export class ClaudeTurnTracker {
     for (const resolve of waiters) resolve();
   }
 
-  private openTurn(origin: AgentRunTurnStartOrigin, cliTurnOpen: boolean): ActiveCanonicalTurn {
+  private openTurn(cliTurnOpen: boolean): ActiveCanonicalTurn {
     const turn: ActiveCanonicalTurn = {
       turnId: this.createTurnId(),
-      origin,
       written: new Map(),
       answered: new Set(),
       cancelled: new Set(),

@@ -1,5 +1,5 @@
 import { raceDeadline, type ReadDeadline } from "../../read-deadline.js";
-import { asObject } from "../../../agent-execution/backends/claude/claude-runtime-shared.js";
+import { asObject } from "./claude-sdk-values.js";
 import { resolveClaudeCodeExecutablePath } from "./claude-sdk-executable-path.js";
 import { getClaudeCatalogSettingSources } from "./claude-sdk-setting-sources.js";
 

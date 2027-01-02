@@ -1,0 +1,19 @@
+# API-02 | 37e8695f66 | 2027-01-02T08:36:09Z | Linux aarch64, Node v22.23.5, claude 2.1.358 and the SDK's bundled CLI, env -i, throwaway HOME, private network (loopback only), uid 0
+# (cd autobyteus-server-ts) RUN_CLAUDE_E2E=1 vitest run claude-sdk-client.derived.test.ts — tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts with its body unchanged; only the import paths, the live home (vault key -> scripted loopback model) and an added process watch differ
+private network: loopback only
+2.1.358 (Claude Code)
+ ✓ tests/.tmp/a163-probe/derived/claude-sdk-client.derived.test.ts (5 tests) 11742ms
+     ✓ lists live models and answers consecutive messages on one streaming session  508ms
+     ✓ loads a project skill from .claude/skills when project skill settings are enabled  403ms
+     ✓ resumes a closed streaming session in a new process and retains prior session history  493ms
+     ✓ path-claude cancels a queued message atomically with the interrupt and keeps the process usable  4811ms
+     ✓ sdk-bundled-claude cancels a queued message atomically with the interrupt and keeps the process usable  5507ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+exit=0
+# process watch, per case:
+{"test":"lists live models and answers consecutive messages on one streaming session","cliProcessesSeen":2,"leftAfterClose":0}
+{"test":"loads a project skill from .claude/skills when project skill settings are enabled","cliProcessesSeen":2,"leftAfterClose":0}
+{"test":"resumes a closed streaming session in a new process and retains prior session history","cliProcessesSeen":2,"leftAfterClose":0}
+{"test":"path-claude cancels a queued message atomically with the interrupt and keeps the process usable","cliProcessesSeen":1,"leftAfterClose":0}
+{"test":"sdk-bundled-claude cancels a queued message atomically with the interrupt and keeps the process usable","cliProcessesSeen":2,"leftAfterClose":0}
