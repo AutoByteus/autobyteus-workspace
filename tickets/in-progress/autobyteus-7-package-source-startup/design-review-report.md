@@ -1,14 +1,14 @@
 # Design Review Report — autobyteus-7
 
-**ARCH-REV-001: Fail (Design Impact), 9.4/10.** The shape holds. Two rules of the new owner `OldWorkspaceSkillLinks` take away
-links the approved requirements protect (AR-001, AR-002). Both are small changes to that one class. Three `Low` points of wording.
+**ARCH-REV-002: Pass, 9.9/10.** AR-001 and AR-002 are resolved and checked against the code. Two `Low` wording points go along (AR-003, AR-006).
 
 ## Review Round Meta
 
-- Reviewed: `design-spec.md` (SR-009), `requirements-doc.md` (R3, SR-008), `investigation-notes.md`, `solution-revision-record.md`, `follow-ups.md`, `evidence/` at 50f6ad668d; base 6db0e7a26c.
-- Supplements: `reproduction.test.ts`, `trial.patch`, `old-skill-links-probe.mjs` with its output.
-- Revision record: `architecture-review-revision-record.md`. Round 1; trigger: Architecture Design Complete. Prior round: none.
-- Current-state evidence: cited code read at the base; the import graph built with the TypeScript parser; the trial's 7 tests and 2 new ones run in a scratch copy (`evidence/architecture-review-probe.test.ts`). No provider agent and no built app were run.
+- Reviewed: `design-spec.md` (SR-010), `requirements-doc.md` (R3, cases spelled out in SR-010), `investigation-notes.md`, `solution-revision-record.md`, `follow-ups.md`, `evidence/` at 93e5487629; base 6db0e7a26c, still the head of `origin/personal`.
+- Supplements: `reproduction.test.ts`, `trial.patch` (12 tests), `old-skill-links-probe.mjs` with its output, `architecture-review-probe.test.ts` (round 1; it asserts the first trial's wrong result, so it fails on the corrected one: never add it to the suite).
+- Revision record: `architecture-review-revision-record.md`. Round 2; trigger: SR-010. Prior round: ARCH-REV-001 (Fail).
+- Evidence of this round: the trial applied to the base in a scratch copy and run with `tests/unit/agent-execution/backends/shared` and `tests/unit/skills`: 181 tests pass, 169 without it. Both probe cases now end right. An extra probe in a shared folder: a relative link gives `found: null`, an absolute one its target. Eight test files could not load there, with and without the trial (`@autobyteus/application-sdk-contracts` was not built), so they say nothing; `tests/unit/skills/github/runtime-generation.test.ts` is one of them (see Residual Risks).
+- Not run: a provider agent and the built app. Checks not touched by SR-010 are carried from ARCH-REV-001.
 - Paths are under `autobyteus-server-ts/src/` unless they start with `autobyteus-web/`.
 
 ## Routing Classification Review
@@ -18,15 +18,15 @@ Medium / High, confirmed: a new mutation and a new removal step delete links in 
 ## Use Cases And Behavior Basis
 
 - Overall Basis Status: `Confirmed`. The approval, guardrail and preserved behavior are clear; no ambiguity remains. Every blocking finding cites an approved requirement: `Yes`.
-- Use cases missing from the design: none as a row. One meeting of two listed ones is missing: UC-003/UC-004 beside an `ALL_INSTALLED` agent of UC-006 (AR-002).
-- Cited statements opened: all hold, except the one about `point` (AR-003) and the reach of "no cycle" (AR-005).
+- Use cases missing from the design: none. UC-003 and UC-004 now include a project's relative link and an `ALL_INSTALLED` agent; both follow from REQ-004 to REQ-006, so the approval stands.
+- Cited statements opened: all hold, except half a sentence about `held` (AR-003).
 
 | UC | Status | Alignment | Evidence | Spines and outcome | Review | Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 | Changed | Pass | Pass | Pass (DS-001) | Confirmed | - |
 | UC-002 | Changed | Pass | Pass | Pass (DS-002) | Confirmed | - |
-| UC-003 | Changed | Fail | Pass | Fail: offers a link REQ-006 protects; misses a user | Needs Correction | AR-001, AR-002 |
-| UC-004 | Changed | Fail | Pass | Fail for an `ALL_INSTALLED` agent | Needs Correction | AR-002 |
+| UC-003 | Changed | Pass | Pass | Pass (DS-002 to DS-004) | Confirmed | - |
+| UC-004 | Changed | Pass | Pass | Pass (DS-002, DS-003) | Confirmed | - |
 | UC-005 | Changed | Pass | Pass | Pass (DS-003) | Confirmed | - |
 | UC-006 | Passing through | Pass | Pass | Pass | Confirmed | - |
 
@@ -56,22 +56,23 @@ DS-001 to DS-004: `Pass` in every column. Each is in call order with one owner p
 | Need | Verdict | Notes |
 | --- | --- | --- |
 | Who uses a link; structured failure; may this view act; mark of ownership | Pass | Own search for holders found only the registry and `SharedWorkspaceSkillEntry.held` |
-| Saved workspaces | Pass, `Low` | `WorkspaceManager.listRegisteredWorkspaceRootPaths` (`:236`) already lists them; the design does not name it (AR-004) |
+| Saved workspaces | Pass | Reuses `listRegisteredWorkspaceRootPaths` and `getTempWorkspaceDir`; no new method |
 
 ## Ownership Overlap
 
 | Item | Design's verdict | Holds? | Reason |
 | --- | --- | --- | --- |
 | Registry `holders` and `uses` | Separate owners | Pass | `reconcileResolved` returns `absent` for a discovered copy, so the registry cannot know that user; counting it there would remove the link at release. A new release rule touches only the registry, a new cleanup rule only `uses` |
-| What `uses` holds | "which entries and sources this run uses" | **Fail** | It holds what the run asked for. For a start that left an old link in place the two differ (AR-002) |
+| What `uses` holds | Asked for until `settle`, then whatever link stands there | Pass | It is what the agent's program reads. The materializer cannot say it: it returns no descriptor both for a discovered copy and for a skipped one |
+| "A relative link is the project's own" | Separate owners | Pass | `publish` leaves a relative link to the same skill in a share; `found` keeps one to another skill out of an offer. Each rule can change alone |
 | Collision text; folder name; link folders; "is a collision" | as written | Pass | The mapping follows each verdict |
 | Ownership by exact form (DEC-005) | One rule, `removeUnused` | Pass | `Skill.rootPath` is `path.resolve(...)` (`skills/loader.ts:21`), the materializer writes the same text, and the scan reads the same folders as the catalog. Removal compares that text only |
 
 ## Dependency Graph
 
-Parser over `src/**/*.ts`, type-only and dynamic imports included, at 6db0e7a26c: 82 top-level modules already form one cyclic group, `agent-packages`, `agent-execution`, `skills` and `workspaces` among them. With the planned edges the group has the same 82 members. No file-level cycle is new: `package-skill-links.ts` reaches nothing in `agent-packages`.
+Parser over `src/**/*.ts`, type-only and dynamic imports included, at 6db0e7a26c: 82 top-level modules already form one cyclic group, `agent-packages`, `agent-execution`, `skills` and `workspaces` among them. With the planned edges, `config/app-config-provider.ts` included, the group has the same 82 members. No file-level cycle is new: `package-skill-links.ts` reaches nothing in `agent-packages`.
 
-The planned graph is explicit: `Pass`. Required `oldLinks`, and the cleanup as a constructor dependency with the real default like its neighbours: `Pass`.
+The planned graph is explicit: `Pass`, with two edges missing in its table (AR-006, `Low`). Required `oldLinks`, and the cleanup as a constructor dependency with the real default like its neighbours: `Pass`.
 
 | Common break | Added or extended? | Evidence | Verdict |
 | --- | --- | --- | --- |
@@ -82,11 +83,11 @@ The planned graph is explicit: `Pass`. Required `oldLinks`, and the cleanup as a
 | Hidden dependency: `getOldWorkspaceSkillLinks()` | Yes, recorded | Made on first use with no inputs, so it can't be early or missing. The package service, the four runtimes and the API must share it, as with the materializers' getters | Pass — deviation recorded, reason holds |
 | Unused or missing edge | No | | Pass |
 
-Claims about imports: "nothing under … imports `agent-packages`" is true for direct imports; "so no cycle" is true for files only (AR-005, `Low`).
+Claims about imports: `Pass`; the cycle statement is now right for files and for modules.
 
 ## Interfaces, Shared Structures, Files, Removal
 
-- Interfaces: `begin`/`end`, `explain`, `replace`, `removeUnused`, `linkPath`, the mutation: one subject and an explicit identity each. Empty indirection: none. `Pass`.
+- Interfaces: `begin`/`settle`/`end`, `explain`, `replace`, `removeUnused`, `linkPath`, the mutation: one subject and an explicit identity each. Empty indirection: none. `Pass`.
 - Shared structures: `WorkspaceSkillCollisionError` has one meaning per field. Derived consumers listed. Vocabulary: `Pass`.
 - Allocation, file responsibility, placement: `Pass`. The split between `shared/old-workspace-skill-links.ts` (rules) and `package-skill-links.ts` (where to look) is right.
 - Removal and legacy: `Pass`. The message comparison and the false source path go; no compatibility path.
@@ -94,13 +95,14 @@ Claims about imports: "nothing under … imports `agent-packages`" is true for d
 
 ## Order In `acquire` And `removePackage` (asked for)
 
-- `acquire`: `begin`, materializer, then `explain` and `end` on failure. Right: a removal never takes a link being made, and two refused starts do not name each other, because their source is the new one. Keep this when fixing AR-002.
+- `acquire`: `begin`, materializer, `settle`; on failure `end` and `explain`. Right: a removal never takes a link being made, and refused starts of one team ask for the new source and are never settled, so they do not name each other.
+- `addOne`: `begin`, then `settle` in every outcome. Right: what stands there is what the running agent reads.
 - `release`: links first, then `end`. Right, a failed release keeps the run listed.
 - `removePackage`: cleanup after the reload and before the GitHub files go. Right: no new start can ask for the package, and its skills are still readable. A start already under way keeps its link through `begin`.
 
 ## Design Walk
 
-`Fail`: AR-001 and AR-002. Every other walk passes: both ways of the move, several members refused at once (one click settles them, the others answer 0), restart, pressed twice, changed link, shared folder, managed source, Continue.
+`Pass`. Walked again after SR-010: a relative link (ordinary and shared folder); an `ALL_INSTALLED` agent named, kept by the button and by a package removal, and gone from the list after it stops; an agent that began to use an offered link; three members refused at once; a mid-run add linked, skipped, refused and with nothing there; a release during an add. Carried from ARCH-REV-001: both ways of the move, restart, pressed twice, changed link, managed source, Continue.
 
 ## Material Premise Validation
 
@@ -119,7 +121,7 @@ Claims about imports: "nothing under … imports `agent-packages`" is true for d
 
 ### MP-003 — one shared folder open under its real and its shared path, with the old and the new copy at once
 
-- `Not Reachable` in ordinary use: two addresses of one folder, and the move in between. It drives no machinery; see AR-003 for the edit built on it.
+- `Not Reachable` in ordinary use: two addresses of one folder, and the move in between. It drives no machinery: the edit built on it is gone, and the design names it as a limit.
 
 ## Unresolved Gaps
 
@@ -127,41 +129,19 @@ None.
 
 ## Findings
 
-### AR-001 — A project's own relative link is offered as an old link, and the button deletes it
+Resolved: AR-001, AR-002, AR-004, AR-005 (evidence in the revision record).
 
-- Design Impact, `High`, category 11. Protects REQ-006 ("relative links … are never changed by this work") and UC-003. Within Approved Scope; changes approved behavior: No.
-- Problem: DS-003 makes *old links* of every unused link that leads to another existing folder. Only a file or folder, an unknown source and the same source come back unchanged. The sibling rule needs the old location's absolute text, but the blocked link itself is always in the offer. So the card calls the project's own skill folder "an old location", and **Use new location** deletes a link that may be committed in the user's repository.
-- Evidence: MP-001; the first test of `evidence/architecture-review-probe.test.ts`: code `OLD_SKILL_LINKS`, `replace` removes 1, the link is gone.
-- Required update: say that only a link with an absolute target, the only kind AutoByteus makes, can be an old link. For a relative one `explain` returns today's refusal and makes no offer. The collision error must then carry what this rule needs, since `found` is the resolved path. Add the case to the tests of AC-006.
-- Proportionate: one condition in the owner that already decides this.
-- Recipient: Solution Designer.
+### AR-003 — One half sentence about `held` is still not right
 
-### AR-002 — `uses` does not know an agent that works through the old link it was left with
+- Design Impact, `Low`, category 1; wording only. Scope: Within Approved Scope; changes approved behavior: No.
+- The inventory says for `workspace-skill-links.ts` that `held` is true only for the registry's refusals. `point` stays as it is and uses `sourceCollisionError` too, so its two refusals also carry `held: true`. That result is right for the second one (another entry holds the link) and the first needs a broken links folder, so nothing is built differently.
+- Update: in passing, "the registry's and `point`'s refusals".
 
-- Design Impact, `High`, category 5. Protects REQ-004 ("if an agent uses one of them, nothing is removed and that agent is named") and REQ-005, approval 2. Within Approved Scope; changes approved behavior: No.
-- Problem: `begin` records what a run asked for. An `ALL_INSTALLED` start leaves an old link in place and works with the old copy, but is listed with the new source, so "another listed run uses that entry from that source" does not match. The user gets the question instead of the agent's name, and the button takes the skills away from the running agent. They stay missing until the next start makes the links again, and then it has other content under the same path.
-- That the agent uses the old copy silently is out of scope and stays. That this ticket's new button removes the link under it is not.
-- Evidence: MP-002; the second test of the probe file: the running agent reads the old copy, the refusal names nobody, `replace` removes its link.
-- Required update: `uses` states what a started run really works with. `RunWorkspaceSkills` reports it, in this order: what it asked for before the materializer, as now; once the acquisition is done, where the entries it was left with really lead; `end` at release. The materializer stays unaware of `uses`. Say what stays listed after a mid-run add that failed or was skipped: the same rule answers it. Correct the overlap row and the UC-006 walk, and add the case to AC-006 and AC-007.
-- Keep: a start that is still being made must not count as a user of the old link, or two members of one team would name each other.
-- Proportionate: the same list with true content; no new owner or state.
-- Recipient: Solution Designer.
+### AR-006 — Two edges are missing in the dependency table
 
-### AR-003 — The change to `point` does not do what the design says
-
-- Design Impact, `Low`, category 1. Design wording for `shared-workspace-skill-entry.ts`.
-- `point` refuses only for a hold of **another** entry (`other !== entry`, `:161`). Naming "the workspace's entry" names the refused one, so the agent using the link is not found and the text says "a running agent". Its first refusal also keeps passing "an entry that is not a link" as a source path, although `held` is said to be true only for the registry's refusals.
-- Required update: drop this file from the inventory (MP-003), or name the other entry. Either is fine; correct the sentence and the UC-006 walk.
-
-### AR-004 — The reuse check does not name the existing workspace list
-
-- Design Impact, `Low`, category 5. `listSavedRootPaths()` is planned beside `listRegisteredWorkspaceRootPaths()` (`workspace-manager.ts:236`), which already reads the saved list.
-- Required update: name it, and say that the new method is that list plus the temporary workspace, or that the cleanup asks for both.
-
-### AR-005 — "So no cycle" is true for files, not for modules
-
-- Design Impact, `Low`, category 6. `agent-execution` reaches `agent-packages` through `agent-tools` and `evaluation-instances`. The new edge joins an existing group and makes it no larger, so nothing has to be built differently.
-- Required update: state it that way.
+- Design Impact, `Low`, category 6; wording only. Scope: Within Approved Scope; changes approved behavior: No.
+- `package-skill-links.ts` also imports `config/app-config-provider.ts` (the temporary workspace's folder, named under Off-Spine Concerns) and `workspace-skill-links.ts` (`workspaceSkillFolderName`, named in the inventory). Both are fine and close no cycle.
+- Update: in passing, add them to the row, so that the code review finds them allowed.
 
 ## Review Scorecard
 
@@ -171,25 +151,29 @@ None.
 | 2 | Data Contract And Persisted Data | 10 | |
 | 3 | Data-Flow Spines | 10 | |
 | 4 | Boundary Encapsulation | 10 | |
-| 5 | Ownership Overlap And Reuse | 7 | AR-002, AR-004 |
-| 6 | Dependency Graph | 9.5 | AR-005 |
+| 5 | Ownership Overlap And Reuse | 10 | |
+| 6 | Dependency Graph | 9.5 | AR-006 |
 | 7 | Interface Boundaries | 10 | |
 | 8 | Shared Structures | 10 | |
 | 9 | Owner-To-File Mapping | 10 | |
 | 10 | Removal And Legacy | 10 | |
-| 11 | Design Walk | 7 | AR-001 |
+| 11 | Design Walk | 10 | |
+
+Categories 2, 3, 4, 7, 8, 9 and 10 are carried from ARCH-REV-001; what SR-010 changed in them was read again.
 
 ## Classification And Recipient
 
-`Design Impact` → Solution Designer. No requirement changes, so no new approval is needed.
+None. Implementation Engineer; the Solution Designer is informed.
 
 ## Residual Risks
 
 - A configured skill that the new package no longer has, with its old link still alive, is refused with today's text (no known source). It follows the design and UC-003, which needs a new location; UC-001 removes its usual cause.
 - A package that moved a skill to another folder gives a shorter common ending, so he is asked more than once. Accepted by DEC-004's wording.
+- The eight test files that did not load here, above all `runtime-generation.test.ts` (managed sources, `replaceOwnedLinkSync`), and the live `workspace-skill-links-live.e2e.test.ts` belong to AC-009. The trial's 119 tests do not include them.
+- An `ALL_INSTALLED` agent keeps its old copy until it is stopped; then the next start asks. Two steps for the user, as approved.
 - Not run: a real provider and the built app. AC-002, AC-004 and AC-007 ask API/E2E for them.
 
 ## Latest Authoritative Result
 
-- Decision: `Fail` (ARCH-REV-001). Material-premise gate: `Pass`; AR-003 is the one edit resting on an unreachable case, and it is `Low`.
-- Score: 9.4/10. Below 10: category 5 = 7 (AR-002, AR-004), 11 = 7 (AR-001), 1 = 9.5 (AR-003), 6 = 9.5 (AR-005).
+- Decision: `Pass` (ARCH-REV-002). Material-premise gate: `Pass`.
+- Score: 9.9/10. Below 10: category 1 = 9.5 (AR-003), 6 = 9.5 (AR-006).
