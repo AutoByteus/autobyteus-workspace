@@ -1,0 +1,16 @@
+# IMP-14 | 4e67588732 + IMP-14-dead-returns-proposal.diff (not committed) | 2027-01-01T20:41:23Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+## server tsc -p tsconfig.build.json --noEmit
+exit 0
+## coordinator and Claude session suites
+ Test Files  26 passed (26)
+   Duration  30.99s (transform 6.45s, setup 2.80s, import 20.85s, tests 1.51s, environment 2ms)
+## emitted JavaScript, HEAD against the proposal, this file
+@@ -293 +292,0 @@
+-        return next;
+@@ -386 +385 @@
+-            return null;
++            return;
+@@ -388 +386,0 @@
+-        const observed = existing.get(invocationId) ?? null;
+@@ -393 +390,0 @@
+-        return observed;

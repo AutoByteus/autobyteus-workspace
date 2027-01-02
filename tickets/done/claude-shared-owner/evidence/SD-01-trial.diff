@@ -1,0 +1,900 @@
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-message-normalizers.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-message-normalizers.ts
+index 88a5ff5121..774a9ec871 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-message-normalizers.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-message-normalizers.ts
+@@ -1,7 +1,4 @@
+-import {
+-  asObject,
+-  asString,
+-} from "./claude-runtime-shared.js";
++import { asObject, asString } from "../../../runtime-management/claude/client/claude-sdk-values.js";
+ 
+ export const resolveClaudeStreamChunkSessionId = (chunk: unknown): string | null => {
+   const payload = asObject(chunk);
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-shared.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-shared.ts
+index b2adf34fec..1859da3a99 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-shared.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-shared.ts
+@@ -1,30 +1,9 @@
+-export const CLAUDE_AGENT_SDK_MODULE_NAME = "@anthropic-ai/claude-agent-sdk";
+-
+ export const logger = {
+   info: (...args: unknown[]) => console.info(...args),
+   warn: (...args: unknown[]) => console.warn(...args),
+-  error: (...args: unknown[]) => console.error(...args),
+ };
+ 
+-export type ClaudeSdkPermissionMode = "default" | "plan" | "acceptEdits" | "bypassPermissions";
+-
+ export interface ClaudeSessionEvent {
+   method: string;
+   params?: Record<string, unknown>;
+ }
+-
+-export const asObject = (value: unknown): Record<string, unknown> | null =>
+-  value && typeof value === "object" && !Array.isArray(value)
+-    ? (value as Record<string, unknown>)
+-    : null;
+-
+-export const asString = (value: unknown): string | null =>
+-  typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+-
+-export const asNonEmptyRawString = (value: unknown): string | null =>
+-  typeof value === "string" && value.length > 0 ? value : null;
+-
+-export const asArray = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+-
+-
+-export const toLowerTrimmed = (value: string): string => value.trim().toLowerCase();
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts
+index 0f1ed67a72..24cae3acdf 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-compaction-status-payload.ts
+@@ -1,5 +1,5 @@
+ import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js";
+-import { asString } from "../claude-runtime-shared.js";
++import { asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+ 
+ export type ClaudeCompactionSourceSurface =
+   | "claude.status_compacting"
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
+index 53a7f1d537..2e40d1ba8c 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
+@@ -5,12 +5,8 @@ import {
+ import { resolveAgentRunErrorEvidence } from "../../../domain/agent-run-error-evidence.js";
+ import type { AgentRuntimeLifecycleSnapshot } from "../../../domain/agent-runtime-lifecycle-snapshot.js";
+ import { serializePayload } from "../../../../services/agent-streaming/payload-serialization.js";
+-import {
+-  asNonEmptyRawString,
+-  asObject,
+-  asString,
+-  type ClaudeSessionEvent,
+-} from "../claude-runtime-shared.js";
++import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
++import { asNonEmptyRawString, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+ import { normalizeClaudeAgentToolsToolNameForEvent } from "../agent-tools-mcp/claude-agent-tools-mcp-tool-name.js";
+ import { normalizeClaudeBrowserToolResult } from "./claude-browser-tool-result-normalizer.js";
+ import { normalizeClaudeMediaToolResult } from "../media/claude-media-tool-result-normalizer.js";
+@@ -428,14 +424,10 @@ export class ClaudeSessionEventConverter {
+     ];
+   }
+ 
+-  private createStatusEvent(
+-    claudeEventName: string,
+-    payload: Record<string, unknown> = {},
+-  ): AgentRunEvent {
++  private createStatusEvent(claudeEventName: string): AgentRunEvent {
+     const snapshot = this.getLifecycleSnapshot();
+     return this.createEvent(claudeEventName, AgentRunEventType.AGENT_STATUS, {
+       status: snapshot.availability === "offline" ? "offline" : snapshot.phase,
+-      ...payload,
+     });
+   }
+ 
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts
+index c996dfeaab..3bbbeaf9e3 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-background-task-registry.ts
+@@ -1,4 +1,4 @@
+-import { asArray, asObject, asString } from "../claude-runtime-shared.js";
++import { asArray, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+ import type {
+   AgentBackgroundTask,
+   AgentBackgroundTaskKind,
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-call-usage-tracker.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-call-usage-tracker.ts
+index ff3df376a6..4e8cd90279 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-call-usage-tracker.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-call-usage-tracker.ts
+@@ -1,4 +1,5 @@
+-import { asObject, asString, logger, type ClaudeSessionEvent } from "../claude-runtime-shared.js";
++import { logger, type ClaudeSessionEvent } from "../claude-runtime-shared.js";
++import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+ import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
+ import type { ClaudeSdkContextUsage } from "../../../../runtime-management/claude/client/claude-sdk-streaming-session.js";
+ import { claudeModelId } from "../../../domain/claude-sdk-usage.js";
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts
+index 86fce2d4fe..410f8b2ffc 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts
+@@ -2,7 +2,8 @@ import type { HookCallback } from "@anthropic-ai/claude-agent-sdk";
+ import { COMMAND_HELD_BACK_NOTE, runningCommandMovedNote } from "autobyteus-ts";
+ import type { ClaudeSdkHooks } from "../../../../runtime-management/claude/client/claude-sdk-client.js";
+ import { UnreadMessageWatch } from "../../shared/unread-message-watch.js";
+-import { asObject, asString, logger } from "../claude-runtime-shared.js";
++import { logger } from "../claude-runtime-shared.js";
++import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+ import type { ClaudeBackgroundTaskRegistry } from "./claude-background-task-registry.js";
+ 
+ /**
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-compaction-operation-tracker.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-compaction-operation-tracker.ts
+index 3e413ed5b7..01f85170a6 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-compaction-operation-tracker.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-compaction-operation-tracker.ts
+@@ -1,4 +1,5 @@
+-import { asObject, asString, logger, type ClaudeSessionEvent } from "../claude-runtime-shared.js";
++import { logger, type ClaudeSessionEvent } from "../claude-runtime-shared.js";
++import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+ import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
+ import type { ClaudeTurnSettlement } from "./claude-turn-tracker.js";
+ 
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-config.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-config.ts
+index dd1bd7631d..7439ec852b 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-config.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-config.ts
+@@ -1,12 +1,8 @@
+-import type { ClaudeSdkPermissionMode } from "../claude-runtime-shared.js";
+-
+-export const DEFAULT_CLAUDE_PERMISSION_MODE: ClaudeSdkPermissionMode = "default";
++import type { PermissionMode } from "@anthropic-ai/claude-agent-sdk";
+ 
+ // Standard AutoByteus Claude launches keep provider permission mode independent
+ // from AutoByteus approval policy. `autoExecuteTools` is stored below instead.
+-export const resolveClaudePermissionMode = (
+-  _autoExecuteTools: boolean | null | undefined,
+-): ClaudeSdkPermissionMode => DEFAULT_CLAUDE_PERMISSION_MODE;
++export const DEFAULT_CLAUDE_PERMISSION_MODE: PermissionMode = "default";
+ 
+ /**
+  * The model settings an SDK session reads from a run's stored `llmConfig`: effort only. Thinking is
+@@ -18,7 +14,7 @@ export const CLAUDE_SESSION_SETTING_KEYS: readonly string[] = ["reasoning_effort
+ export type ClaudeSessionConfig = {
+   model: string;
+   workingDirectory: string;
+-  permissionMode: ClaudeSdkPermissionMode;
++  permissionMode: PermissionMode;
+   autoExecuteTools: boolean;
+   /** Folders outside the working directory the run works in under the same approval (the agent's semantic memory). */
+   additionalDirectories: readonly string[];
+@@ -34,7 +30,7 @@ export const claudeSessionReasoningOptions = (
+ export const buildClaudeSessionConfig = (input: {
+   model: string;
+   workingDirectory: string;
+-  permissionMode?: ClaudeSdkPermissionMode;
++  permissionMode?: PermissionMode;
+   autoExecuteTools?: boolean | null;
+   additionalDirectories?: readonly string[];
+   llmConfig?: Readonly<Record<string, unknown>> | null;
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts
+index 0e43392401..c555f59ecf 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-content-block-processor.ts
+@@ -1,5 +1,5 @@
+ import type { ClaudeRunContext } from "../backend/claude-agent-run-context.js";
+-import { asObject, asString } from "../claude-runtime-shared.js";
++import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+ import { isClaudeNoCredential } from "./claude-session-output-events.js";
+ import type { ClaudeSessionToolUseCoordinator } from "./claude-session-tool-use-coordinator.js";
+ import type { ClaudeTextSegmentProjector } from "./claude-text-segment-projector.js";
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
+index a288caf576..3fea94fbfc 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
+@@ -1,49 +1,21 @@
+ import { redactProviderSecrets } from "autobyteus-ts";
+-import {
+-  asObject,
+-  asString,
+-  type ClaudeSessionEvent,
+-} from "../claude-runtime-shared.js";
++import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
++import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+ import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
+ import { RUNTIME_NOT_SIGNED_IN, runtimeNotSignedInText } from "../../../domain/runtime-not-signed-in-error.js";
+ import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js";
+ import type { ClaudeTurnFailure } from "./claude-turn-tracker.js";
+ 
+-export const resolveClaudeIncrementalDelta = (options: {
+-  normalizedDelta: string;
+-  source: "stream_delta" | "assistant_message" | "result" | "unknown";
++/** The part of the result's text that the turn has not shown yet; null when nothing is left. */
++export const resolveClaudeResultRemainder = (input: {
++  resultText: string;
+   assistantOutput: string;
+   hasObservedStreamingDelta: boolean;
+ }): string | null => {
+-  const {
+-    normalizedDelta,
+-    source,
+-    assistantOutput,
+-    hasObservedStreamingDelta,
+-  } = options;
+-
+-  if (source === "stream_delta") {
+-    return normalizedDelta;
+-  }
+-
+-  if (source === "result" && assistantOutput.length > 0 && !hasObservedStreamingDelta) {
+-    return null;
+-  }
+-
+-  if (!hasObservedStreamingDelta || (source !== "assistant_message" && source !== "result")) {
+-    return normalizedDelta;
+-  }
+-
+-  if (normalizedDelta.startsWith(assistantOutput)) {
+-    const suffix = normalizedDelta.slice(assistantOutput.length);
+-    return suffix.length > 0 ? suffix : null;
+-  }
+-
+-  if (assistantOutput.startsWith(normalizedDelta)) {
+-    return null;
+-  }
+-
+-  return null;
++  if (!input.hasObservedStreamingDelta) return input.assistantOutput.length > 0 ? null : input.resultText;
++  return input.resultText.startsWith(input.assistantOutput)
++    ? input.resultText.slice(input.assistantOutput.length) || null
++    : null;
+ };
+ 
+ export const isClaudeTurnTerminalChunk = (chunk: unknown): boolean => {
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts
+index 3508dab980..9ee6ac1638 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts
+@@ -1,4 +1,5 @@
+-import { asObject, asString, type ClaudeSessionEvent } from "../claude-runtime-shared.js";
++import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
++import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+ import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
+ import { claudeModelId, type ClaudeSdkQueryKind, type ClaudeSdkSelectedBinding, type ClaudeSdkSelectedMatchState } from "../../../domain/claude-sdk-usage.js";
+ import type { Billing } from "../../../../token-usage/domain/runtime-model.js";
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts
+index 26546e64da..69344b0205 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.ts
+@@ -1,4 +1,5 @@
+-import { asObject, asString, type ClaudeSessionEvent } from "../claude-runtime-shared.js";
++import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
++import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+ import type { ClaudeRunContext } from "../backend/claude-agent-run-context.js";
+ import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
+ import { ToolApprovalStopReason } from "../../../domain/tool-approval-stop-reason.js";
+@@ -133,16 +134,6 @@ export class ClaudeSessionToolUseCoordinator {
+     };
+   }
+ 
+-  async requestToolApprovalDecision(input: {
+-    runContext: ClaudeRunContext;
+-    invocationId: string;
+-    toolName: string;
+-    toolInput: Record<string, unknown>;
+-    signal?: AbortSignal;
+-  }): Promise<ClaudeToolApprovalDecision> {
+-    return this.resolveToolApprovalDecision(input);
+-  }
+-
+   processToolLifecycleChunk(runContext: ClaudeRunContext, chunk: unknown): void {
+     const payload = asObject(chunk);
+     if (!payload) {
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-text-segment-projector.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-text-segment-projector.ts
+index 9ed76bb149..5778fe17bd 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-text-segment-projector.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-text-segment-projector.ts
+@@ -1,11 +1,7 @@
+-import {
+-  asNonEmptyRawString,
+-  asObject,
+-  asString,
+-  type ClaudeSessionEvent,
+-} from "../claude-runtime-shared.js";
++import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
++import { asNonEmptyRawString, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+ import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
+-import { resolveClaudeIncrementalDelta } from "./claude-session-output-events.js";
++import { resolveClaudeResultRemainder } from "./claude-session-output-events.js";
+ 
+ type ClaudeTextSegmentSource =
+   | "full_message"
+@@ -154,9 +150,8 @@ export class ClaudeTextSegmentProjector {
+       return;
+     }
+ 
+-    const incrementalDelta = resolveClaudeIncrementalDelta({
+-      normalizedDelta: resultText,
+-      source: "result",
++    const incrementalDelta = resolveClaudeResultRemainder({
++      resultText,
+       assistantOutput: this.assistantOutput,
+       hasObservedStreamingDelta: this.hasObservedStreamingDelta,
+     });
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts
+index aee8185f24..8117965349 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-turn-tracker.ts
+@@ -1,5 +1,5 @@
+ import { randomUUID } from "node:crypto";
+-import { asArray, asObject, asString } from "../claude-runtime-shared.js";
++import { asArray, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
+ import { resolveClaudeTurnTerminalError } from "./claude-session-output-events.js";
+ import type { ClaudeBackgroundTaskRegistry } from "./claude-background-task-registry.js";
+ import type { AgentRunTurnStartOrigin } from "../../../domain/agent-run-event-turn-id.js";
+@@ -36,7 +36,6 @@ type InputSendState = "unsent" | "sent";
+ 
+ type ActiveCanonicalTurn = {
+   turnId: string;
+-  origin: AgentRunTurnStartOrigin;
+   written: Map<string, InputSendState>;
+   answered: Set<string>;
+   cancelled: Set<string>;
+@@ -140,7 +139,7 @@ export class ClaudeTurnTracker {
+     if (dispatch.kind === "start_turn") {
+       if (!turn) {
+         const uuid = this.createUuid();
+-        const opened = this.openTurn("input", false);
++        const opened = this.openTurn(false);
+         opened.written.set(uuid, "unsent");
+         this.input.listener.turnStarted(opened.turnId, "input");
+         return { accepted: true, turnId: opened.turnId, uuid };
+@@ -290,7 +289,7 @@ export class ClaudeTurnTracker {
+       this.active.cliTurnOpen = true;
+       return;
+     }
+-    const turn = this.openTurn("provider", true);
++    const turn = this.openTurn(true);
+     this.input.listener.turnStarted(turn.turnId, "provider");
+     this.input.listener.notice(turn.turnId, this.input.registry.drainForProviderTurn());
+   }
+@@ -361,10 +360,9 @@ export class ClaudeTurnTracker {
+     for (const resolve of waiters) resolve();
+   }
+ 
+-  private openTurn(origin: AgentRunTurnStartOrigin, cliTurnOpen: boolean): ActiveCanonicalTurn {
++  private openTurn(cliTurnOpen: boolean): ActiveCanonicalTurn {
+     const turn: ActiveCanonicalTurn = {
+       turnId: this.createTurnId(),
+-      origin,
+       written: new Map(),
+       answered: new Set(),
+       cancelled: new Set(),
+diff --git a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
+index f965be752c..04f297d08a 100644
+--- a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
++++ b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts
+@@ -4,14 +4,9 @@ import path from "node:path";
+ import os from "node:os";
+ import { randomUUID } from "node:crypto";
+ import { beginClaudeSdkSessionOpening, type ClaudeSdkSessionOpening } from "./claude-sdk-session-opening.js";
+-import type { HookCallbackMatcher, HookEvent } from "@anthropic-ai/claude-agent-sdk";
++import type { HookCallbackMatcher, HookEvent, PermissionMode } from "@anthropic-ai/claude-agent-sdk";
+ import type { ModelInfoWithSelectionPresentation } from "../../../llm-management/domain/model-selection-presentation.js";
+-import {
+-  asString,
+-  CLAUDE_AGENT_SDK_MODULE_NAME,
+-  logger,
+-  type ClaudeSdkPermissionMode,
+-} from "../../../agent-execution/backends/claude/claude-runtime-shared.js";
++import { asString } from "./claude-sdk-values.js";
+ import { buildClaudeRelaySpawnEnvironment, buildClaudeSignInSpawnEnvironment } from "./claude-sdk-spawn-environment.js";
+ import type { ProviderRelayAccessGrant } from "../../../credential-proxy/provider-relays/provider-relay-access.js";
+ import { processNodeRelayAccess } from "../../../credential-proxy/provider-relays/provider-relay-process-access.js";
+@@ -24,6 +19,8 @@ import { withClaudeControlQuery } from "./claude-sdk-control-query.js";
+ import { isDeadlineExceeded, type ReadDeadline } from "../../read-deadline.js";
+ import type { ClaudeSdkSessionBinding } from "./claude-sdk-session-binding.js";
+ 
++const CLAUDE_AGENT_SDK_MODULE_NAME = "@anthropic-ai/claude-agent-sdk";
++
+ type ClaudeSdkFunctionName = "query";
+ 
+ export type ClaudeSdkModuleLike = {
+@@ -55,10 +52,9 @@ export type ClaudeSdkStreamingSessionOptions = {
+   additionalDirectories?: readonly string[];
+   mcpServers?: Record<string, unknown> | null;
+   allowedTools?: Iterable<string> | null;
+-  permissionMode?: ClaudeSdkPermissionMode;
++  permissionMode?: PermissionMode;
+   canUseTool?: ClaudeSdkCanUseTool;
+   stderr?: ClaudeSdkStderrCallback;
+-  debugFile?: string;
+   effort?: "low" | "medium" | "high" | "xhigh" | "max";
+   /** Variables added to this run session's CLI process (the run's integration variables); never a credential. */
+   extraEnvironment?: Readonly<Record<string, string>>;
+@@ -219,15 +215,15 @@ export class ClaudeSdkClient {
+         // Only the run session's spawn gets the run's variables (not the model-listing or control queries).
+         const spawnEnvironment = { ...this.resolveSpawnEnvironment(options.providerRelay ?? null, options.account), ...(options.extraEnvironment ?? {}) };
+         control.assertAccepting();
+-        if (asString(spawnEnvironment.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS)) logger.warn("Claude CLI background tasks disabled by inherited CLAUDE_CODE_DISABLE_BACKGROUND_TASKS operator environment.");
++        if (asString(spawnEnvironment.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS)) console.warn("Claude CLI background tasks disabled by inherited CLAUDE_CODE_DISABLE_BACKGROUND_TASKS operator environment.");
+         const queryOptions = this.buildQueryOptions(options, spawnEnvironment);
+-        if (!options.debugFile && /^(1|true)$/i.test(spawnEnvironment.DEBUG_CLAUDE_AGENT_SDK ?? "")) {
++        if (/^(1|true)$/i.test(spawnEnvironment.DEBUG_CLAUDE_AGENT_SDK ?? "")) {
+           const root = spawnEnvironment.CLAUDE_CONFIG_DIR || path.join(spawnEnvironment.HOME || os.homedir(), ".claude");
+           const directory = path.join(root, "debug");
+           await fs.promises.mkdir(directory, { recursive: true });
+           control.assertAccepting();
+           queryOptions.debugFile = path.join(directory, `autobyteus-cli-${randomUUID()}.log`);
+-          logger.info("Claude CLI debug log:", queryOptions.debugFile);
++          console.info("Claude CLI debug log:", queryOptions.debugFile);
+         }
+         const originalPermission = options.canUseTool;
+         if (originalPermission) queryOptions.canUseTool = async (...args: Parameters<ClaudeSdkCanUseTool>) => {
+@@ -301,7 +297,6 @@ export class ClaudeSdkClient {
+     }
+     return {
+       model: options.model,
+-      ...(options.debugFile ? { debugFile: options.debugFile } : {}),
+       ...(options.systemPrompt ? { systemPrompt: options.systemPrompt } : {}),
+       pathToClaudeCodeExecutable,
+       permissionMode: options.permissionMode ?? "default",
+diff --git a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-control-query.ts b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-control-query.ts
+index bfd62562bf..156a30914a 100644
+--- a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-control-query.ts
++++ b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-control-query.ts
+@@ -1,5 +1,5 @@
+ import { raceDeadline, type ReadDeadline } from "../../read-deadline.js";
+-import { asObject } from "../../../agent-execution/backends/claude/claude-runtime-shared.js";
++import { asObject } from "./claude-sdk-values.js";
+ import { resolveClaudeCodeExecutablePath } from "./claude-sdk-executable-path.js";
+ import { getClaudeCatalogSettingSources } from "./claude-sdk-setting-sources.js";
+ 
+diff --git a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-executable-path.ts b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-executable-path.ts
+index c7c8fe4278..56b95d48b7 100644
+--- a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-executable-path.ts
++++ b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-executable-path.ts
+@@ -1,8 +1,5 @@
+ import { spawnSync } from "node:child_process";
+-
+-const logger = {
+-  warn: (...args: unknown[]) => console.warn(...args),
+-};
++import { asString } from "./claude-sdk-values.js";
+ 
+ const CLAUDE_EXECUTABLE_ENV_KEYS = [
+   "CLAUDE_CODE_EXECUTABLE_PATH",
+@@ -14,9 +11,6 @@ let cachedDiscoveredClaudeExecutablePath: string | null | undefined = undefined;
+ const cachedClaudeExecutableProbeByCandidate = new Map<string, boolean>();
+ const warnedInvalidClaudeExecutableCandidates = new Set<string>();
+ 
+-const asString = (value: unknown): string | null =>
+-  typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+-
+ const discoverExecutablePath = (binaryName: string): string | null => {
+   const command = process.platform === "win32" ? "where" : "which";
+   const result = spawnSync(command, [binaryName], {
+@@ -64,7 +58,7 @@ const resolveUsableClaudeExecutableCandidate = (candidate: string | null): strin
+   }
+   if (!warnedInvalidClaudeExecutableCandidates.has(candidate)) {
+     warnedInvalidClaudeExecutableCandidates.add(candidate);
+-    logger.warn(
++    console.warn(
+       `Ignoring unusable Claude executable path '${candidate}'. Falling back to auto-discovery/default.`,
+     );
+   }
+diff --git a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-model-normalizer.ts b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-model-normalizer.ts
+index c92bd21f79..25bde4dbe5 100644
+--- a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-model-normalizer.ts
++++ b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-model-normalizer.ts
+@@ -3,7 +3,7 @@ import { getLlmProviderDisplayName } from "autobyteus-ts/llm/provider-display-na
+ import { LLMProvider } from "autobyteus-ts/llm/providers.js";
+ import { LLMRuntime } from "autobyteus-ts/llm/runtimes.js";
+ import { ParameterDefinition, ParameterSchema, ParameterType } from "autobyteus-ts";
+-import { asObject, asString } from "../../../agent-execution/backends/claude/claude-runtime-shared.js";
++import { asObject, asString } from "./claude-sdk-values.js";
+ 
+ const asBoolean = (value: unknown): boolean | null => {
+   if (typeof value === "boolean") {
+diff --git a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts
+index 0614812a28..943017311c 100644
+--- a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts
++++ b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-streaming-session.ts
+@@ -1,4 +1,4 @@
+-import { asObject, asString } from "../../../agent-execution/backends/claude/claude-runtime-shared.js";
++import { asObject, asString } from "./claude-sdk-values.js";
+ import { resolveClaudeSdkSelectedModelForQuery } from "./claude-sdk-selected-model-binding.js";
+ import type { ClaudeSdkQueryLike } from "./claude-sdk-client.js";
+ 
+@@ -20,7 +20,6 @@ export type ClaudeSdkUserMessage = Readonly<{
+ }>;
+ 
+ export type ClaudeSdkInterruptOutcome = Readonly<{
+-  stillQueued: readonly string[];
+   cancelled: readonly string[];
+ }>;
+ 
+@@ -60,8 +59,6 @@ export interface ClaudeSdkStreamingSession {
+   resolveSelectedModel(selectedValue: string): Promise<ClaudeSdkSelectedModelResolution>;
+   /** One local summary read (no provider call), bounded by a 2 s timeout; null on failure. */
+   readContextUsage(): Promise<ClaudeSdkContextUsage | null>;
+-  /** Ends the input channel and closes the query (kills the CLI process). */
+-  requestClose(): void;
+ }
+ 
+ export const CLAUDE_CANCEL_QUEUED_CAPABILITY = "interrupt_cancel_queued_v1";
+@@ -168,7 +165,6 @@ class ClaudeSdkStreamingSessionHandle implements ClaudeSdkStreamingSession {
+     const interrupt = this.query.interrupt as unknown as InterruptWithOptions;
+     const response = asObject(await interrupt.call(this.query, { cancelQueued: true }));
+     return {
+-      stillQueued: asUuidList(response?.still_queued),
+       cancelled: asUuidList(response?.cancelled),
+     };
+   }
+@@ -201,11 +197,6 @@ class ClaudeSdkStreamingSessionHandle implements ClaudeSdkStreamingSession {
+     }
+   }
+ 
+-  requestClose(): void {
+-    this.input.end();
+-    this.query.close();
+-  }
+-
+   private async *readMessages(): AsyncGenerator<unknown> {
+     for await (const frame of this.query) {
+       if (!this.capabilitySnapshot) {
+diff --git a/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-values.ts b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-values.ts
+new file mode 100644
+index 0000000000..1363f6389c
+--- /dev/null
++++ b/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-values.ts
+@@ -0,0 +1,14 @@
++/** Readers for the untyped values the Claude Agent SDK returns: each answers `null` (or an empty list) for another kind. */
++
++export const asObject = (value: unknown): Record<string, unknown> | null =>
++  value && typeof value === "object" && !Array.isArray(value)
++    ? (value as Record<string, unknown>)
++    : null;
++
++export const asString = (value: unknown): string | null =>
++  typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
++
++export const asNonEmptyRawString = (value: unknown): string | null =>
++  typeof value === "string" && value.length > 0 ? value : null;
++
++export const asArray = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+diff --git a/autobyteus-server-ts/tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts b/autobyteus-server-ts/tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts
+index 79c6e3487e..c09ac105e7 100644
+--- a/autobyteus-server-ts/tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts
++++ b/autobyteus-server-ts/tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts
+@@ -98,7 +98,7 @@ const openRun = async (memoryDir: string, autoExecuteTools: boolean) => {
+           claude.emit({ type: "result", subtype: "error_during_execution", session_id: SESSION_ID,
+             user_message_uuids: [claude.sent[0]!.uuid], terminal_reason: "aborted_tools", is_error: true });
+         });
+-        return { stillQueued: [], cancelled: [] };
++        return { cancelled: [] };
+       });
+       await session.interrupt(accepted.turnId);
+       await flushClaudeSession();
+diff --git a/autobyteus-server-ts/tests/e2e/secret-management/secrets/real-e2e-provider-capabilities.e2e.test.ts b/autobyteus-server-ts/tests/e2e/secret-management/secrets/real-e2e-provider-capabilities.e2e.test.ts
+index 766c212cfe..1c1823a06d 100644
+--- a/autobyteus-server-ts/tests/e2e/secret-management/secrets/real-e2e-provider-capabilities.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/secret-management/secrets/real-e2e-provider-capabilities.e2e.test.ts
+@@ -5,7 +5,7 @@ import path from 'node:path';
+ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+ // From autobyteus-ts source, the same module graph the live harness builds its LLMs from.
+ import { LLMUserMessage } from '../../../../../autobyteus-ts/src/llm/user-message.js';
+-import type { ClaudeSdkStreamingSession } from '../../../../src/runtime-management/claude/client/claude-sdk-streaming-session.js';
++import type { ClaudeSdkSessionOpening } from '../../../../src/runtime-management/claude/client/claude-sdk-session-opening.js';
+ import {
+   LiveE2eHarness,
+   type LiveE2ePreflight,
+@@ -221,19 +221,21 @@ run('value-safe one-database-vault managed-provider capabilities', () => {
+       if (scenario.operation === 'claude-api-key') {
+         const tempDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'claude-api-key-real-e2e-'));
+         let relay: Awaited<ReturnType<typeof execution.createApiKeyClaudeClient>> | undefined;
+-        let session: ClaudeSdkStreamingSession | null = null;
++        let opening: ClaudeSdkSessionOpening | undefined;
+         try {
+           const opened = await safeExternalOperation(scenarioId, () => execution.createApiKeyClaudeClient(tempDirectory));
+           relay = opened;
+           for (const [name, value] of Object.entries(opened.env)) vi.stubEnv(name, value);
+-          session = await safeExternalOperation(scenarioId, () => opened.client.beginStreamingSession({ resolveOptions: () => ({ account: null,
++          opening = opened.client.beginStreamingSession({ resolveOptions: () => ({ account: null,
+             systemPrompt: '',
+             sessionBinding: { kind: 'create', sessionId: randomUUID() },
+             model: scenario.model!,
+             workingDirectory: tempDirectory,
+             mcpServers: {},
+             allowedTools: [],
+-          }) }).open());
++          }) });
++          const live = opening;
++          const session = await safeExternalOperation(scenarioId, () => live.open());
+           session.send({
+             type: 'user',
+             uuid: randomUUID(),
+@@ -242,7 +244,7 @@ run('value-safe one-database-vault managed-provider capabilities', () => {
+           });
+           let observedEvents = 0;
+           await safeExternalOperation(scenarioId, async () => {
+-            for await (const event of session!.messages) {
++            for await (const event of session.messages) {
+               assertEvidenceClean(event);
+               observedEvents += 1;
+               if ((event as { type?: unknown }).type === 'result') break;
+@@ -251,7 +253,7 @@ run('value-safe one-database-vault managed-provider capabilities', () => {
+           expect(observedEvents).toBeGreaterThan(0);
+         } finally {
+           vi.unstubAllEnvs();
+-          session?.requestClose();
++          await opening?.release();
+           await relay?.close();
+           await fs.rm(tempDirectory, { recursive: true, force: true });
+         }
+diff --git a/autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts b/autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts
+index 50aff32608..9aba412aa7 100644
+--- a/autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts
++++ b/autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts
+@@ -118,7 +118,7 @@ export class FakeClaudeStreamingSession implements ClaudeSdkStreamingSession {
+ 
+   private nextInterruptOutcome(): ClaudeSdkInterruptOutcome {
+     const next = this.interruptOutcomes.shift();
+-    if (!next) return { stillQueued: [], cancelled: [] };
++    if (!next) return { cancelled: [] };
+     return typeof next === "function" ? next(this) : next;
+   }
+ 
+diff --git a/autobyteus-server-ts/tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts b/autobyteus-server-ts/tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts
+index e00374a7bc..1d232f6362 100644
+--- a/autobyteus-server-ts/tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts
+@@ -80,7 +80,8 @@ const openLiveSession = async (
+   options: ClaudeSdkStreamingSessionOptions,
+ ): Promise<LiveSession> => {
+   if (!claudeHome) throw new Error("Claude live home is not started");
+-  const session = await client.beginStreamingSession({ resolveOptions: async () => options }).open();
++  const opening = client.beginStreamingSession({ resolveOptions: async () => options });
++  const session = await opening.open();
+   const frames: Array<Record<string, unknown>> = [];
+   const results: Array<Record<string, unknown>> = [];
+   let waiter: (() => void) | null = null;
+@@ -114,7 +115,7 @@ const openLiveSession = async (
+       }
+       return results[consumed++]!;
+     },
+-    close: () => session.requestClose(),
++    close: () => { void opening.release(); },
+   };
+ };
+ 
+diff --git a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-config.test.ts b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-config.test.ts
+index e66567a499..90cc6be055 100644
+--- a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-config.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-config.test.ts
+@@ -3,18 +3,9 @@ import {
+   buildClaudeSessionConfig,
+   CLAUDE_SESSION_SETTING_KEYS,
+   claudeSessionReasoningOptions,
+-  DEFAULT_CLAUDE_PERMISSION_MODE,
+-  resolveClaudePermissionMode,
+ } from "../../../../../../src/agent-execution/backends/claude/session/claude-session-config.js";
+ 
+ describe("Claude session config", () => {
+-  it("keeps AutoByteus auto approval separate from Claude provider permission mode", () => {
+-    expect(resolveClaudePermissionMode(true)).toBe(DEFAULT_CLAUDE_PERMISSION_MODE);
+-    expect(resolveClaudePermissionMode(false)).toBe(DEFAULT_CLAUDE_PERMISSION_MODE);
+-    expect(resolveClaudePermissionMode(null)).toBe(DEFAULT_CLAUDE_PERMISSION_MODE);
+-    expect(resolveClaudePermissionMode(undefined)).toBe(DEFAULT_CLAUDE_PERMISSION_MODE);
+-  });
+-
+   it("stores autoExecuteTools as explicit AutoByteus approval state", () => {
+     expect(
+       buildClaudeSessionConfig({
+diff --git a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-output-events.test.ts b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-output-events.test.ts
+index a21196d8ae..a5f9ed500e 100644
+--- a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-output-events.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-output-events.test.ts
+@@ -3,6 +3,7 @@ import {
+   buildClaudeTurnTerminalErrorEvent,
+   isClaudeNoCredential,
+   resolveClaudeTurnTerminalError,
++  resolveClaudeResultRemainder,
+ } from "../../../../../../src/agent-execution/backends/claude/session/claude-session-output-events.js";
+ import {
+   CLAUDE_NO_CREDENTIAL_FRAMES,
+@@ -115,3 +116,20 @@ describe("Claude terminal error text", () => {
+     expect(resolve({ errors: [message] })?.message).toBe(message.trim());
+   });
+ });
++
++describe("Claude result text a turn has not shown yet", () => {
++  const remainder = (resultText: string, assistantOutput: string, hasObservedStreamingDelta: boolean) =>
++    resolveClaudeResultRemainder({ resultText, assistantOutput, hasObservedStreamingDelta });
++
++  it("is the whole result when the turn showed nothing, and nothing after a full message", () => {
++    expect(remainder("Done.", "", false)).toBe("Done.");
++    expect(remainder("Done.", "Done.", false)).toBeNull();
++  });
++
++  it("is the rest of a streamed reply, and nothing when it is complete or differs", () => {
++    expect(remainder("Hello there", "Hello", true)).toBe(" there");
++    expect(remainder("Hello", "Hello", true)).toBeNull();
++    expect(remainder("Hello", "Hello there", true)).toBeNull();
++    expect(remainder("Other", "Hello", true)).toBeNull();
++  });
++});
+diff --git a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts
+index 3160040171..3b55f91594 100644
+--- a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts
+@@ -123,7 +123,6 @@ const createSession = (requestedToolNames: string[] = [], input: {
+         handleToolPermissionCheck: vi.fn(async () => ({ behavior: "allow" })),
+         processToolLifecycleChunk: vi.fn(),
+         processToolLifecycleContentBlock: vi.fn(),
+-        requestToolApprovalDecision: vi.fn(),
+         clearPendingToolApprovals: vi.fn(),
+       } as any,
+       agentToolMcpRunSessions: {
+diff --git a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts
+index b056280bbb..a2b81e7f71 100644
+--- a/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-execution/backends/claude/session/claude-session.test.ts
+@@ -632,7 +632,7 @@ describe("ClaudeSession interrupt", () => {
+           { type: "result", subtype: "error_during_execution", session_id: RESERVED_SESSION_ID, user_message_uuids: [a], terminal_reason: "aborted_tools", is_error: true },
+         );
+       });
+-      return { stillQueued: [], cancelled: [b!] };
++      return { cancelled: [b!] };
+     });
+ 
+     await session.interrupt(turnId);
+@@ -657,7 +657,7 @@ describe("ClaudeSession interrupt", () => {
+     const fake = sdkClient.current;
+     fake.interruptOutcomes.push((current) => {
+       queueMicrotask(() => current.completeTurn("A.", [current.sent[0]!.uuid]));
+-      return { stillQueued: [], cancelled: [] };
++      return { cancelled: [] };
+     });
+ 
+     await session.interrupt(turnId);
+@@ -680,7 +680,7 @@ describe("ClaudeSession interrupt", () => {
+         type: "result", subtype: "error_during_execution", session_id: RESERVED_SESSION_ID,
+         user_message_uuids: [], terminal_reason: "aborted_streaming", is_error: true,
+       }));
+-      return { stillQueued: [], cancelled: [] };
++      return { cancelled: [] };
+     });
+ 
+     await session.interrupt(providerTurnId);
+@@ -720,7 +720,7 @@ describe("ClaudeSession interrupt", () => {
+           type: "result", subtype: "error_during_execution", session_id: RESERVED_SESSION_ID,
+           user_message_uuids: [], terminal_reason: "aborted_streaming", is_error: true,
+         }));
+-        return { stillQueued: [], cancelled: [] };
++        return { cancelled: [] };
+       });
+ 
+       await session.interrupt(providerTurnId);
+@@ -839,7 +839,7 @@ describe("ClaudeSession background tasks and provider-initiated turns", () => {
+         { type: "user", session_id: RESERVED_SESSION_ID, message: { role: "user", content: [{ type: "text", text: "[Request interrupted by user for tool use]" }] } },
+         { type: "result", subtype: "error_during_execution", session_id: RESERVED_SESSION_ID, user_message_uuids: [current.sent[0]!.uuid], terminal_reason: "aborted_tools", is_error: true },
+       ));
+-      return { stillQueued: [], cancelled: [] };
++      return { cancelled: [] };
+     });
+ 
+     await session.interrupt(turnId);
+@@ -919,7 +919,7 @@ describe("ClaudeSession background tasks and provider-initiated turns", () => {
+     await flushClaudeSession();
+     fake.interruptOutcomes.push((current) => {
+       queueMicrotask(() => current.emit({ type: "result", subtype: "error_during_execution", session_id: RESERVED_SESSION_ID, user_message_uuids: [current.sent[0]!.uuid], terminal_reason: "aborted_tools", is_error: true }));
+-      return { stillQueued: [], cancelled: [] };
++      return { cancelled: [] };
+     });
+ 
+     await session.interrupt(turnId);
+diff --git a/autobyteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-session-opening.test.ts b/autobyteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-session-opening.test.ts
+index db79814911..4d691ea494 100644
+--- a/autobyteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-session-opening.test.ts
++++ b/autobyteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-session-opening.test.ts
+@@ -51,6 +51,21 @@ describe("retained SDK opening — actual pinned SDK / public hook", () => {
+     await expect(opening.open()).rejects.toThrow("CLAUDE_OPENING_CLOSED");
+   });
+ 
++  it("ends the input channel and closes the query on release", async () => {
++    const close = vi.fn();
++    let channel: AsyncIterable<unknown> | undefined;
++    const opening = beginClaudeSdkSessionOpening({ createQuery: async control => {
++      channel = control.channel;
++      control.registerQuery({ async *[Symbol.asyncIterator]() {}, interrupt: async () => undefined, close, initializationResult: async () => ({}) });
++    } });
++    await opening.open();
++    await opening.release();
++    expect(close).toHaveBeenCalledTimes(1);
++    const received: unknown[] = [];
++    for await (const next of channel!) received.push(next);
++    expect(received).toEqual([]);
++  });
++
+   it("keeps malformed public initialization as failed, not imaginary settled acquisition", async () => {
+     const opening = beginClaudeSdkSessionOpening({ createQuery: async control => control.registerQuery({ close() {} }) });
+     await expect(opening.open()).rejects.toThrow("CLAUDE_QUERY_INVALID");
+diff --git a/autobyteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-streaming-session.test.ts b/autobyteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-streaming-session.test.ts
+index b479d70591..b8e68e3464 100644
+--- a/autobyteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-streaming-session.test.ts
++++ b/autobyteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-streaming-session.test.ts
+@@ -63,11 +63,11 @@ describe("ClaudeSdkStreamingSession", () => {
+     const query = createQuery([], { still_queued: [], cancelled: ["b-uuid"] });
+     const session = createClaudeSdkStreamingSession(query, new ClaudeSdkInputChannel(), () => undefined, Promise.resolve({}));
+ 
+-    await expect(session.interruptAndCancelQueued()).resolves.toEqual({ stillQueued: [], cancelled: ["b-uuid"] });
++    await expect(session.interruptAndCancelQueued()).resolves.toEqual({ cancelled: ["b-uuid"] });
+     expect(query.interrupt).toHaveBeenCalledWith({ cancelQueued: true });
+ 
+     const olderCli = createClaudeSdkStreamingSession(createQuery([], undefined), new ClaudeSdkInputChannel(), () => undefined, Promise.resolve({}));
+-    await expect(olderCli.interruptAndCancelQueued()).resolves.toEqual({ stillQueued: [], cancelled: [] });
++    await expect(olderCli.interruptAndCancelQueued()).resolves.toEqual({ cancelled: [] });
+   });
+ 
+   it("moves a tool call's command to the background through backgroundTasks, and passes the CLI's refusal on", async () => {
+@@ -83,21 +83,19 @@ describe("ClaudeSdkStreamingSession", () => {
+     await expect(open(createQuery([])).moveCommandToBackground("toolu-1")).rejects.toThrow("unavailable");
+   });
+ 
+-  it("writes sends into the input channel and close ends the channel and closes the query", async () => {
+-    const query = createQuery([]);
++  it("writes sends into the input channel, and refuses one after the channel ended", async () => {
+     const channel = new ClaudeSdkInputChannel();
+-    const session = createClaudeSdkStreamingSession(query, channel, () => undefined, Promise.resolve({}));
++    const session = createClaudeSdkStreamingSession(createQuery([]), channel, () => undefined, Promise.resolve({}));
+     const received: string[] = [];
+     const reader = (async () => {
+       for await (const next of channel) received.push(next.uuid);
+     })();
+ 
+     session.send(message("m1", "hello"));
+-    session.requestClose();
++    channel.end();
+     await reader;
+ 
+     expect(received).toEqual([]);
+-    expect(query.close).toHaveBeenCalledTimes(1);
+     expect(() => session.send(message("m2", "late"))).toThrow("CLAUDE_SESSION_INPUT_CLOSED");
+   });
+ });
+diff --git a/autobyteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-values.test.ts b/autobyteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-values.test.ts
+new file mode 100644
+index 0000000000..e4cbcb5377
+--- /dev/null
++++ b/autobyteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-values.test.ts
+@@ -0,0 +1,31 @@
++import { describe, expect, it } from "vitest";
++import {
++  asArray,
++  asNonEmptyRawString,
++  asObject,
++  asString,
++} from "../../../../../src/runtime-management/claude/client/claude-sdk-values.js";
++
++describe("Claude SDK value readers", () => {
++  it("reads an object, and answers null for an array or another kind", () => {
++    const value = { type: "text" };
++    expect(asObject(value)).toBe(value);
++    for (const other of [[value], null, undefined, "text", 1]) expect(asObject(other)).toBeNull();
++  });
++
++  it("reads a trimmed string, and answers null for a blank or another kind", () => {
++    expect(asString(" opus ")).toBe("opus");
++    for (const other of ["", "  ", null, 1]) expect(asString(other)).toBeNull();
++  });
++
++  it("reads a raw string with its spaces, and answers null for an empty one or another kind", () => {
++    expect(asNonEmptyRawString(" \n")).toBe(" \n");
++    for (const other of ["", null, 1]) expect(asNonEmptyRawString(other)).toBeNull();
++  });
++
++  it("reads an array, and answers an empty one for another kind", () => {
++    const value = [1];
++    expect(asArray(value)).toBe(value);
++    for (const other of [{ length: 1 }, null, "text"]) expect(asArray(other)).toEqual([]);
++  });
++});

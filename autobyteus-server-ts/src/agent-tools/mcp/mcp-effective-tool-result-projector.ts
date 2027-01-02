@@ -3,8 +3,7 @@ export type McpEffectiveResultSource = {
   provider: "codex" | "claude" | "grok_build" | "deepseek_harness";
   evidence:
     | "codex_item_family_mcp_tool_call"
-    | "provider_mcp_wire_tool_name"
-    | "explicit_provider_mcp_marker";
+    | "provider_mcp_wire_tool_name";
   rawToolName: string | null;
   canonicalToolName: string | null;
 };

@@ -27,6 +27,7 @@ import {
 import { AgentPackageRegistryStore } from "../stores/agent-package-registry-store.js";
 import { AgentPackageRootSettingsStore } from "../stores/agent-package-root-settings-store.js";
 import { SkillService } from "../../skills/services/skill-service.js";
+import { removePackageSkillLinks } from "../../agent-execution/backends/package-removal/package-skill-links.js";
 import {
   buildGitHubSourceMetadata,
   githubSourceMetadata,
@@ -61,6 +62,7 @@ export class AgentPackageService {
   /** One full reload of every registered agent package; it also re-syncs folder watching and notifies connected clients. */
   private readonly reloadAgentPackageDefinitions: ReloadAgentPackageDefinitionsFn;
   private readonly skillNames: SkillNameGuard;
+  private readonly removeSkillLinks: (packageRoot: string) => Promise<void>;
   /** Per-package chains: a check, an update and a removal of one package never interleave. */
   private readonly operations = new Map<string, Promise<unknown>>();
   private githubSourceStateListener: GitHubSourceStateListener | null = null;
@@ -73,6 +75,7 @@ export class AgentPackageService {
     reloadAgentPackageDefinitions?: ReloadAgentPackageDefinitionsFn;
     skillNames?: SkillNameGuard;
     packageEditCapture?: Pick<PackageEditCapture, "captureAndBackUp">;
+    removeSkillLinks?: (packageRoot: string) => Promise<void>;
   } = {}) {
     this.rootSettingsStore =
       dependencies.rootSettingsStore ?? new AgentPackageRootSettingsStore();
@@ -86,6 +89,7 @@ export class AgentPackageService {
       dependencies.reloadAgentPackageDefinitions ??
       (() => AgentDefinitionService.getInstance().reloadAgentPackageDefinitions());
     this.skillNames = dependencies.skillNames ?? SkillService.getInstance();
+    this.removeSkillLinks = dependencies.removeSkillLinks ?? removePackageSkillLinks;
     this.githubUpdates = new GitHubAgentPackageUpdates({
       registryStore: this.registryStore,
       githubClient,
@@ -174,6 +178,8 @@ export class AgentPackageService {
     try {
       await this.registryStore.removePackageRecord(normalizedPackageId);
       await this.reloadAgentPackageDefinitions();
+      // After the reload no start asks for the package any more; before the files go, which name its skills.
+      await this.removeSkillLinks(targetPackage.path);
 
       if (
         targetPackage.sourceKind === GITHUB_SOURCE_KIND &&

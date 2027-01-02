@@ -2095,6 +2095,7 @@ export type Mutation = {
   renameFileOrFolder: Scalars['String']['output'];
   renamePeerNode: PeerNodeGql;
   replaceCustomProviderKey: ProviderCredentialSettingObject;
+  replaceOldSkillLinks: Scalars['Int']['output'];
   resetAgentOrgPersonalSetting: AgentOrgDefinition;
   resetAgentPersonalSetting: AgentDefinition;
   resetAgentTeamPersonalSetting: AgentTeamDefinition;
@@ -2627,6 +2628,11 @@ export type MutationRenamePeerNodeArgs = {
 export type MutationReplaceCustomProviderKeyArgs = {
   apiKey: Scalars['String']['input'];
   providerId: Scalars['String']['input'];
+};
+
+
+export type MutationReplaceOldSkillLinksArgs = {
+  agentRunId: Scalars['String']['input'];
 };
 
 
@@ -5150,6 +5156,13 @@ export type CancelPreparedAgentRunMutationVariables = Exact<{
 
 
 export type CancelPreparedAgentRunMutation = { __typename?: 'Mutation', cancelPreparedAgentRun: { __typename?: 'CancelPreparedAgentRunResult', success: boolean, message: string } };
+
+export type ReplaceOldSkillLinksMutationVariables = Exact<{
+  agentRunId: Scalars['String']['input'];
+}>;
+
+
+export type ReplaceOldSkillLinksMutation = { __typename?: 'Mutation', replaceOldSkillLinks: number };
 
 export type AgentOrgDefinitionFieldsFragment = { __typename?: 'AgentOrgDefinition', id: string, name: string, description: string, instructions: string, category?: string | null, avatarUrl?: string | null, userAvatarUrl?: string | null, revision?: string | null, personalSettings: Array<PersonalSetting>, personalSettingsBase?: PersonalSettingsBase | null, handoffs: Array<{ __typename?: 'AgentOrgHandoff', from: string, to: string, rules: Array<string> }>, members: Array<{ __typename?: 'AgentOrgMember', memberName: string, ref: string, refType: AgentOrgMemberType, refScope: AgentOrgMemberScope }>, defaultLaunchConfig?: { __typename?: 'DefaultLaunchConfig', llmModelIdentifier?: string | null, runtimeKind?: string | null, llmConfig?: any | null } | null, loadIssues: Array<{ __typename?: 'DefinitionLoadIssueEntry', kind: DefinitionKind, definitionId: string, name?: string | null, code: string, reason: string, definitionPath: string, packageRoot: string, usingLastGood: boolean }> };
 
@@ -8498,6 +8511,33 @@ export function useCancelPreparedAgentRunMutation(options: VueApolloComposable.U
   return VueApolloComposable.useMutation<CancelPreparedAgentRunMutation, CancelPreparedAgentRunMutationVariables>(CancelPreparedAgentRunDocument, options);
 }
 export type CancelPreparedAgentRunMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<CancelPreparedAgentRunMutation, CancelPreparedAgentRunMutationVariables>;
+export const ReplaceOldSkillLinksDocument = gql`
+    mutation ReplaceOldSkillLinks($agentRunId: String!) {
+  replaceOldSkillLinks(agentRunId: $agentRunId)
+}
+    `;
+
+/**
+ * __useReplaceOldSkillLinksMutation__
+ *
+ * To run a mutation, you first call `useReplaceOldSkillLinksMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useReplaceOldSkillLinksMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useReplaceOldSkillLinksMutation({
+ *   variables: {
+ *     agentRunId: // value for 'agentRunId'
+ *   },
+ * });
+ */
+export function useReplaceOldSkillLinksMutation(options: VueApolloComposable.UseMutationOptions<ReplaceOldSkillLinksMutation, ReplaceOldSkillLinksMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<ReplaceOldSkillLinksMutation, ReplaceOldSkillLinksMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<ReplaceOldSkillLinksMutation, ReplaceOldSkillLinksMutationVariables>(ReplaceOldSkillLinksDocument, options);
+}
+export type ReplaceOldSkillLinksMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<ReplaceOldSkillLinksMutation, ReplaceOldSkillLinksMutationVariables>;
 export const CreateAgentOrgDefinitionDocument = gql`
     mutation CreateAgentOrgDefinition($input: CreateAgentOrgDefinitionInput!) {
   createAgentOrgDefinition(input: $input) {

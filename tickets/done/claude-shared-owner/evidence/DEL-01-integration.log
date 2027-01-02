@@ -1,0 +1,97 @@
+# DEL-01 · autobyteus-163 delivery · checks on the integrated head dcf26d57c5 · 2027-01-02T08:51Z · Linux aarch64, Node v22.23.5, claude 2.1.358
+# origin/personal 48733a5f14 merged into the ticket head 227d539e0d (no conflict). Rerun plan: release-deployment-report.md.
+
+## sets since the merge base 751733192f (outside tickets/)
+ticket: 40 files; incoming: 46 files; changed by both: 0
+
+## gates (env -i, scratch HOME/TMPDIR, private network with loopback only; commands are the ## lines; typechecks one after the other)
+step 0: # exit=0 (0s)
+step 5: # exit=0 (9s)
+step 4: # exit=0 (25s)
+step 3: # exit=0 (27s)
+step 2: # exit=0 (32s)
+step 6: # exit=0 (39s)
+step 1: # exit=0 (42s)
+step 7: # exit=0 (96s)
+step 8: # exit=0 (157s)
+## git rev-parse HEAD origin/personal
+# exit=0 (0s)
+## pnpm check:module-cycles
+scope:     integrated (strict)
+target:    origin/personal = 48733a5f14c4201ca61f7e8ceea720fff85ce999
+base:      48733a5f14c4201ca61f7e8ceea720fff85ce999
+candidate: dcf26d57c584670e84b204674756c91799fc1eed (HEAD)
+  total pairs: depth 1 75 -> 74; depth 2 217 -> 216; depth 3 248 -> 247
+new reciprocal folder pairs: 0
+  gone autobyteus-server-ts/src depth 1: agent-execution <-> runtime-management
+  gone autobyteus-server-ts/src depth 2: agent-execution/backends <-> runtime-management/claude
+  gone autobyteus-server-ts/src depth 3: agent-execution/backends/claude <-> runtime-management/claude/client
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit=0 (42s)
+## pnpm check:test-catalog
+check:test-catalog: 3848 test files in 83 groups, 775 folder lines; OK
+# exit=0 (32s)
+## python3 scripts/check_licensing.py
+Licensing is consistent.
+# exit=0 (27s)
+## python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+# exit=0 (25s)
+## bash scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 38 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit=0 (9s)
+## pnpm -C autobyteus-server-ts prepare:source
+# exit=0 (39s)
+## bash -c cd autobyteus-server-ts && node ./scripts/typecheck.mjs
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 30.3s
+[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 65.4s
+[typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
+[typecheck] PASS
+# exit=0 (96s)
+## bash -c cd autobyteus-web && pnpm exec nuxt prepare && node ./scripts/typecheck.mjs
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 92.4s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.3s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 55.8s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+# exit=0 (157s)
+steps ok: 9/9
+
+## targeted reruns (same isolation; /tmp script, commands are the ## lines)
+head dcf26d57c584670e84b204674756c91799fc1eed  node v22.23.5  claude 2.1.358 (Claude Code)
+1-codegen-check: # exit=0 (52s)
+2-units: # exit=0 (17s)
+3-real-cli: # exit=0 (123s)
+4-real-cli-no-credentials: # exit=0 (16s)
+rerun fail=0
+
+## pnpm -C autobyteus-web codegen:check
+autobyteus-web/generated/graphql.ts is current.
+# exit=0 (52s)
+
+## pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=2 --testTimeout=120000 tests/unit/agent-execution/backends/claude/backend/claude-session-bootstrapper.test.ts tests/unit/agent-e
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-session.test.ts (62 tests) 642ms
+ ✓ tests/unit/agent-execution/backends/running-agent-updates/mid-run-workspace-skills.test.ts (6 tests) 336ms
+ ✓ tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts (9 tests) 81ms
+ ✓ tests/unit/agent-execution/backends/claude/backend/claude-session-bootstrapper.test.ts (13 tests) 36ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-session-tool-gating.test.ts (14 tests) 31ms
+ Test Files  5 passed (5)
+      Tests  104 passed (104)
+# exit=0 (17s)
+
+## env RUN_CLAUDE_BUSY_MESSAGE_LOOPBACK=1 RUN_CLAUDE_RESTORE_LOOPBACK=1 RUN_CLAUDE_CLI_INTEGRATION=1 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=2 --testTimeout=120000 tests/e
+ ✓ tests/e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts (9 tests) 97477ms
+ ✓ tests/e2e/runtime/claude-runtime/claude-keyed-session-restore.e2e.test.ts (1 test) 21790ms
+ ✓ tests/integration/agent-execution/claude-runtime/claude-session-resume-check.integration.test.ts (2 tests) 195ms
+ Test Files  3 passed (3)
+      Tests  12 passed (12)
+# exit=0 (123s)
+
+## env RUN_CLAUDE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=2 --testTimeout=120000 tests/e2e/runtime/claude-runtime/claude-agent-auth-marker-reply.e2e.test.ts -t witho
+ ✓ tests/e2e/runtime/claude-runtime/claude-agent-auth-marker-reply.e2e.test.ts (4 tests | 2 skipped) 3723ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 2 skipped (4)
+# exit=0 (16s)

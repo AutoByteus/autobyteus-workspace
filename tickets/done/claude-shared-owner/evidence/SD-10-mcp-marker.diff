@@ -1,0 +1,159 @@
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
+index 752821655f..547b44d5a2 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
+@@ -14,10 +14,7 @@ import {
+   projectMcpToolResultForApplication,
+   type McpEffectiveResultSource,
+ } from "../../../../agent-tools/mcp/mcp-effective-tool-result-projector.js";
+-import {
+-  hasExplicitProviderMcpMarker,
+-  isMcpWireToolName,
+-} from "../../../../agent-tools/mcp/mcp-tool-source.js";
++import { isMcpWireToolName } from "../../../../agent-tools/mcp/mcp-tool-source.js";
+ import { ClaudeSessionEventName } from "./claude-session-event-name.js";
+ import { buildClaudeCompactionStatusPayload } from "./claude-compaction-status-payload.js";
+ import { parseSystemInstructionsSuppliedPayload } from "../../../domain/system-instructions-supplied-event.js";
+@@ -99,7 +96,6 @@ const omitResultField = (
+ };
+ 
+ const resolveClaudeMcpResultSource = (
+-  payload: Record<string, unknown>,
+   rawToolName: string | null,
+   canonicalToolName: string | null,
+ ): McpEffectiveResultSource | null => {
+@@ -112,15 +108,6 @@ const resolveClaudeMcpResultSource = (
+       canonicalToolName,
+     };
+   }
+-  if (hasExplicitProviderMcpMarker(payload)) {
+-    return {
+-      kind: "mcp_tool_result",
+-      provider: "claude",
+-      evidence: "explicit_provider_mcp_marker",
+-      rawToolName,
+-      canonicalToolName,
+-    };
+-  }
+   return null;
+ };
+ 
+@@ -130,7 +117,7 @@ const resolveClaudeProjectedToolResult = (
+   canonicalToolName: string | null,
+ ): ClaudeProjectedToolResult => {
+   const rawResult = payload.result ?? null;
+-  const source = resolveClaudeMcpResultSource(payload, rawToolName, canonicalToolName);
++  const source = resolveClaudeMcpResultSource(rawToolName, canonicalToolName);
+   const projection = source
+     ? projectMcpToolResultForApplication(rawResult, source)
+     : null;
+diff --git a/autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts b/autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts
+index 34a0953298..59169c5d49 100644
+--- a/autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts
++++ b/autobyteus-server-ts/src/agent-tools/mcp/mcp-effective-tool-result-projector.ts
+@@ -3,8 +3,7 @@ export type McpEffectiveResultSource = {
+   provider: "codex" | "claude" | "grok_build" | "deepseek_harness";
+   evidence:
+     | "codex_item_family_mcp_tool_call"
+-    | "provider_mcp_wire_tool_name"
+-    | "explicit_provider_mcp_marker";
++    | "provider_mcp_wire_tool_name";
+   rawToolName: string | null;
+   canonicalToolName: string | null;
+ };
+diff --git a/autobyteus-server-ts/src/agent-tools/mcp/mcp-tool-source.ts b/autobyteus-server-ts/src/agent-tools/mcp/mcp-tool-source.ts
+index 72fbd91aa3..5e304956e9 100644
+--- a/autobyteus-server-ts/src/agent-tools/mcp/mcp-tool-source.ts
++++ b/autobyteus-server-ts/src/agent-tools/mcp/mcp-tool-source.ts
+@@ -8,61 +8,7 @@ const normalizeString = (value: unknown): string | null => {
+   return trimmed.length > 0 ? trimmed : null;
+ };
+ 
+-const isRecord = (value: unknown): value is Record<string, unknown> =>
+-  !!value && typeof value === "object" && !Array.isArray(value);
+-
+-const isMcpMarkerString = (value: unknown): boolean => {
+-  const normalized = normalizeString(value)?.toLowerCase();
+-  return normalized === "mcp" || normalized === "mcp_tool_result";
+-};
+-
+ export const isMcpWireToolName = (value: string | null | undefined): boolean => {
+   const normalized = normalizeString(value);
+   return Boolean(normalized && MCP_WIRE_TOOL_NAME_PATTERN.test(normalized));
+ };
+-
+-export const hasExplicitProviderMcpMarker = (
+-  value: Record<string, unknown>,
+-): boolean => {
+-  const directBooleanMarkers = [
+-    value.is_mcp_tool,
+-    value.isMcpTool,
+-    value.mcp_tool,
+-    value.mcpTool,
+-    value.mcp_tool_result,
+-    value.mcpToolResult,
+-  ];
+-  if (directBooleanMarkers.some((entry) => entry === true)) {
+-    return true;
+-  }
+-
+-  const directStringMarkers = [
+-    value.tool_source,
+-    value.toolSource,
+-    value.result_source,
+-    value.resultSource,
+-    value.provider_source,
+-    value.providerSource,
+-    value.source_kind,
+-    value.sourceKind,
+-  ];
+-  if (directStringMarkers.some(isMcpMarkerString)) {
+-    return true;
+-  }
+-
+-  const metadata = isRecord(value.metadata) ? value.metadata : null;
+-  if (!metadata) {
+-    return false;
+-  }
+-
+-  return [
+-    metadata.tool_source,
+-    metadata.toolSource,
+-    metadata.result_source,
+-    metadata.resultSource,
+-    metadata.provider_source,
+-    metadata.providerSource,
+-    metadata.source_kind,
+-    metadata.sourceKind,
+-  ].some(isMcpMarkerString);
+-};
+diff --git a/autobyteus-server-ts/tests/unit/agent-tools/mcp/mcp-effective-tool-result-projector.test.ts b/autobyteus-server-ts/tests/unit/agent-tools/mcp/mcp-effective-tool-result-projector.test.ts
+index e940aaf9f3..408e6235f7 100644
+--- a/autobyteus-server-ts/tests/unit/agent-tools/mcp/mcp-effective-tool-result-projector.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-tools/mcp/mcp-effective-tool-result-projector.test.ts
+@@ -3,10 +3,7 @@ import {
+   projectMcpToolResultForApplication,
+   type McpEffectiveResultSource,
+ } from "../../../../src/agent-tools/mcp/mcp-effective-tool-result-projector.js";
+-import {
+-  hasExplicitProviderMcpMarker,
+-  isMcpWireToolName,
+-} from "../../../../src/agent-tools/mcp/mcp-tool-source.js";
++import { isMcpWireToolName } from "../../../../src/agent-tools/mcp/mcp-tool-source.js";
+ 
+ const source: McpEffectiveResultSource = {
+   kind: "mcp_tool_result",
+@@ -22,13 +19,6 @@ describe("MCP tool source helpers", () => {
+     expect(isMcpWireToolName("example_server__example_tool")).toBe(false);
+     expect(isMcpWireToolName("mcp__example_server")).toBe(false);
+   });
+-
+-  it("detects explicit provider MCP markers", () => {
+-    expect(hasExplicitProviderMcpMarker({ isMcpTool: true })).toBe(true);
+-    expect(hasExplicitProviderMcpMarker({ result_source: "mcp_tool_result" })).toBe(true);
+-    expect(hasExplicitProviderMcpMarker({ metadata: { toolSource: "mcp" } })).toBe(true);
+-    expect(hasExplicitProviderMcpMarker({ source: "mcp" })).toBe(false);
+-  });
+ });
+ 
+ describe("projectMcpToolResultForApplication", () => {

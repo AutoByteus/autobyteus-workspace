@@ -1,4 +1,5 @@
-import { asObject, asString, type ClaudeSessionEvent } from "../claude-runtime-shared.js";
+import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
+import { asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
 import type { ClaudeRunContext } from "../backend/claude-agent-run-context.js";
 import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
 import { ToolApprovalStopReason } from "../../../domain/tool-approval-stop-reason.js";
@@ -18,7 +19,7 @@ type PendingClaudeToolApproval = {
 };
 
 type ObservedClaudeToolInvocation = {
-  toolName: string | null;
+  toolName: string;
   toolInput: Record<string, unknown>;
   segmentStartedEmitted: boolean;
   lifecycleStartedEmitted: boolean;
@@ -51,7 +52,7 @@ export class ClaudeSessionToolUseCoordinator {
     runId: string,
     invocationId: string,
     approved: boolean,
-    reason: string | null = null,
+    reason: string | null,
   ): Promise<void> {
     const pendingApprovals = this.pendingToolApprovalsByRunId.get(runId);
     const pendingApproval = pendingApprovals?.get(invocationId);
@@ -96,10 +97,7 @@ export class ClaudeSessionToolUseCoordinator {
       asString(options.toolUseID) ??
       `${runContext.runId}:tool:${Date.now()}:${Math.random().toString(16).slice(2, 10)}`;
     const toolName = asString(toolNameRaw) ?? "unknown_tool";
-    const toolInput =
-      toolInputRaw && typeof toolInputRaw === "object" && !Array.isArray(toolInputRaw)
-        ? { ...toolInputRaw }
-        : {};
+    const toolInput = { ...asObject(toolInputRaw) };
 
     this.upsertObservedToolInvocation(runContext.runId, invocationId, {
       toolName,
@@ -125,42 +123,11 @@ export class ClaudeSessionToolUseCoordinator {
       };
     }
 
-    const denialReason = decision.reason ?? "Tool execution denied by user.";
     return {
       behavior: "deny",
-      message: denialReason,
+      message: decision.reason,
       toolUseID: invocationId,
     };
-  }
-
-  async requestToolApprovalDecision(input: {
-    runContext: ClaudeRunContext;
-    invocationId: string;
-    toolName: string;
-    toolInput: Record<string, unknown>;
-    signal?: AbortSignal;
-  }): Promise<ClaudeToolApprovalDecision> {
-    return this.resolveToolApprovalDecision(input);
-  }
-
-  processToolLifecycleChunk(runContext: ClaudeRunContext, chunk: unknown): void {
-    const payload = asObject(chunk);
-    if (!payload) {
-      return;
-    }
-
-    const messagePayload = asObject(payload.message);
-    const contentBlocks = Array.isArray(messagePayload?.content)
-      ? (messagePayload?.content as unknown[])
-      : [];
-
-    const messageType = asString(payload.type);
-    for (const blockRaw of contentBlocks) {
-      this.processToolLifecycleContentBlock(runContext, {
-        messageType,
-        block: blockRaw,
-      });
-    }
   }
 
   processToolLifecycleContentBlock(
@@ -181,14 +148,7 @@ export class ClaudeSessionToolUseCoordinator {
       if (!invocationId || !toolName) {
         return;
       }
-      const toolInput =
-        (block.input && typeof block.input === "object" && !Array.isArray(block.input)
-          ? (block.input as Record<string, unknown>)
-          : null) ??
-        (block.arguments && typeof block.arguments === "object" && !Array.isArray(block.arguments)
-          ? (block.arguments as Record<string, unknown>)
-          : null) ??
-        {};
+      const toolInput = asObject(block.input) ?? asObject(block.arguments) ?? {};
       this.upsertObservedToolInvocation(runContext.runId, invocationId, {
         toolName,
         toolInput,
@@ -244,11 +204,11 @@ export class ClaudeSessionToolUseCoordinator {
     toolName: string;
     toolInput: Record<string, unknown>;
     signal?: AbortSignal;
-    autoApproveReason?: string | null;
-  }): Promise<ClaudeToolApprovalDecision> {
+    autoApproveReason: string | null;
+  }): Promise<{ approved: true } | { approved: false; reason: string }> {
     const autoApproveReason = input.runContext.runtimeContext.autoExecuteTools
       ? "auto_execute_tools_enabled"
-      : input.autoApproveReason ?? null;
+      : input.autoApproveReason;
     if (autoApproveReason) {
       this.emitEvent(input.runContext, {
         method: ClaudeSessionEventName.ITEM_COMMAND_EXECUTION_APPROVED,
@@ -260,10 +220,7 @@ export class ClaudeSessionToolUseCoordinator {
           reason: autoApproveReason,
         },
       });
-      return {
-        approved: true,
-        reason: autoApproveReason,
-      };
+      return { approved: true };
     }
 
     const decision = await this.awaitToolApprovalDecision(input);
@@ -279,7 +236,7 @@ export class ClaudeSessionToolUseCoordinator {
           ...(decision.reason ? { reason: decision.reason } : {}),
         },
       });
-      return decision;
+      return { approved: true };
     }
 
     const denialReason = decision.reason ?? "Tool execution denied by user.";
@@ -334,7 +291,6 @@ export class ClaudeSessionToolUseCoordinator {
         }
         if (timeoutHandle) {
           clearTimeout(timeoutHandle);
-          timeoutHandle = null;
         }
         if (input.signal) {
           input.signal.removeEventListener("abort", onAbortSignal);
@@ -390,15 +346,15 @@ export class ClaudeSessionToolUseCoordinator {
     runId: string,
     invocationId: string,
     observed: Pick<ObservedClaudeToolInvocation, "toolName" | "toolInput">,
-  ): ObservedClaudeToolInvocation {
+  ): void {
     const invocations = this.getOrCreateObservedToolInvocations(runId);
     const existing = invocations.get(invocationId);
     const toolInput = Object.keys(observed.toolInput).length > 0
       ? { ...observed.toolInput }
       : { ...(existing?.toolInput ?? observed.toolInput) };
-    const toolName = observed.toolName && observed.toolName !== "unknown_tool"
+    const toolName = observed.toolName !== "unknown_tool"
       ? observed.toolName
-      : existing?.toolName ?? observed.toolName ?? null;
+      : existing?.toolName ?? observed.toolName;
     const next: ObservedClaudeToolInvocation = {
       toolName,
       toolInput,
@@ -408,12 +364,11 @@ export class ClaudeSessionToolUseCoordinator {
       terminalLifecycleEmitted: existing?.terminalLifecycleEmitted ?? false,
     };
     invocations.set(invocationId, next);
-    return next;
   }
 
   private emitToolSegmentStartIfNeeded(runContext: ClaudeRunContext, invocationId: string): void {
     const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
-    if (!observed || observed.segmentStartedEmitted || !observed.toolName) {
+    if (!observed || observed.segmentStartedEmitted) {
       return;
     }
     observed.segmentStartedEmitted = true;
@@ -438,7 +393,7 @@ export class ClaudeSessionToolUseCoordinator {
     invocationId: string,
   ): void {
     const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
-    if (!observed || observed.lifecycleStartedEmitted || !observed.toolName) {
+    if (!observed || observed.lifecycleStartedEmitted) {
       return;
     }
     observed.lifecycleStartedEmitted = true;
@@ -459,7 +414,7 @@ export class ClaudeSessionToolUseCoordinator {
     completionMetadata: ClaudeToolCompletionMetadata,
   ): void {
     const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
-    if (!observed || observed.segmentEndedEmitted || !observed.toolName) {
+    if (!observed || observed.segmentEndedEmitted) {
       return;
     }
     observed.segmentEndedEmitted = true;
@@ -487,7 +442,7 @@ export class ClaudeSessionToolUseCoordinator {
     completionMetadata: Pick<ClaudeToolCompletionMetadata, "result" | "error">,
   ): void {
     const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
-    if (!observed || observed.terminalLifecycleEmitted || !observed.toolName) {
+    if (!observed || observed.terminalLifecycleEmitted) {
       return;
     }
     observed.terminalLifecycleEmitted = true;
@@ -520,16 +475,14 @@ export class ClaudeSessionToolUseCoordinator {
   private consumeObservedToolInvocation(
     runId: string,
     invocationId: string,
-  ): ObservedClaudeToolInvocation | null {
+  ): void {
     const existing = this.observedToolInvocationsByRunId.get(runId);
     if (!existing) {
-      return null;
+      return;
     }
-    const observed = existing.get(invocationId) ?? null;
     existing.delete(invocationId);
     if (existing.size === 0) {
       this.observedToolInvocationsByRunId.delete(runId);
     }
-    return observed;
   }
 }

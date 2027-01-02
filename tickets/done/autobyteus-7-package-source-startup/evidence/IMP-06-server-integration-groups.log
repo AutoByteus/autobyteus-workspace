@@ -1,0 +1,8 @@
+Check: IMP-06
+Command: pnpm -C autobyteus-server-ts exec vitest run <the integration files of the picked groups> --no-watch
+Commit: 2a91edf235
+Environment: Linux (Ubuntu), Node 22, env -i with its own HOME and TMPDIR
+Date: 2027-01-02
+
+ Test Files  18 passed | 14 skipped (32)
+      Tests  150 passed | 59 skipped (209)

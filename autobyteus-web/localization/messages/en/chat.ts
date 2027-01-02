@@ -115,6 +115,11 @@ const chatMessages = {
   'chat.launch.runtimeUnavailable': '{{runtime}} is unavailable. Choose another runtime.',
   'chat.launch.chooseModel': 'Choose a model to start.',
   'chat.launch.workspaceUnavailable': 'The selected workspace could not be opened.',
+  'chat.oldSkillLinks.title': 'Old skill links are in the way',
+  'chat.oldSkillLinks.useNewLocation': 'Use new location',
+  'chat.oldSkillLinks.replacing': 'Replacing links…',
+  'chat.oldSkillLinks.done': 'Done. Send your message again.',
+  'chat.oldSkillLinks.failed': 'Couldn’t use the new location: {{reason}}',
 } satisfies TranslationCatalog;
 
 export default chatMessages;

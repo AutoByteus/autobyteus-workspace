@@ -1,0 +1,36 @@
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
+index 547b44d5a2..737708b6a4 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/events/claude-session-event-converter.ts
+@@ -138,7 +138,7 @@ const resolveClaudeProjectedToolResult = (
+ 
+ export const deriveClaudeAgentRunStatusHint = (
+   claudeEventName: string,
+-): "ACTIVE" | "IDLE" | "ERROR" | null => {
++): "ACTIVE" | "IDLE" | null => {
+   if (claudeEventName === ClaudeSessionEventName.TURN_STARTED) {
+     return "ACTIVE";
+   }
+@@ -149,9 +149,6 @@ export const deriveClaudeAgentRunStatusHint = (
+   ) {
+     return "IDLE";
+   }
+-  if (claudeEventName === ClaudeSessionEventName.ERROR) {
+-    return "ERROR";
+-  }
+   return null;
+ };
+ 
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
+index 3f6944d07e..63c4f2a96a 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-output-events.ts
+@@ -85,7 +85,7 @@ export const buildClaudeTurnTerminalErrorEvent = (
+   method: ClaudeSessionEventName.ERROR,
+   params: {
+     ...(failure.code === RUNTIME_NOT_SIGNED_IN
+-      ? { code: failure.code, message: failure.message, ...(failure.details ? { details: failure.details } : {}) }
++      ? { code: failure.code, message: failure.message, details: failure.details }
+       : { code: "CLAUDE_RUNTIME_TURN_FAILED", message: `${failure.code}: ${failure.message}` }),
+     error_scope: "turn",
+     error_effect: "terminal",

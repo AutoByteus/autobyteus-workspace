@@ -1,0 +1,45 @@
+Check: IMP-09
+Command: check_licensing; artifact hygiene; check_secrets; check:test-catalog; check:contract-dist; check:module-cycles --ticket
+Commit: 2a91edf235
+Environment: Linux (Ubuntu), Node 22, env -i with its own HOME and TMPDIR
+Date: 2027-01-02
+
+== licensing
+Licensing is consistent.
+Tracked files scanned: 10441
+== hygiene
+Repository artifact hygiene check passed.
+== secrets
+secret gate: scanning 7 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+== test catalog
+check:test-catalog: 3844 test files in 83 groups, 775 folder lines; OK
+== contract dist
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+== module cycles
+target:    origin/personal = 6db0e7a26c431ad622348689797705cc5efecbb1
+base:      6db0e7a26c431ad622348689797705cc5efecbb1
+candidate: 2a91edf235e1dd182550b14388d5b19fb52017d2 (HEAD)
+  autobyteus-server-ts/src: files 2309 -> 2312; depth 1 90/733/61 -> 90/734/61; depth 2 324/2131/105 -> 324/2133/105; depth 3 380/2567/122 -> 381/2579/122
+  autobyteus-web: files 1807 -> 1808; depth 1 21/73/11; depth 2 179/1094/70 -> 179/1095/70; depth 3 227/1381/79 -> 227/1382/79
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 83 members; prior groups [83]; members that were in no cyclic group: none
+    new edge inside the group: agent-packages -> agent-execution  T/V/D 0/1/0  autobyteus-server-ts/src/agent-packages/services/agent-package-service.ts:30 -> autobyteus-server-ts/src/agent-execution/backends/package-removal/package-skill-l
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 253 members; prior groups [253]; members that were in no cyclic group: none
+    new edge inside the group: agent-packages/services -> agent-execution/backends  T/V/D 0/1/0  autobyteus-server-ts/src/agent-packages/services/agent-package-service.ts:30 -> autobyteus-server-ts/src/agent-execution/backends/package-remov
+    new edge inside the group: api/graphql -> agent-execution/backends  T/V/D 0/1/0  autobyteus-server-ts/src/api/graphql/types/old-skill-links.ts:2 -> autobyteus-server-ts/src/agent-execution/backends/shared/old-workspace-skill-links.ts (V
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 286 members; prior groups [285]; members that were in no cyclic group: agent-execution/backends/package-removal
+    new edge inside the group: agent-execution/backends/package-removal -> agent-execution/backends/claude  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/package-removal/package-skill-links.ts:6 -> autobyteus-server-ts/src/
+    new edge inside the group: agent-execution/backends/package-removal -> agent-execution/backends/codex  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/package-removal/package-skill-links.ts:7 -> autobyteus-server-ts/src/a
+    new edge inside the group: agent-execution/backends/package-removal -> agent-execution/backends/deepseek-harness  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/package-removal/package-skill-links.ts:8 -> autobyteus-serv
+    new edge inside the group: agent-execution/backends/package-removal -> agent-execution/backends/grok  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/package-removal/package-skill-links.ts:9 -> autobyteus-server-ts/src/ag
+    new edge inside the group: agent-execution/backends/package-removal -> agent-execution/backends/shared  T/V/D 0/2/0  autobyteus-server-ts/src/agent-execution/backends/package-removal/package-skill-links.ts:10 -> autobyteus-server-ts/src
+    new edge inside the group: agent-execution/backends/package-removal -> config  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/package-removal/package-skill-links.ts:2 -> autobyteus-server-ts/src/config/app-config-provide
+    new edge inside the group: agent-execution/backends/package-removal -> skills/services  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/package-removal/package-skill-links.ts:4 -> autobyteus-server-ts/src/skills/services/
+    new edge inside the group: agent-execution/backends/package-removal -> workspaces  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/package-removal/package-skill-links.ts:5 -> autobyteus-server-ts/src/workspaces/workspace-
+    new edge inside the group: agent-execution/services -> agent-execution/backends/shared  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/services/agent-run-command-coordinator.ts:8 -> autobyteus-server-ts/src/agent-execution/backen
+    new edge inside the group: agent-packages/services -> agent-execution/backends/package-removal  T/V/D 0/1/0  autobyteus-server-ts/src/agent-packages/services/agent-package-service.ts:30 -> autobyteus-server-ts/src/agent-execution/backen
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status

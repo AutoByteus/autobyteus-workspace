@@ -155,6 +155,7 @@ const createMaterializerMock = () => ({
       materializedRootPath: path.join(input.workingDirectory, ".codex", "skills", request.skill!.name),
       registryKey: `${input.workingDirectory}::${request.skill!.rootPath}`,
     })) })),
+  linkPath: (workingDirectory: string, skillName: string) => path.join(workingDirectory, ".codex", "skills", skillName),
 }) as unknown as WorkspaceSkillMaterializer;
 
 const createBootstrapper = (input: {

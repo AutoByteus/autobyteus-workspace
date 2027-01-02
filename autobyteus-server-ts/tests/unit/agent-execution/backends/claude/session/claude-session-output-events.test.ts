@@ -3,6 +3,7 @@ import {
   buildClaudeTurnTerminalErrorEvent,
   isClaudeNoCredential,
   resolveClaudeTurnTerminalError,
+  resolveClaudeResultRemainder,
 } from "../../../../../../src/agent-execution/backends/claude/session/claude-session-output-events.js";
 import {
   CLAUDE_NO_CREDENTIAL_FRAMES,
@@ -63,7 +64,7 @@ describe("Claude terminal error text", () => {
   ])("classifies the real not-logged-in result of %s as not signed in, with Claude's text as details (autobyteus-22 AC-B2)", (_label, frames) => {
     expect(resolveClaudeTurnTerminalError(claudeResultFrame(frames))).toEqual(NOT_SIGNED_IN);
     const synthetic = frames.find((frame) => frame.type === "assistant");
-    expect(isClaudeNoCredential(synthetic)).toBe(true);
+    expect(isClaudeNoCredential(synthetic!)).toBe(true);
     expect(isClaudeNoCredential(claudeResultFrame(frames))).toBe(true);
   });
 
@@ -105,13 +106,29 @@ describe("Claude terminal error text", () => {
     expect(resolve({ result: "Overloaded." })?.code).toBe("CLAUDE_RUNTIME_RESULT_ERROR");
   });
 
-  it("does not classify unrelated events or a successful result as errors just for an errors field", () => {
-    expect(resolveClaudeTurnTerminalError({ type: "assistant", is_error: true, errors: ["unavailable"] })).toBeNull();
+  it("does not classify a successful result as an error just for an errors field", () => {
     expect(resolveClaudeTurnTerminalError({ type: "result", is_error: false, errors: ["unavailable"] })).toBeNull();
   });
 
   it("does not truncate ordinary messages", () => {
     const message = `Unfamiliar cause. ${"Provider explanation. ".repeat(160)}`;
     expect(resolve({ errors: [message] })?.message).toBe(message.trim());
+  });
+});
+
+describe("Claude result text a turn has not shown yet", () => {
+  const remainder = (resultText: string, assistantOutput: string, hasObservedStreamingDelta: boolean) =>
+    resolveClaudeResultRemainder({ resultText, assistantOutput, hasObservedStreamingDelta });
+
+  it("is the whole result when the turn showed nothing, and nothing after a full message", () => {
+    expect(remainder("Done.", "", false)).toBe("Done.");
+    expect(remainder("Done.", "Done.", false)).toBeNull();
+  });
+
+  it("is the rest of a streamed reply, and nothing when it is complete or differs", () => {
+    expect(remainder("Hello there", "Hello", true)).toBe(" there");
+    expect(remainder("Hello", "Hello", true)).toBeNull();
+    expect(remainder("Hello", "Hello there", true)).toBeNull();
+    expect(remainder("Other", "Hello", true)).toBeNull();
   });
 });

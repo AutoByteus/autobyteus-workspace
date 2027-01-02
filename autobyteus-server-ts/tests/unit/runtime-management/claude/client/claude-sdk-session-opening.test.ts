@@ -51,6 +51,21 @@ describe("retained SDK opening — actual pinned SDK / public hook", () => {
     await expect(opening.open()).rejects.toThrow("CLAUDE_OPENING_CLOSED");
   });
 
+  it("ends the input channel and closes the query on release", async () => {
+    const close = vi.fn();
+    let channel: AsyncIterable<unknown> | undefined;
+    const opening = beginClaudeSdkSessionOpening({ createQuery: async control => {
+      channel = control.channel;
+      control.registerQuery({ async *[Symbol.asyncIterator]() {}, interrupt: async () => undefined, close, initializationResult: async () => ({}) });
+    } });
+    await opening.open();
+    await opening.release();
+    expect(close).toHaveBeenCalledTimes(1);
+    const received: unknown[] = [];
+    for await (const next of channel!) received.push(next);
+    expect(received).toEqual([]);
+  });
+
   it("keeps malformed public initialization as failed, not imaginary settled acquisition", async () => {
     const opening = beginClaudeSdkSessionOpening({ createQuery: async control => control.registerQuery({ close() {} }) });
     await expect(opening.open()).rejects.toThrow("CLAUDE_QUERY_INVALID");

@@ -20,6 +20,7 @@ import {
   planExposedWorkspaceSkillRequests,
   RunWorkspaceSkills,
 } from "../../shared/run-workspace-skills.js";
+import { getOldWorkspaceSkillLinks, type OldWorkspaceSkillLinks } from "../../shared/old-workspace-skill-links.js";
 import {
   buildClaudeSessionConfig,
   DEFAULT_CLAUDE_PERMISSION_MODE,
@@ -42,6 +43,7 @@ export class ClaudeSessionBootstrapper {
     agentDefinitionService: AgentDefinitionService = AgentDefinitionService.getInstance(),
     skillService: SkillService = SkillService.getInstance(),
     private readonly semanticMemory: AgentSemanticMemory = getAgentSemanticMemory(),
+    private readonly oldSkillLinks: OldWorkspaceSkillLinks = getOldWorkspaceSkillLinks(),
   ) {
     this.workspaceResolver = workspaceResolver;
     this.workspaceSkillMaterializer = workspaceSkillMaterializer;
@@ -57,6 +59,7 @@ export class ClaudeSessionBootstrapper {
       materializer: this.workspaceSkillMaterializer,
       skillService: this.skillService,
       planRequests: planExposedWorkspaceSkillRequests,
+      oldLinks: this.oldSkillLinks,
     });
   }
 
@@ -100,6 +103,7 @@ export class ClaudeSessionBootstrapper {
       requests: exposedWorkspaceSkillRequests(configuredSkillBindings),
       workspaceCollisionPolicy: workspaceCollisionPolicyForScope(this.skillService.resolveSkillScope(agentDefinition)),
       assertPreparing: guard.assertAccepting,
+      agentName: agentDefinition.name,
     });
     guard.assertAccepting();
     const semanticMemory = await this.semanticMemory.prepareForRun(runContext.config);

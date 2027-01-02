@@ -1,0 +1,41 @@
+--- a/old-skill-links-after-package-move.e2e.test.ts
++++ b/the same with the pauses (scratch copy)
+@@ -24,7 +24,7 @@
+ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ import WebSocket from "ws";
+-import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+ import {
+   createSanitizedTestEnvironment,
+   removeOwnedTestRuntime,
+@@ -124,6 +124,7 @@
+         CODEX_APP_SERVER_COMMAND: CODEX_FAKE, CODEX_FAKE_MODEL: CODEX.llmModelIdentifier, CODEX_FAKE_LOG: turnLog,
+       }),
+     });
++    await sleep(6_000); // TEMPORARY
+   };
+   /**
+    * The node ends without releasing anything, as a forced quit does: the links it made stay.
+@@ -134,9 +135,11 @@
+    * or how fast the next start is.
+    */
+   const killNode = async (): Promise<void> => {
++    await sleep(6_000); // TEMPORARY
+     const closed = new Promise((resolve) => server!.child.once("close", resolve));
+     server!.child.kill("SIGKILL");
+     await closed;
++    printRestores(); // TEMPORARY
+     await removeRunningRunRecord(runningRunRecordPath(runtimeRoot));
+   };
+ 
+@@ -216,6 +219,9 @@
+   const replace = async (runId: string): Promise<number> =>
+     (await graphql("mutation($id: String!) { replaceOldSkillLinks(agentRunId: $id) }", { id: runId })).replaceOldSkillLinks as number;
+ 
++  const printRestores = () => { for (const line of server?.output().split("\n") ?? []) if (/[Rr]unning run/.test(line)) console.info("NODE", line); };
++  afterEach(() => printRestores());
++
+   beforeAll(async () => {
+     fs.mkdirSync(path.join(owned, "home"));
+     writePackage("a");

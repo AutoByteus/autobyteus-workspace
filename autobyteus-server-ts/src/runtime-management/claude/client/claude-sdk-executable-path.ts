@@ -1,8 +1,5 @@
 import { spawnSync } from "node:child_process";
-
-const logger = {
-  warn: (...args: unknown[]) => console.warn(...args),
-};
+import { asString } from "./claude-sdk-values.js";
 
 const CLAUDE_EXECUTABLE_ENV_KEYS = [
   "CLAUDE_CODE_EXECUTABLE_PATH",
@@ -13,9 +10,6 @@ const CLAUDE_EXECUTABLE_ENV_KEYS = [
 let cachedDiscoveredClaudeExecutablePath: string | null | undefined = undefined;
 const cachedClaudeExecutableProbeByCandidate = new Map<string, boolean>();
 const warnedInvalidClaudeExecutableCandidates = new Set<string>();
-
-const asString = (value: unknown): string | null =>
-  typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
 
 const discoverExecutablePath = (binaryName: string): string | null => {
   const command = process.platform === "win32" ? "where" : "which";
@@ -64,7 +58,7 @@ const resolveUsableClaudeExecutableCandidate = (candidate: string | null): strin
   }
   if (!warnedInvalidClaudeExecutableCandidates.has(candidate)) {
     warnedInvalidClaudeExecutableCandidates.add(candidate);
-    logger.warn(
+    console.warn(
       `Ignoring unusable Claude executable path '${candidate}'. Falling back to auto-discovery/default.`,
     );
   }

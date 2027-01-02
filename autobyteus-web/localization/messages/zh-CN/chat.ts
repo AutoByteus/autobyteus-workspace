@@ -114,6 +114,11 @@ const chatMessages = {
   'chat.launch.runtimeUnavailable': '{{runtime}} 不可用。请选择其他运行时。',
   'chat.launch.chooseModel': '请选择一个模型以开始。',
   'chat.launch.workspaceUnavailable': '无法打开所选工作区。',
+  'chat.oldSkillLinks.title': '旧的技能链接挡住了启动',
+  'chat.oldSkillLinks.useNewLocation': '使用新位置',
+  'chat.oldSkillLinks.replacing': '正在替换链接…',
+  'chat.oldSkillLinks.done': '已完成。请重新发送消息。',
+  'chat.oldSkillLinks.failed': '无法使用新位置：{{reason}}',
 } satisfies TranslationCatalog;
 
 export default chatMessages;

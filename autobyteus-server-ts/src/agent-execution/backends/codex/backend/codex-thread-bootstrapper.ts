@@ -16,6 +16,7 @@ import {
 } from "../codex-workspace-skill-materializer.js";
 import type { WorkspaceSkillMaterializer } from "../../shared/workspace-skill-materializer.js";
 import { RunWorkspaceSkills } from "../../shared/run-workspace-skills.js";
+import { getOldWorkspaceSkillLinks, type OldWorkspaceSkillLinks } from "../../shared/old-workspace-skill-links.js";
 import { CodexWorkspaceSkillRequestPlanner } from "../codex-workspace-skill-request-planner.js";
 import {
   getCodexWorkspaceResolver,
@@ -158,6 +159,7 @@ export class CodexThreadBootstrapper {
     private readonly integrationRunAccess: IntegrationRunAccess | null = null,
     private readonly semanticMemory: AgentSemanticMemory = getAgentSemanticMemory(),
     private readonly providerRelayAccess: ProviderRelayAccess | null = null,
+    private readonly oldSkillLinks: OldWorkspaceSkillLinks = getOldWorkspaceSkillLinks(),
   ) {
     if (!agentToolMcpRunSessions) {
       throw new Error("Codex Agent Tools MCP run-session activator is required.");
@@ -178,6 +180,7 @@ export class CodexThreadBootstrapper {
       materializer: this.workspaceSkillMaterializer,
       skillService: this.skillService,
       planRequests: (input) => this.skillRequestPlanner.plan(input),
+      oldLinks: this.oldSkillLinks,
     });
   }
 
@@ -257,6 +260,7 @@ export class CodexThreadBootstrapper {
       requests: skillRequests,
       workspaceCollisionPolicy: workspaceCollisionPolicyForScope(this.skillService.resolveSkillScope(agentDefinition)),
       assertPreparing: guard.assertAccepting,
+      agentName: agentDefinition.name,
     });
 
     return new AgentRunContext({

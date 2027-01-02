@@ -1,19 +1,27 @@
+import { processOrderedClaudeContentBlocks } from "../../../../../../src/agent-execution/backends/claude/session/claude-session-content-block-processor.js";
+import { ClaudeTextSegmentProjector } from "../../../../../../src/agent-execution/backends/claude/session/claude-text-segment-projector.js";
 import { describe, expect, it } from "vitest";
 import type { ClaudeRunContext } from "../../../../../../src/agent-execution/backends/claude/backend/claude-agent-run-context.js";
 import type { ClaudeSessionEvent } from "../../../../../../src/agent-execution/backends/claude/claude-runtime-shared.js";
 import { ClaudeSessionEventName } from "../../../../../../src/agent-execution/backends/claude/events/claude-session-event-name.js";
 import { ClaudeSessionToolUseCoordinator } from "../../../../../../src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.js";
 
-const buildRunContext = (
-  input: { runId?: string; autoExecuteTools?: boolean; activeTurnId?: string | null } = {},
-): ClaudeRunContext =>
+const buildRunContext = (input: { autoExecuteTools?: boolean } = {}): ClaudeRunContext =>
   ({
-    runId: input.runId ?? "run-claude-tool-coordinator",
+    runId: "run-claude-tool-coordinator",
     runtimeContext: {
       autoExecuteTools: input.autoExecuteTools ?? false,
-      activeTurnId: input.activeTurnId ?? "turn-claude-tool-coordinator",
+      activeTurnId: "turn-claude-tool-coordinator",
     },
   }) as ClaudeRunContext;
+
+/** A frame as the session hands it on: its content blocks, in order. */
+const observe = (coordinator: ClaudeSessionToolUseCoordinator, runContext: ClaudeRunContext, chunk: Record<string, unknown>): void => {
+  processOrderedClaudeContentBlocks({
+    chunk, runContext, toolingCoordinator: coordinator,
+    textProjector: new ClaudeTextSegmentProjector({ turnId: "turn", getSessionId: () => "session", emitEvent: () => undefined }),
+  });
+};
 
 const createCoordinator = () => {
   const events: ClaudeSessionEvent[] = [];
@@ -32,7 +40,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
     const { coordinator, events } = createCoordinator();
     const runContext = buildRunContext();
 
-    coordinator.processToolLifecycleChunk(runContext, {
+    observe(coordinator, runContext, {
       type: "assistant",
       message: {
         content: [
@@ -47,7 +55,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
         ],
       },
     });
-    coordinator.processToolLifecycleChunk(runContext, {
+    observe(coordinator, runContext, {
       type: "user",
       message: {
         content: [
@@ -127,7 +135,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
     const { coordinator, events } = createCoordinator();
     const runContext = buildRunContext({ autoExecuteTools: true });
 
-    coordinator.processToolLifecycleChunk(runContext, {
+    observe(coordinator, runContext, {
       type: "assistant",
       message: {
         content: [
@@ -208,7 +216,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
       },
       { toolUseID: "toolu-write-2" },
     );
-    coordinator.processToolLifecycleChunk(runContext, {
+    observe(coordinator, runContext, {
       type: "assistant",
       message: {
         content: [
@@ -299,7 +307,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
     const { coordinator, events } = createCoordinator();
     const runContext = buildRunContext();
 
-    coordinator.processToolLifecycleChunk(runContext, {
+    observe(coordinator, runContext, {
       type: "assistant",
       message: {
         content: [
@@ -315,7 +323,7 @@ describe("ClaudeSessionToolUseCoordinator", () => {
         ],
       },
     });
-    coordinator.processToolLifecycleChunk(runContext, {
+    observe(coordinator, runContext, {
       type: "user",
       message: {
         content: [

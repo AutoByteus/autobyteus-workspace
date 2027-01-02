@@ -1,57 +1,21 @@
 import { redactProviderSecrets } from "autobyteus-ts";
-import {
-  asObject,
-  asString,
-  type ClaudeSessionEvent,
-} from "../claude-runtime-shared.js";
+import type { ClaudeSessionEvent } from "../claude-runtime-shared.js";
+import { asArray, asObject, asString } from "../../../../runtime-management/claude/client/claude-sdk-values.js";
 import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
 import { RUNTIME_NOT_SIGNED_IN, runtimeNotSignedInText } from "../../../domain/runtime-not-signed-in-error.js";
 import { RuntimeKind } from "../../../../runtime-management/runtime-kind-enum.js";
 import type { ClaudeTurnFailure } from "./claude-turn-tracker.js";
 
-export const resolveClaudeIncrementalDelta = (options: {
-  normalizedDelta: string;
-  source: "stream_delta" | "assistant_message" | "result" | "unknown";
+/** The part of the result's text that the turn has not shown yet; null when nothing is left. */
+export const resolveClaudeResultRemainder = (input: {
+  resultText: string;
   assistantOutput: string;
   hasObservedStreamingDelta: boolean;
 }): string | null => {
-  const {
-    normalizedDelta,
-    source,
-    assistantOutput,
-    hasObservedStreamingDelta,
-  } = options;
-
-  if (source === "stream_delta") {
-    return normalizedDelta;
-  }
-
-  if (source === "result" && assistantOutput.length > 0 && !hasObservedStreamingDelta) {
-    return null;
-  }
-
-  if (!hasObservedStreamingDelta || (source !== "assistant_message" && source !== "result")) {
-    return normalizedDelta;
-  }
-
-  if (normalizedDelta.startsWith(assistantOutput)) {
-    const suffix = normalizedDelta.slice(assistantOutput.length);
-    return suffix.length > 0 ? suffix : null;
-  }
-
-  if (assistantOutput.startsWith(normalizedDelta)) {
-    return null;
-  }
-
-  return null;
-};
-
-export const isClaudeTurnTerminalChunk = (chunk: unknown): boolean => {
-  const payload =
-    chunk && typeof chunk === "object" && !Array.isArray(chunk)
-      ? (chunk as Record<string, unknown>)
-      : null;
-  return asString(payload?.type)?.toLowerCase() === "result";
+  if (!input.hasObservedStreamingDelta) return input.assistantOutput.length > 0 ? null : input.resultText;
+  return input.resultText.startsWith(input.assistantOutput)
+    ? input.resultText.slice(input.assistantOutput.length) || null
+    : null;
 };
 
 /** "please run /login" alone is not an authentication marker of its own: Claude says it after "Invalid API key" too. */
@@ -64,16 +28,12 @@ const resolveResultErrorText = (payload: Record<string, unknown>): string | null
     asString(payload.error_message) ??
     asString(payload.error);
   if (scalarText) return scalarText;
-  return Array.isArray(payload.errors)
-    ? payload.errors.map(asString).filter((value): value is string => value !== null).join("\n") || null
-    : null;
+  return asArray(payload.errors).map(asString).filter((value): value is string => value !== null).join("\n") || null;
 };
 
 const assistantMessageText = (payload: Record<string, unknown>): string | null => {
-  const content = asObject(payload.message)?.content;
-  return Array.isArray(content)
-    ? content.map((block) => asString(asObject(block)?.text)).filter((text): text is string => text !== null).join("\n") || null
-    : null;
+  const content = asArray(asObject(payload.message)?.content);
+  return content.map((block) => asString(asObject(block)?.text)).filter((text): text is string => text !== null).join("\n") || null;
 };
 
 /**
@@ -82,26 +42,16 @@ const assistantMessageText = (payload: Record<string, unknown>): string | null =
  * field (2.1.280), the "Not logged in" wording. The one predicate for the result's classification and for not
  * projecting the synthetic message as a reply. A reply that only mentions the words is not an error and never matches.
  */
-export const isClaudeNoCredential = (chunkOrResult: unknown): boolean => {
-  const payload = asObject(chunkOrResult);
-  if (!payload) return false;
-  const isResult = isClaudeTurnTerminalChunk(payload);
+export const isClaudeNoCredential = (payload: Record<string, unknown>): boolean => {
+  const isResult = asString(payload.type)?.toLowerCase() === "result";
   if (isResult ? payload.is_error !== true && !asString(payload.error) : payload.is_api_error_message !== true) return false;
   if (payload.api_error === "no_credential") return true;
   const text = isResult ? resolveResultErrorText(payload) : assistantMessageText(payload);
   return text?.toLowerCase().includes(NOT_SIGNED_IN_MARKER) ?? false;
 };
 
-export const resolveClaudeTurnTerminalError = (
-  chunk: unknown,
-): ClaudeTurnFailure | null => {
-  if (!isClaudeTurnTerminalChunk(chunk)) {
-    return null;
-  }
-  const payload = asObject(chunk);
-  if (!payload) {
-    return null;
-  }
+/** The failure a turn's `result` frame reports; null when the turn succeeded. */
+export const resolveClaudeTurnTerminalError = (payload: Record<string, unknown>): ClaudeTurnFailure | null => {
   // Only SDK fields decide failure: on a successful result, `result` is the agent's own reply.
   const errorCode = asString(payload.error) ?? asString(payload.code);
   if (payload.is_error !== true && !errorCode) {
@@ -135,7 +85,7 @@ export const buildClaudeTurnTerminalErrorEvent = (
   method: ClaudeSessionEventName.ERROR,
   params: {
     ...(failure.code === RUNTIME_NOT_SIGNED_IN
-      ? { code: failure.code, message: failure.message, ...(failure.details ? { details: failure.details } : {}) }
+      ? { code: failure.code, message: failure.message, details: failure.details }
       : { code: "CLAUDE_RUNTIME_TURN_FAILED", message: `${failure.code}: ${failure.message}` }),
     error_scope: "turn",
     error_effect: "terminal",

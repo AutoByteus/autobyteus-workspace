@@ -159,6 +159,7 @@ export const PHONE_MUTATIONS: ReadonlySet<string> = new Set([
   "ensureProviderModelCatalog",
   "prepareAgentRun",
   "reloadProviderModelCatalog",
+  "replaceOldSkillLinks",
   "startPendingRemoteStart",
   "stopTeamRunMember",
   "terminateAgentOrgRun",

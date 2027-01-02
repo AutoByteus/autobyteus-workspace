@@ -1,0 +1,62 @@
+# IMP-08 | b5ed60369e | 2027-01-02T07:42:04Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) bash <scratch>/ac001.sh
+none: an import of agent-execution in src/runtime-management
+none: the words agent-execution anywhere in src/runtime-management
+declarations of CLAUDE_AGENT_SDK_MODULE_NAME outside tickets:
+autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:22:const CLAUDE_AGENT_SDK_MODULE_NAME = "@anthropic-ai/claude-agent-sdk";
+count: 1
+none: ClaudeSdkPermissionMode or toLowerTrimmed outside tickets
+none: E9.1 logger.error
+E9.1 logger.error in files that import the shared logger:
+4
+none
+none: E9.2 resolveClaudePermissionMode
+none: E9.3 requestToolApprovalDecision
+none: E9.4 the session option debugFile
+none: E9.5 stillQueued
+none: E9.6 resolveClaudeIncrementalDelta
+E9.7 origin in the active turn's type and in openTurn:
+none
+141:        const opened = this.openTurn(false);
+291:    const turn = this.openTurn(true);
+362:  private openTurn(cliTurnOpen: boolean): ActiveCanonicalTurn {
+none: E9.8 requestClose of the streaming session
+none: E9.9 a payload parameter of createStatusEvent
+E9.10 a value returned by upsertObservedToolInvocation or consumeObservedToolInvocation:
+signature and return lines read: 3
+none
+none: E9.11 processToolLifecycleChunk
+none: E9.12 null as the tool name of an observed call
+none: E9.13 a default of reason in approveTool
+none: E9.13 an optional autoApproveReason of resolveToolApprovalDecision
+none: E9.13 a default of seriesRestart
+none: E9.14 the getters permissionMode and workingDirectory, the option listeners
+none: E9.15 a ?? null after a reader, and .trim() after asString
+none: E9.16 normalizeToolNameForEvent
+none: E9.17 processChunk taking a text or no frame
+none: E9.18 the option aggregate and the empty-delta check
+none: E9.19 nonEmpty around asString
+none: E9.20 stream_event among the tracker's frame kinds
+none: E9.21 the reason of an approval, and a second default of a refusal
+E9.21 places that give a refusal its default text: 1
+none: E9.22 interrupted, reason, failed, error of a segment's end
+none: E9.23 event.method.trim()
+none: E9.24 stderr and canUseTool in buildQueryOptions, the function name
+none: E9.25-28 a frame typed unknown where the session passes a record
+none: E9.25-28 the answer for no frame
+none: E9.27 isClaudeTurnTerminalChunk
+none: E9.29 the projector's checks for a completed or empty segment
+none: E9.30 the explicit MCP marker, its helpers and its evidence value
+none: E9.31 the status hint's ERROR answer
+none: E9.32 the condition on the details of a not-signed-in failure
+none: E9.33 the reset of a timeout handle nobody reads
+kept on purpose, other things with those names (AR-003):
+autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-session-opening.ts:39:  const requestClose = () => {
+autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-session-opening.ts:85:      try { requestClose(); } catch (error) { closeFault = error; }
+autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts:27:  readonly requestClose = vi.fn(() => this.end());
+autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts:181:            if (cancelled) { session.requestClose(); throw new Error("CLAUDE_OPENING_CLOSED"); }
+autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts:188:          owned?.requestClose();
+autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:223:          queryOptions.debugFile = path.join(directory, `autobyteus-cli-${randomUUID()}.log`);
+autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts:224:          console.info("Claude CLI debug log:", queryOptions.debugFile);
+fail=0
+# exit 0

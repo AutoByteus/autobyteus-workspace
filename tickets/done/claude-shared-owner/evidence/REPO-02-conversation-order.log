@@ -1,0 +1,12 @@
+# REPO-02 | 37e8695f66 | 2027-01-02T08:08:35Z | Linux aarch64, Node v22.23.5, env -i, throwaway HOME, uid 0
+# pnpm test:conversation-order --maxWorkers=2
+# excerpt: guard, per-file results, totals
+[guard:web-boundary] Passed.
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 4171ms
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 293ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 38296ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Start at  08:07:32
+   Duration  59.08s (transform 14.41s, setup 31.68s, collect 16.07s, tests 42.76s, environment 2.25s, prepare 901ms)
+exit=0
