@@ -5,7 +5,8 @@
 | Revision | Trigger | Findings | Classification | Related | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture review round 2 | N/A (initial) | Initial Baseline | SR-003, SR-005, ARCH-REV-002 | Ready for independent source review |
-| IR-002 | Code review round 1, CRR-001 | CR-001–006 | Local Fix | IR-001, SR-003, SR-005, ARCH-REV-002 | Ready for independent source re-review |
+| IR-002 | Code review round 1, CRR-001 | CR-001–006 | Local Fix | IR-001, SR-003, SR-005, ARCH-REV-002 | Re-review put on hold for SR-006 |
+| IR-003 | Architecture review round 4, SR-006–009 | DR-006 (resolved), CR-001–006 included | Revised approved behavior and local fixes | IR-002, ARCH-REV-004, CRR-001 | Ready for combined source re-review |
 
 ## Revision Entries
 
@@ -25,3 +26,11 @@
 - UC-005/009: registration and field metadata move to the GraphQL builder-page module, imported by both start types and history. Added projectFolder descriptions, regenerated web types, updated platform test double. UC-004/008, AC-017: English/Chinese Open terminology and guard assertions, Settings selectors, docs and comments.
 - IMP-06–09 in implementation-handoff.md: focused failures reproduced then passed. The wider unit pass also found the missing squares-plus icon; regenerated the offline bundle. Last result by path: 6,362 server passes, 5,116 Nuxt, 558 Electron, 11 skips, one failure reproduced on base (FU-004). Generated schema, baseline type checks and module checks passed. Existing external limitations in the handoff remain, notably real DS-001b/006, mixed-file startup, actual desktop window, phone and demo. autobyteus-agents main is ready; nothing to merge there.
 - Result: Large / High confirmed. Return to Code Reviewer for independent source review, not direct API/E2E.
+
+### IR-003 — Builder row disclosure, instant folds and Improve
+
+- Trigger: architecture_reviewer, design-review-report.md round 4, ARCH-REV-004 on SR-006/007 (DR-003/005/006 resolved); solution_designer SR-008 and SR-009. Prior IR-002 re-review paused by user, no new review result. CRR-001 CR-001–006 still included. API-REV and delivery DR: N/A.
+- Why: revised approval after the user tried the menu, plus updated wording. UC-001/002/005/009/013; REQ-002/018/019; DEC-007/015/016; AC-021–024. The N+1-only selector missed Vue removal order and a same-route selection does not itself close the menu. Both implementation findings clarified with the designer and resolved in SR-009 without changing requirements.
+- Delta **13b9418378** on ad24a755b4: BuilderWorkRows, scoped builderRows.css, per-page in-memory disclosure in builderRunListStore, AppBuilderMain and English/Chinese message keys, both component specs and W/docs/agent_builder.md. No change to shared trees or to the server.
+- IMP-10–13: 37 passing tests in eight Nuxt files; Chrome with real components and controlled data, including negative controls; 818 frames / 37 actions, no movement on folds or unfolds, genuine completions fade. See implementation-handoff.md for commands, gates and limits.
+- Result: Large / High, return IR-002 + IR-003 to Code Reviewer. Still need isolated real-app validation, including DS-001b/006, integrated keyboard and drawer checks.

@@ -1,0 +1,82 @@
+IMP-11 | 2027-01-02 | macOS arm64 | Node 22.23.1 | pnpm 10.28.2
+Source: ad24a755b4 + incremental IR-003 changes committed as 13b9418378.
+Nuxt dev on a disposable port + headless Chrome 159.0.8154.113; real BuilderWorkRows and both tree types.
+Component-level fixture, no layout. Modeled on tests/e2e/run-list/run-expand-motion-probe.mjs.
+Clean subprocess environment with disposable HOME and CODEX_HOME, no provider, no user instance.
+Excerpts; original logs by label in /tmp/impl1083 on the test host.
+
+On this host: in autobyteus-web, isolated python3 /tmp/impl1083/serve4.py, then (also isolated) node /tmp/impl1083/motion4.mjs. Stop the fixture via /tmp/impl1083/stop3.
+The temporary page mounted one list per page with history groups, run trees, agent collaboration contexts and a committed selectTreeRun response. Stubbed Tasks, shell, run-status feed and avatars. Warmed before the measurement.
+Two delegated teams in each agent conversation: first has two members and the first member handed work to an agent, second has its own Task. Another conversation of Agent Builder is a team with a stable member. Layout boxes measured for all visible children and all top buttons in every animation frame, including those below the action. Require the final positions and the Task lines from the first frame; allow 2 px on first Agent Builder team unfold. For completion require an intermediate opacity and 0.2s CSS transition, then no leaving row. Record for at least 360ms and until all leaving nodes are removed. A closure permits the rows below to move by layout with it.
+reading = App Builder, writer = Agent Builder as agent, design = Agent Builder as team. rows counts refer to the affected conversation, not the top buttons. last-leaving counts DOM nodes, including hidden ones. Full per-frame arrays: final-{reading,writer,design}-full.json, final-reading-{no-depth,no-move}.json. Screenshot: IMP-11-rows.png (1512x862 viewport, content column 320px). Enter in a 700x800 window.
+
+Before SR-009 (control3): N+1 only. First frames seem correct, then the remaining rows appear and fade.
+reading full team-fold 22 frames rows=2->2 delta=25.9375 fade 200ms different-visible-rows,moved
+writer full team-fold 22 frames rows=2->2 delta=25.9375 fade 200ms different-visible-rows,moved
+
+trace3: separate reproduction. Depth : kind : aria-expanded : state : display : y. "removed" is a child-list observer, not a frame.
+before 0 0:task_team:true:present:flex:253 | 1:task_team_child:true:present:flex:301 | 2:task_agent::present:flex:331 | 1:task_team_child::present:flex:361 | 0:task_team:false:present:flex:391
+removed 3 0:task_team:false:present:flex:253 | 1:task_team_child:true:leaving:none:0 | 2:task_agent::leaving:none:0 | 1:task_team_child::leaving:none:0 | 0:task_team:false:present:flex:301
+frame 4 0:task_team:false:present:flex:253 | 1:task_team_child:true:leaving:none:0 | 2:task_agent::leaving:none:0 | 1:task_team_child::leaving:none:0 | 0:task_team:false:present:flex:301
+frame 14 0:task_team:false:present:flex:253 | 1:task_team_child:true:leaving:none:0 | 2:task_agent::leaving:none:0 | 1:task_team_child::leaving:none:0 | 0:task_team:false:present:flex:301
+removed 15 0:task_team:false:present:flex:253 | 2:task_agent::leaving:flex:301 | 1:task_team_child::leaving:flex:331 | 0:task_team:false:present:flex:361
+frame 31 0:task_team:false:present:flex:253 | 2:task_agent::leaving:flex:300.71875 | 1:task_team_child::leaving:flex:326.640625 | 0:task_team:false:present:flex:352.84375
+frame 47 0:task_team:false:present:flex:253 | 2:task_agent::leaving:flex:300.46875 | 1:task_team_child::leaving:flex:322.640625 | 0:task_team:false:present:flex:345.34375
+frame 198 0:task_team:false:present:flex:253 | 2:task_agent::leaving:flex:299.015625 | 1:task_team_child::leaving:flex:299.359375 | 0:task_team:false:present:flex:301.6875
+removed 218 0:task_team:false:present:flex:253 | 1:task_team_child::leaving:none:0 | 0:task_team:false:present:flex:301
+removed 218 0:task_team:false:present:flex:253 | 0:task_team:false:present:flex:301
+frame 231 0:task_team:false:present:flex:253 | 0:task_team:false:present:flex:301
+frame 330 0:task_team:false:present:flex:253 | 0:task_team:false:present:flex:301
+The 15ms removal takes the first depth-1 row. At 31ms the first leaving row is depth 2 and the following team that had settled at 301 is at 352.84. Vue runtime-dom 3.5.44 onLeave/whenTransitionEnds, removes each row without transition separately.
+
+Final SR-009: adjacent leaving row deeper than the fold, not necessarily by one. motion4, 37 actions / 818 frames. Delta for non-fade actions is max deviation in px; fade checks opacity/duration and removal instead.
+reading full first 23 frames rows=2->2 366ms last-leaving=0 delta=0 - ok
+reading full fold 22 frames rows=0->0 367ms last-leaving=0 delta=0 - ok
+reading full again 22 frames rows=2->2 367ms last-leaving=0 delta=0 - ok
+reading full team-unfold 22 frames rows=5->5 366ms last-leaving=0 delta=0 - ok
+reading full outer-fold 22 frames rows=0->0 366ms last-leaving=0 delta=0 - ok
+reading full outer-unfold 22 frames rows=5->5 367ms last-leaving=0 delta=0 - ok
+reading full team-fold 22 frames rows=2->2 366ms last-leaving=0 delta=0 - ok
+reading full row-members 22 frames rows=5->5 367ms last-leaving=0 delta=0 - ok
+reading full member-fold 22 frames rows=4->4 367ms last-leaving=0 delta=0 - ok
+reading full member-unfold 22 frames rows=5->5 365ms last-leaving=0 delta=0 - ok
+reading full finish-worker 22 frames rows=5->4 367ms last-leaving=0 delta=0 fade 200ms ok
+reading full plain-team-fold 22 frames rows=2->2 366ms last-leaving=0 delta=0 - ok
+reading full plain-team-unfold 22 frames rows=4->4 367ms last-leaving=0 delta=0 - ok
+reading full finish-team 22 frames rows=4->1 366ms last-leaving=0 delta=0 fade 200ms ok
+reading full before-click 23 frames rows=0->0 363ms last-leaving=0 delta=0 - ok
+reading full row-click 22 frames rows=5->5 366ms last-leaving=0 delta=0 - ok
+writer full first 22 frames rows=2->2 364ms last-leaving=0 delta=0 - ok
+writer full fold 22 frames rows=0->0 367ms last-leaving=0 delta=0 - ok
+writer full again 22 frames rows=2->2 366ms last-leaving=0 delta=0 - ok
+writer full team-unfold 22 frames rows=5->5 366ms last-leaving=0 delta=0 - ok
+writer full outer-fold 22 frames rows=0->0 367ms last-leaving=0 delta=0 - ok
+writer full outer-unfold 22 frames rows=5->5 366ms last-leaving=0 delta=0 - ok
+writer full team-fold 22 frames rows=2->2 366ms last-leaving=0 delta=0 - ok
+writer full row-members 22 frames rows=5->5 367ms last-leaving=0 delta=0 - ok
+writer full member-fold 22 frames rows=4->4 367ms last-leaving=0 delta=0 - ok
+writer full member-unfold 22 frames rows=5->5 366ms last-leaving=0 delta=0 - ok
+writer full finish-worker 22 frames rows=5->4 367ms last-leaving=0 delta=0 fade 200ms ok
+writer full plain-team-fold 22 frames rows=2->2 366ms last-leaving=0 delta=0 - ok
+writer full plain-team-unfold 22 frames rows=4->4 366ms last-leaving=0 delta=0 - ok
+writer full finish-team 22 frames rows=4->1 367ms last-leaving=0 delta=0 fade 200ms ok
+writer full before-click 23 frames rows=0->0 362ms last-leaving=0 delta=0 - ok
+writer full row-click 22 frames rows=5->5 367ms last-leaving=0 delta=0 - ok
+design full first 23 frames rows=1->1 366ms last-leaving=0 delta=0 - ok
+design full fold 22 frames rows=0->0 366ms last-leaving=0 delta=0 - ok
+design full again 22 frames rows=1->1 366ms last-leaving=0 delta=0 - ok
+design full before-click 22 frames rows=0->0 365ms last-leaving=0 delta=0 - ok
+design full row-click 22 frames rows=1->1 366ms last-leaving=0 delta=0 - ok
+selected after clicks [ 'reading', 'writer', 'design' ]
+selected after Enter [ 'reading', 'writer', 'design' ]
+
+Negative controls by editing the scoped stylesheet in the browser, measured on the App Builder list only, reloading between checks:
+no-depth = remove only deeper-child selector, no-move = remove only the transition reset on .tree-row-move. Failures expected.
+reading no-depth team-fold 22 frames rows=5->2 366ms last-leaving=0 delta=90 fade 200ms different-visible-rows,moved
+reading no-depth member-fold 22 frames rows=5->4 367ms last-leaving=0 delta=30 fade 200ms different-visible-rows,moved
+reading no-move first 22 frames rows=2->2 363ms last-leaving=0 delta=301 - transform,moved
+reading no-move outer-unfold 22 frames rows=5->5 367ms last-leaving=0 delta=338.0660095214844 - transform,moved
+unanswered [] errors 0 text Agent Builder
+browser closed
+cleanup -15 True
+cleanup = dev process stopped by SIGTERM and temporary page removed. Nuxt pre-transform reported a virtual #app-manifest import on warm-up; Nitro and the browser page loaded, no browser errors or unanswered requests during checks.

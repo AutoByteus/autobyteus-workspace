@@ -1,0 +1,45 @@
+IMP-13 | 2027-01-02 | macOS arm64 | Node 22.23.1 | pnpm 10.28.2
+Source: ad24a755b4 + incremental IR-003 changes committed as 13b9418378.
+Type gate after Nuxt prepare, guards, catalog, licensing, artifact hygiene and cycles (commands below).
+Clean subprocess environment with disposable HOME and CODEX_HOME, no provider, no user instance.
+Excerpts; original logs by label in /tmp/impl1083 on the test host.
+
+type4: cd autobyteus-web && pnpm exec nuxi prepare --dotenv /tmp/impl1083/empty3.env && node scripts/typecheck.mjs
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 63.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 32.5s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+
+gates4:
+pnpm -C autobyteus-web <guard:web-boundary, guard:localization-boundary, audit:localization-literals, icons:check>
+pnpm check:test-catalog
+python3 scripts/check_repository_artifact_hygiene.py
+python3 scripts/check_licensing.py
+git diff --cached --check (no output)
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+[icons] the bundle is current.
+check:test-catalog: 3851 test files in 84 groups, 777 folder lines; OK
+Repository artifact hygiene check passed.
+Licensing is consistent.
+
+cycles4: node scripts/module-cycles/check.mjs --ticket
+Detached pre-commit staged tree 0da834012a0f016697fd733ae7cfb79d08f9d541, identical to the tree of 13b9418378.
+target:    origin/personal = 6db0e7a26c431ad622348689797705cc5efecbb1
+base:      6db0e7a26c431ad622348689797705cc5efecbb1
+candidate: 3e4babc3e341f8ab567d189e0e25cf285c771b96 (HEAD)
+inputs:    4943 source files in 19 scopes (base), 4966 in 19 (candidate); the working tree and the index are not read
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (6)
+files of autobyteus-server-ts/src: unchanged, 454 members; prior groups [454]; members that were in no cyclic group: none
+folders at depth 1 of autobyteus-server-ts/src: enlarged or merged, 83 members; prior groups [83]; members that were in no cyclic group: builder-pages
+folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 253 members; prior groups [253]; members that were in no cyclic group: builder-pages/services, builder-pages/stores
+folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 285 members; prior groups [285]; members that were in no cyclic group: builder-pages/services, builder-pages/stores
+folders at depth 2 of autobyteus-web: enlarged or merged, 101 members; prior groups [100]; members that were in no cyclic group: utils/appBuilder
+folders at depth 3 of autobyteus-web: enlarged or merged, 118 members; prior groups [117]; members that were in no cyclic group: utils/appBuilder
+result: no new reciprocal folder pair (exit 0)
+review: 6 finding(s) above need a recorded disposition; they do not change the exit status
+See implementation-handoff.md, Module cycle dispositions. Same six groups as IR-002.
