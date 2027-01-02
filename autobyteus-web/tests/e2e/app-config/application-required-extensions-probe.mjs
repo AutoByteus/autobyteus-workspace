@@ -314,11 +314,13 @@ try {
   /** The whole card: near the end of the list the page cannot scroll it to the top. */
   const cardInView = at => at.cardTop >= 0 && at.cardBottom <= VIEWPORT.height;
   const headingInView = top => top !== null && top >= 0 && top < VIEWPORT.height / 2;
-  /** Back from Settings the way a user goes: Back, Applications, the application's card. */
+  /** Back from Settings the way a user goes: Back, Applications, Settings in the card menu. */
   const backToApplication = async (page) => {
     await page.getByRole('button', { name: /^Back/ }).first().click();
     await page.getByRole('button', { name: 'Applications', exact: true }).or(page.getByRole('link', { name: 'Applications', exact: true })).first().click();
-    await page.locator(test('application-card')).filter({ hasText: 'Requires Engine' }).first().click();
+    const card = page.locator(test('application-card')).filter({ hasText: 'Requires Engine' }).first();
+    await card.locator(test('application-card-menu-button')).click();
+    await page.locator(test('application-card-settings')).click();
   };
   const openSettings = async (page) => {
     await page.locator(test('application-controls-menu-button-row')).click();

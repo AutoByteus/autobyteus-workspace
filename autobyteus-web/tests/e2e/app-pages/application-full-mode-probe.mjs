@@ -463,8 +463,8 @@ try {
   });
   await shot(zhPage, 'FM-09-zh-CN-agent-activity');
   evidence.cases['FM-09'] = { menu: zhMenu.split('\n').filter(Boolean), menuLabel: zhMenuLabel, panel: zhPanel.split('\n').filter(Boolean) };
-  assert(['全屏', '智能体活动', '1 个工作中', '配置', '重新加载页面', '停止应用'].every(label => zhMenu.includes(label))
-    && !/Full screen|Agent activity|working|Reload page|Configure|Stop application/.test(zhMenu), `zh menu: ${zhMenu}`);
+  assert(['全屏', '智能体活动', '1 个工作中', '设置', '重新加载页面', '停止应用'].every(label => zhMenu.includes(label))
+    && !/Full screen|Agent activity|working|Reload page|Settings|Configure|配置|Stop application/.test(zhMenu), `zh menu: ${zhMenu}`);
   assert(zhMenuLabel === 'Configuration Probe 的 AutoByteus 控制', `zh menu label: ${zhMenuLabel}`);
   assert(!/\b(Working|Done|Agent activity)\b/.test(zhPanel), `zh panel: ${zhPanel}`);
   await zh.close();

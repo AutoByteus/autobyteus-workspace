@@ -6,7 +6,7 @@
 //   P01 start: the `.env` line is gone, writing it is refused, no application process, no list fetch (AC-008, AC-010);
 //   P02 Applications in the navigation; the page as owner: Available from the list, one list fetch (AC-001, AC-010);
 //       an entry that needs a newer AutoByteus has no Install;
-//   P03 Install from the list: Installed, Open goes to its page; Info (AC-002);
+//   P03 Install from the list: Installed, Open goes into the ready app; Info (AC-002);
 //   P04 Update to x: the new version, saved configuration kept; a failed update keeps the version and says so (AC-003);
 //   P05 the list without the installed version: needs a newer AutoByteus, then no longer in the list (AC-003);
 //   P06 the list cannot be reached / is not verified: banners, Try again, installed cards still open (AC-001);
@@ -22,7 +22,7 @@
 //       no owner request (AC-007; design DS-001);
 //   P13 zh-CN: the page and the install dialog read in Chinese with no raw message keys;
 //   P14 a restart with `ENABLE_APPLICATIONS=true` in `.env`: the line is removed, the page still opens (AC-008).
-// A built-in application has no ⋯ (AC-004): the node ships none, so ApplicationCard.spec covers it.
+// A built-in application still offers Settings (1083 AC-016): the node ships none, so ApplicationCard.spec covers it.
 //
 // Environment (TESTING.md Rule 2, QR-003): every child gets only PATH, TMPDIR, LANG, USER, LOGNAME, SHELL, a probe-owned
 // HOME and the variables the probe names; nothing the user's AutoByteus set. Its own data folder, ports and temporary
@@ -283,9 +283,24 @@ try {
     await target.locator(`${t('applications-installed')}, ${t('applications-available')}`).first().waitFor({ timeout: timeoutMs });
   };
   const waitForListRead = async (target = page) => target.locator(`${t('application-available-card')}, ${t('applications-listing-offline')}, ${t('applications-listing-unverified')}, ${t('applications-all-installed')}, ${t('applications-listing-empty')}`).first().waitFor({ timeout: timeoutMs });
-  const openMenu = async card => {
+  // The fixture packages have defaults for every field. Open goes directly into a ready app.
+  const expectOpen = async (target, id) => {
+    await target.waitForURL(url => url.pathname === '/applications/' + encodeURIComponent(id)
+      && url.searchParams.get('view') === 'app', { timeout: timeoutMs });
+    await target.locator(t('application-full-mode') + ' iframe').first().waitFor({ timeout: timeoutMs });
+  };
+  const openMenu = async (card, target = page) => {
     await card.locator(t('application-card-menu-button')).click();
-    await page.locator(t('application-card-menu')).waitFor({ timeout: timeoutMs });
+    const menu = target.locator(t('application-card-menu'));
+    await menu.waitFor({ timeout: timeoutMs });
+    assert(await menu.getByRole('menuitem').first().innerText() === 'Settings', 'Settings comes first');
+  };
+  const checkReaderMenu = async target => {
+    await openMenu(installedCard(FILED.name, target), target);
+    const menu = target.locator(t('application-card-menu'));
+    assert(await menu.getByRole('menuitem').count() === 1, 'only Settings is offered without owner rights');
+    await target.keyboard.press('Escape');
+    await menu.waitFor({ state: 'hidden', timeout: timeoutMs });
   };
   const markOf = card => card.locator(t('application-card-mark')).innerText().catch(() => '');
 
@@ -329,7 +344,7 @@ try {
   });
 
   let listedId;
-  await kase('P03', 'Install from the list: Installed, Open goes to its page; Info (AC-002)', async () => {
+  await kase('P03', 'Install from the list: Installed, Open goes into the ready app; Info (AC-002)', async () => {
     await availableCard(LISTED.listingId).locator(t('application-available-install')).click();
     const card = installedCard(LISTED.name);
     await card.waitFor({ timeout: timeoutMs });
@@ -348,7 +363,7 @@ try {
     await page.locator(t('application-info-overlay')).click({ position: { x: 5, y: 5 } });
     await page.locator(t('application-info-dialog')).waitFor({ state: 'detached', timeout: timeoutMs });
     await card.locator(t('application-card-open-button')).click();
-    await page.waitForURL(`**/applications/${encodeURIComponent(listedId)}`, { timeout: timeoutMs });
+    await expectOpen(page, listedId);
     await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => undefined);
     await shot('P03-open');
     return { applicationId: listedId, info };
@@ -426,10 +441,7 @@ try {
     assert(await installedCard(LISTED.name).locator(t('application-card-update')).count() === 0, 'no Update from an unverified list');
     await shot('P06-unverified');
     await installedCard(LISTED.name).getByRole('button', { name: new RegExp(LISTED.name) }).first().click();
-    await page.waitForURL(`**/applications/${encodeURIComponent(listedId)}`, { timeout: timeoutMs });
-    // The installed app's page opened: its Enter shows (and the page's own read of the app finished before the next
-    // case navigates away, which would abort it).
-    await page.locator('[data-testid="application-page-enter"]').waitFor({ timeout: timeoutMs });
+    await expectOpen(page, listedId);
     await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => undefined);
     publishList([entry(v11.bytes, '1.1.0'), future()]);
     return { offline, unverified };
@@ -671,7 +683,7 @@ try {
     });
     return seen;
   };
-  const ownerControls = '[data-testid="applications-install-your-own"], [data-testid="applications-available"], [data-testid="application-card-menu-button"], [data-testid="application-card-update"], [data-testid="application-card-source"]';
+  const ownerControls = '[data-testid="applications-install-your-own"], [data-testid="applications-available"], [data-testid="application-card-update"], [data-testid="application-card-source"]';
   let credential;
 
   await kase('P11', 'A phone\'s credential in a browser: installed apps open, the owner note, no owner controls (AC-007)', async () => {
@@ -689,10 +701,11 @@ try {
     assert(/does not control/.test(note) && /Connect it in Nodes/.test(note), 'the owner note', note);
     const controls = await phonePage.locator(ownerControls).count();
     assert(controls === 0, 'no owner controls', controls);
+    await checkReaderMenu(phonePage);
     await shot('P11-phone-window', phonePage);
     const fileId = (await appOf(FILED.id)).id;
     await installedCard(FILED.name, phonePage).getByRole('button', { name: new RegExp(FILED.name) }).first().click();
-    await phonePage.waitForURL(`**/applications/${encodeURIComponent(fileId)}`, { timeout: timeoutMs });
+    await expectOpen(phonePage, fileId);
     await phoneContext.close();
     return { note, ownerControls: controls, ownerReadsRefused: requests.filter(item => OWNER_READS.test(item)) };
   });
@@ -736,6 +749,7 @@ try {
     assert(controls === 0, 'no owner controls', controls);
     const ownerRequests = requests.filter(item => OWNER_READS.test(item));
     assert(ownerRequests.length === 0, 'no owner request from a window that needs connecting', ownerRequests);
+    await checkReaderMenu(remotePage);
     await shot('P12-needs-connecting', remotePage);
     await remoteContext.close();
     return { note, ownerControls: controls, requests };
