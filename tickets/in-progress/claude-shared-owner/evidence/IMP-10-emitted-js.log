@@ -1,4 +1,4 @@
-# IMP-10 | 5a1997c52e | 2027-01-02T05:24:58Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# IMP-10 | b5ed60369e | 2027-01-02T07:33:16Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
 # (cd ) node <scratch>/emit.cjs
 source files changed against 751733192f: 25; emitted JavaScript differs in 23; the built dist equals the transpiled HEAD source in 25 of 25
 === autobyteus-server-ts/src/agent-execution/backends/claude/claude-runtime-message-normalizers.ts
@@ -69,21 +69,25 @@ source files changed against 751733192f: 25; emitted JavaScript differs in 23; t
 @@ -97 +77 @@
 -    const source = resolveClaudeMcpResultSource(payload, rawToolName, canonicalToolName);
 +    const source = resolveClaudeMcpResultSource(rawToolName, canonicalToolName);
-@@ -143 +123 @@
+@@ -118,3 +97,0 @@
+-    if (claudeEventName === ClaudeSessionEventName.ERROR) {
+-        return "ERROR";
+-    }
+@@ -143 +120 @@
 -                    nativeEventName: event.method.trim(),
 +                    nativeEventName: event.method,
-@@ -152 +132 @@
+@@ -152 +129 @@
 -        const claudeEventName = event.method.trim();
 +        const claudeEventName = event.method;
-@@ -190 +170 @@
+@@ -190 +167 @@
 -                        message_id: asString(payload.message_id) ?? null,
 +                        message_id: asString(payload.message_id),
-@@ -321 +301 @@
+@@ -321 +298 @@
 -    createStatusEvent(claudeEventName, payload = {}) {
 +    createStatusEvent(claudeEventName) {
-@@ -325 +304,0 @@
+@@ -325 +301,0 @@
 -            ...payload,
-@@ -350,5 +329 @@
+@@ -350,5 +326 @@
 -                        ...(payload.metadata !== undefined ? { metadata: payload.metadata } : {}),
 -                        ...(payload.interrupted !== undefined ? { interrupted: payload.interrupted } : {}),
 -                        ...(payload.reason !== undefined ? { reason: payload.reason } : {}),
@@ -207,6 +211,9 @@ source files changed against 751733192f: 25; emitted JavaScript differs in 23; t
 -        return null;
 -    }
 +export const resolveClaudeTurnTerminalError = (payload) => {
+@@ -95 +62 @@
+-            ? { code: failure.code, message: failure.message, ...(failure.details ? { details: failure.details } : {}) }
++            ? { code: failure.code, message: failure.message, details: failure.details }
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-token-usage.ts
 @@ -1 +1 @@
@@ -281,32 +288,34 @@ source files changed against 751733192f: 25; emitted JavaScript differs in 23; t
 @@ -188 +156 @@
 -            return decision;
 +            return { approved: true };
-@@ -284 +252 @@
+@@ -233 +200,0 @@
+-                    timeoutHandle = null;
+@@ -284 +251 @@
 -        const toolName = observed.toolName && observed.toolName !== "unknown_tool"
 +        const toolName = observed.toolName !== "unknown_tool"
-@@ -286 +254 @@
+@@ -286 +253 @@
 -            : existing?.toolName ?? observed.toolName ?? null;
 +            : existing?.toolName ?? observed.toolName;
-@@ -296 +263,0 @@
+@@ -296 +262,0 @@
 -        return next;
-@@ -300 +267 @@
+@@ -300 +266 @@
 -        if (!observed || observed.segmentStartedEmitted || !observed.toolName) {
 +        if (!observed || observed.segmentStartedEmitted) {
-@@ -321 +288 @@
+@@ -321 +287 @@
 -        if (!observed || observed.lifecycleStartedEmitted || !observed.toolName) {
 +        if (!observed || observed.lifecycleStartedEmitted) {
-@@ -337 +304 @@
+@@ -337 +303 @@
 -        if (!observed || observed.segmentEndedEmitted || !observed.toolName) {
 +        if (!observed || observed.segmentEndedEmitted) {
-@@ -360 +327 @@
+@@ -360 +326 @@
 -        if (!observed || observed.terminalLifecycleEmitted || !observed.toolName) {
 +        if (!observed || observed.terminalLifecycleEmitted) {
-@@ -389 +356 @@
+@@ -389 +355 @@
 -            return null;
 +            return;
-@@ -391 +357,0 @@
+@@ -391 +356,0 @@
 -        const observed = existing.get(invocationId) ?? null;
-@@ -396 +361,0 @@
+@@ -396 +360,0 @@
 -        return observed;
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts

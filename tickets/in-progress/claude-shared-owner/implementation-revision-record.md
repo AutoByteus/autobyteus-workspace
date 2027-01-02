@@ -10,6 +10,7 @@ The current code and `implementation-handoff.md` are the authority.
 | IR-002 | Solution Designer, `solution-handoff.md`, SR-004 | DI-01 | `Design Impact` resolved | SR-004 | Implemented and checked; to Code Reviewer |
 | IR-003 | Code Reviewer, `code-review-report.md`, round 1 (Fail); Solution Designer, `solution-handoff.md`, SR-005 | CR-001, CR-002 | `Design Impact` resolved | CRR-001, SR-005 | Implemented and checked; to Code Reviewer |
 | IR-004 | Code Reviewer, `code-review-report.md`, round 2 (Fail); Solution Designer, `solution-handoff.md`, SR-006 and SR-007 | CR-003 | `Design Impact` resolved | CRR-002, SR-006, SR-007 | Implemented and checked; to Code Reviewer |
+| IR-005 | Code Reviewer, `code-review-report.md`, round 3 (Fail); Solution Designer, `solution-handoff.md`, SR-008 | CR-004 | `Local Fix` | CRR-003, SR-008 | Implemented and checked; to Code Reviewer |
 
 ## Revision Entries
 
@@ -82,5 +83,23 @@ The current code and `implementation-handoff.md` are the authority.
 - Implementation delta: `evidence/SD-07-sr006.diff` unchanged (`b202275d80`, 9 source and 4 test files, +37/-105); `evidence/SD-10-mcp-marker.diff` unchanged, with three test defaults (`5a1997c52e`, 3 source and 4 test files, +7/-85)
 - Changed files or areas: `agent-execution/backends/claude/` (event converter, background-task registry, content-block processor, output events, token usage, tool-use coordinator, text segment projector, turn tracker), `runtime-management/claude/client/claude-sdk-client.ts`, `agent-tools/mcp/` (tool source, result projector), their tests
 - Local validation and result: handoff, "Checks Run". On `5a1997c52e`: server build; typecheck at baseline; 137 test files (21 skipped by gates, none failed); cycle check with no new pair; emitted JavaScript with the same changed lines as the renewed SD-03; AC-001 search and unused-name checks clean. On `b202275d80`, not reached since: conversation order 85/85; the three real-CLI suites with a scripted model (12/12); model list identical to base. The model catalog suite still fails signed out, as on base
+- Next recipient or routing: Code Reviewer
+- Remaining limitations or risks: handoff, "Known Risks" and "Not run"
+
+### IR-005 — The last two pieces of CR-004, and one unread write
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md`, round 3 (CRR-003, Fail); the Solution Designer's SR-008 in `solution-handoff.md`
+- Triggering finding IDs: CR-004
+- Classification: `Local Fix`; task_size Small and architectural_risk Low, confirmed
+- Prior authoritative result: IR-004, E9 items 1-30 done; failed code review on two pieces that never apply (category 10), everything else accepted
+- Current authoritative result: E9 items 1-33 done, within DEC-007 and DEC-008
+- Related solution revision IDs: SR-008
+- Related architecture-review revision IDs: N/A (no new review)
+- Related code-review revision IDs: CRR-003. API/E2E / delivery: N/A
+- Why this is recorded: implementation rework after a code review, and one removal of my own under DEC-009
+- Approved behavior or requirement IDs affected: REQ-001; AC-001, AC-002
+- Implementation delta: `evidence/CRR-003-trial.diff` unchanged (`8133ee5a26`, 2 source files, +2/-5); E9 item 33 with its row, and one line in FU-005 (`b5ed60369e`, 1 source file, -1)
+- Changed files or areas: `agent-execution/backends/claude/` (event converter, output events, tool-use coordinator)
+- Local validation and result: handoff, "Checks Run". On `b5ed60369e`: server build; typecheck at baseline; 137 test files passed and 21 skipped by gates (1390 tests passed, 115 skipped); emitted JavaScript with the same 433 changed lines as the renewed SD-03; AC-001 search clean, with items 31-33 found on `c43ab8854a` as the control; unused-name and unused-scan results as in IR-004
 - Next recipient or routing: Code Reviewer
 - Remaining limitations or risks: handoff, "Known Risks" and "Not run"

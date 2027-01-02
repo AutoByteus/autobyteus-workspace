@@ -1,4 +1,4 @@
-# IMP-08 | 5a1997c52e | 2027-01-02T05:35:16Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# IMP-08 | b5ed60369e | 2027-01-02T07:42:04Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
 # (cd ) bash <scratch>/ac001.sh
 none: an import of agent-execution in src/runtime-management
 none: the words agent-execution anywhere in src/runtime-management
@@ -47,6 +47,9 @@ none: E9.25-28 the answer for no frame
 none: E9.27 isClaudeTurnTerminalChunk
 none: E9.29 the projector's checks for a completed or empty segment
 none: E9.30 the explicit MCP marker, its helpers and its evidence value
+none: E9.31 the status hint's ERROR answer
+none: E9.32 the condition on the details of a not-signed-in failure
+none: E9.33 the reset of a timeout handle nobody reads
 kept on purpose, other things with those names (AR-003):
 autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-session-opening.ts:39:  const requestClose = () => {
 autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-session-opening.ts:85:      try { requestClose(); } catch (error) { closeFault = error; }

@@ -109,7 +109,17 @@
      const projection = source
          ? projectMcpToolResultForApplication(rawResult, source)
          : null;
-@@ -140,7 +120,7 @@
+@@ -115,9 +95,6 @@
+         claudeEventName === ClaudeSessionEventName.SESSION_TERMINATED) {
+         return "IDLE";
+     }
+-    if (claudeEventName === ClaudeSessionEventName.ERROR) {
+-        return "ERROR";
+-    }
+     return null;
+ };
+ export class ClaudeSessionEventConverter {
+@@ -140,7 +117,7 @@
                  logProviderSegmentAdmissionRejection({
                      runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK,
                      runId: this.runId,
@@ -118,7 +128,7 @@
                      reasonCode: error.reasonCode,
                  });
                  return [];
-@@ -149,7 +129,7 @@
+@@ -149,7 +126,7 @@
          }
      }
      convertExact(event) {
@@ -127,7 +137,7 @@
          const payload = asObject(event.params) ?? {};
          const turnId = resolveTurnId(payload);
          switch (claudeEventName) {
-@@ -187,7 +167,7 @@
+@@ -187,7 +164,7 @@
                  return [this.createEvent(claudeEventName, AgentRunEventType.SYSTEM_TASK_NOTIFICATION, {
                          sender_id: senderId,
                          content,
@@ -136,7 +146,7 @@
                          ...(turnId ? { turn_id: turnId } : {}),
                      })];
              }
-@@ -318,11 +298,10 @@
+@@ -318,11 +295,10 @@
              this.createEvent(claudeEventName, lifecycleEventType, lifecyclePayload),
          ];
      }
@@ -149,7 +159,7 @@
          });
      }
      createEvent(claudeEventName, eventType, payload) {
-@@ -347,11 +326,7 @@
+@@ -347,11 +323,7 @@
                  ? { id: segmentId, turn_id: segmentTurnId, delta: payload.delta }
                  : eventType === AgentRunEventType.SEGMENT_END
                      ? { id: segmentId, turn_id: segmentTurnId,
@@ -334,6 +344,15 @@
      const errorCode = asString(payload.error) ?? asString(payload.code);
      if (payload.is_error !== true && !errorCode) {
          return null;
+@@ -92,7 +59,7 @@
+     method: ClaudeSessionEventName.ERROR,
+     params: {
+         ...(failure.code === RUNTIME_NOT_SIGNED_IN
+-            ? { code: failure.code, message: failure.message, ...(failure.details ? { details: failure.details } : {}) }
++            ? { code: failure.code, message: failure.message, details: failure.details }
+             : { code: "CLAUDE_RUNTIME_TURN_FAILED", message: `${failure.code}: ${failure.message}` }),
+         error_scope: "turn",
+         error_effect: "terminal",
 
 === autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session-state-input.ts
 (identical)
@@ -473,7 +492,15 @@
          }
          const denialReason = decision.reason ?? "Tool execution denied by user.";
          this.emitToolSegmentEndIfNeeded(input.runContext, input.invocationId, {
-@@ -281,9 +249,9 @@
+@@ -230,7 +198,6 @@
+                 }
+                 if (timeoutHandle) {
+                     clearTimeout(timeoutHandle);
+-                    timeoutHandle = null;
+                 }
+                 if (input.signal) {
+                     input.signal.removeEventListener("abort", onAbortSignal);
+@@ -281,9 +248,9 @@
          const toolInput = Object.keys(observed.toolInput).length > 0
              ? { ...observed.toolInput }
              : { ...(existing?.toolInput ?? observed.toolInput) };
@@ -485,7 +512,7 @@
          const next = {
              toolName,
              toolInput,
-@@ -293,11 +261,10 @@
+@@ -293,11 +260,10 @@
              terminalLifecycleEmitted: existing?.terminalLifecycleEmitted ?? false,
          };
          invocations.set(invocationId, next);
@@ -498,7 +525,7 @@
              return;
          }
          observed.segmentStartedEmitted = true;
-@@ -318,7 +285,7 @@
+@@ -318,7 +284,7 @@
      }
      emitToolExecutionStartedIfNeeded(runContext, invocationId) {
          const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
@@ -507,7 +534,7 @@
              return;
          }
          observed.lifecycleStartedEmitted = true;
-@@ -334,7 +301,7 @@
+@@ -334,7 +300,7 @@
      }
      emitToolSegmentEndIfNeeded(runContext, invocationId, completionMetadata) {
          const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
@@ -516,7 +543,7 @@
              return;
          }
          observed.segmentEndedEmitted = true;
-@@ -357,7 +324,7 @@
+@@ -357,7 +323,7 @@
      }
      emitToolExecutionCompletedIfNeeded(runContext, invocationId, completionMetadata) {
          const observed = this.observedToolInvocationsByRunId.get(runContext.runId)?.get(invocationId);
@@ -525,7 +552,7 @@
              return;
          }
          observed.terminalLifecycleEmitted = true;
-@@ -386,13 +353,11 @@
+@@ -386,13 +352,11 @@
      consumeObservedToolInvocation(runId, invocationId) {
          const existing = this.observedToolInvocationsByRunId.get(runId);
          if (!existing) {

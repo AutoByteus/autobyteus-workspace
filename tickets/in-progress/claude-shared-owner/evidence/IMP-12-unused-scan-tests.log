@@ -1,4 +1,4 @@
-# IMP-12 | 5a1997c52e | 2027-01-02T05:35:58Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# IMP-12 | b5ed60369e | 2027-01-02T07:42:32Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
 # (cd ) node /home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Aimplementation-engineer/scripts/unused-scan.cjs autobyteus-server-ts tsconfig.tests.json . <scratch>/changed-tests.txt
 changed TS files: 15; files read for uses: 22; leads: 133
 export-local autobyteus-server-ts/tests/helpers/fake-claude-streaming-sdk.ts:10 DEFAULT_FAKE_CAPABILITIES
