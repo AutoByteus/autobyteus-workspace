@@ -9,6 +9,7 @@
 | CRR-003 | `code-review-report.md` | Implementation review, round 3, IR-004 | Fail | Pass | CR-007 resolved |
 | CRR-004 | `code-review-report.md` | Failure-origin review, API-REV-001 | Pass | Fail | CR-008, CR-009 new |
 | CRR-005 | `code-review-report.md` | Implementation review, round 5, IR-005 | Fail | Pass | CR-008, CR-009 resolved |
+| CRR-006 | `api-e2e-test-review-report.md` | Test-code review, API-REV-002 | Pass | Fail | CR-010 new |
 
 ## Revision Entries
 
@@ -148,3 +149,28 @@ None open before this round.
 - Material score or classification changes: category 1 from 7 to 10; Large / High confirmed
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: both fixes were checked with controlled node answers only; the real node and the 2 seconds are API/E2E's
+
+### CRR-006: the durable tests of both API/E2E rounds
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Test-code review after a passed API/E2E, round 6
+- Review scope: `N/A`; test commits `b860e85422`, `975cb3ad53`, `5b54ecb373`
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`, API-REV-002
+- Relevant solution revision IDs: SR-010
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-005
+- Relevant API/E2E revision IDs: API-REV-001, API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass, 10 overall (CRR-005, source review)
+- Current authoritative result: Fail
+- What changed in the review result and why: the changed tests are good. One older probe, `workspace-responsive-probe.mjs`, still expects the settings page after a click on a ready app's card, which AC-015 changed. Nobody had corrected or run it.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open before this round.
+
+- New or remaining finding IDs: CR-010 (Medium)
+- Material score or classification changes: none; the source review's Pass stands. Large / High confirmed
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: CR-010 is from reading, not run; the probe's other parts have not run on this ticket either
