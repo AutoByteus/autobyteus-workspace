@@ -82,7 +82,6 @@ const openRun = async (memoryDir: string, autoExecuteTools: boolean) => {
     frame("user", [{ type: "tool_result", tool_use_id: call.id, content, is_error: true }]);
   return {
     session,
-    turnId: accepted.turnId,
     answer,
     use: async (...calls: Call[]) => {
       frame("assistant", calls.map((call) => ({ type: "tool_use", ...call })));

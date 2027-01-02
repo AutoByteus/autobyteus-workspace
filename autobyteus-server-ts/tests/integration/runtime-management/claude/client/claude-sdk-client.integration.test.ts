@@ -68,7 +68,7 @@ type LiveSession = {
   session: ClaudeSdkStreamingSession;
   frames: Array<Record<string, unknown>>;
   send: (text: string) => string;
-  nextResult: (timeoutMs?: number) => Promise<Record<string, unknown>>;
+  nextResult: () => Promise<Record<string, unknown>>;
   close: () => void;
 };
 
@@ -107,10 +107,10 @@ const openLiveSession = async (
       session.send({ type: "user", uuid, parent_tool_use_id: null, message: { role: "user", content: [{ type: "text", text }] } });
       return uuid;
     },
-    nextResult: async (timeoutMs = FLOW_TEST_TIMEOUT_MS) => {
-      const deadline = Date.now() + timeoutMs;
+    nextResult: async () => {
+      const deadline = Date.now() + FLOW_TEST_TIMEOUT_MS;
       while (results.length <= consumed) {
-        if (Date.now() > deadline) throw new Error(`No Claude result within ${String(timeoutMs)}ms.`);
+        if (Date.now() > deadline) throw new Error(`No Claude result within ${String(FLOW_TEST_TIMEOUT_MS)}ms.`);
         await Promise.race([new Promise<void>((resolve) => { waiter = resolve; }), delay(250)]);
       }
       return results[consumed++]!;

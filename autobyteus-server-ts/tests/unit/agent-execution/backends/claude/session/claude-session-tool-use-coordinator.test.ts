@@ -6,14 +6,12 @@ import type { ClaudeSessionEvent } from "../../../../../../src/agent-execution/b
 import { ClaudeSessionEventName } from "../../../../../../src/agent-execution/backends/claude/events/claude-session-event-name.js";
 import { ClaudeSessionToolUseCoordinator } from "../../../../../../src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.js";
 
-const buildRunContext = (
-  input: { runId?: string; autoExecuteTools?: boolean; activeTurnId?: string | null } = {},
-): ClaudeRunContext =>
+const buildRunContext = (input: { autoExecuteTools?: boolean } = {}): ClaudeRunContext =>
   ({
-    runId: input.runId ?? "run-claude-tool-coordinator",
+    runId: "run-claude-tool-coordinator",
     runtimeContext: {
       autoExecuteTools: input.autoExecuteTools ?? false,
-      activeTurnId: input.activeTurnId ?? "turn-claude-tool-coordinator",
+      activeTurnId: "turn-claude-tool-coordinator",
     },
   }) as ClaudeRunContext;
 

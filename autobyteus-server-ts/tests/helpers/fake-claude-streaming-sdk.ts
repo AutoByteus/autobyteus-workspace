@@ -79,11 +79,11 @@ export class FakeClaudeStreamingSession implements ClaudeSdkStreamingSession {
     this.emit({ type: "system", subtype: "init", session_id: this.sessionId, capabilities: this.advertisedCapabilities });
   }
 
-  assistantText(text: string, id = `msg-${Math.random().toString(16).slice(2)}`): void {
+  assistantText(text: string): void {
     this.emit({
       type: "assistant",
       session_id: this.sessionId,
-      message: { id, role: "assistant", content: [{ type: "text", text }] },
+      message: { id: `msg-${Math.random().toString(16).slice(2)}`, role: "assistant", content: [{ type: "text", text }] },
     });
   }
 
@@ -161,7 +161,6 @@ export const createFakeClaudeSdkClient = (input: {
   /** Session id the fake CLI reports; defaults to the binding's session id. */
   providerSessionId?: string;
   capabilities?: string[];
-  onOpen?: (session: FakeClaudeStreamingSession, options: ClaudeSdkStreamingSessionOptions) => void;
 }): FakeClaudeSdkClient => {
   const sessions: FakeClaudeSdkClient["sessions"] = [];
   const client = {
@@ -197,7 +196,6 @@ export const createFakeClaudeSdkClient = (input: {
         input.capabilities,
       );
       sessions.push({ options, session });
-      input.onOpen?.(session, options);
       return session;
     }),
     listModels: vi.fn(async () => []),

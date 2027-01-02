@@ -142,7 +142,6 @@ const createSession = (requestedToolNames: string[] = [], input: {
 
   return {
     session,
-    sdkClient,
     submit,
     openStreamingSession,
     activateForRun,
