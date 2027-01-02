@@ -105,6 +105,22 @@ describe('GeminiConfigurationService explicit mode commands', () => {
     expect((await service.getSetupStatus()).activeMode).toBe('VERTEX_EXPRESS');
   });
 
+  it.each([['AI_STUDIO', 'aiStudio'], ['VERTEX_EXPRESS', 'vertexExpress']])(
+    'keeps %s selected without a key, leaving the refusal to the key owner', async (mode, kind) => {
+      appConfigProvider.config.set('GEMINI_SETUP_MODE', mode);
+      expect(await service.resolveActiveRuntime()).toEqual({ kind });
+      expect(vaultHarness.getStatusForConsumer).not.toHaveBeenCalled();
+      expect(await service.getSetupStatus()).toMatchObject({
+        selection: { kind }, aiStudioStatus: 'MISSING', vertexExpressStatus: 'MISSING',
+      });
+    });
+
+  it('still requires both project fields', async () => {
+    appConfigProvider.config.set('GEMINI_SETUP_MODE', 'VERTEX_PROJECT');
+    appConfigProvider.config.set('VERTEX_AI_PROJECT', 'sample');
+    expect(await service.resolveActiveRuntime()).toEqual({ kind: 'unconfigured' });
+  });
+
   it('rejects activating an incomplete option without persisting a selector', async () => {
     await expect(service.activateOption('VERTEX_PROJECT'))
       .rejects.toThrow('GEMINI_SELECTED_OPTION_NOT_CONFIGURED');

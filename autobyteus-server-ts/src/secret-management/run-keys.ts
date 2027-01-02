@@ -58,9 +58,9 @@ export class RunKeys {
   }
 
   /** The ID of the key the run holds of this keyring; `null` when it holds none or the lookup fails. Changes nothing. */
-  async heldKeyIdOf(runId: string, keyring: string): Promise<string | null> {
+  async heldOrganizationIdOf(runId: string, keyring: string): Promise<string | null> {
     const held = this.runs.get(runId)?.taken.get(keyring);
-    return held ? held.then((key) => key.keyId, () => null) : null;
+    return held ? held.then((key) => key.organizationId, () => null) : null;
   }
 
   /** Why the run's last key request failed, or that the provider refused its key; `null` after a good one. */

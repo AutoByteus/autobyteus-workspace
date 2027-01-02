@@ -9,17 +9,18 @@ const other = { address: 'https://other.invalid', access, nodeName: 'Saved' };
 const fixture = () => {
   const state = {
     inUse: 'a' as string | null, addedAt: null as string | null, time: 100,
-    failure: null as VaultRequestError['reason'] | null, removed: false, label: 'Work',
+    failure: null as VaultRequestError['reason'] | null, keyless: false, removed: false, label: 'Work',
   };
   const send = vi.fn(async (request: SharedRequest) => {
     if (state.failure) throw new VaultRequestError(state.failure);
     const facts = { label: state.label, addedAt: state.addedAt, baseUrl: state.addedAt ? 'https://new.invalid' : 'https://first.invalid' };
     if (request.read) {
-      if (state.removed) throw new VaultRequestError('KEY_REMOVED');
-      return { keyId: request.read.keyId, ...facts, value: 'synthetic-only-' + state.addedAt };
+      if (state.removed || state.keyless) throw new VaultRequestError('KEY_REMOVED');
+      return { organizationId: request.read.organizationId, ...facts, value: 'synthetic-only-' + state.addedAt };
     }
-    const keys = state.removed ? [] : ['a', 'b'].map(id => ({ ...facts, id }));
-    return { node: { name: 'Other' }, keyrings: [{ id: keyring, inUse: state.inUse, keys }] };
+    const { label, ...key } = facts;
+    const organizations = state.removed ? [] : ['a', 'b'].map(id => ({ label, id, key: state.keyless ? null : key }));
+    return { node: { name: 'Other' }, keyrings: [{ id: keyring, inUse: state.inUse, organizations }] };
   });
   const client = new SharedVaultClient(other, async () => 'Here', send, () => state.time);
   return { client, send, state };
@@ -28,7 +29,7 @@ const fixture = () => {
 describe('shared vault, C4 and C6', () => {
   it('gives the list it holds without waiting: only the first attempt is waited for, a due renewal runs behind', async () => {
     const { client, send, state } = fixture();
-    const labels = async () => (await client.heldList()).keyrings.flatMap(ring => ring.keys.map(key => key.label));
+    const labels = async () => (await client.heldList()).keyrings.flatMap(ring => ring.organizations.map(key => key.label));
     expect(await labels()).toEqual(['Work', 'Work']);
     state.time += 61_000;
     state.label = 'Office';
@@ -62,8 +63,8 @@ describe('shared vault, C4 and C6', () => {
     expect(next.baseUrl).toBe('https://new.invalid');
     expect(next.value).not.toBe(key.value);
     expect(send).toHaveBeenCalledTimes(5);
-    expect((await client.resolve(keyring, 'b')).keyId).toBe('b');
-    expect((await client.resolve(keyring)).keyId).toBe('a');
+    expect((await client.resolve(keyring, 'b')).organizationId).toBe('b');
+    expect((await client.resolve(keyring)).organizationId).toBe('a');
   });
 
   it('uses only held keys on no answer, backs off for 30s and forgets at 24h', async () => {
@@ -97,6 +98,26 @@ describe('shared vault, C4 and C6', () => {
     await expect(client.resolve(keyring)).rejects.toMatchObject({ keyProblem: { problem: 'VAULT_NOT_REACHABLE' } });
   });
 
+  it('drops the held value when the key is removed, and uses the new one without another choice', async () => {
+    const { client, state } = fixture();
+    const first = await client.resolve(keyring, 'b');
+    state.keyless = true;
+    state.time += 60_001;
+    await expect(client.resolve(keyring, 'b')).rejects.toMatchObject({ keyProblem: { problem: 'KEY_REMOVED', label: 'Work' } });
+    state.keyless = false;
+    const next = await client.resolve(keyring, 'b');
+    expect(next.organizationId).toBe('b');
+    expect(next.value).not.toBe(first.value);
+  });
+
+  it('refreshes on a refused read and names a still-listed organization without a key', async () => {
+    const { client, state, send } = fixture();
+    await client.list();
+    state.keyless = true;
+    await expect(client.resolve(keyring)).rejects.toMatchObject({ keyProblem: { problem: 'KEY_REMOVED', label: 'Work' } });
+    expect(send).toHaveBeenCalledTimes(3);
+  });
+
   it('checks a missing selection again; a disappeared choice is never replaced with the default', async () => {
     const { client, state, send } = fixture();
     state.inUse = null;
@@ -107,6 +128,6 @@ describe('shared vault, C4 and C6', () => {
     send.mockClear();
     await expect(client.resolve(keyring, 'b')).rejects.toMatchObject({ keyProblem: { problem: 'KEY_REMOVED', label: null } });
     expect(send).toHaveBeenCalledTimes(2);
-    expect((await client.list()).keyrings[0]?.keys).toEqual([]);
+    expect((await client.list()).keyrings[0]?.organizations).toEqual([]);
   });
 });

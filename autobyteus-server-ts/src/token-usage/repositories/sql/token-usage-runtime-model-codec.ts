@@ -36,7 +36,7 @@ export const fromPrismaRuntimeModelRow = (row: TokenUsageRunRuntimeModel): Token
       modelIdentifier: row.modelIdentifier,
       modelValue: row.modelValue,
       billing: isBilling(row.billing) ? row.billing : "unknown",
-      keyId: row.keyId,
+      providerOrganizationId: row.providerOrganizationId,
     },
     firstObservedAt: row.firstObservedAt,
     modelCallCount: row.modelCallCount,

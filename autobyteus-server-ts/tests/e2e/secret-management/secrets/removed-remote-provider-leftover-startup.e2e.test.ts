@@ -283,7 +283,7 @@ describe('upgrade start with removed remote AutoByteus provider leftovers', () =
       mutation { reloadProviderModelCatalog(providerId: "AUTOBYTEUS", runtimeKind: "autobyteus") { ownerProvider { id } } }
     `);
     expect(reload.errors?.[0]?.message).toContain('UNKNOWN_MODEL_PROVIDER');
-    const refused = await vaultRequest(upgraded.serverUrl, '/keyrings/provider.autobyteus.api-key/keys', 'POST',
+    const refused = await vaultRequest(upgraded.serverUrl, '/keyrings/provider.autobyteus.api-key/organizations', 'POST',
       { label: 'Removed', value: 'another-synthetic-key' }, 404);
     expect(refused).toMatchObject({ code: 'VAULT_KEY_NOT_FOUND' });
 

@@ -31,6 +31,7 @@ const upgraded = async (seed: (database: DatabaseSync) => void, options: { cover
   seed(database);
   if (options.coverage ?? true) insertInto(database, "token_usage_analytics_coverage", { id: 1, coverage_start: FIRST_USE });
   database.exec(sqlMigration(RUNTIME_MODELS_SQL_MIGRATION));
+  database.exec(sqlMigration("20270102120000_provider_organization_usage"));
   database.close();
   const client = new PrismaClient({ datasources: { db: { url: `file:${file}` } } });
   cleanups.push(() => client.$disconnect());
@@ -62,7 +63,7 @@ describe("earlier usage as one row of its run (autobyteus-687 M-1)", () => {
     const { rows: [row] } = await node.runOf("run");
     expect(row).toMatchObject({
       identity: { runtimeKind: "autobyteus", modelProvider: "OPENAI", providerName: "OpenAI", modelIdentifier: "gpt-5.5",
-        modelValue: "gpt-5.5", billing: "unknown", keyId: null },
+        modelValue: "gpt-5.5", billing: "unknown", providerOrganizationId: null },
       firstObservedAt: new Date(FIRST_USE), modelCallCount: 6n, unpricedTokens: 0n, cacheState: "positive",
       tokenTotals: { accounting_input_tokens: 1_000n, standard_input_tokens: 300n, cache_read_input_tokens: 600n,
         cache_creation_input_tokens: 100n, cache_creation_5m_input_tokens: 60n, cache_creation_1h_input_tokens: 40n,
@@ -83,7 +84,7 @@ describe("earlier usage as one row of its run (autobyteus-687 M-1)", () => {
     const { row, figures } = await migratedRow({ api_cost_status: "mixed", pricing_summary_json: JSON.stringify(releasedPricing(several)),
       identity_summary_json: identity({ runtimeKinds: several, modelIdentifiers: several, modelValues: several }) });
     expect(row.identity).toEqual({ runtimeKind: null, modelProvider: null, providerName: null, modelIdentifier: null, modelValue: null,
-      billing: "unknown", keyId: null });
+      billing: "unknown", providerOrganizationId: null });
     expect(row.cacheState).toBe("unknown");
     expect(figures).toMatchObject({ price_status: "partly_priced", estimated_api_total_cost: 1.01, unpriced_tokens: null, cache_read_input_token_rate: null });
     // None of them reported cache use: that stays known.
@@ -189,9 +190,9 @@ describe("earlier usage as one row of its run (autobyteus-687 M-1)", () => {
       insertReleasedDailyRow(database, "priced", one("estimated"));
       insertReleasedDailyRow(database, "mixed", several);
     });
-    const days = await node.client.tokenUsageAnalyticsDailyFacet.findMany({ select: { facetKey: true, billing: true, keyId: true }, orderBy: { id: "asc" } });
-    expect(days).toEqual([{ facetKey: "local", billing: "local", keyId: null }, { facetKey: "priced", billing: "unknown", keyId: null },
-      { facetKey: "mixed", billing: "unknown", keyId: null }]);
+    const days = await node.client.tokenUsageAnalyticsDailyFacet.findMany({ select: { facetKey: true, billing: true, providerOrganizationId: true }, orderBy: { id: "asc" } });
+    expect(days).toEqual([{ facetKey: "local", billing: "local", providerOrganizationId: null }, { facetKey: "priced", billing: "unknown", providerOrganizationId: null },
+      { facetKey: "mixed", billing: "unknown", providerOrganizationId: null }]);
   });
 
   it("a node with a coverage record says since when it records billing: the moment of the SQL step", async () => {

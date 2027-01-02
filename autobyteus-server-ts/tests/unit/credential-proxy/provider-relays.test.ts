@@ -95,7 +95,7 @@ describe("provider relay access", () => {
     const management = { describeKey: vi.fn(async () => status === "MISSING" ? { problem: keyProblem } : { label: "Work" }) };
     const keyFor = vi.fn(async () => {
       if (status === "MISSING") throw new SecretVaultError("NOT_FOUND", false, "NO_KEY_IN_USE", { keyProblem });
-      return { keyring, keyId: "test-id", label: "Work", value: SecretValue.fromString("synthetic"), vault: null };
+      return { keyring, organizationId: "test-id", label: "Work", value: SecretValue.fromString("synthetic"), vault: null };
     });
     const access = new DefaultProviderRelayAccess({
       relayed, relays: new ProviderRelays(), passes, observers: new ProviderCallObservers(),
@@ -136,7 +136,7 @@ describe("provider relay access", () => {
     const granted = await access.prepareForRun(RUN, "deepseek", "deepseek_harness");
     expect(granted.baseUrl).toBe("http://127.0.0.1:5000/relay/deepseek");
     expect(granted.relayCredentialKind).toBe("apiKey");
-    expect(granted).not.toHaveProperty("keyId");
+    expect(granted).not.toHaveProperty("organizationId");
     expect(granted.baseUrl).not.toContain(granted.pass);
     expect(passes.lookup(granted.pass)?.providerRelays.get("deepseek")).toBe("apiKey");
     expect(keyFor).toHaveBeenCalledWith(RUN.runId, { kind: "providerRelay", relayId: "deepseek", relayCredentialKind: "apiKey" });

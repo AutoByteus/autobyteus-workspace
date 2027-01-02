@@ -16,7 +16,7 @@ const PRICE = "{ status pricePerMillion }";
 export const USAGE_TOTAL_FIELDS = `${TOKEN_FIELDS} billedCost unbilledApiPriceCost otherCost unpricedTokens`;
 
 export const RUNTIME_MODEL_FIELDS = `${TOKEN_FIELDS}
-  runtimeModelKey runtimeKind modelDisplayName billing key { id label state }
+  runtimeModelKey runtimeKind modelDisplayName billing organization { id label state }
   estimatedApiInputCost estimatedApiStandardInputCost estimatedApiCacheReadInputCost estimatedApiCacheCreationInputCost
   estimatedApiCacheCreation5mInputCost estimatedApiCacheCreation1hInputCost estimatedApiOutputCost
   estimatedApiReasoningOutputCost estimatedApiTotalCost priceStatus unpricedTokens missingPriceReasons

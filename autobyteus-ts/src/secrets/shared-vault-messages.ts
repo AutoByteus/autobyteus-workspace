@@ -1,14 +1,19 @@
 import type { KeyFacts } from './resolved-key.js';
 
-/** One key of a keyring as every answer shows it (data contract C4): no value and no entry name. */
-export type KeySummary = KeyFacts & Readonly<{ id: string; label: string; addedAt: string | null }>;
+/** No entry name or value crosses the list boundary. */
+export type OrganizationSummary = Readonly<{
+  id: string;
+  label: string;
+  key: (KeyFacts & Readonly<{ addedAt: string | null }>) | null;
+}>;
 
-/** One keyring as every answer shows it: its keys and the one in use in its own vault. */
-export type KeyringSummary = Readonly<{ id: string; inUse: string | null; keys: readonly KeySummary[] }>;
+export type KeyringSummary = Readonly<{
+  id: string; inUse: string | null; organizations: readonly OrganizationSummary[];
+}>;
 
 export type SharedVaultList = Readonly<{ node: { name: string }; keyrings: readonly KeyringSummary[] }>;
 export type SharedVaultRead = KeyFacts & Readonly<{
-  keyId: string; label: string; addedAt: string | null; value: string;
+  organizationId: string; label: string; addedAt: string | null; value: string;
 }>;
 
 // Project only the contract fields. A malformed answer is not an empty list or a reason to discard a cached value.
@@ -25,7 +30,7 @@ const array = (value: unknown): unknown[] => {
   return value;
 };
 const fields = (key: Record<string, unknown>) => ({
-  label: text(key.label), addedAt: key.addedAt === null ? null : text(key.addedAt),
+  addedAt: key.addedAt === null ? null : text(key.addedAt),
   ...(key.baseUrl !== undefined ? { baseUrl: text(key.baseUrl) } : {}),
   ...(key.servingConfig !== undefined ? { servingConfig: text(key.servingConfig) } : {}),
 });
@@ -36,17 +41,17 @@ export const sharedVaultList = (answer: unknown): SharedVaultList => {
     node: { name: text(record(body.node).name) },
     keyrings: array(body.keyrings).map(item => {
       const ring = record(item);
-      const keys = array(ring.keys).map(value => {
-        const key = record(value);
-        return { id: text(key.id), ...fields(key) };
+      const organizations = array(ring.organizations).map(value => {
+        const item = record(value);
+        return { id: text(item.id), label: text(item.label), key: item.key === null ? null : fields(record(item.key)) };
       });
-      return { id: text(ring.id), inUse: ring.inUse === null ? null : text(ring.inUse), keys };
+      return { id: text(ring.id), inUse: ring.inUse === null ? null : text(ring.inUse), organizations };
     }),
   };
 };
 
-export const sharedVaultRead = (answer: unknown, keyId: string): SharedVaultRead => {
+export const sharedVaultRead = (answer: unknown, organizationId: string): SharedVaultRead => {
   const key = record(answer);
-  if (key.keyId !== keyId) throw new Error('Invalid shared vault answer');
-  return { keyId, ...fields(key), value: text(key.value) };
+  if (key.organizationId !== organizationId) throw new Error('Invalid shared vault answer');
+  return { organizationId, label: text(key.label), ...fields(key), value: text(key.value) };
 };

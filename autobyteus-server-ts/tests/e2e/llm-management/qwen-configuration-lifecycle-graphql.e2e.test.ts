@@ -79,7 +79,7 @@ const requireData = <T>(payload: GraphqlPayload<T>): T => {
   return payload.data!;
 };
 
-const route = '/keyrings/provider.qwen.api-key/keys';
+const route = '/keyrings/provider.qwen.api-key/organizations';
 const readQwen = async (url: string) => (await vaultRequest<{ keyrings: KeyringSummary[] }>(url, ''))
   .keyrings.find(item => item.id === 'provider.qwen.api-key');
 
@@ -277,13 +277,13 @@ describe('Qwen Key Vault and GraphQL catalog E2E', () => {
       expect(refused).toMatchObject({ code: 'QWEN_KEY_REFUSED' });
       expect(await readQwen(url)).toBeUndefined();
       const saved = await addKey(url, 'provider.qwen.api-key', durableKey, 'Work', { baseUrl: qwenBaseUrl });
-      expect(saved.keys).toMatchObject([{ label: 'Work', baseUrl: qwenBaseUrl }]);
+      expect(saved.organizations).toMatchObject([{ label: 'Work', key: { baseUrl: qwenBaseUrl } }]);
       const edit = route + '/' + saved.inUse;
       const rejected = await vaultRequest(url, edit, 'PATCH', { value: badProbeKey }, 422);
       expect(rejected).toMatchObject({ code: 'QWEN_KEY_REFUSED' });
       expect(await readQwen(url)).toEqual(saved);
       const renamed = await vaultRequest<KeyringSummary>(url, edit, 'PATCH', { label: 'Office' });
-      expect(renamed.keys[0]).toEqual({ ...saved.keys[0], label: 'Office' });
+      expect(renamed.organizations[0]).toEqual({ ...saved.organizations[0], label: 'Office' });
       expect(probeAuthorizations.map(auth => auth === 'Bearer ' + durableKey ? 'good' :
         auth === 'Bearer ' + badProbeKey ? 'bad' : 'unknown')).toEqual(['bad', 'good', 'bad']);
       for (const marker of allSensitiveValues) {

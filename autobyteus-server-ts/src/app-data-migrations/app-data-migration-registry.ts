@@ -3,7 +3,10 @@ import { KEYRING_IDS } from "../secret-management/catalog/provider-credential-ca
 import { getSecretVaultRuntime } from "../secret-management/secret-vault-runtime.js";
 import { memoryHomesChanged } from "../agent-memory/store/memory-homes.js";
 import type { AppDataMigrationDefinition } from "./domain/app-data-migration-types.js";
-import type { KeyringIndexWriter } from "./domain/keyring-index-writer.js";
+import { secretId } from "autobyteus-ts/secrets/vault/secret-id.js";
+import { SecretValue } from "autobyteus-ts/secrets/secret-value.js";
+import type { VaultRecords } from "./domain/vault-records.js";
+import { ProviderOrganizationsMigration } from "./migrations/provider-organizations/provider-organizations-migration.js";
 import type { MemoryHomesInvalidation } from "./domain/memory-homes-invalidation.js";
 import { MessageSenderMarksMigration } from "./migrations/message-sender-marks/message-sender-marks-app-data-migration.js";
 import { PeersToNodeKeysMigration } from "./migrations/peers-to-node-keys/peers-to-node-keys-migration.js";
@@ -19,17 +22,20 @@ import { ApplicationMemoryFoldersMigration } from "./migrations/application-memo
 
 const liveMemoryHomes: MemoryHomesInvalidation = { memoryHomesChanged };
 
-/** The live vault's keyrings; ready only once startup opened the vault. */
-const liveKeyringIndexWriter = (): KeyringIndexWriter => {
-  const { ownKeyrings } = getSecretVaultRuntime().requireOwners();
+const recordId = (id: string) => {
+  if (!id.startsWith("vault.")) throw new Error("VAULT_RECORD_REQUIRED");
+  return secretId(id);
+};
+
+/** Resolve after vault startup. Never expose a provider secret to a migration. */
+const liveVaultRecords = (): VaultRecords => {
+  const { entries } = getSecretVaultRuntime().requireOwners();
   return {
-    hasIndex: async () => {
-      if (!await ownKeyrings.hasIndex()) return false;
-      // A retry after the first write must verify the record before removing the old settings.
-      await ownKeyrings.list();
-      return true;
-    },
-    writeFirstIndex: (facts) => ownKeyrings.labelSavedKeys(KEYRING_IDS, facts),
+    has: id => entries.has(secretId(id)),
+    read: async id => (await entries.read(recordId(id))).revealToTrustedConsumer(),
+    write: records => entries.write({
+      save: records.map(({ id, text }) => ({ id: recordId(id), value: SecretValue.fromString(text) })),
+    }),
   };
 };
 
@@ -72,7 +78,7 @@ const registeredMigrations = (): AppDataMigrationDefinition[] => {
     new RemoveOldModelRoutingLogsMigration(appDataDir),
     // autobyteus-779 (C7): the saved provider and search keys get labels. No earlier migration reads or writes a
     // provider key or one of its three settings. Appended after every released migration.
-    new LabelSavedKeysMigration(liveKeyringIndexWriter, {
+    new LabelSavedKeysMigration(liveVaultRecords, KEYRING_IDS, {
       read: (setting) => config.get(setting),
       remove: (setting) => config.deleteDurably(setting),
     }),
@@ -83,6 +89,8 @@ const registeredMigrations = (): AppDataMigrationDefinition[] => {
     // `application_memory`. Appended last; every earlier migration is classified in its predecessors file, and those
     // that read or write run folders are its prerequisites.
     new ApplicationMemoryFoldersMigration(appDataDir, memoryDir, liveMemoryHomes),
+    // The label migration is the only predecessor that writes a vault record.
+    new ProviderOrganizationsMigration(liveVaultRecords),
   ];
 };
 

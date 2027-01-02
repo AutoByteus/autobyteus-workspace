@@ -9,10 +9,10 @@ import { isLocalModel } from "../../../../token-usage/pricing/token-price-config
 
 const logger = createServerLogger("agent-execution.usage-billing");
 
-export type UsageBilling = Readonly<{ billing: Billing; keyId: string | null }>;
+export type UsageBilling = Readonly<{ billing: Billing; providerOrganizationId: string | null }>;
 
 export type UsageBillingSources = Readonly<{
-  runKeys: () => Pick<RunKeys, "heldKeyIdOf">;
+  runKeys: () => Pick<RunKeys, "heldOrganizationIdOf">;
   keyringOf: SecretManagementService["keyringOf"];
   /** `null`: this process runs no credential proxy, so nothing is relayed. */
   providerRelays: () => Pick<ProviderRelayAccess, "isRelayed" | "routeFor" | "routeForNativeProvider"> | null;
@@ -24,7 +24,7 @@ const keySlotsOf = (provider: string): readonly ProviderApiKeySlot[] =>
   provider.toUpperCase() === "GEMINI" ? ["geminiAiStudioApiKey", "geminiVertexExpressApiKey"] : ["apiKey"];
 
 /**
- * Who paid a model call: how it was billed and which key paid (data contract C-4). The one rule for all runtimes. It
+ * Who paid a model call: how it was billed and which organization paid (data contract C-4). The one rule for all runtimes. It
  * never fails a call: what cannot be read is `unknown`.
  */
 export class UsageBillingResolver {
@@ -40,7 +40,7 @@ export class UsageBillingResolver {
         this.loggedRuns.add(call.runId);
         logger.warn(`Run '${call.runId}': how its model calls are paid cannot be read: ${error instanceof Error ? error.message : String(error)}`);
       }
-      return { billing: "unknown", keyId: null };
+      return { billing: "unknown", providerOrganizationId: null };
     }
   }
 
@@ -54,21 +54,21 @@ export class UsageBillingResolver {
         : relays.routeFor(call.runtimeKind as RelayedRuntimeKind);
       if (route.kind === "relay") {
         // The key is the relay node's: this node does not know it.
-        return { billing: route.relayCredentialKind === "loginToken" ? "subscription" : "per_token", keyId: null };
+        return { billing: route.relayCredentialKind === "loginToken" ? "subscription" : "per_token", providerOrganizationId: null };
       }
     }
-    if (isLocalModel(call)) return { billing: "local", keyId: null };
+    if (isLocalModel(call)) return { billing: "local", providerOrganizationId: null };
     if (native || call.runtimeKind === RuntimeKind.DEEPSEEK_HARNESS) {
-      return { billing: "per_token", keyId: call.modelProvider ? await this.heldKeyId(call.runId, call.modelProvider) : null };
+      return { billing: "per_token", providerOrganizationId: call.modelProvider ? await this.heldOrganizationId(call.runId, call.modelProvider) : null };
     }
-    return { billing: call.reported, keyId: null };
+    return { billing: call.reported, providerOrganizationId: null };
   }
 
   /** The run's key of this provider. Several held at once (Gemini through two services) do not say which one paid. */
-  private async heldKeyId(runId: string, provider: string): Promise<string | null> {
+  private async heldOrganizationId(runId: string, provider: string): Promise<string | null> {
     const held = await Promise.all(keySlotsOf(provider).map(async (credentialSlot) => {
       const keyring = this.keyringOf(provider, credentialSlot);
-      return keyring ? this.sources.runKeys().heldKeyIdOf(runId, keyring) : null;
+      return keyring ? this.sources.runKeys().heldOrganizationIdOf(runId, keyring) : null;
     }));
     const ids = held.filter((id): id is string => id !== null);
     return ids.length === 1 ? ids[0]! : null;

@@ -4,38 +4,38 @@ import { secretId, type SecretId } from "autobyteus-ts/secrets/vault/secret-id.j
 import { SecretVaultError } from "autobyteus-ts/secrets/vault/secret-vault-types.js";
 import type { VaultEntries } from "../entries/vault-entries.js";
 import {
-  addedKeyEntryId,
+  organizationEntryId,
   checkedLabel,
-  firstKeyringIndex,
-  freeFirstKeyLabel,
+  organizationGone,
+  noKey,
+  withOrganization,
+  freeFirstLabel,
   KEYRING_INDEX_ENTRY_ID,
   KeyringChangeError,
-  newKeyId,
+  newOrganizationId,
   parseKeyringIndex,
   withKeyring,
   type KeyringIndex,
-  type SavedKeyFacts,
+  type StoredOrganization,
   type StoredKey,
-  type StoredKeyring,
 } from "./keyring-index.js";
 
-export type NewKey = KeyFacts & Readonly<{ label: string; value: SecretValue }>;
+export type NewOrganization = KeyFacts & Readonly<{ label: string; value: SecretValue }>;
 /** What is given changes; what is left out stays. */
-export type KeyChange = KeyFacts & Readonly<{ label?: string; value?: SecretValue }>;
+export type OrganizationChange = KeyFacts & Readonly<{ label?: string; value?: SecretValue }>;
 type VaultWrite = Readonly<{
   index: KeyringIndex;
   save?: ReadonlyArray<Readonly<{ id: SecretId; value: SecretValue }>>;
   remove?: readonly SecretId[];
 }>;
 
-const keyGone = (): KeyringChangeError => new KeyringChangeError("VAULT_KEY_NOT_FOUND", "This key no longer exists.");
 const factsOf = ({ baseUrl, servingConfig }: KeyFacts): KeyFacts => ({
   ...(baseUrl === undefined ? {} : { baseUrl }),
   ...(servingConfig === undefined ? {} : { servingConfig }),
 });
 
 /**
- * The keyrings of this node's own vault: the only writer of `vault.keyrings` and of every key's entry. Each change
+ * The keyrings of this node's own vault: the only writer of `vault.provider-organizations` and of every key's entry. Each change
  * waits for the one before it and writes the index and the value's entry in one transaction (BL-3), so a failed
  * change changes nothing. It knows nothing of other nodes.
  */
@@ -47,154 +47,135 @@ export class OwnKeyrings {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
-  // A connected node compares this timestamp to invalidate a cached value. Two serialized changes
-  // can finish in the same clock tick (and a system clock can move backwards).
-  private replacedAt(key: StoredKey): string {
+  /** The timestamp is the version a connected node compares when reusing a held value. */
+  private replacedAt(key: StoredKey | null): string {
     const now = this.now().getTime();
-    return new Date(key.addedAt === null ? now : Math.max(now, Date.parse(key.addedAt) + 1)).toISOString();
+    return new Date(key?.addedAt ? Math.max(now, Date.parse(key.addedAt) + 1) : now).toISOString();
   }
 
-  /** Every keyring that has a key. Without an index, `KEY_INDEX_MISSING`: the labelling of the saved keys has failed. */
   async list(): Promise<KeyringIndex["keyrings"]> {
     return (await this.readIndex()).keyrings;
   }
 
-  /** The key with its value; `null` when the keyring has no such key. */
-  async read(keyring: string, keyId: string): Promise<(ResolvedKey & Readonly<{ addedAt: string | null }>) | null> {
+  async read(keyring: string, organizationId: string): Promise<(ResolvedKey & Readonly<{ addedAt: string | null }>) | null> {
     return this.serialized(async () => {
-      const key = (await this.readIndex()).keyrings[keyring]?.keys.find(({ id }) => id === keyId);
-      if (!key) return null;
-      const value = await this.entries.read(secretId(key.entryId));
-      return { keyring, keyId: key.id, label: key.label, addedAt: key.addedAt, value, vault: null, ...factsOf(key) };
+      const item = (await this.readIndex()).keyrings[keyring]?.organizations.find(({ id }) => id === organizationId);
+      if (!item?.key) return null;
+      const value = await this.entries.read(secretId(item.entryId));
+      return { keyring, organizationId, label: item.label, addedAt: item.key.addedAt, value, vault: null, ...factsOf(item.key) };
     });
   }
 
-  /** The first key of a keyring is put in use; a later one is not. */
-  add(keyring: string, input: NewKey): Promise<StoredKey> {
-    return this.change(async (index) => {
+  add(keyring: string, input: NewOrganization): Promise<StoredOrganization> {
+    return this.change(async index => {
       const current = index.keyrings[keyring];
-      const id = newKeyId();
-      const key: StoredKey = {
-        id,
-        label: checkedLabel(current, input.label),
-        entryId: addedKeyEntryId(keyring, id),
-        addedAt: this.now().toISOString(),
-        ...factsOf(input),
-      };
-      const next: StoredKeyring = { inUse: current ? current.inUse : id, keys: [...(current?.keys ?? []), key] };
-      return {
-        result: key,
-        write: { index: withKeyring(index, keyring, next), save: [{ id: secretId(key.entryId), value: input.value }] },
-      };
-    });
-  }
-
-  /** `addedAt` changes with the value or a fact that belongs to it, never with the label. */
-  update(keyring: string, keyId: string, input: KeyChange): Promise<StoredKey> {
-    return this.change(async (index) => {
-      const { current, key } = this.require(index, keyring, keyId);
-      const facts = factsOf(input);
-      const valueChanged = input.value !== undefined
-        || (facts.baseUrl !== undefined && facts.baseUrl !== key.baseUrl)
-        || (facts.servingConfig !== undefined && facts.servingConfig !== key.servingConfig);
-      const changed: StoredKey = {
-        ...key,
-        ...facts,
-        label: input.label === undefined ? key.label : checkedLabel(current, input.label, keyId),
-        addedAt: valueChanged ? this.replacedAt(key) : key.addedAt,
+      const id = newOrganizationId();
+      const item: StoredOrganization = {
+        id, label: checkedLabel(current, input.label), entryId: organizationEntryId(keyring, id),
+        key: { addedAt: this.replacedAt(null), ...factsOf(input) },
       };
       return {
-        result: changed,
+        result: item,
         write: {
-          index: withKeyring(index, keyring, {
-            ...current, keys: current.keys.map((candidate) => candidate.id === keyId ? changed : candidate),
-          }),
-          save: input.value === undefined ? [] : [{ id: secretId(key.entryId), value: input.value }],
+          index: withKeyring(index, keyring, withOrganization(current, item, true)),
+          save: [{ id: secretId(item.entryId), value: input.value }],
         },
       };
     });
   }
 
-  /** Removing the key in use leaves none in use: the owner chooses the next one. */
-  remove(keyring: string, keyId: string): Promise<void> {
-    return this.change(async (index) => {
-      const { current, key } = this.require(index, keyring, keyId);
+  update(keyring: string, organizationId: string, input: OrganizationChange): Promise<StoredOrganization> {
+    return this.change(async index => {
+      const { current, item } = this.require(index, keyring, organizationId);
+      const facts = factsOf(input);
+      const changed = input.value !== undefined
+        || (facts.baseUrl !== undefined && facts.baseUrl !== item.key?.baseUrl)
+        || (facts.servingConfig !== undefined && facts.servingConfig !== item.key?.servingConfig);
+      if (changed && !item.key && !input.value) throw new KeyringChangeError("VAULT_INPUT_INVALID", "Enter a key.", "value");
+      const next: StoredOrganization = {
+        ...item,
+        label: input.label === undefined ? item.label : checkedLabel(current, input.label, organizationId),
+        key: changed ? { ...item.key, ...facts, addedAt: this.replacedAt(item.key) } : item.key,
+      };
+      return {
+        result: next,
+        write: {
+          index: withKeyring(index, keyring, withOrganization(current, next, !!input.value)),
+          save: input.value ? [{ id: secretId(item.entryId), value: input.value }] : [],
+        },
+      };
+    });
+  }
+
+  removeKey(keyring: string, organizationId: string): Promise<void> {
+    return this.change(async index => {
+      const { current, item } = this.require(index, keyring, organizationId);
+      if (!item.key) throw noKey();
+      return {
+        result: undefined,
+        write: {
+          index: withKeyring(index, keyring, withOrganization(current, { ...item, key: null }, false)),
+          remove: [secretId(item.entryId)],
+        },
+      };
+    });
+  }
+
+  removeOrganization(keyring: string, organizationId: string): Promise<void> {
+    return this.change(async index => {
+      const { current, item } = this.require(index, keyring, organizationId);
       return {
         result: undefined,
         write: {
           index: withKeyring(index, keyring, {
-            inUse: current.inUse === keyId ? null : current.inUse,
-            keys: current.keys.filter(({ id }) => id !== keyId),
+            inUse: current.inUse === organizationId ? null : current.inUse,
+            organizations: current.organizations.filter(({ id }) => id !== organizationId),
           }),
-          remove: [secretId(key.entryId)],
+          remove: item.key ? [secretId(item.entryId)] : [],
         },
       };
     });
   }
 
-  use(keyring: string, keyId: string): Promise<void> {
-    return this.change(async (index) => {
-      const { current } = this.require(index, keyring, keyId);
-      return { result: undefined, write: { index: withKeyring(index, keyring, { ...current, inUse: keyId }) } };
+  use(keyring: string, organizationId: string): Promise<void> {
+    return this.change(async index => {
+      const { current, item } = this.require(index, keyring, organizationId);
+      if (!item.key) throw noKey();
+      return { result: undefined, write: { index: withKeyring(index, keyring, { ...current, inUse: organizationId }) } };
     });
   }
 
-  /** Whether the saved keys are labelled already. */
   async hasIndex(): Promise<boolean> {
     return this.entries.has(KEYRING_INDEX_ENTRY_ID);
   }
 
-  /**
-   * Writes the first index once, from the keys a vault from before labels holds (data contract C7): each becomes the
-   * key "Default", in use. Nothing happens when there is an index.
-   */
-  async labelSavedKeys(keyrings: readonly string[], facts: SavedKeyFacts): Promise<void> {
-    await this.serialized(async () => {
-      if (await this.hasIndex()) return;
-      const saved: string[] = [];
-      for (const keyring of keyrings) if (await this.entries.has(secretId(keyring))) saved.push(keyring);
-      await this.save({ index: firstKeyringIndex(saved, facts) });
-      await this.readIndex();
-    });
-  }
-
-  /**
-   * The file import of provider keys: the value of the key that has the keyring's fixed entry, whatever its label is
-   * now, or a new key "Default". All in one transaction.
-   */
+  /** An import goes to the organization with the fixed entry, regardless of its label. */
   importSavedKeys(
     imports: ReadonlyArray<Readonly<{ keyring: string; value: SecretValue }>>,
     other: ReadonlyArray<Readonly<{ id: SecretId; value: SecretValue }>>,
   ): Promise<void> {
-    return this.change(async (index) => {
+    return this.change(async index => {
       let next = index;
       const save = [...other];
       for (const { keyring, value } of imports) {
         const current = next.keyrings[keyring];
-        const existing = current?.keys.find(({ entryId }) => entryId === keyring);
-        const key: StoredKey = existing
-          ? { ...existing, addedAt: this.replacedAt(existing) }
-          : {
-              id: newKeyId(),
-              label: freeFirstKeyLabel(current),
-              entryId: keyring,
-              addedAt: this.now().toISOString(),
-            };
-        next = withKeyring(next, keyring, {
-          inUse: current ? current.inUse : key.id,
-          keys: existing ? current!.keys.map((candidate) => candidate.id === key.id ? key : candidate) : [...(current?.keys ?? []), key],
-        });
+        const existing = current?.organizations.find(({ entryId }) => entryId === keyring);
+        const item = {
+          ...(existing ?? { id: newOrganizationId(), label: freeFirstLabel(current), entryId: keyring }),
+          key: { ...existing?.key, addedAt: this.replacedAt(existing?.key ?? null) },
+        };
+        next = withKeyring(next, keyring, withOrganization(current, item, true));
         save.push({ id: secretId(keyring), value });
       }
       return { result: undefined, write: { index: next, save } };
     });
   }
 
-  private require(index: KeyringIndex, keyring: string, keyId: string): { current: StoredKeyring; key: StoredKey } {
+  private require(index: KeyringIndex, keyring: string, organizationId: string) {
     const current = index.keyrings[keyring];
-    const key = current?.keys.find(({ id }) => id === keyId);
-    if (!current || !key) throw keyGone();
-    return { current, key };
+    const item = current?.organizations.find(({ id }) => id === organizationId);
+    if (!current || !item) throw organizationGone();
+    return { current, item };
   }
 
   private change<T>(plan: (index: KeyringIndex) => Promise<{ result: T; write: VaultWrite }>): Promise<T> {
@@ -226,7 +207,7 @@ export class OwnKeyrings {
     } catch (error) {
       if (error instanceof SecretVaultError && error.code === "NOT_FOUND") {
         throw new SecretVaultError("KEY_INDEX_MISSING", true, "KEY_INDEX_MISSING", {
-          detail: "the saved keys were not labelled; see Server Settings → Migrations",
+          detail: "the provider organizations are not ready; see Server Settings → Migrations",
         });
       }
       throw error;

@@ -9,7 +9,7 @@ export type Billing = typeof BILLINGS[number];
 export const isBilling = (value: unknown): value is Billing =>
   typeof value === "string" && (BILLINGS as readonly string[]).includes(value);
 
-/** Who served the calls, how they were paid and the key that paid: one row of a run (C-1). */
+/** Who served the calls, how they were paid and the organization that paid: one row of a run (C-1). */
 export interface RuntimeModelIdentity {
   runtimeKind: string | null;
   modelProvider: string | null;
@@ -17,7 +17,7 @@ export interface RuntimeModelIdentity {
   modelIdentifier: string | null;
   modelValue: string | null;
   billing: Billing;
-  keyId: string | null;
+  providerOrganizationId: string | null;
 }
 
 /** Usage of one runtime model, as a run's row or a daily row holds it. */
@@ -50,6 +50,6 @@ const part = (value: string | null): string => {
  */
 export const runtimeModelKey = (identity: RuntimeModelIdentity): string => {
   const parts = [identity.runtimeKind, identity.modelProvider, identity.providerName,
-    identity.modelIdentifier, identity.modelValue, identity.billing, identity.keyId].map(part).join("");
+    identity.modelIdentifier, identity.modelValue, identity.billing, identity.providerOrganizationId].map(part).join("");
   return `v1:${createHash("sha256").update(`token-usage-runtime-model:v1;${parts}`).digest("hex")}`;
 };

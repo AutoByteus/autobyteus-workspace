@@ -21,7 +21,7 @@ export type TokenUsageAnalyticsFacetRow = Record<string, unknown> & {
   model_identifier: string | null;
   model_value: string | null;
   billing: string;
-  key_id: string | null;
+  provider_organization_id: string | null;
   cache_state: string;
   pricing_summary_json: string;
   usage_report_count: bigint | number;
@@ -54,7 +54,7 @@ export const fromTokenUsageAnalyticsFacetRow = (row: TokenUsageAnalyticsFacetRow
     modelIdentifier: row.model_identifier,
     modelValue: row.model_value,
     billing: isBilling(row.billing) ? row.billing : "unknown",
-    keyId: row.key_id,
+    providerOrganizationId: row.provider_organization_id,
   };
   const tokenTotals = Object.fromEntries(
     TOKEN_USAGE_TOKEN_FIELDS.map((field) => [field, bigint(row[field], field)]),

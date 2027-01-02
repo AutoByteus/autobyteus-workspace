@@ -44,13 +44,13 @@ export class TokenUsageEventEnrichmentTransformer implements AgentRunEventTransf
         runContext: input.runContext,
         payload: basePayload,
       });
-      const { billing, keyId } = await this.billingResolver.resolve({
+      const { billing, providerOrganizationId } = await this.billingResolver.resolve({
         runId: described.run_id,
         runtimeKind: described.runtime_kind,
         modelProvider: described.model_provider,
         reported: described.billing,
       });
-      const withContext = { ...described, billing, key_id: keyId };
+      const withContext = { ...described, billing, provider_organization_id: providerOrganizationId };
       if (withContext.ingestion_kind === "claude_sdk_result") {
         // Per-model token counts are cumulative; only the transactional fold may admit selected deltas and price them.
         output.push({ ...event, runId: input.runContext.runId,

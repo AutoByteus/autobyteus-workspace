@@ -18,7 +18,7 @@ export type KeyProblem = Readonly<{
   problem: KeyProblemKind;
   /** The keyring's ID, for example `provider.anthropic.api-key`. */
   keyring: string;
-  /** The key's label, or `null` when this node does not know it. */
+  /** The organization's label, or `null` when this node does not know it. */
   label: string | null;
   /** The other node's vault the key comes from, or `null` for this node's own vault. */
   vault: Readonly<{ name: string; address: string }> | null;
@@ -56,9 +56,9 @@ const statement = ({ problem, keyring, label, vault }: KeyProblem): string => {
     case 'ACCESS_KEY_REFUSED': return `${node} refused the access key for the ${provider} key.`;
     case 'SHARING_OFF': return `Sharing is off on ${node}, so there is no ${provider} key.`;
     case 'KEY_REMOVED':
-      return label ? `The ${provider} key “${label}” was removed.` : `The ${provider} key this node used was removed.`;
+      return label ? `The key of ${provider} “${label}” was removed.` : `The ${provider} key this node used was removed.`;
     case 'KEY_REJECTED_BY_PROVIDER':
-      return label ? `${provider} refused the key “${label}”.` : `${provider} refused the key.`;
+      return label ? `${provider} refused the key of “${label}”.` : `${provider} refused the key.`;
   }
 };
 
@@ -70,7 +70,7 @@ const guidance = ({ problem, vault }: KeyProblem): string => {
       return `Check that AutoByteus is running on ${node} and that its address has not changed, then continue.`;
     case 'ACCESS_KEY_REFUSED': return 'Check the access key in Settings → Key Vault, then continue.';
     case 'SHARING_OFF': return 'Turn it on there, then continue.';
-    case 'KEY_REMOVED': return 'Choose another key in Settings → Key Vault, then continue.';
+    case 'KEY_REMOVED': return 'Enter a new key or choose another one in Settings → Key Vault, then continue.';
     case 'KEY_REJECTED_BY_PROVIDER':
       return 'Update the key or choose another one in Settings → Key Vault, then continue.';
   }

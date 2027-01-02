@@ -62,7 +62,7 @@ const FIXED_SECRET_IDS: readonly string[] = Object.freeze([
 ]);
 
 /**
- * The purposes with labelled keys (data contract, "Words"): a keyring's ID is the entry name its purpose has always
+ * The purposes with provider organizations (data contract, "Words"): a keyring's ID is the entry name its purpose has always
  * had. Every other entry is a single secret of this node and is never shared.
  */
 export const KEYRING_IDS: readonly string[] = Object.freeze([

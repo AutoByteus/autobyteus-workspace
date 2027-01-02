@@ -3,7 +3,7 @@ import { keyProblemText } from './key-problem.js';
 import type { ResolvedKey } from './resolved-key.js';
 import { SecretValue } from './secret-value.js';
 import { requestSharedVault, VaultRequestError, type SharedRequest } from './shared-vault-https.js';
-import { sharedVaultList, sharedVaultRead, type KeyringSummary, type KeySummary } from './shared-vault-messages.js';
+import { sharedVaultList, sharedVaultRead, type KeyringSummary, type OrganizationSummary } from './shared-vault-messages.js';
 import type { VaultAccessKey } from './vault-access-key.js';
 import { SecretVaultError } from './vault/secret-vault-types.js';
 
@@ -18,7 +18,7 @@ export type SharedVaultView = Readonly<{
   name: string; address: string; state: SharedVaultState; lastReachedAt: string | null;
   keyrings: readonly KeyringSummary[];
 }>;
-type Selection = { key: KeySummary } | { problem: KeyProblem };
+type Selection = { organization: OrganizationSummary & { key: NonNullable<OrganizationSummary['key']> } } | { problem: KeyProblem };
 
 const heldId = (ring: string, id: string) => ring + '/' + id;
 
@@ -91,7 +91,7 @@ export class SharedVaultClient {
       this.name = result.node.name;
       this.reached = this.now();
       this.refreshAt = this.reached + FRESH_MS;
-      const current = new Map(this.rings.flatMap(ring => ring.keys.map(key => [heldId(ring.id, key.id), key] as const)));
+      const current = new Map(this.rings.flatMap(ring => ring.organizations.map(item => [heldId(ring.id, item.id), item.key] as const)));
       for (const [id, held] of this.held) {
         const key = current.get(id);
         if (!key || key.addedAt !== held.addedAt || this.reached - held.confirmed >= MAX_AGE_MS) this.held.delete(id);
@@ -126,24 +126,26 @@ export class SharedVaultClient {
 
   private selected(keyring: string, choice: string | null): Selection {
     const ring = this.rings.find(item => item.id === keyring);
-    const key = ring?.keys.find(item => item.id === (choice ?? ring.inUse));
+    const organization = ring?.organizations.find(item => item.id === (choice ?? ring.inUse));
     if (this.state === 'ACCESS_KEY_REFUSED' || this.state === 'SHARING_OFF') {
       return { problem: this.problem(keyring, this.state) };
     }
     if (this.state === 'NOT_REACHABLE') {
-      const held = key && this.held.get(heldId(keyring, key.id));
+      const held = organization && this.held.get(heldId(keyring, organization.id));
       if (!held || this.now() - held.confirmed >= MAX_AGE_MS) {
-        return { problem: this.problem(keyring, 'VAULT_NOT_REACHABLE', key?.label) };
+        return { problem: this.problem(keyring, 'VAULT_NOT_REACHABLE', organization?.label) };
       }
     }
-    return key ? { key } : { problem: this.problem(keyring, choice ? 'KEY_REMOVED' : 'NO_KEY_IN_USE') };
+    if (!organization) return { problem: this.problem(keyring, choice ? 'KEY_REMOVED' : 'NO_KEY_IN_USE') };
+    if (!organization.key) return { problem: this.problem(keyring, 'KEY_REMOVED', organization.label) };
+    return { organization: { ...organization, key: organization.key } };
   }
 
   async describe(keyring: string, choice: string | null = null): Promise<Selection> {
     const fresh = this.now() < this.refreshAt;
     await this.list();
     const selection = this.selected(keyring, choice);
-    if (!fresh || 'key' in selection) return selection;
+    if (!fresh || 'organization' in selection) return selection;
     // The owner may just have selected a key. An outage backs off only for keys already held.
     await this.refresh();
     return this.selected(keyring, choice);
@@ -156,18 +158,18 @@ export class SharedVaultClient {
   async resolve(keyring: string, choice: string | null = null): Promise<ResolvedKey> {
     const selected = await this.describe(keyring, choice);
     if ('problem' in selected) return this.unavailable(selected.problem);
-    const { id: keyId, ...facts } = selected.key;
-    const id = heldId(keyring, keyId);
+    const { id: organizationId, label, key: facts } = selected.organization;
+    const id = heldId(keyring, organizationId);
     const held = this.held.get(id);
     const vault = { name: this.name, address: this.target.address };
     if (held && this.now() - held.confirmed < MAX_AGE_MS) {
       const { addedAt: _version, ...summary } = facts;
-      return { keyring, keyId, ...summary, value: held.value, vault };
+      return { keyring, organizationId, label, ...summary, value: held.value, vault };
     }
 
     const revision = this.revision;
     try {
-      const answer = sharedVaultRead(await this.request(false, { keyring, keyId }), keyId);
+      const answer = sharedVaultRead(await this.request(false, { keyring, organizationId }), organizationId);
       const { value: raw, addedAt, ...summary } = answer;
       const value = SecretValue.fromString(raw);
       if (revision === this.revision) {
@@ -183,11 +185,12 @@ export class SharedVaultClient {
       if (error instanceof VaultRequestError && error.reason === 'KEY_REMOVED') {
         this.held.delete(id);
         await this.refresh();
-        return this.unavailable(this.problem(keyring, 'KEY_REMOVED'));
+        const current = this.selected(keyring, choice);
+        return this.unavailable('problem' in current ? current.problem : this.problem(keyring, 'KEY_REMOVED', label));
       }
       if (revision === this.revision) this.failed(error);
       const problem = this.state === 'ACCESS_KEY_REFUSED' || this.state === 'SHARING_OFF' ? this.state : 'VAULT_NOT_REACHABLE';
-      return this.unavailable(this.problem(keyring, problem, facts.label));
+      return this.unavailable(this.problem(keyring, problem, label));
     }
   }
 }

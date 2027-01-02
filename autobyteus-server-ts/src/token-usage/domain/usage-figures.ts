@@ -53,10 +53,10 @@ export interface UsageFigures extends UsageTokenFigures, UsageMoneyFigures {
 }
 
 /**
- * The key that paid: `removed` when this node's keys can be read and it is not among them, `unreadable` while they
+ * The organization that paid: `removed` when this node's organizations can be read and it is not among them, `unreadable` while they
  * cannot be read. The label is set only for `named`.
  */
-export interface UsageKey {
+export interface UsageOrganization {
   id: string;
   label: string | null;
   state: "named" | "removed" | "unreadable";
@@ -68,7 +68,7 @@ export interface NamedRuntimeModelFigures extends Omit<RuntimeModelFigures, "ide
   /** Null only for earlier usage of several runtimes or models. */
   model_display_name: string | null;
   billing: Billing;
-  key: UsageKey | null;
+  organization: UsageOrganization | null;
 }
 
 export interface NamedUsageFigures extends Omit<UsageFigures, "runtime_models"> {

@@ -23,7 +23,7 @@ export const dailyFacetsOf = (...calls: readonly TokenUsageUpdatedPayload[]): To
   return [...stored.values()].map(({ identity, ...facet }) => fromTokenUsageAnalyticsFacetRow({
     bucket_start: facet.bucketStart, facet_key: facet.facetKey, provider_key: facet.providerKey, model_key: facet.modelKey,
     runtime_kind: identity.runtimeKind ?? "", model_provider: identity.modelProvider, provider_name: identity.providerName,
-    model_identifier: identity.modelIdentifier, model_value: identity.modelValue, billing: identity.billing, key_id: identity.keyId,
+    model_identifier: identity.modelIdentifier, model_value: identity.modelValue, billing: identity.billing, provider_organization_id: identity.providerOrganizationId,
     cache_state: facet.cacheState, pricing_summary_json: JSON.stringify(facet.pricingSummary), usage_report_count: facet.modelCallCount,
     ...facet.tokenTotals, ...facet.costTotals,
   }));

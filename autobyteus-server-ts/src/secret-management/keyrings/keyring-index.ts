@@ -2,34 +2,24 @@ import { randomBytes } from "node:crypto";
 import type { KeyFacts } from "autobyteus-ts/secrets/resolved-key.js";
 import { secretId, type SecretId } from "autobyteus-ts/secrets/vault/secret-id.js";
 
-/** The record `vault.keyrings` (data contract C1): every keyring of this vault with its labelled keys. */
 export type KeyringIndex = Readonly<{ keyrings: Readonly<Record<string, StoredKeyring>> }>;
-
-export type StoredKeyring = Readonly<{
-  /** The key in use, or `null`. */
-  inUse: string | null;
-  keys: readonly StoredKey[];
-}>;
-
-export type StoredKey = KeyFacts & Readonly<{
+export type StoredKeyring = Readonly<{ inUse: string | null; organizations: readonly StoredOrganization[] }>;
+export type StoredOrganization = Readonly<{
   id: string;
   label: string;
-  /** The vault entry that holds the value. Internal: no answer of the node names it. */
+  /** Reserved even without a key. Never included in a response. */
   entryId: string;
-  /** When the present value was put in; `null` for a key from before labels. */
-  addedAt: string | null;
+  key: StoredKey | null;
 }>;
+export type StoredKey = KeyFacts & Readonly<{ addedAt: string | null }>;
 
-export const KEYRING_INDEX_ENTRY_ID: SecretId = secretId("vault.keyrings");
-export const FIRST_KEY_LABEL = "Default";
-const KEY_ID = /^[0-9a-f]{12}$/;
+export const KEYRING_INDEX_ENTRY_ID = secretId("vault.provider-organizations");
+const FIRST_LABEL = "Default";
 
-/** A refused change of a keyring; `code` is one of the Key Vault page's refusals (C13). */
 export class KeyringChangeError extends Error {
   constructor(
     readonly code: "VAULT_LABEL_TAKEN" | "VAULT_KEY_NOT_FOUND" | "VAULT_INPUT_INVALID",
     message: string,
-    /** The input that is missing or not in its form. */
     readonly field?: "label" | "value" | "baseUrl" | "servingConfig",
   ) {
     super(message);
@@ -37,73 +27,79 @@ export class KeyringChangeError extends Error {
   }
 }
 
-export const newKeyId = (): string => randomBytes(6).toString("hex");
-
-/** The entry of a key added beside others: `<keyring>.<key ID>`. */
-export const addedKeyEntryId = (keyring: string, keyId: string): SecretId => secretId(`${keyring}.${keyId}`);
+export const organizationGone = () => new KeyringChangeError("VAULT_KEY_NOT_FOUND", "This organization no longer exists.");
+export const noKey = () => new KeyringChangeError("VAULT_KEY_NOT_FOUND", "This organization has no key.");
+export const newOrganizationId = (): string => randomBytes(6).toString("hex");
+export const organizationEntryId = (keyring: string, id: string): SecretId => secretId(`${keyring}.${id}`);
 
 const comparableLabel = (label: string): string => label.replace(/\s+/g, "").toLowerCase();
 
-/** The label as it is stored; refused when it is empty or another key of the keyring has it (case and spaces ignored). */
-export const checkedLabel = (keyring: StoredKeyring | undefined, label: string, exceptKeyId?: string): string => {
+export const checkedLabel = (ring: StoredKeyring | undefined, label: string, exceptId?: string): string => {
   const trimmed = label.trim();
   if (!trimmed) throw new KeyringChangeError("VAULT_INPUT_INVALID", "Enter a label.", "label");
-  const taken = keyring?.keys.some((key) =>
-    key.id !== exceptKeyId && comparableLabel(key.label) === comparableLabel(trimmed));
+  const taken = ring?.organizations.some(item =>
+    item.id !== exceptId && comparableLabel(item.label) === comparableLabel(trimmed));
   if (taken) throw new KeyringChangeError("VAULT_LABEL_TAKEN", `“${trimmed}” already exists. Enter another label.`);
   return trimmed;
 };
 
-/** "Default", or "Default 2" and so on when the owner gave that label to another key. */
-export const freeFirstKeyLabel = (keyring: StoredKeyring | undefined): string => {
-  const taken = new Set(keyring?.keys.map((key) => comparableLabel(key.label)));
+export const freeFirstLabel = (ring: StoredKeyring | undefined): string => {
+  const taken = new Set(ring?.organizations.map(item => comparableLabel(item.label)));
   for (let number = 1; ; number += 1) {
-    const label = number === 1 ? FIRST_KEY_LABEL : `${FIRST_KEY_LABEL} ${number}`;
+    const label = number === 1 ? FIRST_LABEL : `${FIRST_LABEL} ${number}`;
     if (!taken.has(comparableLabel(label))) return label;
   }
 };
 
-/** The index with this keyring changed; a keyring without keys is left out. */
-export const withKeyring = (index: KeyringIndex, id: string, keyring: StoredKeyring): KeyringIndex => {
+/** Only putting in a key can fill an empty choice. An existing choice survives even losing its key. */
+export const withOrganization = (
+  ring: StoredKeyring | undefined, item: StoredOrganization, puttingKey: boolean,
+): StoredKeyring => {
+  const organizations = [...(ring?.organizations ?? [])];
+  const index = organizations.findIndex(other => other.id === item.id);
+  if (index < 0) organizations.push(item);
+  else organizations[index] = item;
+  const choose = puttingKey && !organizations.some(other => other.id !== item.id && other.key);
+  return { organizations, inUse: ring?.inUse ?? (choose ? item.id : null) };
+};
+
+export const withKeyring = (index: KeyringIndex, id: string, ring: StoredKeyring): KeyringIndex => {
   const keyrings = { ...index.keyrings };
-  if (keyring.keys.length === 0) delete keyrings[id];
-  else keyrings[id] = keyring;
+  if (!ring.organizations.length) delete keyrings[id];
+  else keyrings[id] = ring;
   return { keyrings };
 };
 
-/** The facts each keyring's saved key had in the node's settings before keys held them. */
-export type SavedKeyFacts = Readonly<Record<string, KeyFacts>>;
-
-/**
- * The first index of a vault from before labels: every key it holds, labelled "Default" and in use, with the facts
- * that belonged to it.
- */
-export const firstKeyringIndex = (savedKeyrings: readonly string[], facts: SavedKeyFacts): KeyringIndex => ({
-  keyrings: Object.fromEntries(savedKeyrings.map((keyring) => {
-    const id = newKeyId();
-    const key: StoredKey = { id, label: FIRST_KEY_LABEL, entryId: keyring, addedAt: null, ...facts[keyring] };
-    return [keyring, { inUse: id, keys: [key] }];
-  })),
-});
-
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
-const isOptionalText = (value: unknown): boolean => value === undefined || typeof value === "string";
 const isStoredKey = (value: unknown): value is StoredKey => isRecord(value)
-  && typeof value.id === "string" && KEY_ID.test(value.id)
-  && typeof value.label === "string"
-  && typeof value.entryId === "string"
+  && Object.keys(value).every(field => ["addedAt", "baseUrl", "servingConfig"].includes(field))
   && (value.addedAt === null || (typeof value.addedAt === "string" && Number.isFinite(Date.parse(value.addedAt))))
-  && isOptionalText(value.baseUrl) && isOptionalText(value.servingConfig);
-const isStoredKeyring = (value: unknown): value is StoredKeyring => isRecord(value)
-  && Array.isArray(value.keys) && value.keys.every(isStoredKey)
-  && (value.inUse === null || value.keys.some((key) => key.id === value.inUse));
+  && (value.baseUrl === undefined || typeof value.baseUrl === "string")
+  && (value.servingConfig === undefined || typeof value.servingConfig === "string");
+const invalid = (): never => { throw new Error("KEYRING_INDEX_INVALID"); };
 
-/** Reads the stored record; throws when it is not in its form. */
 export const parseKeyringIndex = (text: string): KeyringIndex => {
   const record: unknown = JSON.parse(text);
-  if (!isRecord(record) || !isRecord(record.keyrings) || !Object.values(record.keyrings).every(isStoredKeyring)) {
-    throw new Error("KEYRING_INDEX_INVALID");
+  if (!isRecord(record) || !isRecord(record.keyrings)) return invalid();
+  const ids = new Set<string>();
+  const entries = new Set<string>();
+  for (const [name, ring] of Object.entries(record.keyrings)) {
+    if (!isRecord(ring) || !Array.isArray(ring.organizations) || !ring.organizations.length) return invalid();
+    const labels = new Set<string>();
+    for (const item of ring.organizations) {
+      if (!isRecord(item) || typeof item.id !== "string" || !/^[0-9a-f]{12}$/.test(item.id) || ids.has(item.id)
+        || typeof item.label !== "string" || !item.label.trim()
+        || typeof item.entryId !== "string" || entries.has(item.entryId)
+        || !(item.entryId === name || item.entryId === organizationEntryId(name, item.id))
+        || !(item.key === null || isStoredKey(item.key))) return invalid();
+      const label = comparableLabel(item.label);
+      if (labels.has(label)) return invalid();
+      ids.add(item.id);
+      entries.add(item.entryId);
+      labels.add(label);
+    }
+    if (ring.inUse !== null && !ring.organizations.some(item => item.id === ring.inUse)) return invalid();
   }
   return record as KeyringIndex;
 };

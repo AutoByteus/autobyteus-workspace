@@ -326,8 +326,8 @@ describe("evaluation instances of a built server", () => {
     }
     // A second key of one keyring, then chosen: the instance gets the key in use, not the first.
     const second = invented("deepseek-second");
-    const { keys } = await addKey(url, "provider.deepseek.api-key", second, "Second") as unknown as { keys: { id: string; label: string }[] };
-    await vaultRequest(url, "/keyrings/provider.deepseek.api-key/in-use", "PUT", { keyId: keys.find((key) => key.label === "Second")!.id });
+    const { organizations } = await addKey(url, "provider.deepseek.api-key", second, "Second");
+    await vaultRequest(url, "/keyrings/provider.deepseek.api-key/in-use", "PUT", { organizationId: organizations.find((key) => key.label === "Second")!.id });
     expected["provider.deepseek.api-key"] = { value: second };
     model.accepted.delete(keyB); // the node has provider B; the instance's discovery finds its key refused
 

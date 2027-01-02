@@ -86,22 +86,22 @@ describe("token usage analytics real SQLite atomicity and contention", () => {
   it("writes a call's row, day and daily figures under one identity; a second call on the row adds to it", async () => {
     const runId = `${PREFIX}rows`;
     const accumulator = new TokenUsageRunAccumulator(new SqlTokenUsageRunRepository(rootPrismaClient), passthroughTokenCostCalculator as never);
-    const paid = (event: number, observedAt: string, keyId: string) =>
-      ({ ...payload(runId, event, observedAt), billing: "per_token" as const, key_id: keyId });
+    const paid = (event: number, observedAt: string, providerOrganizationId: string) =>
+      ({ ...payload(runId, event, observedAt), billing: "per_token" as const, provider_organization_id: providerOrganizationId });
 
     await accumulator.recordObservation(paid(1, "2026-08-20T23:59:59.000Z", "key-a"));
     await accumulator.recordObservation(paid(2, "2026-08-21T00:00:01.000Z", "key-a"));
     await accumulator.recordObservation(paid(3, "2026-08-21T10:00:00.000Z", "key-b"));
 
     const rows = await rootPrismaClient.tokenUsageRunRuntimeModel.findMany({ where: { runId }, orderBy: { firstObservedAt: "asc" } });
-    expect(rows.map(({ keyId, billing, modelCallCount, accountingInputTokens }) => [keyId, billing, modelCallCount, accountingInputTokens]))
+    expect(rows.map(({ providerOrganizationId, billing, modelCallCount, accountingInputTokens }) => [providerOrganizationId, billing, modelCallCount, accountingInputTokens]))
       .toEqual([["key-a", "per_token", 2n, 2n], ["key-b", "per_token", 1n, 1n]]);
     const days = await rootPrismaClient.tokenUsageRunDay.findMany({ where: { runId }, orderBy: { day: "asc" } });
     expect(days.map(({ day }) => day.toISOString())).toEqual(["2026-08-20T00:00:00.000Z", "2026-08-21T00:00:00.000Z"]);
     const facets = await rootPrismaClient.tokenUsageAnalyticsDailyFacet.findMany({
-      where: { modelIdentifier: `${PREFIX}shared-model` }, orderBy: [{ bucketStart: "asc" }, { keyId: "asc" }],
+      where: { modelIdentifier: `${PREFIX}shared-model` }, orderBy: [{ bucketStart: "asc" }, { providerOrganizationId: "asc" }],
     });
-    expect(facets.map(({ keyId, billing, identityKey, usageReportCount }) => [keyId, billing, identityKey, usageReportCount])).toEqual([
+    expect(facets.map(({ providerOrganizationId, billing, identityKey, usageReportCount }) => [providerOrganizationId, billing, identityKey, usageReportCount])).toEqual([
       ["key-a", "per_token", rows[0]!.runtimeModelKey, 1n],
       ["key-a", "per_token", rows[0]!.runtimeModelKey, 1n],
       ["key-b", "per_token", rows[1]!.runtimeModelKey, 1n],

@@ -25,6 +25,6 @@ export const registerSharedVaultRoutes = (app: FastifyInstance, sharing: VaultSh
   app.get("/vault/shared/keyrings", (request, reply) => shared(request, reply, (id, name) => sharing.list(id, name)));
   app.post("/vault/shared/read", (request, reply) => shared(request, reply, (id, name) => {
     const body = request.body as Record<string, unknown> | null;
-    return sharing.read(id, name, typeof body?.keyring === "string" ? body.keyring : "", typeof body?.keyId === "string" ? body.keyId : "");
+    return sharing.read(id, name, typeof body?.keyring === "string" ? body.keyring : "", typeof body?.organizationId === "string" ? body.organizationId : "");
   }));
 };

@@ -178,7 +178,7 @@ export const runtimeModelIdentityOf = (payload: TokenUsageUpdatedPayload): Runti
   modelIdentifier: nonblank(payload.model_identifier),
   modelValue: nonblank(payload.model_value),
   billing: payload.billing,
-  keyId: nonblank(payload.key_id),
+  providerOrganizationId: nonblank(payload.provider_organization_id),
 });
 
 /** The contribution added to its runtime model's row: the run's own one, or a new row at the first use. */

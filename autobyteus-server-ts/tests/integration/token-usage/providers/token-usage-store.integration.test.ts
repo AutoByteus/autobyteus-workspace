@@ -49,7 +49,7 @@ describe("token usage as stored and read back", () => {
       run_id: runId, model_call_count: 1, gross_input_tokens: 115_908, standard_input_tokens: 13_444, cache_read_input_tokens: 102_464, output_tokens: 5_979,
       cache_state: "positive", billed_cost: 0.479892, unpriced_tokens: 0,
       latest_prompt_tokens: 13_206, effective_context_window_tokens: 1_000_000, context_window_usage_percent: 1.3206,
-      runtime_models: [{ runtime_kind: "autobyteus", model_display_name: "gpt-test", billing: "per_token", key: null, price_status: "priced",
+      runtime_models: [{ runtime_kind: "autobyteus", model_display_name: "gpt-test", billing: "per_token", organization: null, price_status: "priced",
         estimated_api_input_cost: 0.31248, estimated_api_output_cost: 0.167412, estimated_api_total_cost: 0.479892,
         unit_prices: { output: { status: "single", price_per_million: 28 } } }],
     });
